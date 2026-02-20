@@ -242,26 +242,20 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                               alignItems: "center",
                             }}
                           >
-                            <FormInput
-                              name="countryCode"
-                              value={countryCode}
-                              onChange={(e) => {
-                                const raw = e.target.value;
-                                const converted = toIsoCountryCode(raw);
-                                // If we resolved to a 2-char code use it, otherwise keep raw (user still typing)
-                                setCountryCode(
-                                  converted || raw.toUpperCase().slice(0, 2)
-                                );
-                              }}
-                              placeholder="e.g. CA"
-                              style={{
-                                maxWidth: "80px",
-                                textTransform: "uppercase",
-                                textAlign: "center",
-                                fontWeight: 600,
-                                letterSpacing: "0.1em",
-                              }}
-                            />
+                            <div style={{ maxWidth: "80px" }}>
+                              <FormInput
+                                name="countryCode"
+                                value={countryCode}
+                                onChange={(e) => {
+                                  const raw = e.target.value;
+                                  const converted = toIsoCountryCode(raw);
+                                  setCountryCode(
+                                    converted || raw.toUpperCase().slice(0, 2)
+                                  );
+                                }}
+                                placeholder="e.g. CA"
+                              />
+                            </div>
                             <span
                               style={{
                                 fontSize: "0.8rem",
