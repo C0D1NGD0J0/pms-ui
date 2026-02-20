@@ -31,15 +31,11 @@ export default function UserInfo({
   const { message } = useNotification();
 
   const handleDetectLocation = async () => {
-    try {
-      const location = await detectLocation();
-      onChange(location, "location");
-    } catch (error) {
-      message.error(
-        error instanceof Error
-          ? error.message
-          : "Could not detect location. Please enter manually."
-      );
+    const result = await detectLocation();
+    if (result.location) {
+      onChange(result.location, "location");
+    } else {
+      message.error("Could not detect location. Please enter manually.");
     }
   };
 

@@ -4,12 +4,13 @@ import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
-import { Button } from "@components/FormElements";
 import { paymentService } from "@services/payment";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { ExpandableCard } from "@components/ExpandableCard";
+import { FormInput, Button } from "@components/FormElements";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { toIsoCountryCode, useGeolocation } from "@hooks/useGeolocation";
 
 interface PaymentTabProps {
   cuid: string;
@@ -18,8 +19,12 @@ interface PaymentTabProps {
 export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
   const { user } = useCurrentUser();
   const { isSuperAdmin } = useUnifiedPermissions();
+  const { detectLocation, isDetecting, error: geoError } = useGeolocation();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [country, setCountry] = useState("US");
+  const [countryCode, setCountryCode] = useState("US");
+  const [confirmingLocation, setConfirmingLocation] = useState(false);
 
   // Permission check - only SUPER_ADMIN can access
   if (!isSuperAdmin) {
@@ -59,29 +64,20 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
 
     try {
       // Step 1: Create payment account
-      console.log("Creating payment account...");
       const createResult = await paymentService.createConnectAccount(cuid, {
         email: user?.email || "",
-        country: "US", // TODO: Get from user profile/preferences
-        businessType: "company",
+        country: countryCode,
       });
 
       if (!createResult.success) {
         throw new Error("Failed to create payment account");
       }
 
-      console.log("Payment account created:", createResult.data.accountId);
-
-      // Step 2: Get onboarding link
-      console.log("Getting onboarding link...");
       const linkResult = await paymentService.getOnboardingLink(cuid);
-
       if (!linkResult.success) {
         throw new Error("Failed to get onboarding link");
       }
 
-      // Step 3: Redirect to onboarding
-      console.log("Redirecting to payment onboarding...");
       window.location.href = linkResult.data.url;
     } catch (err: any) {
       console.error("Error setting up payment processing:", err);
@@ -102,15 +98,12 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
 
     try {
       const linkResult = await paymentService.getOnboardingLink(cuid);
-
       if (!linkResult.success) {
         throw new Error("Failed to get onboarding link");
       }
 
-      console.log("Redirecting to payment onboarding...");
       window.location.href = linkResult.data.url;
     } catch (err: any) {
-      console.error("Error getting onboarding link:", err);
       setError(
         err.message || "Failed to get onboarding link. Please try again."
       );
@@ -133,10 +126,8 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
         throw new Error("Failed to get dashboard link");
       }
 
-      console.log("Opening payment dashboard...");
       window.open(dashboardResult.data.url, "_blank", "noopener,noreferrer");
     } catch (err: any) {
-      console.error("Error getting dashboard link:", err);
       setError(
         err.message || "Failed to get dashboard link. Please try again."
       );
@@ -204,29 +195,151 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                         lineHeight: "1.6",
                       }}
                     >
-                      Connect your payment account to start collecting rent automatically
+                      Connect your payment account to start collecting rent
+                      automatically
                     </p>
 
-                    <Button
-                      label={
-                        isLoading ? "Setting up..." : "Enable Online Payments"
-                      }
-                      className="btn-primary btn-full"
-                      onClick={handleEnablePayments}
-                      disabled={isLoading}
-                      loading={isLoading}
-                      icon={<Icon name="bx-rocket" />}
-                    />
+                    {confirmingLocation ? (
+                      <>
+                        <div
+                          style={{ marginBottom: "1.25rem", textAlign: "left" }}
+                        >
+                          <label
+                            style={{
+                              fontSize: "0.85rem",
+                              fontWeight: 600,
+                              display: "block",
+                              marginBottom: "0.4rem",
+                            }}
+                          >
+                            Confirm your country
+                          </label>
+                          {geoError ? (
+                            <p
+                              style={{
+                                fontSize: "0.8rem",
+                                color: "var(--color-warning, #d97706)",
+                                marginBottom: "0.5rem",
+                              }}
+                            >
+                              {geoError} Enter your country code below.
+                            </p>
+                          ) : country ? (
+                            <p
+                              style={{
+                                fontSize: "0.8rem",
+                                color: "var(--text-muted)",
+                                marginBottom: "0.5rem",
+                              }}
+                            >
+                              Detected: {country}
+                            </p>
+                          ) : null}
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: "0.5rem",
+                              alignItems: "center",
+                            }}
+                          >
+                            <FormInput
+                              name="countryCode"
+                              value={countryCode}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                const converted = toIsoCountryCode(raw);
+                                // If we resolved to a 2-char code use it, otherwise keep raw (user still typing)
+                                setCountryCode(
+                                  converted || raw.toUpperCase().slice(0, 2)
+                                );
+                              }}
+                              placeholder="e.g. CA"
+                              style={{
+                                maxWidth: "80px",
+                                textTransform: "uppercase",
+                                textAlign: "center",
+                                fontWeight: 600,
+                                letterSpacing: "0.1em",
+                              }}
+                            />
+                            <span
+                              style={{
+                                fontSize: "0.8rem",
+                                color: "var(--text-muted)",
+                              }}
+                            >
+                              2-letter ISO code (sent to Stripe)
+                            </span>
+                            <Button
+                              label=""
+                              title="Re-detect my location"
+                              className="btn-outline"
+                              onClick={async () => {
+                                const result = await detectLocation();
+                                if (result.location)
+                                  setCountry(result.location);
+                                if (result.countryCode)
+                                  setCountryCode(result.countryCode);
+                              }}
+                              disabled={isDetecting}
+                              loading={isDetecting}
+                              icon={<Icon name="bx-current-location" />}
+                            />
+                          </div>
+                        </div>
 
-                    <p
-                      style={{
-                        marginTop: "1rem",
-                        fontSize: "0.85rem",
-                        color: "var(--text-muted)",
-                      }}
-                    >
-                      Takes 2-3 minutes to complete
-                    </p>
+                        <div style={{ display: "flex", gap: "0.5rem" }}>
+                          <Button
+                            label={
+                              isLoading ? "Setting up..." : "Confirm & Enable"
+                            }
+                            className="btn-primary btn-full"
+                            onClick={handleEnablePayments}
+                            disabled={isLoading || countryCode.length !== 2}
+                            loading={isLoading}
+                            icon={<Icon name="bx-check" />}
+                          />
+                          <Button
+                            label="Cancel"
+                            className="btn-outline"
+                            onClick={() => setConfirmingLocation(false)}
+                            disabled={isLoading}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          label={
+                            isDetecting
+                              ? "Detecting location..."
+                              : "Enable Online Payments"
+                          }
+                          className="btn-primary btn-full"
+                          onClick={async () => {
+                            const result = await detectLocation();
+                            if (result.location) setCountry(result.location);
+                            if (result.countryCode)
+                              setCountryCode(result.countryCode);
+                            // Always show confirmation — even if denied, user can type manually
+                            setConfirmingLocation(true);
+                          }}
+                          disabled={isDetecting}
+                          loading={isDetecting}
+                          icon={<Icon name="bx-rocket" />}
+                        />
+
+                        <p
+                          style={{
+                            marginTop: "1rem",
+                            fontSize: "0.85rem",
+                            color: "var(--text-muted)",
+                          }}
+                        >
+                          Takes 2-3 minutes to complete
+                        </p>
+                      </>
+                    )}
                   </div>
                 </div>
               </ExpandableCard>

@@ -9,14 +9,13 @@ class PaymentService {
   /**
    * Create Stripe Connect account for property manager
    * @param cuid - Client unique identifier
-   * @param data - Account creation data (email, country, businessType)
+   * @param data - Account creation data (email, country)
    */
   async createConnectAccount(
     cuid: string,
     data: {
       email: string;
       country: string;
-      businessType: "individual" | "company";
     }
   ): Promise<{
     success: boolean;
@@ -36,7 +35,7 @@ class PaymentService {
           payoutsEnabled: boolean;
           detailsSubmitted: boolean;
         };
-      }>(`${this.baseUrl}/${cuid}/onboard`, data, this.axiosConfig);
+      }>(`${this.baseUrl}/${cuid}/payout-account`, data, this.axiosConfig);
       return result;
     } catch (error) {
       console.error("Error creating Stripe Connect account:", error);
@@ -62,7 +61,7 @@ class PaymentService {
           url: string;
           expiresAt: number;
         };
-      }>(`${this.baseUrl}/${cuid}/onboarding-link`, this.axiosConfig);
+      }>(`${this.baseUrl}/${cuid}/payout-account/onboard`, this.axiosConfig);
       return result;
     } catch (error) {
       console.error("Error getting onboarding link:", error);
@@ -88,10 +87,177 @@ class PaymentService {
           url: string;
           expiresAt: number;
         };
-      }>(`${this.baseUrl}/${cuid}/dashboard-login-link`, this.axiosConfig);
+      }>(`${this.baseUrl}/${cuid}/payout-account/dashboard`, this.axiosConfig);
       return result;
     } catch (error) {
       console.error("Error getting dashboard link:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Create a rent payment record
+   * @param cuid - Client unique identifier
+   * @param data - Payment creation data (backend calculates amount from lease)
+   */
+  async createRentPayment(
+    cuid: string,
+    data: {
+      luid: string;
+      tenant: string; // Profile ID
+      paymentType: string;
+      paymentMethod?: string;
+      dueDate?: string;
+      notes?: string;
+      metadata?: Record<string, any>;
+    }
+  ): Promise<{
+    success: boolean;
+    data: any;
+  }> {
+    try {
+      const result = await axios.post<{
+        success: boolean;
+        data: any;
+      }>(`${this.baseUrl}/${cuid}`, data, this.axiosConfig);
+      return result;
+    } catch (error) {
+      console.error("Error creating rent payment:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get a single payment by ID
+   * @param cuid - Client unique identifier
+   * @param pytuid - Payment unique identifier
+   */
+  async getPaymentByUid(
+    cuid: string,
+    pytuid: string
+  ): Promise<{
+    success: boolean;
+    data: any;
+  }> {
+    try {
+      const result = await axios.get<{
+        success: boolean;
+        data: any;
+      }>(`${this.baseUrl}/${cuid}/${pytuid}`, this.axiosConfig);
+      return result;
+    } catch (error) {
+      console.error("Error fetching payment:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * List payments with optional filters
+   * @param cuid - Client unique identifier
+   * @param filters - Optional filter parameters
+   */
+  async listPayments(
+    cuid: string,
+    filters?: {
+      status?: string;
+      paymentType?: string;
+      page?: number;
+      limit?: number;
+      searchTerm?: string;
+      startDate?: string;
+      endDate?: string;
+    }
+  ): Promise<{
+    success: boolean;
+    data: {
+      payments: any[];
+      pagination: {
+        total: number;
+        page: number;
+        limit: number;
+        pages: number;
+      };
+    };
+  }> {
+    try {
+      const queryParams = new URLSearchParams();
+      if (filters?.status) queryParams.append("status", filters.status);
+      if (filters?.paymentType)
+        queryParams.append("paymentType", filters.paymentType);
+      if (filters?.page) queryParams.append("page", filters.page.toString());
+      if (filters?.limit)
+        queryParams.append("limit", filters.limit.toString());
+      if (filters?.searchTerm)
+        queryParams.append("searchTerm", filters.searchTerm);
+      if (filters?.startDate)
+        queryParams.append("startDate", filters.startDate);
+      if (filters?.endDate) queryParams.append("endDate", filters.endDate);
+
+      const url = `${this.baseUrl}/${cuid}${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
+
+      const result = await axios.get<{
+        success: boolean;
+        data: {
+          payments: any[];
+          pagination: {
+            total: number;
+            page: number;
+            limit: number;
+            pages: number;
+          };
+        };
+      }>(url, this.axiosConfig);
+      return result;
+    } catch (error) {
+      console.error("Error listing payments:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Cancel a payment
+   * @param cuid - Client unique identifier
+   * @param pytuid - Payment unique identifier
+   */
+  async cancelPayment(
+    cuid: string,
+    pytuid: string
+  ): Promise<{
+    success: boolean;
+    data: any;
+  }> {
+    try {
+      const result = await axios.patch<{
+        success: boolean;
+        data: any;
+      }>(
+        `${this.baseUrl}/${cuid}/${pytuid}/cancel`,
+        {},
+        this.axiosConfig
+      );
+      return result;
+    } catch (error) {
+      console.error("Error cancelling payment:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get payment statistics and analytics
+   * @param cuid - Client unique identifier
+   */
+  async getPaymentStats(cuid: string): Promise<{
+    success: boolean;
+    data: any;
+  }> {
+    try {
+      const result = await axios.get<{
+        success: boolean;
+        data: any;
+      }>(`${this.baseUrl}/${cuid}/stats`, this.axiosConfig);
+      return result;
+    } catch (error) {
+      console.error("Error fetching payment stats:", error);
       throw error;
     }
   }
