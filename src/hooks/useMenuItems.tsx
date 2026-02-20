@@ -53,6 +53,12 @@ export const useMenuItems = () => {
           label: "Service Requests",
           visible: () => permissions.canAccess("service_requests"),
         },
+        {
+          path: `/wallet/${currentUser?.client.cuid}`,
+          icon: "bx bx-dollar-circle",
+          label: "Payments",
+          visible: () => permissions.canAccess("wallet"),
+        },
       ],
     },
     {
