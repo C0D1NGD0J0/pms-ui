@@ -45,6 +45,7 @@ export const NAVIGATION_PERMISSIONS = {
   wallet: UserRole.TENANT, // Tenants and above
   viewings: UserRole.TENANT, // Tenants and above
   service_requests: UserRole.VENDOR, // Vendors and above
+  payments: UserRole.MANAGER,
 } as const;
 
 export const RESOURCE_PERMISSIONS = {
@@ -83,6 +84,14 @@ export const RESOURCE_PERMISSIONS = {
   "client.read": UserRole.STAFF,
   "client.update": UserRole.ADMIN,
   "client.settings": UserRole.ADMIN,
+
+  // Payment permissions
+  "payment.create": UserRole.MANAGER,
+  "payment.read": UserRole.MANAGER,
+  "payment.update": UserRole.MANAGER,
+  "payment.delete": UserRole.ADMIN,
+  "payment.export": UserRole.ADMIN,
+  "payment.payout": UserRole.SUPER_ADMIN,
 } as const;
 
 // Route protection mapping
@@ -106,6 +115,7 @@ export const PROTECTED_ROUTES = {
   "/client/[cuid]/account_settings": UserRole.ADMIN,
   "/wallet/[cuid]": UserRole.TENANT,
   "/viewings": UserRole.TENANT,
+  "/payments/[cuid]": UserRole.MANAGER,
 } as const;
 
 /**

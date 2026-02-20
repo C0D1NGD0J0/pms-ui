@@ -24,7 +24,6 @@ interface UsageInfo {
 }
 
 interface EntitlementsContextValue {
-  // Data
   entitlements: Record<string, boolean>;
   limits: { properties: number; units: number; seats: number };
   usage: { properties: number; units: number; seats: number };
@@ -92,13 +91,13 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     };
 
     // Helper: Check if user can create a new resource
-    const canCreate = (resource: "property" | "unit" | "user"): boolean => {
-      // Block if account is inactive or expired
+    const canCreate = (
+      resource: "property" | "unit" | "user"
+    ): boolean => {
       if (status === "inactive" || status === "expired") {
         return false;
       }
 
-      // Map resource to data keys
       const resourceMap: Record<
         "property" | "unit" | "user",
         "properties" | "units" | "seats"
@@ -255,13 +254,15 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
                   fontSize: "0.9rem",
                 }}
               >
-                Have questions? Our team is here to help you choose the right plan.
+                Have questions? Our team is here to help you choose the right
+                plan.
               </p>
             </>
           ) : (
             <>
               <p style={{ marginBottom: "2rem", lineHeight: "1.6" }}>
-                Your organization has reached the limit for this resource. Please contact your account administrator to upgrade the plan.
+                Your organization has reached the limit for this resource.
+                Please contact your account administrator to upgrade the plan.
               </p>
 
               <div
@@ -286,7 +287,8 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
                   color: "var(--text-muted)",
                 }}
               >
-                Contact your super admin or account owner to discuss upgrading your plan.
+                Contact your super admin or account owner to discuss upgrading
+                your plan.
               </p>
             </>
           )}
