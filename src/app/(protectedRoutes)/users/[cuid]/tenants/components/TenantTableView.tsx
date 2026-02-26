@@ -134,7 +134,7 @@ export const TenantTableView: React.FC<TenantTableViewProps> = ({
                 title="Edit tenant information"
               />
             )}
-            {permissions.isSuperAdmin && record.isConnected && (
+            {permissions.canDeactivateTenant() && record.isConnected && (
               <Button
                 label="Remove"
                 className="btn-sm btn-danger"

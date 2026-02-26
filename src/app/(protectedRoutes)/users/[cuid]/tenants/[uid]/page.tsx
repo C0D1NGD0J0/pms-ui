@@ -51,7 +51,8 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
   const { cuid, uid } = React.use(params);
   const [activeTab, setActiveTab] = useState("lease");
   const [showDeactivateModal, setShowDeactivateModal] = useState(false);
-  const { isAdmin } = useUnifiedPermissions();
+  const permission = useUnifiedPermissions();
+  const { isAdmin } = permission;
 
   const includeParams = getIncludeParamsForTab(activeTab);
   const { tenant, isLoading } = useGetClientTenant(cuid, uid, includeParams);
@@ -62,11 +63,11 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
   };
 
   const handleSendMessage = () => {
-    console.log("Send message to tenant");
+    // Not implemented
   };
 
   const handleViewPayments = () => {
-    console.log("View tenant payments");
+    setActiveTab("payments");
   };
 
   const handleDeactivateClick = () => {
@@ -78,8 +79,7 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
       await deactivateTenantMutation.mutateAsync();
       setShowDeactivateModal(false);
       router.push(`/users/${cuid}/tenants`);
-    } catch (error) {
-      console.error("Failed to deactivate tenant:", error);
+    } catch {
       setShowDeactivateModal(false);
     }
   };
@@ -105,11 +105,12 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
     }
   };
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = (amountInCents: number) => {
+    // Convert cents to dollars before formatting
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
-    }).format(amount || 0);
+    }).format((amountInCents || 0) / 100);
   };
 
   const activeLeases = tenant?.tenantInfo?.activeLeases || [];
@@ -131,6 +132,7 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
               label: "Payment History",
               icon: <i className="bx bx-dollar"></i>,
               content: <PaymentHistoryTab tenant={tenant} />,
+              isHidden: !permission.canViewTenantFinancials(),
             },
             {
               id: "maintenance",
@@ -192,7 +194,7 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
                             ).toLocaleDateString()} - ${new Date(
                               lease.leaseEnd
                             ).toLocaleDateString()}`,
-                            icon: "lease", // Will be mapped to bx-home
+                            icon: "lease",
                             status:
                               lease.status === "active"
                                 ? ("valid" as const)
@@ -206,10 +208,11 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
                   }
                 />
               ),
+              isHidden: !permission.canViewTenantDocuments(),
             },
           ]
         : [],
-    [tenant]
+    [tenant, permission]
   );
 
   const breadcrumbItems = [
@@ -345,9 +348,11 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
             metaInfo: {
               primary: hasActiveLease ? "Active Lease" : "No Active Lease",
               secondary:
-                hasActiveLease && activeLease?.leaseId
-                  ? `Lease ID: ${activeLease.leaseId}`
-                  : "Lease details available when lease system is implemented",
+                hasActiveLease && activeLease?.leaseNumber
+                  ? `Lease #${activeLease.leaseNumber}`
+                  : hasActiveLease && activeLease?.luid
+                    ? `Lease: ${activeLease.luid}`
+                    : "No active lease",
               tertiary: `Tenant since ${formatDate(tenant.joinedDate)}`,
             },
             tags: tenantTags,
