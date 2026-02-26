@@ -63,6 +63,18 @@ export enum PaymentRecordType {
 }
 
 /**
+ * Payment Method
+ * Must match backend: app/interfaces/payments.interface.ts
+ */
+export enum PaymentMethod {
+  ONLINE = "online",
+  BANK_TRANSFER = "bank_transfer",
+  CHECK = "check",
+  CASH = "cash",
+  OTHER = "other",
+}
+
+/**
  * Payment Record Status
  * Must match backend: app/interfaces/payments.interface.ts
  */
@@ -85,6 +97,7 @@ export interface PaymentRecord {
     uid: string; // Tenant Profile ID
     fullName: string;
     email: string;
+    phoneNumber?: string;
     avatar?: string;
   };
   property: {
@@ -99,11 +112,17 @@ export interface PaymentRecord {
     unitNumber?: string;
     propertyName?: string;
     propertyType?: string;
+    propertyStatus?: string;
     bedrooms?: number;
     bathrooms?: number;
     address?: string;
     startDate?: string;
     endDate?: string;
+    propertyManager?: {
+      fullName: string;
+      email: string;
+      phoneNumber?: string;
+    };
   };
   paymentType: PaymentRecordType;
   baseAmount: number; // Amount in cents
@@ -120,7 +139,17 @@ export interface PaymentRecord {
   dueDate?: string;
   refundedAt?: string; // When refund was processed
   refundAmount?: number; // Refund amount in cents
-  notes?: string;
+  receipt?: {
+    url?: string;
+    filename?: string;
+    key?: string;
+    uploadedAt?: string;
+  };
+  notes?: {
+    note: string;
+    author: string;
+    createdAt: string;
+  }[];
   metadata?: Record<string, any>;
   createdAt: string;
   updatedAt: string;
@@ -138,6 +167,28 @@ export interface CreateRentPaymentRequest {
   notes?: string;
   metadata?: Record<string, any>;
   // NOTE: No baseAmount - backend calculates from lease.calculateFees()
+}
+
+/**
+ * Record Manual Payment Request
+ */
+export interface RecordManualPaymentRequest {
+  paymentType: PaymentRecordType;
+  paymentMethod: PaymentMethod;
+  amount: number; // Amount in cents
+  paidAt: string; // ISO date string
+  tenantId: string; // Tenant User ID
+  leaseId?: string; // Optional lease ID
+  description?: string;
+  receipt?: {
+    url: string;
+    filename: string;
+    key: string;
+  };
+  period?: {
+    month: number; // 1-12
+    year: number; // e.g., 2025
+  };
 }
 
 /**

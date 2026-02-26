@@ -7,6 +7,7 @@ import { Button } from "@components/FormElements";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { formatCurrency, formatDate } from "@utils/index";
 import { PageHeader } from "@components/PageElements/Header";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { PaymentRecordStatus, PaymentRecordType } from "@interfaces/payment.interface";
 import {
   PanelsWrapper,
@@ -59,12 +60,25 @@ const formatPaymentType = (type: PaymentRecordType): string => {
 function PaymentDetailPage({ params }: PaymentDetailPageProps) {
   const { cuid, pytuid } = React.use(params);
   const router = useRouter();
+  const permission = useUnifiedPermissions();
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
   const { payment, isLoading, cancelPayment, isCancelling } = usePayment(
     cuid,
     pytuid
   );
+
+  if (!permission.canViewPayments()) {
+    return (
+      <div className="page-container">
+        <div className="access-denied">
+          <i className="bx bx-lock-alt"></i>
+          <h3>Access Restricted</h3>
+          <p>You don&apos;t have permission to view payment details.</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleBack = () => {
     router.push(`/payments/${cuid}`);
@@ -79,6 +93,12 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
     }
   };
 
+  const handleDownloadReceipt = () => {
+    if (payment?.receipt?.url) {
+      window.open(payment.receipt.url, '_blank');
+    }
+  };
+
   const breadcrumbItems = [
     { title: "Dashboard", href: "/dashboard" },
     { title: "Payments", href: `/payments/${cuid}` },
@@ -87,6 +107,7 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
 
   const canCancel =
     payment &&
+    permission.canUpdatePayment() &&
     (payment.status === PaymentRecordStatus.PENDING ||
       payment.status === PaymentRecordStatus.OVERDUE);
 
@@ -174,6 +195,13 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                 </>
               )}
               <Button
+                label="Download Receipt"
+                className="btn btn-primary"
+                onClick={handleDownloadReceipt}
+                icon={<i className="bx bx-download"></i>}
+                disabled={!payment.receipt?.url}
+              />
+              <Button
                 label="Back to Payments"
                 className="btn btn-default"
                 onClick={handleBack}
@@ -242,6 +270,21 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                       <span className="detail-label">Transaction ID</span>
                       <span className="detail-value detail-value--mono">
                         {payment.gatewayPaymentId}
+                      </span>
+                    </div>
+                  )}
+                  {payment.receipt?.url && (
+                    <div className="detail-row">
+                      <span className="detail-label">Receipt</span>
+                      <span className="detail-value">
+                        <a
+                          href={payment.receipt.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: 'var(--primary-color)', textDecoration: 'underline' }}
+                        >
+                          {payment.receipt.filename || 'Download Receipt'}
+                        </a>
                       </span>
                     </div>
                   )}
@@ -347,6 +390,36 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                     </div>
                   </div>
                 </div>
+                <div className="detail-grid" style={{ marginTop: "1.5rem", paddingTop: "1.5rem", borderTop: "1px solid rgba(0,0,0,0.1)" }}>
+                  {payment.tenant.phoneNumber && (
+                    <div className="detail-row">
+                      <span className="detail-label">Contact</span>
+                      <span className="detail-value">{payment.tenant.phoneNumber}</span>
+                    </div>
+                  )}
+                  {payment.leaseInfo?.leaseNumber && (
+                    <div className="detail-row">
+                      <span className="detail-label">Lease</span>
+                      <span className="detail-value">{payment.leaseInfo.leaseNumber}</span>
+                    </div>
+                  )}
+                  {payment.leaseInfo?.startDate && payment.leaseInfo?.endDate && (
+                    <div className="detail-row">
+                      <span className="detail-label">Lease Period</span>
+                      <span className="detail-value">
+                        {formatDate(payment.leaseInfo.startDate, { displayFormat: "shortMonth" })} - {formatDate(payment.leaseInfo.endDate, { displayFormat: "shortMonth" })}
+                      </span>
+                    </div>
+                  )}
+                  {payment.leaseInfo?.status && (
+                    <div className="detail-row">
+                      <span className="detail-label">Lease Status</span>
+                      <span className="detail-value" style={{ textTransform: "capitalize" }}>
+                        {payment.leaseInfo.status}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </PanelContent>
             </Panel>
 
@@ -356,23 +429,10 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
               <PanelContent>
                 <div className="detail-grid">
                   <div className="detail-row">
-                    <span className="detail-label">Property</span>
-                    <span className="detail-value">
-                      {payment.leaseInfo?.propertyName || payment.property.name}
-                    </span>
-                  </div>
-                  {payment.leaseInfo?.unitNumber && (
-                    <div className="detail-row">
-                      <span className="detail-label">Unit</span>
-                      <span className="detail-value">
-                        Unit {payment.leaseInfo.unitNumber}
-                      </span>
-                    </div>
-                  )}
-                  <div className="detail-row">
                     <span className="detail-label">Address</span>
                     <span className="detail-value">
                       {payment.leaseInfo?.address || payment.property.address}
+                      {payment.leaseInfo?.unitNumber && `, Unit ${payment.leaseInfo.unitNumber}`}
                     </span>
                   </div>
                   {payment.leaseInfo?.propertyType && (
@@ -394,23 +454,39 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                       </span>
                     </div>
                   )}
-                  {payment.leaseInfo?.leaseNumber && (
+                  {payment.leaseInfo?.propertyStatus && (
                     <div className="detail-row">
-                      <span className="detail-label">Lease</span>
-                      <span className="detail-value">
-                        {payment.leaseInfo.leaseNumber}
+                      <span className="detail-label">Status</span>
+                      <span className="detail-value" style={{ textTransform: "capitalize" }}>
+                        {payment.leaseInfo.propertyStatus}
                       </span>
                     </div>
                   )}
-                  {payment.leaseInfo?.startDate && payment.leaseInfo?.endDate && (
-                    <div className="detail-row">
-                      <span className="detail-label">Term</span>
-                      <span className="detail-value">
-                        {new Date(payment.leaseInfo.startDate).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
-                        {" – "}
-                        {new Date(payment.leaseInfo.endDate).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
-                      </span>
-                    </div>
+                  {payment.leaseInfo?.propertyManager && (
+                    <>
+                      <div className="detail-row">
+                        <span className="detail-label">Manager</span>
+                        <span className="detail-value">
+                          {payment.leaseInfo.propertyManager.fullName}
+                        </span>
+                      </div>
+                      {payment.leaseInfo.propertyManager.email && (
+                        <div className="detail-row">
+                          <span className="detail-label">Manager Email</span>
+                          <span className="detail-value">
+                            {payment.leaseInfo.propertyManager.email}
+                          </span>
+                        </div>
+                      )}
+                      {payment.leaseInfo.propertyManager.phoneNumber && (
+                        <div className="detail-row">
+                          <span className="detail-label">Manager Contact</span>
+                          <span className="detail-value">
+                            {payment.leaseInfo.propertyManager.phoneNumber}
+                          </span>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               </PanelContent>
@@ -419,13 +495,27 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
         </div>
 
         {/* Notes */}
-        {payment.notes && (
+        {payment.notes && payment.notes.length > 0 && (
           <div className="flex-row">
             <PanelsWrapper>
               <Panel variant="alt-2">
                 <PanelHeader header={{ title: "Notes" }} />
                 <PanelContent>
-                  <p className="payment-notes">{payment.notes}</p>
+                  <div className="notes-list">
+                    {payment.notes.map((noteItem, index) => (
+                      <div key={index} className="note-item">
+                        <div className="note-header">
+                          <span className="note-author">{noteItem.author}</span>
+                          <span className="note-date">
+                            {formatDate(noteItem.createdAt, {
+                              displayFormat: "shortMonth",
+                            })}
+                          </span>
+                        </div>
+                        <p className="note-text">{noteItem.note}</p>
+                      </div>
+                    ))}
+                  </div>
                 </PanelContent>
               </Panel>
             </PanelsWrapper>

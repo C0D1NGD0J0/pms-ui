@@ -1,5 +1,6 @@
 import React from "react";
 import { useRouter } from "next/navigation";
+import { EmptyState } from "@components/EmptyState";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency, formatDate } from "@utils/index";
 import {
@@ -47,43 +48,48 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
       title: "Tenant",
       dataIndex: "tenant",
       key: "tenant",
-      render: (tenant: any) => (
-        <div className="table-user-info">
-          <div className="table-user-avatar">
-            {tenant.avatar ? (
-              <img src={tenant.avatar} alt={tenant.fullName} />
-            ) : (
-              <div className="avatar-placeholder">
-                {tenant.fullName
-                  .split(" ")
-                  .map((n: string) => n[0])
-                  .join("")
-                  .toUpperCase()
-                  .slice(0, 2)}
-              </div>
-            )}
+      render: (tenant: any) => {
+        if (!tenant) {
+          return <span className="text-muted">-</span>;
+        }
+
+        return (
+          <div>
+            <div className="table-primary-text">
+              {tenant.fullName || "Unknown"}
+            </div>
+            <div className="table-secondary-text">{tenant.email || "-"}</div>
           </div>
-          <div className="table-user-details">
-            <div className="table-user-name">{tenant.fullName}</div>
-            <div className="table-user-email">{tenant.email}</div>
-          </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       title: "Property",
       dataIndex: "property",
       key: "property",
-      render: (property: any, record: PaymentRecord) => (
-        <div className="table-property-info">
-          <div className="property-name">{property.name}</div>
-          {record.leaseInfo?.unitNumber && (
-            <div className="property-unit">
-              Unit {record.leaseInfo.unitNumber}
+      render: (property: any, record: PaymentRecord) => {
+        if (!property) {
+          return <span className="text-muted">-</span>;
+        }
+
+        const propertyAddress =
+          typeof property === "string"
+            ? property
+            : property.name || property.address;
+
+        const unitNumber = record.leaseInfo?.unitNumber;
+
+        return (
+          <div>
+            <div className="table-primary-text">
+              {propertyAddress || "Unknown Property"}
             </div>
-          )}
-        </div>
-      ),
+            {unitNumber && (
+              <div className="table-secondary-text">Unit {unitNumber}</div>
+            )}
+          </div>
+        );
+      },
     },
     {
       title: "Amount",
@@ -138,6 +144,14 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
     },
   ];
 
+  const emptyState = (
+    <EmptyState
+      icon={{ name: "bx-receipt", variant: "boxicon" }}
+      title="No Payments Found"
+      description="There are no payment records available at this time. Create a payment request or record a manual payment to get started."
+    />
+  );
+
   return (
     <Table
       columns={columns}
@@ -147,6 +161,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
       pagination={pagination}
       withHeader={true}
       headerTitle="Tenant Payments"
+      emptyText={emptyState}
       searchOpts={{
         isVisible: true,
         placeholder: "Search tenant...",

@@ -215,6 +215,34 @@ class PaymentService {
   }
 
   /**
+   * Record manual payment (cash/check/bank transfer)
+   * @param cuid - Client unique identifier
+   * @param data - Manual payment data
+   */
+  async recordManualPayment(
+    cuid: string,
+    data: FormData
+  ): Promise<{
+    success: boolean;
+    data: any;
+  }> {
+    try {
+      const result = await axios.post<{
+        success: boolean;
+        data: any;
+      }>(`${this.baseUrl}/${cuid}/manual_entry`, data, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return result;
+    } catch (error) {
+      console.error("Error recording manual payment:", error);
+      throw error;
+    }
+  }
+
+  /**
    * Cancel a payment
    * @param cuid - Client unique identifier
    * @param pytuid - Payment unique identifier

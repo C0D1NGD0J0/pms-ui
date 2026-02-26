@@ -559,3 +559,177 @@
   background-color: hslaGen($grey-color, 0.4);
   border: 1px solid hslaGen($primary-color, 0.3);
 }
+
+// Two-column form row layout
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 0.5rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+// Date and number input styling improvements
+.form-input[type="date"],
+.form-input[type="number"],
+.form-input[type="time"] {
+  height: 3.5rem;
+  padding: 0.8rem;
+  border-radius: 0.3rem;
+  border: 1px solid rgba(103, 116, 131, 0.3);
+  background-color: $form-input-bg;
+  color: hslaGen($primary-color);
+  font-size: $fs-base;
+
+  &::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+    padding: 0.25rem;
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    opacity: 0.6;
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  &:focus {
+    border-color: hslaGen($primary-color);
+    box-shadow: 0 0 0 2px hslaGen($primary-color, 0.1);
+  }
+
+  &.touched-invalid {
+    border-color: hslaGen($danger-color, 0.7);
+  }
+}
+
+// Custom file upload field styling
+.file-upload-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+}
+
+.file-input-hidden {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  z-index: -1;
+}
+
+.file-upload-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1.5px dashed rgba(103, 116, 131, 0.3);
+  border-radius: 0.4rem;
+  background-color: hslaGen($grey-color, 0.05);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  i {
+    font-size: 1.5rem;
+    color: hslaGen($primary-color, 0.6);
+    transition: color 0.2s ease;
+  }
+
+  span {
+    font-size: $fs-base;
+    color: hslaGen($primary-color, 0.7);
+    transition: color 0.2s ease;
+  }
+
+  &:hover {
+    border-color: hslaGen($primary-color, 0.5);
+    background-color: hslaGen($primary-color, 0.02);
+
+    i {
+      color: hslaGen($primary-color, 0.8);
+    }
+
+    span {
+      color: hslaGen($primary-color, 0.9);
+    }
+  }
+
+  // Active state when file is selected
+  &:has(+ .file-clear-btn) {
+    border-style: solid;
+    border-color: hslaGen($success-color, 0.4);
+    background-color: hslaGen($success-color, 0.05);
+
+    i {
+      color: hslaGen($success-color);
+    }
+
+    span {
+      color: hslaGen($primary-color);
+      font-weight: $fw-normal;
+    }
+  }
+}
+
+.select-search {
+  padding: 1rem;
+  border-bottom: 1px solid rgba(103, 116, 131, 0.2);
+  position: sticky;
+  top: 0;
+  background: $form-input-bg;
+  z-index: 10;
+
+  .form-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: $fs-base;
+    border: 1px solid rgba(103, 116, 131, 0.3);
+    border-radius: 0.3rem;
+    min-height: 45px;
+  }
+}
+
+.file-clear-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: none;
+  border-radius: 0.3rem;
+  background-color: hslaGen($danger-color, 0.1);
+  color: hslaGen($danger-color);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+
+  i {
+    font-size: 1.25rem;
+  }
+
+  &:hover {
+    background-color: hslaGen($danger-color, 0.15);
+    color: hslaGen($danger-color, 1.2);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
