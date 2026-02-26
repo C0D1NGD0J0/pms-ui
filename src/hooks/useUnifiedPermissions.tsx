@@ -308,6 +308,37 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     [currentRole]
   );
 
+  // === TENANT HELPER METHODS ===
+  const canDeactivateTenant = useCallback(
+    () =>
+      currentRole === UserRole.ADMIN || currentRole === UserRole.SUPER_ADMIN,
+    [currentRole]
+  );
+
+  const canViewTenantFinancials = useCallback(() => {
+    if (!currentRole) return false;
+
+    if (hasRoleLevel(currentRole, UserRole.MANAGER)) return true;
+
+    if (currentRole === UserRole.STAFF) {
+      return inDepartment(["property_management", "finance"]);
+    }
+
+    return false;
+  }, [currentRole, inDepartment]);
+
+  const canViewTenantDocuments = useCallback(() => {
+    if (!currentRole) return false;
+
+    if (hasRoleLevel(currentRole, UserRole.MANAGER)) return true;
+
+    if (currentRole === UserRole.STAFF) {
+      return inDepartment(["property_management", "legal"]);
+    }
+
+    return false;
+  }, [currentRole, inDepartment]);
+
   // === FIELD-LEVEL PERMISSION HELPERS ===
   const canEditField = useCallback(
     (
@@ -485,6 +516,10 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     canDeletePayment,
     canExportPayments,
     canRequestPayout,
+
+    canDeactivateTenant,
+    canViewTenantFinancials,
+    canViewTenantDocuments,
 
     canEditField,
     isFieldDisabled,

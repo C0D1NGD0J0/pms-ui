@@ -92,7 +92,19 @@ export const RESOURCE_PERMISSIONS = {
   "payment.delete": UserRole.ADMIN,
   "payment.export": UserRole.ADMIN,
   "payment.payout": UserRole.SUPER_ADMIN,
+
+  // Tenant-specific permissions
+  "tenant.deactivate": UserRole.ADMIN,
+  "tenant.financials.view": UserRole.MANAGER,
+  "tenant.documents.view": UserRole.MANAGER,
 } as const;
+
+// Department lists for restricted access
+export const FINANCIAL_DEPARTMENTS = [
+  "property_management",
+  "finance",
+] as const;
+export const DOCUMENT_DEPARTMENTS = ["property_management", "legal"] as const;
 
 // Route protection mapping
 export const PROTECTED_ROUTES = {

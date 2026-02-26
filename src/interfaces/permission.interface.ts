@@ -258,6 +258,23 @@ export interface IUnifiedPermissions {
   canRequestPayout: () => boolean;
 
   /**
+   * Check if user can deactivate tenants (Admin+ only)
+   */
+  canDeactivateTenant: () => boolean;
+
+  /**
+   * Check if user can view tenant financial data
+   * Manager+ OR Staff in property_management/finance departments
+   */
+  canViewTenantFinancials: () => boolean;
+
+  /**
+   * Check if user can view tenant documents
+   * Manager+ OR Staff in property_management/legal departments
+   */
+  canViewTenantDocuments: () => boolean;
+
+  /**
    * Check if a field should be disabled for the user
    * @param resource - Resource name (e.g., "property", "user")
    * @param fieldName - Field name to check
