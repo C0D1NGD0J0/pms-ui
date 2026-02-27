@@ -1,7 +1,6 @@
 "use client";
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
-import { FormSection } from "@components/FormLayout";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import {
   EditPropertyFormValues,
@@ -27,10 +26,7 @@ interface Props {
 export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
   return (
     <>
-      <FormSection
-        title="Financial Information"
-        description="Enter financial details for the property"
-      >
+      <div className="form-content">
         <div className="form-fields">
           <FormField
             error={{
@@ -136,9 +132,9 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
           </FormField>
           <div style={{ width: "50%" }}></div>
         </div>
-      </FormSection>
+      </div>
 
-      <FormSection title="Fees" description="Set up fees for the property">
+      <div className="form-content">
         <div className="form-fields">
           <FormField
             error={{
@@ -232,7 +228,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
           </FormField>
           <div style={{ width: "50%" }}></div>
         </div>
-      </FormSection>
+      </div>
     </>
   );
 }
