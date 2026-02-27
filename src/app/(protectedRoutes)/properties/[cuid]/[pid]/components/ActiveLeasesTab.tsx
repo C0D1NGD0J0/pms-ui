@@ -1,0 +1,165 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { Button } from "@components/FormElements";
+import { TableColumn, Table } from "@components/Table";
+import { formatCurrency } from "@utils/currencyMapper";
+import { ILease, IUnit } from "@interfaces/unit.interface";
+
+interface ActiveLeasesTabProps {
+  units?: IUnit[];
+  isLoading?: boolean;
+  cuid: string;
+}
+
+export function ActiveLeasesTab({
+  units,
+  isLoading,
+  cuid,
+}: ActiveLeasesTabProps) {
+  const router = useRouter();
+
+  const handleViewLease = (lease: ILease) => {
+    const luid = lease && typeof lease === "object" ? lease.tenantId : null;
+    if (luid) {
+      router.push(`leases/${cuid}/${luid}`);
+    }
+  };
+
+  const getStatusBadgeClass = (status: string) => {
+    switch (status) {
+      case "occupied":
+        return "success";
+      case "available":
+        return "info";
+      case "maintenance":
+        return "warning";
+      default:
+        return "default";
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="user-detail-tab">
+        <div className="detail-empty-state">
+          <i className="bx bx-loader-alt bx-spin"></i>
+          <h3>Loading Units...</h3>
+          <p>Please wait while we fetch the occupied units.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Filter for occupied units only
+  const occupiedUnits =
+    units?.filter((unit) => unit.status === "occupied") || [];
+
+  if (occupiedUnits.length === 0) {
+    return (
+      <div className="user-detail-tab">
+        <div className="detail-empty-state">
+          <i className="bx bx-home"></i>
+          <h3>No Occupied Units</h3>
+          <p>This property currently has no occupied units.</p>
+          <p>
+            Occupied units will appear here once tenants have active leases.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const unitColumns: TableColumn<IUnit>[] = [
+    {
+      title: "Unit",
+      dataIndex: "unitNumber",
+      render: (_, record) => (
+        <div>
+          <div className="table-primary-text">Unit {record.unitNumber}</div>
+          <div className="table-secondary-text">Floor {record.floor || 1}</div>
+        </div>
+      ),
+    },
+    {
+      title: "Lease",
+      dataIndex: "tenant",
+      render: (_, record) => {
+        const lease = record.currentLease;
+        const leaseId =
+          lease && typeof lease === "object" && "luid" in lease
+            ? lease.luid
+            : typeof lease === "string"
+              ? lease
+              : "";
+
+        return (
+          <div>
+            <div className="table-primary-text">{leaseId}</div>
+          </div>
+        );
+      },
+    },
+    {
+      title: "Type",
+      dataIndex: "unitType",
+      render: (_, record) => (
+        <div className="table-secondary-text">
+          {record.unitType?.replace(/_/g, " ") || "N/A"}
+        </div>
+      ),
+    },
+    {
+      title: "Rent",
+      dataIndex: "rent",
+      render: (_, record) => (
+        <div className="table-primary-text" style={{ fontWeight: 600 }}>
+          {record.fees?.rentAmount
+            ? formatCurrency(
+                record.fees.rentAmount,
+                record.fees.currency || "USD"
+              )
+            : "N/A"}
+        </div>
+      ),
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      render: (_, record) => (
+        <span className={`badge ${getStatusBadgeClass(record.status)}`}>
+          {record.status?.toUpperCase()}
+        </span>
+      ),
+    },
+    {
+      title: "Actions",
+      dataIndex: "actions",
+      render: (_, record) => {
+        const lease = record.currentLease;
+        if (!lease || typeof lease === "string") return;
+        return (
+          <div className="table-actions">
+            <Button
+              label="View"
+              className="btn-sm btn-primary"
+              disabled={typeof lease === "string"}
+              onClick={() => handleViewLease(lease)}
+            />
+          </div>
+        );
+      },
+    },
+  ];
+
+  return (
+    <div className="user-detail-tab" style={{ maxHeight: "fit-content" }}>
+      <Table
+        columns={unitColumns}
+        dataSource={occupiedUnits}
+        loading={isLoading}
+        pagination={true}
+        rowKey={"puid"}
+      />
+    </div>
+  );
+}

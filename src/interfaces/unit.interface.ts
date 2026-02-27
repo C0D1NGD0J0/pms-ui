@@ -35,14 +35,31 @@ export interface UnitTypeRule {
 }
 
 export type UnitTypeRules = Record<UnitType, UnitTypeRule>;
+
+export interface ITenant {
+  uid: string;
+  userId: string;
+  personalInfo?: {
+    firstName?: string;
+    lastName?: string;
+  };
+}
+
+export interface ILease {
+  luid: string;
+  tenantId?: ITenant | string;
+}
+
 export interface IUnit {
   id?: string;
+  _id?: string;
   puid: string;
   unitNumber: string;
   unitType: UnitType;
   status: UnitStatus;
   floor: number;
   isActive: boolean;
+  currentLease?: string | ILease | null;
   specifications: {
     totalArea: number;
     rooms?: number;
