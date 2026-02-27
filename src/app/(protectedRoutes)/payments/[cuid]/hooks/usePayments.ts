@@ -1,230 +1,71 @@
 import { useState, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { paymentService } from "@services/payment";
+import { useQueries } from "@tanstack/react-query";
+
+import { useTableFilter } from "@hooks/useTableFilter";
 import {
   PaymentRecordStatus,
-  PaymentRecordType,
-  PaymentRecord,
   PaymentStats,
 } from "@interfaces/payment.interface";
-
-const STATIC_PAYMENTS: PaymentRecord[] = [
-  {
-    pytuid: "PYT001",
-    cuid: "CLIENT001",
-    luid: "LEASE001",
-    tenant: {
-      uid: "T001",
-      fullName: "Marcus Johnson",
-      email: "marcus.j@email.com",
-    },
-    property: {
-      pid: "P001",
-      name: "Sunset Apartments",
-      address: "12 Sunset Blvd, Unit 4A",
-    },
-    paymentType: PaymentRecordType.RENT,
-    baseAmount: 185000,
-    processingFee: 2775,
-    currency: "USD",
-    status: PaymentRecordStatus.PAID,
-    invoiceNumber: "INV-2026-0041",
-    period: { month: 2, year: 2026 },
-    gatewayPaymentId: "in_3PxKz2LkdIwHu7gX0038mN9v",
-    paidAt: "2026-02-01T10:22:00Z",
-    dueDate: "2026-02-01T00:00:00Z",
-    createdAt: "2026-01-25T09:00:00Z",
-    updatedAt: "2026-02-01T10:22:00Z",
-  },
-  {
-    pytuid: "PYT002",
-    cuid: "CLIENT001",
-    luid: "LEASE002",
-    tenant: {
-      uid: "T002",
-      fullName: "Priya Sharma",
-      email: "priya.sharma@email.com",
-    },
-    property: {
-      pid: "P001",
-      name: "Sunset Apartments",
-      address: "12 Sunset Blvd, Unit 7B",
-    },
-    paymentType: PaymentRecordType.RENT,
-    baseAmount: 210000,
-    processingFee: 3150,
-    currency: "USD",
-    status: PaymentRecordStatus.PENDING,
-    invoiceNumber: "INV-2026-0042",
-    period: { month: 2, year: 2026 },
-    dueDate: "2026-02-01T00:00:00Z",
-    createdAt: "2026-01-25T09:00:00Z",
-    updatedAt: "2026-01-25T09:00:00Z",
-  },
-  {
-    pytuid: "PYT003",
-    cuid: "CLIENT001",
-    luid: "LEASE003",
-    tenant: {
-      uid: "T003",
-      fullName: "Daniel Okafor",
-      email: "d.okafor@email.com",
-    },
-    property: {
-      pid: "P002",
-      name: "Riverside Lofts",
-      address: "88 River Lane, Unit 2C",
-    },
-    paymentType: PaymentRecordType.RENT,
-    baseAmount: 155000,
-    processingFee: 2325,
-    currency: "USD",
-    status: PaymentRecordStatus.OVERDUE,
-    invoiceNumber: "INV-2026-0038",
-    period: { month: 1, year: 2026 },
-    dueDate: "2026-01-01T00:00:00Z",
-    notes: "Tenant contacted – payment expected by end of week.",
-    createdAt: "2025-12-26T09:00:00Z",
-    updatedAt: "2026-01-15T14:10:00Z",
-  },
-  {
-    pytuid: "PYT004",
-    cuid: "CLIENT001",
-    luid: "LEASE004",
-    tenant: {
-      uid: "T004",
-      fullName: "Sophie Laurent",
-      email: "sophie.l@email.com",
-    },
-    property: {
-      pid: "P002",
-      name: "Riverside Lofts",
-      address: "88 River Lane, Unit 5A",
-    },
-    paymentType: PaymentRecordType.MAINTENANCE,
-    baseAmount: 45000,
-    processingFee: 675,
-    currency: "USD",
-    status: PaymentRecordStatus.PAID,
-    invoiceNumber: "INV-2026-0039",
-    paidAt: "2026-01-18T15:30:00Z",
-    dueDate: "2026-01-20T00:00:00Z",
-    createdAt: "2026-01-10T09:00:00Z",
-    updatedAt: "2026-01-18T15:30:00Z",
-  },
-  {
-    pytuid: "PYT005",
-    cuid: "CLIENT001",
-    luid: "LEASE003",
-    tenant: {
-      uid: "T003",
-      fullName: "Daniel Okafor",
-      email: "d.okafor@email.com",
-    },
-    property: {
-      pid: "P002",
-      name: "Riverside Lofts",
-      address: "88 River Lane, Unit 2C",
-    },
-    paymentType: PaymentRecordType.LATE_FEE,
-    baseAmount: 7500,
-    processingFee: 0,
-    currency: "USD",
-    status: PaymentRecordStatus.FAILED,
-    invoiceNumber: "INV-2026-0043",
-    dueDate: "2026-01-15T00:00:00Z",
-    createdAt: "2026-01-15T09:00:00Z",
-    updatedAt: "2026-01-15T09:30:00Z",
-  },
-  {
-    pytuid: "PYT006",
-    cuid: "CLIENT001",
-    luid: "LEASE005",
-    tenant: {
-      uid: "T005",
-      fullName: "Aisha Nkemdirim",
-      email: "aisha.n@email.com",
-    },
-    property: {
-      pid: "P003",
-      name: "Harbor View Condos",
-      address: "5 Harbor St, Unit 10D",
-    },
-    paymentType: PaymentRecordType.RENT,
-    baseAmount: 320000,
-    processingFee: 4800,
-    currency: "USD",
-    status: PaymentRecordStatus.PAID,
-    invoiceNumber: "INV-2026-0040",
-    period: { month: 2, year: 2026 },
-    gatewayPaymentId: "in_3PxKz2LkdIwHu7gX0041mN2q",
-    paidAt: "2026-01-31T08:45:00Z",
-    dueDate: "2026-02-01T00:00:00Z",
-    refundedAt: "2026-02-05T12:00:00Z",
-    refundAmount: 32000,
-    createdAt: "2026-01-25T09:00:00Z",
-    updatedAt: "2026-02-05T12:00:00Z",
-  },
-];
-
-const STATIC_STATS: PaymentStats = {
-  expectedRevenue: 937500,
-  collected: 660000,
-  pending: 210000,
-  overdue: 162500,
-  collectionRate: 70,
-  currency: "USD",
-};
+import { paymentService } from "@services/payment";
+import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 
 export const usePayments = (cuid: string) => {
-  const [page, setPage] = useState(1);
   const [limit] = useState(10);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 
-  const {
-    data: paymentsData,
-    isLoading: isLoadingPayments,
-    refetch,
-  } = useQuery({
-    queryKey: [
-      `/payments/${cuid}`,
-      cuid,
-      page,
-      limit,
-      searchTerm,
-      statusFilter,
+  const filters = useMemo(() => {
+    const f: any = { page, limit };
+    // Don't send searchTerm to backend - we'll filter client-side
+    if (statusFilter && statusFilter !== "all") f.status = statusFilter;
+    return f;
+  }, [page, limit, statusFilter]);
+
+  const [paymentsQuery, statsQuery] = useQueries({
+    queries: [
+      {
+        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, filters),
+        queryFn: async () => await paymentService.listPayments(cuid, filters),
+        enabled: !!cuid,
+        throwOnError: false,
+        meta: {
+          onError: (err: unknown) =>
+            console.error("[payments] list query failed:", err),
+        },
+      },
+      {
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+        queryFn: async () => await paymentService.getPaymentStats(cuid),
+        enabled: !!cuid,
+        throwOnError: false,
+        meta: {
+          onError: (err: unknown) =>
+            console.error("[payments] stats query failed:", err),
+        },
+      },
     ],
-    queryFn: async () => {
-      const filters: any = { page, limit };
-      if (searchTerm) filters.searchTerm = searchTerm;
-      if (statusFilter && statusFilter !== "all") filters.status = statusFilter;
-      return await paymentService.listPayments(cuid, filters);
-    },
-    enabled: !!cuid,
-    throwOnError: false,
-    meta: { onError: (err: unknown) => console.error("[payments] list query failed:", err) },
   });
 
-  const { data: statsData, isLoading: isLoadingStats } = useQuery({
-    queryKey: [`/payments/${cuid}/stats`, cuid],
-    queryFn: async () => await paymentService.getPaymentStats(cuid),
-    enabled: !!cuid,
-    throwOnError: false,
-    meta: { onError: (err: unknown) => console.error("[payments] stats query failed:", err) },
-  });
+  const paymentsData = paymentsQuery.data;
+  const statsData = statsQuery.data;
+  const isLoadingPayments = paymentsQuery.isLoading;
+  const isLoadingStats = statsQuery.isLoading;
+  const refetch = paymentsQuery.refetch;
 
-  const payments = useMemo(
-    () =>
-      paymentsData?.data?.payments?.length
-        ? paymentsData.data.payments
-        : STATIC_PAYMENTS,
+  const allPayments = useMemo(
+    () => paymentsData?.data?.items || [],
     [paymentsData]
   );
 
+  // Use reusable table filter hook for client-side search
+  const { filteredData: payments, searchTerm, handleSearchChange, hasActiveFilter } = useTableFilter({
+    data: allPayments,
+    searchFields: ['tenant.fullName', 'property', 'pytuid'],
+  });
+
   const stats: PaymentStats | null = useMemo(
-    () => statsData?.data || STATIC_STATS,
+    () => statsData?.data || null,
     [statsData]
   );
 
@@ -233,14 +74,21 @@ export const usePayments = (cuid: string) => {
     [paymentsData]
   );
 
+  // When filtering client-side, use filtered count instead of backend total
+  const displayCount = useMemo(
+    () => hasActiveFilter ? payments.length : totalCount,
+    [hasActiveFilter, payments.length, totalCount]
+  );
+
   const pagination = useMemo(
     () => ({
       current: page,
       pageSize: limit,
-      total: totalCount,
-      onChange: (newPage: number) => setPage(newPage),
+      total: displayCount,
+      // Disable pagination when client-side filter is active
+      onChange: hasActiveFilter ? undefined : (newPage: number) => setPage(newPage),
     }),
-    [page, limit, totalCount]
+    [page, limit, displayCount, hasActiveFilter]
   );
 
   const filterOptions = useMemo(
@@ -254,11 +102,6 @@ export const usePayments = (cuid: string) => {
     ],
     []
   );
-
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value);
-    setPage(1);
-  };
 
   const handleFilterChange = (value: string) => {
     setStatusFilter(value);

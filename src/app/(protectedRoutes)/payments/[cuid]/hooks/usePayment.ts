@@ -1,63 +1,36 @@
-import { paymentService } from "@services/payment";
-import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
-import { PaymentRecordStatus, PaymentRecordType, PaymentRecord } from "@interfaces/payment.interface";
 
-const STATIC_PAYMENT: PaymentRecord = {
-  pytuid: "PYT001",
-  cuid: "CLIENT001",
-  luid: "LEASE001",
-  tenant: { uid: "T001", fullName: "Marcus Johnson", email: "marcus.j@email.com" },
-  property: { pid: "P001", name: "Sunset Apartments", address: "12 Sunset Blvd, Unit 4A" },
-  leaseInfo: {
-    leaseUid: "LEASE001",
-    leaseNumber: "LSE-2025-0014",
-    status: "active",
-    unitNumber: "4A",
-    propertyName: "Sunset Apartments",
-    propertyType: "residential",
-    bedrooms: 2,
-    bathrooms: 1,
-    address: "12 Sunset Blvd, Los Angeles, CA 90028",
-    startDate: "2025-03-01T00:00:00Z",
-    endDate: "2026-02-28T00:00:00Z",
-  },
-  paymentType: PaymentRecordType.RENT,
-  baseAmount: 185000,
-  processingFee: 2775,
-  currency: "USD",
-  status: PaymentRecordStatus.PAID,
-  invoiceNumber: "INV-2026-0041",
-  period: { month: 2, year: 2026 },
-  gatewayPaymentId: "in_3PxKz2LkdIwHu7gX0038mN9v",
-  paidAt: "2026-02-01T10:22:00Z",
-  dueDate: "2026-02-01T00:00:00Z",
-  notes: "February rent payment – processed automatically via Stripe.",
-  createdAt: "2026-01-25T09:00:00Z",
-  updatedAt: "2026-02-01T10:22:00Z",
-};
+import { PaymentRecord } from "@interfaces/payment.interface";
+import { useNotification } from "@hooks/useNotification";
+import { paymentService } from "@services/payment";
+import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 
 export const usePayment = (cuid: string, pytuid: string) => {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["payment", cuid, pytuid],
+  const { data, isLoading, error } = useQuery({
+    queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
     queryFn: async () => {
       const result = await paymentService.getPaymentByUid(cuid, pytuid);
       return result.data as PaymentRecord;
     },
     enabled: !!cuid && !!pytuid,
     throwOnError: false,
-    meta: { onError: (err: unknown) => console.error("[payments] detail query failed:", err) },
+    meta: {
+      onError: (err: unknown) => {
+        console.error("[payments] detail query failed:", err);
+        openNotification("error", "Failed to Load Payment", "Could not load payment details. Please try again.");
+      }
+    },
   });
 
   const cancelMutation = useMutation({
     mutationFn: () => paymentService.cancelPayment(cuid, pytuid),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["payment", cuid, pytuid] });
-      queryClient.invalidateQueries({ queryKey: ["payments", cuid] });
-      queryClient.invalidateQueries({ queryKey: ["payment-stats", cuid] });
+      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid) });
+      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) });
+      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) });
       openNotification("success", "Payment Cancelled", "The payment has been cancelled successfully.");
     },
     onError: (error: any) => {
@@ -70,8 +43,9 @@ export const usePayment = (cuid: string, pytuid: string) => {
   });
 
   return {
-    payment: data ?? STATIC_PAYMENT,
+    payment: data ?? null,
     isLoading,
+    error,
     cancelPayment: cancelMutation.mutateAsync,
     isCancelling: cancelMutation.isPending,
   };

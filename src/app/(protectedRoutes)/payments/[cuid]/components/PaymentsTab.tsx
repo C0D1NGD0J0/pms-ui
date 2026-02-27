@@ -34,10 +34,6 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
     handleSortDirectionChange,
   } = usePayments(cuid);
 
-  console.log("PaymentsTab - payments:", payments);
-  console.log("PaymentsTab - pagination:", pagination);
-  console.log("PaymentsTab - isLoadingPayments:", isLoadingPayments);
-
   const collectionStats = React.useMemo(() => {
     if (!stats) return [];
     const totalExpected = stats.expectedRevenue || 1;
