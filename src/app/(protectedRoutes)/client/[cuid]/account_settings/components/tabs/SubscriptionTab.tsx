@@ -514,29 +514,27 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                   </div>
                 )}
 
-                <Button
-                  label={
-                    subscription?.status === "pending_payment"
-                      ? "Initialize Payment"
-                      : selectedPlan === currentPlanName
-                        ? "Update Billing"
+                {(selectedPlan !== currentPlanName || subscription?.status === "pending_payment") && (
+                  <Button
+                    label={
+                      subscription?.status === "pending_payment"
+                        ? "Initialize Payment"
                         : `Switch to ${currentPlanDetails.name}`
-                  }
-                  className="btn-primary btn-full"
-                  loading={isInitializingPayment}
-                  icon={
-                    <Icon
-                      name={
-                        subscription?.status === "pending_payment"
-                          ? "bx-wallet"
-                          : selectedPlan === currentPlanName
-                            ? "bx-credit-card"
+                    }
+                    className="btn-primary btn-full"
+                    loading={isInitializingPayment}
+                    icon={
+                      <Icon
+                        name={
+                          subscription?.status === "pending_payment"
+                            ? "bx-wallet"
                             : "bx-transfer-alt"
-                      }
-                    />
-                  }
-                  onClick={handlePaymentInit}
-                />
+                        }
+                      />
+                    }
+                    onClick={handlePaymentInit}
+                  />
+                )}
               </div>
             </ExpandableCard>
           </div>

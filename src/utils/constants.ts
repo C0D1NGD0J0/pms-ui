@@ -655,6 +655,22 @@ export const SUBSCRIPTION_QUERY_KEYS = {
   getSubscriptionUsage: (cuid: string) => ["/subscriptionUsage", cuid],
 };
 
+export const PAYMENT_QUERY_KEYS = {
+  getPayments: (cuid: string, filters?: Record<string, any>) => [
+    `/payments/${cuid}`,
+    filters,
+  ],
+  getPaymentStats: (cuid: string) => [`/payments/${cuid}/stats`],
+  getPaymentByPytuid: (cuid: string, pytuid: string) => [
+    `/payments/${cuid}/${pytuid}`,
+  ],
+  getActiveLeases: (cuid: string) => [`/leases/${cuid}/active`],
+  getActiveTenants: (cuid: string, pagination?: PaginationQuery) => [
+    `/users/${cuid}/active-tenants`,
+    pagination,
+  ],
+};
+
 export const COMMON_SORT_OPTIONS: FilterOption[] = [
   { label: "All", value: "" },
   { label: "Name", value: "fullName" },
