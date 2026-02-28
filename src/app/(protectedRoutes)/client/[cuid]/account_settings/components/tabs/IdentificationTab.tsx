@@ -1,13 +1,13 @@
 "use client";
 
-import React, { ChangeEvent, useState } from "react";
-import { UseFormReturnType } from "@mantine/form";
-import { IClient } from "@interfaces/client.interface";
-import { FormSection } from "@components/FormLayout/formSection";
-import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
-import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { useNotification } from "@hooks/useNotification";
 import { clientService } from "@services/client";
+import { UseFormReturnType } from "@mantine/form";
+import React, { ChangeEvent, useState } from "react";
+import { IClient } from "@interfaces/client.interface";
+import { useNotification } from "@hooks/useNotification";
+import { FormSection } from "@components/FormLayout/formSection";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
 import {
   FileInput,
   FormField,

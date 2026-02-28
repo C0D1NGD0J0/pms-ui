@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Banner } from "@components/Banner";
-import { Badge } from "@components/Badge/Badge";
 import { useAuth } from "@store/auth.store";
+import { Badge } from "@components/Badge/Badge";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
 interface AccountVerificationBannerProps {
@@ -58,7 +58,7 @@ export function AccountVerificationBanner({
               variant="warning"
               text={`${daysRemaining} day${daysRemaining !== 1 ? "s" : ""} remaining`}
             />{" "}
-            to verify your account. After that, you won't be able to create new
+            to verify your account. After that, you won&apos;t be able to create new
             properties, leases, or invite users.
           </>
         ) : (

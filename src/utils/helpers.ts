@@ -279,3 +279,16 @@ export const buildNestedQuery = (params: NestedQueryParams): string => {
 
   return queryString.toString();
 };
+
+/**
+ * Strips HTML tags and returns plain text
+ * @param html - HTML string from rich text editor
+ * @returns Plain text without HTML tags
+ */
+export const stripHTML = (html: string): string => {
+  if (!html) return "";
+
+  const tmp = document.createElement("DIV");
+  tmp.innerHTML = html;
+  return tmp.textContent || tmp.innerText || "";
+};

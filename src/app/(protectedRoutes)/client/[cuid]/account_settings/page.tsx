@@ -2,13 +2,13 @@
 
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import React, { useEffect, useState, use } from "react";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { Button, Modal } from "@src/components/FormElements";
 import { PageHeader } from "@components/PageElements/Header";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
-import { useSearchParams } from "next/navigation";
 import {
   useSSENotificationActions,
   useSSENotifications,
