@@ -185,11 +185,22 @@ class PropertyService {
 
   async getClientProperty(
     cuid: string,
-    propertyPid: string
+    propertyPid: string,
+    include?: string[]
   ): Promise<ClientPropertyResponse> {
     try {
+      const queryParams = new URLSearchParams();
+      if (include && include.length > 0) {
+        queryParams.append("include", include.join(","));
+      }
+
+      let url = `${this.baseUrl}/${cuid}/client_property/${propertyPid}`;
+      if (queryParams.toString()) {
+        url += `?${queryParams.toString()}`;
+      }
+
       const result = await axios.get<IServerResponse<ClientPropertyResponse>>(
-        `${this.baseUrl}/${cuid}/client_property/${propertyPid}?q`,
+        url,
         this.axiosConfig
       );
       return result.data;

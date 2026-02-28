@@ -4,14 +4,16 @@ import { propertyService } from "@services/property";
 import { PROPERTY_QUERY_KEYS } from "@utils/constants";
 import { ClientPropertyResponse } from "@interfaces/property.interface";
 
-export function usePropertyData(pid: string) {
+export function usePropertyData(pid: string, include?: string[]) {
   const { client } = useAuth();
 
   const query = useQuery<ClientPropertyResponse>({
     enabled: !!pid && !!client?.cuid,
+    // Keep queryKey stable to prevent flicker, let staleTime handle freshness
     queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(client?.cuid || "", pid),
-    queryFn: () => propertyService.getClientProperty(client!.cuid, pid),
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    queryFn: () => propertyService.getClientProperty(client!.cuid, pid, include),
+    staleTime: 0, // Always fetch fresh data when include params change
+    gcTime: 5 * 60 * 1000, // Keep data cached for 5 minutes
   });
 
   const hasPendingChanges = (): boolean => {
