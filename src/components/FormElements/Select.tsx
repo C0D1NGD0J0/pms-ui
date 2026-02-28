@@ -149,7 +149,7 @@ const SelectComponent = forwardRef<
             setIsOpen(true);
             setFocusedIndex(0);
           } else if (focusedIndex >= 0) {
-            const selectedOption = flatOptions[focusedIndex];
+            const selectedOption = filteredOptions[focusedIndex];
             if (selectedOption && !selectedOption.disabled) {
               handleValueChange(selectedOption.value);
               setIsOpen(false);
@@ -165,7 +165,7 @@ const SelectComponent = forwardRef<
             setIsOpen(true);
             setFocusedIndex(0);
           } else {
-            const nextIndex = Math.min(focusedIndex + 1, flatOptions.length - 1);
+            const nextIndex = Math.min(focusedIndex + 1, filteredOptions.length - 1);
             setFocusedIndex(nextIndex);
           }
           break;
@@ -193,7 +193,7 @@ const SelectComponent = forwardRef<
         default:
           if (e.key.length === 1 && isOpen) {
             const typedChar = e.key.toLowerCase();
-            const matchingIndex = flatOptions.findIndex(
+            const matchingIndex = filteredOptions.findIndex(
               (option, index) =>
                 index > focusedIndex &&
                 option.label.toLowerCase().startsWith(typedChar) &&
@@ -207,7 +207,7 @@ const SelectComponent = forwardRef<
           break;
       }
     },
-    [isOpen, focusedIndex, flatOptions, handleValueChange, disabled]
+    [isOpen, focusedIndex, filteredOptions, handleValueChange, disabled]
   );
 
   // Handle option click

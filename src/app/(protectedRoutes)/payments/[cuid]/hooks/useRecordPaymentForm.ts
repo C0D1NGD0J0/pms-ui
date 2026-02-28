@@ -121,8 +121,8 @@ export const useRecordPaymentForm = (cuid: string) => {
     mutationFn: (formData: FormData) =>
       paymentService.recordManualPayment(cuid, formData),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/payments", cuid] });
-      queryClient.invalidateQueries({ queryKey: ["/payments/${cuid}/stats", cuid] });
+      queryClient.invalidateQueries({ queryKey: [`/payments/${cuid}`] });
+      queryClient.invalidateQueries({ queryKey: [`/payments/${cuid}/stats`] });
       openNotification(
         "success",
         "Payment Recorded",

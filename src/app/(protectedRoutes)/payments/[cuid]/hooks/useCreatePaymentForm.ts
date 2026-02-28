@@ -128,8 +128,8 @@ export const useCreatePaymentForm = (cuid: string) => {
   const { mutate: createPayment, isPending: isCreating } = useMutation({
     mutationFn: (data: any) => paymentService.createRentPayment(cuid, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["payments", cuid] });
-      queryClient.invalidateQueries({ queryKey: ["payment-stats", cuid] });
+      queryClient.invalidateQueries({ queryKey: [`/payments/${cuid}`] });
+      queryClient.invalidateQueries({ queryKey: [`/payments/${cuid}/stats`] });
       openNotification(
         "success",
         "Payment Request Created",
@@ -153,13 +153,13 @@ export const useCreatePaymentForm = (cuid: string) => {
     };
 
     if (type === "lease") {
-      payload.leaseId = id;
+      payload.luid = id;
       const lease = leases.find((l) => l.luid === id);
       if (lease?.tenant?.uid) {
-        payload.tenantId = lease.tenant.uid;
+        payload.tenant = lease.tenant.uid;
       }
     } else if (type === "tenant") {
-      payload.tenantId = id;
+      payload.tenant = id;
     }
 
     if (values.month) payload.month = parseInt(values.month);

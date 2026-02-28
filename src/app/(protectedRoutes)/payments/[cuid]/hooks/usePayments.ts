@@ -53,7 +53,7 @@ export const usePayments = (cuid: string) => {
   const refetch = paymentsQuery.refetch;
 
   const allPayments = useMemo(
-    () => (paymentsData?.data as any)?.payments || [],
+    () => (paymentsData as any)?.payments || [],
     [paymentsData]
   );
 
@@ -64,12 +64,12 @@ export const usePayments = (cuid: string) => {
   });
 
   const stats: PaymentStats | null = useMemo(
-    () => statsData?.data || null,
+    () => (statsData as any) || null,
     [statsData]
   );
 
   const totalCount = useMemo(
-    () => paymentsData?.data?.pagination?.total || 0,
+    () => (paymentsData as any)?.pagination?.total || 0,
     [paymentsData]
   );
 
