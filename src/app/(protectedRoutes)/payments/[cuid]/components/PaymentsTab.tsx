@@ -86,9 +86,9 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
         <PanelsWrapper>
           <Panel variant="alt-2">
             <PaymentTableView
-              payments={payments}
+              payments={payments as any}
               isLoading={isLoadingPayments}
-              pagination={pagination}
+              pagination={pagination as any}
               filterOptions={filterOptions}
               searchOpts={{
                 value: searchTerm,

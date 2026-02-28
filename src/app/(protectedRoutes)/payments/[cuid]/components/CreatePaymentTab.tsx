@@ -325,7 +325,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
           <p className="info-text">
             <strong>What happens next:</strong> A payment request will be created and
             emailed to the tenant. They can pay online using their preferred payment method.
-            You'll be notified once the payment is received.
+            You&apos;ll be notified once the payment is received.
           </p>
         </div>
 

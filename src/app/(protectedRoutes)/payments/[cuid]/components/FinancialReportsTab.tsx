@@ -34,7 +34,6 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
     for (let i = 5; i >= 0; i--) {
       const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-      const monthName = date.toLocaleDateString('en-US', { month: 'short' });
       monthMap[key] = { income: 0, expenses: 0 };
     }
 

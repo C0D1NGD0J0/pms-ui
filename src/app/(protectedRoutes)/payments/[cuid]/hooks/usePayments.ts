@@ -1,13 +1,12 @@
 import { useState, useMemo } from "react";
 import { useQueries } from "@tanstack/react-query";
-
+import { paymentService } from "@services/payment";
+import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useTableFilter } from "@hooks/useTableFilter";
 import {
   PaymentRecordStatus,
   PaymentStats,
 } from "@interfaces/payment.interface";
-import { paymentService } from "@services/payment";
-import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 
 export const usePayments = (cuid: string) => {
   const [limit] = useState(10);
@@ -54,7 +53,7 @@ export const usePayments = (cuid: string) => {
   const refetch = paymentsQuery.refetch;
 
   const allPayments = useMemo(
-    () => paymentsData?.data?.items || [],
+    () => (paymentsData?.data as any)?.payments || [],
     [paymentsData]
   );
 

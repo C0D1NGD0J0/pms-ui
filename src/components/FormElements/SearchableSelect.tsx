@@ -33,7 +33,6 @@ interface SearchableSelectProps {
 
 export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   id,
-  name,
   value,
   onChange,
   placeholder = "Select an option",
