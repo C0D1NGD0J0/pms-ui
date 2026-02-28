@@ -1,10 +1,9 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { CreatePaymentTab } from "@app/(protectedRoutes)/payments/[cuid]/components/CreatePaymentTab";
-import { paymentService } from "@services/payment";
 import { leaseService } from "@services/lease";
-import { userService } from "@services/users";
+import { paymentService } from "@services/payment";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import { fireEvent, waitFor, render, screen } from "@testing-library/react";
+import { CreatePaymentTab } from "@app/(protectedRoutes)/payments/[cuid]/components/CreatePaymentTab";
 
 jest.mock("@services/payment");
 jest.mock("@services/lease");
@@ -17,7 +16,6 @@ jest.mock("@hooks/useNotification", () => ({
 
 const mockPaymentService = paymentService as jest.Mocked<typeof paymentService>;
 const mockLeaseService = leaseService as jest.Mocked<typeof leaseService>;
-const mockUserService = userService as jest.Mocked<typeof userService>;
 
 const mockLeases = [
   {

@@ -1,9 +1,9 @@
 import React from "react";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { SelectLeaseOrTenant } from "@components/FormElements/SelectLeaseOrTenant";
-import { leaseService } from "@services/lease";
 import { userService } from "@services/users";
+import { leaseService } from "@services/lease";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import { fireEvent, waitFor, render, screen } from "@testing-library/react";
+import { SelectLeaseOrTenant } from "@components/FormElements/SelectLeaseOrTenant";
 
 // Mock services
 jest.mock("@services/lease");
