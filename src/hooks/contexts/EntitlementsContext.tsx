@@ -23,12 +23,22 @@ interface UsageInfo {
   isNearLimit: boolean;
 }
 
+interface VerificationInfo {
+  isVerified: boolean;
+  requiresVerification: boolean;
+  gracePeriodExpired: boolean;
+  daysRemaining: number | null;
+  accountCreatedAt: Date;
+}
+
 interface EntitlementsContextValue {
   entitlements: Record<string, boolean>;
   limits: { properties: number; units: number; seats: number };
   usage: { properties: number; units: number; seats: number };
   status: string;
   isLoading: boolean;
+  verification: VerificationInfo | null;
+  isAccountLocked: boolean;
 
   // Helpers
   hasFeature: (feature: string) => boolean;
@@ -84,6 +94,8 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     const limits = usageData?.limits || DEFAULT_LIMITS;
     const usage = usageData?.usage || DEFAULT_USAGE;
     const status = user?.subscription?.plan?.status || "inactive";
+    const verification = usageData?.verification || null;
+    const isAccountLocked = verification?.gracePeriodExpired && !verification?.isVerified || false;
 
     // Helper: Check if user has a specific feature
     const hasFeature = (feature: string): boolean => {
@@ -94,6 +106,11 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     const canCreate = (
       resource: "property" | "unit" | "user"
     ): boolean => {
+      // Block creation if account verification grace period has expired
+      if (isAccountLocked) {
+        return false;
+      }
+
       if (status === "inactive" || status === "expired") {
         return false;
       }
@@ -171,6 +188,8 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
       usage,
       status,
       isLoading,
+      verification,
+      isAccountLocked,
       hasFeature,
       canCreate,
       isLimitReached,

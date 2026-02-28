@@ -45,7 +45,7 @@ export const NAVIGATION_PERMISSIONS = {
   wallet: UserRole.TENANT, // Tenants and above
   viewings: UserRole.TENANT, // Tenants and above
   service_requests: UserRole.VENDOR, // Vendors and above
-  payments: UserRole.MANAGER,
+  payments: UserRole.STAFF,
 } as const;
 
 export const RESOURCE_PERMISSIONS = {
