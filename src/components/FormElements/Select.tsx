@@ -11,10 +11,15 @@ import React, {
   useRef,
 } from "react";
 
-interface SelectOption {
+export interface SelectOption {
   value: string;
   label: string;
   disabled?: boolean;
+}
+
+export interface SelectOptionGroup {
+  label: string;
+  options: SelectOption[];
 }
 
 interface SelectProps {
@@ -30,6 +35,9 @@ interface SelectProps {
   disabled?: boolean;
   ariaLabel?: string;
   ariaDescribedBy?: string;
+  grouped?: boolean;
+  groupedOptions?: SelectOptionGroup[];
+  searchable?: boolean;
 }
 
 // Interface for the new modern select functionality
@@ -54,20 +62,40 @@ const SelectComponent = forwardRef<
     disabled = false,
     ariaLabel,
     ariaDescribedBy,
+    grouped = false,
+    groupedOptions = [],
+    searchable = false,
   } = props;
 
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [isTouched, setIsTouched] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
 
+  // Flatten grouped options for easier access
+  const flatOptions = useMemo(() => {
+    if (grouped && groupedOptions.length > 0) {
+      return groupedOptions.flatMap(group => group.options);
+    }
+    return options;
+  }, [grouped, groupedOptions, options]);
+
+  // Filter options if searchable
+  const filteredOptions = useMemo(() => {
+    if (!searchable || !searchTerm) return flatOptions;
+    return flatOptions.filter(option =>
+      option.label.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [searchable, searchTerm, flatOptions]);
+
   // Find selected option - memoized to prevent recalculation on every render
   const selectedOption = useMemo(
-    () => options?.find((option) => option.value === value),
-    [options, value]
+    () => flatOptions?.find((option) => option.value === value),
+    [flatOptions, value]
   );
   const selectedLabel = selectedOption?.label || placeholder;
   const handleValueChange = useCallback(
@@ -121,7 +149,7 @@ const SelectComponent = forwardRef<
             setIsOpen(true);
             setFocusedIndex(0);
           } else if (focusedIndex >= 0) {
-            const selectedOption = options[focusedIndex];
+            const selectedOption = flatOptions[focusedIndex];
             if (selectedOption && !selectedOption.disabled) {
               handleValueChange(selectedOption.value);
               setIsOpen(false);
@@ -137,7 +165,7 @@ const SelectComponent = forwardRef<
             setIsOpen(true);
             setFocusedIndex(0);
           } else {
-            const nextIndex = Math.min(focusedIndex + 1, options.length - 1);
+            const nextIndex = Math.min(focusedIndex + 1, flatOptions.length - 1);
             setFocusedIndex(nextIndex);
           }
           break;
@@ -165,7 +193,7 @@ const SelectComponent = forwardRef<
         default:
           if (e.key.length === 1 && isOpen) {
             const typedChar = e.key.toLowerCase();
-            const matchingIndex = options.findIndex(
+            const matchingIndex = flatOptions.findIndex(
               (option, index) =>
                 index > focusedIndex &&
                 option.label.toLowerCase().startsWith(typedChar) &&
@@ -179,7 +207,7 @@ const SelectComponent = forwardRef<
           break;
       }
     },
-    [isOpen, focusedIndex, options, handleValueChange, disabled]
+    [isOpen, focusedIndex, flatOptions, handleValueChange, disabled]
   );
 
   // Handle option click
@@ -278,26 +306,86 @@ const SelectComponent = forwardRef<
           aria-labelledby={`${id}-label`}
           tabIndex={-1}
         >
-          {options?.map((option, index) => (
-            <li
-              key={`$${option.value}_${index}`}
-              ref={(el) => {
-                optionRefs.current[index] = el;
-              }}
-              className={`select-option ${
-                index === focusedIndex ? "focused" : ""
-              } ${option.value === value ? "selected" : ""} ${
-                option.disabled ? "disabled" : ""
-              }`}
-              role="option"
-              aria-selected={option.value === value}
-              aria-disabled={option.disabled}
-              onClick={() => handleOptionClick(option)}
-              onMouseEnter={() => !option.disabled && setFocusedIndex(index)}
-            >
-              {option.label}
+          {searchable && (
+            <li className="select-search">
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Search leases or tenants..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+                autoFocus
+              />
             </li>
-          ))}
+          )}
+          {grouped && groupedOptions.length > 0 ? (
+            // Render grouped options with headers
+            (() => {
+              let flatIndex = 0;
+              return groupedOptions.map((group, groupIndex) => {
+                const filteredGroupOptions = group.options.filter(opt =>
+                  filteredOptions.some(fOpt => fOpt.value === opt.value)
+                );
+                if (filteredGroupOptions.length === 0) return null;
+                return (
+                  <React.Fragment key={`group-${groupIndex}`}>
+                    <li className="select-option-group-label" role="presentation">
+                      {group.label}
+                    </li>
+                    {filteredGroupOptions.map((option) => {
+                      const currentIndex = flatIndex++;
+                      return (
+                        <li
+                          key={`${option.value}_${currentIndex}`}
+                          ref={(el) => {
+                            optionRefs.current[currentIndex] = el;
+                          }}
+                          className={`select-option ${
+                            currentIndex === focusedIndex ? "focused" : ""
+                          } ${option.value === value ? "selected" : ""} ${
+                            option.disabled ? "disabled" : ""
+                          }`}
+                          role="option"
+                          aria-selected={option.value === value}
+                          aria-disabled={option.disabled}
+                          onClick={() => handleOptionClick(option)}
+                          onMouseEnter={() =>
+                            !option.disabled && setFocusedIndex(currentIndex)
+                          }
+                        >
+                          {option.label}
+                        </li>
+                      );
+                    })}
+                  </React.Fragment>
+                );
+              });
+            })()
+          ) : (
+            // Render regular options
+            filteredOptions?.map((option, index) => (
+              <li
+                key={`$${option.value}_${index}`}
+                ref={(el) => {
+                  optionRefs.current[index] = el;
+                }}
+                className={`select-option ${
+                  index === focusedIndex ? "focused" : ""
+                } ${option.value === value ? "selected" : ""} ${
+                  option.disabled ? "disabled" : ""
+                }`}
+                role="option"
+                aria-selected={option.value === value}
+                aria-disabled={option.disabled}
+                onClick={() => handleOptionClick(option)}
+                onMouseEnter={() => !option.disabled && setFocusedIndex(index)}
+              >
+                {option.label}
+              </li>
+            ))
+          )}
         </ul>
       )}
 

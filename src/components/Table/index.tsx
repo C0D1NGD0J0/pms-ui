@@ -26,7 +26,7 @@ export interface TableProps<T> {
   loading?: boolean;
   rowKey?: string;
   className?: string;
-  emptyText?: string;
+  emptyText?: string | ReactNode;
   antTableProps?: AntTableProps<T>;
   withHeader?: boolean;
   pagination?: boolean | Partial<TablePaginationConfig>;

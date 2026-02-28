@@ -12,6 +12,7 @@ export * from "@components/FormElements/FormLabel";
 export * from "@components/FormElements/FormRadio";
 export * from "@components/FormElements/Modal";
 export * from "@components/FormElements/Select";
+export * from "@components/FormElements/SearchableSelect";
 export * from "@components/FormElements/TextArea";
 export * from "@components/FormElements/Toggle";
 export * from "@components/FormElements/ToggleListItem";
