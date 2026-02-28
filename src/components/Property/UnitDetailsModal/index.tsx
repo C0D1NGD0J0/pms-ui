@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { useAuth } from "@store/index";
 import { IUnit } from "@interfaces/unit.interface";
-import { Modal, ModalHeader, ModalContent } from "@components/FormElements/Modal";
+import { ModalContent, ModalHeader, Modal } from "@components/FormElements/Modal";
 
 interface UnitDetailsModalProps {
   unit: IUnit | null;
@@ -54,9 +54,9 @@ export function UnitDetailsModal({ unit, visible, onClose }: UnitDetailsModalPro
     },
     {
       label: "Bedrooms",
-      value: unit.specifications?.bedrooms || "N/A",
+      value: unit.specifications?.rooms || "N/A",
       icon: "bx-bed",
-      show: unit.specifications?.bedrooms,
+      show: unit.specifications?.rooms,
     },
     {
       label: "Bathrooms",
@@ -66,9 +66,9 @@ export function UnitDetailsModal({ unit, visible, onClose }: UnitDetailsModalPro
     },
     {
       label: "Square Feet",
-      value: `${unit.specifications?.squareFeet || unit.specifications?.totalArea || "N/A"} sq ft`,
+      value: `${unit.specifications?.totalArea || "N/A"} sq ft`,
       icon: "bx-area",
-      show: unit.specifications?.squareFeet || unit.specifications?.totalArea,
+      show: unit.specifications?.totalArea,
     },
   ];
 

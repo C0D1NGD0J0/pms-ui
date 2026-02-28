@@ -152,10 +152,14 @@ export function UnitDetailModal({
             </h4>
             <div style={{ marginBottom: "1rem" }}>
               <div className="table-secondary-text">Lease ID</div>
-              <div className="table-primary-text">{unit.currentLease}</div>
+              <div className="table-primary-text">
+                {typeof unit.currentLease === "string"
+                  ? unit.currentLease
+                  : unit.currentLease.luid}
+              </div>
             </div>
             <Link
-              href={`/leases/${cuid}/${unit.currentLease}`}
+              href={`/leases/${cuid}/${typeof unit.currentLease === "string" ? unit.currentLease : unit.currentLease.luid}`}
               className="btn btn-primary btn-sm"
             >
               <i className="bx bx-file"></i>

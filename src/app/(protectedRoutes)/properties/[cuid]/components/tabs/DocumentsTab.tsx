@@ -16,8 +16,6 @@ interface Props {
 
 export function DocumentsTab({
   propertyForm: form,
-  permission,
-  documentTypeOptions,
 }: Props) {
   const handleFilesChange = (files: any) => {
     // Handle both images and documents

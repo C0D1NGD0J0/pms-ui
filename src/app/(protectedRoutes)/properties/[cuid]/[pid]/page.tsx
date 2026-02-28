@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import React, { useState, use } from "react";
 import { Loading } from "@components/Loading";
 import { formatCurrency } from "@utils/index";
 import { IUnit } from "@interfaces/unit.interface";
@@ -7,12 +9,9 @@ import { TabItem } from "@components/Tab/interface";
 import { propertyTypeRules } from "@utils/constants";
 import { Button } from "@src/components/FormElements";
 import { PageHeader } from "@components/PageElements";
-import { useEntitlements } from "@src/hooks/contexts";
-import React, { useEffect, useState, use } from "react";
 import { ImageGallery } from "@components/ImageGallery";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
-import { useSearchParams, useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import {
   PanelsWrapper,
@@ -22,18 +21,18 @@ import {
 } from "@components/Panel";
 import {
   PropertyChangesModal,
+  UnitDetailsModal,
   PropertyManager,
   PropertyMetrics,
   PropertySidebar,
   UnitsList,
-  UnitDetailsModal,
 } from "@components/Property";
 
 import { useGetPropertyUnits, usePropertyData } from "../hooks";
 import {
-  ActiveLeasesTab,
   MaintenanceLogTab,
   PaymentHistoryTab,
+  ActiveLeasesTab,
   ActiveLeaseTab,
   DocumentsTab,
 } from "./components";
@@ -63,7 +62,6 @@ function PropertyShow({ params }: PropertyShowProps) {
   const [isUnitModalOpen, setIsUnitModalOpen] = useState(false);
   const { cuid, pid } = use(params);
   const router = useRouter();
-  const searchParams = useSearchParams();
   const includeParams = React.useMemo(
     () => getIncludeParamsForTab(activeTab),
     [activeTab]

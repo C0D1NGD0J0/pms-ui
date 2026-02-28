@@ -15,10 +15,6 @@ export function PaymentHistoryTab({
     // Record new payment logic
   };
 
-  const handleDownloadReceipt = (paymentId: string) => {
-    // Download receipt logic
-  };
-
   if (isLoading) {
     return <Loading description="Loading payment history..." />;
   }
@@ -62,7 +58,6 @@ export function PaymentHistoryTab({
       viewType="landlord"
       data={formattedPayments}
       onRecordPayment={handleRecordPayment}
-      onDownloadReceipt={handleDownloadReceipt}
     />
   );
 }
