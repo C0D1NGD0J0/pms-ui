@@ -25,7 +25,8 @@ const formatRent = (fees: IUnit["fees"]) => {
     style: "currency",
     currency: fees.currency,
   });
-  return `${formatter.format(fees.rentAmount)}/month`;
+  // Convert cents to dollars by dividing by 100
+  return `${formatter.format(fees.rentAmount / 100)}/month`;
 };
 
 const getTenantText = (status: UnitStatus, unitNumber: string) => {
@@ -101,7 +102,7 @@ export function UnitsList({
           }}
         >
           <h4>Property Units</h4>
-          <span>{`${unitsStats?.currentUnits} | ${unitsStats?.maxAllowedUnits}`}</span>
+          <span>{`${unitsStats?.unitStats?.occupied || 0} / ${unitsStats?.maxAllowedUnits || 0}`}</span>
         </div>
         {searchable && (
           <div className="units-search">
