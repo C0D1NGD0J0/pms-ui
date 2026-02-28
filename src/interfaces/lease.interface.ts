@@ -106,6 +106,7 @@ export interface LeaseDocument {
 
 export interface InternalNote {
   note: string;
+  html?: string;
   author: string;
   authorId: string;
   timestamp: string;
@@ -174,7 +175,7 @@ export const defaultLeaseFormValues: LeaseFormValues = {
     daysBeforeExpiryToAutoSendSignature: 0,
     requireApproval: false,
   },
-  internalNotes: "",
+  internalNotes: [],
   leaseDocument: [],
 };
 

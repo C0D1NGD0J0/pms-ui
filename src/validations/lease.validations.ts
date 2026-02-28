@@ -242,7 +242,8 @@ const tenantInfoSchema = z.object({
 });
 
 const internalNoteSchema = z.object({
-  note: z.string(),
+  note: z.string().min(1, "Note text cannot be empty"),
+  html: z.string().min(1, "Note HTML cannot be empty"),
   author: z.string(),
   authorId: z.string(),
   timestamp: z.string(),

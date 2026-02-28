@@ -28,6 +28,7 @@ import {
   RenewalOptionsTab,
   LeaseTermsTab,
   TenantInfoTab,
+  LeaseNotesTab,
   SignatureTab,
   CoTenantsTab,
   DocumentsTab,
@@ -630,6 +631,17 @@ export function useLeaseFormManagement({
         isCompleted: isTabCompleted("documents"),
         content: (
           <DocumentsTab leaseForm={leaseForm} handleOnChange={handleOnChange} />
+        ),
+      },
+      {
+        id: "notes",
+        label: "Internal Notes",
+        subtitle: "Add internal notes (optional)",
+        icon: <Icon name="bx-note" />,
+        hasError: false,
+        isCompleted: true,
+        content: (
+          <LeaseNotesTab leaseForm={leaseForm} />
         ),
       },
     ],
