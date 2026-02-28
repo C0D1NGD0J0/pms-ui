@@ -113,10 +113,10 @@ export interface IPropertyAddress {
 export interface IPropertyNote {
   _id?: string;
   text: string;
+  html: string;
   author: {
     uid: string;
     name: string;
-    email: string;
   };
   createdAt: string;
   updatedAt?: string;

@@ -1,4 +1,6 @@
 "use client";
+import { useAuth } from "@store/index";
+import { stripHTML } from "@utils/helpers";
 import React, { useState, use } from "react";
 import { Loading } from "@components/Loading";
 import { PageHeader } from "@components/PageElements";
@@ -32,6 +34,7 @@ function EditProperty({ params }: EditPropertyProps) {
   const router = useRouter();
   const { pid } = use(params);
   const searchParams = useSearchParams();
+  const { user } = useAuth();
 
   const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
 
@@ -39,7 +42,6 @@ function EditProperty({ params }: EditPropertyProps) {
     activeTab,
     formConfig,
     saveAddress,
-    setActiveTab,
     hasTabErrors,
     isTabVisible,
     propertyForm,
@@ -210,9 +212,37 @@ function EditProperty({ params }: EditPropertyProps) {
           isCompleted: false,
           content: (
             <NotesTab
-              notes={propertyData?.notes || []}
-              onAddNote={(noteText) => {
-                // Implement API call to add note
+              notes={propertyForm.values.notes || []}
+              onAddNote={(noteHtml) => {
+                const currentUser = {
+                  uid: user?.uid || "unknown",
+                  name: user?.displayName || user?.email || "Unknown User",
+                };
+                const newNote = {
+                  text: stripHTML(noteHtml),
+                  html: noteHtml,
+                  author: currentUser,
+                  createdAt: new Date().toISOString(),
+                };
+                const updatedNotes = [...(propertyForm.values.notes || []), newNote];
+                propertyForm.setFieldValue("notes", updatedNotes);
+              }}
+              onEditNote={(index, noteHtml) => {
+                const notes = [...(propertyForm.values.notes || [])];
+                if (notes[index]) {
+                  notes[index] = {
+                    ...notes[index],
+                    text: stripHTML(noteHtml),
+                    html: noteHtml,
+                    updatedAt: new Date().toISOString(),
+                  };
+                  propertyForm.setFieldValue("notes", notes);
+                }
+              }}
+              onDeleteNote={(index) => {
+                const notes = [...(propertyForm.values.notes || [])];
+                notes.splice(index, 1);
+                propertyForm.setFieldValue("notes", notes);
               }}
             />
           ),
@@ -246,7 +276,7 @@ function EditProperty({ params }: EditPropertyProps) {
       propertyData?.unitInfo?.canAddUnit,
       isTabVisible,
       canEdit,
-      propertyData?.notes,
+      propertyData?.property?.notes,
     ]
   );
 

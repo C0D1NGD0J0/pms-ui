@@ -120,6 +120,23 @@ export const propertySchema = z
       .default([]),
 
     images: z.array(z.any()).default([]),
+
+    notes: z
+      .array(
+        z.object({
+          _id: z.string().optional(),
+          text: z.string().min(1, "Note text cannot be empty"),
+          html: z.string().min(1, "Note HTML cannot be empty"),
+          author: z.object({
+            uid: z.string(),
+            name: z.string(),
+          }),
+          createdAt: z.string(),
+          updatedAt: z.string().optional(),
+        })
+      )
+      .optional()
+      .default([]),
   })
   .superRefine((data, ctx) => {
     const propertyType = data.propertyType || "house";
