@@ -14,6 +14,7 @@ export * from "@components/FormElements/Modal";
 export * from "@components/FormElements/Select";
 export * from "@components/FormElements/SearchableSelect";
 export * from "@components/FormElements/TextArea";
+export * from "@components/FormElements/RichTextArea";
 export * from "@components/FormElements/Toggle";
 export * from "@components/FormElements/ToggleListItem";
 export * from "@components/FormElements/FileInput";
