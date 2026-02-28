@@ -75,12 +75,13 @@
 // Form label
 .form-label {
   display: block;
-  font-size: $fs-sm;
+  font-size: $fs-xsm;
   position: relative;
   pointer-events: none;
-  font-weight: $fw-normal;
+  font-weight: $fw-bold;
   transition: $transition;
-  color: hslaGen($primary-color);
+  text-transform: uppercase;
+  color: hslaGen($label-color);
 
   &.no-label {
     display: none;

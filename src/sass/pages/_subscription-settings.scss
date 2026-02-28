@@ -226,15 +226,6 @@
   gap: $space-md;
 }
 
-.form-label {
-  font-size: $fs-xsm;
-  font-weight: $fw-extra-bold;
-  color: hslaGen($grey-color);
-  text-transform: uppercase;
-  letter-spacing: $base-letter-spacing;
-  margin: 0;
-}
-
 .annual-billing-cta {
   display: flex;
   flex-direction: column;

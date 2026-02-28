@@ -165,8 +165,9 @@
 
 // Property Sidebar
 .property-sidebar {
-  background: hslaGen($white-color);
   border-left: 1px solid hslaGen($light-grey-color, 0.6);
+  background: hslaGen($white-color);
+  height: max-content;
   overflow-y: auto;
   padding: 0;
 
