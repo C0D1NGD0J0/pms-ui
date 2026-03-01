@@ -76,14 +76,14 @@
 
 .chart-bar {
   flex: 1;
-  background: var(--primary, hsl(194, 66%, 24%));
+  background: hslaGen($primary-color);
   margin: 0 5px;
   position: relative;
   border-radius: 4px 4px 0 0;
   min-height: 30px;
 
   &.active {
-    background: var(--primary-dark, hsl(204, 88%, 17%));
+    background: hslaGen($blue-ink-color);
   }
 
   span {
@@ -115,19 +115,19 @@
     border-radius: 2px;
 
     &.primary {
-      background: var(--primary, hsl(194, 66%, 24%));
+      background: hslaGen($primary-color);
     }
 
     &.secondary {
-      background: var(--secondary, hsl(39, 73%, 49%));
+      background: hslaGen($secondary-color);
     }
 
     &.warning {
-      background: var(--warning, hsl(37, 100%, 67%));
+      background: hslaGen($warning-color);
     }
 
     &.danger {
-      background: var(--danger, hsl(0, 100%, 50%));
+      background: hslaGen($danger-color);
     }
   }
 }
@@ -224,11 +224,11 @@
 
     .bar {
       height: 100%;
-      background: var(--primary, hsl(194, 66%, 24%));
+      background: hslaGen($primary-color);
       border-radius: 4px;
 
       &.secondary {
-        background: var(--secondary, hsl(39, 73%, 49%));
+        background: hslaGen($secondary-color);
       }
     }
 

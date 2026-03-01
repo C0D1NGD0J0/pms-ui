@@ -362,7 +362,7 @@
     align-items: center;
     padding: 1.5rem 1rem 2rem 1rem;
     justify-content: space-between;
-    background: var(--white-color);
+    background: hslaGen($white-color);
 
     .logo {
       display: flex;
@@ -371,7 +371,7 @@
       justify-content: center;
 
       h2 {
-        font-size: var(--font-size-sm);
+        font-size: $fs-sm;
         word-break: normal;
       }
 

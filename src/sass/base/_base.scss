@@ -26,8 +26,8 @@ BASE STYLES
   *::before,
   *::after {
     scroll-behavior: smooth !important;
-    animation-duration: 0.01m !important;
-    transition-duration: 0.1m !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.1ms !important;
     animation-iteration-count: 1 !important;
   }
 }
