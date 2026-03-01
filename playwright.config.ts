@@ -2,31 +2,30 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   workers: 1,
-  reporter: "html",
+  reporter: [["html", { outputFolder: "./e2e/report" }]],
   testDir: "./e2e",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
+  outputDir: "./e2e/results",
   retries: process.env.CI ? 2 : 0,
-
   use: {
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     baseURL: "http://localhost:3000",
-    storageState: "e2e/.auth/session.json",
   },
 
   projects: [
     {
       name: "setup",
       testMatch: /global-setup\.ts/,
-      use: {
-        storageState: undefined,
-      },
     },
     {
       name: "chromium",
       dependencies: ["setup"],
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        storageState: "e2e/.auth/session.json",
+      },
     },
   ],
 
