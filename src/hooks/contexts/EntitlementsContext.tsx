@@ -23,13 +23,22 @@ interface UsageInfo {
   isNearLimit: boolean;
 }
 
+interface VerificationInfo {
+  isVerified: boolean;
+  requiresVerification: boolean;
+  gracePeriodExpired: boolean;
+  daysRemaining: number | null;
+  accountCreatedAt: Date;
+}
+
 interface EntitlementsContextValue {
-  // Data
   entitlements: Record<string, boolean>;
   limits: { properties: number; units: number; seats: number };
   usage: { properties: number; units: number; seats: number };
   status: string;
   isLoading: boolean;
+  verification: VerificationInfo | null;
+  isAccountLocked: boolean;
 
   // Helpers
   hasFeature: (feature: string) => boolean;
@@ -85,6 +94,8 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     const limits = usageData?.limits || DEFAULT_LIMITS;
     const usage = usageData?.usage || DEFAULT_USAGE;
     const status = user?.subscription?.plan?.status || "inactive";
+    const verification = usageData?.verification || null;
+    const isAccountLocked = verification?.gracePeriodExpired && !verification?.isVerified || false;
 
     // Helper: Check if user has a specific feature
     const hasFeature = (feature: string): boolean => {
@@ -92,13 +103,18 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     };
 
     // Helper: Check if user can create a new resource
-    const canCreate = (resource: "property" | "unit" | "user"): boolean => {
-      // Block if account is inactive or expired
+    const canCreate = (
+      resource: "property" | "unit" | "user"
+    ): boolean => {
+      // Block creation if account verification grace period has expired
+      if (isAccountLocked) {
+        return false;
+      }
+
       if (status === "inactive" || status === "expired") {
         return false;
       }
 
-      // Map resource to data keys
       const resourceMap: Record<
         "property" | "unit" | "user",
         "properties" | "units" | "seats"
@@ -172,6 +188,8 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
       usage,
       status,
       isLoading,
+      verification,
+      isAccountLocked,
       hasFeature,
       canCreate,
       isLimitReached,
@@ -255,13 +273,15 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
                   fontSize: "0.9rem",
                 }}
               >
-                Have questions? Our team is here to help you choose the right plan.
+                Have questions? Our team is here to help you choose the right
+                plan.
               </p>
             </>
           ) : (
             <>
               <p style={{ marginBottom: "2rem", lineHeight: "1.6" }}>
-                Your organization has reached the limit for this resource. Please contact your account administrator to upgrade the plan.
+                Your organization has reached the limit for this resource.
+                Please contact your account administrator to upgrade the plan.
               </p>
 
               <div
@@ -286,7 +306,8 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
                   color: "var(--text-muted)",
                 }}
               >
-                Contact your super admin or account owner to discuss upgrading your plan.
+                Contact your super admin or account owner to discuss upgrading
+                your plan.
               </p>
             </>
           )}

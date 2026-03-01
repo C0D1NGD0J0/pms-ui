@@ -99,9 +99,9 @@ export const useMenuItems = () => {
             !!currentUser?.client.cuid,
         },
         {
-          path: `/wallet/${currentUser?.client.cuid}`,
-          icon: "bx bx-wallet",
-          label: "Wallet",
+          path: `/payments/${currentUser?.client.cuid}`,
+          icon: "bx bx-dollar-circle",
+          label: "Payments",
           visible: () => permissions.canAccess("wallet"),
         },
         {

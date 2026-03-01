@@ -58,4 +58,8 @@ export interface ICurrentUser {
     chargesEnabled: boolean; // Has PM completed KYC verification?
     needsOnboarding: boolean; // Needs to complete Stripe KYC?
   };
+  employeeInfo?: {
+    department?: "accounting" | "maintenance" | "operations" | "management" | "other";
+    jobTitle?: string;
+  };
 }

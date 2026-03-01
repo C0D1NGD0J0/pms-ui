@@ -29,11 +29,12 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
     }
   };
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = (amountInCents: number) => {
+    // Convert cents to dollars before formatting
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
-    }).format(amount || 0);
+    }).format((amountInCents || 0) / 100);
   };
 
   // Access payment history from nested tenantInfo

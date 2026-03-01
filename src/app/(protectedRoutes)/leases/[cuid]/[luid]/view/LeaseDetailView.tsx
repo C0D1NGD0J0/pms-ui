@@ -254,16 +254,16 @@ export function LeaseDetailView({
             luid={lease.leaseNumber}
             status={lease.status}
             propertyName={responseData.property.name}
-            propertyAddress={lease.property.address.fullAddress}
+            propertyAddress={lease.property?.address?.fullAddress || responseData.property?.address?.fullAddress || "N/A"}
             actions={leaseActions}
           />
         )
       )}
 
-      {lease && (
+      {lease && lease.duration?.startDate && lease.fees && (
         <LeaseOverviewCards
           startDate={lease.duration.startDate.toLocaleString()}
-          endDate={lease.duration.endDate.toLocaleString()}
+          endDate={lease.duration.endDate?.toLocaleString() || "N/A"}
           monthlyRent={lease.fees.monthlyRent}
           securityDeposit={lease.fees.securityDeposit}
           currency={lease.fees.currency}
@@ -319,16 +319,20 @@ export function LeaseDetailView({
             onClose={() => setShowTerminateModal(false)}
             onConfirm={handleTerminateLease}
             leaseStartDate={
-              typeof lease.duration.startDate === "string"
-                ? lease.duration.startDate
-                : lease.duration.startDate.toISOString().split("T")[0]
+              lease.duration?.startDate
+                ? typeof lease.duration.startDate === "string"
+                  ? lease.duration.startDate
+                  : lease.duration.startDate.toISOString().split("T")[0]
+                : ""
             }
             leaseEndDate={
-              typeof lease.duration.endDate === "string"
-                ? lease.duration.endDate
-                : lease.duration.endDate.toISOString().split("T")[0]
+              lease.duration?.endDate
+                ? typeof lease.duration.endDate === "string"
+                  ? lease.duration.endDate
+                  : lease.duration.endDate.toISOString().split("T")[0]
+                : ""
             }
-            securityDeposit={lease.fees.securityDeposit}
+            securityDeposit={lease.fees?.securityDeposit || 0}
             isLoading={isTerminateLoading}
           />
 

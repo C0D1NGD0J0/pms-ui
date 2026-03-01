@@ -2,6 +2,7 @@
 
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import React, { useEffect, useState, use } from "react";
 import { withClientAccess } from "@hooks/permissionHOCs";
@@ -20,12 +21,21 @@ import { useGetClientDetails, useClientForm } from "./hook/index";
 function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
   const queryClient = useQueryClient();
   const permissions = useUnifiedPermissions();
+  const searchParams = useSearchParams();
   const { cuid } = use(params);
   const { subscriptionInfo } = useSSENotifications();
   const { closePaymentModal } = useSSENotificationActions();
 
-  // Lifted state for active tab
-  const [activeTab, setActiveTab] = useState("profile");
+  // Read activeTab from URL query params, default to "profile"
+  const queryTab = searchParams.get("activeTab");
+  const [activeTab, setActiveTab] = useState(queryTab || "profile");
+
+  // Update activeTab when URL changes
+  useEffect(() => {
+    if (queryTab) {
+      setActiveTab(queryTab);
+    }
+  }, [queryTab]);
 
   const { showPaymentModal, paymentStatus, paymentMessage } = subscriptionInfo;
 

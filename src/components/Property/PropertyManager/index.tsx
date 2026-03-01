@@ -26,6 +26,9 @@ export function PropertyManager({
   onMessage,
   onCall,
 }: PropertyManagerProps) {
+  const hasStats = manager.stats && manager.stats.length > 0;
+  const hasActions = onMessage || onCall;
+
   return (
     <div className="sidebar-section">
       <h4>Property Manager</h4>
@@ -43,28 +46,36 @@ export function PropertyManager({
             </p>
           </div>
         </div>
-        <div className="manager-stats">
-          {manager.stats.map((stat, index) => (
-            <div key={index} className="stat-item">
-              <span className="stat-value">{stat.value}</span>
-              <span className="stat-label">{stat.label}</span>
-            </div>
-          ))}
-        </div>
-        <div className="manager-actions">
-          <Button
-            className="btn btn-sm btn-outline"
-            label="Message"
-            icon={<i className="bx bx-message"></i>}
-            onClick={onMessage}
-          />
-          <Button
-            className="btn btn-sm btn-outline"
-            label="Call"
-            icon={<i className="bx bx-phone"></i>}
-            onClick={onCall}
-          />
-        </div>
+        {hasStats && (
+          <div className="manager-stats">
+            {manager.stats.map((stat, index) => (
+              <div key={index} className="stat-item">
+                <span className="stat-value">{stat.value}</span>
+                <span className="stat-label">{stat.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {hasActions && (
+          <div className="manager-actions">
+            {onMessage && (
+              <Button
+                className="btn btn-sm btn-outline"
+                label="Message"
+                icon={<i className="bx bx-message"></i>}
+                onClick={onMessage}
+              />
+            )}
+            {onCall && (
+              <Button
+                className="btn btn-sm btn-outline"
+                label="Call"
+                icon={<i className="bx bx-phone"></i>}
+                onClick={onCall}
+              />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

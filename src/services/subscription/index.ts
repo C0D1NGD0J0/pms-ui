@@ -148,6 +148,13 @@ class SubscriptionService {
             additionalSeatPriceCents: number;
             availableForPurchase: number;
           };
+          verification?: {
+            isVerified: boolean;
+            requiresVerification: boolean;
+            gracePeriodExpired: boolean;
+            daysRemaining: number | null;
+            accountCreatedAt: Date;
+          };
         };
       }>(`${this.baseUrl}/${cuid}/plan-usage`, this.axiosConfig);
       return result.data;

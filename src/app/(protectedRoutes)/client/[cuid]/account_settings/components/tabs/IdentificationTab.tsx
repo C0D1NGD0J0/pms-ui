@@ -1,9 +1,12 @@
 "use client";
 
-import React, { ChangeEvent } from "react";
+import { clientService } from "@services/client";
 import { UseFormReturnType } from "@mantine/form";
+import React, { ChangeEvent, useState } from "react";
 import { IClient } from "@interfaces/client.interface";
+import { useNotification } from "@hooks/useNotification";
 import { FormSection } from "@components/FormLayout/formSection";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
 import {
   FileInput,
@@ -12,6 +15,7 @@ import {
   FormLabel,
   Checkbox,
   Select,
+  Button,
 } from "@components/FormElements";
 
 interface IdentificationTabProps {
@@ -25,6 +29,9 @@ export const IdentificationTab: React.FC<IdentificationTabProps> = ({
 }) => {
   const form = clientForm;
   const isEditMode = !!clientForm;
+  const permissions = useUnifiedPermissions();
+  const { message } = useNotification();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const formatDateForInput = (date: string | Date | null) => {
     if (!date) return "";
@@ -47,6 +54,34 @@ export const IdentificationTab: React.FC<IdentificationTabProps> = ({
         ...form.values.identification,
         [field]: value,
       });
+    }
+  };
+
+  const canSubmitForVerification = () => {
+    return (
+      permissions.isSuperAdmin &&
+      !clientInfo.isVerified &&
+      currentIdentification?.idType &&
+      currentIdentification?.idNumber &&
+      currentIdentification?.expiryDate &&
+      currentIdentification?.authority &&
+      currentIdentification?.issuingState &&
+      currentIdentification?.dataProcessingConsent === true
+    );
+  };
+
+  const handleSubmitVerification = async () => {
+    setIsSubmitting(true);
+    try {
+      await clientService.verifyAccount(clientInfo.cuid);
+      message.success("Account verified successfully!");
+      // Refresh the page to update verification status
+      window.location.reload();
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || "Failed to verify account. Please check your information and try again.";
+      message.error(errorMessage);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -205,6 +240,41 @@ export const IdentificationTab: React.FC<IdentificationTabProps> = ({
             />
           </FormField>
         </div>
+
+        {/* Verification Section */}
+        {permissions.isSuperAdmin && !clientInfo.isVerified && (
+          <div className="form-fields" style={{ marginTop: "2rem", paddingTop: "2rem", borderTop: "1px solid var(--border-color)" }}>
+            <div style={{ marginBottom: "1rem" }}>
+              <h4 style={{ marginBottom: "0.5rem" }}>Account Verification</h4>
+              <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                Once all required identification information is filled, submit your account for verification.
+                All fields above must be completed before submitting.
+              </p>
+            </div>
+            <Button
+              label={isSubmitting ? "Submitting..." : "Submit for Verification"}
+              onClick={handleSubmitVerification}
+              disabled={!canSubmitForVerification() || isSubmitting}
+              className="btn-primary"
+              icon={<i className={isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check-circle"}></i>}
+            />
+          </div>
+        )}
+
+        {/* Verified Badge */}
+        {clientInfo.isVerified && (
+          <div className="form-fields" style={{ marginTop: "2rem", paddingTop: "2rem", borderTop: "1px solid var(--border-color)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", padding: "1rem", backgroundColor: "var(--success-bg, #d4edda)", borderRadius: "8px", border: "1px solid var(--success-color, #28a745)" }}>
+              <i className="bx bx-check-circle" style={{ fontSize: "1.5rem", color: "var(--success-color, #28a745)" }}></i>
+              <div>
+                <strong style={{ color: "var(--success-color, #155724)" }}>Account Verified</strong>
+                <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--success-text, #155724)" }}>
+                  Your account has been successfully verified.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </FormSection>
     </div>
   );

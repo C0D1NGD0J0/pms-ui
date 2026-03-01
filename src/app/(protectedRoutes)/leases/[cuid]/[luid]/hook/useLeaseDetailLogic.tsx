@@ -55,8 +55,6 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     useState(false);
   const searchParams = useSearchParams();
 
-  // Redirect draft_renewal leases to renewal page
-  // Using router.replace to avoid adding to history (better UX for back button)
   useEffect(() => {
     if (lease && lease.status === LeaseStatusEnum.DRAFT_RENEWAL) {
       router.replace(`/leases/${cuid}/${luid}/renew`);

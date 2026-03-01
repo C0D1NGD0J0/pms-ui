@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Loading } from "@components/Loading";
 import { extractChanges } from "@utils/helpers";
 import { Button } from "@components/FormElements";
-import { FormSection } from "@components/FormLayout";
 import { Modal } from "@components/FormElements/Modal";
 import { PropertyFormValues } from "@interfaces/property.interface";
 import { UnitsFormValues, UnitFormValues } from "@interfaces/unit.interface";
@@ -300,7 +299,7 @@ export function UnitsTab({ property }: Props) {
       </div>
 
       <div className="unit-editor">
-        <FormSection title="Basic Details" collapsable defaultCollapsed>
+        <div className="form-content">
           <UnitBasicInfo
             unit={currentUnit}
             errors={unitForm.errors}
@@ -312,9 +311,9 @@ export function UnitsTab({ property }: Props) {
             unitStatusOptions={formConfig?.unitStatus || []}
             propertyManagers={propertyManagers}
           />
-        </FormSection>
+        </div>
 
-        <FormSection title="Financial Information" collapsable defaultCollapsed>
+        <div className="form-content">
           <UnitFinancialInfo
             unit={currentUnit}
             errors={unitForm.errors}
@@ -322,9 +321,9 @@ export function UnitsTab({ property }: Props) {
             onFieldChange={handleOnChange}
             currencyOptions={formConfig?.currencies || []}
           />
-        </FormSection>
+        </div>
 
-        <FormSection title="Utilities" collapsable defaultCollapsed>
+        <div className="form-content">
           <UnitUtilities
             unit={currentUnit}
             errors={unitForm.errors}
@@ -333,7 +332,7 @@ export function UnitsTab({ property }: Props) {
             amenitiesOptions={formConfig?.unitAmenities || []}
             utilitiesOptions={formConfig?.unitUtilities || []}
           />
-        </FormSection>
+        </div>
       </div>
 
       <div className="flex-row flex-grow">

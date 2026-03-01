@@ -36,7 +36,7 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({
     {
       label: "Signed Date",
       value:
-        leaseData.signatures.length && leaseData.signatures[0].signedAt
+        leaseData.signatures?.length && leaseData.signatures[0].signedAt
           ? formatDate(leaseData.signatures[0].signedAt, {
               displayFormat: "shortMonth",
             })

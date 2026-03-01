@@ -40,13 +40,13 @@ export function DocumentsTab({
 }: {
   propertyDocuments: IPropertyDocument["documents"];
 }) {
-  console.log("Property in DocumentsTab:", propertyDocuments);
-  const handleDownload = (documentId: string) => {
-    console.log("Download document:", documentId);
-  };
 
   const handleUpload = () => {
-    console.log("Upload new document");
+    // Upload new document logic
+  };
+
+  const handleDownload = () => {
+    // TODO: Implement document download
   };
 
   return (

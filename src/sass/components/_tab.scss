@@ -72,7 +72,11 @@
   background: hsl(0, 0%, 100%);
   border-radius: 0.5rem 0.5rem 0 0;
   box-shadow: 0 0.2rem 0.3rem hsla(0, 0%, 0%, 0.05);
-
+  @include custom-scrollbar(
+    1px,
+    hslaGen($grey-color, 0.1),
+    hslaGen($white-color, 0.8)
+  );
   .settings-tab {
     flex: 1;
     padding: 1.4rem;

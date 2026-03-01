@@ -228,6 +228,53 @@ export interface IUnifiedPermissions {
   ) => boolean;
 
   /**
+   * Check if user can view payment records
+   */
+  canViewPayments: (context?: PermissionContext) => boolean;
+
+  /**
+   * Check if user can create payment records (Manager+)
+   */
+  canCreatePayment: (context?: PermissionContext) => boolean;
+
+  /**
+   * Check if user can update payment records (Manager+)
+   */
+  canUpdatePayment: (context?: PermissionContext) => boolean;
+
+  /**
+   * Check if user can delete payment records (Admin+)
+   */
+  canDeletePayment: (context?: PermissionContext) => boolean;
+
+  /**
+   * Check if user can export payment data (Admin+)
+   */
+  canExportPayments: (context?: PermissionContext) => boolean;
+
+  /**
+   * Check if user can request a payout (Super Admin only)
+   */
+  canRequestPayout: () => boolean;
+
+  /**
+   * Check if user can deactivate tenants (Admin+ only)
+   */
+  canDeactivateTenant: () => boolean;
+
+  /**
+   * Check if user can view tenant financial data
+   * Manager+ OR Staff in property_management/finance departments
+   */
+  canViewTenantFinancials: () => boolean;
+
+  /**
+   * Check if user can view tenant documents
+   * Manager+ OR Staff in property_management/legal departments
+   */
+  canViewTenantDocuments: () => boolean;
+
+  /**
    * Check if a field should be disabled for the user
    * @param resource - Resource name (e.g., "property", "user")
    * @param fieldName - Field name to check

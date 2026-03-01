@@ -18,11 +18,12 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
     }
   };
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = (amountInCents: number) => {
+    // Convert cents to dollars before formatting
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
-    }).format(amount || 0);
+    }).format((amountInCents || 0) / 100);
   };
 
   // Extract active leases from nested tenantInfo
@@ -75,20 +76,32 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
       ),
     },
     {
-      label: "Lease ID",
-      value: activeLease?.leaseId || "N/A",
+      label: "Lease Number",
+      value: activeLease?.leaseNumber || activeLease?.luid || "N/A",
     },
     {
-      label: "Confirmed",
-      value: activeLease?.confirmed ? "Yes" : "No",
+      label: "Property Address",
+      value: activeLease?.propertyAddress || "N/A",
+    },
+    ...(activeLease?.unitNumber
+      ? [
+          {
+            label: "Unit Number",
+            value: activeLease.unitNumber,
+          },
+        ]
+      : []),
+    {
+      label: "Monthly Rent",
+      value: formatCurrency(activeLease?.monthlyRent || 0),
     },
     {
-      label: "Confirmed Date",
-      value: formatDate(activeLease?.confirmedDate),
+      label: "Lease Start",
+      value: formatDate(activeLease?.startDate),
     },
     {
-      label: "Days in Current Lease",
-      value: `${tenant.tenantMetrics?.daysCurrentLease || 0} days`,
+      label: "Lease End",
+      value: formatDate(activeLease?.endDate),
     },
   ];
 
@@ -139,9 +152,12 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
               {tenant.tenantInfo.leaseHistory.map(
                 (lease: any, index: number) => (
                   <div key={index} className="metric-card">
-                    <span className="metric-value">{lease.propertyName}</span>
+                    <span className="metric-value">
+                      {lease.leaseNumber || lease.luid || "Lease"}
+                    </span>
                     <span className="metric-label">
-                      Unit {lease.unitNumber} • {lease.status}
+                      {formatCurrency(lease.monthlyRent || 0)}/month
+                      {lease.unitNumber ? ` • Unit ${lease.unitNumber}` : ""}
                     </span>
                     <span
                       style={{
@@ -152,6 +168,12 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
                     >
                       {formatDate(lease.leaseStart)} -{" "}
                       {formatDate(lease.leaseEnd)}
+                      <span
+                        className={`badge ${lease.status === "active" ? "success" : "default"}`}
+                        style={{ marginLeft: "0.5rem" }}
+                      >
+                        {lease.status}
+                      </span>
                     </span>
                   </div>
                 )
@@ -159,13 +181,6 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
             </div>
           </>
         )}
-
-      <div className="detail-info-box">
-        <i className="bx bx-info-circle"></i>
-        <strong>Note:</strong> Full lease details including property
-        information, unit details, lease dates, rent amount, and lease documents
-        will be available once the lease management system is implemented.
-      </div>
     </div>
   );
 };

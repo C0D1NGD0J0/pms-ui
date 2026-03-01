@@ -110,6 +110,18 @@ export interface IPropertyAddress {
   coordinates?: number[];
 }
 
+export interface IPropertyNote {
+  _id?: string;
+  text: string;
+  html: string;
+  author: {
+    uid: string;
+    name: string;
+  };
+  createdAt: string;
+  updatedAt?: string;
+}
+
 // Base property document interface (data only, no methods)
 export interface IPropertyDocument {
   fees: IPropertyFees;
@@ -140,6 +152,7 @@ export interface IPropertyDocument {
   deletedAt: string | null;
   pid: string;
   documents: any[];
+  notes?: IPropertyNote[];
   __v: number;
   pendingChangesPreview?: any;
   pendingChanges?: IPendingChanges | null;
@@ -154,11 +167,28 @@ export interface IPropertyDocument {
     lastAssessmentDate: string;
   };
   unitInfo?: IUnitInfo;
+  manager?: IPropertyManager | null;
+}
+
+export interface IPropertyManager {
+  fullName: string;
+  email: string;
+  phoneNumber?: string;
+}
+
+export interface IPropertyMetrics {
+  monthlyRent: number;
+  annualRevenue: number;
+  occupancyRate: number;
+  monthlyNetIncome: number;
 }
 
 export type ClientPropertyResponse = {
   property: IPropertyDocument;
   unitInfo: IUnitInfo;
+  metrics?: IPropertyMetrics;
+  paymentHistory?: any[];
+  maintenanceHistory?: any[];
 };
 
 export type PropertyFormValues = Omit<
@@ -246,6 +276,7 @@ interface IUnitInfo {
   unitStats: IUnitStats;
   currentUnits: number;
   canAddUnit: boolean;
+  totalUnits: number;
   maxAllowedUnits: number;
 }
 interface IUnitStats {

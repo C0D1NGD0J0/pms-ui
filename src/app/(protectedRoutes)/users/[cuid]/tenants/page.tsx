@@ -138,6 +138,9 @@ function TenantsPage({ params }: TenantsPageProps) {
   };
 
   const handleDeactivateTenant = (tenant: FilteredUserTableData) => {
+    if (!permission.canDeactivateTenant()) {
+      return;
+    }
     setSelectedTenant({
       uid: tenant.uid,
       name: tenant.fullName || tenant.displayName || tenant.email,

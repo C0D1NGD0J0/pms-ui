@@ -1,7 +1,6 @@
 "use client";
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
-import { FormSection } from "@components/FormLayout";
 import { FormField, Checkbox } from "@components/FormElements";
 import { PropertyFormValues } from "@interfaces/property.interface";
 
@@ -19,10 +18,7 @@ interface Props {
 export function AmenitiesTab({ propertyForm: form, handleOnChange }: Props) {
   return (
     <>
-      <FormSection
-        title="Interior Amenities"
-        description="Select interior amenities available in the property"
-      >
+      <div className="form-content">
         <div className="form-fields checkbox-fields">
           <FormField>
             <Checkbox
@@ -88,12 +84,9 @@ export function AmenitiesTab({ propertyForm: form, handleOnChange }: Props) {
             />
           </FormField>
         </div>
-      </FormSection>
+      </div>
 
-      <FormSection
-        title="Exterior Amenities"
-        description="Select exterior amenities available with the property"
-      >
+      <div className="form-content">
         <div className="form-fields checkbox-fields">
           <FormField>
             <Checkbox
@@ -140,14 +133,6 @@ export function AmenitiesTab({ propertyForm: form, handleOnChange }: Props) {
               label="Security System"
             />
           </FormField>
-        </div>
-      </FormSection>
-
-      <FormSection
-        title="Community Amenities"
-        description="Select community amenities available near the property"
-      >
-        <div className="form-fields checkbox-fields">
           <FormField>
             <Checkbox
               id="petFriendly"
@@ -157,7 +142,6 @@ export function AmenitiesTab({ propertyForm: form, handleOnChange }: Props) {
               label="Pet Friendly"
             />
           </FormField>
-
           <FormField>
             <Checkbox
               id="laundryFacility"
@@ -177,7 +161,7 @@ export function AmenitiesTab({ propertyForm: form, handleOnChange }: Props) {
             />
           </FormField>
         </div>
-      </FormSection>
+      </div>
     </>
   );
 }

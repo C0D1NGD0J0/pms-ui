@@ -34,6 +34,20 @@ class ClientService {
       throw error;
     }
   }
+
+  async verifyAccount(cuid: string) {
+    try {
+      const result = await axios.post(
+        `${this.baseUrl}/${cuid}/verify-account`,
+        {},
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error verifying account:", error);
+      throw error;
+    }
+  }
 }
 
 export const clientService = new ClientService();

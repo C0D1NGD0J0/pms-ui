@@ -1,7 +1,6 @@
 "use client";
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
-import { FormSection } from "@components/FormLayout";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { getComponentValue } from "@components/FormElements/GooglePlacesAutocomplete";
 import {
@@ -41,10 +40,7 @@ export function BasicInfoTab({
 }: Props) {
   return (
     <>
-      <FormSection
-        title="Property Information"
-        description="Enter basic information about the property"
-      >
+      <div className="form-content">
         <div className="form-fields">
           <FormField
             error={{
@@ -139,12 +135,9 @@ export function BasicInfoTab({
             />
           </FormField>
         </div>
-      </FormSection>
+      </div>
 
-      <FormSection
-        title="Property Address"
-        description="Enter the complete address of the property"
-      >
+      <div className="form-content">
         <div className="form-fields">
           <FormField
             error={{
@@ -284,7 +277,7 @@ export function BasicInfoTab({
             />
           </FormField>
         </div>
-      </FormSection>
+      </div>
     </>
   );
 }
