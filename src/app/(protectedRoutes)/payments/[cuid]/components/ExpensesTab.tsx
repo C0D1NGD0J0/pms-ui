@@ -41,19 +41,21 @@ const categoryColors: Record<string, string> = {
 };
 
 export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
-  const { payments, isLoading } = usePayments(cuid);
+  const { payments, isLoading } = usePayments(cuid, { limit: 1000 });
 
-  // Convert payments to expense records
+  // Convert payments to expense records (rent is income, not an expense)
   const expenses: ExpenseRecord[] = useMemo(() => {
-    return payments.map((payment: any) => ({
-      id: payment.pytuid || payment._id,
-      date: payment.paidAt || payment.dueDate,
-      description: payment.description || `${payment.paymentType} payment`,
-      property: payment.lease?.property?.name || payment.property?.name || "N/A",
-      category: payment.paymentType || "other",
-      amount: (payment.baseAmount || 0) + (payment.processingFee || 0),
-      paymentMethod: payment.paymentMethod || "N/A",
-    }));
+    return payments
+      .filter((payment: any) => payment.paymentType !== 'rent')
+      .map((payment: any) => ({
+        id: payment.pytuid || payment._id,
+        date: payment.paidAt || payment.dueDate,
+        description: payment.description || `${payment.paymentType} payment`,
+        property: payment.property || "N/A",
+        category: payment.paymentType || "other",
+        amount: (payment.baseAmount || 0) + (payment.processingFee || 0),
+        paymentMethod: payment.paymentMethod || "N/A",
+      }));
   }, [payments]);
 
   // Calculate category breakdown

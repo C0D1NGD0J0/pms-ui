@@ -39,6 +39,8 @@ const getStatusVariant = (status: PaymentRecordStatus): string => {
       return "danger";
     case PaymentRecordStatus.CANCELLED:
       return "muted";
+    case PaymentRecordStatus.REFUNDED:
+      return "info";
     default:
       return "muted";
   }
@@ -62,8 +64,11 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
   const router = useRouter();
   const permission = useUnifiedPermissions();
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [showRefundForm, setShowRefundForm] = useState(false);
+  const [refundAmount, setRefundAmount] = useState("");
+  const [refundReason, setRefundReason] = useState("");
 
-  const { payment, isLoading, cancelPayment, isCancelling } = usePayment(
+  const { payment, isLoading, cancelPayment, isCancelling, refundPayment, isRefunding } = usePayment(
     cuid,
     pytuid
   );
@@ -93,6 +98,20 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
     }
   };
 
+  const handleRefundPayment = async () => {
+    try {
+      const data: { amount?: number; reason?: string } = {};
+      if (refundAmount) data.amount = Math.round(parseFloat(refundAmount) * 100);
+      if (refundReason.trim()) data.reason = refundReason.trim();
+      await refundPayment(data);
+      setShowRefundForm(false);
+      setRefundAmount("");
+      setRefundReason("");
+    } catch {
+      // error handled by mutation
+    }
+  };
+
   const handleDownloadReceipt = () => {
     if (payment?.receipt?.url) {
       window.open(payment.receipt.url, '_blank');
@@ -110,6 +129,12 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
     permission.canUpdatePayment() &&
     (payment.status === PaymentRecordStatus.PENDING ||
       payment.status === PaymentRecordStatus.OVERDUE);
+
+  const canRefund =
+    payment &&
+    permission.canUpdatePayment() &&
+    payment.status === PaymentRecordStatus.PAID &&
+    !!payment.gatewayChargeId;
 
   if (isLoading) {
     return (
@@ -159,7 +184,16 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
           breadcrumbItems={breadcrumbItems}
           headerBtn={
             <div className="flex-row gap-sm">
-              {canCancel && !showCancelConfirm && (
+              {canRefund && !showRefundForm && !showCancelConfirm && (
+                <Button
+                  label="Refund Payment"
+                  className="btn btn-warning"
+                  onClick={() => setShowRefundForm(true)}
+                  icon={<i className="bx bx-revision"></i>}
+                  disabled={isRefunding}
+                />
+              )}
+              {canCancel && !showCancelConfirm && !showRefundForm && (
                 <Button
                   label="Cancel Payment"
                   className="btn btn-danger"
@@ -210,6 +244,66 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
             </div>
           }
         />
+
+        {showRefundForm && payment && (
+          <div className="flex-row">
+            <PanelsWrapper>
+              <Panel variant="alt-2">
+                <PanelHeader header={{ title: "Process Refund" }} />
+                <PanelContent>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                    <div className="form-group">
+                      <label className="form-label">Refund Amount (optional)</label>
+                      <input
+                        type="number"
+                        className="form-control"
+                        placeholder={`Leave blank for full refund (${formatCurrency(payment.baseAmount / 100, payment.currency)})`}
+                        value={refundAmount}
+                        onChange={(e) => setRefundAmount(e.target.value)}
+                        min="0.01"
+                        max={payment.baseAmount / 100}
+                        step="0.01"
+                        disabled={isRefunding}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Reason (optional)</label>
+                      <textarea
+                        className="form-control"
+                        placeholder="Enter reason for refund..."
+                        value={refundReason}
+                        onChange={(e) => setRefundReason(e.target.value)}
+                        rows={3}
+                        maxLength={500}
+                        disabled={isRefunding}
+                      />
+                    </div>
+                    <div className="flex-row gap-sm">
+                      <Button
+                        label={isRefunding ? "Processing..." : "Confirm Refund"}
+                        className="btn btn-danger"
+                        onClick={handleRefundPayment}
+                        disabled={isRefunding}
+                        icon={<i className={isRefunding ? "bx bx-loader-alt bx-spin" : "bx bx-check"}></i>}
+                      />
+                      <Button
+                        label="Cancel"
+                        className="btn btn-default"
+                        onClick={() => {
+                          setShowRefundForm(false);
+                          setRefundAmount("");
+                          setRefundReason("");
+                        }}
+                        disabled={isRefunding}
+                        icon={<i className="bx bx-x"></i>}
+                      />
+                    </div>
+                  </div>
+                </PanelContent>
+              </Panel>
+            </PanelsWrapper>
+          </div>
+        )}
 
         <div className="flex-row">
           <PanelsWrapper>
@@ -349,6 +443,12 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                           })}
                         </span>
                       </div>
+                      {payment.refundReason && (
+                        <div className="detail-row">
+                          <span className="detail-label">Refund Reason</span>
+                          <span className="detail-value">{payment.refundReason}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}

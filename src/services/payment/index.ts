@@ -1,4 +1,5 @@
 import axios from "@configs/axios";
+import { PaymentListResponse } from "@interfaces/payment.interface";
 
 class PaymentService {
   private axiosConfig = {};
@@ -167,18 +168,7 @@ class PaymentService {
       startDate?: string;
       endDate?: string;
     }
-  ): Promise<{
-    success: boolean;
-    data: {
-      payments: any[];
-      pagination: {
-        total: number;
-        page: number;
-        limit: number;
-        pages: number;
-      };
-    };
-  }> {
+  ): Promise<PaymentListResponse> {
     try {
       const queryParams = new URLSearchParams();
       if (filters?.status) queryParams.append("status", filters.status);
@@ -195,18 +185,7 @@ class PaymentService {
 
       const url = `${this.baseUrl}/${cuid}${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
 
-      const result = await axios.get<{
-        success: boolean;
-        data: {
-          payments: any[];
-          pagination: {
-            total: number;
-            page: number;
-            limit: number;
-            pages: number;
-          };
-        };
-      }>(url, this.axiosConfig);
+      const result = await axios.get<PaymentListResponse>(url, this.axiosConfig);
       return result;
     } catch (error) {
       console.error("Error listing payments:", error);
@@ -266,6 +245,30 @@ class PaymentService {
       return result;
     } catch (error) {
       console.error("Error cancelling payment:", error);
+      throw error;
+    }
+  }
+
+  async refundPayment(
+    cuid: string,
+    pytuid: string,
+    data: { amount?: number; reason?: string }
+  ): Promise<{
+    success: boolean;
+    data: any;
+  }> {
+    try {
+      const result = await axios.post<{
+        success: boolean;
+        data: any;
+      }>(
+        `${this.baseUrl}/${cuid}/${pytuid}/refund`,
+        data,
+        this.axiosConfig
+      );
+      return result;
+    } catch (error) {
+      console.error("Error refunding payment:", error);
       throw error;
     }
   }

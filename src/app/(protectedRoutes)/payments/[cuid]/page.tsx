@@ -32,9 +32,13 @@ function PaymentsPage({ params }: PaymentsPageProps) {
     queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
     queryFn: async () => await paymentService.getPaymentStats(cuid),
     enabled: !!cuid,
+    throwOnError: false,
+    meta: {
+      onError: (err: unknown) => console.error("[payments] stats query failed:", err),
+    },
   });
 
-  const stats = statsData?.data || null;
+  const stats = (statsData as any)?.data || null;
   const currency = (client as any)?.settings?.currency || "USD";
 
   if (isLoading && !stats) {
@@ -105,7 +109,7 @@ function PaymentsPage({ params }: PaymentsPageProps) {
             value={formatCurrency(stats?.expectedRevenue || 0, currency)}
             icon={<i className="bx bx-dollar-circle"></i>}
             variant="revenue"
-            description="Total expected this month"
+            description="All time expected revenue"
           />
           <InsightCard
             title="Collected"

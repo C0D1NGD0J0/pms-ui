@@ -5,13 +5,14 @@ import { TableColumn, Table } from "@components/Table";
 import { formatCurrency, formatDate } from "@utils/index";
 import {
   PaymentRecordStatus,
-  PaymentRecord,
+  PaymentListItem,
 } from "@interfaces/payment.interface";
 
 interface PaymentTableViewProps {
-  payments: PaymentRecord[];
+  payments: PaymentListItem[];
   isLoading: boolean;
   cuid: string;
+  currency: string;
   pagination: {
     current: number;
     pageSize: number;
@@ -31,6 +32,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
   payments,
   isLoading,
   cuid,
+  currency,
   pagination,
   filterOptions,
   searchOpts,
@@ -39,11 +41,11 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
 }) => {
   const router = useRouter();
 
-  const handleView = (record: PaymentRecord) => {
+  const handleView = (record: PaymentListItem) => {
     router.push(`/payments/${cuid}/${record.pytuid}`);
   };
 
-  const columns: TableColumn<PaymentRecord>[] = [
+  const columns: TableColumn<PaymentListItem>[] = [
     {
       title: "Tenant",
       dataIndex: "tenant",
@@ -67,27 +69,12 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
       title: "Property",
       dataIndex: "property",
       key: "property",
-      render: (property: any, record: PaymentRecord) => {
+      render: (property: string) => {
         if (!property) {
           return <span className="text-muted">-</span>;
         }
-
-        const propertyAddress =
-          typeof property === "string"
-            ? property
-            : property.name || property.address;
-
-        const unitNumber = record.leaseInfo?.unitNumber;
-
         return (
-          <div>
-            <div className="table-primary-text">
-              {propertyAddress || "Unknown Property"}
-            </div>
-            {unitNumber && (
-              <div className="table-secondary-text">Unit {unitNumber}</div>
-            )}
-          </div>
+          <div className="table-primary-text">{property}</div>
         );
       },
     },
@@ -95,9 +82,9 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
       title: "Amount",
       dataIndex: "baseAmount",
       key: "baseAmount",
-      render: (amount: number, record: PaymentRecord) => (
+      render: (amount: number) => (
         <span className="payment-amount">
-          {formatCurrency(amount, record.currency)}
+          {formatCurrency(amount, currency)}
         </span>
       ),
     },
@@ -118,7 +105,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
       title: "Actions",
       dataIndex: "pytuid",
       key: "actions",
-      render: (_: any, record: PaymentRecord) => (
+      render: (_: any, record: PaymentListItem) => (
         <div className="table-actions">
           <button
             className="table-action-btn"

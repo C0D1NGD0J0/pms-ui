@@ -23,7 +23,7 @@ const REPORT_COLORS = [
 ];
 
 export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }) => {
-  const { payments, isLoading } = usePayments(cuid);
+  const { payments, isLoading } = usePayments(cuid, { limit: 1000 });
 
   // Calculate monthly income/expenses for last 6 months
   const monthlyData = useMemo(() => {
@@ -95,7 +95,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
 
     payments.forEach((payment: any) => {
       if (payment.status === 'paid' && payment.paymentType === 'rent') {
-        const propertyName = payment.lease?.property?.name || payment.property?.name || 'Unknown Property';
+        const propertyName = payment.property || 'Unknown Property';
         const amount = (payment.baseAmount || 0) + (payment.processingFee || 0);
         incomeMap[propertyName] = (incomeMap[propertyName] || 0) + amount;
       }

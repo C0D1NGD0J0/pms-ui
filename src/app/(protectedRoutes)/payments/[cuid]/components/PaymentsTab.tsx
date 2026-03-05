@@ -8,6 +8,8 @@ import {
   Panel,
 } from "@components/Panel";
 
+import { PaymentStats } from "@interfaces/payment.interface";
+
 import { usePayments } from "../hooks";
 import { PaymentTableView } from "./PaymentTableView";
 import { CollectionOverviewPanel } from "./CollectionOverviewPanel";
@@ -15,7 +17,7 @@ import { CollectionOverviewPanel } from "./CollectionOverviewPanel";
 interface PaymentsTabProps {
   cuid: string;
   currency: string;
-  stats: any;
+  stats: PaymentStats | null;
 }
 
 export const PaymentsTab: React.FC<PaymentsTabProps> = ({
@@ -86,10 +88,11 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
         <PanelsWrapper>
           <Panel variant="alt-2">
             <PaymentTableView
-              payments={payments as any}
+              payments={payments}
               isLoading={isLoadingPayments}
               pagination={pagination as any}
               filterOptions={filterOptions}
+              currency={currency}
               searchOpts={{
                 value: searchTerm,
                 onChange: handleSearchChange,
