@@ -89,7 +89,7 @@
 
         &:hover {
           transform: translateY(-5px);
-          box-shadow: 0 0.8rem 1.5rem rgba(0, 0, 0, 0.15);
+          box-shadow: 0 0.8rem 1.5rem hslaGen($black-color, 0.15);
         }
       }
     }
@@ -123,7 +123,7 @@
 
       &:hover {
         transform: translateY(-3px);
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+        box-shadow: 0 0.5rem 1rem hslaGen($black-color, 0.1);
       }
     }
 
@@ -143,34 +143,34 @@
       }
 
       &--revenue {
-        background: hsl(220, 70%, 95%);
+        background: hslaGen($primary-color, 0.1);
 
         i {
-          color: hsl(220, 70%, 50%);
+          color: hslaGen($primary-color);
         }
       }
 
       &--success {
-        background: hsl(145, 65%, 95%);
+        background: hslaGen($success-color, 0.12);
 
         i {
-          color: hsl(145, 65%, 40%);
+          color: hslaGen($success-color);
         }
       }
 
       &--warning {
-        background: hsl(36, 95%, 95%);
+        background: hslaGen($secondary-color, 0.12);
 
         i {
-          color: hsl(36, 95%, 45%);
+          color: hslaGen($secondary-color);
         }
       }
 
       &--danger {
-        background: hsl(0, 72%, 95%);
+        background: hslaGen($danger-color, 0.1);
 
         i {
-          color: hsl(0, 72%, 50%);
+          color: hslaGen($danger-color);
         }
       }
     }
@@ -240,19 +240,19 @@
 
     // Variant colors for left border
     &--revenue {
-      border-left-color: hsl(220, 70%, 50%);
+      border-left-color: hslaGen($primary-color);
     }
 
     &--success {
-      border-left-color: hsl(145, 65%, 40%);
+      border-left-color: hslaGen($success-color);
     }
 
     &--warning {
-      border-left-color: hsl(36, 95%, 45%);
+      border-left-color: hslaGen($secondary-color);
     }
 
     &--danger {
-      border-left-color: hsl(0, 72%, 50%);
+      border-left-color: hslaGen($danger-color);
     }
 
     // Remove default ::after element for payment cards
@@ -339,11 +339,11 @@
   border-radius: $border-radius-md;
   background: linear-gradient(
     135deg,
-    hsl(195, 45%, 25%) 0%,
-    hsl(195, 50%, 20%) 100%
+    hslaGen($primary-color) 0%,
+    hslaGen($blue-ink-color) 100%
   );
   color: hslaGen($white-color);
-  box-shadow: 0 0.4rem 1.5rem rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0.4rem 1.5rem hslaGen($black-color, 0.2);
 
   &__header {
     display: flex;
@@ -355,14 +355,14 @@
   &__title {
     font-size: 1.4rem;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
+    color: hslaGen($white-color, 0.9);
     margin: 0;
   }
 
   &__badge {
     padding: 0.5rem 1.2rem;
     border-radius: $base-border-radius;
-    background: rgba(255, 255, 255, 0.2);
+    background: hslaGen($white-color, 0.2);
     font-size: 1.2rem;
     font-weight: 600;
     color: hslaGen($white-color);
@@ -379,8 +379,8 @@
   &__breakdown {
     margin-bottom: 2.5rem;
     padding: 1.5rem 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid hslaGen($white-color, 0.1);
+    border-bottom: 1px solid hslaGen($white-color, 0.1);
   }
 
   &__row {
@@ -389,7 +389,7 @@
     align-items: center;
     margin-bottom: 1.2rem;
     font-size: 1.3rem;
-    color: rgba(255, 255, 255, 0.85);
+    color: hslaGen($white-color, 0.85);
 
     &:last-child {
       margin-bottom: 0;
@@ -403,7 +403,7 @@
 
   &__button {
     width: 100%;
-    background: hsl(36, 85%, 50%) !important;
+    background: hslaGen($secondary-color) !important;
     border: none !important;
     padding: 1.4rem 2rem !important;
     font-size: 1.4rem !important;
@@ -412,7 +412,7 @@
     transition: all 0.2s ease;
 
     &:hover {
-      background: hsl(36, 85%, 45%) !important;
+      background: hslaGen($secondary-color, 0.85) !important;
       transform: translateY(-1px);
     }
 
@@ -427,7 +427,7 @@
     align-items: center;
     gap: 0.8rem;
     font-size: 1.2rem;
-    color: rgba(255, 255, 255, 0.75);
+    color: hslaGen($white-color, 0.75);
 
     i {
       font-size: 1.4rem;
@@ -503,18 +503,18 @@
     text-transform: capitalize;
 
     &.success {
-      color: hsl(145, 65%, 30%);
-      background: hsl(145, 65%, 93%);
+      color: hslaGen($success-color);
+      background: hslaGen($success-color, 0.12);
     }
 
     &.warning {
-      color: hsl(36, 95%, 35%);
-      background: hsl(36, 95%, 93%);
+      color: hslaGen($secondary-color);
+      background: hslaGen($secondary-color, 0.12);
     }
 
     &.danger {
-      color: hsl(0, 72%, 40%);
-      background: hsl(0, 72%, 93%);
+      color: hslaGen($danger-color);
+      background: hslaGen($danger-color, 0.1);
     }
 
     &.muted {

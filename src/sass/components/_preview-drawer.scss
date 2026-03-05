@@ -24,7 +24,7 @@ MODERN PREVIEW DRAWER COMPONENT
 
     .preview-drawer-content {
       transform: translateX(0);
-      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.25);
+      box-shadow: -20px 0 60px hslaGen($black-color, 0.25);
     }
   }
 }
@@ -35,7 +35,7 @@ MODERN PREVIEW DRAWER COMPONENT
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.6); // Increased opacity for better visibility
+  background: hslaGen($black-color, 0.6); // Increased opacity for better visibility
   opacity: 0;
   backdrop-filter: blur(0);
   transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -189,7 +189,7 @@ MODERN PREVIEW DRAWER COMPONENT
     hslaGen($white-color, 1) 0%,
     hslaGen($background-color, 0.3) 100%
   );
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 -4px 20px hslaGen($black-color, 0.05);
 }
 
 /*=====================================

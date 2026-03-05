@@ -11,13 +11,13 @@
     width: fit-content;
     padding: 0.3rem;
     background-color: hslaGen($dark-grey-color, 0.9);
-    color: #fff;
+    color: hslaGen($white-color);
     border-radius: 4px;
     font-size: 14px;
     line-height: 1.4;
     white-space: nowrap;
     text-align: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 8px hslaGen($black-color, 0.15);
     pointer-events: none;
     opacity: 1;
     transition: opacity 0.2s ease-in-out;
@@ -69,7 +69,7 @@
       transform: translateX(-50%);
       border-left: 6px solid transparent;
       border-right: 6px solid transparent;
-      border-top: 6px solid #333;
+      border-top: 6px solid hslaGen($dark-grey-color);
     }
 
     &__bottom {
@@ -78,7 +78,7 @@
       transform: translateX(-50%);
       border-left: 6px solid transparent;
       border-right: 6px solid transparent;
-      border-bottom: 6px solid #333;
+      border-bottom: 6px solid hslaGen($dark-grey-color);
     }
 
     &__left {
@@ -87,7 +87,7 @@
       transform: translateY(-50%);
       border-top: 6px solid transparent;
       border-bottom: 6px solid transparent;
-      border-left: 6px solid #333;
+      border-left: 6px solid hslaGen($dark-grey-color);
     }
 
     &__right {
@@ -96,7 +96,7 @@
       transform: translateY(-50%);
       border-top: 6px solid transparent;
       border-bottom: 6px solid transparent;
-      border-right: 6px solid #333;
+      border-right: 6px solid hslaGen($dark-grey-color);
     }
   }
 }
@@ -105,23 +105,23 @@
 .dark-theme {
   .custom-tooltip {
     &__content {
-      background-color: #fff;
-      color: #333;
-      box-shadow: 0 2px 8px rgba(255, 255, 255, 0.15);
+      background-color: hslaGen($white-color);
+      color: hslaGen($dark-grey-color);
+      box-shadow: 0 2px 8px hslaGen($white-color, 0.15);
     }
 
     &__arrow {
       &__top {
-        border-top-color: #fff;
+        border-top-color: hslaGen($white-color);
       }
       &__bottom {
-        border-bottom-color: #fff;
+        border-bottom-color: hslaGen($white-color);
       }
       &__left {
-        border-left-color: #fff;
+        border-left-color: hslaGen($white-color);
       }
       &__right {
-        border-right-color: #fff;
+        border-right-color: hslaGen($white-color);
       }
     }
   }

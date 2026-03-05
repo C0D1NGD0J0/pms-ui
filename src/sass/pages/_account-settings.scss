@@ -1,3 +1,5 @@
+@use "../abstract/index" as *;
+
 // Form Sections
 // .form-section {
 //   margin-bottom: 3rem;
@@ -35,7 +37,7 @@
     height: 5rem;
     border-radius: 50%;
     overflow: hidden;
-    border: 2px solid hsla(213, 14%, 56%, 0.3);
+    border: 2px solid hslaGen($grey-color, 0.3);
 
     img {
       width: 100%;
@@ -67,7 +69,7 @@
   }
   h3 {
     font-size: 1.8rem;
-    color: hsl(194, 66%, 24%);
+    color: hslaGen($primary-color);
   }
 }
 
@@ -90,13 +92,13 @@
   h4 {
     font-size: 1.6rem;
     margin-bottom: 1.5rem;
-    color: hsl(194, 66%, 24%);
+    color: hslaGen($primary-color);
   }
 }
 
 // Billing Section
 .subscription-info {
-  background-color: hsl(204, 8%, 98%);
+  background-color: hslaGen($off-white-color);
   border-radius: 0.8rem;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -143,7 +145,7 @@
 }
 
 .payment-methods {
-  background-color: hsl(204, 8%, 98%);
+  background-color: hslaGen($off-white-color);
   border-radius: 0.8rem;
   padding: 2rem;
 }
@@ -160,7 +162,7 @@
 
     i {
       font-size: 3rem;
-      color: hsl(213, 14%, 56%);
+      color: hslaGen($grey-color);
     }
   }
 
@@ -172,7 +174,7 @@
 
 // Security Section
 .password-hints {
-  background-color: hsl(204, 8%, 98%);
+  background-color: hslaGen($off-white-color);
   border-radius: 0.8rem;
   padding: 1.5rem;
   margin: 1.5rem 0;
@@ -199,7 +201,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: hsl(204, 8%, 98%);
+  background-color: hslaGen($off-white-color);
   border-radius: 0.8rem;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -212,7 +214,7 @@
 
       i {
         font-size: 1.8rem;
-        color: hsl(194, 66%, 24%);
+        color: hslaGen($primary-color);
       }
     }
 
@@ -222,13 +224,13 @@
     }
 
     p {
-      color: hsl(213, 14%, 56%);
+      color: hslaGen($grey-color);
     }
   }
 }
 
 .mfa-settings {
-  background-color: hsl(204, 8%, 98%);
+  background-color: hslaGen($off-white-color);
   border-radius: 0.8rem;
   padding: 2rem;
   margin-top: 2rem;
@@ -251,13 +253,13 @@
 
     i {
       font-size: 2rem;
-      color: hsl(194, 66%, 24%);
+      color: hslaGen($primary-color);
     }
   }
 }
 
 .text-danger {
-  color: hsl(0, 100%, 50%);
+  color: hslaGen($danger-color);
 }
 
 .checkbox-wrapper {
@@ -268,14 +270,14 @@
     background-color: transparent;
     width: 2rem;
     height: 2rem;
-    border: 0.2rem solid hsl(213, 14%, 56%);
+    border: 0.2rem solid hslaGen($grey-color);
     border-radius: 0.3rem;
     cursor: pointer;
     position: relative;
 
     &:checked {
-      background-color: hsl(194, 66%, 24%);
-      border-color: hsl(194, 66%, 24%);
+      background-color: hslaGen($primary-color);
+      border-color: hslaGen($primary-color);
 
       &::after {
         content: "✓";
@@ -283,7 +285,7 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        color: hsl(0, 0%, 100%);
+        color: hslaGen($white-color);
         font-size: 1.2rem;
       }
     }

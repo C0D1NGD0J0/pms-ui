@@ -43,7 +43,7 @@
       text-align: center;
       max-width: 500px;
       width: 100%;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 8px hslaGen($black-color, 0.1);
 
       h3 {
         color: hslaGen($primary-color);
@@ -94,7 +94,7 @@
       .placeholder-card {
         background: hslaGen($off-white-color);
         border-color: hslaGen($grey-color, 0.3);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 2px 8px hslaGen($black-color, 0.3);
       }
     }
   }

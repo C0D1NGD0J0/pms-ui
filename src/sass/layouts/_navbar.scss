@@ -167,8 +167,8 @@
     background: hslaGen($white-color, 1);
     border: 1px solid hslaGen($light-grey-color, 0.3);
     box-shadow:
-      0 4px 20px rgba(0, 0, 0, 0.08),
-      0 1px 4px rgba(0, 0, 0, 0.04);
+      0 4px 20px hslaGen($black-color, 0.08),
+      0 1px 4px hslaGen($black-color, 0.04);
     transform: translateY(-4px);
     opacity: 0;
     visibility: hidden;
@@ -644,7 +644,7 @@
 
       &:hover {
         a {
-          color: hsl(39, 73%, 49%);
+          color: hslaGen($secondary-color);
         }
       }
 

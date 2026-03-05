@@ -160,7 +160,7 @@
     width: 3rem;
     height: 3rem;
     border: 3px solid hslaGen($grey-color, 0.2);
-    border-top: 3px solid $primary-color;
+    border-top: 3px solid hslaGen($primary-color);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin: 0 auto 1rem;
@@ -168,15 +168,6 @@
 
   .loading-message {
     color: hslaGen($grey-color, 0.7);
-  }
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
   }
 }
 

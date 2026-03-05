@@ -11,7 +11,7 @@
     display: flex;
     padding: 1rem;
     border-radius: 0.5rem;
-    background-color: #f9f9f9;
+    background-color: hslaGen($off-white-color);
     border-left: 4px solid hslaGen($primary-color);
     box-shadow: 0 2px 5px 0, 0, 0, 0.05;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -121,7 +121,7 @@
 .contact {
   &-card {
     border-radius: 0.5rem;
-    background-color: #fff;
+    background-color: hslaGen($white-color);
     box-shadow: 0 2px 8px 0, 0, 0, 0.08;
     overflow: hidden;
     transition: transform 0.2s ease;

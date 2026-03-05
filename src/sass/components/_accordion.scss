@@ -302,18 +302,6 @@
   padding: $space-xl $space-lg;
 }
 
-// Animations
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 // Empty state
 .accordion-empty-state {
   display: flex;

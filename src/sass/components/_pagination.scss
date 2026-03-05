@@ -21,7 +21,7 @@
 
     &:hover {
       background-color: hslaGen($off-white-color);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 2px 5px hslaGen($black-color, 0.05);
       border-left: 2px solid hslaGen($primary-color);
     }
 
