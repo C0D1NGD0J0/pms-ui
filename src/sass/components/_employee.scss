@@ -3,21 +3,21 @@
 // Employee Detail Page Styles
 .employee-container {
   padding: 2rem;
-  background: hslaGen($grey-color, 0.05);
+  background: themeColor('grey', 0.05);
   min-height: calc(100vh - 6rem);
 }
 
 // Employee Header Styles
 .employee-header {
-  background: hslaGen($white-color);
+  background: themeColor('white');
   border-radius: 0.5rem;
   margin-bottom: 2rem;
-  box-shadow: 0 0.2rem 0.3rem hslaGen($black-color, 0.1);
+  box-shadow: 0 0.2rem 0.3rem themeColor('black', 0.1);
 }
 
 .employee-header-top {
   padding: 2rem;
-  border-bottom: 1px solid hslaGen($grey-color, 0.2);
+  border-bottom: 1px solid themeColor('grey', 0.2);
 }
 
 .employee-profile {
@@ -32,15 +32,15 @@
   border-radius: 0.5rem;
   background: linear-gradient(
     135deg,
-    hslaGen($primary-color) 0%,
-    hslaGen($secondary-color) 100%
+    themeColor('primary') 0%,
+    themeColor('secondary') 100%
   );
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2.5rem;
   font-weight: 700;
-  color: hslaGen($white-color);
+  color: themeColor('white');
   position: relative;
 }
 
@@ -48,13 +48,13 @@
   position: absolute;
   bottom: -0.5rem;
   right: -0.5rem;
-  background: hslaGen($success-color);
+  background: themeColor('success');
   padding: 0.3rem 0.8rem;
   border-radius: 1rem;
-  color: hslaGen($white-color);
+  color: themeColor('white');
   font-size: 0.9rem;
   font-weight: 500;
-  border: 2px solid hslaGen($white-color);
+  border: 2px solid themeColor('white');
 }
 
 .employee-info {
@@ -62,7 +62,7 @@
 
   h1 {
     font-size: 2rem;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     margin-bottom: 0.5rem;
   }
 }
@@ -76,7 +76,7 @@
 
 .employee-role {
   font-size: 1.3rem;
-  color: hslaGen($grey-color);
+  color: themeColor('grey');
 }
 
 .employee-department {
@@ -85,8 +85,8 @@
   gap: 0.5rem;
 
   .employee-tag {
-    background: hslaGen($secondary-color, 0.1);
-    color: hslaGen($secondary-color);
+    background: themeColor('secondary', 0.1);
+    color: themeColor('secondary');
     padding: 0.3rem 0.8rem;
     border-radius: 0.3rem;
     font-size: 1.1rem;
@@ -103,7 +103,7 @@
 
 .employee-tenure {
   font-size: 1.2rem;
-  color: hslaGen($dark-grey-color);
+  color: themeColor('dark-grey');
 }
 
 // Vendor-specific rating styles
@@ -118,14 +118,14 @@
   gap: 0.2rem;
 
   i {
-    color: hslaGen($secondary-color);
+    color: themeColor('secondary');
     font-size: 1.3rem;
   }
 }
 
 .rating-text {
   font-size: 1.2rem;
-  color: hslaGen($dark-grey-color);
+  color: themeColor('dark-grey');
 }
 
 .employee-tags {
@@ -156,21 +156,21 @@
   gap: 0.5rem;
 
   &.primary {
-    background: hslaGen($primary-color);
-    color: hslaGen($white-color);
+    background: themeColor('primary');
+    color: themeColor('white');
 
     &:hover {
-      background: hslaGen($blue-ink-color);
+      background: themeColor('blue-ink');
     }
   }
 
   &.outline {
     background: transparent;
-    color: hslaGen($primary-color);
-    border: 1px solid hslaGen($primary-color);
+    color: themeColor('primary');
+    border: 1px solid themeColor('primary');
 
     &:hover {
-      background: hslaGen($primary-color, 0.05);
+      background: themeColor('primary', 0.05);
     }
   }
 }
@@ -186,7 +186,7 @@
 .stat-item {
   text-align: center;
   padding: 0 1rem;
-  border-right: 1px solid hslaGen($grey-color, 0.2);
+  border-right: 1px solid themeColor('grey', 0.2);
 
   &:last-child {
     border-right: none;
@@ -196,14 +196,14 @@
 .stat-number {
   font-size: 1.8rem;
   font-weight: 700;
-  color: hslaGen($primary-color);
+  color: themeColor('primary');
   display: block;
   margin-bottom: 0.3rem;
 }
 
 .stat-label {
   font-size: 1rem;
-  color: hslaGen($grey-color);
+  color: themeColor('grey');
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -216,7 +216,7 @@
 // Tab Content Styles
 .tab-section-title {
   font-size: 1.4rem;
-  color: hslaGen($primary-color);
+  color: themeColor('primary');
   margin-bottom: 1.5rem;
 }
 
@@ -224,7 +224,7 @@
 .employee-container .tab-panel-content,
 .vendor-container .tab-panel-content {
   padding: 2rem;
-  background: hslaGen($white-color);
+  background: themeColor('white');
   border-radius: 0.5rem;
   margin-top: 0.5rem;
 }
@@ -261,7 +261,7 @@
 
     h4 {
       font-size: 1.4rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-bottom: 1rem;
     }
   }
@@ -279,7 +279,7 @@
 
     i {
       font-size: 1.8rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-top: 0.2rem;
     }
   }
@@ -290,13 +290,13 @@
 
   .info-label {
     font-size: 1.1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     margin-bottom: 0.2rem;
   }
 
   .info-value {
     font-size: 1.3rem;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     font-weight: 500;
   }
 
@@ -309,7 +309,7 @@
   .about-text {
     font-size: 1.3rem;
     line-height: 1.6;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
   }
 }
 
@@ -341,23 +341,23 @@
 
   .performance-card {
     padding: 1.5rem;
-    background: hslaGen($grey-color, 0.05);
+    background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
     text-align: center;
-    border: 1px solid hslaGen($grey-color, 0.1);
+    border: 1px solid themeColor('grey', 0.1);
     transition: all 0.3s ease;
 
     &:hover {
-      background: hslaGen($grey-color, 0.08);
+      background: themeColor('grey', 0.08);
       transform: translateY(-2px);
-      box-shadow: 0 3px 10px hslaGen($black-color, 0.08);
+      box-shadow: 0 3px 10px themeColor('black', 0.08);
     }
   }
 
   .performance-value {
     font-size: 2rem;
     font-weight: 700;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     display: block;
     margin-bottom: 0.5rem;
     line-height: 1.2;
@@ -365,13 +365,13 @@
 
   .performance-label {
     font-size: 1.1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     line-height: 1.3;
   }
 
   .performance-trend-title {
     font-size: 1.4rem;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     margin-top: 2rem;
     margin-bottom: 1.5rem;
     font-weight: 600;
@@ -390,12 +390,12 @@
     align-items: center;
     justify-content: space-between;
     padding: 1rem;
-    background: hslaGen($grey-color, 0.05);
+    background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
     transition: all 0.3s ease;
 
     &:hover {
-      background: hslaGen($grey-color, 0.1);
+      background: themeColor('grey', 0.1);
     }
   }
 
@@ -411,26 +411,26 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: hslaGen($primary-color);
-    color: hslaGen($white-color);
+    background: themeColor('primary');
+    color: themeColor('white');
     border-radius: 0.3rem;
   }
 
   .document-details {
     h5 {
       font-size: 1.3rem;
-      color: hslaGen($dark-grey-color);
+      color: themeColor('dark-grey');
       margin-bottom: 0.2rem;
     }
 
     span {
       font-size: 1.1rem;
-      color: hslaGen($grey-color);
+      color: themeColor('grey');
     }
   }
 
   .document-action {
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     font-size: 1.8rem;
     cursor: pointer;
     transition: opacity 0.3s ease;
@@ -449,11 +449,11 @@
 
     h4 {
       font-size: 1.4rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       font-weight: 600;
       margin-bottom: 1.5rem;
       padding-bottom: 0.5rem;
-      border-bottom: 2px solid hslaGen($primary-color);
+      border-bottom: 2px solid themeColor('primary');
     }
   }
 
@@ -472,17 +472,17 @@
 
   .contact-card {
     padding: 2rem;
-    background: hslaGen($grey-color, 0.05);
+    background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
-    border: 1px solid hslaGen($grey-color, 0.1);
+    border: 1px solid themeColor('grey', 0.1);
 
     h4 {
       font-size: 1.4rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       font-weight: 600;
       margin-bottom: 1.5rem;
       padding-bottom: 0.5rem;
-      border-bottom: 1px solid hslaGen($grey-color, 0.2);
+      border-bottom: 1px solid themeColor('grey', 0.2);
     }
   }
 
@@ -498,7 +498,7 @@
 
     i {
       font-size: 1.8rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-top: 0.2rem;
       flex-shrink: 0;
     }
@@ -510,7 +510,7 @@
 
   .contact-label {
     font-size: 1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     font-weight: 500;
     margin-bottom: 0.3rem;
     text-transform: uppercase;
@@ -519,7 +519,7 @@
 
   .contact-value {
     font-size: 1.3rem;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     font-weight: 500;
     line-height: 1.4;
   }
@@ -530,21 +530,21 @@
     align-items: flex-start;
     gap: 1rem;
     padding: 1.5rem;
-    background: hslaGen($grey-color, 0.03);
+    background: themeColor('grey', 0.03);
     border-radius: 0.5rem;
-    border: 1px solid hslaGen($grey-color, 0.1);
+    border: 1px solid themeColor('grey', 0.1);
     transition: all 0.3s ease;
 
     &:hover {
-      background: hslaGen($grey-color, 0.08);
-      border-color: hslaGen($primary-color);
+      background: themeColor('grey', 0.08);
+      border-color: themeColor('primary');
       transform: translateY(-1px);
-      box-shadow: 0 3px 10px hslaGen($black-color, 0.1);
+      box-shadow: 0 3px 10px themeColor('black', 0.1);
     }
 
     i {
       font-size: 1.8rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-top: 0.2rem;
       flex-shrink: 0;
     }
@@ -556,7 +556,7 @@
 
   .info-label {
     font-size: 1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     font-weight: 600;
     margin-bottom: 0.5rem;
     text-transform: uppercase;
@@ -565,7 +565,7 @@
 
   .info-value {
     font-size: 1.3rem;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     font-weight: 600;
     line-height: 1.4;
   }
@@ -578,25 +578,25 @@
 
     h4 {
       font-size: 1.4rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-bottom: 1rem;
       font-weight: 600;
     }
   }
 
   .services-table {
-    border: 1px solid hslaGen($grey-color, 0.2);
+    border: 1px solid themeColor('grey', 0.2);
     border-radius: 0.5rem;
     overflow: hidden;
     margin-top: 1rem;
-    box-shadow: 0 1px 3px hslaGen($black-color, 0.1);
+    box-shadow: 0 1px 3px themeColor('black', 0.1);
   }
 
   .services-table-header {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
-    background: hslaGen($primary-color);
-    color: hslaGen($white-color);
+    background: themeColor('primary');
+    color: themeColor('white');
   }
 
   .header-cell {
@@ -608,12 +608,12 @@
   .service-row {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
-    border-bottom: 1px solid hslaGen($grey-color, 0.1);
+    border-bottom: 1px solid themeColor('grey', 0.1);
     transition: background-color 0.3s ease;
-    background: hslaGen($white-color);
+    background: themeColor('white');
 
     &:hover {
-      background: hslaGen($grey-color, 0.03);
+      background: themeColor('grey', 0.03);
     }
 
     &:last-child {
@@ -626,7 +626,7 @@
     display: flex;
     align-items: center;
     font-size: 1.2rem;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
   }
 
   .service-info {
@@ -636,7 +636,7 @@
 
     i {
       font-size: 1.6rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
     }
   }
 
@@ -646,7 +646,7 @@
 
   .service-rate {
     font-weight: 600;
-    color: hslaGen($success-color);
+    color: themeColor('success');
   }
 
   // Info grid for business information
@@ -662,13 +662,13 @@
     align-items: flex-start;
     gap: 1rem;
     padding: 1.5rem;
-    background: hslaGen($grey-color, 0.05);
+    background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
-    border: 1px solid hslaGen($grey-color, 0.1);
+    border: 1px solid themeColor('grey', 0.1);
 
     i {
       font-size: 1.8rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-top: 0.2rem;
     }
   }
@@ -679,14 +679,14 @@
 
   .info-label {
     font-size: 1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     margin-bottom: 0.2rem;
     font-weight: 500;
   }
 
   .info-value {
     font-size: 1.3rem;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     font-weight: 600;
   }
 }
@@ -697,25 +697,25 @@
 
     h4 {
       font-size: 1.4rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-bottom: 1rem;
       font-weight: 600;
     }
   }
 
   .projects-table {
-    border: 1px solid hslaGen($grey-color, 0.2);
+    border: 1px solid themeColor('grey', 0.2);
     border-radius: 0.5rem;
     overflow: hidden;
     margin-top: 1rem;
-    box-shadow: 0 1px 3px hslaGen($black-color, 0.1);
+    box-shadow: 0 1px 3px themeColor('black', 0.1);
   }
 
   .projects-table-header {
     display: grid;
     grid-template-columns: 2fr 2fr 1fr 1fr 1fr;
-    background: hslaGen($primary-color);
-    color: hslaGen($white-color);
+    background: themeColor('primary');
+    color: themeColor('white');
   }
 
   .header-cell {
@@ -727,12 +727,12 @@
   .project-row {
     display: grid;
     grid-template-columns: 2fr 2fr 1fr 1fr 1fr;
-    border-bottom: 1px solid hslaGen($grey-color, 0.1);
+    border-bottom: 1px solid themeColor('grey', 0.1);
     transition: background-color 0.3s ease;
-    background: hslaGen($white-color);
+    background: themeColor('white');
 
     &:hover {
-      background: hslaGen($grey-color, 0.03);
+      background: themeColor('grey', 0.03);
     }
 
     &:last-child {
@@ -745,7 +745,7 @@
     display: flex;
     align-items: center;
     font-size: 1.2rem;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
   }
 
   .project-title {
@@ -753,13 +753,13 @@
   }
 
   .project-property {
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     font-size: 1.1rem;
   }
 
   .project-amount {
     font-weight: 600;
-    color: hslaGen($success-color);
+    color: themeColor('success');
   }
 
   // Shared info grid styles
@@ -775,13 +775,13 @@
     align-items: flex-start;
     gap: 1rem;
     padding: 1.5rem;
-    background: hslaGen($grey-color, 0.05);
+    background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
-    border: 1px solid hslaGen($grey-color, 0.1);
+    border: 1px solid themeColor('grey', 0.1);
 
     i {
       font-size: 1.8rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-top: 0.2rem;
     }
   }
@@ -792,14 +792,14 @@
 
   .info-label {
     font-size: 1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     margin-bottom: 0.2rem;
     font-weight: 500;
   }
 
   .info-value {
     font-size: 1.3rem;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     font-weight: 600;
   }
 }
@@ -810,7 +810,7 @@
 
     h4 {
       font-size: 1.4rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-bottom: 1rem;
       font-weight: 600;
     }
@@ -825,9 +825,9 @@
 
   .review-item {
     padding: 1.5rem;
-    background: hslaGen($grey-color, 0.05);
+    background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
-    border: 1px solid hslaGen($grey-color, 0.1);
+    border: 1px solid themeColor('grey', 0.1);
   }
 
   .review-header {
@@ -844,13 +844,13 @@
   .reviewer-name {
     font-size: 1.3rem;
     font-weight: 600;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     margin-bottom: 0.2rem;
   }
 
   .review-property {
     font-size: 1.1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
   }
 
   .review-rating {
@@ -865,18 +865,18 @@
     gap: 0.2rem;
 
     i {
-      color: hslaGen($secondary-color);
+      color: themeColor('secondary');
       font-size: 1.2rem;
 
       &.bx-star {
-        color: hslaGen($grey-color, 0.3);
+        color: themeColor('grey', 0.3);
       }
     }
   }
 
   .review-date {
     font-size: 1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
   }
 
   .review-content {
@@ -886,7 +886,7 @@
   .review-comment {
     font-size: 1.2rem;
     line-height: 1.6;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     margin: 0;
   }
 
@@ -903,13 +903,13 @@
     align-items: flex-start;
     gap: 1rem;
     padding: 1.5rem;
-    background: hslaGen($grey-color, 0.05);
+    background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
-    border: 1px solid hslaGen($grey-color, 0.1);
+    border: 1px solid themeColor('grey', 0.1);
 
     i {
       font-size: 1.8rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-top: 0.2rem;
     }
   }
@@ -920,14 +920,14 @@
 
   .info-label {
     font-size: 1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     margin-bottom: 0.2rem;
     font-weight: 500;
   }
 
   .info-value {
     font-size: 1.3rem;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     font-weight: 600;
   }
 }
@@ -938,7 +938,7 @@
 
     h4 {
       font-size: 1.4rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-bottom: 1rem;
       font-weight: 600;
     }
@@ -953,23 +953,23 @@
 
   .performance-card {
     padding: 1.5rem;
-    background: hslaGen($grey-color, 0.05);
+    background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
     text-align: center;
-    border: 1px solid hslaGen($grey-color, 0.1);
+    border: 1px solid themeColor('grey', 0.1);
   }
 
   .performance-value {
     font-size: 2rem;
     font-weight: 700;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     display: block;
     margin-bottom: 0.5rem;
   }
 
   .performance-label {
     font-size: 1.1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
   }
 
   // Info grid
@@ -985,13 +985,13 @@
     align-items: flex-start;
     gap: 1rem;
     padding: 1.5rem;
-    background: hslaGen($grey-color, 0.05);
+    background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
-    border: 1px solid hslaGen($grey-color, 0.1);
+    border: 1px solid themeColor('grey', 0.1);
 
     i {
       font-size: 1.8rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-top: 0.2rem;
     }
   }
@@ -1002,14 +1002,14 @@
 
   .info-label {
     font-size: 1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     margin-bottom: 0.2rem;
     font-weight: 500;
   }
 
   .info-value {
     font-size: 1.3rem;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     font-weight: 600;
   }
 
@@ -1020,12 +1020,12 @@
   .trend-description {
     font-size: 1.3rem;
     line-height: 1.6;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     padding: 1.5rem;
-    background: hslaGen($grey-color, 0.05);
+    background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
     margin: 0;
-    border: 1px solid hslaGen($grey-color, 0.1);
+    border: 1px solid themeColor('grey', 0.1);
   }
 }
 
@@ -1141,7 +1141,7 @@
 
     .service-cell {
       padding: 0.8rem;
-      border-bottom: 1px solid hslaGen($grey-color, 0.1);
+      border-bottom: 1px solid themeColor('grey', 0.1);
       justify-content: flex-start;
 
       &:last-child {
@@ -1166,7 +1166,7 @@
 
     .project-cell {
       padding: 0.8rem;
-      border-bottom: 1px solid hslaGen($grey-color, 0.1);
+      border-bottom: 1px solid themeColor('grey', 0.1);
 
       &:last-child {
         border-bottom: none;
@@ -1220,15 +1220,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     background: transparent;
-    border: 1px solid hslaGen($grey-color, 0.2);
+    border: 1px solid themeColor('grey', 0.2);
     transition: all 0.3s ease;
 
     &:hover {
-      color: hslaGen($primary-color);
-      background: hslaGen($primary-color, 0.05);
-      border-color: hslaGen($primary-color);
+      color: themeColor('primary');
+      background: themeColor('primary', 0.05);
+      border-color: themeColor('primary');
     }
 
     i {
@@ -1247,11 +1247,11 @@
     gap: 0.1rem;
 
     i {
-      color: hslaGen($secondary-color);
+      color: themeColor('secondary');
       font-size: 1.1rem;
 
       &.bx-star {
-        color: hslaGen($grey-color, 0.3);
+        color: themeColor('grey', 0.3);
       }
     }
   }
@@ -1288,21 +1288,21 @@
 
 // Chart tooltips
 .chart-tooltip {
-  background: hslaGen($white-color);
-  border: 1px solid hslaGen($grey-color, 0.2);
+  background: themeColor('white');
+  border: 1px solid themeColor('grey', 0.2);
   border-radius: 0.3rem;
   padding: 0.8rem;
-  box-shadow: 0 0.2rem 0.5rem hslaGen($black-color, 0.1);
+  box-shadow: 0 0.2rem 0.5rem themeColor('black', 0.1);
   font-size: 1.1rem;
 
   .tooltip-label {
     font-weight: 600;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     margin-bottom: 0.3rem;
   }
 
   .tooltip-value {
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     margin: 0;
   }
 }
@@ -1311,7 +1311,7 @@
 .donut-center {
   font-size: 2rem;
   font-weight: 700;
-  fill: hslaGen($primary-color);
+  fill: themeColor('primary');
 }
 
 // UserDetail Components Styles
@@ -1328,7 +1328,7 @@
 
     h4 {
       font-size: 1.4rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-bottom: 1rem;
     }
   }
@@ -1346,7 +1346,7 @@
 
     i {
       font-size: 1.8rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-top: 0.2rem;
     }
   }
@@ -1357,20 +1357,20 @@
 
   .info-label {
     font-size: 1.1rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     margin-bottom: 0.2rem;
   }
 
   .info-value {
     font-size: 1.3rem;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     font-weight: 500;
   }
 
   .about-text {
     font-size: 1.3rem;
     line-height: 1.6;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
   }
 }
 
@@ -1380,10 +1380,10 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.3rem 0.8rem;
-  background: hslaGen($primary-color, 0.1);
+  background: themeColor('primary', 0.1);
   border-radius: 0.3rem;
   font-size: 1rem;
-  color: hslaGen($primary-color);
+  color: themeColor('primary');
   margin-right: 0.5rem;
   margin-bottom: 0.5rem;
 }
@@ -1398,18 +1398,18 @@
   text-transform: uppercase;
 
   &.high {
-    background: hslaGen($danger-color, 0.1);
-    color: hslaGen($danger-color);
+    background: themeColor('danger', 0.1);
+    color: themeColor('danger');
   }
 
   &.medium {
-    background: hslaGen($secondary-color, 0.1);
-    color: hslaGen($secondary-color);
+    background: themeColor('secondary', 0.1);
+    color: themeColor('secondary');
   }
 
   &.low {
-    background: hslaGen($success-color, 0.1);
-    color: hslaGen($success-color);
+    background: themeColor('success', 0.1);
+    color: themeColor('success');
   }
 }
 
@@ -1420,7 +1420,7 @@
   .chart-title {
     font-size: 1.4rem;
     font-weight: 600;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     margin-bottom: 1.5rem;
     text-align: center;
   }
@@ -1443,11 +1443,11 @@
     align-items: center;
     justify-content: center;
     min-height: 200px;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
 
     .loading-spinner {
       font-size: 2rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-bottom: 1rem;
     }
 
@@ -1464,14 +1464,14 @@
     align-items: center;
     justify-content: center;
     min-height: 200px;
-    color: hslaGen($grey-color);
-    background: hslaGen($grey-color, 0.05);
+    color: themeColor('grey');
+    background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
-    border: 2px dashed hslaGen($grey-color, 0.2);
+    border: 2px dashed themeColor('grey', 0.2);
 
     i {
       font-size: 3rem;
-      color: hslaGen($grey-color);
+      color: themeColor('grey');
       margin-bottom: 1rem;
       opacity: 0.6;
     }
@@ -1504,7 +1504,7 @@
       }
 
       .legend-text {
-        color: hslaGen($dark-grey-color);
+        color: themeColor('dark-grey');
         font-weight: 500;
       }
     }

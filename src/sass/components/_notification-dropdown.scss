@@ -13,7 +13,7 @@
   align-items: center;
   font-weight: $fw-bold;
   justify-content: center;
-  color: hslaGen($white-color, 1);
+  color: themeColor('white', 1);
   animation: pulse 4s ease-in-out infinite;
 }
 
@@ -21,7 +21,7 @@
   position: relative;
 
   > span:hover {
-    color: hslaGen($secondary-color, 0.8);
+    color: themeColor('secondary', 0.8);
 
     .bx-bell {
       animation: bell-ring 1s ease-in-out;
@@ -31,7 +31,7 @@
 
   &.has-unread .bx-bell {
     transform-origin: top center;
-    color: hslaGen($secondary-color, 1);
+    color: themeColor('secondary', 1);
     animation: bell-ring 2s ease-in-out infinite;
   }
 
@@ -50,8 +50,8 @@
   min-width: 28rem;
   position: absolute;
   transition: $transition;
-  background: hslaGen($blue-ink-color, 1);
-  box-shadow: 0 4px 6px hslaGen($black-color, 0.1);
+  background: themeColor('blue-ink', 1);
+  box-shadow: 0 4px 6px themeColor('black', 0.1);
 
   &.show {
     display: block;
@@ -63,39 +63,39 @@
 
     &__header {
       padding: 0.5rem 0 1rem 0;
-      border-bottom: 1px solid hslaGen($light-grey-color, 0.2);
+      border-bottom: 1px solid themeColor('light-grey', 0.2);
 
       h4 {
         margin: 0;
         font-size: $fs-md;
-        color: hslaGen($white-color, 1);
+        color: themeColor('white', 1);
       }
     }
 
     &__item {
       padding: 0.5rem;
-      border-bottom: 1px solid hslaGen($light-grey-color, 0.1);
+      border-bottom: 1px solid themeColor('light-grey', 0.1);
 
       &.unread {
-        background: hslaGen($secondary-color, 0.1);
+        background: themeColor('secondary', 0.1);
       }
 
       h5 {
         font-size: $fs-sm;
         margin: 0 0 0.5rem 0;
-        color: hslaGen($white-color, 1);
+        color: themeColor('white', 1);
       }
 
       p {
         margin: 0;
         font-size: $fs-xsm;
-        color: hslaGen($light-grey-color, 1);
+        color: themeColor('light-grey', 1);
 
         span {
           display: block;
           margin-top: 0.3rem;
           font-size: $fs-xsm;
-          color: hslaGen($white-color);
+          color: themeColor('white');
         }
       }
     }
@@ -104,7 +104,7 @@
       gap: 0.5rem;
       display: flex;
       padding: 1rem 0 0 0;
-      border-top: 1px solid hslaGen($light-grey-color, 0.2);
+      border-top: 1px solid themeColor('light-grey', 0.2);
 
       // button {
       //   flex: 1;
@@ -113,20 +113,20 @@
       //   font-size: $fs-sm;
       //   cursor: pointer;
       //   transition: $transition;
-      //   background: hslaGen($secondary-color, 1);
-      //   color: hslaGen($white-color, 1);
+      //   background: themeColor('secondary', 1);
+      //   color: themeColor('white', 1);
 
       //   &:hover {
-      //     background: hslaGen($secondary-color, 0.8);
+      //     background: themeColor('secondary', 0.8);
       //   }
 
       //   &:first-child {
       //     background: transparent;
-      //     color: hslaGen($light-grey-color, 1);
+      //     color: themeColor('light-grey', 1);
 
       //     &:hover {
-      //       background: hslaGen($light-grey-color, 0.1);
-      //       color: hslaGen($white-color, 1);
+      //       background: themeColor('light-grey', 0.1);
+      //       color: themeColor('white', 1);
       //     }
       //   }
       // }

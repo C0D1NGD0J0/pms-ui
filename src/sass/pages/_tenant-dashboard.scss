@@ -11,8 +11,8 @@
     display: flex;
     padding: 1rem;
     border-radius: 0.5rem;
-    background-color: hslaGen($off-white-color);
-    border-left: 4px solid hslaGen($primary-color);
+    background-color: themeColor('off-white');
+    border-left: 4px solid themeColor('primary');
     box-shadow: 0 2px 5px 0, 0, 0, 0.05;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 
@@ -29,13 +29,13 @@
     width: 3rem;
     height: 3rem;
     border-radius: 50%;
-    background-color: hslaGen($primary-color, 0.1);
+    background-color: themeColor('primary', 0.1);
     margin-right: 1rem;
     flex-shrink: 0;
 
     i {
       font-size: 1.8rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
     }
 
     &.warning {
@@ -55,10 +55,10 @@
     }
 
     &.danger {
-      background-color: hslaGen($danger-color), 0.1;
+      background-color: themeColor('danger'), 0.1;
 
       i {
-        color: hslaGen($danger-color);
+        color: themeColor('danger');
       }
     }
   }
@@ -75,7 +75,7 @@
 
     h4 {
       margin: 0;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       font-weight: 600;
       font-size: 1.4rem;
     }
@@ -83,12 +83,12 @@
 
   &-date {
     font-size: 1.1rem;
-    color: hslaGen($light-grey-color);
+    color: themeColor('light-grey');
   }
 
   &-text {
     margin: 0 0 0.5rem;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     font-size: 1.3rem;
     line-height: 1.5;
   }
@@ -102,8 +102,8 @@
     display: inline-block;
     padding: 0.2rem 0.8rem;
     border-radius: 12px;
-    background-color: hslaGen($primary-color, 0.1);
-    color: hslaGen($primary-color);
+    background-color: themeColor('primary', 0.1);
+    color: themeColor('primary');
     font-size: 1.1rem;
     font-weight: 500;
   }
@@ -121,7 +121,7 @@
 .contact {
   &-card {
     border-radius: 0.5rem;
-    background-color: hslaGen($white-color);
+    background-color: themeColor('white');
     box-shadow: 0 2px 8px 0, 0, 0, 0.08;
     overflow: hidden;
     transition: transform 0.2s ease;
@@ -132,7 +132,7 @@
     }
 
     &.emergency {
-      border: 1px solid hslaGen($danger-color), 0.3;
+      border: 1px solid themeColor('danger'), 0.3;
     }
   }
 
@@ -140,8 +140,8 @@
     display: flex;
     align-items: center;
     padding: 1.2rem;
-    background-color: hsla(213, 14%, 56%, 0.1);
-    border-bottom: 1px solid hslaGen($light-grey-color, 0.2);
+    background-color: themeColor('grey', 0.1);
+    border-bottom: 1px solid themeColor('light-grey', 0.2);
   }
 
   &-avatar {
@@ -151,12 +151,12 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background-color: hslaGen($primary-color, 0.1);
+    background-color: themeColor('primary', 0.1);
     margin-right: 1.2rem;
 
     i {
       font-size: 2.4rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
     }
 
     &.maintenance {
@@ -168,10 +168,10 @@
     }
 
     &.emergency {
-      background-color: hslaGen($danger-color), 0.1;
+      background-color: themeColor('danger'), 0.1;
 
       i {
-        color: hslaGen($danger-color);
+        color: themeColor('danger');
       }
     }
   }
@@ -181,13 +181,13 @@
       margin: 0;
       font-size: 1.5rem;
       font-weight: 600;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
     }
 
     p {
       margin: 0.3rem 0 0;
       font-size: 1.2rem;
-      color: hslaGen($light-grey-color);
+      color: themeColor('light-grey');
     }
   }
 
@@ -210,13 +210,13 @@
 
     i {
       font-size: 1.6rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-right: 0.8rem;
     }
 
     span {
       font-size: 1.3rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
     }
   }
 

@@ -15,7 +15,7 @@
     padding: 1.2rem;
     cursor: pointer;
     font-weight: 500;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     position: relative;
     white-space: nowrap;
     // margin: 0 auto;
@@ -23,12 +23,12 @@
     transition: all 0.3s ease;
 
     &:hover:not(.active) {
-      color: hslaGen($primary-color);
-      background-color: hslaGen($grey-color, 0.05);
+      color: themeColor('primary');
+      background-color: themeColor('grey', 0.05);
     }
 
     &.active {
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       font-weight: 700;
 
       &::after {
@@ -38,7 +38,7 @@
         left: 0;
         width: 100%;
         height: 0.3rem;
-        background-color: hslaGen($primary-color);
+        background-color: themeColor('primary');
       }
     }
 
@@ -52,7 +52,7 @@
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background-color: hslaGen($danger-color);
+        background-color: themeColor('danger');
         display: inline-block;
       }
     }
@@ -69,13 +69,13 @@
   list-style: none;
   overflow-block: hidden;
   justify-content: space-evenly;
-  background: hslaGen($white-color);
+  background: themeColor('white');
   border-radius: 0.5rem 0.5rem 0 0;
-  box-shadow: 0 0.2rem 0.3rem hslaGen($black-color, 0.05);
+  box-shadow: 0 0.2rem 0.3rem themeColor('black', 0.05);
   @include custom-scrollbar(
     1px,
-    hslaGen($grey-color, 0.1),
-    hslaGen($white-color, 0.8)
+    themeColor('grey', 0.1),
+    themeColor('white', 0.8)
   );
   .settings-tab {
     flex: 1;
@@ -83,7 +83,7 @@
     cursor: pointer;
     font-weight: 500;
     font-size: $fs-base;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     position: relative;
     white-space: nowrap;
     text-align: center;
@@ -105,18 +105,18 @@
     }
 
     &:hover:not(.active) {
-      color: hslaGen($primary-color);
-      background: hslaGen($grey-color, 0.05);
+      color: themeColor('primary');
+      background: themeColor('grey', 0.05);
     }
 
     &.active {
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       font-weight: 700;
-      border-bottom-color: hslaGen($primary-color);
-      background: hslaGen($primary-color, 0.05);
+      border-bottom-color: themeColor('primary');
+      background: themeColor('primary', 0.05);
 
       .tab-icon {
-        color: hslaGen($primary-color);
+        color: themeColor('primary');
       }
     }
 
@@ -130,7 +130,7 @@
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background-color: hslaGen($danger-color);
+        background-color: themeColor('danger');
         display: inline-block;
       }
     }
@@ -140,10 +140,10 @@
 // Profile tab content
 .tabs-container-profile {
   .tab-content {
-    background: hslaGen($white-color);
+    background: themeColor('white');
     border-radius: 0 0 0.5rem 0.5rem;
     padding: 2rem;
-    box-shadow: 0 0.2rem 0.3rem hslaGen($black-color, 0.05);
+    box-shadow: 0 0.2rem 0.3rem themeColor('black', 0.05);
     min-height: 400px;
 
     &.active {
@@ -161,7 +161,7 @@
   display: none;
   padding: 2rem;
   border-radius: 0 0 0.5rem 0.5rem;
-  background-color: hslaGen($white-color);
+  background-color: themeColor('white');
 
   &.active {
     display: block;

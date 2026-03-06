@@ -42,12 +42,12 @@ $border-radius-lg: 0.8rem !default;
 $border-radius-xl: 1.2rem !default;
 // BOX-SHADOW
 $transition: all 0.5s ease-in-out;
-$box-shadow-alt: 0px 5px 4px -5px rgba(0, 0, 0, 0.3);
+$box-shadow-alt: 0px 5px 4px -5px hslaGen($black-color, 0.3);
 $box-shadow: 0 0.2rem 0.3rem hslaGen($base-border-color, 1);
 $box-shadow-alt-2: 0 0.2rem 0.3rem hslaGen($off-white-color, 0.2);
 
 $box-shadow-reverse: 0 -0.2rem 0.3rem hslaGen($base-border-color, 0.3); // Bottom-to-top
-$box-shadow-alt-reverse: 0px -5px 4px -5px rgba(0, 0, 0, 0.3); // Bottom-to-top
+$box-shadow-alt-reverse: 0px -5px 4px -5px hslaGen($black-color, 0.3); // Bottom-to-top
 
 $colors: (
   "primary": $primary-color,
@@ -64,6 +64,8 @@ $colors: (
   "off-white": $off-white-color,
   "alice-blue": $alice-blue-color,
   "white": $white-color,
+  "background": $background-color,
+  "light-gold": $light-gold-color,
 );
 
 // RESPONSIVE BREAKPOINTS

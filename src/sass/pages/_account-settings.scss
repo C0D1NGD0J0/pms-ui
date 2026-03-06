@@ -37,7 +37,7 @@
     height: 5rem;
     border-radius: 50%;
     overflow: hidden;
-    border: 2px solid hslaGen($grey-color, 0.3);
+    border: 2px solid themeColor('grey', 0.3);
 
     img {
       width: 100%;
@@ -69,7 +69,7 @@
   }
   h3 {
     font-size: 1.8rem;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
   }
 }
 
@@ -92,13 +92,13 @@
   h4 {
     font-size: 1.6rem;
     margin-bottom: 1.5rem;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
   }
 }
 
 // Billing Section
 .subscription-info {
-  background-color: hslaGen($off-white-color);
+  background-color: themeColor('off-white');
   border-radius: 0.8rem;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -145,7 +145,7 @@
 }
 
 .payment-methods {
-  background-color: hslaGen($off-white-color);
+  background-color: themeColor('off-white');
   border-radius: 0.8rem;
   padding: 2rem;
 }
@@ -162,7 +162,7 @@
 
     i {
       font-size: 3rem;
-      color: hslaGen($grey-color);
+      color: themeColor('grey');
     }
   }
 
@@ -174,7 +174,7 @@
 
 // Security Section
 .password-hints {
-  background-color: hslaGen($off-white-color);
+  background-color: themeColor('off-white');
   border-radius: 0.8rem;
   padding: 1.5rem;
   margin: 1.5rem 0;
@@ -201,7 +201,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: hslaGen($off-white-color);
+  background-color: themeColor('off-white');
   border-radius: 0.8rem;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -214,7 +214,7 @@
 
       i {
         font-size: 1.8rem;
-        color: hslaGen($primary-color);
+        color: themeColor('primary');
       }
     }
 
@@ -224,13 +224,13 @@
     }
 
     p {
-      color: hslaGen($grey-color);
+      color: themeColor('grey');
     }
   }
 }
 
 .mfa-settings {
-  background-color: hslaGen($off-white-color);
+  background-color: themeColor('off-white');
   border-radius: 0.8rem;
   padding: 2rem;
   margin-top: 2rem;
@@ -253,13 +253,13 @@
 
     i {
       font-size: 2rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
     }
   }
 }
 
 .text-danger {
-  color: hslaGen($danger-color);
+  color: themeColor('danger');
 }
 
 .checkbox-wrapper {
@@ -270,14 +270,14 @@
     background-color: transparent;
     width: 2rem;
     height: 2rem;
-    border: 0.2rem solid hslaGen($grey-color);
+    border: 0.2rem solid themeColor('grey');
     border-radius: 0.3rem;
     cursor: pointer;
     position: relative;
 
     &:checked {
-      background-color: hslaGen($primary-color);
-      border-color: hslaGen($primary-color);
+      background-color: themeColor('primary');
+      border-color: themeColor('primary');
 
       &::after {
         content: "✓";
@@ -285,7 +285,7 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        color: hslaGen($white-color);
+        color: themeColor('white');
         font-size: 1.2rem;
       }
     }

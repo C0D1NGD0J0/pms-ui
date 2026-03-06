@@ -5,19 +5,19 @@
 @use "sass:map";
 
 .primary {
-  color: hslaGen($primary-color);
+  color: themeColor('primary');
 }
 .success {
-  color: hslaGen($success-color);
+  color: themeColor('success');
 }
 .warning {
-  color: hslaGen($warning-color);
+  color: themeColor('warning');
 }
 .danger {
-  color: hslaGen($danger-color);
+  color: themeColor('danger');
 }
 .muted {
-  color: hslaGen($grey-color);
+  color: themeColor('grey');
 }
 
 $utils: (
@@ -205,7 +205,7 @@ $utils: (
 }
 
 .text-light {
-  color: hslaGen($white-color) !important;
+  color: themeColor('white') !important;
 }
 
 // Helper text styles

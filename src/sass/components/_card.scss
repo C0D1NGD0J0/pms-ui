@@ -18,16 +18,16 @@
   align-items: flex-start;
   box-shadow: $box-shadow;
   transition: $transition;
-  background: hslaGen($white-color);
+  background: themeColor('white');
   border-radius: $base-border-radius;
 
   &:hover {
     transform: translateY(-5px);
-    box-shadow: 0 0.8rem 1.5rem hslaGen($black-color, 0.12);
+    box-shadow: 0 0.8rem 1.5rem themeColor('black', 0.12);
   }
 
   i {
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     font-size: 5rem;
   }
 
@@ -35,11 +35,11 @@
     flex: 1;
     text-align: center;
     span {
-      color: hslaGen($grey-color);
+      color: themeColor('grey');
       font-size: $fs-xsm;
     }
     .title {
-      color: hslaGen($grey-color);
+      color: themeColor('grey');
       font-size: 1.5rem;
       font-weight: 500;
       margin-bottom: 0.5rem;
@@ -53,7 +53,7 @@
       line-height: 1.2;
       display: inline-block;
       margin-bottom: 0.5rem;
-      color: hslaGen($dark-grey-color);
+      color: themeColor('dark-grey');
     }
 
     .trend {
@@ -68,7 +68,7 @@
         font-weight: 600;
         align-items: center;
         margin-right: 0.5rem;
-        color: hslaGen($success-color);
+        color: themeColor('success');
 
         i {
           font-size: 2rem;
@@ -78,9 +78,9 @@
 
       &-period {
         font-size: $fs-sm;
-        color: hslaGen($grey-color);
+        color: themeColor('grey');
         i {
-          color: hslaGen($secondary-color);
+          color: themeColor('secondary');
           font-size: $fs-sm;
         }
       }
@@ -88,7 +88,7 @@
       &-down {
         display: flex;
         align-items: center;
-        color: hslaGen($danger-color);
+        color: themeColor('danger');
         font-weight: 600;
         margin-right: 0.5rem;
 
@@ -107,7 +107,7 @@
     height: 100%;
     width: 0.4rem;
     position: absolute;
-    background: hslaGen($primary-color);
+    background: themeColor('primary');
   }
 
   .icon-container {
@@ -134,10 +134,10 @@
   .analytics-card {
     flex: 1;
     padding: 2rem;
-    background: hslaGen($white-color);
-    border: 1px solid hslaGen($grey-color, 0.15);
+    background: themeColor('white');
+    border: 1px solid themeColor('grey', 0.15);
     border-radius: $border-radius-md;
-    box-shadow: 0 1px 3px hslaGen($black-color, 0.05);
+    box-shadow: 0 1px 3px themeColor('black', 0.05);
 
     @include breakpoint(768px, max) {
       padding: 1.5rem;
@@ -149,7 +149,7 @@
         margin-bottom: 1.5rem;
         font-size: 1.1rem;
         font-weight: 600;
-        color: hslaGen($dark-grey-color);
+        color: themeColor('dark-grey');
       }
     }
   }

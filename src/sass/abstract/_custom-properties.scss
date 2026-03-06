@@ -1,0 +1,44 @@
+@use "sass:list";
+@use "./variables" as *;
+
+// ---------------------------------------------------------------------------
+// CSS Custom Properties — Runtime Color Tokens
+//
+// Generates --color-{name}-h/s/l triplets for every color in $colors map.
+// These are the SOURCE OF TRUTH for runtime theming:
+//   - JS overrides them per-tenant via applyBrandToCss() (src/theme/brand-loader.ts)
+//   - SCSS components reference them via themeColor('name') in _mixins.scss
+//   - Ant Design tokens are derived from them via brandToAntdTokens() (src/theme/antd-tokens.ts)
+//
+// Dark mode component overrides are handled separately by the generate-theme()
+// mixin in src/sass/base/_base.scss — those apply colors to specific selectors
+// and do not need to re-declare these custom properties.
+// ---------------------------------------------------------------------------
+
+:root {
+  @each $name, $hsl in $colors {
+    --color-#{$name}-h: #{list.nth($hsl, 1)};
+    --color-#{$name}-s: #{list.nth($hsl, 2)};
+    --color-#{$name}-l: #{list.nth($hsl, 3)};
+  }
+}
+
+// Dark mode — override the base palette colors that shift in dark mode.
+// Semantic layout colors (navbar, card, sidebar backgrounds) are handled by
+// the generate-theme($theme-colors-dark) mixin applied in _base.scss.
+[data-theme="dark"] {
+  // Background surfaces shift from near-white to dark-grey
+  --color-background-h: #{list.nth($dark-grey-color, 1)};
+  --color-background-s: #{list.nth($dark-grey-color, 2)};
+  --color-background-l: #{list.nth($dark-grey-color, 3)};
+
+  // Off-white surfaces shift to black
+  --color-off-white-h: #{list.nth($black-color, 1)};
+  --color-off-white-s: #{list.nth($black-color, 2)};
+  --color-off-white-l: #{list.nth($black-color, 3)};
+
+  // Alice blue surfaces shift to dark-grey
+  --color-alice-blue-h: #{list.nth($dark-grey-color, 1)};
+  --color-alice-blue-s: #{list.nth($dark-grey-color, 2)};
+  --color-alice-blue-l: #{list.nth($dark-grey-color, 3)};
+}

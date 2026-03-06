@@ -23,20 +23,20 @@
   &-active,
   &-completed,
   &-success {
-    background: hslaGen($success-color, 0.1);
-    color: hslaGen($success-color);
+    background: themeColor('success', 0.1);
+    color: themeColor('success');
   }
 
   &-pending,
   &-in-progress,
   &-warning {
-    background: hslaGen($warning-color, 0.1);
-    color: hslaGen($warning-color);
+    background: themeColor('warning', 0.1);
+    color: themeColor('warning');
   }
 
   &-error {
-    background: hslaGen($danger-color, 0.1);
-    color: hslaGen($danger-color);
+    background: themeColor('danger', 0.1);
+    color: themeColor('danger');
   }
 
   // Chained class variants — used by TasksTab, ProjectsTab, DocumentsTab, SubscriptionTab
@@ -44,28 +44,28 @@
   &.completed,
   &.active,
   &.paid {
-    background: hslaGen($success-color, 0.1);
-    color: hslaGen($success-color);
+    background: themeColor('success', 0.1);
+    color: themeColor('success');
   }
 
   &.in-progress {
-    background: hslaGen($secondary-color, 0.1);
-    color: hslaGen($secondary-color);
+    background: themeColor('secondary', 0.1);
+    color: themeColor('secondary');
   }
 
   &.pending {
-    background: hslaGen($grey-color, 0.1);
-    color: hslaGen($grey-color);
+    background: themeColor('grey', 0.1);
+    color: themeColor('grey');
   }
 
   &.warning {
-    background: hslaGen($warning-color, 0.1);
-    color: hslaGen($warning-color);
+    background: themeColor('warning', 0.1);
+    color: themeColor('warning');
   }
 
   &.danger {
-    background: hslaGen($danger-color, 0.1);
-    color: hslaGen($danger-color);
+    background: themeColor('danger', 0.1);
+    color: themeColor('danger');
   }
 }
 
@@ -115,28 +115,28 @@
 
   // Variant styles
   &-skill {
-    background: hslaGen($primary-color, 0.1);
-    color: hslaGen($primary-color);
+    background: themeColor('primary', 0.1);
+    color: themeColor('primary');
   }
 
   &-employment {
-    background: hslaGen($grey-color, 0.1);
-    color: hslaGen($grey-color);
+    background: themeColor('grey', 0.1);
+    color: themeColor('grey');
   }
 
   &-achievement {
-    background: hslaGen($warning-color, 0.1);
-    color: hslaGen($warning-color);
+    background: themeColor('warning', 0.1);
+    color: themeColor('warning');
   }
 
   &-permission {
-    background: hslaGen($success-color, 0.1);
-    color: hslaGen($success-color);
+    background: themeColor('success', 0.1);
+    color: themeColor('success');
   }
 
   &-department {
-    background: hslaGen($warning-color, 0.1);
-    color: hslaGen($warning-color);
+    background: themeColor('warning', 0.1);
+    color: themeColor('warning');
   }
 
   // Override Ant Design Tag styles
@@ -180,18 +180,18 @@
   }
 
   &-high {
-    background: hslaGen($danger-color, 0.1);
-    color: hslaGen($danger-color);
+    background: themeColor('danger', 0.1);
+    color: themeColor('danger');
   }
 
   &-medium {
-    background: hslaGen($warning-color, 0.1);
-    color: hslaGen($warning-color);
+    background: themeColor('warning', 0.1);
+    color: themeColor('warning');
   }
 
   &-low {
-    background: hslaGen($success-color, 0.1);
-    color: hslaGen($success-color);
+    background: themeColor('success', 0.1);
+    color: themeColor('success');
   }
 }
 
@@ -203,27 +203,27 @@
       height: 8px;
 
       &.ant-badge-status-success {
-        background-color: hslaGen($success-color);
+        background-color: themeColor('success');
       }
 
       &.ant-badge-status-processing {
-        background-color: hslaGen($warning-color);
+        background-color: themeColor('warning');
       }
 
       &.ant-badge-status-error {
-        background-color: hslaGen($danger-color);
+        background-color: themeColor('danger');
       }
     }
 
     .ant-badge-status-text {
-      color: hslaGen($dark-grey-color);
+      color: themeColor('dark-grey');
       font-weight: $fw-normal;
     }
   }
 
   .ant-badge-count {
-    background-color: hslaGen($primary-color);
-    color: hslaGen($white-color);
+    background-color: themeColor('primary');
+    color: themeColor('white');
     font-weight: $fw-bold;
   }
 

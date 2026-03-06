@@ -8,11 +8,11 @@
     padding: $space-lg 0;
     box-shadow: $box-shadow-alt;
     border-radius: $base-border-radius;
-    background-color: hslaGen($white-color);
+    background-color: themeColor('white');
   }
 
   &--list {
-    border-bottom: 1px solid hslaGen($light-grey-color, 0.5);
+    border-bottom: 1px solid themeColor('light-grey', 0.5);
     padding-bottom: $space-md;
   }
 
@@ -25,18 +25,18 @@
   &--light {
     .ant-skeleton-title,
     .ant-skeleton-paragraph > li {
-      background-color: hslaGen($light-grey-color, 0.3);
+      background-color: themeColor('light-grey', 0.3);
     }
   }
 
   &--dark {
     .ant-skeleton-title,
     .ant-skeleton-paragraph > li {
-      background-color: hslaGen($dark-grey-color, 0.5);
+      background-color: themeColor('dark-grey', 0.5);
     }
 
     .ant-skeleton-avatar {
-      background-color: hslaGen($dark-grey-color, 0.5);
+      background-color: themeColor('dark-grey', 0.5);
     }
   }
 }

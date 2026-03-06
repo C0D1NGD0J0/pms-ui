@@ -8,23 +8,23 @@
   box-shadow: $box-shadow;
 
   &-warning {
-    background: hslaGen($light-gold-color);
-    border-color: hslaGen($warning-color);
+    background: themeColor('light-gold');
+    border-color: themeColor('warning');
   }
 
   &-success {
-    background: hslaGen($success-color, 0.1);
-    border-color: hslaGen($success-color);
+    background: themeColor('success', 0.1);
+    border-color: themeColor('success');
   }
 
   &-error {
-    background: hslaGen($danger-color, 0.1);
-    border-color: hslaGen($danger-color);
+    background: themeColor('danger', 0.1);
+    border-color: themeColor('danger');
   }
 
   &-info {
-    background: hslaGen($primary-color, 0.1);
-    border-color: hslaGen($primary-color);
+    background: themeColor('primary', 0.1);
+    border-color: themeColor('primary');
   }
 
   &-content {
@@ -40,23 +40,23 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: hslaGen($white-color);
+      color: themeColor('white');
       font-size: $fs-lg;
 
       .banner-warning & {
-        background: hslaGen($warning-color);
+        background: themeColor('warning');
       }
 
       .banner-success & {
-        background: hslaGen($success-color);
+        background: themeColor('success');
       }
 
       .banner-error & {
-        background: hslaGen($danger-color);
+        background: themeColor('danger');
       }
 
       .banner-info & {
-        background: hslaGen($primary-color);
+        background: themeColor('primary');
       }
     }
 
@@ -111,8 +111,8 @@
           border-radius: 50%;
           align-items: center;
           justify-content: center;
-          color: hslaGen($white-color);
-          background: hslaGen($black-color);
+          color: themeColor('white');
+          background: themeColor('black');
         }
 
         strong {
@@ -122,21 +122,21 @@
         &--highlight {
           i {
             background: #0066cc;
-            color: hslaGen($white-color);
+            color: themeColor('white');
           }
         }
 
         &--increase {
           i {
             background: #d9534f;
-            color: hslaGen($white-color);
+            color: themeColor('white');
           }
         }
 
         &--decrease {
           i {
             background: #5cb85c;
-            color: hslaGen($white-color);
+            color: themeColor('white');
           }
         }
       }
@@ -162,7 +162,7 @@
         transition: background-color 0.2s ease;
 
         &:hover {
-          background-color: hslaGen($black-color, 0.1);
+          background-color: themeColor('black', 0.1);
         }
       }
     }

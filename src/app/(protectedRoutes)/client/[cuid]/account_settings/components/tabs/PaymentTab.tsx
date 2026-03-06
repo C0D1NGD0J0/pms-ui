@@ -2,15 +2,15 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
-import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
-import { paymentService } from "@services/payment";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { ExpandableCard } from "@components/ExpandableCard";
 import { FormInput, Button } from "@components/FormElements";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { toIsoCountryCode, useGeolocation } from "@hooks/useGeolocation";
+
+import { usePaymentSetup } from "../../hooks/usePaymentSetup";
 
 interface PaymentTabProps {
   cuid: string;
@@ -20,8 +20,8 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
   const { user } = useCurrentUser();
   const { isSuperAdmin } = useUnifiedPermissions();
   const { detectLocation, isDetecting, error: geoError } = useGeolocation();
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { handleEnablePayments, handleCompleteKYC, handleViewDashboard, isLoading } =
+    usePaymentSetup(cuid);
   const [country, setCountry] = useState("US");
   const [countryCode, setCountryCode] = useState("US");
   const [confirmingLocation, setConfirmingLocation] = useState(false);
@@ -55,87 +55,6 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
   const chargesEnabled = paymentProcessor?.chargesEnabled || false;
   const needsOnboarding = paymentProcessor?.needsOnboarding || false;
 
-  /**
-   * Step 2: Create Payment Account
-   */
-  const handleEnablePayments = async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      // Step 1: Create payment account
-      const createResult = await paymentService.createConnectAccount(cuid, {
-        email: user?.email || "",
-        country: countryCode,
-      });
-
-      if (!createResult.success) {
-        throw new Error("Failed to create payment account");
-      }
-
-      const linkResult = await paymentService.getOnboardingLink(cuid);
-      if (!linkResult.success) {
-        throw new Error("Failed to get onboarding link");
-      }
-
-      window.location.href = linkResult.data.url;
-    } catch (err: any) {
-      console.error("Error setting up payment processing:", err);
-      setError(
-        err.message || "Failed to setup payment processing. Please try again."
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  /**
-   * Step 3: Get Onboarding Link for existing account
-   */
-  const handleCompleteKYC = async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const linkResult = await paymentService.getOnboardingLink(cuid);
-      if (!linkResult.success) {
-        throw new Error("Failed to get onboarding link");
-      }
-
-      window.location.href = linkResult.data.url;
-    } catch (err: any) {
-      setError(
-        err.message || "Failed to get onboarding link. Please try again."
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  /**
-   * View Payment Dashboard
-   */
-  const handleViewDashboard = async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const dashboardResult = await paymentService.getDashboardLink(cuid);
-
-      if (!dashboardResult.success) {
-        throw new Error("Failed to get dashboard link");
-      }
-
-      window.open(dashboardResult.data.url, "_blank", "noopener,noreferrer");
-    } catch (err: any) {
-      setError(
-        err.message || "Failed to get dashboard link. Please try again."
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   // State 1: No Payment Processor - Show "Enable Online Payments"
   if (!hasPaymentProcessor) {
     return (
@@ -144,18 +63,6 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
           title="Payment Processing"
           description="Setup automated rent collection from your tenants"
         >
-          {error && (
-            <div style={{ marginBottom: "1.5rem" }}>
-              <Banner
-                type="error"
-                title="Error"
-                description={error}
-                icon="bx-error-circle"
-                className="subscription-banner"
-              />
-            </div>
-          )}
-
           <div className="subscription-grid">
             <div className="subscription-section">
               <h5 className="section-label">PAYMENT SETUP</h5>
@@ -288,7 +195,9 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                               isLoading ? "Setting up..." : "Confirm & Enable"
                             }
                             className="btn-primary btn-full"
-                            onClick={handleEnablePayments}
+                            onClick={() =>
+                              handleEnablePayments(user?.email || "", countryCode)
+                            }
                             disabled={isLoading || countryCode.length !== 2}
                             loading={isLoading}
                             icon={<Icon name="bx-check" />}
@@ -382,18 +291,6 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
           title="Payment Processing"
           description="Complete verification to start accepting payments"
         >
-          {error && (
-            <div style={{ marginBottom: "1.5rem" }}>
-              <Banner
-                type="error"
-                title="Error"
-                description={error}
-                icon="bx-error-circle"
-                className="subscription-banner"
-              />
-            </div>
-          )}
-
           <div className="subscription-grid">
             <div className="subscription-section">
               <h5 className="section-label">VERIFICATION STATUS</h5>
@@ -484,18 +381,6 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
           title="Payment Processing"
           description="Your payment account is active and ready"
         >
-          {error && (
-            <div style={{ marginBottom: "1.5rem" }}>
-              <Banner
-                type="error"
-                title="Error"
-                description={error}
-                icon="bx-error-circle"
-                className="subscription-banner"
-              />
-            </div>
-          )}
-
           <div className="subscription-grid">
             <div className="subscription-section">
               <h5 className="section-label">ACCOUNT STATUS</h5>

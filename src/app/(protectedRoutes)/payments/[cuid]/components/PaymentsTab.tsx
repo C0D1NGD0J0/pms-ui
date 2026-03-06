@@ -1,14 +1,13 @@
 "use client";
 
 import React from "react";
+import { PaymentStats } from "@interfaces/payment.interface";
 import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
-
-import { PaymentStats } from "@interfaces/payment.interface";
 
 import { usePayments } from "../hooks";
 import { PaymentTableView } from "./PaymentTableView";

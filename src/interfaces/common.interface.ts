@@ -3,6 +3,8 @@
  * This file contains base interfaces that are shared between different modules
  */
 
+import type { BrandConfig } from "@theme/brand.types";
+
 // Unified Role Type (consolidating IUserRoleType and IUserRole)
 export type UserRole =
   | "super-admin"
@@ -59,6 +61,8 @@ export type Theme = "light" | "dark";
 export interface ThemeContextType {
   theme: Theme;
   toggleTheme: () => void;
+  brand: BrandConfig;
+  applyBrand: (config: BrandConfig) => void;
 }
 
 // Filter Option Interface (used for dropdowns/selects)

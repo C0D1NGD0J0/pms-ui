@@ -15,7 +15,7 @@
     width: 2px;
     background: linear-gradient(
       180deg,
-      hslaGen($primary-color) 0%,
+      themeColor('primary') 0%,
       #e9ecef 100%
     );
   }
@@ -37,42 +37,42 @@
     width: 1.6rem;
     height: 1.6rem;
     @include border-radius(50%);
-    background: hslaGen($white-color);
-    border: 3px solid hslaGen($primary-color);
+    background: themeColor('white');
+    border: 3px solid themeColor('primary');
     z-index: 1;
   }
 
   &.completed::before {
-    background: hslaGen($success-color);
-    border-color: hslaGen($success-color);
+    background: themeColor('success');
+    border-color: themeColor('success');
   }
 
   &.upcoming::before {
-    background: hslaGen($white-color);
+    background: themeColor('white');
     border-color: #e9ecef;
   }
 
   &__date {
     font-size: $fs-sm;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     font-weight: $fw-bold;
     margin-bottom: $base-margin;
   }
 
   &__title {
     font-size: $base-font-size;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     font-weight: $fw-bold;
     margin-bottom: $space-xs;
   }
 
   &__desc {
     font-size: 1.3rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
   }
 
   &:focus-visible {
-    outline: 2px solid hslaGen($primary-color);
+    outline: 2px solid themeColor('primary');
     outline-offset: 2px;
     @include border-radius($border-radius-lg);
   }

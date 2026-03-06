@@ -12,9 +12,9 @@
     justify-content: space-between;
     align-items: center;
     padding: 2rem;
-    background: hslaGen($off-white-color);
+    background: themeColor('off-white');
     border-radius: $border-radius-md;
-    border: 1px solid hslaGen($grey-color, 0.2);
+    border: 1px solid themeColor('grey', 0.2);
 
     @include breakpoint("768px", max) {
       flex-direction: column;
@@ -25,11 +25,11 @@
     .subscription-plan {
       h4 {
         font-size: $fs-lg;
-        color: hslaGen($primary-color);
+        color: themeColor('primary');
         margin-bottom: 0.5rem;
 
         .plan-name {
-          color: hslaGen($secondary-color);
+          color: themeColor('secondary');
           font-weight: $fw-bold;
         }
       }
@@ -43,12 +43,12 @@
 
   &__plan-features {
     padding: 2rem;
-    background: hslaGen($alice-blue-color);
+    background: themeColor('alice-blue');
     border-radius: $border-radius-md;
 
     h4 {
       font-size: $fs-md;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-bottom: 1rem;
     }
 
@@ -64,7 +64,7 @@
       font-size: $fs-base;
 
       i.success {
-        color: hslaGen($success-color);
+        color: themeColor('success');
         margin-right: 1rem;
         font-size: $fs-lg;
       }
@@ -74,9 +74,9 @@
   // Payment method styling
   &__payment-methods {
     padding: 2rem;
-    background: hslaGen($off-white-color);
+    background: themeColor('off-white');
     border-radius: $border-radius-md;
-    border: 1px solid hslaGen($grey-color, 0.2);
+    border: 1px solid themeColor('grey', 0.2);
   }
 
   &__current-payment-method {
@@ -97,12 +97,12 @@
 
       i {
         font-size: $fs-xlg;
-        color: hslaGen($primary-color);
+        color: themeColor('primary');
       }
 
       span {
         font-size: $fs-base;
-        color: hslaGen($dark-grey-color);
+        color: themeColor('dark-grey');
       }
     }
 
@@ -125,7 +125,7 @@
       height: 100%;
       width: 0.4rem;
       position: absolute;
-      background: hslaGen($primary-color);
+      background: themeColor('primary');
     }
 
     &:hover {

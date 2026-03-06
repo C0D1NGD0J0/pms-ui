@@ -46,7 +46,7 @@ body {
   font-size: $fs-base;
   letter-spacing: 0.1rem;
   font-family: $font-primary;
-  color: hslaGen($primary-color);
+  color: themeColor('primary');
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
   max-width: 100vw;
@@ -73,7 +73,7 @@ a,
 a:active {
   outline: none;
   font-weight: 300;
-  color: hslaGen($primary-color);
+  color: themeColor('primary');
   text-decoration: none;
   transition: $transition;
   -webkit-transition: $transition;
@@ -94,7 +94,7 @@ a:visited {
   outline: 0;
   text-decoration: none;
   transition: $transition;
-  color: hslaGen($grey-color, 0.7);
+  color: themeColor('grey', 0.7);
   -webkit-transition: $transition;
   -moz-transition: $transition;
   -ms-transition: $transition;
@@ -119,17 +119,17 @@ i {
     color: dodgerblue;
   }
   &.default {
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
   }
   &.primary {
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
   }
 }
 
 .hr {
   width: 10%;
   margin: 0 auto;
-  border: 2px solid hslaGen($secondary-color);
+  border: 2px solid themeColor('secondary');
   &-sm {
     width: 20%;
   }
@@ -161,7 +161,7 @@ code {
 }
 
 .error-msg {
-  color: hslaGen($danger-color);
+  color: themeColor('danger');
   text-overflow: ellipsis;
   line-height: 1.2rem;
   text-wrap: balance;

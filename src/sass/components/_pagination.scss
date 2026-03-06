@@ -14,21 +14,21 @@
     display: flex;
     align-items: center;
     padding: 1rem 1.2rem;
-    background-color: hslaGen($off-white-color, 0.6);
+    background-color: themeColor('off-white', 0.6);
     border-radius: 0.5rem;
     transition: $transition;
-    border: 1px solid hslaGen($light-grey-color, 0.2);
+    border: 1px solid themeColor('light-grey', 0.2);
 
     &:hover {
-      background-color: hslaGen($off-white-color);
-      box-shadow: 0 2px 5px hslaGen($black-color, 0.05);
-      border-left: 2px solid hslaGen($primary-color);
+      background-color: themeColor('off-white');
+      box-shadow: 0 2px 5px themeColor('black', 0.05);
+      border-left: 2px solid themeColor('primary');
     }
 
     .ant-radio-wrapper {
       width: 100%;
       font-size: $fs-base;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
 
       span:last-child {
         font-size: $fs-base;
@@ -38,8 +38,8 @@
     }
 
     &:has(.ant-radio-wrapper-checked) {
-      background-color: hslaGen($off-white-color);
-      border-left: 2px solid hslaGen($primary-color);
+      background-color: themeColor('off-white');
+      border-left: 2px solid themeColor('primary');
       font-weight: $fw-bold;
     }
   }

@@ -1,10 +1,10 @@
-import { ConfigProvider } from "antd";
 import { ThemeProvider } from "@theme/index";
 import { ClientBootstrap } from "@bootstrap/index";
 import { RectQueryProvider } from "@hooks/useReactQuery";
 import { EventProvider } from "@components/EventProvider";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { NotificationProvider } from "@hooks/useNotification";
+import { AntdConfigProvider } from "@theme/AntdConfigProvider";
 import "@styles/main.scss";
 
 export default function RootLayout({
@@ -34,7 +34,7 @@ export default function RootLayout({
         <ThemeProvider>
           <AntdRegistry>
             <NotificationProvider>
-              <ConfigProvider>
+              <AntdConfigProvider>
                 <RectQueryProvider>
                   <EventProvider>
                     <ClientBootstrap
@@ -44,7 +44,7 @@ export default function RootLayout({
                     </ClientBootstrap>
                   </EventProvider>
                 </RectQueryProvider>
-              </ConfigProvider>
+              </AntdConfigProvider>
             </NotificationProvider>
           </AntdRegistry>
         </ThemeProvider>

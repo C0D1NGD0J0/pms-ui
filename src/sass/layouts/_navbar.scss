@@ -12,7 +12,7 @@
   align-items: center;
   box-shadow: $box-shadow-alt-2;
   justify-content: space-between;
-  background: hslaGen($blue-ink-color, 1);
+  background: themeColor('blue-ink', 1);
 
   &-menu {
     gap: 2rem;
@@ -38,7 +38,7 @@
         letter-spacing: 0.1rem;
         transition: $transition;
         text-transform: uppercase;
-        color: hslaGen($white-color, 1);
+        color: themeColor('white', 1);
         -webkit-transition: $transition;
         -moz-transition: $transition;
         -ms-transition: $transition;
@@ -53,7 +53,7 @@
         position: absolute;
         transform: scaleX(0);
         transform-origin: right;
-        background: hslaGen($secondary-color, 1);
+        background: themeColor('secondary', 1);
         transition: transform 0.4s ease-in-out;
       }
 
@@ -66,22 +66,22 @@
         font-size: $fs-lg;
         font-weight: $fw-bold;
         transition: $transition;
-        color: hslaGen($white-color, 1);
+        color: themeColor('white', 1);
       }
 
       &:hover .item-icon {
         transition: $transition;
-        color: hslaGen($secondary-color, 0.8);
+        color: themeColor('secondary', 0.8);
       }
 
       &.active .item-icon {
-        color: hslaGen($secondary-color, 1);
+        color: themeColor('secondary', 1);
       }
 
       &.active::before {
         transform: scaleX(1);
         transform-origin: left;
-        background-color: hslaGen($secondary-color, 1);
+        background-color: themeColor('secondary', 1);
       }
     }
 
@@ -94,7 +94,7 @@
       display: none;
       padding: 1.2rem 2rem;
       position: absolute;
-      background-color: hslaGen($off-white-color, 1);
+      background-color: themeColor('off-white', 1);
 
       &__item {
         margin: 2rem 0;
@@ -107,7 +107,7 @@
     font-weight: bold;
     text-decoration: none;
     text-transform: uppercase;
-    color: hslaGen($white-color, 1);
+    color: themeColor('white', 1);
   }
 
   &-search {
@@ -128,8 +128,8 @@
       border: transparent;
       padding: 0.8rem 1.2rem;
       transition: $transition;
-      background: hslaGen($white-color, 1);
-      border-bottom: 1px solid hslaGen($light-grey-color, 1);
+      background: themeColor('white', 1);
+      border-bottom: 1px solid themeColor('light-grey', 1);
 
       &:focus {
         width: 50%;
@@ -137,7 +137,7 @@
         border-radius: 0;
         border: transparent;
         transition: $transition;
-        border-bottom: 0.1rem solid hslaGen($light-grey-color, 1);
+        border-bottom: 0.1rem solid themeColor('light-grey', 1);
       }
     }
   }
@@ -150,7 +150,7 @@
       cursor: pointer;
       font-size: 2.4rem;
       align-items: center;
-      color: hslaGen($white-color, 1);
+      color: themeColor('white', 1);
     }
   }
 
@@ -164,11 +164,11 @@
     min-width: 16rem;
     position: absolute;
     border-radius: 8px;
-    background: hslaGen($white-color, 1);
-    border: 1px solid hslaGen($light-grey-color, 0.3);
+    background: themeColor('white', 1);
+    border: 1px solid themeColor('light-grey', 0.3);
     box-shadow:
-      0 4px 20px hslaGen($black-color, 0.08),
-      0 1px 4px hslaGen($black-color, 0.04);
+      0 4px 20px themeColor('black', 0.08),
+      0 1px 4px themeColor('black', 0.04);
     transform: translateY(-4px);
     opacity: 0;
     visibility: hidden;
@@ -189,8 +189,8 @@
       right: 1.8rem;
       width: 10px;
       height: 10px;
-      background: hslaGen($white-color, 1);
-      border: 1px solid hslaGen($light-grey-color, 0.3);
+      background: themeColor('white', 1);
+      border: 1px solid themeColor('light-grey', 0.3);
       border-bottom: none;
       border-right: none;
       transform: rotate(45deg);
@@ -212,7 +212,7 @@
       }
 
       &:hover {
-        background: hslaGen($background-color, 0.5);
+        background: themeColor('background', 0.5);
       }
 
       a {
@@ -225,23 +225,23 @@
         border-radius: 4px;
         align-items: center;
         transition: all 0.15s ease;
-        color: hslaGen($primary-color, 1) !important;
+        color: themeColor('primary', 1) !important;
 
         text-transform: none;
         letter-spacing: 0;
 
         i {
           font-size: 1.4rem;
-          color: hslaGen($grey-color, 1);
+          color: themeColor('grey', 1);
           transition: all 0.15s ease;
         }
 
         &:hover {
-          color: hslaGen($primary-color, 1);
+          color: themeColor('primary', 1);
           font-weight: $fw-bold;
 
           i {
-            color: hslaGen($primary-color, 1);
+            color: themeColor('primary', 1);
           }
         }
       }
@@ -253,7 +253,7 @@
       width: calc(100% - 0.8rem);
       height: 1px;
       margin: 0.4rem 0.4rem 0.2rem;
-      background: hslaGen($light-grey-color, 0.4);
+      background: themeColor('light-grey', 0.4);
     }
 
     @include breakpoint("560px", max) {
@@ -294,7 +294,7 @@
     align-items: center;
 
     &:hover {
-      color: hslaGen($secondary-color, 0.8);
+      color: themeColor('secondary', 0.8);
     }
 
     i {
@@ -309,7 +309,7 @@
     object-fit: cover;
     border-radius: 50%;
     transition: transform 0.3s ease;
-    border: 0.2rem solid hslaGen($white-color, 1);
+    border: 0.2rem solid themeColor('white', 1);
     margin-left: 0.4rem;
   }
 }
@@ -324,7 +324,7 @@
   grid-area: sidebar;
   padding: 1rem 1.4rem;
   flex-direction: column;
-  background: hslaGen($blue-ink-color, 1);
+  background: themeColor('blue-ink', 1);
   transition:
     width 0.3s ease,
     transform 0.3s ease;
@@ -343,10 +343,10 @@
     align-items: center;
     justify-content: center;
     transition: $transition;
-    background: hslaGen($primary-color, 0.8);
+    background: themeColor('primary', 0.8);
 
     i {
-      color: hslaGen($black-color);
+      color: themeColor('black');
       font-size: 2rem;
     }
 
@@ -362,7 +362,7 @@
     align-items: center;
     padding: 1.5rem 1rem 2rem 1rem;
     justify-content: space-between;
-    background: hslaGen($white-color);
+    background: themeColor('white');
 
     .logo {
       display: flex;
@@ -451,7 +451,7 @@
         align-items: center;
         font-size: $fs-base;
         text-decoration: none;
-        color: hslaGen($white-color);
+        color: themeColor('white');
         transition: background-color 0.3s ease;
 
         &::before {
@@ -462,7 +462,7 @@
           position: absolute;
           transform: scaleX(0);
           transform-origin: right;
-          background: hslaGen($secondary-color, 1);
+          background: themeColor('secondary', 1);
           transition: transform 0.4s ease-in-out;
         }
       }
@@ -476,24 +476,24 @@
         min-width: 4rem;
         font-size: $fs-lg;
         transition: $transition;
-        color: hslaGen($white-color, 1);
+        color: themeColor('white', 1);
       }
 
       &:not(.sidebar__dropdown):hover > span,
       &:not(.sidebar__dropdown):hover > div > span,
       &:not(.sidebar__dropdown):hover > a::before {
         transition: $transition;
-        color: hslaGen($secondary-color, 0.8);
+        color: themeColor('secondary', 0.8);
       }
 
       &.active span {
-        color: hslaGen($secondary-color, 1);
+        color: themeColor('secondary', 1);
       }
 
       &.active a::before {
         transform: scaleX(1);
         transform-origin: left;
-        background-color: hslaGen($secondary-color, 1);
+        background-color: themeColor('secondary', 1);
       }
     }
   }
@@ -502,7 +502,7 @@
   &__navbar-item.theme-item {
     // margin-top: 9rem;
     padding-top: 2rem;
-    border-top: 1px solid hslaGen($white-color, 0.1);
+    border-top: 1px solid themeColor('white', 0.1);
   }
 
   &.close .theme__icons,
@@ -522,7 +522,7 @@
       position: relative;
       align-items: center;
       justify-content: center;
-      color: hslaGen($white-color, 1);
+      color: themeColor('white', 1);
 
       i {
         position: absolute;
@@ -552,8 +552,8 @@
         position: relative;
         border-radius: 2.5rem;
         transition: $transition;
-        border: 2px solid hslaGen($white-color);
-        background-color: hslaGen($grey-color);
+        border: 2px solid themeColor('white');
+        background-color: themeColor('grey');
 
         &::before {
           content: "";
@@ -564,13 +564,13 @@
           position: absolute;
           border-radius: 50%;
           transition: transform 0.3s ease;
-          background-color: hslaGen($blue-ink-color);
+          background-color: themeColor('blue-ink');
         }
       }
 
       /* Toggle State */
       .toggle-checkbox:checked + .switch {
-        background-color: hslaGen($white-color);
+        background-color: themeColor('white');
 
         &::before {
           transform: translateX(2.5rem);
@@ -644,7 +644,7 @@
 
       &:hover {
         a {
-          color: hslaGen($secondary-color);
+          color: themeColor('secondary');
         }
       }
 
@@ -652,17 +652,17 @@
         font-size: $fs-lg;
         font-weight: $fw-bold;
         transition: $transition;
-        color: hslaGen($white-color, 1);
+        color: themeColor('white', 1);
       }
 
       &:hover span {
         transition: $transition;
-        color: hslaGen($secondary-color, 0.8);
+        color: themeColor('secondary', 0.8);
       }
 
       &.active span {
         position: relative;
-        color: hslaGen($secondary-color, 1);
+        color: themeColor('secondary', 1);
       }
     }
   }
@@ -704,7 +704,7 @@
   left: 0;
   width: 100vw;
   height: calc(100vh - 6rem);
-  background: hslaGen($primary-color, 0.5);
+  background: themeColor('primary', 0.5);
   z-index: 999;
   backdrop-filter: blur(2px);
 
