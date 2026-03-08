@@ -25,7 +25,8 @@ interface PaymentsPageProps {
 
 function PaymentsPage({ params }: PaymentsPageProps) {
   const { cuid } = React.use(params);
-  const { client } = useAuth();
+  const { client, user } = useAuth();
+  const chargesEnabled = (user as any)?.paymentProcessor?.chargesEnabled ?? false;
   const permission = useUnifiedPermissions();
 
   const { data: statsData, isLoading } = useQuery({
@@ -78,7 +79,7 @@ function PaymentsPage({ params }: PaymentsPageProps) {
       id: "create-payment",
       label: "Request Payment",
       content: <CreatePaymentTab cuid={cuid} />,
-      isHidden: !permission.isManagerOrAbove,
+      isHidden: !permission.isManagerOrAbove || !chargesEnabled,
     },
     {
       id: "record-payment",

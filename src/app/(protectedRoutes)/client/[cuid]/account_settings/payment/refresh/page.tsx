@@ -72,7 +72,7 @@ function StripeOnboardingRefresh({
             color: "var(--text-secondary)",
           }}
         >
-          It looks like you didn&apos;t complete the Stripe verification process.
+          It looks like you didn&apos;t complete the verification process.
           You&apos;ll need to finish the verification steps before you can start
           accepting online payments.
         </p>
@@ -98,9 +98,9 @@ function StripeOnboardingRefresh({
                 Why is verification required?
               </strong>
               <p style={{ margin: 0, lineHeight: "1.6" }}>
-                Stripe requires verification to comply with financial
-                regulations and prevent fraud. This protects both you and your
-                tenants by ensuring secure and legitimate transactions.
+                Verification is required to comply with financial regulations
+                and prevent fraud. This protects both you and your tenants by
+                ensuring secure and legitimate transactions.
               </p>
             </div>
           </div>
@@ -148,7 +148,7 @@ function StripeOnboardingRefresh({
           <ul style={{ paddingLeft: "1.5rem", lineHeight: "2" }}>
             <li>Make sure you have all required documents ready</li>
             <li>Check that your business information is accurate</li>
-            <li>Contact Stripe support if you encounter technical issues</li>
+            <li>Contact our support team if you encounter technical issues</li>
             <li>
               Reach out to our support team if you need additional assistance
             </li>

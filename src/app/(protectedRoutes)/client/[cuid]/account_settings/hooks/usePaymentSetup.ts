@@ -28,6 +28,17 @@ export function usePaymentSetup(cuid: string) {
     },
   });
 
+  const accountUpdateLinkMutation = useMutation({
+    mutationFn: () => paymentService.getAccountUpdateLink(cuid),
+    onError: (error: any) => {
+      const msg =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to get account update link";
+      openNotification("error", "Update Failed", msg);
+    },
+  });
+
   const dashboardLinkMutation = useMutation({
     mutationFn: () => paymentService.getDashboardLink(cuid),
     onError: (error: any) => {
@@ -50,20 +61,26 @@ export function usePaymentSetup(cuid: string) {
     window.location.href = link.data.url;
   };
 
+  const handleUpdateAccount = async () => {
+    const link = await accountUpdateLinkMutation.mutateAsync();
+    window.location.href = link.data.url;
+  };
+
   const handleViewDashboard = async () => {
     const result = await dashboardLinkMutation.mutateAsync();
     window.open(result.data.url, "_blank", "noopener,noreferrer");
   };
 
   const isLoading =
-    createAccountMutation.isPending ||
-    onboardingLinkMutation.isPending ||
-    dashboardLinkMutation.isPending;
+    createAccountMutation.isPending || onboardingLinkMutation.isPending;
 
   return {
     handleEnablePayments,
     handleCompleteKYC,
+    handleUpdateAccount,
     handleViewDashboard,
     isLoading,
+    isUpdating: accountUpdateLinkMutation.isPending,
+    isViewingDashboard: dashboardLinkMutation.isPending,
   };
 }

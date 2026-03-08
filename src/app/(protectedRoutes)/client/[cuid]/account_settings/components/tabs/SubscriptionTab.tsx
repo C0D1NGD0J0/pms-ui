@@ -233,7 +233,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
     );
   }
 
-  if (!isSuperAdmin || !subscription) {
+  if (!isSuperAdmin) {
     return (
       <div className="resource-form">
         <FormSection
@@ -250,6 +250,35 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             <p style={{ margin: 0 }}>
               Only account owners can manage subscription and billing details.
             </p>
+          </div>
+        </FormSection>
+      </div>
+    );
+  }
+
+  if (!subscription) {
+    return (
+      <div className="resource-form">
+        <FormSection
+          title="Subscription Overview"
+          description="Your current subscription plan"
+        >
+          <div style={{ padding: "2rem", textAlign: "center" }}>
+            <Icon
+              name="bx-credit-card"
+              size="3rem"
+              style={{ marginBottom: "1rem" }}
+            />
+            <h4 style={{ marginBottom: "0.5rem" }}>No Active Subscription</h4>
+            <p style={{ marginBottom: "1.5rem" }}>
+              Set up a subscription to access all premium features.
+            </p>
+            <Button
+              label="Subscribe Now"
+              className="btn-primary"
+              icon={<Icon name="bx-rocket" />}
+              onClick={() => (window.location.href = "/subscription/onboarding")}
+            />
           </div>
         </FormSection>
       </div>
@@ -483,25 +512,27 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                   </span>
                 </div>
 
-                <div className="billing-cycle-option">
-                  <Checkbox
-                    id="annual-billing"
-                    name="annualBilling"
-                    checked={isAnnualBilling}
-                    onChange={(e) => setIsAnnualBilling(e.target.checked)}
-                    label={
-                      <span className="checkbox-text">
-                        <Icon name="bx-calendar-check" size="1rem" />
-                        Annual Billing (Save 20%)
-                      </span>
-                    }
-                  />
-                  {isAnnualBilling && (
-                    <p className="billing-savings-note">
-                      Billed annually at a discounted rate
-                    </p>
-                  )}
-                </div>
+                {selectedPlan !== currentPlanName && (
+                  <div className="billing-cycle-option">
+                    <Checkbox
+                      id="annual-billing"
+                      name="annualBilling"
+                      checked={isAnnualBilling}
+                      onChange={(e) => setIsAnnualBilling(e.target.checked)}
+                      label={
+                        <span className="checkbox-text">
+                          <Icon name="bx-calendar-check" size="1rem" />
+                          Annual Billing (Save 20%)
+                        </span>
+                      }
+                    />
+                    {isAnnualBilling && (
+                      <p className="billing-savings-note">
+                        Billed annually at a discounted rate
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {selectedPlan === currentPlanName && (
                   <div className="billing-info">
