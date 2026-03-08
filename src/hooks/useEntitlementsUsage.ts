@@ -14,6 +14,11 @@ export function useEntitlementsUsage(cuid: string | undefined) {
     },
     enabled: !!cuid,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    retry: 2,
+    retry: (failureCount, error) => {
+      // Don't retry client errors (400) — subscription-not-found won't self-heal
+      const status = (error as any)?.response?.status;
+      if (status >= 400 && status < 500) return false;
+      return failureCount < 2;
+    },
   });
 }

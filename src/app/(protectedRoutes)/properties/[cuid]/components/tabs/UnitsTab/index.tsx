@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Loading } from "@components/Loading";
 import { extractChanges } from "@utils/helpers";
 import { Button } from "@components/FormElements";
+import { useEntitlements } from "@src/hooks/contexts";
 import { Modal } from "@components/FormElements/Modal";
 import { PropertyFormValues } from "@interfaces/property.interface";
 import { UnitsFormValues, UnitFormValues } from "@interfaces/unit.interface";
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export function UnitsTab({ property }: Props) {
+  const { canCreate, showUpgradeModal } = useEntitlements();
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [unitToDelete, setUnitToDelete] = useState<UnitFormValues | null>(null);
@@ -140,6 +142,16 @@ export function UnitsTab({ property }: Props) {
     setUnitToDelete(null);
   };
 
+  const handleAddUnit = () => {
+    if (!canCreate("unit")) {
+      showUpgradeModal(
+        "You've reached your unit limit. Upgrade your plan to add more units."
+      );
+      return;
+    }
+    handleAddAnotherUnit();
+  };
+
   if (!currentUnit && allUnits.length) {
     return (
       <UnitNavigation
@@ -149,7 +161,7 @@ export function UnitsTab({ property }: Props) {
         onLoadMore={handleLoadMore}
         validateUnit={validateUnit}
         canAddUnit={canAddMoreUnits}
-        addNewUnit={handleAddAnotherUnit}
+        addNewUnit={handleAddUnit}
         isLoadingMore={isFetchingNextPage}
         setCurrentUnit={handleProtectedUnitSelect}
         hasUnsavedChanges={checkUnitHasUnsavedChanges}
@@ -171,9 +183,9 @@ export function UnitsTab({ property }: Props) {
           <Button
             type="button"
             label="Add First Unit"
-            disabled={!canAddUnit}
+            disabled={!canAddMoreUnits}
             className="btn btn-primary"
-            onClick={handleAddAnotherUnit}
+            onClick={handleAddUnit}
           />
         </div>
       </div>
@@ -203,7 +215,7 @@ export function UnitsTab({ property }: Props) {
         validateUnit={validateUnit}
         onLoadMore={handleLoadMore}
         canAddUnit={canAddMoreUnits}
-        addNewUnit={handleAddAnotherUnit}
+        addNewUnit={handleAddUnit}
         isLoadingMore={isFetchingNextPage}
         setCurrentUnit={handleProtectedUnitSelect}
         hasUnsavedChanges={checkUnitHasUnsavedChanges}

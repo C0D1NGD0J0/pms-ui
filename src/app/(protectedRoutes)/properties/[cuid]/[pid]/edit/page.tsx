@@ -3,6 +3,7 @@ import { useAuth } from "@store/index";
 import { stripHTML } from "@utils/helpers";
 import React, { useState, use } from "react";
 import { Loading } from "@components/Loading";
+import { propertyTypeRules } from "@utils/constants";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { withClientAccess } from "@hooks/permissionHOCs";
@@ -115,7 +116,7 @@ function EditProperty({ params }: EditPropertyProps) {
           subtitle: "Property name, type, status, and address",
           icon: <i className="bx bx-info-circle"></i>,
           hasError: hasTabErrors("basic"),
-          isCompleted: false,
+          isCompleted: !!propertyData,
           content: (
             <BasicInfoTab
               permission={permission}
@@ -135,7 +136,7 @@ function EditProperty({ params }: EditPropertyProps) {
           subtitle: "Rent, fees, and financial details",
           icon: <i className="bx bx-dollar-circle"></i>,
           hasError: hasTabErrors("financial"),
-          isCompleted: false,
+          isCompleted: !!propertyData,
           content: (
             <FinancialTab
               form={propertyForm}
@@ -151,7 +152,7 @@ function EditProperty({ params }: EditPropertyProps) {
           subtitle: "Specifications, utilities, and description",
           icon: <i className="bx bx-building"></i>,
           hasError: hasTabErrors("property"),
-          isCompleted: false,
+          isCompleted: !!propertyData,
           content: (
             <PropertyInfoTab
               formConfig={formConfig}
@@ -169,7 +170,7 @@ function EditProperty({ params }: EditPropertyProps) {
           subtitle: "Interior and community amenities",
           icon: <i className="bx bx-star"></i>,
           hasError: hasTabErrors("amenities"),
-          isCompleted: false,
+          isCompleted: !!propertyData,
           content: (
             <AmenitiesTab
               propertyForm={propertyForm}
@@ -183,7 +184,7 @@ function EditProperty({ params }: EditPropertyProps) {
           subtitle: "Property images and documents",
           icon: <i className="bx bx-image"></i>,
           hasError: hasTabErrors("documents"),
-          isCompleted: false,
+          isCompleted: !!propertyData,
           content: (
             <DocumentsTab
               permission={permission}
@@ -209,7 +210,7 @@ function EditProperty({ params }: EditPropertyProps) {
           subtitle: "Internal notes and comments",
           icon: <i className="bx bx-note"></i>,
           hasError: false,
-          isCompleted: false,
+          isCompleted: !!propertyData,
           content: (
             <NotesTab
               notes={propertyForm.values.notes || []}
@@ -249,14 +250,14 @@ function EditProperty({ params }: EditPropertyProps) {
         },
       ];
 
-      if (propertyData?.unitInfo?.canAddUnit) {
+      if (propertyTypeRules[propertyData?.property?.propertyType ?? ""]?.isMultiUnit) {
         allItems.push({
           id: "units",
           label: "Units",
           subtitle: "Manage property units",
           icon: <i className="bx bx-buildings"></i>,
           hasError: false,
-          isCompleted: false,
+          isCompleted: !!propertyData,
           content: <UnitsTab property={propertyForm.values} />,
         });
       }
@@ -273,10 +274,9 @@ function EditProperty({ params }: EditPropertyProps) {
       formConfig,
       permission,
       documentTypeOptions,
-      propertyData?.unitInfo?.canAddUnit,
+      propertyData,
       isTabVisible,
       canEdit,
-      propertyData?.property?.notes,
     ]
   );
 
