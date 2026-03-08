@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
 import { notificationService } from "@services/notification";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { EventTypes, events } from "@services/events/eventSystem";
 import {
   NotificationFilters,
