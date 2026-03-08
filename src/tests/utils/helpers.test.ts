@@ -1,4 +1,4 @@
-import { obfuscate, getPaymentProcessorUrls } from "@utils/helpers";
+import { getPaymentProcessorUrls, obfuscate } from "@utils/helpers";
 
 describe("obfuscate", () => {
   it("should show only the last N characters with bullet prefix", () => {

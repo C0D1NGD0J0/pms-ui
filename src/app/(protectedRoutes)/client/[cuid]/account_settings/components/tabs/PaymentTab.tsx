@@ -2,13 +2,13 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { obfuscate } from "@utils/helpers";
 import { Loading } from "@components/Loading";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { ExpandableCard } from "@components/ExpandableCard";
 import { FormInput, Button } from "@components/FormElements";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { obfuscate } from "@utils/helpers";
 import { toIsoCountryCode, useGeolocation } from "@hooks/useGeolocation";
 
 import { usePaymentSetup } from "../../hooks/usePaymentSetup";
