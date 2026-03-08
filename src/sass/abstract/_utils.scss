@@ -162,11 +162,11 @@ $utils: (
   "border-radius": (
     "prefix": "br",
     "values": (
-      "default": $base-border-radius,
+      "default": var(--radius-base),
       "none": 0,
-      "xs": math.div($base-border-radius, 4),
-      "sm": math.div($base-border-radius, 2),
-      "lg": $base-border-radius * 2,
+      "xs": calc(var(--radius-base) / 4),
+      "sm": calc(var(--radius-base) / 2),
+      "lg": calc(var(--radius-base) * 2),
       "full": 50%,
     ),
   ),

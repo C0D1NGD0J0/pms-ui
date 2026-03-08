@@ -2,24 +2,34 @@
 @use "./variables" as *;
 
 // ---------------------------------------------------------------------------
-// CSS Custom Properties — Runtime Color Tokens
+// CSS Custom Properties — Runtime Design Tokens
 //
-// Generates --color-{name}-h/s/l triplets for every color in $colors map.
-// These are the SOURCE OF TRUTH for runtime theming:
-//   - JS overrides them per-tenant via applyBrandToCss() (src/theme/brand-loader.ts)
-//   - SCSS components reference them via themeColor('name') in _mixins.scss
-//   - Ant Design tokens are derived from them via brandToAntdTokens() (src/theme/antd-tokens.ts)
+// All three loops read from SCSS maps in _variables.scss (single source of truth).
+// applyBrandToCss() (src/theme/brand.ts) overwrites these at runtime per tenant.
 //
-// Dark mode component overrides are handled separately by the generate-theme()
-// mixin in src/sass/base/_base.scss — those apply colors to specific selectors
-// and do not need to re-declare these custom properties.
+//  $colors     → --color-{name}-h/s/l   consumed by themeColor() in SCSS
+//  $radius     → --radius-{name}         consumed by $base-border-radius etc.
+//  $typography → --font-primary, --fs-*, --fw-*, etc. consumed by $font-* bridge vars
+//
+// Dark mode overrides are at the bottom; radius/typography don't shift in dark mode.
 // ---------------------------------------------------------------------------
 
 :root {
+  // Colors — H/S/L triplets for themeColor('name') SCSS function
   @each $name, $hsl in $colors {
     --color-#{$name}-h: #{list.nth($hsl, 1)};
     --color-#{$name}-s: #{list.nth($hsl, 2)};
     --color-#{$name}-l: #{list.nth($hsl, 3)};
+  }
+
+  // Border radius — consumed by $base-border-radius / $border-radius-* bridge vars
+  @each $name, $val in $radius {
+    --radius-#{$name}: #{$val};
+  }
+
+  // Typography — consumed by $font-primary, $fs-*, $fw-* bridge vars
+  @each $name, $val in $typography {
+    --#{$name}: #{$val};
   }
 }
 

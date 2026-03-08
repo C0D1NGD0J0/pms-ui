@@ -78,7 +78,7 @@
   min-height: 65rem;
   margin: 0 auto;
   background: themeColor('white');
-  @include border-radius(1.2rem);
+  @include border-radius($border-radius-xl);
   @include box-shadow(0 0.5rem 3rem themeColor('black', 0.08));
   overflow: hidden;
 
@@ -149,7 +149,7 @@
     gap: 1rem;
     padding: 1rem 1.2rem;
     background: themeColor('white');
-    @include border-radius(0.8rem);
+    @include border-radius($border-radius-lg);
     @include box-shadow(0 0.2rem 0.8rem themeColor('black', 0.05));
 
     i {
@@ -182,6 +182,23 @@
   width: 100%;
 }
 
+// Billing toggle override for light background
+.onboarding-payment-box .billing-toggle {
+  margin-bottom: 1.5rem;
+
+  &__label {
+    color: themeColor('grey');
+
+    &.active {
+      color: themeColor('dark-grey');
+    }
+  }
+
+  &__switch {
+    background: themeColor('grey', 0.3);
+  }
+}
+
 // Plan Selector
 .onboarding-plan-selector {
   display: flex;
@@ -197,7 +214,7 @@
     padding: 1rem 0.8rem;
     background: themeColor('off-white');
     border: 0.2rem solid themeColor('grey', 0.2);
-    @include border-radius(0.8rem);
+    @include border-radius($border-radius-lg);
     cursor: pointer;
     @include transition(all);
 
@@ -270,7 +287,7 @@
 
   &__summary {
     background: themeColor('off-white');
-    @include border-radius(0.8rem);
+    @include border-radius($border-radius-lg);
     padding: 1.8rem;
     margin-bottom: 2rem;
   }
