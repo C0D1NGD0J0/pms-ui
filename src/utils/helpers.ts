@@ -292,3 +292,26 @@ export const stripHTML = (html: string): string => {
   tmp.innerHTML = html;
   return tmp.textContent || tmp.innerText || "";
 };
+
+/**
+ * Obfuscates a string, showing only the last `visibleLength` characters.
+ * e.g. obfuscate("acct_1T8NiTPwh03BZHli", 4) → "••••BHli"
+ */
+export const obfuscate = (value: string, visibleLength: number): string => {
+  if (!value) return "";
+  if (value.length <= visibleLength) return value;
+  return `${"•".repeat(4)}${value.slice(-visibleLength)}`;
+};
+
+/**
+ * Builds Stripe callback URLs for payment processor flows.
+ * Single source of truth on the frontend — update here when routes change.
+ */
+export const getPaymentProcessorUrls = (cuid: string) => {
+  const base = process.env.NEXT_PUBLIC_CLIENT_BASE_URL || "";
+  return {
+    kycReturnUrl: `${base}/client/${cuid}/account_settings/payment/success`,
+    refreshUrl: `${base}/client/${cuid}/account_settings/payment/refresh`,
+    accountUpdateReturnUrl: `${base}/client/${cuid}/account_settings?activeTab=payment`,
+  };
+};
