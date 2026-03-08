@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { notificationService } from "@services/notification";
+import { events, EventTypes } from "@services/events/eventSystem";
 import { createJSONStorage, persist } from "zustand/middleware";
 import {
   NotificationFilters,
@@ -176,6 +177,30 @@ const useSSENotificationStore = create<NotificationState>()(
 
             if (data.action === "REFETCH_CURRENT_USER") {
               get().actions.handleSubscriptionUpdate(data);
+
+              // Trigger user data refetch for any REFETCH_CURRENT_USER action
+              events.publish(EventTypes.GET_CURRENT_USER, null);
+
+              const paymentEventTypes = new Set([
+                "subscription_activated",
+                "subscription_renewed",
+                "payment_failed",
+              ]);
+
+              if (paymentEventTypes.has(data.eventType)) {
+                const isSuccess =
+                  data.eventType === "subscription_activated" ||
+                  data.eventType === "subscription_renewed";
+                set({
+                  subscriptionInfo: {
+                    showPaymentModal: true,
+                    paymentStatus: isSuccess ? "success" : "failed",
+                    paymentMessage: data.message || "",
+                    eventType: data.eventType,
+                    subscription: data.subscription,
+                  },
+                });
+              }
             }
           });
 

@@ -1,4 +1,5 @@
 import axios from "@configs/axios";
+import { getPaymentProcessorUrls } from "@utils/helpers";
 import { PaymentListResponse } from "@interfaces/payment.interface";
 
 class PaymentService {
@@ -50,22 +51,40 @@ class PaymentService {
    */
   async getOnboardingLink(cuid: string): Promise<{
     success: boolean;
-    data: {
-      url: string;
-      expiresAt: number;
-    };
+    data: { url: string; expiresAt: number };
   }> {
     try {
+      const { kycReturnUrl, refreshUrl } = getPaymentProcessorUrls(cuid);
       const result = await axios.get<{
         success: boolean;
-        data: {
-          url: string;
-          expiresAt: number;
-        };
-      }>(`${this.baseUrl}/${cuid}/payout-account/onboard`, this.axiosConfig);
+        data: { url: string; expiresAt: number };
+      }>(`${this.baseUrl}/${cuid}/payout-account/onboard`, {
+        ...this.axiosConfig,
+        params: { returnUrl: kycReturnUrl, refreshUrl },
+      });
       return result;
     } catch (error) {
       console.error("Error getting onboarding link:", error);
+      throw error;
+    }
+  }
+
+  async getAccountUpdateLink(cuid: string): Promise<{
+    success: boolean;
+    data: { url: string; expiresAt: number };
+  }> {
+    try {
+      const { accountUpdateReturnUrl, refreshUrl } = getPaymentProcessorUrls(cuid);
+      const result = await axios.get<{
+        success: boolean;
+        data: { url: string; expiresAt: number };
+      }>(`${this.baseUrl}/${cuid}/payout-account/update`, {
+        ...this.axiosConfig,
+        params: { returnUrl: accountUpdateReturnUrl, refreshUrl },
+      });
+      return result;
+    } catch (error) {
+      console.error("Error getting account update link:", error);
       throw error;
     }
   }

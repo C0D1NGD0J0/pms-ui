@@ -1,17 +1,47 @@
 import React from "react";
-import { paymentService } from "@services/payment";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { fireEvent, waitFor, render, screen } from "@testing-library/react";
 import { PaymentTab } from "@app/(protectedRoutes)/client/[cuid]/account_settings/components/tabs/PaymentTab";
 
-// Mock dependencies
-jest.mock("@services/payment");
+// ── Shared mock references ─────────────────────────────────────────────────
+const mockHandleEnablePayments = jest.fn();
+const mockHandleCompleteKYC = jest.fn();
+const mockHandleUpdateAccount = jest.fn();
+const mockHandleViewDashboard = jest.fn();
+const mockDetectLocation = jest.fn();
+
+// ── Mock dependencies ──────────────────────────────────────────────────────
 jest.mock("@hooks/useCurrentUser");
 jest.mock("@hooks/useUnifiedPermissions");
+jest.mock("@hooks/useNotification", () => ({
+  useNotification: () => ({ openNotification: jest.fn() }),
+}));
+jest.mock("@hooks/useGeolocation", () => ({
+  useGeolocation: () => ({
+    detectLocation: mockDetectLocation,
+    isDetecting: false,
+    error: null,
+  }),
+  toIsoCountryCode: (v: string) => v,
+}));
+// Mock the hook so mutations don't throw; lets us test component behavior in isolation
+jest.mock(
+  "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/usePaymentSetup",
+  () => ({
+    usePaymentSetup: () => ({
+      handleEnablePayments: mockHandleEnablePayments,
+      handleCompleteKYC: mockHandleCompleteKYC,
+      handleUpdateAccount: mockHandleUpdateAccount,
+      handleViewDashboard: mockHandleViewDashboard,
+      isLoading: false,
+      isUpdating: false,
+      isViewingDashboard: false,
+    }),
+  })
+);
 
-const mockPaymentService = paymentService as jest.Mocked<typeof paymentService>;
 const mockUseCurrentUser = useCurrentUser as jest.MockedFunction<
   typeof useCurrentUser
 >;
@@ -39,7 +69,15 @@ describe("PaymentTab", () => {
       isOwner: jest.fn(),
       can: jest.fn(),
     } as any);
+
+    // Default: location detection succeeds with US
+    mockDetectLocation.mockResolvedValue({
+      location: "United States",
+      countryCode: "US",
+    });
   });
+
+  // ── Permission checks ────────────────────────────────────────────────────
 
   describe("Permission checks", () => {
     it("should show access restricted for non-super admins", () => {
@@ -52,22 +90,23 @@ describe("PaymentTab", () => {
       } as any);
 
       mockUseCurrentUser.mockReturnValue({
-        user: {
-          email: "user@example.com",
-          cuid: "test-cuid",
-        } as any,
+        user: { email: "user@example.com", cuid: "test-cuid" } as any,
         refreshUser: jest.fn(),
         isLoading: false,
-      });
+      } as any);
 
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
       expect(screen.getByText("Access Restricted")).toBeInTheDocument();
       expect(
-        screen.getByText("Only account owners can manage payment processing setup.")
+        screen.getByText(
+          "Only account owners can manage payment processing setup."
+        )
       ).toBeInTheDocument();
     });
   });
+
+  // ── No Payment Processor state ───────────────────────────────────────────
 
   describe("No Payment Processor state", () => {
     beforeEach(() => {
@@ -79,13 +118,16 @@ describe("PaymentTab", () => {
         } as any,
         refreshUser: jest.fn(),
         isLoading: false,
-      });
+      } as any);
     });
 
-    it("should render enable online payments UI", () => {
+    it("should render enable online payments heading and description", () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
-      expect(screen.getByText("Enable Online Payments")).toBeInTheDocument();
+      // h3 and button span both contain this text — assert via heading role
+      expect(
+        screen.getByRole("heading", { name: "Enable Online Payments" })
+      ).toBeInTheDocument();
       expect(
         screen.getByText(
           "Connect your payment account to start collecting rent automatically"
@@ -103,69 +145,51 @@ describe("PaymentTab", () => {
       expect(screen.getByText("Secure payment processing")).toBeInTheDocument();
     });
 
-    it("should handle enable payments click", async () => {
-      mockPaymentService.createConnectAccount.mockResolvedValue({
-        success: true,
-        data: { accountId: "acct_123" },
-      } as any);
-
-      mockPaymentService.getOnboardingLink.mockResolvedValue({
-        success: true,
-        data: { url: "https://connect.stripe.com/onboarding/123" },
-      } as any);
-
-      // Mock window.location.href
-      delete (window as any).location;
-      (window as any).location = { href: "" };
-
+    it("should show country confirmation step after clicking Enable Online Payments", async () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
-      const enableButton = screen.getByRole("button", {
-        name: /Enable Online Payments/i,
-      });
-      fireEvent.click(enableButton);
-
-      await waitFor(() => {
-        expect(mockPaymentService.createConnectAccount).toHaveBeenCalledWith(
-          "test-cuid",
-          {
-            email: "user@example.com",
-            country: "US",
-            businessType: "company",
-          }
-        );
-      });
-
-      await waitFor(() => {
-        expect(mockPaymentService.getOnboardingLink).toHaveBeenCalledWith(
-          "test-cuid"
-        );
-      });
-
-      expect(window.location.href).toBe(
-        "https://connect.stripe.com/onboarding/123"
+      fireEvent.click(
+        screen.getByRole("button", { name: /Enable Online Payments/i })
       );
+
+      // Wait for async detectLocation to resolve and React to re-render
+      await waitFor(() => {
+        expect(screen.getByText("Confirm your country")).toBeInTheDocument();
+      });
+      expect(
+        screen.getByRole("button", { name: /Confirm & Enable/i })
+      ).toBeInTheDocument();
     });
 
-    it("should show error message on failure", async () => {
-      mockPaymentService.createConnectAccount.mockRejectedValue(
-        new Error("Failed to create account")
-      );
-
+    it("should call handleEnablePayments with email and detected country on confirm", async () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
-      const enableButton = screen.getByRole("button", {
-        name: /Enable Online Payments/i,
-      });
-      fireEvent.click(enableButton);
+      // Step 1: click Enable Online Payments
+      fireEvent.click(
+        screen.getByRole("button", { name: /Enable Online Payments/i })
+      );
 
       await waitFor(() => {
         expect(
-          screen.getByText(/Failed to setup payment processing/i)
+          screen.getByRole("button", { name: /Confirm & Enable/i })
         ).toBeInTheDocument();
+      });
+
+      // Step 2: confirm location
+      fireEvent.click(
+        screen.getByRole("button", { name: /Confirm & Enable/i })
+      );
+
+      await waitFor(() => {
+        expect(mockHandleEnablePayments).toHaveBeenCalledWith(
+          "user@example.com",
+          "US"
+        );
       });
     });
   });
+
+  // ── Needs Onboarding state ───────────────────────────────────────────────
 
   describe("Needs Onboarding state", () => {
     beforeEach(() => {
@@ -176,12 +200,13 @@ describe("PaymentTab", () => {
           paymentProcessor: {
             isSetup: true,
             chargesEnabled: false,
+            payoutsEnabled: false,
             needsOnboarding: true,
           },
         } as any,
         refreshUser: jest.fn(),
         isLoading: false,
-      });
+      } as any);
     });
 
     it("should render verification required UI", () => {
@@ -203,33 +228,20 @@ describe("PaymentTab", () => {
       expect(screen.getByText("Tax ID (EIN or SSN)")).toBeInTheDocument();
     });
 
-    it("should handle complete verification click", async () => {
-      mockPaymentService.getOnboardingLink.mockResolvedValue({
-        success: true,
-        data: { url: "https://connect.stripe.com/onboarding/123" },
-      } as any);
-
-      delete (window as any).location;
-      (window as any).location = { href: "" };
-
+    it("should call handleCompleteKYC when Complete Verification is clicked", async () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
-      const verifyButton = screen.getByRole("button", {
-        name: /Complete Verification/i,
-      });
-      fireEvent.click(verifyButton);
+      fireEvent.click(
+        screen.getByRole("button", { name: /Complete Verification/i })
+      );
 
       await waitFor(() => {
-        expect(mockPaymentService.getOnboardingLink).toHaveBeenCalledWith(
-          "test-cuid"
-        );
+        expect(mockHandleCompleteKYC).toHaveBeenCalled();
       });
-
-      expect(window.location.href).toBe(
-        "https://connect.stripe.com/onboarding/123"
-      );
     });
   });
+
+  // ── Active Payment Processor state ──────────────────────────────────────
 
   describe("Active Payment Processor state", () => {
     beforeEach(() => {
@@ -240,20 +252,27 @@ describe("PaymentTab", () => {
           paymentProcessor: {
             isSetup: true,
             chargesEnabled: true,
+            payoutsEnabled: true,
             needsOnboarding: false,
+            accountId: "acct_1T8NiTPwh03BZHli",
+            onboardedAt: "2025-01-15T10:00:00.000Z",
           },
         } as any,
         refreshUser: jest.fn(),
         isLoading: false,
-      });
+      } as any);
     });
 
     it("should render active status UI", () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
-      expect(screen.getByText("Payment Processing Active")).toBeInTheDocument();
       expect(
-        screen.getByText("Ready to collect rent from tenants")
+        screen.getByText("Payment Processing Active")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "Your account is verified and ready to collect rent online"
+        )
       ).toBeInTheDocument();
     });
 
@@ -263,44 +282,60 @@ describe("PaymentTab", () => {
       expect(screen.getByText("CAPABILITIES")).toBeInTheDocument();
       expect(screen.getByText("KYC Verified")).toBeInTheDocument();
       expect(screen.getByText("Charges Enabled")).toBeInTheDocument();
-      expect(screen.getByText("Payouts Ready")).toBeInTheDocument();
+      expect(screen.getByText("Payouts Enabled")).toBeInTheDocument();
     });
 
-    it("should handle view dashboard click", async () => {
-      mockPaymentService.getDashboardLink.mockResolvedValue({
-        success: true,
-        data: { url: "https://connect.stripe.com/express/dashboard" },
-      } as any);
-
-      const mockOpen = jest.fn();
-      window.open = mockOpen;
-
+    it("should show account details with obfuscated account ID", () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
-      const dashboardButton = screen.getByRole("button", {
-        name: /View Payment Dashboard/i,
-      });
-      fireEvent.click(dashboardButton);
+      expect(screen.getByText("ACCOUNT DETAILS")).toBeInTheDocument();
+      expect(screen.getByText("Payout Account ID")).toBeInTheDocument();
+      // Last 4 chars of "acct_1T8NiTPwh03BZHli"
+      expect(screen.getByText("••••ZHli")).toBeInTheDocument();
+      expect(screen.getByText("Verified On")).toBeInTheDocument();
+    });
+
+    it("should call handleViewDashboard when View Payment Dashboard is clicked", async () => {
+      render(<PaymentTab cuid="test-cuid" />, { wrapper });
+
+      fireEvent.click(
+        screen.getByRole("button", { name: /View Payment Dashboard/i })
+      );
 
       await waitFor(() => {
-        expect(mockPaymentService.getDashboardLink).toHaveBeenCalledWith(
-          "test-cuid"
-        );
+        expect(mockHandleViewDashboard).toHaveBeenCalled();
       });
-
-      expect(mockOpen).toHaveBeenCalledWith(
-        "https://connect.stripe.com/express/dashboard",
-        "_blank",
-        "noopener,noreferrer"
-      );
     });
 
-    it("should show update account button", () => {
+    it("should call handleUpdateAccount when Update Account is clicked", async () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
-      expect(
-        screen.getByRole("button", { name: /Update Account/i })
-      ).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /Update Account/i }));
+
+      await waitFor(() => {
+        expect(mockHandleUpdateAccount).toHaveBeenCalled();
+      });
+    });
+
+    it("should show payouts pending when payoutsEnabled is false", () => {
+      mockUseCurrentUser.mockReturnValue({
+        user: {
+          email: "user@example.com",
+          cuid: "test-cuid",
+          paymentProcessor: {
+            isSetup: true,
+            chargesEnabled: true,
+            payoutsEnabled: false,
+            needsOnboarding: false,
+          },
+        } as any,
+        refreshUser: jest.fn(),
+        isLoading: false,
+      } as any);
+
+      render(<PaymentTab cuid="test-cuid" />, { wrapper });
+
+      expect(screen.getByText("Payouts Pending")).toBeInTheDocument();
     });
   });
 });
