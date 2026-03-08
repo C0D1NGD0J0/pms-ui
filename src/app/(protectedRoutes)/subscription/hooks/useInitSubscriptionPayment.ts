@@ -7,6 +7,7 @@ interface InitPaymentParams {
   priceId?: string;
   lookupKey?: string;
   billingInterval?: "monthly" | "annual";
+  planName?: string;
 }
 
 interface UseInitSubscriptionPaymentOptions {
@@ -37,6 +38,7 @@ export function useInitSubscriptionPayment(
       priceId,
       lookupKey,
       billingInterval,
+      planName,
     }: InitPaymentParams): Promise<InitPaymentResponse> => {
       const baseUrl = process.env.NEXT_PUBLIC_CLIENT_BASE_URL || "";
       const returnUrl = `${baseUrl}/subscription/onboarding?returning_from_payment=true`;
@@ -45,6 +47,7 @@ export function useInitSubscriptionPayment(
         priceId,
         lookupKey,
         billingInterval,
+        planName,
         successUrl: returnUrl,
         cancelUrl: returnUrl,
       });

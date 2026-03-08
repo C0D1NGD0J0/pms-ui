@@ -21,6 +21,9 @@ interface OnboardingViewProps {
   isLoadingPlans: boolean;
   isPlansError: boolean;
   countdown: string;
+  hasGracePeriod: boolean;
+  isAnnual: boolean;
+  onBillingToggle: () => void;
   handleCheckout: () => void;
   isCheckingOut: boolean;
   onPlanChange: (planName: string) => void;
@@ -41,6 +44,9 @@ export function OnboardingView({
   isLoadingPlans,
   isPlansError,
   countdown,
+  hasGracePeriod,
+  isAnnual,
+  onBillingToggle,
   handleCheckout,
   isCheckingOut,
   onPlanChange,
@@ -62,14 +68,29 @@ export function OnboardingView({
     }
   }, [showPaymentModal, paymentStatus, queryClient]);
 
-  // Auto-redirect to dashboard when returning from payment with success
+  // When returning from payment, immediately refetch user data.
+  // The SSE event may have fired while the user was on Stripe's page.
   useEffect(() => {
-    if (
-      returningFromPayment &&
-      showPaymentModal &&
-      paymentStatus === "success"
-    ) {
-      // Wait a moment to ensure cache is invalidated
+    if (!returningFromPayment) return;
+    queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+    queryClient.invalidateQueries({ queryKey: ["clientInfo"] });
+  }, [returningFromPayment, queryClient]);
+
+  // Redirect when subscription is active — covers both SSE and missed-SSE cases
+  const subscriptionIsActive = user?.subscription?.status === "active";
+  useEffect(() => {
+    if (!returningFromPayment) return;
+    if (subscriptionIsActive) {
+      const timer = setTimeout(() => {
+        router.push("/dashboard");
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [returningFromPayment, subscriptionIsActive, router]);
+
+  // Auto-redirect to dashboard when returning from payment with SSE success
+  useEffect(() => {
+    if (returningFromPayment && showPaymentModal && paymentStatus === "success") {
       const timer = setTimeout(() => {
         router.push("/dashboard");
       }, 1000);
@@ -77,13 +98,23 @@ export function OnboardingView({
     }
   }, [returningFromPayment, showPaymentModal, paymentStatus, router]);
 
+  // Fallback: if still on loading screen after 6s, hard-redirect to dashboard.
+  // Covers cases where SSE was missed and auth store didn't update in time.
+  useEffect(() => {
+    if (!returningFromPayment) return;
+    const timer = setTimeout(() => {
+      window.location.href = "/dashboard";
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, [returningFromPayment]);
+
   const handleSuccessAction = () => {
     closePaymentModal();
     router.push("/dashboard");
   };
 
-  // Show loading state when returning from payment (waiting for SSE)
-  if (returningFromPayment && !showPaymentModal) {
+  // Show loading state when returning from payment and subscription not yet active
+  if (returningFromPayment && !showPaymentModal && !subscriptionIsActive) {
     return (
       <Loading description="Processing your payment... You'll be redirected shortly." />
     );
@@ -173,13 +204,13 @@ export function OnboardingView({
   }
 
   const planName = user?.subscription?.plan?.name || "Starter";
-  const billingInterval =
-    user?.subscription?.plan?.billingInterval || "monthly";
   const displayPlanName =
     selectedPlan?.name || planName.charAt(0).toUpperCase() + planName.slice(1);
-  const displayPrice = selectedPlan?.pricing.monthly.displayPrice || "$79";
-  const billingPeriod = billingInterval === "annual" ? "year" : "month";
-  const billingCycle = billingInterval === "annual" ? "Annual" : "Monthly";
+  const displayPrice = isAnnual
+    ? (selectedPlan?.pricing.annual.displayPrice || "$79")
+    : (selectedPlan?.pricing.monthly.displayPrice || "$79");
+  const billingPeriod = isAnnual ? "year" : "month";
+  const billingCycle = isAnnual ? "Annual" : "Monthly";
 
   const handleClose = () => {
     storage.set("onboarding_dismissed", true);
@@ -202,12 +233,14 @@ export function OnboardingView({
           type="warning"
           title="Complete Your Payment to Unlock Full Access"
           description={
-            <div className="onboarding-countdown">
-              <Icon name="bx-timer" />
-              <span>
-                Trial expires in: <strong>{countdown}</strong>
-              </span>
-            </div>
+            hasGracePeriod ? (
+              <div className="onboarding-countdown">
+                <Icon name="bx-timer" />
+                <span>
+                  Trial expires in: <strong>{countdown}</strong>
+                </span>
+              </div>
+            ) : undefined
           }
           icon="bx-time-five"
           className="onboarding-banner"
@@ -243,6 +276,20 @@ export function OnboardingView({
 
           <div className="onboarding-content__payment">
             <div className="onboarding-payment-box">
+              <div className="billing-toggle">
+                <span className={`billing-toggle__label ${!isAnnual ? "active" : ""}`}>
+                  Monthly
+                </span>
+                <div
+                  className={`billing-toggle__switch ${isAnnual ? "annual" : ""}`}
+                  onClick={onBillingToggle}
+                />
+                <span className={`billing-toggle__label ${isAnnual ? "active" : ""}`}>
+                  Annual
+                </span>
+                <span className="billing-toggle__badge">Save 20%</span>
+              </div>
+
               <div className="onboarding-plan-selector">
                 {plansData && plansData.length > 0 ? (
                   plansData.map((plan) => (
@@ -259,7 +306,9 @@ export function OnboardingView({
                         {plan.name}
                       </span>
                       <span className="onboarding-plan-selector__price">
-                        {plan.pricing.monthly.displayPrice}
+                        {isAnnual
+                          ? plan.pricing.annual.displayPrice
+                          : plan.pricing.monthly.displayPrice}
                       </span>
                     </button>
                   ))
