@@ -3,7 +3,7 @@
  * This file contains base interfaces that are shared between different modules
  */
 
-import type { BrandConfig } from "@theme/brand.types";
+import type { BrandConfig } from "@theme/brand";
 
 // Unified Role Type (consolidating IUserRoleType and IUserRole)
 export type UserRole =

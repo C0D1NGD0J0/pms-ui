@@ -2,7 +2,7 @@
 import { theme as antdTheme, ConfigProvider } from "antd";
 
 import { useTheme } from "./theme.config";
-import { brandToAntdTokens } from "./antd-tokens";
+import { brandToAntdTokens } from "./brand";
 
 /**
  * AntdConfigProvider — wires the live BrandConfig from ThemeContext into

@@ -3,9 +3,9 @@ import storage from "@utils/storage";
 import { ThemeContextType, Theme } from "@interfaces/index";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
+import type { BrandConfig } from "./brand";
 import defaultBrand from "./brand.default.json";
-import type { BrandConfig } from "./brand.types";
-import { applyBrandToCss, loadBrand } from "./brand-loader";
+import { applyBrandToCss, loadBrand } from "./brand";
 
 export const ThemeContext = createContext<ThemeContextType>({
   theme: "light",
