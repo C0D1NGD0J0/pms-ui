@@ -101,7 +101,26 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
   const handleRefundPayment = async () => {
     try {
       const data: { amount?: number; reason?: string } = {};
-      if (refundAmount) data.amount = Math.round(parseFloat(refundAmount) * 100);
+
+      if (refundAmount) {
+        const amountNumber = parseFloat(refundAmount);
+        const isValidNumber = Number.isFinite(amountNumber) && amountNumber > 0;
+
+        let exceedsPayment = false;
+        if (payment && typeof payment.amount === "number") {
+          // payment.amount is assumed to be in cents, refundAmount is in main currency units
+          exceedsPayment = amountNumber * 100 > payment.amount;
+        }
+
+        if (!isValidNumber || exceedsPayment) {
+          window.alert(
+            "Please enter a valid refund amount greater than 0 that does not exceed the original payment amount."
+          );
+          return;
+        }
+
+        data.amount = Math.round(amountNumber * 100);
+      }
       if (refundReason.trim()) data.reason = refundReason.trim();
       await refundPayment(data);
       setShowRefundForm(false);
