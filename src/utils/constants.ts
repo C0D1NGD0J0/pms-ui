@@ -588,6 +588,7 @@ export const LEASE_QUERY_KEYS = {
     cuid,
     days,
   ],
+  getLeaseTemplates: (cuid: string) => ["/getLeaseTemplates", cuid],
 };
 export const INVITE_QUERY_KEYS = {
   validateInviteToken: (cuid: string, token: string) => [
