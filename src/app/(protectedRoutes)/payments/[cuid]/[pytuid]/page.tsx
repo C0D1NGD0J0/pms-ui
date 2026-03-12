@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
+import { useNotification } from "@hooks/useNotification";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { formatCurrency, formatDate } from "@utils/index";
 import { PageHeader } from "@components/PageElements/Header";
@@ -63,6 +64,7 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
   const { cuid, pytuid } = React.use(params);
   const router = useRouter();
   const permission = useUnifiedPermissions();
+  const { openNotification } = useNotification();
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [showRefundForm, setShowRefundForm] = useState(false);
   const [refundAmount, setRefundAmount] = useState("");
@@ -107,13 +109,15 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
         const isValidNumber = Number.isFinite(amountNumber) && amountNumber > 0;
 
         let exceedsPayment = false;
-        if (payment && typeof payment.amount === "number") {
-          // payment.amount is assumed to be in cents, refundAmount is in main currency units
-          exceedsPayment = amountNumber * 100 > payment.amount;
+        if (payment && typeof payment.baseAmount === "number") {
+          // payment.baseAmount is assumed to be in cents, refundAmount is in main currency units
+          exceedsPayment = amountNumber * 100 > payment.baseAmount;
         }
 
         if (!isValidNumber || exceedsPayment) {
-          window.alert(
+          openNotification(
+            "error",
+            "Invalid refund amount",
             "Please enter a valid refund amount greater than 0 that does not exceed the original payment amount."
           );
           return;
