@@ -53,13 +53,13 @@ table,
   height: inherit !important;
   text-align: left !important;
   position: relative !important;
-  color: hslaGen($primary-color) !important;
+  color: themeColor('primary') !important;
   table-layout: auto !important;
   border-radius: 0.6rem !important;
   border-collapse: collapse !important;
   transition: all 0.4s ease-in-out !important;
-  background-color: var(--white-color) !important;
-  box-shadow: 0px 7px 29px -5px rgba(0, 0, 0, 0.3) !important;
+  background-color: themeColor('white') !important;
+  box-shadow: 0px 7px 29px -5px themeColor('black', 0.3) !important;
   -webkit-border-radius: 0.6rem !important;
   -moz-border-radius: 0.6rem !important;
   -ms-border-radius: 0.6rem !important;
@@ -70,8 +70,8 @@ table thead,
 .panel-content-table table thead,
 .custom-thead {
   font-weight: 500 !important;
-  background-color: white !important;
-  box-shadow: 0px 5px 10px -5px rgba(0, 0, 0, 0.3) !important;
+  background-color: themeColor('white') !important;
+  box-shadow: 0px 5px 10px -5px themeColor('black', 0.3) !important;
 }
 
 table th,
@@ -92,7 +92,7 @@ table tbody tr,
   padding: 2rem 0 !important;
   word-wrap: break-word !important;
   text-overflow: ellipsis !important;
-  border-bottom: 1px solid lightgray !important;
+  border-bottom: 1px solid themeColor('light-grey') !important;
 }
 
 table tbody tr:last-child,
@@ -127,7 +127,7 @@ tbody td i,
 table tbody tr:hover,
 .panel-content-table table tbody tr:hover,
 .custom-tbody .custom-tr:hover {
-  background-color: #f5f5f5 !important;
+  background-color: themeColor('background') !important;
   transition: all 0.3s ease !important;
   -webkit-transition: all 0.3s ease !important;
   -moz-transition: all 0.3s ease !important;
@@ -138,7 +138,7 @@ table tbody tr:hover,
 /* Row Selection Styles */
 .ant-table-row-selected,
 .ant-table-tbody .ant-table-row-selected td {
-  background-color: hslaGen($primary-color, 0.1) !important;
+  background-color: themeColor('primary', 0.1) !important;
 }
 
 /* Checkbox column */
@@ -159,19 +159,19 @@ table tbody tr:hover,
   position: relative !important;
   top: 0 !important;
   margin-right: 8px !important;
-  border: 1.5px solid hslaGen($primary-color) !important;
+  border: 1.5px solid themeColor('primary') !important;
   border-radius: 4px !important;
   width: 16px !important;
   height: 16px !important;
-  background-color: white !important;
+  background-color: themeColor('white') !important;
 }
 
 .ant-checkbox-checked {
-  background-color: hslaGen($primary-color) !important;
+  background-color: themeColor('primary') !important;
 
   .ant-checkbox-inner {
-    border-color: hslaGen($primary-color) !important;
-    background-color: hslaGen($primary-color) !important;
+    border-color: themeColor('primary') !important;
+    background-color: themeColor('primary') !important;
   }
 }
 
@@ -180,13 +180,13 @@ table tbody tr:hover,
   display: flex !important;
   align-items: center !important;
   padding: 0.8rem 1rem !important;
-  background-color: hslaGen($light-grey-color, 0.2) !important;
+  background-color: themeColor('light-grey', 0.2) !important;
   border-radius: 0.6rem !important;
   margin-bottom: 1rem !important;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.05) !important;
+  box-shadow: 0px 2px 4px themeColor('black', 0.05) !important;
 
   .btn-text {
-    color: hslaGen($primary-color) !important;
+    color: themeColor('primary') !important;
     background: transparent !important;
     border: none !important;
     cursor: pointer !important;
@@ -207,7 +207,7 @@ table tbody tr:hover,
 }
 
 tfoot {
-  background-color: hslaGen($light-grey-color, 0.1);
+  background-color: themeColor('light-grey', 0.1);
   .pagination-alt {
     width: 100%;
     padding: 0.5rem 0;
@@ -226,13 +226,13 @@ tfoot {
       align-items: center;
       min-width: 2.5rem;
       height: 2.5rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       text-decoration: none;
       border-radius: 8px;
       font-weight: 500;
       transition: all 0.2s ease;
-      background-color: white;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      background-color: themeColor('white');
+      box-shadow: 0 2px 5px themeColor('black', 0.05);
       position: relative;
       overflow: hidden;
 
@@ -243,7 +243,7 @@ tfoot {
         left: 0;
         width: 100%;
         height: 100%;
-        background-color: hslaGen($dark-grey-color);
+        background-color: themeColor('dark-grey');
         opacity: 0;
         transition: opacity 0.2s ease;
         z-index: -1;
@@ -251,15 +251,15 @@ tfoot {
 
       &:hover:not(.active) {
         transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        color: hslaGen($blue-ink-color);
+        box-shadow: 0 4px 8px themeColor('black', 0.1);
+        color: themeColor('blue-ink');
       }
 
       &.active {
         box-shadow: $box-shadow;
         transform: translateY(-2px);
-        color: hslaGen($primary-color);
-        background-color: hslaGen($light-grey-color, 0.2);
+        color: themeColor('primary');
+        background-color: themeColor('light-grey', 0.2);
       }
 
       // Navigation arrows
@@ -270,7 +270,7 @@ tfoot {
         box-shadow: none;
 
         &:hover {
-          background-color: hslaGen($light-grey-color, 0.5);
+          background-color: themeColor('light-grey', 0.5);
           transform: translateY(0);
         }
       }
@@ -282,11 +282,11 @@ tfoot {
 .table-alt-2 {
   width: 100% !important;
   border-collapse: collapse !important;
-  background: #ffffff !important;
+  background: themeColor('white') !important;
   border: 1px solid #e5e7eb !important;
   border-radius: 12px !important;
   overflow: hidden !important;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05) !important;
+  box-shadow: 0 4px 6px themeColor('black', 0.05) !important;
 
   th {
     padding: 1rem 1.5rem !important;
@@ -368,23 +368,23 @@ tfoot {
   // text-transform: uppercase;
 
   &.success {
-    background-color: hsla(130, 100%, 37%, 0.1);
-    color: hsl(130, 100%, 37%);
+    background-color: themeColor('success', 0.1);
+    color: themeColor('success');
   }
 
   &.warning {
-    background-color: hsla(37, 100%, 67%, 0.1);
-    color: hsl(37, 100%, 67%);
+    background-color: themeColor('warning', 0.1);
+    color: themeColor('warning');
   }
 
   &.danger {
-    background-color: hsla(0, 100%, 50%, 0.1);
-    color: hsl(0, 100%, 50%);
+    background-color: themeColor('danger', 0.1);
+    color: themeColor('danger');
   }
 
   &.pending {
-    background-color: hsla(213, 14%, 56%, 0.1);
-    color: hsl(213, 14%, 56%);
+    background-color: themeColor('grey', 0.1);
+    color: themeColor('grey');
   }
 }
 

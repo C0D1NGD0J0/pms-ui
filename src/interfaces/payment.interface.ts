@@ -4,8 +4,12 @@
  */
 export interface PaymentProcessor {
   isSetup: boolean; // Does PaymentProcessor record exist?
-  chargesEnabled: boolean; // Has PM completed KYC verification?
+  chargesEnabled: boolean; // Has PM completed KYC verification? (can accept charges)
+  payoutsEnabled: boolean; // Can PM receive payouts to bank account?
   needsOnboarding: boolean; // Needs to complete Stripe KYC?
+  accountId?: string; // Stripe Connect account ID (acct_xxx)
+  accountType?: string; // "express" | "standard" | "custom"
+  onboardedAt?: string; // ISO date when KYC was completed
 }
 
 /**
@@ -84,6 +88,7 @@ export enum PaymentRecordStatus {
   PAID = "paid",
   FAILED = "failed",
   CANCELLED = "cancelled",
+  REFUNDED = "refunded",
 }
 
 /**
@@ -135,10 +140,12 @@ export interface PaymentRecord {
     year: number; // e.g., 2025
   };
   gatewayPaymentId?: string; // Stripe invoice ID
+  gatewayChargeId?: string; // Stripe charge ID (only for online payments)
   paidAt?: string;
   dueDate?: string;
   refundedAt?: string; // When refund was processed
   refundAmount?: number; // Refund amount in cents
+  refundReason?: string; // Reason for refund
   receipt?: {
     url?: string;
     filename?: string;
@@ -192,12 +199,34 @@ export interface RecordManualPaymentRequest {
 }
 
 /**
+ * Payment List Item
+ * Simplified payment data returned by the list endpoint
+ */
+export interface PaymentListItem {
+  pytuid: string;
+  tenant: {
+    fullName: string;
+    email?: string;
+  } | null;
+  property: string;
+  amount: number;
+  baseAmount: number;
+  processingFee: number;
+  status: PaymentRecordStatus;
+  paymentType: PaymentRecordType;
+  paymentMethod: PaymentMethod;
+  dueDate: string;
+  paidAt?: string;
+  period?: { month: number; year: number };
+}
+
+/**
  * Payment List Response
  */
 export interface PaymentListResponse {
   success: boolean;
   data: {
-    payments: PaymentRecord[];
+    items: PaymentListItem[];
     pagination: {
       total: number;
       page: number;
@@ -216,6 +245,7 @@ export interface PaymentStats {
   collected: number; // Total paid (status: PAID)
   pending: number; // Total pending (status: PENDING)
   overdue: number; // Total overdue (status: OVERDUE)
+  refunded: number; // Total refunded (status: REFUNDED)
   collectionRate: number; // (collected / expectedRevenue) * 100
   currency: string; // Client's currency
 }

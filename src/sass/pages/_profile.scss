@@ -7,7 +7,7 @@
   gap: 2rem;
   padding: 2rem;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  color: themeColor('white');
   border-radius: $base-border-radius;
 
   &__avatar {
@@ -15,7 +15,7 @@
     height: 8rem;
     border-radius: 50%;
     overflow: hidden;
-    border: 4px solid rgba(255, 255, 255, 0.3);
+    border: 4px solid themeColor('white', 0.3);
     flex-shrink: 0;
   }
 
@@ -31,7 +31,7 @@
 
   &__name {
     margin: 0;
-    color: white;
+    color: themeColor('white');
     font-size: 2.5rem;
     font-weight: 600;
   }
@@ -49,9 +49,9 @@
     flex-wrap: wrap;
 
     .status-badge-light {
-      background: rgba(255, 255, 255, 0.2);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: themeColor('white', 0.2);
+      color: themeColor('white');
+      border: 1px solid themeColor('white', 0.3);
     }
   }
 }
@@ -61,7 +61,7 @@
   padding: 0 1.5rem;
 
   .list-item {
-    border-bottom: 1px solid hsla(213, 14%, 56%, 0.1);
+    border-bottom: 1px solid themeColor('grey', 0.1);
     padding: 1rem 0;
     
     &:last-child {
@@ -88,19 +88,19 @@
     background: none;
     border: none;
     cursor: pointer;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     font-size: 1.2rem;
     padding: 0.25rem;
     border-radius: $base-border-radius;
     transition: $transition;
 
     &:hover {
-      color: hslaGen($primary-color);
-      background: hslaGen($grey-color, 0.1);
+      color: themeColor('primary');
+      background: themeColor('grey', 0.1);
     }
 
     &:focus {
-      outline: 2px solid hslaGen($primary-color, 0.3);
+      outline: 2px solid themeColor('primary', 0.3);
       outline-offset: 2px;
     }
   }

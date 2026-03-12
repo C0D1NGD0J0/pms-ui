@@ -41,11 +41,31 @@ export const usePayment = (cuid: string, pytuid: string) => {
     },
   });
 
+  const refundMutation = useMutation({
+    mutationFn: (data: { amount?: number; reason?: string }) =>
+      paymentService.refundPayment(cuid, pytuid, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid) });
+      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) });
+      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) });
+      openNotification("success", "Refund Processed", "The refund has been processed successfully.");
+    },
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to process refund. Please try again.";
+      openNotification("error", "Refund Failed", message);
+    },
+  });
+
   return {
     payment: data ?? null,
     isLoading,
     error,
     cancelPayment: cancelMutation.mutateAsync,
     isCancelling: cancelMutation.isPending,
+    refundPayment: refundMutation.mutateAsync,
+    isRefunding: refundMutation.isPending,
   };
 };

@@ -141,3 +141,8 @@ docs/
 src/**/*.md
 src/**/*.csv
 test-data/
+
+#Playwright
+/e2e/.auth/
+/e2e/report/
+/e2e/results/

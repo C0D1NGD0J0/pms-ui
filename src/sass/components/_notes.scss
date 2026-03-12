@@ -19,13 +19,13 @@
 .note-card {
   padding: 1rem;
   border-radius: 0.4rem;
-  border: 1px solid hslaGen($grey-color, 0.3);
-  background-color: hslaGen($light-grey-color, 0.1);
+  border: 1px solid themeColor('grey', 0.3);
+  background-color: themeColor('light-grey', 0.1);
   transition: all 0.2s ease;
 
   &--editing {
-    border: 2px solid hslaGen($primary-color, 0.8);
-    background-color: hslaGen($primary-color, 0.05);
+    border: 2px solid themeColor('primary', 0.8);
+    background-color: themeColor('primary', 0.05);
   }
 }
 
@@ -44,16 +44,16 @@
 
 .note-card-author {
   font-weight: $fw-bold;
-  color: hslaGen($primary-color);
+  color: themeColor('primary');
 }
 
 .note-card-date {
-  color: hslaGen($grey-color);
+  color: themeColor('grey');
   font-size: $fs-xsm;
 }
 
 .note-card-edited {
-  color: hslaGen($grey-color);
+  color: themeColor('grey');
   font-size: $fs-xsm;
   font-style: italic;
   margin-left: 0.5rem;
@@ -66,7 +66,7 @@
 
 .note-card-content {
   white-space: pre-wrap;
-  color: hslaGen($black-color, 0.9);
+  color: themeColor('black', 0.9);
   line-height: 1.5;
   word-wrap: break-word;
 }
@@ -74,13 +74,13 @@
 .notes-empty-state {
   text-align: center;
   padding: 2rem;
-  color: hslaGen($grey-color);
+  color: themeColor('grey');
 
   i {
     font-size: 3rem;
     margin-bottom: 1rem;
     display: block;
-    color: hslaGen($grey-color, 0.5);
+    color: themeColor('grey', 0.5);
   }
 
   p {

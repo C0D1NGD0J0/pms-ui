@@ -14,9 +14,9 @@ import { useSearchParams, usePathname, useRouter } from "next/navigation";
 function AuthTemplateContent({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { push } = useRouter();
+  const publish = usePublish();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const publish = usePublish();
   const { setClient } = useAuthActions();
   const { setProcessingInvite, setIdleSession, loadingMessage, isLoading } =
     useLoadingManager();

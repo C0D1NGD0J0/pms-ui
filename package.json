@@ -3,18 +3,21 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test": "jest",
     "dev": "next dev",
+    "prepare": "husky",
+    "lint": "next lint",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "test": "jest",
     "test:watch": "jest --watch",
-    "format": "prettier --write \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
+    "test:e2e": "playwright test",
     "typewatch": "tsc --noEmit --watch",
-    "lint:check": "eslint --config .eslintrc.json --cache --ext .ts,.tsx,.js,.jsx src/",
+    "test:e2e:report": "playwright show-report",
+    "test:e2e:update": "playwright test --update-snapshots",
     "lint:fix": "eslint \"./src/**/*.{js,jsx,ts,tsx}\" --fix",
-    "prepare": "husky"
+    "lint:check": "eslint --config .eslintrc.json --cache --ext .ts,.tsx,.js,.jsx src/",
+    "format": "prettier --write \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\""
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.0",
@@ -42,6 +45,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.58.2",
     "@tanstack/eslint-plugin-query": "^5.68.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",

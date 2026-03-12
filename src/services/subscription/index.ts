@@ -33,6 +33,7 @@ class SubscriptionService {
       priceId?: string;
       lookupKey?: string;
       billingInterval?: "monthly" | "annual";
+      planName?: string;
       successUrl: string;
       cancelUrl: string;
     }

@@ -10,7 +10,7 @@
   cursor: pointer;
 
   &.dark {
-    background: hsla(213, 14%, 56%, 0.1);
+    background: themeColor('grey', 0.1);
   }
 
   &--disabled {
@@ -31,8 +31,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: hslaGen($primary-color);
-    color: hslaGen($white-color);
+    background: themeColor('primary');
+    color: themeColor('white');
     border-radius: $base-border-radius;
 
     i {
@@ -45,14 +45,14 @@
 
     h5 {
       font-size: 1.3rem;
-      color: hslaGen($dark-grey-color);
+      color: themeColor('dark-grey');
       margin: 0 0 0.2rem 0;
       font-weight: 500;
     }
 
     span {
       font-size: 1.1rem;
-      color: hslaGen($grey-color);
+      color: themeColor('grey');
     }
   }
 
@@ -69,24 +69,24 @@
       font-size: 1.3rem;
 
       &.filled {
-        color: hslaGen($secondary-color);
+        color: themeColor('secondary');
       }
 
       &.empty {
-        color: hslaGen($grey-color);
+        color: themeColor('grey');
       }
     }
   }
 
   &__review-text {
     font-size: 1.2rem;
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     line-height: 1.6;
     margin: 0;
   }
 
   &__action {
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     font-size: 1.8rem;
     cursor: pointer;
 
@@ -97,16 +97,16 @@
 
   // Variants
   &--document {
-    border: 1px solid hslaGen($grey-color, 0.1);
+    border: 1px solid themeColor('grey', 0.1);
   }
 
   &--review {
-    background: hsla(213, 14%, 56%, 0.05);
+    background: themeColor('grey', 0.05);
     padding: 1.5rem;
     margin-bottom: 1rem;
 
     .list-item__icon {
-      background: hslaGen($secondary-color);
+      background: themeColor('secondary');
     }
 
     .list-item__details {
@@ -130,13 +130,13 @@
 
     .list-item__label {
       font-size: 1.3rem;
-      color: hslaGen($dark-grey-color);
+      color: themeColor('dark-grey');
       font-weight: 500;
     }
 
     .list-item__value {
       font-size: 1.3rem;
-      color: hslaGen($grey-color);
+      color: themeColor('grey');
     }
   }
 }

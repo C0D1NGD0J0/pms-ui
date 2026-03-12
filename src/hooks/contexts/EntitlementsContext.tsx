@@ -11,6 +11,7 @@ import React, {
   createContext,
   useContext,
   ReactNode,
+  useEffect,
   useState,
   useMemo,
 } from "react";
@@ -88,6 +89,17 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     error,
   } = useEntitlementsUsage(client?.cuid);
 
+  useEffect(() => {
+    if (!error) return;
+    const message =
+      (error as any)?.response?.data?.message ||
+      (error as Error)?.message ||
+      "";
+    if (message.includes("Subscription not found")) {
+      router.push("/subscription/onboarding");
+    }
+  }, [error, router]);
+
   const value: EntitlementsContextValue = useMemo(() => {
     // Extract data from currentUser and usage API
     const entitlements = user?.subscription?.entitlements || {};
@@ -95,7 +107,8 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     const usage = usageData?.usage || DEFAULT_USAGE;
     const status = user?.subscription?.plan?.status || "inactive";
     const verification = usageData?.verification || null;
-    const isAccountLocked = verification?.gracePeriodExpired && !verification?.isVerified || false;
+    const isAccountLocked =
+      (verification?.gracePeriodExpired && !verification?.isVerified) || false;
 
     // Helper: Check if user has a specific feature
     const hasFeature = (feature: string): boolean => {
@@ -103,15 +116,17 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     };
 
     // Helper: Check if user can create a new resource
-    const canCreate = (
-      resource: "property" | "unit" | "user"
-    ): boolean => {
+    const canCreate = (resource: "property" | "unit" | "user"): boolean => {
       // Block creation if account verification grace period has expired
       if (isAccountLocked) {
         return false;
       }
 
-      if (status === "inactive" || status === "expired") {
+      if (
+        status === "inactive" ||
+        status === "expired" ||
+        status === "pending_payment"
+      ) {
         return false;
       }
 

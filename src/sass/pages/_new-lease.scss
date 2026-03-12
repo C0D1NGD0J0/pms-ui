@@ -14,8 +14,8 @@
 
   // Info Banner (blue - for informational messages)
   .info-banner {
-    background-color: hslaGen($alice-blue-color);
-    border-left: 4px solid hslaGen($primary-color);
+    background-color: themeColor('alice-blue');
+    border-left: 4px solid themeColor('primary');
 
     p {
       margin: 0;
@@ -43,12 +43,12 @@
 
   // Warning Banner (yellow - for warnings/alerts)
   .alert-warning {
-    background-color: hslaGen($light-gold-color);
-    border: 1px solid hslaGen($warning-color);
+    background-color: themeColor('light-gold');
+    border: 1px solid themeColor('warning');
 
     i {
       font-size: $fs-lg;
-      color: hslaGen($warning-color);
+      color: themeColor('warning');
       flex-shrink: 0;
     }
 
@@ -80,12 +80,12 @@
       }
 
       a {
-        color: hslaGen($primary-color);
+        color: themeColor('primary');
         text-decoration: underline;
         font-size: $fs-sm;
 
         &:hover {
-          color: hslaGen($blue-ink-color);
+          color: themeColor('blue-ink');
         }
       }
     }
@@ -95,7 +95,7 @@
   .form-actions {
     margin-top: $space-xl;
     padding: $space-lg;
-    border-top: 1px solid hslaGen($light-grey-color, 0.3);
+    border-top: 1px solid themeColor('light-grey', 0.3);
     @include flex(row, flex-end, center, $space-md);
 
     @include breakpoint(sm, max) {
@@ -109,21 +109,21 @@
 
   // Co-Tenant Card
   .cotenant-card {
-    border: 1px solid hslaGen($light-grey-color);
+    border: 1px solid themeColor('light-grey');
     border-radius: $border-radius-md;
     padding: $space-lg;
-    background: hslaGen($white-color);
+    background: themeColor('white');
 
     &__header {
       @include flex(row, space-between, center, $space-md);
       margin-bottom: $space-lg;
       padding-bottom: $space-md;
-      border-bottom: 1px solid hslaGen($light-grey-color, 0.5);
+      border-bottom: 1px solid themeColor('light-grey', 0.5);
 
       h5 {
         font-size: $fs-sm;
         font-weight: $fw-bold;
-        color: hslaGen($primary-color);
+        color: themeColor('primary');
       }
     }
   }

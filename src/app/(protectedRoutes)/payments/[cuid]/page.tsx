@@ -25,16 +25,21 @@ interface PaymentsPageProps {
 
 function PaymentsPage({ params }: PaymentsPageProps) {
   const { cuid } = React.use(params);
-  const { client } = useAuth();
+  const { client, user } = useAuth();
+  const chargesEnabled = (user as any)?.paymentProcessor?.chargesEnabled ?? false;
   const permission = useUnifiedPermissions();
 
   const { data: statsData, isLoading } = useQuery({
     queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
     queryFn: async () => await paymentService.getPaymentStats(cuid),
     enabled: !!cuid,
+    throwOnError: false,
+    meta: {
+      onError: (err: unknown) => console.error("[payments] stats query failed:", err),
+    },
   });
 
-  const stats = statsData?.data || null;
+  const stats = (statsData as any)?.data || null;
   const currency = (client as any)?.settings?.currency || "USD";
 
   if (isLoading && !stats) {
@@ -74,7 +79,7 @@ function PaymentsPage({ params }: PaymentsPageProps) {
       id: "create-payment",
       label: "Request Payment",
       content: <CreatePaymentTab cuid={cuid} />,
-      isHidden: !permission.isManagerOrAbove,
+      isHidden: !permission.isManagerOrAbove || !chargesEnabled,
     },
     {
       id: "record-payment",
@@ -105,7 +110,7 @@ function PaymentsPage({ params }: PaymentsPageProps) {
             value={formatCurrency(stats?.expectedRevenue || 0, currency)}
             icon={<i className="bx bx-dollar-circle"></i>}
             variant="revenue"
-            description="Total expected this month"
+            description="All time expected revenue"
           />
           <InsightCard
             title="Collected"

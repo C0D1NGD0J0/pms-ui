@@ -5,11 +5,13 @@ import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useTableFilter } from "@hooks/useTableFilter";
 import {
   PaymentRecordStatus,
+  PaymentListResponse,
+  PaymentListItem,
   PaymentStats,
 } from "@interfaces/payment.interface";
 
-export const usePayments = (cuid: string) => {
-  const [limit] = useState(10);
+export const usePayments = (cuid: string, options?: { limit?: number }) => {
+  const [limit] = useState(options?.limit ?? 10);
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
@@ -52,30 +54,37 @@ export const usePayments = (cuid: string) => {
   const isLoadingStats = statsQuery.isLoading;
   const refetch = paymentsQuery.refetch;
 
-  const allPayments = useMemo(
-    () => (paymentsData as any)?.payments || [],
+  const allPayments = useMemo<PaymentListItem[]>(
+    () => (paymentsData as PaymentListResponse | undefined)?.data?.items || [],
     [paymentsData]
   );
 
   // Use reusable table filter hook for client-side search
-  const { filteredData: payments, searchTerm, handleSearchChange, hasActiveFilter } = useTableFilter({
+  const {
+    filteredData: payments,
+    searchTerm,
+    handleSearchChange,
+    hasActiveFilter,
+  } = useTableFilter({
     data: allPayments,
-    searchFields: ['tenant.fullName', 'property', 'pytuid'],
+    searchFields: ["tenant.fullName", "property", "pytuid"],
   });
 
-  const stats: PaymentStats | null = useMemo(
-    () => (statsData as any) || null,
+  const stats = useMemo<PaymentStats | null>(
+    () => (statsData as { data?: PaymentStats } | undefined)?.data || null,
     [statsData]
   );
 
   const totalCount = useMemo(
-    () => (paymentsData as any)?.pagination?.total || 0,
+    () =>
+      (paymentsData as PaymentListResponse | undefined)?.data?.pagination
+        ?.total || 0,
     [paymentsData]
   );
 
   // When filtering client-side, use filtered count instead of backend total
   const displayCount = useMemo(
-    () => hasActiveFilter ? payments.length : totalCount,
+    () => (hasActiveFilter ? payments.length : totalCount),
     [hasActiveFilter, payments.length, totalCount]
   );
 
@@ -85,7 +94,9 @@ export const usePayments = (cuid: string) => {
       pageSize: limit,
       total: displayCount,
       // Disable pagination when client-side filter is active
-      onChange: hasActiveFilter ? undefined : (newPage: number) => setPage(newPage),
+      onChange: hasActiveFilter
+        ? undefined
+        : (newPage: number) => setPage(newPage),
     }),
     [page, limit, displayCount, hasActiveFilter]
   );
@@ -98,6 +109,7 @@ export const usePayments = (cuid: string) => {
       { label: "Paid", value: PaymentRecordStatus.PAID },
       { label: "Failed", value: PaymentRecordStatus.FAILED },
       { label: "Cancelled", value: PaymentRecordStatus.CANCELLED },
+      { label: "Refunded", value: PaymentRecordStatus.REFUNDED },
     ],
     []
   );

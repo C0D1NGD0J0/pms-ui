@@ -22,7 +22,7 @@
   position: sticky;
   top: $space-md;
   height: fit-content;
-  background: hslaGen($white-color, 1);
+  background: themeColor('white', 1);
   border-radius: $base-border-radius;
   padding: $space-lg;
   box-shadow: $box-shadow;
@@ -37,7 +37,7 @@
   font-size: $fs-base;
   font-weight: $fw-bold;
   text-transform: uppercase;
-  color: hslaGen($grey-color, 1);
+  color: themeColor('grey', 1);
   margin-bottom: $space-md;
   letter-spacing: 0.05em;
 }
@@ -57,7 +57,7 @@
   cursor: pointer;
   transition: all 0.2s ease;
   font-size: $fs-base;
-  color: hslaGen($grey-color, 1);
+  color: themeColor('grey', 1);
   background: transparent;
   border: none;
   text-align: left;
@@ -65,13 +65,13 @@
   position: relative;
 
   &:hover {
-    background: hslaGen($background-color, 0.8);
-    color: hslaGen($primary-color, 1);
+    background: themeColor('background', 0.8);
+    color: themeColor('primary', 1);
   }
 
   &.active {
-    background: hslaGen($primary-color, 0.1);
-    color: hslaGen($primary-color, 1);
+    background: themeColor('primary', 0.1);
+    color: themeColor('primary', 1);
     font-weight: $fw-bold;
   }
 
@@ -83,7 +83,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background-color: hslaGen($danger-color);
+      background-color: themeColor('danger');
       display: inline-block;
     }
   }
@@ -100,14 +100,14 @@
 
   .accordion-nav-check {
     font-size: 1.25rem;
-    color: hslaGen($success-color, 1);
+    color: themeColor('success', 1);
   }
 }
 
 .accordion-stats {
   margin-top: $space-lg;
   padding-top: $space-lg;
-  border-top: 1px solid hslaGen($grey-color, 0.2);
+  border-top: 1px solid themeColor('grey', 0.2);
 }
 
 .accordion-stat {
@@ -123,12 +123,12 @@
 }
 
 .accordion-stat-label {
-  color: hslaGen($grey-color, 1);
+  color: themeColor('grey', 1);
 }
 
 .accordion-stat-value {
   font-weight: $fw-bold;
-  color: hslaGen($primary-color, 1);
+  color: themeColor('primary', 1);
   font-size: $fs-md;
 }
 
@@ -136,20 +136,20 @@
 .accordion-preview-controls {
   margin-top: $space-lg;
   padding-top: $space-lg;
-  border-top: 1px solid hslaGen($grey-color, 0.2);
+  border-top: 1px solid themeColor('grey', 0.2);
 }
 
 .accordion-preview-btn {
   width: 100%;
   padding: $space-md;
-  border: 2px solid hslaGen($primary-color, 0.2);
+  border: 2px solid themeColor('primary', 0.2);
   border-radius: $border-radius-lg;
   background: linear-gradient(
     135deg,
-    hslaGen($primary-color, 0.05),
-    hslaGen($primary-color, 0.1)
+    themeColor('primary', 0.05),
+    themeColor('primary', 0.1)
   );
-  color: hslaGen($primary-color, 1);
+  color: themeColor('primary', 1);
   font-weight: $fw-bold;
   font-size: $fs-base;
   cursor: pointer;
@@ -168,12 +168,12 @@
   &:hover {
     background: linear-gradient(
       135deg,
-      hslaGen($primary-color, 0.1),
-      hslaGen($primary-color, 0.2)
+      themeColor('primary', 0.1),
+      themeColor('primary', 0.2)
     );
-    border-color: hslaGen($primary-color, 0.4);
+    border-color: themeColor('primary', 0.4);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px hslaGen($primary-color, 0.15);
+    box-shadow: 0 4px 12px themeColor('primary', 0.15);
   }
 
   &:active {
@@ -191,14 +191,14 @@
 }
 
 .accordion-section {
-  background: hslaGen($white-color, 1);
+  background: themeColor('white', 1);
   border-radius: $base-border-radius;
   box-shadow: $box-shadow;
   height: max-content;
   transition: all 0.3s ease;
 
   &.completed {
-    border-left: 4px solid hslaGen($success-color, 1);
+    border-left: 4px solid themeColor('success', 1);
   }
 
   &.disabled {
@@ -217,12 +217,12 @@
   border-bottom: 1px solid transparent;
 
   &:hover {
-    background: hslaGen($background-color, 0.5);
+    background: themeColor('background', 0.5);
   }
 
   .accordion-section.active & {
-    border-bottom-color: hslaGen($grey-color, 0.2);
-    background: hslaGen($background-color, 0.3);
+    border-bottom-color: themeColor('grey', 0.2);
+    background: themeColor('background', 0.3);
   }
 }
 
@@ -237,16 +237,16 @@
   width: 48px;
   height: 48px;
   border-radius: $border-radius-md;
-  background: hslaGen($primary-color, 0.1);
-  color: hslaGen($primary-color, 1);
+  background: themeColor('primary', 0.1);
+  color: themeColor('primary', 1);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: $fs-lg;
 
   .accordion-section.completed & {
-    background: hslaGen($success-color, 0.1);
-    color: hslaGen($success-color, 1);
+    background: themeColor('success', 0.1);
+    color: themeColor('success', 1);
   }
 }
 
@@ -254,13 +254,13 @@
   h3 {
     font-size: $fs-lg;
     margin-bottom: 0.25rem;
-    color: hslaGen($primary-color, 1);
+    color: themeColor('primary', 1);
     font-weight: $fw-bold;
   }
 
   p {
     font-size: $fs-base;
-    color: hslaGen($grey-color, 1);
+    color: themeColor('grey', 1);
     margin: 0;
   }
 }
@@ -269,23 +269,23 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: hslaGen($background-color, 1);
+  background: themeColor('background', 1);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
   font-size: 1.25rem;
-  color: hslaGen($grey-color, 1);
+  color: themeColor('grey', 1);
 
   .accordion-section.active & {
     transform: rotate(180deg);
-    background: hslaGen($primary-color, 1);
-    color: hslaGen($white-color, 1);
+    background: themeColor('primary', 1);
+    color: themeColor('white', 1);
   }
 
   .accordion-section.completed & {
-    background: hslaGen($success-color, 0.1);
-    color: hslaGen($success-color, 1);
+    background: themeColor('success', 0.1);
+    color: themeColor('success', 1);
   }
 }
 
@@ -302,18 +302,6 @@
   padding: $space-xl $space-lg;
 }
 
-// Animations
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 // Empty state
 .accordion-empty-state {
   display: flex;
@@ -321,7 +309,7 @@
   align-items: center;
   justify-content: center;
   min-height: 400px;
-  background: hslaGen($white-color, 1);
+  background: themeColor('white', 1);
   border-radius: $base-border-radius;
   padding: $space-xl;
   text-align: center;
@@ -331,7 +319,7 @@
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    background: hslaGen($background-color, 1);
+    background: themeColor('background', 1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -339,20 +327,20 @@
 
     i {
       font-size: 3rem;
-      color: hslaGen($grey-color, 0.5);
+      color: themeColor('grey', 0.5);
     }
   }
 
   h3 {
     font-size: $fs-lg;
-    color: hslaGen($primary-color, 1);
+    color: themeColor('primary', 1);
     margin-bottom: $space-sm;
     font-weight: $fw-bold;
   }
 
   p {
     font-size: $fs-base;
-    color: hslaGen($grey-color, 1);
+    color: themeColor('grey', 1);
     margin: 0;
   }
 }
@@ -363,7 +351,7 @@
   top: $space-md;
   height: fit-content;
   max-height: calc(100vh - #{$space-xl});
-  background: hslaGen($white-color, 1);
+  background: themeColor('white', 1);
   border-radius: $base-border-radius;
   box-shadow: $box-shadow;
   overflow-y: auto;
@@ -375,16 +363,16 @@
   }
 
   &::-webkit-scrollbar-track {
-    background: hslaGen($background-color, 0.5);
+    background: themeColor('background', 0.5);
     border-radius: 4px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: hslaGen($grey-color, 0.3);
+    background: themeColor('grey', 0.3);
     border-radius: 4px;
 
     &:hover {
-      background: hslaGen($grey-color, 0.5);
+      background: themeColor('grey', 0.5);
     }
   }
 
@@ -404,8 +392,8 @@
 
 .accordion-preview-header {
   padding: $space-lg;
-  border-bottom: 1px solid hslaGen($grey-color, 0.2);
-  background: hslaGen($background-color, 0.5);
+  border-bottom: 1px solid themeColor('grey', 0.2);
+  background: themeColor('background', 0.5);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -415,12 +403,12 @@
   font-size: $fs-md;
   font-weight: $fw-bold;
   margin-bottom: $space-xs;
-  color: hslaGen($primary-color, 1);
+  color: themeColor('primary', 1);
 }
 
 .accordion-preview-subtitle {
   font-size: $fs-sm;
-  color: hslaGen($grey-color, 1);
+  color: themeColor('grey', 1);
   margin: 0;
 }
 

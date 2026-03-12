@@ -5,8 +5,8 @@
   .save-status-bar {
     padding: 0.75rem 1rem;
     margin-bottom: 1rem;
-    background-color: hslaGen($off-white-color);
-    border-left: 4px solid hslaGen($primary-color, 0.3);
+    background-color: themeColor('off-white');
+    border-left: 4px solid themeColor('primary', 0.3);
     border-radius: 0 $border-radius-sm $border-radius-sm 0;
     display: flex;
     align-items: center;
@@ -24,7 +24,7 @@
       }
 
       &.auto-saving {
-        color: hslaGen($warning-color);
+        color: themeColor('warning');
 
         i {
           animation: spin 1s linear infinite;
@@ -32,22 +32,14 @@
       }
 
       &.auto-saved {
-        color: hslaGen($success-color);
+        color: themeColor('success');
       }
 
       &.pending {
-        color: hslaGen($grey-color);
+        color: themeColor('grey');
       }
     }
 
-    @keyframes spin {
-      from {
-        transform: rotate(0deg);
-      }
-      to {
-        transform: rotate(360deg);
-      }
-    }
   }
 
   // Hide save status bar in view mode
@@ -64,14 +56,14 @@
   font-size: $fs-xsm;
 
   &.pending {
-    color: hslaGen($warning-color);
+    color: themeColor('warning');
   }
 
   &.auto-saved {
-    color: hslaGen($success-color);
+    color: themeColor('success');
   }
 
   &.saved {
-    color: hslaGen($grey-color, 0.6);
+    color: themeColor('grey', 0.6);
   }
 }

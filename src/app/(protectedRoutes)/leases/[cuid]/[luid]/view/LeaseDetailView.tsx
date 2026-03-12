@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { Link } from "@components/Link";
 import { TabContainer } from "@components/Tab";
 import { Loading } from "@src/components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
+import { useEntitlements } from "@src/hooks/contexts";
 import { Button, Modal } from "@components/FormElements";
 import { LeaseHeader } from "@leases/components/LeaseHeader";
 import { LeaseSidebar } from "@leases/components/LeaseSidebar";
@@ -122,6 +123,8 @@ export function LeaseDetailView({
   isTerminateLoading,
   isCancelSignatureLoading,
 }: LeaseDetailViewProps) {
+  const { hasFeature, showUpgradeModal } = useEntitlements();
+
   if (isLoading) {
     return <Loading description="Fetching lease details" />;
   }
@@ -151,7 +154,15 @@ export function LeaseDetailView({
           className="btn btn-danger"
           label="Send for Signature"
           icon={<Icon name="bx-send" className="ghost" />}
-          onClick={() => setShowSignatureModal(true)}
+          onClick={() => {
+            if (!hasFeature("eSignature")) {
+              showUpgradeModal(
+                "E-Signature is not included in your current plan. Upgrade to send leases for digital signature."
+              );
+              return;
+            }
+            setShowSignatureModal(true);
+          }}
         />
       )}
 

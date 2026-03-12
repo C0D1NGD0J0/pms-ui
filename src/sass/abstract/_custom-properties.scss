@@ -1,0 +1,54 @@
+@use "sass:list";
+@use "./variables" as *;
+
+// ---------------------------------------------------------------------------
+// CSS Custom Properties — Runtime Design Tokens
+//
+// All three loops read from SCSS maps in _variables.scss (single source of truth).
+// applyBrandToCss() (src/theme/brand.ts) overwrites these at runtime per tenant.
+//
+//  $colors     → --color-{name}-h/s/l   consumed by themeColor() in SCSS
+//  $radius     → --radius-{name}         consumed by $base-border-radius etc.
+//  $typography → --font-primary, --fs-*, --fw-*, etc. consumed by $font-* bridge vars
+//
+// Dark mode overrides are at the bottom; radius/typography don't shift in dark mode.
+// ---------------------------------------------------------------------------
+
+:root {
+  // Colors — H/S/L triplets for themeColor('name') SCSS function
+  @each $name, $hsl in $colors {
+    --color-#{$name}-h: #{list.nth($hsl, 1)};
+    --color-#{$name}-s: #{list.nth($hsl, 2)};
+    --color-#{$name}-l: #{list.nth($hsl, 3)};
+  }
+
+  // Border radius — consumed by $base-border-radius / $border-radius-* bridge vars
+  @each $name, $val in $radius {
+    --radius-#{$name}: #{$val};
+  }
+
+  // Typography — consumed by $font-primary, $fs-*, $fw-* bridge vars
+  @each $name, $val in $typography {
+    --#{$name}: #{$val};
+  }
+}
+
+// Dark mode — override the base palette colors that shift in dark mode.
+// Semantic layout colors (navbar, card, sidebar backgrounds) are handled by
+// the generate-theme($theme-colors-dark) mixin applied in _base.scss.
+[data-theme="dark"] {
+  // Background surfaces shift from near-white to dark-grey
+  --color-background-h: #{list.nth($dark-grey-color, 1)};
+  --color-background-s: #{list.nth($dark-grey-color, 2)};
+  --color-background-l: #{list.nth($dark-grey-color, 3)};
+
+  // Off-white surfaces shift to black
+  --color-off-white-h: #{list.nth($black-color, 1)};
+  --color-off-white-s: #{list.nth($black-color, 2)};
+  --color-off-white-l: #{list.nth($black-color, 3)};
+
+  // Alice blue surfaces shift to dark-grey
+  --color-alice-blue-h: #{list.nth($dark-grey-color, 1)};
+  --color-alice-blue-s: #{list.nth($dark-grey-color, 2)};
+  --color-alice-blue-l: #{list.nth($dark-grey-color, 3)};
+}

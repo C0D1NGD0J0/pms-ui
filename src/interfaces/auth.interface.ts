@@ -17,7 +17,7 @@ export type ILoginForm = z.infer<typeof LoginSchema>;
 export interface IUserSubscription {
   plan: {
     name: "essential" | "growth" | "portfolio";
-    status: "active" | "inactive" | "pending" | "expired";
+    status: "active" | "inactive" | "pending_payment" | "expired";
     billingInterval: "monthly" | "annual";
   };
   entitlements: {
@@ -29,7 +29,12 @@ export interface IUserSubscription {
   };
   paymentFlow?: {
     requiresPayment: boolean;
-    reason: "pending_signup" | "grace_period" | "expired" | null;
+    reason:
+      | "pending_signup"
+      | "grace_period"
+      | "expired"
+      | "pending_payment"
+      | null;
     gracePeriodEndsAt: string | null;
     daysUntilDowngrade: number | null;
   };
@@ -54,12 +59,21 @@ export interface ICurrentUser {
   sub: string;
   subscription?: IUserSubscription;
   paymentProcessor?: {
-    isSetup: boolean; // Does PaymentProcessor record exist?
-    chargesEnabled: boolean; // Has PM completed KYC verification?
-    needsOnboarding: boolean; // Needs to complete Stripe KYC?
+    isSetup: boolean;
+    chargesEnabled: boolean;
+    payoutsEnabled: boolean;
+    needsOnboarding: boolean;
+    accountId?: string;
+    accountType?: string;
+    onboardedAt?: string;
   };
   employeeInfo?: {
-    department?: "accounting" | "maintenance" | "operations" | "management" | "other";
+    department?:
+      | "accounting"
+      | "maintenance"
+      | "operations"
+      | "management"
+      | "other";
     jobTitle?: string;
   };
 }

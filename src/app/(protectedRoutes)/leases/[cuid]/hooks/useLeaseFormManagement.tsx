@@ -4,6 +4,7 @@ import React from "react";
 import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import { AccordionItem } from "@components/Accordion";
+import { useEntitlements } from "@src/hooks/contexts";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { transformLeaseForEdit } from "@utils/leaseHelpers";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
@@ -50,6 +51,7 @@ export function useLeaseFormManagement({
   initialValues = defaultLeaseFormValues,
 }: LeaseFormManagementProps) {
   const permissions = useUnifiedPermissions();
+  const { hasFeature } = useEntitlements();
   const [selectedProperty, setSelectedProperty] =
     useState<LeaseableProperty | null>(null);
 
@@ -188,20 +190,21 @@ export function useLeaseFormManagement({
             hasUnits,
           });
 
-          const propertyType = property.propertyType?.toLowerCase();
-          let templateType = "residential-single-family";
+          let templateType: string;
 
-          if (propertyType === "house" || propertyType === "townhouse") {
-            templateType = "residential-single-family";
-          } else if (
-            propertyType === "apartment" ||
-            propertyType === "condominium"
-          ) {
-            templateType = "residential-apartment";
-          } else if (propertyType === "commercial") {
-            templateType = "commercial-office";
-          } else if (propertyType === "industrial") {
-            templateType = "commercial-office";
+          if (!hasFeature("leaseTemplates")) {
+            templateType = "generic";
+          } else {
+            const propertyType = property.propertyType?.toLowerCase();
+            const typeMapping: Record<string, string> = {
+              house: "residential-single-family",
+              townhouse: "residential-single-family",
+              apartment: "residential-apartment",
+              condominium: "residential-apartment",
+              commercial: "commercial-office",
+              industrial: "commercial-office",
+            };
+            templateType = typeMapping[propertyType] || "residential-single-family";
           }
 
           leaseForm.setFieldValue("templateType", templateType);
@@ -545,6 +548,7 @@ export function useLeaseFormManagement({
           <LeaseTermsTab
             leaseForm={leaseForm}
             handleOnChange={handleOnChange}
+            cuid={cuid}
           />
         ),
       },

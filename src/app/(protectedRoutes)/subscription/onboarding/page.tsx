@@ -12,6 +12,9 @@ export default function SubscriptionOnboarding() {
     isLoadingPlans,
     isPlansError,
     countdown,
+    hasGracePeriod,
+    isAnnual,
+    onBillingToggle,
     handleCheckout,
     isCheckingOut,
     handlePlanChange,
@@ -25,6 +28,9 @@ export default function SubscriptionOnboarding() {
       isLoadingPlans={isLoadingPlans}
       isPlansError={isPlansError}
       countdown={countdown}
+      hasGracePeriod={hasGracePeriod}
+      isAnnual={isAnnual}
+      onBillingToggle={onBillingToggle}
       handleCheckout={handleCheckout}
       isCheckingOut={isCheckingOut}
       onPlanChange={handlePlanChange}

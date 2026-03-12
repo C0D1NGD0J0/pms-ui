@@ -11,7 +11,7 @@
 
   &[inert] {
     .form-input {
-      background-color: hslaGen($light-grey-color, 0.2);
+      background-color: themeColor('light-grey', 0.2);
       transition: $transition;
       border: none;
       cursor: not-allowed;
@@ -59,9 +59,9 @@
   position: absolute;
   font-weight: $fw-bold;
   transition: $transition;
-  color: hslaGen($danger-color, 0.9);
+  color: themeColor('danger', 0.9);
   font-size: clamp($fs-xsm, 8px, $fs-xsm);
-  background-color: hslaGen($white-color, 1);
+  background-color: themeColor('white', 1);
 }
 
 // Field hint/description text
@@ -69,7 +69,7 @@
   display: block;
   margin-top: 0.25rem;
   font-size: 0.75rem;
-  color: #6c757d;
+  color: themeColor('grey');
 }
 
 // Form label
@@ -81,7 +81,7 @@
   font-weight: $fw-bold;
   transition: $transition;
   text-transform: uppercase;
-  color: hslaGen($label-color);
+  color: themeColor('labels');
 
   &.no-label {
     display: none;
@@ -98,8 +98,8 @@
   position: relative;
   font-size: $fs-base;
   background: $form-input-bg;
-  color: hslaGen($primary-color);
-  border-bottom: 1px solid rgba(115, 115, 115, 0.4);
+  color: themeColor('primary');
+  border-bottom: 1px solid themeColor('grey', 0.4);
   &:focus {
     // Remove the default browser outline
     outline: none;
@@ -108,15 +108,15 @@
     animation: pulse-border 7s infinite ease-in-out;
 
     // Set a base box-shadow for browsers that don't support animations
-    box-shadow: 0 0 0 1px hslaGen($primary-color);
+    box-shadow: 0 0 0 1px themeColor('primary');
   }
   &.touched-invalid {
     transition: all 0.2s ease-in-out;
-    border-bottom: 2px solid hslaGen($danger-color, 0.7);
+    border-bottom: 2px solid themeColor('danger', 0.7);
   }
 
   &::placeholder {
-    color: hslaGen($primary-color, 0.6);
+    color: themeColor('primary', 0.6);
     font-weight: $fw-thin;
     font-size: $fs-base;
   }
@@ -129,13 +129,13 @@
     position: relative;
     -moz-appearance: none;
     -webkit-appearance: none;
-    border: 0.1rem solid #666;
+    border: 0.1rem solid themeColor('grey');
     background-color: transparent;
 
     &:checked {
-      background-color: hslaGen($primary-color);
-      border-color: hslaGen($primary-color);
-      accent-color: hslaGen($secondary-color);
+      background-color: themeColor('primary');
+      border-color: themeColor('primary');
+      accent-color: themeColor('secondary');
     }
 
     &:checked::after {
@@ -148,7 +148,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: hslaGen($secondary-color, 0.9);
+      color: themeColor('secondary', 0.9);
     }
   }
 
@@ -165,8 +165,8 @@
     min-height: 12rem;
     font-size: $fs-base;
     border-radius: 0.4rem;
-    color: hslaGen($primary-color);
-    border: 1px solid hslaGen($grey-color, 0.3);
+    color: themeColor('primary');
+    border: 1px solid themeColor('grey', 0.3);
     transition:
       border-color 0.3s ease,
       box-shadow 0.3s ease;
@@ -179,18 +179,18 @@
     border-radius: 4px;
     align-items: center;
     justify-content: center;
-    border: 2px dashed #ddd;
-    background-color: #f9f9f9;
+    border: 2px dashed themeColor('light-grey');
+    background-color: themeColor('off-white');
     transition: border-color 0.2s ease;
 
     &:hover {
-      border-color: var(--primary-light);
+      border-color: themeColor('primary', 0.5);
     }
 
     i {
       margin-right: 10px;
       font-size: 24px;
-      color: var(--primary);
+      color: themeColor('primary');
     }
   }
 }
@@ -208,8 +208,8 @@
   border-radius: 50%;
   align-items: center;
   justify-content: center;
-  border: 1px solid hslaGen($success-color);
-  background: hslaGen($black-color);
+  border: 1px solid themeColor('success');
+  background: themeColor('black');
 }
 
 .checkbox-fields {
@@ -239,8 +239,8 @@
   & .form-section {
     padding: 1.5rem 0;
     margin-bottom: 1.5rem;
-    background-color: #fff;
-    border-bottom: 1px solid hsla(213, 14%, 56%, 0.2);
+    background-color: themeColor('white');
+    border-bottom: 1px solid themeColor('grey', 0.2);
 
     &:last-child {
       border-bottom: none;
@@ -253,11 +253,11 @@
       &-title {
         font-size: 1.6rem;
         font-weight: $fw-bold;
-        color: hslaGen($primary-color);
+        color: themeColor('primary');
       }
 
       p {
-        color: hslaGen($grey-color, 0.8);
+        color: themeColor('grey', 0.8);
         font-size: $fs-base;
       }
     }
@@ -281,8 +281,8 @@
   & .form-input_select {
     margin-top: 0.4rem;
     border-radius: 0.3rem;
-    color: hslaGen($primary-color);
-    border: 1px solid rgba(103, 116, 131, 0.3);
+    color: themeColor('primary');
+    border: 1px solid themeColor('grey', 0.3);
   }
 
   & .form-input {
@@ -293,7 +293,7 @@
     position: relative;
     font-size: $fs-base;
     border-radius: 0.2rem;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     background-color: $form-input-bg;
   }
 
@@ -303,11 +303,11 @@
 
   & .form-input_file {
     font-family: "Arial", sans-serif;
-    border: 1px solid #ccc;
+    border: 1px solid themeColor('light-grey');
     display: inline-block;
     cursor: pointer;
     padding: 2rem;
-    color: #333;
+    color: themeColor('dark-grey');
   }
 
   & input[type="file"] {
@@ -331,7 +331,7 @@
     }
 
     small {
-      color: hslaGen($grey-color, 0.6);
+      color: themeColor('grey', 0.6);
     }
   }
 }
@@ -344,13 +344,13 @@
     width: 5rem;
     height: 2.5rem;
     border-radius: 2.5rem;
-    background-color: hslaGen($grey-color);
+    background-color: themeColor('grey');
     position: relative;
     cursor: pointer;
     transition: background-color 0.3s;
 
     &.toggled {
-      background-color: hslaGen($primary-color);
+      background-color: themeColor('primary');
 
       .toggle-handle {
         left: 2.75rem;
@@ -361,7 +361,7 @@
     .toggle-handle {
       width: 20px;
       height: 20px;
-      background-color: hslaGen($white-color);
+      background-color: themeColor('white');
       border-radius: 50%;
       position: absolute;
       top: 2.5px;
@@ -412,7 +412,7 @@
     right: 0.75rem;
     top: 53%;
     transform: translateY(-50%);
-    color: hslaGen($grey-color, 0.6);
+    color: themeColor('grey', 0.6);
     pointer-events: none;
     font-size: $fs-md;
     z-index: 2;
@@ -463,7 +463,7 @@
     top: 40%;
     left: 40%;
     transform: translate(-50%, -50%);
-    color: hslaGen($grey-color, 0.6);
+    color: themeColor('grey', 0.6);
     pointer-events: none;
     font-size: $fs-md;
     z-index: 2;
@@ -499,7 +499,7 @@
   gap: 0.5rem;
 
   .toggle-lock-icon {
-    color: hslaGen($grey-color, 0.6);
+    color: themeColor('grey', 0.6);
     pointer-events: none;
     font-size: $fs-base;
     opacity: 0;
@@ -523,14 +523,14 @@
   .toggle.disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    background-color: hslaGen($grey-color, 0.3);
+    background-color: themeColor('grey', 0.3);
 
     .toggle-handle {
-      background-color: hslaGen($grey-color, 0.6);
+      background-color: themeColor('grey', 0.6);
     }
 
     &:hover {
-      background-color: hslaGen($grey-color, 0.3);
+      background-color: themeColor('grey', 0.3);
     }
   }
 
@@ -538,14 +538,14 @@
   form[inert] & .toggle {
     opacity: 0.6;
     cursor: not-allowed;
-    background-color: hslaGen($grey-color, 0.3);
+    background-color: themeColor('grey', 0.3);
 
     .toggle-handle {
-      background-color: hslaGen($grey-color, 0.6);
+      background-color: themeColor('grey', 0.6);
     }
 
     &:hover {
-      background-color: hslaGen($grey-color, 0.3);
+      background-color: themeColor('grey', 0.3);
     }
   }
 }
@@ -556,9 +556,9 @@
   display: flex;
   align-items: center;
   border-radius: 0.5rem;
-  color: hslaGen($primary-color);
-  background-color: hslaGen($grey-color, 0.4);
-  border: 1px solid hslaGen($primary-color, 0.3);
+  color: themeColor('primary');
+  background-color: themeColor('grey', 0.4);
+  border: 1px solid themeColor('primary', 0.3);
 }
 
 // Two-column form row layout
@@ -581,9 +581,9 @@
   height: 3.5rem;
   padding: 0.8rem;
   border-radius: 0.3rem;
-  border: 1px solid rgba(103, 116, 131, 0.3);
+  border: 1px solid themeColor('grey', 0.3);
   background-color: $form-input-bg;
-  color: hslaGen($primary-color);
+  color: themeColor('primary');
   font-size: $fs-base;
 
   &::-webkit-calendar-picker-indicator {
@@ -604,12 +604,12 @@
   }
 
   &:focus {
-    border-color: hslaGen($primary-color);
-    box-shadow: 0 0 0 2px hslaGen($primary-color, 0.1);
+    border-color: themeColor('primary');
+    box-shadow: 0 0 0 2px themeColor('primary', 0.1);
   }
 
   &.touched-invalid {
-    border-color: hslaGen($danger-color, 0.7);
+    border-color: themeColor('danger', 0.7);
   }
 }
 
@@ -636,49 +636,49 @@
   align-items: center;
   gap: 0.75rem;
   padding: 1rem 1.25rem;
-  border: 1.5px dashed rgba(103, 116, 131, 0.3);
+  border: 1.5px dashed themeColor('grey', 0.3);
   border-radius: 0.4rem;
-  background-color: hslaGen($grey-color, 0.05);
+  background-color: themeColor('grey', 0.05);
   cursor: pointer;
   transition: all 0.2s ease;
 
   i {
     font-size: 1.5rem;
-    color: hslaGen($primary-color, 0.6);
+    color: themeColor('primary', 0.6);
     transition: color 0.2s ease;
   }
 
   span {
     font-size: $fs-base;
-    color: hslaGen($primary-color, 0.7);
+    color: themeColor('primary', 0.7);
     transition: color 0.2s ease;
   }
 
   &:hover {
-    border-color: hslaGen($primary-color, 0.5);
-    background-color: hslaGen($primary-color, 0.02);
+    border-color: themeColor('primary', 0.5);
+    background-color: themeColor('primary', 0.02);
 
     i {
-      color: hslaGen($primary-color, 0.8);
+      color: themeColor('primary', 0.8);
     }
 
     span {
-      color: hslaGen($primary-color, 0.9);
+      color: themeColor('primary', 0.9);
     }
   }
 
   // Active state when file is selected
   &:has(+ .file-clear-btn) {
     border-style: solid;
-    border-color: hslaGen($success-color, 0.4);
-    background-color: hslaGen($success-color, 0.05);
+    border-color: themeColor('success', 0.4);
+    background-color: themeColor('success', 0.05);
 
     i {
-      color: hslaGen($success-color);
+      color: themeColor('success');
     }
 
     span {
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       font-weight: $fw-normal;
     }
   }
@@ -686,7 +686,7 @@
 
 .select-search {
   padding: 1rem;
-  border-bottom: 1px solid rgba(103, 116, 131, 0.2);
+  border-bottom: 1px solid themeColor('grey', 0.2);
   position: sticky;
   top: 0;
   background: $form-input-bg;
@@ -696,7 +696,7 @@
     width: 100%;
     padding: 0.75rem 1rem;
     font-size: $fs-base;
-    border: 1px solid rgba(103, 116, 131, 0.3);
+    border: 1px solid themeColor('grey', 0.3);
     border-radius: 0.3rem;
     min-height: 45px;
   }
@@ -710,8 +710,8 @@
   height: 3.5rem;
   border: none;
   border-radius: 0.3rem;
-  background-color: hslaGen($danger-color, 0.1);
-  color: hslaGen($danger-color);
+  background-color: themeColor('danger', 0.1);
+  color: themeColor('danger');
   cursor: pointer;
   transition: all 0.2s ease;
   flex-shrink: 0;
@@ -721,8 +721,8 @@
   }
 
   &:hover {
-    background-color: hslaGen($danger-color, 0.15);
-    color: hslaGen($danger-color, 1.2);
+    background-color: themeColor('danger', 0.15);
+    color: themeColor('danger', 1.2);
   }
 
   &:active {

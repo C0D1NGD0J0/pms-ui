@@ -262,6 +262,25 @@ class LeaseService {
       throw error;
     }
   }
+
+  async getLeaseTemplates(cuid: string) {
+    try {
+      const result = await axios.get<
+        IServerResponse<{
+          templates: Array<{
+            templateType: string;
+            displayName: string;
+            description: string;
+            category: string;
+          }>;
+          totalCount: number;
+        }>
+      >(`${this.baseUrl}/${cuid}/templates`, this.axiosConfig);
+      return result.data;
+    } catch (error) {
+      throw error;
+    }
+  }
 }
 
 export const leaseService = new LeaseService();

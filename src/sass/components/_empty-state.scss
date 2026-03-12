@@ -17,7 +17,7 @@
 
     i {
       font-size: 8rem;
-      color: hslaGen($grey-color, 0.4);
+      color: themeColor('grey', 0.4);
       transition: color 0.3s ease;
     }
   }
@@ -26,12 +26,12 @@
     font-size: 2rem;
     font-weight: 600;
     margin-bottom: 1rem;
-    color: hslaGen($black-color, 0.9);
+    color: themeColor('black', 0.9);
   }
 
   &__description {
     font-size: 1.4rem;
-    color: hslaGen($grey-color, 0.8);
+    color: themeColor('grey', 0.8);
     margin-bottom: 2rem;
     line-height: 1.6;
   }

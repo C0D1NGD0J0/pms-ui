@@ -14,7 +14,7 @@
   display: flex;
   flex: 1;
   @include auth-brand-gradient;
-  color: hslaGen($white-color);
+  color: themeColor('white');
   padding: 4rem 3rem;
   overflow: hidden;
   flex-direction: column;
@@ -54,7 +54,7 @@
   &__icon {
     font-size: 6rem;
     margin-bottom: 2rem;
-    color: hslaGen($secondary-color);
+    color: themeColor('secondary');
   }
 
   &__title {
@@ -87,7 +87,7 @@
     i {
       font-size: 2.4rem;
       margin-right: 1.5rem;
-      color: hslaGen($secondary-color);
+      color: themeColor('secondary');
       flex-shrink: 0;
     }
   }
@@ -106,7 +106,7 @@
       display: block;
       font-size: 3rem;
       font-weight: 700;
-      color: hslaGen($secondary-color);
+      color: themeColor('secondary');
       margin-bottom: 0.5rem;
     }
 
@@ -125,7 +125,7 @@
   align-items: center;
   justify-content: center;
   padding: 3rem 2rem;
-  background: hslaGen($white-color);
+  background: themeColor('white');
 
   @include breakpoint(99.2rem) {
     max-width: 55rem;
@@ -148,13 +148,13 @@
   &__title {
     font-size: 2.8rem;
     font-weight: 700;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     margin-bottom: 1rem;
   }
 
   &__subtitle {
     font-size: 1.6rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
   }
 
   &__form {
@@ -164,10 +164,10 @@
   &__footer {
     text-align: center;
     font-size: 1.4rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
 
     a {
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       text-decoration: none;
       font-weight: 600;
 
@@ -200,7 +200,7 @@
     margin-bottom: 0.6rem;
     font-size: 1.3rem;
     font-weight: 600;
-    color: hslaGen($black-color);
+    color: themeColor('black');
   }
 
   &__wrapper {
@@ -215,7 +215,7 @@
     right: 0;
     background: transparent;
     border: none;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     cursor: pointer;
     font-size: 1.4rem;
     font-weight: 500;
@@ -226,7 +226,7 @@
     @include transition(color);
 
     &:hover:not(:disabled) {
-      color: hslaGen($primary-color, 0.8);
+      color: themeColor('primary', 0.8);
     }
 
     &:disabled {
@@ -243,7 +243,7 @@
     position: absolute;
     left: 1.2rem;
     font-size: 1.8rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     pointer-events: none;
     @include transition(color);
   }
@@ -252,23 +252,23 @@
     width: 100%;
     padding: 1.1rem 1.2rem 1.1rem 4rem;
     font-size: 1.4rem;
-    border: 0.15rem solid hslaGen($grey-color, 0.3);
+    border: 0.15rem solid themeColor('grey', 0.3);
     @include border-radius(0.6rem);
-    background: hslaGen($off-white-color);
+    background: themeColor('off-white');
     @include transition(all);
 
     &:focus {
       outline: none;
-      border-color: hslaGen($primary-color);
-      background: hslaGen($white-color);
+      border-color: themeColor('primary');
+      background: themeColor('white');
 
       & ~ .auth-icon-input__icon {
-        color: hslaGen($primary-color);
+        color: themeColor('primary');
       }
     }
 
     &::placeholder {
-      color: hslaGen($grey-color, 0.6);
+      color: themeColor('grey', 0.6);
     }
 
     &--with-right-icon {
@@ -280,12 +280,12 @@
     position: absolute;
     right: 1.2rem;
     font-size: 1.8rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     cursor: pointer;
     @include transition(color);
 
     &:hover {
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
     }
   }
 
@@ -293,7 +293,7 @@
     display: block;
     margin-top: 0.5rem;
     font-size: 1.3rem;
-    color: hslaGen($danger-color);
+    color: themeColor('danger');
   }
 }
 
@@ -311,25 +311,25 @@
   &__bar {
     flex: 1;
     height: 0.4rem;
-    background: hslaGen($grey-color, 0.2);
+    background: themeColor('grey', 0.2);
     @include border-radius(0.2rem);
     @include transition(background-color);
 
     &--active {
       &-weak {
-        background-color: hslaGen($danger-color);
+        background-color: themeColor('danger');
       }
 
       &-fair {
-        background-color: hslaGen($warning-color);
+        background-color: themeColor('warning');
       }
 
       &-good {
-        background-color: hslaGen($success-color);
+        background-color: themeColor('success');
       }
 
       &-strong {
-        background-color: hslaGen($success-color);
+        background-color: themeColor('success');
       }
     }
   }
@@ -339,19 +339,19 @@
     font-weight: 600;
 
     &--weak {
-      color: hslaGen($danger-color);
+      color: themeColor('danger');
     }
 
     &--fair {
-      color: hslaGen($warning-color);
+      color: themeColor('warning');
     }
 
     &--good {
-      color: hslaGen($success-color);
+      color: themeColor('success');
     }
 
     &--strong {
-      color: hslaGen($success-color);
+      color: themeColor('success');
     }
   }
 }
@@ -360,13 +360,13 @@
 .password-requirements {
   margin-top: 1.5rem;
   padding: 1.5rem;
-  background: hslaGen($off-white-color);
+  background: themeColor('off-white');
   @include border-radius(0.8rem);
 
   &__title {
     font-size: 1.4rem;
     font-weight: 600;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     margin-bottom: 1rem;
   }
 
@@ -380,7 +380,7 @@
     display: flex;
     align-items: center;
     font-size: 1.3rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     margin-bottom: 0.8rem;
 
     i {
@@ -389,11 +389,11 @@
     }
 
     &--valid {
-      color: hslaGen($success-color);
+      color: themeColor('success');
     }
 
     &--invalid {
-      color: hslaGen($grey-color, 0.5);
+      color: themeColor('grey', 0.5);
     }
   }
 }
@@ -407,14 +407,14 @@
     align-items: center;
     text-align: center;
     margin: 2rem 0;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     font-size: 1.4rem;
 
     &::before,
     &::after {
       content: "";
       flex: 1;
-      border-bottom: 0.1rem solid hslaGen($grey-color, 0.3);
+      border-bottom: 0.1rem solid themeColor('grey', 0.3);
     }
 
     &::before {
@@ -439,15 +439,15 @@
     padding: 1.2rem;
     font-size: 1.5rem;
     font-weight: 600;
-    border: 0.2rem solid hslaGen($grey-color, 0.3);
+    border: 0.2rem solid themeColor('grey', 0.3);
     @include border-radius(0.8rem);
-    background: hslaGen($white-color);
+    background: themeColor('white');
     cursor: pointer;
     @include transition(all);
 
     &:hover {
-      border-color: hslaGen($primary-color);
-      background: hslaGen($off-white-color);
+      border-color: themeColor('primary');
+      background: themeColor('off-white');
     }
 
     i {
@@ -479,17 +479,17 @@
   padding: 1.4rem;
   font-size: 1.6rem;
   font-weight: 600;
-  color: hslaGen($white-color);
+  color: themeColor('white');
   border: none;
   @include border-radius(0.8rem);
   @include auth-button-gradient;
   cursor: pointer;
   @include transition(transform, 0.2s);
-  @include box-shadow(0 0.5rem 1.5rem hslaGen($primary-color, 0));
+  @include box-shadow(0 0.5rem 1.5rem themeColor('primary', 0));
 
   &:hover:not(:disabled) {
     transform: translateY(-0.2rem);
-    @include box-shadow(0 0.5rem 1.5rem hslaGen($primary-color, 0.3));
+    @include box-shadow(0 0.5rem 1.5rem themeColor('primary', 0.3));
   }
 
   &:active:not(:disabled) {
@@ -514,8 +514,8 @@
       height: 2rem;
       margin-top: -1rem;
       margin-left: -1rem;
-      border: 0.2rem solid hslaGen($white-color, 0.3);
-      border-top-color: hslaGen($white-color);
+      border: 0.2rem solid themeColor('white', 0.3);
+      border-top-color: themeColor('white');
       @include border-radius(50%);
       animation: auth-button-spin 0.6s linear infinite;
     }
@@ -535,7 +535,7 @@
 
   &__icon {
     font-size: 8rem;
-    color: hslaGen($success-color);
+    color: themeColor('success');
     margin-bottom: 2rem;
     animation: auth-success-scale 0.5s ease-out;
   }
@@ -543,13 +543,13 @@
   &__title {
     font-size: 2.4rem;
     font-weight: 700;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     margin-bottom: 1rem;
   }
 
   &__message {
     font-size: 1.6rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     margin-bottom: 2rem;
     line-height: 1.5;
   }
@@ -581,7 +581,7 @@
     gap: 1rem;
     margin-bottom: 4rem;
     font-size: 1.4rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
   }
 
   &__hero {
@@ -592,13 +592,13 @@
   &__title {
     font-size: 3.6rem;
     font-weight: 700;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     margin-bottom: 1.5rem;
   }
 
   &__subtitle {
     font-size: 1.8rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     max-width: 60rem;
     margin: 0 auto;
   }
@@ -614,19 +614,19 @@
 
 .account-type-card {
   position: relative;
-  background: hslaGen($white-color);
-  border: 0.2rem solid hslaGen($grey-color, 0.2);
+  background: themeColor('white');
+  border: 0.2rem solid themeColor('grey', 0.2);
   @include border-radius(1.2rem);
   padding: 4rem 3rem;
   text-align: center;
   cursor: pointer;
   @include transition(all, 0.3s, ease);
-  @include box-shadow(0 0.4rem 1.2rem hslaGen($dark-grey-color, 0.05));
+  @include box-shadow(0 0.4rem 1.2rem themeColor('dark-grey', 0.05));
 
   &:hover {
-    border-color: hslaGen($primary-color, 0.5);
+    border-color: themeColor('primary', 0.5);
     transform: translateY(-0.5rem);
-    @include box-shadow(0 0.8rem 2.4rem hslaGen($primary-color, 0.15));
+    @include box-shadow(0 0.8rem 2.4rem themeColor('primary', 0.15));
   }
 
   &__badge {
@@ -635,7 +635,7 @@
     left: 50%;
     transform: translateX(-50%);
     @include auth-button-gradient;
-    color: hslaGen($white-color);
+    color: themeColor('white');
     padding: 0.6rem 1.6rem;
     @include border-radius(2rem);
     font-size: 1.2rem;
@@ -648,7 +648,7 @@
   &__icon {
     font-size: 6rem;
     margin-bottom: 2rem;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
 
     i {
       display: inline-block;
@@ -658,13 +658,13 @@
   &__name {
     font-size: 2.4rem;
     font-weight: 700;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     margin-bottom: 1.5rem;
   }
 
   &__description {
     font-size: 1.6rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     margin-bottom: 3rem;
     line-height: 1.6;
   }
@@ -679,13 +679,13 @@
       display: flex;
       align-items: center;
       font-size: 1.4rem;
-      color: hslaGen($dark-grey-color);
+      color: themeColor('dark-grey');
       margin-bottom: 1.2rem;
 
       i {
         font-size: 2rem;
         margin-right: 1rem;
-        color: hslaGen($success-color);
+        color: themeColor('success');
       }
     }
   }
@@ -695,35 +695,35 @@
     padding: 1.4rem 2rem;
     font-size: 1.6rem;
     font-weight: 600;
-    color: hslaGen($primary-color);
-    background: hslaGen($white-color);
-    border: 0.2rem solid hslaGen($primary-color);
+    color: themeColor('primary');
+    background: themeColor('white');
+    border: 0.2rem solid themeColor('primary');
     @include border-radius(0.8rem);
     cursor: pointer;
     @include transition(all, 0.2s, ease);
 
     &:hover {
-      background: hslaGen($primary-color, 0.1);
+      background: themeColor('primary', 0.1);
     }
 
     &--primary {
-      color: hslaGen($white-color);
+      color: themeColor('white');
       @include auth-button-gradient;
       border: none;
 
       &:hover {
         transform: translateY(-0.2rem);
-        @include box-shadow(0 0.4rem 1.2rem hslaGen($primary-color, 0.3));
+        @include box-shadow(0 0.4rem 1.2rem themeColor('primary', 0.3));
       }
     }
   }
 
   &--featured {
-    border-color: hslaGen($primary-color, 0.3);
-    @include box-shadow(0 0.8rem 2.4rem hslaGen($primary-color, 0.1));
+    border-color: themeColor('primary', 0.3);
+    @include box-shadow(0 0.8rem 2.4rem themeColor('primary', 0.1));
 
     .account-type-card__icon {
-      color: hslaGen($secondary-color);
+      color: themeColor('secondary');
     }
   }
 }

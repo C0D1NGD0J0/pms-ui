@@ -91,8 +91,10 @@ export const useRemoveEmployee = (cuid: string, uid: string) => {
 
       // Check if seat was freed (employee roles: super-admin, admin, manager, staff)
       const actions = response?.data?.actions || [];
-      const hasSeatAction = actions.some((action: any) =>
-        action.action?.includes('seat') || action.action?.includes('disconnect')
+      const hasSeatAction = actions.some(
+        (action: any) =>
+          action.action?.includes("seat") ||
+          action.action?.includes("disconnect")
       );
 
       if (hasSeatAction) {

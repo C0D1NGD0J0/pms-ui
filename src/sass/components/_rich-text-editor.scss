@@ -13,23 +13,23 @@
     min-height: 12rem;
     font-size: $fs-base;
     border-radius: 0.4rem;
-    color: hslaGen($primary-color);
-    border: 1px solid hslaGen($grey-color, 0.3);
+    color: themeColor('primary');
+    border: 1px solid themeColor('grey', 0.3);
     transition:
       border-color 0.3s ease,
       box-shadow 0.3s ease;
     background: $form-input-bg;
 
     &:focus {
-      border-color: hslaGen($primary-color, 0.5);
-      box-shadow: 0 0 0 3px hslaGen($primary-color, 0.1);
+      border-color: themeColor('primary', 0.5);
+      box-shadow: 0 0 0 3px themeColor('primary', 0.1);
     }
 
     &:disabled,
     &[disabled] {
       opacity: 0.6;
       cursor: not-allowed;
-      background-color: hslaGen($light-grey-color, 0.2);
+      background-color: themeColor('light-grey', 0.2);
     }
   }
 
@@ -38,8 +38,8 @@
     margin-bottom: 0.5rem;
     padding: 0.5rem;
     border-radius: 0.4rem;
-    background: hslaGen($light-grey-color, 0.1);
-    border: 1px solid hslaGen($grey-color, 0.2);
+    background: themeColor('light-grey', 0.1);
+    border: 1px solid themeColor('grey', 0.2);
 
     button {
       padding: 0.4rem 0.6rem;
@@ -48,11 +48,11 @@
       background: transparent;
       cursor: pointer;
       border-radius: 0.2rem;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       transition: background-color 0.2s ease;
 
       &:hover {
-        background: hslaGen($primary-color, 0.1);
+        background: themeColor('primary', 0.1);
       }
 
       &:disabled {

@@ -58,6 +58,19 @@
   @return hsla($hue, $saturation, $lightness, $alpha);
 }
 
+/// themeColor — outputs hsla() referencing CSS custom properties.
+/// Use instead of hslaGen() for colors that should be tenant-overridable at runtime.
+/// The custom properties are declared in _custom-properties.scss and can be
+/// overridden per-tenant via JavaScript without a CSS rebuild.
+@function themeColor($name, $alpha: 1) {
+  @return hsla(
+    var(--color-#{$name}-h),
+    var(--color-#{$name}-s),
+    var(--color-#{$name}-l),
+    #{$alpha}
+  );
+}
+
 // FLEXBOX
 @mixin flex($direction: row, $justify: flex-start, $align: center, $gap: 0) {
   display: flex;
@@ -180,7 +193,7 @@
     border-radius: 0 0 0.4rem 0.4rem;
     border: 1px solid hslaGen($grey-color, 0.3);
     background-color: hslaGen($background-color);
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0px 4px 8px hslaGen($black-color, 0.1);
 
     @if $isTable {
       // override initial values

@@ -14,7 +14,7 @@
   &__login {
     text-align: right;
     margin-bottom: 2rem;
-    color: hslaGen($white-color, 0.9);
+    color: themeColor('white', 0.9);
     font-size: 1.4rem;
 
     span {
@@ -24,7 +24,7 @@
 
   &__hero {
     text-align: center;
-    color: hslaGen($white-color);
+    color: themeColor('white');
     margin-bottom: 4rem;
   }
 

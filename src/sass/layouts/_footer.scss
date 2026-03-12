@@ -7,9 +7,9 @@
   grid-area: footer;
   padding: 2rem 4rem;
   align-items: center;
-  color: hslaGen($white-color, 1);
+  color: themeColor('white', 1);
   box-shadow: $box-shadow-alt-reverse;
-  background-color: hslaGen($blue-ink-color, 1);
+  background-color: themeColor('blue-ink', 1);
 
   p {
     width: 100%;
