@@ -180,10 +180,24 @@ export function parseError(error: any): ParsedError {
 
   if (error.response?.data) {
     const data = error.response.data;
+
+    let fieldErrors: Record<string, string[]> = data.errorInfo || {};
+
+    if (Object.keys(fieldErrors).length === 0 && Array.isArray(data.errors)) {
+      fieldErrors = data.errors.reduce(
+        (acc: Record<string, string[]>, err: any) => {
+          acc[err.path] = [err.message];
+          return acc;
+        },
+        {}
+      );
+    }
+
     return {
       message: data.message || "Request failed",
-      fieldErrors: data.errorInfo || {},
+      fieldErrors,
       statusCode: data.statusCode || error.response.status,
+      hasValidationErrors: Object.keys(fieldErrors).length > 0,
     };
   }
   if (error.success === false && error.errorInfo) {

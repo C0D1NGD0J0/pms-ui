@@ -16,7 +16,7 @@ import {
 
 import { AccountTabs } from "./components/AccountTabs";
 import { AccountOverview } from "./components/AccountOverview";
-import { useGetClientDetails, useClientForm } from "./hook/index";
+import { useGetClientDetails, useClientForm } from "./hooks/index";
 
 function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
   const queryClient = useQueryClient();
@@ -159,7 +159,11 @@ function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
                 <i className="bx bx-save"></i>
               )
             }
-            disabled={!clientForm.isValid() || isManuallySaving || !saveStatus.hasUnsavedChanges}
+            disabled={
+              !clientForm.isValid() ||
+              isManuallySaving ||
+              !saveStatus.hasUnsavedChanges
+            }
           />
         </div>
       )}
