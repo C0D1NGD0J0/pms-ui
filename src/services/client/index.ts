@@ -48,6 +48,15 @@ class ClientService {
       throw error;
     }
   }
+
+  async initiateIdentityVerification(cuid: string) {
+    const result = await axios.post(
+      `${this.baseUrl}/${cuid}/verify_client_identity`,
+      {},
+      this.axiosConfig
+    );
+    return result.data as { url: string; sessionId: string };
+  }
 }
 
 export const clientService = new ClientService();

@@ -262,6 +262,130 @@
   color: themeColor('danger');
 }
 
+// Identity Verification Card
+.verification-card {
+  border: 1px solid themeColor('light-grey');
+  border-radius: $border-radius-lg;
+  padding: $space-lg $space-xl;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    margin-bottom: $space-md;
+
+    i {
+      font-size: 3.2rem;
+    }
+
+    h4 {
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      margin: 0;
+    }
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    padding: 0.3rem 1rem;
+    border-radius: $border-radius-xl;
+    margin-bottom: $space-md;
+
+    i { font-size: 1.2rem; }
+
+    &--success {
+      color: themeColor('success');
+      background: themeColor('success', 0.1);
+    }
+
+    &--warning {
+      color: themeColor('secondary');
+      background: themeColor('secondary', 0.12);
+    }
+
+    &--danger {
+      color: themeColor('danger');
+      background: themeColor('danger', 0.08);
+    }
+
+    &--muted {
+      color: themeColor('grey');
+      background: themeColor('grey', 0.1);
+    }
+
+    &--info {
+      color: themeColor('primary');
+      background: themeColor('alice-blue');
+    }
+  }
+
+  &__body {
+    color: themeColor('grey');
+    font-size: $fs-base;
+    margin-bottom: $space-md;
+
+    p { margin: 0; }
+  }
+
+  &__document {
+    margin-top: $space-sm;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-sm;
+    margin-top: $space-md;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  &--verified {
+    border-color: themeColor('success', 0.4);
+    background: themeColor('success', 0.05);
+
+    .verification-card__header i { color: themeColor('success'); }
+    .verification-card__header h4 { color: themeColor('success'); }
+  }
+
+  &--pending {
+    border-color: themeColor('primary', 0.3);
+    background: themeColor('alice-blue');
+
+    .verification-card__header i { color: themeColor('primary'); }
+    .verification-card__header h4 { color: themeColor('primary'); }
+  }
+
+  &--warning {
+    border-color: themeColor('secondary', 0.5);
+    background: themeColor('secondary', 0.06);
+
+    .verification-card__header i { color: themeColor('secondary'); }
+    .verification-card__header h4 { color: themeColor('secondary'); }
+  }
+
+  &--error {
+    border-color: themeColor('danger', 0.35);
+    background: themeColor('danger', 0.04);
+
+    .verification-card__header i { color: themeColor('danger'); }
+    .verification-card__header h4 { color: themeColor('danger'); }
+  }
+
+  &--unverified {
+    border-color: themeColor('grey', 0.3);
+    background: themeColor('off-white');
+
+    .verification-card__header i { color: themeColor('grey'); }
+    .verification-card__header h4 { color: themeColor('primary'); }
+  }
+}
+
 .checkbox-wrapper {
   .form-field_checkbox {
     appearance: none;

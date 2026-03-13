@@ -30,7 +30,7 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
     validate: zodResolver(updateClientDetailsSchema),
     initialValues: {
       displayName: clientData.displayName || "",
-      identification: clientData.identification,
+      dataProcessingConsent: clientData.dataProcessingConsent,
       companyProfile: clientData.companyProfile,
       settings: clientData.settings,
     },
@@ -40,7 +40,13 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
 
   useEffect(() => {
     if (clientData.displayName) {
-      form.setFieldValue("displayName", clientData.displayName);
+      form.setValues({
+        displayName: clientData.displayName || "",
+        dataProcessingConsent: clientData.dataProcessingConsent,
+        companyProfile: clientData.companyProfile,
+        settings: clientData.settings,
+      });
+      form.resetDirty();
     }
   }, [clientData.displayName]);
   const hasUnsavedChanges = form.isDirty();
@@ -131,7 +137,7 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
   const revertChanges = useCallback(() => {
     form.setValues({
       displayName: clientData.displayName || "",
-      identification: clientData.identification,
+      dataProcessingConsent: clientData.dataProcessingConsent,
       companyProfile: clientData.companyProfile,
       settings: clientData.settings,
     });
