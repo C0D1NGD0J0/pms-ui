@@ -155,6 +155,20 @@ const employeeInfoSchema = z.object({
   permissions: z.array(z.string()).default([]),
 });
 
+// Policies Schema
+const policiesSchema = z.object({
+  tos: z
+    .object({
+      accepted: z.boolean().default(false),
+    })
+    .default({ accepted: false }),
+  marketing: z
+    .object({
+      accepted: z.boolean().default(false),
+    })
+    .default({ accepted: false }),
+});
+
 // Vendor Information Schema
 const vendorInfoSchema = z.object({
   vendorId: z.string().optional(),
@@ -170,6 +184,7 @@ export const profileSchema = z.object({
   documents: documentsSchema,
   employeeInfo: employeeInfoSchema,
   vendorInfo: vendorInfoSchema,
+  policies: policiesSchema,
 });
 
 // Export individual schemas for specific use cases
@@ -189,6 +204,7 @@ export type DocumentFormValues = z.infer<typeof documentSchema>;
 export type DocumentsFormValues = z.infer<typeof documentsSchema>;
 export type EmployeeInfoFormValues = z.infer<typeof employeeInfoSchema>;
 export type VendorInfoFormValues = z.infer<typeof vendorInfoSchema>;
+export type PoliciesFormValues = z.infer<typeof policiesSchema>;
 export type ProfileFormValues = z.infer<typeof profileSchema>;
 // Default values for form initialization
 export const defaultProfileValues: ProfileFormValues = {
@@ -248,6 +264,10 @@ export const defaultProfileValues: ProfileFormValues = {
     linkedVendorUid: "",
     isLinkedAccount: false,
   },
+  policies: {
+    tos: { accepted: false },
+    marketing: { accepted: false },
+  },
 };
 
 // Tab field mapping for validation
@@ -282,6 +302,8 @@ export const profileTabFields = {
     "settings.notifications.announcements",
     "settings.gdprSettings.dataRetentionPolicy",
     "settings.gdprSettings.dataProcessingConsent",
+    "policies.tos.accepted",
+    "policies.marketing.accepted",
   ],
   documents: ["documents.items"],
   security: [], // Security settings handled separately

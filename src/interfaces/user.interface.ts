@@ -533,3 +533,24 @@ export interface ITenantStats {
     tenantCount: number;
   }>;
 }
+
+export interface ICompletionField {
+  key: string;
+  label: string;
+  filled: boolean;
+}
+
+export interface ICompletionSection {
+  key: string;
+  label: string;
+  percent: number;
+  completedFields: number;
+  totalFields: number;
+  fields: ICompletionField[];
+}
+
+export interface IProfileCompletion {
+  percent: number;
+  sections: ICompletionSection[];
+  missingFields: string[];
+}
