@@ -1,7 +1,7 @@
-"use client"; // Error boundaries must be Client Components
+"use client";
 
-import React from "react";
-import { useEffect } from "react";
+import Link from "next/link";
+import React, { useEffect } from "react";
 
 export default function Error({
   error,
@@ -11,14 +11,38 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log the error to an error reporting service
     console.error(error);
   }, [error]);
 
   return (
-    <div className="error-container">
-      <h2>Something went wrong!</h2>
-      <button onClick={() => reset()}>Try again</button>
+    <div className="error-page">
+      <div className="error-page__card">
+        <i className="bx bx-error-circle error-page__icon"></i>
+        <span className="error-page__badge">Error</span>
+        <h2 className="error-page__heading">Something went wrong</h2>
+        <p className="error-page__message">
+          The page encountered an unexpected error. This may be caused by the
+          server being temporarily unavailable. Please try again or return to
+          the dashboard.
+        </p>
+        <div className="error-page__actions">
+          <button className="btn btn-primary" onClick={reset}>
+            <i className="bx bx-refresh"></i>
+            Try again
+          </button>
+          <Link href="/dashboard" className="btn btn-outline">
+            <i className="bx bx-home-alt"></i>
+            Back to Dashboard
+          </Link>
+        </div>
+        {error.message && (
+          <details className="error-page__details">
+            <summary>Error details</summary>
+            <p>{error.message}</p>
+            {error.digest && <p>Error ID: {error.digest}</p>}
+          </details>
+        )}
+      </div>
     </div>
   );
 }

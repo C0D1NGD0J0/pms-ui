@@ -1,0 +1,113 @@
+@use "../abstract/index" as *;
+
+.error-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: $space-xl;
+
+  &__card {
+    max-width: 52rem;
+    width: 100%;
+    text-align: center;
+    padding: calc(#{$space-xl} * 2);
+    background: themeColor("white");
+    border-radius: $border-radius-lg;
+    box-shadow: $box-shadow-alt;
+  }
+
+  &__icon {
+    font-size: 7rem;
+    color: themeColor("danger");
+    display: block;
+    margin-bottom: $space-md;
+  }
+
+  &__badge {
+    display: inline-block;
+    padding: $space-xs $space-md;
+    background: themeColor("danger", 0.1);
+    color: themeColor("danger");
+    border-radius: $border-radius-xl;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.08rem;
+    margin-bottom: $space-md;
+  }
+
+  &__heading {
+    font-size: $fs-xlg;
+    color: themeColor("primary");
+    font-weight: $fw-bold;
+    margin-bottom: $space-md;
+  }
+
+  &__message {
+    color: themeColor("grey");
+    line-height: 1.7;
+    margin-bottom: $space-xl;
+    max-width: 38rem;
+    margin-inline: auto;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-md;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: $space-lg;
+  }
+
+  &__details {
+    margin-top: $space-lg;
+    padding: $space-md;
+    background: themeColor("background");
+    border-radius: $border-radius-md;
+    border-left: 3px solid themeColor("danger");
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    text-align: left;
+    word-break: break-word;
+
+    summary {
+      cursor: pointer;
+      font-weight: $fw-bold;
+      margin-bottom: $space-sm;
+      color: themeColor("danger");
+    }
+  }
+}
+
+// Content layout inside AuthFormPanel for the root error page
+.error-form-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-lg;
+  padding: $space-xl 0;
+
+  &__icon {
+    font-size: 6rem;
+    color: themeColor("danger");
+  }
+
+  &__message {
+    text-align: center;
+    line-height: 1.7;
+    color: themeColor("grey");
+  }
+}
+
+// Body wrapper for global-error.tsx (replaces root layout — needs full-screen centering)
+.global-error-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: $space-xl;
+  background: themeColor("background");
+  font-family: $font-primary;
+  margin: 0;
+}
