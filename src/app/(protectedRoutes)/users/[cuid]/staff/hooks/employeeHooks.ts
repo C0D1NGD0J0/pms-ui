@@ -1,4 +1,5 @@
 import { userService } from "@services/users";
+import { propertyService } from "@services/property";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -232,5 +233,24 @@ export const useGetEmployees = (
     departmentOptions: COMMON_DEPARTMENT_OPTIONS,
     roleOptions: EMPLOYEE_ROLE_OPTIONS, // Employee-specific roles only
     statusOptions: COMMON_STATUS_OPTIONS,
+  };
+};
+
+export const useGetManagedProperties = (cuid: string, uid: string) => {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["managedProperties", cuid, uid],
+    queryFn: () =>
+      propertyService.getClientProperties(cuid, {
+        filter: { managedBy: uid },
+        pagination: { limit: 100 },
+      }),
+    enabled: !!cuid && !!uid,
+  });
+
+  return {
+    properties: (data?.data as any[]) ?? [],
+    totalCount: data?.pagination?.total ?? 0,
+    isLoading,
+    isError,
   };
 };

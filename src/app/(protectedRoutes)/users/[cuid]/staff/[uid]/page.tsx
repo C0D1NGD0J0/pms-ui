@@ -20,7 +20,7 @@ import {
   TasksTab,
 } from "@components/UserDetail";
 
-import { useGetEmployeeInfo } from "../hooks/employeeHooks";
+import { useGetEmployeeInfo, useGetManagedProperties } from "../hooks/employeeHooks";
 
 interface EmployeeDetailPageProps {
   params: Promise<{
@@ -35,6 +35,7 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
   const { cuid, uid } = React.use(params);
   const [activeTab, setActiveTab] = useState("overview");
   const { employee, isLoading, error } = useGetEmployeeInfo(cuid, uid);
+  const { properties: managedProperties } = useGetManagedProperties(cuid, uid);
 
   const isResourceOwner = permission.isOwner("uid", employee?.profile.uid);
   const handleBack = () => {
@@ -198,7 +199,7 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
       content: (
         <PropertiesTab
           userType="employee"
-          properties={employee.properties || []}
+          properties={managedProperties}
         />
       ),
     },

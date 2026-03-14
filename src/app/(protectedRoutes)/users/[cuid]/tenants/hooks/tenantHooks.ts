@@ -16,8 +16,7 @@ export const useGetClientTenant = (
 ) => {
   const query = useQuery({
     enabled: !!cuid && !!uid,
-    // Don't include 'include' in queryKey to prevent refetch on tab change
-    queryKey: USER_QUERY_KEYS.getClientTenant(cuid, uid),
+    queryKey: [...USER_QUERY_KEYS.getClientTenant(cuid, uid), ...(include ?? [])],
     queryFn: async () => {
       const response = await userService.getClientTenantDetails(
         cuid,
