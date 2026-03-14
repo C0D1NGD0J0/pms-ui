@@ -13,6 +13,7 @@ interface EmployeeTableViewProps {
   handlePageChange: (page: number) => void;
   handleSortByChange: (sortBy: string) => void;
   handleSortDirectionChange: () => void;
+  handleSearch: (search: string) => void;
   isLoading?: boolean;
   onEdit: (employee: FilteredUserTableData) => void;
   onDeactivate: (employee: FilteredUserTableData) => void;
@@ -30,6 +31,7 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
   handlePageChange,
   handleSortByChange,
   handleSortDirectionChange,
+  handleSearch,
   isLoading = false,
   onEdit,
   onDeactivate,
@@ -181,6 +183,7 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
 
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSearchValue(e.target.value);
+    handleSearch(e.target.value);
   };
 
   return (

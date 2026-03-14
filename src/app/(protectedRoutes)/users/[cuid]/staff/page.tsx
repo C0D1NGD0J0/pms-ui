@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import React, { useState, useMemo } from "react";
 import { Loading } from "@src/components/Loading";
 import { Button } from "@components/FormElements";
+import { CardGrid, Card } from "@components/Cards";
 import { ChartContainer } from "@components/Charts";
 import { invitationService } from "@services/invite";
 import { useQueryClient } from "@tanstack/react-query";
@@ -54,6 +55,7 @@ function StaffPage({ params }: StaffPageProps) {
     handleSortDirectionChange,
     handlePageChange,
     handleSortByChange,
+    handleSearch,
     isLoading,
   } = useGetEmployees(cuid);
   const permission = useUnifiedPermissions();
@@ -73,6 +75,19 @@ function StaffPage({ params }: StaffPageProps) {
   const roleDistribution = useMemo(() => {
     return stats?.roleDistribution || [];
   }, [stats?.roleDistribution]);
+
+  const staffCount = useMemo(
+    () =>
+      roleDistribution.find((r) => r.name.toLowerCase() === "staff")?.value ??
+      0,
+    [roleDistribution]
+  );
+  const managerCount = useMemo(
+    () =>
+      roleDistribution.find((r) => r.name.toLowerCase() === "manager")
+        ?.value ?? 0,
+    [roleDistribution]
+  );
 
   const handleEditEmployee = (employee: FilteredUserTableData) => {
     router.push(`/users/${cuid}/user-edit/${employee.uid}?type=employee`);
@@ -176,6 +191,35 @@ function StaffPage({ params }: StaffPageProps) {
     <div className="page-container">
       <div className="page add-users-page">
         <PageHeader title="Employee Management" headerBtn={headerButtons} />
+
+        <CardGrid>
+          <Card
+            label="Total Employees"
+            value={stats?.totalFilteredUsers ?? 0}
+            icon={<i className="bx bx-group"></i>}
+          />
+          <Card
+            label="Departments"
+            value={departmentStats.length}
+            icon={<i className="bx bx-buildings"></i>}
+            description={`Most common: ${departmentStats[0]?.name ?? "N/A"}`}
+          />
+          <Card
+            label="Staff"
+            value={staffCount}
+            icon={<i className="bx bx-id-card"></i>}
+            color="success"
+            description="staff members"
+          />
+          <Card
+            label="Managers"
+            value={managerCount}
+            icon={<i className="bx bx-user-badge"></i>}
+            color="revenue"
+            description="managers"
+          />
+        </CardGrid>
+
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
@@ -185,6 +229,7 @@ function StaffPage({ params }: StaffPageProps) {
                 handlePageChange={handlePageChange}
                 handleSortByChange={handleSortByChange}
                 handleSortDirectionChange={handleSortDirectionChange}
+                handleSearch={handleSearch}
                 isLoading={isLoading}
                 onEdit={handleEditEmployee}
                 onDeactivate={handleDeactivateEmployee}
