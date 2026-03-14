@@ -228,9 +228,8 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                     { value: "", label: "Select department" },
                     { value: "management", label: "Management" },
                     { value: "maintenance", label: "Maintenance" },
-                    { value: "leasing", label: "Leasing" },
+                    { value: "operations", label: "Operations" },
                     { value: "accounting", label: "Accounting" },
-                    { value: "marketing", label: "Marketing" },
                     { value: "security", label: "Security" },
                     { value: "other", label: "Other" },
                   ]}
