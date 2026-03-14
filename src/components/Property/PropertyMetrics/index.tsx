@@ -1,5 +1,5 @@
 import React from "react";
-import { MetricCard } from "@components/Cards";
+import { CardGrid, Card } from "@components/Cards";
 
 export interface MetricData {
   value: string | number;
@@ -16,23 +16,28 @@ export interface PropertyMetricsProps {
 
 export function PropertyMetrics({ metrics }: PropertyMetricsProps) {
   return (
-    <div className="property-metrics">
+    <CardGrid>
       {metrics.map((metric, index) => (
-        <MetricCard
+        <Card
           key={index}
-          variant="basic"
+          variant="compact"
           value={metric.value}
           label={metric.label}
           trend={
             metric.change
               ? {
                   value: metric.change.value,
-                  direction: metric.change.trend,
+                  direction:
+                    metric.change.trend === "positive"
+                      ? "up"
+                      : metric.change.trend === "negative"
+                        ? "down"
+                        : "neutral",
                 }
               : undefined
           }
         />
       ))}
-    </div>
+    </CardGrid>
   );
 }
