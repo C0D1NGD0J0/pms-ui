@@ -312,6 +312,35 @@
     border: 0.2rem solid themeColor('white', 1);
     margin-left: 0.4rem;
   }
+
+  .avatar-ring {
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    margin-left: 0.4rem;
+    background: conic-gradient(
+      themeColor('secondary') var(--ring-pct, 0%),
+      themeColor('white', 0.2) var(--ring-pct, 0%)
+    );
+
+    &--complete {
+      background: conic-gradient(
+        themeColor('success') 100%,
+        themeColor('white', 0.2) 100%
+      );
+    }
+
+    .user-avatar__image {
+      width: 2.8rem !important;
+      height: 2.8rem !important;
+      border: 2px solid themeColor('blue-ink', 1) !important;
+      margin-left: 0 !important;
+    }
+  }
 }
 
 .sidebar {
