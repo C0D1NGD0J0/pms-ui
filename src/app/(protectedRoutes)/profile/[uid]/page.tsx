@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useAuth } from "@src/store";
 import { useRouter } from "next/navigation";
 import { Button } from "@components/FormElements";
-import { InsightCardList } from "@components/Cards";
+import { CardGrid, Card } from "@components/Cards";
 import { Skeleton } from "@src/components/Skeleton";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
@@ -205,7 +205,7 @@ const ProfileViewPage: React.FC<ProfileViewPageProps> = ({ params }) => {
 
   const insightCards = [
     {
-      title: "Account Status",
+      label: "Account Status",
       value: profileData.personalInfo?.isActive ? "Active" : "Inactive",
       icon: <i className="bx bx-user-check"></i>,
       description: profileData.personalInfo?.isActive
@@ -213,7 +213,7 @@ const ProfileViewPage: React.FC<ProfileViewPageProps> = ({ params }) => {
         : "Account is inactive",
     },
     {
-      title: "User Type",
+      label: "User Type",
       value: profileData.userType
         ? profileData.userType.charAt(0).toUpperCase() +
           profileData.userType.slice(1)
@@ -222,7 +222,7 @@ const ProfileViewPage: React.FC<ProfileViewPageProps> = ({ params }) => {
       description: `User role: ${profileData.userType || "Unknown"}`,
     },
     {
-      title: "Theme Preference",
+      label: "Theme Preference",
       value: profileData.settings?.theme
         ? profileData.settings.theme.charAt(0).toUpperCase() +
           profileData.settings.theme.slice(1)
@@ -231,7 +231,7 @@ const ProfileViewPage: React.FC<ProfileViewPageProps> = ({ params }) => {
       description: `Current theme setting`,
     },
     {
-      title: "Notifications",
+      label: "Notifications",
       value: profileData.settings?.notifications?.emailNotifications
         ? "Enabled"
         : "Disabled",
@@ -330,7 +330,17 @@ const ProfileViewPage: React.FC<ProfileViewPageProps> = ({ params }) => {
         </PanelsWrapper>
       </div>
 
-      <InsightCardList insights={insightCards} />
+      <CardGrid>
+        {insightCards.map((card, index) => (
+          <Card
+            key={index}
+            label={card.label}
+            value={card.value}
+            icon={card.icon}
+            description={card.description}
+          />
+        ))}
+      </CardGrid>
 
       <div className="flex-row">
         <PanelsWrapper>

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { MetricCard } from "@components/Cards";
+import { CardGrid, Card } from "@components/Cards";
 import { IAccountMetric } from "@interfaces/client.interface";
 
 interface ComponentProps {
@@ -22,8 +22,8 @@ export function AccountOverview(props: ComponentProps) {
       label: "Account Status",
       value: accountStats.isVerified ? "Verified" : "Unverified",
       description: "Account verification status",
-      variant: "icon",
       icon: <i className="bx bx-user-circle"></i>,
+      color: accountStats.isVerified ? "success" : "danger",
     },
     {
       label: "Users",
@@ -31,7 +31,6 @@ export function AccountOverview(props: ComponentProps) {
         accountStats.totalUsers !== 1 ? "s" : ""
       }`,
       description: "Total number of users",
-      variant: "icon",
       icon: <i className="bx bx-group"></i>,
     },
     {
@@ -42,8 +41,8 @@ export function AccountOverview(props: ComponentProps) {
           " Plan"
         : "N/A Plan",
       description: "Subscription type",
-      variant: "icon",
       icon: <i className="bx bx-calendar-check"></i>,
+      color: "revenue",
     },
     {
       label: "Properties",
@@ -51,23 +50,23 @@ export function AccountOverview(props: ComponentProps) {
         accountStats.totalProperties !== 1 ? "ies" : "y"
       }`,
       description: "Total number of properties",
-      variant: "icon",
       icon: <i className="bx bx-home"></i>,
+      color: "success",
     },
   ];
+
   return (
-    <div className="insights">
+    <CardGrid>
       {accountMetrics.map((metric, index) => (
-        <MetricCard
+        <Card
           key={index}
           label={metric.label}
           value={metric.value}
-          variant={metric.variant}
           icon={metric.icon}
           description={metric.description}
-          className="metric-card__account-overview"
+          color={metric.color}
         />
       ))}
-    </div>
+    </CardGrid>
   );
 }

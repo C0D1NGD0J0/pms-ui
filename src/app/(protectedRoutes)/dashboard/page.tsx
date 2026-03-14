@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Table } from "@components/Table";
 import { PageHeader } from "@components/PageElements";
 import { useCurrentUser } from "@hooks/useCurrentUser";
-import { AnalyticCard, InsightCard } from "@components/Cards";
+import { AnalyticCard, CardGrid, Card } from "@components/Cards";
 import { HorizontalBarChart, DonutChart } from "@components/Charts";
 import {
   PanelContent,
@@ -54,18 +54,18 @@ export default function Dashboard() {
         }
       />
 
-      <div className="dashboard-insights">
+      <CardGrid className="dashboard-insights">
         {insightCardsData.map((card) => (
-          <InsightCard
+          <Card
             key={card.id}
-            title={card.title}
+            label={card.label}
             value={card.value}
             icon={card.icon}
             trend={card.trend}
             description={card.description}
           />
         ))}
-      </div>
+      </CardGrid>
 
       <div className="dashboard-grid">
         <div className="dashboard-section dashboard-section--dual">

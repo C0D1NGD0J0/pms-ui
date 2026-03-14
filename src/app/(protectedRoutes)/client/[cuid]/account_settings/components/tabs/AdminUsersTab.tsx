@@ -51,6 +51,7 @@ export function AdminUsersTab({ cuid }: { cuid: string }) {
         handlePageChange={handlePageChange}
         handleSortByChange={handleSortByChange}
         handleSortDirectionChange={handleSortDirectionChange}
+        handleSearch={() => {}}
         isLoading={isLoading}
         onEdit={handleEditAdmin}
         onDeactivate={handleDeactivateAdmin}
