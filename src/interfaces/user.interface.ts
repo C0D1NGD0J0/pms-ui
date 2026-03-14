@@ -512,3 +512,24 @@ export interface UserStatsQueryParams {
   role?: IUserRoleType | IUserRoleType[];
   department?: string;
 }
+
+export interface ITenantStats {
+  total: number;
+  activeLeases: number;
+  pendingLeases: number;
+  expiredLeases: number;
+  occupancyRate: number;
+  averageRent: number;
+  rentStatus: { overdue: number; current: number; late: number };
+  backgroundCheckDistribution: {
+    notRequired: number;
+    approved: number;
+    pending: number;
+    failed: number;
+  };
+  distributionByProperty: Array<{
+    propertyId: string;
+    propertyName: string;
+    tenantCount: number;
+  }>;
+}

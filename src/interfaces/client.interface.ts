@@ -131,5 +131,5 @@ export interface IAccountMetric {
   value: string | number;
   description?: string;
   icon: React.ReactNode;
-  variant?: "basic" | "icon" | "detailed";
+  color?: "default" | "success" | "warning" | "danger" | "revenue";
 }
