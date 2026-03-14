@@ -231,7 +231,8 @@ describe("Tab Components", () => {
     });
 
     it("should restore active tab from localStorage in edit mode", () => {
-      localStorage.setItem("activeTab", "tab2");
+      // storage manager uses "pms:" namespace prefix and JSON wraps values
+      localStorage.setItem("pms:activeTab", JSON.stringify({ value: "tab2" }));
 
       const tabItems = [
         { id: "tab1", label: "Tab 1", content: <div>Content 1</div> },
