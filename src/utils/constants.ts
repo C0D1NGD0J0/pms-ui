@@ -650,6 +650,10 @@ export const VENDOR_QUERY_KEYS = {
 };
 export const CURRENT_USER_QUERY_KEY = ["currentUser"];
 
+export const PROFILE_COMPLETION_KEYS = {
+  completion: (cuid: string) => ["profile-completion", cuid],
+};
+
 export const SUBSCRIPTION_QUERY_KEYS = {
   getSubscriptionPlans: () => ["/subscription_plans"],
   getPlanUsage: (cuid: string) => ["/planUsage", cuid],
