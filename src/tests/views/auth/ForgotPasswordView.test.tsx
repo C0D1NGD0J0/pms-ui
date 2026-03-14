@@ -27,26 +27,24 @@ describe("ForgotPasswordView Component", () => {
   it("should render forgot password form with correct elements", () => {
     render(<ForgotPasswordViewWrapper />);
 
-    expect(screen.getByText("Forgot password?")).toBeInTheDocument();
+    expect(screen.getByText("Forgot Password?")).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "It happens to the best of us. Just enter your email address."
-      )
+      screen.getByText("Don't worry, it happens to everyone")
     ).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText("Enter your email address...")
+      screen.getByPlaceholderText("Enter your email")
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Send reset link" })
+      screen.getByRole("button", { name: "Send Reset Link" })
     ).toBeInTheDocument();
   });
 
   it("should show processing state when submitting", () => {
     render(<ForgotPasswordViewWrapper isPending={true} />);
 
-    expect(screen.getByText("Processing...")).toBeInTheDocument();
+    expect(screen.getByText("Sending...")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /processing/i })
+      screen.getByRole("button", { name: /sending/i })
     ).toBeInTheDocument();
   });
 
@@ -54,7 +52,8 @@ describe("ForgotPasswordView Component", () => {
     render(<ForgotPasswordViewWrapper />);
 
     expect(
-      screen.getByText("Already have an account? Log in")
+      screen.getByText(/Remember your password\?/)
     ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
   });
 });
