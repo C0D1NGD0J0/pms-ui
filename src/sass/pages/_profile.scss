@@ -74,6 +74,38 @@
   }
 }
 
+// Profile completion panel header
+.profile-completion-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  h4 {
+    margin: 0;
+  }
+
+  &__badge {
+    padding: 0.15rem 0.6rem;
+    border-radius: 1rem;
+    background: themeColor('warning', 0.15);
+    color: themeColor('warning');
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+}
+
+// Profile completion missing-fields CTA
+.profile-completion-cta {
+  padding: 1rem 1.5rem 0.5rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+// Missing field list items — red-tinted icon
+.info-list .list-item--generic .list-item__icon i.bx-error-circle {
+  color: themeColor('danger');
+}
+
 // Password input wrapper for SecurityTab
 .password-input-wrapper {
   position: relative;
