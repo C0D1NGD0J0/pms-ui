@@ -2,6 +2,7 @@ import { UnitsList } from "@components/Property/UnitsList";
 import { UnitStatus, IUnit } from "@interfaces/unit.interface";
 import { fireEvent, render, screen } from "@tests/utils/test-utils";
 
+// Rent amounts stored in cents (divided by 100 to display in dollars)
 const mockUnits: IUnit[] = [
   {
     id: "1",
@@ -17,7 +18,7 @@ const mockUnits: IUnit[] = [
       totalArea: 850,
     },
     fees: {
-      rentAmount: 1200,
+      rentAmount: 120000, // $1,200.00 (120000 cents / 100)
       currency: "USD",
     },
     amenities: {
@@ -46,7 +47,7 @@ const mockUnits: IUnit[] = [
       totalArea: 600,
     },
     fees: {
-      rentAmount: 900,
+      rentAmount: 90000, // $900.00 (90000 cents / 100)
       currency: "USD",
     },
     amenities: {
@@ -75,7 +76,7 @@ const mockUnits: IUnit[] = [
       totalArea: 1100,
     },
     fees: {
-      rentAmount: 1500,
+      rentAmount: 150000, // $1,500.00 (150000 cents / 100)
       currency: "USD",
     },
     amenities: {
@@ -119,7 +120,8 @@ describe("UnitsList Component", () => {
     render(<UnitsList {...defaultProps} />);
 
     expect(screen.getByText("Property Units")).toBeInTheDocument();
-    expect(screen.getByText("3 | 5")).toBeInTheDocument();
+    // Format: "{occupied} / {maxAllowedUnits}" = "1 / 5"
+    expect(screen.getByText("1 / 5")).toBeInTheDocument();
   });
 
   it("displays all units", () => {
@@ -146,11 +148,14 @@ describe("UnitsList Component", () => {
     expect(screen.getByText("3 bed, 2 bath, 1100 sq ft")).toBeInTheDocument();
   });
 
-  it("formats rent amounts correctly", () => {
+  it("formats rent amounts correctly (rentAmount is in cents, divided by 100)", () => {
     render(<UnitsList {...defaultProps} />);
 
+    // 120000 cents / 100 = $1,200.00
     expect(screen.getByText("$1,200.00/month")).toBeInTheDocument();
+    // 90000 cents / 100 = $900.00
     expect(screen.getByText("$900.00/month")).toBeInTheDocument();
+    // 150000 cents / 100 = $1,500.00
     expect(screen.getByText("$1,500.00/month")).toBeInTheDocument();
   });
 
@@ -248,7 +253,7 @@ describe("UnitsList Component", () => {
         totalArea: 0, // Required field but empty value
       },
       fees: {
-        rentAmount: 800,
+        rentAmount: 80000,
         currency: "USD",
       },
       amenities: {
@@ -281,7 +286,7 @@ describe("UnitsList Component", () => {
     expect(maintenanceUnit).toBeInTheDocument();
   });
 
-  it("uses puid as key when available, falls back to id", () => {
+  it("renders three unit cards for three units", () => {
     const { container } = render(<UnitsList {...defaultProps} />);
 
     const unitCards = container.querySelectorAll(".unit-card");
