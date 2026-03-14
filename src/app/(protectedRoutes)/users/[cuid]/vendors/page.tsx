@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { InsightCard } from "@components/Cards";
 import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
+import { CardGrid, Card } from "@components/Cards";
 import { ChartContainer } from "@components/Charts";
 import { invitationService } from "@services/invite";
 import { useQueryClient } from "@tanstack/react-query";
@@ -57,6 +57,7 @@ function VendorsPage({ params }: VendorsPageProps) {
     handleSortDirectionChange,
     handlePageChange,
     handleServiceTypeFilter,
+    handleSearch,
     isLoading,
   } = useGetVendors(cuid);
 
@@ -201,9 +202,9 @@ function VendorsPage({ params }: VendorsPageProps) {
       <div className="page vendor-management-page">
         <PageHeader title="Vendor Management" headerBtn={headerButtons} />
 
-        <div className="insights">
-          <InsightCard
-            title="Total Vendors"
+        <CardGrid>
+          <Card
+            label="Total Vendors"
             value={stats?.totalVendors || totalCount}
             icon={<i className="bx bx-building"></i>}
             trend={{
@@ -212,40 +213,38 @@ function VendorsPage({ params }: VendorsPageProps) {
               period: "this quarter",
             }}
           />
-
-          <InsightCard
-            title="Business Types"
+          <Card
+            label="Business Types"
             value={businessTypeData.length}
             icon={<i className="bx bx-category"></i>}
             trend={{
               value: `${businessTypeData.length > 0 ? businessTypeData[0]?.name : "None"}`,
-              direction: "none",
+              direction: "neutral",
               period: "most common",
             }}
           />
-
-          <InsightCard
-            title="Services Offered"
+          <Card
+            label="Services Offered"
             value={servicesData.length}
             icon={<i className="bx bx-wrench"></i>}
             trend={{
               value: `${servicesData.length > 0 ? servicesData[0]?.name : "None"}`,
-              direction: "none",
+              direction: "neutral",
               period: "most popular",
             }}
           />
-
-          <InsightCard
-            title="Active Vendors"
+          <Card
+            label="Active Vendors"
             value={stats?.totalVendors || 0}
             icon={<i className="bx bx-check-circle"></i>}
+            color="success"
             trend={{
               value: "100%",
               direction: "up",
               period: "connected",
             }}
           />
-        </div>
+        </CardGrid>
 
         <div className="flex-row">
           <PanelsWrapper>
@@ -256,6 +255,7 @@ function VendorsPage({ params }: VendorsPageProps) {
                 handlePageChange={handlePageChange}
                 handleSortByChange={handleServiceTypeFilter}
                 handleSortDirectionChange={handleSortDirectionChange}
+                handleSearch={handleSearch}
                 isLoading={isLoading}
                 onEdit={handleEditVendor}
                 onMessage={handleMessageVendor}

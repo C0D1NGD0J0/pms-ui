@@ -12,6 +12,7 @@ interface VendorTableViewProps {
   handlePageChange: (page: number) => void;
   handleSortByChange: (sortBy: string) => void;
   handleSortDirectionChange: () => void;
+  handleSearch: (search: string) => void;
   isLoading?: boolean;
   onEdit: (vendor: FilteredUserTableData) => void;
   onDeactivate: (vendor: FilteredUserTableData) => void;
@@ -29,6 +30,7 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
   handlePageChange,
   handleSortByChange,
   handleSortDirectionChange,
+  handleSearch,
   isLoading = false,
   onEdit,
   onDeactivate,
@@ -163,6 +165,7 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
 
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSearchValue(e.target.value);
+    handleSearch(e.target.value);
   };
 
   return (

@@ -17,6 +17,7 @@ import {
 // Local VendorQueryParams interface
 interface VendorQueryParams {
   status?: "active" | "inactive";
+  search?: string;
   page?: number;
   limit?: number;
   sortBy?: string;
@@ -175,6 +176,7 @@ export const useGetVendors = (
     queryFn: async () => {
       const vendorQuery: IFilteredVendorsParams = {
         ...(queryParams.status && { status: queryParams.status }),
+        ...(queryParams.search && { search: queryParams.search }),
         ...(queryParams.page && { page: queryParams.page }),
         ...(queryParams.limit && { limit: queryParams.limit }),
         ...(queryParams.sortBy && { sortBy: queryParams.sortBy }),
@@ -222,6 +224,10 @@ export const useGetVendors = (
     });
   };
 
+  const handleSearch = (search: string) => {
+    updateQueryParams({ search: search || undefined, page: 1 });
+  };
+
   return {
     vendors: query.data?.items || [],
     totalCount: query.data?.pagination?.total || 0,
@@ -247,6 +253,7 @@ export const useGetVendors = (
     handleSortByChange,
     handleStatusFilter,
     handleServiceTypeFilter,
+    handleSearch,
 
     sortOptions: COMMON_SORT_OPTIONS,
     serviceOptions: VENDOR_SERVICE_OPTIONS,
