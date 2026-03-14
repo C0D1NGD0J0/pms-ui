@@ -22,6 +22,7 @@ import {
   Panel,
 } from "@components/Panel";
 
+import { MOCK_DATA } from "@test-data/mockData";
 import { VendorTableView } from "./components/VendorTableView";
 import { useReconnectVendor, useGetVendorStats, useRemoveVendor, useGetVendors } from "./hooks";
 
@@ -207,11 +208,7 @@ function VendorsPage({ params }: VendorsPageProps) {
             label="Total Vendors"
             value={stats?.totalVendors || totalCount}
             icon={<i className="bx bx-building"></i>}
-            trend={{
-              value: "4",
-              direction: "up",
-              period: "this quarter",
-            }}
+            trend={MOCK_DATA.vendors.trendCards.totalVendors}
           />
           <Card
             label="Business Types"
@@ -238,11 +235,7 @@ function VendorsPage({ params }: VendorsPageProps) {
             value={stats?.totalVendors || 0}
             icon={<i className="bx bx-check-circle"></i>}
             color="success"
-            trend={{
-              value: "100%",
-              direction: "up",
-              period: "connected",
-            }}
+            trend={MOCK_DATA.vendors.trendCards.activeVendors}
           />
         </CardGrid>
 

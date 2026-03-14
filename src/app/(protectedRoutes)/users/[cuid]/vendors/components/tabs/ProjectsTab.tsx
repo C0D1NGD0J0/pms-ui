@@ -1,6 +1,7 @@
 import React from "react";
 import { TableColumn, Table } from "@components/Table";
 import { VendorDetailResponse } from "@interfaces/user.interface";
+import { MOCK_DATA } from "@test-data/mockData";
 
 interface ProjectData {
   id: string;
@@ -27,16 +28,7 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({ vendor }) => {
           status: task.status === "completed" ? "completed" : "in-progress",
           amount: task.amount || "Contact for Quote",
         }))
-      : [
-          {
-            id: "project-default",
-            project: "General Maintenance Projects",
-            property: "Various Properties",
-            date: "Ongoing",
-            status: "available" as const,
-            amount: "Contact for Quote",
-          },
-        ];
+      : [MOCK_DATA.vendors.defaultProject];
 
   // Define table columns for projects
   const projectColumns: TableColumn<ProjectData>[] = [

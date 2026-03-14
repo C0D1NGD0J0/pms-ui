@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Loading } from "@components/Loading";
 import { UnitStatus, IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@interfaces/property.interface";
+import { MOCK_DATA } from "@test-data/mockData";
 
 export interface UnitsListProps {
   units: IUnit[];
@@ -30,14 +31,7 @@ const formatRent = (fees: IUnit["fees"]) => {
 };
 
 const getTenantText = (status: UnitStatus, unitNumber: string) => {
-  // Static tenant data for now - will be replaced with real tenant data later
-  const staticTenants: Record<string, string> = {
-    A: "John Doe",
-    B: "Available since June 1",
-    C: "Kitchen renovation",
-    D: "Sarah Smith",
-    E: "Mike Johnson",
-  };
+  const staticTenants = MOCK_DATA.units.staticTenants;
 
   if (status === "occupied" && staticTenants[unitNumber]) {
     return staticTenants[unitNumber];

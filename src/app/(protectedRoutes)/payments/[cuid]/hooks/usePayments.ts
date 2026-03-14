@@ -10,13 +10,7 @@ import {
   PaymentStats,
 } from "@interfaces/payment.interface";
 
-import {
-  MOCK_PAYMENT_LIST_RESPONSE,
-  MOCK_PAYMENT_STATS,
-} from "../_mock/mockPaymentData";
-
-// Set to false to use real API data
-const USE_MOCK = true;
+import { ENABLE_MOCK, MOCK_DATA } from "@test-data/mockData";
 
 export const usePayments = (cuid: string, options?: { limit?: number }) => {
   const [limit] = useState(options?.limit ?? 10);
@@ -35,10 +29,10 @@ export const usePayments = (cuid: string, options?: { limit?: number }) => {
     queries: [
       {
         queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, filters),
-        queryFn: USE_MOCK
-          ? async () => MOCK_PAYMENT_LIST_RESPONSE
+        queryFn: ENABLE_MOCK
+          ? async () => MOCK_DATA.payments.listResponse
           : async () => await paymentService.listPayments(cuid, filters),
-        enabled: USE_MOCK || !!cuid,
+        enabled: ENABLE_MOCK || !!cuid,
         throwOnError: false,
         meta: {
           onError: (err: unknown) =>
@@ -47,10 +41,10 @@ export const usePayments = (cuid: string, options?: { limit?: number }) => {
       },
       {
         queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
-        queryFn: USE_MOCK
-          ? async () => ({ data: MOCK_PAYMENT_STATS })
+        queryFn: ENABLE_MOCK
+          ? async () => ({ data: MOCK_DATA.payments.stats })
           : async () => await paymentService.getPaymentStats(cuid),
-        enabled: USE_MOCK || !!cuid,
+        enabled: ENABLE_MOCK || !!cuid,
         throwOnError: false,
         meta: {
           onError: (err: unknown) =>

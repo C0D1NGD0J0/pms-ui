@@ -4,10 +4,7 @@ import { useNotification } from "@hooks/useNotification";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
-import { MOCK_PAYMENT_RECORD } from "../_mock/mockPaymentData";
-
-// Set to false to use real API data
-const USE_MOCK = true;
+import { ENABLE_MOCK, MOCK_DATA } from "@test-data/mockData";
 
 export const usePayment = (cuid: string, pytuid: string) => {
   const queryClient = useQueryClient();
@@ -15,13 +12,13 @@ export const usePayment = (cuid: string, pytuid: string) => {
 
   const { data, isLoading, error } = useQuery({
     queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
-    queryFn: USE_MOCK
-      ? async () => MOCK_PAYMENT_RECORD
+    queryFn: ENABLE_MOCK
+      ? async () => MOCK_DATA.payments.detailRecord
       : async () => {
           const result = await paymentService.getPaymentByUid(cuid, pytuid);
           return result.data as PaymentRecord;
         },
-    enabled: USE_MOCK || (!!cuid && !!pytuid),
+    enabled: ENABLE_MOCK || (!!cuid && !!pytuid),
     throwOnError: false,
     meta: {
       onError: (err: unknown) => {

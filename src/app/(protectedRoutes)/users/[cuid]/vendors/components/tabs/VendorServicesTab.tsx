@@ -1,6 +1,7 @@
 import React from "react";
 import { TableColumn, Table } from "@components/Table";
 import { VendorDetailResponse } from "@interfaces/user.interface";
+import { MOCK_DATA } from "@test-data/mockData";
 
 interface ServiceData {
   id: string;
@@ -41,16 +42,7 @@ export const VendorServicesTab: React.FC<VendorServicesTabProps> = ({
           availability: "Business Hours",
           responseTime: "Same Day",
         }))
-      : [
-          {
-            id: "service-default",
-            service: "General Maintenance",
-            category: "General",
-            rate: "Contact for Quote",
-            availability: "Business Hours",
-            responseTime: "Same Day",
-          },
-        ];
+      : [MOCK_DATA.vendors.defaultService];
 
   // Define table columns for services
   const serviceColumns: TableColumn<ServiceData>[] = [
