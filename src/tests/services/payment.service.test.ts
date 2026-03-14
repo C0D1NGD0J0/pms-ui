@@ -1,9 +1,17 @@
-import { axiosAuth } from "@configs/axios";
+import axios from "@configs/axios";
 import { paymentService } from "@services/payment";
 
 jest.mock("@configs/axios");
+jest.mock("@utils/helpers", () => ({
+  ...jest.requireActual("@utils/helpers"),
+  getPaymentProcessorUrls: jest.fn(() => ({
+    kycReturnUrl: "https://example.com/client/test-cuid/account_settings/payment/success",
+    refreshUrl: "https://example.com/client/test-cuid/account_settings/payment/refresh",
+    accountUpdateReturnUrl: "https://example.com/client/test-cuid/account_settings?activeTab=payment",
+  })),
+}));
 
-const mockAxiosAuth = axiosAuth as jest.Mocked<typeof axiosAuth>;
+const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 describe("Payment Service", () => {
   beforeEach(() => {
@@ -12,29 +20,31 @@ describe("Payment Service", () => {
 
   describe("createConnectAccount", () => {
     it("should create a connect account successfully", async () => {
+      // Service returns `result` directly.
       const mockResponse = {
         success: true,
         data: {
           accountId: "acct_123456",
-          message: "Connect account created successfully",
+          chargesEnabled: false,
+          payoutsEnabled: false,
+          detailsSubmitted: false,
         },
       };
 
-      mockAxiosAuth.post.mockResolvedValue(mockResponse);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const result = await paymentService.createConnectAccount("test-cuid", {
         email: "test@example.com",
         country: "US",
-        businessType: "company",
       });
 
-      expect(mockAxiosAuth.post).toHaveBeenCalledWith(
-        "/subscriptions/test-cuid/payment/connect-account",
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account",
         {
           email: "test@example.com",
           country: "US",
-          businessType: "company",
-        }
+        },
+        {}
       );
 
       expect(result).toEqual(mockResponse);
@@ -45,25 +55,26 @@ describe("Payment Service", () => {
         success: true,
         data: {
           accountId: "acct_789",
-          message: "Connect account created successfully",
+          chargesEnabled: false,
+          payoutsEnabled: false,
+          detailsSubmitted: false,
         },
       };
 
-      mockAxiosAuth.post.mockResolvedValue(mockResponse);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       await paymentService.createConnectAccount("test-cuid", {
         email: "individual@example.com",
         country: "US",
-        businessType: "individual",
       });
 
-      expect(mockAxiosAuth.post).toHaveBeenCalledWith(
-        "/subscriptions/test-cuid/payment/connect-account",
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account",
         {
           email: "individual@example.com",
           country: "US",
-          businessType: "individual",
-        }
+        },
+        {}
       );
     });
 
@@ -77,13 +88,12 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.post.mockRejectedValue(mockError);
+      mockedAxios.post.mockRejectedValue(mockError);
 
       await expect(
         paymentService.createConnectAccount("test-cuid", {
           email: "test@example.com",
           country: "US",
-          businessType: "company",
         })
       ).rejects.toEqual(mockError);
     });
@@ -91,19 +101,27 @@ describe("Payment Service", () => {
 
   describe("getOnboardingLink", () => {
     it("should get onboarding link successfully", async () => {
+      // Service uses axios.get (not post) and passes params.
       const mockResponse = {
         success: true,
         data: {
           url: "https://connect.stripe.com/setup/s/123456",
+          expiresAt: 1700000000,
         },
       };
 
-      mockAxiosAuth.post.mockResolvedValue(mockResponse);
+      mockedAxios.get.mockResolvedValue(mockResponse);
 
       const result = await paymentService.getOnboardingLink("test-cuid");
 
-      expect(mockAxiosAuth.post).toHaveBeenCalledWith(
-        "/subscriptions/test-cuid/payment/onboarding-link"
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account/onboard",
+        expect.objectContaining({
+          params: expect.objectContaining({
+            returnUrl: expect.any(String),
+            refreshUrl: expect.any(String),
+          }),
+        })
       );
 
       expect(result).toEqual(mockResponse);
@@ -119,7 +137,7 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.post.mockRejectedValue(mockError);
+      mockedAxios.get.mockRejectedValue(mockError);
 
       await expect(
         paymentService.getOnboardingLink("test-cuid")
@@ -131,34 +149,39 @@ describe("Payment Service", () => {
         success: true,
         data: {
           url: "https://connect.stripe.com/setup/s/different",
+          expiresAt: 1700000000,
         },
       };
 
-      mockAxiosAuth.post.mockResolvedValue(mockResponse);
+      mockedAxios.get.mockResolvedValue(mockResponse);
 
       await paymentService.getOnboardingLink("different-cuid");
 
-      expect(mockAxiosAuth.post).toHaveBeenCalledWith(
-        "/subscriptions/different-cuid/payment/onboarding-link"
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/payments/different-cuid/payout-account/onboard",
+        expect.any(Object)
       );
     });
   });
 
   describe("getDashboardLink", () => {
     it("should get dashboard link successfully", async () => {
+      // Service returns `result` directly.
       const mockResponse = {
         success: true,
         data: {
           url: "https://connect.stripe.com/express/acct_123456",
+          expiresAt: 1700000000,
         },
       };
 
-      mockAxiosAuth.get.mockResolvedValue(mockResponse);
+      mockedAxios.get.mockResolvedValue(mockResponse);
 
       const result = await paymentService.getDashboardLink("test-cuid");
 
-      expect(mockAxiosAuth.get).toHaveBeenCalledWith(
-        "/subscriptions/test-cuid/payment/dashboard-link"
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account/dashboard",
+        {}
       );
 
       expect(result).toEqual(mockResponse);
@@ -174,7 +197,7 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.get.mockRejectedValue(mockError);
+      mockedAxios.get.mockRejectedValue(mockError);
 
       await expect(
         paymentService.getDashboardLink("test-cuid")
@@ -192,7 +215,7 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.get.mockRejectedValue(mockError);
+      mockedAxios.get.mockRejectedValue(mockError);
 
       await expect(
         paymentService.getDashboardLink("test-cuid")
@@ -202,6 +225,7 @@ describe("Payment Service", () => {
 
   describe("createRentPayment", () => {
     it("should create a rent payment successfully", async () => {
+      // Service returns `result` directly.
       const mockResponse = {
         success: true,
         data: {
@@ -211,14 +235,13 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.post.mockResolvedValue(mockResponse);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const paymentData = {
         luid: "lease_123",
         tenant: "tenant_123",
         paymentType: "rent",
         dueDate: "2024-02-01T00:00:00.000Z",
-        period: { month: 2, year: 2024 },
       };
 
       const result = await paymentService.createRentPayment(
@@ -226,7 +249,7 @@ describe("Payment Service", () => {
         paymentData
       );
 
-      expect(mockAxiosAuth.post).toHaveBeenCalledWith(
+      expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid",
         paymentData,
         {}
@@ -235,31 +258,29 @@ describe("Payment Service", () => {
       expect(result).toEqual(mockResponse);
     });
 
-    it("should create payment with optional daysLate", async () => {
+    it("should create payment with optional fields", async () => {
       const mockResponse = {
         success: true,
         data: {
           pytuid: "pyt_456",
           status: "pending",
           baseAmount: 150000,
-          lateFee: 5000,
         },
       };
 
-      mockAxiosAuth.post.mockResolvedValue(mockResponse);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const paymentData = {
         luid: "lease_123",
         tenant: "tenant_123",
         paymentType: "rent",
         dueDate: "2024-02-01T00:00:00.000Z",
-        period: { month: 2, year: 2024 },
-        daysLate: 5,
+        notes: "On-time payment",
       };
 
       await paymentService.createRentPayment("test-cuid", paymentData);
 
-      expect(mockAxiosAuth.post).toHaveBeenCalledWith(
+      expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid",
         paymentData,
         {}
@@ -276,14 +297,13 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.post.mockRejectedValue(mockError);
+      mockedAxios.post.mockRejectedValue(mockError);
 
       await expect(
         paymentService.createRentPayment("test-cuid", {
           luid: "invalid_lease",
           tenant: "tenant_123",
           paymentType: "rent",
-          dueDate: "2024-02-01T00:00:00.000Z",
         })
       ).rejects.toEqual(mockError);
     });
@@ -291,6 +311,7 @@ describe("Payment Service", () => {
 
   describe("recordManualPayment", () => {
     it("should record manual payment successfully", async () => {
+      // Service returns `result` directly, passes hardcoded multipart/form-data header.
       const mockResponse = {
         success: true,
         data: {
@@ -301,7 +322,7 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.post.mockResolvedValue(mockResponse);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const formData = new FormData();
       formData.append("leaseId", "lease_123");
@@ -316,7 +337,7 @@ describe("Payment Service", () => {
         formData
       );
 
-      expect(mockAxiosAuth.post).toHaveBeenCalledWith(
+      expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/manual_entry",
         formData,
         {
@@ -342,7 +363,7 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.post.mockResolvedValue(mockResponse);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const formData = new FormData();
       formData.append("leaseId", "lease_123");
@@ -355,7 +376,7 @@ describe("Payment Service", () => {
 
       await paymentService.recordManualPayment("test-cuid", formData);
 
-      expect(mockAxiosAuth.post).toHaveBeenCalledWith(
+      expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/manual_entry",
         formData,
         {
@@ -376,7 +397,7 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.post.mockRejectedValue(mockError);
+      mockedAxios.post.mockRejectedValue(mockError);
 
       const formData = new FormData();
       formData.append("leaseId", "lease_123");
@@ -390,6 +411,7 @@ describe("Payment Service", () => {
 
   describe("getPaymentByUid", () => {
     it("should get payment by uid successfully", async () => {
+      // Service returns `result` directly. axios.get called with (url, this.axiosConfig = {}).
       const mockResponse = {
         success: true,
         data: {
@@ -399,14 +421,14 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.get.mockResolvedValue(mockResponse);
+      mockedAxios.get.mockResolvedValue(mockResponse);
 
       const result = await paymentService.getPaymentByUid(
         "test-cuid",
         "pyt_123"
       );
 
-      expect(mockAxiosAuth.get).toHaveBeenCalledWith(
+      expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/pyt_123",
         {}
       );
@@ -417,6 +439,7 @@ describe("Payment Service", () => {
 
   describe("listPayments", () => {
     it("should list payments with filters", async () => {
+      // Service returns `result` directly. axios.get called with (url, this.axiosConfig = {}).
       const mockResponse = {
         success: true,
         data: {
@@ -433,7 +456,7 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.get.mockResolvedValue(mockResponse);
+      mockedAxios.get.mockResolvedValue(mockResponse);
 
       const result = await paymentService.listPayments("test-cuid", {
         status: "paid",
@@ -441,7 +464,7 @@ describe("Payment Service", () => {
         limit: 10,
       });
 
-      expect(mockAxiosAuth.get).toHaveBeenCalledWith(
+      expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid?status=paid&page=1&limit=10",
         {}
       );
@@ -463,11 +486,11 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.get.mockResolvedValue(mockResponse);
+      mockedAxios.get.mockResolvedValue(mockResponse);
 
       await paymentService.listPayments("test-cuid");
 
-      expect(mockAxiosAuth.get).toHaveBeenCalledWith(
+      expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid",
         {}
       );
@@ -476,6 +499,7 @@ describe("Payment Service", () => {
 
   describe("cancelPayment", () => {
     it("should cancel payment successfully", async () => {
+      // Service returns `result` directly. axios.patch called with (url, {}, this.axiosConfig = {}).
       const mockResponse = {
         success: true,
         data: {
@@ -484,14 +508,14 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.patch.mockResolvedValue(mockResponse);
+      mockedAxios.patch.mockResolvedValue(mockResponse);
 
       const result = await paymentService.cancelPayment(
         "test-cuid",
         "pyt_123"
       );
 
-      expect(mockAxiosAuth.patch).toHaveBeenCalledWith(
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/pyt_123/cancel",
         {},
         {}
@@ -503,6 +527,7 @@ describe("Payment Service", () => {
 
   describe("getPaymentStats", () => {
     it("should get payment stats successfully", async () => {
+      // Service returns `result` directly. axios.get called with (url, this.axiosConfig = {}).
       const mockResponse = {
         success: true,
         data: {
@@ -515,11 +540,11 @@ describe("Payment Service", () => {
         },
       };
 
-      mockAxiosAuth.get.mockResolvedValue(mockResponse);
+      mockedAxios.get.mockResolvedValue(mockResponse);
 
       const result = await paymentService.getPaymentStats("test-cuid");
 
-      expect(mockAxiosAuth.get).toHaveBeenCalledWith(
+      expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/stats",
         {}
       );
@@ -531,13 +556,12 @@ describe("Payment Service", () => {
   describe("Error handling", () => {
     it("should handle network errors", async () => {
       const networkError = new Error("Network Error");
-      mockAxiosAuth.post.mockRejectedValue(networkError);
+      mockedAxios.post.mockRejectedValue(networkError);
 
       await expect(
         paymentService.createConnectAccount("test-cuid", {
           email: "test@example.com",
           country: "US",
-          businessType: "company",
         })
       ).rejects.toThrow("Network Error");
     });
@@ -547,7 +571,7 @@ describe("Payment Service", () => {
         code: "ECONNABORTED",
         message: "timeout of 10000ms exceeded",
       };
-      mockAxiosAuth.post.mockRejectedValue(timeoutError);
+      mockedAxios.get.mockRejectedValue(timeoutError);
 
       await expect(
         paymentService.getOnboardingLink("test-cuid")

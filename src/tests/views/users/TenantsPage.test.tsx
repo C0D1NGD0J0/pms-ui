@@ -1,9 +1,8 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen } from "@tests/utils/test-utils";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import TenantsPage from "@app/(protectedRoutes)/users/[cuid]/tenants/page";
-import { useGetTenants } from "@app/(protectedRoutes)/users/[cuid]/tenants/hooks";
+import { useDeactivateTenant, useGetTenants } from "@app/(protectedRoutes)/users/[cuid]/tenants/hooks";
 
 jest.mock("@app/(protectedRoutes)/users/[cuid]/tenants/hooks");
 jest.mock("@hooks/useUnifiedPermissions");
@@ -21,21 +20,14 @@ jest.mock("@hooks/permissionHOCs", () => ({
 const mockUseGetTenants = useGetTenants as jest.MockedFunction<
   typeof useGetTenants
 >;
+const mockUseDeactivateTenant = useDeactivateTenant as jest.MockedFunction<
+  typeof useDeactivateTenant
+>;
 const mockUseUnifiedPermissions = useUnifiedPermissions as jest.MockedFunction<
   typeof useUnifiedPermissions
 >;
 
 describe("TenantsPage", () => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-    },
-  });
-
-  const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-
   const mockTenants = [
     {
       uid: "tenant-1",
@@ -61,6 +53,7 @@ describe("TenantsPage", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.spyOn(React, "use").mockReturnValue({ cuid: "client-123" });
 
     mockUseGetTenants.mockReturnValue({
       tenants: mockTenants,
@@ -73,45 +66,65 @@ describe("TenantsPage", () => {
       isLoading: false,
     } as any);
 
+    mockUseDeactivateTenant.mockReturnValue({
+      mutate: jest.fn(),
+      mutateAsync: jest.fn(),
+      isPending: false,
+    } as any);
+
     mockUseUnifiedPermissions.mockReturnValue({
       isManagerOrAbove: true,
       isStaffOrAbove: true,
-      can: jest.fn(),
+      can: jest.fn().mockReturnValue(true),
+      canAll: jest.fn().mockReturnValue(true),
+      canAny: jest.fn().mockReturnValue(true),
+      isOwner: jest.fn().mockReturnValue(false),
+      canDeactivateTenant: jest.fn().mockReturnValue(true),
     } as any);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   describe("withClientAccess HOC", () => {
     it("should be wrapped with withClientAccess for tenant isolation", async () => {
-      const params = Promise.resolve({ cuid: "client-123" });
-
-      render(<TenantsPage params={params} />, { wrapper });
+      render(<TenantsPage params={Promise.resolve({ cuid: "client-123" })} />, {
+        withSuspense: true,
+      });
 
       // withClientAccess validates cuid param
       expect(await screen.findByText("Tenant Management")).toBeInTheDocument();
     });
 
     it("should use cuid from params", async () => {
-      const params = Promise.resolve({ cuid: "test-client-456" });
+      jest.spyOn(React, "use").mockReturnValue({ cuid: "test-client-456" });
 
-      render(<TenantsPage params={params} />, { wrapper });
+      render(
+        <TenantsPage params={Promise.resolve({ cuid: "test-client-456" })} />,
+        { withSuspense: true }
+      );
 
+      expect(await screen.findByText("Tenant Management")).toBeInTheDocument();
       expect(mockUseGetTenants).toHaveBeenCalledWith("test-client-456");
     });
   });
 
   describe("Tenants list rendering", () => {
     it("should render tenants management page", async () => {
-      const params = Promise.resolve({ cuid: "client-123" });
-
-      render(<TenantsPage params={params} />, { wrapper });
+      render(
+        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
+        { withSuspense: true }
+      );
 
       expect(await screen.findByText("Tenant Management")).toBeInTheDocument();
     });
 
     it("should display tenant status distribution chart", async () => {
-      const params = Promise.resolve({ cuid: "client-123" });
-
-      render(<TenantsPage params={params} />, { wrapper });
+      render(
+        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
+        { withSuspense: true }
+      );
 
       expect(
         await screen.findByText("Tenant Status Distribution")
@@ -119,9 +132,10 @@ describe("TenantsPage", () => {
     });
 
     it("should display lease duration distribution chart", async () => {
-      const params = Promise.resolve({ cuid: "client-123" });
-
-      render(<TenantsPage params={params} />, { wrapper });
+      render(
+        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
+        { withSuspense: true }
+      );
 
       expect(
         await screen.findByText("Lease Duration Distribution")
@@ -140,9 +154,10 @@ describe("TenantsPage", () => {
         isLoading: false,
       } as any);
 
-      const params = Promise.resolve({ cuid: "client-123" });
-
-      render(<TenantsPage params={params} />, { wrapper });
+      render(
+        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
+        { withSuspense: true }
+      );
 
       expect(await screen.findByText("Tenant Management")).toBeInTheDocument();
     });
@@ -150,18 +165,22 @@ describe("TenantsPage", () => {
 
   describe("Analytics", () => {
     it("should calculate tenant status distribution", async () => {
-      const params = Promise.resolve({ cuid: "client-123" });
-
-      render(<TenantsPage params={params} />, { wrapper });
+      render(
+        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
+        { withSuspense: true }
+      );
 
       // Charts should be rendered with tenant data
-      expect(await screen.findByText("Tenant Status Distribution")).toBeInTheDocument();
+      expect(
+        await screen.findByText("Tenant Status Distribution")
+      ).toBeInTheDocument();
     });
 
     it("should calculate lease duration distribution", async () => {
-      const params = Promise.resolve({ cuid: "client-123" });
-
-      render(<TenantsPage params={params} />, { wrapper });
+      render(
+        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
+        { withSuspense: true }
+      );
 
       expect(
         await screen.findByText("Lease Duration Distribution")

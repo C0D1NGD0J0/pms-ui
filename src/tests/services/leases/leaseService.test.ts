@@ -23,15 +23,14 @@ describe("LeaseService", () => {
       fees: { monthlyRent: 1500 },
     };
 
-    const mockData = {
-      data: {
-        success: true,
-        message: "Lease created",
-        data: { luid: "lease-123", ...leaseData },
-      },
+    // Service returns `result` directly (no .data unwrap).
+    const mockResponse = {
+      success: true,
+      message: "Lease created",
+      data: { luid: "lease-123", ...leaseData },
     };
 
-    mockedAxios.post.mockResolvedValue(mockData);
+    mockedAxios.post.mockResolvedValue(mockResponse);
 
     const response = await leaseService.createLease("client-123", leaseData);
 
@@ -42,7 +41,6 @@ describe("LeaseService", () => {
         headers: expect.any(Object),
       })
     );
-    // Status check removed - axios wrapper returns data only
     expect(response.success).toBe(true);
   });
 
@@ -51,15 +49,14 @@ describe("LeaseService", () => {
       fees: { monthlyRent: 2000, acceptedPaymentMethod: "credit_card" },
     };
 
-    const mockData = {
-      data: {
-        success: true,
-        message: "Lease updated",
-        data: { luid: "lease-123", ...leaseData },
-      },
+    // Service returns `result` directly.
+    const mockResponse = {
+      success: true,
+      message: "Lease updated",
+      data: { luid: "lease-123", ...leaseData },
     };
 
-    mockedAxios.patch.mockResolvedValue(mockData);
+    mockedAxios.patch.mockResolvedValue(mockResponse);
 
     const response = await leaseService.updateLease(
       "client-123",
@@ -74,7 +71,6 @@ describe("LeaseService", () => {
         headers: expect.any(Object),
       })
     );
-    // Status check removed - axios wrapper returns data only
     expect(response.success).toBe(true);
   });
 
@@ -90,11 +86,12 @@ describe("LeaseService", () => {
   });
 
   it("should fetch leases with filters", async () => {
-    const mockData = {
+    // Service returns `result.data`, so mock resolves to an object with `.data`.
+    const mockResolvedValue = {
       data: { success: true, data: [] },
     };
 
-    mockedAxios.get.mockResolvedValue(mockData);
+    mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
     await leaseService.getFilteredLeases("client-123", {
       filter: { status: "active" },
@@ -106,11 +103,12 @@ describe("LeaseService", () => {
   });
 
   it("should fetch leases without filters", async () => {
-    const mockData = {
+    // Service returns `result.data`.
+    const mockResolvedValue = {
       data: { success: true, data: [] },
     };
 
-    mockedAxios.get.mockResolvedValue(mockData);
+    mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
     await leaseService.getFilteredLeases("client-123");
 
@@ -119,65 +117,66 @@ describe("LeaseService", () => {
   });
 
   it("should fetch lease statistics", async () => {
-    const mockData = {
+    // Service returns `result` directly.
+    const mockResponse = {
+      success: true,
       data: {
-        success: true,
-        data: {
-          leasesByStatus: { active: 10, expired: 5 },
-          expiringIn30Days: 3,
-          totalMonthlyRent: 15000,
-          occupancyRate: 85.5,
-        },
+        leasesByStatus: { active: 10, expired: 5 },
+        expiringIn30Days: 3,
+        totalMonthlyRent: 15000,
+        occupancyRate: 85.5,
       },
     };
 
-    mockedAxios.get.mockResolvedValue(mockData);
+    mockedAxios.get.mockResolvedValue(mockResponse);
 
     const response = await leaseService.getLeaseStats("client-123");
 
     expect(mockedAxios.get).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/stats",
-      expect.any(Object)
+      {}
     );
     expect(response).toBeDefined();
   });
 
   it("should fetch expiring leases with default days", async () => {
-    const mockData = {
+    // Service returns `result.data`. Mock has `.data` as an array.
+    const mockResolvedValue = {
       data: [
         { luid: "lease-1", endDate: "2025-12-01" },
         { luid: "lease-2", endDate: "2025-12-15" },
       ],
     };
 
-    mockedAxios.get.mockResolvedValue(mockData);
+    mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
     const response = await leaseService.getExpiringLeases("client-123");
 
     expect(mockedAxios.get).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/expiring?days=30",
-      expect.any(Object)
+      {}
     );
     expect(response).toHaveLength(2);
   });
 
   it("should fetch expiring leases with custom days", async () => {
-    const mockData = {
+    const mockResolvedValue = {
       data: { success: true, data: [] },
     };
 
-    mockedAxios.get.mockResolvedValue(mockData);
+    mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
     await leaseService.getExpiringLeases("client-123", 60);
 
     expect(mockedAxios.get).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/expiring?days=60",
-      expect.any(Object)
+      {}
     );
   });
 
   it("should fetch leaseable properties without units", async () => {
-    const mockData = {
+    // Service returns `result` directly (the full axios response).
+    const mockResponse = {
       data: {
         success: true,
         data: {
@@ -190,7 +189,7 @@ describe("LeaseService", () => {
       },
     };
 
-    mockedAxios.get.mockResolvedValue(mockData);
+    mockedAxios.get.mockResolvedValue(mockResponse);
 
     const response = await leaseService.getLeaseableProperties(
       "client-123",
@@ -199,13 +198,13 @@ describe("LeaseService", () => {
 
     expect(mockedAxios.get).toHaveBeenCalledWith(
       "/api/v1/properties/client-123/leaseable",
-      expect.any(Object)
+      {}
     );
-    expect(response.data.items).toHaveLength(2);
+    expect(response.data.data.items).toHaveLength(2);
   });
 
   it("should fetch leaseable properties with units", async () => {
-    const mockData = {
+    const mockResponse = {
       data: {
         success: true,
         data: {
@@ -221,7 +220,7 @@ describe("LeaseService", () => {
       },
     };
 
-    mockedAxios.get.mockResolvedValue(mockData);
+    mockedAxios.get.mockResolvedValue(mockResponse);
 
     const response = await leaseService.getLeaseableProperties(
       "client-123",
@@ -230,9 +229,9 @@ describe("LeaseService", () => {
 
     expect(mockedAxios.get).toHaveBeenCalledWith(
       "/api/v1/properties/client-123/leaseable?fetchUnits=true",
-      expect.any(Object)
+      {}
     );
-    expect(response.data.items[0].units).toBeDefined();
+    expect(response.data.data.items[0].units).toBeDefined();
   });
 
   it("should manually activate a lease", async () => {
@@ -240,18 +239,17 @@ describe("LeaseService", () => {
       notes: "Signed in person on 2025-12-10",
     };
 
-    const mockData = {
+    // Service returns `result` directly.
+    const mockResponse = {
+      success: true,
+      message: "Lease activated successfully",
       data: {
-        success: true,
-        message: "Lease activated successfully",
-        data: {
-          luid: "lease-123",
-          status: "active",
-        },
+        luid: "lease-123",
+        status: "active",
       },
     };
 
-    mockedAxios.post.mockResolvedValue(mockData);
+    mockedAxios.post.mockResolvedValue(mockResponse);
 
     const response = await leaseService.manuallyActivateLease(
       "client-123",
@@ -262,9 +260,8 @@ describe("LeaseService", () => {
     expect(mockedAxios.post).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/lease-123/activate",
       activationData,
-      expect.any(Object)
+      {}
     );
-    // Status check removed - axios wrapper returns data only
     expect(response.success).toBe(true);
     expect(response.data.status).toBe("active");
   });
@@ -287,19 +284,18 @@ describe("LeaseService", () => {
       notes: "Full security deposit refund",
     };
 
-    const mockData = {
+    // Service returns `result` directly.
+    const mockResponse = {
+      success: true,
+      message: "Lease terminated successfully",
       data: {
-        success: true,
-        message: "Lease terminated successfully",
-        data: {
-          luid: "lease-123",
-          status: "terminated",
-          terminationDate: "2025-12-31",
-        },
+        luid: "lease-123",
+        status: "terminated",
+        terminationDate: "2025-12-31",
       },
     };
 
-    mockedAxios.post.mockResolvedValue(mockData);
+    mockedAxios.post.mockResolvedValue(mockResponse);
 
     const response = await leaseService.terminateLease(
       "client-123",
@@ -310,9 +306,8 @@ describe("LeaseService", () => {
     expect(mockedAxios.post).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/lease-123/terminate",
       terminationData,
-      expect.any(Object)
+      {}
     );
-    // Status check removed - axios wrapper returns data only
     expect(response.success).toBe(true);
     expect(response.data.status).toBe("terminated");
   });
@@ -324,18 +319,17 @@ describe("LeaseService", () => {
       notes: "No refund due to damages",
     };
 
-    const mockData = {
+    // Service returns `result` directly.
+    const mockResponse = {
+      success: true,
+      message: "Lease terminated successfully",
       data: {
-        success: true,
-        message: "Lease terminated successfully",
-        data: {
-          luid: "lease-123",
-          status: "terminated",
-        },
+        luid: "lease-123",
+        status: "terminated",
       },
     };
 
-    mockedAxios.post.mockResolvedValue(mockData);
+    mockedAxios.post.mockResolvedValue(mockResponse);
 
     const response = await leaseService.terminateLease(
       "client-123",
@@ -346,7 +340,7 @@ describe("LeaseService", () => {
     expect(mockedAxios.post).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/lease-123/terminate",
       terminationData,
-      expect.any(Object)
+      {}
     );
     expect(response.success).toBe(true);
   });
