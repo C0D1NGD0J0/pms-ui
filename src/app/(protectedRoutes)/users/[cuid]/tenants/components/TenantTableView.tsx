@@ -19,6 +19,7 @@ interface TenantTableViewProps {
   handlePageChange: (page: number) => void;
   handleSortByChange: (sortBy: string) => void;
   handleSortDirectionChange: () => void;
+  handleSearch: (search: string) => void;
   isLoading?: boolean;
   onEdit: (tenant: FilteredUserTableData) => void;
   onDeactivate: (tenant: FilteredUserTableData) => void;
@@ -35,6 +36,7 @@ export const TenantTableView: React.FC<TenantTableViewProps> = ({
   handlePageChange,
   handleSortByChange,
   handleSortDirectionChange,
+  handleSearch,
   isLoading = false,
   onEdit,
   onDeactivate,
@@ -150,6 +152,7 @@ export const TenantTableView: React.FC<TenantTableViewProps> = ({
 
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSearchValue(e.target.value);
+    handleSearch(e.target.value);
   };
 
   return (

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import React, { useState, useMemo } from "react";
 import { Loading } from "@src/components/Loading";
+import { CardGrid, Card } from "@components/Cards";
 import { ChartContainer } from "@components/Charts";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { PageHeader } from "@components/PageElements/Header";
@@ -20,8 +21,8 @@ import {
   Panel,
 } from "@components/Panel";
 
-import { useDeactivateTenant, useGetTenants } from "./hooks";
 import { TenantTableView } from "./components/TenantTableView";
+import { useDeactivateTenant, useGetTenantStats, useGetTenants } from "./hooks";
 
 interface TenantsPageProps {
   params: Promise<{
@@ -47,9 +48,11 @@ function TenantsPage({ params }: TenantsPageProps) {
     handleSortDirectionChange,
     handlePageChange,
     handleSortByChange,
+    handleSearch,
     isLoading,
   } = useGetTenants(cuid);
   const permission = useUnifiedPermissions();
+  const { stats: tenantStats } = useGetTenantStats(cuid);
   const deactivateTenantMutation = useDeactivateTenant(
     cuid,
     selectedTenant?.uid || ""
@@ -190,6 +193,38 @@ function TenantsPage({ params }: TenantsPageProps) {
     <div className="page-container">
       <div className="page add-users-page">
         <PageHeader title="Tenant Management" />
+
+        <CardGrid>
+          <Card
+            label="Total Tenants"
+            value={tenantStats?.total ?? 0}
+            icon={<i className="bx bx-user-check"></i>}
+          />
+          <Card
+            label="Active Leases"
+            value={tenantStats?.activeLeases ?? 0}
+            icon={<i className="bx bx-file-contract"></i>}
+            color="success"
+            trend={{
+              value: String(tenantStats?.expiredLeases ?? 0),
+              direction: "down",
+              period: "expired",
+            }}
+          />
+          <Card
+            label="Occupancy Rate"
+            value={`${tenantStats?.occupancyRate ?? 0}%`}
+            icon={<i className="bx bx-home-check"></i>}
+            color="revenue"
+          />
+          <Card
+            label="Avg. Monthly Rent"
+            value={`$${(tenantStats?.averageRent ?? 0).toLocaleString()}`}
+            icon={<i className="bx bx-dollar-circle"></i>}
+            color="revenue"
+          />
+        </CardGrid>
+
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
@@ -199,6 +234,7 @@ function TenantsPage({ params }: TenantsPageProps) {
                 handlePageChange={handlePageChange}
                 handleSortByChange={handleSortByChange}
                 handleSortDirectionChange={handleSortDirectionChange}
+                handleSearch={handleSearch}
                 isLoading={isLoading}
                 onEdit={handleEditTenant}
                 onDeactivate={handleDeactivateTenant}
