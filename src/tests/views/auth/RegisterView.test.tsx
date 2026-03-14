@@ -4,6 +4,14 @@ import { ISignupForm } from "@interfaces/auth.interface";
 import { RegisterView } from "@app/(auth)/register/view";
 import { fireEvent, screen } from "@testing-library/react";
 
+jest.mock("@hooks/useGeolocation", () => ({
+  useGeolocation: () => ({
+    detectLocation: jest.fn().mockResolvedValue({ location: "", countryCode: "" }),
+    isDetecting: false,
+    error: null,
+  }),
+}));
+
 const mockProps = {
   isPending: false,
   currentStep: 0,
@@ -22,30 +30,34 @@ const mockProps = {
   isPlansError: false,
 };
 
+const defaultFormValues: ISignupForm = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  password: "",
+  cpassword: "",
+  location: "",
+  accountType: {
+    isEnterpriseAccount: false,
+    billingInterval: "monthly",
+    category: "individual",
+    planName: "essential",
+  },
+  phoneNumber: "",
+  displayName: "",
+  companyProfile: {
+    tradingName: "",
+    legalEntityName: "",
+    website: "",
+    companyEmail: "",
+    companyPhone: "",
+    companyAddress: "",
+  },
+};
+
 function RegisterViewWrapper(props: Partial<typeof mockProps> = {}) {
   const form = useForm<ISignupForm>({
-    initialValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      password: "",
-      cpassword: "",
-      location: "",
-      accountType: {
-        planId: "",
-        isEnterpriseAccount: false,
-        billingInterval: "monthly",
-      },
-      phoneNumber: "",
-      displayName: "",
-      companyProfile: {
-        tradingName: "",
-        legalEntityName: "",
-        website: "",
-        companyEmail: "",
-        companyPhone: "",
-      },
-    },
+    initialValues: defaultFormValues,
   });
 
   return <RegisterView form={form} {...mockProps} {...props} />;
@@ -56,11 +68,19 @@ describe("RegisterView Component", () => {
     jest.clearAllMocks();
   });
 
-  it("should render plan selection step (Step 0) by default", () => {
+  it("should render account type selection step (Step 0) by default", () => {
     render(<RegisterViewWrapper currentStep={0} />);
 
+    expect(screen.getByText("Let's Get Started")).toBeInTheDocument();
+    expect(screen.getByText("Individual")).toBeInTheDocument();
+    expect(screen.getByText("Business")).toBeInTheDocument();
+  });
+
+  it("should render plan selection step (Step 1)", () => {
+    render(<RegisterViewWrapper currentStep={1} />);
+
     expect(screen.getByText("Choose Your Perfect Plan")).toBeInTheDocument();
-    expect(screen.getByText("Personal")).toBeInTheDocument();
+    expect(screen.getByText("Basic")).toBeInTheDocument();
     expect(screen.getByText("Starter")).toBeInTheDocument();
     expect(screen.getByText("Professional")).toBeInTheDocument();
   });
@@ -69,7 +89,7 @@ describe("RegisterView Component", () => {
     const handleSelectPlanMock = jest.fn();
     const { container } = render(
       <RegisterViewWrapper
-        currentStep={0}
+        currentStep={1}
         handleSelectPlan={handleSelectPlanMock}
       />
     );
@@ -87,53 +107,41 @@ describe("RegisterView Component", () => {
     expect(handleSelectPlanMock.mock.calls[0][2]).toBe(null); // lookUpKey
   });
 
-  it("should render user info step (Step 1)", () => {
-    render(<RegisterViewWrapper currentStep={1} />);
+  it("should render user info step (Step 2)", () => {
+    render(<RegisterViewWrapper currentStep={2} />);
 
     expect(
       screen.getByRole("heading", { name: "Create Your Account" })
     ).toBeInTheDocument();
-    expect(screen.getByText("Already have an account?")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
     expect(screen.getByText("First Name")).toBeInTheDocument();
     expect(screen.getByText("Last Name")).toBeInTheDocument();
     expect(screen.getByText("Email Address")).toBeInTheDocument();
   });
 
   it("should show selected plan in subtitle when plan is selected", () => {
-    render(<RegisterViewWrapper currentStep={1} selectedPlan="starter" />);
+    render(<RegisterViewWrapper currentStep={2} selectedPlan="starter" />);
 
     expect(screen.getByText("Selected Plan: Starter")).toBeInTheDocument();
   });
 
   it("should show processing state when submitting", () => {
-    render(<RegisterViewWrapper isPending={true} currentStep={1} />);
+    render(<RegisterViewWrapper isPending={true} currentStep={2} />);
 
     expect(screen.getByText("Creating account...")).toBeInTheDocument();
   });
 
-  it("should render company info step (Step 2) for corporate accounts", () => {
+  it("should render company info step (Step 3) for corporate accounts", () => {
     function CorporateRegisterWrapper() {
       const form = useForm<ISignupForm>({
         initialValues: {
-          firstName: "",
-          lastName: "",
-          email: "",
-          password: "",
-          cpassword: "",
-          location: "",
+          ...defaultFormValues,
           accountType: {
             planId: "growth",
             isEnterpriseAccount: true,
             billingInterval: "monthly",
-          },
-          phoneNumber: "",
-          displayName: "",
-          companyProfile: {
-            tradingName: "",
-            legalEntityName: "",
-            website: "",
-            companyEmail: "",
-            companyPhone: "",
+            category: "business",
+            planName: "growth",
           },
         },
       });
@@ -142,7 +150,7 @@ describe("RegisterView Component", () => {
         <RegisterView
           form={form}
           {...mockProps}
-          currentStep={2}
+          currentStep={3}
           selectedPlan="growth"
         />
       );
@@ -158,29 +166,17 @@ describe("RegisterView Component", () => {
     expect(screen.getByText("Business Email")).toBeInTheDocument();
   });
 
-  it("should show Next button on Step 1 for corporate accounts", () => {
+  it("should show Next button on Step 2 for corporate accounts", () => {
     function CorporateRegisterWrapper() {
       const form = useForm<ISignupForm>({
         initialValues: {
-          firstName: "",
-          lastName: "",
-          email: "",
-          password: "",
-          cpassword: "",
-          location: "",
+          ...defaultFormValues,
           accountType: {
             planId: "growth",
             isEnterpriseAccount: true,
             billingInterval: "monthly",
-          },
-          phoneNumber: "",
-          displayName: "",
-          companyProfile: {
-            tradingName: "",
-            legalEntityName: "",
-            website: "",
-            companyEmail: "",
-            companyPhone: "",
+            category: "business",
+            planName: "growth",
           },
         },
       });
@@ -189,7 +185,7 @@ describe("RegisterView Component", () => {
         <RegisterView
           form={form}
           {...mockProps}
-          currentStep={1}
+          currentStep={2}
           selectedPlan="growth"
         />
       );
@@ -200,29 +196,17 @@ describe("RegisterView Component", () => {
     expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
   });
 
-  it("should show Back and Create Account buttons on Step 2 for corporate accounts", () => {
+  it("should show Back and Create Account buttons on Step 3 for corporate accounts", () => {
     function CorporateRegisterWrapper() {
       const form = useForm<ISignupForm>({
         initialValues: {
-          firstName: "",
-          lastName: "",
-          email: "",
-          password: "",
-          cpassword: "",
-          location: "",
+          ...defaultFormValues,
           accountType: {
             planId: "growth",
             isEnterpriseAccount: true,
             billingInterval: "monthly",
-          },
-          phoneNumber: "",
-          displayName: "",
-          companyProfile: {
-            tradingName: "",
-            legalEntityName: "",
-            website: "",
-            companyEmail: "",
-            companyPhone: "",
+            category: "business",
+            planName: "growth",
           },
         },
       });
@@ -231,7 +215,7 @@ describe("RegisterView Component", () => {
         <RegisterView
           form={form}
           {...mockProps}
-          currentStep={2}
+          currentStep={3}
           selectedPlan="growth"
         />
       );
