@@ -61,10 +61,14 @@ class AuthService {
       throw error;
     }
   };
-  accountActivation = async (cuid: string, data: { token: string }) => {
+  accountActivation = async (
+    cuid: string,
+    data: { token: string; firstName: string; lastName: string; consentDate: string }
+  ) => {
     try {
       const res = await axios.patch(
-        `${this.baseUrl}/${cuid}/account_activation?t=${data.token}`
+        `${this.baseUrl}/${cuid}/account_activation?t=${data.token}`,
+        { firstName: data.firstName, lastName: data.lastName, consentDate: data.consentDate }
       );
       return res;
     } catch (error) {

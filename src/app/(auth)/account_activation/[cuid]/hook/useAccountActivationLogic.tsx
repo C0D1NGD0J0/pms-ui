@@ -27,6 +27,8 @@ export function useAccountActivationLogic({
   const token = searchParams.get("t");
   const { cuid } = use(params);
 
+  const today = new Date().toISOString().split("T")[0];
+
   const { mutateAsync, isPending } = useMutation({
     mutationFn: (
       values: IAccountActivationForm & { type: string; email: string }
@@ -47,6 +49,9 @@ export function useAccountActivationLogic({
     initialValues: {
       token: "",
       cuid: "",
+      firstName: "",
+      lastName: "",
+      consentDate: today,
     },
     validateInputOnChange: true,
     validate: zodResolver(AccountActivationSchema) as any,
@@ -56,7 +61,6 @@ export function useAccountActivationLogic({
     if (token) {
       form.setFieldValue("token", token);
       form.setFieldValue("cuid", cuid);
-      form.validate();
     }
   }, [token]);
 
@@ -72,7 +76,7 @@ export function useAccountActivationLogic({
 
     setEmailError("");
     try {
-      await mutateAsync({ type: "resendCode", cuid, token: "", email });
+      await mutateAsync({ type: "resendCode", cuid, token: "", email, firstName: "", lastName: "", consentDate: "" });
       openNotification(
         "success",
         "Activation Link Sent",
@@ -92,6 +96,9 @@ export function useAccountActivationLogic({
         type: "verifyCode",
         cuid,
         token: values.token,
+        firstName: values.firstName,
+        lastName: values.lastName,
+        consentDate: values.consentDate,
         email: "",
       });
       openNotification(
@@ -103,7 +110,7 @@ export function useAccountActivationLogic({
       router.push("/register");
     } catch (error: any) {
       void error;
-      setShowResendActivation(true); // this will show the resend activation link
+      setShowResendActivation(true);
     }
   };
 
@@ -112,6 +119,7 @@ export function useAccountActivationLogic({
     isPending,
     handleSubmit,
     token,
+    today,
     email,
     setEmail,
     emailError,

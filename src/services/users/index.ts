@@ -280,6 +280,19 @@ class UsersService {
     }
   }
 
+  async getProfileCompletion(cuid: string) {
+    try {
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/profile-completion`,
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching profile completion:", error);
+      throw error;
+    }
+  }
+
   /**
    * Remove/disconnect a user (soft delete)
    * Sets isConnected: false, preserves data for audit
