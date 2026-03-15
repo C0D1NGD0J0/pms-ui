@@ -258,6 +258,11 @@ export interface IUnifiedPermissions {
   canRequestPayout: () => boolean;
 
   /**
+   * Check if user can remove/reconnect users (Admin+ only)
+   */
+  canRemoveUser: () => boolean;
+
+  /**
    * Check if user can deactivate tenants (Admin+ only)
    */
   canDeactivateTenant: () => boolean;

@@ -4,10 +4,10 @@
  * 2. withClientAccess - Client isolation for multi-tenant security
  */
 
-import { redirect } from "next/navigation";
+import { redirect, usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { UserRole } from "@utils/permissions";
-import React, { ComponentType, use } from "react";
+import React, { ComponentType, use, useEffect } from "react";
 
 import { useNotification } from "./useNotification";
 import { useUnifiedPermissions } from "./useUnifiedPermissions";
@@ -193,6 +193,69 @@ export const withPermissionCheck = <P extends object>(
 // ============================================================================
 // HOC 2: withClientAccess - Client Isolation
 // ============================================================================
+
+// ============================================================================
+// HOC 3: withOnboardingCheck - Consent/Onboarding Gate
+// ============================================================================
+
+/**
+ * HOC that redirects bulk-imported users to the onboarding page until they
+ * complete consent acceptance and initial setup.
+ *
+ * Must be composed after withClientAccess when both are used:
+ * export default withClientAccess(withOnboardingCheck(PageComponent))
+ *
+ * The onboarding page itself should NOT use this HOC.
+ */
+export const withOnboardingCheck = <
+  P extends { params: Promise<{ cuid: string }> },
+>(
+  Component: ComponentType<P>
+) => {
+  const WrappedComponent = (props: P) => {
+    const { cuid } = use(props.params);
+    const { user } = useAuth();
+
+    if (user?.client?.requiresOnboarding) {
+      redirect(`/onboarding/${cuid}`);
+    }
+
+    return <Component {...props} />;
+  };
+
+  WrappedComponent.displayName = `withOnboardingCheck(${
+    Component.displayName || Component.name
+  })`;
+  return WrappedComponent;
+};
+
+// ============================================================================
+// Component: OnboardingGuard - Layout-level onboarding redirect
+// ============================================================================
+
+/**
+ * Render-prop style guard for use inside the protected-routes layout.
+ * Redirects to /onboarding/{cuid} when the current user has requiresOnboarding=true.
+ * Skips the check when already on the onboarding route to prevent redirect loops.
+ */
+export function OnboardingGuard({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user } = useAuth();
+
+  const onOnboardingRoute = pathname.startsWith("/onboarding/");
+  const needsOnboarding = !!user?.client?.requiresOnboarding;
+
+  useEffect(() => {
+    if (!onOnboardingRoute && needsOnboarding) {
+      router.replace(`/onboarding/${user!.client.cuid}`);
+    }
+  }, [needsOnboarding, onOnboardingRoute, router, user]);
+
+  if (needsOnboarding && !onOnboardingRoute) return null;
+
+  return <>{children}</>;
+}
 
 export interface ClientAccessOptions {
   /**
