@@ -27,16 +27,17 @@ jest.mock("@hooks/useUnifiedPermissions", () => ({
     canManage: jest.fn().mockReturnValue(true),
     canPerformAction: jest.fn().mockReturnValue(true),
     getUserContext: jest.fn().mockReturnValue({}),
+    canRemoveUser: jest.fn().mockReturnValue(true),
     canDeactivateTenant: jest.fn().mockReturnValue(true),
     canViewTenantFinancials: jest.fn().mockReturnValue(true),
     canViewTenantDocuments: jest.fn().mockReturnValue(true),
     canEditField: jest.fn().mockReturnValue(true),
     isFieldDisabled: jest.fn().mockReturnValue(false),
     getAccessibleNavigation: jest.fn().mockReturnValue([]),
-    getRoleTitle: jest.fn().mockReturnValue("Super Admin"),
+    getRoleTitle: jest.fn().mockReturnValue("Admin"),
     isAuthenticated: jest.fn().mockReturnValue(true),
     currentUser: null,
-    currentRole: 6,
+    currentRole: 5,
   })),
 }));
 
@@ -120,24 +121,27 @@ describe("TenantTableView", () => {
     canDeletePayment: jest.fn().mockReturnValue(true),
     canExportPayments: jest.fn().mockReturnValue(true),
     canRequestPayout: jest.fn().mockReturnValue(true),
+    canRemoveUser: jest.fn().mockReturnValue(true),
     canDeactivateTenant: jest.fn().mockReturnValue(true),
     canViewTenantFinancials: jest.fn().mockReturnValue(true),
     canViewTenantDocuments: jest.fn().mockReturnValue(true),
     canEditField: jest.fn().mockReturnValue(true),
     isFieldDisabled: jest.fn().mockReturnValue(false),
     getAccessibleNavigation: jest.fn().mockReturnValue([]),
-    getRoleTitle: jest.fn().mockReturnValue("Super Admin"),
+    getRoleTitle: jest.fn().mockReturnValue("Admin"),
     isAuthenticated: jest.fn().mockReturnValue(true),
     currentUser: null,
-    currentRole: 6,
+    currentRole: 5,
   } as any;
 
   const nonAdminPermissions = {
     ...mockPermissions,
     isSuperAdmin: false,
+    isAdmin: false,
     canDeactivateTenant: jest.fn().mockReturnValue(false),
+    canRemoveUser: jest.fn().mockReturnValue(false),
     can: jest.fn().mockReturnValue(true),
-    isOwner: jest.fn().mockReturnValue(true),
+    isOwner: jest.fn().mockReturnValue(false),
   } as any;
 
   const defaultProps = {
@@ -146,6 +150,7 @@ describe("TenantTableView", () => {
     handlePageChange: jest.fn(),
     handleSortByChange: jest.fn(),
     handleSortDirectionChange: jest.fn(),
+    handleSearch: jest.fn(),
     isLoading: false,
     onEdit: jest.fn(),
     onDeactivate: jest.fn(),
@@ -164,9 +169,11 @@ describe("TenantTableView", () => {
     mockPermissions.can.mockReturnValue(true);
     mockPermissions.isOwner.mockReturnValue(true);
     mockPermissions.canDeactivateTenant.mockReturnValue(true);
+    mockPermissions.canRemoveUser.mockReturnValue(true);
     nonAdminPermissions.can.mockReturnValue(true);
-    nonAdminPermissions.isOwner.mockReturnValue(true);
+    nonAdminPermissions.isOwner.mockReturnValue(false);
     nonAdminPermissions.canDeactivateTenant.mockReturnValue(false);
+    nonAdminPermissions.canRemoveUser.mockReturnValue(false);
   });
 
   describe("Rendering", () => {
@@ -271,11 +278,17 @@ describe("TenantTableView", () => {
   });
 
   describe("Edit Button Visibility", () => {
-    it("should show Edit button only for connected tenants", () => {
+    it("should show Edit button only for connected tenants when isAdmin is true", () => {
       render(<TenantTableView {...defaultProps} />);
 
       const editButtons = screen.getAllByText("Edit");
       expect(editButtons).toHaveLength(1); // Only for connected tenant
+    });
+
+    it("should not show Edit button when isAdmin is false", () => {
+      render(<TenantTableView {...defaultProps} permissions={nonAdminPermissions} />);
+
+      expect(screen.queryByText("Edit")).not.toBeInTheDocument();
     });
 
     it("should not show Edit button for disconnected tenants", () => {

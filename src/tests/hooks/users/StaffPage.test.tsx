@@ -102,10 +102,12 @@ describe("StaffPage", () => {
 
     mockUseUnifiedPermissions.mockReturnValue({
       isManagerOrAbove: true,
+      isAdmin: true,
       isOwner: jest.fn().mockReturnValue(false),
       can: jest.fn().mockReturnValue(true),
       canAll: jest.fn().mockReturnValue(true),
       canAny: jest.fn().mockReturnValue(true),
+      canRemoveUser: jest.fn().mockReturnValue(true),
     } as any);
   });
 

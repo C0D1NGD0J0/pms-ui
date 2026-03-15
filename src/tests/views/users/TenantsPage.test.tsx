@@ -2,7 +2,11 @@ import React from "react";
 import { render, screen } from "@tests/utils/test-utils";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import TenantsPage from "@app/(protectedRoutes)/users/[cuid]/tenants/page";
-import { useDeactivateTenant, useGetTenants } from "@app/(protectedRoutes)/users/[cuid]/tenants/hooks";
+import {
+  useDeactivateTenant,
+  useGetTenantStats,
+  useGetTenants,
+} from "@app/(protectedRoutes)/users/[cuid]/tenants/hooks";
 
 jest.mock("@app/(protectedRoutes)/users/[cuid]/tenants/hooks");
 jest.mock("@hooks/useUnifiedPermissions");
@@ -22,6 +26,9 @@ const mockUseGetTenants = useGetTenants as jest.MockedFunction<
 >;
 const mockUseDeactivateTenant = useDeactivateTenant as jest.MockedFunction<
   typeof useDeactivateTenant
+>;
+const mockUseGetTenantStats = useGetTenantStats as jest.MockedFunction<
+  typeof useGetTenantStats
 >;
 const mockUseUnifiedPermissions = useUnifiedPermissions as jest.MockedFunction<
   typeof useUnifiedPermissions
@@ -72,14 +79,28 @@ describe("TenantsPage", () => {
       isPending: false,
     } as any);
 
+    mockUseGetTenantStats.mockReturnValue({
+      stats: {
+        totalFilteredUsers: 2,
+        leaseStatusDistribution: [],
+        leaseDurationDistribution: [],
+      },
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: jest.fn(),
+    } as any);
+
     mockUseUnifiedPermissions.mockReturnValue({
       isManagerOrAbove: true,
       isStaffOrAbove: true,
+      isAdmin: true,
       can: jest.fn().mockReturnValue(true),
       canAll: jest.fn().mockReturnValue(true),
       canAny: jest.fn().mockReturnValue(true),
       isOwner: jest.fn().mockReturnValue(false),
       canDeactivateTenant: jest.fn().mockReturnValue(true),
+      canRemoveUser: jest.fn().mockReturnValue(true),
     } as any);
   });
 

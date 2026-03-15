@@ -57,16 +57,17 @@ jest.mock("@hooks/useUnifiedPermissions", () => ({
     canDeletePayment: jest.fn().mockReturnValue(true),
     canExportPayments: jest.fn().mockReturnValue(true),
     canRequestPayout: jest.fn().mockReturnValue(true),
+    canRemoveUser: jest.fn().mockReturnValue(true),
     canDeactivateTenant: jest.fn().mockReturnValue(true),
     canViewTenantFinancials: jest.fn().mockReturnValue(true),
     canViewTenantDocuments: jest.fn().mockReturnValue(true),
     canEditField: jest.fn().mockReturnValue(true),
     isFieldDisabled: jest.fn().mockReturnValue(false),
     getAccessibleNavigation: jest.fn().mockReturnValue([]),
-    getRoleTitle: jest.fn().mockReturnValue("Super Admin"),
+    getRoleTitle: jest.fn().mockReturnValue("Admin"),
     isAuthenticated: jest.fn().mockReturnValue(true),
     currentUser: null,
-    currentRole: 6,
+    currentRole: 5,
   })),
 }));
 
@@ -154,23 +155,26 @@ describe("EmployeeTableView", () => {
     canDeletePayment: jest.fn().mockReturnValue(true),
     canExportPayments: jest.fn().mockReturnValue(true),
     canRequestPayout: jest.fn().mockReturnValue(true),
+    canRemoveUser: jest.fn().mockReturnValue(true),
     canDeactivateTenant: jest.fn().mockReturnValue(true),
     canViewTenantFinancials: jest.fn().mockReturnValue(true),
     canViewTenantDocuments: jest.fn().mockReturnValue(true),
     canEditField: jest.fn().mockReturnValue(true),
     isFieldDisabled: jest.fn().mockReturnValue(false),
     getAccessibleNavigation: jest.fn().mockReturnValue([]),
-    getRoleTitle: jest.fn().mockReturnValue("Super Admin"),
+    getRoleTitle: jest.fn().mockReturnValue("Admin"),
     isAuthenticated: jest.fn().mockReturnValue(true),
     currentUser: null,
-    currentRole: 6,
+    currentRole: 5,
   } as any;
 
   const nonAdminPermissions = {
     ...mockPermissions,
     isSuperAdmin: false,
+    isAdmin: false,
     can: jest.fn().mockReturnValue(true),
-    isOwner: jest.fn().mockReturnValue(true),
+    isOwner: jest.fn().mockReturnValue(false),
+    canRemoveUser: jest.fn().mockReturnValue(false),
   } as any;
 
   const defaultProps = {
@@ -197,8 +201,10 @@ describe("EmployeeTableView", () => {
     jest.clearAllMocks();
     mockPermissions.can.mockReturnValue(true);
     mockPermissions.isOwner.mockReturnValue(true);
+    mockPermissions.canRemoveUser.mockReturnValue(true);
     nonAdminPermissions.can.mockReturnValue(true);
-    nonAdminPermissions.isOwner.mockReturnValue(true);
+    nonAdminPermissions.isOwner.mockReturnValue(false);
+    nonAdminPermissions.canRemoveUser.mockReturnValue(false);
   });
 
   describe("Rendering", () => {
@@ -225,7 +231,7 @@ describe("EmployeeTableView", () => {
   });
 
   describe("Remove Button", () => {
-    it("should show Remove button for connected employees when user is super admin", () => {
+    it("should show Remove button for connected employees when canRemoveUser returns true", () => {
       render(<EmployeeTableView {...defaultProps} />);
 
       const removeButtons = screen.getAllByText("Remove");
@@ -241,7 +247,7 @@ describe("EmployeeTableView", () => {
       expect(defaultProps.onDeactivate).toHaveBeenCalledWith(mockEmployees[0]);
     });
 
-    it("should not show Remove button for non-super-admin users", () => {
+    it("should not show Remove button when canRemoveUser returns false", () => {
       const props = {
         ...defaultProps,
         permissions: nonAdminPermissions,
@@ -269,7 +275,7 @@ describe("EmployeeTableView", () => {
   });
 
   describe("Reconnect Button", () => {
-    it("should show Reconnect button for disconnected employees when user is super admin", () => {
+    it("should show Reconnect button for disconnected employees when canRemoveUser returns true", () => {
       render(<EmployeeTableView {...defaultProps} />);
 
       const reconnectButtons = screen.getAllByText("Reconnect");
@@ -285,7 +291,7 @@ describe("EmployeeTableView", () => {
       expect(defaultProps.onReconnect).toHaveBeenCalledWith(mockEmployees[1]);
     });
 
-    it("should not show Reconnect button for non-super-admin users", () => {
+    it("should not show Reconnect button when canRemoveUser returns false", () => {
       const props = {
         ...defaultProps,
         permissions: nonAdminPermissions,
@@ -313,6 +319,19 @@ describe("EmployeeTableView", () => {
   });
 
   describe("Other Action Buttons", () => {
+    it("should show Edit button for connected employees when isAdmin is true", () => {
+      render(<EmployeeTableView {...defaultProps} />);
+
+      const editButtons = screen.getAllByText("Edit");
+      expect(editButtons).toHaveLength(1); // Only connected emp-1
+    });
+
+    it("should not show Edit button when isAdmin is false", () => {
+      render(<EmployeeTableView {...defaultProps} permissions={nonAdminPermissions} />);
+
+      expect(screen.queryByText("Edit")).not.toBeInTheDocument();
+    });
+
     it("should call onEdit when Edit button is clicked", () => {
       render(<EmployeeTableView {...defaultProps} />);
 
