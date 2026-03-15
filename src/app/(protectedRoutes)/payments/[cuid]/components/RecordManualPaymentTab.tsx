@@ -1,9 +1,11 @@
 "use client";
 
+import { useAuth } from "@store/auth.store";
 import { userService } from "@services/users";
 import { leaseService } from "@services/lease";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
+import { getCurrencyInfo } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import React, { ChangeEvent, useState, useMemo } from "react";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
@@ -51,6 +53,8 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
 }) => {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
+  const { client } = useAuth();
+  const currencySymbol = getCurrencyInfo((client as any)?.settings?.currency || "USD").symbol;
 
   const [selectedValue, setSelectedValue] = useState("");
   const [paymentType, setPaymentType] = useState<PaymentRecordType>(
@@ -430,8 +434,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
         {baseAmount && (
           <div className="form-fields">
             <div className="payment-total">
-              <strong>Total Amount:</strong> $
-              {(Number(baseAmount) + Number(processingFee || 0)).toFixed(2)}
+              <strong>Total Amount:</strong> {currencySymbol}{(Number(baseAmount) + Number(processingFee || 0)).toFixed(2)}
             </div>
           </div>
         )}

@@ -11,6 +11,7 @@ import { FormSection } from "@components/FormLayout/formSection";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useManageSeats } from "@subscription/hooks/useManageSeats";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { getCurrencyInfo, formatCurrency } from "@utils/currencyMapper";
 import { Checkbox, Button, Select, Modal } from "@components/FormElements";
 import { useCancelSubscription } from "@subscription/hooks/useCancelSubscription";
 import { useInitSubscriptionPayment } from "@subscription/hooks/useInitSubscriptionPayment";
@@ -321,8 +322,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
     teamMembersUsed: currentSeats,
     teamMembersLimit: currentPlan?.seatPricing.includedSeats || 0,
     nextPaymentAmount: subscription.amount
-      ? `$${(subscription.amount / 100).toFixed(2)}`
-      : "$0.00",
+      ? formatCurrency(subscription.amount, "USD")
+      : formatCurrency(0, "USD"),
     nextPaymentDate: subscription.nextBillingDate
       ? new Date(subscription.nextBillingDate).toLocaleDateString("en-US", {
           month: "short",
@@ -359,7 +360,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
 
   const renderAmount = (_: any, record: BillingHistory) => (
     <strong>
-      {record.currency} ${record.amountPaid.toFixed(2)}
+      {getCurrencyInfo(record.currency || "USD").symbol}{record.amountPaid.toFixed(2)}
     </strong>
   );
 
@@ -651,8 +652,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                           <Icon name="bx-plus-circle" />
                           <span>
                             {seatDetails.additionalSeats} additional purchased
-                            ($
-                            {seatDetails.currentMonthlyCost.toFixed(2)}/mo)
+                            ({getCurrencyInfo("USD").symbol}{seatDetails.currentMonthlyCost.toFixed(2)}/mo)
                           </span>
                         </div>
                       )}
@@ -736,7 +736,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                           Price per seat
                         </span>
                         <span className="billing-info__value">
-                          ${seatDetails.pricePerSeat.toFixed(2)}/month
+                          {getCurrencyInfo("USD").symbol}{seatDetails.pricePerSeat.toFixed(2)}/month
                         </span>
                       </div>
 
@@ -1053,23 +1053,21 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             <h5 className="pricing-breakdown__title">Pricing Breakdown</h5>
             <div className="pricing-breakdown__row">
               <span>Current monthly total</span>
-              <span>${calculateNewCost().currentMonthly.toFixed(2)}</span>
+              <span>{getCurrencyInfo("USD").symbol}{calculateNewCost().currentMonthly.toFixed(2)}</span>
             </div>
             <div className="pricing-breakdown__row">
               <span>
                 {seatAction === "purchase" ? "+" : "-"} {seatsToAdd} seat
-                {seatsToAdd !== 1 ? "s" : ""} × $
-                {seatDetails?.pricePerSeat.toFixed(2)}
+                {seatsToAdd !== 1 ? "s" : ""} × {getCurrencyInfo("USD").symbol}{seatDetails?.pricePerSeat.toFixed(2)}
               </span>
               <span>
-                {seatAction === "purchase" ? "+" : "-"}$
-                {calculateNewCost().costChange.toFixed(2)}/mo
+                {seatAction === "purchase" ? "+" : "-"}{getCurrencyInfo("USD").symbol}{calculateNewCost().costChange.toFixed(2)}/mo
               </span>
             </div>
             <hr className="pricing-breakdown__divider" />
             <div className="pricing-breakdown__row pricing-breakdown__row--total">
               <span>New monthly total</span>
-              <span>${calculateNewCost().newMonthly.toFixed(2)}</span>
+              <span>{getCurrencyInfo("USD").symbol}{calculateNewCost().newMonthly.toFixed(2)}</span>
             </div>
           </div>
 

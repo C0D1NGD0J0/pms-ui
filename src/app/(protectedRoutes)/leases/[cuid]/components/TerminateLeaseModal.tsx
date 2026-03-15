@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { formatCurrency } from "@utils/currencyMapper";
 import {
   FormField,
   FormInput,
@@ -21,6 +22,7 @@ interface TerminateLeaseModalProps {
   leaseStartDate: string;
   leaseEndDate: string;
   securityDeposit: number;
+  currency?: string;
   isLoading?: boolean;
 }
 
@@ -31,6 +33,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
   leaseStartDate,
   leaseEndDate,
   securityDeposit,
+  currency = "USD",
   isLoading = false,
 }) => {
   const [terminationDate, setTerminationDate] = useState("");
@@ -206,7 +209,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
                 hasError={!!errors.refundAmount && touched.refundAmount}
               />
               <small className="field-hint">
-                Maximum refund: ${(securityDeposit / 100).toFixed(2)}
+                Maximum refund: {formatCurrency(securityDeposit, currency)}
               </small>
             </FormField>
           </div>

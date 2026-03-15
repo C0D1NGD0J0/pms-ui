@@ -11,9 +11,10 @@ import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { useGetLeaseStats, useGetAllLeases } from "../../hooks";
 
 export function useLeasesListLogic() {
-  const { user } = useAuth();
+  const { user, client } = useAuth();
   const permissions = useUnifiedPermissions();
   const cuid = user?.client?.cuid || "";
+  const currency = (client as any)?.settings?.currency || "USD";
 
   const {
     leases,
@@ -84,7 +85,7 @@ export function useLeasesListLogic() {
       {
         id: "total-monthly-rent",
         title: "Total Monthly Rent",
-        value: `$${statsData.data?.totalMonthlyRent?.toLocaleString() || 0}`,
+        value: formatCurrency(statsData.data?.totalMonthlyRent || 0, currency),
         icon: <i className="bx bx-dollar-circle"></i>,
         color: "revenue" as const,
       },
