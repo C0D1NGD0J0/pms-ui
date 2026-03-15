@@ -242,13 +242,13 @@ export const useGetManagedProperties = (cuid: string, uid: string) => {
     queryFn: () =>
       propertyService.getClientProperties(cuid, {
         filter: { managedBy: uid },
-        pagination: { limit: 100 },
+        pagination: { page: 1, limit: 100 },
       }),
     enabled: !!cuid && !!uid,
   });
 
   return {
-    properties: (data?.data as any[]) ?? [],
+    properties: (data?.items as any[]) ?? [],
     totalCount: data?.pagination?.total ?? 0,
     isLoading,
     isError,

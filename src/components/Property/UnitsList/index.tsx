@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Loading } from "@components/Loading";
+import { MOCK_DATA } from "@test-data/mockData";
 import { UnitStatus, IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@interfaces/property.interface";
-import { MOCK_DATA } from "@test-data/mockData";
 
 export interface UnitsListProps {
   units: IUnit[];

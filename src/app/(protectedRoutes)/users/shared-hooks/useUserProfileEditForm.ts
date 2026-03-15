@@ -38,10 +38,21 @@ export function useUserProfileEditForm({
 
   useEffect(() => {
     if (userData?.profile) {
+      // Fallback: split fullName for users whose personalInfo was never populated
+      const fullNameParts = (userData.profile.fullName || "").trim().split(/\s+/);
+      const firstNameFallback =
+        !userData.profile.firstName && fullNameParts.length >= 1
+          ? fullNameParts[0]
+          : "";
+      const lastNameFallback =
+        !userData.profile.lastName && fullNameParts.length >= 2
+          ? fullNameParts.slice(1).join(" ")
+          : "";
+
       const formValues: ProfileFormValues = {
         personalInfo: {
-          firstName: userData.profile.firstName || "",
-          lastName: userData.profile.lastName || "",
+          firstName: userData.profile.firstName || firstNameFallback,
+          lastName: userData.profile.lastName || lastNameFallback,
           displayName:
             userData.profile.displayName || userData.profile.fullName || "",
           email: userData.profile.email || "",
@@ -127,6 +138,15 @@ export function useUserProfileEditForm({
             userType === "vendor"
               ? (userData.vendorInfo?.isLinkedAccount ?? false)
               : false,
+        },
+        policies: {
+          tos: {
+            accepted: (userData.profile as any).policies?.tos?.accepted ?? false,
+          },
+          marketing: {
+            accepted:
+              (userData.profile as any).policies?.marketing?.accepted ?? false,
+          },
         },
       };
 

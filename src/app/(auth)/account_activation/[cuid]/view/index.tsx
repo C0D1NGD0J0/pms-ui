@@ -1,11 +1,11 @@
+import React from "react";
 import Link from "next/link";
 import { Popover } from "antd";
-import React from "react";
 import { Loading } from "@components/Loading";
-import { ConsentForm } from "@components/ConsentForm";
 import { UseFormReturnType } from "@mantine/form";
-import { IAccountActivationForm } from "@interfaces/auth.interface";
+import { ConsentForm } from "@components/ConsentForm";
 import { AuthIconInput, Button } from "@components/FormElements/";
+import { IAccountActivationForm } from "@interfaces/auth.interface";
 import {
   ModernAuthLayout,
   AuthBrandPanel,
