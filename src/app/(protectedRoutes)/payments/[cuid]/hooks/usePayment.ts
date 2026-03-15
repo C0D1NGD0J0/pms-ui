@@ -1,10 +1,9 @@
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
+import { ENABLE_MOCK, MOCK_DATA } from "@test-data/mockData";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
-
-import { ENABLE_MOCK, MOCK_DATA } from "@test-data/mockData";
 
 export const usePayment = (cuid: string, pytuid: string) => {
   const queryClient = useQueryClient();

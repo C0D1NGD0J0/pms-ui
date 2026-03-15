@@ -115,6 +115,15 @@ class AuthService {
       throw error;
     }
   };
+
+  completeOnboarding = async (cuid: string, data: Record<string, any>) => {
+    try {
+      const res = await axios.post(`${this.baseUrl}/${cuid}/complete_onboarding`, data);
+      return res;
+    } catch (error) {
+      throw error;
+    }
+  };
 }
 
 export const authService = new AuthService();

@@ -1,13 +1,26 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useGetEmployees } from "@users/staff/hooks";
+import { DeactivateUserModal } from "@components/UserManagement";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { EmployeeTableView } from "@users/staff/components/EmployeeTableView";
+import {
+  useReconnectEmployee,
+  useRemoveEmployee,
+} from "@users/staff/hooks/employeeHooks";
 
 export function AdminUsersTab({ cuid }: { cuid: string }) {
+  const router = useRouter();
   const permissions = useUnifiedPermissions();
+
+  const [showDeactivateModal, setShowDeactivateModal] = useState(false);
+  const [selectedAdmin, setSelectedAdmin] = useState<{
+    uid: string;
+    name: string;
+  } | null>(null);
 
   const {
     employees: adminUsers,
@@ -18,28 +31,57 @@ export function AdminUsersTab({ cuid }: { cuid: string }) {
     handlePageChange,
     handleSortByChange,
     isLoading,
-  } = useGetEmployees(cuid || "", {
-    role: "admin",
-  });
+  } = useGetEmployees(cuid, { role: "admin" });
 
-  const handleEditAdmin = (admin: FilteredUserTableData) => {
-    console.log("Edit admin user:", admin);
-    // TODO: Implement edit admin user modal/form
-  };
+  const removeAdminMutation = useRemoveEmployee(cuid, selectedAdmin?.uid ?? "");
+  const reconnectAdminMutation = useReconnectEmployee(
+    cuid,
+    selectedAdmin?.uid ?? ""
+  );
 
   const handleViewAdminDetails = (admin: FilteredUserTableData) => {
-    console.log("View admin details:", admin);
-    // TODO: Navigate to admin user details page or show modal
+    router.push(`/users/${cuid}/staff/${admin.uid}`);
+  };
+
+  const handleEditAdmin = (admin: FilteredUserTableData) => {
+    router.push(`/users/${cuid}/user-edit/${admin.uid}?type=employee`);
   };
 
   const handleDeactivateAdmin = (admin: FilteredUserTableData) => {
-    console.log("Deactivate admin user:", admin);
-    // TODO: Implement admin user deactivation with modal
+    setSelectedAdmin({
+      uid: admin.uid,
+      name: admin.fullName || admin.displayName || admin.email,
+    });
+    setShowDeactivateModal(true);
   };
 
-  const handleReconnectAdmin = (admin: FilteredUserTableData) => {
-    console.log("Reconnect admin user:", admin);
-    // TODO: Implement admin user reconnection
+  const handleConfirmDeactivate = async () => {
+    if (!selectedAdmin) return;
+    try {
+      await removeAdminMutation.mutateAsync();
+      setShowDeactivateModal(false);
+      setSelectedAdmin(null);
+    } catch {
+      setShowDeactivateModal(false);
+    }
+  };
+
+  const handleCancelDeactivate = () => {
+    setShowDeactivateModal(false);
+    setSelectedAdmin(null);
+  };
+
+  const handleReconnectAdmin = async (admin: FilteredUserTableData) => {
+    setSelectedAdmin({
+      uid: admin.uid,
+      name: admin.fullName || admin.displayName || admin.email,
+    });
+    try {
+      await reconnectAdminMutation.mutateAsync();
+      setSelectedAdmin(null);
+    } catch {
+      setSelectedAdmin(null);
+    }
   };
 
   return (
@@ -60,6 +102,15 @@ export function AdminUsersTab({ cuid }: { cuid: string }) {
         pagination={pagination}
         totalCount={totalCount}
         permissions={permissions}
+      />
+
+      <DeactivateUserModal
+        isOpen={showDeactivateModal}
+        userName={selectedAdmin?.name ?? ""}
+        userType="employee"
+        onClose={handleCancelDeactivate}
+        onConfirm={handleConfirmDeactivate}
+        isSubmitting={removeAdminMutation.isPending}
       />
     </div>
   );

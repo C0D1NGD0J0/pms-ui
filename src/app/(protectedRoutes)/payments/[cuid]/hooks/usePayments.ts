@@ -3,14 +3,13 @@ import { useQueries } from "@tanstack/react-query";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useTableFilter } from "@hooks/useTableFilter";
+import { ENABLE_MOCK, MOCK_DATA } from "@test-data/mockData";
 import {
   PaymentRecordStatus,
   PaymentListResponse,
   PaymentListItem,
   PaymentStats,
 } from "@interfaces/payment.interface";
-
-import { ENABLE_MOCK, MOCK_DATA } from "@test-data/mockData";
 
 export const usePayments = (cuid: string, options?: { limit?: number }) => {
   const [limit] = useState(options?.limit ?? 10);
