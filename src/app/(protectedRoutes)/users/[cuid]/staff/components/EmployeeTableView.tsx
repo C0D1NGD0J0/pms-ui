@@ -44,20 +44,6 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
 }) => {
   const [searchValue, setSearchValue] = useState("");
 
-  const canEditResource = (record: {
-    id: string;
-    key: "sub" | "id" | "uid";
-  }) => {
-    const canEdit = permissions.can("user.update", {
-      resourceOwner: record.id,
-    });
-    const isResourceOwner = permissions.isOwner(record.key, record.id);
-    return {
-      hasPermission: canEdit,
-      isResourceOwner,
-    };
-  };
-
   const formatDepartment = (department?: string) => {
     if (!department) return "N/A";
     return department.charAt(0).toUpperCase() + department.slice(1);
@@ -134,50 +120,41 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
     {
       title: "Actions",
       dataIndex: "actions",
-      render: (_, record) => {
-        const { isResourceOwner, hasPermission } = canEditResource({
-          id: record.uid,
-          key: "uid",
-        });
-        return (
-          <div className="table-actions">
+      render: (_, record) => (
+        <div className="table-actions">
+          <Button
+            label="View"
+            className="btn-sm btn-primary"
+            onClick={() => onViewDetails(record)}
+            title="View employee details"
+          />
+          {permissions.isAdmin && record.isConnected && (
             <Button
-              label="View"
-              className="btn-sm btn-primary"
-              onClick={() => onViewDetails(record)}
-              title="View employee details"
+              label="Edit"
+              className="btn-sm btn-outline"
+              onClick={() => onEdit(record)}
+              title="Edit employee information"
             />
-
-            {(isResourceOwner || hasPermission) && record.isConnected && (
+          )}
+          {permissions.canRemoveUser() && (
+            record.isConnected ? (
               <Button
-                label="Edit"
-                className="btn-sm btn-outline"
-                onClick={() => onEdit(record)}
-                title="Edit employee information"
+                label="Remove"
+                className="btn-sm btn-danger"
+                onClick={() => onDeactivate(record)}
+                title="Remove employee (disconnect)"
               />
-            )}
-            {permissions.isSuperAdmin && (
-              <>
-                {record.isConnected ? (
-                  <Button
-                    label="Remove"
-                    className="btn-sm btn-danger"
-                    onClick={() => onDeactivate(record)}
-                    title="Remove employee (disconnect)"
-                  />
-                ) : (
-                  <Button
-                    label="Reconnect"
-                    className="btn-sm btn-success"
-                    onClick={() => onReconnect(record)}
-                    title="Reconnect employee"
-                  />
-                )}
-              </>
-            )}
-          </div>
-        );
-      },
+            ) : (
+              <Button
+                label="Reconnect"
+                className="btn-sm btn-success"
+                onClick={() => onReconnect(record)}
+                title="Reconnect employee"
+              />
+            )
+          )}
+        </div>
+      ),
     },
   ];
 

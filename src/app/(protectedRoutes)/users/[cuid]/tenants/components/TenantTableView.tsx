@@ -48,20 +48,6 @@ export const TenantTableView: React.FC<TenantTableViewProps> = ({
 }) => {
   const [searchValue, setSearchValue] = useState("");
 
-  const canEditResource = (record: {
-    id: string;
-    key: "sub" | "id" | "uid";
-  }) => {
-    const canEdit = permissions.can("user.update", {
-      resourceOwner: record.id,
-    });
-    const isResourceOwner = permissions.isOwner(record.key, record.id);
-    return {
-      hasPermission: canEdit,
-      isResourceOwner,
-    };
-  };
-
   const tenantColumns: TableColumn<FilteredUserTableData>[] = [
     {
       title: "Tenant",
@@ -114,39 +100,32 @@ export const TenantTableView: React.FC<TenantTableViewProps> = ({
     {
       title: "Actions",
       dataIndex: "actions",
-      render: (_, record) => {
-        const { isResourceOwner, hasPermission } = canEditResource({
-          id: record.uid,
-          key: "uid",
-        });
-        return (
-          <div className="table-actions">
+      render: (_, record) => (
+        <div className="table-actions">
+          <Button
+            label="View"
+            className="btn-sm btn-primary"
+            onClick={() => onViewDetails(record)}
+            title="View tenant details"
+          />
+          {permissions.isAdmin && record.isConnected && (
             <Button
-              label="View"
-              className="btn-sm btn-primary"
-              onClick={() => onViewDetails(record)}
-              title="View tenant details"
+              label="Edit"
+              className="btn-sm btn-outline"
+              onClick={() => onEdit(record)}
+              title="Edit tenant information"
             />
-
-            {(isResourceOwner || hasPermission) && record.isConnected && (
-              <Button
-                label="Edit"
-                className="btn-sm btn-outline"
-                onClick={() => onEdit(record)}
-                title="Edit tenant information"
-              />
-            )}
-            {permissions.canDeactivateTenant() && record.isConnected && (
-              <Button
-                label="Remove"
-                className="btn-sm btn-danger"
-                onClick={() => onDeactivate(record)}
-                title="Remove tenant (disconnect)"
-              />
-            )}
-          </div>
-        );
-      },
+          )}
+          {permissions.canDeactivateTenant() && record.isConnected && (
+            <Button
+              label="Remove"
+              className="btn-sm btn-danger"
+              onClick={() => onDeactivate(record)}
+              title="Remove tenant (disconnect)"
+            />
+          )}
+        </div>
+      ),
     },
   ];
 
