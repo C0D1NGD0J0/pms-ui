@@ -1,13 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { userService } from "@services/users";
 import { useAuth } from "@src/store";
+import { userService } from "@services/users";
+import { useQuery } from "@tanstack/react-query";
+import { PROFILE_COMPLETION_KEYS } from "@utils/constants";
 import {
   IProfileCompletion,
   ICompletionSection,
 } from "@interfaces/user.interface";
-import { PROFILE_COMPLETION_KEYS } from "@utils/constants";
 
 export type { IProfileCompletion, ICompletionSection };
 

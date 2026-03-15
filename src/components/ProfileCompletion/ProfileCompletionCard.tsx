@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useAuth } from "@src/store";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
+
 import { ProfileCompletionBar } from "./ProfileCompletionBar";
 
 /**

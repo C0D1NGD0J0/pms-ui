@@ -29,7 +29,7 @@ const SectionRow: React.FC<{ section: ICompletionSection }> = ({ section }) => (
 export const ProfileCompletionBar: React.FC<ProfileCompletionBarProps> = ({
   compact = false,
 }) => {
-  const { client, user } = useAuth();
+  const { user } = useAuth();
   const { data, isLoading } = useProfileCompletion();
   const [expanded, setExpanded] = React.useState(false);
 

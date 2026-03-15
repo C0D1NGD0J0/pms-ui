@@ -4,6 +4,7 @@ import Image from "next/image";
 import { usePublish } from "@hooks/event";
 import { EventTypes } from "@services/events";
 import { useAuthActions, useAuth } from "@store/auth.store";
+import { useProfileCompletion } from "@hooks/useProfileCompletion";
 import React, { useCallback, useEffect, useState, useRef } from "react";
 import {
   useSSENotificationActions,
@@ -11,7 +12,6 @@ import {
 } from "@src/store/sseNotification.store";
 
 import NotificationDropdown from "./NotificationDropdown";
-import { useProfileCompletion } from "@hooks/useProfileCompletion";
 
 interface MenuItem {
   icon: string;
@@ -227,7 +227,7 @@ export const Navbar: React.FC = () => {
           >
             <span className="item-icon">
               <div
-                className={`avatar-ring${completionData?.percent >= 100 ? " avatar-ring--complete" : ""}`}
+                className={`avatar-ring${(completionData?.percent ?? 0) >= 100 ? " avatar-ring--complete" : ""}`}
                 style={
                   {
                     "--ring-pct": `${completionData?.percent ?? 0}%`,
