@@ -27,10 +27,11 @@ interface VendorQueryParams {
 export const useGetVendor = (
   cuid: string,
   vuid: string,
-  isTeamMember: boolean = false
+  isTeamMember: boolean = false,
+  enabled: boolean = true
 ) => {
   const query = useQuery<VendorDetailResponse>({
-    enabled: !!cuid && !!vuid,
+    enabled: !!cuid && !!vuid && enabled,
     queryKey: VENDOR_QUERY_KEYS.getVendorByUid(cuid, vuid),
     queryFn: async () => {
       let response;

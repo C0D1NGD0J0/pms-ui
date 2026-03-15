@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { MOCK_DATA } from "@test-data/mockData";
 import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
@@ -22,7 +23,6 @@ import {
   Panel,
 } from "@components/Panel";
 
-import { MOCK_DATA } from "@test-data/mockData";
 import { VendorTableView } from "./components/VendorTableView";
 import { useReconnectVendor, useGetVendorStats, useRemoveVendor, useGetVendors } from "./hooks";
 

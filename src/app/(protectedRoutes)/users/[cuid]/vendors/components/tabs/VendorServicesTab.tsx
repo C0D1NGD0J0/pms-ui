@@ -1,7 +1,7 @@
 import React from "react";
+import { MOCK_DATA } from "@test-data/mockData";
 import { TableColumn, Table } from "@components/Table";
 import { VendorDetailResponse } from "@interfaces/user.interface";
-import { MOCK_DATA } from "@test-data/mockData";
 
 interface ServiceData {
   id: string;
