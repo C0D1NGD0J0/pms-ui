@@ -20,6 +20,7 @@ import {
   PaymentHistoryTab,
   LeaseDetailsTab,
   MaintenanceTab,
+  OverviewTab,
 } from "../components/tabs";
 
 interface TenantDetailPageProps {
@@ -31,6 +32,8 @@ interface TenantDetailPageProps {
 
 const getIncludeParamsForTab = (tabId: string): string[] => {
   switch (tabId) {
+    case "overview":
+      return [];
     case "lease":
       return ["lease"];
     case "payments":
@@ -49,7 +52,7 @@ const getIncludeParamsForTab = (tabId: string): string[] => {
 const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
   const router = useRouter();
   const { cuid, uid } = React.use(params);
-  const [activeTab, setActiveTab] = useState("lease");
+  const [activeTab, setActiveTab] = useState("overview");
   const [showDeactivateModal, setShowDeactivateModal] = useState(false);
   const permission = useUnifiedPermissions();
   const { isAdmin } = permission;
@@ -117,12 +120,18 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
   const hasActiveLease = activeLeases.length > 0;
   const activeLease = activeLeases[0];
 
-  const tabItems: TabItem[] = useMemo(
-    () =>
-      tenant
-        ? [
-            {
-              id: "lease",
+  const tabItems: TabItem[] = useMemo(() => {
+    if (!tenant) return [];
+
+    return [
+      {
+        id: "overview",
+        label: "Overview",
+        icon: <i className="bx bx-user"></i>,
+        content: <OverviewTab tenant={tenant} />,
+      },
+      {
+        id: "lease",
               label: "Lease Details",
               icon: <i className="bx bx-file-blank"></i>,
               content: <LeaseDetailsTab tenant={tenant} />,
@@ -210,10 +219,8 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
               ),
               isHidden: !permission.canViewTenantDocuments(),
             },
-          ]
-        : [],
-    [tenant, permission]
-  );
+    ];
+  }, [tenant, permission]);
 
   const breadcrumbItems = [
     { title: "Dashboard", href: "/dashboard" },
