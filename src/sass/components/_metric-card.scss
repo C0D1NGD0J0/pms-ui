@@ -147,32 +147,28 @@
   @include grid(repeat(4, 1fr), auto, $space-md);
   margin-bottom: $space-lg;
 
-  @include breakpoint(76.8rem, max) {
-    @include grid(repeat(2, 1fr), auto, $space-md);
-  }
-
-  @include breakpoint(57.6rem, max) {
-    @include grid(1fr, auto, $space-md);
-  }
-
   &__2-col {
     @include grid(repeat(2, 1fr), auto, $space-md);
-
-    @include breakpoint(57.6rem, max) {
-      @include grid(1fr, auto, $space-md);
-    }
   }
 
   &__3-col {
     @include grid(repeat(3, 1fr), auto, $space-md);
+  }
+}
 
-    @include breakpoint(76.8rem, max) {
-      @include grid(repeat(2, 1fr), auto, $space-md);
-    }
+// Container queries — respond to panel/section width, not viewport
+@container (max-width: 76.8rem) {
+  .metric-cards-grid,
+  .metric-cards-grid__3-col {
+    @include grid(repeat(2, 1fr), auto, $space-md);
+  }
+}
 
-    @include breakpoint(57.6rem, max) {
-      @include grid(1fr, auto, $space-md);
-    }
+@container (max-width: 48rem) {
+  .metric-cards-grid,
+  .metric-cards-grid__2-col,
+  .metric-cards-grid__3-col {
+    @include grid(1fr, auto, $space-md);
   }
 }
 

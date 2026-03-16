@@ -1029,8 +1029,8 @@
   }
 }
 
-// Responsive Design
-@media (max-width: 768px) {
+// Responsive Design — container queries respond to panel/section width, not viewport
+@container (max-width: 76.8rem) {
   .employee-profile {
     flex-direction: column;
     text-align: center;
@@ -1537,8 +1537,8 @@
   }
 }
 
-// Responsive design for charts
-@media (max-width: 768px) {
+// Responsive design for charts — container query responds to panel/section width, not viewport
+@container (max-width: 76.8rem) {
   .analytics-cards {
     grid-template-columns: 1fr;
   }
