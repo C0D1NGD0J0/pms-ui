@@ -140,9 +140,10 @@ random.txt
 docs/
 src/**/*.md
 src/**/*.csv
-test-data/
+src/test-data/**
 
 #Playwright
 /e2e/.auth/
 /e2e/report/
 /e2e/results/
+src/test-data/index.tsx
