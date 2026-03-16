@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { formatCurrency } from "@utils/currencyMapper";
+import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
 import {
   FormField,
   FormInput,
@@ -68,7 +68,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       newErrors.refundAmount = "Refund amount cannot be negative";
     }
 
-    if (refundAmount && parseFloat(refundAmount) > securityDeposit) {
+    if (refundAmount && parseFloat(refundAmount) > securityDeposit / 100) {
       newErrors.refundAmount = "Refund amount cannot exceed security deposit";
     }
 
@@ -81,7 +81,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       onConfirm({
         terminationDate,
         reason,
-        refundAmount: refundAmount ? parseFloat(refundAmount) : undefined,
+        refundAmount: refundAmount ? dollarsToCents(refundAmount) : undefined,
         notes: notes || undefined,
       });
     }
@@ -202,7 +202,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
                   setTouched({ ...touched, refundAmount: true });
                 }}
                 min="0"
-                max={securityDeposit.toString()}
+                max={(securityDeposit / 100).toString()}
                 step="0.01"
                 placeholder="0.00"
                 disabled={isLoading}
