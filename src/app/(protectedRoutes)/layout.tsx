@@ -1,8 +1,8 @@
 "use client";
 import React from "react";
+import { OnboardingGuard } from "@hooks/permissionHOCs";
 import { GlobalBanners } from "@components/GlobalBanners";
 import { EntitlementsProvider } from "@hooks/contexts/index";
-import { OnboardingGuard } from "@hooks/permissionHOCs";
 import { MainContent, Sidebar, Navbar, Footer } from "@components/Layouts";
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {

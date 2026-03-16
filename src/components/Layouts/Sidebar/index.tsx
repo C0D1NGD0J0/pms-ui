@@ -156,7 +156,7 @@ export const Sidebar = () => {
                 isUsersDropdownOpen ? "open-dd" : ""
               }`}
             >
-              <div style={{ display: "flex", alignItems: "center" }}>
+              <div className="sidebar__dropdown-header">
                 <span>
                   <i className={`${dropdownSection.icon} icon`}></i>
                 </span>
