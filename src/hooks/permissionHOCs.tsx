@@ -4,10 +4,10 @@
  * 2. withClientAccess - Client isolation for multi-tenant security
  */
 
-import { redirect, usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { UserRole } from "@utils/permissions";
-import React, { ComponentType, use, useEffect } from "react";
+import React, { ComponentType, useEffect, use } from "react";
+import { usePathname, useRouter, redirect } from "next/navigation";
 
 import { useNotification } from "./useNotification";
 import { useUnifiedPermissions } from "./useUnifiedPermissions";
