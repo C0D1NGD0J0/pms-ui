@@ -82,7 +82,7 @@
   @include box-shadow(0 0.5rem 3rem themeColor('black', 0.08));
   overflow: hidden;
 
-  @media (max-width: 992px) {
+  @include breakpoint(99.2rem, max) {
     grid-template-columns: 1fr;
     min-height: auto;
   }
@@ -96,7 +96,7 @@
   align-items: center;
   justify-content: center;
 
-  @media (max-width: 992px) {
+  @include breakpoint(99.2rem, max) {
     padding: 3rem 2rem;
   }
 }
@@ -173,7 +173,7 @@
   align-items: center;
   justify-content: center;
 
-  @media (max-width: 992px) {
+  @include breakpoint(99.2rem, max) {
     padding: 3rem 2rem;
   }
 }
@@ -336,7 +336,7 @@
 }
 
 // Mobile Responsive
-@media (max-width: 768px) {
+@include breakpoint(76.8rem, max) {
   .onboarding-overlay {
     padding: 1.5rem 1rem;
   }
