@@ -696,6 +696,11 @@
     }
   }
 
+  &__dropdown-header {
+    display: flex;
+    align-items: center;
+  }
+
   &.close .sidebar__dropdown {
     .dropdown-icon {
       top: 0.3rem;

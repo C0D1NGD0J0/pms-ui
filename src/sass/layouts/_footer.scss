@@ -11,6 +11,14 @@
   box-shadow: $box-shadow-alt-reverse;
   background-color: themeColor('blue-ink', 1);
 
+  @include breakpoint(76.8rem, max) {
+    padding: 2rem 2rem;
+  }
+
+  @include breakpoint(48rem, max) {
+    padding: 1.5rem 1rem;
+  }
+
   p {
     width: 100%;
     text-align: center;
