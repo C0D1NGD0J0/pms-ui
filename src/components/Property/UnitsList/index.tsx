@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Loading } from "@components/Loading";
-import { MOCK_DATA } from "@test-data/mockData";
 import { UnitStatus, IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@interfaces/property.interface";
 
@@ -30,13 +29,7 @@ const formatRent = (fees: IUnit["fees"]) => {
   return `${formatter.format(fees.rentAmount / 100)}/month`;
 };
 
-const getTenantText = (status: UnitStatus, unitNumber: string) => {
-  const staticTenants = MOCK_DATA.units.staticTenants;
-
-  if (status === "occupied" && staticTenants[unitNumber]) {
-    return staticTenants[unitNumber];
-  }
-
+const getTenantText = (status: UnitStatus) => {
   switch (status) {
     case "available":
       return "Available for rent";
@@ -63,10 +56,7 @@ export function UnitsList({
 
   const filteredUnits = units.filter((unit) => {
     const unitNumber = unit.unitNumber.toLowerCase();
-    const tenantText = getTenantText(
-      unit.status,
-      unit.unitNumber
-    ).toLowerCase();
+    const tenantText = getTenantText(unit.status).toLowerCase();
     const searchLower = searchTerm.toLowerCase();
 
     return unitNumber.includes(searchLower) || tenantText.includes(searchLower);
@@ -128,7 +118,7 @@ export function UnitsList({
               {formatUnitDetails(unit.specifications)}
             </div>
             <div className="unit-details">
-              {getTenantText(unit.status, unit.unitNumber)}
+              {getTenantText(unit.status)}
             </div>
             <div className="unit-rent">{formatRent(unit.fees)}</div>
           </div>

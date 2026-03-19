@@ -3,7 +3,6 @@ import { useQueries } from "@tanstack/react-query";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useTableFilter } from "@hooks/useTableFilter";
-import { ENABLE_MOCK, MOCK_DATA } from "@test-data/mockData";
 import {
   PaymentRecordStatus,
   PaymentListResponse,
@@ -28,10 +27,8 @@ export const usePayments = (cuid: string, options?: { limit?: number }) => {
     queries: [
       {
         queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, filters),
-        queryFn: ENABLE_MOCK
-          ? async () => MOCK_DATA.payments.listResponse
-          : async () => await paymentService.listPayments(cuid, filters),
-        enabled: ENABLE_MOCK || !!cuid,
+        queryFn: async () => await paymentService.listPayments(cuid, filters),
+        enabled: !!cuid,
         throwOnError: false,
         meta: {
           onError: (err: unknown) =>
@@ -40,10 +37,8 @@ export const usePayments = (cuid: string, options?: { limit?: number }) => {
       },
       {
         queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
-        queryFn: ENABLE_MOCK
-          ? async () => ({ data: MOCK_DATA.payments.stats })
-          : async () => await paymentService.getPaymentStats(cuid),
-        enabled: ENABLE_MOCK || !!cuid,
+        queryFn: async () => await paymentService.getPaymentStats(cuid),
+        enabled: !!cuid,
         throwOnError: false,
         meta: {
           onError: (err: unknown) =>

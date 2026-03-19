@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { MOCK_DATA } from "@test-data/mockData";
 import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
@@ -63,7 +62,6 @@ function VendorsPage({ params }: VendorsPageProps) {
   } = useGetVendors(cuid);
 
   const { stats } = useGetVendorStats(cuid);
-  console.log("Vendor stats:", stats);
 
   const businessTypeData = useMemo(() => {
     return stats?.businessTypeDistribution || [];
@@ -208,7 +206,7 @@ function VendorsPage({ params }: VendorsPageProps) {
             label="Total Vendors"
             value={stats?.totalVendors || totalCount}
             icon={<i className="bx bx-building"></i>}
-            trend={MOCK_DATA.vendors.trendCards.totalVendors}
+            trend={{ value: "4", direction: "up", period: "this quarter" }}
           />
           <Card
             label="Business Types"
@@ -235,7 +233,7 @@ function VendorsPage({ params }: VendorsPageProps) {
             value={stats?.totalVendors || 0}
             icon={<i className="bx bx-check-circle"></i>}
             color="success"
-            trend={MOCK_DATA.vendors.trendCards.activeVendors}
+            trend={{ value: "100%", direction: "up", period: "connected" }}
           />
         </CardGrid>
 
