@@ -140,7 +140,6 @@ random.txt
 docs/
 src/**/*.md
 src/**/*.csv
-src/test-data/**
 
 #Playwright
 /e2e/.auth/
