@@ -61,10 +61,15 @@ describe("useAccountActivationLogic Hook", () => {
       wrapper: TestWrapper,
     });
 
+    const today = new Date().toISOString().split("T")[0];
+
     await act(async () => {
       await result.current.handleSubmit({
         cuid: "test-cuid",
         token: "test-token",
+        firstName: "Jane",
+        lastName: "Doe",
+        consentDate: today,
       });
     });
 
@@ -75,6 +80,9 @@ describe("useAccountActivationLogic Hook", () => {
           type: "verifyCode",
           cuid: "test-cuid",
           token: "test-token",
+          firstName: "Jane",
+          lastName: "Doe",
+          consentDate: today,
           email: "",
         }
       );

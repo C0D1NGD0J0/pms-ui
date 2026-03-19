@@ -308,6 +308,13 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     [currentRole]
   );
 
+  // === USER MANAGEMENT ROLE GUARDS ===
+  const canRemoveUser = useCallback(
+    () =>
+      currentRole === UserRole.ADMIN || currentRole === UserRole.SUPER_ADMIN,
+    [currentRole]
+  );
+
   // === TENANT HELPER METHODS ===
   const canDeactivateTenant = useCallback(
     () =>
@@ -439,8 +446,15 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
   }, [currentUser, currentRole]);
 
   // === CONVENIENCE ROLE CHECKERS ===
-  const isSuperAdmin = useMemo(() => currentRole === UserRole.SUPER_ADMIN, [currentRole]);
-  const isAdmin = useMemo(() => currentRole === UserRole.ADMIN || currentRole === UserRole.SUPER_ADMIN, [currentRole]);
+  const isSuperAdmin = useMemo(
+    () => currentRole === UserRole.SUPER_ADMIN,
+    [currentRole]
+  );
+  const isAdmin = useMemo(
+    () =>
+      currentRole === UserRole.ADMIN || currentRole === UserRole.SUPER_ADMIN,
+    [currentRole]
+  );
   const isManager = useMemo(
     () => currentRole === UserRole.MANAGER,
     [currentRole]
@@ -517,6 +531,7 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     canExportPayments,
     canRequestPayout,
 
+    canRemoveUser,
     canDeactivateTenant,
     canViewTenantFinancials,
     canViewTenantDocuments,

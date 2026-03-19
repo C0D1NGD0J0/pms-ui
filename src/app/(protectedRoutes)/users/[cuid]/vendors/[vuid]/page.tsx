@@ -21,6 +21,7 @@ import { useGetVendor } from "../hooks";
 import {
   VendorServicesTab,
   VendorUsersTab,
+  OverviewTab,
   ProjectsTab,
   ReviewsTab,
 } from "../components/tabs";
@@ -37,7 +38,7 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
   const searchParams = useSearchParams();
   const { cuid, vuid } = React.use(params);
   const permission = useUnifiedPermissions();
-  const [activeTab, setActiveTab] = useState("services");
+  const [activeTab, setActiveTab] = useState("overview");
   const isTeamMember = searchParams.get("isTeamMember") === "true";
   const { vendor, isLoading, error } = useGetVendor(cuid, vuid, isTeamMember);
 
@@ -99,7 +100,6 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
     );
   }
 
-  // Helper functions for cleaner code
   const getVendorProperty = (path: string, fallback: any = "N/A"): any => {
     return (
       path.split(".").reduce((obj: any, key) => obj?.[key], vendor) || fallback
@@ -107,6 +107,12 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
   };
 
   const tabItems: TabItem[] = [
+    {
+      id: "overview",
+      label: "Overview",
+      icon: <i className="bx bx-user"></i>,
+      content: <OverviewTab vendor={vendor} />,
+    },
     {
       id: "services",
       label: "Services & Pricing",

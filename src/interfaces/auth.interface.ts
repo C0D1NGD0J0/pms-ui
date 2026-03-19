@@ -46,7 +46,7 @@ export interface ICurrentUser {
     lang?: string;
     timezone?: string;
   };
-  client: { cuid: string; clientDisplayName: string; role: string };
+  client: { cuid: string; clientDisplayName: string; role: string; requiresOnboarding?: boolean };
   clients: UserClient[];
   fullname: string | null;
   permissions: string[];

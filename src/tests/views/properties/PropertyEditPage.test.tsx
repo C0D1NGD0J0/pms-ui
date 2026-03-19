@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { waitFor, render, screen } from "@testing-library/react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
@@ -9,8 +9,67 @@ import {
   usePropertyData,
 } from "@properties/hooks";
 
+// Mock React's `use` to resolve Promise params synchronously (named import pattern)
+jest.mock("react", () => {
+  const actual = jest.requireActual("react");
+  return {
+    ...actual,
+    use: jest.fn((value: unknown) => {
+      if (value && typeof (value as Promise<unknown>).then === "function") {
+        return { cuid: "client-123", pid: "prop-123" };
+      }
+      return value;
+    }),
+  };
+});
+
+jest.mock("@hooks/permissionHOCs", () => ({
+  withClientAccess: (Component: React.ComponentType) => Component,
+  withPermissionCheck: (Component: React.ComponentType) => Component,
+}));
 jest.mock("@properties/hooks");
 jest.mock("@hooks/useUnifiedPermissions");
+jest.mock("@store/index", () => ({
+  useAuth: jest.fn(() => ({
+    user: { uid: "user-123", displayName: "John Doe", email: "john@example.com" },
+    client: { cuid: "client-123" },
+  })),
+  useAuthActions: jest.fn(() => ({
+    setUser: jest.fn(),
+    logout: jest.fn(),
+  })),
+}));
+jest.mock("@store/auth.store", () => ({
+  useAuth: jest.fn(() => ({
+    user: { uid: "user-123", displayName: "John Doe", email: "john@example.com" },
+    client: { cuid: "client-123" },
+  })),
+  useAuthActions: jest.fn(() => ({
+    setUser: jest.fn(),
+    logout: jest.fn(),
+  })),
+}));
+jest.mock("@properties/components", () => ({
+  BasicInfoTab: () => <div data-testid="basic-info-tab" />,
+  FinancialTab: () => <div data-testid="financial-tab" />,
+  PropertyInfoTab: () => <div data-testid="property-info-tab" />,
+  AmenitiesTab: () => <div data-testid="amenities-tab" />,
+  DocumentsTab: () => <div data-testid="documents-tab" />,
+  UnitsTab: () => <div data-testid="units-tab" />,
+  NotesTab: () => <div data-testid="notes-tab" />,
+}));
+jest.mock("@components/Property", () => ({
+  PropertyChangesModal: () => <div data-testid="property-changes-modal" />,
+  PropertyManager: () => <div data-testid="property-manager" />,
+  PropertyMetrics: () => <div data-testid="property-metrics" />,
+  PropertySidebar: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="property-sidebar">{children}</div>
+  ),
+  UnitsList: () => <div data-testid="units-list" />,
+}));
+jest.mock("@src/components/PendingChangesBanner", () => ({
+  PendingChangesBanner: () => <div data-testid="pending-changes-banner" />,
+}));
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(() => ({
     push: jest.fn(),
@@ -19,8 +78,9 @@ jest.mock("next/navigation", () => ({
     refresh: jest.fn(),
   })),
   useSearchParams: jest.fn(() => ({
-    get: jest.fn(),
+    get: jest.fn().mockReturnValue(null),
   })),
+  usePathname: jest.fn(() => "/"),
 }));
 
 const mockUsePropertyEditForm = usePropertyEditForm as jest.MockedFunction<
@@ -44,7 +104,9 @@ describe("PropertyEditPage", () => {
   });
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+    </QueryClientProvider>
   );
 
   const mockPropertyForm = {
@@ -52,10 +114,12 @@ describe("PropertyEditPage", () => {
       name: "Test Property",
       propertyType: "residential",
       maxAllowedUnits: 1,
+      notes: [],
     },
     isValid: jest.fn().mockReturnValue(true),
     reset: jest.fn(),
     onSubmit: jest.fn(() => jest.fn()),
+    setFieldValue: jest.fn(),
   };
 
   beforeEach(() => {
@@ -66,7 +130,7 @@ describe("PropertyEditPage", () => {
       formConfig: {},
       saveAddress: jest.fn(),
       setActiveTab: jest.fn(),
-      hasTabErrors: jest.fn(),
+      hasTabErrors: jest.fn().mockReturnValue(false),
       isTabVisible: jest.fn().mockReturnValue(true),
       propertyForm: mockPropertyForm,
       handleOnChange: jest.fn(),
@@ -82,6 +146,7 @@ describe("PropertyEditPage", () => {
       propertyData: {
         pid: "prop-123",
         name: "Test Property",
+        property: { propertyType: "residential" },
         unitInfo: { canAddUnit: false },
       },
       isDataLoading: false,
@@ -114,7 +179,7 @@ describe("PropertyEditPage", () => {
       render(<EditProperty params={params} />, { wrapper });
 
       await waitFor(() => {
-        expect(screen.getByText("Edit property")).toBeInTheDocument();
+        expect(screen.getByText(/Edit property/i)).toBeInTheDocument();
       });
 
       // Verify hooks are called (component mounted successfully)
@@ -133,37 +198,42 @@ describe("PropertyEditPage", () => {
     });
   });
 
-  describe("Tabs rendering", () => {
-    it("should render basic info tab by default", async () => {
+  describe("Accordion sections rendering", () => {
+    it("should render Basic Information section by default", async () => {
       const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
 
       render(<EditProperty params={params} />, { wrapper });
 
       await waitFor(() => {
-        expect(screen.getByText("Basic information")).toBeInTheDocument();
+        // Label appears in sidebar nav AND accordion section header
+        const elements = screen.getAllByText("Basic Information");
+        expect(elements.length).toBeGreaterThan(0);
       });
     });
 
-    it("should render all standard tabs", async () => {
+    it("should render all standard accordion sections", async () => {
       const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
 
       render(<EditProperty params={params} />, { wrapper });
 
       await waitFor(() => {
-        expect(screen.getByText("Basic information")).toBeInTheDocument();
-        expect(screen.getByText("Financial")).toBeInTheDocument();
-        expect(screen.getByText("Property Details")).toBeInTheDocument();
-        expect(screen.getByText("Amenities")).toBeInTheDocument();
-        expect(screen.getByText("Photos & Documents")).toBeInTheDocument();
+        // Each label appears at least once (may appear in sidebar + section header)
+        expect(screen.getAllByText("Basic Information").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Financial").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Property Details").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Amenities").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Photos & Documents").length).toBeGreaterThan(0);
       });
     });
 
-    it("should show units tab when canAddUnit is true", async () => {
+    it("should show units section when propertyType is multi-unit", async () => {
       mockUsePropertyEditForm.mockReturnValue({
         handleUpdate: jest.fn(),
         propertyData: {
           pid: "prop-123",
           name: "Test Property",
+          // apartment is a multi-unit type
+          property: { propertyType: "apartment" },
           unitInfo: { canAddUnit: true },
         },
         isDataLoading: false,
@@ -175,7 +245,7 @@ describe("PropertyEditPage", () => {
       render(<EditProperty params={params} />, { wrapper });
 
       await waitFor(() => {
-        expect(screen.getByText("Units")).toBeInTheDocument();
+        expect(screen.getAllByText("Units").length).toBeGreaterThan(0);
       });
     });
   });
@@ -223,7 +293,7 @@ describe("PropertyEditPage", () => {
   });
 
   describe("Loading states", () => {
-    it("should show loading state", () => {
+    it("should show loading state", async () => {
       mockUsePropertyEditForm.mockReturnValue({
         handleUpdate: jest.fn(),
         propertyData: null,
@@ -235,10 +305,12 @@ describe("PropertyEditPage", () => {
 
       render(<EditProperty params={params} />, { wrapper });
 
-      expect(screen.getByText("Loading property data...")).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByText("Loading property data...")).toBeInTheDocument();
+      });
     });
 
-    it("should show not found message when property missing", () => {
+    it("should show not found message when property missing", async () => {
       mockUsePropertyEditForm.mockReturnValue({
         handleUpdate: jest.fn(),
         propertyData: null,
@@ -250,7 +322,9 @@ describe("PropertyEditPage", () => {
 
       render(<EditProperty params={params} />, { wrapper });
 
-      expect(screen.getByText("Property data not found.")).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByText("Property data not found.")).toBeInTheDocument();
+      });
     });
   });
 });

@@ -13,6 +13,7 @@ interface EmployeeTableViewProps {
   handlePageChange: (page: number) => void;
   handleSortByChange: (sortBy: string) => void;
   handleSortDirectionChange: () => void;
+  handleSearch: (search: string) => void;
   isLoading?: boolean;
   onEdit: (employee: FilteredUserTableData) => void;
   onDeactivate: (employee: FilteredUserTableData) => void;
@@ -30,6 +31,7 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
   handlePageChange,
   handleSortByChange,
   handleSortDirectionChange,
+  handleSearch,
   isLoading = false,
   onEdit,
   onDeactivate,
@@ -41,20 +43,6 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
   headerTitle = "Employee Directory",
 }) => {
   const [searchValue, setSearchValue] = useState("");
-
-  const canEditResource = (record: {
-    id: string;
-    key: "sub" | "id" | "uid";
-  }) => {
-    const canEdit = permissions.can("user.update", {
-      resourceOwner: record.id,
-    });
-    const isResourceOwner = permissions.isOwner(record.key, record.id);
-    return {
-      hasPermission: canEdit,
-      isResourceOwner,
-    };
-  };
 
   const formatDepartment = (department?: string) => {
     if (!department) return "N/A";
@@ -132,55 +120,47 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
     {
       title: "Actions",
       dataIndex: "actions",
-      render: (_, record) => {
-        const { isResourceOwner, hasPermission } = canEditResource({
-          id: record.uid,
-          key: "uid",
-        });
-        return (
-          <div className="table-actions">
+      render: (_, record) => (
+        <div className="table-actions">
+          <Button
+            label="View"
+            className="btn-sm btn-primary"
+            onClick={() => onViewDetails(record)}
+            title="View employee details"
+          />
+          {permissions.isAdmin && record.isConnected && (
             <Button
-              label="View"
-              className="btn-sm btn-primary"
-              onClick={() => onViewDetails(record)}
-              title="View employee details"
+              label="Edit"
+              className="btn-sm btn-outline"
+              onClick={() => onEdit(record)}
+              title="Edit employee information"
             />
-
-            {(isResourceOwner || hasPermission) && record.isConnected && (
+          )}
+          {permissions.canRemoveUser() && (
+            record.isConnected ? (
               <Button
-                label="Edit"
-                className="btn-sm btn-outline"
-                onClick={() => onEdit(record)}
-                title="Edit employee information"
+                label="Remove"
+                className="btn-sm btn-danger"
+                onClick={() => onDeactivate(record)}
+                title="Remove employee (disconnect)"
               />
-            )}
-            {permissions.isSuperAdmin && (
-              <>
-                {record.isConnected ? (
-                  <Button
-                    label="Remove"
-                    className="btn-sm btn-danger"
-                    onClick={() => onDeactivate(record)}
-                    title="Remove employee (disconnect)"
-                  />
-                ) : (
-                  <Button
-                    label="Reconnect"
-                    className="btn-sm btn-success"
-                    onClick={() => onReconnect(record)}
-                    title="Reconnect employee"
-                  />
-                )}
-              </>
-            )}
-          </div>
-        );
-      },
+            ) : (
+              <Button
+                label="Reconnect"
+                className="btn-sm btn-success"
+                onClick={() => onReconnect(record)}
+                title="Reconnect employee"
+              />
+            )
+          )}
+        </div>
+      ),
     },
   ];
 
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSearchValue(e.target.value);
+    handleSearch(e.target.value);
   };
 
   return (

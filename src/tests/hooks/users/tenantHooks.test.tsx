@@ -1,3 +1,4 @@
+import React from "react";
 import { userService } from "@services/users";
 import { useNotification } from "@hooks/useNotification";
 import { renderHook, waitFor } from "@testing-library/react";
@@ -25,6 +26,8 @@ describe("Tenant Hooks", () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
+    jest.clearAllMocks();
+
     queryClient = new QueryClient({
       defaultOptions: {
         queries: { retry: false },
@@ -36,7 +39,6 @@ describe("Tenant Hooks", () => {
       message: mockMessage,
     } as any);
 
-    jest.clearAllMocks();
     jest.spyOn(console, "error").mockImplementation(() => {});
   });
 
@@ -161,7 +163,7 @@ describe("Tenant Hooks", () => {
         queryKey: [`/users/${mockCuid}/filtered-tenants`],
       });
       expect(invalidateQueriesSpy).toHaveBeenCalledWith({
-        queryKey: ["clientTenant", mockCuid, mockUid],
+        queryKey: [`/users/${mockCuid}/client_tenant/${mockUid}`],
       });
     });
 

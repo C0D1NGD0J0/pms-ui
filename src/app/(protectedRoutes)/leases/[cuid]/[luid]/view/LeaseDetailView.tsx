@@ -344,6 +344,7 @@ export function LeaseDetailView({
                 : ""
             }
             securityDeposit={lease.fees?.securityDeposit || 0}
+            currency={lease.fees?.currency}
             isLoading={isTerminateLoading}
           />
 

@@ -25,6 +25,11 @@
     @include grid(repeat(4, 1fr), auto, $space-md);
     margin-bottom: $space-md;
 
+    // 3-column variant (used in ActiveLeaseTab tenant details)
+    &--3col {
+      grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    }
+
     @include breakpoint(76.8rem, max) {
       @include grid(repeat(2, 1fr), auto, $space-md);
     }
@@ -32,6 +37,10 @@
     @include breakpoint(57.6rem, max) {
       @include grid(1fr, auto, $space-md);
     }
+  }
+
+  .active-lease-section {
+    margin-top: $space-lg;
   }
 
   .feature-item {

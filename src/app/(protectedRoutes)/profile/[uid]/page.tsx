@@ -1,14 +1,15 @@
 "use client";
-import React from "react";
-import Image from "next/image";
+import Link from "next/link";
 import { useAuth } from "@src/store";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@components/FormElements";
-import { InsightCardList } from "@components/Cards";
-import { Skeleton } from "@src/components/Skeleton";
+import { Loading } from "@components/Loading";
+import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
-import { TableColumn, Table } from "@components/Table";
 import { ListItem } from "@components/ListItem/ListItem";
+import { TabContainer } from "@components/Tab/components";
+import { UserProfileHeader } from "@components/UserManagement";
+import { useProfileCompletion } from "@hooks/useProfileCompletion";
 import {
   PanelsWrapper,
   PanelContent,
@@ -26,376 +27,229 @@ const ProfileViewPage: React.FC<ProfileViewPageProps> = ({ params }) => {
   const { uid } = React.use(params);
   const { user } = useAuth();
   const router = useRouter();
-  const { isLoading, data } = useGetProfileInfo(user?.client.cuid ?? "", "");
+  const [activeTab, setActiveTab] = useState("overview");
+  const isOwnProfile = uid === user?.uid;
+  const { isLoading, data } = useGetProfileInfo(user?.client.cuid ?? "", uid);
+  const { data: completionData } = useProfileCompletion();
 
-  // Use actual API data or fallback to empty values
-  const profileData = data || {
-    personalInfo: {
-      displayName: "",
-      firstName: "",
-      lastName: "",
-      email: "",
-      phoneNumber: "",
-      location: "",
-      isActive: false,
-      avatar: { url: "" },
-    },
-    settings: {
-      theme: "light",
-      loginType: "password",
-      timeZone: "UTC",
-      lang: "en",
-      notifications: {},
-      gdprSettings: {},
-    },
-    userType: "employee",
-    roles: [],
-    identification: {},
-    recentActivity: [],
+  if (isLoading) {
+    return <Loading size="regular" description="Loading profile..." />;
+  }
+
+  const p = data?.personalInfo;
+  const settings = data?.settings;
+  const policies = data?.policies;
+  const roles: string[] = (data?.roles as string[]) ?? [];
+  const userType: string = (data?.userType as string) ?? "";
+
+  const initials =
+    `${p?.firstName?.[0] ?? ""}${p?.lastName?.[0] ?? ""}`.toUpperCase() || "?";
+
+  const getPrimaryLabel = (type: string, userRoles: string[]): string => {
+    if (userRoles.includes("super-admin")) return "Account Holder";
+    if (userRoles.includes("admin")) return "Administrator";
+    return type ? type.charAt(0).toUpperCase() + type.slice(1) : "User";
   };
 
-  const headerBtn = (
-    <Button
-      className="btn btn-primary"
-      label="Edit Profile"
-      icon={<i className="bx bx-edit"></i>}
-      onClick={() => router.push(`/profile/${uid}/edit`)}
-    />
-  );
+  const getTagType = (role: string): "employment" | "achievement" | "permission" => {
+    if (role === "super-admin" || role === "admin") return "permission";
+    return "employment";
+  };
 
-  const personalInfoItems = [
-    {
-      icon: "bx-user",
-      label: "Display Name",
-      value: profileData.personalInfo?.displayName || "N/A",
-    },
-    {
-      icon: "bx-user-detail",
-      label: "First Name",
-      value: profileData.personalInfo?.firstName || "N/A",
-    },
-    {
-      icon: "bx-user-detail",
-      label: "Last Name",
-      value: profileData.personalInfo?.lastName || "N/A",
-    },
-    {
-      icon: "bx-phone",
-      label: "Phone Number",
-      value: profileData.personalInfo?.phoneNumber || "N/A",
-    },
-    {
-      icon: "bx-envelope",
-      label: "Email Address",
-      value: profileData.personalInfo?.email || "N/A",
-    },
-    {
-      icon: "bx-map",
-      label: "Location",
-      value: profileData.personalInfo?.location || "N/A",
-    },
-    {
-      icon: "bx-id-card",
-      label: "User ID",
-      value: profileData.personalInfo?.uid || "N/A",
-    },
-  ];
+  const formatRoleLabel = (role: string) =>
+    role
+      .split("-")
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
 
-  const roleInfoItems = [
-    {
-      icon: "bx-user-badge",
-      label: "User Type",
-      value: profileData.userType
-        ? profileData.userType.charAt(0).toUpperCase() +
-          profileData.userType.slice(1)
-        : "N/A",
-    },
-    {
-      icon: "bx-shield-check",
-      label: "Roles",
-      value:
-        profileData.roles && profileData.roles.length > 0
-          ? profileData.roles.join(", ")
-          : "N/A",
-    },
-    {
-      icon: "bx-check-circle",
-      label: "Account Status",
-      value: profileData.personalInfo?.isActive ? "Active" : "Inactive",
-    },
-    {
-      icon: "bx-key",
-      label: "Login Type",
-      value: profileData.settings?.loginType || "N/A",
-    },
+  const tags = roles.map((role) => ({
+    type: getTagType(role),
+    label: formatRoleLabel(role),
+    icon: "bx bx-user-check",
+  }));
+
+  const statistics: Record<string, string | number> = {
+    "Login Type": settings?.loginType ?? "N/A",
+    "Time Zone": settings?.timeZone ?? "N/A",
+    Language: settings?.lang?.toUpperCase() ?? "N/A",
+    Theme: settings?.theme
+      ? settings.theme.charAt(0).toUpperCase() + settings.theme.slice(1)
+      : "N/A",
+  };
+
+  const overviewItems = [
+    { icon: "bx-user", label: "Display Name", value: p?.displayName },
+    { icon: "bx-user-detail", label: "First Name", value: p?.firstName },
+    { icon: "bx-user-detail", label: "Last Name", value: p?.lastName },
+    { icon: "bx-phone", label: "Phone Number", value: p?.phoneNumber },
+    { icon: "bx-envelope", label: "Email", value: p?.email },
+    { icon: "bx-map", label: "Location", value: p?.location },
   ];
 
   const settingsItems = [
     {
       icon: "bx-palette",
       label: "Theme",
-      value: profileData.settings?.theme
-        ? profileData.settings.theme.charAt(0).toUpperCase() +
-          profileData.settings.theme.slice(1)
+      value: settings?.theme
+        ? settings.theme.charAt(0).toUpperCase() + settings.theme.slice(1)
         : "N/A",
     },
+    { icon: "bx-world", label: "Language", value: settings?.lang ?? "N/A" },
+    { icon: "bx-time", label: "Time Zone", value: settings?.timeZone ?? "N/A" },
     {
-      icon: "bx-world",
-      label: "Language",
-      value: profileData.settings?.lang || "N/A",
-    },
-    {
-      icon: "bx-time",
-      label: "Time Zone",
-      value: profileData.settings?.timeZone || "N/A",
+      icon: "bx-key",
+      label: "Login Type",
+      value: settings?.loginType ?? "N/A",
     },
     {
       icon: "bx-shield-alt",
       label: "GDPR Consent",
-      value: profileData.settings?.gdprSettings?.dataProcessingConsent
+      value: settings?.gdprSettings?.dataProcessingConsent
         ? "Granted"
         : "Not Granted",
+    },
+    {
+      icon: "bx-file",
+      label: "Terms of Service",
+      value: policies?.tos?.accepted ? "Accepted" : "Not Accepted",
+    },
+    {
+      icon: "bx-envelope",
+      label: "Marketing Emails",
+      value: policies?.marketing?.accepted ? "Opted In" : "Opted Out",
     },
   ];
 
   const notificationItems = [
     {
-      icon: "bx-bell",
+      icon: "bx-envelope",
       label: "Email Notifications",
-      value: profileData.settings?.notifications?.emailNotifications
+      value: settings?.notifications?.emailNotifications
         ? "Enabled"
         : "Disabled",
     },
     {
       icon: "bx-mobile",
       label: "In-App Notifications",
-      value: profileData.settings?.notifications?.inAppNotifications
+      value: settings?.notifications?.inAppNotifications
         ? "Enabled"
         : "Disabled",
     },
     {
       icon: "bx-wrench",
       label: "Maintenance Alerts",
-      value: profileData.settings?.notifications?.maintenance
-        ? "Enabled"
-        : "Disabled",
+      value: settings?.notifications?.maintenance ? "Enabled" : "Disabled",
     },
     {
       icon: "bx-credit-card",
       label: "Payment Alerts",
-      value: profileData.settings?.notifications?.payments
-        ? "Enabled"
-        : "Disabled",
+      value: settings?.notifications?.payments ? "Enabled" : "Disabled",
     },
     {
       icon: "bx-cog",
       label: "System Notifications",
-      value: profileData.settings?.notifications?.system
-        ? "Enabled"
-        : "Disabled",
+      value: settings?.notifications?.system ? "Enabled" : "Disabled",
     },
     {
-      icon: "bx-message",
+      icon: "bx-megaphone",
       label: "Announcements",
-      value: profileData.settings?.notifications?.announcements
-        ? "Enabled"
-        : "Disabled",
+      value: settings?.notifications?.announcements ? "Enabled" : "Disabled",
     },
   ];
 
-  const insightCards = [
+  const tabItems: TabItem[] = [
     {
-      title: "Account Status",
-      value: profileData.personalInfo?.isActive ? "Active" : "Inactive",
-      icon: <i className="bx bx-user-check"></i>,
-      description: profileData.personalInfo?.isActive
-        ? "Account is active"
-        : "Account is inactive",
-    },
-    {
-      title: "User Type",
-      value: profileData.userType
-        ? profileData.userType.charAt(0).toUpperCase() +
-          profileData.userType.slice(1)
-        : "N/A",
-      icon: <i className="bx bx-user-badge"></i>,
-      description: `User role: ${profileData.userType || "Unknown"}`,
-    },
-    {
-      title: "Theme Preference",
-      value: profileData.settings?.theme
-        ? profileData.settings.theme.charAt(0).toUpperCase() +
-          profileData.settings.theme.slice(1)
-        : "N/A",
-      icon: <i className="bx bx-palette"></i>,
-      description: `Current theme setting`,
-    },
-    {
-      title: "Notifications",
-      value: profileData.settings?.notifications?.emailNotifications
-        ? "Enabled"
-        : "Disabled",
-      icon: <i className="bx bx-bell"></i>,
-      description: "Email notification status",
-    },
-  ];
-
-  const activityColumns: TableColumn<any>[] = [
-    {
-      title: "Date",
-      dataIndex: "date",
-    },
-    {
-      title: "Activity",
-      dataIndex: "activity",
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      render: (status: string, record: any) => (
-        <span className={`status-badge status-badge-${status}`}>
-          {record.statusText}
-        </span>
-      ),
-    },
-    {
-      title: "Action",
-      dataIndex: "action",
-      render: () => (
-        <Button
-          className="btn-icon"
-          label=""
-          icon={<i className="bx bx-show"></i>}
-          onClick={() => console.log("View activity")}
-        />
-      ),
-    },
-  ];
-
-  if (isLoading) {
-    return <Skeleton active />;
-  }
-
-  return (
-    <div className="page">
-      <PageHeader title="My Profile" subtitle="" headerBtn={headerBtn} />
-
-      <div className="flex-row">
-        <PanelsWrapper>
-          <Panel>
-            <PanelContent>
-              <div className="profile-header">
-                <div className="profile-header__avatar">
-                  <Image
-                    src={
-                      profileData.personalInfo?.avatar?.url ||
-                      "/assets/imgs/avatar.png"
-                    }
-                    alt="Profile"
-                    width={100}
-                    height={100}
-                    className="profile-header__avatar-image"
-                  />
-                </div>
-                <div className="profile-header__content">
-                  <h2 className="profile-header__name">
-                    {profileData.personalInfo?.displayName || "N/A"}
-                  </h2>
-                  <p className="profile-header__email">
-                    {profileData.personalInfo?.email || "N/A"}
-                  </p>
-                  <div className="profile-header__badges">
-                    <span
-                      className={`status-badge ${
-                        profileData.personalInfo?.isActive
-                          ? "status-badge-success"
-                          : "status-badge-danger"
-                      }`}
-                    >
-                      {profileData.personalInfo?.isActive
-                        ? "Active"
-                        : "Inactive"}{" "}
-                      {profileData.userType || "User"}
-                    </span>
-                    {profileData.roles && profileData.roles.length > 0 && (
-                      <span className="status-badge status-badge-light">
-                        {profileData.roles.join(", ")}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </PanelContent>
-          </Panel>
-        </PanelsWrapper>
-      </div>
-
-      <InsightCardList insights={insightCards} />
-
-      <div className="flex-row">
+      id: "overview",
+      label: "Overview",
+      icon: <i className="bx bx-user" />,
+      content: (
         <PanelsWrapper>
           <Panel>
             <PanelHeader header={{ title: "Personal Information" }} />
             <PanelContent>
               <div className="info-list">
-                {personalInfoItems.map((item, index) => (
+                {overviewItems.map((item, i) => (
                   <ListItem
-                    key={index}
+                    key={i}
                     variant="info"
                     icon={item.icon}
                     title={item.label}
-                    subtitle={item.value}
+                    subtitle={item.value || "N/A"}
                   />
                 ))}
               </div>
             </PanelContent>
           </Panel>
 
-          <Panel>
-            <PanelHeader header={{ title: "Role & Permissions" }} />
-            <PanelContent>
-              <div className="info-list">
-                {roleInfoItems.map((item, index) => (
-                  <ListItem
-                    key={index}
-                    variant="info"
-                    icon={item.icon}
-                    title={item.label}
-                    subtitle={item.value}
-                  />
-                ))}
-              </div>
-            </PanelContent>
-          </Panel>
+          {isOwnProfile &&
+            completionData &&
+            completionData.missingFields.length > 0 && (
+              <Panel>
+                <PanelHeader
+                  headerTitleComponent={
+                    <div className="profile-completion-header">
+                      <h4>Profile Completion</h4>
+                      <span className="profile-completion-header__badge">
+                        {completionData.percent}%
+                      </span>
+                    </div>
+                  }
+                />
+                <PanelContent>
+                  <div className="info-list">
+                    {completionData.missingFields.map((field, i) => (
+                      <ListItem
+                        key={i}
+                        variant="generic"
+                        icon="bx-error-circle"
+                        title={field}
+                        subtitle="Missing — add this to complete your profile"
+                      />
+                    ))}
+                  </div>
+                  <div className="profile-completion-cta">
+                    <Link
+                      href={`/profile/${uid}/edit`}
+                      className="btn btn-primary btn-sm"
+                    >
+                      Complete Profile
+                    </Link>
+                  </div>
+                </PanelContent>
+              </Panel>
+            )}
         </PanelsWrapper>
-      </div>
-
-      <div className="flex-row">
+      ),
+    },
+    {
+      id: "settings",
+      label: "Settings",
+      icon: <i className="bx bx-cog" />,
+      content: (
         <PanelsWrapper>
           <Panel>
             <PanelHeader header={{ title: "Account Settings" }} />
             <PanelContent>
               <div className="info-list">
-                {settingsItems.map((item, index) => (
+                {settingsItems.map((item, i) => (
                   <ListItem
-                    key={index}
+                    key={i}
                     variant="info"
                     icon={item.icon}
                     title={item.label}
-                    subtitle={item.value}
+                    subtitle={item.value || "N/A"}
                   />
                 ))}
               </div>
             </PanelContent>
           </Panel>
-
           <Panel>
             <PanelHeader header={{ title: "Notification Preferences" }} />
             <PanelContent>
               <div className="info-list">
-                {notificationItems.map((item, index) => (
+                {notificationItems.map((item, i) => (
                   <ListItem
-                    key={index}
+                    key={i}
                     variant="info"
                     icon={item.icon}
                     title={item.label}
@@ -406,23 +260,64 @@ const ProfileViewPage: React.FC<ProfileViewPageProps> = ({ params }) => {
             </PanelContent>
           </Panel>
         </PanelsWrapper>
-      </div>
+      ),
+    },
+  ];
 
-      <div className="flex-row">
-        <PanelsWrapper>
-          <Panel>
-            <PanelHeader header={{ title: "Recent Activity" }} />
-            <PanelContent>
-              <Table
-                columns={activityColumns}
-                dataSource={profileData.recentActivity}
-                rowKey="activity"
-                pagination={false}
-                tableVariant="default"
-              />
-            </PanelContent>
-          </Panel>
-        </PanelsWrapper>
+  return (
+    <div className="page profile-view">
+      <PageHeader title="" subtitle="" withBreadcrumb={true} />
+
+      <div className="employee-container">
+        <UserProfileHeader
+          user={{
+            personalInfo: {
+              fullName:
+                p?.displayName ||
+                `${p?.firstName ?? ""} ${p?.lastName ?? ""}`.trim() ||
+                "N/A",
+              initials,
+              avatar: p?.avatar?.url,
+            },
+            status: p?.isActive ? "active" : "inactive",
+            metaInfo: {
+              primary: getPrimaryLabel(userType, roles),
+              secondary: p?.location || undefined,
+              tertiary:
+                roles.length > 0
+                  ? roles.map(formatRoleLabel).join(" · ")
+                  : undefined,
+            },
+            tags,
+            statistics,
+          }}
+          primaryAction={{
+            label: isOwnProfile ? "Edit Profile" : "Send Message",
+            icon: (
+              <i className={`bx ${isOwnProfile ? "bx-edit" : "bx-message"}`} />
+            ),
+            onClick: () =>
+              isOwnProfile
+                ? router.push(`/profile/${uid}/edit`)
+                : console.log("Send message"),
+          }}
+          secondaryAction={{
+            label: "Back",
+            icon: <i className="bx bx-arrow-back" />,
+            onClick: () => router.back(),
+          }}
+        />
+
+        <div className="employee-tabs">
+          <TabContainer
+            variant="profile"
+            tabItems={tabItems}
+            defaultTab={activeTab}
+            onChange={setActiveTab}
+            scrollOnChange={false}
+            ariaLabel="Profile information tabs"
+          />
+        </div>
       </div>
     </div>
   );

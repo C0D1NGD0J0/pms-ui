@@ -26,11 +26,9 @@ function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
   const { subscriptionInfo } = useSSENotifications();
   const { closePaymentModal } = useSSENotificationActions();
 
-  // Read activeTab from URL query params, default to "profile"
   const queryTab = searchParams.get("activeTab");
   const [activeTab, setActiveTab] = useState(queryTab || "profile");
 
-  // Update activeTab when URL changes
   useEffect(() => {
     if (queryTab) {
       setActiveTab(queryTab);
@@ -45,6 +43,7 @@ function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
       queryClient.invalidateQueries({ queryKey: ["clientInfo"] });
     }
   }, [showPaymentModal, paymentStatus, queryClient]);
+
   const {
     data: clientInfo,
     isLoading,
@@ -65,7 +64,7 @@ function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
   });
 
   // Tabs that use the form and need save/cancel buttons
-  const FORM_TABS = ["profile", "identification", "company", "preferences"];
+  const FORM_TABS = ["profile", "company", "preferences"];
 
   if (isLoading) {
     return <Loading description="Loading client details..." size="regular" />;

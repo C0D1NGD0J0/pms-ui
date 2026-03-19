@@ -1,12 +1,10 @@
+import { CardTrend } from "@components/Cards";
+
 export type InsightCardData = {
   id: string;
-  title: string;
+  label: string;
   value: string | number;
   icon: React.ReactNode;
-  trend?: {
-    value: string;
-    direction: "up" | "down" | "none";
-    period?: string;
-  };
+  trend?: CardTrend;
   description?: React.ReactNode;
 };

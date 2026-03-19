@@ -127,12 +127,9 @@ export function ActiveLeaseTab({
         </div>
       </div>
 
-      <div style={{ marginTop: "1.5rem" }}>
+      <div className="active-lease-section">
         <h5>Tenant Details</h5>
-        <div
-          className="property-features"
-          style={{ gridTemplateColumns: "repeat(3, 1fr)" }}
-        >
+        <div className="property-features property-features--3col">
           <div className="feature-item">
             <i className="bx bx-user-check"></i>
             <div>
@@ -180,7 +177,7 @@ export function ActiveLeaseTab({
         </div>
       </div>
 
-      <div className="form-actions" style={{ marginTop: "1.5rem" }}>
+      <div className="form-actions active-lease-section">
         <Button
           className="btn btn-outline"
           label="Message Tenant"

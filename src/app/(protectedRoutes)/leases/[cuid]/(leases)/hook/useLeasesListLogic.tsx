@@ -11,9 +11,10 @@ import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { useGetLeaseStats, useGetAllLeases } from "../../hooks";
 
 export function useLeasesListLogic() {
-  const { user } = useAuth();
+  const { user, client } = useAuth();
   const permissions = useUnifiedPermissions();
   const cuid = user?.client?.cuid || "";
+  const currency = (client as any)?.settings?.currency || "USD";
 
   const {
     leases,
@@ -25,6 +26,7 @@ export function useLeasesListLogic() {
     handleSortDirectionChange,
     handlePageChange,
     handleFilterChange,
+    handleSearch,
   } = useGetAllLeases(cuid);
 
   const { data: statsData } = useGetLeaseStats(cuid);
@@ -37,6 +39,7 @@ export function useLeasesListLogic() {
           title: "Active Leases",
           value: 0,
           icon: <i className="bx bx-file-blank"></i>,
+          color: "success" as const,
         },
         {
           id: "expiring-soon",
@@ -44,18 +47,21 @@ export function useLeasesListLogic() {
           value: 0,
           icon: <i className="bx bx-calendar-x"></i>,
           description: <span>Next 30 days</span>,
+          color: "warning" as const,
         },
         {
           id: "total-monthly-rent",
           title: "Total Monthly Rent",
           value: "$0",
           icon: <i className="bx bx-dollar-circle"></i>,
+          color: "revenue" as const,
         },
         {
           id: "occupancy-rate",
           title: "Occupancy Rate",
           value: "0%",
           icon: <i className="bx bx-home-circle"></i>,
+          color: "revenue" as const,
         },
       ];
     }
@@ -66,6 +72,7 @@ export function useLeasesListLogic() {
         title: "Active Leases",
         value: statsData.data?.leasesByStatus?.active || 0,
         icon: <i className="bx bx-file-blank"></i>,
+        color: "success" as const,
       },
       {
         id: "expiring-soon",
@@ -73,18 +80,21 @@ export function useLeasesListLogic() {
         value: statsData.data?.expiringIn30Days || 0,
         icon: <i className="bx bx-calendar-x"></i>,
         description: <span>Next 30 days</span>,
+        color: "warning" as const,
       },
       {
         id: "total-monthly-rent",
         title: "Total Monthly Rent",
-        value: `$${statsData.data?.totalMonthlyRent?.toLocaleString() || 0}`,
+        value: formatCurrency(statsData.data?.totalMonthlyRent || 0, currency),
         icon: <i className="bx bx-dollar-circle"></i>,
+        color: "revenue" as const,
       },
       {
         id: "occupancy-rate",
         title: "Occupancy Rate",
         value: `${statsData.data?.occupancyRate?.toFixed(1) || 0}%`,
         icon: <i className="bx bx-home-circle"></i>,
+        color: "revenue" as const,
       },
     ];
   }, [statsData]);
@@ -214,6 +224,7 @@ export function useLeasesListLogic() {
     handleSortDirectionChange,
     handlePageChange,
     handleFilterChange,
+    handleSearch,
     insightData,
     leaseColumns,
   };

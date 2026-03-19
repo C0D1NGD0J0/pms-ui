@@ -188,7 +188,7 @@ class UsersService {
       const queryParams = new URLSearchParams();
 
       if (params?.status) queryParams.append("status", params.status);
-      if (params?.search) queryParams.append("search", params.search);
+      if (params?.search) queryParams.append("filter[search]", params.search);
       if (params?.page) queryParams.append("page", params.page.toString());
       if (params?.limit) queryParams.append("limit", params.limit.toString());
       if (params?.sortBy) queryParams.append("sortBy", params.sortBy);
@@ -254,6 +254,19 @@ class UsersService {
     }
   }
 
+  async getTenantStats(cuid: string): Promise<any> {
+    try {
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/stats`,
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching tenant stats:", error);
+      throw error;
+    }
+  }
+
   async getAvailableTenants(cuid: string) {
     try {
       const result = await axios.get(
@@ -263,6 +276,19 @@ class UsersService {
       return result.data;
     } catch (error) {
       console.error("Error fetching available tenants:", error);
+      throw error;
+    }
+  }
+
+  async getProfileCompletion(cuid: string) {
+    try {
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/profile-completion`,
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching profile completion:", error);
       throw error;
     }
   }

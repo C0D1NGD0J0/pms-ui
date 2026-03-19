@@ -4,10 +4,13 @@ import { render } from "@tests/utils/test-utils";
 import { IAccountActivationForm } from "@interfaces/auth.interface";
 import { AccountActivationView } from "@app/(auth)/account_activation/[cuid]/view";
 
+const today = new Date().toISOString().split("T")[0];
+
 const mockProps = {
   isPending: false,
   handleSubmit: jest.fn(),
   token: "test-token",
+  today,
   email: "",
   setEmail: jest.fn(),
   emailError: "",
@@ -24,6 +27,9 @@ function AccountActivationViewWrapper(props: Partial<typeof mockProps> = {}) {
     initialValues: {
       token: "test-token",
       cuid: "test-cuid",
+      firstName: "",
+      lastName: "",
+      consentDate: today,
     },
   });
 
@@ -35,19 +41,19 @@ describe("AccountActivationView Component", () => {
     jest.clearAllMocks();
   });
 
-  it("should render account verification form", () => {
+  it("should render the consent form", () => {
     render(<AccountActivationViewWrapper />);
 
-    expect(screen.getByText("Account verification")).toBeInTheDocument();
+    expect(screen.getByText("Account Consent")).toBeInTheDocument();
+    expect(screen.getByLabelText(/First Name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Last Name/i)).toBeInTheDocument();
     expect(
-      screen.getByText("Complete registration by verifying your account")
+      screen.getByRole("button", { name: /I Consent & Activate Account/i })
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("Verification code")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Confirm" })).toBeInTheDocument();
   });
 
   it("should show loading when no token is provided", () => {
-    render(<AccountActivationViewWrapper token={undefined} />);
+    render(<AccountActivationViewWrapper token={null} />);
 
     expect(screen.getByText("Broken url...")).toBeInTheDocument();
   });
@@ -56,23 +62,33 @@ describe("AccountActivationView Component", () => {
     render(<AccountActivationViewWrapper isSuccess={true} />);
 
     expect(
-      screen.getByText(/Congratulations, account has now been activated/)
+      screen.getByText(/Your consent has been recorded/i)
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Login" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Login to your account" })
+    ).toBeInTheDocument();
   });
 
   it("should show resend activation option when needed", () => {
     render(<AccountActivationViewWrapper showResendActivation={true} />);
 
-    expect(screen.getByText("Request new code")).toBeInTheDocument();
+    expect(screen.getByText("Request new link")).toBeInTheDocument();
   });
 
   it("should show processing state when submitting", () => {
     render(<AccountActivationViewWrapper isPending={true} />);
 
-    expect(screen.getByText("Processing...")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /processing/i })
+      screen.getByRole("button", { name: /Activating.../i })
     ).toBeInTheDocument();
+  });
+
+  it("should render consent notice text", () => {
+    render(<AccountActivationViewWrapper />);
+
+    expect(
+      screen.getByText(/Terms of Use/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Data Collection/i)).toBeInTheDocument();
   });
 });

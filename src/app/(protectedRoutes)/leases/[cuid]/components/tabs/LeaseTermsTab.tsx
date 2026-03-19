@@ -92,21 +92,14 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             touched: leaseForm.isTouched("templateType"),
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          <div className="lease-term-label-row">
             <FormLabel htmlFor="templateType" label="Lease Template" required />
             {!hasTemplates && (
               <Tooltip
                 content="Available on Growth and Portfolio plans. Upgrade to choose from the full template library."
                 placement="right"
               >
-                <i
-                  className="bx bx-lock-alt"
-                  style={{
-                    cursor: "help",
-                    fontSize: "0.85em",
-                    marginBottom: "4px",
-                  }}
-                />
+                <i className="bx bx-lock-alt lease-term-lock-icon" />
               </Tooltip>
             )}
           </div>

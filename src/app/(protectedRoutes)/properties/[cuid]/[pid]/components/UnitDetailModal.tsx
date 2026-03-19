@@ -39,20 +39,18 @@ export function UnitDetailModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={`Unit ${unit.unitNumber}`}>
-      <div style={{ padding: "1.5rem" }}>
+      <div className="unit-detail-modal__body">
         {/* Status Badge */}
-        <div style={{ marginBottom: "1.5rem" }}>
+        <div className="unit-detail-modal__section">
           <span className={`badge ${getStatusBadgeClass(unit.status)}`}>
             {unit.status?.toUpperCase()}
           </span>
         </div>
 
         {/* Specifications */}
-        <div style={{ marginBottom: "1.5rem" }}>
-          <h4 style={{ marginBottom: "1rem", fontSize: "1rem", fontWeight: 600 }}>
-            Specifications
-          </h4>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+        <div className="unit-detail-modal__section">
+          <h4 className="unit-detail-modal__section-title">Specifications</h4>
+          <div className="unit-detail-modal__grid">
             <div>
               <div className="table-secondary-text">Floor</div>
               <div className="table-primary-text">Floor {unit.floor || 1}</div>
@@ -99,15 +97,13 @@ export function UnitDetailModal({
         </div>
 
         {/* Fees */}
-        <div style={{ marginBottom: "1.5rem" }}>
-          <h4 style={{ marginBottom: "1rem", fontSize: "1rem", fontWeight: 600 }}>
-            Fees
-          </h4>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+        <div className="unit-detail-modal__section">
+          <h4 className="unit-detail-modal__section-title">Fees</h4>
+          <div className="unit-detail-modal__grid">
             {unit.fees?.rentAmount && (
               <div>
                 <div className="table-secondary-text">Monthly Rent</div>
-                <div className="table-primary-text" style={{ fontWeight: 600, color: "var(--success-color)" }}>
+                <div className="table-primary-text unit-detail-modal__rent-value">
                   {formatCurrency(unit.fees.rentAmount)}
                 </div>
               </div>
@@ -125,32 +121,33 @@ export function UnitDetailModal({
 
         {/* Amenities */}
         {unit.amenities && (
-          <div style={{ marginBottom: "1.5rem" }}>
-            <h4 style={{ marginBottom: "1rem", fontSize: "1rem", fontWeight: 600 }}>
-              Amenities
-            </h4>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
-              {Object.entries(unit.amenities).map(([key, value]) => (
-                value && (
-                  <div key={key} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                    <i className={`bx ${value ? "bx-check-circle" : "bx-x-circle"}`} style={{ color: value ? "var(--success-color)" : "var(--text-muted)" }}></i>
-                    <span style={{ fontSize: "0.9rem" }}>
-                      {key.replace(/([A-Z])/g, " $1").replace(/^./, (str) => str.toUpperCase())}
-                    </span>
-                  </div>
-                )
-              ))}
+          <div className="unit-detail-modal__section">
+            <h4 className="unit-detail-modal__section-title">Amenities</h4>
+            <div className="unit-detail-modal__amenities-grid">
+              {Object.entries(unit.amenities).map(
+                ([key, value]) =>
+                  value && (
+                    <div key={key} className="unit-detail-modal__amenity-item">
+                      <i
+                        className="bx bx-check-circle unit-detail-modal__amenity-icon"
+                      ></i>
+                      <span className="unit-detail-modal__amenity-label">
+                        {key
+                          .replace(/([A-Z])/g, " $1")
+                          .replace(/^./, (str) => str.toUpperCase())}
+                      </span>
+                    </div>
+                  )
+              )}
             </div>
           </div>
         )}
 
         {/* Current Lease */}
         {unit.currentLease && (
-          <div style={{ marginTop: "1.5rem", padding: "1rem", background: "var(--background-secondary)", borderRadius: "8px" }}>
-            <h4 style={{ marginBottom: "1rem", fontSize: "1rem", fontWeight: 600 }}>
-              Current Lease
-            </h4>
-            <div style={{ marginBottom: "1rem" }}>
+          <div className="unit-detail-modal__lease-card">
+            <h4 className="unit-detail-modal__section-title">Current Lease</h4>
+            <div className="unit-detail-modal__section">
               <div className="table-secondary-text">Lease ID</div>
               <div className="table-primary-text">
                 {typeof unit.currentLease === "string"
@@ -169,8 +166,9 @@ export function UnitDetailModal({
         )}
 
         {!unit.currentLease && unit.status === "occupied" && (
-          <div style={{ marginTop: "1.5rem", padding: "1rem", background: "var(--warning-light)", borderRadius: "8px", color: "var(--warning-color)" }}>
-            <i className="bx bx-info-circle"></i> No active lease found for this occupied unit.
+          <div className="unit-detail-modal__warning-card">
+            <i className="bx bx-info-circle"></i> No active lease found for
+            this occupied unit.
           </div>
         )}
       </div>

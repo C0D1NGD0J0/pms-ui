@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
 import {
   FormField,
   FormInput,
@@ -21,6 +22,7 @@ interface TerminateLeaseModalProps {
   leaseStartDate: string;
   leaseEndDate: string;
   securityDeposit: number;
+  currency?: string;
   isLoading?: boolean;
 }
 
@@ -31,6 +33,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
   leaseStartDate,
   leaseEndDate,
   securityDeposit,
+  currency = "USD",
   isLoading = false,
 }) => {
   const [terminationDate, setTerminationDate] = useState("");
@@ -65,7 +68,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       newErrors.refundAmount = "Refund amount cannot be negative";
     }
 
-    if (refundAmount && parseFloat(refundAmount) > securityDeposit) {
+    if (refundAmount && parseFloat(refundAmount) > securityDeposit / 100) {
       newErrors.refundAmount = "Refund amount cannot exceed security deposit";
     }
 
@@ -78,7 +81,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       onConfirm({
         terminationDate,
         reason,
-        refundAmount: refundAmount ? parseFloat(refundAmount) : undefined,
+        refundAmount: refundAmount ? dollarsToCents(refundAmount) : undefined,
         notes: notes || undefined,
       });
     }
@@ -199,14 +202,14 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
                   setTouched({ ...touched, refundAmount: true });
                 }}
                 min="0"
-                max={securityDeposit.toString()}
+                max={(securityDeposit / 100).toString()}
                 step="0.01"
                 placeholder="0.00"
                 disabled={isLoading}
                 hasError={!!errors.refundAmount && touched.refundAmount}
               />
               <small className="field-hint">
-                Maximum refund: ${(securityDeposit / 100).toFixed(2)}
+                Maximum refund: {formatCurrency(securityDeposit, currency)}
               </small>
             </FormField>
           </div>

@@ -272,9 +272,7 @@ describe("Vendor Hooks", () => {
 
       await waitFor(() => expect(result.current.isError).toBe(true));
 
-      expect(mockMessage.error).toHaveBeenCalledWith(
-        "Failed to reconnect vendor"
-      );
+      expect(mockMessage.error).toHaveBeenCalledWith("Network error");
     });
 
     it("should invalidate vendor queries on successful reconnect", async () => {

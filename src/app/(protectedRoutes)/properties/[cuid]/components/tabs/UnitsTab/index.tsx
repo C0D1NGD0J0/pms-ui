@@ -176,7 +176,7 @@ export function UnitsTab({ property }: Props) {
           <h3>Units Information</h3>
           <p>Add and configure units for this property</p>
         </div>
-        <div style={{ textAlign: "center", padding: "40px" }}>
+        <div className="units-tab__empty">
           <p>
             No units available. Click &ldquo;Add Unit&rdquo; to get started.
           </p>
@@ -202,7 +202,7 @@ export function UnitsTab({ property }: Props) {
 
   return (
     <div className="form-section">
-      <div style={{ fontSize: "12px", color: "#666", marginBottom: "10px" }}>
+      <div className="units-tab__debug">
         Mode: {isEditMode ? "Edit" : "Create"} | Unit: {currentUnit.unitNumber}{" "}
         | ID: {currentUnit?.puid ? currentUnit.puid : "No ID"} | Units:{" "}
         {totalUnitsCreated} ({pendingUnits} pending)
@@ -222,15 +222,13 @@ export function UnitsTab({ property }: Props) {
       />
 
       <Modal isOpen={showUnsavedModal} onClose={handleCancelNavigation}>
-        <div style={{ padding: "20px" }}>
-          <h3 style={{ marginBottom: "15px" }}>Unsaved Changes</h3>
-          <p style={{ marginBottom: "20px" }}>
+        <div className="units-modal__body">
+          <h3 className="units-modal__title">Unsaved Changes</h3>
+          <p className="units-modal__text">
             You have unsaved changes to unit {currentUnit?.unitNumber}. What
             would you like to do?
           </p>
-          <div
-            style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}
-          >
+          <div className="units-modal__actions">
             <Button
               label="Cancel"
               onClick={handleCancelNavigation}
@@ -252,29 +250,23 @@ export function UnitsTab({ property }: Props) {
       </Modal>
 
       <Modal isOpen={showDeleteModal} onClose={handleCancelDelete}>
-        <div style={{ padding: "20px" }}>
-          <h3 style={{ marginBottom: "15px", color: "#dc3545" }}>
+        <div className="units-modal__body">
+          <h3 className="units-modal__title units-modal__title--danger">
             Delete Unit
           </h3>
-          <p style={{ marginBottom: "20px" }}>
+          <p className="units-modal__text">
             Are you sure you want to permanently delete unit{" "}
             <strong>{unitToDelete?.unitNumber}</strong>?
           </p>
-          <div
-            style={{ marginBottom: "20px", fontSize: "14px", color: "#666" }}
-          >
+          <div className="units-modal__unit-details">
             <div>Unit Type: {unitToDelete?.unitType}</div>
             <div>Floor: {unitToDelete?.floor}</div>
             <div>Status: {unitToDelete?.status}</div>
           </div>
-          <p
-            style={{ marginBottom: "20px", color: "#dc3545", fontSize: "14px" }}
-          >
+          <p className="units-modal__warning-text">
             <strong>This action cannot be undone.</strong>
           </p>
-          <div
-            style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}
-          >
+          <div className="units-modal__actions">
             <Button
               label="Cancel"
               onClick={handleCancelDelete}

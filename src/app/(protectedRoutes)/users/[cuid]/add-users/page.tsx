@@ -1,10 +1,12 @@
 "use client";
 import { useAuth } from "@store/index";
 import { Button } from "@components/FormElements";
+import { useEntitlements } from "@hooks/contexts";
 import React, { useEffect, useState } from "react";
 import { invitationService } from "@services/invite";
 import { PageHeader } from "@components/PageElements";
 import { useNotification } from "@hooks/useNotification";
+import { UsageIndicator } from "@components/UsageIndicator";
 import { useSSENotifications } from "@store/sseNotification.store";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -37,6 +39,7 @@ const InviteUsers: React.FC = () => {
   const { client, user } = useAuth();
   const permission = useUnifiedPermissions();
   const { notifications } = useSSENotifications();
+  const { canCreate, showUpgradeModal } = useEntitlements();
 
   const {
     filterOptions,
@@ -95,6 +98,10 @@ const InviteUsers: React.FC = () => {
   }, [notifications, queryClient, client?.cuid]);
 
   const handleOpenCSVModal = () => {
+    if (!canCreate("user")) {
+      showUpgradeModal("Upgrade your plan to invite more users.");
+      return;
+    }
     setIsCSVModalOpen(true);
   };
 
@@ -107,6 +114,10 @@ const InviteUsers: React.FC = () => {
   // };
 
   const toggleFormVisibility = () => {
+    if (!isFormVisible && !canCreate("user")) {
+      showUpgradeModal("Upgrade your plan to invite more users.");
+      return;
+    }
     setIsFormVisible(!isFormVisible);
   };
 
@@ -397,6 +408,7 @@ const InviteUsers: React.FC = () => {
           </div>
         }
       />
+      <UsageIndicator resource="user" />
 
       {isFormVisible && (
         <InvitationFormView

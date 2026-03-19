@@ -1,4 +1,3 @@
-export { OverviewTab } from "./OverviewTab";
 export { PropertiesTab } from "./PropertiesTab";
 export { TasksTab } from "./TasksTab";
 export { PerformanceTab } from "./PerformanceTab";

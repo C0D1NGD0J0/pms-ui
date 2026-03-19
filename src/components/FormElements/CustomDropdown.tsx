@@ -146,7 +146,7 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
         id={id}
         className={`form-input_select ${isOpen ? "active" : ""} ${
           disabled ? "disabled" : ""
-        } ${className}`}
+        } ${errorMsg ? "touched-invalid" : ""} ${className}`}
         tabIndex={disabled ? -1 : 0}
         onKeyDown={handleKeyDown}
         onClick={toggleDropdown}
@@ -159,7 +159,6 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
         aria-describedby={ariaDescribedBy}
         aria-required={required}
         aria-disabled={disabled}
-        style={{ border: `${errorMsg ? "1px solid red" : ""}` }}
       >
         <div className="selected-option">
           <span className="selected-value">
@@ -177,7 +176,6 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
             id={`${id}-options`}
             className="options-list"
             role="listbox"
-            style={{ display: `${isOpen ? "block" : "none"}` }}
           >
             {options.map((option, index) => (
               <li

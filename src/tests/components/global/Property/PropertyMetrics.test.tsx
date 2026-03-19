@@ -52,9 +52,9 @@ describe("PropertyMetrics Component", () => {
   it("renders trends when provided", () => {
     render(<PropertyMetrics metrics={mockMetrics} />);
 
+    // up/down trend values are rendered; neutral trend value is intentionally hidden
     expect(screen.getByText("+2")).toBeInTheDocument();
     expect(screen.getByText("-3")).toBeInTheDocument();
-    expect(screen.getByText("0%")).toBeInTheDocument();
   });
 
   it("handles metrics without trends", () => {
@@ -68,22 +68,15 @@ describe("PropertyMetrics Component", () => {
   it("renders empty metrics array", () => {
     const { container } = render(<PropertyMetrics metrics={[]} />);
 
-    const metricsContainer = container.querySelector(".property-metrics");
-    expect(metricsContainer).toBeInTheDocument();
-    expect(metricsContainer).toBeEmptyDOMElement();
-  });
-
-  it("uses basic variant for all metric cards", () => {
-    const { container } = render(<PropertyMetrics metrics={mockMetrics} />);
-
-    const metricCards = container.querySelectorAll(".metric-card__basic");
-    expect(metricCards).toHaveLength(mockMetrics.length);
+    expect(container.querySelector(".card-grid")).toBeInTheDocument();
+    expect(container.querySelectorAll(".card")).toHaveLength(0);
   });
 
   it("has correct container structure", () => {
     const { container } = render(<PropertyMetrics metrics={mockMetrics} />);
 
-    expect(container.querySelector(".property-metrics")).toBeInTheDocument();
+    expect(container.querySelector(".card-grid-container")).toBeInTheDocument();
+    expect(container.querySelector(".card-grid")).toBeInTheDocument();
   });
 
   it("handles numeric and string values", () => {
@@ -101,11 +94,11 @@ describe("PropertyMetrics Component", () => {
   it("renders correct number of metric cards", () => {
     const { container } = render(<PropertyMetrics metrics={mockMetrics} />);
 
-    const metricCards = container.querySelectorAll(".metric-card");
+    const metricCards = container.querySelectorAll(".card");
     expect(metricCards).toHaveLength(4);
   });
 
-  it("passes trend data correctly to MetricCard", () => {
+  it("passes trend data correctly to Card", () => {
     const singleMetric: MetricData[] = [
       {
         value: "100",

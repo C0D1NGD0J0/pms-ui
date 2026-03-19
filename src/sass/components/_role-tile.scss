@@ -2,18 +2,10 @@
 
 .role-tiles {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  // Intrinsic grid: 5 tiles at desktop, collapses to 2 then 1 automatically
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   gap: 1rem;
   margin-bottom: 1.5rem;
-
-  // Responsive behavior for smaller screens
-  @media (max-width: 768px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-  }
 }
 
 .role-tile {

@@ -4,6 +4,7 @@ import { userService } from "@src/services/users";
 import {
   UserStatsQueryParams,
   IUserRoleType,
+  ITenantStats,
   IUserStats,
 } from "@interfaces/user.interface";
 import {
@@ -152,6 +153,24 @@ export const useGetUserStats = (
 
       const resp = await userService.getUserStats(cuid, userQuery);
       return resp as IUserStats;
+    },
+  });
+
+  return {
+    stats: query.data,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error,
+    refetch: query.refetch,
+  };
+};
+
+export const useGetTenantStats = (cuid: string) => {
+  const query = useQuery({
+    queryKey: USER_QUERY_KEYS.getTenantStats(cuid),
+    queryFn: async () => {
+      const resp = await userService.getTenantStats(cuid);
+      return resp as ITenantStats;
     },
   });
 

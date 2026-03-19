@@ -561,17 +561,12 @@
   border: 1px solid themeColor('primary', 0.3);
 }
 
-// Two-column form row layout
+// Two-column form row layout — intrinsic grid collapses automatically, no breakpoint needed
 .form-row-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
   gap: 1.5rem;
   margin-bottom: 0.5rem;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
 }
 
 // Date and number input styling improvements

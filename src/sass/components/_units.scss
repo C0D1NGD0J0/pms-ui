@@ -84,3 +84,117 @@
     display: none;
   }
 }
+
+// ─── Unit Detail Modal ────────────────────────────────────────────────────────
+.unit-detail-modal {
+  &__body {
+    padding: $space-lg;
+  }
+
+  &__section {
+    margin-bottom: $space-lg;
+  }
+
+  &__section-title {
+    margin-bottom: $space-md;
+    font-size: 1rem;
+    font-weight: $fw-bold;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: 0.75rem;
+  }
+
+  &__amenities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: 0.5rem;
+  }
+
+  &__amenity-item {
+    @include flex(row, flex-start, center, 0.5rem);
+  }
+
+  &__amenity-icon {
+    color: themeColor('success');
+  }
+
+  &__amenity-label {
+    font-size: 0.9rem;
+  }
+
+  &__rent-value {
+    font-weight: $fw-bold;
+    color: themeColor('success');
+  }
+
+  &__lease-card {
+    margin-top: $space-lg;
+    padding: $space-md;
+    background: themeColor('off-white');
+    @include border-radius($border-radius-md);
+
+    .unit-detail-modal__section {
+      margin-bottom: $space-md;
+    }
+  }
+
+  &__warning-card {
+    margin-top: $space-lg;
+    padding: $space-md;
+    background: themeColor('warning', 0.1);
+    @include border-radius($border-radius-md);
+    color: themeColor('warning');
+  }
+}
+
+// ─── Units Tab Modals ─────────────────────────────────────────────────────────
+.units-modal {
+  &__body {
+    padding: $space-xl;
+  }
+
+  &__title {
+    margin-bottom: $space-lg;
+  }
+
+  &__title--danger {
+    color: themeColor('danger');
+  }
+
+  &__text {
+    margin-bottom: $space-xl;
+  }
+
+  &__unit-details {
+    margin-bottom: $space-xl;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+  }
+
+  &__warning-text {
+    margin-bottom: $space-xl;
+    color: themeColor('danger');
+    font-size: $fs-sm;
+  }
+
+  &__actions {
+    @include flex(row, flex-end, center, $space-sm);
+  }
+}
+
+// ─── Units Tab ────────────────────────────────────────────────────────────────
+.units-tab {
+  &__empty {
+    text-align: center;
+    padding: $space-xl * 2;
+  }
+
+  &__debug {
+    font-size: $fs-xsm;
+    color: themeColor('grey');
+    margin-bottom: $space-sm;
+  }
+}

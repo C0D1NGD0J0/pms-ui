@@ -12,26 +12,27 @@ describe("ExpandableCard Component", () => {
     expect(screen.getByTestId("test-content")).toBeInTheDocument();
   });
 
-  it("renders with default collapsed height", () => {
-    render(
+  it("renders with default collapsed height via CSS custom property", () => {
+    const { container } = render(
       <ExpandableCard>
         <div>Content</div>
       </ExpandableCard>
     );
 
-    const content = document.querySelector(".expandable-card__content");
-    expect(content).toHaveStyle({ maxHeight: "150px" });
+    // The component uses --expandable-card-max-height CSS custom property on the wrapper
+    const card = container.querySelector(".expandable-card");
+    expect(card).toHaveStyle({ "--expandable-card-max-height": "150px" });
   });
 
-  it("renders with custom collapsed height", () => {
-    render(
+  it("renders with custom collapsed height via CSS custom property", () => {
+    const { container } = render(
       <ExpandableCard collapsedHeight={200}>
         <div>Content</div>
       </ExpandableCard>
     );
 
-    const content = document.querySelector(".expandable-card__content");
-    expect(content).toHaveStyle({ maxHeight: "200px" });
+    const card = container.querySelector(".expandable-card");
+    expect(card).toHaveStyle({ "--expandable-card-max-height": "200px" });
   });
 
   it("shows expand icon when collapsed", () => {
@@ -46,17 +47,17 @@ describe("ExpandableCard Component", () => {
   });
 
   it("toggles between collapsed and expanded states", () => {
-    render(
+    const { container } = render(
       <ExpandableCard collapsedHeight={100}>
         <div style={{ height: "300px" }}>Tall Content</div>
       </ExpandableCard>
     );
 
     const toggleButton = screen.getByRole("button", { name: "Expand" });
-    const content = document.querySelector(".expandable-card__content");
+    const card = container.querySelector(".expandable-card");
 
-    // Initially collapsed
-    expect(content).toHaveStyle({ maxHeight: "100px" });
+    // Initially collapsed - CSS custom property set to collapsedHeight
+    expect(card).toHaveStyle({ "--expandable-card-max-height": "100px" });
     expect(document.querySelector(".bx-show")).toBeInTheDocument();
 
     // Click to expand

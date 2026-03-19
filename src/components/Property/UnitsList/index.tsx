@@ -29,20 +29,7 @@ const formatRent = (fees: IUnit["fees"]) => {
   return `${formatter.format(fees.rentAmount / 100)}/month`;
 };
 
-const getTenantText = (status: UnitStatus, unitNumber: string) => {
-  // Static tenant data for now - will be replaced with real tenant data later
-  const staticTenants: Record<string, string> = {
-    A: "John Doe",
-    B: "Available since June 1",
-    C: "Kitchen renovation",
-    D: "Sarah Smith",
-    E: "Mike Johnson",
-  };
-
-  if (status === "occupied" && staticTenants[unitNumber]) {
-    return staticTenants[unitNumber];
-  }
-
+const getTenantText = (status: UnitStatus) => {
   switch (status) {
     case "available":
       return "Available for rent";
@@ -69,10 +56,7 @@ export function UnitsList({
 
   const filteredUnits = units.filter((unit) => {
     const unitNumber = unit.unitNumber.toLowerCase();
-    const tenantText = getTenantText(
-      unit.status,
-      unit.unitNumber
-    ).toLowerCase();
+    const tenantText = getTenantText(unit.status).toLowerCase();
     const searchLower = searchTerm.toLowerCase();
 
     return unitNumber.includes(searchLower) || tenantText.includes(searchLower);
@@ -134,7 +118,7 @@ export function UnitsList({
               {formatUnitDetails(unit.specifications)}
             </div>
             <div className="unit-details">
-              {getTenantText(unit.status, unit.unitNumber)}
+              {getTenantText(unit.status)}
             </div>
             <div className="unit-rent">{formatRent(unit.fees)}</div>
           </div>

@@ -1,5 +1,6 @@
 import React from "react";
 import { Loading } from "@components/Loading";
+import { formatCurrency } from "@utils/currencyMapper";
 import { PaymentRecord, PaymentTable } from "@components/Property";
 
 interface PaymentHistoryTabProps {
@@ -44,13 +45,13 @@ export function PaymentHistoryTab({
   const formattedPayments: PaymentRecord[] = payments.map((payment: any) => ({
     id: payment._id || payment.id,
     date: new Date(payment.dueDate).toLocaleDateString(),
-    amount: `$${((payment.amount || 0) / 100).toFixed(2)}`,
+    amount: formatCurrency(payment.amount || 0, payment.currency || "USD"),
     type: payment.paymentType || "Rent",
     method: payment.paymentMethod || "N/A",
     status: payment.status || "Unknown",
     lateFees: payment.lateFees
-      ? `$${(payment.lateFees / 100).toFixed(2)}`
-      : "$0",
+      ? formatCurrency(payment.lateFees, payment.currency || "USD")
+      : formatCurrency(0, payment.currency || "USD"),
   }));
 
   return (

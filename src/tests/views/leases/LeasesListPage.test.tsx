@@ -1,14 +1,45 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { render, screen } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import LeasesPage from "@app/(protectedRoutes)/leases/[cuid]/(leases)/page";
 import { useLeasesListLogic } from "@app/(protectedRoutes)/leases/[cuid]/(leases)/hook";
 
+// Mock matchMedia for Ant Design components (not available in jsdom)
+Object.defineProperty(window, "matchMedia", {
+  writable: true,
+  value: jest.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: jest.fn(),
+    removeListener: jest.fn(),
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+    dispatchEvent: jest.fn(),
+  })),
+});
+
+jest.mock("@hooks/permissionHOCs", () => ({
+  withClientAccess: (Component: React.ComponentType) => Component,
+  withPermissionCheck: (Component: React.ComponentType) => Component,
+}));
 jest.mock("@app/(protectedRoutes)/leases/[cuid]/(leases)/hook");
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: jest.fn(() => ({
+    hasFeature: jest.fn().mockReturnValue(true),
+    canCreate: jest.fn().mockReturnValue(true),
+    showUpgradeModal: jest.fn(),
+    isLimitReached: jest.fn().mockReturnValue(false),
+  })),
+}));
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(() => ({
     push: jest.fn(),
   })),
+  useSearchParams: jest.fn(() => ({
+    get: jest.fn(),
+  })),
+  usePathname: jest.fn(() => "/"),
 }));
 
 const mockUseLeasesListLogic = useLeasesListLogic as jest.MockedFunction<
@@ -23,7 +54,9 @@ describe("LeasesListPage", () => {
   });
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+    </QueryClientProvider>
   );
 
   const mockLogicProps = {
@@ -42,6 +75,7 @@ describe("LeasesListPage", () => {
     handleSortDirectionChange: jest.fn(),
     handlePageChange: jest.fn(),
     handleFilterChange: jest.fn(),
+    handleSearch: jest.fn(),
     insightData: [],
     leaseColumns: [],
   };
@@ -96,10 +130,16 @@ describe("LeasesListPage", () => {
   });
 
   describe("Leases list rendering", () => {
-    it("should render leases table", () => {
+    it("should render Lease Portfolio table", () => {
       render(<LeasesPage />, { wrapper });
 
       expect(screen.getByText("Lease Portfolio")).toBeInTheDocument();
+    });
+
+    it("should display page title Leases", () => {
+      render(<LeasesPage />, { wrapper });
+
+      expect(screen.getByText("Leases")).toBeInTheDocument();
     });
 
     it("should display insights when data available", () => {

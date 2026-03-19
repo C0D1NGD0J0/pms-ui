@@ -21,7 +21,7 @@
     flex-direction: column;
     overflow: hidden;
 
-    @media (max-width: 768px) {
+    @include breakpoint(76.8rem, max) {
       display: none;
     }
   }

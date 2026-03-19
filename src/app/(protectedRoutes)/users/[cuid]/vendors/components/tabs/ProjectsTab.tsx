@@ -38,7 +38,6 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({ vendor }) => {
           },
         ];
 
-  // Define table columns for projects
   const projectColumns: TableColumn<ProjectData>[] = [
     {
       title: "Project",
@@ -79,9 +78,7 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({ vendor }) => {
 
   return (
     <div className="projects-tab">
-      <h3 style={{ marginBottom: "1.5rem", color: "hsl(194, 66%, 24%)" }}>
-        Project History
-      </h3>
+      <h3 className="tab-section-title">Project History</h3>
       <Table
         columns={projectColumns}
         dataSource={projectData}

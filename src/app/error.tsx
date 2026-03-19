@@ -1,35 +1,77 @@
 "use client";
 
-import { useEffect } from "react";
+import Link from "next/link";
+import React, { useEffect } from "react";
+import {
+  ModernAuthLayout,
+  AuthBrandPanel,
+  AuthFormPanel,
+} from "@components/AuthLayout";
 
 interface ErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
-/**
- * Next.js App Router Error Component
- *
- * This is the modern approach to error handling in Next.js App Router.
- * Place this file in a route segment to catch errors in that segment and its children.
- *
- * error.tsx must be a Client Component.
- */
 export default function Error({ error, reset }: ErrorProps) {
   useEffect(() => {
-    // Log the error to an error reporting service
     console.error("Error caught by Next.js error handler:", error);
   }, [error]);
 
   return (
-    <div className="error-container">
-      <div className="error-content">
-        <h2>Something went wrong!</h2>
-        <p>{error.message || "An unexpected error occurred"}</p>
-        <button onClick={reset} className="btn">
-          Try again
-        </button>
-      </div>
-    </div>
+    <ModernAuthLayout
+      brandContent={
+        <AuthBrandPanel>
+          <i className="bx bx-error-circle auth-brand-panel__icon"></i>
+          <h1 className="auth-brand-panel__title">Oops!</h1>
+          <p className="auth-brand-panel__subtitle">
+            Something unexpected happened. We&apos;re sorry for the
+            inconvenience — let&apos;s get you back on track.
+          </p>
+          <ul className="auth-brand-panel__features">
+            <li className="auth-brand-panel__feature">
+              <i className="bx bx-check-circle"></i>
+              <span>Your data is safe and secure</span>
+            </li>
+            <li className="auth-brand-panel__feature">
+              <i className="bx bx-check-circle"></i>
+              <span>Try again to reload the page</span>
+            </li>
+            <li className="auth-brand-panel__feature">
+              <i className="bx bx-check-circle"></i>
+              <span>Navigate back to the dashboard</span>
+            </li>
+          </ul>
+        </AuthBrandPanel>
+      }
+    >
+      <AuthFormPanel title="Something went wrong">
+        <div className="error-form-content">
+          <i className="bx bx-error-circle error-form-content__icon"></i>
+          <p className="error-form-content__message">
+            An unexpected error occurred. This may be caused by the server
+            being temporarily unavailable. Please try again or return to the
+            dashboard.
+          </p>
+          {error.message && (
+            <details className="error-page__details">
+              <summary>Error details</summary>
+              <p>{error.message}</p>
+              {error.digest && <p>Error ID: {error.digest}</p>}
+            </details>
+          )}
+          <div className="error-page__actions">
+            <button className="btn btn-primary" onClick={reset}>
+              <i className="bx bx-refresh"></i>
+              Try again
+            </button>
+            <Link href="/dashboard" className="btn btn-outline">
+              <i className="bx bx-home-alt"></i>
+              Back to Dashboard
+            </Link>
+          </div>
+        </div>
+      </AuthFormPanel>
+    </ModernAuthLayout>
   );
 }

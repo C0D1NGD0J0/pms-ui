@@ -112,7 +112,7 @@
 }
 
 // Mobile responsiveness
-@media (max-width: 480px) {
+@include breakpoint(48rem, max) {
   .token_refresh_overlay {
     .token_refresh_overlay_content {
       margin: 1rem;

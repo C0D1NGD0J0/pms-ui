@@ -571,6 +571,14 @@
   }
 }
 
+// Services tab (VendorServicesTab component)
+.services-tab {
+  &__title {
+    margin-bottom: $space-lg;
+    color: themeColor('primary');
+  }
+}
+
 // Vendor-specific styles
 .vendor-services {
   .info-section {
@@ -1029,8 +1037,8 @@
   }
 }
 
-// Responsive Design
-@media (max-width: 768px) {
+// Responsive Design — container queries respond to panel/section width, not viewport
+@container (max-width: 76.8rem) {
   .employee-profile {
     flex-direction: column;
     text-align: center;
@@ -1537,8 +1545,8 @@
   }
 }
 
-// Responsive design for charts
-@media (max-width: 768px) {
+// Responsive design for charts — container query responds to panel/section width, not viewport
+@container (max-width: 76.8rem) {
   .analytics-cards {
     grid-template-columns: 1fr;
   }
@@ -1546,11 +1554,13 @@
   .chart-container {
     .chart-content {
       flex-direction: column !important;
+      align-items: stretch !important;
       gap: 1rem;
     }
 
     .chart-wrapper {
       min-height: 250px;
+      width: 100%;
     }
 
     .chart-legend {

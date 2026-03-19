@@ -623,6 +623,7 @@ export const USER_QUERY_KEYS = {
     `/users/${cuid}/users/stats`,
     filters,
   ],
+  getTenantStats: (cuid: string) => [`/users/${cuid}/stats`, cuid],
   getUserByUid: (cuid: string, uid: string) => [
     `/users/${cuid}/users_details/${uid}`,
     uid,
@@ -648,6 +649,10 @@ export const VENDOR_QUERY_KEYS = {
   ],
 };
 export const CURRENT_USER_QUERY_KEY = ["currentUser"];
+
+export const PROFILE_COMPLETION_KEYS = {
+  completion: (cuid: string) => ["profile-completion", cuid],
+};
 
 export const SUBSCRIPTION_QUERY_KEYS = {
   getSubscriptionPlans: () => ["/subscription_plans"],
@@ -687,7 +692,8 @@ export const COMMON_DEPARTMENT_OPTIONS: FilterOption[] = [
   { label: "Maintenance", value: "maintenance" },
   { label: "Operations", value: "operations" },
   { label: "Accounting", value: "accounting" },
-  { label: "Leasing", value: "leasing" },
+  { label: "Security", value: "security" },
+  { label: "Other", value: "other" },
 ];
 
 export const COMMON_STATUS_OPTIONS: FilterOption[] = [

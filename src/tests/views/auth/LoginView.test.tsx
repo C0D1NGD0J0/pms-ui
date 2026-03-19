@@ -36,8 +36,10 @@ describe("LoginView Component", () => {
   it("should render login form with correct fields", () => {
     render(<LoginViewWrapper />);
 
-    expect(screen.getByPlaceholderText("Email address")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Password")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Enter your email")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Enter your password")
+    ).toBeInTheDocument();
     expect(screen.getByText("Remember me")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign In" })).toBeInTheDocument();
   });
@@ -45,11 +47,13 @@ describe("LoginView Component", () => {
   it("should render brand panel content", () => {
     render(<LoginViewWrapper />);
 
-    expect(screen.getByText("Property Management")).toBeInTheDocument();
+    expect(screen.getByText("PropertyFlow")).toBeInTheDocument();
     expect(
       screen.getByText("Manage Your Properties With Confidence")
     ).toBeInTheDocument();
-    expect(screen.getByText("Secure online payments")).toBeInTheDocument();
+    expect(
+      screen.getByText("Secure online payments with instant notifications")
+    ).toBeInTheDocument();
   });
 
   it("should show processing state when submitting", () => {

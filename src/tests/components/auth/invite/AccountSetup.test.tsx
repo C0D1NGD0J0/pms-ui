@@ -8,7 +8,7 @@ import { AccountSetupFormValues } from "@src/validations/invitation.validations"
 jest.mock("@components/FormElements", () => ({
   CustomDropdown: ({ id, label, value, onChange, options }: any) => (
     <div>
-      <label>{label}</label>
+      {label && <label>{label}</label>}
       <select
         data-testid={`dropdown-${id}`}
         id={id}
@@ -23,40 +23,20 @@ jest.mock("@components/FormElements", () => ({
       </select>
     </div>
   ),
-  FormField: ({
-    children,
-    error,
-  }: {
-    children: React.ReactNode;
-    error?: any;
-  }) => (
+  // AccountSetup uses AuthIconInput, not FormInput/FormLabel/FormField
+  AuthIconInput: ({ label, value, onChange, name, error, type, disabled }: any) => (
     <div data-testid="form-field">
-      {children}
-      {error?.msg && <div className="error-message">{error.msg}</div>}
+      {label && <label>{label}</label>}
+      <input
+        type={type || "text"}
+        value={value}
+        onChange={onChange}
+        name={name}
+        disabled={disabled}
+        data-testid={`input-${name}`}
+      />
+      {error && <div className="error-message">{error}</div>}
     </div>
-  ),
-  FormInput: ({ type, value, onChange, placeholder, required, name }: any) => (
-    <input
-      type={type}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      required={required}
-      name={name}
-      data-testid={`input-${name}`}
-    />
-  ),
-  FormLabel: ({
-    children,
-    required,
-  }: {
-    children: React.ReactNode;
-    required?: boolean;
-  }) => (
-    <label>
-      {children}
-      {required && <span>*</span>}
-    </label>
   ),
   Checkbox: ({ checked, onChange, label, id, name }: any) => (
     <div>
@@ -78,26 +58,26 @@ jest.mock("@components/FormElements", () => ({
     className,
     type,
     loading,
-    loadingText,
   }: any) => (
     <button
       onClick={onClick}
       disabled={disabled || loading}
       type={type}
       className={className}
-      data-testid={`button-${className?.includes("primary") ? "primary" : className?.includes("outline") ? "outline" : "default"}`}
     >
-      <span>{loading && loadingText ? loadingText : label}</span>
+      <span>{label}</span>
     </button>
   ),
   Form: ({
     children,
     onSubmit,
+    id,
   }: {
     children: React.ReactNode;
     onSubmit: any;
+    id?: string;
   }) => (
-    <form onSubmit={onSubmit} data-testid="account-setup-form">
+    <form onSubmit={onSubmit} data-testid={id || "form"}>
       {children}
     </form>
   ),
@@ -298,12 +278,11 @@ describe("AccountSetup Component", () => {
     expect(screen.getByText("French")).toBeInTheDocument();
   });
 
-  it("should show required field indicators", () => {
+  it("should render Back and Create Account buttons", () => {
     render(<AccountSetup {...defaultProps} />);
 
-    // Check for required field asterisks (*)
-    const requiredLabels = screen.getAllByText("*");
-    expect(requiredLabels.length).toBeGreaterThan(0);
+    expect(screen.getByText("Back")).toBeInTheDocument();
+    expect(screen.getByText("Create Account")).toBeInTheDocument();
   });
 
   it("should handle terms acceptance properly", () => {

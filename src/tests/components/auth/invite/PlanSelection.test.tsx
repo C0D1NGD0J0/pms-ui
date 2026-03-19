@@ -22,8 +22,9 @@ describe("PlanSelection Component", () => {
     render(<PlanSelection onSelectPlan={mockOnSelectPlan} />);
 
     expect(screen.getByText("Choose Your Perfect Plan")).toBeInTheDocument();
-    expect(screen.getByText("Personal")).toBeInTheDocument();
-    expect(screen.getByText("Business")).toBeInTheDocument();
+    // Default plan names are "Basic", "Starter", "Professional"
+    expect(screen.getByText("Basic")).toBeInTheDocument();
+    expect(screen.getByText("Starter")).toBeInTheDocument();
     expect(screen.getByText("Professional")).toBeInTheDocument();
   });
 
@@ -40,7 +41,7 @@ describe("PlanSelection Component", () => {
   it("should toggle between monthly and annual billing", () => {
     render(<PlanSelection onSelectPlan={mockOnSelectPlan} />);
 
-    // Check initial monthly pricing
+    // Check initial monthly pricing — Professional plan shows "79"
     const priceElements = screen.getAllByText("79");
     expect(priceElements.length).toBeGreaterThan(0);
 
@@ -48,73 +49,62 @@ describe("PlanSelection Component", () => {
     const toggleSwitch = document.querySelector(".billing-toggle__switch");
     fireEvent.click(toggleSwitch as Element);
 
-    // Check annual pricing is now displayed
-    expect(screen.getByText("63")).toBeInTheDocument();
-    expect(screen.getByText("159")).toBeInTheDocument();
+    // Check annual pricing — Starter shows "39", Professional shows "63.20"
+    expect(screen.getByText("39")).toBeInTheDocument();
+    expect(screen.getByText("63.20")).toBeInTheDocument();
 
     // Verify annual label is active
     const annualLabel = screen.getByText("Annual");
     expect(annualLabel).toHaveClass("active");
   });
 
-  it("should call onSelectPlan with 'personal' when personal plan is selected", () => {
+  it("should call onSelectPlan with 'basic' when basic plan CTA is clicked", () => {
     render(<PlanSelection onSelectPlan={mockOnSelectPlan} />);
 
-    const personalButton = screen.getByText("Get Started Free");
-    fireEvent.click(personalButton);
+    // Basic plan CTA text is "Get Started Free"
+    const basicButton = screen.getByText("Get Started Free");
+    fireEvent.click(basicButton);
 
-    expect(mockOnSelectPlan).toHaveBeenCalledWith("personal");
+    // Called with planName, priceId (null), lookUpKey (null), billingInterval
+    expect(mockOnSelectPlan).toHaveBeenCalledWith("basic", null, null, "monthly");
     expect(mockOnSelectPlan).toHaveBeenCalledTimes(1);
   });
 
-  it("should call onSelectPlan with 'business' when business plan is selected", () => {
+  it("should call onSelectPlan with 'starter' when starter plan CTA is clicked", () => {
     render(<PlanSelection onSelectPlan={mockOnSelectPlan} />);
 
-    const businessButtons = screen.getAllByText("Start 14-Day Free Trial");
-    fireEvent.click(businessButtons[0]); // Business plan is the first with this text
+    // Starter and Professional both use "Start Free Trial"
+    const trialButtons = screen.getAllByText("Start Free Trial");
+    fireEvent.click(trialButtons[0]); // Starter plan is first
 
-    expect(mockOnSelectPlan).toHaveBeenCalledWith("business");
+    expect(mockOnSelectPlan).toHaveBeenCalledWith("starter", null, null, "monthly");
     expect(mockOnSelectPlan).toHaveBeenCalledTimes(1);
   });
 
-  it("should call onSelectPlan with 'professional' when professional plan is selected", () => {
+  it("should call onSelectPlan with 'professional' when professional plan CTA is clicked", () => {
     render(<PlanSelection onSelectPlan={mockOnSelectPlan} />);
 
-    const professionalButtons = screen.getAllByText("Start 14-Day Free Trial");
-    fireEvent.click(professionalButtons[1]); // Professional plan is the second with this text
+    // Professional is the second "Start Free Trial" button
+    const trialButtons = screen.getAllByText("Start Free Trial");
+    fireEvent.click(trialButtons[1]);
 
-    expect(mockOnSelectPlan).toHaveBeenCalledWith("professional");
+    expect(mockOnSelectPlan).toHaveBeenCalledWith("professional", null, null, "monthly");
     expect(mockOnSelectPlan).toHaveBeenCalledTimes(1);
   });
 
-  it("should display 'Most Popular' badge on Business plan", () => {
+  it("should display 'Most Popular' badge on Starter plan", () => {
     render(<PlanSelection onSelectPlan={mockOnSelectPlan} />);
 
     expect(screen.getByText("Most Popular")).toBeInTheDocument();
   });
 
-  it("should display correct features for Personal plan", () => {
+  it("should not render feature list items when featureList is empty", () => {
     render(<PlanSelection onSelectPlan={mockOnSelectPlan} />);
 
-    expect(screen.getByText("Up to 3 properties")).toBeInTheDocument();
-    expect(screen.getByText("Basic tenant management")).toBeInTheDocument();
-    expect(screen.getByText("Rent collection")).toBeInTheDocument();
-  });
-
-  it("should display correct features for Business plan", () => {
-    render(<PlanSelection onSelectPlan={mockOnSelectPlan} />);
-
-    expect(screen.getByText("Up to 50 properties")).toBeInTheDocument();
-    expect(screen.getByText("Advanced tenant screening")).toBeInTheDocument();
-    expect(screen.getByText("Online payments & AutoPay")).toBeInTheDocument();
-  });
-
-  it("should display correct features for Professional plan", () => {
-    render(<PlanSelection onSelectPlan={mockOnSelectPlan} />);
-
-    expect(screen.getByText("Unlimited properties")).toBeInTheDocument();
-    expect(screen.getByText("Everything in Business")).toBeInTheDocument();
-    expect(screen.getByText("Custom branding")).toBeInTheDocument();
+    // Default plans have empty featureList arrays — no feature text is rendered
+    // Only the transaction fee line is rendered per plan
+    const transactionFeeItems = screen.getAllByText(/% transaction fee/);
+    expect(transactionFeeItems.length).toBe(3); // One per plan
   });
 
   it("should display enterprise CTA section", () => {

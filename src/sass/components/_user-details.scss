@@ -231,8 +231,8 @@
   }
 }
 
-// Responsive Design
-@media (max-width: 768px) {
+// Responsive Design — container queries respond to panel/section width, not viewport
+@container (max-width: 76.8rem) {
   .metrics-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
@@ -302,7 +302,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@container (max-width: 48rem) {
   .metrics-grid {
     grid-template-columns: 1fr;
   }

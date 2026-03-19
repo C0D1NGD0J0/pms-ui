@@ -1,127 +1,247 @@
 @use "../abstract/index" as *;
-.insights {
-  gap: 1.5rem;
-  display: grid;
-  margin: 2rem 0 4rem;
-  grid-template-columns: repeat(4, 1fr);
 
-  @include breakpoint(55.2rem, max) {
+// ─── Card Grid ───────────────────────────────────────────────────────────────
+// .card-grid-container sets container-type so @container rules respond to the
+// available width of the section, not the viewport.
+
+.card-grid-container {
+  container-type: inline-size;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $space-md;
+  margin-bottom: $space-lg;
+
+  &--3-col {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  &--2-col {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-.insight-card {
+// Container queries — adapts to available section width, not viewport width
+@container (max-width: 76.8rem) {
+  .card-grid,
+  .card-grid--3-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@container (max-width: 48rem) {
+  .card-grid,
+  .card-grid--2-col,
+  .card-grid--3-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ─── Card ─────────────────────────────────────────────────────────────────────
+
+.card {
   display: flex;
-  padding: 1.5rem;
+  align-items: flex-start;
+  padding: $space-lg;
   overflow: hidden;
   position: relative;
-  align-items: flex-start;
-  box-shadow: $box-shadow;
-  transition: $transition;
   background: themeColor('white');
   border-radius: $base-border-radius;
+  box-shadow: $box-shadow;
+  transition: $transition;
 
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 0.8rem 1.5rem themeColor('black', 0.12);
-  }
-
-  i {
-    color: themeColor('primary');
-    font-size: 5rem;
-  }
-
-  &__content {
-    flex: 1;
-    text-align: center;
-    span {
-      color: themeColor('grey');
-      font-size: $fs-xsm;
-    }
-    .title {
-      color: themeColor('grey');
-      font-size: 1.5rem;
-      font-weight: 500;
-      margin-bottom: 0.5rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .value {
-      font-size: 2rem;
-      font-weight: 700;
-      line-height: 1.2;
-      display: inline-block;
-      margin-bottom: 0.5rem;
-      color: themeColor('dark-grey');
-    }
-
-    .trend {
-      display: flex;
-      font-size: 0.85rem;
-      align-items: center;
-      justify-content: center;
-
-      &-up {
-        display: flex;
-        font-size: $fs-sm;
-        font-weight: 600;
-        align-items: center;
-        margin-right: 0.5rem;
-        color: themeColor('success');
-
-        i {
-          font-size: 2rem;
-          margin-right: 0.2rem;
-        }
-      }
-
-      &-period {
-        font-size: $fs-sm;
-        color: themeColor('grey');
-        i {
-          color: themeColor('secondary');
-          font-size: $fs-sm;
-        }
-      }
-
-      &-down {
-        display: flex;
-        align-items: center;
-        color: themeColor('danger');
-        font-weight: 600;
-        margin-right: 0.5rem;
-
-        i {
-          font-size: 1rem;
-          margin-right: 0.2rem;
-        }
-      }
-    }
-  }
-
+  // Left accent border
   &::after {
+    content: "";
+    position: absolute;
     top: 0;
     left: 0;
-    content: "";
     height: 100%;
     width: 0.4rem;
-    position: absolute;
     background: themeColor('primary');
   }
 
-  .icon-container {
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.6rem 1.2rem themeColor('black', 0.12);
+  }
+
+  // ── Variants ──────────────────────────────────────────────────────────────
+
+  // compact: text-only, no icon slot, centered
+  &--compact {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    .card__icon-container {
+      display: none;
+    }
+
+    .card__content {
+      text-align: center;
+    }
+  }
+
+  // horizontal: icon left, content right, left-aligned text
+  &--horizontal {
+    align-items: center;
+    text-align: left;
+
+    .card__icon-container {
+      margin-bottom: 0;
+      margin-right: $space-md;
+    }
+
+    .card__content {
+      text-align: left;
+    }
+
+    .card__value {
+      font-size: $fs-xlg;
+    }
+  }
+
+  // ── Color variants (left border + icon tint) ──────────────────────────────
+
+  &--success::after {
+    background: themeColor('success');
+  }
+
+  &--warning::after {
+    background: themeColor('warning');
+  }
+
+  &--danger::after {
+    background: themeColor('danger');
+  }
+
+  &--revenue::after {
+    background: themeColor('secondary');
+  }
+
+  // ── Clickable ─────────────────────────────────────────────────────────────
+
+  &--clickable {
+    cursor: pointer;
+  }
+
+  // ── Sub-elements ──────────────────────────────────────────────────────────
+
+  &__icon-container {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     margin-right: 1.2rem;
     width: 5rem;
-    height: 100%;
+    flex-shrink: 0;
+
+    i {
+      font-size: 5rem;
+      color: themeColor('primary');
+    }
+
+    &--success i {
+      color: themeColor('success');
+    }
+
+    &--warning i {
+      color: themeColor('warning');
+    }
+
+    &--danger i {
+      color: themeColor('danger');
+    }
+
+    &--revenue i {
+      color: themeColor('secondary');
+    }
+  }
+
+  &__content {
+    flex: 1;
+    text-align: center;
+  }
+
+  &__label {
+    color: themeColor('grey');
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    margin-bottom: $space-xs;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+  }
+
+  &__value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    display: inline-block;
+    margin-bottom: $space-xs;
+    color: themeColor('dark-grey');
+  }
+
+  &__sub-text {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    margin-top: $space-xs;
+  }
+
+  &__trend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-xs;
+    margin-top: $space-xs;
+    font-size: $fs-sm;
+
+    .card--horizontal & {
+      justify-content: flex-start;
+    }
+  }
+
+  &__trend-value {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-weight: $fw-bold;
+
+    i {
+      font-size: $fs-md;
+    }
+
+    &--up {
+      color: themeColor('success');
+    }
+
+    &--down {
+      color: themeColor('danger');
+    }
+  }
+
+  &__trend-period {
+    font-size: $fs-xsm;
+    color: themeColor('grey', 0.8);
+  }
+
+  &__description {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    margin-top: $space-xs;
+    line-height: 1.4;
+
+    span {
+      color: themeColor('grey');
+      font-size: $fs-xsm;
+    }
   }
 }
 
-/* Analytics cards */
+// ─── Analytics cards (kept for AnalyticCard component) ───────────────────────
+
 .analytics-cards {
   gap: 2rem;
   display: flex;

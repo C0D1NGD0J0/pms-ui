@@ -728,7 +728,7 @@
   }
 }
 
-@media (max-width: 576px) {
+@include breakpoint(57.6rem, max) {
   .auth-form-panel {
     padding: 2rem 1.5rem;
 

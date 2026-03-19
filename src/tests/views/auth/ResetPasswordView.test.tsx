@@ -30,13 +30,15 @@ describe("ResetPasswordView Component", () => {
   it("should render reset password form with correct elements", () => {
     render(<ResetPasswordViewWrapper />);
 
-    expect(screen.getByText("Reset your password")).toBeInTheDocument();
+    expect(screen.getByText("Reset Your Password")).toBeInTheDocument();
     expect(
-      screen.getByText("It happens to the best of us, enter your new password.")
+      screen.getByText("Secure your account with a strong password")
     ).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("New password...")).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText("Confirm password...")
+      screen.getByPlaceholderText("Create new password")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Confirm new password")
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Reset Password" })
@@ -52,9 +54,9 @@ describe("ResetPasswordView Component", () => {
   it("should show processing state when submitting", () => {
     render(<ResetPasswordViewWrapper isPending={true} />);
 
-    expect(screen.getByText("Processing...")).toBeInTheDocument();
+    expect(screen.getByText("Resetting...")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /processing/i })
+      screen.getByRole("button", { name: /resetting/i })
     ).toBeInTheDocument();
   });
 
@@ -62,10 +64,10 @@ describe("ResetPasswordView Component", () => {
     render(<ResetPasswordViewWrapper />);
 
     expect(
-      screen.getByText("Already have an account? Log in")
+      screen.getByText(/Remember your password\?/)
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Already have an account? Log in" })
+      screen.getByRole("link", { name: "Sign in" })
     ).toHaveAttribute("href", "/login");
   });
 });

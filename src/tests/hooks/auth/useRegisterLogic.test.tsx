@@ -8,6 +8,20 @@ import { useRegisterLogic } from "@app/(auth)/register/hook/useRegisterLogic";
 // Mock dependencies
 jest.mock("@services/auth");
 
+// Prevent real HTTP requests from useGetSubscriptionPlans leaking after tests
+jest.mock("@src/services/subscription", () => ({
+  subscriptionService: {
+    getSubscriptionPlans: jest.fn().mockResolvedValue([]),
+  },
+}));
+
+jest.mock("next/navigation", () => ({
+  useRouter: jest.fn(() => ({
+    push: jest.fn(),
+    replace: jest.fn(),
+  })),
+}));
+
 const mockAuthService = authService as jest.Mocked<typeof authService>;
 
 function TestWrapper({ children }: { children: ReactNode }) {

@@ -74,7 +74,7 @@ export const DeactivateUserModal: React.FC<DeactivateUserModalProps> = ({
   const hasError = !!errorMessage;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="small">
+    <Modal isOpen={isOpen} onClose={onClose} size="medium">
       <Modal.Header
         title={hasError ? `Cannot Remove ${userLabel}` : `Remove ${userLabel}`}
         onClose={onClose}
@@ -130,12 +130,11 @@ export const DeactivateUserModal: React.FC<DeactivateUserModalProps> = ({
                 </div>
               )}
 
-              <p style={{ fontSize: "0.9rem" }}>This action will:</p>
+              <p>This action will:</p>
               <ul
                 style={{
                   marginTop: "0.5rem",
                   paddingLeft: "1.5rem",
-                  fontSize: "0.9rem",
                 }}
               >
                 {getActionsList(userType, hasWarnings ? warnings : undefined).map(
@@ -147,7 +146,7 @@ export const DeactivateUserModal: React.FC<DeactivateUserModalProps> = ({
               <p
                 style={{
                   marginTop: "1rem",
-                  fontSize: "0.85rem",
+                  fontSize: "var(--fs-sm)",
                   fontStyle: "italic",
                   color: "var(--text-secondary)",
                 }}

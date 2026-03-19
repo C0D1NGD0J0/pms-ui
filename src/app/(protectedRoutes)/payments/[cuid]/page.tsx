@@ -5,8 +5,8 @@ import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
 import { formatCurrency } from "@utils/index";
 import { TabContainer } from "@components/Tab";
-import { InsightCard } from "@components/Cards";
 import { useQuery } from "@tanstack/react-query";
+import { CardGrid, Card } from "@components/Cards";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { withClientAccess } from "@hooks/permissionHOCs";
@@ -104,40 +104,40 @@ function PaymentsPage({ params }: PaymentsPageProps) {
       <div className="page payments-page">
         <PageHeader title="Payment Management" />
 
-        <div className="insights">
-          <InsightCard
-            title="Expected Revenue"
+        <CardGrid>
+          <Card
+            label="Expected Revenue"
             value={formatCurrency(stats?.expectedRevenue || 0, currency)}
             icon={<i className="bx bx-dollar-circle"></i>}
-            variant="revenue"
+            color="revenue"
             description="All time expected revenue"
           />
-          <InsightCard
-            title="Collected"
+          <Card
+            label="Collected"
             value={formatCurrency(stats?.collected || 0, currency)}
             icon={<i className="bx bx-check-circle"></i>}
-            variant="success"
+            color="success"
             trend={{
               value: `${Math.round(stats?.collectionRate || 0)}%`,
-              direction: "none",
+              direction: "neutral",
               period: "collection rate",
             }}
           />
-          <InsightCard
-            title="Pending"
+          <Card
+            label="Pending"
             value={formatCurrency(stats?.pending || 0, currency)}
             icon={<i className="bx bx-time-five"></i>}
-            variant="warning"
+            color="warning"
             description="Awaiting payment"
           />
-          <InsightCard
-            title="Overdue"
+          <Card
+            label="Overdue"
             value={formatCurrency(stats?.overdue || 0, currency)}
             icon={<i className="bx bx-error-circle"></i>}
-            variant="danger"
+            color="danger"
             description="Requires attention"
           />
-        </div>
+        </CardGrid>
 
         <div className="payments-tabs-wrapper">
           <TabContainer

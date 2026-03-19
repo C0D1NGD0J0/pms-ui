@@ -138,10 +138,7 @@ describe("SubscriptionTab", () => {
       billingInterval: "monthly",
       isEnterpriseAccount: false,
     },
-    identification: {
-      idType: "",
-      dataProcessingConsent: true,
-    },
+    dataProcessingConsent: true,
     subscription: {
       _id: "sub123",
       id: "sub123",
@@ -317,7 +314,7 @@ describe("SubscriptionTab", () => {
       ).toBeInTheDocument();
     });
 
-    it("should show access restricted message when subscription data is missing", () => {
+    it("should show no active subscription message when super admin has no subscription", () => {
       mockUseUnifiedPermissions.mockReturnValue(
         createMockPermissions({
           isSuperAdmin: true,
@@ -348,7 +345,7 @@ describe("SubscriptionTab", () => {
         />
       );
 
-      expect(screen.getByText("Access Restricted")).toBeInTheDocument();
+      expect(screen.getByText("No Active Subscription")).toBeInTheDocument();
     });
   });
 

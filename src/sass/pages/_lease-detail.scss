@@ -483,3 +483,16 @@
     }
   }
 }
+
+// Lease Terms Tab
+.lease-term-label-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lease-term-lock-icon {
+  cursor: help;
+  font-size: 0.85em;
+  margin-bottom: 0.4rem;
+}

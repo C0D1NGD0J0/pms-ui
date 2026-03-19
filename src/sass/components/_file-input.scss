@@ -1,5 +1,11 @@
 @use "../abstract/index" as *;
 
+.file-size-info p {
+  font-size: $fs-sm;
+  color: themeColor('grey');
+  margin-bottom: $space-xs;
+}
+
 .file-input-container {
   width: 100%;
 
@@ -222,8 +228,8 @@
   }
 }
 
-// Responsive design for smaller screens
-@media (max-width: 768px) {
+// Responsive design — container query responds to panel/section width, not viewport
+@container (max-width: 76.8rem) {
   .file-input-container {
     .selected-files {
       .files-grid {

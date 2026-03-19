@@ -9,22 +9,14 @@ export interface IClientAccountType {
   isEnterpriseAccount: boolean;
 }
 
-export interface IClientIdentification {
-  idType:
-    | "passport"
-    | "driverLicense"
-    | "nationalId"
-    | "businessRegistration"
-    | "";
-  issueDate?: Date | string;
-  expiryDate?: Date | string;
-  idNumber?: string;
-  authority?: string;
-  issuingState?: string;
-  retentionExpiryDate?: Date | string;
-  lastVerifiedAt?: Date | string;
-  dataProcessingConsent: boolean;
-  processingConsentDate?: Date | string;
+export interface IClientIdentityVerification {
+  sessionId?: string;
+  sessionStatus?: "requires_input" | "stripe_verified";
+  documentType?: string;
+  issuingCountry?: string;
+  expiryDate?: Date | string | null;
+  verifiedBy?: string | null;
+  verifiedAt?: Date | string | null;
 }
 
 export interface IClientContactInfo {
@@ -96,7 +88,8 @@ export interface IClientSubscription {
 export interface IClient {
   cuid: string;
   accountType: IClientAccountType;
-  identification: IClientIdentification;
+  dataProcessingConsent?: boolean;
+  identityVerification?: IClientIdentityVerification;
   subscription?: IClientSubscription;
   isVerified: boolean;
   accountAdmin:
@@ -114,6 +107,7 @@ export interface IClient {
   displayName?: string;
   companyProfile: IClientCompanyProfile;
   settings: IClientSettings;
+  verificationDeadline?: Date | string | null;
   deletedAt?: Date | string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
@@ -137,5 +131,5 @@ export interface IAccountMetric {
   value: string | number;
   description?: string;
   icon: React.ReactNode;
-  variant?: "basic" | "icon" | "detailed";
+  color?: "default" | "success" | "warning" | "danger" | "revenue";
 }

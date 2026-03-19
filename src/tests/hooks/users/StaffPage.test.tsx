@@ -2,7 +2,12 @@ import React from "react";
 import { render, screen } from "@tests/utils/test-utils";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import StaffPage from "@app/(protectedRoutes)/users/[cuid]/staff/page";
-import { useGetEmployees } from "@app/(protectedRoutes)/users/[cuid]/staff/hooks";
+import { useGetUserStats } from "@app/(protectedRoutes)/users/shared-hooks";
+import {
+  useReconnectEmployee,
+  useRemoveEmployee,
+  useGetEmployees,
+} from "@app/(protectedRoutes)/users/[cuid]/staff/hooks";
 
 jest.mock("@app/(protectedRoutes)/users/[cuid]/staff/hooks");
 jest.mock("@app/(protectedRoutes)/users/shared-hooks");
@@ -24,6 +29,15 @@ jest.mock("@hooks/permissionHOCs", () => ({
 
 const mockUseGetEmployees = useGetEmployees as jest.MockedFunction<
   typeof useGetEmployees
+>;
+const mockUseGetUserStats = useGetUserStats as jest.MockedFunction<
+  typeof useGetUserStats
+>;
+const mockUseRemoveEmployee = useRemoveEmployee as jest.MockedFunction<
+  typeof useRemoveEmployee
+>;
+const mockUseReconnectEmployee = useReconnectEmployee as jest.MockedFunction<
+  typeof useReconnectEmployee
 >;
 const mockUseUnifiedPermissions = useUnifiedPermissions as jest.MockedFunction<
   typeof useUnifiedPermissions
@@ -48,6 +62,8 @@ describe("StaffPage", () => {
   ];
 
   beforeEach(() => {
+    jest.spyOn(React, "use").mockReturnValue({ cuid: "client-123" });
+
     mockUseGetEmployees.mockReturnValue({
       employees: mockEmployees,
       sortOptions: [{ label: "All", value: "all" }],
@@ -56,17 +72,47 @@ describe("StaffPage", () => {
       handleSortChange: jest.fn(),
       handlePageChange: jest.fn(),
       handleSortByChange: jest.fn(),
+      handleSortDirectionChange: jest.fn(),
       isLoading: false,
+    } as any);
+
+    mockUseGetUserStats.mockReturnValue({
+      stats: {
+        totalFilteredUsers: 5,
+        departmentDistribution: [],
+        roleDistribution: [],
+      },
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: jest.fn(),
+    } as any);
+
+    mockUseRemoveEmployee.mockReturnValue({
+      mutate: jest.fn(),
+      mutateAsync: jest.fn(),
+      isPending: false,
+    } as any);
+
+    mockUseReconnectEmployee.mockReturnValue({
+      mutate: jest.fn(),
+      mutateAsync: jest.fn(),
+      isPending: false,
     } as any);
 
     mockUseUnifiedPermissions.mockReturnValue({
       isManagerOrAbove: true,
-      isOwner: jest.fn(),
+      isAdmin: true,
+      isOwner: jest.fn().mockReturnValue(false),
+      can: jest.fn().mockReturnValue(true),
+      canAll: jest.fn().mockReturnValue(true),
+      canAny: jest.fn().mockReturnValue(true),
+      canRemoveUser: jest.fn().mockReturnValue(true),
     } as any);
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    jest.restoreAllMocks();
   });
 
   describe("withClientAccess HOC", () => {
@@ -124,6 +170,7 @@ describe("StaffPage", () => {
       handleSortChange: jest.fn(),
       handlePageChange: jest.fn(),
       handleSortByChange: jest.fn(),
+      handleSortDirectionChange: jest.fn(),
       isLoading: false,
     } as any);
 
@@ -135,6 +182,8 @@ describe("StaffPage", () => {
   });
 
   it("should call useGetEmployees with correct client ID", async () => {
+    jest.spyOn(React, "use").mockReturnValue({ cuid: "client-456" });
+
     render(<StaffPage params={Promise.resolve({ cuid: "client-456" })} />, {
       withSuspense: true,
     });

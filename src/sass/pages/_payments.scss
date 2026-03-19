@@ -767,7 +767,7 @@
   gap: 1rem;
   margin-bottom: 1.5rem;
 
-  @media (max-width: 900px) {
+  @include breakpoint(90rem, max) {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -836,7 +836,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
 
-  @media (max-width: 768px) {
+  @include breakpoint(76.8rem, max) {
     grid-template-columns: 1fr;
   }
 }
@@ -848,7 +848,7 @@
   gap: 1rem;
   align-items: stretch;
 
-  @media (max-width: 768px) {
+  @include breakpoint(76.8rem, max) {
     grid-template-columns: 1fr;
   }
 }

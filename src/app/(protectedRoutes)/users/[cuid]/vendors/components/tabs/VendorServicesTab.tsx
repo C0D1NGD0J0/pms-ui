@@ -85,7 +85,7 @@ export const VendorServicesTab: React.FC<VendorServicesTabProps> = ({
 
   return (
     <div className="services-tab">
-      <h3 style={{ marginBottom: "1.5rem", color: "hsl(194, 66%, 24%)" }}>
+      <h3 className="services-tab__title">
         Services & Pricing
       </h3>
       <Table
