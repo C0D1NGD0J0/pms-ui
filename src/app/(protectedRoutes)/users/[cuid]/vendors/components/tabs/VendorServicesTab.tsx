@@ -1,5 +1,4 @@
 import React from "react";
-import { MOCK_DATA } from "@test-data/mockData";
 import { TableColumn, Table } from "@components/Table";
 import { VendorDetailResponse } from "@interfaces/user.interface";
 
@@ -42,7 +41,16 @@ export const VendorServicesTab: React.FC<VendorServicesTabProps> = ({
           availability: "Business Hours",
           responseTime: "Same Day",
         }))
-      : [MOCK_DATA.vendors.defaultService];
+      : [
+          {
+            id: "service-default",
+            service: "General Maintenance",
+            category: "General",
+            rate: "Contact for Quote",
+            availability: "Business Hours",
+            responseTime: "Same Day",
+          },
+        ];
 
   // Define table columns for services
   const serviceColumns: TableColumn<ServiceData>[] = [
@@ -77,7 +85,7 @@ export const VendorServicesTab: React.FC<VendorServicesTabProps> = ({
 
   return (
     <div className="services-tab">
-      <h3 style={{ marginBottom: "1.5rem", color: "hsl(194, 66%, 24%)" }}>
+      <h3 className="services-tab__title">
         Services & Pricing
       </h3>
       <Table

@@ -25,7 +25,11 @@ import {
 
 import { useGetUserStats } from "../../shared-hooks";
 import { EmployeeTableView } from "./components/EmployeeTableView";
-import { useReconnectEmployee, useRemoveEmployee, useGetEmployees } from "./hooks";
+import {
+  useReconnectEmployee,
+  useRemoveEmployee,
+  useGetEmployees,
+} from "./hooks";
 
 interface StaffPageProps {
   params: Promise<{
@@ -84,8 +88,8 @@ function StaffPage({ params }: StaffPageProps) {
   );
   const managerCount = useMemo(
     () =>
-      roleDistribution.find((r) => r.name.toLowerCase() === "manager")
-        ?.value ?? 0,
+      roleDistribution.find((r) => r.name.toLowerCase() === "manager")?.value ??
+      0,
     [roleDistribution]
   );
 
@@ -186,7 +190,6 @@ function StaffPage({ params }: StaffPageProps) {
       />
     </div>
   );
-
   return (
     <div className="page-container">
       <div className="page add-users-page">
