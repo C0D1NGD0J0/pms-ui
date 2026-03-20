@@ -1,10 +1,11 @@
 "use client";
 import React from "react";
-import { Button } from "@components/FormElements";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout";
+import { Button, Select } from "@components/FormElements";
 import { FormInput, FormLabel, FormField } from "@components/FormElements";
 import { InvitationFormValues } from "@validations/invitation.validations";
+import { useLeaseableProperties } from "@app/(protectedRoutes)/leases/[cuid]/hooks/useLeaseableProperties";
 
 interface TenantDetailsTabProps {
   formData: UseFormReturnType<InvitationFormValues>;
@@ -16,6 +17,32 @@ export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
   onFieldChange,
 }) => {
   const rentalReferences = formData.values?.tenantInfo?.rentalReferences || [];
+  const selectedPropertyId = formData.values?.tenantInfo?.propertyId;
+
+  const { data: propertiesData, isLoading: propertiesLoading } =
+    useLeaseableProperties(true);
+
+  const propertyOptions = (propertiesData?.properties || []).map((p) => ({
+    value: p.id,
+    label: p.name || p.address,
+  }));
+
+  const selectedProperty = propertiesData?.properties?.find(
+    (p) => p.id === selectedPropertyId
+  );
+
+  const unitOptions = (selectedProperty?.units || []).map((u) => ({
+    value: u.id,
+    label: u.unitNumber,
+  }));
+
+  const handlePropertyChange = (value: string) => {
+    const selected = propertiesData?.properties?.find((p) => p.id === value);
+    const hasUnits = (selected?.units?.length || 0) > 0;
+    onFieldChange("tenantInfo.propertyId", value || undefined);
+    onFieldChange("tenantInfo.unitId", undefined);
+    onFieldChange("tenantInfo.propertyHasUnits", value ? hasUnits : undefined);
+  };
 
   const addRentalReference = () => {
     const newReferences = [
@@ -48,6 +75,63 @@ export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
 
   return (
     <>
+      {/* Property Assignment Section - Required to send */}
+      <FormSection
+        title="Property Assignment"
+        description="Select the property and unit for this tenant. Required before sending the invitation."
+      >
+        <div className="form-fields">
+          <FormField
+            error={{
+              msg: (formData.errors["tenantInfo.propertyId"] as string) || "",
+              touched: formData.isTouched("tenantInfo.propertyId"),
+            }}
+          >
+            <FormLabel htmlFor="tenantProperty" label="Property" required />
+            <Select
+              id="tenantProperty"
+              name="tenantInfo.propertyId"
+              value={selectedPropertyId || ""}
+              onChange={(e) => handlePropertyChange(e.target.value)}
+              options={propertyOptions}
+              placeholder={
+                propertiesLoading ? "Loading properties..." : "Select property"
+              }
+              disabled={propertiesLoading}
+            />
+          </FormField>
+        </div>
+
+        {selectedProperty?.units &&
+          selectedProperty.units.length > 0 &&
+          selectedPropertyId && (
+            <div className="form-fields">
+              <FormField
+                error={{
+                  msg: (formData.errors["tenantInfo.unitId"] as string) || "",
+                  touched: formData.isTouched("tenantInfo.unitId"),
+                }}
+              >
+                <FormLabel htmlFor="tenantUnit" label="Unit" required />
+                <Select
+                  id="tenantUnit"
+                  name="tenantInfo.unitId"
+                  value={formData.values?.tenantInfo?.unitId || ""}
+                  onChange={(e) =>
+                    onFieldChange(
+                      "tenantInfo.unitId",
+                      e.target.value || undefined
+                    )
+                  }
+                  options={unitOptions}
+                  placeholder="Select unit"
+                  disabled={propertiesLoading}
+                />
+              </FormField>
+            </div>
+          )}
+      </FormSection>
+
       {/* Employer Information Section - Optional */}
       <FormSection
         title="Employment Information"

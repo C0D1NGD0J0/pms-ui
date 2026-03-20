@@ -85,6 +85,8 @@ export interface IInvitationFormData {
       reasonForLeaving?: string;
       propertyAddress?: string;
     }>;
+    propertyId?: string;
+    unitId?: string;
   };
   status: "pending" | "accepted" | "expired" | "revoked" | "sent" | "draft";
 }
@@ -241,6 +243,9 @@ export interface AccountSetupFormData {
   cuid: string;
   termsAccepted: boolean;
   newsletterOptIn: boolean;
+  firstName?: string;
+  lastName?: string;
+  consentDate?: string;
 }
 
 export interface IInvitationAcceptResponse {

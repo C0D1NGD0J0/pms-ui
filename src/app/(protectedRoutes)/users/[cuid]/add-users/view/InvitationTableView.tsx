@@ -57,7 +57,7 @@ export const InvitationTableView: React.FC<InvitationTableViewProps> = ({
   };
 
   const canRevokeInvitation = (status: string) => {
-    return status === "draft";
+    return ["draft", "pending", "sent"].includes(status);
   };
 
   const canResendInvitation = (status: string) => {

@@ -27,6 +27,8 @@ import {
   useGetInvitations,
 } from "./hooks";
 
+const SEAT_CONSUMING_ROLES = ["staff", "manager", "admin", "super_admin"];
+
 const InviteUsers: React.FC = () => {
   const [isCSVModalOpen, setIsCSVModalOpen] = useState(false);
   const [csvPreviewData, setCsvPreviewData] = useState<any[]>([]);
@@ -114,10 +116,6 @@ const InviteUsers: React.FC = () => {
   // };
 
   const toggleFormVisibility = () => {
-    if (!isFormVisible && !canCreate("user")) {
-      showUpgradeModal("Upgrade your plan to invite more users.");
-      return;
-    }
     setIsFormVisible(!isFormVisible);
   };
 
@@ -224,6 +222,12 @@ const InviteUsers: React.FC = () => {
   };
 
   const onSubmit = (values: InvitationFormValues) => {
+    // Tenants and vendors don't consume seats — only check limit for team members
+    if (SEAT_CONSUMING_ROLES.includes(values.role) && !canCreate("user")) {
+      showUpgradeModal("Upgrade your plan to invite more team members.");
+      return;
+    }
+
     if (isEditMode && editingInvitation) {
       handleUpdate(editingInvitation.iuid, values).then(() => {
         setIsEditMode(false);
@@ -238,6 +242,11 @@ const InviteUsers: React.FC = () => {
   };
 
   const onSaveDraft = (values: InvitationFormValues) => {
+    if (SEAT_CONSUMING_ROLES.includes(values.role) && !canCreate("user")) {
+      showUpgradeModal("Upgrade your plan to invite more team members.");
+      return;
+    }
+
     const draftValues = {
       ...values,
       status: "draft" as const,

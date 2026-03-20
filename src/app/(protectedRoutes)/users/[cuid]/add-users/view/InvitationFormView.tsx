@@ -192,10 +192,10 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
                 />
               )}
               <Button
-                type="submit"
+                type="button"
                 className="btn-outline"
                 disabled={isSubmitting}
-                onClick={invitationForm.onSubmit(handleSaveDraft)}
+                onClick={handleSaveDraft}
                 label={isSubmitting ? "Saving..." : "Save as Draft"}
               />
               <Button
