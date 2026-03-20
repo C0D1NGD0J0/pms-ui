@@ -4,7 +4,6 @@ import { useEffect, Suspense } from "react";
 import { Loading } from "@components/Loading";
 import { EventTypes } from "@services/events";
 import { Skeleton } from "@components/Skeleton";
-import { useAuthActions } from "@store/auth.store";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useIdleDetector, usePublish } from "@hooks/index";
 import { useLoadingManager } from "@hooks/useLoadingManager";
@@ -17,7 +16,6 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
   const publish = usePublish();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { setClient } = useAuthActions();
   const { setProcessingInvite, setIdleSession, loadingMessage, isLoading } =
     useLoadingManager();
   const isIdle: boolean = useIdleDetector(10);
@@ -54,7 +52,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
 
       setupAuthFromInvite();
     }
-  }, [searchParams, setClient, publish, router, setProcessingInvite]);
+  }, [searchParams, publish, router, setProcessingInvite]);
 
   useEffect(() => {
     if (isLoading && user && !isAuthLoading) {
@@ -98,16 +96,12 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let timeoutId: NodeJS.Timeout | null = null;
 
-    if (isIdle && !isLoggedIn) {
-      setIdleSession(true);
-      timeoutId = setTimeout(() => {
-        return push("/login");
-      }, 5000);
-    }
-
     if (!isLoggedIn) {
+      if (isIdle) {
+        setIdleSession(true);
+      }
       timeoutId = setTimeout(() => {
-        return push("/login");
+        push("/login");
       }, 5000);
     }
 
@@ -116,7 +110,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
         clearTimeout(timeoutId);
       }
     };
-  }, [isIdle, isLoggedIn, setIdleSession]);
+  }, [isIdle, isLoggedIn, setIdleSession, push]);
 
   if (isLoggedIn && isIdle) {
     return (

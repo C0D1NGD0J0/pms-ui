@@ -135,7 +135,7 @@ export interface IPropertyDocument {
   cuid: string | undefined;
   propertyType: PropertyTypesEnum;
   operationalStatus: PropertyStatusEnum;
-  managedBy: any;
+  managedBy: Record<string, unknown> | null | undefined;
   images: {
     filename: string;
     key: string;
@@ -147,13 +147,13 @@ export interface IPropertyDocument {
   yearBuilt: number;
   occupancyStatus: PropertyOccupancyStatusEnum;
   maxAllowedUnits: number;
-  createdBy: any;
+  createdBy: Record<string, unknown>;
   deletedAt: string | null;
   pid: string;
-  documents: any[];
+  documents: Record<string, unknown>[];
   notes?: IPropertyNote[];
   __v: number;
-  pendingChangesPreview?: any;
+  pendingChangesPreview?: Record<string, unknown>;
   pendingChanges?: IPendingChanges | null;
   createdAt: string;
   updatedAt: string;
@@ -186,8 +186,8 @@ export type ClientPropertyResponse = {
   property: IPropertyDocument;
   unitInfo: IUnitInfo;
   metrics?: IPropertyMetrics;
-  paymentHistory?: any[];
-  maintenanceHistory?: any[];
+  paymentHistory?: Record<string, unknown>[];
+  maintenanceHistory?: Record<string, unknown>[];
 };
 
 export type PropertyFormValues = Omit<
@@ -197,7 +197,7 @@ export type PropertyFormValues = Omit<
   propertyType?: PropertyTypesEnum;
   operationalStatus?: PropertyStatusEnum;
   occupancyStatus?: PropertyOccupancyStatusEnum;
-  images: any[];
+  images: Array<{ filename: string; key: string; uploadedAt: string; uploadedBy: string; url: string }>;
 };
 
 export type EditPropertyFormValues = PropertyFormValues & { cuid?: string };
@@ -291,7 +291,7 @@ export const defaultPropertyValues: PropertyFormValues = {
   name: "",
   cuid: "",
   pid: "",
-  managedBy: undefined as string | undefined,
+  managedBy: undefined,
   operationalStatus: "" as PropertyStatusEnum,
   yearBuilt: 1800,
   propertyType: "" as PropertyTypesEnum,

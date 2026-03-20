@@ -217,7 +217,6 @@ export const InvitationTableView: React.FC<InvitationTableViewProps> = ({
                 options: filterOptions,
                 filterPlaceholder: "Sort by...",
                 onFilterChange: (value: string) => {
-                  console.log("Filter changed:", value);
                   handleSortByChange(value);
                 },
                 sortDirection: pagination.sort,

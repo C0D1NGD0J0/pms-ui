@@ -91,7 +91,7 @@ export function useInvitationFormBase({
       const result = invitationSchema.safeParse(sanitizedData);
 
       if (!result.success) {
-        const errors: Record<string, any> = {};
+        const errors: Record<string, string> = {};
 
         result.error.issues.forEach((issue) => {
           const path = issue.path.join(".");
@@ -201,17 +201,17 @@ export function useInvitationFormBase({
       return relevantFields.some((field) => {
         if (field.includes(".")) {
           const parts = field.split(".");
-          let current: any = invitationForm.errors;
+          let current: Record<string, unknown> = invitationForm.errors as Record<string, unknown>;
           for (const part of parts) {
             if (current && typeof current === "object" && part in current) {
-              current = current[part];
+              current = current[part] as Record<string, unknown>;
             } else {
               return false;
             }
           }
           return !!current;
         }
-        return !!(invitationForm.errors as any)[field];
+        return !!(invitationForm.errors as Record<string, unknown>)[field];
       });
     },
     [invitationForm.errors, tabFields]

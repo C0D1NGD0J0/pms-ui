@@ -1,5 +1,5 @@
-import React from "react";
 import Link from "next/link";
+import React, { useMemo } from "react";
 import { useForm } from "@mantine/form";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { AuthIconInput, Button, Form } from "@components/FormElements";
@@ -24,7 +24,7 @@ export const InvitationConsentStep: React.FC<InvitationConsentStepProps> = ({
   onConfirm,
   onBack,
 }) => {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
   const form = useForm<InvitationConsentValues>({
     initialValues: {

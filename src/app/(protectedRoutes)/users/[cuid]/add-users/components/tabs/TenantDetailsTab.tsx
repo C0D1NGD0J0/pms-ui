@@ -8,7 +8,7 @@ import { InvitationFormValues } from "@validations/invitation.validations";
 
 interface TenantDetailsTabProps {
   formData: UseFormReturnType<InvitationFormValues>;
-  onFieldChange: (field: string, value: any) => void;
+  onFieldChange: (field: string, value: unknown) => void;
 }
 
 export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
@@ -37,7 +37,7 @@ export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
     onFieldChange("tenantInfo.rentalReferences", newReferences);
   };
 
-  const updateRentalReference = (index: number, field: string, value: any) => {
+  const updateRentalReference = (index: number, field: string, value: unknown) => {
     const newReferences = [...rentalReferences];
     newReferences[index] = {
       ...newReferences[index],
