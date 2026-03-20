@@ -325,7 +325,6 @@ export const invitationSchema = z
           .optional(),
         propertyId: z.string().min(8).optional(),
         unitId: z.string().min(8).optional(),
-        propertyHasUnits: z.boolean().optional(),
       })
       .optional(),
   })
@@ -415,29 +414,6 @@ export const invitationSchema = z
       });
     }
 
-    // Property is required when sending a tenant invitation (not draft)
-    if (data.role === "tenant" && data.status !== "draft" && !data.tenantInfo?.propertyId) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "A property is required when sending a tenant invitation",
-        path: ["tenantInfo", "propertyId"],
-      });
-    }
-
-    // Unit is required when the selected property has units (e.g. apartment)
-    if (
-      data.role === "tenant" &&
-      data.status !== "draft" &&
-      data.tenantInfo?.propertyId &&
-      data.tenantInfo?.propertyHasUnits &&
-      !data.tenantInfo?.unitId
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "A unit is required for this property",
-        path: ["tenantInfo", "unitId"],
-      });
-    }
   });
 
 export type InvitationFormValues = z.infer<typeof invitationSchema>;
