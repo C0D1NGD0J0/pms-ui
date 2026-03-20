@@ -81,18 +81,18 @@ export function BasicInfoTab({
           </FormField>
           <FormField
             error={{
-              msg: (form.errors["status"] as string) || "",
-              touched: form.isTouched("status"),
+              msg: (form.errors["operationalStatus"] as string) || "",
+              touched: form.isTouched("operationalStatus"),
             }}
           >
-            <FormLabel htmlFor="status" label="Property Status" required />
+            <FormLabel htmlFor="operationalStatus" label="Property Status" required />
             <Select
-              id="status"
-              name="status"
+              id="operationalStatus"
+              name="operationalStatus"
               onChange={handleOnChange}
               placeholder="Select status"
               options={propertyStatusOptions}
-              value={form.values.status || ""}
+              value={form.values.operationalStatus || ""}
             />
           </FormField>
         </div>

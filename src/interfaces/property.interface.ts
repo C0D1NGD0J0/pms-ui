@@ -13,7 +13,6 @@ export enum PropertyTypesEnum {
 }
 
 export enum PropertyStatusEnum {
-  OCCUPIED = "occupied",
   INACTIVE = "inactive",
   AVAILABLE = "available",
   UNDER_MAINTENANCE = "maintenance",
@@ -135,7 +134,7 @@ export interface IPropertyDocument {
   name: string;
   cuid: string | undefined;
   propertyType: PropertyTypesEnum;
-  status: PropertyStatusEnum;
+  operationalStatus: PropertyStatusEnum;
   managedBy: any;
   images: {
     filename: string;
@@ -196,7 +195,7 @@ export type PropertyFormValues = Omit<
   MongoDbGeneratedFields
 > & {
   propertyType?: PropertyTypesEnum;
-  status?: PropertyStatusEnum;
+  operationalStatus?: PropertyStatusEnum;
   occupancyStatus?: PropertyOccupancyStatusEnum;
   images: any[];
 };
@@ -231,7 +230,7 @@ export type StaticUnitFormConfig = {
 };
 
 export interface IPropertyFilterParams {
-  status: string;
+  operationalStatus: string;
   address: string;
   propertyType: string;
   occupancyStatus: string;

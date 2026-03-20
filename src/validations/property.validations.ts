@@ -16,7 +16,7 @@ export const propertySchema = z
         required_error: "Property type is required",
       })
       .optional(),
-    status: z.nativeEnum(PropertyStatusEnum).optional(),
+    operationalStatus: z.nativeEnum(PropertyStatusEnum).optional(),
     managedBy: z.string().optional(),
     yearBuilt: z
       .number()
