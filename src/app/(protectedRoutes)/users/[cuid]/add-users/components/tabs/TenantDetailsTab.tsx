@@ -1,8 +1,8 @@
 "use client";
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
-import { FormSection } from "@components/FormLayout";
 import { Button } from "@components/FormElements";
+import { FormSection } from "@components/FormLayout";
 import { FormInput, FormLabel, FormField } from "@components/FormElements";
 import { InvitationFormValues } from "@validations/invitation.validations";
 
