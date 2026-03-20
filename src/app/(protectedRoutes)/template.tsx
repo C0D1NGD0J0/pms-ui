@@ -27,7 +27,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     user,
     isLoading: isAuthLoading,
   } = useCurrentUser();
-  const { isSuperAdmin } = useUnifiedPermissions();
+  const { isSuperAdmin, isTenant, isVendor } = useUnifiedPermissions();
 
   useEffect(() => {
     const fromInvite = searchParams.get("fromInvite");
@@ -75,6 +75,26 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     }
   }, [user, pathname, router, isSuperAdmin]);
 
+  const isOnTenantPortal = pathname.startsWith("/tenants/");
+  const isOnVendorPortal = pathname.startsWith("/vendors/");
+  const needsPortalRedirect =
+    !!user &&
+    ((isTenant && !isOnTenantPortal) || (isVendor && !isOnVendorPortal));
+
+  // Redirect tenants and vendors to their own portal on login
+  useEffect(() => {
+    if (!user) return;
+
+    if (isTenant && !isOnTenantPortal) {
+      router.replace(`/tenants/${user.uid}/dashboard`);
+      return;
+    }
+
+    if (isVendor && !isOnVendorPortal) {
+      router.replace(`/vendors/${user.uid}/dashboard`);
+    }
+  }, [user, isTenant, isVendor, isOnTenantPortal, isOnVendorPortal, router]);
+
   useEffect(() => {
     let timeoutId: NodeJS.Timeout | null = null;
 
@@ -115,7 +135,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!isLoggedIn || isLoading) {
+  if (!isLoggedIn || isLoading || needsPortalRedirect) {
     return <Loading size="fullscreen" description={loadingMessage} />;
   }
 

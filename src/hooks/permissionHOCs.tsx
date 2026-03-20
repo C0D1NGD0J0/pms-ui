@@ -9,6 +9,7 @@ import { UserRole } from "@utils/permissions";
 import React, { ComponentType, useEffect, use } from "react";
 import { usePathname, useRouter, redirect } from "next/navigation";
 
+import { useCurrentUser } from "./useCurrentUser";
 import { useNotification } from "./useNotification";
 import { useUnifiedPermissions } from "./useUnifiedPermissions";
 
@@ -292,6 +293,62 @@ export interface ClientAccessOptions {
  *   showError: true
  * })
  */
+// ============================================================================
+// Component: TenantPortalGuard - Tenant self-service portal access
+// ============================================================================
+
+/**
+ * Layout-level guard for tenant portal routes (/tenants/[uid]/…).
+ * Redirects to /not-found if the current user is not a tenant or if the
+ * uid in the URL does not match the logged-in user's own uid.
+ */
+export function TenantPortalGuard({
+  uid,
+  children,
+}: {
+  uid: string;
+  children: React.ReactNode;
+}) {
+  const { user, isFetchingUser } = useCurrentUser();
+  const { isTenant } = useUnifiedPermissions();
+
+  if (isFetchingUser) return null;
+
+  if (!isTenant || user?.uid !== uid) {
+    redirect("/not-found");
+  }
+
+  return <>{children}</>;
+}
+
+// ============================================================================
+// Component: VendorPortalGuard - Vendor self-service portal access
+// ============================================================================
+
+/**
+ * Layout-level guard for vendor portal routes (/vendors/[uid]/…).
+ * Redirects to /not-found if the current user is not a vendor or if the
+ * uid in the URL does not match the logged-in user's own uid.
+ */
+export function VendorPortalGuard({
+  uid,
+  children,
+}: {
+  uid: string;
+  children: React.ReactNode;
+}) {
+  const { user, isFetchingUser } = useCurrentUser();
+  const { isVendor } = useUnifiedPermissions();
+
+  if (isFetchingUser) return null;
+
+  if (!isVendor || user?.uid !== uid) {
+    redirect("/not-found");
+  }
+
+  return <>{children}</>;
+}
+
 export const withClientAccess = <
   P extends { params: Promise<{ cuid: string }> },
 >(
