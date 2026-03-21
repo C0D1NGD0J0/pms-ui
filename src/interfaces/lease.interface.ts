@@ -292,6 +292,7 @@ export interface LeaseListItem {
   currency: string;
   startDate: string;
   endDate: string;
+  tenantUid?: string;
   daysUntilExpiry?: number | null;
   isExpiringSoon?: boolean;
 }

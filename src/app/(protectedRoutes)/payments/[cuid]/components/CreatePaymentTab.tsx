@@ -1,6 +1,6 @@
 "use client";
 
-import React, { ChangeEvent, useEffect, useState } from "react";
+import React, { ChangeEvent } from "react";
 import { PaymentRecordType } from "@interfaces/payment.interface";
 import {
   FormField,
@@ -24,86 +24,20 @@ const PAYMENT_TYPE_OPTIONS = [
 ];
 
 export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
-  const { groupedOptions, leases, createPayment, isCreating } =
-    useCreatePaymentTab(cuid);
-
-  const [selectedValue, setSelectedValue] = useState("");
-  const [paymentType, setPaymentType] = useState<PaymentRecordType>(
-    PaymentRecordType.RENT
-  );
-  const [dueDate, setDueDate] = useState("");
-  const [daysLate, setDaysLate] = useState("");
-  const [notes, setNotes] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
-
-  // Auto-clear validation errors after 7 seconds so they don't obscure labels
-  useEffect(() => {
-    if (Object.keys(errors).length === 0) return;
-    const timer = setTimeout(() => {
-      setErrors({});
-      setTouched({});
-    }, 7000);
-    return () => clearTimeout(timer);
-  }, [errors]);
-
-  const validate = () => {
-    const newErrors: Record<string, string> = {};
-    if (!selectedValue) newErrors.selectedValue = "Lease or tenant is required";
-    if (!paymentType) newErrors.paymentType = "Payment type is required";
-    if (!dueDate) newErrors.dueDate = "Due date is required";
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleReset = () => {
-    setSelectedValue("");
-    setPaymentType(PaymentRecordType.RENT);
-    setDueDate("");
-    setDaysLate("");
-    setNotes("");
-    setErrors({});
-    setTouched({});
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    setTouched({
-      selectedValue: true,
-      paymentType: true,
-      dueDate: true,
-    });
-
-    if (!validate()) return;
-
-    const payload: any = {
-      paymentType,
-      dueDate: new Date(dueDate).toISOString(),
-    };
-
-    const [type, id] = selectedValue.split(":");
-    if (type === "lease") {
-      payload.luid = id;
-      const lease = leases.find((l) => l.luid === id);
-      if (lease?.tenant?.uid) payload.tenant = lease.tenant.uid;
-    } else if (type === "tenant") {
-      payload.tenant = id;
-    }
-
-    if (paymentType === PaymentRecordType.RENT && dueDate) {
-      const dueDateObj = new Date(dueDate);
-      payload.period = {
-        month: dueDateObj.getMonth() + 1,
-        year: dueDateObj.getFullYear(),
-      };
-    }
-
-    if (daysLate && Number(daysLate) > 0) payload.daysLate = Number(daysLate);
-    if (notes) payload.notes = notes;
-
-    createPayment(payload, { onSuccess: handleReset });
-  };
+  const {
+    selectedValue,
+    paymentType,
+    dueDate,
+    daysLate,
+    notes,
+    errors,
+    touched,
+    groupedOptions,
+    isCreating,
+    setField,
+    handleSubmit,
+    handleReset,
+  } = useCreatePaymentTab(cuid);
 
   return (
     <div className="create-payment-tab">
@@ -123,15 +57,18 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
               touched: touched.selectedValue || false,
             }}
           >
-            <FormLabel htmlFor="leaseOrTenant" label="Lease or Tenant" required />
+            <FormLabel
+              htmlFor="leaseOrTenant"
+              label="Lease or Tenant"
+              required
+            />
             <Select
               id="leaseOrTenant"
               name="leaseOrTenant"
               value={selectedValue}
-              onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                setSelectedValue(e.target.value);
-                setTouched({ ...touched, selectedValue: true });
-              }}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                setField.selectedValue(e.target.value)
+              }
               grouped={true}
               groupedOptions={groupedOptions}
               searchable={true}
@@ -154,10 +91,9 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
               id="paymentType"
               name="paymentType"
               value={paymentType}
-              onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                setPaymentType(e.target.value as PaymentRecordType);
-                setTouched({ ...touched, paymentType: true });
-              }}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                setField.paymentType(e.target.value as PaymentRecordType)
+              }
               options={PAYMENT_TYPE_OPTIONS}
               disabled={isCreating}
             />
@@ -175,10 +111,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
               id="dueDate"
               name="dueDate"
               value={dueDate}
-              onChange={(e) => {
-                setDueDate(e.target.value);
-                setTouched({ ...touched, dueDate: true });
-              }}
+              onChange={(e) => setField.dueDate(e.target.value)}
               disabled={isCreating}
               hasError={!!errors.dueDate && touched.dueDate}
             />
@@ -211,7 +144,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
                 id="daysLate"
                 name="daysLate"
                 value={daysLate}
-                onChange={(e) => setDaysLate(e.target.value)}
+                onChange={(e) => setField.daysLate(e.target.value)}
                 placeholder="0"
                 min="0"
                 disabled={isCreating}
@@ -232,7 +165,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
               name="notes"
               rows={3}
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={(e) => setField.notes(e.target.value)}
               placeholder="Additional notes or instructions for the tenant"
               disabled={isCreating}
             />

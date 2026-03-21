@@ -1,10 +1,24 @@
+import * as Sentry from "@sentry/nextjs";
 import { EventTypes, events } from "@services/events";
+import {
+  resetIdempotencyKey,
+  getIdempotencyKey,
+  setPending,
+  isPending,
+} from "@configs/idempotency";
 import axios, {
   AxiosRequestConfig,
   AxiosResponse,
   AxiosInstance,
+  AxiosHeaders,
   AxiosError,
 } from "axios";
+
+declare module "axios" {
+  interface AxiosRequestConfig {
+    formId?: string; // e.g. 'send-invitation', 'create-lease'
+  }
+}
 
 const handleAuthFailure = () => {
   sessionStorage.removeItem("auth-storage");
@@ -66,6 +80,33 @@ class AxiosService implements IAxiosService {
   private setupInterceptors() {
     this.axios.interceptors.request.use(
       (config) => {
+        // Attach a per-request trace ID so the full journey can be followed:
+        // frontend Sentry → axios request → backend logs → backend Sentry.
+        const requestId = crypto.randomUUID();
+        config.headers ??= new AxiosHeaders();
+        config.headers["x-request-id"] = requestId;
+
+        // Breadcrumb scoped to this request — does not mutate the global Sentry scope.
+        Sentry.addBreadcrumb({
+          category: "http",
+          type: "http",
+          level: "info",
+          message: "Axios request initiated",
+          data: { requestId, url: config.url, method: config.method },
+        });
+
+        const { formId, method } = config;
+        const isMutation = ["post", "put", "patch", "delete"].includes(
+          method?.toLowerCase() ?? ""
+        );
+
+        if (formId && isMutation) {
+          if (isPending(formId)) {
+            return Promise.reject(new Error("Request already in progress"));
+          }
+          setPending(formId, true);
+          config.headers["idempotency-key"] = getIdempotencyKey(formId);
+        }
         return config;
       },
       (error) => {
@@ -75,17 +116,41 @@ class AxiosService implements IAxiosService {
 
     this.axios.interceptors.response.use(
       (response: AxiosResponse) => {
+        const formId = response.config.formId;
+        if (formId) {
+          resetIdempotencyKey(formId);
+          setPending(formId, false);
+        }
         return response;
       },
       async (error: AxiosError) => {
+        const formId = (
+          error.config as AxiosRequestConfig & { formId?: string }
+        )?.formId;
         const originalRequest = error.config as AxiosRequestConfig & {
           _retry?: boolean;
         };
+
+        // Add backend request-ID as a breadcrumb for Sentry correlation
+        // without mutating the global scope (which is shared across concurrent requests).
+        const requestId = error.response?.headers["x-request-id"] as
+          | string
+          | undefined;
+        if (requestId) {
+          Sentry.addBreadcrumb({
+            category: "http",
+            message: "Backend request ID",
+            data: { requestId },
+            level: "info",
+          });
+        }
 
         // Handle 429 (rate limit) errors - never retry
         if (error.response?.status === 429) {
           const retryAfter = error.response.headers["retry-after"];
           const waitTime = retryAfter ? parseInt(retryAfter) : 60;
+
+          if (formId) setPending(formId, false);
 
           console.warn(
             "Rate limit hit:",
@@ -116,9 +181,11 @@ class AxiosService implements IAxiosService {
             await this.axios.post("/api/v1/auth/refresh_token");
             triggerUserRefresh();
 
-            // Retry original request - new cookies will be used automatically
+            // Retry original request - new cookies will be used automatically.
+            // Do NOT clear pending here; the success response interceptor handles it.
             return this.axios(originalRequest);
           } catch (refreshError) {
+            if (formId) setPending(formId, false);
             handleAuthFailure();
             return Promise.reject(refreshError);
           }
@@ -129,10 +196,11 @@ class AxiosService implements IAxiosService {
           originalRequest?.url === "/api/v1/auth/refresh_token" &&
           error.response?.status === 401
         ) {
-          console.log("Refresh token expired, logging out");
+          console.warn("Refresh token expired, logging out");
           handleAuthFailure();
         }
 
+        if (formId) setPending(formId, false);
         return Promise.reject(error);
       }
     );

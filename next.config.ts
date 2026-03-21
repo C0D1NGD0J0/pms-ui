@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs";
 
 const nextConfig: NextConfig = {
   images: {
@@ -37,4 +38,24 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const isSentryConfigured = !!(
+  process.env.SENTRY_ORG &&
+  process.env.SENTRY_PROJECT &&
+  process.env.SENTRY_AUTH_TOKEN
+);
+
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  // Only set authToken when fully configured — prevents noisy upload errors in local dev
+  authToken: isSentryConfigured ? process.env.SENTRY_AUTH_TOKEN : undefined,
+
+  // Upload wider set of client files for readable stack traces
+  widenClientFileUpload: isSentryConfigured,
+
+  // Proxy Sentry requests through /monitoring to bypass ad-blockers
+  tunnelRoute: "/monitoring",
+
+  // Suppress non-CI build output
+  silent: !process.env.CI,
+});

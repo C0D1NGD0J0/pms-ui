@@ -53,19 +53,11 @@ class SubscriptionService {
           checkoutUrl: string;
           sessionId: string;
         };
-      }>(
-        `${this.baseUrl}/${cuid}/init-subscription-payment`,
-        data,
-        this.axiosConfig
-      );
-      return result.data as unknown as {
-        success: boolean;
-        message: string;
-        data: {
-          checkoutUrl: string;
-          sessionId: string;
-        };
-      };
+      }>(`${this.baseUrl}/${cuid}/init-subscription-payment`, data, {
+        ...this.axiosConfig,
+        formId: "subscription_checkout",
+      });
+      return result;
     } catch (error) {
       console.error("Error initializing subscription payment:", error);
       throw error;
@@ -86,7 +78,7 @@ class SubscriptionService {
       }>(
         `${this.baseUrl}/${cuid}/downgrade-to-essential`,
         {},
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "downgrade_to_essential" }
       );
       return result.data;
     } catch (error) {
@@ -183,7 +175,7 @@ class SubscriptionService {
       }>(
         `${this.baseUrl}/${cuid}/seats`,
         { seatDelta },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "manage_seats" }
       );
       return result.data;
     } catch (error) {

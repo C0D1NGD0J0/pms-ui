@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import * as Sentry from "@sentry/nextjs";
 import React, { useEffect } from "react";
 import {
   ModernAuthLayout,
@@ -15,7 +16,7 @@ interface ErrorProps {
 
 export default function Error({ error, reset }: ErrorProps) {
   useEffect(() => {
-    console.error("Error caught by Next.js error handler:", error);
+    Sentry.captureException(error);
   }, [error]);
 
   return (
@@ -49,8 +50,8 @@ export default function Error({ error, reset }: ErrorProps) {
         <div className="error-form-content">
           <i className="bx bx-error-circle error-form-content__icon"></i>
           <p className="error-form-content__message">
-            An unexpected error occurred. This may be caused by the server
-            being temporarily unavailable. Please try again or return to the
+            An unexpected error occurred. This may be caused by the server being
+            temporarily unavailable. Please try again or return to the
             dashboard.
           </p>
           {error.message && (

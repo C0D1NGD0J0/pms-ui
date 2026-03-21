@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import * as Sentry from "@sentry/nextjs";
 import React, { useEffect } from "react";
 
 interface ErrorProps {
@@ -10,7 +11,7 @@ interface ErrorProps {
 
 export default function Error({ error, reset }: ErrorProps) {
   useEffect(() => {
-    console.error("Protected route error:", error);
+    Sentry.captureException(error);
   }, [error]);
 
   return (

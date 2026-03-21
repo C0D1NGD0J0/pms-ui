@@ -53,34 +53,20 @@ export function useInitSubscriptionPayment(
       });
     },
     onSuccess: (response, variables) => {
-      console.log("onSuccess triggered", {
-        response,
-        hasCheckoutUrl: !!response.data?.checkoutUrl,
-        hasDirectCheckoutUrl: !!(response as any).checkoutUrl,
-        autoRedirect,
-        customOnSuccess: !!customOnSuccess,
-      });
-
-      const checkoutUrl =
-        response.data?.checkoutUrl || (response as any).checkoutUrl;
+      const checkoutUrl = response.data?.checkoutUrl;
 
       if (checkoutUrl) {
         // Initial payment - redirect to Stripe
         if (customOnSuccess) {
           customOnSuccess(checkoutUrl);
         } else if (autoRedirect) {
-          console.log("Executing window.location.href redirect...");
           window.location.href = checkoutUrl;
         }
       } else {
         // Subscription update - no redirect needed
-        console.log("Subscription updated successfully");
-
-        // Invalidate queries to refresh subscription data
         queryClient.invalidateQueries({ queryKey: ["clientDetails", variables.cuid] });
         queryClient.invalidateQueries({ queryKey: ["currentUser"] });
 
-        // Call custom success handler if provided
         if (customOnSuccess) {
           customOnSuccess(undefined);
         }
