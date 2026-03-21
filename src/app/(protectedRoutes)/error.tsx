@@ -1,7 +1,7 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
+import * as Sentry from "@sentry/nextjs";
 import React, { useEffect } from "react";
 
 interface ErrorProps {
