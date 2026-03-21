@@ -57,14 +57,7 @@ class SubscriptionService {
         ...this.axiosConfig,
         formId: "subscription_checkout",
       });
-      return result.data as unknown as {
-        success: boolean;
-        message: string;
-        data: {
-          checkoutUrl: string;
-          sessionId: string;
-        };
-      };
+      return result;
     } catch (error) {
       console.error("Error initializing subscription payment:", error);
       throw error;

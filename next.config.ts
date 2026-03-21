@@ -38,13 +38,20 @@ const nextConfig: NextConfig = {
   },
 };
 
+const isSentryConfigured = !!(
+  process.env.SENTRY_ORG &&
+  process.env.SENTRY_PROJECT &&
+  process.env.SENTRY_AUTH_TOKEN
+);
+
 export default withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
-  authToken: process.env.SENTRY_AUTH_TOKEN,
+  // Only set authToken when fully configured — prevents noisy upload errors in local dev
+  authToken: isSentryConfigured ? process.env.SENTRY_AUTH_TOKEN : undefined,
 
   // Upload wider set of client files for readable stack traces
-  widenClientFileUpload: true,
+  widenClientFileUpload: isSentryConfigured,
 
   // Proxy Sentry requests through /monitoring to bypass ad-blockers
   tunnelRoute: "/monitoring",

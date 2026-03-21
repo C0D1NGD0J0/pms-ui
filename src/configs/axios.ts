@@ -84,8 +84,16 @@ class AxiosService implements IAxiosService {
         // frontend Sentry → axios request → backend logs → backend Sentry.
         const requestId = crypto.randomUUID();
         config.headers ??= new AxiosHeaders();
-        config.headers["X-Request-ID"] = requestId;
-        Sentry.getCurrentScope().setTag("requestId", requestId);
+        config.headers["x-request-id"] = requestId;
+
+        // Breadcrumb scoped to this request — does not mutate the global Sentry scope.
+        Sentry.addBreadcrumb({
+          category: "http",
+          type: "http",
+          level: "info",
+          message: "Axios request initiated",
+          data: { requestId, url: config.url, method: config.method },
+        });
 
         const { formId, method } = config;
         const isMutation = ["post", "put", "patch", "delete"].includes(
@@ -119,24 +127,30 @@ class AxiosService implements IAxiosService {
         const formId = (
           error.config as AxiosRequestConfig & { formId?: string }
         )?.formId;
-        if (formId) setPending(formId, false);
         const originalRequest = error.config as AxiosRequestConfig & {
           _retry?: boolean;
         };
 
-        // Tag the backend request-ID on the active Sentry scope so frontend
-        // errors can be correlated with backend logs by the same requestId.
+        // Add backend request-ID as a breadcrumb for Sentry correlation
+        // without mutating the global scope (which is shared across concurrent requests).
         const requestId = error.response?.headers["x-request-id"] as
           | string
           | undefined;
         if (requestId) {
-          Sentry.getCurrentScope().setTag("requestId", requestId);
+          Sentry.addBreadcrumb({
+            category: "http",
+            message: "Backend request ID",
+            data: { requestId },
+            level: "info",
+          });
         }
 
         // Handle 429 (rate limit) errors - never retry
         if (error.response?.status === 429) {
           const retryAfter = error.response.headers["retry-after"];
           const waitTime = retryAfter ? parseInt(retryAfter) : 60;
+
+          if (formId) setPending(formId, false);
 
           console.warn(
             "Rate limit hit:",
@@ -167,9 +181,11 @@ class AxiosService implements IAxiosService {
             await this.axios.post("/api/v1/auth/refresh_token");
             triggerUserRefresh();
 
-            // Retry original request - new cookies will be used automatically
+            // Retry original request - new cookies will be used automatically.
+            // Do NOT clear pending here; the success response interceptor handles it.
             return this.axios(originalRequest);
           } catch (refreshError) {
+            if (formId) setPending(formId, false);
             handleAuthFailure();
             return Promise.reject(refreshError);
           }
@@ -180,10 +196,11 @@ class AxiosService implements IAxiosService {
           originalRequest?.url === "/api/v1/auth/refresh_token" &&
           error.response?.status === 401
         ) {
-          console.log("Refresh token expired, logging out");
+          console.warn("Refresh token expired, logging out");
           handleAuthFailure();
         }
 
+        if (formId) setPending(formId, false);
         return Promise.reject(error);
       }
     );
