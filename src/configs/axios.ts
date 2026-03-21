@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { EventTypes, events } from "@services/events";
 import {
   resetIdempotencyKey,
@@ -79,6 +80,13 @@ class AxiosService implements IAxiosService {
   private setupInterceptors() {
     this.axios.interceptors.request.use(
       (config) => {
+        // Attach a per-request trace ID so the full journey can be followed:
+        // frontend Sentry → axios request → backend logs → backend Sentry.
+        const requestId = crypto.randomUUID();
+        config.headers ??= new AxiosHeaders();
+        config.headers["X-Request-ID"] = requestId;
+        Sentry.getCurrentScope().setTag("requestId", requestId);
+
         const { formId, method } = config;
         const isMutation = ["post", "put", "patch", "delete"].includes(
           method?.toLowerCase() ?? ""
@@ -89,7 +97,6 @@ class AxiosService implements IAxiosService {
             return Promise.reject(new Error("Request already in progress"));
           }
           setPending(formId, true);
-          config.headers ??= new AxiosHeaders();
           config.headers["idempotency-key"] = getIdempotencyKey(formId);
         }
         return config;
@@ -116,6 +123,15 @@ class AxiosService implements IAxiosService {
         const originalRequest = error.config as AxiosRequestConfig & {
           _retry?: boolean;
         };
+
+        // Tag the backend request-ID on the active Sentry scope so frontend
+        // errors can be correlated with backend logs by the same requestId.
+        const requestId = error.response?.headers["x-request-id"] as
+          | string
+          | undefined;
+        if (requestId) {
+          Sentry.getCurrentScope().setTag("requestId", requestId);
+        }
 
         // Handle 429 (rate limit) errors - never retry
         if (error.response?.status === 429) {
