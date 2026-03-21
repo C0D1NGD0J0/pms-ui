@@ -26,6 +26,7 @@ class LeaseService {
 
       const config = {
         ...this.axiosConfig,
+        formId: "create-lease",
         headers: {
           ...headers,
         },
@@ -55,6 +56,7 @@ class LeaseService {
         headers: {
           ...headers,
         },
+        formId: "update-lease",
       };
 
       const result = await axios.patch(
@@ -179,7 +181,7 @@ class LeaseService {
       >(
         `${this.baseUrl}/${cuid}/${luid}/signature_request`,
         { action },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "signature_request" }
       );
       return result;
     } catch (error) {
@@ -196,7 +198,7 @@ class LeaseService {
       const result = await axios.post<IServerResponse<Lease>>(
         `${this.baseUrl}/${cuid}/${luid}/activate`,
         data,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "manually_activate_lease" }
       );
       return result;
     } catch (error) {
@@ -218,7 +220,7 @@ class LeaseService {
       const result = await axios.post<IServerResponse<Lease>>(
         `${this.baseUrl}/${cuid}/${luid}/terminate`,
         data,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "terminate_lease" }
       );
       return result;
     } catch (error) {
@@ -235,6 +237,7 @@ class LeaseService {
         headers: {
           ...headers,
         },
+        formId: "renew-lease",
       };
 
       const result = await axios.post(

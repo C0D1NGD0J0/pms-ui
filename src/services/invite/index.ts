@@ -23,7 +23,7 @@ class InvitationService {
       const response = await axios.post(
         `${this.baseUrl}/${cuid}/send_invite`,
         inviteData,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "send-invitation" }
       );
       return response.data;
     }, "sendInvite");
@@ -38,7 +38,7 @@ class InvitationService {
       const response = await axios.patch(
         `${this.baseUrl}/${cuid}/update_invite/${iuid}`,
         inviteData,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "update_invitation" }
       );
       return response.data;
     }, "updateInvitation");
@@ -64,7 +64,7 @@ class InvitationService {
       const response = await axios.post(
         `${this.baseUrl}/${cuid}/accept_invite/${acceptData.token}`,
         acceptData,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "accept_invitation" }
       );
 
       return response.data;
@@ -82,7 +82,7 @@ class InvitationService {
       const response = await axios.patch(
         `${this.baseUrl}/${cuid}/decline_invite/${data.token}`,
         data,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "decline_invitation" }
       );
 
       return response.data;
@@ -147,7 +147,7 @@ class InvitationService {
       const response = await axios.patch(
         `${this.baseUrl}/${cuid}/revoke/${iuid}`,
         revokeData,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "revoke_invitation" }
       );
       return response.data;
     } catch (error) {
@@ -165,7 +165,7 @@ class InvitationService {
       const response = await axios.patch(
         `${this.baseUrl}/${cuid}/resend/${iuid}`,
         resendData,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "resend_invitation" }
       );
       return response.data;
     } catch (error) {
@@ -200,6 +200,7 @@ class InvitationService {
           headers: {
             "Content-Type": "multipart/form-data",
           },
+          formId: "validate_invitation_csv",
         }
       );
       return response.data;
@@ -219,6 +220,7 @@ class InvitationService {
           headers: {
             "Content-Type": "multipart/form-data",
           },
+          formId: "import_invitation_csv",
         }
       );
       return response.data;
@@ -230,7 +232,7 @@ class InvitationService {
       const response = await axios.post(
         `${this.baseUrl}/${cuid}/process_csv`,
         { processId },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "process_validated_csv" }
       );
       return response.data;
     }, "processValidatedCsv");
@@ -250,6 +252,7 @@ class InvitationService {
         {
           ...this.axiosConfig,
           params: query,
+          formId: "process_pending_invitations",
         }
       );
       return response.data;

@@ -74,7 +74,8 @@ class PaymentService {
     data: { url: string; expiresAt: number };
   }> {
     try {
-      const { accountUpdateReturnUrl, refreshUrl } = getPaymentProcessorUrls(cuid);
+      const { accountUpdateReturnUrl, refreshUrl } =
+        getPaymentProcessorUrls(cuid);
       const result = await axios.get<{
         success: boolean;
         data: { url: string; expiresAt: number };
@@ -139,7 +140,10 @@ class PaymentService {
       const result = await axios.post<{
         success: boolean;
         data: any;
-      }>(`${this.baseUrl}/${cuid}`, data, this.axiosConfig);
+      }>(`${this.baseUrl}/${cuid}`, data, {
+        ...this.axiosConfig,
+        formId: "create-payment",
+      });
       return result;
     } catch (error) {
       console.error("Error creating rent payment:", error);
@@ -194,8 +198,7 @@ class PaymentService {
       if (filters?.paymentType)
         queryParams.append("paymentType", filters.paymentType);
       if (filters?.page) queryParams.append("page", filters.page.toString());
-      if (filters?.limit)
-        queryParams.append("limit", filters.limit.toString());
+      if (filters?.limit) queryParams.append("limit", filters.limit.toString());
       if (filters?.searchTerm)
         queryParams.append("searchTerm", filters.searchTerm);
       if (filters?.startDate)
@@ -204,7 +207,10 @@ class PaymentService {
 
       const url = `${this.baseUrl}/${cuid}${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
 
-      const result = await axios.get<PaymentListResponse>(url, this.axiosConfig);
+      const result = await axios.get<PaymentListResponse>(
+        url,
+        this.axiosConfig
+      );
       return result;
     } catch (error) {
       console.error("Error listing payments:", error);
@@ -230,8 +236,10 @@ class PaymentService {
         data: any;
       }>(`${this.baseUrl}/${cuid}/manual_entry`, data, {
         headers: {
-          'Content-Type': 'multipart/form-data',
+          "Content-Type": "multipart/form-data",
         },
+        ...this.axiosConfig,
+        formId: "record-manual-payment",
       });
       return result;
     } catch (error) {
@@ -259,7 +267,7 @@ class PaymentService {
       }>(
         `${this.baseUrl}/${cuid}/${pytuid}/cancel`,
         {},
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "cancel-payment" }
       );
       return result;
     } catch (error) {
@@ -280,11 +288,10 @@ class PaymentService {
       const result = await axios.post<{
         success: boolean;
         data: any;
-      }>(
-        `${this.baseUrl}/${cuid}/${pytuid}/refund`,
-        data,
-        this.axiosConfig
-      );
+      }>(`${this.baseUrl}/${cuid}/${pytuid}/refund`, data, {
+        ...this.axiosConfig,
+        formId: "refund-payment",
+      });
       return result;
     } catch (error) {
       console.error("Error refunding payment:", error);

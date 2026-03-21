@@ -1,10 +1,23 @@
 import { EventTypes, events } from "@services/events";
+import {
+  resetIdempotencyKey,
+  getIdempotencyKey,
+  setPending,
+  isPending,
+} from "@configs/idempotency";
 import axios, {
   AxiosRequestConfig,
   AxiosResponse,
   AxiosInstance,
+  AxiosHeaders,
   AxiosError,
 } from "axios";
+
+declare module "axios" {
+  interface AxiosRequestConfig {
+    formId?: string; // e.g. 'send-invitation', 'create-lease'
+  }
+}
 
 const handleAuthFailure = () => {
   sessionStorage.removeItem("auth-storage");
@@ -66,6 +79,19 @@ class AxiosService implements IAxiosService {
   private setupInterceptors() {
     this.axios.interceptors.request.use(
       (config) => {
+        const { formId, method } = config;
+        const isMutation = ["post", "put", "patch", "delete"].includes(
+          method?.toLowerCase() ?? ""
+        );
+
+        if (formId && isMutation) {
+          if (isPending(formId)) {
+            return Promise.reject(new Error("Request already in progress"));
+          }
+          setPending(formId, true);
+          config.headers ??= new AxiosHeaders();
+          config.headers["idempotency-key"] = getIdempotencyKey(formId);
+        }
         return config;
       },
       (error) => {
@@ -75,9 +101,18 @@ class AxiosService implements IAxiosService {
 
     this.axios.interceptors.response.use(
       (response: AxiosResponse) => {
+        const formId = response.config.formId;
+        if (formId) {
+          resetIdempotencyKey(formId);
+          setPending(formId, false);
+        }
         return response;
       },
       async (error: AxiosError) => {
+        const formId = (
+          error.config as AxiosRequestConfig & { formId?: string }
+        )?.formId;
+        if (formId) setPending(formId, false);
         const originalRequest = error.config as AxiosRequestConfig & {
           _retry?: boolean;
         };
