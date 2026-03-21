@@ -172,6 +172,7 @@ export const useGetTenantStats = (cuid: string) => {
       const resp = await userService.getTenantStats(cuid);
       return resp as ITenantStats;
     },
+    enabled: !!cuid,
   });
 
   return {
