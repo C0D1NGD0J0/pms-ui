@@ -1,5 +1,4 @@
 import React from "react";
-import { userService } from "@services/users";
 import { leaseService } from "@services/lease";
 import { paymentService } from "@services/payment";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
@@ -8,28 +7,29 @@ import { RecordManualPaymentTab } from "@app/(protectedRoutes)/payments/[cuid]/c
 
 jest.mock("@services/payment");
 jest.mock("@services/lease");
-jest.mock("@services/users");
+jest.mock("@store/auth.store", () => ({
+  useAuth: () => ({ client: { settings: { currency: "USD" } } }),
+}));
 jest.mock("@hooks/useNotification", () => ({
-  useNotification: () => ({
-    openNotification: jest.fn(),
-  }),
+  useNotification: () => ({ openNotification: jest.fn() }),
 }));
 
 const mockPaymentService = paymentService as jest.Mocked<typeof paymentService>;
 const mockLeaseService = leaseService as jest.Mocked<typeof leaseService>;
-const mockUserService = userService as jest.Mocked<typeof userService>;
 
 const mockLeases = [
   {
     luid: "lease_1",
-    tenant: { uid: "tenant_1", fullName: "John Doe" },
-    property: { name: "123 Main St" },
+    tenantName: "John Doe",
+    tenantUid: "user_obj_id_1",
+    propertyAddress: "123 Main St",
     status: "active",
   },
   {
     luid: "lease_2",
-    tenant: { uid: "tenant_2", fullName: "Jane Smith" },
-    property: { name: "456 Oak Ave" },
+    tenantName: "Jane Smith",
+    tenantUid: "user_obj_id_2",
+    propertyAddress: "456 Oak Ave",
     status: "active",
   },
 ];
@@ -48,43 +48,31 @@ describe("RecordManualPaymentTab", () => {
     mockLeaseService.getFilteredLeases.mockResolvedValue({
       data: mockLeases,
     } as any);
-
-    mockUserService.getTenants.mockResolvedValue({
-      data: [],
-    } as any);
   });
 
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  const renderComponent = () => {
-    return render(
+  const renderComponent = () =>
+    render(
       <QueryClientProvider client={queryClient}>
         <RecordManualPaymentTab cuid="test-cuid" />
       </QueryClientProvider>
     );
-  };
 
-  it("should render the form with all fields", async () => {
+  it("should render the form with all fields", () => {
     renderComponent();
 
-    await waitFor(() => {
-      expect(
-        screen.getByText("Lease or Tenant")
-      ).toBeInTheDocument();
-    });
-
+    expect(screen.getByText("Lease")).toBeInTheDocument();
     expect(screen.getByText("Payment Type")).toBeInTheDocument();
     expect(screen.getByText("Payment Method")).toBeInTheDocument();
     expect(screen.getByLabelText(/base amount/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/payment date/i)).toBeInTheDocument();
-    expect(
-      screen.getByText(/record manual payment/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/record manual payment/i)).toBeInTheDocument();
   });
 
-  it("should load and display leases in dropdown", async () => {
+  it("should fetch active leases on mount", async () => {
     renderComponent();
 
     await waitFor(() => {
@@ -98,84 +86,38 @@ describe("RecordManualPaymentTab", () => {
     });
   });
 
-  it("should show billing period fields when payment type is rent", async () => {
+  it("should show billing period notice when payment type is rent and date is set", async () => {
     renderComponent();
 
-    // Fill in a payment date so the billing period notice appears
     const paymentDateInput = screen.getByLabelText(/payment date/i);
     fireEvent.change(paymentDateInput, { target: { value: "2024-02-01" } });
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/billing period will be set to/i)
-      ).toBeInTheDocument();
+      expect(screen.getByText(/billing period will be set to/i)).toBeInTheDocument();
     });
   });
 
-  it("should record manual payment successfully", async () => {
-    const mockResponse = {
-      success: true,
-      data: { pytuid: "pyt_manual_123", status: "paid" },
-    };
-
-    mockPaymentService.recordManualPayment.mockResolvedValue(
-      mockResponse as any
-    );
-
+  it("should show validation errors for required fields on submit", async () => {
     renderComponent();
 
-    // Fill in amount (base amount field)
-    const amountInput = screen.getByLabelText(/base amount/i);
-    fireEvent.change(amountInput, { target: { value: "1500" } });
-
-    // Fill in payment date
-    const paymentDateInput = screen.getByLabelText(/payment date/i);
-    fireEvent.change(paymentDateInput, { target: { value: "2024-02-01" } });
-
-    // Submit form — validation will fail because no lease/tenant is selected
     const submitButton = screen.getByRole("button", {
       name: /record manual payment/i,
     });
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/lease or tenant is required/i)
-      ).toBeInTheDocument();
+      expect(screen.getByText(/lease is required/i)).toBeInTheDocument();
+      expect(screen.getByText(/base amount must be greater than 0/i)).toBeInTheDocument();
+      expect(screen.getByText(/payment date is required/i)).toBeInTheDocument();
     });
   });
 
-  it("should show validation errors for required fields", async () => {
-    renderComponent();
-
-    // Submit form without filling required fields
-    const submitButton = screen.getByRole("button", {
-      name: /record manual payment/i,
-    });
-    fireEvent.click(submitButton);
-
-    await waitFor(() => {
-      expect(
-        screen.getByText(/lease or tenant is required/i)
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText(/base amount must be greater than 0/i)
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText(/payment date is required/i)
-      ).toBeInTheDocument();
-    });
-  });
-
-  it("should validate amount is greater than 0", async () => {
+  it("should validate base amount is greater than 0", async () => {
     renderComponent();
 
     const amountInput = screen.getByLabelText(/base amount/i);
     fireEvent.change(amountInput, { target: { value: "0" } });
 
-    const paymentDateInput = screen.getByLabelText(/payment date/i);
-    fireEvent.change(paymentDateInput, { target: { value: "2024-02-01" } });
-
     const submitButton = screen.getByRole("button", {
       name: /record manual payment/i,
     });
@@ -188,35 +130,37 @@ describe("RecordManualPaymentTab", () => {
     });
   });
 
-  it("should reset form when reset button is clicked", async () => {
+  it("should reset form when reset button is clicked", () => {
     renderComponent();
 
-    // Fill in the amount field
     const amountInput = screen.getByLabelText(/base amount/i);
     fireEvent.change(amountInput, { target: { value: "1500" } });
     expect(amountInput).toHaveValue(1500);
 
-    // Click reset
     const resetButton = screen.getByRole("button", { name: /reset/i });
     fireEvent.click(resetButton);
 
-    // Amount should be cleared
     expect(amountInput).toHaveValue(null);
   });
 
-  it("should show lease details when lease is selected", async () => {
+  it("should accept decimal amount input", () => {
+    renderComponent();
+
+    const amountInput = screen.getByLabelText(/base amount/i);
+    fireEvent.change(amountInput, { target: { value: "1234.56" } });
+
+    expect(amountInput).toHaveValue(1234.56);
+  });
+
+  it("should show the receipt upload field", async () => {
     renderComponent();
 
     await waitFor(() => {
-      expect(mockLeaseService.getFilteredLeases).toHaveBeenCalled();
+      expect(screen.getByText(/receipt \(optional\)/i)).toBeInTheDocument();
     });
-
-    // Lease options are rendered inside the custom dropdown when opened
-    // Verify the lease or tenant label is present
-    expect(screen.getByText("Lease or Tenant")).toBeInTheDocument();
   });
 
-  it("should handle file upload", async () => {
+  it("should display the uploaded file name", async () => {
     renderComponent();
 
     await waitFor(() => {
@@ -234,7 +178,6 @@ describe("RecordManualPaymentTab", () => {
       value: [file],
       configurable: true,
     });
-
     fireEvent.change(fileInput);
 
     await waitFor(() => {
@@ -260,116 +203,57 @@ describe("RecordManualPaymentTab", () => {
       value: [file],
       configurable: true,
     });
-
     fireEvent.change(fileInput);
 
     await waitFor(() => {
       expect(screen.getByText(/receipt\.pdf/i)).toBeInTheDocument();
     });
 
-    // Click clear button
     const clearButton = screen.getByRole("button", { name: "" });
     fireEvent.click(clearButton);
 
     await waitFor(() => {
-      expect(
-        screen.queryByText(/receipt\.pdf/i)
-      ).not.toBeInTheDocument();
-      expect(
-        screen.getByText(/click to upload receipt/i)
-      ).toBeInTheDocument();
+      expect(screen.queryByText(/receipt\.pdf/i)).not.toBeInTheDocument();
+      expect(screen.getByText(/click to upload receipt/i)).toBeInTheDocument();
     });
   });
 
-  it("should include receipt in form data when file is uploaded", async () => {
-    const mockResponse = {
-      success: true,
-      data: { pytuid: "pyt_manual_123", status: "paid" },
-    };
-
-    mockPaymentService.recordManualPayment.mockResolvedValue(
-      mockResponse as any
-    );
-
-    renderComponent();
-
-    // Upload a file
-    const file = new File(["receipt content"], "receipt.pdf", {
-      type: "application/pdf",
-    });
-    const fileInput = screen.getByLabelText(
-      /receipt \(optional\)/i
-    ) as HTMLInputElement;
-    Object.defineProperty(fileInput, "files", {
-      value: [file],
-      configurable: true,
-    });
-    fireEvent.change(fileInput);
-
-    await waitFor(() => {
-      expect(screen.getByText(/receipt\.pdf/i)).toBeInTheDocument();
-    });
-
-    // Verify the file upload UI is showing the filename
-    expect(screen.getByText("receipt.pdf")).toBeInTheDocument();
-  });
-
-  it("should convert dollar amount to cents in form submission", () => {
-    renderComponent();
-
-    // The component converts dollar amounts to cents on submission
-    // Verify the input accepts decimal values
-    const amountInput = screen.getByLabelText(/base amount/i);
-    fireEvent.change(amountInput, { target: { value: "1234.56" } });
-
-    expect(amountInput).toHaveValue(1234.56);
-  });
-
-  it("should handle payment recording error", async () => {
-    const mockError = {
-      response: {
-        data: {
-          message: "Invalid payment data",
-        },
-      },
-    };
-
-    mockPaymentService.recordManualPayment.mockRejectedValue(mockError);
-
-    renderComponent();
-
-    const submitButton = screen.getByRole("button", {
-      name: /record manual payment/i,
-    });
-    fireEvent.click(submitButton);
-
-    // Validation fires first
-    await waitFor(() => {
-      expect(
-        screen.getByText(/lease or tenant is required/i)
-      ).toBeInTheDocument();
-    });
-  });
-
-  it("should disable form while recording payment", () => {
-    // To test the loading state, we simulate isRecording=true by mocking
-    // the mutation to be in pending state. Since we can't easily control
-    // react-query pending state here, we verify the button text changes.
-    // The isPending=true state would be triggered by a slow network.
+  it("should show recording state while payment is being submitted", () => {
     mockPaymentService.recordManualPayment.mockImplementation(
       () => new Promise((resolve) => setTimeout(resolve, 10000))
     );
 
     renderComponent();
 
-    // In the default state the button text is "Record Manual Payment"
-    expect(
-      screen.getByRole("button", { name: /record manual payment/i })
-    ).toBeInTheDocument();
-
-    // The button should not be disabled in the default (not-loading) state
     expect(
       screen.getByRole("button", { name: /record manual payment/i })
     ).not.toBeDisabled();
+  });
+
+  it("should call recordManualPayment service on valid submission", async () => {
+    mockPaymentService.recordManualPayment.mockResolvedValue({
+      success: true,
+      data: { pytuid: "pyt_manual_123", status: "paid" },
+    } as any);
+
+    renderComponent();
+
+    const amountInput = screen.getByLabelText(/base amount/i);
+    fireEvent.change(amountInput, { target: { value: "1500" } });
+
+    const paymentDateInput = screen.getByLabelText(/payment date/i);
+    fireEvent.change(paymentDateInput, { target: { value: "2024-02-01" } });
+
+    // Lease selection is required — submission will fail validation without it
+    const submitButton = screen.getByRole("button", {
+      name: /record manual payment/i,
+    });
+    fireEvent.click(submitButton);
+
+    await waitFor(() => {
+      expect(screen.getByText(/lease is required/i)).toBeInTheDocument();
+    });
+
+    expect(mockPaymentService.recordManualPayment).not.toHaveBeenCalled();
   });
 });

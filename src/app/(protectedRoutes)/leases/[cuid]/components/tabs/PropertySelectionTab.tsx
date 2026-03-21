@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import Link from "next/link";
 import { UseFormReturnType } from "@mantine/form";
 import { FormField, FormLabel, Select } from "@components/FormElements";
@@ -7,6 +9,8 @@ import {
   FilteredProperty,
   LeaseFormValues,
 } from "@interfaces/lease.interface";
+
+const BANNER_VISIBLE_LIMIT = 3;
 
 interface Props {
   leaseForm: UseFormReturnType<
@@ -40,6 +44,12 @@ export const PropertySelectionTab = ({
   filteredCount,
 }: Props) => {
   const hasUnits = selectedProperty?.units && selectedProperty.units.length > 0;
+  const [showAllFiltered, setShowAllFiltered] = useState(false);
+
+  const visibleFiltered = showAllFiltered
+    ? filteredProperties
+    : filteredProperties.slice(0, BANNER_VISIBLE_LIMIT);
+  const hiddenFilteredCount = filteredProperties.length - BANNER_VISIBLE_LIMIT;
 
   return (
     <>
@@ -55,12 +65,30 @@ export const PropertySelectionTab = ({
               The following properties require units before they can be leased:
             </p>
             <ul>
-              {filteredProperties.map((prop) => (
+              {visibleFiltered.map((prop) => (
                 <li key={prop.id}>
                   <strong>{prop.name}</strong> ({prop.propertyType})
                 </li>
               ))}
             </ul>
+            {hiddenFilteredCount > 0 && !showAllFiltered && (
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => setShowAllFiltered(true)}
+              >
+                +{hiddenFilteredCount} more
+              </button>
+            )}
+            {showAllFiltered && hiddenFilteredCount > 0 && (
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => setShowAllFiltered(false)}
+              >
+                Show less
+              </button>
+            )}
             <Link href={`/properties/${cuid}`}>
               Add units to these properties →
             </Link>
@@ -89,6 +117,7 @@ export const PropertySelectionTab = ({
             }
             value={leaseForm.values.property.id}
             disabled={isLoading}
+            searchable={true}
           />
         </FormField>
       </div>
@@ -114,6 +143,7 @@ export const PropertySelectionTab = ({
               placeholder="Select unit"
               disabled={isLoading}
               value={leaseForm.values.property.unitId || ""}
+              searchable={unitOptions.length > 5}
             />
           </FormField>
         </div>

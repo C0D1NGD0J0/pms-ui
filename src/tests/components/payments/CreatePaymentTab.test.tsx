@@ -1,245 +1,165 @@
 import React from "react";
-import { paymentService } from "@services/payment";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { fireEvent, waitFor, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { CreatePaymentTab } from "@app/(protectedRoutes)/payments/[cuid]/components/CreatePaymentTab";
+import { PaymentRecordType } from "@interfaces/payment.interface";
 
-jest.mock("@services/payment");
-jest.mock("@services/lease");
-jest.mock("@services/users");
-jest.mock("@hooks/useNotification", () => ({
-  useNotification: () => ({
-    openNotification: jest.fn(),
-  }),
-}));
-
-// Mock the hook that drives lease/tenant data and the mutation
 jest.mock(
   "@app/(protectedRoutes)/payments/[cuid]/hooks/useCreatePaymentTab",
-  () => ({
-    useCreatePaymentTab: jest.fn(),
-  })
+  () => ({ useCreatePaymentTab: jest.fn() })
 );
 
 import { useCreatePaymentTab } from "@app/(protectedRoutes)/payments/[cuid]/hooks/useCreatePaymentTab";
 
-const mockCreatePayment = jest.fn();
 const mockUseCreatePaymentTab = useCreatePaymentTab as jest.MockedFunction<
   typeof useCreatePaymentTab
 >;
 
-const mockLeases = [
-  {
-    luid: "lease_1",
-    tenant: { uid: "tenant_1", fullName: "John Doe" },
-    property: { name: "123 Main St", unit: "1A" },
-    fees: { monthlyRent: 150000 },
-    status: "active",
-  },
-  {
-    luid: "lease_2",
-    tenant: { uid: "tenant_2", fullName: "Jane Smith" },
-    property: { name: "456 Oak Ave" },
-    fees: { monthlyRent: 200000 },
-    status: "active",
-  },
-];
+const mockHandleSubmit = jest.fn((e: React.FormEvent) => e.preventDefault());
+const mockHandleReset = jest.fn();
+const mockSetField = {
+  selectedValue: jest.fn(),
+  paymentType: jest.fn(),
+  dueDate: jest.fn(),
+  daysLate: jest.fn(),
+  notes: jest.fn(),
+};
 
-const mockPaymentService = paymentService as jest.Mocked<typeof paymentService>;
+const baseHookReturn = {
+  selectedValue: "",
+  paymentType: PaymentRecordType.RENT,
+  dueDate: "",
+  daysLate: "",
+  notes: "",
+  errors: {},
+  touched: {},
+  groupedOptions: [
+    {
+      label: "Active Leases",
+      options: [
+        { label: "John Doe — 123 Main St · Unit 1A", value: "lease:lease_1" },
+        { label: "Jane Smith — 456 Oak Ave", value: "lease:lease_2" },
+      ],
+    },
+  ],
+  isCreating: false,
+  setField: mockSetField,
+  handleSubmit: mockHandleSubmit,
+  handleReset: mockHandleReset,
+};
 
 describe("CreatePaymentTab", () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
     queryClient = new QueryClient({
-      defaultOptions: {
-        queries: { retry: false },
-        mutations: { retry: false },
-      },
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });
-
-    mockCreatePayment.mockReset();
-
-    mockUseCreatePaymentTab.mockReturnValue({
-      groupedOptions: [
-        {
-          label: "Active Leases",
-          options: mockLeases.map((lease) => ({
-            label: `${lease.tenant.fullName} — ${lease.property.name}`,
-            value: `lease:${lease.luid}`,
-          })),
-        },
-      ],
-      leases: mockLeases,
-      createPayment: mockCreatePayment,
-      isCreating: false,
-    });
-  });
-
-  afterEach(() => {
+    mockUseCreatePaymentTab.mockReturnValue(baseHookReturn);
     jest.clearAllMocks();
+    mockUseCreatePaymentTab.mockReturnValue(baseHookReturn);
   });
 
-  const renderComponent = () => {
-    return render(
+  const renderComponent = () =>
+    render(
       <QueryClientProvider client={queryClient}>
         <CreatePaymentTab cuid="test-cuid" />
       </QueryClientProvider>
     );
-  };
 
-  it("should render the form with all fields", () => {
+  it("should render the form with all required fields", () => {
     renderComponent();
-
     expect(screen.getByText("Lease or Tenant")).toBeInTheDocument();
     expect(screen.getByText("Payment Type")).toBeInTheDocument();
     expect(screen.getByText("Due Date")).toBeInTheDocument();
     expect(screen.getByText(/create payment request/i)).toBeInTheDocument();
   });
 
-  it("should load and display leases via the hook", () => {
+  it("should call useCreatePaymentTab with the cuid", () => {
     renderComponent();
-
     expect(mockUseCreatePaymentTab).toHaveBeenCalledWith("test-cuid");
-  });
-
-  it("should show billing period fields when payment type is rent", () => {
-    renderComponent();
-
-    // Default payment type is RENT — the days late and notes fields are shown
-    expect(screen.getByLabelText(/days late/i)).toBeInTheDocument();
-  });
-
-  it("should create payment request successfully", async () => {
-    mockCreatePayment.mockImplementation((_payload, opts) => {
-      opts?.onSuccess?.();
-    });
-
-    renderComponent();
-
-    // Set due date so we have a valid form
-    const dueDateInput = screen.getByLabelText(/due date/i);
-    fireEvent.change(dueDateInput, { target: { value: "2024-02-01" } });
-
-    // Submit form — note: lease selection requires interaction with the custom
-    // dropdown button, so we skip it here and rely on validation tests
-    const submitButton = screen.getByText(/create payment request/i);
-    fireEvent.click(submitButton);
-
-    // Without a lease/tenant selected the form should show validation errors
-    await waitFor(() => {
-      expect(
-        screen.getByText(/lease or tenant is required/i)
-      ).toBeInTheDocument();
-    });
-  });
-
-  it("should show validation errors for required fields", async () => {
-    renderComponent();
-
-    // Submit form without filling required fields
-    const submitButton = screen.getByText(/create payment request/i);
-    fireEvent.click(submitButton);
-
-    await waitFor(() => {
-      expect(
-        screen.getByText(/lease or tenant is required/i)
-      ).toBeInTheDocument();
-      expect(screen.getByText(/due date is required/i)).toBeInTheDocument();
-    });
-  });
-
-  it("should reset form when reset button is clicked", async () => {
-    renderComponent();
-
-    // Fill in the due date field
-    const dueDateInput = screen.getByLabelText(/due date/i);
-    fireEvent.change(dueDateInput, { target: { value: "2024-02-01" } });
-    expect(dueDateInput).toHaveValue("2024-02-01");
-
-    // Click reset
-    const resetButton = screen.getByText(/reset/i);
-    fireEvent.click(resetButton);
-
-    // Due date should be cleared after reset
-    expect(dueDateInput).toHaveValue("");
   });
 
   it("should show days late field when payment type is rent", () => {
     renderComponent();
-
-    // Days Late field is only shown for RENT payment type (default)
     expect(screen.getByLabelText(/days late/i)).toBeInTheDocument();
   });
 
-  it("should include daysLate in payload when provided", async () => {
-    mockCreatePayment.mockImplementation((payload) => {
-      expect(payload).toMatchObject({
-        daysLate: 5,
-      });
-    });
-
-    // Mock hook with a pre-selected lease
+  it("should not show days late field for non-rent payment types", () => {
     mockUseCreatePaymentTab.mockReturnValue({
-      groupedOptions: [],
-      leases: mockLeases,
-      createPayment: mockCreatePayment,
-      isCreating: false,
+      ...baseHookReturn,
+      paymentType: PaymentRecordType.MAINTENANCE,
     });
-
     renderComponent();
+    expect(screen.queryByLabelText(/days late/i)).not.toBeInTheDocument();
+  });
 
+  it("should show billing period notice when payment type is rent and due date is set", () => {
+    mockUseCreatePaymentTab.mockReturnValue({
+      ...baseHookReturn,
+      paymentType: PaymentRecordType.RENT,
+      dueDate: "2024-02-01",
+    });
+    renderComponent();
+    expect(screen.getByText(/billing period will be set to/i)).toBeInTheDocument();
+  });
+
+  it("should not show billing period notice when due date is empty", () => {
+    renderComponent();
+    expect(screen.queryByText(/billing period will be set to/i)).not.toBeInTheDocument();
+  });
+
+  it("should display validation errors from the hook", () => {
+    mockUseCreatePaymentTab.mockReturnValue({
+      ...baseHookReturn,
+      errors: {
+        selectedValue: "Lease or tenant is required",
+        dueDate: "Due date is required",
+      },
+      touched: { selectedValue: true, dueDate: true },
+    });
+    renderComponent();
+    expect(screen.getByText(/lease or tenant is required/i)).toBeInTheDocument();
+    expect(screen.getByText(/due date is required/i)).toBeInTheDocument();
+  });
+
+  it("should call handleSubmit when form is submitted", () => {
+    renderComponent();
+    const submitButton = screen.getByRole("button", { name: /create payment request/i });
+    fireEvent.click(submitButton);
+    expect(mockHandleSubmit).toHaveBeenCalled();
+  });
+
+  it("should call handleReset when reset button is clicked", () => {
+    renderComponent();
+    const resetButton = screen.getByRole("button", { name: /reset/i });
+    fireEvent.click(resetButton);
+    expect(mockHandleReset).toHaveBeenCalled();
+  });
+
+  it("should call setField.dueDate when due date input changes", () => {
+    renderComponent();
     const dueDateInput = screen.getByLabelText(/due date/i);
     fireEvent.change(dueDateInput, { target: { value: "2024-02-01" } });
-
-    const daysLateInput = screen.getByLabelText(/days late/i);
-    fireEvent.change(daysLateInput, { target: { value: "5" } });
-
-    // The submit will fail validation because no lease is selected,
-    // but we can verify daysLate input accepted the value
-    expect(daysLateInput).toHaveValue(5);
+    expect(mockSetField.dueDate).toHaveBeenCalledWith("2024-02-01");
   });
 
-  it("should handle payment creation error", async () => {
-    const mockError = {
-      response: {
-        data: {
-          message: "Lease not found",
-        },
-      },
-    };
-
-    mockPaymentService.createRentPayment.mockRejectedValue(mockError);
-
-    renderComponent();
-
-    const submitButton = screen.getByText(/create payment request/i);
-    fireEvent.click(submitButton);
-
-    // Validation fires first — lease required error shown
-    await waitFor(() => {
-      expect(
-        screen.getByText(/lease or tenant is required/i)
-      ).toBeInTheDocument();
-    });
-  });
-
-  it("should disable form while creating payment", () => {
+  it("should show loading state while creating payment", () => {
     mockUseCreatePaymentTab.mockReturnValue({
-      groupedOptions: [],
-      leases: mockLeases,
-      createPayment: mockCreatePayment,
+      ...baseHookReturn,
       isCreating: true,
     });
-
     renderComponent();
-
     expect(screen.getByText(/creating\.\.\./i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /creating\.\.\./i })).toBeDisabled();
+  });
 
-    // The submit button should be disabled during creation
-    const submitButton = screen.getByRole("button", {
-      name: /creating\.\.\./i,
+  it("should disable all inputs while creating payment", () => {
+    mockUseCreatePaymentTab.mockReturnValue({
+      ...baseHookReturn,
+      isCreating: true,
     });
-    expect(submitButton).toBeDisabled();
+    renderComponent();
+    expect(screen.getByRole("button", { name: /reset/i })).toBeDisabled();
   });
 });

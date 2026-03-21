@@ -124,13 +124,13 @@ class PaymentService {
   async createRentPayment(
     cuid: string,
     data: {
-      luid: string;
-      tenant: string; // Profile ID
+      leaseId: string;
+      tenantId: string;
       paymentType: string;
-      paymentMethod?: string;
       dueDate?: string;
-      notes?: string;
-      metadata?: Record<string, any>;
+      daysLate?: number;
+      description?: string;
+      period?: { month: number; year: number };
     }
   ): Promise<{
     success: boolean;
