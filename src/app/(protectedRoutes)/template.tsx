@@ -4,7 +4,6 @@ import { useEffect, Suspense } from "react";
 import { Loading } from "@components/Loading";
 import { EventTypes } from "@services/events";
 import { Skeleton } from "@components/Skeleton";
-import { useAuthActions } from "@store/auth.store";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useIdleDetector, usePublish } from "@hooks/index";
 import { useLoadingManager } from "@hooks/useLoadingManager";
@@ -17,7 +16,6 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
   const publish = usePublish();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { setClient } = useAuthActions();
   const { setProcessingInvite, setIdleSession, loadingMessage, isLoading } =
     useLoadingManager();
   const isIdle: boolean = useIdleDetector(10);
@@ -27,7 +25,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     user,
     isLoading: isAuthLoading,
   } = useCurrentUser();
-  const { isSuperAdmin } = useUnifiedPermissions();
+  const { isSuperAdmin, isTenant, isVendor } = useUnifiedPermissions();
 
   useEffect(() => {
     const fromInvite = searchParams.get("fromInvite");
@@ -54,7 +52,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
 
       setupAuthFromInvite();
     }
-  }, [searchParams, setClient, publish, router, setProcessingInvite]);
+  }, [searchParams, publish, router, setProcessingInvite]);
 
   useEffect(() => {
     if (isLoading && user && !isAuthLoading) {
@@ -75,19 +73,35 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     }
   }, [user, pathname, router, isSuperAdmin]);
 
+  const isOnTenantPortal = pathname.startsWith("/tenants/");
+  const isOnVendorPortal = pathname.startsWith("/vendors/");
+  const needsPortalRedirect =
+    !!user &&
+    ((isTenant && !isOnTenantPortal) || (isVendor && !isOnVendorPortal));
+
+  // Redirect tenants and vendors to their own portal on login
+  useEffect(() => {
+    if (!user) return;
+
+    if (isTenant && !isOnTenantPortal) {
+      router.replace(`/tenants/${user.uid}/dashboard`);
+      return;
+    }
+
+    if (isVendor && !isOnVendorPortal) {
+      router.replace(`/vendors/${user.uid}/dashboard`);
+    }
+  }, [user, isTenant, isVendor, isOnTenantPortal, isOnVendorPortal, router]);
+
   useEffect(() => {
     let timeoutId: NodeJS.Timeout | null = null;
 
-    if (isIdle && !isLoggedIn) {
-      setIdleSession(true);
-      timeoutId = setTimeout(() => {
-        return push("/login");
-      }, 5000);
-    }
-
     if (!isLoggedIn) {
+      if (isIdle) {
+        setIdleSession(true);
+      }
       timeoutId = setTimeout(() => {
-        return push("/login");
+        push("/login");
       }, 5000);
     }
 
@@ -96,7 +110,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
         clearTimeout(timeoutId);
       }
     };
-  }, [isIdle, isLoggedIn, setIdleSession]);
+  }, [isIdle, isLoggedIn, setIdleSession, push]);
 
   if (isLoggedIn && isIdle) {
     return (
@@ -115,7 +129,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!isLoggedIn || isLoading) {
+  if (!isLoggedIn || isLoading || needsPortalRedirect) {
     return <Loading size="fullscreen" description={loadingMessage} />;
   }
 

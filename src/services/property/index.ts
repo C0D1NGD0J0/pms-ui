@@ -290,7 +290,7 @@ class PropertyService {
     if (Object.keys(data).length === 0) return params.toString();
     const filterEntries: [string, string | number | null | undefined][] = [
       ["propertyType", data.propertyType],
-      ["status", data.status],
+      ["operationalStatus", data.operationalStatus],
       ["occupancyStatus", data.occupancyStatus],
       ["minPrice", data.minPrice],
       ["maxPrice", data.maxPrice],

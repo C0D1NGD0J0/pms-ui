@@ -144,13 +144,20 @@ export const sanitizeInvitationFormData = (data: any) => {
       }
     }
 
+    if (sanitized.tenantInfo.propertyId === "") {
+      sanitized.tenantInfo.propertyId = undefined;
+    }
+    if (sanitized.tenantInfo.unitId === "") {
+      sanitized.tenantInfo.unitId = undefined;
+    }
+
     const hasValidTenantData = Object.values(sanitized.tenantInfo).some(
       (value) =>
         value !== undefined &&
         value !== null &&
         (typeof value === "object" && value !== null
           ? Object.keys(value).length > 0
-          : true)
+          : value !== "")
     );
     if (!hasValidTenantData) {
       sanitized.tenantInfo = undefined;
@@ -316,6 +323,8 @@ export const invitationSchema = z
             })
           )
           .optional(),
+        propertyId: z.string().min(8).optional(),
+        unitId: z.string().min(8).optional(),
       })
       .optional(),
   })
@@ -404,6 +413,7 @@ export const invitationSchema = z
         path: ["tenantInfo", "emergencyContact", "email"],
       });
     }
+
   });
 
 export type InvitationFormValues = z.infer<typeof invitationSchema>;
@@ -435,3 +445,17 @@ export const accountSetupSchema = z
   });
 
 export type AccountSetupFormValues = z.infer<typeof accountSetupSchema>;
+
+const todayStr = () => new Date().toISOString().slice(0, 10);
+
+export const invitationConsentSchema = z.object({
+  firstName: z.string().min(2, "First name must be at least 2 characters"),
+  lastName: z.string().min(2, "Last name must be at least 2 characters"),
+  consentDate: z
+    .string()
+    .refine((val) => val === todayStr(), {
+      message: "Date must be today's date",
+    }),
+});
+
+export type InvitationConsentValues = z.infer<typeof invitationConsentSchema>;

@@ -85,6 +85,8 @@ export interface IInvitationFormData {
       reasonForLeaving?: string;
       propertyAddress?: string;
     }>;
+    propertyId?: string;
+    unitId?: string;
   };
   status: "pending" | "accepted" | "expired" | "revoked" | "sent" | "draft";
 }
@@ -173,10 +175,10 @@ export interface IInvitationData {
 }
 
 export interface IInvitationDocument extends IInvitationData {
-  acceptedBy?: Record<string, any>;
-  revokedBy?: Record<string, any>;
-  invitedBy: Record<string, any>;
-  clientId: Record<string, any>;
+  acceptedBy?: Record<string, unknown>;
+  revokedBy?: Record<string, unknown>;
+  invitedBy: Record<string, unknown>;
+  clientId: Record<string, unknown>;
   invitationToken: string;
   revokeReason?: string;
   inviteeEmail: string;
@@ -203,6 +205,14 @@ export interface IInvitationTableData {
     remindersSent: number;
     lastReminderSent?: Date;
   };
+  personalInfo?: {
+    firstName: string;
+    lastName: string;
+    phoneNumber?: string;
+  };
+  employeeInfo?: IInvitationFormData["employeeInfo"];
+  vendorInfo?: IInvitationFormData["vendorInfo"];
+  tenantInfo?: IInvitationFormData["tenantInfo"];
 }
 
 export interface IInvitationStats {
@@ -241,6 +251,9 @@ export interface AccountSetupFormData {
   cuid: string;
   termsAccepted: boolean;
   newsletterOptIn: boolean;
+  firstName?: string;
+  lastName?: string;
+  consentDate?: string;
 }
 
 export interface IInvitationAcceptResponse {

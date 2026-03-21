@@ -45,12 +45,12 @@ export const DeclineInvitationModal: React.FC<DeclineInvitationModalProps> = ({
         <div className="modal-body">
           <p>
             Are you sure you want to decline the invitation from{" "}
-            <strong>{invitation?.invitedBy?.fullname}</strong> to join{" "}
+            <strong>{invitation?.invitedBy?.["fullname"] as string}</strong> to join{" "}
             <strong>
               {invitation?.role === "vendor" &&
               invitation?.metadata?.vendorInfo?.companyName
                 ? invitation.metadata.vendorInfo.companyName
-                : invitation?.clientId?.name || "the organization"}
+                : (invitation?.clientId?.["name"] as string) || "the organization"}
             </strong>{" "}
             as a <strong>{invitation?.role}</strong>?
           </p>

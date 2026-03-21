@@ -57,7 +57,7 @@ export const InvitationTableView: React.FC<InvitationTableViewProps> = ({
   };
 
   const canRevokeInvitation = (status: string) => {
-    return status === "draft";
+    return ["draft", "pending", "sent"].includes(status);
   };
 
   const canResendInvitation = (status: string) => {
@@ -217,7 +217,6 @@ export const InvitationTableView: React.FC<InvitationTableViewProps> = ({
                 options: filterOptions,
                 filterPlaceholder: "Sort by...",
                 onFilterChange: (value: string) => {
-                  console.log("Filter changed:", value);
                   handleSortByChange(value);
                 },
                 sortDirection: pagination.sort,

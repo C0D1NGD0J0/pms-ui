@@ -1,6 +1,6 @@
 import { useForm } from "@mantine/form";
 import { IUserRole } from "@interfaces/invitation.interface";
-import { useCallback, useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { shouldUseDefaultData, getRandomDefault } from "@test-data/properties";
 import {
   sanitizeInvitationFormData,
@@ -87,11 +87,11 @@ export function useInvitationFormBase({
 
   const customValidation = useCallback((values: InvitationFormValues) => {
     try {
-      const sanitizedData = sanitizeInvitationFormData(values);
+      const sanitizedData = sanitizeInvitationFormData(JSON.parse(JSON.stringify(values)));
       const result = invitationSchema.safeParse(sanitizedData);
 
       if (!result.success) {
-        const errors: Record<string, any> = {};
+        const errors: Record<string, string> = {};
 
         result.error.issues.forEach((issue) => {
           const path = issue.path.join(".");
@@ -114,10 +114,6 @@ export function useInvitationFormBase({
     validateInputOnChange: true,
     validate: customValidation,
   });
-
-  useEffect(() => {
-    invitationForm.validate();
-  }, [invitationForm.values]);
 
   const getTabFields = useCallback(() => {
     const baseFields = [
@@ -158,6 +154,8 @@ export function useInvitationFormBase({
 
     const tenantFields = [
       ...baseFields,
+      "tenantInfo.propertyId",
+      "tenantInfo.unitId",
       "tenantInfo.employerInfo.companyName",
       "tenantInfo.employerInfo.position",
       "tenantInfo.employerInfo.monthlyIncome",
@@ -203,17 +201,17 @@ export function useInvitationFormBase({
       return relevantFields.some((field) => {
         if (field.includes(".")) {
           const parts = field.split(".");
-          let current: any = invitationForm.errors;
+          let current: Record<string, unknown> = invitationForm.errors as Record<string, unknown>;
           for (const part of parts) {
             if (current && typeof current === "object" && part in current) {
-              current = current[part];
+              current = current[part] as Record<string, unknown>;
             } else {
               return false;
             }
           }
           return !!current;
         }
-        return !!(invitationForm.errors as any)[field];
+        return !!(invitationForm.errors as Record<string, unknown>)[field];
       });
     },
     [invitationForm.errors, tabFields]
@@ -222,6 +220,19 @@ export function useInvitationFormBase({
   const handleTabChange = useCallback((tab: string) => {
     setActiveTab(tab);
   }, []);
+
+  // Run cross-tab validation when values actually change so error indicators
+  // on non-active tabs stay current. We compare serialized content to avoid
+  // re-triggering when Mantine creates a new values reference after setting
+  // errors (which would otherwise cause an infinite loop).
+  const prevValuesJsonRef = useRef("");
+  useEffect(() => {
+    const json = JSON.stringify(invitationForm.values);
+    if (json === prevValuesJsonRef.current) return;
+    prevValuesJsonRef.current = json;
+    invitationForm.validate();
+   
+  }, [invitationForm.values]);
 
   const populateWithDefaultData = useCallback(
     (role: IUserRole) => {

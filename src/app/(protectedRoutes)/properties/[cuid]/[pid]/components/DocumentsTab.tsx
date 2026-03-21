@@ -54,7 +54,7 @@ export function DocumentsTab({
       viewType="landlord"
       onUpload={handleUpload}
       onDownload={handleDownload}
-      documents={propertyDocuments || documentsData}
+      documents={(propertyDocuments as unknown as Document[]) || documentsData}
     />
   );
 }

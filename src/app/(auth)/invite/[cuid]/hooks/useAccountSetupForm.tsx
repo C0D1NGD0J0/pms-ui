@@ -5,17 +5,24 @@ import { zodResolver } from "mantine-form-zod-resolver";
 import { invitationService } from "@src/services/invite";
 import { useErrorHandler, useNotification } from "@hooks/index";
 import {
-  AccountSetupFormValues,
-  accountSetupSchema,
-} from "@src/validations/invitation.validations";
-import {
   IInvitationAcceptResponse,
   AccountSetupFormData,
 } from "@src/interfaces/invitation.interface";
+import {
+  InvitationConsentValues,
+  AccountSetupFormValues,
+  accountSetupSchema,
+} from "@src/validations/invitation.validations";
 
 interface UseAccountSetupFormProps {
   inviteeEmail: string;
+  invitationPersonalInfo?: {
+    firstName?: string;
+    lastName?: string;
+    phoneNumber?: string;
+  };
   onSuccess: (accountData: IInvitationAcceptResponse) => void;
+  onAccountSetupComplete: (formValues: AccountSetupFormValues) => void;
   token: string;
   cuid: string;
   onError?: (error: any) => void;
@@ -23,7 +30,9 @@ interface UseAccountSetupFormProps {
 
 export function useAccountSetupForm({
   inviteeEmail,
+  invitationPersonalInfo,
   onSuccess,
+  onAccountSetupComplete,
   cuid,
   token,
 }: UseAccountSetupFormProps) {
@@ -32,10 +41,10 @@ export function useAccountSetupForm({
   const { message, openNotification } = useNotification();
 
   const initialValues: AccountSetupFormValues = {
-    password: "Password1",
-    confirmPassword: "Password1",
-    phoneNumber: "",
-    location: "Toronto, Canada",
+    password: "",
+    confirmPassword: "",
+    phoneNumber: invitationPersonalInfo?.phoneNumber ?? "",
+    location: "",
     timeZone: "UTC",
     token,
     cuid,
@@ -75,7 +84,6 @@ export function useAccountSetupForm({
           }
         });
       } else {
-        console.error("Account setup failwewewed:", error);
         message.error(errorResponse?.message || "Account creation failed", {
           duration: 5,
         });
@@ -99,19 +107,31 @@ export function useAccountSetupForm({
     },
   });
 
+  // Step 2 → saves values and advances to consent step (no API call yet)
   const handleSubmit = async (values: AccountSetupFormValues) => {
+    onAccountSetupComplete(values);
+  };
+
+  // Called from consent step with both account + consent values
+  const submitWithConsent = async (
+    accountValues: AccountSetupFormValues,
+    consentValues: InvitationConsentValues
+  ) => {
     const formData: AccountSetupFormData = {
       email: inviteeEmail,
-      password: values.password,
-      confirmPassword: values.confirmPassword,
-      phoneNumber: values.phoneNumber,
-      location: values.location,
-      timeZone: values.timeZone,
-      lang: values.lang,
-      termsAccepted: values.termsAccepted,
-      newsletterOptIn: values.newsletterOptIn,
+      password: accountValues.password,
+      confirmPassword: accountValues.confirmPassword,
+      phoneNumber: accountValues.phoneNumber,
+      location: accountValues.location,
+      timeZone: accountValues.timeZone,
+      lang: accountValues.lang,
+      termsAccepted: accountValues.termsAccepted,
+      newsletterOptIn: accountValues.newsletterOptIn,
       token,
       cuid,
+      firstName: consentValues.firstName,
+      lastName: consentValues.lastName,
+      consentDate: consentValues.consentDate,
     };
     const resp = await setupAccountMutation.mutateAsync(formData);
 
@@ -166,5 +186,6 @@ export function useAccountSetupForm({
     errors: form.errors,
     handleFieldChange,
     declineInvitation,
+    submitWithConsent,
   };
 }
