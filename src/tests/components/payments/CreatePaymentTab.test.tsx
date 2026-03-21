@@ -1,8 +1,8 @@
 import React from "react";
-import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { CreatePaymentTab } from "@app/(protectedRoutes)/payments/[cuid]/components/CreatePaymentTab";
 import { PaymentRecordType } from "@interfaces/payment.interface";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import { CreatePaymentTab } from "@app/(protectedRoutes)/payments/[cuid]/components/CreatePaymentTab";
 
 jest.mock(
   "@app/(protectedRoutes)/payments/[cuid]/hooks/useCreatePaymentTab",

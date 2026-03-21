@@ -1,11 +1,11 @@
-import React, { useState, useMemo, useEffect } from "react";
 import { leaseService } from "@services/lease";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
+import React, { useEffect, useState, useMemo } from "react";
 import { SelectOptionGroup } from "@components/FormElements";
-import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { PaymentRecordType } from "@interfaces/payment.interface";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
 export const useCreatePaymentTab = (cuid: string) => {
   const queryClient = useQueryClient();

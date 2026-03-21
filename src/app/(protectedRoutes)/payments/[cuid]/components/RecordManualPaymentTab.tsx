@@ -7,7 +7,6 @@ import {
   PaymentMethod,
 } from "@interfaces/payment.interface";
 import {
-  SelectOptionGroup,
   FormField,
   FormInput,
   FormLabel,
@@ -15,6 +14,7 @@ import {
   Button,
   Select,
 } from "@components/FormElements";
+
 import { useRecordPaymentForm } from "../hooks/useRecordPaymentForm";
 
 interface RecordManualPaymentTabProps {
