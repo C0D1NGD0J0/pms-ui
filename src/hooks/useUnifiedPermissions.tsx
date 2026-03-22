@@ -328,7 +328,7 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     if (hasRoleLevel(currentRole, UserRole.MANAGER)) return true;
 
     if (currentRole === UserRole.STAFF) {
-      return inDepartment(["property_management", "finance"]);
+      return inDepartment(["accounting", "management"]);
     }
 
     return false;
@@ -340,7 +340,7 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     if (hasRoleLevel(currentRole, UserRole.MANAGER)) return true;
 
     if (currentRole === UserRole.STAFF) {
-      return inDepartment(["property_management", "legal"]);
+      return inDepartment(["management", "operations"]);
     }
 
     return false;
