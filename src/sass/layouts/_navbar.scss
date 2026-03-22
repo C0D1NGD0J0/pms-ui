@@ -12,7 +12,7 @@
   align-items: center;
   box-shadow: $box-shadow-alt-2;
   justify-content: space-between;
-  background: themeColor('blue-ink', 1);
+  background: themeColor('navbar-bg', 1);
 
   &-menu {
     gap: 2rem;
@@ -353,7 +353,7 @@
   grid-area: sidebar;
   padding: 1rem 1.4rem;
   flex-direction: column;
-  background: themeColor('blue-ink', 1);
+  background: themeColor('sidebar-bg', 1);
   transition:
     width 0.3s ease,
     transform 0.3s ease;

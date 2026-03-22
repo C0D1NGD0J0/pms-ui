@@ -53,6 +53,13 @@ export interface BrandConfig {
     "alice-blue": ColorToken;
     "light-gold": ColorToken;
     labels: ColorToken;
+    "navbar-bg": ColorToken;
+    "sidebar-bg": ColorToken;
+    "footer-bg": ColorToken;
+    "btn-bg": ColorToken;
+    "btn-text": ColorToken;
+    "modal-bg": ColorToken;
+    "card-bg": ColorToken;
   };
   radius: {
     sm: string;

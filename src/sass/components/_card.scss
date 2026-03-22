@@ -47,7 +47,7 @@
   padding: $space-lg;
   overflow: hidden;
   position: relative;
-  background: themeColor('white');
+  background: themeColor('card-bg');
   border-radius: $base-border-radius;
   box-shadow: $box-shadow;
   transition: $transition;
@@ -254,7 +254,7 @@
   .analytics-card {
     flex: 1;
     padding: 2rem;
-    background: themeColor('white');
+    background: themeColor('card-bg');
     border: 1px solid themeColor('grey', 0.15);
     border-radius: $border-radius-md;
     box-shadow: 0 1px 3px themeColor('black', 0.05);
