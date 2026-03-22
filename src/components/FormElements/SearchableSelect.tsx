@@ -42,26 +42,33 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   options = [],
   onSearch,
   className = "",
+  minSearchLength = 2,
+  debounceMs = 300,
 }) => {
   const [searchResults, setSearchResults] = React.useState<SearchableSelectOption[] | SearchableSelectGroup[]>([]);
   const [isSearching, setIsSearching] = React.useState(false);
+  const debounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleSearch = async (searchValue: string) => {
-    if (!onSearch || !searchValue) {
+  const handleSearch = (searchValue: string) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    if (!onSearch || !searchValue || searchValue.length < minSearchLength) {
       setSearchResults([]);
       return;
     }
 
-    setIsSearching(true);
-    try {
-      const results = await onSearch(searchValue);
-      setSearchResults(results || []);
-    } catch (error) {
-      console.error("Search error:", error);
-      setSearchResults([]);
-    } finally {
-      setIsSearching(false);
-    }
+    debounceRef.current = setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        const results = await onSearch(searchValue);
+        setSearchResults(results || []);
+      } catch (error) {
+        console.error("Search error:", error);
+        setSearchResults([]);
+      } finally {
+        setIsSearching(false);
+      }
+    }, debounceMs);
   };
 
   const displayOptions = searchResults.length > 0 ? searchResults : (grouped ? groupedOptions : options);
