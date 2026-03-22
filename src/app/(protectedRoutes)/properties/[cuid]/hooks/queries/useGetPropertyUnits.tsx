@@ -3,16 +3,19 @@ import { PROPERTY_QUERY_KEYS } from "@utils/constants";
 import {
   NestedQueryParams,
   PaginationQuery,
+  PaginationResult,
 } from "@interfaces/common.interface";
+import { IUnit } from "@interfaces/unit.interface";
 import {
   UseInfiniteQueryOptions,
   useInfiniteQuery,
   InfiniteData,
 } from "@tanstack/react-query";
 
-type PropertyUnitsResponse = Awaited<
-  ReturnType<typeof propertyUnitService.getPropertyUnits>
->;
+type PropertyUnitsResponse = {
+  items: IUnit[];
+  pagination: PaginationResult;
+};
 
 export function useGetPropertyUnits(
   cuid: string,

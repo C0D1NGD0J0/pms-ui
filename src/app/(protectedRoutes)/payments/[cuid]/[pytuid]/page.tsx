@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
@@ -489,9 +490,11 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                 <div className="table-user-info">
                   <div className="table-user-avatar">
                     {payment.tenant.avatar ? (
-                      <img
+                      <Image
                         src={payment.tenant.avatar}
                         alt={payment.tenant.fullName}
+                        width={40}
+                        height={40}
                       />
                     ) : (
                       <div className="avatar-placeholder">
