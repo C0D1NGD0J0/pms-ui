@@ -4,7 +4,11 @@ import { UseFormReturnType } from "@mantine/form";
 import { useGeolocation } from "@hooks/useGeolocation";
 import { useNotification } from "@hooks/useNotification";
 import { ISignupForm } from "@interfaces/auth.interface";
-import { FieldActionButton, AuthIconInput } from "@components/FormElements";
+import {
+  LocationAutocomplete,
+  FieldActionButton,
+  AuthIconInput,
+} from "@components/FormElements";
 
 export default function UserInfo({
   formContext,
@@ -96,14 +100,13 @@ export default function UserInfo({
       />
 
       <div className="auth-field-with-action">
-        <AuthIconInput
+        <LocationAutocomplete
           label="Location"
-          type="text"
           icon="bx-map"
           placeholder="City, State"
           name="location"
           value={formContext.values.location}
-          onChange={onChange}
+          onChange={(val, field) => onChange(val, field as keyof ISignupForm)}
           error={formContext.errors.location as string}
         />
         <FieldActionButton
@@ -138,7 +141,6 @@ export default function UserInfo({
           <FieldActionButton onClick={onChangePlan} label="Change Plan" />
         )}
       </div>
-
     </>
   );
 }

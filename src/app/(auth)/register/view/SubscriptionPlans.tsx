@@ -50,7 +50,7 @@ export default function SubscriptionPlans({
   }
 
   const filterPlan = (plan: IServerSubscriptionPlan) => {
-    if (accountType === "business" && plan.priceInCents === 0) return false;
+    if (accountType === "business" && (plan.planName === "essential" || plan.priceInCents === 0)) return false;
     if (accountType === "individual" && plan.planName === "portfolio") return false;
     return true;
   };

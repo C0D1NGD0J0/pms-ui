@@ -18,7 +18,6 @@ export const ConsentForm: React.FC<ConsentFormProps> = ({
 }) => {
   return (
     <div className="consent-form">
-      {/* Consent notice */}
       <div className="consent-form__notice">
         <h3 className="consent-form__notice-title">
           <i className="bx bx-info-circle" /> Terms of Use &amp; Data Privacy
@@ -62,8 +61,8 @@ export const ConsentForm: React.FC<ConsentFormProps> = ({
           </li>
         </ul>
         <p className="consent-form__notice-body">
-          To confirm your consent, please enter your full name and
-          today&apos;s date below, then click{" "}
+          To confirm your consent, please enter your full name and today&apos;s
+          date below, then click{" "}
           <strong>&ldquo;I Consent &amp; Activate Account&rdquo;</strong>.
         </p>
       </div>
@@ -105,9 +104,7 @@ export const ConsentForm: React.FC<ConsentFormProps> = ({
           name="consentDate"
           value={form.values.consentDate || ""}
           onChange={(e) => form.setFieldValue("consentDate", e.target.value)}
-          error={
-            form.errors.consentDate ? String(form.errors.consentDate) : ""
-          }
+          error={form.errors.consentDate ? String(form.errors.consentDate) : ""}
         />
 
         <div className="btn-group">
