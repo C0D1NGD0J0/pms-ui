@@ -23,6 +23,7 @@ interface OnboardingViewProps {
   countdown: string;
   hasGracePeriod: boolean;
   isAnnual: boolean;
+  isFreeplan: boolean;
   onBillingToggle: () => void;
   handleCheckout: () => void;
   isCheckingOut: boolean;
@@ -46,6 +47,7 @@ export function OnboardingView({
   countdown,
   hasGracePeriod,
   isAnnual,
+  isFreeplan,
   onBillingToggle,
   handleCheckout,
   isCheckingOut,
@@ -361,10 +363,10 @@ export function OnboardingView({
                   onClick={handleCheckout}
                   disabled={isCheckingOut}
                   loading={isCheckingOut}
-                  label="Continue to Payment"
+                  label={isFreeplan ? "Activate for Free" : "Continue to Payment"}
                   loadingText="Processing..."
                   className="btn-primary btn-full onboarding-payment-box__cta"
-                  icon={<Icon name="bx-credit-card" />}
+                  icon={<Icon name={isFreeplan ? "bx-check-circle" : "bx-credit-card"} />}
                 />
               </div>
 

@@ -1,5 +1,6 @@
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { subscriptionService } from "@services/subscription";
+import { EventTypes, events } from "@services/events/eventSystem";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 interface InitPaymentParams {
@@ -22,6 +23,7 @@ interface InitPaymentResponse {
     checkoutUrl?: string;
     sessionId?: string;
     message?: string;
+    activated?: boolean;
   };
 }
 
@@ -61,6 +63,17 @@ export function useInitSubscriptionPayment(
           customOnSuccess(checkoutUrl);
         } else if (autoRedirect) {
           window.location.href = checkoutUrl;
+        }
+      } else if (response.data?.activated) {
+        // Free plan activated directly — refresh user data and redirect to dashboard
+        events.publish(EventTypes.GET_CURRENT_USER, null);
+        queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+        queryClient.invalidateQueries({ queryKey: ["clientInfo"] });
+
+        if (customOnSuccess) {
+          customOnSuccess(undefined);
+        } else if (autoRedirect) {
+          window.location.href = "/dashboard";
         }
       } else {
         // Subscription update - no redirect needed

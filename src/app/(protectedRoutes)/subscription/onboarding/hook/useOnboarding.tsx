@@ -25,7 +25,7 @@ export function useOnboarding() {
   );
 
   const accountCategory = clientDetails?.accountType?.category;
-  const plansData = (plansResponse || []).filter((p) => {
+  const plansData = (plansResponse || []).filter((p: ISubscriptionPlan) => {
     if (accountCategory === "business" && (p.planName === "essential" || p.pricing.monthly.priceInCents === 0)) return false;
     if (accountCategory === "individual" && p.planName === "portfolio") return false;
     return true;
@@ -61,6 +61,7 @@ export function useOnboarding() {
 
   const gracePeriodEndsAt = user?.subscription?.paymentFlow?.gracePeriodEndsAt;
   const hasGracePeriod = !!gracePeriodEndsAt;
+  const isFreeplan = selectedPlan?.pricing.monthly.priceInCents === 0;
 
   useEffect(() => {
     if (!gracePeriodEndsAt) return;
@@ -119,6 +120,7 @@ export function useOnboarding() {
     countdown,
     hasGracePeriod,
     isAnnual,
+    isFreeplan,
     onBillingToggle: () => setIsAnnual((prev) => !prev),
     handleCheckout,
     isCheckingOut,

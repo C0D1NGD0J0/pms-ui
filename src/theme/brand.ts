@@ -89,22 +89,28 @@ export interface BrandConfig {
  * Tenant files only need to include the sections/keys they want to override —
  * missing sections are filled from the default at the section level.
  */
+const brandCache = new Map<string, BrandConfig>();
+
 export async function loadBrand(cuid?: string): Promise<BrandConfig> {
   const base = defaultBrand as BrandConfig;
-  if (cuid) {
-    try {
-      const res = await fetch(`/brands/${cuid}.json`, { cache: "no-store" });
-      if (res.ok) {
-        const tenant = (await res.json()) as Partial<BrandConfig>;
-        return {
-          colors: { ...base.colors, ...(tenant.colors ?? {}) },
-          radius: { ...base.radius, ...(tenant.radius ?? {}) },
-          typography: { ...base.typography, ...(tenant.typography ?? {}) },
-        };
-      }
-    } catch {
-      // Network error or JSON parse failure — fall through to default
+  if (!cuid) return base;
+
+  if (brandCache.has(cuid)) return brandCache.get(cuid)!;
+
+  try {
+    const res = await fetch(`/brands/${cuid}.json`);
+    if (res.ok) {
+      const tenant = (await res.json()) as Partial<BrandConfig>;
+      const config = {
+        colors: { ...base.colors, ...(tenant.colors ?? {}) },
+        radius: { ...base.radius, ...(tenant.radius ?? {}) },
+        typography: { ...base.typography, ...(tenant.typography ?? {}) },
+      };
+      brandCache.set(cuid, config);
+      return config;
     }
+  } catch {
+    // Network error or JSON parse failure — fall through to default
   }
   return base;
 }
