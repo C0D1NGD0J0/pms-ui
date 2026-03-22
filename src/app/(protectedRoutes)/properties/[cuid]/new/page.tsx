@@ -47,14 +47,18 @@ export default function CreateProperty() {
   const permission = useUnifiedPermissions();
   const { isSubmitting, handleSubmit } = usePropertyForm();
 
+  const cannotCreateProperty = !canCreate("property");
+
   React.useEffect(() => {
-    if (!canCreate("property")) {
+    if (cannotCreateProperty) {
       showUpgradeModal(
         "You've reached your property limit. Upgrade your plan to add more properties."
       );
-      router.replace(`/properties/${client?.cuid}`);
+      if (client?.cuid) {
+        router.replace(`/properties/${client.cuid}`);
+      }
     }
-  }, []);
+  }, [cannotCreateProperty, showUpgradeModal, router, client?.cuid]);
 
   const handleOpenCSVModal = React.useCallback(() => {
     setIsCSVModalOpen(true);
