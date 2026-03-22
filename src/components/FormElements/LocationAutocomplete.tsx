@@ -1,0 +1,116 @@
+"use client";
+import { useDebounce } from "@hooks/useDebounce";
+import { Country, State, City } from "country-state-city";
+import React, { ChangeEvent, useEffect, useState, useRef } from "react";
+
+import { AuthIconInput } from "./AuthIconInput";
+
+interface LocationAutocompleteProps {
+  label: string;
+  icon: string;
+  placeholder: string;
+  name: string;
+  value: string;
+  onChange: (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement> | string,
+    field?: string
+  ) => void;
+  error?: string;
+}
+
+export function LocationAutocomplete({
+  label,
+  icon,
+  placeholder,
+  name,
+  value,
+  onChange,
+  error,
+}: LocationAutocompleteProps) {
+  const [inputValue, setInputValue] = useState(value);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const debouncedQuery = useDebounce(inputValue, 200);
+
+  useEffect(() => {
+    setInputValue(value);
+  }, [value]);
+
+  useEffect(() => {
+    const q = debouncedQuery.trim().toLowerCase();
+    if (q.length < 2) {
+      setSuggestions([]);
+      setOpen(false);
+      return;
+    }
+
+    const results = City.getAllCities()
+      .filter((c) => c.name.toLowerCase().startsWith(q))
+      .slice(0, 8)
+      .map((c) => {
+        const state = State.getStateByCodeAndCountry(
+          c.stateCode,
+          c.countryCode
+        );
+        const country = Country.getCountryByCode(c.countryCode);
+        return [c.name, state?.name, country?.name].filter(Boolean).join(", ");
+      });
+
+    setSuggestions(results);
+    setOpen(results.length > 0);
+  }, [debouncedQuery]);
+
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setInputValue(e.target.value);
+    onChange(e.target.value, name);
+  };
+
+  const handleSelect = (label: string) => {
+    setInputValue(label);
+    setSuggestions([]);
+    setOpen(false);
+    onChange(label, name);
+  };
+
+  const handleBlur = () => {
+    setTimeout(() => setOpen(false), 150);
+  };
+
+  return (
+    <div className="location-autocomplete" ref={containerRef}>
+      <AuthIconInput
+        label={label}
+        type="text"
+        icon={icon}
+        placeholder={placeholder}
+        name={name}
+        value={inputValue}
+        onChange={handleInputChange}
+        error={error}
+        autoComplete="off"
+      />
+      {open && (
+        <ul
+          className="location-autocomplete__dropdown"
+          role="listbox"
+          aria-label="Location suggestions"
+          onBlur={handleBlur}
+        >
+          {suggestions.map((suggestion, i) => (
+            <li
+              key={i}
+              role="option"
+              aria-selected={false}
+              className="location-autocomplete__option"
+              onMouseDown={() => handleSelect(suggestion)}
+            >
+              <i className="bx bx-map-pin location-autocomplete__option-icon" />
+              {suggestion}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

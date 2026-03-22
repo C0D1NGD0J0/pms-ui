@@ -20,6 +20,7 @@ export * from "@components/FormElements/ToggleListItem";
 export * from "@components/FormElements/FileInput";
 export * from "@components/FormElements/Tooltip";
 export * from "@components/FormElements/AuthIconInput";
+export * from "@components/FormElements/LocationAutocomplete";
 export * from "@components/FormElements/PasswordStrengthIndicator";
 export * from "@components/FormElements/SocialLoginButtons";
 export * from "@components/FormElements/FieldActionButton";
