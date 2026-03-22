@@ -1,16 +1,16 @@
+import { IUnit } from "@interfaces/unit.interface";
 import { propertyUnitService } from "@services/index";
 import { PROPERTY_QUERY_KEYS } from "@utils/constants";
-import {
-  NestedQueryParams,
-  PaginationQuery,
-  PaginationResult,
-} from "@interfaces/common.interface";
-import { IUnit } from "@interfaces/unit.interface";
 import {
   UseInfiniteQueryOptions,
   useInfiniteQuery,
   InfiniteData,
 } from "@tanstack/react-query";
+import {
+  NestedQueryParams,
+  PaginationResult,
+  PaginationQuery,
+} from "@interfaces/common.interface";
 
 type PropertyUnitsResponse = {
   items: IUnit[];

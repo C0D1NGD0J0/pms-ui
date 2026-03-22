@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
 import Image from "next/image";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
@@ -10,7 +10,10 @@ import { withClientAccess } from "@hooks/permissionHOCs";
 import { formatCurrency, formatDate } from "@utils/index";
 import { PageHeader } from "@components/PageElements/Header";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { PaymentRecordStatus, PaymentRecordType } from "@interfaces/payment.interface";
+import {
+  PaymentRecordStatus,
+  PaymentRecordType,
+} from "@interfaces/payment.interface";
 import {
   PanelsWrapper,
   PanelContent,
@@ -25,8 +28,18 @@ interface PaymentDetailPageProps {
 }
 
 const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 const getStatusVariant = (status: PaymentRecordStatus): string => {
@@ -71,10 +84,14 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
   const [refundAmount, setRefundAmount] = useState("");
   const [refundReason, setRefundReason] = useState("");
 
-  const { payment, isLoading, cancelPayment, isCancelling, refundPayment, isRefunding } = usePayment(
-    cuid,
-    pytuid
-  );
+  const {
+    payment,
+    isLoading,
+    cancelPayment,
+    isCancelling,
+    refundPayment,
+    isRefunding,
+  } = usePayment(cuid, pytuid);
 
   if (!permission.canViewPayments()) {
     return (
@@ -138,7 +155,7 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
 
   const handleDownloadReceipt = () => {
     if (payment?.receipt?.url) {
-      window.open(payment.receipt.url, '_blank');
+      window.open(payment.receipt.url, "_blank");
     }
   };
 
@@ -275,9 +292,17 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
               <Panel variant="alt-2">
                 <PanelHeader header={{ title: "Process Refund" }} />
                 <PanelContent>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "1rem",
+                    }}
+                  >
                     <div className="form-group">
-                      <label className="form-label">Refund Amount (optional)</label>
+                      <label className="form-label">
+                        Refund Amount (optional)
+                      </label>
                       <input
                         type="number"
                         className="form-control"
@@ -308,7 +333,15 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                         className="btn btn-danger"
                         onClick={handleRefundPayment}
                         disabled={isRefunding}
-                        icon={<i className={isRefunding ? "bx bx-loader-alt bx-spin" : "bx bx-check"}></i>}
+                        icon={
+                          <i
+                            className={
+                              isRefunding
+                                ? "bx bx-loader-alt bx-spin"
+                                : "bx bx-check"
+                            }
+                          ></i>
+                        }
                       />
                       <Button
                         label="Cancel"
@@ -346,7 +379,9 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                   </div>
                   <div className="detail-row">
                     <span className="detail-label">Invoice Number</span>
-                    <span className="detail-value">{payment.invoiceNumber}</span>
+                    <span className="detail-value">
+                      {payment.invoiceNumber}
+                    </span>
                   </div>
                   <div className="detail-row">
                     <span className="detail-label">Payment Type</span>
@@ -399,9 +434,12 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                           href={payment.receipt.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          style={{ color: 'var(--primary-color)', textDecoration: 'underline' }}
+                          style={{
+                            color: "var(--primary-color)",
+                            textDecoration: "underline",
+                          }}
                         >
-                          {payment.receipt.filename || 'Download Receipt'}
+                          {payment.receipt.filename || "Download Receipt"}
                         </a>
                       </span>
                     </div>
@@ -418,7 +456,10 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                   <div className="detail-row">
                     <span className="detail-label">Base Amount</span>
                     <span className="detail-value">
-                      {formatCurrency(payment.baseAmount / 100, payment.currency)}
+                      {formatCurrency(
+                        payment.baseAmount / 100,
+                        payment.currency
+                      )}
                     </span>
                   </div>
                   {payment.processingFee > 0 && (
@@ -470,7 +511,9 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                       {payment.refundReason && (
                         <div className="detail-row">
                           <span className="detail-label">Refund Reason</span>
-                          <span className="detail-value">{payment.refundReason}</span>
+                          <span className="detail-value">
+                            {payment.refundReason}
+                          </span>
                         </div>
                       )}
                     </div>
@@ -516,31 +559,52 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                     </div>
                   </div>
                 </div>
-                <div className="detail-grid" style={{ marginTop: "1.5rem", paddingTop: "1.5rem", borderTop: "1px solid rgba(0,0,0,0.1)" }}>
+                <div
+                  className="detail-grid"
+                  style={{
+                    marginTop: "1.5rem",
+                    paddingTop: "1.5rem",
+                    borderTop: "1px solid rgba(0,0,0,0.1)",
+                  }}
+                >
                   {payment.tenant.phoneNumber && (
                     <div className="detail-row">
                       <span className="detail-label">Contact</span>
-                      <span className="detail-value">{payment.tenant.phoneNumber}</span>
+                      <span className="detail-value">
+                        {payment.tenant.phoneNumber}
+                      </span>
                     </div>
                   )}
                   {payment.leaseInfo?.leaseNumber && (
                     <div className="detail-row">
                       <span className="detail-label">Lease</span>
-                      <span className="detail-value">{payment.leaseInfo.leaseNumber}</span>
-                    </div>
-                  )}
-                  {payment.leaseInfo?.startDate && payment.leaseInfo?.endDate && (
-                    <div className="detail-row">
-                      <span className="detail-label">Lease Period</span>
                       <span className="detail-value">
-                        {formatDate(payment.leaseInfo.startDate, { displayFormat: "shortMonth" })} - {formatDate(payment.leaseInfo.endDate, { displayFormat: "shortMonth" })}
+                        {payment.leaseInfo.leaseNumber}
                       </span>
                     </div>
                   )}
+                  {payment.leaseInfo?.startDate &&
+                    payment.leaseInfo?.endDate && (
+                      <div className="detail-row">
+                        <span className="detail-label">Lease Period</span>
+                        <span className="detail-value">
+                          {formatDate(payment.leaseInfo.startDate, {
+                            displayFormat: "shortMonth",
+                          })}{" "}
+                          -{" "}
+                          {formatDate(payment.leaseInfo.endDate, {
+                            displayFormat: "shortMonth",
+                          })}
+                        </span>
+                      </div>
+                    )}
                   {payment.leaseInfo?.status && (
                     <div className="detail-row">
                       <span className="detail-label">Lease Status</span>
-                      <span className="detail-value" style={{ textTransform: "capitalize" }}>
+                      <span
+                        className="detail-value"
+                        style={{ textTransform: "capitalize" }}
+                      >
                         {payment.leaseInfo.status}
                       </span>
                     </div>
@@ -558,32 +622,44 @@ function PaymentDetailPage({ params }: PaymentDetailPageProps) {
                     <span className="detail-label">Address</span>
                     <span className="detail-value">
                       {payment.leaseInfo?.address || payment.property.address}
-                      {payment.leaseInfo?.unitNumber && `, Unit ${payment.leaseInfo.unitNumber}`}
+                      {payment.leaseInfo?.unitNumber &&
+                        `, Unit ${payment.leaseInfo.unitNumber}`}
                     </span>
                   </div>
                   {payment.leaseInfo?.propertyType && (
                     <div className="detail-row">
                       <span className="detail-label">Type</span>
-                      <span className="detail-value" style={{ textTransform: "capitalize" }}>
+                      <span
+                        className="detail-value"
+                        style={{ textTransform: "capitalize" }}
+                      >
                         {payment.leaseInfo.propertyType}
                       </span>
                     </div>
                   )}
-                  {(payment.leaseInfo?.bedrooms !== undefined || payment.leaseInfo?.bathrooms !== undefined) && (
+                  {(payment.leaseInfo?.bedrooms !== undefined ||
+                    payment.leaseInfo?.bathrooms !== undefined) && (
                     <div className="detail-row">
                       <span className="detail-label">Layout</span>
                       <span className="detail-value">
                         {[
-                          payment.leaseInfo?.bedrooms !== undefined && `${payment.leaseInfo.bedrooms} bed`,
-                          payment.leaseInfo?.bathrooms !== undefined && `${payment.leaseInfo.bathrooms} bath`,
-                        ].filter(Boolean).join(" · ")}
+                          payment.leaseInfo?.bedrooms !== undefined &&
+                            `${payment.leaseInfo.bedrooms} bed`,
+                          payment.leaseInfo?.bathrooms !== undefined &&
+                            `${payment.leaseInfo.bathrooms} bath`,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </span>
                     </div>
                   )}
                   {payment.leaseInfo?.propertyStatus && (
                     <div className="detail-row">
                       <span className="detail-label">Status</span>
-                      <span className="detail-value" style={{ textTransform: "capitalize" }}>
+                      <span
+                        className="detail-value"
+                        style={{ textTransform: "capitalize" }}
+                      >
                         {payment.leaseInfo.propertyStatus}
                       </span>
                     </div>
