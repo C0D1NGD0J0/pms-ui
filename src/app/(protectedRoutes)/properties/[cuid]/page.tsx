@@ -185,9 +185,7 @@ function Properties() {
         }
       />
 
-      <div style={{ marginBottom: "1.5rem" }}>
-        <UsageIndicator resource="property" />
-      </div>
+      <UsageIndicator resource="property" />
 
       <div className="flex-row">
         <PanelsWrapper>

@@ -20,6 +20,8 @@ export const UsageIndicator: React.FC<UsageIndicatorProps> = ({
   const isNearLimit = percentage >= warningThreshold;
   const isAtLimit = isLimitReached(resource);
 
+  if (!isNearLimit && !isAtLimit) return null;
+
   const resourceLabels = {
     property: "Properties",
     unit: "Units",
