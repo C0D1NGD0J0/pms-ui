@@ -14,6 +14,7 @@ export default function AccountActivation({ params }: AccountActivationProps) {
     isPending,
     handleSubmit,
     token,
+    today,
     email,
     setEmail,
     emailError,
@@ -31,6 +32,7 @@ export default function AccountActivation({ params }: AccountActivationProps) {
       isPending={isPending}
       handleSubmit={handleSubmit}
       token={token}
+      today={today}
       email={email}
       setEmail={setEmail}
       emailError={emailError}

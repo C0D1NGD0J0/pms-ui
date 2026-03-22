@@ -105,11 +105,12 @@ export const EmployeeDetailsTab = ({
               )
             }
             options={[
-              { value: "maintenance", label: "Maintenance" },
+              { value: "", label: "Select department" },
               { value: "management", label: "Management" },
+              { value: "maintenance", label: "Maintenance" },
               { value: "operations", label: "Operations" },
               { value: "accounting", label: "Accounting" },
-              { value: "", label: "Select department" },
+              { value: "security", label: "Security" },
               { value: "other", label: "Other" },
             ]}
           />

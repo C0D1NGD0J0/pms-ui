@@ -6,15 +6,15 @@
   gap: $space-md;
   padding: $space-md $space-lg;
   margin-bottom: $space-lg;
-  background-color: hslaGen($alice-blue-color, 1);
-  border: 1px solid hslaGen($primary-color, 0.2);
-  border-left: 4px solid hslaGen($primary-color, 1);
+  background-color: themeColor('alice-blue', 1);
+  border: 1px solid themeColor('primary', 0.2);
+  border-left: 4px solid themeColor('primary', 1);
   border-radius: $border-radius-md;
 
   > i {
     flex-shrink: 0;
     font-size: $fs-xlg;
-    color: hslaGen($primary-color, 1);
+    color: themeColor('primary', 1);
   }
 
   &__content {
@@ -26,12 +26,12 @@
     strong {
       font-size: $fs-md;
       font-weight: $fw-bold;
-      color: hslaGen($dark-grey-color, 1);
+      color: themeColor('dark-grey', 1);
     }
 
     span {
       font-size: $fs-sm;
-      color: hslaGen($grey-color, 1);
+      color: themeColor('grey', 1);
     }
   }
 
@@ -48,19 +48,19 @@
   gap: $space-md;
   padding: $space-xl;
   margin-bottom: $space-lg;
-  background-color: hslaGen($off-white-color, 1);
-  border: 1px solid hslaGen($light-grey-color, 1);
+  background-color: themeColor('off-white', 1);
+  border: 1px solid themeColor('light-grey', 1);
   border-radius: $border-radius-md;
 
   i {
     font-size: 3rem;
-    color: hslaGen($primary-color, 1);
+    color: themeColor('primary', 1);
   }
 
   p {
     margin: 0;
     font-size: $fs-md;
-    color: hslaGen($grey-color, 1);
+    color: themeColor('grey', 1);
   }
 }
 
@@ -70,19 +70,19 @@
   gap: $space-md;
   padding: $space-md $space-lg;
   margin-bottom: $space-lg;
-  background-color: hslaGen($danger-color, 0.05);
-  border: 1px solid hslaGen($danger-color, 0.2);
-  border-left: 4px solid hslaGen($danger-color, 1);
+  background-color: themeColor('danger', 0.05);
+  border: 1px solid themeColor('danger', 0.2);
+  border-left: 4px solid themeColor('danger', 1);
   border-radius: $border-radius-md;
 
   > i {
     flex-shrink: 0;
     font-size: $fs-xlg;
-    color: hslaGen($danger-color, 1);
+    color: themeColor('danger', 1);
   }
 
   span {
     font-size: $fs-sm;
-    color: hslaGen($dark-grey-color, 1);
+    color: themeColor('dark-grey', 1);
   }
 }

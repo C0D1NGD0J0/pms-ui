@@ -7,5 +7,5 @@ export function PanelContent({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={`panel-content ${className}`}>{children}</div>;
+  return <div className={`panel-content${className ? ` ${className}` : ""}`}>{children}</div>;
 }

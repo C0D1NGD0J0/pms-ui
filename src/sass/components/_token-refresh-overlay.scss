@@ -12,7 +12,7 @@
   .token_refresh_overlay_backdrop {
     width: 100%;
     height: 100%;
-    background-color: rgba(255, 255, 255, 0.85);
+    background-color: themeColor('white', 0.85);
     backdrop-filter: blur(2px);
     display: flex;
     align-items: center;
@@ -21,11 +21,11 @@
   }
 
   .token_refresh_overlay_content {
-    background-color: hslaGen($white-color);
+    background-color: themeColor('white');
     border-radius: 0.75rem;
     padding: 2rem;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-    border: 1px solid hslaGen($grey-color, 0.2);
+    box-shadow: 0 10px 25px themeColor('black', 0.15);
+    border: 1px solid themeColor('grey', 0.2);
     text-align: center;
     max-width: 400px;
     min-width: 300px;
@@ -47,7 +47,7 @@
       position: absolute;
       border: 3px solid transparent;
       animation: spin 1.5s linear infinite;
-      border-top-color: hslaGen($primary-color);
+      border-top-color: themeColor('primary');
 
       &:nth-child(2) {
         width: 75%;
@@ -56,7 +56,7 @@
         left: 12.5%;
         animation-duration: 1.8s;
         animation-direction: reverse;
-        border-top-color: hslaGen($secondary-color);
+        border-top-color: themeColor('secondary');
       }
 
       &:nth-child(3) {
@@ -65,7 +65,7 @@
         width: 50%;
         height: 50%;
         animation-duration: 2.2s;
-        border-top-color: hslaGen($primary-color);
+        border-top-color: themeColor('primary');
       }
     }
   }
@@ -75,13 +75,13 @@
       margin: 0 0 0.5rem 0;
       font-size: 1.125rem;
       font-weight: 600;
-      color: hslaGen($black-color);
+      color: themeColor('black');
     }
 
     p {
       margin: 0;
       font-size: 0.875rem;
-      color: hslaGen($grey-color);
+      color: themeColor('grey');
       line-height: 1.4;
     }
   }
@@ -91,28 +91,28 @@
 @media (prefers-color-scheme: dark) {
   .token_refresh_overlay {
     .token_refresh_overlay_backdrop {
-      background-color: rgba(51, 51, 51, 0.9);
+      background-color: themeColor('dark-grey', 0.9);
     }
 
     .token_refresh_overlay_content {
-      background-color: hslaGen($dark-grey-color);
-      border-color: hslaGen($grey-color, 0.3);
+      background-color: themeColor('dark-grey');
+      border-color: themeColor('grey', 0.3);
     }
 
     .refresh_message {
       h3 {
-        color: hslaGen($white-color);
+        color: themeColor('white');
       }
 
       p {
-        color: hslaGen($grey-color, 0.8);
+        color: themeColor('grey', 0.8);
       }
     }
   }
 }
 
 // Mobile responsiveness
-@media (max-width: 480px) {
+@include breakpoint(48rem, max) {
   .token_refresh_overlay {
     .token_refresh_overlay_content {
       margin: 1rem;

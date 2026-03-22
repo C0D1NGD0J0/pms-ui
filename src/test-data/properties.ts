@@ -1552,12 +1552,107 @@ export const defaultFormData = {
             relationship: "Spouse",
             email: "tom.taylor@example.com",
           },
-          rentalReferences: [],
+          rentalReferences: [
+            {
+              landlordName: "Patricia Moore",
+              landlordEmail: "p.moore@homerentals.com",
+              landlordContact: "+1555123789",
+              durationMonths: 14,
+              reasonForLeaving: "Purchased own home",
+              propertyAddress: "321 Maple Drive, Portland, OR 97201",
+            },
+          ],
         },
         status: "pending",
         metadata: {
           inviteMessage:
             "Welcome to our property family. Looking forward to having you as our tenant.",
+        },
+      },
+      {
+        personalInfo: {
+          firstName: "Daniel",
+          lastName: "Rivera",
+          phoneNumber: "+1555321654",
+        },
+        inviteeEmail: "daniel.rivera@example.com",
+        role: "tenant",
+        tenantInfo: {
+          employerInfo: {
+            companyName: "Apex Consulting Group",
+            position: "Business Analyst",
+            monthlyIncome: 7800,
+            companyRef: "Sandra Lee",
+            refContactEmail: "s.lee@apexconsulting.com",
+          },
+          emergencyContact: {
+            name: "Carmen Rivera",
+            phone: "+1555432765",
+            relationship: "Mother",
+            email: "carmen.rivera@example.com",
+          },
+          rentalReferences: [
+            {
+              landlordName: "Frank Harrison",
+              landlordEmail: "f.harrison@cityapts.com",
+              landlordContact: "+1555543876",
+              durationMonths: 30,
+              reasonForLeaving: "Lease not renewed by landlord",
+              propertyAddress: "88 Willow Lane, Austin, TX 78701",
+            },
+            {
+              landlordName: "Diane Foster",
+              landlordEmail: "diane@fosterproperties.com",
+              landlordContact: "+1555654987",
+              durationMonths: 12,
+              reasonForLeaving: "Looking for a quieter neighborhood",
+              propertyAddress: "14 Cedar Court, Austin, TX 78702",
+            },
+          ],
+        },
+        status: "pending",
+        metadata: {
+          inviteMessage:
+            "We're pleased to invite you to complete your tenant profile for your upcoming lease.",
+        },
+      },
+      {
+        personalInfo: {
+          firstName: "Natalie",
+          lastName: "Kim",
+          phoneNumber: "+1555765098",
+        },
+        inviteeEmail: "natalie.kim@example.com",
+        role: "tenant",
+        tenantInfo: {
+          employerInfo: {
+            companyName: "Brightside Marketing",
+            position: "Marketing Manager",
+            monthlyIncome: 9200,
+            companyRef: "Kevin Zhao",
+            refContactEmail: "k.zhao@brightsidemarketing.com",
+          },
+          emergencyContact: {
+            name: "James Kim",
+            phone: "+1555876109",
+            relationship: "Brother",
+            email: "james.kim@example.com",
+          },
+          rentalReferences: [
+            {
+              landlordName: "Evelyn Torres",
+              landlordEmail: "e.torres@sunriserealty.com",
+              landlordContact: "+1555987210",
+              durationMonths: 36,
+              reasonForLeaving: "Job relocation to new city",
+              propertyAddress: "200 Sunset Blvd, Seattle, WA 98101",
+            },
+          ],
+        },
+        status: "draft",
+        metadata: {
+          inviteMessage:
+            "Please complete your tenant application to secure your spot at our property.",
         },
       },
     ],

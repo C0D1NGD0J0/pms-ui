@@ -15,10 +15,10 @@ import {
 
 import { CompanyTab } from "./tabs/CompanyTab";
 import { ProfileTab } from "./tabs/ProfileTab";
+import { PaymentTab } from "./tabs/PaymentTab";
 import { AdminUsersTab } from "./tabs/AdminUsersTab";
 import { PreferencesTab } from "./tabs/PreferencesTab";
 import { SubscriptionTab } from "./tabs/SubscriptionTab";
-import { IdentificationTab } from "./tabs/IdentificationTab";
 
 interface AccountTabsProps {
   inEditMode: boolean;
@@ -46,11 +46,7 @@ export function AccountTabs({
         tabLabel: "Profile",
         isVisible: true,
       },
-      {
-        key: "identification",
-        tabLabel: "Identification",
-        isVisible: true,
-      },
+
       {
         key: "company",
         tabLabel: "Company",
@@ -64,6 +60,11 @@ export function AccountTabs({
       {
         key: "subscription",
         tabLabel: "Subscription",
+        isVisible: isSuperAdmin,
+      },
+      {
+        key: "payment",
+        tabLabel: "Payment",
         isVisible: isSuperAdmin,
       },
       {
@@ -101,8 +102,9 @@ export function AccountTabs({
             currentSeats={clientInfo.clientStats.totalUsers}
           />
         );
-      case "identification":
-        return <IdentificationTab {...tabProps} />;
+      case "payment":
+        return <PaymentTab cuid={clientInfo.cuid} />;
+
       case "admin-users":
         return <AdminUsersTab cuid={clientInfo.cuid} />;
       default:

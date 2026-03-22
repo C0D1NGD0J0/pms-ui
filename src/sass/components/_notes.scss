@@ -1,0 +1,90 @@
+@use "../abstract/index" as *;
+
+.notes-container {
+  margin-bottom: 2rem;
+}
+
+.notes-input-actions {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.note-card {
+  padding: 1rem;
+  border-radius: 0.4rem;
+  border: 1px solid themeColor('grey', 0.3);
+  background-color: themeColor('light-grey', 0.1);
+  transition: all 0.2s ease;
+
+  &--editing {
+    border: 2px solid themeColor('primary', 0.8);
+    background-color: themeColor('primary', 0.05);
+  }
+}
+
+.note-card-header {
+  margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.note-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.note-card-author {
+  font-weight: $fw-bold;
+  color: themeColor('primary');
+}
+
+.note-card-date {
+  color: themeColor('grey');
+  font-size: $fs-xsm;
+}
+
+.note-card-edited {
+  color: themeColor('grey');
+  font-size: $fs-xsm;
+  font-style: italic;
+  margin-left: 0.5rem;
+}
+
+.note-card-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.note-card-content {
+  white-space: pre-wrap;
+  color: themeColor('black', 0.9);
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+
+.notes-empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: themeColor('grey');
+
+  i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    display: block;
+    color: themeColor('grey', 0.5);
+  }
+
+  p {
+    font-size: $fs-base;
+    margin: 0;
+  }
+}

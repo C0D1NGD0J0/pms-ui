@@ -512,3 +512,45 @@ export interface UserStatsQueryParams {
   role?: IUserRoleType | IUserRoleType[];
   department?: string;
 }
+
+export interface ITenantStats {
+  total: number;
+  activeLeases: number;
+  pendingLeases: number;
+  expiredLeases: number;
+  occupancyRate: number;
+  averageRent: number;
+  rentStatus: { overdue: number; current: number; late: number };
+  backgroundCheckDistribution: {
+    notRequired: number;
+    approved: number;
+    pending: number;
+    failed: number;
+  };
+  distributionByProperty: Array<{
+    propertyId: string;
+    propertyName: string;
+    tenantCount: number;
+  }>;
+}
+
+export interface ICompletionField {
+  key: string;
+  label: string;
+  filled: boolean;
+}
+
+export interface ICompletionSection {
+  key: string;
+  label: string;
+  percent: number;
+  completedFields: number;
+  totalFields: number;
+  fields: ICompletionField[];
+}
+
+export interface IProfileCompletion {
+  percent: number;
+  sections: ICompletionSection[];
+  missingFields: string[];
+}

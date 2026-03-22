@@ -84,7 +84,7 @@ export function createUnitSchema(unitType: UnitType) {
   });
 
   const feesSchema = z.object({
-    currency: z.enum(["USD", "EUR", "GBP", "CAD"]).default("USD"),
+    currency: z.enum(["USD", "EUR", "GBP", "CAD", "NGN", "AUD", "JPY"]).default("USD"),
     rentAmount: createNumericField(0, 1000000, "rentAmount", [
       "Rent amount is required",
       "Rent amount cannot exceed 1000000",
@@ -94,9 +94,8 @@ export function createUnitSchema(unitType: UnitType) {
       }
       return true;
     }, `Rent amount is required for ${unitType} units`),
-    securityDeposit: createNumericField(0, 100000, "securityDeposit", [
+    securityDeposit: createNumericField(0, undefined, "securityDeposit", [
       "Security deposit is required",
-      "Security deposit cannot exceed 100000",
     ]).refine((val) => {
       if (isRequired("fees.securityDeposit") || isRequired("securityDeposit")) {
         return val > 0;
@@ -136,10 +135,7 @@ export function createUnitSchema(unitType: UnitType) {
     status: z.nativeEnum(UnitStatusEnum).default(UnitStatusEnum.AVAILABLE),
     floor: createNumericField(-4, 100, "floor"),
     isActive: z.boolean().default(true),
-    puid: z
-      .string()
-      .min(24, "Property unique ID (puid) is required")
-      .max(38, "Invalid property unique ID (puid) detected."),
+    puid: z.string().optional(),
     managedBy: z.string().optional(),
     specifications: specificationsSchema,
     amenities: amenitiesSchema,
@@ -215,7 +211,7 @@ export const unitSchema = z.object({
     centralAC: z.boolean().default(false),
   }),
   fees: z.object({
-    currency: z.enum(["USD", "EUR", "GBP", "CAD"]).default("USD"),
+    currency: z.enum(["USD", "EUR", "GBP", "CAD", "NGN", "AUD", "JPY"]).default("USD"),
     rentAmount: z
       .number()
       .min(0, "Rent amount cannot be negative")

@@ -84,6 +84,54 @@ jest.mock(
   })
 );
 
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: jest.fn(() => ({
+    hasFeature: jest.fn((feature: string) => feature === "leaseTemplates"),
+    canCreate: jest.fn(() => true),
+    isLimitReached: jest.fn(() => false),
+    showUpgradeModal: jest.fn(),
+    entitlements: {},
+    limits: { properties: 10, units: 100, seats: 10 },
+    usage: { properties: 0, units: 0, seats: 0 },
+    status: "active",
+    isLoading: false,
+    verification: null,
+    isAccountLocked: false,
+    getUsageInfo: jest.fn(() => ({
+      current: 0,
+      limit: 10,
+      remaining: 10,
+      percentage: 0,
+      isNearLimit: false,
+    })),
+  })),
+}));
+
+jest.mock("@src/hooks/useUnifiedPermissions", () => ({
+  useUnifiedPermissions: jest.fn(() => ({
+    isAdmin: false,
+    isManagerOrAbove: true,
+    isStaffOrAbove: true,
+    can: jest.fn(() => false),
+    canAll: jest.fn(() => false),
+    canAny: jest.fn(() => false),
+  })),
+}));
+
+// Mock lease components used in accordionItems
+jest.mock("@app/(protectedRoutes)/leases/[cuid]/components", () => ({
+  PropertySelectionTab: () => null,
+  FinancialDetailsTab: () => null,
+  AdditionalTermsTab: () => null,
+  RenewalOptionsTab: () => null,
+  LeaseTermsTab: () => null,
+  TenantInfoTab: () => null,
+  LeaseNotesTab: () => null,
+  SignatureTab: () => null,
+  CoTenantsTab: () => null,
+  DocumentsTab: () => null,
+}));
+
 const createWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -117,7 +165,9 @@ describe("useLeaseFormManagement", () => {
 
     expect(result.current.leaseForm.values).toBeDefined();
     expect(result.current.isFormValid).toBeDefined();
-    expect(result.current.accordionItems).toHaveLength(8);
+    // 9 items: property, tenant, lease-terms, financial, signature,
+    // additional, cotenants, documents, notes (renewalOptions excluded when isAdmin=false)
+    expect(result.current.accordionItems).toHaveLength(9);
   });
 
   it("should handle property selection and populate form fields", async () => {

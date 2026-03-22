@@ -43,7 +43,9 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     (key: "id" | "uid" | "sub" = "sub"): PermissionContext => ({
       userId: key === "sub" ? currentUser?.sub : currentUser?.uid,
       clientId: currentUser?.client?.cuid,
-      departments: [],
+      departments: currentUser?.employeeInfo?.department
+        ? [currentUser.employeeInfo.department]
+        : [],
     }),
     [currentUser]
   );
@@ -275,6 +277,75 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     [can]
   );
 
+  // === PAYMENT HELPER METHODS ===
+  const canViewPayments = useCallback(
+    (context?: PermissionContext) => can("payment.read", context),
+    [can]
+  );
+
+  const canCreatePayment = useCallback(
+    (context?: PermissionContext) => can("payment.create", context),
+    [can]
+  );
+
+  const canUpdatePayment = useCallback(
+    (context?: PermissionContext) => can("payment.update", context),
+    [can]
+  );
+
+  const canDeletePayment = useCallback(
+    (context?: PermissionContext) => can("payment.delete", context),
+    [can]
+  );
+
+  const canExportPayments = useCallback(
+    (context?: PermissionContext) => can("payment.export", context),
+    [can]
+  );
+
+  const canRequestPayout = useCallback(
+    () => currentRole === UserRole.SUPER_ADMIN,
+    [currentRole]
+  );
+
+  // === USER MANAGEMENT ROLE GUARDS ===
+  const canRemoveUser = useCallback(
+    () =>
+      currentRole === UserRole.ADMIN || currentRole === UserRole.SUPER_ADMIN,
+    [currentRole]
+  );
+
+  // === TENANT HELPER METHODS ===
+  const canDeactivateTenant = useCallback(
+    () =>
+      currentRole === UserRole.ADMIN || currentRole === UserRole.SUPER_ADMIN,
+    [currentRole]
+  );
+
+  const canViewTenantFinancials = useCallback(() => {
+    if (!currentRole) return false;
+
+    if (hasRoleLevel(currentRole, UserRole.MANAGER)) return true;
+
+    if (currentRole === UserRole.STAFF) {
+      return inDepartment(["accounting", "management"]);
+    }
+
+    return false;
+  }, [currentRole, inDepartment]);
+
+  const canViewTenantDocuments = useCallback(() => {
+    if (!currentRole) return false;
+
+    if (hasRoleLevel(currentRole, UserRole.MANAGER)) return true;
+
+    if (currentRole === UserRole.STAFF) {
+      return inDepartment(["management", "operations"]);
+    }
+
+    return false;
+  }, [currentRole, inDepartment]);
+
   // === FIELD-LEVEL PERMISSION HELPERS ===
   const canEditField = useCallback(
     (
@@ -375,8 +446,15 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
   }, [currentUser, currentRole]);
 
   // === CONVENIENCE ROLE CHECKERS ===
-  const isSuperAdmin = useMemo(() => currentRole === UserRole.SUPER_ADMIN, [currentRole]);
-  const isAdmin = useMemo(() => currentRole === UserRole.ADMIN || currentRole === UserRole.SUPER_ADMIN, [currentRole]);
+  const isSuperAdmin = useMemo(
+    () => currentRole === UserRole.SUPER_ADMIN,
+    [currentRole]
+  );
+  const isAdmin = useMemo(
+    () =>
+      currentRole === UserRole.ADMIN || currentRole === UserRole.SUPER_ADMIN,
+    [currentRole]
+  );
   const isManager = useMemo(
     () => currentRole === UserRole.MANAGER,
     [currentRole]
@@ -445,6 +523,18 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     canViewReports,
     canEditReport,
     canDeleteReport,
+
+    canViewPayments,
+    canCreatePayment,
+    canUpdatePayment,
+    canDeletePayment,
+    canExportPayments,
+    canRequestPayout,
+
+    canRemoveUser,
+    canDeactivateTenant,
+    canViewTenantFinancials,
+    canViewTenantDocuments,
 
     canEditField,
     isFieldDisabled,

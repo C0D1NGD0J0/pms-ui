@@ -1,19 +1,17 @@
 "use client";
+import { useAuth } from "@store/index";
+import { stripHTML } from "@utils/helpers";
 import React, { useState, use } from "react";
 import { Loading } from "@components/Loading";
+import { propertyTypeRules } from "@utils/constants";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
+import { withClientAccess } from "@hooks/permissionHOCs";
 import { PropertyChangesModal } from "@components/Property";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { TabContainer, TabListItem, TabList } from "@components/Tab";
+import { AccordionContainer, AccordionItem } from "@components/Accordion";
 import { PendingChangesBanner } from "@src/components/PendingChangesBanner";
-import {
-  PanelsWrapper,
-  PanelContent,
-  PanelHeader,
-  Panel,
-} from "@components/Panel";
 import {
   usePropertyEditForm,
   usePropertyFormBase,
@@ -26,16 +24,18 @@ import {
   DocumentsTab,
   FinancialTab,
   UnitsTab,
+  NotesTab,
 } from "@properties/components";
 
 interface EditPropertyProps {
-  params: Promise<{ pid: string }>;
+  params: Promise<{ cuid: string; pid: string }>;
 }
 
-export default function EditProperty({ params }: EditPropertyProps) {
+function EditProperty({ params }: EditPropertyProps) {
   const router = useRouter();
   const { pid } = use(params);
   const searchParams = useSearchParams();
+  const { user } = useAuth();
 
   const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
 
@@ -43,7 +43,6 @@ export default function EditProperty({ params }: EditPropertyProps) {
     activeTab,
     formConfig,
     saveAddress,
-    setActiveTab,
     hasTabErrors,
     isTabVisible,
     propertyForm,
@@ -61,7 +60,6 @@ export default function EditProperty({ params }: EditPropertyProps) {
   const permission = useUnifiedPermissions();
   const { data, refetch } = usePropertyData(pid);
 
-  // Auto-open changes modal if URL parameter is present
   React.useEffect(() => {
     const showChanges = searchParams.get("showChanges");
     if (
@@ -71,7 +69,6 @@ export default function EditProperty({ params }: EditPropertyProps) {
     ) {
       setIsChangesModalOpen(true);
 
-      // Clean up URL by removing the parameter
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.delete("showChanges");
       router.replace(newUrl.pathname, { scroll: false });
@@ -94,7 +91,7 @@ export default function EditProperty({ params }: EditPropertyProps) {
   const handleModalSuccess = () => {
     closeChangesModal();
     router.refresh();
-    refetch(); // Refresh property data
+    refetch();
   };
 
   const canEdit = data?.property
@@ -106,51 +103,20 @@ export default function EditProperty({ params }: EditPropertyProps) {
     router.back();
   }, [router]);
 
-  const handleHistoryBack = React.useCallback(() => {
-    window.history.back();
-  }, []);
+  const handleCancel = React.useCallback(() => {
+    router.back();
+  }, [router]);
 
-  const handlePreviousTab = React.useCallback(() => {
-    const tabKeys = [
-      "basic",
-      "financial",
-      "property",
-      "amenities",
-      "documents",
-    ];
-    if (propertyData?.unitInfo?.canAddUnit) {
-      tabKeys.push("units");
-    }
-    const currentIndex = tabKeys.indexOf(activeTab);
-    if (currentIndex > 0) {
-      setActiveTab(tabKeys[currentIndex - 1]);
-    }
-  }, [activeTab, setActiveTab, propertyData?.unitInfo?.canAddUnit]);
-
-  const handleNextTab = React.useCallback(() => {
-    const tabKeys = [
-      "basic",
-      "financial",
-      "property",
-      "amenities",
-      "documents",
-    ];
-    if (propertyData?.unitInfo?.canAddUnit) {
-      tabKeys.push("units");
-    }
-    const currentIndex = tabKeys.indexOf(activeTab);
-    if (currentIndex < tabKeys.length - 1) {
-      setActiveTab(tabKeys[currentIndex + 1]);
-    }
-  }, [activeTab, setActiveTab, propertyData?.unitInfo?.canAddUnit]);
-
-  const tabs = React.useMemo(
-    () =>
-      [
+  const accordionItems: AccordionItem[] = React.useMemo(
+    () => {
+      const allItems = [
         {
-          key: "basic",
-          isVisible: true,
-          tabLabel: "Basic information",
+          id: "basic",
+          label: "Basic Information",
+          subtitle: "Property name, type, status, and address",
+          icon: <i className="bx bx-info-circle"></i>,
+          hasError: hasTabErrors("basic"),
+          isCompleted: !!propertyData,
           content: (
             <BasicInfoTab
               permission={permission}
@@ -165,9 +131,12 @@ export default function EditProperty({ params }: EditPropertyProps) {
           ),
         },
         {
-          key: "financial",
-          tabLabel: "Financial",
-          isVisible: true,
+          id: "financial",
+          label: "Financial",
+          subtitle: "Rent, fees, and financial details",
+          icon: <i className="bx bx-dollar-circle"></i>,
+          hasError: hasTabErrors("financial"),
+          isCompleted: !!propertyData,
           content: (
             <FinancialTab
               form={propertyForm}
@@ -178,9 +147,12 @@ export default function EditProperty({ params }: EditPropertyProps) {
           ),
         },
         {
-          key: "property",
-          isVisible: true,
-          tabLabel: "Property Details",
+          id: "property",
+          label: "Property Details",
+          subtitle: "Specifications, utilities, and description",
+          icon: <i className="bx bx-building"></i>,
+          hasError: hasTabErrors("property"),
+          isCompleted: !!propertyData,
           content: (
             <PropertyInfoTab
               formConfig={formConfig}
@@ -193,9 +165,12 @@ export default function EditProperty({ params }: EditPropertyProps) {
           ),
         },
         {
-          key: "amenities",
-          isVisible: true,
-          tabLabel: "Amenities",
+          id: "amenities",
+          label: "Amenities",
+          subtitle: "Interior and community amenities",
+          icon: <i className="bx bx-star"></i>,
+          hasError: hasTabErrors("amenities"),
+          isCompleted: !!propertyData,
           content: (
             <AmenitiesTab
               propertyForm={propertyForm}
@@ -204,9 +179,12 @@ export default function EditProperty({ params }: EditPropertyProps) {
           ),
         },
         {
-          isVisible: true,
-          key: "documents",
-          tabLabel: "Photos & Documents",
+          id: "documents",
+          label: "Photos & Documents",
+          subtitle: "Property images and documents",
+          icon: <i className="bx bx-image"></i>,
+          hasError: hasTabErrors("documents"),
+          isCompleted: !!propertyData,
           content: (
             <DocumentsTab
               permission={permission}
@@ -227,12 +205,65 @@ export default function EditProperty({ params }: EditPropertyProps) {
           ),
         },
         {
-          key: "units",
-          tabLabel: "Units",
-          isVisible: propertyData?.unitInfo?.canAddUnit,
-          content: <UnitsTab property={propertyForm.values} />,
+          id: "notes",
+          label: "Notes",
+          subtitle: "Internal notes and comments",
+          icon: <i className="bx bx-note"></i>,
+          hasError: false,
+          isCompleted: !!propertyData,
+          content: (
+            <NotesTab
+              notes={propertyForm.values.notes || []}
+              onAddNote={(noteHtml) => {
+                const currentUser = {
+                  uid: user?.uid || "unknown",
+                  name: user?.displayName || user?.email || "Unknown User",
+                };
+                const newNote = {
+                  text: stripHTML(noteHtml),
+                  html: noteHtml,
+                  author: currentUser,
+                  createdAt: new Date().toISOString(),
+                };
+                const updatedNotes = [...(propertyForm.values.notes || []), newNote];
+                propertyForm.setFieldValue("notes", updatedNotes);
+              }}
+              onEditNote={(index, noteHtml) => {
+                const notes = [...(propertyForm.values.notes || [])];
+                if (notes[index]) {
+                  notes[index] = {
+                    ...notes[index],
+                    text: stripHTML(noteHtml),
+                    html: noteHtml,
+                    updatedAt: new Date().toISOString(),
+                  };
+                  propertyForm.setFieldValue("notes", notes);
+                }
+              }}
+              onDeleteNote={(index) => {
+                const notes = [...(propertyForm.values.notes || [])];
+                notes.splice(index, 1);
+                propertyForm.setFieldValue("notes", notes);
+              }}
+            />
+          ),
         },
-      ].filter((tab) => isTabVisible(tab.key)),
+      ];
+
+      if (propertyTypeRules[propertyData?.property?.propertyType ?? ""]?.isMultiUnit) {
+        allItems.push({
+          id: "units",
+          label: "Units",
+          subtitle: "Manage property units",
+          icon: <i className="bx bx-buildings"></i>,
+          hasError: false,
+          isCompleted: !!propertyData,
+          content: <UnitsTab property={propertyForm.values} />,
+        });
+      }
+
+      return allItems.filter((item) => isTabVisible(item.id));
+    },
     [
       saveAddress,
       propertyForm,
@@ -243,11 +274,9 @@ export default function EditProperty({ params }: EditPropertyProps) {
       formConfig,
       permission,
       documentTypeOptions,
-      propertyData?.unitInfo?.canAddUnit,
+      propertyData,
       isTabVisible,
       canEdit,
-      propertyForm.values.propertyType,
-      propertyForm.values.maxAllowedUnits,
     ]
   );
 
@@ -297,82 +326,45 @@ export default function EditProperty({ params }: EditPropertyProps) {
         }
       />
 
-      <div className="flex-row resource-form">
-        <PanelsWrapper>
-          <Panel>
-            <PanelHeader
-              headerTitleComponent={
-                <TabContainer
-                  mode="edit"
-                  onChange={setActiveTab}
-                  defaultTab={activeTab}
-                >
-                  <TabList>
-                    {tabs.map((tab) => (
-                      <TabListItem
-                        id={tab.key}
-                        key={tab.key}
-                        label={tab.tabLabel}
-                        hasError={hasTabErrors(tab.key)}
-                      />
-                    ))}
-                  </TabList>
-                </TabContainer>
+      <div className="resource-form">
+        <Form
+          id="property-form"
+          onSubmit={handleUpdate}
+          disabled={isSubmitting}
+        >
+          <AccordionContainer
+            items={accordionItems}
+            showSidebar={true}
+            defaultActiveId="basic"
+            ariaLabel="Edit property form sections"
+            onChange={() => {}}
+            showPreviewDrawer={false}
+          />
+
+          <div className="form-actions">
+            <Button
+              className="btn btn-outline"
+              label="Cancel"
+              icon={<i className="bx bx-x"></i>}
+              onClick={handleCancel}
+            />
+            <Button
+              type="submit"
+              label={isSubmitting ? "Updating..." : "Update Property"}
+              icon={
+                <i
+                  className={
+                    isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
+                  }
+                ></i>
+              }
+              className="btn btn-primary"
+              disabled={
+                !propertyForm.isValid() || !canEdit || isSubmitting
               }
             />
-            <Form
-              id="property-form"
-              onSubmit={handleUpdate}
-              disabled={isSubmitting}
-            >
-              {tabs.map((tab) => (
-                <PanelContent
-                  key={tab.key}
-                  className={`tab-content ${
-                    activeTab === tab.key ? "active" : ""
-                  }`}
-                >
-                  {activeTab === tab.key && tab.content}
-                </PanelContent>
-              ))}
-
-              {activeTab !== "units" ? (
-                <div className="form-actions">
-                  {activeTab === "basic" ? (
-                    <Button
-                      className="btn btn-default btn-grow"
-                      label="Cancel"
-                      onClick={handleHistoryBack}
-                    />
-                  ) : (
-                    <Button
-                      className="btn btn-default btn-grow"
-                      label="Back"
-                      onClick={handlePreviousTab}
-                    />
-                  )}
-
-                  {activeTab !== "documents" ? (
-                    <Button
-                      className="btn btn-primary btn-grow"
-                      label="Next"
-                      onClick={handleNextTab}
-                    />
-                  ) : (
-                    <Button
-                      type="submit"
-                      label="Update Property"
-                      className="btn btn-primary btn-grow"
-                      disabled={
-                        !propertyForm.isValid() || !canEdit || isSubmitting
-                      }
-                    />
-                  )}
-                </div>
-              ) : null}
-            </Form>
-          </Panel>
-        </PanelsWrapper>
+          </div>
+        </Form>
       </div>
 
       {data?.property?.pendingChangesPreview && (
@@ -393,3 +385,5 @@ export default function EditProperty({ params }: EditPropertyProps) {
     </div>
   );
 }
+
+export default withClientAccess(EditProperty);

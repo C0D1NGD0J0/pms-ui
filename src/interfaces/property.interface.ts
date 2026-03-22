@@ -13,7 +13,6 @@ export enum PropertyTypesEnum {
 }
 
 export enum PropertyStatusEnum {
-  OCCUPIED = "occupied",
   INACTIVE = "inactive",
   AVAILABLE = "available",
   UNDER_MAINTENANCE = "maintenance",
@@ -110,6 +109,18 @@ export interface IPropertyAddress {
   coordinates?: number[];
 }
 
+export interface IPropertyNote {
+  _id?: string;
+  text: string;
+  html: string;
+  author: {
+    uid: string;
+    name: string;
+  };
+  createdAt: string;
+  updatedAt?: string;
+}
+
 // Base property document interface (data only, no methods)
 export interface IPropertyDocument {
   fees: IPropertyFees;
@@ -123,8 +134,8 @@ export interface IPropertyDocument {
   name: string;
   cuid: string | undefined;
   propertyType: PropertyTypesEnum;
-  status: PropertyStatusEnum;
-  managedBy: any;
+  operationalStatus: PropertyStatusEnum;
+  managedBy: Record<string, unknown> | null | undefined;
   images: {
     filename: string;
     key: string;
@@ -136,12 +147,13 @@ export interface IPropertyDocument {
   yearBuilt: number;
   occupancyStatus: PropertyOccupancyStatusEnum;
   maxAllowedUnits: number;
-  createdBy: any;
+  createdBy: Record<string, unknown>;
   deletedAt: string | null;
   pid: string;
-  documents: any[];
+  documents: Record<string, unknown>[];
+  notes?: IPropertyNote[];
   __v: number;
-  pendingChangesPreview?: any;
+  pendingChangesPreview?: Record<string, unknown>;
   pendingChanges?: IPendingChanges | null;
   createdAt: string;
   updatedAt: string;
@@ -154,11 +166,28 @@ export interface IPropertyDocument {
     lastAssessmentDate: string;
   };
   unitInfo?: IUnitInfo;
+  manager?: IPropertyManager | null;
+}
+
+export interface IPropertyManager {
+  fullName: string;
+  email: string;
+  phoneNumber?: string;
+}
+
+export interface IPropertyMetrics {
+  monthlyRent: number;
+  annualRevenue: number;
+  occupancyRate: number;
+  monthlyNetIncome: number;
 }
 
 export type ClientPropertyResponse = {
   property: IPropertyDocument;
   unitInfo: IUnitInfo;
+  metrics?: IPropertyMetrics;
+  paymentHistory?: Record<string, unknown>[];
+  maintenanceHistory?: Record<string, unknown>[];
 };
 
 export type PropertyFormValues = Omit<
@@ -166,9 +195,9 @@ export type PropertyFormValues = Omit<
   MongoDbGeneratedFields
 > & {
   propertyType?: PropertyTypesEnum;
-  status?: PropertyStatusEnum;
+  operationalStatus?: PropertyStatusEnum;
   occupancyStatus?: PropertyOccupancyStatusEnum;
-  images: any[];
+  images: Array<{ filename: string; key: string; uploadedAt: string; uploadedBy: string; url: string }>;
 };
 
 export type EditPropertyFormValues = PropertyFormValues & { cuid?: string };
@@ -201,7 +230,7 @@ export type StaticUnitFormConfig = {
 };
 
 export interface IPropertyFilterParams {
-  status: string;
+  operationalStatus: string;
   address: string;
   propertyType: string;
   occupancyStatus: string;
@@ -246,6 +275,7 @@ interface IUnitInfo {
   unitStats: IUnitStats;
   currentUnits: number;
   canAddUnit: boolean;
+  totalUnits: number;
   maxAllowedUnits: number;
 }
 interface IUnitStats {
@@ -261,10 +291,10 @@ export const defaultPropertyValues: PropertyFormValues = {
   name: "",
   cuid: "",
   pid: "",
-  status: undefined as any,
-  managedBy: undefined as any,
+  managedBy: undefined,
+  operationalStatus: "" as PropertyStatusEnum,
   yearBuilt: 1800,
-  propertyType: undefined as any,
+  propertyType: "" as PropertyTypesEnum,
   address: {
     fullAddress: "",
     city: "",
@@ -290,12 +320,12 @@ export const defaultPropertyValues: PropertyFormValues = {
     securityDeposit: "0.00",
   },
   specifications: {
-    totalArea: undefined as any,
-    lotSize: undefined as any,
-    bedrooms: undefined as any,
-    bathrooms: undefined as any,
+    totalArea: 0,
+    lotSize: 0,
+    bedrooms: 0,
+    bathrooms: 0,
     floors: 1,
-    garageSpaces: undefined as any,
+    garageSpaces: 0,
     maxOccupants: 1,
   },
   utilities: {
@@ -310,7 +340,7 @@ export const defaultPropertyValues: PropertyFormValues = {
     text: "",
     html: "",
   },
-  occupancyStatus: undefined as any,
+  occupancyStatus: "" as PropertyOccupancyStatusEnum,
   interiorAmenities: {
     airConditioning: false,
     heating: false,

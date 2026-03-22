@@ -1,10 +1,12 @@
+@use "../abstract/index" as *;
+
 .user-management-container {
   padding: 1rem 0;
 
   .page-header {
     margin-bottom: 2rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid themeColor('light-grey');
 
     h2 {
       display: flex;
@@ -12,17 +14,17 @@
       gap: 0.5rem;
       font-size: 1.5rem;
       font-weight: 600;
-      color: var(--text-primary);
+      color: themeColor('primary');
       margin-bottom: 0.5rem;
 
       i {
         font-size: 1.75rem;
-        color: var(--primary-color);
+        color: themeColor('primary');
       }
     }
 
     p {
-      color: var(--text-secondary);
+      color: themeColor('grey');
       margin: 0;
     }
   }
@@ -34,24 +36,24 @@
     min-height: 400px;
 
     .placeholder-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
+      background: themeColor('white');
+      border: 1px solid themeColor('light-grey');
       border-radius: 8px;
       padding: 2rem;
       text-align: center;
       max-width: 500px;
       width: 100%;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 8px themeColor('black', 0.1);
 
       h3 {
-        color: var(--text-primary);
+        color: themeColor('primary');
         margin-bottom: 1rem;
         font-size: 1.25rem;
         font-weight: 600;
       }
 
       p {
-        color: var(--text-secondary);
+        color: themeColor('grey');
         margin-bottom: 1.5rem;
         line-height: 1.6;
       }
@@ -64,13 +66,13 @@
 
         li {
           padding: 0.5rem 0;
-          color: var(--text-secondary);
+          color: themeColor('grey');
           position: relative;
           padding-left: 1.5rem;
 
           &:before {
             content: "•";
-            color: var(--primary-color);
+            color: themeColor('primary');
             position: absolute;
             left: 0;
             font-weight: bold;
@@ -85,14 +87,14 @@
 [data-theme="dark"] {
   .user-management-container {
     .page-header {
-      border-bottom-color: var(--border-color-dark);
+      border-bottom-color: themeColor('grey', 0.3);
     }
 
     .content-placeholder {
       .placeholder-card {
-        background: var(--card-bg-dark);
-        border-color: var(--border-color-dark);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        background: themeColor('off-white');
+        border-color: themeColor('grey', 0.3);
+        box-shadow: 0 2px 8px themeColor('black', 0.3);
       }
     }
   }

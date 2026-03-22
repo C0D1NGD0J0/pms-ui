@@ -20,8 +20,14 @@ describe("DeactivateUserModal", () => {
     it("should render modal when isOpen is true", () => {
       render(<DeactivateUserModal {...defaultProps} />);
 
+      // Text is split across elements due to <strong> tag — use a function matcher
       expect(
-        screen.getByText(/are you sure you want to remove john doe/i)
+        screen.getByText((content, element) => {
+          return (
+            element?.tagName === "P" &&
+            /are you sure you want to remove/i.test(element?.textContent || "")
+          );
+        })
       ).toBeInTheDocument();
     });
 
@@ -36,9 +42,8 @@ describe("DeactivateUserModal", () => {
     it("should display user name in modal", () => {
       render(<DeactivateUserModal {...defaultProps} userName="Jane Smith" />);
 
-      expect(
-        screen.getByText(/are you sure you want to remove jane smith/i)
-      ).toBeInTheDocument();
+      // The userName appears in a <strong> element
+      expect(screen.getByText("Jane Smith")).toBeInTheDocument();
     });
   });
 
@@ -96,30 +101,33 @@ describe("DeactivateUserModal", () => {
 
       render(<DeactivateUserModal {...defaultProps} warnings={warnings} />);
 
-      warnings.forEach((warning) => {
-        expect(screen.getByText(warning)).toBeInTheDocument();
-      });
+      // Warnings appear in both the warning box and the actions list
+      // Use getAllByText since they may appear twice
+      expect(
+        screen.getAllByText("This is a primary vendor account.").length
+      ).toBeGreaterThan(0);
+      expect(
+        screen.getAllByText("Removing will also disconnect linked accounts.").length
+      ).toBeGreaterThan(0);
     });
 
-    it("should apply warning styling when warnings present", () => {
+    it("should display warning section when warnings present", () => {
       const warnings = ["Warning message"];
 
       render(
         <DeactivateUserModal {...defaultProps} warnings={warnings} />
       );
 
-      const warningElement = screen.getByText("Warning message");
-      expect(warningElement).toHaveClass("text-orange-600");
+      // The warning section heading has the exact text "⚠️ Warning:"
+      expect(screen.getByText("⚠️ Warning:")).toBeInTheDocument();
+      expect(screen.getAllByText("Warning message").length).toBeGreaterThan(0);
     });
 
     it("should not show warnings section when warnings array is empty", () => {
       render(<DeactivateUserModal {...defaultProps} warnings={[]} />);
 
-      const actionsList = screen.queryAllByRole("listitem");
-      const warningItems = actionsList.filter((item) =>
-        item.classList.contains("text-orange-600")
-      );
-      expect(warningItems).toHaveLength(0);
+      // No warning heading when warnings are empty
+      expect(screen.queryByText("⚠️ Warning:")).not.toBeInTheDocument();
     });
   });
 
@@ -163,13 +171,20 @@ describe("DeactivateUserModal", () => {
         />
       );
 
-      expect(screen.queryByText(/yes, remove/i)).not.toBeInTheDocument();
+      // When error is present, the confirm button is not rendered (only Close button is shown)
+      // Use role query to specifically check for the confirm button
+      expect(
+        screen.queryByRole("button", { name: /^remove employee$/i })
+      ).not.toBeInTheDocument();
     });
 
     it("should show confirm button when no error message", () => {
       render(<DeactivateUserModal {...defaultProps} />);
 
-      expect(screen.getByText(/yes, remove/i)).toBeInTheDocument();
+      // The confirm button is rendered with aria-label "Remove Employee"
+      expect(
+        screen.getByRole("button", { name: /^remove employee$/i })
+      ).toBeInTheDocument();
     });
   });
 
@@ -177,7 +192,8 @@ describe("DeactivateUserModal", () => {
     it("should call onConfirm when confirm button is clicked", () => {
       render(<DeactivateUserModal {...defaultProps} />);
 
-      const confirmButton = screen.getByText(/yes, remove/i);
+      // Use role query to specifically target the confirm button
+      const confirmButton = screen.getByRole("button", { name: /^remove employee$/i });
       fireEvent.click(confirmButton);
 
       expect(defaultProps.onConfirm).toHaveBeenCalledTimes(1);
@@ -195,21 +211,24 @@ describe("DeactivateUserModal", () => {
     it("should disable confirm button when isSubmitting is true", () => {
       render(<DeactivateUserModal {...defaultProps} isSubmitting={true} />);
 
-      const confirmButton = screen.getByText(/removing/i);
-      expect(confirmButton).toBeDisabled();
+      const confirmButton = screen.getByText(/removing\.\.\./i);
+      expect(confirmButton.closest("button")).toBeDisabled();
     });
 
     it("should show loading text when isSubmitting is true", () => {
       render(<DeactivateUserModal {...defaultProps} isSubmitting={true} />);
 
-      expect(screen.getByText(/removing/i)).toBeInTheDocument();
-      expect(screen.queryByText(/yes, remove/i)).not.toBeInTheDocument();
+      expect(screen.getByText(/removing\.\.\./i)).toBeInTheDocument();
+      // The confirm button no longer shows "Remove Employee" — use role query to check
+      expect(
+        screen.queryByRole("button", { name: /^remove employee$/i })
+      ).not.toBeInTheDocument();
     });
 
     it("should not be disabled when isSubmitting is false", () => {
       render(<DeactivateUserModal {...defaultProps} isSubmitting={false} />);
 
-      const confirmButton = screen.getByText(/yes, remove/i);
+      const confirmButton = screen.getByRole("button", { name: /^remove employee$/i });
       expect(confirmButton).not.toBeDisabled();
     });
   });
@@ -218,19 +237,26 @@ describe("DeactivateUserModal", () => {
     it("should show correct title for employee", () => {
       render(<DeactivateUserModal {...defaultProps} userType="employee" />);
 
-      expect(screen.getByText(/remove employee/i)).toBeInTheDocument();
+      // The modal title is rendered in an <h2> element
+      expect(
+        screen.getByRole("heading", { name: /remove employee/i })
+      ).toBeInTheDocument();
     });
 
     it("should show correct title for tenant", () => {
       render(<DeactivateUserModal {...defaultProps} userType="tenant" />);
 
-      expect(screen.getByText(/remove tenant/i)).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: /remove tenant/i })
+      ).toBeInTheDocument();
     });
 
     it("should show correct title for vendor", () => {
       render(<DeactivateUserModal {...defaultProps} userType="vendor" />);
 
-      expect(screen.getByText(/remove vendor/i)).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: /remove vendor/i })
+      ).toBeInTheDocument();
     });
   });
 
@@ -253,10 +279,12 @@ describe("DeactivateUserModal", () => {
         />
       );
 
-      expect(screen.getByText(warnings[0])).toBeInTheDocument();
       expect(screen.getByText(errorMessage)).toBeInTheDocument();
       expect(screen.getByText("View Linked Accounts")).toBeInTheDocument();
-      expect(screen.queryByText(/yes, remove/i)).not.toBeInTheDocument();
+      // When error is present, confirm button is not shown
+      expect(
+        screen.queryByRole("button", { name: /^remove vendor$/i })
+      ).not.toBeInTheDocument();
     });
 
     it("should handle employee with active submission", () => {
@@ -269,9 +297,9 @@ describe("DeactivateUserModal", () => {
       );
 
       expect(screen.getByText(/free up 1 seat/i)).toBeInTheDocument();
-      expect(screen.getByText(/removing/i)).toBeInTheDocument();
+      expect(screen.getByText(/removing\.\.\./i)).toBeInTheDocument();
 
-      const confirmButton = screen.getByText(/removing/i);
+      const confirmButton = screen.getByText(/removing\.\.\./i).closest("button");
       expect(confirmButton).toBeDisabled();
     });
   });
@@ -287,7 +315,8 @@ describe("DeactivateUserModal", () => {
     it("should allow keyboard navigation", () => {
       render(<DeactivateUserModal {...defaultProps} />);
 
-      const confirmButton = screen.getByText(/yes, remove/i);
+      // Use role query to specifically target the confirm button
+      const confirmButton = screen.getByRole("button", { name: /^remove employee$/i });
       confirmButton.focus();
       expect(confirmButton).toHaveFocus();
     });

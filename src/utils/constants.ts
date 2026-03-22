@@ -588,6 +588,7 @@ export const LEASE_QUERY_KEYS = {
     cuid,
     days,
   ],
+  getLeaseTemplates: (cuid: string) => ["/getLeaseTemplates", cuid],
 };
 export const INVITE_QUERY_KEYS = {
   validateInviteToken: (cuid: string, token: string) => [
@@ -622,6 +623,7 @@ export const USER_QUERY_KEYS = {
     `/users/${cuid}/users/stats`,
     filters,
   ],
+  getTenantStats: (cuid: string) => [`/users/${cuid}/stats`, cuid],
   getUserByUid: (cuid: string, uid: string) => [
     `/users/${cuid}/users_details/${uid}`,
     uid,
@@ -648,11 +650,31 @@ export const VENDOR_QUERY_KEYS = {
 };
 export const CURRENT_USER_QUERY_KEY = ["currentUser"];
 
+export const PROFILE_COMPLETION_KEYS = {
+  completion: (cuid: string) => ["profile-completion", cuid],
+};
+
 export const SUBSCRIPTION_QUERY_KEYS = {
   getSubscriptionPlans: () => ["/subscription_plans"],
   getPlanUsage: (cuid: string) => ["/planUsage", cuid],
   getClientDetails: (cuid: string) => ["/clientDetails", cuid],
   getSubscriptionUsage: (cuid: string) => ["/subscriptionUsage", cuid],
+};
+
+export const PAYMENT_QUERY_KEYS = {
+  getPayments: (cuid: string, filters?: Record<string, any>) => [
+    `/payments/${cuid}`,
+    filters,
+  ],
+  getPaymentStats: (cuid: string) => [`/payments/${cuid}/stats`],
+  getPaymentByPytuid: (cuid: string, pytuid: string) => [
+    `/payments/${cuid}/${pytuid}`,
+  ],
+  getActiveLeases: (cuid: string) => [`/leases/${cuid}/active`],
+  getActiveTenants: (cuid: string, pagination?: PaginationQuery) => [
+    `/users/${cuid}/active-tenants`,
+    pagination,
+  ],
 };
 
 export const COMMON_SORT_OPTIONS: FilterOption[] = [
@@ -670,7 +692,8 @@ export const COMMON_DEPARTMENT_OPTIONS: FilterOption[] = [
   { label: "Maintenance", value: "maintenance" },
   { label: "Operations", value: "operations" },
   { label: "Accounting", value: "accounting" },
-  { label: "Leasing", value: "leasing" },
+  { label: "Security", value: "security" },
+  { label: "Other", value: "other" },
 ];
 
 export const COMMON_STATUS_OPTIONS: FilterOption[] = [

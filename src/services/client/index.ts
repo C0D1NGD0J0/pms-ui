@@ -34,6 +34,29 @@ class ClientService {
       throw error;
     }
   }
+
+  async verifyAccount(cuid: string) {
+    try {
+      const result = await axios.post(
+        `${this.baseUrl}/${cuid}/verify-account`,
+        {},
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error verifying account:", error);
+      throw error;
+    }
+  }
+
+  async initiateIdentityVerification(cuid: string) {
+    const result = await axios.post(
+      `${this.baseUrl}/${cuid}/verify_client_identity`,
+      {},
+      this.axiosConfig
+    );
+    return result.data as { url: string; sessionId: string };
+  }
 }
 
 export const clientService = new ClientService();

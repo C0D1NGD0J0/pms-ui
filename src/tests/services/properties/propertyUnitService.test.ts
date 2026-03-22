@@ -30,15 +30,15 @@ describe("PropertyUnitService", () => {
         ],
       };
 
-      const mockData = {
-        data: {
-          success: true,
-          message: "Units created",
-          data: { created: 2 },
-        },
+      // Service returns `result` directly (no .data unwrap).
+      // With jest.mock, mockedAxios.post resolves to this value, which becomes `result`.
+      const mockResponse = {
+        success: true,
+        message: "Units created",
+        data: { created: 2 },
       };
 
-      mockedAxios.post.mockResolvedValue(mockData);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const response = await propertyUnitService.createUnits(
         "client-123",
@@ -49,9 +49,8 @@ describe("PropertyUnitService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/client_properties/prop-456/units/",
         unitData,
-        expect.any(Object)
+        {}
       );
-      // Status check removed - axios wrapper returns data only
       expect(response.success).toBe(true);
     });
 
@@ -66,7 +65,10 @@ describe("PropertyUnitService", () => {
 
   describe("getPropertyUnits", () => {
     it("should fetch units with pagination", async () => {
-      const mockData = {
+      // Service returns `result.data`, so mock the value that `axios.get` resolves to.
+      // Service does: result = await axios.get(...); return result.data;
+      // So mock resolves to an object with a `.data` property.
+      const mockResolvedValue = {
         data: {
           success: true,
           data: [
@@ -77,7 +79,7 @@ describe("PropertyUnitService", () => {
         },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       const response = await propertyUnitService.getPropertyUnits(
         "client-123",
@@ -89,18 +91,18 @@ describe("PropertyUnitService", () => {
         expect.stringContaining(
           "/api/v1/properties/client-123/client_properties/prop-456/units"
         ),
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
       expect(response.data).toHaveLength(2);
     });
 
     it("should include filter params in query string", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       await propertyUnitService.getPropertyUnits("client-123", "prop-456", {
         pagination: { page: 1, limit: 10 },
@@ -118,11 +120,11 @@ describe("PropertyUnitService", () => {
     });
 
     it("should include rent range filters", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       await propertyUnitService.getPropertyUnits("client-123", "prop-456", {
         pagination: { page: 1, limit: 10 },
@@ -138,11 +140,11 @@ describe("PropertyUnitService", () => {
     });
 
     it("should include area range filters", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       await propertyUnitService.getPropertyUnits("client-123", "prop-456", {
         pagination: { page: 1, limit: 10 },
@@ -158,11 +160,11 @@ describe("PropertyUnitService", () => {
     });
 
     it("should include search term filter", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       await propertyUnitService.getPropertyUnits("client-123", "prop-456", {
         pagination: { page: 1, limit: 10 },
@@ -176,11 +178,11 @@ describe("PropertyUnitService", () => {
     });
 
     it("should include sort parameters", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       await propertyUnitService.getPropertyUnits("client-123", "prop-456", {
         pagination: {
@@ -199,7 +201,8 @@ describe("PropertyUnitService", () => {
 
   describe("getUnit", () => {
     it("should fetch a single unit", async () => {
-      const mockData = {
+      // Service returns `result.data`, so mock resolves to an object with a `.data` property.
+      const mockResolvedValue = {
         data: {
           success: true,
           data: {
@@ -212,7 +215,7 @@ describe("PropertyUnitService", () => {
         },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       const response = await propertyUnitService.getUnit(
         "client-123",
@@ -222,10 +225,11 @@ describe("PropertyUnitService", () => {
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/client_properties/prop-456/units/unit-123",
-        expect.any(Object)
+        {}
       );
+      // Service returns result.data which is { success: true, data: { puid, ... } }
       expect(response.success).toBe(true);
-      expect(response.puid).toBe("unit-123");
+      expect(response.data.puid).toBe("unit-123");
     });
 
     it("should throw error when unit not found", async () => {
@@ -245,15 +249,14 @@ describe("PropertyUnitService", () => {
         rentAmount: 1600,
       };
 
-      const mockData = {
-        data: {
-          success: true,
-          message: "Unit updated",
-          data: updateData,
-        },
+      // Service returns `result` directly (no .data unwrap).
+      const mockResponse = {
+        success: true,
+        message: "Unit updated",
+        data: updateData,
       };
 
-      mockedAxios.patch.mockResolvedValue(mockData);
+      mockedAxios.patch.mockResolvedValue(mockResponse);
 
       const response = await propertyUnitService.updateUnit(
         "client-123",
@@ -264,7 +267,7 @@ describe("PropertyUnitService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/client_properties/prop-456/units/unit-123",
         updateData,
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
     });
@@ -282,15 +285,14 @@ describe("PropertyUnitService", () => {
 
   describe("archiveUnits", () => {
     it("should archive multiple units", async () => {
-      const mockData = {
-        data: {
-          success: true,
-          message: "Units archived",
-          data: { archived: 3 },
-        },
+      // Service returns `result` directly.
+      const mockResponse = {
+        success: true,
+        message: "Units archived",
+        data: { archived: 3 },
       };
 
-      mockedAxios.patch.mockResolvedValue(mockData);
+      mockedAxios.patch.mockResolvedValue(mockResponse);
 
       const response = await propertyUnitService.archiveUnits(
         "client-123",
@@ -301,7 +303,7 @@ describe("PropertyUnitService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/client_properties/prop-456/units/archive",
         { unitIds: ["unit-1", "unit-2", "unit-3"] },
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
     });
@@ -319,14 +321,13 @@ describe("PropertyUnitService", () => {
 
   describe("deleteUnit", () => {
     it("should delete a unit", async () => {
-      const mockData = {
-        data: {
-          success: true,
-          message: "Unit deleted",
-        },
+      // Service returns `result` directly.
+      const mockResponse = {
+        success: true,
+        message: "Unit deleted",
       };
 
-      mockedAxios.delete.mockResolvedValue(mockData);
+      mockedAxios.delete.mockResolvedValue(mockResponse);
 
       const response = await propertyUnitService.deleteUnit(
         "client-123",
@@ -336,7 +337,7 @@ describe("PropertyUnitService", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/client_properties/prop-456/units/unit-123",
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
     });
@@ -352,11 +353,11 @@ describe("PropertyUnitService", () => {
 
   describe("buildQueryString", () => {
     it("should build query string with all filter parameters", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       await propertyUnitService.getPropertyUnits("client-123", "prop-456", {
         pagination: { page: 1, limit: 10 },
@@ -384,11 +385,11 @@ describe("PropertyUnitService", () => {
     });
 
     it("should omit undefined and empty string filter values", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       // Build filter object without null/undefined values (as would happen in real usage)
       const filter: any = {
@@ -409,11 +410,11 @@ describe("PropertyUnitService", () => {
     });
 
     it("should handle floor value of 0", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       await propertyUnitService.getPropertyUnits("client-123", "prop-456", {
         pagination: { page: 1, limit: 10 },

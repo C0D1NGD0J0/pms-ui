@@ -15,6 +15,23 @@ export const AccountActivationSchema = z.object({
         val.length >= 12 && val.length <= 36 && /^[a-zA-Z0-9-]+$/.test(val),
       { message: "Invalid customer ID format." }
     ),
+  firstName: z
+    .string({ message: "First name is required" })
+    .min(1, { message: "First name is required" })
+    .max(50, { message: "First name must be 50 characters or fewer" }),
+  lastName: z
+    .string({ message: "Last name is required" })
+    .min(1, { message: "Last name is required" })
+    .max(50, { message: "Last name must be 50 characters or fewer" }),
+  consentDate: z
+    .string({ message: "Today's date is required" })
+    .refine(
+      (val) => {
+        const today = new Date().toISOString().split("T")[0];
+        return val === today;
+      },
+      { message: "Date must match today's date (YYYY-MM-DD)" }
+    ),
 });
 
 export const SignupSchema = z
@@ -144,6 +161,32 @@ export const SignupSchema = z
       }
     }
   });
+
+export const onboardingSchema = z
+  .object({
+    policies: z.object({
+      tos: z.object({ accepted: z.literal(true, { errorMap: () => ({ message: "You must accept the Terms of Service" }) }) }),
+      privacy: z.object({ accepted: z.literal(true, { errorMap: () => ({ message: "You must accept the Privacy Policy" }) }) }),
+      marketing: z.object({ accepted: z.boolean() }),
+    }),
+    newPassword: z
+      .string()
+      .min(8, "Password must be at least 8 characters")
+      .max(15, "Password must be at most 15 characters")
+      .regex(/^(?=.*[A-Z])(?=.*\d)/, "Password must contain at least one uppercase letter and one number")
+      .optional()
+      .or(z.literal("")),
+    confirmPassword: z.string().optional().or(z.literal("")),
+    lang: z.string().optional(),
+    timeZone: z.string().optional(),
+    location: z.string().min(2).max(100).optional().or(z.literal("")),
+  })
+  .refine(
+    (d) => !d.newPassword || d.newPassword === d.confirmPassword,
+    { message: "Passwords do not match", path: ["confirmPassword"] }
+  );
+
+export type OnboardingFormValues = z.infer<typeof onboardingSchema>;
 
 export const ForgotPasswordSchema = z.object({
   email: z.string().email({ message: "Invalid email address" }),

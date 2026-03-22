@@ -17,7 +17,7 @@ export type ILoginForm = z.infer<typeof LoginSchema>;
 export interface IUserSubscription {
   plan: {
     name: "essential" | "growth" | "portfolio";
-    status: "active" | "inactive" | "pending" | "expired";
+    status: "active" | "inactive" | "pending_payment" | "expired";
     billingInterval: "monthly" | "annual";
   };
   entitlements: {
@@ -29,7 +29,12 @@ export interface IUserSubscription {
   };
   paymentFlow?: {
     requiresPayment: boolean;
-    reason: "pending_signup" | "grace_period" | "expired" | null;
+    reason:
+      | "pending_signup"
+      | "grace_period"
+      | "expired"
+      | "pending_payment"
+      | null;
     gracePeriodEndsAt: string | null;
     daysUntilDowngrade: number | null;
   };
@@ -41,7 +46,7 @@ export interface ICurrentUser {
     lang?: string;
     timezone?: string;
   };
-  client: { cuid: string; clientDisplayName: string; role: string };
+  client: { cuid: string; clientDisplayName: string; role: string; requiresOnboarding?: boolean };
   clients: UserClient[];
   fullname: string | null;
   permissions: string[];
@@ -53,4 +58,22 @@ export interface ICurrentUser {
   uid: string;
   sub: string;
   subscription?: IUserSubscription;
+  paymentProcessor?: {
+    isSetup: boolean;
+    chargesEnabled: boolean;
+    payoutsEnabled: boolean;
+    needsOnboarding: boolean;
+    accountId?: string;
+    accountType?: string;
+    onboardedAt?: string;
+  };
+  employeeInfo?: {
+    department?:
+      | "accounting"
+      | "maintenance"
+      | "operations"
+      | "management"
+      | "other";
+    jobTitle?: string;
+  };
 }

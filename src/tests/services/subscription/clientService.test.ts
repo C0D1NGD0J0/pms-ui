@@ -33,14 +33,13 @@ describe("ClientService", () => {
         },
       };
 
-      const mockResponse = {
-        data: {
-          success: true,
-          data: mockClientData,
-        },
+      // Service returns `result.data`, so mock resolves to `{ data: mockClientData }`.
+      // The service does: return result.data → returns `mockClientData`.
+      const mockResolvedValue = {
+        data: mockClientData,
       };
 
-      mockedAxios.get.mockResolvedValue(mockResponse);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       const result = await clientService.getClientDetails(mockCuid);
 
@@ -92,7 +91,10 @@ describe("ClientService", () => {
         displayName: "Updated Company Name",
       };
 
-      const mockResponse = {
+      // Service returns `result.data.data`, so mock resolves to
+      // `{ data: { success, data: mockUpdatedData } }`.
+      // The service does: return result.data.data → returns `mockUpdatedData`.
+      const mockResolvedValue = {
         data: {
           success: true,
           message: "Client updated successfully",
@@ -100,7 +102,7 @@ describe("ClientService", () => {
         },
       };
 
-      mockedAxios.patch.mockResolvedValue(mockResponse);
+      mockedAxios.patch.mockResolvedValue(mockResolvedValue);
 
       const result = await clientService.updateClient(mockCuid, updateData);
 
@@ -141,14 +143,16 @@ describe("ClientService", () => {
         },
       };
 
-      const mockResponse = {
+      const mockUpdatedData = { ...updateData, cuid: mockCuid };
+
+      const mockResolvedValue = {
         data: {
           success: true,
-          data: { ...updateData, cuid: mockCuid },
+          data: mockUpdatedData,
         },
       };
 
-      mockedAxios.patch.mockResolvedValue(mockResponse);
+      mockedAxios.patch.mockResolvedValue(mockResolvedValue);
 
       const result = await clientService.updateClient(mockCuid, updateData);
 
@@ -157,7 +161,7 @@ describe("ClientService", () => {
         updateData,
         {}
       );
-      expect(result).toEqual(mockResponse.data.data);
+      expect(result).toEqual(mockUpdatedData);
     });
 
     it("should throw error when update fails", async () => {

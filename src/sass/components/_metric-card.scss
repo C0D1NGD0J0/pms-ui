@@ -1,8 +1,8 @@
 @use "../abstract/index" as *;
 
 .metric-card {
-  background: hslaGen($white-color);
-  border: 1px solid hslaGen($light-grey-color, 0.6);
+  background: themeColor('white');
+  border: 1px solid themeColor('light-grey', 0.6);
   @include border-radius($border-radius-lg);
   padding: $space-lg;
   @include transition();
@@ -12,7 +12,7 @@
     cursor: pointer;
 
     &:hover {
-      @include box-shadow(0 6px 20px hslaGen($black-color, 0.12));
+      @include box-shadow(0 6px 20px themeColor('black', 0.12));
       transform: translateY(-2px);
     }
   }
@@ -31,7 +31,7 @@
 
     .metric-card__icon {
       font-size: $fs-xlg;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       margin-bottom: $space-xs;
 
       i {
@@ -52,7 +52,7 @@
 
     .metric-card__icon {
       font-size: $fs-xlg;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       min-width: 3rem;
 
       i {
@@ -73,7 +73,7 @@
   &__value {
     font-size: $fs-xlg;
     font-weight: $fw-extra-bold;
-    color: hslaGen($black-color);
+    color: themeColor('black');
     margin-bottom: $space-xs;
 
     .metric-card__detailed & {
@@ -83,7 +83,7 @@
 
   &__label {
     font-size: $fs-sm;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     text-transform: uppercase;
     letter-spacing: $base-letter-spacing;
     font-weight: $fw-normal;
@@ -110,15 +110,15 @@
     font-weight: $fw-normal;
 
     &__positive {
-      color: hslaGen($success-color);
+      color: themeColor('success');
     }
 
     &__negative {
-      color: hslaGen($danger-color);
+      color: themeColor('danger');
     }
 
     &__neutral {
-      color: hslaGen($grey-color);
+      color: themeColor('grey');
     }
 
     i {
@@ -128,7 +128,7 @@
 
   &__trend-period {
     font-size: $fs-xsm;
-    color: hslaGen($grey-color, 0.8);
+    color: themeColor('grey', 0.8);
 
     .metric-card__detailed & {
       margin-left: $space-sm;
@@ -137,7 +137,7 @@
 
   &__description {
     font-size: $fs-sm;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     margin-top: $space-sm;
     line-height: 1.4;
   }
@@ -147,32 +147,28 @@
   @include grid(repeat(4, 1fr), auto, $space-md);
   margin-bottom: $space-lg;
 
-  @include breakpoint(76.8rem, max) {
-    @include grid(repeat(2, 1fr), auto, $space-md);
-  }
-
-  @include breakpoint(57.6rem, max) {
-    @include grid(1fr, auto, $space-md);
-  }
-
   &__2-col {
     @include grid(repeat(2, 1fr), auto, $space-md);
-
-    @include breakpoint(57.6rem, max) {
-      @include grid(1fr, auto, $space-md);
-    }
   }
 
   &__3-col {
     @include grid(repeat(3, 1fr), auto, $space-md);
+  }
+}
 
-    @include breakpoint(76.8rem, max) {
-      @include grid(repeat(2, 1fr), auto, $space-md);
-    }
+// Container queries — respond to panel/section width, not viewport
+@container (max-width: 76.8rem) {
+  .metric-cards-grid,
+  .metric-cards-grid__3-col {
+    @include grid(repeat(2, 1fr), auto, $space-md);
+  }
+}
 
-    @include breakpoint(57.6rem, max) {
-      @include grid(1fr, auto, $space-md);
-    }
+@container (max-width: 48rem) {
+  .metric-cards-grid,
+  .metric-cards-grid__2-col,
+  .metric-cards-grid__3-col {
+    @include grid(1fr, auto, $space-md);
   }
 }
 

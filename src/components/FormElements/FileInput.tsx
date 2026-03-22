@@ -125,9 +125,7 @@ export function FileInput({
 
       {totalSizeAllowed && multiImage && (
         <div className="file-size-info">
-          <p
-            style={{ fontSize: "12px", color: "#7d8da1", marginBottom: "8px" }}
-          >
+          <p>
             <strong>Files:</strong> {selectedFiles.length}/{maxFiles} |
             <strong> Total size:</strong> {formatFileSize(totalSize)}/
             {totalSizeAllowed}MB

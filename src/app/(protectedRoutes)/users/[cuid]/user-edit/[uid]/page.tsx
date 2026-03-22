@@ -42,7 +42,7 @@ function UserEditPage({ params }: UserEditPageProps) {
     vendor,
     isLoading: isLoadingVendor,
     isError: isErrorVendor,
-  } = useGetVendor(cuid, uid, userType === "vendor");
+  } = useGetVendor(cuid, uid, false, userType === "vendor");
 
   const userData = userType === "employee" ? employee : vendor;
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { InsightCard } from "@components/Cards";
+import { CardGrid, Card } from "@components/Cards";
 import {
   DateDisplayFormat,
   getCurrencyInfo,
@@ -28,41 +28,44 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
 }) => {
   const currencyInfo = getCurrencyInfo(currency);
   const depositRatio = (securityDeposit / monthlyRent).toFixed(1);
+  const ordinal =
+    rentDueDay === 1
+      ? "st"
+      : rentDueDay === 2
+        ? "nd"
+        : rentDueDay === 3
+          ? "rd"
+          : "th";
 
   return (
-    <div className="insights">
-      <InsightCard
-        title="LEASE START"
+    <CardGrid>
+      <Card
+        label="LEASE START"
         value={formatDate(startDate, { displayFormat: dateFormat })}
         icon={<i className="bx bx-calendar"></i>}
         description="Commencement date"
       />
-      <InsightCard
-        title="LEASE END"
+      <Card
+        label="LEASE END"
         value={formatDate(endDate, { displayFormat: dateFormat })}
         icon={<i className="bx bx-calendar-x"></i>}
+        color="warning"
         description="Expiration date"
       />
-      <InsightCard
-        title="MONTHLY RENT"
+      <Card
+        label="MONTHLY RENT"
         value={formatCurrency(monthlyRent, currency)}
         icon={<i className={`bx ${currencyInfo.icon}`}></i>}
-        description={`Due on ${rentDueDay}${
-          rentDueDay === 1
-            ? "st"
-            : rentDueDay === 2
-              ? "nd"
-              : rentDueDay === 3
-                ? "rd"
-                : "th"
-        } of month`}
+        color="revenue"
+        description={`Due on ${rentDueDay}${ordinal} of month`}
       />
-      <InsightCard
-        title="SECURITY DEPOSIT"
+      <Card
+        label="SECURITY DEPOSIT"
         value={formatCurrency(securityDeposit, currency)}
         icon={<i className="bx bx-shield"></i>}
+        color="success"
         description={`${depositRatio}x monthly rent`}
       />
-    </div>
+    </CardGrid>
   );
 };

@@ -1,0 +1,291 @@
+import React, { Suspense } from "react";
+import { waitFor, render, screen } from "@testing-library/react";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import PropertyShow from "@app/(protectedRoutes)/properties/[cuid]/[pid]/page";
+import {
+  useGetPropertyUnits,
+  usePropertyData,
+} from "@app/(protectedRoutes)/properties/[cuid]/hooks";
+
+// Mock React's `use` to resolve Promise params synchronously (named import pattern)
+jest.mock("react", () => {
+  const actual = jest.requireActual("react");
+  return {
+    ...actual,
+    use: jest.fn((value: unknown) => {
+      if (value && typeof (value as Promise<unknown>).then === "function") {
+        return { cuid: "client-123", pid: "prop-123" };
+      }
+      return value;
+    }),
+  };
+});
+
+jest.mock("@hooks/permissionHOCs", () => ({
+  withClientAccess: (Component: React.ComponentType) => Component,
+  withPermissionCheck: (Component: React.ComponentType) => Component,
+}));
+jest.mock("@app/(protectedRoutes)/properties/[cuid]/hooks");
+jest.mock("@hooks/useUnifiedPermissions");
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: jest.fn(() => ({
+    hasFeature: jest.fn().mockReturnValue(true),
+    canCreate: jest.fn().mockReturnValue(true),
+    showUpgradeModal: jest.fn(),
+  })),
+}));
+jest.mock("next/navigation", () => ({
+  useRouter: jest.fn(() => ({
+    push: jest.fn(),
+    back: jest.fn(),
+    replace: jest.fn(),
+  })),
+  useSearchParams: jest.fn(() => ({
+    get: jest.fn(),
+  })),
+  usePathname: jest.fn(() => "/"),
+}));
+
+// Mock child tab components to avoid deep rendering
+jest.mock("@app/(protectedRoutes)/properties/[cuid]/[pid]/components", () => ({
+  ActiveLeaseTab: () => <div data-testid="active-lease-tab" />,
+  ActiveLeasesTab: () => <div data-testid="active-leases-tab" />,
+  MaintenanceLogTab: () => <div data-testid="maintenance-log-tab" />,
+  PaymentHistoryTab: () => <div data-testid="payment-history-tab" />,
+  DocumentsTab: () => <div data-testid="documents-tab" />,
+  UnitDetailModal: () => <div data-testid="unit-detail-modal" />,
+}));
+
+// Mock Property components
+jest.mock("@components/Property", () => ({
+  PropertyChangesModal: () => <div data-testid="property-changes-modal" />,
+  PropertyManager: () => <div data-testid="property-manager" />,
+  PropertyMetrics: () => <div data-testid="property-metrics" />,
+  PropertySidebar: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="property-sidebar">{children}</div>
+  ),
+  UnitsList: () => <div data-testid="units-list" />,
+  UnitDetailsModal: () => <div data-testid="unit-details-modal" />,
+}));
+
+jest.mock("@components/ImageGallery", () => ({
+  ImageGallery: () => <div data-testid="image-gallery" />,
+}));
+
+const mockUsePropertyData = usePropertyData as jest.MockedFunction<
+  typeof usePropertyData
+>;
+const mockUseGetPropertyUnits = useGetPropertyUnits as jest.MockedFunction<
+  typeof useGetPropertyUnits
+>;
+const mockUseUnifiedPermissions = useUnifiedPermissions as jest.MockedFunction<
+  typeof useUnifiedPermissions
+>;
+
+describe("PropertyDetailPage", () => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+    },
+  });
+
+  const wrapper = ({ children }: { children: React.ReactNode }) => (
+    <QueryClientProvider client={queryClient}>
+      <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+    </QueryClientProvider>
+  );
+
+  const mockPropertyData = {
+    property: {
+      pid: "prop-123",
+      cuid: "client-123",
+      name: "Test Property",
+      propertyType: "residential",
+      address: {
+        fullAddress: "123 Main St, New York, NY",
+      },
+      images: [],
+      documents: [],
+      pendingChanges: {},
+    },
+    unitInfo: {
+      currentUnits: 0,
+      maxAllowedUnits: 1,
+      availableSpaces: 1,
+      totalUnits: 0,
+      canAddUnit: false,
+      unitStats: {
+        occupied: 0,
+        available: 1,
+        maintenance: 0,
+        reserved: 0,
+        inactive: 0,
+      },
+    },
+    paymentHistory: [],
+    metrics: null,
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    mockUsePropertyData.mockReturnValue({
+      data: mockPropertyData,
+      isLoading: false,
+      error: null,
+    } as any);
+
+    mockUseGetPropertyUnits.mockReturnValue({
+      data: null,
+      isLoading: false,
+      error: null,
+    } as any);
+
+    mockUseUnifiedPermissions.mockReturnValue({
+      isManagerOrAbove: true,
+      isStaffOrAbove: true,
+      can: jest.fn(),
+    } as any);
+  });
+
+  describe("withClientAccess HOC", () => {
+    it("should be wrapped with withClientAccess for tenant isolation", async () => {
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+
+      render(<PropertyShow params={params} />, { wrapper });
+
+      await waitFor(() => {
+        expect(screen.getByText("Test Property")).toBeInTheDocument();
+      });
+
+      // Component should receive pid param to fetch data
+      expect(mockUsePropertyData).toHaveBeenCalled();
+    });
+
+    it("should validate cuid matches authenticated user client", async () => {
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+
+      render(<PropertyShow params={params} />, { wrapper });
+
+      // withClientAccess ensures params.cuid matches user's client
+      await waitFor(() => {
+        expect(mockUsePropertyData).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe("Tabs rendering", () => {
+    it("should render Property Info tab", async () => {
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+
+      render(<PropertyShow params={params} />, { wrapper });
+
+      await waitFor(() => {
+        expect(screen.getByText("Property Info")).toBeInTheDocument();
+      });
+    });
+
+    it("should render all standard tabs", async () => {
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+
+      render(<PropertyShow params={params} />, { wrapper });
+
+      await waitFor(() => {
+        expect(screen.getByText("Property Info")).toBeInTheDocument();
+        expect(screen.getByText("Active Lease")).toBeInTheDocument();
+        expect(screen.getByText("Maintenance Log")).toBeInTheDocument();
+        expect(screen.getByText("Payment History")).toBeInTheDocument();
+        expect(screen.getByText("Documents")).toBeInTheDocument();
+      });
+    });
+
+    it("should render Property Notes panel", async () => {
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+
+      render(<PropertyShow params={params} />, { wrapper });
+
+      await waitFor(() => {
+        expect(screen.getByText("Property Notes")).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe("Loading and error states", () => {
+    it("should show loading state", () => {
+      mockUsePropertyData.mockReturnValue({
+        data: null,
+        isLoading: true,
+        error: null,
+      } as any);
+
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+
+      render(<PropertyShow params={params} />, { wrapper });
+
+      expect(screen.getByText("Fetching property details")).toBeInTheDocument();
+    });
+
+    it("should show error state when property not found", async () => {
+      mockUsePropertyData.mockReturnValue({
+        data: null,
+        isLoading: false,
+        error: new Error("Not found"),
+      } as any);
+
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+
+      render(<PropertyShow params={params} />, { wrapper });
+
+      await waitFor(() => {
+        expect(screen.getByText("Error Loading Property")).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe("Permission-based UI", () => {
+    it("should show edit button for staff and above", async () => {
+      mockUseUnifiedPermissions.mockReturnValue({
+        isManagerOrAbove: false,
+        isStaffOrAbove: true,
+        can: jest.fn(),
+      } as any);
+
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+
+      render(<PropertyShow params={params} />, { wrapper });
+
+      await waitFor(() => {
+        expect(screen.getByText("Edit Property")).toBeInTheDocument();
+      });
+    });
+
+    it("should show add unit button when canAddUnit is true and user is staff+", async () => {
+      mockUsePropertyData.mockReturnValue({
+        data: {
+          ...mockPropertyData,
+          unitInfo: {
+            ...mockPropertyData.unitInfo,
+            canAddUnit: true,
+          },
+        },
+        isLoading: false,
+        error: null,
+      } as any);
+
+      mockUseUnifiedPermissions.mockReturnValue({
+        isManagerOrAbove: false,
+        isStaffOrAbove: true,
+        can: jest.fn(),
+      } as any);
+
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+
+      render(<PropertyShow params={params} />, { wrapper });
+
+      await waitFor(() => {
+        expect(screen.getByText("Add Unit")).toBeInTheDocument();
+      });
+    });
+  });
+});

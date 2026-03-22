@@ -35,13 +35,15 @@ export const calculateLeaseDuration = (
 
 /**
  * Format monthly rent to currency
+ * @param amount - Amount in cents
  */
 export const formatRent = (amount?: number): string => {
   if (!amount) return "N/A";
+  // Convert cents to dollars and format
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-  }).format(amount);
+  }).format(amount / 100);
 };
 
 /**

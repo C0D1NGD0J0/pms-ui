@@ -44,10 +44,41 @@ describe("PropertyManager Component", () => {
     expect(screen.getByText("Years Exp.")).toBeInTheDocument();
   });
 
-  it("renders action buttons", () => {
-    render(<PropertyManager manager={mockManager} />);
+  it("renders action buttons when callbacks are provided", () => {
+    const mockOnMessage = jest.fn();
+    const mockOnCall = jest.fn();
+    render(
+      <PropertyManager
+        manager={mockManager}
+        onMessage={mockOnMessage}
+        onCall={mockOnCall}
+      />
+    );
 
     expect(screen.getByRole("button", { name: "Message" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Call" })).toBeInTheDocument();
+  });
+
+  it("does not render action buttons without callbacks", () => {
+    render(<PropertyManager manager={mockManager} />);
+
+    expect(screen.queryByRole("button", { name: "Message" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Call" })).not.toBeInTheDocument();
+  });
+
+  it("renders only Message button when only onMessage provided", () => {
+    const mockOnMessage = jest.fn();
+    render(<PropertyManager manager={mockManager} onMessage={mockOnMessage} />);
+
+    expect(screen.getByRole("button", { name: "Message" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Call" })).not.toBeInTheDocument();
+  });
+
+  it("renders only Call button when only onCall provided", () => {
+    const mockOnCall = jest.fn();
+    render(<PropertyManager manager={mockManager} onCall={mockOnCall} />);
+
+    expect(screen.queryByRole("button", { name: "Message" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Call" })).toBeInTheDocument();
   });
 
@@ -71,17 +102,7 @@ describe("PropertyManager Component", () => {
     expect(mockOnCall).toHaveBeenCalledTimes(1);
   });
 
-  it("renders without optional callbacks", () => {
-    render(<PropertyManager manager={mockManager} />);
-
-    const messageButton = screen.getByRole("button", { name: "Message" });
-    const callButton = screen.getByRole("button", { name: "Call" });
-
-    expect(() => fireEvent.click(messageButton)).not.toThrow();
-    expect(() => fireEvent.click(callButton)).not.toThrow();
-  });
-
-  it("handles empty stats array", () => {
+  it("handles empty stats array - does not render stats section", () => {
     const managerWithoutStats: Manager = {
       ...mockManager,
       stats: [],
@@ -91,20 +112,30 @@ describe("PropertyManager Component", () => {
       <PropertyManager manager={managerWithoutStats} />
     );
 
+    // .manager-stats is only rendered when hasStats is true (stats.length > 0)
     const statsContainer = container.querySelector(".manager-stats");
-    expect(statsContainer).toBeInTheDocument();
-    expect(statsContainer).toBeEmptyDOMElement();
+    expect(statsContainer).not.toBeInTheDocument();
   });
 
-  it("has correct CSS structure", () => {
-    const { container } = render(<PropertyManager manager={mockManager} />);
+  it("has correct CSS structure with callbacks", () => {
+    const mockOnMessage = jest.fn();
+    const mockOnCall = jest.fn();
+    const { container } = render(
+      <PropertyManager
+        manager={mockManager}
+        onMessage={mockOnMessage}
+        onCall={mockOnCall}
+      />
+    );
 
     expect(container.querySelector(".sidebar-section")).toBeInTheDocument();
     expect(container.querySelector(".manager-card")).toBeInTheDocument();
     expect(container.querySelector(".manager-info")).toBeInTheDocument();
     expect(container.querySelector(".manager-avatar")).toBeInTheDocument();
     expect(container.querySelector(".manager-details")).toBeInTheDocument();
+    // stats renders because mockManager.stats has 3 items
     expect(container.querySelector(".manager-stats")).toBeInTheDocument();
+    // actions renders because onMessage and onCall are provided
     expect(container.querySelector(".manager-actions")).toBeInTheDocument();
   });
 
@@ -118,14 +149,23 @@ describe("PropertyManager Component", () => {
     expect(emailIcon).toBeInTheDocument();
   });
 
-  it("renders button icons", () => {
-    const { container } = render(<PropertyManager manager={mockManager} />);
+  it("renders button icons when callbacks provided", () => {
+    const mockOnMessage = jest.fn();
+    const mockOnCall = jest.fn();
+    const { container } = render(
+      <PropertyManager
+        manager={mockManager}
+        onMessage={mockOnMessage}
+        onCall={mockOnCall}
+      />
+    );
 
     const messageIcon = container.querySelector(".bx-message");
-    const phoneIcon = container.querySelectorAll(".bx-phone");
+    const phoneIcons = container.querySelectorAll(".bx-phone");
 
     expect(messageIcon).toBeInTheDocument();
-    expect(phoneIcon.length).toBeGreaterThan(1); // One in contact, one in button
+    // One in contact info, one in the Call button
+    expect(phoneIcons.length).toBeGreaterThan(1);
   });
 
   it("displays stats in correct format", () => {

@@ -9,8 +9,8 @@
     width: 100%;
     padding: 1.1rem 1.2rem;
     padding-right: 3.5rem;
-    background-color: hslaGen($white-color);
-    color: hslaGen($dark-grey-color);
+    background-color: themeColor('white');
+    color: themeColor('dark-grey');
     font-size: 1.4rem;
     font-family: inherit;
     font-weight: $fw-normal;
@@ -19,23 +19,23 @@
     @include transition(all, 0.2s, ease-in-out);
     @include flex(row, space-between, center);
     text-align: left;
-    border: 0.15rem solid hslaGen($grey-color, 0.3);
+    border: 0.15rem solid themeColor('grey', 0.3);
     border-radius: 0.6rem;
 
     &:focus {
       outline: none;
-      border-color: hslaGen($primary-color);
-      @include box-shadow(0 0 0 0.3rem hslaGen($primary-color, 0.1));
+      border-color: themeColor('primary');
+      @include box-shadow(0 0 0 0.3rem themeColor('primary', 0.1));
     }
 
     &:hover:not(:disabled) {
-      border-color: hslaGen($primary-color, 0.5);
+      border-color: themeColor('primary', 0.5);
     }
 
     &:disabled {
       opacity: 0.6;
       cursor: not-allowed;
-      background-color: hslaGen($off-white-color);
+      background-color: themeColor('off-white');
     }
 
     .select-value {
@@ -48,7 +48,7 @@
     .select-arrow {
       margin-left: 0.8rem;
       @include transition(transform, 0.2s, ease-in-out);
-      color: hslaGen($grey-color);
+      color: themeColor('grey');
       display: flex;
       align-items: center;
 
@@ -59,27 +59,27 @@
   }
 
   &.no-value .select-trigger .select-value {
-    color: hslaGen($grey-color, 0.6);
+    color: themeColor('grey', 0.6);
   }
 
   &.has-value .select-trigger .select-value {
-    color: hslaGen($dark-grey-color);
+    color: themeColor('dark-grey');
     font-style: normal;
   }
 
   &.open .select-trigger {
-    border-color: hslaGen($primary-color);
-    @include box-shadow(0 0 0 0.3rem hslaGen($primary-color, 0.1));
+    border-color: themeColor('primary');
+    @include box-shadow(0 0 0 0.3rem themeColor('primary', 0.1));
 
     .select-arrow {
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
       transform: rotate(180deg);
     }
   }
 
   &.invalid .select-trigger {
-    border-color: hslaGen($danger-color);
-    @include box-shadow(0 0 0 0.3rem hslaGen($danger-color, 0.1));
+    border-color: themeColor('danger');
+    @include box-shadow(0 0 0 0.3rem themeColor('danger', 0.1));
   }
 
   .select-options {
@@ -88,10 +88,10 @@
     left: 0;
     right: 0;
     z-index: 1000;
-    background: hslaGen($white-color);
-    border: 0.1rem solid hslaGen($grey-color, 0.2);
+    background: themeColor('white');
+    border: 0.1rem solid themeColor('grey', 0.2);
     border-radius: 0.6rem;
-    @include box-shadow(0 0.4rem 1.2rem hslaGen($dark-grey-color, 0.15));
+    @include box-shadow(0 0.4rem 1.2rem themeColor('dark-grey', 0.15));
     max-height: 24rem;
     overflow-y: auto;
     list-style: none;
@@ -103,16 +103,16 @@
     }
 
     &::-webkit-scrollbar-track {
-      background: hslaGen($off-white-color);
+      background: themeColor('off-white');
       border-radius: 0.6rem;
     }
 
     &::-webkit-scrollbar-thumb {
-      background: hslaGen($grey-color, 0.5);
+      background: themeColor('grey', 0.5);
       border-radius: 0.6rem;
 
       &:hover {
-        background: hslaGen($grey-color, 0.7);
+        background: themeColor('grey', 0.7);
       }
     }
 
@@ -122,7 +122,7 @@
       @include transition(all, 0.15s, ease-in-out);
       font-size: 1.4rem;
       font-weight: $fw-normal;
-      color: hslaGen($dark-grey-color);
+      color: themeColor('dark-grey');
       border: none;
       background: none;
       display: flex;
@@ -130,18 +130,18 @@
       justify-content: space-between;
 
       &:hover:not(.disabled) {
-        background-color: hslaGen($primary-color, 0.08);
-        color: hslaGen($primary-color);
+        background-color: themeColor('primary', 0.08);
+        color: themeColor('primary');
       }
 
       &.focused:not(.disabled) {
-        background-color: hslaGen($primary-color, 0.08);
-        color: hslaGen($primary-color);
+        background-color: themeColor('primary', 0.08);
+        color: themeColor('primary');
       }
 
       &.selected {
-        background-color: hslaGen($primary-color, 0.12);
-        color: hslaGen($primary-color);
+        background-color: themeColor('primary', 0.12);
+        color: themeColor('primary');
         font-weight: 500;
 
         &::after {
@@ -155,7 +155,7 @@
       &.disabled {
         opacity: 0.5;
         cursor: not-allowed;
-        color: hslaGen($grey-color, 0.5);
+        color: themeColor('grey', 0.5);
       }
     }
   }
@@ -187,70 +187,70 @@
   &.panel-alt-2 {
     .custom-select-wrapper {
       .select-trigger {
-        background-color: hslaGen($white-color);
-        border-color: hslaGen($grey-color, 0.3);
-        color: hslaGen($dark-grey-color);
+        background-color: themeColor('white');
+        border-color: themeColor('grey', 0.3);
+        color: themeColor('dark-grey');
         padding: 0.7rem 0.9rem;
         padding-right: 2.8rem;
         border-radius: 0.6rem;
 
         &:hover:not(:disabled) {
-          border-color: hslaGen($primary-color, 0.4);
+          border-color: themeColor('primary', 0.4);
         }
 
         &:focus {
-          border-color: hslaGen($primary-color);
-          @include box-shadow(0 0 0 0.3rem hslaGen($primary-color, 0.1));
+          border-color: themeColor('primary');
+          @include box-shadow(0 0 0 0.3rem themeColor('primary', 0.1));
         }
 
         .select-value {
-          color: hslaGen($dark-grey-color);
+          color: themeColor('dark-grey');
         }
 
         .select-arrow {
-          color: hslaGen($grey-color);
+          color: themeColor('grey');
         }
       }
 
       &.no-value .select-trigger .select-value {
-        color: hslaGen($grey-color, 0.6);
+        color: themeColor('grey', 0.6);
         font-style: normal;
       }
 
       &.has-value .select-trigger .select-value {
-        color: hslaGen($dark-grey-color);
+        color: themeColor('dark-grey');
         font-style: normal;
       }
 
       &.open .select-trigger {
-        border-color: hslaGen($primary-color);
+        border-color: themeColor('primary');
 
         .select-arrow {
-          color: hslaGen($primary-color);
+          color: themeColor('primary');
         }
       }
 
       .select-options {
-        background: hslaGen($white-color);
-        border: 0.1rem solid hslaGen($grey-color, 0.2);
-        @include box-shadow(0 0.4rem 1.2rem hslaGen($dark-grey-color, 0.12));
+        background: themeColor('white');
+        border: 0.1rem solid themeColor('grey', 0.2);
+        @include box-shadow(0 0.4rem 1.2rem themeColor('dark-grey', 0.12));
 
         .select-option {
-          color: hslaGen($dark-grey-color);
+          color: themeColor('dark-grey');
 
           &:hover:not(.disabled) {
-            background-color: hslaGen($off-white-color);
-            color: hslaGen($primary-color);
+            background-color: themeColor('off-white');
+            color: themeColor('primary');
           }
 
           &.focused:not(.disabled) {
-            background-color: hslaGen($off-white-color);
-            color: hslaGen($primary-color);
+            background-color: themeColor('off-white');
+            color: themeColor('primary');
           }
 
           &.selected {
-            background-color: hslaGen($primary-color, 0.1);
-            color: hslaGen($primary-color);
+            background-color: themeColor('primary', 0.1);
+            color: themeColor('primary');
           }
         }
       }
@@ -262,7 +262,7 @@
   .custom-select-wrapper {
     .select-trigger {
       background-color: $form-input-bg;
-      border-color: hslaGen($grey-color, 0.3);
+      border-color: themeColor('grey', 0.3);
       padding: 1rem 1.2rem;
       padding-right: 3.5rem;
       height: 4rem;
@@ -296,7 +296,7 @@ form[inert] .custom-select-wrapper {
   .select-trigger {
     opacity: 0.6;
     cursor: not-allowed;
-    background-color: hslaGen($off-white-color);
+    background-color: themeColor('off-white');
   }
 
   .select-arrow i:not(.bx-lock-alt) {
@@ -307,6 +307,6 @@ form[inert] .custom-select-wrapper {
     content: "\ea12"; // Boxicons lock icon unicode
     font-family: "boxicons" !important;
     font-size: 2rem;
-    color: hslaGen($grey-color, 0.6);
+    color: themeColor('grey', 0.6);
   }
 }

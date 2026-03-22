@@ -5,13 +5,9 @@ import Link from "next/link";
 import { Table } from "@components/Table";
 import { PageHeader } from "@components/PageElements";
 import { useCurrentUser } from "@hooks/useCurrentUser";
-import { AnalyticCard, InsightCard } from "@components/Cards";
+import { AnalyticCard, CardGrid, Card } from "@components/Cards";
 import { HorizontalBarChart, DonutChart } from "@components/Charts";
-import {
-  PanelContent,
-  PanelHeader,
-  Panel,
-} from "@components/Panel";
+import { PanelContent, PanelHeader, Panel } from "@components/Panel";
 import {
   serviceRequestColumns,
   leaseStatusColumns,
@@ -24,22 +20,23 @@ import {
   occupancyData,
   priorityData,
   payments,
-} from "@test-data/index";
+} from "@src/test-data/data";
 
 export default function Dashboard() {
   const { user } = useCurrentUser();
 
   const today = new Date();
-  const greeting = today.getHours() < 12
-    ? "Good morning"
-    : today.getHours() < 18
-    ? "Good afternoon"
-    : "Good evening";
+  const greeting =
+    today.getHours() < 12
+      ? "Good morning"
+      : today.getHours() < 18
+        ? "Good afternoon"
+        : "Good evening";
 
   return (
     <div className="page admin-dashboard">
       <PageHeader
-        title={`${greeting}, ${user?.displayName?.split(' ')[0] || 'there'}!`}
+        title={`${greeting}, ${user?.displayName?.split(" ")[0] || "there"}!`}
         subtitle={new Intl.DateTimeFormat("en-US", {
           weekday: "long",
           year: "numeric",
@@ -54,18 +51,18 @@ export default function Dashboard() {
         }
       />
 
-      <div className="dashboard-insights">
+      <CardGrid className="dashboard-insights">
         {insightCardsData.map((card) => (
-          <InsightCard
+          <Card
             key={card.id}
-            title={card.title}
+            label={card.label}
             value={card.value}
             icon={card.icon}
             trend={card.trend}
             description={card.description}
           />
         ))}
-      </div>
+      </CardGrid>
 
       <div className="dashboard-grid">
         <div className="dashboard-section dashboard-section--dual">

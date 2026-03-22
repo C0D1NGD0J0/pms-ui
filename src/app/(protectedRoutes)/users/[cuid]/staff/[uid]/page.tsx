@@ -15,12 +15,12 @@ import {
   PerformanceTab,
   PropertiesTab,
   DocumentsTab,
-  OverviewTab,
   ContactTab,
   TasksTab,
 } from "@components/UserDetail";
 
-import { useGetEmployeeInfo } from "../hooks/employeeHooks";
+import { OverviewTab } from "../components/tabs";
+import { useGetManagedProperties, useGetEmployeeInfo } from "../hooks/employeeHooks";
 
 interface EmployeeDetailPageProps {
   params: Promise<{
@@ -35,6 +35,7 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
   const { cuid, uid } = React.use(params);
   const [activeTab, setActiveTab] = useState("overview");
   const { employee, isLoading, error } = useGetEmployeeInfo(cuid, uid);
+  const { properties: managedProperties } = useGetManagedProperties(cuid, uid);
 
   const isResourceOwner = permission.isOwner("uid", employee?.profile.uid);
   const handleBack = () => {
@@ -97,40 +98,12 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
     );
   }
 
-  const formatDate = (dateString: string) => {
-    try {
-      return new Date(dateString).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-    } catch {
-      return dateString;
-    }
-  };
-
   const tabItems: TabItem[] = [
     {
       id: "overview",
       label: "Overview",
       icon: <i className="bx bx-user"></i>,
-      content: (
-        <OverviewTab
-          userType="employee"
-          personalInfo={{
-            fullName: employee.profile.fullName,
-            employeeId: employee.employeeInfo.employeeId,
-            hireDate: formatDate(employee.employeeInfo.hireDate),
-            employmentType: employee.employeeInfo.employmentType,
-            directManager: employee.employeeInfo.directManager,
-            tenure: employee.employeeInfo.tenure,
-            department: employee.employeeInfo.department,
-            position: employee.employeeInfo.position,
-          }}
-          skills={employee.employeeInfo.skills || []}
-          about={employee.profile.about || ""}
-        />
-      ),
+      content: <OverviewTab employee={employee} />,
     },
     {
       id: "contact",
@@ -198,7 +171,7 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
       content: (
         <PropertiesTab
           userType="employee"
-          properties={employee.properties || []}
+          properties={managedProperties}
         />
       ),
     },

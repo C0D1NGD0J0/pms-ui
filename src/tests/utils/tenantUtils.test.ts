@@ -97,20 +97,21 @@ describe("tenantUtils", () => {
   });
 
   describe("formatRent", () => {
-    it("should format rent amount as USD currency", () => {
-      expect(formatRent(1500)).toBe("$1,500.00");
-      expect(formatRent(2000)).toBe("$2,000.00");
-      expect(formatRent(750)).toBe("$750.00");
+    it("should convert cents to dollars and format as USD currency", () => {
+      expect(formatRent(150000)).toBe("$1,500.00"); // 150000 cents = $1500
+      expect(formatRent(200000)).toBe("$2,000.00"); // 200000 cents = $2000
+      expect(formatRent(75000)).toBe("$750.00");    // 75000 cents = $750
     });
 
-    it("should handle large amounts with proper formatting", () => {
-      expect(formatRent(10000)).toBe("$10,000.00");
-      expect(formatRent(125000)).toBe("$125,000.00");
+    it("should handle large amounts in cents with proper formatting", () => {
+      expect(formatRent(1000000)).toBe("$10,000.00");    // 1M cents = $10k
+      expect(formatRent(12500000)).toBe("$125,000.00");  // 12.5M cents = $125k
     });
 
-    it("should handle decimal amounts", () => {
-      expect(formatRent(1500.5)).toBe("$1,500.50");
-      expect(formatRent(999.99)).toBe("$999.99");
+    it("should handle cent amounts correctly", () => {
+      expect(formatRent(50)).toBe("$0.50");    // 50 cents = $0.50
+      expect(formatRent(99)).toBe("$0.99");    // 99 cents = $0.99
+      expect(formatRent(100)).toBe("$1.00");   // 100 cents = $1.00
     });
 
     it("should return 'N/A' for undefined amount", () => {
@@ -121,13 +122,13 @@ describe("tenantUtils", () => {
       expect(formatRent(0)).toBe("N/A");
     });
 
-    it("should handle negative amounts", () => {
-      expect(formatRent(-500)).toBe("-$500.00");
+    it("should handle negative amounts in cents", () => {
+      expect(formatRent(-50000)).toBe("-$500.00"); // -50000 cents = -$500
     });
 
-    it("should handle very small amounts", () => {
-      expect(formatRent(1)).toBe("$1.00");
-      expect(formatRent(0.5)).toBe("$0.50");
+    it("should handle very small amounts in cents", () => {
+      expect(formatRent(1)).toBe("$0.01");    // 1 cent = $0.01
+      expect(formatRent(5)).toBe("$0.05");    // 5 cents = $0.05
     });
   });
 
@@ -333,8 +334,8 @@ describe("tenantUtils", () => {
       expect(calculateLeaseDuration("2025-02-28", "2025-03-01")).toBe(0);
     });
 
-    it("should handle large rent amounts", () => {
-      expect(formatRent(1000000)).toBe("$1,000,000.00");
+    it("should handle large rent amounts in cents", () => {
+      expect(formatRent(100000000)).toBe("$1,000,000.00"); // 100M cents = $1M
     });
 
     it("should handle date formatting for various timezones", () => {

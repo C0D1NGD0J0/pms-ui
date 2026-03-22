@@ -25,7 +25,83 @@ export const useMenuItems = () => {
   const { user: currentUser } = useCurrentUser();
   const permissions = useUnifiedPermissions();
 
+  const uid = currentUser?.uid;
+  const isPortalUser = permissions.isTenant || permissions.isVendor;
+
   const menuSections: MenuSection[] = [
+    // ── Tenant portal navigation ─────────────────────────────────────────────
+    {
+      type: "main",
+      items: [
+        {
+          path: `/tenants/${uid}/dashboard`,
+          icon: "bx bxs-dashboard",
+          label: "My Dashboard",
+          visible: () => permissions.isTenant && !!uid,
+        },
+        {
+          path: `/tenants/${uid}/lease`,
+          icon: "bx bx-file-blank",
+          label: "My Lease",
+          visible: () => permissions.isTenant && !!uid,
+        },
+        {
+          path: `/tenants/${uid}/payments`,
+          icon: "bx bx-wallet",
+          label: "My Payments",
+          visible: () => permissions.isTenant && !!uid,
+        },
+        {
+          path: `/tenants/${uid}/service-requests`,
+          icon: "bx bx-wrench",
+          label: "Service Requests",
+          visible: () => permissions.isTenant && !!uid,
+        },
+        {
+          path: `/tenants/${uid}/profile`,
+          icon: "bx bx-user",
+          label: "My Profile",
+          visible: () => permissions.isTenant && !!uid,
+        },
+      ],
+    },
+    // ── Vendor portal navigation ─────────────────────────────────────────────
+    {
+      type: "main",
+      items: [
+        {
+          path: `/vendors/${uid}/dashboard`,
+          icon: "bx bxs-dashboard",
+          label: "My Dashboard",
+          visible: () => permissions.isVendor && !!uid,
+        },
+        {
+          path: `/vendors/${uid}/jobs`,
+          icon: "bx bx-briefcase",
+          label: "My Jobs",
+          visible: () => permissions.isVendor && !!uid,
+        },
+        {
+          path: `/vendors/${uid}/payments`,
+          icon: "bx bx-dollar-circle",
+          label: "My Earnings",
+          visible: () => permissions.isVendor && !!uid,
+        },
+        {
+          path: `/vendors/${uid}/service-requests`,
+          icon: "bx bx-wrench",
+          label: "Service Requests",
+          visible: () => permissions.isVendor && !!uid,
+        },
+        {
+          path: `/vendors/${uid}/profile`,
+          icon: "bx bx-user",
+          label: "My Profile",
+          visible: () => permissions.isVendor && !!uid,
+        },
+      ],
+    },
+    // ── Staff / admin navigation ──────────────────────────────────────────────
     {
       type: "main",
       items: [
@@ -33,7 +109,7 @@ export const useMenuItems = () => {
           path: "/dashboard",
           icon: "bx bxs-dashboard",
           label: "Dashboard",
-          visible: () => permissions.canAccess("dashboard"),
+          visible: () => !isPortalUser && permissions.canAccess("dashboard"),
         },
         {
           path: `/properties/${currentUser?.client.cuid}`,
@@ -51,7 +127,8 @@ export const useMenuItems = () => {
           path: `/service_requests/${currentUser?.client.cuid}`,
           icon: "bx bxs-briefcase-alt",
           label: "Service Requests",
-          visible: () => permissions.canAccess("service_requests"),
+          visible: () =>
+            !isPortalUser && permissions.canAccess("service_requests"),
         },
       ],
     },
@@ -99,16 +176,18 @@ export const useMenuItems = () => {
             !!currentUser?.client.cuid,
         },
         {
-          path: `/wallet/${currentUser?.client.cuid}`,
-          icon: "bx bx-wallet",
-          label: "Wallet",
-          visible: () => permissions.canAccess("wallet"),
+          path: `/payments/${currentUser?.client.cuid}`,
+          icon: "bx bx-dollar-circle",
+          label: "Payments",
+          visible: () =>
+            !isPortalUser && permissions.canAccess("wallet"),
         },
         {
           path: "/viewings",
           icon: "bx bx-street-view",
           label: "Viewings",
-          visible: () => permissions.canAccess("viewings"),
+          visible: () =>
+            !isPortalUser && permissions.canAccess("viewings"),
         },
       ],
     },

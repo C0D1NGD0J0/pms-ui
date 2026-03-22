@@ -31,6 +31,7 @@ class VendorService {
       if (params?.status) queryParams.append("status", params.status);
       if (params?.businessType)
         queryParams.append("businessType", params.businessType);
+      if (params?.search) queryParams.append("search", params.search);
       if (params?.page) queryParams.append("page", params.page.toString());
       if (params?.limit) queryParams.append("limit", params.limit.toString());
       if (params?.sortBy) queryParams.append("sortBy", params.sortBy);

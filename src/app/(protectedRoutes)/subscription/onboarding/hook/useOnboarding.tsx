@@ -16,6 +16,7 @@ export function useOnboarding() {
     autoRedirect: true,
   });
 
+  const [isAnnual, setIsAnnual] = useState(false);
   const [countdown, setCountdown] = useState("48:00:00");
   const [selectedPlan, setSelectedPlan] = useState<ISubscriptionPlan | null>(
     null
@@ -51,16 +52,13 @@ export function useOnboarding() {
     }
   }, [plansData, user]);
 
-  useEffect(() => {
-    const gracePeriodEndsAt = user?.subscription?.paymentFlow?.gracePeriodEndsAt;
+  const gracePeriodEndsAt = user?.subscription?.paymentFlow?.gracePeriodEndsAt;
+  const hasGracePeriod = !!gracePeriodEndsAt;
 
-    let endTime: Date;
-    if (gracePeriodEndsAt) {
-      endTime = new Date(gracePeriodEndsAt);
-    } else {
-      endTime = new Date();
-      endTime.setHours(endTime.getHours() + 48);
-    }
+  useEffect(() => {
+    if (!gracePeriodEndsAt) return;
+
+    const endTime = new Date(gracePeriodEndsAt);
 
     const interval = setInterval(() => {
       const now = new Date();
@@ -76,15 +74,12 @@ export function useOnboarding() {
     updateCountdownDisplay(initialDiff);
 
     return () => clearInterval(interval);
-  }, [user?.subscription?.paymentFlow?.gracePeriodEndsAt]);
+  }, [gracePeriodEndsAt]);
 
   const handleCheckout = () => {
     if (!client?.cuid || !selectedPlan) return;
 
-    const billingInterval =
-      user?.subscription?.plan?.billingInterval || "monthly";
-    const isAnnual = billingInterval === "annual";
-
+    const billingInterval = isAnnual ? "annual" : "monthly";
     const priceId = isAnnual
       ? selectedPlan.pricing.annual.priceId
       : selectedPlan.pricing.monthly.priceId;
@@ -97,6 +92,7 @@ export function useOnboarding() {
       priceId: priceId ?? undefined,
       lookupKey: lookupKey ?? undefined,
       billingInterval,
+      planName: selectedPlan.planName,
     });
   };
 
@@ -114,6 +110,9 @@ export function useOnboarding() {
     isLoadingPlans,
     isPlansError,
     countdown,
+    hasGracePeriod,
+    isAnnual,
+    onBillingToggle: () => setIsAnnual((prev) => !prev),
     handleCheckout,
     isCheckingOut,
     handlePlanChange,

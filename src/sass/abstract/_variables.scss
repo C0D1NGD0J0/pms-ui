@@ -2,6 +2,7 @@
 $dark-grey-color: 0, 0%, 20%; // #333333
 $light-grey-color: 0, 0%, 80%; // #cccccc
 $light-gold-color: 48, 100%, 96%; // #fffbea
+$label-color: 0, 61%, 16%; // #421010
 
 // Main colors
 $background-color: 0, 0%, 96%; //#f5f5f5;  - Light Gray
@@ -34,19 +35,32 @@ $base-padding: 0.4rem !default;
 // BORDERS
 $base-border-color: $black-color !default;
 $base-border-thickness: 0.2rem !default;
-$base-border-radius: 0.5rem !default;
-$border-radius-sm: 0.2rem !default;
-$border-radius-md: 0.4rem !default;
-$border-radius-lg: 0.8rem !default;
-$border-radius-xl: 1.2rem !default;
+
+// RADIUS SCALE — source of truth for border-radius tokens.
+// _custom-properties.scss loops over this map to emit --radius-* CSS custom properties.
+// Bridge variables below reference those custom properties so all component SCSS
+// using $base-border-radius etc. is automatically runtime-overridable by tenants.
+$radius: (
+  "sm":   0.2rem,
+  "md":   0.4rem,
+  "base": 0.5rem,
+  "lg":   0.8rem,
+  "xl":   1.2rem,
+);
+
+$base-border-radius: var(--radius-base) !default;
+$border-radius-sm:   var(--radius-sm) !default;
+$border-radius-md:   var(--radius-md) !default;
+$border-radius-lg:   var(--radius-lg) !default;
+$border-radius-xl:   var(--radius-xl) !default;
 // BOX-SHADOW
 $transition: all 0.5s ease-in-out;
-$box-shadow-alt: 0px 5px 4px -5px rgba(0, 0, 0, 0.3);
+$box-shadow-alt: 0px 5px 4px -5px hslaGen($black-color, 0.3);
 $box-shadow: 0 0.2rem 0.3rem hslaGen($base-border-color, 1);
 $box-shadow-alt-2: 0 0.2rem 0.3rem hslaGen($off-white-color, 0.2);
 
 $box-shadow-reverse: 0 -0.2rem 0.3rem hslaGen($base-border-color, 0.3); // Bottom-to-top
-$box-shadow-alt-reverse: 0px -5px 4px -5px rgba(0, 0, 0, 0.3); // Bottom-to-top
+$box-shadow-alt-reverse: 0px -5px 4px -5px hslaGen($black-color, 0.3); // Bottom-to-top
 
 $colors: (
   "primary": $primary-color,
@@ -57,11 +71,14 @@ $colors: (
   "warning": $warning-color,
   "grey": $grey-color,
   "black": $black-color,
+  "labels": $label-color,
   "dark-grey": $dark-grey-color,
   "light-grey": $light-grey-color,
   "off-white": $off-white-color,
   "alice-blue": $alice-blue-color,
   "white": $white-color,
+  "background": $background-color,
+  "light-gold": $light-gold-color,
 );
 
 // RESPONSIVE BREAKPOINTS
@@ -141,26 +158,46 @@ $base-grid-h-gutter: 0.8rem;
 /*===========
 TYPOGRAPHY
 ===========*/
-$fs-xsm: 1rem;
-$fs-sm: 1.2rem;
-$fs-md: 1.6rem;
-$fs-lg: 1.8rem;
-$fs-xlg: 2.4rem;
-$fs-base: 1.4rem;
+// TYPOGRAPHY SCALE — source of truth for font tokens.
+// _custom-properties.scss loops over this map to emit CSS custom properties
+// (--font-primary, --fs-base, --fw-bold, etc.).
+$typography: (
+  "font-primary":   "\"Roboto\", sans-serif",
+  "font-secondary": "\"Lato\", sans-serif",
+  "fs-base":        1.4rem,
+  "fs-sm":          1.2rem,
+  "fs-md":          1.6rem,
+  "fs-lg":          1.8rem,
+  "fs-xlg":         2.4rem,
+  "fw-normal":      400,
+  "fw-bold":        600,
+  "fw-light":       200,
+  "line-height":    1.7,
+  "letter-spacing": 0.1rem,
+);
 
-$fw-thin: 100;
-$fw-light: 200;
-$fw-normal: 400;
-$fw-bold: 600;
-$fw-extra-bold: 800;
+// Bridge variables — reference CSS custom properties so components are
+// automatically runtime-overridable without a file sweep.
+$fs-xsm: 1rem; // intentionally excluded from brand config (too granular)
+$fs-sm:  var(--fs-sm);
+$fs-md:  var(--fs-md);
+$fs-lg:  var(--fs-lg);
+$fs-xlg: var(--fs-xlg);
+$fs-base: var(--fs-base);
 
-$base-font-weight: 400 !default;
-$base-line-height: 1.7 !default;
-$base-font-size: 1.4rem !default;
-$base-letter-spacing: 0.1rem !default;
+$fw-thin:       100; // unused in codebase — raw value retained
+$fw-light:      var(--fw-light);
+$fw-normal:     var(--fw-normal);
+$fw-bold:       var(--fw-bold);
+$fw-extra-bold: 800; // unused in codebase — raw value retained
 
-$font-primary: "Roboto", sans-serif;
-$font-secondary: "Lato", sans-serif;
+$base-font-weight:    var(--fw-normal) !default;
+$base-line-height:    var(--line-height) !default;
+$base-font-size:      var(--fs-base) !default;
+$base-letter-spacing: var(--letter-spacing) !default;
+
+$font-primary:   var(--font-primary);
+$font-secondary: var(--font-secondary);
 
 $form-input-bg: #fff;
 $theme-colors-light: (
@@ -222,7 +259,7 @@ $theme-colors-light: (
   // "h2": $primary-color,
   // "h3": $primary-color,
   // "h4": $primary-color,
-  // "h5": $primary-color
+   // "h5": $primary-color
 );
 
 $theme-colors-dark: (
@@ -289,7 +326,7 @@ $theme-colors-dark: (
   // "h2": $primary-color,
   // "h3": $primary-color,
   // "h4": $primary-color,
-  // "h5": $primary-color
+   // "h5": $primary-color
 );
 
 $theme-transition-duration: 0.3s;

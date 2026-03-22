@@ -4,12 +4,12 @@
   padding: 16px;
   border-radius: 6px;
   margin-bottom: 20px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid themeColor('light-grey', 0.6);
   transition: box-shadow 0.3s ease;
-  background-color: hslaGen($white-color);
+  background-color: themeColor('white');
 
   &:hover {
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 8px themeColor('black', 0.1);
   }
 
   .unit-header {
@@ -18,13 +18,13 @@
     align-items: center;
     margin-bottom: 16px;
     padding-bottom: 10px;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid themeColor('light-grey', 0.6);
 
     h4 {
       margin: 0;
       font-size: 16px;
       font-weight: 600;
-      color: hslaGen($primary-color);
+      color: themeColor('primary');
     }
   }
 }
@@ -52,12 +52,12 @@
 
 .help-text {
   font-size: 12px;
-  color: #7d8da1;
+  color: themeColor('grey');
   margin-top: 8px;
 }
 
 .file-upload-area {
-  border: 2px dashed #e0e0e0;
+  border: 2px dashed themeColor('light-grey', 0.6);
   padding: 24px;
   text-align: center;
   border-radius: 6px;
@@ -65,22 +65,136 @@
   transition: all 0.3s ease;
 
   &:hover {
-    border-color: hslaGen($primary-color, 0.6);
+    border-color: themeColor('primary', 0.6);
   }
 
   i {
     font-size: 32px;
-    color: hslaGen($primary-color, 0.7);
+    color: themeColor('primary', 0.7);
     margin-bottom: 8px;
     display: block;
   }
 
   p {
     margin: 8px 0;
-    color: hslaGen($grey-color, 0.8);
+    color: themeColor('grey', 0.8);
   }
 
   .file-input {
     display: none;
+  }
+}
+
+// ─── Unit Detail Modal ────────────────────────────────────────────────────────
+.unit-detail-modal {
+  &__body {
+    padding: $space-lg;
+  }
+
+  &__section {
+    margin-bottom: $space-lg;
+  }
+
+  &__section-title {
+    margin-bottom: $space-md;
+    font-size: 1rem;
+    font-weight: $fw-bold;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: 0.75rem;
+  }
+
+  &__amenities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: 0.5rem;
+  }
+
+  &__amenity-item {
+    @include flex(row, flex-start, center, 0.5rem);
+  }
+
+  &__amenity-icon {
+    color: themeColor('success');
+  }
+
+  &__amenity-label {
+    font-size: 0.9rem;
+  }
+
+  &__rent-value {
+    font-weight: $fw-bold;
+    color: themeColor('success');
+  }
+
+  &__lease-card {
+    margin-top: $space-lg;
+    padding: $space-md;
+    background: themeColor('off-white');
+    @include border-radius($border-radius-md);
+
+    .unit-detail-modal__section {
+      margin-bottom: $space-md;
+    }
+  }
+
+  &__warning-card {
+    margin-top: $space-lg;
+    padding: $space-md;
+    background: themeColor('warning', 0.1);
+    @include border-radius($border-radius-md);
+    color: themeColor('warning');
+  }
+}
+
+// ─── Units Tab Modals ─────────────────────────────────────────────────────────
+.units-modal {
+  &__body {
+    padding: $space-xl;
+  }
+
+  &__title {
+    margin-bottom: $space-lg;
+  }
+
+  &__title--danger {
+    color: themeColor('danger');
+  }
+
+  &__text {
+    margin-bottom: $space-xl;
+  }
+
+  &__unit-details {
+    margin-bottom: $space-xl;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+  }
+
+  &__warning-text {
+    margin-bottom: $space-xl;
+    color: themeColor('danger');
+    font-size: $fs-sm;
+  }
+
+  &__actions {
+    @include flex(row, flex-end, center, $space-sm);
+  }
+}
+
+// ─── Units Tab ────────────────────────────────────────────────────────────────
+.units-tab {
+  &__empty {
+    text-align: center;
+    padding: $space-xl * 2;
+  }
+
+  &__debug {
+    font-size: $fs-xsm;
+    color: themeColor('grey');
+    margin-bottom: $space-sm;
   }
 }

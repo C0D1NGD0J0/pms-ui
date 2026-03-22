@@ -24,15 +24,14 @@ describe("PropertyService", () => {
         city: "New York",
       };
 
-      const mockData = {
-        data: {
-          success: true,
-          message: "Property created",
-          data: { pid: "prop-123", ...propertyData },
-        },
+      // Service returns `result` directly (no .data unwrap).
+      const mockResponse = {
+        success: true,
+        message: "Property created",
+        data: { pid: "prop-123", ...propertyData },
       };
 
-      mockedAxios.post.mockResolvedValue(mockData);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const response = await propertyService.createProperty(
         "client-123",
@@ -46,7 +45,6 @@ describe("PropertyService", () => {
           headers: expect.any(Object),
         })
       );
-      // Status check removed - axios wrapper returns data only
       expect(response.success).toBe(true);
     });
 
@@ -61,7 +59,8 @@ describe("PropertyService", () => {
 
   describe("getClientProperties", () => {
     it("should fetch properties with pagination", async () => {
-      const mockData = {
+      // Service returns `result.data`, so mock resolves to an object with `.data`.
+      const mockResolvedValue = {
         data: {
           success: true,
           data: [
@@ -72,7 +71,7 @@ describe("PropertyService", () => {
         },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       const response = await propertyService.getClientProperties("client-123", {
         page: 1,
@@ -83,18 +82,18 @@ describe("PropertyService", () => {
         expect.stringContaining(
           "/api/v1/properties/client-123/client_properties"
         ),
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
       expect(response.data).toHaveLength(2);
     });
 
     it("should include filter params in query string", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       await propertyService.getClientProperties("client-123", {
         pagination: { page: 1, limit: 10 },
@@ -106,14 +105,15 @@ describe("PropertyService", () => {
         expect.stringContaining(
           "/api/v1/properties/client-123/client_properties"
         ),
-        expect.any(Object)
+        {}
       );
     });
   });
 
   describe("getClientProperty", () => {
     it("should fetch a single property", async () => {
-      const mockData = {
+      // Service returns `result.data`, which is `{ success, data: { pid, ... } }`.
+      const mockResolvedValue = {
         data: {
           success: true,
           data: {
@@ -124,7 +124,7 @@ describe("PropertyService", () => {
         },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       const response = await propertyService.getClientProperty(
         "client-123",
@@ -132,11 +132,11 @@ describe("PropertyService", () => {
       );
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/client_property/prop-123?q",
-        expect.any(Object)
+        "/api/v1/properties/client-123/client_property/prop-123",
+        {}
       );
       expect(response.success).toBe(true);
-      expect(response.pid).toBe("prop-123");
+      expect(response.data.pid).toBe("prop-123");
     });
   });
 
@@ -144,15 +144,14 @@ describe("PropertyService", () => {
     it("should update a property", async () => {
       const updateData = { street: "456 Oak Ave" };
 
-      const mockData = {
-        data: {
-          success: true,
-          message: "Property updated",
-          data: { pid: "prop-123", ...updateData },
-        },
+      // Service returns `result` directly.
+      const mockResponse = {
+        success: true,
+        message: "Property updated",
+        data: { pid: "prop-123", ...updateData },
       };
 
-      mockedAxios.patch.mockResolvedValue(mockData);
+      mockedAxios.patch.mockResolvedValue(mockResponse);
 
       const response = await propertyService.updateClientProperty(
         "client-123",
@@ -171,14 +170,13 @@ describe("PropertyService", () => {
 
   describe("deleteClientProperty", () => {
     it("should delete properties", async () => {
-      const mockData = {
-        data: {
-          success: true,
-          message: "Properties deleted",
-        },
+      // Service returns `result` directly.
+      const mockResponse = {
+        success: true,
+        message: "Properties deleted",
       };
 
-      mockedAxios.patch.mockResolvedValue(mockData);
+      mockedAxios.patch.mockResolvedValue(mockResponse);
 
       const response = await propertyService.deleteClientProperty(
         "client-123",
@@ -188,7 +186,7 @@ describe("PropertyService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/delete_properties",
         { pids: ["prop-123", "prop-456"] },
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
     });
@@ -200,11 +198,10 @@ describe("PropertyService", () => {
         type: "text/csv",
       });
 
-      const mockData = {
-        data: { success: true, message: "CSV is valid" },
-      };
+      // Service returns `result` directly.
+      const mockResponse = { success: true, message: "CSV is valid" };
 
-      mockedAxios.post.mockResolvedValue(mockData);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const response = await propertyService.validatePropertiesCSV(
         "client-123",
@@ -226,15 +223,14 @@ describe("PropertyService", () => {
         type: "text/csv",
       });
 
-      const mockData = {
-        data: {
-          success: true,
-          message: "Properties imported",
-          data: { imported: 5 },
-        },
+      // Service returns `result` directly.
+      const mockResponse = {
+        success: true,
+        message: "Properties imported",
+        data: { imported: 5 },
       };
 
-      mockedAxios.post.mockResolvedValue(mockData);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const response = await propertyService.addMultipleProperties(
         "client-123",
@@ -254,7 +250,8 @@ describe("PropertyService", () => {
 
   describe("getPendingApprovals", () => {
     it("should fetch pending approval properties with pagination", async () => {
-      const mockData = {
+      // Service returns `result.data`.
+      const mockResolvedValue = {
         data: {
           success: true,
           data: [
@@ -265,7 +262,7 @@ describe("PropertyService", () => {
         },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       const response = await propertyService.getPendingApprovals("client-123", {
         page: 1,
@@ -276,18 +273,18 @@ describe("PropertyService", () => {
         expect.stringContaining(
           "/api/v1/properties/client-123/properties/pending"
         ),
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
       expect(response.data).toHaveLength(2);
     });
 
     it("should include sort parameters in query string", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       await propertyService.getPendingApprovals("client-123", {
         pagination: {
@@ -310,14 +307,13 @@ describe("PropertyService", () => {
 
   describe("approveProperty", () => {
     it("should approve a property without notes", async () => {
-      const mockData = {
-        data: {
-          success: true,
-          message: "Property approved",
-        },
+      // Service returns `result` directly.
+      const mockResponse = {
+        success: true,
+        message: "Property approved",
       };
 
-      mockedAxios.post.mockResolvedValue(mockData);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const response = await propertyService.approveProperty(
         "client-123",
@@ -327,20 +323,18 @@ describe("PropertyService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/properties/prop-123/approve",
         { notes: undefined },
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
     });
 
     it("should approve a property with notes", async () => {
-      const mockData = {
-        data: {
-          success: true,
-          message: "Property approved",
-        },
+      const mockResponse = {
+        success: true,
+        message: "Property approved",
       };
 
-      mockedAxios.post.mockResolvedValue(mockData);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       await propertyService.approveProperty(
         "client-123",
@@ -351,21 +345,20 @@ describe("PropertyService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         expect.any(String),
         { notes: "Approved after review" },
-        expect.any(Object)
+        {}
       );
     });
   });
 
   describe("rejectProperty", () => {
     it("should reject a property with reason", async () => {
-      const mockData = {
-        data: {
-          success: true,
-          message: "Property rejected",
-        },
+      // Service returns `result` directly.
+      const mockResponse = {
+        success: true,
+        message: "Property rejected",
       };
 
-      mockedAxios.post.mockResolvedValue(mockData);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const response = await propertyService.rejectProperty(
         "client-123",
@@ -376,7 +369,7 @@ describe("PropertyService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/properties/prop-123/reject",
         { reason: "Missing required documents" },
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
     });
@@ -392,15 +385,14 @@ describe("PropertyService", () => {
 
   describe("bulkApproveProperties", () => {
     it("should approve multiple properties", async () => {
-      const mockData = {
-        data: {
-          success: true,
-          message: "Properties approved",
-          data: { approved: 3 },
-        },
+      // Service returns `result` directly.
+      const mockResponse = {
+        success: true,
+        message: "Properties approved",
+        data: { approved: 3 },
       };
 
-      mockedAxios.post.mockResolvedValue(mockData);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const response = await propertyService.bulkApproveProperties(
         "client-123",
@@ -410,7 +402,7 @@ describe("PropertyService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/properties/bulk-approve",
         { propertyIds: ["prop-1", "prop-2", "prop-3"] },
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
     });
@@ -418,15 +410,14 @@ describe("PropertyService", () => {
 
   describe("bulkRejectProperties", () => {
     it("should reject multiple properties with reason", async () => {
-      const mockData = {
-        data: {
-          success: true,
-          message: "Properties rejected",
-          data: { rejected: 2 },
-        },
+      // Service returns `result` directly.
+      const mockResponse = {
+        success: true,
+        message: "Properties rejected",
+        data: { rejected: 2 },
       };
 
-      mockedAxios.post.mockResolvedValue(mockData);
+      mockedAxios.post.mockResolvedValue(mockResponse);
 
       const response = await propertyService.bulkRejectProperties(
         "client-123",
@@ -437,7 +428,7 @@ describe("PropertyService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/properties/bulk-reject",
         { propertyIds: ["prop-1", "prop-2"], reason: "Incomplete information" },
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
     });
@@ -445,7 +436,8 @@ describe("PropertyService", () => {
 
   describe("getPropertyFormMetaData", () => {
     it("should fetch form metadata for specific form type", async () => {
-      const mockData = {
+      // Service returns `result.data`.
+      const mockResolvedValue = {
         data: {
           success: true,
           data: {
@@ -455,14 +447,14 @@ describe("PropertyService", () => {
         },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       const response =
         await propertyService.getPropertyFormMetaData("residential");
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/properties/property_form_metadata?formType=residential",
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
     });
@@ -470,7 +462,8 @@ describe("PropertyService", () => {
 
   describe("getAllStaticData", () => {
     it("should fetch all static property data", async () => {
-      const mockData = {
+      // Service returns `result.data`.
+      const mockResolvedValue = {
         data: {
           success: true,
           data: {
@@ -480,13 +473,13 @@ describe("PropertyService", () => {
         },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       const response = await propertyService.getAllStaticData();
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/properties/property_form_metadata",
-        expect.any(Object)
+        {}
       );
       expect(response.success).toBe(true);
     });
@@ -494,11 +487,11 @@ describe("PropertyService", () => {
 
   describe("buildQueryString", () => {
     it("should build query string with all filter parameters", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       await propertyService.getClientProperties("client-123", {
         pagination: { page: 1, limit: 10 },
@@ -522,16 +515,16 @@ describe("PropertyService", () => {
         expect.stringContaining(
           "/api/v1/properties/client-123/client_properties"
         ),
-        expect.any(Object)
+        {}
       );
     });
 
     it("should omit undefined and null filter values", async () => {
-      const mockData = {
+      const mockResolvedValue = {
         data: { success: true, data: [], pagination: {} },
       };
 
-      mockedAxios.get.mockResolvedValue(mockData);
+      mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       await propertyService.getClientProperties("client-123", {
         pagination: { page: 1, limit: 10 },
@@ -549,7 +542,7 @@ describe("PropertyService", () => {
         expect.stringContaining(
           "/api/v1/properties/client-123/client_properties"
         ),
-        expect.any(Object)
+        {}
       );
     });
   });

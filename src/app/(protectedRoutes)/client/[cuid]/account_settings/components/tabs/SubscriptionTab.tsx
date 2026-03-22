@@ -11,6 +11,7 @@ import { FormSection } from "@components/FormLayout/formSection";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useManageSeats } from "@subscription/hooks/useManageSeats";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { getCurrencyInfo, formatCurrency } from "@utils/currencyMapper";
 import { Checkbox, Button, Select, Modal } from "@components/FormElements";
 import { useCancelSubscription } from "@subscription/hooks/useCancelSubscription";
 import { useInitSubscriptionPayment } from "@subscription/hooks/useInitSubscriptionPayment";
@@ -233,7 +234,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
     );
   }
 
-  if (!isSuperAdmin || !subscription) {
+  if (!isSuperAdmin) {
     return (
       <div className="resource-form">
         <FormSection
@@ -250,6 +251,35 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             <p style={{ margin: 0 }}>
               Only account owners can manage subscription and billing details.
             </p>
+          </div>
+        </FormSection>
+      </div>
+    );
+  }
+
+  if (!subscription) {
+    return (
+      <div className="resource-form">
+        <FormSection
+          title="Subscription Overview"
+          description="Your current subscription plan"
+        >
+          <div style={{ padding: "2rem", textAlign: "center" }}>
+            <Icon
+              name="bx-credit-card"
+              size="3rem"
+              style={{ marginBottom: "1rem" }}
+            />
+            <h4 style={{ marginBottom: "0.5rem" }}>No Active Subscription</h4>
+            <p style={{ marginBottom: "1.5rem" }}>
+              Set up a subscription to access all premium features.
+            </p>
+            <Button
+              label="Subscribe Now"
+              className="btn-primary"
+              icon={<Icon name="bx-rocket" />}
+              onClick={() => (window.location.href = "/subscription/onboarding")}
+            />
           </div>
         </FormSection>
       </div>
@@ -292,8 +322,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
     teamMembersUsed: currentSeats,
     teamMembersLimit: currentPlan?.seatPricing.includedSeats || 0,
     nextPaymentAmount: subscription.amount
-      ? `$${(subscription.amount / 100).toFixed(2)}`
-      : "$0.00",
+      ? formatCurrency(subscription.amount, "USD")
+      : formatCurrency(0, "USD"),
     nextPaymentDate: subscription.nextBillingDate
       ? new Date(subscription.nextBillingDate).toLocaleDateString("en-US", {
           month: "short",
@@ -330,7 +360,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
 
   const renderAmount = (_: any, record: BillingHistory) => (
     <strong>
-      {record.currency} ${record.amountPaid.toFixed(2)}
+      {getCurrencyInfo(record.currency || "USD").symbol}{record.amountPaid.toFixed(2)}
     </strong>
   );
 
@@ -483,25 +513,27 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                   </span>
                 </div>
 
-                <div className="billing-cycle-option">
-                  <Checkbox
-                    id="annual-billing"
-                    name="annualBilling"
-                    checked={isAnnualBilling}
-                    onChange={(e) => setIsAnnualBilling(e.target.checked)}
-                    label={
-                      <span className="checkbox-text">
-                        <Icon name="bx-calendar-check" size="1rem" />
-                        Annual Billing (Save 20%)
-                      </span>
-                    }
-                  />
-                  {isAnnualBilling && (
-                    <p className="billing-savings-note">
-                      Billed annually at a discounted rate
-                    </p>
-                  )}
-                </div>
+                {selectedPlan !== currentPlanName && (
+                  <div className="billing-cycle-option">
+                    <Checkbox
+                      id="annual-billing"
+                      name="annualBilling"
+                      checked={isAnnualBilling}
+                      onChange={(e) => setIsAnnualBilling(e.target.checked)}
+                      label={
+                        <span className="checkbox-text">
+                          <Icon name="bx-calendar-check" size="1rem" />
+                          Annual Billing (Save 20%)
+                        </span>
+                      }
+                    />
+                    {isAnnualBilling && (
+                      <p className="billing-savings-note">
+                        Billed annually at a discounted rate
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {selectedPlan === currentPlanName && (
                   <div className="billing-info">
@@ -514,29 +546,27 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                   </div>
                 )}
 
-                <Button
-                  label={
-                    subscription?.status === "pending_payment"
-                      ? "Initialize Payment"
-                      : selectedPlan === currentPlanName
-                        ? "Update Billing"
+                {(selectedPlan !== currentPlanName || subscription?.status === "pending_payment") && (
+                  <Button
+                    label={
+                      subscription?.status === "pending_payment"
+                        ? "Initialize Payment"
                         : `Switch to ${currentPlanDetails.name}`
-                  }
-                  className="btn-primary btn-full"
-                  loading={isInitializingPayment}
-                  icon={
-                    <Icon
-                      name={
-                        subscription?.status === "pending_payment"
-                          ? "bx-wallet"
-                          : selectedPlan === currentPlanName
-                            ? "bx-credit-card"
+                    }
+                    className="btn-primary btn-full"
+                    loading={isInitializingPayment}
+                    icon={
+                      <Icon
+                        name={
+                          subscription?.status === "pending_payment"
+                            ? "bx-wallet"
                             : "bx-transfer-alt"
-                      }
-                    />
-                  }
-                  onClick={handlePaymentInit}
-                />
+                        }
+                      />
+                    }
+                    onClick={handlePaymentInit}
+                  />
+                )}
               </div>
             </ExpandableCard>
           </div>
@@ -622,8 +652,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                           <Icon name="bx-plus-circle" />
                           <span>
                             {seatDetails.additionalSeats} additional purchased
-                            ($
-                            {seatDetails.currentMonthlyCost.toFixed(2)}/mo)
+                            ({getCurrencyInfo("USD").symbol}{seatDetails.currentMonthlyCost.toFixed(2)}/mo)
                           </span>
                         </div>
                       )}
@@ -707,7 +736,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                           Price per seat
                         </span>
                         <span className="billing-info__value">
-                          ${seatDetails.pricePerSeat.toFixed(2)}/month
+                          {getCurrencyInfo("USD").symbol}{seatDetails.pricePerSeat.toFixed(2)}/month
                         </span>
                       </div>
 
@@ -1024,23 +1053,21 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             <h5 className="pricing-breakdown__title">Pricing Breakdown</h5>
             <div className="pricing-breakdown__row">
               <span>Current monthly total</span>
-              <span>${calculateNewCost().currentMonthly.toFixed(2)}</span>
+              <span>{getCurrencyInfo("USD").symbol}{calculateNewCost().currentMonthly.toFixed(2)}</span>
             </div>
             <div className="pricing-breakdown__row">
               <span>
                 {seatAction === "purchase" ? "+" : "-"} {seatsToAdd} seat
-                {seatsToAdd !== 1 ? "s" : ""} × $
-                {seatDetails?.pricePerSeat.toFixed(2)}
+                {seatsToAdd !== 1 ? "s" : ""} × {getCurrencyInfo("USD").symbol}{seatDetails?.pricePerSeat.toFixed(2)}
               </span>
               <span>
-                {seatAction === "purchase" ? "+" : "-"}$
-                {calculateNewCost().costChange.toFixed(2)}/mo
+                {seatAction === "purchase" ? "+" : "-"}{getCurrencyInfo("USD").symbol}{calculateNewCost().costChange.toFixed(2)}/mo
               </span>
             </div>
             <hr className="pricing-breakdown__divider" />
             <div className="pricing-breakdown__row pricing-breakdown__row--total">
               <span>New monthly total</span>
-              <span>${calculateNewCost().newMonthly.toFixed(2)}</span>
+              <span>{getCurrencyInfo("USD").symbol}{calculateNewCost().newMonthly.toFixed(2)}</span>
             </div>
           </div>
 

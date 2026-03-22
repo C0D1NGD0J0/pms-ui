@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Loading } from "@components/Loading";
 import { extractChanges } from "@utils/helpers";
 import { Button } from "@components/FormElements";
-import { FormSection } from "@components/FormLayout";
+import { useEntitlements } from "@src/hooks/contexts";
 import { Modal } from "@components/FormElements/Modal";
 import { PropertyFormValues } from "@interfaces/property.interface";
 import { UnitsFormValues, UnitFormValues } from "@interfaces/unit.interface";
@@ -21,6 +21,7 @@ interface Props {
 }
 
 export function UnitsTab({ property }: Props) {
+  const { canCreate, showUpgradeModal } = useEntitlements();
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [unitToDelete, setUnitToDelete] = useState<UnitFormValues | null>(null);
@@ -141,6 +142,16 @@ export function UnitsTab({ property }: Props) {
     setUnitToDelete(null);
   };
 
+  const handleAddUnit = () => {
+    if (!canCreate("unit")) {
+      showUpgradeModal(
+        "You've reached your unit limit. Upgrade your plan to add more units."
+      );
+      return;
+    }
+    handleAddAnotherUnit();
+  };
+
   if (!currentUnit && allUnits.length) {
     return (
       <UnitNavigation
@@ -150,7 +161,7 @@ export function UnitsTab({ property }: Props) {
         onLoadMore={handleLoadMore}
         validateUnit={validateUnit}
         canAddUnit={canAddMoreUnits}
-        addNewUnit={handleAddAnotherUnit}
+        addNewUnit={handleAddUnit}
         isLoadingMore={isFetchingNextPage}
         setCurrentUnit={handleProtectedUnitSelect}
         hasUnsavedChanges={checkUnitHasUnsavedChanges}
@@ -165,16 +176,16 @@ export function UnitsTab({ property }: Props) {
           <h3>Units Information</h3>
           <p>Add and configure units for this property</p>
         </div>
-        <div style={{ textAlign: "center", padding: "40px" }}>
+        <div className="units-tab__empty">
           <p>
             No units available. Click &ldquo;Add Unit&rdquo; to get started.
           </p>
           <Button
             type="button"
             label="Add First Unit"
-            disabled={!canAddUnit}
+            disabled={!canAddMoreUnits}
             className="btn btn-primary"
-            onClick={handleAddAnotherUnit}
+            onClick={handleAddUnit}
           />
         </div>
       </div>
@@ -191,7 +202,7 @@ export function UnitsTab({ property }: Props) {
 
   return (
     <div className="form-section">
-      <div style={{ fontSize: "12px", color: "#666", marginBottom: "10px" }}>
+      <div className="units-tab__debug">
         Mode: {isEditMode ? "Edit" : "Create"} | Unit: {currentUnit.unitNumber}{" "}
         | ID: {currentUnit?.puid ? currentUnit.puid : "No ID"} | Units:{" "}
         {totalUnitsCreated} ({pendingUnits} pending)
@@ -204,22 +215,20 @@ export function UnitsTab({ property }: Props) {
         validateUnit={validateUnit}
         onLoadMore={handleLoadMore}
         canAddUnit={canAddMoreUnits}
-        addNewUnit={handleAddAnotherUnit}
+        addNewUnit={handleAddUnit}
         isLoadingMore={isFetchingNextPage}
         setCurrentUnit={handleProtectedUnitSelect}
         hasUnsavedChanges={checkUnitHasUnsavedChanges}
       />
 
       <Modal isOpen={showUnsavedModal} onClose={handleCancelNavigation}>
-        <div style={{ padding: "20px" }}>
-          <h3 style={{ marginBottom: "15px" }}>Unsaved Changes</h3>
-          <p style={{ marginBottom: "20px" }}>
+        <div className="units-modal__body">
+          <h3 className="units-modal__title">Unsaved Changes</h3>
+          <p className="units-modal__text">
             You have unsaved changes to unit {currentUnit?.unitNumber}. What
             would you like to do?
           </p>
-          <div
-            style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}
-          >
+          <div className="units-modal__actions">
             <Button
               label="Cancel"
               onClick={handleCancelNavigation}
@@ -241,29 +250,23 @@ export function UnitsTab({ property }: Props) {
       </Modal>
 
       <Modal isOpen={showDeleteModal} onClose={handleCancelDelete}>
-        <div style={{ padding: "20px" }}>
-          <h3 style={{ marginBottom: "15px", color: "#dc3545" }}>
+        <div className="units-modal__body">
+          <h3 className="units-modal__title units-modal__title--danger">
             Delete Unit
           </h3>
-          <p style={{ marginBottom: "20px" }}>
+          <p className="units-modal__text">
             Are you sure you want to permanently delete unit{" "}
             <strong>{unitToDelete?.unitNumber}</strong>?
           </p>
-          <div
-            style={{ marginBottom: "20px", fontSize: "14px", color: "#666" }}
-          >
+          <div className="units-modal__unit-details">
             <div>Unit Type: {unitToDelete?.unitType}</div>
             <div>Floor: {unitToDelete?.floor}</div>
             <div>Status: {unitToDelete?.status}</div>
           </div>
-          <p
-            style={{ marginBottom: "20px", color: "#dc3545", fontSize: "14px" }}
-          >
+          <p className="units-modal__warning-text">
             <strong>This action cannot be undone.</strong>
           </p>
-          <div
-            style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}
-          >
+          <div className="units-modal__actions">
             <Button
               label="Cancel"
               onClick={handleCancelDelete}
@@ -300,7 +303,7 @@ export function UnitsTab({ property }: Props) {
       </div>
 
       <div className="unit-editor">
-        <FormSection title="Basic Details" collapsable defaultCollapsed>
+        <div className="form-content">
           <UnitBasicInfo
             unit={currentUnit}
             errors={unitForm.errors}
@@ -312,9 +315,9 @@ export function UnitsTab({ property }: Props) {
             unitStatusOptions={formConfig?.unitStatus || []}
             propertyManagers={propertyManagers}
           />
-        </FormSection>
+        </div>
 
-        <FormSection title="Financial Information" collapsable defaultCollapsed>
+        <div className="form-content">
           <UnitFinancialInfo
             unit={currentUnit}
             errors={unitForm.errors}
@@ -322,9 +325,9 @@ export function UnitsTab({ property }: Props) {
             onFieldChange={handleOnChange}
             currencyOptions={formConfig?.currencies || []}
           />
-        </FormSection>
+        </div>
 
-        <FormSection title="Utilities" collapsable defaultCollapsed>
+        <div className="form-content">
           <UnitUtilities
             unit={currentUnit}
             errors={unitForm.errors}
@@ -333,7 +336,7 @@ export function UnitsTab({ property }: Props) {
             amenitiesOptions={formConfig?.unitAmenities || []}
             utilitiesOptions={formConfig?.unitUtilities || []}
           />
-        </FormSection>
+        </div>
       </div>
 
       <div className="flex-row flex-grow">

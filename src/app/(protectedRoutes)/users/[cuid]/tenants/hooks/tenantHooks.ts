@@ -16,7 +16,7 @@ export const useGetClientTenant = (
 ) => {
   const query = useQuery({
     enabled: !!cuid && !!uid,
-    queryKey: [...USER_QUERY_KEYS.getClientTenant(cuid, uid), include],
+    queryKey: [...USER_QUERY_KEYS.getClientTenant(cuid, uid), ...(include ?? [])],
     queryFn: async () => {
       const response = await userService.getClientTenantDetails(
         cuid,

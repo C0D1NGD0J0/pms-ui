@@ -8,12 +8,12 @@
       margin: 0 0 $space-sm 0;
       font-size: $fs-lg;
       font-weight: $fw-bold;
-      color: hslaGen($primary-color, 1);
+      color: themeColor('primary', 1);
     }
 
     .requester-info {
       margin: 0;
-      color: hslaGen($grey-color, 1);
+      color: themeColor('grey', 1);
       font-size: $fs-sm;
     }
   }
@@ -29,9 +29,9 @@
     .field-change {
       margin-bottom: $space-lg;
       padding: $space-lg;
-      border: 1px solid hslaGen($light-grey-color, 0.5);
+      border: 1px solid themeColor('light-grey', 0.5);
       border-radius: $border-radius-md;
-      background-color: hslaGen($off-white-color, 0.7);
+      background-color: themeColor('off-white', 0.7);
 
       &:last-child {
         margin-bottom: 0;
@@ -41,7 +41,7 @@
         margin-bottom: $space-md;
         font-size: $fs-sm;
         font-weight: $fw-bold;
-        color: hslaGen($dark-grey-color, 1);
+        color: themeColor('dark-grey', 1);
       }
 
       .field-comparison {
@@ -50,7 +50,7 @@
         gap: $space-lg;
         align-items: stretch;
 
-        @media (max-width: 768px) {
+        @include breakpoint(76.8rem, max) {
           grid-template-columns: 1fr;
           grid-template-rows: auto auto auto;
         }
@@ -65,7 +65,7 @@
           font-weight: $fw-bold;
           margin-bottom: $space-sm;
           text-transform: uppercase;
-          color: hslaGen($grey-color, 1);
+          color: themeColor('grey', 1);
           letter-spacing: $base-letter-spacing;
         }
 
@@ -81,15 +81,15 @@
           border: 1px solid;
 
           &.current {
-            background-color: hslaGen($danger-color, 0.1);
-            border-color: hslaGen($danger-color, 0.3);
-            color: hslaGen($danger-color, 0.8);
+            background-color: themeColor('danger', 0.1);
+            border-color: themeColor('danger', 0.3);
+            color: themeColor('danger', 0.8);
           }
 
           &.proposed {
-            background-color: hslaGen($success-color, 0.1);
-            border-color: hslaGen($success-color, 0.3);
-            color: hslaGen($success-color, 0.8);
+            background-color: themeColor('success', 0.1);
+            border-color: themeColor('success', 0.3);
+            color: themeColor('success', 0.8);
           }
         }
       }
@@ -99,10 +99,10 @@
         align-items: center;
         justify-content: center;
         font-size: $fs-lg;
-        color: hslaGen($primary-color, 1);
+        color: themeColor('primary', 1);
         font-weight: $fw-bold;
 
-        @media (max-width: 768px) {
+        @include breakpoint(76.8rem, max) {
           transform: rotate(90deg);
           margin: $space-sm 0;
         }
@@ -119,7 +119,7 @@
         margin-bottom: $space-sm;
         font-weight: $fw-bold;
         font-size: $fs-sm;
-        color: hslaGen($primary-color, 1);
+        color: themeColor('primary', 1);
       }
     }
   }

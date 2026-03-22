@@ -4,6 +4,7 @@ import Image from "next/image";
 import { usePublish } from "@hooks/event";
 import { EventTypes } from "@services/events";
 import { useAuthActions, useAuth } from "@store/auth.store";
+import { useProfileCompletion } from "@hooks/useProfileCompletion";
 import React, { useCallback, useEffect, useState, useRef } from "react";
 import {
   useSSENotificationActions,
@@ -35,6 +36,7 @@ export const Navbar: React.FC = () => {
   const { initializeConnection, markAsRead, reconnect, disconnectStreams } =
     useSSENotificationActions();
 
+  const { data: completionData } = useProfileCompletion();
   const notificationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const userDropdownTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const prevNotificationCountRef = useRef(0);
@@ -224,17 +226,26 @@ export const Navbar: React.FC = () => {
             onMouseLeave={handleUserDropdownMouseLeave}
           >
             <span className="item-icon">
-              <Image
-                src={user?.avatarUrl || "/default-avatar.png"}
-                alt="User Avatar"
-                width={32}
-                height={32}
-                className="user-avatar__image"
-                style={{
-                  objectFit: "cover",
-                  borderRadius: "50%",
-                }}
-              />
+              <div
+                className={`avatar-ring${(completionData?.percent ?? 0) >= 100 ? " avatar-ring--complete" : ""}`}
+                style={
+                  {
+                    "--ring-pct": `${completionData?.percent ?? 0}%`,
+                  } as React.CSSProperties
+                }
+              >
+                <Image
+                  src={user?.avatarUrl || "/default-avatar.png"}
+                  alt="User Avatar"
+                  width={28}
+                  height={28}
+                  className="user-avatar__image"
+                  style={{
+                    objectFit: "cover",
+                    borderRadius: "50%",
+                  }}
+                />
+              </div>
             </span>
             <ul
               className={`navbar__dropdown-menu ${

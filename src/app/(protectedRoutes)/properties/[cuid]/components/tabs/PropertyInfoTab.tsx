@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect } from "react";
 import { UseFormReturnType } from "@mantine/form";
-import { FormSection } from "@components/FormLayout";
 import { PropertyTypeManager } from "@utils/propertyTypeManager";
 import { PropertyFormValues } from "@interfaces/property.interface";
 import { usePropertyFormActions } from "@src/store/propertyform.store";
@@ -67,10 +66,7 @@ export function PropertyInfoTab({
 
   return (
     <>
-      <FormSection
-        title="Property Specifications"
-        description={`Enter detailed specifications for this ${propertyType}`}
-      >
+      <div className="form-content">
         <div className="form-fields">
           {isFieldVisible("totalArea") && (
             <FormField
@@ -304,12 +300,9 @@ export function PropertyInfoTab({
             </FormField>
           </div>
         )}
-      </FormSection>
+      </div>
 
-      <FormSection
-        title="Occupancy Information"
-        description="Enter current occupancy details"
-      >
+      <div className="form-content">
         <div className="form-fields">
           <FormField
             error={{
@@ -366,13 +359,10 @@ export function PropertyInfoTab({
             </Tooltip>
           </FormField>
         </div>
-      </FormSection>
+      </div>
 
       {isFieldVisible("utilities") && (
-        <FormSection
-          title="Utilities"
-          description="Select utilities included with the property"
-        >
+        <div className="form-content">
           <div className="form-fields checkbox-fields">
             <FormField>
               <Checkbox
@@ -429,13 +419,10 @@ export function PropertyInfoTab({
               />
             </FormField>
           </div>
-        </FormSection>
+        </div>
       )}
 
-      <FormSection
-        title="Property Description"
-        description="Enter a detailed description of the property"
-      >
+      <div className="form-content">
         <div className="form-fields">
           <FormField
             error={{
@@ -458,7 +445,7 @@ export function PropertyInfoTab({
             </small>
           </FormField>
         </div>
-      </FormSection>
+      </div>
     </>
   );
 }

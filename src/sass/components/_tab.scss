@@ -15,7 +15,7 @@
     padding: 1.2rem;
     cursor: pointer;
     font-weight: 500;
-    color: hsl(213, 14%, 56%);
+    color: themeColor('grey');
     position: relative;
     white-space: nowrap;
     // margin: 0 auto;
@@ -23,12 +23,12 @@
     transition: all 0.3s ease;
 
     &:hover:not(.active) {
-      color: hsl(194, 66%, 24%);
-      background-color: hsla(213, 14%, 56%, 0.05);
+      color: themeColor('primary');
+      background-color: themeColor('grey', 0.05);
     }
 
     &.active {
-      color: hsl(194, 66%, 24%);
+      color: themeColor('primary');
       font-weight: 700;
 
       &::after {
@@ -38,7 +38,7 @@
         left: 0;
         width: 100%;
         height: 0.3rem;
-        background-color: hsl(194, 66%, 24%);
+        background-color: themeColor('primary');
       }
     }
 
@@ -52,7 +52,7 @@
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background-color: hslaGen($danger-color);
+        background-color: themeColor('danger');
         display: inline-block;
       }
     }
@@ -69,17 +69,21 @@
   list-style: none;
   overflow-block: hidden;
   justify-content: space-evenly;
-  background: hsl(0, 0%, 100%);
+  background: themeColor('white');
   border-radius: 0.5rem 0.5rem 0 0;
-  box-shadow: 0 0.2rem 0.3rem hsla(0, 0%, 0%, 0.05);
-
+  box-shadow: 0 0.2rem 0.3rem themeColor('black', 0.05);
+  @include custom-scrollbar(
+    1px,
+    themeColor('grey', 0.1),
+    themeColor('white', 0.8)
+  );
   .settings-tab {
     flex: 1;
     padding: 1.4rem;
     cursor: pointer;
     font-weight: 500;
     font-size: $fs-base;
-    color: hsl(213, 14%, 56%);
+    color: themeColor('grey');
     position: relative;
     white-space: nowrap;
     text-align: center;
@@ -101,18 +105,18 @@
     }
 
     &:hover:not(.active) {
-      color: hsl(194, 66%, 24%);
-      background: hsla(213, 14%, 56%, 0.05);
+      color: themeColor('primary');
+      background: themeColor('grey', 0.05);
     }
 
     &.active {
-      color: hsl(194, 66%, 24%);
+      color: themeColor('primary');
       font-weight: 700;
-      border-bottom-color: hsl(194, 66%, 24%);
-      background: hsla(194, 66%, 24%, 0.05);
+      border-bottom-color: themeColor('primary');
+      background: themeColor('primary', 0.05);
 
       .tab-icon {
-        color: hsl(194, 66%, 24%);
+        color: themeColor('primary');
       }
     }
 
@@ -126,7 +130,7 @@
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background-color: hslaGen($danger-color);
+        background-color: themeColor('danger');
         display: inline-block;
       }
     }
@@ -136,10 +140,10 @@
 // Profile tab content
 .tabs-container-profile {
   .tab-content {
-    background: hsl(0, 0%, 100%);
+    background: themeColor('white');
     border-radius: 0 0 0.5rem 0.5rem;
     padding: 2rem;
-    box-shadow: 0 0.2rem 0.3rem hsla(0, 0%, 0%, 0.05);
+    box-shadow: 0 0.2rem 0.3rem themeColor('black', 0.05);
     min-height: 400px;
 
     &.active {
@@ -157,19 +161,10 @@
   display: none;
   padding: 2rem;
   border-radius: 0 0 0.5rem 0.5rem;
-  background-color: hslaGen($white-color);
+  background-color: themeColor('white');
 
   &.active {
     display: block;
     animation: fadeIn 0.3s ease-in-out;
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
   }
 }

@@ -7,9 +7,17 @@
   grid-area: footer;
   padding: 2rem 4rem;
   align-items: center;
-  color: hslaGen($white-color, 1);
+  color: themeColor('white', 1);
   box-shadow: $box-shadow-alt-reverse;
-  background-color: hslaGen($blue-ink-color, 1);
+  background-color: themeColor('blue-ink', 1);
+
+  @include breakpoint(76.8rem, max) {
+    padding: 2rem 2rem;
+  }
+
+  @include breakpoint(48rem, max) {
+    padding: 1.5rem 1rem;
+  }
 
   p {
     width: 100%;

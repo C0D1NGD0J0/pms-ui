@@ -1,14 +1,14 @@
 "use client";
 import React from "react";
-import { Button } from "@components/FormElements";
 import { UseFormReturnType } from "@mantine/form";
+import { Button } from "@components/FormElements";
 import { FormSection } from "@components/FormLayout";
 import { FormInput, FormLabel, FormField } from "@components/FormElements";
 import { InvitationFormValues } from "@validations/invitation.validations";
 
 interface TenantDetailsTabProps {
   formData: UseFormReturnType<InvitationFormValues>;
-  onFieldChange: (field: string, value: any) => void;
+  onFieldChange: (field: string, value: unknown) => void;
 }
 
 export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
@@ -37,7 +37,7 @@ export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
     onFieldChange("tenantInfo.rentalReferences", newReferences);
   };
 
-  const updateRentalReference = (index: number, field: string, value: any) => {
+  const updateRentalReference = (index: number, field: string, value: unknown) => {
     const newReferences = [...rentalReferences];
     newReferences[index] = {
       ...newReferences[index],

@@ -10,6 +10,10 @@ import {
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import {
+  IInvitationTableData,
+  IInvitationFormData,
+} from "@interfaces/invitation.interface";
 
 import { useInvitationFormBase } from "../hooks";
 import {
@@ -24,7 +28,7 @@ interface InvitationFormViewProps {
   onCancel: () => void;
   onPreview: () => void;
   isSubmitting?: boolean;
-  editingInvitation?: any;
+  editingInvitation?: IInvitationTableData;
   currentUserRole?: string;
   permission: IUnifiedPermissions;
   onSubmit: (values: InvitationFormValues) => void;
@@ -70,7 +74,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
           showInviteMessage={showInviteMessage}
           onRoleSelect={handleRoleSelect}
           onFieldChange={(field, value) =>
-            invitationForm.setFieldValue(field as any, value)
+            invitationForm.setFieldValue(field as keyof InvitationFormValues, value)
           }
           onMessageCountChange={handleMessageCountChange}
           onShowInviteMessageToggle={handleShowInviteMessageToggle}
@@ -96,7 +100,10 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
             <TenantDetailsTab
               formData={invitationForm}
               onFieldChange={(field, value) =>
-                invitationForm.setFieldValue(field as any, value)
+                invitationForm.setFieldValue(
+                  field as keyof InvitationFormValues,
+                  value as InvitationFormValues[keyof InvitationFormValues]
+                )
               }
             />
           )}
@@ -117,7 +124,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
       isVisible: isTabVisible("review"),
       content: (
         <ReviewTab
-          formData={invitationForm.values as any}
+          formData={invitationForm.values as IInvitationFormData}
           selectedRole={selectedRole}
         />
       ),
@@ -192,10 +199,10 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
                 />
               )}
               <Button
-                type="submit"
+                type="button"
                 className="btn-outline"
                 disabled={isSubmitting}
-                onClick={invitationForm.onSubmit(handleSaveDraft)}
+                onClick={handleSaveDraft}
                 label={isSubmitting ? "Saving..." : "Save as Draft"}
               />
               <Button

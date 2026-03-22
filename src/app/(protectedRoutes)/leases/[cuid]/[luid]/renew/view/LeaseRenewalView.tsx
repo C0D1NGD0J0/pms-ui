@@ -28,6 +28,7 @@ interface LeaseRenewalViewProps {
 }
 
 export function LeaseRenewalView({
+  cuid,
   renewalInitialValues,
   isSubmitting,
   handleCreateRenewal,
@@ -118,6 +119,7 @@ export function LeaseRenewalView({
         isCompleted: isTabCompleted("lease-terms"),
         content: (
           <LeaseTermsTab
+            cuid={cuid}
             leaseForm={renewalForm}
             handleOnChange={handleOnChange}
           />

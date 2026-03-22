@@ -1,13 +1,16 @@
 "use client";
 import { useAuth } from "@store/index";
 import { Button } from "@components/FormElements";
+import { useEntitlements } from "@hooks/contexts";
 import React, { useEffect, useState } from "react";
 import { invitationService } from "@services/invite";
 import { PageHeader } from "@components/PageElements";
 import { useNotification } from "@hooks/useNotification";
+import { UsageIndicator } from "@components/UsageIndicator";
 import { useSSENotifications } from "@store/sseNotification.store";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { IInvitationTableData } from "@interfaces/invitation.interface";
 import { CsvUploadConfig, CsvUploadModal } from "@components/CsvUploadModal";
 import { InvitationFormValues } from "@src/validations/invitation.validations";
 
@@ -25,18 +28,21 @@ import {
   useGetInvitations,
 } from "./hooks";
 
+const SEAT_CONSUMING_ROLES = ["staff", "manager", "admin", "super_admin"];
+
 const InviteUsers: React.FC = () => {
   const [isCSVModalOpen, setIsCSVModalOpen] = useState(false);
-  const [csvPreviewData, setCsvPreviewData] = useState<any[]>([]);
+  const [csvPreviewData, setCsvPreviewData] = useState<Array<Record<string, string | number>>>([]);
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [loadingItemId, setLoadingItemId] = useState<string | null>(null);
-  const [editingInvitation, setEditingInvitation] = useState<any>(null);
+  const [editingInvitation, setEditingInvitation] = useState<IInvitationTableData | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const { confirm, message } = useNotification();
   const queryClient = useQueryClient();
   const { client, user } = useAuth();
   const permission = useUnifiedPermissions();
   const { notifications } = useSSENotifications();
+  const { canCreate, showUpgradeModal } = useEntitlements();
 
   const {
     filterOptions,
@@ -71,7 +77,6 @@ const InviteUsers: React.FC = () => {
 
     // Handle CSV validation notifications
     if (metadata.jobType === "csv_validation") {
-      console.log("Received CSV validation notification:", latestNotification);
       // if validation completed successfully and has valid data
       if (metadata.stage === "completed" && metadata.validData) {
         setCsvPreviewData(metadata.validData);
@@ -95,6 +100,10 @@ const InviteUsers: React.FC = () => {
   }, [notifications, queryClient, client?.cuid]);
 
   const handleOpenCSVModal = () => {
+    if (!canCreate("user")) {
+      showUpgradeModal("Upgrade your plan to invite more users.");
+      return;
+    }
     setIsCSVModalOpen(true);
   };
 
@@ -213,6 +222,12 @@ const InviteUsers: React.FC = () => {
   };
 
   const onSubmit = (values: InvitationFormValues) => {
+    // Tenants and vendors don't consume seats — only check limit for team members
+    if (SEAT_CONSUMING_ROLES.includes(values.role) && !canCreate("user")) {
+      showUpgradeModal("Upgrade your plan to invite more team members.");
+      return;
+    }
+
     if (isEditMode && editingInvitation) {
       handleUpdate(editingInvitation.iuid, values).then(() => {
         setIsEditMode(false);
@@ -227,6 +242,11 @@ const InviteUsers: React.FC = () => {
   };
 
   const onSaveDraft = (values: InvitationFormValues) => {
+    if (SEAT_CONSUMING_ROLES.includes(values.role) && !canCreate("user")) {
+      showUpgradeModal("Upgrade your plan to invite more team members.");
+      return;
+    }
+
     const draftValues = {
       ...values,
       status: "draft" as const,
@@ -320,7 +340,6 @@ const InviteUsers: React.FC = () => {
       cuid: string;
     }) => {
       setLoadingItemId(iuid);
-      console.log("Revoke mutation called with:", { cuid, iuid, reason });
       return invitationService.revokeInvitation(cuid, iuid, { reason });
     },
     onSuccess: () => {
@@ -346,7 +365,7 @@ const InviteUsers: React.FC = () => {
     revokeMutation.mutate({ cuid, iuid, reason });
   };
 
-  const handleEdit = (invitation: any) => {
+  const handleEdit = (invitation: IInvitationTableData) => {
     setEditingInvitation(invitation);
     setIsEditMode(true);
     setIsFormVisible(true);
@@ -397,6 +416,7 @@ const InviteUsers: React.FC = () => {
           </div>
         }
       />
+      <UsageIndicator resource="user" />
 
       {isFormVisible && (
         <InvitationFormView
@@ -408,7 +428,7 @@ const InviteUsers: React.FC = () => {
           onSaveDraft={onSaveDraft}
           isSubmitting={isEditMode ? isUpdating : isSubmitting}
           currentUserRole={user?.client?.role}
-          editingInvitation={editingInvitation}
+          editingInvitation={editingInvitation ?? undefined}
         />
       )}
 
@@ -446,7 +466,22 @@ const InviteUsers: React.FC = () => {
         config={csvUploadConfig}
       />
 
-      {csvPreviewData.length > 0 && <InvitationPreview data={csvPreviewData} />}
+      {csvPreviewData.length > 0 && (
+        <InvitationPreview
+          data={
+            csvPreviewData as Array<{
+              inviteeEmail: string;
+              role: string;
+              firstName: string;
+              lastName: string;
+              phoneNumber?: string;
+              inviteMessage?: string;
+              expectedStartDate?: string;
+              cuid?: string;
+            }>
+          }
+        />
+      )}
     </div>
   );
 };

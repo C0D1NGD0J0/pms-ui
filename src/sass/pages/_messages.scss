@@ -6,41 +6,41 @@
   height: 100%;
   grid-template-columns: 25rem 1fr 20rem;
   grid-template-areas: "contacts messages profile";
-  background-color: hslaGen($white-color);
+  background-color: themeColor('white');
   border-radius: 0.5rem;
   overflow: hidden;
-  box-shadow: 0 0.2rem 0.3rem hslaGen($black-color, 0.1);
+  box-shadow: 0 0.2rem 0.3rem themeColor('black', 0.1);
 }
 
 // Contacts panel styles
 .contacts {
   &-panel {
     grid-area: contacts;
-    border-right: 1px solid hslaGen($light-grey-color, 0.2);
+    border-right: 1px solid themeColor('light-grey', 0.2);
     display: flex;
     flex-direction: column;
     overflow: hidden;
 
-    @media (max-width: 768px) {
+    @include breakpoint(76.8rem, max) {
       display: none;
     }
   }
 
   &-search {
     padding: 1rem;
-    border-bottom: 1px solid hslaGen($light-grey-color, 0.2);
+    border-bottom: 1px solid themeColor('light-grey', 0.2);
 
     .search-input {
       width: 100%;
       border-radius: 2rem;
       padding: 0.7rem 1rem;
-      background: hslaGen($light-grey-color, 0.1);
+      background: themeColor('light-grey', 0.1);
       border: none;
       font-size: 1.4rem;
 
       &:focus {
         outline: none;
-        box-shadow: 0 0 0 2px hslaGen($primary-color, 0.3);
+        box-shadow: 0 0 0 2px themeColor('primary', 0.3);
       }
     }
   }
@@ -59,7 +59,7 @@
     }
 
     &::-webkit-scrollbar-thumb {
-      background: hslaGen($light-grey-color, 0.3);
+      background: themeColor('light-grey', 0.3);
       border-radius: 0.3rem;
     }
 
@@ -72,11 +72,11 @@
       transition: background-color 0.2s ease;
 
       &:hover {
-        background-color: hslaGen($light-grey-color, 0.1);
+        background-color: themeColor('light-grey', 0.1);
       }
 
       &.active {
-        background-color: hslaGen($primary-color, 0.1);
+        background-color: themeColor('primary', 0.1);
       }
     }
 
@@ -84,7 +84,7 @@
       width: 4rem;
       height: 4rem;
       border-radius: 50%;
-      background-color: hslaGen($primary-color);
+      background-color: themeColor('primary');
       margin-right: 1rem;
       flex-shrink: 0;
     }
@@ -133,7 +133,7 @@
 
 //   &-header {
 //     padding: 1.5rem;
-//     border-bottom: 1px solid hslaGen($light-grey-color, 0.2);
+//     border-bottom: 1px solid themeColor('light-grey', 0.2);
 //     display: flex;
 //     align-items: center;
 
@@ -141,7 +141,7 @@
 //       width: 4rem;
 //       height: 4rem;
 //       border-radius: 50%;
-//       background-color: hslaGen($primary-color);
+//       background-color: themeColor('primary');
 //       margin-right: 1rem;
 //     }
 
@@ -174,7 +174,7 @@
 //     }
 
 //     &::-webkit-scrollbar-thumb {
-//       background: hslaGen($light-grey-color, 0.3);
+//       background: themeColor('light-grey', 0.3);
 //       border-radius: 0.3rem;
 //     }
 //   }
@@ -191,7 +191,7 @@
 
 //     .message__content {
 //       background-color: $primary-color;
-//       color: hslaGen($white-color);
+//       color: themeColor('white');
 //       border-radius: 1.2rem 1.2rem 0 1.2rem;
 //     }
 //   }
@@ -200,8 +200,8 @@
 //     align-self: flex-start;
 
 //     .message__content {
-//       background-color: hslaGen($light-grey-color, 0.1);
-//       color: hslaGen($primary-color);
+//       background-color: themeColor('light-grey', 0.1);
+//       color: themeColor('primary');
 //       border-radius: 1.2rem 1.2rem 1.2rem 0;
 //     }
 //   }
@@ -210,7 +210,7 @@
 //     width: 3.5rem;
 //     height: 3.5rem;
 //     border-radius: 50%;
-//     background-color: hslaGen($primary-color);
+//     background-color: themeColor('primary');
 //     margin-right: 1rem;
 //     flex-shrink: 0;
 //   }
@@ -238,7 +238,7 @@
 //     &-item {
 //       aspect-ratio: 1;
 //       border-radius: 0.75rem;
-//       background-color: hslaGen($light-grey-color, 0.3);
+//       background-color: themeColor('light-grey', 0.3);
 //       cursor: pointer;
 //     }
 //   }
@@ -247,7 +247,7 @@
 // // Message input area styles
 // .message-input {
 //   padding: 1rem 1.5rem;
-//   border-top: 1px solid hslaGen($light-grey-color, 0.2);
+//   border-top: 1px solid themeColor('light-grey', 0.2);
 //   display: flex;
 //   align-items: center;
 
@@ -255,7 +255,7 @@
 //     flex: 1;
 //     display: flex;
 //     align-items: center;
-//     background-color: hslaGen($light-grey-color, 0.1);
+//     background-color: themeColor('light-grey', 0.1);
 //     border-radius: 2rem;
 //     padding: 0.8rem 1.5rem;
 //     margin-right: 1rem;
@@ -272,7 +272,7 @@
 //     font-family: inherit;
 
 //     &::placeholder {
-//       color: hslaGen($light-grey-color, 0.6);
+//       color: themeColor('light-grey', 0.6);
 //     }
 //   }
 
@@ -294,7 +294,7 @@
 //     padding: 0.5rem;
 
 //     &:hover {
-//       background-color: hslaGen($light-grey-color, 0.2);
+//       background-color: themeColor('light-grey', 0.2);
 //     }
 //   }
 
@@ -303,7 +303,7 @@
 //     height: 4rem;
 //     border-radius: 50%;
 //     background-color: $primary-color;
-//     color: hslaGen($white-color);
+//     color: themeColor('white');
 //     display: flex;
 //     align-items: center;
 //     justify-content: center;
@@ -312,7 +312,7 @@
 //     font-size: 1.8rem;
 
 //     &:hover {
-//       background-color: hslaGen($primary-color);
+//       background-color: themeColor('primary');
 //     }
 //   }
 // }
@@ -321,7 +321,7 @@
 // .profile {
 //   &-panel {
 //     grid-area: profile;
-//     border-left: 1px solid hslaGen($light-grey-color, 0.2);
+//     border-left: 1px solid themeColor('light-grey', 0.2);
 //     padding: 2rem;
 //     overflow-y: auto;
 
@@ -338,7 +338,7 @@
 //     }
 
 //     &::-webkit-scrollbar-thumb {
-//       background: hslaGen($light-grey-color, 0.3);
+//       background: themeColor('light-grey', 0.3);
 //       border-radius: 0.3rem;
 //     }
 //   }
@@ -346,7 +346,7 @@
 //   &-box {
 //     margin-bottom: 2.5rem;
 //     padding-bottom: 2rem;
-//     border-bottom: 1px solid hslaGen($light-grey-color, 0.2);
+//     border-bottom: 1px solid themeColor('light-grey', 0.2);
 
 //     &:last-child {
 //       border-bottom: none;
@@ -358,7 +358,7 @@
 //     width: 10rem;
 //     height: 10rem;
 //     border-radius: 50%;
-//     background-color: hslaGen($primary-color);
+//     background-color: themeColor('primary');
 //     margin: 0 auto 1.5rem;
 //   }
 
@@ -395,7 +395,7 @@
 //     align-items: center;
 //     margin-bottom: 1rem;
 //     font-size: 1.3rem;
-//     color: hslaGen($primary-color);
+//     color: themeColor('primary');
 
 //     i {
 //       font-size: 1.6rem;
@@ -418,7 +418,7 @@
 //   &-item {
 //     aspect-ratio: 1;
 //     border-radius: 0.5rem;
-//     background-color: hslaGen($light-grey-color, 0.2);
+//     background-color: themeColor('light-grey', 0.2);
 //     cursor: pointer;
 //     transition: transform 0.2s ease;
 

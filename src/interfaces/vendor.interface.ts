@@ -20,6 +20,7 @@ export interface VendorStats {
 export interface IFilteredVendorsParams {
   status?: "active" | "inactive";
   businessType?: string;
+  search?: string;
   page?: number;
   limit?: number;
   sortBy?: string;

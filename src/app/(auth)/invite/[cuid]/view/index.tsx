@@ -2,6 +2,8 @@ import { useRouter } from "next/navigation";
 import { Skeleton } from "@components/Skeleton";
 import React, { useEffect, useState } from "react";
 import { SelectClientAccountModal } from "@components/SelectClientAccountModal";
+import { AccountSetupFormValues } from "@src/validations/invitation.validations";
+import { InvitationConsentValues } from "@src/validations/invitation.validations";
 import {
   ModernAuthLayout,
   AuthBrandPanel,
@@ -15,12 +17,14 @@ import {
 import { AccountSetup } from "../components/AccountSetup";
 import { useAccountSetupForm } from "../hooks/useAccountSetupForm";
 import { InvitationDetails } from "../components/InvitationDetails";
+import { InvitationConsentStep } from "../components/InvitationConsentStep";
 import { DeclineInvitationModal } from "../components/DeclineInvitationModal";
 
 export type InvitationStep =
   | "loading"
   | "invitation-details"
   | "account-setup"
+  | "consent"
   | "error";
 
 export type ErrorType = "expired" | "invalid" | "accepted";
@@ -41,6 +45,8 @@ export function InvitationAcceptanceView({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeclineModalOpen, setIsDeclineModalOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState("");
+  const [savedAccountValues, setSavedAccountValues] =
+    useState<AccountSetupFormValues | null>(null);
   const [userAccounts, setUserAccounts] = useState<
     Array<{ cuid: string; clientDisplayName: string }>
   >([]);
@@ -64,11 +70,21 @@ export function InvitationAcceptanceView({
     touched,
     declineInvitation,
     isDeclineSubmitting,
+    submitWithConsent,
   } = useAccountSetupForm({
     cuid,
     token,
     inviteeEmail: invitation?.inviteeEmail || "",
+    invitationPersonalInfo: {
+      firstName: invitation?.personalInfo?.firstName,
+      lastName: invitation?.personalInfo?.lastName,
+      phoneNumber: invitation?.personalInfo?.phoneNumber,
+    },
     onSuccess: handleAccountSetupNext,
+    onAccountSetupComplete: (formValues: AccountSetupFormValues) => {
+      setSavedAccountValues(formValues);
+      setCurrentStep("consent");
+    },
     onError: (error) => {
       console.error("Account setup failed:", error);
     },
@@ -90,6 +106,15 @@ export function InvitationAcceptanceView({
 
   const handleBackToInvitation = () => {
     setCurrentStep("invitation-details");
+  };
+
+  const handleConsentBack = () => {
+    setCurrentStep("account-setup");
+  };
+
+  const handleConsentConfirm = async (consentValues: InvitationConsentValues) => {
+    if (!savedAccountValues) return;
+    await submitWithConsent(savedAccountValues, consentValues);
   };
 
   const handleSelectClient = (cuid: string) => {
@@ -167,6 +192,11 @@ export function InvitationAcceptanceView({
           title: "Set Up Your Account",
           subtitle: "Complete your profile to get started",
         };
+      case "consent":
+        return {
+          title: "Consent & Activate",
+          subtitle: "Review and confirm your consent to complete account setup",
+        };
       default:
         return {
           title: "Invitation",
@@ -225,6 +255,18 @@ export function InvitationAcceptanceView({
             touched={touched}
           />
         ) : null;
+      case "consent":
+        return (
+          <InvitationConsentStep
+            invitationPersonalInfo={{
+              firstName: invitation?.personalInfo?.firstName,
+              lastName: invitation?.personalInfo?.lastName,
+            }}
+            isPending={isSubmitting}
+            onConfirm={handleConsentConfirm}
+            onBack={handleConsentBack}
+          />
+        );
       default:
         return null;
     }

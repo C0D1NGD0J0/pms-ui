@@ -7,3 +7,4 @@ export { RenewalOptionsTab } from "./RenewalOptionsTab";
 export { AdditionalTermsTab } from "./AdditionalTermsTab";
 export { CoTenantsTab } from "./CoTenantsTab";
 export { DocumentsTab } from "./DocumentsTab";
+export { LeaseNotesTab } from "./LeaseNotesTab";

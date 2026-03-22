@@ -27,7 +27,7 @@ export const InvitationDetails: React.FC<InvitationDetailsProps> = ({
       <div className="invitation-details-card">
         <div className="detail-row">
           <span className="detail-label">Invited by:</span>
-          <span className="detail-value">{invitation.invitedBy.fullname}</span>
+          <span className="detail-value">{invitation.invitedBy["fullname"] as string}</span>
         </div>
         <div className="detail-row">
           <span className="detail-label">Role:</span>
@@ -41,7 +41,7 @@ export const InvitationDetails: React.FC<InvitationDetailsProps> = ({
             {invitation.role === "vendor" &&
             invitation.metadata?.vendorInfo?.companyName
               ? invitation.metadata.vendorInfo.companyName
-              : invitation.clientId?.name || "Organization"}
+              : (invitation.clientId?.["name"] as string) || "Organization"}
           </span>
         </div>
         {invitation.metadata?.expectedStartDate && (

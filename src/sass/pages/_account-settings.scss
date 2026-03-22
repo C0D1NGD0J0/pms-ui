@@ -1,3 +1,5 @@
+@use "../abstract/index" as *;
+
 // Form Sections
 // .form-section {
 //   margin-bottom: 3rem;
@@ -35,7 +37,7 @@
     height: 5rem;
     border-radius: 50%;
     overflow: hidden;
-    border: 2px solid hsla(213, 14%, 56%, 0.3);
+    border: 2px solid themeColor('grey', 0.3);
 
     img {
       width: 100%;
@@ -67,7 +69,7 @@
   }
   h3 {
     font-size: 1.8rem;
-    color: hsl(194, 66%, 24%);
+    color: themeColor('primary');
   }
 }
 
@@ -90,13 +92,13 @@
   h4 {
     font-size: 1.6rem;
     margin-bottom: 1.5rem;
-    color: hsl(194, 66%, 24%);
+    color: themeColor('primary');
   }
 }
 
 // Billing Section
 .subscription-info {
-  background-color: hsl(204, 8%, 98%);
+  background-color: themeColor('off-white');
   border-radius: 0.8rem;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -143,7 +145,7 @@
 }
 
 .payment-methods {
-  background-color: hsl(204, 8%, 98%);
+  background-color: themeColor('off-white');
   border-radius: 0.8rem;
   padding: 2rem;
 }
@@ -160,7 +162,7 @@
 
     i {
       font-size: 3rem;
-      color: hsl(213, 14%, 56%);
+      color: themeColor('grey');
     }
   }
 
@@ -172,7 +174,7 @@
 
 // Security Section
 .password-hints {
-  background-color: hsl(204, 8%, 98%);
+  background-color: themeColor('off-white');
   border-radius: 0.8rem;
   padding: 1.5rem;
   margin: 1.5rem 0;
@@ -199,7 +201,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: hsl(204, 8%, 98%);
+  background-color: themeColor('off-white');
   border-radius: 0.8rem;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -212,7 +214,7 @@
 
       i {
         font-size: 1.8rem;
-        color: hsl(194, 66%, 24%);
+        color: themeColor('primary');
       }
     }
 
@@ -222,13 +224,13 @@
     }
 
     p {
-      color: hsl(213, 14%, 56%);
+      color: themeColor('grey');
     }
   }
 }
 
 .mfa-settings {
-  background-color: hsl(204, 8%, 98%);
+  background-color: themeColor('off-white');
   border-radius: 0.8rem;
   padding: 2rem;
   margin-top: 2rem;
@@ -251,13 +253,137 @@
 
     i {
       font-size: 2rem;
-      color: hsl(194, 66%, 24%);
+      color: themeColor('primary');
     }
   }
 }
 
 .text-danger {
-  color: hsl(0, 100%, 50%);
+  color: themeColor('danger');
+}
+
+// Identity Verification Card
+.verification-card {
+  border: 1px solid themeColor('light-grey');
+  border-radius: $border-radius-lg;
+  padding: $space-lg $space-xl;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    margin-bottom: $space-md;
+
+    i {
+      font-size: 3.2rem;
+    }
+
+    h4 {
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      margin: 0;
+    }
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    padding: 0.3rem 1rem;
+    border-radius: $border-radius-xl;
+    margin-bottom: $space-md;
+
+    i { font-size: 1.2rem; }
+
+    &--success {
+      color: themeColor('success');
+      background: themeColor('success', 0.1);
+    }
+
+    &--warning {
+      color: themeColor('secondary');
+      background: themeColor('secondary', 0.12);
+    }
+
+    &--danger {
+      color: themeColor('danger');
+      background: themeColor('danger', 0.08);
+    }
+
+    &--muted {
+      color: themeColor('grey');
+      background: themeColor('grey', 0.1);
+    }
+
+    &--info {
+      color: themeColor('primary');
+      background: themeColor('alice-blue');
+    }
+  }
+
+  &__body {
+    color: themeColor('grey');
+    font-size: $fs-base;
+    margin-bottom: $space-md;
+
+    p { margin: 0; }
+  }
+
+  &__document {
+    margin-top: $space-sm;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-sm;
+    margin-top: $space-md;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  &--verified {
+    border-color: themeColor('success', 0.4);
+    background: themeColor('success', 0.05);
+
+    .verification-card__header i { color: themeColor('success'); }
+    .verification-card__header h4 { color: themeColor('success'); }
+  }
+
+  &--pending {
+    border-color: themeColor('primary', 0.3);
+    background: themeColor('alice-blue');
+
+    .verification-card__header i { color: themeColor('primary'); }
+    .verification-card__header h4 { color: themeColor('primary'); }
+  }
+
+  &--warning {
+    border-color: themeColor('secondary', 0.5);
+    background: themeColor('secondary', 0.06);
+
+    .verification-card__header i { color: themeColor('secondary'); }
+    .verification-card__header h4 { color: themeColor('secondary'); }
+  }
+
+  &--error {
+    border-color: themeColor('danger', 0.35);
+    background: themeColor('danger', 0.04);
+
+    .verification-card__header i { color: themeColor('danger'); }
+    .verification-card__header h4 { color: themeColor('danger'); }
+  }
+
+  &--unverified {
+    border-color: themeColor('grey', 0.3);
+    background: themeColor('off-white');
+
+    .verification-card__header i { color: themeColor('grey'); }
+    .verification-card__header h4 { color: themeColor('primary'); }
+  }
 }
 
 .checkbox-wrapper {
@@ -268,14 +394,14 @@
     background-color: transparent;
     width: 2rem;
     height: 2rem;
-    border: 0.2rem solid hsl(213, 14%, 56%);
+    border: 0.2rem solid themeColor('grey');
     border-radius: 0.3rem;
     cursor: pointer;
     position: relative;
 
     &:checked {
-      background-color: hsl(194, 66%, 24%);
-      border-color: hsl(194, 66%, 24%);
+      background-color: themeColor('primary');
+      border-color: themeColor('primary');
 
       &::after {
         content: "✓";
@@ -283,7 +409,7 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        color: hsl(0, 0%, 100%);
+        color: themeColor('white');
         font-size: 1.2rem;
       }
     }

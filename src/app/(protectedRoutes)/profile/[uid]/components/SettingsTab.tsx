@@ -161,6 +161,32 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       </FormSection>
 
       <FormSection
+        title="Policies & Terms"
+        description="Review and manage your agreement to our policies"
+      >
+        <ToggleListItem
+          title="Terms of Service"
+          description="I have read and agree to the Terms of Service"
+          icon="bx-file"
+          initialState={profileForm.values.policies.tos.accepted}
+          onChange={(newState) =>
+            handleNestedChange("policies.tos", "accepted", newState)
+          }
+          name="policies.tos.accepted"
+        />
+        <ToggleListItem
+          title="Marketing Communications"
+          description="I consent to receive marketing emails and promotions"
+          icon="bx-envelope"
+          initialState={profileForm.values.policies.marketing.accepted}
+          onChange={(newState) =>
+            handleNestedChange("policies.marketing", "accepted", newState)
+          }
+          name="policies.marketing.accepted"
+        />
+      </FormSection>
+
+      <FormSection
         title="GDPR Settings"
         description="Manage your data privacy preferences"
       >

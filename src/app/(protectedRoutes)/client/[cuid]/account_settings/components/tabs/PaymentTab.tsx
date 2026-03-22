@@ -1,0 +1,550 @@
+"use client";
+
+import React, { useState } from "react";
+import { Icon } from "@components/Icon";
+import { obfuscate } from "@utils/helpers";
+import { Loading } from "@components/Loading";
+import { useCurrentUser } from "@hooks/useCurrentUser";
+import { ExpandableCard } from "@components/ExpandableCard";
+import { FormInput, Button } from "@components/FormElements";
+import { FormSection } from "@components/FormLayout/formSection";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { toIsoCountryCode, useGeolocation } from "@hooks/useGeolocation";
+
+import { usePaymentSetup } from "../../hooks/usePaymentSetup";
+
+interface PaymentTabProps {
+  cuid: string;
+}
+
+export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
+  const { user } = useCurrentUser();
+  const { isSuperAdmin } = useUnifiedPermissions();
+  const { detectLocation, isDetecting, error: geoError } = useGeolocation();
+  const { handleEnablePayments, handleCompleteKYC, handleUpdateAccount, handleViewDashboard, isLoading, isUpdating, isViewingDashboard } =
+    usePaymentSetup(cuid);
+  const [country, setCountry] = useState("US");
+  const [countryCode, setCountryCode] = useState("US");
+  const [confirmingLocation, setConfirmingLocation] = useState(false);
+
+  // Permission check - only SUPER_ADMIN can access
+  if (!isSuperAdmin) {
+    return (
+      <div className="resource-form">
+        <FormSection
+          title="Payment Processing"
+          description="Setup online rent collection for your properties"
+        >
+          <div style={{ padding: "2rem", textAlign: "center" }}>
+            <Icon
+              name="bx-lock-alt"
+              size="3rem"
+              style={{ marginBottom: "1rem" }}
+            />
+            <h4 style={{ marginBottom: "0.5rem" }}>Access Restricted</h4>
+            <p style={{ margin: 0 }}>
+              Only account owners can manage payment processing setup.
+            </p>
+          </div>
+        </FormSection>
+      </div>
+    );
+  }
+
+  const paymentProcessor = user?.paymentProcessor;
+  const hasPaymentProcessor = paymentProcessor?.isSetup || false;
+  const chargesEnabled = paymentProcessor?.chargesEnabled || false;
+  const payoutsEnabled = paymentProcessor?.payoutsEnabled || false;
+  const needsOnboarding = paymentProcessor?.needsOnboarding || false;
+
+  // State 1: No Payment Processor - Show "Enable Online Payments"
+  if (!hasPaymentProcessor) {
+    return (
+      <div className="resource-form">
+        <FormSection
+          title="Payment Processing"
+          description="Setup automated rent collection from your tenants"
+        >
+          <div className="subscription-grid">
+            <div className="subscription-section">
+              <h5 className="section-label">PAYMENT SETUP</h5>
+              <ExpandableCard collapsedHeight={180}>
+                <div className="plan-card">
+                  <div
+                    style={{
+                      textAlign: "center",
+                      padding: "1.5rem 1rem",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: "80px",
+                        height: "80px",
+                        margin: "0 auto 1.5rem",
+                        backgroundColor: "var(--primary-color)",
+                        borderRadius: "50%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Icon name="bx-credit-card" size="2.5rem" color="white" />
+                    </div>
+
+                    <h3
+                      style={{ marginBottom: "0.75rem", fontSize: "1.25rem" }}
+                    >
+                      Enable Online Payments
+                    </h3>
+
+                    <p
+                      style={{
+                        marginBottom: "1.5rem",
+                        color: "var(--text-muted)",
+                        lineHeight: "1.6",
+                      }}
+                    >
+                      Connect your payment account to start collecting rent
+                      automatically
+                    </p>
+
+                    {confirmingLocation ? (
+                      <>
+                        <div
+                          style={{ marginBottom: "1.25rem", textAlign: "left" }}
+                        >
+                          <label
+                            style={{
+                              fontSize: "0.85rem",
+                              fontWeight: 600,
+                              display: "block",
+                              marginBottom: "0.4rem",
+                            }}
+                          >
+                            Confirm your country
+                          </label>
+                          {geoError ? (
+                            <p
+                              style={{
+                                fontSize: "0.8rem",
+                                color: "var(--color-warning, #d97706)",
+                                marginBottom: "0.5rem",
+                              }}
+                            >
+                              {geoError} Enter your country code below.
+                            </p>
+                          ) : country ? (
+                            <p
+                              style={{
+                                fontSize: "0.8rem",
+                                color: "var(--text-muted)",
+                                marginBottom: "0.5rem",
+                              }}
+                            >
+                              Detected: {country}
+                            </p>
+                          ) : null}
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: "0.5rem",
+                              alignItems: "center",
+                            }}
+                          >
+                            <div style={{ maxWidth: "80px" }}>
+                              <FormInput
+                                name="countryCode"
+                                value={countryCode}
+                                onChange={(e) => {
+                                  const raw = e.target.value;
+                                  const converted = toIsoCountryCode(raw);
+                                  setCountryCode(
+                                    converted || raw.toUpperCase().slice(0, 2)
+                                  );
+                                }}
+                                placeholder="e.g. CA"
+                              />
+                            </div>
+                            <span
+                              style={{
+                                fontSize: "0.8rem",
+                                color: "var(--text-muted)",
+                              }}
+                            >
+                              2-letter ISO code
+                            </span>
+                            <Button
+                              label=""
+                              title="Re-detect my location"
+                              className="btn-outline"
+                              onClick={async () => {
+                                const result = await detectLocation();
+                                if (result.location)
+                                  setCountry(result.location);
+                                if (result.countryCode)
+                                  setCountryCode(result.countryCode);
+                              }}
+                              disabled={isDetecting}
+                              loading={isDetecting}
+                              icon={<Icon name="bx-current-location" />}
+                            />
+                          </div>
+                        </div>
+
+                        <div style={{ display: "flex", gap: "0.5rem" }}>
+                          <Button
+                            label={
+                              isLoading ? "Setting up..." : "Confirm & Enable"
+                            }
+                            className="btn-primary btn-full"
+                            onClick={() =>
+                              handleEnablePayments(user?.email || "", countryCode)
+                            }
+                            disabled={isLoading || countryCode.length !== 2}
+                            loading={isLoading}
+                            icon={<Icon name="bx-check" />}
+                          />
+                          <Button
+                            label="Cancel"
+                            className="btn-outline"
+                            onClick={() => setConfirmingLocation(false)}
+                            disabled={isLoading}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          label={
+                            isDetecting
+                              ? "Detecting location..."
+                              : "Enable Online Payments"
+                          }
+                          className="btn-primary btn-full"
+                          onClick={async () => {
+                            const result = await detectLocation();
+                            if (result.location) setCountry(result.location);
+                            if (result.countryCode)
+                              setCountryCode(result.countryCode);
+                            // Always show confirmation — even if denied, user can type manually
+                            setConfirmingLocation(true);
+                          }}
+                          disabled={isDetecting}
+                          loading={isDetecting}
+                          icon={<Icon name="bx-rocket" />}
+                        />
+
+                        <p
+                          style={{
+                            marginTop: "1rem",
+                            fontSize: "0.85rem",
+                            color: "var(--text-muted)",
+                          }}
+                        >
+                          Takes 2-3 minutes to complete
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </ExpandableCard>
+            </div>
+
+            <div className="subscription-section">
+              <h5 className="section-label">BENEFITS</h5>
+              <ExpandableCard collapsedHeight={180}>
+                <div className="plan-card">
+                  <ul className="features-list">
+                    <li className="feature-item">
+                      <Icon name="bx-check-circle" className="feature-icon" />
+                      <span>Automatic rent collection on due dates</span>
+                    </li>
+                    <li className="feature-item">
+                      <Icon name="bx-check-circle" className="feature-icon" />
+                      <span>Secure payment processing</span>
+                    </li>
+                    <li className="feature-item">
+                      <Icon name="bx-check-circle" className="feature-icon" />
+                      <span>Direct deposits to your bank account</span>
+                    </li>
+                    <li className="feature-item">
+                      <Icon name="bx-check-circle" className="feature-icon" />
+                      <span>Payment history and reporting</span>
+                    </li>
+                    <li className="feature-item">
+                      <Icon name="bx-check-circle" className="feature-icon" />
+                      <span>Late fee automation</span>
+                    </li>
+                  </ul>
+                </div>
+              </ExpandableCard>
+            </div>
+          </div>
+        </FormSection>
+      </div>
+    );
+  }
+
+  // State 2: Needs Onboarding - Show "Complete KYC Verification"
+  if (needsOnboarding) {
+    return (
+      <div className="resource-form">
+        <FormSection
+          title="Payment Processing"
+          description="Complete verification to start accepting payments"
+        >
+          <div className="subscription-grid">
+            <div className="subscription-section">
+              <h5 className="section-label">VERIFICATION STATUS</h5>
+              <ExpandableCard collapsedHeight={150}>
+                <div className="plan-card">
+                  <div style={{ textAlign: "center", padding: "1.5rem 1rem" }}>
+                    <Icon
+                      name="bx-shield-quarter"
+                      size="3rem"
+                      color="var(--warning-color)"
+                      style={{ marginBottom: "1rem" }}
+                    />
+
+                    <h4 style={{ marginBottom: "0.5rem" }}>
+                      Verification Required
+                    </h4>
+
+                    <p
+                      style={{
+                        marginBottom: "1.5rem",
+                        color: "var(--text-muted)",
+                        lineHeight: "1.6",
+                      }}
+                    >
+                      Complete account verification to activate payment
+                      processing
+                    </p>
+
+                    <Button
+                      label={isLoading ? "Loading..." : "Complete Verification"}
+                      className="btn-primary btn-full"
+                      onClick={handleCompleteKYC}
+                      disabled={isLoading}
+                      loading={isLoading}
+                      icon={<Icon name="bx-check-shield" />}
+                    />
+
+                    <p
+                      style={{
+                        marginTop: "1rem",
+                        fontSize: "0.85rem",
+                        color: "var(--text-muted)",
+                      }}
+                    >
+                      Secure verification process
+                    </p>
+                  </div>
+                </div>
+              </ExpandableCard>
+            </div>
+
+            <div className="subscription-section">
+              <h5 className="section-label">REQUIRED INFORMATION</h5>
+              <ExpandableCard collapsedHeight={150}>
+                <div className="plan-card">
+                  <ul className="features-list">
+                    <li className="feature-item">
+                      <Icon name="bx-buildings" className="feature-icon" />
+                      <span>Business information</span>
+                    </li>
+                    <li className="feature-item">
+                      <Icon name="bx-id-card" className="feature-icon" />
+                      <span>Tax ID (EIN or SSN)</span>
+                    </li>
+                    <li className="feature-item">
+                      <Icon name="bx-money" className="feature-icon" />
+                      <span>Bank account details</span>
+                    </li>
+                    <li className="feature-item">
+                      <Icon name="bx-user-check" className="feature-icon" />
+                      <span>Personal identification</span>
+                    </li>
+                  </ul>
+                </div>
+              </ExpandableCard>
+            </div>
+          </div>
+        </FormSection>
+      </div>
+    );
+  }
+
+  // State 3: Active — SUPER_ADMIN only reaches here
+  if (chargesEnabled) {
+    const onboardedAt = paymentProcessor?.onboardedAt;
+    const accountId = paymentProcessor?.accountId
+      ? obfuscate(paymentProcessor.accountId, 4)
+      : undefined;
+
+    return (
+      <div className="resource-form">
+        <FormSection
+          title="Payment Processing"
+          description="Your payment account is active and ready"
+        >
+          {/* Hero — uses payment-card class (has built-in gradient) + green override */}
+          <div
+            className="payment-card"
+            style={{
+              background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)",
+              marginBottom: "1.5rem",
+            }}
+          >
+            <div className="payment-card__decoration payment-card__decoration--top" />
+            <div className="payment-card__decoration payment-card__decoration--bottom" />
+            <div className="payment-card__content">
+              <div className="payment-card__header">
+                <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                  <div className="plan-icon">
+                    <Icon name="bx-check-shield" />
+                  </div>
+                  <div>
+                    <p className="plan-label" style={{ color: "rgba(255,255,255,0.75)", marginBottom: "0.25rem" }}>
+                      PAYMENT PROCESSOR
+                    </p>
+                    <h3 className="plan-name" style={{ color: "white", fontSize: "1.4rem" }}>
+                      Payment Processing Active
+                    </h3>
+                  </div>
+                </div>
+                <span className="payment-card__badge">● LIVE</span>
+              </div>
+              <p style={{ color: "rgba(255,255,255,0.8)", margin: 0 }}>
+                Your account is verified and ready to collect rent online
+              </p>
+            </div>
+          </div>
+
+          {/* Account details + Capabilities */}
+          <div className="subscription-grid" style={{ marginBottom: "1.5rem" }}>
+            {/* Account info */}
+            <div className="subscription-section">
+              <h5 className="section-label">ACCOUNT DETAILS</h5>
+              <div className="plan-card">
+                <div className="billing-info">
+                  <div className="plan-card__header">
+                    <Icon name="bx-id-card" className="feature-icon" />
+                    <div className="plan-info">
+                      <span className="billing-info__label">Payout Account ID</span>
+                      <span
+                        className="billing-info__value"
+                        style={{ fontFamily: "monospace", fontSize: "0.95rem" }}
+                      >
+                        {accountId ?? "—"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {onboardedAt && (
+                  <div className="billing-info">
+                    <div className="plan-card__header">
+                      <Icon name="bx-calendar-check" className="feature-icon" style={{ color: "var(--success-color)" }} />
+                      <div className="plan-info">
+                        <span className="billing-info__label">Verified On</span>
+                        <span className="billing-info__value">
+                          {new Date(onboardedAt).toLocaleDateString(undefined, {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Capabilities */}
+            <div className="subscription-section">
+              <h5 className="section-label">CAPABILITIES</h5>
+              <div className="plan-card">
+                <ul className="features-list">
+                  <li className="feature-item">
+                    <Icon name="bx-check-shield" className="feature-icon" />
+                    <span>KYC Verified</span>
+                    <span className="badge badge--success" style={{ marginLeft: "auto" }}>
+                      Active
+                    </span>
+                  </li>
+                  <li className="feature-item">
+                    <Icon name="bx-credit-card" className="feature-icon" />
+                    <span>Charges Enabled</span>
+                    <span className="badge badge--success" style={{ marginLeft: "auto" }}>
+                      Active
+                    </span>
+                  </li>
+                  <li className={`feature-item${!payoutsEnabled ? " feature-item--excluded" : ""}`}>
+                    <Icon
+                      name="bx-transfer"
+                      className="feature-icon"
+                      style={!payoutsEnabled ? { color: "var(--warning-color)" } : undefined}
+                    />
+                    <span style={!payoutsEnabled ? { textDecoration: "none", color: "inherit", opacity: 1 } : undefined}>
+                      {payoutsEnabled ? "Payouts Enabled" : "Payouts Pending"}
+                    </span>
+                    <span
+                      className={`badge ${payoutsEnabled ? "badge--success" : "badge--primary"}`}
+                      style={!payoutsEnabled ? { marginLeft: "auto", background: "var(--warning-bg, rgba(234,179,8,0.12))", color: "var(--warning-color)", borderColor: "var(--warning-border, rgba(234,179,8,0.3))" } : { marginLeft: "auto" }}
+                    >
+                      {payoutsEnabled ? "Active" : "Pending"}
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="subscription-section">
+            <h5 className="section-label">MANAGE ACCOUNT</h5>
+            <div className="plan-card">
+              <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
+                <Button
+                  label="View Payment Dashboard"
+                  className="btn-primary"
+                  onClick={handleViewDashboard}
+                  disabled={isViewingDashboard || isUpdating}
+                  loading={isViewingDashboard}
+                  icon={<Icon name="bx-line-chart" />}
+                />
+                <Button
+                  label="Update Account"
+                  className="btn-outline"
+                  onClick={handleUpdateAccount}
+                  disabled={isUpdating || isViewingDashboard}
+                  loading={isUpdating}
+                  icon={<Icon name="bx-edit-alt" />}
+                />
+                <p className="annual-billing-cta" style={{ flex: 1, minWidth: "180px", padding: "0.75rem 1rem", margin: 0 }}>
+                  <span className="cta-text">
+                    Access your payment dashboard to manage payouts, view transactions, and update bank details.
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </FormSection>
+      </div>
+    );
+  }
+
+  // Fallback - should never reach here
+  return (
+    <div className="resource-form">
+      <FormSection
+        title="Payment Processing"
+        description="Loading payment status..."
+      >
+        <Loading description="Loading payment information..." />
+      </FormSection>
+    </div>
+  );
+};

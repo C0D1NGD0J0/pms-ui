@@ -16,8 +16,8 @@
       align-items: center;
       padding: 1.5rem 1.5rem;
       justify-content: space-between;
-      background: hslaGen($white-color);
-      border-bottom: 1px solid hslaGen($grey-color, 0.2);
+      background: themeColor('white');
+      border-bottom: 1px solid themeColor('grey', 0.2);
       border-bottom-right-radius: 0.2rem;
       border-bottom-left-radius: 0.2rem;
       &__title {
@@ -51,7 +51,7 @@
             font-size: $fs-sm;
             border-radius: 0.3rem;
             text-transform: lowercase;
-            border: 1px solid hslaGen($grey-color);
+            border: 1px solid themeColor('grey');
           }
 
           .sort-direction-btn {
@@ -64,7 +64,7 @@
             width: 2.4rem;
             height: 2.4rem;
             cursor: pointer;
-            color: hslaGen($blue-ink-color);
+            color: themeColor('blue-ink');
             @include transition(all, 0.3s, ease);
 
             i {
@@ -72,7 +72,7 @@
             }
 
             &:hover {
-              background-color: hslaGen($grey-color, 0.1);
+              background-color: themeColor('grey', 0.1);
               transform: translateY(-2px);
               @include transition(all, 0.3s, ease);
             }
@@ -98,7 +98,7 @@
             font-size: $fs-md;
             margin-right: 0.8rem;
             border-radius: 0.3rem;
-            border: 1px solid hslaGen($grey-color);
+            border: 1px solid themeColor('grey');
             @include transition(all, 0.5s, ease-in-out);
           }
 
@@ -106,7 +106,7 @@
             font-size: 2rem;
             background: transparent;
             border-radius: 50%;
-            color: hslaGen($blue-ink-color);
+            color: themeColor('blue-ink');
             cursor: pointer;
             border: none;
             -webkit-border-radius: 50%;
@@ -127,24 +127,25 @@
     }
 
     &-content {
+      container-type: inline-size;
     }
 
     // Panel variant for dashboard-style tables (alt-2)
     &.panel-alt-2 {
-      border: 1px solid hslaGen($grey-color, 0.2);
-      background: hslaGen($white-color);
+      border: 1px solid themeColor('grey', 0.2);
+      background: themeColor('white');
       border-radius: $border-radius-lg;
       overflow: hidden !important;
       box-shadow: $box-shadow;
 
       .panel-header {
-        border-bottom: 1px solid hslaGen($off-white-color, 0.4);
-        background-color: hslaGen($off-white-color);
+        border-bottom: 1px solid themeColor('off-white', 0.4);
+        background-color: themeColor('off-white');
         padding: $space-md;
         border-radius: 0;
 
         &__title h4 {
-          color: hslaGen($primary-color);
+          color: themeColor('primary');
           font-weight: $fw-bold;
           font-size: $fs-sm;
           margin: 0;
@@ -165,22 +166,22 @@
             width: 2.5rem;
             height: 2.5rem;
             @include flex-center;
-            color: hslaGen($grey-color);
-            background: hslaGen($white-color);
+            color: themeColor('grey');
+            background: themeColor('white');
             @include transition(all, 0.2s, ease);
             @include border-radius($border-radius-md);
-            border: 1px solid hslaGen($grey-color, 0.5);
+            border: 1px solid themeColor('grey', 0.5);
 
             &:hover {
-              background-color: hslaGen($off-white-color);
-              border-color: hslaGen($primary-color);
-              color: hslaGen($primary-color);
+              background-color: themeColor('off-white');
+              border-color: themeColor('primary');
+              color: themeColor('primary');
               transform: translateY(0);
             }
 
             &:active {
               transform: translateY(0);
-              background-color: hslaGen($light-grey-color, 0.3);
+              background-color: themeColor('light-grey', 0.3);
             }
 
             i {
@@ -191,22 +192,22 @@
 
         .search-bar {
           .search-input {
-            border: 1px solid hslaGen($grey-color, 0.5);
+            border: 1px solid themeColor('grey', 0.5);
             @include border-radius($border-radius-md);
-            background-color: hslaGen($white-color);
+            background-color: themeColor('white');
             @include transition(all, 0.3s, ease);
-            color: hslaGen($dark-grey-color);
+            color: themeColor('dark-grey');
             padding: 0.5rem 0.75rem;
             font-size: $fs-sm;
 
             &:focus {
               outline: none;
-              border-color: hslaGen($primary-color);
-              box-shadow: 0 0 0 3px hslaGen($primary-color, 0.1);
+              border-color: themeColor('primary');
+              box-shadow: 0 0 0 3px themeColor('primary', 0.1);
             }
 
             &::placeholder {
-              color: hslaGen($grey-color);
+              color: themeColor('grey');
             }
           }
 
@@ -215,22 +216,22 @@
             height: 2.5rem;
             font-size: $fs-lg;
             @include flex-center;
-            color: hslaGen($grey-color);
-            background: hslaGen($white-color);
+            color: themeColor('grey');
+            background: themeColor('white');
             @include transition(all, 0.2s, ease);
             @include border-radius($border-radius-md);
-            border: 1px solid hslaGen($grey-color, 0.5);
+            border: 1px solid themeColor('grey', 0.5);
 
             &:hover {
-              background-color: hslaGen($off-white-color);
-              border-color: hslaGen($primary-color);
-              color: hslaGen($primary-color);
+              background-color: themeColor('off-white');
+              border-color: themeColor('primary');
+              color: themeColor('primary');
             }
           }
 
           &:hover .search-input {
             width: 25rem;
-            border-color: hslaGen($primary-color);
+            border-color: themeColor('primary');
           }
         }
       }

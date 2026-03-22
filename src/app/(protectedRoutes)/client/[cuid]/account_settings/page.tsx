@@ -2,6 +2,7 @@
 
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import React, { useEffect, useState, use } from "react";
 import { withClientAccess } from "@hooks/permissionHOCs";
@@ -15,17 +16,24 @@ import {
 
 import { AccountTabs } from "./components/AccountTabs";
 import { AccountOverview } from "./components/AccountOverview";
-import { useGetClientDetails, useClientForm } from "./hook/index";
+import { useGetClientDetails, useClientForm } from "./hooks/index";
 
 function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
   const queryClient = useQueryClient();
   const permissions = useUnifiedPermissions();
+  const searchParams = useSearchParams();
   const { cuid } = use(params);
   const { subscriptionInfo } = useSSENotifications();
   const { closePaymentModal } = useSSENotificationActions();
 
-  // Lifted state for active tab
-  const [activeTab, setActiveTab] = useState("profile");
+  const queryTab = searchParams.get("activeTab");
+  const [activeTab, setActiveTab] = useState(queryTab || "profile");
+
+  useEffect(() => {
+    if (queryTab) {
+      setActiveTab(queryTab);
+    }
+  }, [queryTab]);
 
   const { showPaymentModal, paymentStatus, paymentMessage } = subscriptionInfo;
 
@@ -35,6 +43,7 @@ function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
       queryClient.invalidateQueries({ queryKey: ["clientInfo"] });
     }
   }, [showPaymentModal, paymentStatus, queryClient]);
+
   const {
     data: clientInfo,
     isLoading,
@@ -55,7 +64,7 @@ function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
   });
 
   // Tabs that use the form and need save/cancel buttons
-  const FORM_TABS = ["profile", "identification", "company", "preferences"];
+  const FORM_TABS = ["profile", "company", "preferences"];
 
   if (isLoading) {
     return <Loading description="Loading client details..." size="regular" />;
@@ -149,7 +158,11 @@ function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
                 <i className="bx bx-save"></i>
               )
             }
-            disabled={!clientForm.isValid() || isManuallySaving || !saveStatus.hasUnsavedChanges}
+            disabled={
+              !clientForm.isValid() ||
+              isManuallySaving ||
+              !saveStatus.hasUnsavedChanges
+            }
           />
         </div>
       )}

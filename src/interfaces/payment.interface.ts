@@ -1,0 +1,264 @@
+/**
+ * Payment Processor Status
+ * Information about property manager's Stripe Connect account status
+ */
+export interface PaymentProcessor {
+  isSetup: boolean; // Does PaymentProcessor record exist?
+  chargesEnabled: boolean; // Has PM completed KYC verification? (can accept charges)
+  payoutsEnabled: boolean; // Can PM receive payouts to bank account?
+  needsOnboarding: boolean; // Needs to complete Stripe KYC?
+  accountId?: string; // Stripe Connect account ID (acct_xxx)
+  accountType?: string; // "express" | "standard" | "custom"
+  onboardedAt?: string; // ISO date when KYC was completed
+}
+
+/**
+ * Create Stripe Connect Account Request
+ */
+export interface CreateConnectAccountRequest {
+  email: string; // Property manager's business email
+  country: string; // 2-letter ISO country code (e.g., "US", "CA", "GB")
+  businessType: "individual" | "company";
+}
+
+/**
+ * Create Stripe Connect Account Response
+ */
+export interface CreateConnectAccountResponse {
+  success: boolean;
+  data: {
+    accountId: string; // Stripe Connect account ID (acct_xxx)
+    chargesEnabled: boolean; // false (KYC not done yet)
+    payoutsEnabled: boolean; // false
+    detailsSubmitted: boolean; // false
+  };
+}
+
+/**
+ * Onboarding Link Response
+ */
+export interface OnboardingLinkResponse {
+  success: boolean;
+  data: {
+    url: string; // Stripe onboarding URL
+    expiresAt: number; // Unix timestamp
+  };
+}
+
+/**
+ * Dashboard Link Response
+ */
+export interface DashboardLinkResponse {
+  success: boolean;
+  data: {
+    url: string; // Stripe Express dashboard URL
+    expiresAt: number; // Unix timestamp
+  };
+}
+
+/**
+ * Payment Record Type
+ * Must match backend: app/interfaces/payments.interface.ts
+ */
+export enum PaymentRecordType {
+  RENT = "rent",
+  MAINTENANCE = "maintenance",
+  LATE_FEE = "late_fee",
+}
+
+/**
+ * Payment Method
+ * Must match backend: app/interfaces/payments.interface.ts
+ */
+export enum PaymentMethod {
+  ONLINE = "online",
+  BANK_TRANSFER = "bank_transfer",
+  CHECK = "check",
+  CASH = "cash",
+  OTHER = "other",
+}
+
+/**
+ * Payment Record Status
+ * Must match backend: app/interfaces/payments.interface.ts
+ */
+export enum PaymentRecordStatus {
+  PENDING = "pending",
+  OVERDUE = "overdue",
+  PAID = "paid",
+  FAILED = "failed",
+  CANCELLED = "cancelled",
+  REFUNDED = "refunded",
+}
+
+/**
+ * Payment Record
+ */
+export interface PaymentRecord {
+  pytuid: string; // Payment record unique ID
+  cuid: string; // Client unique ID
+  luid: string; // Lease unique ID
+  tenant: {
+    uid: string; // Tenant Profile ID
+    fullName: string;
+    email: string;
+    phoneNumber?: string;
+    avatar?: string;
+  };
+  property: {
+    pid: string;
+    name: string;
+    address: string;
+  };
+  leaseInfo?: {
+    leaseUid: string;
+    leaseNumber: string;
+    status: string;
+    unitNumber?: string;
+    propertyName?: string;
+    propertyType?: string;
+    propertyStatus?: string;
+    bedrooms?: number;
+    bathrooms?: number;
+    address?: string;
+    startDate?: string;
+    endDate?: string;
+    propertyManager?: {
+      fullName: string;
+      email: string;
+      phoneNumber?: string;
+    };
+  };
+  paymentType: PaymentRecordType;
+  baseAmount: number; // Amount in cents
+  processingFee: number; // Platform fee in cents
+  currency: string;
+  status: PaymentRecordStatus;
+  invoiceNumber: string; // Invoice/receipt number
+  period?: {
+    month: number; // 1-12
+    year: number; // e.g., 2025
+  };
+  gatewayPaymentId?: string; // Stripe invoice ID
+  gatewayChargeId?: string; // Stripe charge ID (only for online payments)
+  paidAt?: string;
+  dueDate?: string;
+  refundedAt?: string; // When refund was processed
+  refundAmount?: number; // Refund amount in cents
+  refundReason?: string; // Reason for refund
+  receipt?: {
+    url?: string;
+    filename?: string;
+    key?: string;
+    uploadedAt?: string;
+  };
+  notes?: {
+    note: string;
+    author: string;
+    createdAt: string;
+  }[];
+  metadata?: Record<string, any>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Create Rent Payment Request
+ */
+export interface CreateRentPaymentRequest {
+  luid: string; // Lease unique ID
+  tenant: string; // Tenant Profile ID (not User ID)
+  paymentType: PaymentRecordType;
+  paymentMethod?: "bank_transfer" | "card" | "check" | "cash" | "other";
+  dueDate?: string;
+  notes?: string;
+  metadata?: Record<string, any>;
+  // NOTE: No baseAmount - backend calculates from lease.calculateFees()
+}
+
+/**
+ * Record Manual Payment Request
+ */
+export interface RecordManualPaymentRequest {
+  paymentType: PaymentRecordType;
+  paymentMethod: PaymentMethod;
+  amount: number; // Amount in cents
+  paidAt: string; // ISO date string
+  tenantId: string; // Tenant User ID
+  leaseId?: string; // Optional lease ID
+  description?: string;
+  receipt?: {
+    url: string;
+    filename: string;
+    key: string;
+  };
+  period?: {
+    month: number; // 1-12
+    year: number; // e.g., 2025
+  };
+}
+
+/**
+ * Payment List Item
+ * Simplified payment data returned by the list endpoint
+ */
+export interface PaymentListItem {
+  pytuid: string;
+  tenant: {
+    fullName: string;
+    email?: string;
+  } | null;
+  property: string;
+  amount: number;
+  baseAmount: number;
+  processingFee: number;
+  status: PaymentRecordStatus;
+  paymentType: PaymentRecordType;
+  paymentMethod: PaymentMethod;
+  dueDate: string;
+  paidAt?: string;
+  period?: { month: number; year: number };
+}
+
+/**
+ * Payment List Response
+ */
+export interface PaymentListResponse {
+  success: boolean;
+  data: {
+    items: PaymentListItem[];
+    pagination: {
+      total: number;
+      page: number;
+      limit: number;
+      pages: number;
+    };
+  };
+}
+
+/**
+ * Payment Stats
+ * NOTE: Stats are calculated on-demand, not stored
+ */
+export interface PaymentStats {
+  expectedRevenue: number; // Total expected this period
+  collected: number; // Total paid (status: PAID)
+  pending: number; // Total pending (status: PENDING)
+  overdue: number; // Total overdue (status: OVERDUE)
+  refunded: number; // Total refunded (status: REFUNDED)
+  collectionRate: number; // (collected / expectedRevenue) * 100
+  currency: string; // Client's currency
+}
+
+/**
+ * Payment Filter Options
+ */
+export interface PaymentFilterOptions {
+  status?: PaymentRecordStatus;
+  paymentType?: PaymentRecordType;
+  dateRange?: {
+    start: string;
+    end: string;
+  };
+  searchTerm?: string;
+}

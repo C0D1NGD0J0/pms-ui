@@ -22,8 +22,8 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
-  background: hslaGen($primary-color);
-  border: 1px solid hslaGen($primary-color);
+  background: themeColor('primary');
+  border: 1px solid themeColor('primary');
   border-radius: 50%;
   width: fit-content;
   height: fit-content;
@@ -36,8 +36,8 @@
   box-shadow: $box-shadow;
 
   &:hover {
-    background: hslaGen($primary-color, 0.9);
-    border-color: hslaGen($primary-color, 0.9);
+    background: themeColor('primary', 0.9);
+    border-color: themeColor('primary', 0.9);
     transform: translateX(-50%) scale(1.1);
   }
 
@@ -47,7 +47,7 @@
 
   i {
     font-size: 1.5rem;
-    color: hslaGen($white-color);
+    color: themeColor('white');
     transition: $transition;
     line-height: 1;
     margin-left: 0;
@@ -62,9 +62,9 @@
   height: 4rem;
   background: linear-gradient(
     to bottom,
-    hslaGen($white-color, 0),
-    hslaGen($white-color, 0.9) 50%,
-    hslaGen($white-color, 1)
+    themeColor('white', 0),
+    themeColor('white', 0.9) 50%,
+    themeColor('white', 1)
   );
   pointer-events: none;
   border-radius: $base-border-radius;

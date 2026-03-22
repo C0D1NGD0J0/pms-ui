@@ -2,23 +2,15 @@
 
 .role-tiles {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  // Intrinsic grid: 5 tiles at desktop, collapses to 2 then 1 automatically
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   gap: 1rem;
   margin-bottom: 1.5rem;
-
-  // Responsive behavior for smaller screens
-  @media (max-width: 768px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-  }
 }
 
 .role-tile {
-  background: hslaGen($white-color);
-  border: 1px solid hslaGen($grey-color, 0.3);
+  background: themeColor('white');
+  border: 1px solid themeColor('grey', 0.3);
   border-radius: $border-radius-md;
   padding: 1.5rem;
   text-align: center;
@@ -32,13 +24,13 @@
   align-items: center;
 
   &:hover {
-    border-color: hslaGen($primary-color);
+    border-color: themeColor('primary');
     box-shadow: $box-shadow;
   }
 
   &.selected {
-    border-color: hslaGen($primary-color);
-    background-color: hslaGen($off-white-color);
+    border-color: themeColor('primary');
+    background-color: themeColor('off-white');
     box-shadow: $box-shadow;
 
     &::before {
@@ -48,31 +40,31 @@
       left: 0;
       right: 0;
       height: 3px;
-      background: hslaGen($primary-color);
+      background: themeColor('primary');
       border-radius: $border-radius-md $border-radius-md 0 0;
     }
   }
 
   &-icon {
     font-size: 2rem;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     margin-bottom: 0.75rem;
   }
 
   &.selected &-icon {
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
   }
 
   &-title {
     font-size: $fs-lg;
     font-weight: $fw-bold;
-    color: hslaGen($primary-color);
+    color: themeColor('primary');
     margin-bottom: 0.25rem;
   }
 
   &-subtitle {
     font-size: $fs-sm;
-    color: hslaGen($grey-color);
+    color: themeColor('grey');
     text-transform: uppercase;
     letter-spacing: 0.5px;
     font-weight: $fw-bold;

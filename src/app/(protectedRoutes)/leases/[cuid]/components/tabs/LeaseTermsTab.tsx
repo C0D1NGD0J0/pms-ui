@@ -1,10 +1,14 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { UseFormReturnType } from "@mantine/form";
+import { useEntitlements } from "@src/hooks/contexts";
+import { differenceInMonths, differenceInDays } from "date-fns";
+import { useLeaseTemplates } from "@leases/hooks/useLeaseTemplates";
 import { LeaseFormValues, LeaseTypeEnum } from "@interfaces/lease.interface";
 import {
   DatePicker,
   FormField,
   FormLabel,
+  Tooltip,
   Select,
 } from "@components/FormElements";
 
@@ -14,13 +18,26 @@ interface Props {
     (values: LeaseFormValues) => LeaseFormValues
   >;
   handleOnChange: (e: any, field?: string) => void;
+  cuid: string;
 }
 
-export const LeaseTermsTab = ({ leaseForm, handleOnChange }: Props) => {
+export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
+  const { hasFeature } = useEntitlements();
+  const hasTemplates = hasFeature("leaseTemplates");
+  const { data: templates, isLoading } = useLeaseTemplates(cuid);
+
   const leaseTypeOptions = [
     { value: "", label: "Select lease type" },
     { value: LeaseTypeEnum.FIXED_TERM, label: "Fixed Term" },
     { value: LeaseTypeEnum.MONTH_TO_MONTH, label: "Month to Month" },
+  ];
+
+  const templateOptions = [
+    { value: "", label: "Select lease template" },
+    ...(templates || []).map((t) => ({
+      value: t.templateType,
+      label: t.displayName,
+    })),
   ];
 
   const calculateDuration = () => {
@@ -29,94 +46,23 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange }: Props) => {
 
     const start = new Date(startDate);
     const end = new Date(endDate);
+    const totalMonths = differenceInMonths(end, start);
 
-    const months =
-      (end.getFullYear() - start.getFullYear()) * 12 +
-      (end.getMonth() - start.getMonth());
-
-    const days = Math.floor(
-      (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)
-    );
-
-    if (months > 0) {
-      const years = Math.floor(months / 12);
-      const remainingMonths = months % 12;
-
-      if (years > 0 && remainingMonths > 0) {
-        return `${years} year${years > 1 ? "s" : ""}, ${remainingMonths} month${
-          remainingMonths > 1 ? "s" : ""
-        }`;
-      } else if (years > 0) {
-        return `${years} year${years > 1 ? "s" : ""}`;
-      } else {
-        return `${months} month${months > 1 ? "s" : ""}`;
-      }
-    } else {
-      return `${days} day${days !== 1 ? "s" : ""}`;
+    if (totalMonths > 0) {
+      const years = Math.floor(totalMonths / 12);
+      const months = totalMonths % 12;
+      if (years > 0 && months > 0)
+        return `${years} year${years > 1 ? "s" : ""}, ${months} month${months > 1 ? "s" : ""}`;
+      if (years > 0) return `${years} year${years > 1 ? "s" : ""}`;
+      return `${totalMonths} month${totalMonths > 1 ? "s" : ""}`;
     }
+
+    const days = differenceInDays(end, start);
+    return `${days} day${days !== 1 ? "s" : ""}`;
   };
 
   const isFixedTerm = leaseForm.values.type === LeaseTypeEnum.FIXED_TERM;
   const duration = isFixedTerm ? calculateDuration() : null;
-
-  const templateTypeOptions = useMemo(() => {
-    const propertyType = leaseForm.values.property.propertyType?.toLowerCase();
-
-    const allTemplates = [
-      { value: "", label: "Select lease template" },
-      {
-        value: "residential-single-family",
-        label: "Residential - Single Family Home",
-        propertyTypes: ["house", "townhouse"],
-      },
-      {
-        value: "residential-apartment",
-        label: "Residential - Apartment/Condo",
-        propertyTypes: ["apartment", "condominium", "condo"],
-      },
-      {
-        value: "commercial-office",
-        label: "Commercial - Office Space",
-        propertyTypes: ["commercial", "industrial"],
-      },
-      {
-        value: "commercial-retail",
-        label: "Commercial - Retail/Storefront",
-        propertyTypes: ["commercial"],
-      },
-      {
-        value: "short-term-rental",
-        label: "Short-Term Rental Agreement",
-        propertyTypes: [
-          "house",
-          "townhouse",
-          "apartment",
-          "condominium",
-          "condo",
-        ],
-      },
-    ];
-
-    // If no property selected or no propertyType, show only residential templates
-    if (!propertyType) {
-      return allTemplates
-        .filter(
-          (t) =>
-            t.value === "" ||
-            t.value.startsWith("residential") ||
-            t.value === "short-term-rental"
-        )
-        .map(({ propertyTypes: _, ...rest }) => rest); // eslint-disable-line @typescript-eslint/no-unused-vars
-    }
-
-    // filter templates based on property type (excluding propertyTypes)
-    const filtered = allTemplates.filter(
-      (template) =>
-        !template.propertyTypes || template.propertyTypes.includes(propertyType)
-    );
-
-    return filtered.map(({ propertyTypes: _, ...rest }) => rest); // eslint-disable-line @typescript-eslint/no-unused-vars
-  }, [leaseForm.values.property.propertyType]);
 
   return (
     <>
@@ -146,16 +92,29 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange }: Props) => {
             touched: leaseForm.isTouched("templateType"),
           }}
         >
-          <FormLabel htmlFor="templateType" label="Lease Template" required />
+          <div className="lease-term-label-row">
+            <FormLabel htmlFor="templateType" label="Lease Template" required />
+            {!hasTemplates && (
+              <Tooltip
+                content="Available on Growth and Portfolio plans. Upgrade to choose from the full template library."
+                placement="right"
+              >
+                <i className="bx bx-lock-alt lease-term-lock-icon" />
+              </Tooltip>
+            )}
+          </div>
           <Select
             id="templateType"
             name="templateType"
             onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
               handleOnChange(value, "templateType")
             }
-            options={templateTypeOptions}
-            placeholder="Select lease template"
+            options={templateOptions}
+            placeholder={
+              isLoading ? "Loading templates…" : "Select lease template"
+            }
             value={leaseForm.values.templateType || ""}
+            disabled={!hasTemplates}
           />
         </FormField>
       </div>
@@ -236,7 +195,6 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange }: Props) => {
         </FormField>
       </div>
 
-      {/* Display calculated duration for fixed-term leases */}
       {isFixedTerm && duration && (
         <div className="info-banner">
           <i className="bx bx-time-five"></i>

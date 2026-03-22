@@ -1,0 +1,48 @@
+"use client";
+
+import Link from "next/link";
+import * as Sentry from "@sentry/nextjs";
+import React, { useEffect } from "react";
+
+interface ErrorProps {
+  error: Error & { digest?: string };
+  reset: () => void;
+}
+
+export default function Error({ error, reset }: ErrorProps) {
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
+
+  return (
+    <div className="error-page">
+      <div className="error-page__card">
+        <i className="bx bx-error-circle error-page__icon"></i>
+        <span className="error-page__badge">Error</span>
+        <h2 className="error-page__heading">Something went wrong</h2>
+        <p className="error-page__message">
+          The page encountered an unexpected error. This may be caused by the
+          server being temporarily unavailable. Please try again or return to
+          the dashboard.
+        </p>
+        <div className="error-page__actions">
+          <button className="btn btn-primary" onClick={reset}>
+            <i className="bx bx-refresh"></i>
+            Try again
+          </button>
+          <Link href="/dashboard" className="btn btn-outline">
+            <i className="bx bx-home-alt"></i>
+            Back to Dashboard
+          </Link>
+        </div>
+        {error.message && (
+          <details className="error-page__details">
+            <summary>Error details</summary>
+            <p>{error.message}</p>
+            {error.digest && <p>Error ID: {error.digest}</p>}
+          </details>
+        )}
+      </div>
+    </div>
+  );
+}

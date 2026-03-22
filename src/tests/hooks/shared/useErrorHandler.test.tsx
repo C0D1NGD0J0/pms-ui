@@ -95,7 +95,7 @@ describe("useErrorHandler", () => {
   });
 
   describe("Authorization Errors (403)", () => {
-    it("should show message for 403 authorization error", () => {
+    it("should show openNotification for 403 authorization error", () => {
       const { result } = renderHook(() => useErrorHandler());
 
       const error = {
@@ -106,12 +106,19 @@ describe("useErrorHandler", () => {
 
       result.current.handleError(error);
 
-      expect(mockMessage.error).toHaveBeenCalledWith("Access denied");
+      // 403 errors use openNotification with "Authorization Error" title, not message.error
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Authorization Error",
+        "Access denied",
+        { duration: 12 }
+      );
+      expect(mockMessage.error).not.toHaveBeenCalled();
     });
   });
 
   describe("Validation Errors", () => {
-    it("should display single validation error as message", () => {
+    it("should display single validation error via openNotification", () => {
       const { result } = renderHook(() => useErrorHandler());
 
       const error = {
@@ -128,10 +135,17 @@ describe("useErrorHandler", () => {
 
       result.current.handleError(error);
 
-      expect(mockMessage.error).toHaveBeenCalledWith("Email is required");
+      // Single validation errors use openNotification (not message.error)
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Validation Error",
+        expect.stringContaining("Email is required"),
+        { duration: 12 }
+      );
+      expect(mockMessage.error).not.toHaveBeenCalled();
     });
 
-    it("should display multiple validation errors as notification", () => {
+    it("should display multiple validation errors as openNotification", () => {
       const { result } = renderHook(() => useErrorHandler());
 
       const error = {
@@ -156,7 +170,7 @@ describe("useErrorHandler", () => {
         "error",
         "Validation Error",
         expect.stringContaining("Email is required"),
-        { duration: 6 }
+        { duration: 12 }
       );
     });
 
@@ -189,7 +203,7 @@ describe("useErrorHandler", () => {
   });
 
   describe("Server Errors", () => {
-    it("should display server error as notification", () => {
+    it("should display server error as openNotification with duration 12", () => {
       const { result } = renderHook(() => useErrorHandler());
 
       const error = {
@@ -204,13 +218,13 @@ describe("useErrorHandler", () => {
         "error",
         "Server Error",
         "Internal server error",
-        { duration: 8 }
+        { duration: 12 }
       );
     });
   });
 
   describe("Network Errors", () => {
-    it("should display network error as message", () => {
+    it("should display network error via openNotification", () => {
       const { result } = renderHook(() => useErrorHandler());
 
       const axiosError = new AxiosError("Network Error");
@@ -218,9 +232,14 @@ describe("useErrorHandler", () => {
 
       result.current.handleError(axiosError);
 
-      expect(mockMessage.error).toHaveBeenCalledWith(
-        expect.stringContaining("Network error")
+      // Network errors use openNotification, not message.error
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Network Error",
+        expect.stringContaining("Network error"),
+        { duration: 12 }
       );
+      expect(mockMessage.error).not.toHaveBeenCalled();
     });
   });
 
@@ -251,7 +270,7 @@ describe("useErrorHandler", () => {
 
       result.current.handleSilentError(error);
 
-      // Auth errors always show message and redirect
+      // Auth errors always show message and redirect (bypass silent mode)
       expect(mockMessage.error).toHaveBeenCalledWith(
         "Session expired. Please log in again."
       );
@@ -275,7 +294,7 @@ describe("useErrorHandler", () => {
       expect(mockOpenNotification).not.toHaveBeenCalled();
     });
 
-    it("should use fallback message when error message is empty", () => {
+    it("should use error message when a generic Error is provided", () => {
       const { result } = renderHook(() => useErrorHandler());
 
       const error = new Error("Generic error");
@@ -284,7 +303,14 @@ describe("useErrorHandler", () => {
         fallbackMessage: "Custom fallback message",
       });
 
-      expect(mockMessage.error).toHaveBeenCalledWith("Generic error");
+      // Generic JS errors go to the default case: openNotification with "Request Error"
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Request Error",
+        "Generic error",
+        { duration: 12 }
+      );
+      expect(mockMessage.error).not.toHaveBeenCalled();
     });
   });
 

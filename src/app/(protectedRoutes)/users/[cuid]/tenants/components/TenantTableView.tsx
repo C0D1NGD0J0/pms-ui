@@ -19,6 +19,7 @@ interface TenantTableViewProps {
   handlePageChange: (page: number) => void;
   handleSortByChange: (sortBy: string) => void;
   handleSortDirectionChange: () => void;
+  handleSearch: (search: string) => void;
   isLoading?: boolean;
   onEdit: (tenant: FilteredUserTableData) => void;
   onDeactivate: (tenant: FilteredUserTableData) => void;
@@ -35,6 +36,7 @@ export const TenantTableView: React.FC<TenantTableViewProps> = ({
   handlePageChange,
   handleSortByChange,
   handleSortDirectionChange,
+  handleSearch,
   isLoading = false,
   onEdit,
   onDeactivate,
@@ -45,20 +47,6 @@ export const TenantTableView: React.FC<TenantTableViewProps> = ({
   headerTitle = "Tenant Directory",
 }) => {
   const [searchValue, setSearchValue] = useState("");
-
-  const canEditResource = (record: {
-    id: string;
-    key: "sub" | "id" | "uid";
-  }) => {
-    const canEdit = permissions.can("user.update", {
-      resourceOwner: record.id,
-    });
-    const isResourceOwner = permissions.isOwner(record.key, record.id);
-    return {
-      hasPermission: canEdit,
-      isResourceOwner,
-    };
-  };
 
   const tenantColumns: TableColumn<FilteredUserTableData>[] = [
     {
@@ -112,44 +100,38 @@ export const TenantTableView: React.FC<TenantTableViewProps> = ({
     {
       title: "Actions",
       dataIndex: "actions",
-      render: (_, record) => {
-        const { isResourceOwner, hasPermission } = canEditResource({
-          id: record.uid,
-          key: "uid",
-        });
-        return (
-          <div className="table-actions">
+      render: (_, record) => (
+        <div className="table-actions">
+          <Button
+            label="View"
+            className="btn-sm btn-primary"
+            onClick={() => onViewDetails(record)}
+            title="View tenant details"
+          />
+          {permissions.isAdmin && record.isConnected && (
             <Button
-              label="View"
-              className="btn-sm btn-primary"
-              onClick={() => onViewDetails(record)}
-              title="View tenant details"
+              label="Edit"
+              className="btn-sm btn-outline"
+              onClick={() => onEdit(record)}
+              title="Edit tenant information"
             />
-
-            {(isResourceOwner || hasPermission) && record.isConnected && (
-              <Button
-                label="Edit"
-                className="btn-sm btn-outline"
-                onClick={() => onEdit(record)}
-                title="Edit tenant information"
-              />
-            )}
-            {permissions.isSuperAdmin && record.isConnected && (
-              <Button
-                label="Remove"
-                className="btn-sm btn-danger"
-                onClick={() => onDeactivate(record)}
-                title="Remove tenant (disconnect)"
-              />
-            )}
-          </div>
-        );
-      },
+          )}
+          {permissions.canDeactivateTenant() && record.isConnected && (
+            <Button
+              label="Remove"
+              className="btn-sm btn-danger"
+              onClick={() => onDeactivate(record)}
+              title="Remove tenant (disconnect)"
+            />
+          )}
+        </div>
+      ),
     },
   ];
 
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSearchValue(e.target.value);
+    handleSearch(e.target.value);
   };
 
   return (

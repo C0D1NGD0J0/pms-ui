@@ -1,0 +1,960 @@
+@use "../abstract/index" as *;
+
+.payments-page {
+  // Access denied state
+  .access-denied {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 2rem;
+    text-align: center;
+    color: themeColor('dark-grey', 0.6);
+
+    i {
+      font-size: 5rem;
+      margin-bottom: 1.5rem;
+      color: themeColor('danger', 0.5);
+    }
+
+    h3 {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: themeColor('dark-grey');
+    }
+
+    p {
+      font-size: 1.4rem;
+      max-width: 40rem;
+      line-height: 1.6;
+    }
+  }
+
+  // Collection Overview panel title with icon
+  .collection-overview-title {
+    gap: 1rem;
+    display: flex;
+    align-items: center;
+
+    i {
+      font-size: 2rem;
+      color: themeColor('primary');
+    }
+
+    h4 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: themeColor('dark-grey');
+    }
+  }
+
+  // Quick Actions Section
+  .quick-actions-section {
+    margin: 3rem 0 2rem;
+
+    .section-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: themeColor('dark-grey');
+    }
+
+    .quick-actions-grid {
+      gap: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+
+      @include breakpoint(55.2rem, max) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .insight-card {
+        cursor: pointer;
+        min-height: 120px;
+
+        &__content {
+          .insight-card__title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+          }
+
+          .insight-card__description {
+            font-size: $fs-sm;
+            color: themeColor('grey');
+          }
+        }
+
+        &:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 0.8rem 1.5rem themeColor('black', 0.15);
+        }
+      }
+    }
+  }
+
+  // Chart panel - make it take 60% width
+  .chart-panel {
+    max-width: 60%;
+
+    @include breakpoint(768px, max) {
+      max-width: 100%;
+    }
+  }
+}
+
+// Payment-specific insight card styling
+.payments-page {
+  .insights {
+    margin: 2rem 0 3rem;
+  }
+
+  .insight-card {
+    flex-direction: row;
+    padding: 2rem;
+    border: none;
+    border-left: 4px solid;
+
+    &--clickable {
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0.5rem 1rem themeColor('black', 0.1);
+      }
+    }
+
+    // Icon container variants
+    &__icon-container {
+      display: flex;
+      width: 5.5rem;
+      height: 5.5rem;
+      margin-right: 1.5rem;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      border-radius: $border-radius-md;
+
+      i {
+        font-size: 2.8rem;
+      }
+
+      &--revenue {
+        background: themeColor('primary', 0.1);
+
+        i {
+          color: themeColor('primary');
+        }
+      }
+
+      &--success {
+        background: themeColor('success', 0.12);
+
+        i {
+          color: themeColor('success');
+        }
+      }
+
+      &--warning {
+        background: themeColor('secondary', 0.12);
+
+        i {
+          color: themeColor('secondary');
+        }
+      }
+
+      &--danger {
+        background: themeColor('danger', 0.1);
+
+        i {
+          color: themeColor('danger');
+        }
+      }
+    }
+
+    &__content {
+      flex: 1;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+
+      .insight-card__title {
+        color: themeColor('grey');
+        font-size: 1.1rem;
+        font-weight: 500;
+        margin-bottom: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05rem;
+      }
+
+      .insight-card__value {
+        font-size: 2.4rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 0.6rem;
+        color: themeColor('dark-grey');
+      }
+
+      .insight-card__trend {
+        display: flex;
+        font-size: 1.2rem;
+        align-items: center;
+        gap: 0.5rem;
+
+        .trend-up,
+        .trend-down {
+          display: flex;
+          align-items: center;
+          font-weight: 500;
+
+          i {
+            font-size: 1.4rem;
+            margin-right: 0.2rem;
+          }
+        }
+
+        .trend-up {
+          color: themeColor('success');
+        }
+
+        .trend-down {
+          color: themeColor('danger');
+        }
+
+        .trend-period {
+          font-size: 1.1rem;
+          color: themeColor('grey');
+        }
+      }
+
+      .insight-card__description {
+        font-size: 1.1rem;
+        color: themeColor('grey');
+        margin-top: 0.3rem;
+      }
+    }
+
+    // Variant colors for left border
+    &--revenue {
+      border-left-color: themeColor('primary');
+    }
+
+    &--success {
+      border-left-color: themeColor('success');
+    }
+
+    &--warning {
+      border-left-color: themeColor('secondary');
+    }
+
+    &--danger {
+      border-left-color: themeColor('danger');
+    }
+
+    // Remove default ::after element for payment cards
+    &::after {
+      display: none;
+    }
+  }
+}
+
+// Collection Overview Panel - Modern Design
+.collection-overview-modern {
+  padding: 1.5rem 2rem;
+
+  .collection-stat-modern {
+    margin-bottom: 1.5rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    &__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    &__label-group {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    &__dot {
+      width: 0.8rem;
+      height: 0.8rem;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    &__label {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: themeColor('dark-grey');
+    }
+
+    &__value-group {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    &__amount {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: themeColor('dark-grey');
+    }
+
+    &__count {
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: themeColor('grey');
+    }
+
+    &__progress {
+      width: 100%;
+      height: 0.8rem;
+      background: themeColor('grey', 0.15);
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    &__bar {
+      height: 100%;
+      border-radius: 1rem;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  }
+}
+
+// Payout Card - Dark Teal Design
+.payout-card-dark {
+  padding: 2.5rem;
+  border-radius: $border-radius-md;
+  background: linear-gradient(
+    135deg,
+    themeColor('primary') 0%,
+    themeColor('blue-ink') 100%
+  );
+  color: themeColor('white');
+  box-shadow: 0 0.4rem 1.5rem themeColor('black', 0.2);
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  &__title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: themeColor('white', 0.9);
+    margin: 0;
+  }
+
+  &__badge {
+    padding: 0.5rem 1.2rem;
+    border-radius: $base-border-radius;
+    background: themeColor('white', 0.2);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: themeColor('white');
+  }
+
+  &__amount {
+    font-size: 3.6rem;
+    font-weight: 700;
+    color: themeColor('white');
+    margin-bottom: 2rem;
+    line-height: 1;
+  }
+
+  &__breakdown {
+    margin-bottom: 2.5rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid themeColor('white', 0.1);
+    border-bottom: 1px solid themeColor('white', 0.1);
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    font-size: 1.3rem;
+    color: themeColor('white', 0.85);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    span:last-child {
+      font-weight: 600;
+      color: themeColor('white');
+    }
+  }
+
+  &__button {
+    width: 100%;
+    background: themeColor('secondary') !important;
+    border: none !important;
+    padding: 1.4rem 2rem !important;
+    font-size: 1.4rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 1.5rem;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: themeColor('secondary', 0.85) !important;
+      transform: translateY(-1px);
+    }
+
+    i {
+      font-size: 1.6rem;
+      color: themeColor('white');
+    }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.2rem;
+    color: themeColor('white', 0.75);
+
+    i {
+      font-size: 1.4rem;
+    }
+  }
+}
+
+// Payment Detail Page
+.payment-detail-page {
+  .detail-grid {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 0;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 2rem;
+    border-bottom: 1px solid themeColor('grey', 0.1);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &--total {
+      margin-top: 0.5rem;
+      padding-top: 1.4rem;
+      border-top: 2px solid themeColor('grey', 0.15);
+      border-bottom: none;
+    }
+  }
+
+  .detail-label {
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: themeColor('grey');
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .detail-value {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: themeColor('dark-grey');
+    text-align: right;
+    max-width: 60%;
+    word-break: break-word;
+
+    &--mono {
+      font-family: monospace;
+      font-size: 1.2rem;
+      background: themeColor('grey', 0.08);
+      padding: 0.3rem 0.8rem;
+      border-radius: $base-border-radius;
+      color: themeColor('dark-grey', 0.8);
+    }
+
+    &--total {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: themeColor('success');
+    }
+  }
+
+  // Status badge in detail row
+  .status {
+    padding: 0.4rem 1.2rem;
+    border-radius: 2rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-transform: capitalize;
+
+    &.success {
+      color: themeColor('success');
+      background: themeColor('success', 0.12);
+    }
+
+    &.warning {
+      color: themeColor('secondary');
+      background: themeColor('secondary', 0.12);
+    }
+
+    &.danger {
+      color: themeColor('danger');
+      background: themeColor('danger', 0.1);
+    }
+
+    &.muted {
+      color: themeColor('grey');
+      background: themeColor('grey', 0.1);
+    }
+  }
+
+  // Tenant panel - larger avatar + info
+  .table-user-info {
+    padding: 2rem;
+    gap: 1.5rem;
+
+    .table-user-avatar {
+      width: 5rem;
+      height: 5rem;
+      border-radius: 50%;
+      flex-shrink: 0;
+
+      .avatar-placeholder {
+        font-size: 1.8rem;
+      }
+    }
+
+    .table-user-name {
+      font-size: 1.6rem;
+    }
+
+    .table-user-email {
+      font-size: 1.3rem;
+      margin-top: 0.3rem;
+    }
+  }
+
+  // Refund section
+  .refund-section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid themeColor('grey', 0.15);
+
+    .refund-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: themeColor('warning');
+      margin-bottom: 1rem;
+      padding: 0 2rem;
+
+      i {
+        font-size: 1.6rem;
+      }
+    }
+  }
+
+  // Notes
+  .payment-notes {
+    padding: 2rem;
+    font-size: 1.4rem;
+    line-height: 1.7;
+    color: themeColor('dark-grey', 0.8);
+    margin: 0;
+  }
+}
+
+// Payment Table Enhancements
+.table-user-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  .table-user-avatar {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: themeColor('primary', 0.2);
+      color: themeColor('primary');
+      font-weight: 700;
+      font-size: 1.4rem;
+    }
+  }
+
+  .table-user-details {
+    flex: 1;
+
+    .table-user-name {
+      font-weight: 600;
+      font-size: 1.4rem;
+      color: themeColor('dark-grey');
+      margin-bottom: 0.2rem;
+    }
+
+    .table-user-email {
+      font-size: $fs-sm;
+      color: themeColor('grey');
+    }
+  }
+}
+
+.table-property-info {
+  .property-name {
+    font-weight: 600;
+    font-size: 1.3rem;
+    color: themeColor('dark-grey');
+    margin-bottom: 0.2rem;
+  }
+
+  .property-address {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+  }
+}
+
+.payment-amount {
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: themeColor('success');
+}
+
+.payment-type {
+  text-transform: capitalize;
+  font-weight: 500;
+}
+
+.payment-method {
+  text-transform: capitalize;
+  padding: 0.4rem 0.8rem;
+  border-radius: $base-border-radius;
+  background: themeColor('grey', 0.1);
+  font-size: $fs-sm;
+  font-weight: 500;
+}
+
+.payment-method-empty {
+  color: themeColor('grey', 0.5);
+}
+
+// Table action buttons
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.table-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid themeColor('grey', 0.25);
+  border-radius: $base-border-radius;
+  background: transparent;
+  color: themeColor('grey', 0.7);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 1rem;
+
+  &:hover {
+    background: themeColor('primary', 0.08);
+    border-color: themeColor('primary', 0.4);
+    color: themeColor('primary');
+  }
+}
+
+// Property info in table
+.table-property-info {
+  .property-name {
+    font-weight: 500;
+    color: themeColor('dark-grey');
+  }
+
+  .property-unit {
+    font-size: $fs-sm;
+    color: themeColor('primary');
+    margin-top: 0.1rem;
+  }
+}
+
+// Tabbed payments layout
+.payments-tabs-wrapper {
+  margin-top: 1.5rem;
+
+  .tabs-container {
+    width: 100%;
+  }
+}
+
+.payments-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  color: themeColor('grey', 0.6);
+
+  i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: themeColor('grey', 0.4);
+  }
+
+  h4 {
+    font-size: $fs-md;
+    font-weight: 600;
+    color: themeColor('dark-grey');
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    font-size: $fs-sm;
+    max-width: 28rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+}
+
+// Expense category badge
+.expense-category-badge {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 2rem;
+  border: 1px solid currentColor;
+  font-size: $fs-sm;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+// Financial reports tab
+.financial-summary-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: stretch;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  @include breakpoint(90rem, max) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.financial-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  height: 100%;
+  border-radius: $base-border-radius;
+  background: themeColor('white');
+  border: 1px solid themeColor('grey', 0.15);
+
+  &__icon {
+    font-size: 1.75rem;
+    width: 3rem;
+    height: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    color: themeColor('grey', 0.7);
+  }
+
+  &__value {
+    font-size: $fs-md;
+    font-weight: 700;
+    color: themeColor('dark-grey');
+  }
+
+  &--success .financial-summary-card__icon {
+    background: themeColor('success', 0.1);
+    color: themeColor('success');
+  }
+
+  &--danger .financial-summary-card__icon {
+    background: themeColor('danger', 0.1);
+    color: themeColor('danger');
+  }
+
+  &--revenue .financial-summary-card__icon {
+    background: themeColor('primary', 0.1);
+    color: themeColor('primary');
+  }
+
+  &--info .financial-summary-card__icon {
+    background: themeColor('grey', 0.1);
+    color: themeColor('dark-grey');
+  }
+}
+
+.financial-charts-row {
+  display: grid;
+  align-items: initial;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  @include breakpoint(76.8rem, max) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Expenses tab — top row: chart + summary side by side
+.expenses-top-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: stretch;
+
+  @include breakpoint(76.8rem, max) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Expense summary breakdown list
+.expense-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.25rem 0;
+}
+
+.expense-summary-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: $base-border-radius;
+  background: themeColor('grey', 0.04);
+  border-left: 3px solid transparent;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: themeColor('grey', 0.08);
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: $fs-sm;
+    color: themeColor('dark-grey');
+    font-weight: 600;
+  }
+
+  &__dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__amount {
+    font-weight: 700;
+    font-size: $fs-sm;
+    color: themeColor('dark-grey');
+  }
+
+  &__pct {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: themeColor('white');
+    background: themeColor('grey', 0.5);
+    border-radius: 2rem;
+    padding: 0.1rem 0.5rem;
+    min-width: 2.2rem;
+    text-align: center;
+  }
+
+  &__bar-track {
+    height: 4px;
+    background: themeColor('grey', 0.15);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  &__bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+}
+
+.expense-summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  margin-top: 0.25rem;
+  border-radius: $base-border-radius;
+  background: themeColor('primary', 0.06);
+  border: 1px solid themeColor('primary', 0.15);
+
+  span:first-child {
+    font-size: $fs-sm;
+    font-weight: 700;
+    color: themeColor('dark-grey');
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  span:last-child {
+    font-size: $fs-md;
+    font-weight: 800;
+    color: themeColor('primary');
+  }
+}

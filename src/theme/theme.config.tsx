@@ -1,17 +1,24 @@
 "use client";
 import storage from "@utils/storage";
 import { ThemeContextType, Theme } from "@interfaces/index";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+
+import type { BrandConfig } from "./brand";
+import defaultBrand from "./brand.default.json";
+import { applyBrandToCss, loadBrand } from "./brand";
 
 export const ThemeContext = createContext<ThemeContextType>({
   theme: "light",
   toggleTheme: () => {},
+  brand: defaultBrand as BrandConfig,
+  applyBrand: () => {},
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [theme, setTheme] = useState<Theme>("light");
+  const [brand, setBrand] = useState<BrandConfig>(defaultBrand as BrandConfig);
 
   useEffect(() => {
     const savedTheme = storage.get<Theme>("theme", "local");
@@ -21,6 +28,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     } else {
       applyTheme("light");
     }
+
+    // Apply the default brand immediately so CSS custom properties are set
+    // before any tenant-specific brand is loaded.
+    applyBrandToCss(defaultBrand as BrandConfig);
   }, []);
 
   const applyTheme = (selectedTheme: Theme) => {
@@ -34,8 +45,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     applyTheme(newTheme);
   };
 
+  const applyBrand = useCallback((config: BrandConfig) => {
+    applyBrandToCss(config);
+    setBrand(config);
+  }, []);
+
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme, brand, applyBrand }}>
       {children}
     </ThemeContext.Provider>
   );
@@ -48,3 +64,18 @@ export const useTheme = () => {
   }
   return context;
 };
+
+// Convenience hook for loading a tenant brand after auth resolves.
+// Call this from ClientBootstrap (or any post-auth component) once the
+// client cuid is available.
+export function useTenantBrand() {
+  const { applyBrand } = useTheme();
+
+  return useCallback(
+    async (cuid: string) => {
+      const config = await loadBrand(cuid);
+      applyBrand(config);
+    },
+    [applyBrand]
+  );
+}

@@ -1,7 +1,6 @@
 "use client";
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
-import { FormSection } from "@components/FormLayout";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { getComponentValue } from "@components/FormElements/GooglePlacesAutocomplete";
 import {
@@ -41,10 +40,7 @@ export function BasicInfoTab({
 }: Props) {
   return (
     <>
-      <FormSection
-        title="Property Information"
-        description="Enter basic information about the property"
-      >
+      <div className="form-content">
         <div className="form-fields">
           <FormField
             error={{
@@ -85,18 +81,18 @@ export function BasicInfoTab({
           </FormField>
           <FormField
             error={{
-              msg: (form.errors["status"] as string) || "",
-              touched: form.isTouched("status"),
+              msg: (form.errors["operationalStatus"] as string) || "",
+              touched: form.isTouched("operationalStatus"),
             }}
           >
-            <FormLabel htmlFor="status" label="Property Status" required />
+            <FormLabel htmlFor="operationalStatus" label="Property Status" required />
             <Select
-              id="status"
-              name="status"
+              id="operationalStatus"
+              name="operationalStatus"
               onChange={handleOnChange}
               placeholder="Select status"
               options={propertyStatusOptions}
-              value={form.values.status || ""}
+              value={form.values.operationalStatus || ""}
             />
           </FormField>
         </div>
@@ -113,7 +109,7 @@ export function BasicInfoTab({
             <Select
               id="managedBy"
               name="managedBy"
-              value={form.values.managedBy || ""}
+              value={(form.values.managedBy as unknown as string) || ""}
               onChange={handleOnChange}
               options={propertyManagers}
               placeholder="Assign property manager"
@@ -139,12 +135,9 @@ export function BasicInfoTab({
             />
           </FormField>
         </div>
-      </FormSection>
+      </div>
 
-      <FormSection
-        title="Property Address"
-        description="Enter the complete address of the property"
-      >
+      <div className="form-content">
         <div className="form-fields">
           <FormField
             error={{
@@ -186,15 +179,17 @@ export function BasicInfoTab({
                   ),
                   street: getComponentValue(addressComponents, "route"),
                   country: getComponentValue(addressComponents, "country"),
-                  postCode: getComponentValue(
-                    addressComponents,
-                    "postal_code"
-                  ).toString(),
+                  postCode:
+                    getComponentValue(
+                      addressComponents,
+                      "postal_code"
+                    )?.toString() ?? "",
                   coordinates: [
                     place.geometry.location.lat(),
                     place.geometry.location.lng(),
                   ],
-                  streetNumber: addressComponents[0].long_name.toString() || "",
+                  streetNumber:
+                    addressComponents[0]?.long_name?.toString() ?? "",
                   unitNumber,
                 };
                 saveAddress(address);
@@ -284,7 +279,7 @@ export function BasicInfoTab({
             />
           </FormField>
         </div>
-      </FormSection>
+      </div>
     </>
   );
 }

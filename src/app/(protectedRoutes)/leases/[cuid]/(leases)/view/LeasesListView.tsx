@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { InsightCard } from "@components/Cards";
+import React, { useState } from "react";
+import { Link } from "@components/Link";
+import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -24,13 +25,14 @@ interface LeasesListViewProps {
   handleSortDirectionChange: (direction: "asc" | "desc") => void;
   handlePageChange: (page: number, pageSize?: number) => void;
   handleFilterChange: (key: string, value: unknown) => void;
+  handleSearch: (term: string) => void;
   insightData: Array<{
     id?: string;
     title: string;
     value: string | number;
-    icon?: React.ReactElement | string;
-    description?: React.ReactElement;
-    trend?: string;
+    icon?: React.ReactNode;
+    description?: React.ReactNode;
+    color?: "default" | "success" | "warning" | "danger" | "revenue";
   }>;
   leaseColumns: TableColumn<LeaseListItem>[];
 }
@@ -46,32 +48,44 @@ export function LeasesListView({
   handleSortDirectionChange,
   handlePageChange,
   handleFilterChange,
+  handleSearch,
   insightData,
   leaseColumns,
 }: LeasesListViewProps) {
+  const [searchValue, setSearchValue] = useState("");
+
   return (
     <div className="page leases">
       <PageHeader
         title="Leases"
         headerBtn={
-          <Link href={`/leases/${cuid}/new`} className="btn btn-primary">
+          <Link
+            href={`/leases/${cuid}/new`}
+            className="btn btn-primary"
+            trackingData={{
+              event: "add_lease_click",
+              category: "lease",
+              label: "leases_list_page",
+            }}
+          >
             <i className="bx bx-plus"></i>
             New Lease
           </Link>
         }
       />
 
-      <div className="insights">
+      <CardGrid>
         {insightData.map((card) => (
-          <InsightCard
+          <Card
             key={card.id}
-            title={card.title}
+            label={card.title}
             value={card.value}
             icon={card.icon}
             description={card.description}
+            color={card.color}
           />
         ))}
-      </div>
+      </CardGrid>
 
       <div className="flex-row">
         <PanelsWrapper>
@@ -82,7 +96,15 @@ export function LeasesListView({
               dataSource={leases}
               loading={isLoading}
               showRowNumbers={true}
-              searchOpts={null}
+              searchOpts={{
+                isVisible: true,
+                value: searchValue,
+                placeholder: "Search by lease number or property address...",
+                onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                  setSearchValue(e.target.value);
+                  handleSearch(e.target.value);
+                },
+              }}
               filterOpts={{
                 isVisible: true,
                 value: (filters?.status as string) || "",

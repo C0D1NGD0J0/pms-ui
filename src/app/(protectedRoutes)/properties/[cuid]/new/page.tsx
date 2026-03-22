@@ -1,7 +1,10 @@
 "use client";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
 import { PageHeader } from "@components/PageElements";
+import { useEntitlements } from "@src/hooks/contexts";
 import { Button, Form } from "@components/FormElements";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
@@ -23,6 +26,9 @@ import {
 import { usePropertyForm } from "./hook";
 
 export default function CreateProperty() {
+  const router = useRouter();
+  const { client } = useAuth();
+  const { canCreate, showUpgradeModal } = useEntitlements();
   const [isCSVModalOpen, setIsCSVModalOpen] = useState(false);
   const {
     activeTab,
@@ -40,6 +46,19 @@ export default function CreateProperty() {
   } = usePropertyFormBase();
   const permission = useUnifiedPermissions();
   const { isSubmitting, handleSubmit } = usePropertyForm();
+
+  const cannotCreateProperty = !canCreate("property");
+
+  React.useEffect(() => {
+    if (cannotCreateProperty) {
+      showUpgradeModal(
+        "You've reached your property limit. Upgrade your plan to add more properties."
+      );
+      if (client?.cuid) {
+        router.replace(`/properties/${client.cuid}`);
+      }
+    }
+  }, [cannotCreateProperty, showUpgradeModal, router, client?.cuid]);
 
   const handleOpenCSVModal = React.useCallback(() => {
     setIsCSVModalOpen(true);

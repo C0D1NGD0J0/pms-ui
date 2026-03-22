@@ -44,6 +44,7 @@ export const useGetAllLeases = (cuid: string) => {
       },
       filter: {
         ...(flatParams.status && { status: flatParams.status }),
+        ...(flatParams.search && { search: flatParams.search }),
       },
     };
 
@@ -59,9 +60,14 @@ export const useGetAllLeases = (cuid: string) => {
       initialOrder: "desc",
       initialFilters: {
         status: "",
+        search: "",
       },
     },
   });
+
+  const handleSearch = (term: string) => {
+    tableData.handleFilterChange("search", term);
+  };
 
   return {
     ...tableData,
@@ -69,5 +75,6 @@ export const useGetAllLeases = (cuid: string) => {
     sortOptions,
     leases: tableData.data || [],
     totalCount: tableData.data?.pagination?.total || 0,
+    handleSearch,
   };
 };

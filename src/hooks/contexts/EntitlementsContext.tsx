@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { Modal } from "@components/FormElements";
 import { Button } from "@components/FormElements";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import React, {
   createContext,
   useContext,
   ReactNode,
+  useEffect,
   useState,
   useMemo,
 } from "react";
@@ -22,13 +24,22 @@ interface UsageInfo {
   isNearLimit: boolean;
 }
 
+interface VerificationInfo {
+  isVerified: boolean;
+  requiresVerification: boolean;
+  gracePeriodExpired: boolean;
+  daysRemaining: number | null;
+  accountCreatedAt: Date;
+}
+
 interface EntitlementsContextValue {
-  // Data
   entitlements: Record<string, boolean>;
   limits: { properties: number; units: number; seats: number };
   usage: { properties: number; units: number; seats: number };
   status: string;
   isLoading: boolean;
+  verification: VerificationInfo | null;
+  isAccountLocked: boolean;
 
   // Helpers
   hasFeature: (feature: string) => boolean;
@@ -69,6 +80,7 @@ interface EntitlementsProviderProps {
 export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
   const { user, client } = useAuth();
   const router = useRouter();
+  const permissions = useUnifiedPermissions();
   const [showModal, setShowModal] = useState(false);
   const [modalReason, setModalReason] = useState("");
   const {
@@ -77,14 +89,26 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     error,
   } = useEntitlementsUsage(client?.cuid);
 
+  useEffect(() => {
+    if (!error) return;
+    const message =
+      (error as any)?.response?.data?.message ||
+      (error as Error)?.message ||
+      "";
+    if (message.includes("Subscription not found")) {
+      router.push("/subscription/onboarding");
+    }
+  }, [error, router]);
+
   const value: EntitlementsContextValue = useMemo(() => {
     // Extract data from currentUser and usage API
     const entitlements = user?.subscription?.entitlements || {};
-    const limits =
-      usageData?.limits || DEFAULT_LIMITS;
-    const usage =
-      usageData?.usage || DEFAULT_USAGE;
+    const limits = usageData?.limits || DEFAULT_LIMITS;
+    const usage = usageData?.usage || DEFAULT_USAGE;
     const status = user?.subscription?.plan?.status || "inactive";
+    const verification = usageData?.verification || null;
+    const isAccountLocked =
+      (verification?.gracePeriodExpired && !verification?.isVerified) || false;
 
     // Helper: Check if user has a specific feature
     const hasFeature = (feature: string): boolean => {
@@ -93,12 +117,19 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
 
     // Helper: Check if user can create a new resource
     const canCreate = (resource: "property" | "unit" | "user"): boolean => {
-      // Block if account is inactive or expired
-      if (status === "inactive" || status === "expired") {
+      // Block creation if account verification grace period has expired
+      if (isAccountLocked) {
         return false;
       }
 
-      // Map resource to data keys
+      if (
+        status === "inactive" ||
+        status === "expired" ||
+        status === "pending_payment"
+      ) {
+        return false;
+      }
+
       const resourceMap: Record<
         "property" | "unit" | "user",
         "properties" | "units" | "seats"
@@ -172,6 +203,8 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
       usage,
       status,
       isLoading,
+      verification,
+      isAccountLocked,
       hasFeature,
       canCreate,
       isLimitReached,
@@ -180,15 +213,25 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     };
   }, [user, usageData, isLoading, error]);
 
-  const handleViewPlans = () => {
+  const handleCloseModal = () => {
     setShowModal(false);
-    router.push("/subscription");
+    // Clean up modal reason to prevent memory accumulation
+    setModalReason("");
+  };
+
+  const handleViewPlans = () => {
+    handleCloseModal();
+    router.push(
+      `/client/${client?.cuid}/account_settings?activeTab=subscriptionTab`
+    );
   };
 
   const handleContactSales = () => {
-    setShowModal(false);
+    handleCloseModal();
     router.push("/contact-sales");
   };
+
+  const isSuperAdminOrAdmin = permissions.isSuperAdmin || permissions.isAdmin;
 
   return (
     <EntitlementsContext.Provider value={value}>
@@ -196,8 +239,9 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
 
       <Modal
         isOpen={showModal}
-        onClose={() => setShowModal(false)}
-        title="Upgrade Required"
+        onClose={handleCloseModal}
+        destroyOnHidden={true}
+        title={isSuperAdminOrAdmin ? "Upgrade Required" : "Limit Reached"}
       >
         <div style={{ padding: "1.5rem", textAlign: "center" }}>
           <Icon
@@ -209,41 +253,79 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
 
           <h3 style={{ marginBottom: "1rem" }}>{modalReason}</h3>
 
-          <p style={{ marginBottom: "2rem", lineHeight: "1.6" }}>
-            Upgrade your plan to unlock this feature and get access to more
-            resources, advanced features, and priority support.
-          </p>
+          {isSuperAdminOrAdmin ? (
+            <>
+              <p style={{ marginBottom: "2rem", lineHeight: "1.6" }}>
+                Upgrade your plan to unlock this feature and get access to more
+                resources, advanced features, and priority support.
+              </p>
 
-          <div
-            style={{
-              display: "flex",
-              gap: "1rem",
-              justifyContent: "center",
-              flexWrap: "wrap",
-            }}
-          >
-            <Button
-              label="View Plans & Upgrade"
-              onClick={handleViewPlans}
-              className="btn-primary"
-              icon={<Icon name="bx-rocket" />}
-            />
-            <Button
-              label="Contact Sales"
-              onClick={handleContactSales}
-              className="btn-outline"
-              icon={<Icon name="bx-phone" />}
-            />
-          </div>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "1rem",
+                  justifyContent: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <Button
+                  label="View Plans & Upgrade"
+                  onClick={handleViewPlans}
+                  className="btn-primary"
+                  icon={<Icon name="bx-rocket" />}
+                />
+                <Button
+                  label="Contact Sales"
+                  onClick={handleContactSales}
+                  className="btn-outline"
+                  icon={<Icon name="bx-phone" />}
+                />
+              </div>
 
-          <p
-            style={{
-              marginTop: "1.5rem",
-              fontSize: "0.9rem",
-            }}
-          >
-            Have questions? Our team is here to help you choose the right plan.
-          </p>
+              <p
+                style={{
+                  marginTop: "1.5rem",
+                  fontSize: "0.9rem",
+                }}
+              >
+                Have questions? Our team is here to help you choose the right
+                plan.
+              </p>
+            </>
+          ) : (
+            <>
+              <p style={{ marginBottom: "2rem", lineHeight: "1.6" }}>
+                Your organization has reached the limit for this resource.
+                Please contact your account administrator to upgrade the plan.
+              </p>
+
+              <div
+                style={{
+                  display: "flex",
+                  gap: "1rem",
+                  justifyContent: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <Button
+                  label="Close"
+                  onClick={handleCloseModal}
+                  className="btn-default"
+                />
+              </div>
+
+              <p
+                style={{
+                  marginTop: "1.5rem",
+                  fontSize: "0.9rem",
+                  color: "var(--text-muted)",
+                }}
+              >
+                Contact your super admin or account owner to discuss upgrading
+                your plan.
+              </p>
+            </>
+          )}
         </div>
       </Modal>
     </EntitlementsContext.Provider>
