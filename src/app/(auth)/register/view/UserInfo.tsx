@@ -4,11 +4,7 @@ import { UseFormReturnType } from "@mantine/form";
 import { useGeolocation } from "@hooks/useGeolocation";
 import { useNotification } from "@hooks/useNotification";
 import { ISignupForm } from "@interfaces/auth.interface";
-import {
-  PasswordStrengthIndicator,
-  FieldActionButton,
-  AuthIconInput,
-} from "@components/FormElements";
+import { FieldActionButton, AuthIconInput } from "@components/FormElements";
 
 export default function UserInfo({
   formContext,
@@ -63,6 +59,17 @@ export default function UserInfo({
           error={formContext.errors.lastName as string}
         />
       </div>
+
+      <AuthIconInput
+        type="text"
+        icon="bx-user"
+        name="displayName"
+        onChange={onChange}
+        label="Display Name"
+        value={formContext.values.displayName}
+        error={formContext.errors.displayName as string}
+        placeholder="Enter display name, as it will appear on your profile/tenant view."
+      />
 
       <AuthIconInput
         label="Email Address"
@@ -132,30 +139,6 @@ export default function UserInfo({
         )}
       </div>
 
-      <AuthIconInput
-        label="Password"
-        type="password"
-        icon="bx-lock-alt"
-        placeholder="Create a password"
-        name="password"
-        value={formContext.values.password}
-        onChange={onChange}
-        error={formContext.errors.password as string}
-        autoComplete="new-password"
-      />
-      <PasswordStrengthIndicator password={formContext.values.password} />
-
-      <AuthIconInput
-        label="Confirm Password"
-        type="password"
-        icon="bx-lock-alt"
-        placeholder="Confirm your password"
-        name="cpassword"
-        value={formContext.values.cpassword}
-        onChange={onChange}
-        error={formContext.errors.cpassword as string}
-        autoComplete="new-password"
-      />
     </>
   );
 }
