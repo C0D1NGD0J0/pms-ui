@@ -5,6 +5,8 @@ import React, { ChangeEvent, useEffect, useState, useRef } from "react";
 
 import { AuthIconInput } from "./AuthIconInput";
 
+const allCities = City.getAllCities();
+
 interface LocationAutocompleteProps {
   label: string;
   icon: string;
@@ -45,7 +47,7 @@ export function LocationAutocomplete({
       return;
     }
 
-    const results = City.getAllCities()
+    const results = allCities
       .filter((c) => c.name.toLowerCase().startsWith(q))
       .slice(0, 8)
       .map((c) => {
@@ -73,9 +75,15 @@ export function LocationAutocomplete({
     onChange(label, name);
   };
 
-  const handleBlur = () => {
-    setTimeout(() => setOpen(false), 150);
-  };
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   return (
     <div className="location-autocomplete" ref={containerRef}>
@@ -95,7 +103,6 @@ export function LocationAutocomplete({
           className="location-autocomplete__dropdown"
           role="listbox"
           aria-label="Location suggestions"
-          onBlur={handleBlur}
         >
           {suggestions.map((suggestion, i) => (
             <li

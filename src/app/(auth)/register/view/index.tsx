@@ -120,7 +120,8 @@ export function RegisterView({
           <Button
             onClick={handleOpenPasswordModal}
             iconPosition="right"
-            disabled={isPending}
+            loading={isPending}
+            loadingText="Creating account..."
             className="btn-primary btn-full"
             icon={<i className="bx bxs-user-account"></i>}
             label="Create Account"
@@ -133,7 +134,8 @@ export function RegisterView({
           <Button
             onClick={handleOpenPasswordModal}
             iconPosition="right"
-            disabled={isPending}
+            loading={isPending}
+            loadingText="Creating account..."
             className="btn-primary btn-block"
             icon={<i className="bx bxs-user-account"></i>}
             label="Create Account"
