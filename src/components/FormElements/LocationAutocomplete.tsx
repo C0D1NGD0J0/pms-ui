@@ -5,8 +5,6 @@ import React, { ChangeEvent, useEffect, useState, useRef } from "react";
 
 import { AuthIconInput } from "./AuthIconInput";
 
-const allCities = City.getAllCities();
-
 interface LocationAutocompleteProps {
   label: string;
   icon: string;
@@ -33,6 +31,7 @@ export function LocationAutocomplete({
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const citiesRef = useRef<ReturnType<typeof City.getAllCities> | null>(null);
   const debouncedQuery = useDebounce(inputValue, 200);
 
   useEffect(() => {
@@ -47,7 +46,8 @@ export function LocationAutocomplete({
       return;
     }
 
-    const results = allCities
+    if (!citiesRef.current) citiesRef.current = City.getAllCities();
+    const results = citiesRef.current
       .filter((c) => c.name.toLowerCase().startsWith(q))
       .slice(0, 8)
       .map((c) => {
