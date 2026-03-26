@@ -49,7 +49,7 @@ const useAuthStore = create<AuthState>()(
         logout: async () => {
           const cuid = get().client?.cuid;
           await authService.logout(cuid);
-          return set({
+          set({
             user: null,
             client: null,
             permissions: [],
