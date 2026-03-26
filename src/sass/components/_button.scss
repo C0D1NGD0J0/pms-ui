@@ -44,25 +44,29 @@ a.btn {
   }
 
   &-primary {
-    background-color: themeColor('primary');
-    border: 0.1rem solid themeColor('primary');
-    color: themeColor('white');
+    background-color: themeColor('btn-bg');
+    border: 0.1rem solid themeColor('btn-bg');
+    color: themeColor('btn-text');
 
     &:hover {
-      background-color: themeColor('primary');
+      background-color: themeColor('btn-bg');
     }
 
     i {
-      color: themeColor('white');
+      color: themeColor('btn-text');
     }
   }
 
   &-secondary {
     background-color: themeColor('secondary');
-    color: themeColor('white');
+    color: themeColor('blue-ink');
 
     &:hover {
       background-color: themeColor('secondary');
+    }
+
+    i {
+      color: themeColor('blue-ink');
     }
   }
 
@@ -93,7 +97,7 @@ a.btn {
   &-warning {
     background-color: themeColor('warning', 0.9);
     border: 1px solid currentColor;
-    color: themeColor('off-white');
+    color: themeColor('blue-ink');
 
     &:hover {
       background-color: themeColor('warning');

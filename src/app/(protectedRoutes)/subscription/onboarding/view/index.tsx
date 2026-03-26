@@ -23,6 +23,7 @@ interface OnboardingViewProps {
   countdown: string;
   hasGracePeriod: boolean;
   isAnnual: boolean;
+  isFreeplan: boolean;
   onBillingToggle: () => void;
   handleCheckout: () => void;
   isCheckingOut: boolean;
@@ -46,6 +47,7 @@ export function OnboardingView({
   countdown,
   hasGracePeriod,
   isAnnual,
+  isFreeplan,
   onBillingToggle,
   handleCheckout,
   isCheckingOut,
@@ -76,17 +78,16 @@ export function OnboardingView({
     queryClient.invalidateQueries({ queryKey: ["clientInfo"] });
   }, [returningFromPayment, queryClient]);
 
-  // Redirect when subscription is active — covers both SSE and missed-SSE cases
-  const subscriptionIsActive = user?.subscription?.status === "active";
+  // Redirect when subscription is active — covers direct navigation, refresh, and post-payment
+  const subscriptionIsActive = user?.subscription?.plan?.status === "active";
   useEffect(() => {
-    if (!returningFromPayment) return;
     if (subscriptionIsActive) {
       const timer = setTimeout(() => {
         router.push("/dashboard");
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [returningFromPayment, subscriptionIsActive, router]);
+  }, [subscriptionIsActive, router]);
 
   // Auto-redirect to dashboard when returning from payment with SSE success
   useEffect(() => {
@@ -113,8 +114,8 @@ export function OnboardingView({
     router.push("/dashboard");
   };
 
-  // Show loading state when returning from payment and subscription not yet active
-  if (returningFromPayment && !showPaymentModal && !subscriptionIsActive) {
+  // Show loading state when subscription is active (redirect in progress) or returning from payment
+  if (subscriptionIsActive || (returningFromPayment && !showPaymentModal)) {
     return (
       <Loading description="Processing your payment... You'll be redirected shortly." />
     );
@@ -362,10 +363,10 @@ export function OnboardingView({
                   onClick={handleCheckout}
                   disabled={isCheckingOut}
                   loading={isCheckingOut}
-                  label="Continue to Payment"
+                  label={isFreeplan ? "Activate for Free" : "Continue to Payment"}
                   loadingText="Processing..."
                   className="btn-primary btn-full onboarding-payment-box__cta"
-                  icon={<Icon name="bx-credit-card" />}
+                  icon={<Icon name={isFreeplan ? "bx-check-circle" : "bx-credit-card"} />}
                 />
               </div>
 

@@ -3,6 +3,7 @@ import { useAuth } from "@store/auth.store";
 import { ISubscriptionPlan } from "@interfaces/subscription.interface";
 import { useInitSubscriptionPayment } from "@subscription/hooks/useInitSubscriptionPayment";
 import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
+import { useGetClientDetails } from "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks/useGetClientDetails";
 
 export function useOnboarding() {
   const { user, client } = useAuth();
@@ -11,6 +12,7 @@ export function useOnboarding() {
     isLoading: isLoadingPlans,
     isError: isPlansError,
   } = useGetSubscriptionPlans();
+  const { data: clientDetails } = useGetClientDetails(client?.cuid ?? "");
 
   const { initPayment, isLoading: isCheckingOut } = useInitSubscriptionPayment({
     autoRedirect: true,
@@ -22,7 +24,12 @@ export function useOnboarding() {
     null
   );
 
-  const plansData = plansResponse || [];
+  const accountCategory = clientDetails?.accountType?.category;
+  const plansData = (plansResponse || []).filter((p: ISubscriptionPlan) => {
+    if (accountCategory === "business" && (p.planName === "essential" || p.pricing.monthly.priceInCents === 0)) return false;
+    if (accountCategory === "individual" && p.planName === "portfolio") return false;
+    return true;
+  });
 
   const updateCountdownDisplay = (diff: number) => {
     if (diff <= 0) {
@@ -54,6 +61,7 @@ export function useOnboarding() {
 
   const gracePeriodEndsAt = user?.subscription?.paymentFlow?.gracePeriodEndsAt;
   const hasGracePeriod = !!gracePeriodEndsAt;
+  const isFreeplan = selectedPlan?.pricing.monthly.priceInCents === 0;
 
   useEffect(() => {
     if (!gracePeriodEndsAt) return;
@@ -112,6 +120,7 @@ export function useOnboarding() {
     countdown,
     hasGracePeriod,
     isAnnual,
+    isFreeplan,
     onBillingToggle: () => setIsAnnual((prev) => !prev),
     handleCheckout,
     isCheckingOut,

@@ -236,32 +236,30 @@
       color: hslaGen(map.get($theme-colors, "primary-text"));
     }
 
-    // Specific Component Styling
     .navbar {
-      @if map.has-key($theme-colors, "navbar-bg") {
-        background-color: hslaGen(map.get($theme-colors, "navbar-bg"));
-      }
+      background-color: themeColor("navbar-bg");
     }
 
     .sidebar {
-      @if map.has-key($theme-colors, "sidebar-bg") {
-        background-color: hslaGen(map.get($theme-colors, "sidebar-bg"));
-      }
+      background-color: themeColor("sidebar-bg");
+    }
+
+    .footer {
+      background-color: themeColor("footer-bg");
     }
 
     // Card and Panel Theming
     .panel,
     .insight-card,
     .card {
-      @if map.has-key($theme-colors, "card-bg") {
-        background-color: hslaGen(map.get($theme-colors, "card-bg"));
-      }
+      background-color: themeColor("card-bg");
       @if map.has-key($theme-colors, "card-border") {
         border-color: hslaGen(map.get($theme-colors, "card-border"), 0.3);
       }
     }
 
-    // Status and Utility Classes
+    // Status and Utility Classes — keep compiled values; these shift
+    // intentionally between light (brand color) and dark (white/muted).
     .primary {
       @if map.has-key($theme-colors, "primary-text") {
         color: hslaGen(map.get($theme-colors, "primary-text"));
@@ -288,14 +286,10 @@
       }
     }
 
-    // Button Styling
+    // Button Styling — use brand tokens so tenant btn-bg/btn-text apply.
     .btn-primary {
-      @if map.has-key($theme-colors, "primary-text") and
-        map.has-key($theme-colors, "card-bg")
-      {
-        background-color: hslaGen(map.get($theme-colors, "primary-text"));
-        color: hslaGen(map.get($theme-colors, "card-bg"));
-      }
+      background-color: themeColor("btn-bg");
+      color: themeColor("btn-text");
     }
 
     .btn-secondary {

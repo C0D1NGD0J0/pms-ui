@@ -9,7 +9,7 @@
   align-items: center;
   color: themeColor('white', 1);
   box-shadow: $box-shadow-alt-reverse;
-  background-color: themeColor('blue-ink', 1);
+  background-color: themeColor('footer-bg', 1);
 
   @include breakpoint(76.8rem, max) {
     padding: 2rem 2rem;

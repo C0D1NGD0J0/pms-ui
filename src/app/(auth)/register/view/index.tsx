@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChangeEvent } from "react";
+import { ChangeEvent, useState } from "react";
 import { ISignupForm } from "@interfaces/index";
 import { UseFormReturnType } from "@mantine/form";
 import { Button, Form } from "@components/FormElements";
@@ -11,6 +11,7 @@ import {
 
 import UserInfo from "./UserInfo";
 import CompanyInfo from "./CompanyInfo";
+import SetPasswordModal from "./SetPasswordModal";
 import SubscriptionPlans from "./SubscriptionPlans";
 import AccountTypeSelection from "./AccountTypeSelection";
 
@@ -47,6 +48,7 @@ export function RegisterView({
   currentStep,
   nextStep,
   prevStep,
+  accountType,
   goToPlanSelection,
   handleSelectAccountType,
   handleOnChange,
@@ -57,6 +59,8 @@ export function RegisterView({
   isLoadingPlans,
   isPlansError,
 }: RegisterViewProps) {
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+
   if (currentStep === 0) {
     return (
       <div className="register-plan-wrapper">
@@ -73,13 +77,25 @@ export function RegisterView({
           plansData={plansData}
           isLoadingPlans={isLoadingPlans}
           isPlansError={isPlansError}
+          accountType={accountType}
         />
       </div>
     );
   }
 
-  const renderButtons = (disable = false) => {
-    const isBusinessAccount = form.values.accountType.isEnterpriseAccount;
+  const handleOpenPasswordModal = () => {
+    form.validate();
+    const nonPasswordErrors = Object.keys(form.errors).filter(
+      (k) => k !== "password" && k !== "cpassword"
+    );
+    if (nonPasswordErrors.length === 0) {
+      setPasswordModalOpen(true);
+    }
+  };
+
+  const isBusinessAccount = form.values.accountType.isEnterpriseAccount;
+
+  const renderButtons = () => {
     if (currentStep === 2 && isBusinessAccount) {
       return (
         <div className="btn-group">
@@ -102,12 +118,13 @@ export function RegisterView({
             icon={<i className="bx bx-arrow-back"></i>}
           />
           <Button
-            type="submit"
+            onClick={handleOpenPasswordModal}
             iconPosition="right"
-            disabled={disable || isPending}
+            loading={isPending}
+            loadingText="Creating account..."
             className="btn-primary btn-full"
             icon={<i className="bx bxs-user-account"></i>}
-            label={isPending ? "Creating account..." : "Create Account"}
+            label="Create Account"
           />
         </div>
       );
@@ -115,12 +132,13 @@ export function RegisterView({
       return (
         <div className="btn-group">
           <Button
-            type="submit"
+            onClick={handleOpenPasswordModal}
             iconPosition="right"
-            disabled={disable || isPending}
+            loading={isPending}
+            loadingText="Creating account..."
             className="btn-primary btn-block"
-            icon={<i className="bx bxs-user-account "></i>}
-            label={isPending ? "Creating account..." : "Create Account"}
+            icon={<i className="bx bxs-user-account"></i>}
+            label="Create Account"
           />
         </div>
       );
@@ -176,7 +194,7 @@ export function RegisterView({
           }
         >
           <Form
-            onSubmit={form.onSubmit(handleSubmit)}
+            onSubmit={(e) => e.preventDefault()}
             id="auth-form"
             disabled={isPending}
             autoComplete="off"
@@ -191,10 +209,19 @@ export function RegisterView({
             ) : (
               <CompanyInfo formContext={form} onChange={handleOnChange} />
             )}
-            {renderButtons(!form.isValid())}
+            {renderButtons()}
           </Form>
         </AuthFormPanel>
       </ModernAuthLayout>
+
+      <SetPasswordModal
+        isOpen={passwordModalOpen}
+        isPending={isPending}
+        onClose={() => setPasswordModalOpen(false)}
+        onChange={handleOnChange}
+        onSubmit={handleSubmit}
+        formContext={form}
+      />
     </>
   );
 }

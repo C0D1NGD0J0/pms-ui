@@ -15,6 +15,7 @@ interface PlanSelectionProps {
   plansData?: IServerSubscriptionPlan[];
   isLoadingPlans?: boolean;
   isPlansError?: boolean;
+  accountType?: "business" | "individual" | null;
 }
 
 const PLAN_ICONS: Record<string, string> = {
@@ -28,6 +29,7 @@ export default function SubscriptionPlans({
   plansData,
   isLoadingPlans,
   isPlansError,
+  accountType,
 }: PlanSelectionProps) {
   const [isAnnual, setIsAnnual] = useState(false);
 
@@ -47,7 +49,13 @@ export default function SubscriptionPlans({
     );
   }
 
-  const sortedPlans =
+  const filterPlan = (plan: IServerSubscriptionPlan) => {
+    if (accountType === "business" && (plan.planName === "essential" || plan.priceInCents === 0)) return false;
+    if (accountType === "individual" && plan.planName === "portfolio") return false;
+    return true;
+  };
+
+  const sortedPlans = (
     plansData && plansData.length > 0
       ? [...plansData].sort((a, b) => a.displayOrder - b.displayOrder)
       : [
@@ -172,7 +180,8 @@ export default function SubscriptionPlans({
               },
             },
           } as IServerSubscriptionPlan,
-        ];
+        ]
+  ).filter(filterPlan);
 
   const renderPlanCard = (plan: IServerSubscriptionPlan) => {
     const icon = PLAN_ICONS[plan.planName] || "bx-briefcase";

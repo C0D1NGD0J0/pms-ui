@@ -29,7 +29,7 @@
     "antd": "^5.24.4",
     "axios": "^1.13.5",
     "cookies-next": "^5.1.0",
-    "country-list-js": "^3.1.8",
+    "country-state-city": "^3.2.1",
     "date-fns": "^4.1.0",
     "lodash": "^4.17.23",
     "mantine-form-zod-resolver": "^1.1.0",

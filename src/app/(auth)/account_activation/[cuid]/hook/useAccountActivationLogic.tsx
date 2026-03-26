@@ -107,7 +107,7 @@ export function useAccountActivationLogic({
         response.msg || "Your account has been successfully activated."
       );
       setIsSuccess(true);
-      router.push("/register");
+      router.push("/login");
     } catch (error: any) {
       void error;
       setShowResendActivation(true);

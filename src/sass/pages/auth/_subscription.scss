@@ -63,11 +63,12 @@
 
 // Pricing Cards Container
 .pricing-cards {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 36rem));
   justify-content: center;
   gap: 3rem;
   padding: 0 4rem 6rem;
-  flex-wrap: wrap;
+  align-items: start;
 }
 
 // Pricing Card
@@ -75,7 +76,6 @@
   background: themeColor('white');
   border-radius: 1.2rem;
   padding: 3rem 2.5rem;
-  width: 32rem;
   text-align: center;
   position: relative;
   transition: all 0.3s ease;
@@ -350,13 +350,15 @@
 }
 
 // Responsive
-@include breakpoint(120rem, max) {
+@include breakpoint(75rem, max) {
+  // 75 × 16px = 1200px
   .pricing-cards {
+    gap: 2rem;
     padding: 0 2rem 4rem;
   }
 
   .pricing-card {
-    width: 30rem;
+    padding: 2.5rem 2rem;
 
     &.featured {
       transform: scale(1);
@@ -368,16 +370,12 @@
   }
 }
 
-@include breakpoint(76.8rem, max) {
+@include breakpoint(48rem, max) {
+  // 48 × 16px = 768px
   .pricing-cards {
-    flex-direction: column;
-    align-items: center;
-    gap: 2.5rem;
-  }
-
-  .pricing-card {
-    width: 100%;
-    max-width: 36rem;
+    grid-template-columns: 1fr;
+    max-width: 50rem;
+    margin: 0 auto;
   }
 
   .enterprise-cta__features {

@@ -51,7 +51,9 @@ const ProfileViewPage: React.FC<ProfileViewPageProps> = ({ params }) => {
     return type ? type.charAt(0).toUpperCase() + type.slice(1) : "User";
   };
 
-  const getTagType = (role: string): "employment" | "achievement" | "permission" => {
+  const getTagType = (
+    role: string
+  ): "employment" | "achievement" | "permission" => {
     if (role === "super-admin" || role === "admin") return "permission";
     return "employment";
   };

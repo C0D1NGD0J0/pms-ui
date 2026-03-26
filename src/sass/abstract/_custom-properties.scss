@@ -34,8 +34,8 @@
 }
 
 // Dark mode — override the base palette colors that shift in dark mode.
-// Semantic layout colors (navbar, card, sidebar backgrounds) are handled by
-// the generate-theme($theme-colors-dark) mixin applied in _base.scss.
+// navbar-bg and sidebar-bg intentionally do NOT shift — they are brand
+// identity colors that stay consistent between light and dark mode.
 [data-theme="dark"] {
   // Background surfaces shift from near-white to dark-grey
   --color-background-h: #{list.nth($dark-grey-color, 1)};
@@ -51,4 +51,22 @@
   --color-alice-blue-h: #{list.nth($dark-grey-color, 1)};
   --color-alice-blue-s: #{list.nth($dark-grey-color, 2)};
   --color-alice-blue-l: #{list.nth($dark-grey-color, 3)};
+
+  // Card and modal surfaces shift to dark-grey
+  --color-card-bg-h: #{list.nth($dark-grey-color, 1)};
+  --color-card-bg-s: #{list.nth($dark-grey-color, 2)};
+  --color-card-bg-l: #{list.nth($dark-grey-color, 3)};
+
+  --color-modal-bg-h: #{list.nth($dark-grey-color, 1)};
+  --color-modal-bg-s: #{list.nth($dark-grey-color, 2)};
+  --color-modal-bg-l: #{list.nth($dark-grey-color, 3)};
+
+  // Buttons invert in dark mode — white bg, dark text
+  --color-btn-bg-h: #{list.nth($white-color, 1)};
+  --color-btn-bg-s: #{list.nth($white-color, 2)};
+  --color-btn-bg-l: #{list.nth($white-color, 3)};
+
+  --color-btn-text-h: #{list.nth($dark-grey-color, 1)};
+  --color-btn-text-s: #{list.nth($dark-grey-color, 2)};
+  --color-btn-text-l: #{list.nth($dark-grey-color, 3)};
 }

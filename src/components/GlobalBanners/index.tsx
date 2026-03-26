@@ -5,10 +5,11 @@ import { useEntitlements } from "@hooks/contexts";
 import { AccountVerificationBanner } from "@components/AccountVerificationBanner";
 
 export function GlobalBanners() {
-  const { verification } = useEntitlements();
+  const { verification, status } = useEntitlements();
+  const isPendingPayment = status === "pending_payment";
 
-  // Show verification banner if account requires verification
-  if (verification?.requiresVerification) {
+  // Show verification banner only after subscription is active (not during payment onboarding)
+  if (verification?.requiresVerification && !isPendingPayment) {
     return (
       <AccountVerificationBanner
         isVerified={verification.isVerified}

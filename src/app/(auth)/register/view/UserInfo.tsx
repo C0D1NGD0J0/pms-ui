@@ -5,7 +5,7 @@ import { useGeolocation } from "@hooks/useGeolocation";
 import { useNotification } from "@hooks/useNotification";
 import { ISignupForm } from "@interfaces/auth.interface";
 import {
-  PasswordStrengthIndicator,
+  LocationAutocomplete,
   FieldActionButton,
   AuthIconInput,
 } from "@components/FormElements";
@@ -65,6 +65,17 @@ export default function UserInfo({
       </div>
 
       <AuthIconInput
+        type="text"
+        icon="bx-user"
+        name="displayName"
+        onChange={onChange}
+        label="Display Name"
+        value={formContext.values.displayName}
+        error={formContext.errors.displayName as string}
+        placeholder="Enter display name, as it will appear on your profile/tenant view."
+      />
+
+      <AuthIconInput
         label="Email Address"
         type="email"
         icon="bx-envelope"
@@ -89,14 +100,13 @@ export default function UserInfo({
       />
 
       <div className="auth-field-with-action">
-        <AuthIconInput
+        <LocationAutocomplete
           label="Location"
-          type="text"
           icon="bx-map"
           placeholder="City, State"
           name="location"
           value={formContext.values.location}
-          onChange={onChange}
+          onChange={(val, field) => onChange(val, field as keyof ISignupForm)}
           error={formContext.errors.location as string}
         />
         <FieldActionButton
@@ -131,31 +141,6 @@ export default function UserInfo({
           <FieldActionButton onClick={onChangePlan} label="Change Plan" />
         )}
       </div>
-
-      <AuthIconInput
-        label="Password"
-        type="password"
-        icon="bx-lock-alt"
-        placeholder="Create a password"
-        name="password"
-        value={formContext.values.password}
-        onChange={onChange}
-        error={formContext.errors.password as string}
-        autoComplete="new-password"
-      />
-      <PasswordStrengthIndicator password={formContext.values.password} />
-
-      <AuthIconInput
-        label="Confirm Password"
-        type="password"
-        icon="bx-lock-alt"
-        placeholder="Confirm your password"
-        name="cpassword"
-        value={formContext.values.cpassword}
-        onChange={onChange}
-        error={formContext.errors.cpassword as string}
-        autoComplete="new-password"
-      />
     </>
   );
 }
