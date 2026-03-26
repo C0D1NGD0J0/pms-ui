@@ -26,7 +26,6 @@ export function useGetPropertyUnits(
       PropertyUnitsResponse,
       Error,
       InfiniteData<PropertyUnitsResponse>,
-      PropertyUnitsResponse,
       any[],
       number
     >
@@ -38,7 +37,13 @@ export function useGetPropertyUnits(
     },
   };
 
-  return useInfiniteQuery({
+  return useInfiniteQuery<
+    PropertyUnitsResponse,
+    Error,
+    InfiniteData<PropertyUnitsResponse>,
+    any[],
+    number
+  >({
     queryKey: PROPERTY_QUERY_KEYS.getPropertyUnits(pid, cuid, params),
     queryFn: async ({ pageParam = 1 }: { pageParam: number }) => {
       const queryParams: NestedQueryParams = {
