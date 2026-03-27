@@ -25,6 +25,7 @@ import {
   PropertyManager,
   PropertyMetrics,
   PropertySidebar,
+  AllUnitsModal,
   UnitsList,
 } from "@components/Property";
 
@@ -60,6 +61,7 @@ function PropertyShow({ params }: PropertyShowProps) {
   const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState<IUnit | null>(null);
   const [isUnitModalOpen, setIsUnitModalOpen] = useState(false);
+  const [showAllUnits, setShowAllUnits] = useState(false);
   const { cuid, pid } = use(params);
   const router = useRouter();
   const includeParams = React.useMemo(
@@ -80,7 +82,7 @@ function PropertyShow({ params }: PropertyShowProps) {
     data?.property?.cuid ?? "",
     pid,
     {
-      limit: 10,
+      limit: 100,
       page: 1,
     },
     {
@@ -367,6 +369,7 @@ function PropertyShow({ params }: PropertyShowProps) {
               isLoading={isUnitsLoading}
               unitsStats={data?.unitInfo}
               onUnitClick={handleUnitClick}
+              onViewAll={() => setShowAllUnits(true)}
             />
           )}
           {data.property.manager && (
@@ -410,6 +413,15 @@ function PropertyShow({ params }: PropertyShowProps) {
         unit={selectedUnit}
         visible={isUnitModalOpen}
         onClose={closeUnitModal}
+      />
+
+      <AllUnitsModal
+        isOpen={showAllUnits}
+        onClose={() => setShowAllUnits(false)}
+        units={savedUnits}
+        isLoading={isUnitsLoading}
+        unitsStats={data?.unitInfo}
+        onUnitClick={handleUnitClick}
       />
     </div>
   );

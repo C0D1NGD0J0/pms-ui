@@ -9,6 +9,7 @@ export interface UnitsListProps {
   searchable?: boolean;
   errors: Error | null;
   onUnitClick?: (unit: IUnit) => void;
+  onViewAll?: () => void;
   unitsStats: IPropertyDocument["unitInfo"];
 }
 
@@ -48,6 +49,7 @@ export function UnitsList({
   units,
   searchable = true,
   onUnitClick,
+  onViewAll,
   errors,
   isLoading = false,
   unitsStats,
@@ -86,7 +88,12 @@ export function UnitsList({
           }}
         >
           <h4>Property Units</h4>
-          <span>{`${unitsStats?.unitStats?.occupied || 0} / ${unitsStats?.maxAllowedUnits || 0}`}</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.8rem" }}>
+            <span>{`${unitsStats?.unitStats?.occupied || 0} / ${unitsStats?.maxAllowedUnits || 0}`}</span>
+            {onViewAll && (
+              <button className="btn-text" onClick={onViewAll}>View All</button>
+            )}
+          </div>
         </div>
         {searchable && (
           <div className="units-search">
