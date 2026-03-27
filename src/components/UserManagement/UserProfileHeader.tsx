@@ -115,7 +115,7 @@ export const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             <StatusBadge
               status={status}
               variant="text"
-              className="employee-status"
+              className={`employee-status${status === "inactive" ? " employee-status--inactive" : ""}`}
             >
               {status === "active" ? "Active" : "Inactive"}
             </StatusBadge>

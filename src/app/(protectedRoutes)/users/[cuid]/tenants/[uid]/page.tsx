@@ -229,7 +229,7 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
     { title: tenant?.profile?.fullName || "Tenant Details" },
   ];
 
-  if (isLoading) {
+  if (isLoading && !tenant) {
     return <Loading description="Loading tenant details..." size="regular" />;
   }
 
@@ -302,8 +302,10 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
       : []),
   ];
 
+  const isActive = tenant.status?.toLowerCase() === "active";
+
   const statistics = {
-    "Tenant Since": formatDate(tenant.joinedDate),
+    [isActive ? "Tenant Since" : "Registered"]: formatDate(tenant.joinedDate),
     "Total Rent Paid": formatCurrency(tenant.tenantMetrics?.totalRentPaid || 0),
     "On-Time Rate": `${tenant.tenantMetrics?.onTimePaymentRate || 0}%`,
     "Avg Payment Delay": `${
@@ -322,13 +324,25 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
         breadcrumbItems={breadcrumbItems}
         headerBtn={
           <div className="flex-row" style={{ gap: "0.5rem" }}>
-            {isAdmin && (
+            {isAdmin && tenant?.status?.toLowerCase() === "active" && (
               <Button
                 className="btn btn-danger"
                 label="Deactivate"
                 icon={<i className="bx bx-user-x"></i>}
                 onClick={handleDeactivateClick}
                 disabled={deactivateTenantMutation.isPending}
+              />
+            )}
+            {isAdmin && tenant?.status?.toLowerCase() === "inactive" && (
+              <Button
+                className="btn btn-primary"
+                label="Send Invite"
+                icon={<i className="bx bx-user-plus"></i>}
+                onClick={() =>
+                  router.push(
+                    `/users/${cuid}/add-users?email=${encodeURIComponent(tenant?.profile?.email || "")}&role=tenant&firstName=${encodeURIComponent(tenant?.profile?.firstName || "")}&lastName=${encodeURIComponent(tenant?.profile?.lastName || "")}`
+                  )
+                }
               />
             )}
             <Button
@@ -360,7 +374,7 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
                   : hasActiveLease && activeLease?.luid
                     ? `Lease: ${activeLease.luid}`
                     : "No active lease",
-              tertiary: `Tenant since ${formatDate(tenant.joinedDate)}`,
+              tertiary: `${tenant.status?.toLowerCase() === "active" ? "Tenant since" : "Registered"}: ${formatDate(tenant.joinedDate)}`,
             },
             tags: tenantTags,
             statistics: statistics,
