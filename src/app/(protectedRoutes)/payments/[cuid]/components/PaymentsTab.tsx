@@ -2,6 +2,7 @@
 
 import React from "react";
 import { PaymentStats } from "@interfaces/payment.interface";
+import { calcPercentage } from "@utils/index";
 import {
   PanelsWrapper,
   PanelContent,
@@ -42,19 +43,19 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
       {
         label: "Paid",
         value: stats.collected || 0,
-        percentage: Math.round((stats.collected / totalExpected) * 100),
+        percentage: calcPercentage(stats.collected, totalExpected),
         variant: "success" as const,
       },
       {
         label: "Pending",
         value: stats.pending || 0,
-        percentage: Math.round((stats.pending / totalExpected) * 100),
+        percentage: calcPercentage(stats.pending, totalExpected),
         variant: "warning" as const,
       },
       {
         label: "Overdue",
         value: stats.overdue || 0,
-        percentage: Math.round((stats.overdue / totalExpected) * 100),
+        percentage: calcPercentage(stats.overdue, totalExpected),
         variant: "danger" as const,
       },
     ];

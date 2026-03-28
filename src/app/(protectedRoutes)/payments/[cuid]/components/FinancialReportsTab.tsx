@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { formatCurrency } from "@utils/index";
+import { formatCurrency, calcPaymentAmount, calcNetProfit, calcProfitMargin } from "@utils/index";
 import { EmptyState } from "@components/EmptyState";
 import { DEFAULT_COLOR_ARRAY, ChartContainer } from "@components/Charts";
 import {
@@ -43,7 +43,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
       const key = `${paymentDate.getFullYear()}-${String(paymentDate.getMonth() + 1).padStart(2, '0')}`;
 
       if (monthMap[key]) {
-        const amount = (payment.baseAmount || 0) + (payment.processingFee || 0);
+        const amount = calcPaymentAmount(payment.baseAmount, payment.processingFee);
 
         if (payment.status === 'paid') {
           if (payment.paymentType === 'rent') {
@@ -78,7 +78,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
     payments.forEach((payment: any) => {
       if (payment.status === 'paid' && payment.paymentType !== 'rent') {
         const type = payment.paymentType || 'other';
-        const amount = (payment.baseAmount || 0) + (payment.processingFee || 0);
+        const amount = calcPaymentAmount(payment.baseAmount, payment.processingFee);
         breakdown[type] = (breakdown[type] || 0) + amount;
       }
     });
@@ -96,7 +96,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
     payments.forEach((payment: any) => {
       if (payment.status === 'paid' && payment.paymentType === 'rent') {
         const propertyName = payment.property || 'Unknown Property';
-        const amount = (payment.baseAmount || 0) + (payment.processingFee || 0);
+        const amount = calcPaymentAmount(payment.baseAmount, payment.processingFee);
         incomeMap[propertyName] = (incomeMap[propertyName] || 0) + amount;
       }
     });
@@ -114,7 +114,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
 
     payments.forEach((payment: any) => {
       if (payment.status === 'paid') {
-        const amount = (payment.baseAmount || 0) + (payment.processingFee || 0);
+        const amount = calcPaymentAmount(payment.baseAmount, payment.processingFee);
 
         if (payment.paymentType === 'rent') {
           totalIncome += amount;
@@ -124,8 +124,8 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
       }
     });
 
-    const netProfit = totalIncome - totalExpenses;
-    const profitMargin = totalIncome > 0 ? ((netProfit / totalIncome) * 100).toFixed(1) : '0.0';
+    const netProfit = calcNetProfit(totalIncome, totalExpenses);
+    const profitMargin = calcProfitMargin(netProfit, totalIncome);
 
     return [
       { label: "Total Income (YTD)", value: totalIncome, icon: "bx-trending-up", variant: "success" },
