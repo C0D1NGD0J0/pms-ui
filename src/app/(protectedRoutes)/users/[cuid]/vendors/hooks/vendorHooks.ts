@@ -35,7 +35,6 @@ export const useGetVendor = (
     queryKey: VENDOR_QUERY_KEYS.getVendorByUid(cuid, vuid),
     queryFn: async () => {
       let response;
-      console.log("isTeamMember:", isTeamMember);
       if (isTeamMember) {
         response = await userService.getUserEmployeeDetails(cuid, vuid);
       } else {
@@ -309,6 +308,59 @@ export const useGetUserOrVendor = (
     refetch: query.refetch,
     userType,
   };
+};
+
+export const useUpdateTeamMember = (cuid: string, vuid: string) => {
+  const queryClient = useQueryClient();
+  const { message } = useNotification();
+
+  return useMutation({
+    mutationFn: ({
+      uid,
+      data,
+    }: {
+      uid: string;
+      data: { firstName?: string; lastName?: string; phoneNumber?: string };
+    }) => vendorService.updateTeamMember(cuid, vuid, uid, data),
+    onSuccess: () => {
+      message.success("Team member updated successfully!");
+      queryClient.invalidateQueries({
+        queryKey: VENDOR_QUERY_KEYS.getVendorTeamMembers(cuid, vuid, {}),
+      });
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to update team member"
+      );
+    },
+  });
+};
+
+export const useToggleTeamMemberStatus = (cuid: string, vuid: string) => {
+  const queryClient = useQueryClient();
+  const { message } = useNotification();
+
+  return useMutation({
+    mutationFn: ({ uid, isActive }: { uid: string; isActive: boolean }) =>
+      vendorService.toggleTeamMemberStatus(cuid, vuid, uid, isActive),
+    onSuccess: (_, variables) => {
+      message.success(
+        `Team member ${variables.isActive ? "activated" : "deactivated"} successfully!`
+      );
+      queryClient.invalidateQueries({
+        queryKey: VENDOR_QUERY_KEYS.getVendorTeamMembers(cuid, vuid, {}),
+      });
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to update team member status"
+      );
+    },
+  });
 };
 
 export const useGetVendorTeamMembers = (

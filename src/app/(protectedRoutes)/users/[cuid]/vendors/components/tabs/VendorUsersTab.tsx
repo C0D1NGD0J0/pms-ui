@@ -5,7 +5,8 @@ import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@src/components/Panel";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 
-import { useGetVendorTeamMembers } from "../../hooks";
+import { useGetVendorTeamMembers, useUpdateTeamMember, useToggleTeamMemberStatus } from "../../hooks";
+import { EditTeamMemberModal } from "../EditTeamMemberModal";
 
 interface VendorUserData {
   uid: string;
@@ -30,6 +31,7 @@ interface VendorUsersTabProps {
 export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
   const router = useRouter();
   const [searchValue, setSearchValue] = useState("");
+  const [editingMember, setEditingMember] = useState<VendorUserData | null>(null);
   const permissions = useUnifiedPermissions();
 
   const {
@@ -42,6 +44,9 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
     handleSortDirectionChange,
     isLoading,
   } = useGetVendorTeamMembers(props.cuid, props.vuid);
+
+  const updateMutation = useUpdateTeamMember(props.cuid, props.vuid);
+  const toggleStatusMutation = useToggleTeamMemberStatus(props.cuid, props.vuid);
 
   const formatPhoneNumber = (phoneNumber?: string) => {
     if (!phoneNumber) return "N/A";
@@ -57,18 +62,12 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
     });
   };
 
-  const getStatusBadgeClass = (isActive: boolean, isConnected?: boolean) => {
-    if (isActive) return "success";
-    if (isActive && isConnected) return "success";
-    if (isActive && !isConnected) return "warning";
-    return "danger";
+  const getStatusBadgeClass = (isActive: boolean) => {
+    return isActive ? "success" : "danger";
   };
 
-  const getStatusText = (isActive: boolean, isConnected?: boolean) => {
-    if (isActive) return "Active";
-    if (isActive && isConnected) return "Active";
-    if (isActive && !isConnected) return "Pending";
-    return "Inactive";
+  const getStatusText = (isActive: boolean) => {
+    return isActive ? "Active" : "Inactive";
   };
 
   const canEditResource = (record: { id: string }) => {
@@ -93,11 +92,19 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
   };
 
   const handleEditUser = (record: VendorUserData) => {
-    console.log(`Edit user ${record.firstName} ${record.lastName}`, record);
+    setEditingMember(record);
+  };
+
+  const handleSaveEdit = (data: { firstName?: string; lastName?: string; phoneNumber?: string }) => {
+    if (!editingMember) return;
+    updateMutation.mutate(
+      { uid: editingMember.uid, data },
+      { onSuccess: () => setEditingMember(null) }
+    );
   };
 
   const handleToggleUserStatus = (userId: string, isActive: boolean) => {
-    console.log("Toggle user status:", userId, isActive);
+    toggleStatusMutation.mutate({ uid: userId, isActive });
   };
 
   const vendorUserColumns: TableColumn<VendorUserData>[] = [
@@ -147,6 +154,9 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
         const { isResourceOwner, hasPermission } = canEditResource({
           id: record.uid,
         });
+        const isTogglingThis =
+          toggleStatusMutation.isPending &&
+          (toggleStatusMutation.variables as any)?.uid === record.uid;
         return (
           <div className="table-actions">
             <Button
@@ -162,23 +172,17 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
                 className="btn-sm btn-outline"
                 onClick={() => handleEditUser(record)}
                 title="Edit team member information"
+                disabled={updateMutation.isPending}
               />
             )}
 
             {permissions.isAdmin && (
               <Button
-                label={record.isActive ? "Deactivate" : "Activate"}
-                className={`btn-sm ${
-                  record.isActive ? "btn-danger" : "btn-success"
-                }`}
-                onClick={() =>
-                  handleToggleUserStatus(record.uid, !record.isActive)
-                }
-                title={
-                  record.isActive
-                    ? "Deactivate team member"
-                    : "Activate team member"
-                }
+                label={isTogglingThis ? "..." : record.isActive ? "Deactivate" : "Activate"}
+                className={`btn-sm ${record.isActive ? "btn-danger" : "btn-success"}`}
+                onClick={() => handleToggleUserStatus(record.uid, !record.isActive)}
+                title={record.isActive ? "Deactivate team member" : "Activate team member"}
+                disabled={isTogglingThis}
               />
             )}
           </div>
@@ -188,45 +192,64 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
   ];
 
   return (
-    <PanelsWrapper>
-      <Panel variant="alt-2">
-        <Table
-          columns={vendorUserColumns}
-          dataSource={teamMembers}
-          loading={isLoading}
-          withHeader={true}
-          showRowNumbers={true}
-          headerTitle={`Team Members (${totalCount})`}
-          searchOpts={{
-            value: searchValue,
-            isVisible: true,
-            placeholder: "Search team members by name, email, or role...",
-            onChange: handleSearchChange,
-          }}
-          filterOpts={{
-            value: pagination.sortBy ?? "",
-            isVisible: true,
-            options: sortOptions,
-            filterPlaceholder: "Sort by...",
-            onFilterChange: (value: string) => {
-              handleSortByChange(value);
-            },
-            sortDirection: pagination.sort,
-            onSortDirectionChange: handleSortDirectionChange,
-          }}
-          pagination={{
-            total: totalCount,
-            current: pagination.page,
-            pageSize: pagination.limit,
-            onChange: (page: number) => {
-              handlePageChange(page);
-            },
-          }}
-          tableVariant="alt-2"
-          rowKey="uid"
-        />
-      </Panel>
-    </PanelsWrapper>
+    <>
+      <PanelsWrapper>
+        <Panel variant="alt-2">
+          <Table
+            columns={vendorUserColumns}
+            dataSource={teamMembers}
+            loading={isLoading}
+            withHeader={true}
+            showRowNumbers={true}
+            headerTitle={`Team Members (${totalCount})`}
+            searchOpts={{
+              value: searchValue,
+              isVisible: true,
+              placeholder: "Search team members by name, email, or role...",
+              onChange: handleSearchChange,
+            }}
+            filterOpts={{
+              value: pagination.sortBy ?? "",
+              isVisible: true,
+              options: sortOptions,
+              filterPlaceholder: "Sort by...",
+              onFilterChange: (value: string) => {
+                handleSortByChange(value);
+              },
+              sortDirection: pagination.sort,
+              onSortDirectionChange: handleSortDirectionChange,
+            }}
+            pagination={{
+              total: totalCount,
+              current: pagination.page,
+              pageSize: pagination.limit,
+              onChange: (page: number) => {
+                handlePageChange(page);
+              },
+            }}
+            tableVariant="alt-2"
+            rowKey="uid"
+          />
+        </Panel>
+      </PanelsWrapper>
+
+      <EditTeamMemberModal
+        isOpen={!!editingMember}
+        onClose={() => setEditingMember(null)}
+        onSave={handleSaveEdit}
+        member={
+          editingMember
+            ? {
+                uid: editingMember.uid,
+                firstName: editingMember.firstName,
+                lastName: editingMember.lastName,
+                phoneNumber: editingMember.phoneNumber,
+              }
+            : null
+        }
+        isLoading={updateMutation.isPending}
+      />
+    </>
   );
 };
 
