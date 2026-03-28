@@ -10,7 +10,6 @@ import { TabContainer } from "@components/Tab/components";
 import { useSearchParams, useRouter } from "next/navigation";
 import { PageHeader } from "@components/PageElements/Header";
 import { UserProfileHeader } from "@components/UserManagement";
-import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import {
   PerformanceTab,
   DocumentsTab,
@@ -37,7 +36,6 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { cuid, vuid } = React.use(params);
-  const permission = useUnifiedPermissions();
   const [activeTab, setActiveTab] = useState("overview");
   const isTeamMember = searchParams.get("isTeamMember") === "true";
   const { vendor, isLoading, error } = useGetVendor(cuid, vuid, isTeamMember);

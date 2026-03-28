@@ -1,5 +1,6 @@
 import { FilteredUser } from "@interfaces/user.interface";
-import { calcPercentage, generateLegendColors } from "./calculations";
+
+import { generateLegendColors, calcPercentage } from "./calculations";
 
 export interface DepartmentStats {
   name: string;

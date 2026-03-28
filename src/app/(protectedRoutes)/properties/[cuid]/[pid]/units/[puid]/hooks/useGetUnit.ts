@@ -1,7 +1,7 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { propertyUnitService } from "@services/propertyUnit";
 import { IUnit } from "@interfaces/unit.interface";
+import { propertyUnitService } from "@services/propertyUnit";
 
 export const useGetUnit = (cuid: string, pid: string, puid: string) => {
   const query = useQuery({

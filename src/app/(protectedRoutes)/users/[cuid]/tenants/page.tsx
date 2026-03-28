@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { calcPercentage } from "@utils/index";
 import React, { useState, useMemo } from "react";
 import { Loading } from "@src/components/Loading";
 import { CardGrid, Card } from "@components/Cards";
@@ -10,7 +11,6 @@ import { PageHeader } from "@components/PageElements/Header";
 import { DeactivateUserModal } from "@components/UserManagement";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
-import { calcPercentage } from "@utils/index";
 import {
   calculateLeaseDuration,
   generateLegendColors,

@@ -1,5 +1,4 @@
 import React, { useMemo } from "react";
-import { formatCurrency, calcPaymentAmount, calcNetProfit, calcProfitMargin } from "@utils/index";
 import { EmptyState } from "@components/EmptyState";
 import { DEFAULT_COLOR_ARRAY, ChartContainer } from "@components/Charts";
 import {
@@ -8,6 +7,7 @@ import {
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import { calcPaymentAmount, calcProfitMargin, formatCurrency, calcNetProfit } from "@utils/index";
 
 import { usePayments } from "../hooks/usePayments";
 

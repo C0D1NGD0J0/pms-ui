@@ -5,8 +5,8 @@ import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@src/components/Panel";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 
-import { useGetVendorTeamMembers, useUpdateTeamMember, useToggleTeamMemberStatus } from "../../hooks";
 import { EditTeamMemberModal } from "../EditTeamMemberModal";
+import { useToggleTeamMemberStatus, useGetVendorTeamMembers, useUpdateTeamMember } from "../../hooks";
 
 interface VendorUserData {
   uid: string;

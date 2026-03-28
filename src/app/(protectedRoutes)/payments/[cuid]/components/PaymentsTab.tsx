@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { PaymentStats } from "@interfaces/payment.interface";
 import { calcPercentage } from "@utils/index";
+import { PaymentStats } from "@interfaces/payment.interface";
 import {
   PanelsWrapper,
   PanelContent,

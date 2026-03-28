@@ -1,6 +1,5 @@
 "use client";
 import React from "react";
-
 import { IUnit } from "@interfaces/unit.interface";
 
 const amenityLabels: Record<string, string> = {

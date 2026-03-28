@@ -13,11 +13,11 @@ import { UserProfileHeader } from "@components/UserManagement";
 
 import { useGetUnit } from "./hooks/useGetUnit";
 import {
-  UnitDetailsTab,
   UnitInspectionsTab,
-  UnitLeaseTab,
   UnitOverviewTab,
   UnitPaymentsTab,
+  UnitDetailsTab,
+  UnitLeaseTab,
 } from "./components";
 
 interface UnitDetailPageProps {
