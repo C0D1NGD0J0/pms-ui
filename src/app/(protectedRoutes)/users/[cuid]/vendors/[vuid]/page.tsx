@@ -290,7 +290,6 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
           primaryAction={{
             label: "Create Work Order",
             isDisabled: true,
-            title: "Coming soon — available when maintenance request feature is built",
             icon: <i className="bx bx-plus"></i>,
             onClick: handleCreateWorkOrder,
           }}
@@ -298,7 +297,6 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
             label: "Send Message",
             icon: <i className="bx bx-message"></i>,
             isDisabled: true,
-            title: "Coming soon — messaging feature not yet available",
             onClick: handleSendMessage,
           }}
           showRating={{
