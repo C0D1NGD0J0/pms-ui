@@ -34,7 +34,10 @@ export function UnitDetailsTab({ unit }: UnitDetailsTabProps) {
   if (!hasContent) {
     return (
       <div className="user-detail-tab">
-        <p className="table-secondary-text">No additional details available.</p>
+        <div className="detail-empty-state">
+          <i className="bx bx-info-circle"></i>
+          <p>No additional details available for this unit.</p>
+        </div>
       </div>
     );
   }
@@ -48,11 +51,9 @@ export function UnitDetailsTab({ unit }: UnitDetailsTabProps) {
             {Object.entries(unit.amenities).map(
               ([key, value]) =>
                 value && (
-                  <div key={key} className="unit-detail-modal__amenity-item">
-                    <i className="bx bx-check-circle unit-detail-modal__amenity-icon"></i>
-                    <span className="unit-detail-modal__amenity-label">
-                      {amenityLabels[key] || key}
-                    </span>
+                  <div key={key} className="amenity-item">
+                    <i className="bx bx-check-circle"></i>
+                    <span>{amenityLabels[key] || key}</span>
                   </div>
                 )
             )}
@@ -67,11 +68,9 @@ export function UnitDetailsTab({ unit }: UnitDetailsTabProps) {
             {Object.entries(unit.utilities).map(
               ([key, value]) =>
                 value && (
-                  <div key={key} className="unit-detail-modal__amenity-item">
-                    <i className="bx bx-check-circle unit-detail-modal__amenity-icon"></i>
-                    <span className="unit-detail-modal__amenity-label">
-                      {utilityLabels[key] || key}
-                    </span>
+                  <div key={key} className="amenity-item">
+                    <i className="bx bx-check-circle"></i>
+                    <span>{utilityLabels[key] || key}</span>
                   </div>
                 )
             )}
@@ -82,7 +81,10 @@ export function UnitDetailsTab({ unit }: UnitDetailsTabProps) {
       {unit.description && (
         <>
           <h4 className="detail-section-title">Description</h4>
-          <p className="table-secondary-text">{unit.description}</p>
+          <div className="detail-info-box">
+            <i className="bx bx-note"></i>
+            {unit.description}
+          </div>
         </>
       )}
     </div>
