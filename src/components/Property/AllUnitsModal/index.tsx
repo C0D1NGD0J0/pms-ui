@@ -119,41 +119,41 @@ export function AllUnitsModal({
     <Modal isOpen={isOpen} onClose={onClose} size="large">
       <ModalHeader title={`All Units (${total})`} onClose={onClose} />
       <ModalContent>
-        {/* <div className="panels"> */}
-        <Panel variant="alt-2">
-          <Table
-            columns={columns}
-            dataSource={filtered}
-            loading={isLoading}
-            rowKey="puid"
-            pagination={false}
-            tableVariant="alt-2"
-            withHeader
-            searchOpts={{
-              isVisible: true,
-              placeholder: "Search by unit number...",
-              value: search,
-              onChange: (e) => setSearch(e.target.value),
-            }}
-            filterOpts={{
-              isVisible: true,
-              value: statusFilter,
-              options: STATUS_OPTIONS,
-              onFilterChange: setStatusFilter,
-              filterPlaceholder: "Filter by status",
-            }}
-            antTableProps={{
-              onRow: (record) => ({
-                onClick: () => {
-                  onClose();
-                  onUnitClick(record as IUnit);
-                },
-                style: { cursor: "pointer" },
-              }),
-            }}
-          />
-        </Panel>
-        {/* </div> */}
+        <div className="panels">
+          <Panel variant="alt-2">
+            <Table
+              columns={columns}
+              dataSource={filtered}
+              loading={isLoading}
+              rowKey="puid"
+              pagination={false}
+              tableVariant="alt-2"
+              withHeader
+              searchOpts={{
+                isVisible: true,
+                placeholder: "Search by unit number...",
+                value: search,
+                onChange: (e) => setSearch(e.target.value),
+              }}
+              filterOpts={{
+                isVisible: true,
+                value: statusFilter,
+                options: STATUS_OPTIONS,
+                onFilterChange: setStatusFilter,
+                filterPlaceholder: "Filter by status",
+              }}
+              antTableProps={{
+                onRow: (record) => ({
+                  onClick: () => {
+                    onClose();
+                    onUnitClick(record as IUnit);
+                  },
+                  style: { cursor: "pointer" },
+                }),
+              }}
+            />
+          </Panel>
+        </div>
       </ModalContent>
     </Modal>
   );

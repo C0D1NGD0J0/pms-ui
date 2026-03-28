@@ -413,6 +413,7 @@ function PropertyShow({ params }: PropertyShowProps) {
         unit={selectedUnit}
         visible={isUnitModalOpen}
         onClose={closeUnitModal}
+        pid={pid}
       />
 
       <AllUnitsModal
