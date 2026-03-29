@@ -10,6 +10,11 @@
 
   .panel {
     flex: 1;
+    overflow: hidden;
+    border-radius: $border-radius-lg;
+    background: themeColor('white');
+    box-shadow: 0 2px 12px themeColor('black', 0.06);
+    transition: box-shadow 0.2s ease;
 
     &-header {
       display: flex;
@@ -18,8 +23,6 @@
       justify-content: space-between;
       background: themeColor('white');
       border-bottom: 1px solid themeColor('grey', 0.2);
-      border-bottom-right-radius: 0.2rem;
-      border-bottom-left-radius: 0.2rem;
       &__title {
         width: 100%;
         h4 {

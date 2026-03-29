@@ -58,7 +58,7 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
   const { isAdmin } = permission;
 
   const includeParams = getIncludeParamsForTab(activeTab);
-  const { tenant, isLoading } = useGetClientTenant(cuid, uid, includeParams);
+  const { tenant, isLoading, isFetching } = useGetClientTenant(cuid, uid, includeParams);
   const deactivateTenantMutation = useDeactivateTenant(cuid, uid);
 
   const handleBack = () => {
@@ -123,104 +123,106 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
   const tabItems: TabItem[] = useMemo(() => {
     if (!tenant) return [];
 
+    const tabSkeleton = <Skeleton type="card" paragraph={{ rows: 4 }} />;
+
     return [
       {
         id: "overview",
         label: "Overview",
         icon: <i className="bx bx-user"></i>,
-        content: <OverviewTab tenant={tenant} />,
+        content: isFetching ? tabSkeleton : <OverviewTab tenant={tenant} />,
       },
       {
         id: "lease",
-              label: "Lease Details",
-              icon: <i className="bx bx-file-blank"></i>,
-              content: <LeaseDetailsTab tenant={tenant} />,
-            },
-            {
-              id: "payments",
-              label: "Payment History",
-              icon: <i className="bx bx-dollar"></i>,
-              content: <PaymentHistoryTab tenant={tenant} />,
-              isHidden: !permission.canViewTenantFinancials(),
-            },
-            {
-              id: "maintenance",
-              label: "Maintenance",
-              icon: <i className="bx bx-wrench"></i>,
-              content: <MaintenanceTab tenant={tenant} />,
-            },
-            {
-              id: "contact",
-              label: "Contact",
-              icon: <i className="bx bx-phone"></i>,
-              content: (
-                <ContactTab
-                  userType="tenant"
-                  contactInfo={{
-                    primary: {
-                      name: tenant.profile?.fullName,
-                      phone: tenant.profile?.phoneNumber,
-                      email: tenant.profile?.email,
-                    },
-                    emergency: tenant.tenantInfo?.emergencyContact
-                      ? {
-                          name: tenant.tenantInfo.emergencyContact.name,
-                          phone: tenant.tenantInfo.emergencyContact.phone,
-                          relationship:
-                            tenant.tenantInfo.emergencyContact.relationship,
-                        }
-                      : undefined,
-                    manager: {
-                      name: "Property Management",
-                      phone: "",
-                      email: "",
-                      title: "Property Manager",
-                    },
-                  }}
-                />
-              ),
-            },
-            {
-              id: "documents",
-              label: "Documents",
-              icon: <i className="bx bx-file"></i>,
-              content: (
-                <DocumentsTab
-                  userType="tenant"
-                  documents={
-                    tenant.tenantInfo?.leaseHistory &&
-                    tenant.tenantInfo.leaseHistory.length > 0
-                      ? tenant.tenantInfo.leaseHistory.map(
-                          (lease: any, index: number) => ({
-                            id: `lease-${index}`,
-                            title: `Lease Agreement - ${lease.propertyName}`,
-                            type: "lease",
-                            subtitle: `Unit ${lease.unitNumber} • ${
-                              lease.status.charAt(0).toUpperCase() +
-                              lease.status.slice(1)
-                            } • ${new Date(
-                              lease.leaseStart
-                            ).toLocaleDateString()} - ${new Date(
-                              lease.leaseEnd
-                            ).toLocaleDateString()}`,
-                            icon: "lease",
-                            status:
-                              lease.status === "active"
-                                ? ("valid" as const)
-                                : lease.status === "completed"
-                                  ? ("expired" as const)
-                                  : ("expired" as const),
-                            expiryDate: lease.leaseEnd,
-                          })
-                        )
-                      : undefined
+        label: "Lease Details",
+        icon: <i className="bx bx-file-blank"></i>,
+        content: isFetching ? tabSkeleton : <LeaseDetailsTab tenant={tenant} />,
+      },
+      {
+        id: "payments",
+        label: "Payment History",
+        icon: <i className="bx bx-dollar"></i>,
+        content: isFetching ? tabSkeleton : <PaymentHistoryTab tenant={tenant} />,
+        isHidden: !permission.canViewTenantFinancials(),
+      },
+      {
+        id: "maintenance",
+        label: "Maintenance",
+        icon: <i className="bx bx-wrench"></i>,
+        content: isFetching ? tabSkeleton : <MaintenanceTab tenant={tenant} />,
+      },
+      {
+        id: "contact",
+        label: "Contact",
+        icon: <i className="bx bx-phone"></i>,
+        content: isFetching ? tabSkeleton : (
+          <ContactTab
+            userType="tenant"
+            contactInfo={{
+              primary: {
+                name: tenant.profile?.fullName,
+                phone: tenant.profile?.phoneNumber,
+                email: tenant.profile?.email,
+              },
+              emergency: tenant.tenantInfo?.emergencyContact
+                ? {
+                    name: tenant.tenantInfo.emergencyContact.name,
+                    phone: tenant.tenantInfo.emergencyContact.phone,
+                    relationship:
+                      tenant.tenantInfo.emergencyContact.relationship,
                   }
-                />
-              ),
-              isHidden: !permission.canViewTenantDocuments(),
-            },
+                : undefined,
+              manager: {
+                name: "Property Management",
+                phone: "",
+                email: "",
+                title: "Property Manager",
+              },
+            }}
+          />
+        ),
+      },
+      {
+        id: "documents",
+        label: "Documents",
+        icon: <i className="bx bx-file"></i>,
+        content: isFetching ? tabSkeleton : (
+          <DocumentsTab
+            userType="tenant"
+            documents={
+              tenant.tenantInfo?.leaseHistory &&
+              tenant.tenantInfo.leaseHistory.length > 0
+                ? tenant.tenantInfo.leaseHistory.map(
+                    (lease: any, index: number) => ({
+                      id: `lease-${index}`,
+                      title: `Lease Agreement - ${lease.propertyName}`,
+                      type: "lease",
+                      subtitle: `Unit ${lease.unitNumber} • ${
+                        lease.status.charAt(0).toUpperCase() +
+                        lease.status.slice(1)
+                      } • ${new Date(
+                        lease.leaseStart
+                      ).toLocaleDateString()} - ${new Date(
+                        lease.leaseEnd
+                      ).toLocaleDateString()}`,
+                      icon: "lease",
+                      status:
+                        lease.status === "active"
+                          ? ("valid" as const)
+                          : lease.status === "completed"
+                            ? ("expired" as const)
+                            : ("expired" as const),
+                      expiryDate: lease.leaseEnd,
+                    })
+                  )
+                : undefined
+            }
+          />
+        ),
+        isHidden: !permission.canViewTenantDocuments(),
+      },
     ];
-  }, [tenant, permission]);
+  }, [tenant, permission, isFetching]);
 
   const breadcrumbItems = [
     { title: "Dashboard", href: "/dashboard" },

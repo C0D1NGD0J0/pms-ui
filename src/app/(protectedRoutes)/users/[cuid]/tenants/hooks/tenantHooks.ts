@@ -2,7 +2,7 @@ import { useState } from "react";
 import { userService } from "@services/index";
 import { useNotification } from "@hooks/useNotification";
 import { IFilteredTenantsParams } from "@interfaces/user.interface";
-import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
   COMMON_STATUS_OPTIONS,
   COMMON_SORT_OPTIONS,
@@ -25,11 +25,15 @@ export const useGetClientTenant = (
       );
       return response;
     },
+    // Keep previous data visible while fetching new tab data — prevents
+    // tenant becoming undefined on tab switch which causes full-page flash.
+    placeholderData: keepPreviousData,
   });
 
   return {
     tenant: query.data,
     isLoading: query.isLoading,
+    isFetching: query.isFetching,
     error: query.error,
     isError: query.isError,
     isSuccess: query.isSuccess,

@@ -31,6 +31,11 @@
   @each $name, $val in $typography {
     --#{$name}: #{$val};
   }
+
+  // Motion — consumed by .page-transition animation and button hover
+  @each $name, $val in $motion {
+    --motion-#{$name}: #{$val};
+  }
 }
 
 // Dark mode — override the base palette colors that shift in dark mode.

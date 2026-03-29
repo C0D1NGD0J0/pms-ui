@@ -10,7 +10,7 @@
   grid-area: navbar; /* Matches the grid-template-areas name */
   position: relative;
   align-items: center;
-  box-shadow: $box-shadow-alt-2;
+  box-shadow: 0 2px 16px themeColor('black', 0.18);
   justify-content: space-between;
   background: themeColor('navbar-bg', 1);
 

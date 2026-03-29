@@ -44,5 +44,12 @@
     "fwLight":  "200",
     "lineHeight":    "1.7",
     "letterSpacing": "0.1rem"
+  },
+  "motion": {
+    "pageDuration":   "0.8s",
+    "pageDistance":   "28px",
+    "btnDuration":    "0.15s",
+    "btnLift":        "-2px",
+    "modalDuration":  "0.7s"
   }
 }

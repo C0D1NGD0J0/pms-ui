@@ -23,7 +23,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: modal-fade-in 0.3s ease-out;
+  animation: modal-fade-in var(--motion-modal-duration) ease-out;
 
   &-sm {
     max-width: 40rem;
