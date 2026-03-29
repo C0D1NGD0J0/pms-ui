@@ -8,6 +8,10 @@
     grid-template-columns: 1fr;
   }
 
+  &--no-sidebar {
+    grid-template-columns: 1fr;
+  }
+
   &__main {
     min-width: 0;
     display: flex;

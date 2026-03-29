@@ -290,7 +290,7 @@ export function LeaseDetailView({
               timeline={responseData.timeline}
               renewalNoticeDays={lease.renewalOptions?.noticePeriodDays}
             />
-          ) : <></>
+          ) : null
         }
       >
         <PanelsWrapper>
