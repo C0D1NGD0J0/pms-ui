@@ -1,12 +1,5 @@
 @use "../abstract/index" as *;
 
-// Employee Detail Page Styles
-.employee-container {
-  padding: 2rem;
-  background: themeColor('grey', 0.05);
-  min-height: calc(100vh - 6rem);
-}
-
 // Employee Header Styles
 .employee-header {
   background: themeColor('white');
@@ -212,25 +205,11 @@
   letter-spacing: 0.5px;
 }
 
-// Employee Tabs
-.employee-tabs {
-  margin-bottom: 2rem;
-}
-
 // Tab Content Styles
 .tab-section-title {
   font-size: 1.4rem;
   color: themeColor('primary');
   margin-bottom: 1.5rem;
-}
-
-// General tab content wrapper
-.employee-container .tab-panel-content,
-.vendor-container .tab-panel-content {
-  padding: 2rem;
-  background: themeColor('white');
-  border-radius: 0.5rem;
-  margin-top: 0.5rem;
 }
 
 // All tab content containers

@@ -123,6 +123,10 @@
               width: 200px;
               opacity: 1;
               @include transition(all, 0.5s, ease-in-out);
+
+              @include breakpoint(57.6rem, max) {
+                width: 120px;
+              }
             }
           }
         }
@@ -131,6 +135,14 @@
 
     &-content {
       container-type: inline-size;
+    }
+
+    @include breakpoint(57.6rem, max) {
+      &-header {
+        padding: 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
     }
 
     // Panel variant for dashboard-style tables (alt-2)

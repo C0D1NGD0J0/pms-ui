@@ -1,0 +1,17 @@
+@use "../abstract/index" as *;
+
+.sidebar-layout {
+  @include grid(1fr 320px, auto, $space-lg);
+  align-items: start;
+
+  @include breakpoint(75rem, max) {
+    grid-template-columns: 1fr;
+  }
+
+  &__main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+  }
+}

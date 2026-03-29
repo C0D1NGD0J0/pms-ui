@@ -122,11 +122,6 @@
     }
   }
 
-  .lease-content-grid {
-    @include grid(2fr auto, auto, $fs-xlg);
-    margin-bottom: $fs-xlg;
-  }
-
   // Tab content styles
   .section-title {
     font-size: $fs-lg;

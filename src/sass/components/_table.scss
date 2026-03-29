@@ -28,6 +28,23 @@
 
 .table-container {
   width: 100% !important;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  container-type: inline-size;
+
+  // Compact cell padding on narrow containers
+  @container (max-width: 50rem) {
+    table th,
+    .custom-th {
+      padding: 0.6rem 0.4rem !important;
+      font-size: 0.9rem !important;
+    }
+
+    tbody tr td,
+    .custom-td {
+      padding: 0.8rem 0.4rem !important;
+    }
+  }
 }
 /* Override Ant Design specific table styles */
 .ant-table {
