@@ -88,10 +88,10 @@ export function UnitsList({
           }}
         >
           <h4>Property Units</h4>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.8rem" }}>
+          <div className="flex-row gap-xs">
             <span>{`${unitsStats?.unitStats?.occupied || 0} / ${unitsStats?.maxAllowedUnits || 0}`}</span>
             {onViewAll && (
-              <button className="btn-text" onClick={onViewAll}>View All</button>
+              <button type="button" className="btn-text" onClick={onViewAll}>View All</button>
             )}
           </div>
         </div>

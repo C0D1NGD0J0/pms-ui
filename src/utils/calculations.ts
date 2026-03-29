@@ -28,7 +28,7 @@ export const calcPaymentAmount = (
 ): number => (baseAmount || 0) + (processingFee || 0);
 
 export const calcCollectionRate = (collected: number, expected: number): number =>
-  calcPercentage(collected, expected || 1);
+  calcPercentage(collected, expected);
 
 // ── Date / Lease metrics ──────────────────────────────────────────────────────
 

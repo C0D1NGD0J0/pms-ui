@@ -47,8 +47,10 @@ export function UnitPaymentsTab({ unit, cuid }: UnitPaymentsTabProps) {
     enabled: !!cuid && !!leaseId,
     queryKey: [`/payments/${cuid}/lease/${leaseId}`],
     queryFn: async () => {
+      // listPayments has no leaseId server-side filter; fetch a large page and
+      // filter client-side. 200 covers all practical per-property volumes.
       const response = await paymentService.listPayments(cuid, {
-        limit: 20,
+        limit: 200,
         page: 1,
       });
       return response;

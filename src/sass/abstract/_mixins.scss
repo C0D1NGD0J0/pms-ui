@@ -229,7 +229,12 @@
 
     // Background and Text — themeColor() emits CSS vars so runtime brand overrides apply
     background-color: themeColor("background");
-    color: themeColor("primary");
+    // Use per-theme primary-text token (white in dark, brand-primary in light)
+    @if map.has-key($theme-colors, "primary-text") {
+      color: hslaGen(map.get($theme-colors, "primary-text"));
+    } @else {
+      color: themeColor("primary");
+    }
 
     .navbar {
       background-color: themeColor("navbar-bg");

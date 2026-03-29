@@ -62,6 +62,10 @@ export const EditTeamMemberModal: React.FC<EditTeamMemberModalProps> = ({
     if (phoneNumber.trim() !== (member?.phoneNumber || "")) {
       update.phoneNumber = phoneNumber.trim() || undefined;
     }
+    if (Object.keys(update).length === 0) {
+      handleClose();
+      return;
+    }
     onSave(update);
   };
 

@@ -101,7 +101,7 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
       key: "rent",
       render: (_: unknown, r: any) => (
         <div className="table-primary-text">
-          {formatCurrency(r.fees?.monthlyRent || 0, "USD")}
+          {formatCurrency(r.fees?.monthlyRent || 0, r.fees?.currency ?? unit.fees?.currency ?? "USD")}
         </div>
       ),
     },
@@ -135,7 +135,7 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
               </div>
               <div className="metric-card">
                 <span className="metric-value">
-                  {formatCurrency(activeLease.fees?.monthlyRent || 0, "USD")}
+                  {formatCurrency(activeLease.fees?.monthlyRent || 0, activeLease.fees?.currency ?? unit.fees?.currency ?? "USD")}
                 </span>
                 <span className="metric-label">Monthly Rent</span>
               </div>

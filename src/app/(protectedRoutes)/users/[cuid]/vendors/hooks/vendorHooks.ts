@@ -325,7 +325,7 @@ export const useUpdateTeamMember = (cuid: string, vuid: string) => {
     onSuccess: () => {
       message.success("Team member updated successfully!");
       queryClient.invalidateQueries({
-        queryKey: VENDOR_QUERY_KEYS.getVendorTeamMembers(cuid, vuid, {}),
+        queryKey: [`/vendors/${cuid}/team_members/${vuid}`],
       });
     },
     onError: (error: any) => {
@@ -350,7 +350,7 @@ export const useToggleTeamMemberStatus = (cuid: string, vuid: string) => {
         `Team member ${variables.isActive ? "activated" : "deactivated"} successfully!`
       );
       queryClient.invalidateQueries({
-        queryKey: VENDOR_QUERY_KEYS.getVendorTeamMembers(cuid, vuid, {}),
+        queryKey: [`/vendors/${cuid}/team_members/${vuid}`],
       });
     },
     onError: (error: any) => {

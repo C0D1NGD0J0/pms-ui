@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { useState, use } from "react";
 import { Loading } from "@components/Loading";
 import { formatCurrency } from "@utils/index";
 import { IUnit } from "@interfaces/unit.interface";
@@ -9,6 +8,7 @@ import { TabItem } from "@components/Tab/interface";
 import { propertyTypeRules } from "@utils/constants";
 import { Button } from "@src/components/FormElements";
 import { PageHeader } from "@components/PageElements";
+import React, { useEffect, useState, use } from "react";
 import { ImageGallery } from "@components/ImageGallery";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
@@ -78,6 +78,9 @@ function PropertyShow({ params }: PropertyShowProps) {
     data: units,
     isLoading: isUnitsLoading,
     error: unitsError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
   } = useGetPropertyUnits(
     data?.property?.cuid ?? "",
     pid,
@@ -89,6 +92,13 @@ function PropertyShow({ params }: PropertyShowProps) {
       enabled: isMultiUnit && !!data?.property?.cuid && !!pid,
     }
   );
+
+  // When the "View All" modal is open, keep fetching until all pages are loaded
+  useEffect(() => {
+    if (showAllUnits && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [showAllUnits, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const savedUnits: IUnit[] = React.useMemo(() => {
     if (!units) return [];
@@ -420,7 +430,7 @@ function PropertyShow({ params }: PropertyShowProps) {
         isOpen={showAllUnits}
         onClose={() => setShowAllUnits(false)}
         units={savedUnits}
-        isLoading={isUnitsLoading}
+        isLoading={isUnitsLoading || isFetchingNextPage}
         unitsStats={data?.unitInfo}
         onUnitClick={handleUnitClick}
       />
