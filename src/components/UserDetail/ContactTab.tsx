@@ -33,16 +33,13 @@ export const ContactTab: React.FC<ContactTabProps> = ({
   userType,
   contactInfo,
 }) => {
-  console.log("ContactInfo:", contactInfo);
   const getManagerTitle = () => {
     return userType === "employee" ? "Direct Manager" : "Account Manager";
   };
 
   return (
     <div className="employee-contact">
-      <h3 style={{ marginBottom: "1.5rem", color: "hsl(194, 66%, 24%)" }}>
-        Contact Information
-      </h3>
+      <h3 className="detail-section-title">Contact Information</h3>
 
       <div className="contact-grid">
         <div className="contact-card">

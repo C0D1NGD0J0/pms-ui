@@ -81,7 +81,7 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
       title: "Type",
       dataIndex: "type",
       render: (type: string) => (
-        <span style={{ textTransform: "capitalize" }}>{type}</span>
+        <span className="text-capitalize">{type}</span>
       ),
     },
     {

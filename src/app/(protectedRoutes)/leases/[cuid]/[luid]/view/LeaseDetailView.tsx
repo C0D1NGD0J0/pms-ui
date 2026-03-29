@@ -8,6 +8,7 @@ import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
 import { useEntitlements } from "@src/hooks/contexts";
 import { Button, Modal } from "@components/FormElements";
+import { SidebarLayout } from "@components/SidebarLayout";
 import { LeaseHeader } from "@leases/components/LeaseHeader";
 import { LeaseSidebar } from "@leases/components/LeaseSidebar";
 import { PanelsWrapper, PanelContent, Panel } from "@components/Panel";
@@ -221,7 +222,7 @@ export function LeaseDetailView({
         subtitle=""
         withBreadcrumb={true}
         headerBtn={
-          <div className="header-actions">
+          <div className="flex-row gap-xs">
             {permissions.isManagerOrAbove && lease && (
               <Link
                 href={
@@ -282,29 +283,29 @@ export function LeaseDetailView({
         />
       )}
 
-      <div className="lease-content-grid">
-        <div>
-          <PanelsWrapper>
-            <Panel>
-              <PanelContent>
-                <TabContainer
-                  variant="profile"
-                  tabItems={tabItems}
-                  defaultTab="property"
-                  scrollOnChange={false}
-                />
-              </PanelContent>
-            </Panel>
-          </PanelsWrapper>
-        </div>
-
-        {responseData && lease && (
-          <LeaseSidebar
-            timeline={responseData.timeline}
-            renewalNoticeDays={lease.renewalOptions?.noticePeriodDays}
-          />
-        )}
-      </div>
+      <SidebarLayout
+        sidebar={
+          responseData && lease ? (
+            <LeaseSidebar
+              timeline={responseData.timeline}
+              renewalNoticeDays={lease.renewalOptions?.noticePeriodDays}
+            />
+          ) : <></>
+        }
+      >
+        <PanelsWrapper>
+          <Panel>
+            <PanelContent>
+              <TabContainer
+                variant="profile"
+                tabItems={tabItems}
+                defaultTab="property"
+                scrollOnChange={false}
+              />
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
+      </SidebarLayout>
 
       {lease && (
         <>
