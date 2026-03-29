@@ -66,6 +66,10 @@ export const EditTeamMemberModal: React.FC<EditTeamMemberModalProps> = ({
       handleClose();
       return;
     }
+    if (Object.keys(update).length === 0) {
+      handleClose();
+      return;
+    }
     onSave(update);
   };
 
