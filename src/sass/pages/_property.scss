@@ -2,24 +2,6 @@
 
 // Property Show Page Specific Styles
 .property-show {
-  .property-layout {
-    @include grid(1fr 320px, auto, $space-lg);
-
-    @include breakpoint(75rem, max) {
-      @include grid(1fr, auto, $space-lg);
-
-      .property-sidebar {
-        display: none;
-      }
-    }
-  }
-
-  .property-main-content {
-    min-width: 0;
-  }
-
-  // Metric cards now handled by components/_metric-card.scss
-
   // Property Features
   .property-features {
     @include grid(repeat(4, 1fr), auto, $space-md);
@@ -179,6 +161,11 @@
   height: max-content;
   overflow-y: auto;
   padding: 0;
+
+  @include breakpoint(75rem, max) {
+    border-left: none;
+    border-top: 1px solid themeColor('light-grey', 0.6);
+  }
 
   .sidebar-section {
     border-bottom: 1px solid themeColor('light-grey', 0.6);

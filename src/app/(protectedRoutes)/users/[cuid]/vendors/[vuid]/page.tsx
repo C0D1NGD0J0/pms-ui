@@ -76,7 +76,7 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
     ];
 
     return (
-      <div className="page vendor-detail">
+      <div className="page">
         <PageHeader
           title="Vendor Not Found"
           subtitle={error?.message || "Unable to load vendor details."}
@@ -91,9 +91,7 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
             />
           }
         />
-        <div className="employee-container">
-          <Skeleton type="card" paragraph={{ rows: 4 }} />
-        </div>
+        <Skeleton type="card" paragraph={{ rows: 4 }} />
       </div>
     );
   }
@@ -237,7 +235,7 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
       };
 
   return (
-    <div className="page vendor-detail">
+    <div className="page">
       <PageHeader
         title=""
         subtitle=""
@@ -253,8 +251,7 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
         }
       />
 
-      <div className="employee-container">
-        <UserProfileHeader
+      <UserProfileHeader
           user={{
             personalInfo: {
               fullName: vendor.profile.fullName,
@@ -307,17 +304,14 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
           }}
         />
 
-        <div className="employee-tabs">
-          <TabContainer
-            variant="profile"
-            tabItems={tabItems}
-            defaultTab={activeTab}
-            onChange={handleTabChange}
-            scrollOnChange={false}
-            ariaLabel="Vendor information tabs"
-          />
-        </div>
-      </div>
+      <TabContainer
+        variant="profile"
+        tabItems={tabItems}
+        defaultTab={activeTab}
+        onChange={handleTabChange}
+        scrollOnChange={false}
+        ariaLabel="Vendor information tabs"
+      />
     </div>
   );
 }

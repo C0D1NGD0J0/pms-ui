@@ -12,6 +12,7 @@ import React, { useEffect, useState, use } from "react";
 import { ImageGallery } from "@components/ImageGallery";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
+import { SidebarLayout } from "@components/SidebarLayout";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import {
   PanelsWrapper,
@@ -298,111 +299,98 @@ function PropertyShow({ params }: PropertyShowProps) {
         </div>
       )}
 
-      <div className="property-layout">
-        <div className="property-main-content">
-          {data.metrics && (
-            <PropertyMetrics
-              metrics={[
-                {
-                  value: formatCurrency(data.metrics.monthlyRent, data.property?.fees?.currency || "USD"),
-                  label: "Monthly Rent",
-                },
-                {
-                  value: formatCurrency(
-                    data.metrics.annualRevenue,
-                    data.property?.fees?.currency || "USD"
-                  ),
-                  label: "Annual Revenue",
-                },
-                {
-                  value: `${data.metrics.occupancyRate}%`,
-                  label: "Occupancy Rate",
-                },
-                {
-                  value: formatCurrency(
-                    data.metrics.monthlyNetIncome,
-                    data.property?.fees?.currency || "USD"
-                  ),
-                  label: "Monthly Net Income",
-                },
-              ]}
+      <SidebarLayout
+        sidebar={
+          <PropertySidebar>
+            <ImageGallery
+              images={data.property.images}
+              title="Property Gallery"
             />
-          )}
-
-          <TabContainer
-            variant="profile"
-            tabItems={tabItems}
-            defaultTab={activeTab}
-            onChange={setActiveTab}
-            scrollOnChange={false}
-            ariaLabel="Property management tabs"
+            {(data.unitInfo?.currentUnits ?? 0) > 0 && isMultiUnit && (
+              <UnitsList
+                units={savedUnits}
+                errors={unitsError}
+                isLoading={isUnitsLoading}
+                unitsStats={data?.unitInfo}
+                onUnitClick={handleUnitClick}
+                onViewAll={() => setShowAllUnits(true)}
+              />
+            )}
+            {data.property.manager && (
+              <PropertyManager
+                manager={{
+                  name: data.property.manager.fullName,
+                  title: "Property Manager",
+                  avatar: data.property.manager.fullName
+                    .split(" ")
+                    .map((n: string) => n[0])
+                    .join("")
+                    .toUpperCase()
+                    .slice(0, 2),
+                  contact: {
+                    phone: data.property.manager.phoneNumber || "N/A",
+                    email: data.property.manager.email,
+                  },
+                  stats: [],
+                }}
+              />
+            )}
+          </PropertySidebar>
+        }
+      >
+        {data.metrics && (
+          <PropertyMetrics
+            metrics={[
+              {
+                value: formatCurrency(data.metrics.monthlyRent, data.property?.fees?.currency || "USD"),
+                label: "Monthly Rent",
+              },
+              {
+                value: formatCurrency(
+                  data.metrics.annualRevenue,
+                  data.property?.fees?.currency || "USD"
+                ),
+                label: "Annual Revenue",
+              },
+              {
+                value: `${data.metrics.occupancyRate}%`,
+                label: "Occupancy Rate",
+              },
+              {
+                value: formatCurrency(
+                  data.metrics.monthlyNetIncome,
+                  data.property?.fees?.currency || "USD"
+                ),
+                label: "Monthly Net Income",
+              },
+            ]}
           />
-          <PanelsWrapper>
-            <Panel>
-              <PanelHeader header={{ title: "Property Notes" }} />
-              <PanelContent>
-                <div
-                  style={{
-                    padding: "2rem",
-                    textAlign: "center",
-                    color: "var(--text-muted)",
-                  }}
-                >
-                  <i
-                    className="bx bx-note"
-                    style={{
-                      fontSize: "3rem",
-                      marginBottom: "1rem",
-                      display: "block",
-                    }}
-                  ></i>
-                  <p>No property notes yet.</p>
-                  <p style={{ fontSize: "0.9rem", marginTop: "0.5rem" }}>
-                    Add notes to document incidents, observations, maintenance
-                    events, or tenant interactions for this property.
-                  </p>
-                </div>
-              </PanelContent>
-            </Panel>
-          </PanelsWrapper>
-        </div>
+        )}
 
-        <PropertySidebar>
-          <ImageGallery
-            images={data.property.images}
-            title="Property Gallery"
-          />
-          {(data.unitInfo?.currentUnits ?? 0) > 0 && isMultiUnit && (
-            <UnitsList
-              units={savedUnits}
-              errors={unitsError}
-              isLoading={isUnitsLoading}
-              unitsStats={data?.unitInfo}
-              onUnitClick={handleUnitClick}
-              onViewAll={() => setShowAllUnits(true)}
-            />
-          )}
-          {data.property.manager && (
-            <PropertyManager
-              manager={{
-                name: data.property.manager.fullName,
-                title: "Property Manager",
-                avatar: data.property.manager.fullName
-                  .split(" ")
-                  .map((n: string) => n[0])
-                  .join("")
-                  .toUpperCase()
-                  .slice(0, 2),
-                contact: {
-                  phone: data.property.manager.phoneNumber || "N/A",
-                  email: data.property.manager.email,
-                },
-                stats: [],
-              }}
-            />
-          )}
-        </PropertySidebar>
-      </div>
+        <TabContainer
+          variant="profile"
+          tabItems={tabItems}
+          defaultTab={activeTab}
+          onChange={setActiveTab}
+          scrollOnChange={false}
+          ariaLabel="Property management tabs"
+        />
+        <PanelsWrapper>
+          <Panel>
+            <PanelHeader header={{ title: "Property Notes" }} />
+            <PanelContent>
+              <div className="detail-empty-state">
+                <i className="bx bx-note"></i>
+                <p>No property notes yet.</p>
+                <p>
+                  Add notes to document incidents, observations, maintenance
+                  events, or tenant interactions for this property.
+                </p>
+              </div>
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
+      </SidebarLayout>
 
       {(data?.property as any)?.pendingChangesPreview && (
         <PropertyChangesModal

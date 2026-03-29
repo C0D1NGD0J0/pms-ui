@@ -231,6 +231,12 @@
   }
 }
 
+// Performance score color variants (used in PerformanceTab)
+.score--success { color: themeColor('success'); }
+.score--warning { color: themeColor('secondary'); }
+
+.text-capitalize { text-transform: capitalize; }
+
 // Responsive Design — container queries respond to panel/section width, not viewport
 @container (max-width: 76.8rem) {
   .metrics-grid {

@@ -76,7 +76,7 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
     ];
 
     return (
-      <div className="page employee-detail">
+      <div className="page">
         <PageHeader
           title="Employee Not Found"
           subtitle={error?.message || "Unable to load employee details."}
@@ -91,9 +91,7 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
             />
           }
         />
-        <div className="employee-container">
-          <Skeleton type="card" paragraph={{ rows: 4 }} />
-        </div>
+        <Skeleton type="card" paragraph={{ rows: 4 }} />
       </div>
     );
   }
@@ -212,7 +210,7 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
   };
 
   return (
-    <div className="page employee-detail">
+    <div className="page">
       <PageHeader
         title=""
         subtitle=""
@@ -228,8 +226,7 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
         }
       />
 
-      <div className="employee-container">
-        <UserProfileHeader
+      <UserProfileHeader
           user={{
             personalInfo: {
               fullName: employee.profile.fullName,
@@ -261,17 +258,14 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
           }}
         />
 
-        <div className="employee-tabs">
-          <TabContainer
-            variant="profile"
-            tabItems={tabItems}
-            defaultTab={activeTab}
-            onChange={handleTabChange}
-            scrollOnChange={false}
-            ariaLabel="Employee information tabs"
-          />
-        </div>
-      </div>
+      <TabContainer
+        variant="profile"
+        tabItems={tabItems}
+        defaultTab={activeTab}
+        onChange={handleTabChange}
+        scrollOnChange={false}
+        ariaLabel="Employee information tabs"
+      />
     </div>
   );
 }

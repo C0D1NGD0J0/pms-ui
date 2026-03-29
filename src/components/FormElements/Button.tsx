@@ -31,10 +31,10 @@ export const Button: React.FC<ButtonProps> = ({
   renderChildren = false,
   iconPosition = "left",
   loading = false,
-  loadingText,
+  loadingText = "Processing...",
 }) => {
   const isDisabled = disabled || loading;
-  const displayText = loading && loadingText ? loadingText : label;
+  const displayText = loading ? loadingText : label;
   return (
     <button
       type={type}

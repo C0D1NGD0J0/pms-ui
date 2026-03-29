@@ -5,7 +5,9 @@ import { Loading } from "@components/Loading";
 import { Skeleton } from "@components/Skeleton";
 import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
+import { formatDate } from "@utils/dateFormatter";
 import { TabItem } from "@components/Tab/interface";
+import { formatCurrency } from "@utils/currencyMapper";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
 import { PageHeader } from "@components/PageElements/Header";
@@ -93,27 +95,6 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
 
   const handleTabChange = (tabId: string) => {
     setActiveTab(tabId);
-  };
-
-  const formatDate = (dateString: string | Date) => {
-    if (!dateString) return "N/A";
-    try {
-      return new Date(dateString).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-    } catch {
-      return "N/A";
-    }
-  };
-
-  const formatCurrency = (amountInCents: number) => {
-    // Convert cents to dollars before formatting
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format((amountInCents || 0) / 100);
   };
 
   const activeLeases = tenant?.tenantInfo?.activeLeases || [];
@@ -259,9 +240,7 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
             />
           }
         />
-        <div className="tenant-container">
-          <Skeleton type="card" paragraph={{ rows: 4 }} />
-        </div>
+        <Skeleton type="card" paragraph={{ rows: 4 }} />
       </div>
     );
   }
@@ -307,7 +286,7 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
   const isActive = tenant.status?.toLowerCase() === "active";
 
   const statistics = {
-    [isActive ? "Tenant Since" : "Registered"]: formatDate(tenant.joinedDate),
+    [isActive ? "Tenant Since" : "Registered"]: formatDate(tenant.joinedDate, { displayFormat: "full" }),
     "Total Rent Paid": formatCurrency(tenant.tenantMetrics?.totalRentPaid || 0),
     "On-Time Rate": `${tenant.tenantMetrics?.onTimePaymentRate || 0}%`,
     "Avg Payment Delay": `${
@@ -318,14 +297,14 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
   };
 
   return (
-    <div className="page tenant-detail">
+    <div className="page">
       <PageHeader
         title=""
         subtitle=""
         withBreadcrumb={true}
         breadcrumbItems={breadcrumbItems}
         headerBtn={
-          <div className="flex-row" style={{ gap: "0.5rem" }}>
+          <div className="flex-row gap-xs">
             {isAdmin && tenant?.status?.toLowerCase() === "active" && (
               <Button
                 className="btn btn-danger"
@@ -357,8 +336,7 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
         }
       />
 
-      <div className="tenant-container">
-        <UserProfileHeader
+      <UserProfileHeader
           user={{
             personalInfo: {
               fullName: tenant.profile.fullName,
@@ -376,7 +354,7 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
                   : hasActiveLease && activeLease?.luid
                     ? `Lease: ${activeLease.luid}`
                     : "No active lease",
-              tertiary: `${tenant.status?.toLowerCase() === "active" ? "Tenant since" : "Registered"}: ${formatDate(tenant.joinedDate)}`,
+              tertiary: `${tenant.status?.toLowerCase() === "active" ? "Tenant since" : "Registered"}: ${formatDate(tenant.joinedDate, { displayFormat: "full" })}`,
             },
             tags: tenantTags,
             statistics: statistics,
@@ -393,17 +371,14 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
           }}
         />
 
-        <div className="tenant-tabs">
-          <TabContainer
-            variant="profile"
-            tabItems={tabItems}
-            defaultTab={activeTab}
-            onChange={handleTabChange}
-            scrollOnChange={false}
-            ariaLabel="Tenant information tabs"
-          />
-        </div>
-      </div>
+      <TabContainer
+        variant="profile"
+        tabItems={tabItems}
+        defaultTab={activeTab}
+        onChange={handleTabChange}
+        scrollOnChange={false}
+        ariaLabel="Tenant information tabs"
+      />
 
       <DeactivateTenantModal
         isOpen={showDeactivateModal}

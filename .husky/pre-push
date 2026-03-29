@@ -9,8 +9,9 @@ echo "Running pre-push checks..."
 #   exit 1
 # }
 
-# Run build
+# Run build (clean .next first to avoid stale turbopack cache conflicts)
 echo "🔨 Building project..."
+rm -rf .next
 npm run build || {
   echo "❌ Build failed. Please fix the build errors before pushing."
   exit 1
