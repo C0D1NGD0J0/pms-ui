@@ -55,6 +55,10 @@
   font-size: 0.9rem;
   font-weight: 500;
   border: 2px solid themeColor('white');
+
+  &--inactive {
+    background: themeColor('grey');
+  }
 }
 
 .employee-info {

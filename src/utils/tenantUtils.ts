@@ -1,3 +1,7 @@
+import { calcLeaseDurationMonths, generateLegendColors } from "./calculations";
+
+export { generateLegendColors };
+
 export interface LeaseStatusStats {
   name: string;
   value: number;
@@ -20,18 +24,8 @@ export const formatLeaseDate = (date?: Date | string): string => {
 /**
  * Calculate lease duration in months
  */
-export const calculateLeaseDuration = (
-  startDate?: Date | string,
-  endDate?: Date | string
-): number => {
-  if (!startDate || !endDate) return 0;
-  const start = new Date(startDate);
-  const end = new Date(endDate);
-  const months =
-    (end.getFullYear() - start.getFullYear()) * 12 +
-    (end.getMonth() - start.getMonth());
-  return months;
-};
+/** @alias calcLeaseDurationMonths */
+export const calculateLeaseDuration = calcLeaseDurationMonths;
 
 /**
  * Format monthly rent to currency
@@ -116,16 +110,3 @@ export const getRentStatusText = (status: string): string => {
   }
 };
 
-export const generateLegendColors = (dataLength: number): string[] => {
-  const colors: string[] = [];
-  const hueStep = 360 / dataLength;
-
-  for (let i = 0; i < dataLength; i++) {
-    const hue = Math.round(i * hueStep);
-    const saturation = 65 + (i % 3) * 10; // 65%, 75%, 85%
-    const lightness = 45 + (i % 2) * 10; // 45%, 55%
-    colors.push(`hsl(${hue}, ${saturation}%, ${lightness}%)`);
-  }
-
-  return colors;
-};

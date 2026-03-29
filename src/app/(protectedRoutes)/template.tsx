@@ -133,7 +133,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     return <Loading size="fullscreen" description={loadingMessage} />;
   }
 
-  return <>{children}</>;
+  return <div className="page-transition">{children}</div>;
 }
 
 export default function AuthTemplate({

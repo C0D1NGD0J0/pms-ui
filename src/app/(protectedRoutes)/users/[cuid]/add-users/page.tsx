@@ -2,6 +2,7 @@
 import { useAuth } from "@store/index";
 import { Button } from "@components/FormElements";
 import { useEntitlements } from "@hooks/contexts";
+import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { invitationService } from "@services/invite";
 import { PageHeader } from "@components/PageElements";
@@ -32,11 +33,15 @@ const SEAT_CONSUMING_ROLES = ["staff", "manager", "admin", "super_admin"];
 
 const InviteUsers: React.FC = () => {
   const [isCSVModalOpen, setIsCSVModalOpen] = useState(false);
-  const [csvPreviewData, setCsvPreviewData] = useState<Array<Record<string, string | number>>>([]);
+  const [csvPreviewData, setCsvPreviewData] = useState<
+    Array<Record<string, string | number>>
+  >([]);
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [loadingItemId, setLoadingItemId] = useState<string | null>(null);
-  const [editingInvitation, setEditingInvitation] = useState<IInvitationTableData | null>(null);
+  const [editingInvitation, setEditingInvitation] =
+    useState<IInvitationTableData | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
+  const searchParams = useSearchParams();
   const { confirm, message } = useNotification();
   const queryClient = useQueryClient();
   const { client, user } = useAuth();
@@ -98,6 +103,28 @@ const InviteUsers: React.FC = () => {
       });
     }
   }, [notifications, queryClient, client?.cuid]);
+
+  useEffect(() => {
+    const email = searchParams.get("email");
+    const role = searchParams.get("role");
+    const firstName = searchParams.get("firstName");
+    const lastName = searchParams.get("lastName");
+    if (!email) return;
+
+    setIsFormVisible(true);
+    if (role) formBase.handleRoleSelect(role as any);
+    formBase.invitationForm.setValues((prev: any) => ({
+      ...prev,
+      inviteeEmail: email,
+      role: role || prev.role,
+      personalInfo: {
+        ...prev.personalInfo,
+        ...(firstName && { firstName }),
+        ...(lastName && { lastName }),
+      },
+    }));
+    formBase.setActiveTab("details");
+  }, []);
 
   const handleOpenCSVModal = () => {
     if (!canCreate("user")) {

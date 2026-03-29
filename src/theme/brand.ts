@@ -35,6 +35,24 @@ export interface ColorToken {
  *     → applyBrandToCss() overwrites :root at runtime per tenant
  *     → brandToAntdTokens() drives Ant Design ConfigProvider
  */
+/**
+ * MotionToken — timing and distance values for UI animations.
+ * Stored as CSS value strings (e.g. "0.45s", "28px", "-2px") so they can be
+ * written directly to CSS custom properties without conversion.
+ */
+export interface MotionToken {
+  /** Duration of the page entrance animation, e.g. "0.45s" */
+  pageDuration: string;
+  /** Slide distance for the page entrance animation, e.g. "28px" */
+  pageDistance: string;
+  /** Duration of the button hover transition, e.g. "0.15s" */
+  btnDuration: string;
+  /** Vertical lift on button hover (translateY), e.g. "-2px" */
+  btnLift: string;
+  /** Duration of the modal entrance animation, e.g. "0.7s" */
+  modalDuration: string;
+}
+
 export interface BrandConfig {
   colors: {
     primary: ColorToken;
@@ -82,6 +100,7 @@ export interface BrandConfig {
     lineHeight: string;
     letterSpacing: string;
   };
+  motion: MotionToken;
 }
 
 // ─── Load tenant brand ────────────────────────────────────────────────────────
@@ -112,6 +131,7 @@ export async function loadBrand(cuid?: string): Promise<BrandConfig> {
         colors: { ...base.colors, ...(tenant.colors ?? {}) },
         radius: { ...base.radius, ...(tenant.radius ?? {}) },
         typography: { ...base.typography, ...(tenant.typography ?? {}) },
+        motion: { ...base.motion, ...(tenant.motion ?? {}) },
       };
       brandCache.set(cuid, config);
       return config;
@@ -166,6 +186,13 @@ export function applyBrandToCss(config: BrandConfig): void {
   root.style.setProperty("--fw-light", t.fwLight);
   root.style.setProperty("--line-height", t.lineHeight);
   root.style.setProperty("--letter-spacing", t.letterSpacing);
+
+  const m = config.motion;
+  root.style.setProperty("--motion-page-duration", m.pageDuration);
+  root.style.setProperty("--motion-page-distance", m.pageDistance);
+  root.style.setProperty("--motion-btn-duration", m.btnDuration);
+  root.style.setProperty("--motion-btn-lift", m.btnLift);
+  root.style.setProperty("--motion-modal-duration", m.modalDuration);
 }
 
 // ─── Ant Design tokens ────────────────────────────────────────────────────────

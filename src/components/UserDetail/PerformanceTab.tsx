@@ -21,7 +21,7 @@ interface MonthlyPerformance {
 interface PerformanceTabProps {
   userType: "employee" | "vendor";
   metrics: PerformanceMetrics;
-  monthlyData: MonthlyPerformance[];
+  monthlyData?: MonthlyPerformance[];
 }
 
 export const PerformanceTab: React.FC<PerformanceTabProps> = ({
@@ -88,14 +88,17 @@ export const PerformanceTab: React.FC<PerformanceTabProps> = ({
         ))}
       </div>
 
-      <h3 className="detail-section-title">Monthly Performance Trend</h3>
-
-      <Table<MonthlyPerformance>
-        columns={columns}
-        dataSource={monthlyData}
-        rowKey="id"
-        pagination={false}
-      />
+      {monthlyData && monthlyData.length > 0 && (
+        <>
+          <h3 className="detail-section-title">Monthly Performance Trend</h3>
+          <Table<MonthlyPerformance>
+            columns={columns}
+            dataSource={monthlyData}
+            rowKey="id"
+            pagination={false}
+          />
+        </>
+      )}
     </div>
   );
 };

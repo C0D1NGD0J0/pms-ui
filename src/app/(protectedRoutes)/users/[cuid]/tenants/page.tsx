@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { calcPercentage } from "@utils/index";
 import React, { useState, useMemo } from "react";
 import { Loading } from "@src/components/Loading";
 import { CardGrid, Card } from "@components/Cards";
@@ -77,17 +78,17 @@ function TenantsPage({ params }: TenantsPageProps) {
       {
         name: "Active",
         value: statusCounts.active,
-        percentage: Math.round((statusCounts.active / total) * 100),
+        percentage: calcPercentage(statusCounts.active, total),
       },
       {
         name: "Pending Renewal",
         value: statusCounts.pending_renewal,
-        percentage: Math.round((statusCounts.pending_renewal / total) * 100),
+        percentage: calcPercentage(statusCounts.pending_renewal, total),
       },
       {
         name: "Inactive",
         value: statusCounts.inactive,
-        percentage: Math.round((statusCounts.inactive / total) * 100),
+        percentage: calcPercentage(statusCounts.inactive, total),
       },
     ].filter((item) => item.value > 0);
   }, [tenants]);

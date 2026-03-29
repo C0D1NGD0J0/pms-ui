@@ -10,7 +10,6 @@ import { TabContainer } from "@components/Tab/components";
 import { useSearchParams, useRouter } from "next/navigation";
 import { PageHeader } from "@components/PageElements/Header";
 import { UserProfileHeader } from "@components/UserManagement";
-import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import {
   PerformanceTab,
   DocumentsTab,
@@ -37,7 +36,6 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { cuid, vuid } = React.use(params);
-  const permission = useUnifiedPermissions();
   const [activeTab, setActiveTab] = useState("overview");
   const isTeamMember = searchParams.get("isTeamMember") === "true";
   const { vendor, isLoading, error } = useGetVendor(cuid, vuid, isTeamMember);
@@ -47,11 +45,11 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
   };
 
   const handleCreateWorkOrder = () => {
-    console.log("Create work order for vendor");
+    // Work order creation requires the maintenance request feature (not yet built)
   };
 
   const handleSendMessage = () => {
-    console.log("Send message to vendor");
+    // Messaging requires a messaging system (not yet built)
   };
 
   const handleTabChange = (tabId: string) => {
@@ -128,19 +126,22 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
           userType="vendor"
           metrics={{
             taskCompletionRate: getVendorProperty(
-              "vendorInfo.stats.onTimeRate"
+              "vendorInfo.stats.onTimeRate",
+              "0%"
             ),
             satisfaction: getVendorProperty(
-              "vendorInfo.rating",
-              "N/A"
+              "vendorInfo.stats.rating",
+              "0"
             ).toString(),
-            responseTime: getVendorProperty("vendorInfo.stats.responseTime"),
-            qualityRating: getVendorProperty(
-              "vendorInfo.rating",
+            responseTime: getVendorProperty(
+              "vendorInfo.stats.responseTime",
               "N/A"
+            ),
+            qualityRating: getVendorProperty(
+              "vendorInfo.stats.rating",
+              "0"
             ).toString(),
           }}
-          monthlyData={[]}
         />
       ),
     },
@@ -162,7 +163,7 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
       id: "reviews",
       label: "Reviews",
       icon: <i className="bx bx-star"></i>,
-      content: <ReviewsTab />,
+      content: <ReviewsTab reviews={[]} />,
     },
     {
       id: "documents",
@@ -288,14 +289,14 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
           }}
           primaryAction={{
             label: "Create Work Order",
-            isDisabled: permission.isOwner("uid", vendor.profile.uid),
+            isDisabled: true,
             icon: <i className="bx bx-plus"></i>,
             onClick: handleCreateWorkOrder,
           }}
           secondaryAction={{
             label: "Send Message",
             icon: <i className="bx bx-message"></i>,
-            isDisabled: permission.isOwner("uid", vendor.profile.uid),
+            isDisabled: true,
             onClick: handleSendMessage,
           }}
           showRating={{

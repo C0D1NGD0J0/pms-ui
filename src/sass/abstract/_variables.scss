@@ -53,6 +53,18 @@ $border-radius-sm:   var(--radius-sm) !default;
 $border-radius-md:   var(--radius-md) !default;
 $border-radius-lg:   var(--radius-lg) !default;
 $border-radius-xl:   var(--radius-xl) !default;
+
+// MOTION — source of truth for animation tokens.
+// _custom-properties.scss loops over this map to emit --motion-* CSS custom properties.
+// applyBrandToCss() (src/theme/brand.ts) overwrites these at runtime per tenant.
+$motion: (
+  "page-duration":  0.8s,
+  "page-distance":  28px,
+  "btn-duration":   0.15s,
+  "btn-lift":       -2px,
+  "modal-duration": 0.7s,
+);
+
 // BOX-SHADOW
 $transition: all 0.5s ease-in-out;
 $box-shadow-alt: 0px 5px 4px -5px hslaGen($black-color, 0.3);

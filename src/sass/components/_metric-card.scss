@@ -4,9 +4,14 @@
   background: themeColor('white');
   border: 1px solid themeColor('light-grey', 0.6);
   @include border-radius($border-radius-lg);
+  box-shadow: 0 2px 8px themeColor('black', 0.05);
   padding: $space-lg;
   @include transition();
   text-align: center;
+
+  &:hover {
+    box-shadow: 0 4px 16px themeColor('black', 0.1);
+  }
 
   &__clickable {
     cursor: pointer;

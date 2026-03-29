@@ -70,10 +70,14 @@ export const useGetInvitations = (cuid: string) => {
     },
   });
 
+  const invitations = (tableData.data?.data || []).filter(
+    (inv: any) => inv.status?.toLowerCase() !== "accepted"
+  );
+
   return {
     filterOptions: sortOptions,
     pagination: tableData?.pagination || {},
-    invitations: tableData.data?.data || [],
+    invitations,
     handleSortDirectionChange: tableData.handleSortDirectionChange,
     handlePageChange: tableData.handlePageChange,
     totalCount: tableData.data?.pagination.total || 0,

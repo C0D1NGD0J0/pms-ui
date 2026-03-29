@@ -127,6 +127,44 @@ class VendorService {
       throw error;
     }
   }
+
+  async updateTeamMember(
+    cuid: string,
+    vuid: string,
+    uid: string,
+    data: { firstName?: string; lastName?: string; phoneNumber?: string }
+  ) {
+    try {
+      const result = await axios.patch(
+        `${this.baseUrl}/${cuid}/vendor/${vuid}/team_members/${uid}`,
+        data,
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error updating team member:", error);
+      throw error;
+    }
+  }
+
+  async toggleTeamMemberStatus(
+    cuid: string,
+    vuid: string,
+    uid: string,
+    isActive: boolean
+  ) {
+    try {
+      const result = await axios.patch(
+        `${this.baseUrl}/${cuid}/vendor/${vuid}/team_members/${uid}/status`,
+        { isActive },
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error toggling team member status:", error);
+      throw error;
+    }
+  }
 }
 
 export const vendorService = new VendorService();

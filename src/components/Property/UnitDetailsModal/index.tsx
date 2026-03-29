@@ -1,6 +1,9 @@
+"use client";
 import React from "react";
 import Link from "next/link";
 import { useAuth } from "@store/index";
+import { Card } from "@components/Cards";
+import { useRouter } from "next/navigation";
 import { IUnit } from "@interfaces/unit.interface";
 import { ModalContent, ModalHeader, Modal } from "@components/FormElements/Modal";
 
@@ -8,10 +11,13 @@ interface UnitDetailsModalProps {
   unit: IUnit | null;
   visible: boolean;
   onClose: () => void;
+  pid?: string;
 }
 
-export function UnitDetailsModal({ unit, visible, onClose }: UnitDetailsModalProps) {
+export function UnitDetailsModal({ unit, visible, onClose, pid }: UnitDetailsModalProps) {
   const { client } = useAuth();
+  const router = useRouter();
+
   const formatCurrency = (amountInCents: number, currency: string = "NGN") => {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -22,27 +28,16 @@ export function UnitDetailsModal({ unit, visible, onClose }: UnitDetailsModalPro
   if (!unit) return null;
 
   const unitDetails = [
-    {
-      label: "Unit Number",
-      value: unit.unitNumber,
-      icon: "bx-hash",
-      show: true,
-    },
-    {
-      label: "Floor",
-      value: unit.floor || 1,
-      icon: "bx-layer",
-      show: true,
-    },
-    {
-      label: "Unit Type",
-      value: unit.unitType?.replace(/_/g, " "),
-      icon: "bx-category",
-      show: true,
-    },
+    { label: "Unit Number", value: unit.unitNumber, icon: "bx-hash", show: true },
+    { label: "Floor", value: unit.floor || 1, icon: "bx-layer", show: true },
+    { label: "Unit Type", value: unit.unitType?.replace(/_/g, " "), icon: "bx-category", show: true },
     {
       label: "Status",
-      value: <span className={`badge ${unit.status === "occupied" ? "success" : "default"}`} style={{ textTransform: "capitalize" }}>{unit.status}</span>,
+      value: (
+        <span className={`badge ${unit.status === "occupied" ? "success" : "default"}`}>
+          {unit.status?.toUpperCase()}
+        </span>
+      ),
       icon: "bx-info-circle",
       show: true,
     },
@@ -52,12 +47,7 @@ export function UnitDetailsModal({ unit, visible, onClose }: UnitDetailsModalPro
       icon: "bx-dollar-circle",
       show: true,
     },
-    {
-      label: "Bedrooms",
-      value: unit.specifications?.rooms || "N/A",
-      icon: "bx-bed",
-      show: unit.specifications?.rooms,
-    },
+    { label: "Bedrooms", value: unit.specifications?.rooms || "N/A", icon: "bx-bed", show: unit.specifications?.rooms },
     {
       label: "Bathrooms",
       value: unit.specifications?.bathrooms || "N/A",
@@ -72,73 +62,67 @@ export function UnitDetailsModal({ unit, visible, onClose }: UnitDetailsModalPro
     },
   ];
 
+  const lease = unit.currentLease;
+  const leaseTenant =
+    lease && typeof lease === "object" && "tenantId" in lease ? lease.tenantId : null;
+  const activeLease =
+    leaseTenant &&
+    typeof leaseTenant === "object" &&
+    "uid" in leaseTenant &&
+    unit.status === "occupied"
+      ? leaseTenant
+      : null;
+
+  const tenantName = activeLease
+    ? `${activeLease.personalInfo?.firstName || ""} ${activeLease.personalInfo?.lastName || ""}`.trim() ||
+      activeLease.userId
+    : null;
+
   return (
     <Modal isOpen={visible} onClose={onClose} size="medium">
       <ModalHeader title={`Unit ${unit.unitNumber} Details`} onClose={onClose} />
       <ModalContent>
-        <div className="user-detail-tab" style={{ padding: "1rem 0" }}>
+        <div className="user-detail-tab">
           <div className="metrics-grid cols-2">
-            {unitDetails.filter(detail => detail.show).map((detail, index) => (
-              <div key={index} className="metric-card">
-                <span className="metric-value">{detail.value}</span>
-                <span className="metric-label">
-                  {detail.icon && <i className={`bx ${detail.icon}`} style={{ marginRight: "0.25rem" }}></i>}
-                  {detail.label}
-                </span>
-              </div>
-            ))}
+            {unitDetails
+              .filter((detail) => detail.show)
+              .map((detail, index) => (
+                <div key={index} className="metric-card">
+                  <span className="metric-value">{detail.value}</span>
+                  <span className="metric-label">
+                    <i className={`bx ${detail.icon}`}></i>
+                    {detail.label}
+                  </span>
+                </div>
+              ))}
           </div>
 
-          {(() => {
-            const lease = unit.currentLease;
-            const tenant = lease && typeof lease === 'object' && 'tenantId' in lease ? lease.tenantId : null;
+          {activeLease && tenantName && (
+            <div className="unit-detail-modal__lease-card">
+              <h4 className="detail-section-title">Active Lease</h4>
+              <Card
+                label={tenantName}
+                value="View Lease Details"
+                icon={<i className="bx bx-file" />}
+                onClick={() => {
+                  router.push(`/users/${client?.cuid}/tenants/${activeLease.uid}`);
+                  onClose();
+                }}
+              />
+            </div>
+          )}
 
-            if (lease && tenant && typeof tenant === 'object' && 'uid' in tenant && unit.status === "occupied") {
-              return (
-                <div style={{ marginTop: "1.5rem", paddingTop: "1.5rem", borderTop: "1px solid var(--border-color)" }}>
-                  <h4 className="detail-section-title" style={{ fontSize: "1.1rem", marginBottom: "1rem" }}>Active Lease</h4>
-                  <Link
-                    href={`/users/${client?.cuid}/tenants/${tenant.uid}`}
-                    className="metric-card"
-                    style={{
-                      display: "block",
-                      textDecoration: "none",
-                      cursor: "pointer",
-                      transition: "all 0.3s ease",
-                      background: "linear-gradient(135deg, #124e66 0%, #1a6a8a 100%)",
-                      color: "white",
-                      position: "relative",
-                      overflow: "hidden"
-                    }}
-                    onClick={onClose}
-                  >
-                    <div style={{
-                      position: "absolute",
-                      top: "0.5rem",
-                      right: "0.5rem",
-                      opacity: 0.15,
-                      fontSize: "3rem"
-                    }}>
-                      <i className="bx bx-file-blank"></i>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
-                      <div>
-                        <span className="metric-value" style={{ color: "white", fontSize: "1.2rem" }}>
-                          <i className="bx bx-file" style={{ marginRight: "0.5rem" }}></i>
-                          View Lease Details
-                        </span>
-                        <span className="metric-label" style={{ color: "rgba(255,255,255,0.9)" }}>
-                          {`${tenant.personalInfo?.firstName || ''} ${tenant.personalInfo?.lastName || ''}`.trim() || tenant.userId}
-                        </span>
-                      </div>
-                      <i className="bx bx-right-arrow-alt" style={{ fontSize: "2rem", color: "rgba(255,255,255,0.8)" }}></i>
-                    </div>
-                  </Link>
-                </div>
-              );
-            }
-            return null;
-          })()}
+          {pid && unit?.puid && (
+            <div style={{ marginTop: "1.5rem", textAlign: "center" }}>
+              <Link
+                href={`/properties/${client?.cuid}/${pid}/units/${unit.puid}`}
+                className="btn btn-outline btn-sm"
+                onClick={onClose}
+              >
+                <i className="bx bx-expand-alt"></i> View Full Details
+              </Link>
+            </div>
+          )}
         </div>
       </ModalContent>
     </Modal>

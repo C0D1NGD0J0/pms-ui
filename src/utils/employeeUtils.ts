@@ -1,5 +1,7 @@
 import { FilteredUser } from "@interfaces/user.interface";
 
+import { generateLegendColors, calcPercentage } from "./calculations";
+
 export interface DepartmentStats {
   name: string;
   value: number;
@@ -28,7 +30,7 @@ export const aggregateEmployeesByDepartment = (
     .map(([name, value]) => ({
       name: capitalizeFirstLetter(name),
       value,
-      percentage: Math.round((value / total) * 100),
+      percentage: calcPercentage(value, total),
     }))
     .sort((a, b) => b.value - a.value); // Sort by count descending
 };
@@ -37,18 +39,4 @@ const capitalizeFirstLetter = (str: string): string => {
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 };
 
-// Generate legend colors based on HSL values for better distribution
-export const generateLegendColors = (dataLength: number): string[] => {
-  const colors: string[] = [];
-  const hueStep = 360 / dataLength;
-
-  for (let i = 0; i < dataLength; i++) {
-    const hue = Math.round(i * hueStep);
-    // Use varying saturation and lightness for better visual distinction
-    const saturation = 65 + (i % 3) * 10; // 65%, 75%, 85%
-    const lightness = 45 + (i % 2) * 10; // 45%, 55%
-    colors.push(`hsl(${hue}, ${saturation}%, ${lightness}%)`);
-  }
-
-  return colors;
-};
+export { generateLegendColors };

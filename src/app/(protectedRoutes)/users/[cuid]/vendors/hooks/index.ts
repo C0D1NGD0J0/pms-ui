@@ -7,4 +7,6 @@ export {
   useGetVendorTeamMembers,
   useRemoveVendor,
   useReconnectVendor,
+  useUpdateTeamMember,
+  useToggleTeamMemberStatus,
 } from "./vendorHooks";
