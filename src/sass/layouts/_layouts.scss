@@ -163,7 +163,7 @@
 // ─── Route transition ─────────────────────────────────────────────────────────
 // Applied by template.tsx — re-mounts on every navigation in App Router
 .page-transition {
-  animation: slideUp var(--motion-page-duration) ease-out both;
+  animation: slideUp var(--motion-page-duration) ease-out backwards;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
