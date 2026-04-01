@@ -9,3 +9,4 @@ export * from "./vendor.interface";
 export * from "./notification.interface";
 export * from "./permission.interface";
 export * from "./subscription.interface";
+export * from "./maintenanceRequest.interface";
