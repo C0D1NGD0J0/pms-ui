@@ -131,7 +131,7 @@ export function useMaintenanceList(cuid: string) {
       }
       return true;
     });
-  }, [cuid, statusFilter, priorityFilter, categoryFilter, searchQuery]);
+  }, [statusFilter, priorityFilter, categoryFilter, searchQuery]);
 
   return {
     requests,
