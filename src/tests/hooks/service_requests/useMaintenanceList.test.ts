@@ -1,11 +1,11 @@
-import { act, renderHook } from "@testing-library/react";
+import { renderHook, act } from "@testing-library/react";
 import { useMaintenanceList } from "@app/(protectedRoutes)/service_requests/[cuid]/hooks/useMaintenanceList";
 
 describe("useMaintenanceList", () => {
   const CUID = "client-abc123";
-
+  console.log(CUID);
   it("returns all requests and stats with no active filters", () => {
-    const { result } = renderHook(() => useMaintenanceList(CUID));
+    const { result } = renderHook(() => useMaintenanceList());
 
     expect(result.current.requests).toHaveLength(8);
     expect(result.current.stats.total).toBe(54);
@@ -13,40 +13,46 @@ describe("useMaintenanceList", () => {
   });
 
   it("filters by status", () => {
-    const { result } = renderHook(() => useMaintenanceList(CUID));
+    const { result } = renderHook(() => useMaintenanceList());
 
     act(() => {
       result.current.handleStatusFilter("open");
     });
 
-    expect(result.current.requests.every((r) => r.status === "open")).toBe(true);
+    expect(result.current.requests.every((r) => r.status === "open")).toBe(
+      true
+    );
     expect(result.current.requests.length).toBeGreaterThan(0);
   });
 
   it("filters by priority", () => {
-    const { result } = renderHook(() => useMaintenanceList(CUID));
+    const { result } = renderHook(() => useMaintenanceList());
 
     act(() => {
       result.current.handlePriorityFilter("urgent");
     });
 
-    expect(result.current.requests.every((r) => r.priority === "urgent")).toBe(true);
+    expect(result.current.requests.every((r) => r.priority === "urgent")).toBe(
+      true
+    );
     expect(result.current.requests.length).toBeGreaterThan(0);
   });
 
   it("filters by category", () => {
-    const { result } = renderHook(() => useMaintenanceList(CUID));
+    const { result } = renderHook(() => useMaintenanceList());
 
     act(() => {
       result.current.handleCategoryFilter("plumbing");
     });
 
-    expect(result.current.requests.every((r) => r.category === "plumbing")).toBe(true);
+    expect(
+      result.current.requests.every((r) => r.category === "plumbing")
+    ).toBe(true);
     expect(result.current.requests).toHaveLength(1);
   });
 
   it("searches by title (case-insensitive)", () => {
-    const { result } = renderHook(() => useMaintenanceList(CUID));
+    const { result } = renderHook(() => useMaintenanceList());
 
     act(() => {
       result.current.handleSearch("faucet");
@@ -57,7 +63,7 @@ describe("useMaintenanceList", () => {
   });
 
   it("searches by mruid (case-insensitive)", () => {
-    const { result } = renderHook(() => useMaintenanceList(CUID));
+    const { result } = renderHook(() => useMaintenanceList());
 
     act(() => {
       result.current.handleSearch("mr-def456");
@@ -68,7 +74,7 @@ describe("useMaintenanceList", () => {
   });
 
   it("returns empty array when search matches nothing", () => {
-    const { result } = renderHook(() => useMaintenanceList(CUID));
+    const { result } = renderHook(() => useMaintenanceList());
 
     act(() => {
       result.current.handleSearch("zzz-no-match-xyz");
@@ -78,7 +84,7 @@ describe("useMaintenanceList", () => {
   });
 
   it("combines status and priority filters", () => {
-    const { result } = renderHook(() => useMaintenanceList(CUID));
+    const { result } = renderHook(() => useMaintenanceList());
 
     act(() => {
       result.current.handleStatusFilter("open");
@@ -93,7 +99,7 @@ describe("useMaintenanceList", () => {
   });
 
   it("resets to all results when filter is cleared", () => {
-    const { result } = renderHook(() => useMaintenanceList(CUID));
+    const { result } = renderHook(() => useMaintenanceList());
 
     act(() => {
       result.current.handleStatusFilter("completed");
@@ -110,7 +116,7 @@ describe("useMaintenanceList", () => {
   });
 
   it("exposes all filter state and setters", () => {
-    const { result } = renderHook(() => useMaintenanceList(CUID));
+    const { result } = renderHook(() => useMaintenanceList());
 
     expect(result.current.statusFilter).toBe("");
     expect(result.current.priorityFilter).toBe("");

@@ -112,7 +112,7 @@ const mockRequests: MaintenanceListItem[] = [
 
 // ── Hook ─────────────────────────────────────────────────────────────────────
 
-export function useMaintenanceList(cuid: string) {
+export function useMaintenanceList() {
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
