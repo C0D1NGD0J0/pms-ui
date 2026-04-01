@@ -82,7 +82,7 @@
   @include box-shadow(0 0.5rem 3rem themeColor('black', 0.08));
   overflow: hidden;
 
-  @include breakpoint(99.2rem, max) {
+  @include breakpoint($bp-md, max) {
     grid-template-columns: 1fr;
     min-height: auto;
   }
@@ -96,7 +96,7 @@
   align-items: center;
   justify-content: center;
 
-  @include breakpoint(99.2rem, max) {
+  @include breakpoint($bp-md, max) {
     padding: 3rem 2rem;
   }
 }
@@ -173,7 +173,7 @@
   align-items: center;
   justify-content: center;
 
-  @include breakpoint(99.2rem, max) {
+  @include breakpoint($bp-md, max) {
     padding: 3rem 2rem;
   }
 }
@@ -336,7 +336,7 @@
 }
 
 // Mobile Responsive
-@include breakpoint(76.8rem, max) {
+@include breakpoint($bp-sm, max) {
   .onboarding-overlay {
     padding: 1.5rem 1rem;
   }

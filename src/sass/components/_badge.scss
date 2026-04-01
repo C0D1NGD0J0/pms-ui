@@ -39,6 +39,11 @@
     color: themeColor('danger');
   }
 
+  &-inactive {
+    background: themeColor('grey', 0.1);
+    color: themeColor('grey');
+  }
+
   // Chained class variants — used by TasksTab, ProjectsTab, DocumentsTab, SubscriptionTab
   // e.g. className="status-badge completed" (vs BEM "status-badge-completed")
   &.completed,
@@ -177,6 +182,12 @@
   &-large {
     padding: $space-sm $space-md;
     font-size: $fs-sm;
+  }
+
+  &-urgent {
+    background: themeColor('danger', 0.15);
+    color: themeColor('danger');
+    font-weight: $fw-bold;
   }
 
   &-high {

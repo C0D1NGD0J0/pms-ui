@@ -145,7 +145,7 @@
   .menuToggle {
     display: none;
 
-    @include breakpoint("768px", max) {
+    @include breakpoint($bp-sm, max) {
       display: flex;
       cursor: pointer;
       font-size: 2.4rem;
@@ -710,16 +710,54 @@
   }
 
   // Mobile: hide sidebar by default, show with mobile-open class
-  @include breakpoint("768px", max) {
+  @include breakpoint($bp-sm, max) {
     position: fixed;
-    top: 6rem;
+    top: 0;
+    bottom: 0;
     left: 0;
     width: 70vw;
     max-width: 28rem;
-    height: calc(100vh - 6rem);
-    z-index: 1000;
+    height: 100dvh;
+    z-index: 1001;
+    padding-top: 6rem;
     transform: translateX(-100%);
     transition: transform 0.3s ease;
+    overflow-y: auto;
+
+    // Hide the desktop collapse toggle — irrelevant on mobile
+    .sidebar-toggle {
+      display: none;
+    }
+
+    // Ignore collapsed state on mobile — always render full labels
+    &.close {
+      width: 70vw;
+      align-items: flex-start;
+    }
+
+    &.close &__navbar-item {
+      width: auto;
+      justify-content: flex-start;
+    }
+
+    &.close &__navbar-item a {
+      position: static;
+      width: auto;
+      height: auto;
+      padding: revert;
+      font-size: $fs-base;
+      overflow: visible;
+      display: flex;
+
+      &::before {
+        display: block;
+      }
+    }
+
+    &.close .theme__icons,
+    &.close .theme__text {
+      display: flex;
+    }
 
     &.mobile-open {
       transform: translateX(0);
@@ -728,21 +766,26 @@
 
   @include breakpoint("576px", max) {
     width: 80vw;
+    max-width: 22rem;
+
+    &.close {
+      width: 80vw;
+    }
   }
 }
 
 .sidebar-overlay {
   display: none;
   position: fixed;
-  top: 6rem;
+  top: 0;
   left: 0;
   width: 100vw;
-  height: calc(100vh - 6rem);
+  height: 100dvh;
   background: themeColor('primary', 0.5);
-  z-index: 999;
+  z-index: 1000;
   backdrop-filter: blur(2px);
 
-  @include breakpoint("768px", max) {
+  @include breakpoint($bp-sm, max) {
     display: block;
     opacity: 0;
     visibility: hidden;

@@ -21,7 +21,7 @@
     flex-direction: column;
     overflow: hidden;
 
-    @include breakpoint(76.8rem, max) {
+    @include breakpoint($bp-sm, max) {
       display: none;
     }
   }

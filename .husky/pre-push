@@ -1,5 +1,12 @@
 echo "Running pre-push checks..."
 
+# Audit for high/critical vulnerabilities
+echo "🔒 Running security audit..."
+npm audit --audit-level=high || {
+  echo "❌ High or critical vulnerabilities found. Run 'npm audit' for details."
+  exit 1
+}
+
 # Run tests - DISABLED: 51 tests failing due to React 19/Next.js 15 async boundary issues
 # Remaining failures: Dashboard (31), StaffPage (6), PropertiesListPage (14)
 # Pass rate: 948/1052 (90%)

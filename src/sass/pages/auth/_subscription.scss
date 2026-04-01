@@ -350,7 +350,7 @@
 }
 
 // Responsive
-@include breakpoint(75rem, max) {
+@include breakpoint($bp-sm, max) {
   // 75 × 16px = 1200px
   .pricing-cards {
     gap: 2rem;
@@ -370,7 +370,7 @@
   }
 }
 
-@include breakpoint(48rem, max) {
+@include breakpoint($bp-xs, max) {
   // 48 × 16px = 768px
   .pricing-cards {
     grid-template-columns: 1fr;

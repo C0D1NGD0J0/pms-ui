@@ -14,7 +14,7 @@
   backdrop-filter: blur(2px);
   padding: 1rem;
 
-  @include breakpoint(57.6rem, max) {
+  @include breakpoint($bp-sm, max) {
     align-items: flex-end;
     padding: 0;
   }
@@ -43,7 +43,7 @@
     max-width: 80rem;
   }
 
-  @include breakpoint(57.6rem, max) {
+  @include breakpoint($bp-sm, max) {
     width: 100%;
     max-width: 100%;
     max-height: 85vh;
@@ -121,7 +121,7 @@
     border-top: 1px solid themeColor('light-grey', 0.6);
     flex-wrap: wrap;
 
-    @include breakpoint(57.6rem, max) {
+    @include breakpoint($bp-sm, max) {
       justify-content: stretch;
 
       .btn {

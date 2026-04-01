@@ -270,7 +270,7 @@
   }
 }
 
-@include breakpoint(76.8rem, max) {
+@include breakpoint($bp-sm, max) {
   .custom-select-wrapper {
     .select-trigger {
       font-size: 1.6rem; // Prevent automatic zoom on iOS Safari (inputs < 16px font-size trigger zoom)

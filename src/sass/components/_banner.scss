@@ -169,7 +169,7 @@
   }
 }
 
-@include breakpoint(768px, max) {
+@include breakpoint($bp-sm, max) {
   .banner {
     padding: 14px 16px;
 
@@ -200,7 +200,7 @@
   }
 }
 
-@include breakpoint(480px, max) {
+@include breakpoint($bp-xs, max) {
   .banner {
     &-content {
       &__actions {

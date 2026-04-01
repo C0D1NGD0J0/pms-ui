@@ -91,7 +91,7 @@
 }
 
 // Responsive adjustments
-@include breakpoint(768px, max) {
+@include breakpoint($bp-sm, max) {
   .form-section {
     margin-bottom: $space-md;
 
