@@ -160,8 +160,8 @@ export interface MaintenanceStats {
   cancelled: number;
   pending: number;
   pendingInvoices: number;
-  byCategory: Record<string, number>;
-  byPriority: Record<string, number>;
+  byCategory: Partial<Record<MRCategory, number>>;
+  byPriority: Partial<Record<MRPriority, number>>;
 }
 
 export interface MaintenanceFilters {
