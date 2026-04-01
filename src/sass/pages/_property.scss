@@ -12,11 +12,11 @@
       grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
     }
 
-    @include breakpoint($bp-sm, max) {
+    @include breakpoint($bp-lg, max) {
       @include grid(repeat(2, 1fr), auto, $space-md);
     }
 
-    @include breakpoint($bp-sm, max) {
+    @include breakpoint($bp-md, max) {
       @include grid(1fr, auto, $space-md);
     }
   }
@@ -458,11 +458,11 @@
     @include grid(repeat(4, 1fr), auto, $space-md);
     margin-bottom: $space-lg;
 
-    @include breakpoint($bp-sm, max) {
+    @include breakpoint($bp-lg, max) {
       @include grid(repeat(2, 1fr), auto, $space-md);
     }
 
-    @include breakpoint($bp-sm, max) {
+    @include breakpoint($bp-md, max) {
       @include grid(1fr, auto, $space-md);
     }
   }

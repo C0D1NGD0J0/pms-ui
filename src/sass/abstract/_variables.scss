@@ -114,21 +114,19 @@ $bp-lg:  1200px;
 $bp-xl:  1440px;
 
 $breakpoints: (
-  "xs": 0,
-  "sm": $bp-xs,
-  "md": $bp-sm,
-  "lg": $bp-md,
-  "xlg": $bp-lg,
-  "xxlg": $bp-xl,
+  "xs": $bp-xs,
+  "sm": $bp-sm,
+  "md": $bp-md,
+  "lg": $bp-lg,
+  "xl": $bp-xl,
 );
 
 $raw_breakpoints: (
-  "xs": 0,
-  "sm": 480,
-  "md": 768,
-  "lg": 1024,
-  "xlg": 1200,
-  "xxlg": 1440,
+  "xs": 480,
+  "sm": 768,
+  "md": 1024,
+  "lg": 1200,
+  "xl": 1440,
 );
 
 // Gap utilities

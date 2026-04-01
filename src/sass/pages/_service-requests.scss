@@ -55,47 +55,49 @@
 
 // ── Filter row ───────────────────────────────────────────────────────────────
 
-.sr-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-sm;
-  padding: $space-md;
-  background: themeColor('off-white');
-  border-bottom: 1px solid themeColor('light-grey');
+.service-requests-page {
+  .panel-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-md;
+    background: themeColor('off-white');
+    border-bottom: 1px solid themeColor('light-grey');
 
-  .sr-filter-select {
-    min-width: 14rem;
-  }
-
-  .sr-search-input {
-    flex: 1;
-    min-width: 18rem;
-
-    .ant-input-affix-wrapper {
-      border-radius: $border-radius-md;
-    }
-  }
-
-  .sr-filters-clear {
-    margin-left: auto;
-    font-size: $fs-sm;
-    color: themeColor('grey');
-    cursor: pointer;
-    white-space: nowrap;
-    background: none;
-    border: none;
-    padding: $space-xs $space-sm;
-    border-radius: $border-radius-sm;
-
-    &:hover {
-      color: themeColor('primary');
-      background: themeColor('background');
+    .sr-filter-select {
+      min-width: 14rem;
     }
 
-    &:disabled {
-      opacity: 0.4;
-      cursor: default;
+    .sr-search-input {
+      flex: 1;
+      min-width: 18rem;
+
+      .ant-input-affix-wrapper {
+        border-radius: $border-radius-md;
+      }
+    }
+
+    .sr-filters-clear {
+      margin-left: auto;
+      font-size: $fs-sm;
+      color: themeColor('grey');
+      cursor: pointer;
+      white-space: nowrap;
+      background: none;
+      border: none;
+      padding: $space-xs $space-sm;
+      border-radius: $border-radius-sm;
+
+      &:hover {
+        color: themeColor('primary');
+        background: themeColor('background');
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
     }
   }
 }
@@ -103,23 +105,23 @@
 // ── Responsive ───────────────────────────────────────────────────────────────
 
 @include breakpoint($bp-sm, max) {
-  .sr-filters {
-    .sr-filter-select {
-      flex: 1;
-      min-width: 12rem;
-    }
-
-    .sr-search-input {
-      width: 100%;
-      flex: 1 1 100%;
-    }
-
-    .sr-filters-clear {
-      margin-left: 0;
-    }
-  }
-
   .service-requests-page {
+    .panel-filters {
+      .sr-filter-select {
+        flex: 1;
+        min-width: 12rem;
+      }
+
+      .sr-search-input {
+        width: 100%;
+        flex: 1 1 100%;
+      }
+
+      .sr-filters-clear {
+        margin-left: 0;
+      }
+    }
+
     .sr-title-cell {
       max-width: 15rem;
     }
