@@ -58,13 +58,25 @@ const CATEGORY_OPTIONS = [
   { value: "other", label: "Other" },
 ];
 
-const STATUS_BADGE_MAP: Record<MRStatus, { status: "active" | "inactive" | "warning" | "in-progress" | "completed" | "error"; label: string }> = {
-  pending:     { status: "inactive",    label: "Pending" },
-  open:        { status: "active",      label: "Open" },
-  assigned:    { status: "warning",     label: "Assigned" },
+const STATUS_BADGE_MAP: Record<
+  MRStatus,
+  {
+    status:
+      | "active"
+      | "inactive"
+      | "warning"
+      | "in-progress"
+      | "completed"
+      | "error";
+    label: string;
+  }
+> = {
+  pending: { status: "inactive", label: "Pending" },
+  open: { status: "active", label: "Open" },
+  assigned: { status: "warning", label: "Assigned" },
   in_progress: { status: "in-progress", label: "In Progress" },
-  completed:   { status: "completed",   label: "Completed" },
-  cancelled:   { status: "error",       label: "Cancelled" },
+  completed: { status: "completed", label: "Completed" },
+  cancelled: { status: "error", label: "Cancelled" },
 };
 
 const formatCategory = (cat: string) =>
@@ -89,7 +101,7 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
     handlePriorityFilter,
     handleCategoryFilter,
     handleSearch,
-  } = useMaintenanceList(cuid);
+  } = useMaintenanceList();
 
   const hasActiveFilters =
     !!statusFilter || !!priorityFilter || !!categoryFilter || !!searchQuery;
@@ -107,9 +119,7 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
     {
       title: "Ref #",
       dataIndex: "mruid",
-      render: (value: string) => (
-        <span className="sr-ref-chip">{value}</span>
-      ),
+      render: (value: string) => <span className="sr-ref-chip">{value}</span>,
     },
     {
       title: "Title",
@@ -158,7 +168,8 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
     {
       title: "Submitted",
       dataIndex: "createdAt",
-      render: (value: string) => formatDate(value, { displayFormat: "relative" }),
+      render: (value: string) =>
+        formatDate(value, { displayFormat: "relative" }),
     },
     {
       title: "Actions",
@@ -295,7 +306,8 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
                 pagination={{
                   pageSize: 10,
                   showSizeChanger: false,
-                  showTotal: (total) => `${total} request${total !== 1 ? "s" : ""}`,
+                  showTotal: (total) =>
+                    `${total} request${total !== 1 ? "s" : ""}`,
                 }}
               />
             </Panel>
