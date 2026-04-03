@@ -10,7 +10,7 @@
     margin-bottom: $fs-xlg;
     @include flex(row, space-between, flex-start, $space-xl);
 
-    @include breakpoint(76.8rem, max) {
+    @include breakpoint($bp-sm, max) {
       @include flex(column, flex-start, stretch, $space-lg);
     }
 
@@ -25,7 +25,7 @@
       @include flex(row, flex-start, center, 1.2rem);
       flex-wrap: wrap;
 
-      @include breakpoint(76.8rem, max) {
+      @include breakpoint($bp-sm, max) {
         font-size: 2rem;
       }
     }
@@ -36,7 +36,7 @@
       opacity: 0.9;
       margin-bottom: $space-sm;
 
-      @include breakpoint(76.8rem, max) {
+      @include breakpoint($bp-sm, max) {
         font-size: 1.3rem;
       }
 
@@ -49,7 +49,7 @@
       @include flex(row, flex-end, center, $space-md);
       flex-wrap: wrap;
 
-      @include breakpoint(76.8rem, max) {
+      @include breakpoint($bp-sm, max) {
         @include flex(row, flex-start, center, $space-md);
       }
     }
@@ -160,7 +160,7 @@
     padding-bottom: 0;
   }
 
-  @include breakpoint(57.6rem, max) {
+  @include breakpoint($bp-sm, max) {
     grid-template-columns: 1fr;
     gap: 0.5rem;
   }
@@ -201,7 +201,7 @@
     border: 1px solid themeColor('alice-blue');
     margin-bottom: 3rem;
 
-    @include breakpoint(57.6rem, max) {
+    @include breakpoint($bp-sm, max) {
       @include flex(column, flex-start, center, $space-md);
       text-align: center;
     }
@@ -260,14 +260,14 @@
     background: themeColor('off-white', 0.5);
     border: 1px solid themeColor('alice-blue');
 
-    @include breakpoint(57.6rem, max) {
+    @include breakpoint($bp-sm, max) {
       @include flex(column, flex-start, stretch, $space-sm);
     }
 
     &__info {
       @include flex(row, flex-start, center, 1.2rem);
 
-      @include breakpoint(57.6rem, max) {
+      @include breakpoint($bp-sm, max) {
         @include flex(column, flex-start, center, $space-sm);
         text-align: center;
       }

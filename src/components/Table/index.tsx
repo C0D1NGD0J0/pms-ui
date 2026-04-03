@@ -23,6 +23,7 @@ export interface TableProps<T> {
   headerTitle?: string;
   searchOpts?: PanelHeaderProps["searchOpts"] | null;
   filterOpts?: PanelHeaderProps["filterOpts"] | null;
+  customFilters?: ReactNode;
   loading?: boolean;
   rowKey?: string;
   className?: string;
@@ -53,6 +54,7 @@ export function Table<T extends object>({
   antTableProps,
   searchOpts,
   filterOpts,
+  customFilters,
   rowSelection,
   tableVariant = "default",
   showRowNumbers = false,
@@ -184,7 +186,6 @@ export function Table<T extends object>({
 
   const HeaderCell = React.forwardRef<HTMLTableCellElement, any>(
     function HeaderCell(props, ref) {
-      // Check if this column has sorters by looking at the className
       const isSortableColumn = props.className?.includes(
         "ant-table-column-has-sorters"
       );
@@ -229,12 +230,7 @@ export function Table<T extends object>({
   BodyRow.displayName = "BodyRow";
   BodyCell.displayName = "BodyCell";
 
-  const scrollConfig = maxHeight
-    ? {
-        y: typeof maxHeight === "number" ? maxHeight : maxHeight,
-        x: "max-content",
-      }
-    : undefined;
+  const scrollConfig = maxHeight ? { y: maxHeight } : undefined;
 
   const tableComponent = (
     <AntTable
@@ -299,6 +295,7 @@ export function Table<T extends object>({
           }}
         />
       )}
+      {customFilters && <div className="panel-filters">{customFilters}</div>}
       <PanelContent>{tableComponent}</PanelContent>
     </>
   );

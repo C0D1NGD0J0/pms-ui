@@ -101,27 +101,32 @@ $colors: (
 );
 
 // RESPONSIVE BREAKPOINTS
+// Breakpoint tokens — use these in @include breakpoint() calls instead of raw px values.
+// XS  = phones         (≤ 480px)
+// SM  = tablet portrait (≤ 768px)
+// MD  = tablet landscape / laptop (≤ 1024px)
+// LG  = desktop        (≤ 1200px)
+// XL  = wide monitors  (≤ 1440px)
+$bp-xs:  480px;
+$bp-sm:  768px;
+$bp-md:  1024px;
+$bp-lg:  1200px;
+$bp-xl:  1440px;
+
 $breakpoints: (
-  "xs": 0,
-  // Extra small (default for all devices below 576px)
-  "sm": 57.6rem,
-  // 768px (Small phones and older mobile devices)
-  "md": 76.8rem,
-  // 992px (Tablets and small desktops)
-  "lg": 99.2rem,
-  // 1200px (Laptops and desktops)
-  "xlg": 120rem,
-  // 1440px (Large desktops and ultra-wide monitors)
-  "xxlg": 160rem,
+  "xs": $bp-xs,
+  "sm": $bp-sm,
+  "md": $bp-md,
+  "lg": $bp-lg,
+  "xl": $bp-xl,
 );
 
 $raw_breakpoints: (
-  "xs": 0,
-  "sm": 47,
-  "md": 69,
-  "lg": 90,
-  "xlg": 129,
-  "xxlg": 160,
+  "xs": 480,
+  "sm": 768,
+  "md": 1024,
+  "lg": 1200,
+  "xl": 1440,
 );
 
 // Gap utilities

@@ -4,7 +4,7 @@
   @include grid(1fr 320px, auto, $space-lg);
   align-items: start;
 
-  @include breakpoint(75rem, max) {
+  @include breakpoint($bp-sm, max) {
     grid-template-columns: 1fr;
   }
 

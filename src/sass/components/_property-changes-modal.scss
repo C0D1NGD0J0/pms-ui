@@ -50,7 +50,7 @@
         gap: $space-lg;
         align-items: stretch;
 
-        @include breakpoint(76.8rem, max) {
+        @include breakpoint($bp-sm, max) {
           grid-template-columns: 1fr;
           grid-template-rows: auto auto auto;
         }
@@ -102,7 +102,7 @@
         color: themeColor('primary', 1);
         font-weight: $fw-bold;
 
-        @include breakpoint(76.8rem, max) {
+        @include breakpoint($bp-sm, max) {
           transform: rotate(90deg);
           margin: $space-sm 0;
         }

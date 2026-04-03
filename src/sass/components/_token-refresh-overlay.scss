@@ -112,7 +112,7 @@
 }
 
 // Mobile responsiveness
-@include breakpoint(48rem, max) {
+@include breakpoint($bp-xs, max) {
   .token_refresh_overlay {
     .token_refresh_overlay_content {
       margin: 1rem;

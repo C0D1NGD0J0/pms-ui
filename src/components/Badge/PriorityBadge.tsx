@@ -1,7 +1,7 @@
 import React from "react";
 
 export interface PriorityBadgeProps {
-  priority: "high" | "medium" | "low";
+  priority: "urgent" | "high" | "medium" | "low";
   size?: "small" | "default" | "large";
   className?: string;
   children?: React.ReactNode;

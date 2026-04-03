@@ -1,0 +1,129 @@
+@use "../abstract/index" as *;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Service Requests — shared tokens
+// ══════════════════════════════════════════════════════════════════════════════
+
+.sr-ref-chip {
+  display: inline-block;
+  padding: $space-xs $space-sm;
+  font-family: monospace;
+  font-size: $fs-xsm;
+  letter-spacing: 0.5px;
+  color: themeColor('primary');
+  background: themeColor('background');
+  border-radius: $border-radius-sm;
+  border: 1px solid themeColor('light-grey');
+  cursor: default;
+  user-select: all;
+  white-space: nowrap;
+}
+
+.sr-unassigned {
+  font-size: $fs-sm;
+  font-style: italic;
+  color: themeColor('grey');
+}
+
+.sr-view-link {
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor('primary');
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    color: themeColor('blue-ink');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Page 1 — List
+// ══════════════════════════════════════════════════════════════════════════════
+
+.service-requests-page {
+  .sr-title-cell {
+    display: block;
+    max-width: 22rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: $fs-base;
+    color: themeColor('primary');
+  }
+}
+
+// ── Filter row ───────────────────────────────────────────────────────────────
+
+.service-requests-page {
+  .panel-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-md;
+    background: themeColor('off-white');
+    border-bottom: 1px solid themeColor('light-grey');
+
+    .sr-filter-select {
+      min-width: 14rem;
+    }
+
+    .sr-search-input {
+      flex: 1;
+      min-width: 18rem;
+
+      .ant-input-affix-wrapper {
+        border-radius: $border-radius-md;
+      }
+    }
+
+    .sr-filters-clear {
+      margin-left: auto;
+      font-size: $fs-sm;
+      color: themeColor('grey');
+      cursor: pointer;
+      white-space: nowrap;
+      background: none;
+      border: none;
+      padding: $space-xs $space-sm;
+      border-radius: $border-radius-sm;
+
+      &:hover {
+        color: themeColor('primary');
+        background: themeColor('background');
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+    }
+  }
+}
+
+// ── Responsive ───────────────────────────────────────────────────────────────
+
+@include breakpoint($bp-sm, max) {
+  .service-requests-page {
+    .panel-filters {
+      .sr-filter-select {
+        flex: 1;
+        min-width: 12rem;
+      }
+
+      .sr-search-input {
+        width: 100%;
+        flex: 1 1 100%;
+      }
+
+      .sr-filters-clear {
+        margin-left: 0;
+      }
+    }
+
+    .sr-title-cell {
+      max-width: 15rem;
+    }
+  }
+}

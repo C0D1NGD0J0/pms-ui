@@ -367,7 +367,7 @@
     }
   }
 
-  @include breakpoint("1024px", max) {
+  @include breakpoint($bp-md, max) {
     position: relative;
     top: 0;
     max-height: none;

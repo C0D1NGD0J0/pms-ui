@@ -247,7 +247,7 @@
   display: flex;
   flex-direction: column;
 
-  @include breakpoint(768px, max) {
+  @include breakpoint($bp-sm, max) {
     gap: 1.5rem;
   }
 
@@ -259,7 +259,7 @@
     border-radius: $border-radius-md;
     box-shadow: 0 1px 3px themeColor('black', 0.05);
 
-    @include breakpoint(768px, max) {
+    @include breakpoint($bp-sm, max) {
       padding: 1.5rem;
     }
 

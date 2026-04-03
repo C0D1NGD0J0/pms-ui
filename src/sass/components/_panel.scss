@@ -124,7 +124,7 @@
               opacity: 1;
               @include transition(all, 0.5s, ease-in-out);
 
-              @include breakpoint(57.6rem, max) {
+              @include breakpoint($bp-sm, max) {
                 width: 120px;
               }
             }
@@ -133,11 +133,23 @@
       }
     }
 
-    &-content {
-      container-type: inline-size;
+    &-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: $space-sm;
+      padding: $space-sm $space-md;
+      background: themeColor('off-white');
+      border-bottom: 1px solid themeColor('light-grey');
     }
 
-    @include breakpoint(57.6rem, max) {
+    &-content {
+      container-type: inline-size;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @include breakpoint($bp-sm, max) {
       &-header {
         padding: 1rem;
         flex-wrap: wrap;

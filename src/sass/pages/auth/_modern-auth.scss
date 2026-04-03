@@ -127,7 +127,7 @@
   padding: 3rem 2rem;
   background: themeColor('white');
 
-  @include breakpoint(99.2rem) {
+  @include breakpoint($bp-md) {
     max-width: 55rem;
   }
 
@@ -140,7 +140,7 @@
     margin-bottom: 3rem;
     text-align: center;
 
-    @include breakpoint(99.2rem) {
+    @include breakpoint($bp-md) {
       text-align: left;
     }
   }
@@ -728,13 +728,30 @@
   }
 }
 
-@include breakpoint(57.6rem, max) {
+@include breakpoint($bp-sm, max) {
+  // Collapse two-column layout to single column on mobile
+  .auth-wrapper {
+    flex-direction: column;
+  }
+
+  // Hide decorative brand panel — users need the form, not the marketing copy
+  .auth-brand-panel {
+    display: none;
+  }
+
   .auth-form-panel {
+    flex: 1;
+    width: 100%;
     padding: 2rem 1.5rem;
 
     &__title {
       font-size: 2.4rem;
     }
+  }
+
+  .auth-form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 
   .auth-icon-input__field {

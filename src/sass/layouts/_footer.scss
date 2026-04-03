@@ -11,11 +11,11 @@
   box-shadow: $box-shadow-alt-reverse;
   background-color: themeColor('footer-bg', 1);
 
-  @include breakpoint(76.8rem, max) {
+  @include breakpoint($bp-sm, max) {
     padding: 2rem 2rem;
   }
 
-  @include breakpoint(48rem, max) {
+  @include breakpoint($bp-xs, max) {
     padding: 1.5rem 1rem;
   }
 

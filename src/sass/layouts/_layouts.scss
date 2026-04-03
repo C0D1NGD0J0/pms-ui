@@ -118,7 +118,7 @@
     grid-template-columns: 18rem auto;
   }
 
-  @include breakpoint("768px", max) {
+  @include breakpoint($bp-sm, max) {
     display: grid;
     grid-template-columns: 1fr;
     grid-template-areas: "dashboard-content";
@@ -133,7 +133,7 @@
       grid-template-columns: 7rem auto !important;
     }
 
-    @include breakpoint("768px", max) {
+    @include breakpoint($bp-sm, max) {
       grid-template-columns: 1fr !important;
     }
   }
@@ -149,7 +149,7 @@
       padding: 1rem 1.5rem;
     }
 
-    @include breakpoint("768px", max) {
+    @include breakpoint($bp-sm, max) {
       width: 100%;
       padding: 1rem;
     }
