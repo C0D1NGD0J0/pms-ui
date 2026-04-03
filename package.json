@@ -31,9 +31,9 @@
     "cookies-next": "5.1.0",
     "country-state-city": "3.2.1",
     "date-fns": "4.1.0",
-    "lodash": "4.17.23",
+    "lodash": "4.18.1",
     "mantine-form-zod-resolver": "1.1.0",
-    "next": "15.5.9",
+    "next": "15.5.14",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-google-autocomplete": "2.7.5",
@@ -53,7 +53,7 @@
     "@testing-library/react": "16.2.0",
     "@testing-library/user-event": "14.6.1",
     "@types/jest": "29.5.14",
-    "@types/lodash": "4.17.16",
+    "@types/lodash": "4.17.24",
     "@types/node": "20",
     "@types/react": "19",
     "@types/react-dom": "19",
@@ -68,7 +68,7 @@
     "prettier": "3.7.4",
     "sass": "1.86.0",
     "ts-node": "10.9.2",
-    "typescript": "5.0.0"
+    "typescript": "5.9.3"
   },
   "msw": {
     "workerDirectory": [

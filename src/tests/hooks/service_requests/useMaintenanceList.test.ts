@@ -2,8 +2,6 @@ import { renderHook, act } from "@testing-library/react";
 import { useMaintenanceList } from "@app/(protectedRoutes)/service_requests/[cuid]/hooks/useMaintenanceList";
 
 describe("useMaintenanceList", () => {
-  const CUID = "client-abc123";
-  console.log(CUID);
   it("returns all requests and stats with no active filters", () => {
     const { result } = renderHook(() => useMaintenanceList());
 
