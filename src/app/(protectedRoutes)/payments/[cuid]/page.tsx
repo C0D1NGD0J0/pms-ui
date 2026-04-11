@@ -13,6 +13,7 @@ import { withClientAccess } from "@hooks/permissionHOCs";
 import { PageHeader } from "@components/PageElements/Header";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
+import { PayoutsTab } from "./components/PayoutsTab";
 import { PaymentsTab } from "./components/PaymentsTab";
 import { ExpensesTab } from "./components/ExpensesTab";
 import { CreatePaymentTab } from "./components/CreatePaymentTab";
@@ -27,6 +28,7 @@ function PaymentsPage({ params }: PaymentsPageProps) {
   const { cuid } = React.use(params);
   const { client, user } = useAuth();
   const chargesEnabled = (user as any)?.paymentProcessor?.chargesEnabled ?? false;
+  const payoutsEnabled = (user as any)?.paymentProcessor?.payoutsEnabled ?? false;
   const permission = useUnifiedPermissions();
 
   const { data: statsData, isLoading } = useQuery({
@@ -91,6 +93,12 @@ function PaymentsPage({ params }: PaymentsPageProps) {
       id: "expenses",
       label: "Expenses",
       content: <ExpensesTab cuid={cuid} />,
+    },
+    {
+      id: "payouts",
+      label: "Payouts",
+      content: <PayoutsTab cuid={cuid} />,
+      isHidden: !permission.isManagerOrAbove || !payoutsEnabled,
     },
     {
       id: "financial-reports",

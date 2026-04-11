@@ -299,6 +299,56 @@ class PaymentService {
     }
   }
 
+  async getPayoutBalance(cuid: string): Promise<{
+    success: boolean;
+    data: {
+      available: { amount: number; currency: string }[];
+      pending: { amount: number; currency: string }[];
+    };
+  }> {
+    try {
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/payout-account/balance`,
+        this.axiosConfig
+      );
+      return result;
+    } catch (error) {
+      console.error("Error fetching payout balance:", error);
+      throw error;
+    }
+  }
+
+  async getPayoutHistory(
+    cuid: string,
+    params?: { limit?: number; cursor?: string }
+  ): Promise<{
+    success: boolean;
+    data: {
+      payouts: {
+        id: string;
+        amount: number;
+        currency: string;
+        status: string;
+        arrivalDate: string;
+        createdAt: string;
+        description?: string;
+      }[];
+      hasMore: boolean;
+      nextCursor?: string;
+    };
+  }> {
+    try {
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/payout-account/history`,
+        { ...this.axiosConfig, params }
+      );
+      return result;
+    } catch (error) {
+      console.error("Error fetching payout history:", error);
+      throw error;
+    }
+  }
+
   /**
    * Get payment statistics and analytics
    * @param cuid - Client unique identifier
