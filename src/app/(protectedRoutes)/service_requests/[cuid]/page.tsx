@@ -101,7 +101,7 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
     handlePriorityFilter,
     handleCategoryFilter,
     handleSearch,
-  } = useMaintenanceList();
+  } = useMaintenanceList(cuid);
 
   const hasActiveFilters =
     !!statusFilter || !!priorityFilter || !!categoryFilter || !!searchQuery;
@@ -110,7 +110,7 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
     handleStatusFilter("");
     handlePriorityFilter("");
     handleCategoryFilter("");
-    handleSearch("");
+    handleSearch({ target: { value: "" } } as React.ChangeEvent<HTMLInputElement>);
   };
 
   // ── Table columns ──────────────────────────────────────────────────────────
@@ -230,7 +230,7 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
         className="sr-search-input"
         prefix={<i className="bx bx-search" />}
         value={searchQuery}
-        onChange={(e) => handleSearch(e.target.value)}
+        onChange={handleSearch}
         allowClear
       />
       <button
@@ -259,27 +259,27 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
         <CardGrid>
           <Card
             label="Open"
-            value={stats.open}
+            value={stats?.open ?? 0}
             icon={<i className="bx bx-folder-open" />}
-            trend={{ value: `${stats.total} total`, direction: "neutral" }}
+            trend={{ value: `${stats?.total ?? 0} total`, direction: "neutral" }}
           />
           <Card
             label="In Progress"
-            value={stats.inProgress}
+            value={stats?.inProgress ?? 0}
             color="warning"
             icon={<i className="bx bx-time-five" />}
             trend={{ value: "Active work", direction: "neutral" }}
           />
           <Card
             label="Completed"
-            value={stats.completed}
+            value={stats?.completed ?? 0}
             color="success"
             icon={<i className="bx bx-check-circle" />}
             trend={{ value: "All time", direction: "up" }}
           />
           <Card
             label="Pending Invoices"
-            value={stats.pendingInvoices}
+            value={stats?.pendingInvoices ?? 0}
             color="danger"
             icon={<i className="bx bx-receipt" />}
             trend={{ value: "Needs review", direction: "neutral" }}

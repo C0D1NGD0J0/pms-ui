@@ -1,10 +1,296 @@
-// Stub — wired up in Stage 3 (detail page)
-// Returns the full mock request object for the detail view.
+import { useMemo } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNotification } from "@hooks/useNotification";
+import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
+import { maintenanceService } from "@services/maintenance";
+import { vendorService } from "@services/vendors";
+import type {
+  AssignVendorPayload,
+  AcceptAssignmentPayload,
+  DeclineAssignmentPayload,
+  CompleteMaintenancePayload,
+  CancelMaintenancePayload,
+  SubmitWorkOrderPayload,
+  ReviewWorkOrderPayload,
+  SubmitInvoicePayload,
+  RejectInvoicePayload,
+  MaintenanceRequest,
+} from "@interfaces/maintenanceRequest.interface";
 
-export function useMaintenanceRequest() {
+// ── Hook ──────────────────────────────────────────────────────────────────────
+
+export function useMaintenanceRequest(cuid: string, mruid: string) {
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
+
+  const requestKey = useMemo(
+    () => MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
+    [cuid, mruid]
+  );
+
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: requestKey,
+    queryFn: async () => {
+      const res = await maintenanceService.getRequest(cuid, mruid);
+      return (res as { data: MaintenanceRequest }).data;
+    },
+    enabled: !!cuid && !!mruid,
+    throwOnError: false,
+    meta: {
+      onError: (err: unknown) =>
+        console.error("[maintenance] detail query failed:", err),
+    },
+  });
+
+  const request: MaintenanceRequest | null = data ?? null;
+
+  const { data: vendorsData } = useQuery({
+    queryKey: ["mr-vendors", cuid],
+    queryFn: async () => {
+      const res = await vendorService.getFilteredVendors(cuid, { limit: 100 });
+      return res?.items || [];
+    },
+    enabled: !!cuid,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const vendors = (vendorsData ?? []).map((v) => ({
+    value: v.vendorInfo?.vuid || v.uid,
+    label: v.vendorInfo?.companyName || v.displayName,
+  }));
+
+  // ── Helper: invalidate relevant caches ──────────────────────────────────────
+
+  const invalidateSingle = () =>
+    queryClient.invalidateQueries({ queryKey: requestKey });
+
+  const invalidateList = () =>
+    queryClient.invalidateQueries({
+      queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+    });
+
+  const invalidateStats = () =>
+    queryClient.invalidateQueries({
+      queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
+    });
+
+  // ── Assign vendor ────────────────────────────────────────────────────────────
+
+  const assignVendorMutation = useMutation({
+    mutationFn: (payload: AssignVendorPayload) =>
+      maintenanceService.assignVendor(cuid, mruid, {
+        vuid: payload.vendorId,
+        scheduledDate: payload.scheduledDate,
+        estimatedCost: payload.estimatedCost,
+      }),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      invalidateStats();
+      openNotification("success", "Vendor Assigned", "Vendor has been assigned to this request.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification(
+        "error",
+        "Assignment Failed",
+        err?.response?.data?.message || err?.message || "Failed to assign vendor."
+      );
+    },
+  });
+
+  // ── Accept / decline assignment ──────────────────────────────────────────────
+
+  const acceptAssignmentMutation = useMutation({
+    mutationFn: (payload: AcceptAssignmentPayload) =>
+      maintenanceService.respondToAssignment(cuid, mruid, {
+        action: "accept",
+        technician: payload.technician,
+      }),
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification("success", "Assignment Accepted", "You have accepted this job.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification(
+        "error",
+        "Accept Failed",
+        err?.response?.data?.message || err?.message || "Failed to accept assignment."
+      );
+    },
+  });
+
+  const declineAssignmentMutation = useMutation({
+    mutationFn: (payload: DeclineAssignmentPayload) =>
+      maintenanceService.respondToAssignment(cuid, mruid, {
+        action: "decline",
+        reason: payload.reason,
+      }),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      invalidateStats();
+      openNotification("success", "Assignment Declined", "The assignment has been declined.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification(
+        "error",
+        "Decline Failed",
+        err?.response?.data?.message || err?.message || "Failed to decline assignment."
+      );
+    },
+  });
+
+  // ── Work order ───────────────────────────────────────────────────────────────
+
+  const submitWorkOrderMutation = useMutation({
+    mutationFn: (payload: SubmitWorkOrderPayload) =>
+      maintenanceService.submitWorkOrder(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification("success", "Work Order Submitted", "Your work order is pending review.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification(
+        "error",
+        "Submission Failed",
+        err?.response?.data?.message || err?.message || "Failed to submit work order."
+      );
+    },
+  });
+
+  const reviewWorkOrderMutation = useMutation({
+    mutationFn: (payload: ReviewWorkOrderPayload) =>
+      maintenanceService.reviewWorkOrder(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification("success", "Work Order Reviewed", "The work order has been reviewed.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification(
+        "error",
+        "Review Failed",
+        err?.response?.data?.message || err?.message || "Failed to review work order."
+      );
+    },
+  });
+
+  // ── Mark complete ────────────────────────────────────────────────────────────
+
+  const markCompleteMutation = useMutation({
+    mutationFn: (payload: CompleteMaintenancePayload) =>
+      maintenanceService.completeRequest(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      invalidateStats();
+      openNotification("success", "Request Completed", "The service request has been marked complete.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification(
+        "error",
+        "Completion Failed",
+        err?.response?.data?.message || err?.message || "Failed to complete request."
+      );
+    },
+  });
+
+  // ── Invoice ──────────────────────────────────────────────────────────────────
+
+  const submitInvoiceMutation = useMutation({
+    mutationFn: (payload: SubmitInvoicePayload) =>
+      maintenanceService.submitInvoice(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification("success", "Invoice Submitted", "Your invoice is pending approval.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification(
+        "error",
+        "Invoice Failed",
+        err?.response?.data?.message || err?.message || "Failed to submit invoice."
+      );
+    },
+  });
+
+  const approveInvoiceMutation = useMutation({
+    mutationFn: () =>
+      maintenanceService.reviewInvoice(cuid, mruid, { action: "approve" }),
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification("success", "Invoice Approved", "The invoice has been approved.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification(
+        "error",
+        "Approval Failed",
+        err?.response?.data?.message || err?.message || "Failed to approve invoice."
+      );
+    },
+  });
+
+  const rejectInvoiceMutation = useMutation({
+    mutationFn: (payload: RejectInvoicePayload) =>
+      maintenanceService.reviewInvoice(cuid, mruid, {
+        action: "reject",
+        rejectionReason: payload.rejectionReason,
+      }),
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification("success", "Invoice Rejected", "The invoice has been rejected.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification(
+        "error",
+        "Rejection Failed",
+        err?.response?.data?.message || err?.message || "Failed to reject invoice."
+      );
+    },
+  });
+
+  // ── Cancel ───────────────────────────────────────────────────────────────────
+
+  const cancelRequestMutation = useMutation({
+    mutationFn: (payload: CancelMaintenancePayload) =>
+      maintenanceService.cancelRequest(cuid, mruid, { reason: payload.reason }),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      invalidateStats();
+      openNotification("success", "Request Cancelled", "The service request has been cancelled.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification(
+        "error",
+        "Cancellation Failed",
+        err?.response?.data?.message || err?.message || "Failed to cancel request."
+      );
+    },
+  });
+
   return {
-    request: null,
-    isLoading: false,
-    isFetching: false,
+    request,
+    isLoading,
+    isFetching,
+    vendors,
+    assignVendor: assignVendorMutation.mutateAsync,
+    acceptAssignment: acceptAssignmentMutation.mutateAsync,
+    declineAssignment: declineAssignmentMutation.mutateAsync,
+    submitWorkOrder: submitWorkOrderMutation.mutateAsync,
+    reviewWorkOrder: reviewWorkOrderMutation.mutateAsync,
+    markComplete: markCompleteMutation.mutateAsync,
+    submitInvoice: submitInvoiceMutation.mutateAsync,
+    approveInvoice: approveInvoiceMutation.mutateAsync,
+    rejectInvoice: rejectInvoiceMutation.mutateAsync,
+    cancelRequest: cancelRequestMutation.mutateAsync,
   };
 }
