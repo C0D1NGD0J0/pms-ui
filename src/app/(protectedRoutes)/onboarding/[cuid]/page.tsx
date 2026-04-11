@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import React, { useState, use } from "react";
+import React, { useState, use, useEffect, useCallback } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { OnboardingFormValues, onboardingSchema } from "@validations/auth.validations";
 import {
   FormField,
@@ -11,7 +12,9 @@ import {
   Button,
   Form,
 } from "@components/FormElements";
-
+import { useAuth } from "@store/auth.store";
+import { authService } from "@services/auth";
+import { Loading } from "@components/Loading";
 import { useCompleteOnboarding } from "./hooks/useCompleteOnboarding";
 
 interface OnboardingPageProps {
@@ -20,7 +23,12 @@ interface OnboardingPageProps {
 
 export default function OnboardingPage({ params }: OnboardingPageProps) {
   const { cuid } = use(params);
-  const { submit, isSubmitting, isError } = useCompleteOnboarding(cuid);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { user } = useAuth();
+
+  type Step = "form" | "vendor-payout" | "tenant-payment";
+  const [step, setStep] = useState<Step>("form");
 
   const [values, setValues] = useState({
     tosAccepted: false,
@@ -32,8 +40,88 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     timeZone: "",
     location: "",
   });
-
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Tenant payment state
+  const [paymentSetupLoading, setPaymentSetupLoading] = useState(false);
+  const [paymentSetupData, setPaymentSetupData] = useState<{
+    requiresSetup: boolean;
+    url?: string;
+    paymentMethod?: string;
+    reason?: string;
+  } | null>(null);
+
+  const redirectToDashboard = useCallback(() => {
+    router.replace(`/client/${cuid}/dashboard`);
+  }, [router, cuid]);
+
+  // Handle return from Stripe-hosted setup page
+  useEffect(() => {
+    const paymentSetup = searchParams.get("payment_setup");
+    if (paymentSetup === "complete") {
+      redirectToDashboard();
+    }
+  }, [searchParams, redirectToDashboard]);
+
+  // After form success — determine next step based on role
+  const handleFormSuccess = useCallback(() => {
+    const role = user?.client?.role;
+    const vendorPayoutMode = user?.client?.vendorPayoutMode;
+    const vendorInfo = user?.vendorInfo;
+
+    const needsVendorPayout =
+      role === "vendor" &&
+      vendorInfo?.isPrimaryVendor === true &&
+      vendorPayoutMode === "express" &&
+      !vendorInfo?.payoutAccount?.isSetup;
+
+    if (needsVendorPayout) {
+      setStep("vendor-payout");
+      return;
+    }
+
+    if (role === "tenant") {
+      setStep("tenant-payment");
+      return;
+    }
+
+    redirectToDashboard();
+  }, [user, redirectToDashboard]);
+
+  const { submit, isSubmitting, isError } = useCompleteOnboarding(cuid, {
+    onSuccess: handleFormSuccess,
+  });
+
+  // Fetch setupPaymentIntent when entering tenant-payment step
+  useEffect(() => {
+    if (step !== "tenant-payment") return;
+
+    setPaymentSetupLoading(true);
+
+    const successUrl = `${window.location.origin}/onboarding/${cuid}?payment_setup=complete`;
+    const cancelUrl = `${window.location.origin}/onboarding/${cuid}`;
+
+    authService
+      .setupPaymentIntent(cuid, successUrl, cancelUrl)
+      .then((res) => {
+        const data = res.data;
+        if (!data.requiresSetup && data.reason === "no_active_lease") {
+          redirectToDashboard();
+          return;
+        }
+        if (data.requiresSetup && data.url) {
+          // Redirect to Stripe-hosted checkout session
+          window.location.href = data.url;
+          return;
+        }
+        setPaymentSetupData(data);
+      })
+      .catch(() => {
+        // On error: skip payment step rather than blocking onboarding completion
+        redirectToDashboard();
+      })
+      .finally(() => setPaymentSetupLoading(false));
+  }, [step, cuid, redirectToDashboard]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,6 +153,98 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     submit(result.data);
   };
 
+  // ── Vendor payout step ───────────────────────────────────────────────────
+  if (step === "vendor-payout") {
+    const vuid = user?.vendorInfo?.vuid ?? "";
+    return (
+      <div className="onboarding-page">
+        <div className="onboarding-page__container">
+          <div className="onboarding-page__header">
+            <h1 className="onboarding-page__title">Set Up Your Payout Account</h1>
+            <p className="onboarding-page__subtitle">
+              To receive payments for completed jobs you need to connect a payout
+              account. This only takes a few minutes.
+            </p>
+          </div>
+
+          <section className="onboarding-page__section">
+            <div className="info-card info-card--payout">
+              <i className="bx bx-dollar-circle info-card__icon" />
+              <div className="info-card__body">
+                <h3>Payout account required</h3>
+                <p>
+                  Your account requires a payout account to receive job payments.
+                  Click below to start the setup process on our secure payment
+                  provider.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <div className="btn-group">
+            <Link
+              href={`/vendors/${vuid}/payout-setup`}
+              className="btn btn-primary btn-full"
+            >
+              Set up payout account
+            </Link>
+            <button
+              type="button"
+              onClick={redirectToDashboard}
+              className="btn btn-ghost btn-full"
+            >
+              Skip for now
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Tenant payment step ──────────────────────────────────────────────────
+  if (step === "tenant-payment") {
+    // Show loader while fetching session or while redirecting to Stripe
+    if (paymentSetupLoading || !paymentSetupData) {
+      return <Loading description="Setting up payment method..." size="regular" />;
+    }
+
+    // Non-electronic lease — show informational card
+    return (
+      <div className="onboarding-page">
+        <div className="onboarding-page__container">
+          <div className="onboarding-page__header">
+            <h1 className="onboarding-page__title">Payment Method</h1>
+          </div>
+
+          <section className="onboarding-page__section">
+            <div className="info-card info-card--payment">
+              <i className="bx bx-info-circle info-card__icon" />
+              <div className="info-card__body">
+                <h3>Payment arrangement</h3>
+                <p>
+                  Your lease uses{" "}
+                  <strong>{paymentSetupData.paymentMethod}</strong> for rent
+                  payments. Please arrange payments directly with your property
+                  manager as agreed in your lease.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <div className="btn-group">
+            <Button
+              label="Got it"
+              className="btn btn-primary btn-full"
+              type="button"
+              onClick={redirectToDashboard}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Step 1: Onboarding form ──────────────────────────────────────────────
   return (
     <div className="onboarding-page">
       <div className="onboarding-page__container">

@@ -342,7 +342,8 @@ export function VendorPortalGuard({
 
   if (isFetchingUser) return null;
 
-  if (!isVendor || user?.uid !== uid) {
+  const vendorPortalId = user?.vendorInfo?.vuid ?? user?.uid;
+  if (!isVendor || vendorPortalId !== uid) {
     redirect("/not-found");
   }
 

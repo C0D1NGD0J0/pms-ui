@@ -54,7 +54,7 @@ export default function Error({ error, reset }: ErrorProps) {
             temporarily unavailable. Please try again or return to the
             dashboard.
           </p>
-          {error.message && (
+          {process.env.NODE_ENV === "development" && error.message && (
             <details className="error-page__details">
               <summary>Error details</summary>
               <p>{error.message}</p>
