@@ -1,3 +1,29 @@
+// ── Const tuple arrays (for Zod .enum()) ─────────────────────────────────────
+
+export const MR_CATEGORIES = [
+  "plumbing",
+  "electrical",
+  "hvac",
+  "appliance",
+  "structural",
+  "cosmetic",
+  "pest_control",
+  "landscaping",
+  "general",
+  "other",
+] as const;
+
+export const MR_PRIORITIES = ["urgent", "high", "medium", "low"] as const;
+
+export const MR_AVAILABILITY_WINDOWS = [
+  "morning",
+  "afternoon",
+  "evening",
+  "all_day",
+  "weekdays_only",
+  "weekends_only",
+] as const;
+
 // ── Enums (string union types) ────────────────────────────────────────────────
 
 export type MRStatus =
@@ -26,7 +52,7 @@ export type MRInvoiceStatus = "pending" | "approved" | "rejected";
 
 export type MRInvoiceSource = "manual" | "quickbooks" | "freshbooks" | "jobber";
 
-export type MRMediaStatus = "active" | "inactive";
+export type MRMediaStatus = "pending" | "processing" | "active" | "inactive" | "deleted";
 
 export type MRAvailabilityWindow =
   | "morning"
@@ -63,8 +89,8 @@ export interface MRMedia {
   status: MRMediaStatus;
   uploadedBy: string; // User ID
   uploadedAt: string; // ISO date string
-  description?: string;
-  documentName?: string;
+  description?: string; // max 150 chars
+  filename?: string; // max 100 chars
 }
 
 export interface MRInvoiceLineItem {
@@ -113,6 +139,7 @@ export interface MaintenanceRequest {
   priority: MRPriority;
   status: MRStatus;
   permissionToEnter: boolean;
+  hasPets?: boolean;
   isBillable: boolean;
   propertyId: string;
   propertyUnitId?: string;
@@ -134,6 +161,13 @@ export interface MaintenanceRequest {
   deletedAt?: string; // ISO date string
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
+  assignedTechnician?: MRTechnician;
+  workOrder?: MRWorkOrder;
+  workOrderHistory?: MRWorkOrder[];
+  // Server-populated display fields (present on detail response):
+  tenantName?: string;
+  vendorName?: string | null;
+  propertyAddress?: string;
 }
 
 // ── List view (server populates property address + vendor name) ───────────────
@@ -177,6 +211,37 @@ export interface MaintenanceFilters {
   dateTo?: string;
 }
 
+// ── Work Order ────────────────────────────────────────────────────────────────
+
+export type MRWorkOrderStatus = "pending_review" | "approved" | "rejected";
+
+export interface MRTechnician {
+  userId?: string;
+  name: string;
+  phone?: string;
+  email?: string;
+}
+
+export interface MRWorkOrderLineItem {
+  description: string;
+  quantity: number;
+  unitPriceInCents: number;
+  amountInCents: number;
+}
+
+export interface MRWorkOrder {
+  status: MRWorkOrderStatus;
+  submittedBy: string;
+  reviewedBy?: string;
+  scope: string;
+  estimatedCostInCents: number;
+  lineItems?: MRWorkOrderLineItem[];
+  rejectionReason?: string;
+  notes?: string;
+  submittedAt: string;
+  reviewedAt?: string;
+}
+
 // ── API payload types ─────────────────────────────────────────────────────────
 
 export interface CreateMaintenanceRequestPayload {
@@ -187,6 +252,7 @@ export interface CreateMaintenanceRequestPayload {
   propertyId: string;
   unitId?: string;
   permissionToEnter: boolean;
+  hasPets?: boolean;
   locationDescription?: string;
   preferredDate?: string; // ISO date — advisory, must be in the future
   availabilityInfo?: {
@@ -230,4 +296,25 @@ export interface RejectInvoicePayload {
 
 export interface UpdateStatusPayload {
   status: MRStatus;
+}
+
+export interface AcceptAssignmentPayload {
+  action: "accept";
+  technician?: {
+    name: string;
+    phone?: string;
+    email?: string;
+  };
+}
+
+export interface SubmitWorkOrderPayload {
+  scope: string;
+  estimatedCostInCents: number;
+  lineItems?: MRWorkOrderLineItem[];
+  notes?: string;
+}
+
+export interface ReviewWorkOrderPayload {
+  action: "approve" | "reject";
+  rejectionReason?: string;
 }

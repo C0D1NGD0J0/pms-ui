@@ -677,6 +677,17 @@ export const PAYMENT_QUERY_KEYS = {
   ],
 };
 
+export const MAINTENANCE_QUERY_KEYS = {
+  getRequests: (cuid: string, filters?: Record<string, unknown>) => [
+    `/maintenance_requests/${cuid}`,
+    filters,
+  ],
+  getStats: (cuid: string) => [`/maintenance_requests/${cuid}/stats`],
+  getRequest: (cuid: string, mruid: string) => [
+    `/maintenance_requests/${cuid}/${mruid}`,
+  ],
+};
+
 export const COMMON_SORT_OPTIONS: FilterOption[] = [
   { label: "All", value: "" },
   { label: "Name", value: "fullName" },
