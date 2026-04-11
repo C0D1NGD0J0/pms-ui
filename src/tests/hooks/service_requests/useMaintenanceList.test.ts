@@ -1,120 +1,103 @@
-import { renderHook, act } from "@testing-library/react";
+import React from "react";
+import { renderHook, act, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useMaintenanceList } from "@app/(protectedRoutes)/service_requests/[cuid]/hooks/useMaintenanceList";
 
+// ── Mock the service ──────────────────────────────────────────────────────────
+
+jest.mock("@services/maintenance", () => ({
+  maintenanceService: {
+    listRequests: jest.fn(),
+    getStats: jest.fn(),
+  },
+  rawToListItem: jest.fn((item) => item),
+}));
+
+import { maintenanceService } from "@services/maintenance";
+
+const mockListRequests = maintenanceService.listRequests as jest.Mock;
+const mockGetStats = maintenanceService.getStats as jest.Mock;
+
+// ── Fixtures ──────────────────────────────────────────────────────────────────
+
+const mockItems = [
+  {
+    mruid: "MR-001",
+    cuid: "cuid-1",
+    title: "Leaking faucet",
+    category: "plumbing",
+    priority: "high",
+    status: "open",
+    propertyAddress: "123 Main St",
+    vendorName: null,
+    createdAt: "2026-03-20T09:00:00Z",
+  },
+  {
+    mruid: "MR-002",
+    cuid: "cuid-1",
+    title: "Broken HVAC",
+    category: "hvac",
+    priority: "urgent",
+    status: "in_progress",
+    propertyAddress: "55 Oak Ave",
+    vendorName: "CoolAir Services",
+    createdAt: "2026-03-22T14:30:00Z",
+  },
+];
+
+const mockStats = {
+  total: 2,
+  open: 1,
+  inProgress: 1,
+  completed: 0,
+  cancelled: 0,
+  pending: 0,
+  pendingInvoices: 0,
+  byCategory: {},
+  byPriority: {},
+};
+
+// ── Wrapper ───────────────────────────────────────────────────────────────────
+
+function makeWrapper() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return ({ children }: { children: React.ReactNode }) =>
+    React.createElement(QueryClientProvider, { client }, children);
+}
+
+// ── Tests ─────────────────────────────────────────────────────────────────────
+
 describe("useMaintenanceList", () => {
-  it("returns all requests and stats with no active filters", () => {
-    const { result } = renderHook(() => useMaintenanceList());
-
-    expect(result.current.requests).toHaveLength(8);
-    expect(result.current.stats.total).toBe(54);
-    expect(result.current.isLoading).toBe(false);
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockListRequests.mockResolvedValue({
+      data: { items: mockItems, pagination: { total: 2, page: 1, limit: 10, pages: 1 } },
+    });
+    mockGetStats.mockResolvedValue({ data: mockStats });
   });
 
-  it("filters by status", () => {
-    const { result } = renderHook(() => useMaintenanceList());
-
-    act(() => {
-      result.current.handleStatusFilter("open");
-    });
-
-    expect(result.current.requests.every((r) => r.status === "open")).toBe(
-      true
+  it("starts in loading state and resolves to data", async () => {
+    const { result } = renderHook(
+      () => useMaintenanceList("cuid-1"),
+      { wrapper: makeWrapper() }
     );
-    expect(result.current.requests.length).toBeGreaterThan(0);
-  });
 
-  it("filters by priority", () => {
-    const { result } = renderHook(() => useMaintenanceList());
+    // Initially loading
+    expect(result.current.isLoading).toBe(true);
 
-    act(() => {
-      result.current.handlePriorityFilter("urgent");
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
     });
 
-    expect(result.current.requests.every((r) => r.priority === "urgent")).toBe(
-      true
+    expect(result.current.requests).toHaveLength(2);
+    expect(result.current.stats?.total).toBe(2);
+  });
+
+  it("exposes filter state and setters", () => {
+    const { result } = renderHook(
+      () => useMaintenanceList("cuid-1"),
+      { wrapper: makeWrapper() }
     );
-    expect(result.current.requests.length).toBeGreaterThan(0);
-  });
-
-  it("filters by category", () => {
-    const { result } = renderHook(() => useMaintenanceList());
-
-    act(() => {
-      result.current.handleCategoryFilter("plumbing");
-    });
-
-    expect(
-      result.current.requests.every((r) => r.category === "plumbing")
-    ).toBe(true);
-    expect(result.current.requests).toHaveLength(1);
-  });
-
-  it("searches by title (case-insensitive)", () => {
-    const { result } = renderHook(() => useMaintenanceList());
-
-    act(() => {
-      result.current.handleSearch("faucet");
-    });
-
-    expect(result.current.requests).toHaveLength(1);
-    expect(result.current.requests[0].mruid).toBe("MR-ABC123XY");
-  });
-
-  it("searches by mruid (case-insensitive)", () => {
-    const { result } = renderHook(() => useMaintenanceList());
-
-    act(() => {
-      result.current.handleSearch("mr-def456");
-    });
-
-    expect(result.current.requests).toHaveLength(1);
-    expect(result.current.requests[0].mruid).toBe("MR-DEF456ZZ");
-  });
-
-  it("returns empty array when search matches nothing", () => {
-    const { result } = renderHook(() => useMaintenanceList());
-
-    act(() => {
-      result.current.handleSearch("zzz-no-match-xyz");
-    });
-
-    expect(result.current.requests).toHaveLength(0);
-  });
-
-  it("combines status and priority filters", () => {
-    const { result } = renderHook(() => useMaintenanceList());
-
-    act(() => {
-      result.current.handleStatusFilter("open");
-      result.current.handlePriorityFilter("urgent");
-    });
-
-    expect(
-      result.current.requests.every(
-        (r) => r.status === "open" && r.priority === "urgent"
-      )
-    ).toBe(true);
-  });
-
-  it("resets to all results when filter is cleared", () => {
-    const { result } = renderHook(() => useMaintenanceList());
-
-    act(() => {
-      result.current.handleStatusFilter("completed");
-    });
-
-    const completedCount = result.current.requests.length;
-    expect(completedCount).toBeLessThan(8);
-
-    act(() => {
-      result.current.handleStatusFilter("");
-    });
-
-    expect(result.current.requests).toHaveLength(8);
-  });
-
-  it("exposes all filter state and setters", () => {
-    const { result } = renderHook(() => useMaintenanceList());
 
     expect(result.current.statusFilter).toBe("");
     expect(result.current.priorityFilter).toBe("");
@@ -124,5 +107,96 @@ describe("useMaintenanceList", () => {
     expect(typeof result.current.handlePriorityFilter).toBe("function");
     expect(typeof result.current.handleCategoryFilter).toBe("function");
     expect(typeof result.current.handleSearch).toBe("function");
+  });
+
+  it("updates statusFilter state when handleStatusFilter is called", () => {
+    const { result } = renderHook(
+      () => useMaintenanceList("cuid-1"),
+      { wrapper: makeWrapper() }
+    );
+
+    act(() => {
+      result.current.handleStatusFilter("open");
+    });
+
+    expect(result.current.statusFilter).toBe("open");
+  });
+
+  it("updates priorityFilter state when handlePriorityFilter is called", () => {
+    const { result } = renderHook(
+      () => useMaintenanceList("cuid-1"),
+      { wrapper: makeWrapper() }
+    );
+
+    act(() => {
+      result.current.handlePriorityFilter("urgent");
+    });
+
+    expect(result.current.priorityFilter).toBe("urgent");
+  });
+
+  it("updates categoryFilter state when handleCategoryFilter is called", () => {
+    const { result } = renderHook(
+      () => useMaintenanceList("cuid-1"),
+      { wrapper: makeWrapper() }
+    );
+
+    act(() => {
+      result.current.handleCategoryFilter("plumbing");
+    });
+
+    expect(result.current.categoryFilter).toBe("plumbing");
+  });
+
+  it("client-side search filters requests by title", async () => {
+    const { result } = renderHook(
+      () => useMaintenanceList("cuid-1"),
+      { wrapper: makeWrapper() }
+    );
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    act(() => {
+      result.current.handleSearch({ target: { value: "faucet" } } as React.ChangeEvent<HTMLInputElement>);
+    });
+
+    expect(result.current.requests.every((r) => r.title.toLowerCase().includes("faucet"))).toBe(true);
+  });
+
+  it("client-side search filters requests by mruid", async () => {
+    const { result } = renderHook(
+      () => useMaintenanceList("cuid-1"),
+      { wrapper: makeWrapper() }
+    );
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    act(() => {
+      result.current.handleSearch({ target: { value: "MR-001" } } as React.ChangeEvent<HTMLInputElement>);
+    });
+
+    expect(result.current.requests).toHaveLength(1);
+    expect(result.current.requests[0].mruid).toBe("MR-001");
+  });
+
+  it("passes status filter to listRequests query key when filter changes", async () => {
+    const { result } = renderHook(
+      () => useMaintenanceList("cuid-1"),
+      { wrapper: makeWrapper() }
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.handleStatusFilter("open");
+    });
+
+    await waitFor(() => {
+      expect(mockListRequests).toHaveBeenCalledWith("cuid-1", expect.objectContaining({ status: "open" }));
+    });
   });
 });
