@@ -9,3 +9,4 @@ export * from "./notification";
 export * from "./propertyUnit";
 export * from "./lease";
 export * from "./payment";
+export * from "./maintenance";
