@@ -1,6 +1,7 @@
 "use client";
 
 import React, { use } from "react";
+import Link from "next/link";
 import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
 import { useGetVendor } from "@users/vendors/hooks";
@@ -14,8 +15,13 @@ export default function VendorDashboardPage({
   params,
 }: VendorDashboardPageProps) {
   const { uid } = use(params);
-  const { client } = useAuth();
+  const { client, user } = useAuth();
   const cuid = client?.cuid ?? "";
+
+  const showPayoutBanner =
+    user?.client?.vendorPayoutMode === "express" &&
+    user?.vendorInfo?.isPrimaryVendor === true &&
+    !user?.vendorInfo?.payoutAccount?.isSetup;
 
   const { vendor, isLoading } = useGetVendor(cuid, uid);
 
@@ -72,6 +78,25 @@ export default function VendorDashboardPage({
       />
 
       <div className="page-content">
+        {showPayoutBanner && (
+          <div className="alert alert--warning payout-setup-banner">
+            <i className="bx bx-error-circle alert__icon" />
+            <div className="alert__body">
+              <strong>Payout account setup required</strong>
+              <p>
+                Complete your payout account setup to receive payments for
+                completed jobs.
+              </p>
+            </div>
+            <Link
+              href={`/vendors/${uid}/payout-setup`}
+              className="btn btn--sm btn--warning"
+            >
+              Set up now
+            </Link>
+          </div>
+        )}
+
         <div className="metrics-grid">
           {metricCards.map((card) => (
             <div key={card.label} className="metric-card">
