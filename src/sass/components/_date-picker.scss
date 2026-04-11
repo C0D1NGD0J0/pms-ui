@@ -1,0 +1,212 @@
+@use "../abstract/index" as *;
+
+// ─── Trigger ──────────────────────────────────────────────────────────────────
+.date-picker {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+
+  &__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    gap: $space-xs;
+
+    &.is-disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    &.has-error {
+      border-bottom-color: themeColor("danger", 0.7);
+    }
+
+    &.is-open {
+      border-bottom-color: themeColor("primary");
+    }
+  }
+
+  &__value {
+    flex: 1;
+    color: themeColor("primary");
+    font-size: $fs-base;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &--placeholder {
+      color: themeColor("grey", 0.7);
+    }
+  }
+
+  &__icon {
+    color: themeColor("grey", 0.6);
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+
+  &__clear {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: themeColor("grey");
+    padding: 0 $space-xs;
+    font-size: 1.6rem;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    line-height: 1;
+
+    &:hover {
+      color: themeColor("danger");
+    }
+  }
+}
+
+// ─── Panel (position: absolute, anchored to .date-picker wrapper) ─────────────
+.date-picker-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1000;
+  width: 28rem;
+  min-width: 26rem;
+  background: themeColor("white");
+  border: 1px solid themeColor("grey", 0.2);
+  border-radius: $base-border-radius;
+  box-shadow: $box-shadow;
+  animation: fadeIn 0.12s ease;
+  overflow: visible;
+
+  // Open upward
+  &--above {
+    top: auto;
+    bottom: calc(100% + 4px);
+  }
+
+  // Right-align panel to trigger's right edge
+  &--right {
+    left: auto;
+    right: 0;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $space-sm $space-md;
+    border-bottom: 1px solid themeColor("grey", 0.12);
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-radius: $border-radius-sm;
+      color: themeColor("grey");
+      padding: $space-xs;
+      display: flex;
+      align-items: center;
+      font-size: 1.8rem;
+
+      &:hover {
+        background: themeColor("background");
+        color: themeColor("primary");
+      }
+    }
+  }
+
+  &__month-label {
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    font-size: $fs-base;
+  }
+
+  &__weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: $space-xs $space-sm 0;
+
+    span {
+      text-align: center;
+      font-size: $fs-sm;
+      color: themeColor("grey", 0.7);
+      font-weight: $fw-bold;
+      padding: $space-xs 0;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 0 $space-sm $space-sm;
+    gap: 2px;
+  }
+
+  &__footer {
+    border-top: 1px solid themeColor("grey", 0.12);
+    padding: $space-xs $space-sm;
+    text-align: center;
+  }
+
+  &__today {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: $fs-sm;
+    color: themeColor("primary");
+    padding: $space-xs $space-md;
+    border-radius: $border-radius-sm;
+
+    &:hover {
+      background: themeColor("primary", 0.06);
+    }
+  }
+}
+
+// ─── Individual date cell ──────────────────────────────────────────────────────
+.date-picker-cell {
+  aspect-ratio: 1;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 50%;
+  font-size: $fs-sm;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, color 0.12s ease;
+  color: themeColor("primary");
+
+  &:hover:not(:disabled):not(.is-selected) {
+    background: themeColor("primary", 0.1);
+  }
+
+  &.is-today {
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    outline: 1px solid themeColor("primary", 0.4);
+    outline-offset: -1px;
+  }
+
+  &.is-selected {
+    background: themeColor("primary");
+    color: themeColor("white");
+
+    &.is-today {
+      outline: none;
+    }
+  }
+
+  &.is-other-month {
+    color: themeColor("grey", 0.35);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+}

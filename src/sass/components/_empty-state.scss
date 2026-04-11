@@ -2,6 +2,7 @@
 
 .empty-state {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100%;
@@ -14,6 +15,9 @@
 
   &__icon {
     margin-bottom: 2rem;
+    font-size: 8rem;
+    color: themeColor('grey', 0.4);
+    transition: color 0.3s ease;
 
     i {
       font-size: 8rem;

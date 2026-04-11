@@ -12,7 +12,7 @@
 .auth-brand-panel {
   position: relative;
   display: flex;
-  flex: 1;
+  flex: 0 0 50%;
   @include auth-brand-gradient;
   color: themeColor('white');
   padding: 4rem 3rem;
@@ -120,16 +120,13 @@
 
 // Form Panel (Right Side)
 .auth-form-panel {
-  flex: 1;
+  flex: 0 0 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 3rem 2rem;
   background: themeColor('white');
-
-  @include breakpoint($bp-md) {
-    max-width: 55rem;
-  }
+  overflow-y: auto;
 
   &__container {
     width: 100%;
@@ -725,6 +722,92 @@
     .account-type-card__icon {
       color: themeColor('secondary');
     }
+  }
+}
+
+// Consent Form (Invitation Flow — InvitationConsentStep)
+.consent-form {
+  &__notice {
+    background: themeColor('primary', 0.05);
+    border: 1px solid themeColor('primary', 0.2);
+    border-left: 4px solid themeColor('primary');
+    @include border-radius($border-radius-lg);
+    padding: $space-lg $space-xl;
+    margin-bottom: $space-xl;
+  }
+
+  &__notice-title {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+    margin-bottom: $space-md;
+
+    i {
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+  }
+
+  &__notice-body {
+    font-size: $fs-base;
+    color: themeColor('dark-grey');
+    line-height: 1.7;
+    margin-bottom: $space-md;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: $space-md 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+
+    li {
+      display: flex;
+      gap: $space-sm;
+      align-items: flex-start;
+      font-size: $fs-base;
+      color: themeColor('dark-grey');
+      line-height: 1.6;
+      padding: $space-sm $space-md;
+      background: themeColor('white');
+      @include border-radius($border-radius-md);
+      border: 1px solid themeColor('primary', 0.1);
+
+      &::before {
+        content: "✓";
+        color: themeColor('primary');
+        font-weight: $fw-bold;
+        flex-shrink: 0;
+        margin-top: 0.1rem;
+      }
+    }
+  }
+
+  &__link {
+    color: themeColor('primary');
+    font-weight: $fw-bold;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: themeColor('secondary');
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-md;
+    justify-content: space-between;
+    margin-top: $space-xl;
   }
 }
 

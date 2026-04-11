@@ -408,8 +408,8 @@
   flex: 1;
 }
 
-// Responsive adjustments — container queries respond to panel/section width, not viewport
-@container (max-width: 102.4rem) {
+// Responsive adjustments
+@include breakpoint($bp-md, max) {
   .accordion-container.with-sidebar {
     grid-template-columns: 1fr;
   }
@@ -420,7 +420,7 @@
   }
 }
 
-@container (max-width: 76.8rem) {
+@include breakpoint($bp-sm, max) {
   .accordion-container.with-sidebar {
     gap: $space-md;
   }
