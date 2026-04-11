@@ -37,6 +37,7 @@ const InviteUsers: React.FC = () => {
     Array<Record<string, string | number>>
   >([]);
   const [isFormVisible, setIsFormVisible] = useState(false);
+  const [isRoleLocked, setIsRoleLocked] = useState(false);
   const [loadingItemId, setLoadingItemId] = useState<string | null>(null);
   const [editingInvitation, setEditingInvitation] =
     useState<IInvitationTableData | null>(null);
@@ -112,7 +113,10 @@ const InviteUsers: React.FC = () => {
     if (!email) return;
 
     setIsFormVisible(true);
-    if (role) formBase.handleRoleSelect(role as any);
+    if (role) {
+      formBase.handleRoleSelect(role as any);
+      setIsRoleLocked(true);
+    }
     formBase.invitationForm.setValues((prev: any) => ({
       ...prev,
       inviteeEmail: email,
@@ -453,6 +457,7 @@ const InviteUsers: React.FC = () => {
           permission={permission}
           onPreview={onPreview}
           onSaveDraft={onSaveDraft}
+          isRoleLocked={isRoleLocked}
           isSubmitting={isEditMode ? isUpdating : isSubmitting}
           currentUserRole={user?.client?.role}
           editingInvitation={editingInvitation ?? undefined}

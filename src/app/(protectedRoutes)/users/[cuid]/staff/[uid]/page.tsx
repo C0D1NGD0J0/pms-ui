@@ -17,10 +17,14 @@ import {
   DocumentsTab,
   ContactTab,
   TasksTab,
+  MaintenanceTab,
 } from "@components/UserDetail";
 
 import { OverviewTab } from "../components/tabs";
-import { useGetManagedProperties, useGetEmployeeInfo } from "../hooks/employeeHooks";
+import {
+  useGetEmployeeInfo,
+  useGetStaffMaintenanceRequests,
+} from "../hooks/employeeHooks";
 
 interface EmployeeDetailPageProps {
   params: Promise<{
@@ -35,7 +39,8 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
   const { cuid, uid } = React.use(params);
   const [activeTab, setActiveTab] = useState("overview");
   const { employee, isLoading, error } = useGetEmployeeInfo(cuid, uid);
-  const { properties: managedProperties } = useGetManagedProperties(cuid, uid);
+  const { items: maintenanceItems, isLoading: maintenanceLoading } =
+    useGetStaffMaintenanceRequests(cuid, uid);
 
   const isResourceOwner = permission.isOwner("uid", employee?.profile.uid);
   const handleBack = () => {
@@ -169,7 +174,28 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
       content: (
         <PropertiesTab
           userType="employee"
-          properties={managedProperties}
+          cuid={cuid}
+          properties={(employee.properties || []).map((p: any) => ({
+            id: p.propertyId,
+            pid: p.pid,
+            name: p.name,
+            location: p.location,
+            units: p.units,
+            occupancy: p.occupancy,
+            since: p.since,
+          }))}
+        />
+      ),
+    },
+    {
+      id: "maintenance",
+      label: "Maintenance",
+      icon: <i className="bx bx-wrench"></i>,
+      content: (
+        <MaintenanceTab
+          cuid={cuid}
+          items={maintenanceItems}
+          isLoading={maintenanceLoading}
         />
       ),
     },

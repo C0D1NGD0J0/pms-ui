@@ -1,5 +1,6 @@
 import { userService } from "@services/users";
 import { propertyService } from "@services/property";
+import { maintenanceService } from "@services/maintenance";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -247,9 +248,41 @@ export const useGetManagedProperties = (cuid: string, uid: string) => {
     enabled: !!cuid && !!uid,
   });
 
+  const raw: any[] = data?.data?.items ?? [];
+
+  const properties = raw.map((p: any) => ({
+    id: p._id ?? p.pid ?? "",
+    name: p.name ?? "",
+    location: p.address?.fullAddress ?? p.address?.city ?? "",
+    units: p.maxAllowedUnits ?? 0,
+    occupancy:
+      typeof p.occupancyRate === "number" ? `${p.occupancyRate}%` : "—",
+    since: p.createdAt
+      ? new Date(p.createdAt).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+        })
+      : "—",
+  }));
+
   return {
-    properties: (data?.items as any[]) ?? [],
-    totalCount: data?.pagination?.total ?? 0,
+    properties,
+    totalCount: data?.data?.pagination?.total ?? 0,
+    isLoading,
+    isError,
+  };
+};
+
+export const useGetStaffMaintenanceRequests = (cuid: string, uid: string) => {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["staffMaintenanceRequests", cuid, uid],
+    queryFn: () => maintenanceService.listRequests(cuid, { limit: 50 }),
+    enabled: !!cuid && !!uid,
+  });
+
+  return {
+    items: data?.data?.items ?? [],
+    totalCount: data?.data?.pagination?.total ?? 0,
     isLoading,
     isError,
   };

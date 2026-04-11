@@ -28,6 +28,7 @@ interface InvitationFormViewProps {
   onCancel: () => void;
   onPreview: () => void;
   isSubmitting?: boolean;
+  isRoleLocked?: boolean;
   editingInvitation?: IInvitationTableData;
   currentUserRole?: string;
   permission: IUnifiedPermissions;
@@ -43,6 +44,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
   formBase,
   onPreview,
   isSubmitting = false,
+  isRoleLocked = false,
   permission,
   editingInvitation,
 }) => {
@@ -79,6 +81,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
           onMessageCountChange={handleMessageCountChange}
           onShowInviteMessageToggle={handleShowInviteMessageToggle}
           permission={permission}
+          isRoleLocked={isRoleLocked}
           editingInvitation={editingInvitation}
         />
       ),

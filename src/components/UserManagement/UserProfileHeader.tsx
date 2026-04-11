@@ -16,6 +16,7 @@ export interface UserTag {
 
 export interface UserAction {
   label: string;
+  isVisible: boolean;
   isDisabled?: boolean;
   icon: React.ReactNode;
   onClick: () => void;
@@ -139,20 +140,24 @@ export const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           </div>
 
           <div className="employee-actions">
-            <Button
-              disabled={primaryAction.isDisabled || false}
-              className="btn-primary"
-              onClick={primaryAction.onClick}
-              icon={primaryAction.icon}
-              label={primaryAction.label}
-            />
-            <Button
-              className="btn-outline"
-              onClick={secondaryAction.onClick}
-              icon={secondaryAction.icon}
-              label={secondaryAction.label}
-              disabled={secondaryAction.isDisabled || false}
-            />
+            {primaryAction.isVisible && (
+              <Button
+                disabled={primaryAction.isDisabled || false}
+                className="btn-primary"
+                onClick={primaryAction.onClick}
+                icon={primaryAction.icon}
+                label={primaryAction.label}
+              />
+            )}
+            {secondaryAction.isVisible && (
+              <Button
+                className="btn-outline"
+                onClick={secondaryAction.onClick}
+                icon={secondaryAction.icon}
+                label={secondaryAction.label}
+                disabled={secondaryAction.isDisabled || false}
+              />
+            )}
           </div>
         </div>
       </div>
