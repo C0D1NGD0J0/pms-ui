@@ -73,7 +73,7 @@ export const useGetAllLeases = (cuid: string) => {
     ...tableData,
     filterOptions,
     sortOptions,
-    leases: tableData.data || [],
+    leases: tableData.data?.items || [],
     totalCount: tableData.data?.pagination?.total || 0,
     handleSearch,
   };
