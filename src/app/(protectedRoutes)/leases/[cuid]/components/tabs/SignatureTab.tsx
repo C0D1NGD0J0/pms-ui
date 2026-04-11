@@ -61,7 +61,7 @@ export const SignatureTab = ({ leaseForm, handleOnChange }: Props) => {
             touched: leaseForm.isTouched("signingMethod"),
           }}
         >
-          <FormLabel htmlFor="signingMethod" label="Signing Method" />
+          <FormLabel htmlFor="signingMethod" label="Signing Method" required />
           <Select
             id="signingMethod"
             name="signingMethod"
