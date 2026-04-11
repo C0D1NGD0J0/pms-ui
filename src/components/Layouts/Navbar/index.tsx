@@ -5,6 +5,7 @@ import { usePublish } from "@hooks/event";
 import { EventTypes } from "@services/events";
 import { useAuthActions, useAuth } from "@store/auth.store";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import React, { useCallback, useEffect, useState, useRef } from "react";
 import {
   useSSENotificationActions,
@@ -24,6 +25,19 @@ export const Navbar: React.FC = () => {
   const { isLoggedIn, user } = useAuth();
   const { logout } = useAuthActions();
   const publish = usePublish();
+  const { currentRole, getRoleTitle } = useUnifiedPermissions();
+
+  // Map UserRole enum value → CSS modifier string
+  const ROLE_CSS: Record<number, string> = {
+    6: "super-admin",
+    5: "admin",
+    4: "manager",
+    3: "staff",
+    2: "tenant",
+    1: "vendor",
+  };
+  const roleKey = currentRole != null ? (ROLE_CSS[currentRole] ?? "staff") : null;
+  const roleLabel = currentRole != null ? getRoleTitle() : null;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [isNotificationDropdownOpen, setIsNotificationDropdownOpen] =
@@ -247,6 +261,13 @@ export const Navbar: React.FC = () => {
                 />
               </div>
             </span>
+
+            {roleKey && roleLabel && (
+              <span className={`navbar-role-badge navbar-role-badge--${roleKey}`}>
+                {roleLabel}
+              </span>
+            )}
+
             <ul
               className={`navbar__dropdown-menu ${
                 isUserDropdownOpen ? "show" : ""
@@ -254,6 +275,16 @@ export const Navbar: React.FC = () => {
               onMouseEnter={handleUserDropdownMouseEnter}
               onMouseLeave={handleUserDropdownMouseLeave}
             >
+              {roleKey && roleLabel && (
+                <li className="navbar__dropdown-user-info">
+                  <span className="navbar__dropdown-user-email">
+                    {user?.email}
+                  </span>
+                  <span className={`navbar-role-badge navbar-role-badge--${roleKey}`}>
+                    {roleLabel}
+                  </span>
+                </li>
+              )}
               <li>
                 <Link href={`/profile/${user?.uid}`}>
                   <i className="bx bx-user"></i>

@@ -9,6 +9,7 @@
  */
 
 import React from "react";
+import { MRMedia } from "@interfaces/maintenanceRequest.interface";
 import { InsightCardData } from "@app/(protectedRoutes)/dashboard/interfaces";
 import {
   PaymentListResponse,
@@ -162,35 +163,167 @@ const insightCards: InsightCardData[] = [
 ];
 
 const serviceRequests: ServiceRequest[] = [
-  { id: "1", type: "Plumbing", property: "26 Wellington Ave, New York.", priority: "low", status: "closed" },
-  { id: "2", type: "Plumbing", property: "26 Wellington Ave, New York.", priority: "urgent", status: "closed" },
-  { id: "3", type: "Plumbing", property: "26 Wellington Ave, New York.", priority: "low", status: "resolved" },
-  { id: "4", type: "Plumbing", property: "26 Wellington Ave, New York.", priority: "urgent", status: "open" },
+  {
+    id: "1",
+    type: "Plumbing",
+    property: "26 Wellington Ave, New York.",
+    priority: "low",
+    status: "closed",
+  },
+  {
+    id: "2",
+    type: "Plumbing",
+    property: "26 Wellington Ave, New York.",
+    priority: "urgent",
+    status: "closed",
+  },
+  {
+    id: "3",
+    type: "Plumbing",
+    property: "26 Wellington Ave, New York.",
+    priority: "low",
+    status: "resolved",
+  },
+  {
+    id: "4",
+    type: "Plumbing",
+    property: "26 Wellington Ave, New York.",
+    priority: "urgent",
+    status: "open",
+  },
 ];
 
 const dashboardPayments: DashboardPayment[] = [
-  { id: "1", property: "26 Wellington Ave, New York.", tenant: "Tom Jones", dueDate: "12/09/2023", amount: 1900.0 },
-  { id: "2", property: "26 Wellington Ave, New York.", tenant: "Tom Jones", dueDate: "12/09/2023", amount: 1900.0 },
-  { id: "3", property: "26 Wellington Ave, New York.", tenant: "Tom Jones", dueDate: "12/09/2023", amount: 1900.0 },
-  { id: "4", property: "26 Wellington Ave, New York.", tenant: "Tom Jones", dueDate: "12/09/2023", amount: 1900.0 },
+  {
+    id: "1",
+    property: "26 Wellington Ave, New York.",
+    tenant: "Tom Jones",
+    dueDate: "12/09/2023",
+    amount: 1900.0,
+  },
+  {
+    id: "2",
+    property: "26 Wellington Ave, New York.",
+    tenant: "Tom Jones",
+    dueDate: "12/09/2023",
+    amount: 1900.0,
+  },
+  {
+    id: "3",
+    property: "26 Wellington Ave, New York.",
+    tenant: "Tom Jones",
+    dueDate: "12/09/2023",
+    amount: 1900.0,
+  },
+  {
+    id: "4",
+    property: "26 Wellington Ave, New York.",
+    tenant: "Tom Jones",
+    dueDate: "12/09/2023",
+    amount: 1900.0,
+  },
 ];
 
 const leaseStatuses: LeaseStatus[] = [
-  { id: "1", property: "26 Wellington Ave, New York.", tenant: "Tom Jones", endDate: "12/09/2023", daysRemaining: 14, status: "Pending" },
-  { id: "2", property: "45 Central Park, New York.", tenant: "Sarah Williams", endDate: "15/09/2023", daysRemaining: 17, status: "Confirmed" },
-  { id: "3", property: "112 Broadway St, New York.", tenant: "Michael Chen", endDate: "30/09/2023", daysRemaining: 32, status: "Not Renewing" },
-  { id: "4", property: "8 Madison Ave, New York.", tenant: "Emily Johnson", endDate: "05/10/2023", daysRemaining: 37, status: "Not Started" },
+  {
+    id: "1",
+    property: "26 Wellington Ave, New York.",
+    tenant: "Tom Jones",
+    endDate: "12/09/2023",
+    daysRemaining: 14,
+    status: "Pending",
+  },
+  {
+    id: "2",
+    property: "45 Central Park, New York.",
+    tenant: "Sarah Williams",
+    endDate: "15/09/2023",
+    daysRemaining: 17,
+    status: "Confirmed",
+  },
+  {
+    id: "3",
+    property: "112 Broadway St, New York.",
+    tenant: "Michael Chen",
+    endDate: "30/09/2023",
+    daysRemaining: 32,
+    status: "Not Renewing",
+  },
+  {
+    id: "4",
+    property: "8 Madison Ave, New York.",
+    tenant: "Emily Johnson",
+    endDate: "05/10/2023",
+    daysRemaining: 37,
+    status: "Not Started",
+  },
 ];
 
 const occupancyData: OccupancyData[] = [
-  { id: "1", property: "Wellington Apartments", maxAllowedUnits: 24, occupiedUnits: 22, occupancyRate: 92, change: { value: 4, direction: "up", text: "↑ 4%" } },
-  { id: "2", property: "Brookside Residences", maxAllowedUnits: 36, occupiedUnits: 34, occupancyRate: 94, change: { value: 2, direction: "up", text: "↑ 2%" } },
-  { id: "3", property: "Highland Towers", maxAllowedUnits: 18, occupiedUnits: 15, occupancyRate: 83, change: { value: 5, direction: "down", text: "↓ 5%" } },
-  { id: "4", property: "Cedar Park Homes", maxAllowedUnits: 12, occupiedUnits: 11, occupancyRate: 92, change: { value: 0, direction: "none", text: "No change" } },
-  { id: "5", property: "Riverview Condos", maxAllowedUnits: 20, occupiedUnits: 19, occupancyRate: 95, change: { value: 5, direction: "up", text: "↑ 5%" } },
-  { id: "6", property: "Parkside Apartments", maxAllowedUnits: 40, occupiedUnits: 35, occupancyRate: 88, change: { value: 3, direction: "up", text: "↑ 3%" } },
-  { id: "7", property: "Maple Grove Residences", maxAllowedUnits: 16, occupiedUnits: 13, occupancyRate: 81, change: { value: 6, direction: "down", text: "↓ 6%" } },
-  { id: "8", property: "Oakwood Estates", maxAllowedUnits: 28, occupiedUnits: 26, occupancyRate: 93, change: { value: 1, direction: "up", text: "↑ 1%" } },
+  {
+    id: "1",
+    property: "Wellington Apartments",
+    maxAllowedUnits: 24,
+    occupiedUnits: 22,
+    occupancyRate: 92,
+    change: { value: 4, direction: "up", text: "↑ 4%" },
+  },
+  {
+    id: "2",
+    property: "Brookside Residences",
+    maxAllowedUnits: 36,
+    occupiedUnits: 34,
+    occupancyRate: 94,
+    change: { value: 2, direction: "up", text: "↑ 2%" },
+  },
+  {
+    id: "3",
+    property: "Highland Towers",
+    maxAllowedUnits: 18,
+    occupiedUnits: 15,
+    occupancyRate: 83,
+    change: { value: 5, direction: "down", text: "↓ 5%" },
+  },
+  {
+    id: "4",
+    property: "Cedar Park Homes",
+    maxAllowedUnits: 12,
+    occupiedUnits: 11,
+    occupancyRate: 92,
+    change: { value: 0, direction: "none", text: "No change" },
+  },
+  {
+    id: "5",
+    property: "Riverview Condos",
+    maxAllowedUnits: 20,
+    occupiedUnits: 19,
+    occupancyRate: 95,
+    change: { value: 5, direction: "up", text: "↑ 5%" },
+  },
+  {
+    id: "6",
+    property: "Parkside Apartments",
+    maxAllowedUnits: 40,
+    occupiedUnits: 35,
+    occupancyRate: 88,
+    change: { value: 3, direction: "up", text: "↑ 3%" },
+  },
+  {
+    id: "7",
+    property: "Maple Grove Residences",
+    maxAllowedUnits: 16,
+    occupiedUnits: 13,
+    occupancyRate: 81,
+    change: { value: 6, direction: "down", text: "↓ 6%" },
+  },
+  {
+    id: "8",
+    property: "Oakwood Estates",
+    maxAllowedUnits: 28,
+    occupiedUnits: 26,
+    occupancyRate: 93,
+    change: { value: 1, direction: "up", text: "↑ 1%" },
+  },
 ];
 
 // ─── Payment mock data ────────────────────────────────────────────────────────
@@ -431,7 +564,8 @@ const vendorDefaultReviews: MockVendorReview[] = [
     title: "Property Manager",
     subtitle: "Recent Project",
     rating: 5,
-    reviewText: "Excellent work and professional service. The team was efficient and completed the project on time.",
+    reviewText:
+      "Excellent work and professional service. The team was efficient and completed the project on time.",
     actionIcon: "bx-chevron-right",
   },
   {
@@ -439,7 +573,8 @@ const vendorDefaultReviews: MockVendorReview[] = [
     title: "Building Management",
     subtitle: "Maintenance Service",
     rating: 4,
-    reviewText: "Quick response time and quality work. Very satisfied with the service provided.",
+    reviewText:
+      "Quick response time and quality work. Very satisfied with the service provided.",
     actionIcon: "bx-chevron-right",
   },
 ];
@@ -461,6 +596,19 @@ const vendorDefaultService: MockVendorService = {
   availability: "Business Hours",
   responseTime: "Same Day",
 };
+
+// ─── Maintenance Request mock data ────────────────────────────────────────────
+
+// Helper function to create mock media objects
+const img = (id: number): MRMedia => ({
+  _id: `media-${id}`,
+  url: `https://example.com/uploads/maintenance/image-${id}.jpg`,
+  key: `maintenance/image-${id}.jpg`,
+  status: "active",
+  uploadedBy: "ten-001",
+  uploadedAt: new Date().toISOString(),
+  filename: `image-${id}.jpg`,
+});
 
 // ─── Main MOCK_DATA export ────────────────────────────────────────────────────
 
@@ -484,8 +632,16 @@ export const MOCK_DATA = {
   },
   vendors: {
     trendCards: {
-      totalVendors: { value: "4", direction: "up" as const, period: "this quarter" },
-      activeVendors: { value: "100%", direction: "up" as const, period: "connected" },
+      totalVendors: {
+        value: "4",
+        direction: "up" as const,
+        period: "this quarter",
+      },
+      activeVendors: {
+        value: "100%",
+        direction: "up" as const,
+        period: "connected",
+      },
     },
     defaultReviews: vendorDefaultReviews,
     defaultProject: vendorDefaultProject,
@@ -502,4 +658,262 @@ export const MOCK_DATA = {
   },
   properties,
   forms: defaultFormData,
+  serviceRequests: {
+    TENANT_MOCK_REQUESTS: {
+      "MR-ABC123XY": {
+        _id: "doc-abc",
+        id: "doc-abc",
+        mruid: "MR-ABC123XY",
+        cuid: "cuid-001",
+        title: "Leaking kitchen faucet",
+        description: {
+          text: "The kitchen faucet has been dripping constantly for over a week. The dripping worsens overnight and is wasting significant water. Tried tightening the handle but it didn't help.",
+        },
+        locationDescription: "Kitchen, main sink",
+        category: "plumbing",
+        priority: "high",
+        status: "assigned",
+        permissionToEnter: true,
+        hasPets: false,
+        isBillable: true,
+        propertyId: "prop-1",
+        propertyAddress: "123 Main St, Unit 4B",
+        propertyUnitId: "unit-4b",
+        tenantId: "ten-001",
+        tenantName: "Marcus Webb",
+        vendorId: "ven-001",
+        vendorName: "Joe's Plumbing",
+        availabilityInfo: {
+          preferredDate: "2026-04-10",
+          options: ["morning", "afternoon"],
+        },
+        workOrder: {
+          status: "pending_review",
+          submittedBy: "ven-001",
+          scope:
+            "Replace worn cartridge in kitchen faucet. Inspect supply lines and shut-off valves. Replace O-rings and reseal handle.",
+          estimatedCostInCents: 18500,
+          lineItems: [
+            {
+              description: "Cartridge replacement (Delta-compatible)",
+              quantity: 1,
+              unitPriceInCents: 8500,
+              amountInCents: 8500,
+            },
+            {
+              description: "Labour — 1.5 hrs",
+              quantity: 1,
+              unitPriceInCents: 10000,
+              amountInCents: 10000,
+            },
+          ],
+          notes:
+            "Parts sourced from local supplier. Work expected to take 1.5–2 hours.",
+          submittedAt: "2026-03-23T09:00:00Z",
+        },
+        media: [img(1), img(2)],
+        completionNotes: [],
+        assignedAt: "2026-03-22T08:00:00Z",
+        scheduledDate: "2026-04-10T09:00:00Z",
+        createdAt: "2026-03-20T09:00:00Z",
+        updatedAt: "2026-03-22T08:00:00Z",
+      },
+      "MR-GHI789AB": {
+        _id: "doc-ghi",
+        id: "doc-ghi",
+        mruid: "MR-GHI789AB",
+        cuid: "cuid-001",
+        title: "Faulty electrical outlet in bedroom",
+        description: {
+          text: "One of the bedroom outlets sparked when I plugged in my laptop charger. I've stopped using it but the other outlet on the same wall also feels warm to the touch.",
+        },
+        locationDescription: "Master bedroom, east wall",
+        category: "electrical",
+        priority: "medium",
+        status: "open",
+        permissionToEnter: false,
+        hasPets: false,
+        isBillable: false,
+        propertyId: "prop-1",
+        propertyAddress: "123 Main St, Unit 4B",
+        tenantId: "ten-001",
+        tenantName: "Marcus Webb",
+        availabilityInfo: {
+          preferredDate: "2026-04-05",
+          options: ["afternoon", "weekdays_only"],
+        },
+        media: [],
+        completionNotes: [],
+        createdAt: "2026-03-25T11:00:00Z",
+        updatedAt: "2026-03-25T11:00:00Z",
+      },
+      "MR-STU901IJ": {
+        _id: "doc-stu",
+        id: "doc-stu",
+        mruid: "MR-STU901IJ",
+        cuid: "cuid-001",
+        title: "Water stain on ceiling — possible roof leak",
+        description: {
+          text: "A large brown water stain appeared on the living room ceiling after last week's rain. The stain has grown from roughly 30cm to 60cm in diameter. No visible dripping yet but the drywall feels soft.",
+        },
+        locationDescription: "Living room ceiling, centre panel",
+        category: "structural",
+        priority: "urgent",
+        status: "assigned",
+        permissionToEnter: true,
+        hasPets: false,
+        isBillable: true,
+        propertyId: "prop-1",
+        propertyAddress: "123 Main St, Unit 4B",
+        tenantId: "ten-001",
+        tenantName: "Marcus Webb",
+        vendorId: "ven-004",
+        vendorName: "ProRoofing & Waterproofing",
+        availabilityInfo: {
+          preferredDate: "2026-03-30",
+          options: ["morning", "all_day"],
+        },
+        workOrder: {
+          status: "rejected",
+          submittedBy: "ven-004",
+          scope:
+            "Remove and replace damaged drywall section. Inspect roof decking from attic access and apply waterproofing membrane.",
+          estimatedCostInCents: 320000,
+          rejectionReason:
+            "Estimated cost is too high. Please revise the scope to address the water stain only — roof inspection should be a separate work order.",
+          submittedAt: "2026-03-29T08:00:00Z",
+          reviewedAt: "2026-03-29T14:30:00Z",
+          reviewedBy: "user-admin",
+        },
+        media: [img(8)],
+        completionNotes: [],
+        assignedAt: "2026-03-28T14:00:00Z",
+        createdAt: "2026-03-28T09:00:00Z",
+        updatedAt: "2026-03-29T14:30:00Z",
+      },
+      "MR-DEF999WO": {
+        _id: "doc-def999",
+        id: "doc-def999",
+        mruid: "MR-DEF999WO",
+        cuid: "cuid-001",
+        title: "HVAC filter replacement — unit not heating",
+        description: {
+          text: "The HVAC unit in the living room has stopped producing warm air. The fan is running but air output is room temperature. Filters may be clogged — hasn't been serviced in 18 months.",
+        },
+        locationDescription: "Living room, wall unit",
+        category: "hvac",
+        priority: "high",
+        status: "in_progress",
+        permissionToEnter: true,
+        hasPets: true,
+        isBillable: true,
+        propertyId: "prop-1",
+        propertyAddress: "123 Main St, Unit 4B",
+        propertyUnitId: "unit-4b",
+        tenantId: "ten-001",
+        tenantName: "Marcus Webb",
+        vendorId: "ven-002",
+        vendorName: "Cool Air Services",
+        assignedTechnician: {
+          name: "Ray Hollis",
+          phone: "416-555-0182",
+          email: "ray@coolairservices.com",
+        },
+        workOrder: {
+          status: "approved",
+          submittedBy: "ven-002",
+          scope:
+            "Replace air filters (x3). Clean evaporator coil. Test heating cycle and verify thermostat calibration. Inspect ductwork for blockages.",
+          estimatedCostInCents: 42000,
+          lineItems: [
+            {
+              description: "MERV-13 filters (3-pack)",
+              quantity: 1,
+              unitPriceInCents: 4500,
+              amountInCents: 4500,
+            },
+            {
+              description: "Coil cleaning service",
+              quantity: 1,
+              unitPriceInCents: 12500,
+              amountInCents: 12500,
+            },
+            {
+              description: "Labour — 2.5 hrs",
+              quantity: 1,
+              unitPriceInCents: 25000,
+              amountInCents: 25000,
+            },
+          ],
+          notes:
+            "Technician will arrive with filter stock. Dog in unit — please secure pet before arrival.",
+          submittedAt: "2026-03-24T10:00:00Z",
+          reviewedAt: "2026-03-24T15:30:00Z",
+          reviewedBy: "user-admin",
+        },
+        availabilityInfo: {
+          preferredDate: "2026-03-25",
+          options: ["morning"],
+        },
+        media: [],
+        completionNotes: [],
+        assignedAt: "2026-03-23T09:00:00Z",
+        scheduledDate: "2026-03-25T09:00:00Z",
+        createdAt: "2026-03-22T11:00:00Z",
+        updatedAt: "2026-03-24T15:30:00Z",
+      },
+      "MR-MNO345EF": {
+        _id: "doc-mno",
+        id: "doc-mno",
+        mruid: "MR-MNO345EF",
+        cuid: "cuid-001",
+        title: "Broken window latch",
+        description: {
+          text: "The window latch in the living room broke and the window won't stay closed properly. It's a security concern and the draft is noticeable.",
+        },
+        locationDescription: "Living room, north-facing window",
+        category: "structural",
+        priority: "low",
+        status: "completed",
+        permissionToEnter: true,
+        hasPets: false,
+        isBillable: true,
+        propertyId: "prop-1",
+        propertyAddress: "123 Main St, Unit 4B",
+        propertyUnitId: "unit-4b",
+        tenantId: "ten-001",
+        tenantName: "Marcus Webb",
+        vendorId: "ven-003",
+        vendorName: "FixIt Handyman",
+        availabilityInfo: { preferredDate: "2026-03-12", options: ["morning"] },
+        media: [img(4), img(5)],
+        invoice: {
+          submittedBy: "ven-003",
+          submittedAt: "2026-03-15T10:00:00Z",
+          amountInCents: 32000,
+          currency: "USD",
+          description:
+            "Window latch replacement — heavy-duty stainless steel hardware (x2) + 2hrs labour.",
+          status: "approved",
+          source: "manual",
+          reviewedBy: "user-admin",
+          reviewedAt: "2026-03-16T09:00:00Z",
+        },
+        completionNotes: [
+          {
+            _id: "cn-001",
+            author: "ven-003",
+            note: "Replaced both window latches with heavy-duty stainless steel hardware. Tested opening and closing — window seals correctly. No further issues anticipated.",
+            createdAt: "2026-03-14T15:00:00Z",
+          },
+        ],
+        assignedAt: "2026-03-11T09:00:00Z",
+        scheduledDate: "2026-03-12T10:00:00Z",
+        completedAt: "2026-03-14T15:00:00Z",
+        actualCost: 320,
+        createdAt: "2026-03-10T13:00:00Z",
+        updatedAt: "2026-03-14T15:00:00Z",
+      },
+    },
+  },
 };

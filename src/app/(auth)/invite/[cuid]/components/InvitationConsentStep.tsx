@@ -128,7 +128,7 @@ export const InvitationConsentStep: React.FC<InvitationConsentStepProps> = ({
           }
         />
 
-        <div style={{ display: "flex", gap: "1rem", justifyContent: "space-between" }}>
+        <div className="consent-form__actions">
           <Button
             label="Back"
             className="btn btn-outline"
