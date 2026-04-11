@@ -213,13 +213,13 @@ export function useLeaseFormManagement({
             if (property.financialInfo.monthlyRent) {
               leaseForm.setFieldValue(
                 "fees.monthlyRent",
-                property.financialInfo.monthlyRent
+                property.financialInfo.monthlyRent / 100
               );
             }
             if (property.financialInfo.securityDeposit) {
               leaseForm.setFieldValue(
                 "fees.securityDeposit",
-                property.financialInfo.securityDeposit
+                property.financialInfo.securityDeposit / 100
               );
             }
             if (property.financialInfo.currency) {
@@ -261,13 +261,13 @@ export function useLeaseFormManagement({
           if (unit.financialInfo.monthlyRent) {
             leaseForm.setFieldValue(
               "fees.monthlyRent",
-              unit.financialInfo.monthlyRent
+              unit.financialInfo.monthlyRent / 100
             );
           }
           if (unit.financialInfo.securityDeposit) {
             leaseForm.setFieldValue(
               "fees.securityDeposit",
-              unit.financialInfo.securityDeposit
+              unit.financialInfo.securityDeposit / 100
             );
           }
           if (unit.financialInfo.currency) {

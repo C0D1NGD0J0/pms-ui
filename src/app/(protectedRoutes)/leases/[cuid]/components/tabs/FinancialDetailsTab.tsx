@@ -2,7 +2,7 @@ import React from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { useFormattedInput } from "@hooks/useFormattedInput";
 import { LeaseFormValues } from "@interfaces/lease.interface";
-import { centsToDollars, dollarsToCents } from "@utils/currencyMapper";
+
 import {
   FormField,
   FormInput,
@@ -19,33 +19,50 @@ interface Props {
 }
 
 export const FinancialDetailsTab = ({ leaseForm, handleOnChange }: Props) => {
+  const lateFeeType = leaseForm.values.fees.lateFeeType;
+  const isFixed = lateFeeType === "fixed";
+  const isPercentage = lateFeeType === "percentage";
+
+  const handleLateFeeTypeChange = (
+    value: string | React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const next = typeof value === "string" ? value : value.target.value;
+    handleOnChange(next, "fees.lateFeeType");
+    if (next === "percentage") {
+      leaseForm.setFieldValue("fees.lateFeeAmount", 0);
+    }
+    if (next === "fixed") {
+      leaseForm.setFieldValue("fees.lateFeePercentage", undefined);
+    }
+  };
+
   const monthlyRentInput = useFormattedInput({
     value: leaseForm.values.fees.monthlyRent,
-    onChange: (cents: number) =>
-      leaseForm.setFieldValue("fees.monthlyRent", cents),
-    formatForDisplay: (cents: number | undefined | null) =>
-      centsToDollars(cents ?? 0),
-    parseFromInput: (str: string) => dollarsToCents(str),
+    onChange: (dollars: number) =>
+      leaseForm.setFieldValue("fees.monthlyRent", dollars),
+    formatForDisplay: (val: number | undefined | null) =>
+      (val ?? 0).toFixed(2),
+    parseFromInput: (str: string) => parseFloat(str) || 0,
     validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
   });
 
   const securityDepositInput = useFormattedInput({
     value: leaseForm.values.fees.securityDeposit,
-    onChange: (cents: number) =>
-      leaseForm.setFieldValue("fees.securityDeposit", cents),
-    formatForDisplay: (cents: number | undefined | null) =>
-      centsToDollars(cents ?? 0),
-    parseFromInput: (str: string) => dollarsToCents(str),
+    onChange: (dollars: number) =>
+      leaseForm.setFieldValue("fees.securityDeposit", dollars),
+    formatForDisplay: (val: number | undefined | null) =>
+      (val ?? 0).toFixed(2),
+    parseFromInput: (str: string) => parseFloat(str) || 0,
     validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
   });
 
   const lateFeeAmountInput = useFormattedInput({
     value: leaseForm.values.fees.lateFeeAmount ?? 0,
-    onChange: (cents: number) =>
-      leaseForm.setFieldValue("fees.lateFeeAmount", cents),
-    formatForDisplay: (cents: number | undefined | null) =>
-      centsToDollars(cents ?? 0),
-    parseFromInput: (str: string) => dollarsToCents(str),
+    onChange: (dollars: number) =>
+      leaseForm.setFieldValue("fees.lateFeeAmount", dollars),
+    formatForDisplay: (val: number | undefined | null) =>
+      (val ?? 0).toFixed(2),
+    parseFromInput: (str: string) => parseFloat(str) || 0,
     validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
   });
 
@@ -58,9 +75,10 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange }: Props) => {
 
   const paymentMethodOptions = [
     { value: "", label: "Select payment method" },
+    { value: "auto-debit", label: "Auto-Debit" },
+    { value: "cash", label: "Cash" },
     { value: "e-transfer", label: "E-Transfer" },
-    { value: "credit_card", label: "Credit Card" },
-    { value: "crypto", label: "Cryptocurrency" },
+    { value: "check", label: "Check" },
   ];
 
   const lateFeeTypeOptions = [
@@ -195,6 +213,7 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange }: Props) => {
             onBlur={lateFeeAmountInput.handleBlur}
             hasError={!!leaseForm.errors["fees.lateFeeAmount"]}
             value={lateFeeAmountInput.displayValue}
+            disabled={isPercentage}
           />
         </FormField>
         <FormField
@@ -231,9 +250,7 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange }: Props) => {
           <Select
             id="lateFeeType"
             name="fees.lateFeeType"
-            onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
-              handleOnChange(value, "fees.lateFeeType")
-            }
+            onChange={handleLateFeeTypeChange}
             options={lateFeeTypeOptions}
             placeholder="Select late fee type"
             value={leaseForm.values.fees.lateFeeType || ""}
@@ -257,6 +274,7 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange }: Props) => {
             min="0"
             max="100"
             step="0.01"
+            disabled={isFixed}
           />
         </FormField>
       </div>

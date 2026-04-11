@@ -9,6 +9,7 @@ import React, { useCallback, useState } from "react";
 import { useLeaseFormManagement } from "@leases/hooks";
 import { useNotification } from "@hooks/useNotification";
 import { LeaseFormValues } from "@interfaces/lease.interface";
+
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { LeaseValidationResult, canEditLease } from "@utils/leaseHelpers";
 
@@ -89,7 +90,6 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
       action: "send" | "resend" | "cancel";
     }) => leaseService.signatureRequest(cuid, luid, action),
     onSuccess: (result) => {
-      console.log("Signature request result:", result);
       if (result.success) {
         openNotification(
           "success",

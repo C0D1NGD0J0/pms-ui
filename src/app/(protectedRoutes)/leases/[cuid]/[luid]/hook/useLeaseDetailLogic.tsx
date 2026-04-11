@@ -44,7 +44,6 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
 
   const [showSignatureModal, setShowSignatureModal] = useState(false);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
-  const [isSendingSignature, setIsSendingSignature] = useState(false);
   const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
   const [showManualActivationModal, setShowManualActivationModal] =
     useState(false);
@@ -93,49 +92,81 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     setIsChangesModalOpen(false);
   }, []);
 
-  const handleApproveChanges = useCallback(async (notes?: string) => {
-    // TODO: Implement lease approval API call
-    // await leaseService.approveLease(cuid, luid, { notes });
-    console.log("Approving lease changes with notes:", notes);
+  const sendForSignatureMutation = useMutation({
+    mutationFn: () => leaseService.signatureRequest(cuid, luid, "send"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["lease", cuid, luid] });
+      openNotification(
+        "success",
+        "Sent for Signature",
+        "Lease has been sent for signature successfully."
+      );
+      setShowSignatureModal(false);
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Signature Request Failed",
+        error?.response?.data?.message ||
+          "Failed to send lease for signature. Please try again."
+      );
+    },
+  });
 
-    // Simulate API call
-    return new Promise<void>((resolve) => {
-      setTimeout(() => {
-        console.log("Lease changes approved");
-        resolve();
-      }, 1000);
-    });
-  }, []);
+  const approveLeaseChangesMutation = useMutation({
+    mutationFn: (notes?: string) => leaseService.approveLease(cuid, luid, notes),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["lease", cuid, luid] });
+      openNotification("success", "Changes Approved", "Lease changes have been approved.");
+      setIsChangesModalOpen(false);
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Approval Failed",
+        error?.response?.data?.message || "Failed to approve lease changes."
+      );
+    },
+  });
 
-  const handleRejectChanges = useCallback(async (reason: string) => {
-    // TODO: Implement lease rejection API call
-    // await leaseService.rejectLease(cuid, luid, { reason });
-    console.log("Rejecting lease changes with reason:", reason);
+  const rejectLeaseChangesMutation = useMutation({
+    mutationFn: (reason: string) => leaseService.rejectLease(cuid, luid, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["lease", cuid, luid] });
+      openNotification("success", "Changes Rejected", "Lease changes have been rejected.");
+      setIsChangesModalOpen(false);
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Rejection Failed",
+        error?.response?.data?.message || "Failed to reject lease changes."
+      );
+    },
+  });
 
-    // Simulate API call
-    return new Promise<void>((resolve) => {
-      setTimeout(() => {
-        console.log("Lease changes rejected");
-        resolve();
-      }, 1000);
-    });
-  }, []);
+  const handleApproveChanges = useCallback(
+    async (notes?: string) => {
+      await approveLeaseChangesMutation.mutateAsync(notes);
+    },
+    [approveLeaseChangesMutation]
+  );
+
+  const handleRejectChanges = useCallback(
+    async (reason: string) => {
+      await rejectLeaseChangesMutation.mutateAsync(reason);
+    },
+    [rejectLeaseChangesMutation]
+  );
 
   const handleModalSuccess = useCallback(() => {
     setIsChangesModalOpen(false);
-    // TODO: Invalidate queries or refetch data
-  }, []);
+    queryClient.invalidateQueries({ queryKey: ["lease", cuid, luid] });
+  }, [queryClient, cuid, luid]);
 
   const handleSendForSignature = useCallback(async () => {
-    setIsSendingSignature(true);
-    // TODO: Implement API call to send for signature
-    // await leaseService.sendForSignature(cuid, luid);
-    setTimeout(() => {
-      setIsSendingSignature(false);
-      setShowSignatureModal(false);
-      // Show success notification
-    }, 1500);
-  }, []);
+    await sendForSignatureMutation.mutateAsync();
+  }, [sendForSignatureMutation]);
 
   const handlePreviewLease = useCallback(() => {
     setShowPreviewModal(true);
@@ -329,7 +360,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     setShowSignatureModal,
     showPreviewModal,
     setShowPreviewModal,
-    isSendingSignature,
+    isSendingSignature: sendForSignatureMutation.isPending,
     isChangesModalOpen,
     isDraftStatus,
     isPendingSignatureStatus,
@@ -360,5 +391,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     isManualActivationLoading: manualActivationMutation.isPending,
     isTerminateLoading: terminateMutation.isPending,
     isCancelSignatureLoading: cancelSignatureMutation.isPending,
+    isApproveLoading: approveLeaseChangesMutation.isPending,
+    isRejectLoading: rejectLeaseChangesMutation.isPending,
   };
 }
