@@ -31,6 +31,7 @@ const clientSettingsSchema = z.object({
   notificationPreferences: clientNotificationPreferencesSchema,
   timeZone: z.string(),
   lang: z.string(),
+  vendorPayoutMode: z.enum(["express", "platform_hold"]).optional(),
 });
 
 // Main Update Schema - mirrors server validation exactly

@@ -353,6 +353,23 @@ class PaymentService {
    * Get payment statistics and analytics
    * @param cuid - Client unique identifier
    */
+  async payCharge(
+    cuid: string,
+    pytuid: string
+  ): Promise<{ success: boolean; data: any }> {
+    try {
+      const result = await axios.post<{ success: boolean; data: any }>(
+        `${this.baseUrl}/${cuid}/${pytuid}/pay`,
+        {},
+        { ...this.axiosConfig, formId: "pay-charge" }
+      );
+      return result;
+    } catch (error) {
+      console.error("Error paying charge:", error);
+      throw error;
+    }
+  }
+
   async getPaymentStats(cuid: string): Promise<{
     success: boolean;
     data: any;

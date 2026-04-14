@@ -754,13 +754,6 @@ export const PROFILE_LOGIN_TYPE_OPTIONS = [
   { value: "otp", label: "One-Time Password" },
 ];
 
-export const PROFILE_ID_TYPE_OPTIONS = [
-  { value: "passport", label: "Passport" },
-  { value: "drivers-license", label: "Driver's License" },
-  { value: "national-id", label: "National ID" },
-  { value: "corporation-license", label: "Corporation License" },
-];
-
 export const PROFILE_DATA_RETENTION_OPTIONS = [
   { value: "minimal", label: "Minimal (6 months)" },
   { value: "standard", label: "Standard (2 years)" },

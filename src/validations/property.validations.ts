@@ -137,6 +137,25 @@ export const propertySchema = z
       )
       .optional()
       .default([]),
+
+    owner: z
+      .object({
+        type: z.enum(["company_owned", "external_owner", "self_owned"]).default("company_owned"),
+        name: z.string().max(200).optional().default(""),
+        email: z.string().email("Invalid email").or(z.literal("")).optional().default(""),
+        phone: z.string().max(20).optional().default(""),
+        taxId: z.string().max(50).optional().default(""),
+        notes: z.string().max(500).optional().default(""),
+      })
+      .optional(),
+
+    authorization: z
+      .object({
+        isActive: z.boolean().default(true),
+        expiresAt: z.string().nullable().optional().default(""),
+        notes: z.string().max(500).optional().default(""),
+      })
+      .optional(),
   })
   .superRefine((data, ctx) => {
     const propertyType = data.propertyType || "house";

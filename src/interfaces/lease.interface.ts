@@ -45,6 +45,7 @@ export interface LeaseProperty {
   unitId?: string;
   propertyType?: string;
   hasUnits?: boolean;
+  managedBy?: string;
 }
 
 export interface LeaseFees {
@@ -382,6 +383,7 @@ export interface LeaseDetailData {
     id: string;
     unitId?: string;
     address: { fullAddress: string };
+    managedBy?: string;
   };
   signingMethod: SigningMethodEnum;
   renewalOptions?: RenewalOptions;
