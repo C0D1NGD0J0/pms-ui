@@ -1,11 +1,18 @@
 "use client";
 
-import React, { use } from "react";
-import Link from "next/link";
 import { useAuth } from "@store/auth.store";
+import { Banner } from "@components/Banner";
+import React, { useState, use } from "react";
 import { Loading } from "@components/Loading";
+import { vendorService } from "@services/vendors";
+import { CardGrid, Card } from "@components/Cards";
 import { useGetVendor } from "@users/vendors/hooks";
+import { useNotification } from "@hooks/useNotification";
+import { ListItem } from "@components/ListItem/ListItem";
 import { PageHeader } from "@components/PageElements/Header";
+import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
+
+import { PayoutSetupModal } from "../components/PayoutSetupModal";
 
 interface VendorDashboardPageProps {
   params: Promise<{ uid: string }>;
@@ -16,140 +23,172 @@ export default function VendorDashboardPage({
 }: VendorDashboardPageProps) {
   const { uid } = use(params);
   const { client, user } = useAuth();
+  const { openNotification } = useNotification();
   const cuid = client?.cuid ?? "";
+  const vuid = user?.vendorInfo?.vuid ?? uid;
 
   const showPayoutBanner =
     user?.client?.vendorPayoutMode === "express" &&
     user?.vendorInfo?.isPrimaryVendor === true &&
     !user?.vendorInfo?.payoutAccount?.isSetup;
 
+  const [showSetupModal, setShowSetupModal] = useState(false);
+  const [isInitiating, setIsInitiating] = useState(false);
+
   const { vendor, isLoading } = useGetVendor(cuid, uid);
+
+  const initiateAndRedirect = async () => {
+    if (!cuid || !vuid) return;
+    setIsInitiating(true);
+    try {
+      await vendorService.initiatePayoutOnboarding(cuid, vuid);
+
+      const origin =
+        typeof window !== "undefined" ? window.location.origin : "";
+      const returnUrl = `${origin}/vendors/${uid}/payout-setup?status=return`;
+      const refreshUrl = `${origin}/vendors/${uid}/payout-setup?status=refresh`;
+
+      const linkRes = await vendorService.getPayoutOnboardingLink(
+        cuid,
+        vuid,
+        returnUrl,
+        refreshUrl
+      );
+
+      if (linkRes.data?.url) {
+        window.location.href = linkRes.data.url;
+      } else {
+        setIsInitiating(false);
+        openNotification(
+          "error",
+          "Setup failed",
+          "Failed to generate onboarding link. Please try again."
+        );
+      }
+    } catch {
+      setIsInitiating(false);
+      openNotification(
+        "error",
+        "Setup failed",
+        "Something went wrong. Please try again."
+      );
+    }
+  };
 
   if (isLoading) {
     return <Loading description="Loading your dashboard..." size="regular" />;
   }
 
-  const getVendorProp = (path: string, fallback: string | number = "N/A") =>
-    path.split(".").reduce((obj: any, key) => obj?.[key], vendor) ?? fallback;
-
-  const metricCards = [
-    {
-      icon: "bx bx-briefcase-alt",
-      label: "Completed Jobs",
-      value: getVendorProp("vendorInfo.stats.completedJobs", 0),
-    },
-    {
-      icon: "bx bx-loader-circle",
-      label: "Active Jobs",
-      value: getVendorProp("vendorInfo.stats.activeJobs", 0),
-    },
-    {
-      icon: "bx bx-star",
-      label: "Rating",
-      value: getVendorProp("vendorInfo.rating", "N/A"),
-    },
-    {
-      icon: "bx bx-check-circle",
-      label: "On-Time Rate",
-      value: getVendorProp("vendorInfo.stats.onTimeRate", "N/A"),
-    },
-    {
-      icon: "bx bx-time",
-      label: "Response Time",
-      value: getVendorProp("vendorInfo.stats.responseTime", "N/A"),
-    },
-    {
-      icon: "bx bx-dollar-circle",
-      label: "Total Revenue",
-      value: getVendorProp("vendorInfo.totalRevenue", "$0"),
-    },
-  ];
-
+  const stats = vendor?.vendorInfo?.stats;
+  const info = vendor?.vendorInfo;
   const companyName =
-    getVendorProp("vendorInfo.companyName") ||
-    getVendorProp("profile.fullName", "Vendor");
+    info?.companyName || vendor?.profile?.fullName || "Vendor";
+
+  const businessInfoItems = info
+    ? [
+        { icon: "bx-briefcase", label: "Business Type", value: info.businessType ?? "N/A" },
+        { icon: "bx-history", label: "Years in Business", value: String(info.yearsInBusiness ?? "N/A") },
+        { icon: "bx-id-card", label: "Registration #", value: info.registrationNumber ?? "N/A" },
+        { icon: "bx-check-circle", label: "Completed Jobs", value: String(stats?.completedJobs ?? 0) },
+        { icon: "bx-loader-circle", label: "Active Jobs", value: String(stats?.activeJobs ?? 0) },
+        { icon: "bx-time", label: "Response Time", value: stats?.responseTime ?? "N/A" },
+      ]
+    : [];
 
   return (
     <div className="page vendor-portal-dashboard">
       <PageHeader
         title={`Welcome back, ${vendor?.profile?.firstName || "Vendor"}`}
-        subtitle={String(companyName)}
+        subtitle={companyName}
         withBreadcrumb={false}
       />
 
       <div className="page-content">
         {showPayoutBanner && (
-          <div className="alert alert--warning payout-setup-banner">
-            <i className="bx bx-error-circle alert__icon" />
-            <div className="alert__body">
-              <strong>Payout account setup required</strong>
-              <p>
-                Complete your payout account setup to receive payments for
-                completed jobs.
-              </p>
-            </div>
-            <Link
-              href={`/vendors/${uid}/payout-setup`}
-              className="btn btn--sm btn--warning"
-            >
-              Set up now
-            </Link>
-          </div>
+          <Banner
+            type="warning"
+            icon="bx-credit-card"
+            title="Payout account setup required"
+            description="Complete your payout account setup to receive payments for completed jobs."
+            actions={[
+              {
+                label: "Set up now",
+                variant: "primary",
+                onClick: () => setShowSetupModal(true),
+              },
+            ]}
+          />
         )}
 
-        <div className="metrics-grid">
-          {metricCards.map((card) => (
-            <div key={card.label} className="metric-card">
-              <i className={`${card.icon} metric-icon`}></i>
-              <span className="metric-value">{String(card.value)}</span>
-              <span className="metric-label">{card.label}</span>
-            </div>
-          ))}
-        </div>
+        <CardGrid cols={3}>
+          <Card
+            label="Completed Jobs"
+            value={stats?.completedJobs ?? 0}
+            color="success"
+            icon={<i className="bx bx-briefcase-alt" />}
+            trend={{ value: "All time", direction: "up" }}
+          />
+          <Card
+            label="Active Jobs"
+            value={stats?.activeJobs ?? 0}
+            icon={<i className="bx bx-loader-circle" />}
+            trend={{ value: "In progress", direction: "neutral" }}
+          />
+          <Card
+            label="Years in Business"
+            value={info?.yearsInBusiness ?? 0}
+            icon={<i className="bx bx-history" />}
+            trend={{ value: "Experience", direction: "neutral" }}
+          />
+          <Card
+            label="Rating"
+            value={stats?.rating ?? "N/A"}
+            icon={<i className="bx bx-star" />}
+            trend={{ value: "Average score", direction: "neutral" }}
+          />
+          <Card
+            label="On-Time Rate"
+            value={stats?.onTimeRate ?? "N/A"}
+            color="success"
+            icon={<i className="bx bx-check-circle" />}
+            trend={{ value: "Reliability", direction: "neutral" }}
+          />
+          <Card
+            label="Response Time"
+            value={stats?.responseTime ?? "N/A"}
+            icon={<i className="bx bx-time" />}
+            trend={{ value: "Average", direction: "neutral" }}
+          />
+        </CardGrid>
 
-        {vendor?.vendorInfo && (
-          <div className="panel">
-            <div className="panel-header">
-              <h3 className="panel-title">Business Info</h3>
-            </div>
-            <div className="panel-content">
-              <div className="metrics-grid">
-                {[
-                  {
-                    label: "Business Type",
-                    value: getVendorProp("vendorInfo.businessType"),
-                  },
-                  {
-                    label: "Years in Business",
-                    value: getVendorProp("vendorInfo.yearsInBusiness"),
-                  },
-                  {
-                    label: "Registration #",
-                    value: getVendorProp("vendorInfo.registrationNumber"),
-                  },
-                  {
-                    label: "Total Projects",
-                    value: getVendorProp("vendorInfo.totalProjects", "0"),
-                  },
-                  {
-                    label: "Active Projects",
-                    value: getVendorProp("vendorInfo.activeProjects", "0"),
-                  },
-                  {
-                    label: "Repeat Rate",
-                    value: getVendorProp("vendorInfo.stats.repeatRate", "N/A"),
-                  },
-                ].map((item) => (
-                  <div key={item.label} className="metric-card">
-                    <span className="metric-value">{String(item.value)}</span>
-                    <span className="metric-label">{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+        {info && businessInfoItems.length > 0 && (
+          <PanelsWrapper>
+            <Panel>
+              <PanelHeader header={{ title: "Business Info" }} />
+              <PanelContent>
+                <div className="info-list">
+                  {businessInfoItems.map((item) => (
+                    <ListItem
+                      key={item.label}
+                      variant="info"
+                      icon={item.icon}
+                      title={item.label}
+                      subtitle={item.value}
+                    />
+                  ))}
+                </div>
+              </PanelContent>
+            </Panel>
+          </PanelsWrapper>
         )}
       </div>
+
+      <PayoutSetupModal
+        isOpen={showSetupModal}
+        isInitiating={isInitiating}
+        onClose={() => setShowSetupModal(false)}
+        onSetup={initiateAndRedirect}
+      />
     </div>
   );
 }
