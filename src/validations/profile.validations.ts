@@ -66,56 +66,6 @@ const settingsSchema = z.object({
     }),
 });
 
-// Identification Schema
-const identificationSchema = z
-  .object({
-    idType: z
-      .enum([
-        "passport",
-        "drivers-license",
-        "national-id",
-        "corporation-license",
-      ])
-      .default("passport"),
-    issueDate: z.date().nullable().optional(),
-    expiryDate: z.date().nullable().optional(),
-    idNumber: z.string().optional(),
-    authority: z.string().optional(),
-    issuingState: z.string().optional(),
-  })
-  .refine(
-    (data) => {
-      // If any ID field is filled, then idNumber should be required
-      if (
-        data.authority ||
-        data.issuingState ||
-        data.issueDate ||
-        data.expiryDate
-      ) {
-        return data.idNumber && data.idNumber.length > 0;
-      }
-      return true;
-    },
-    {
-      message:
-        "ID number is required when other identification details are provided",
-      path: ["idNumber"],
-    }
-  )
-  .refine(
-    (data) => {
-      // If expiry date is provided, issue date should be before expiry date
-      if (data.issueDate && data.expiryDate) {
-        return data.issueDate <= data.expiryDate;
-      }
-      return true;
-    },
-    {
-      message: "Issue date must be before expiry date",
-      path: ["expiryDate"],
-    }
-  );
-
 // Documents Schema
 const documentSchema = z.object({
   id: z.string().optional(),
@@ -169,18 +119,108 @@ const policiesSchema = z.object({
     .default({ accepted: false }),
 });
 
-// Vendor Information Schema
+// Vendor Information Schema (metadata only — used in shared profile form)
 const vendorInfoSchema = z.object({
   vendorId: z.string().optional(),
   linkedVendorUid: z.string().optional(),
   isLinkedAccount: z.boolean().default(false),
 });
 
+// Vendor Edit Schema — full vendor business data for the dedicated edit form
+const vendorContactPersonSchema = z.object({
+  name: z.string().max(100).optional().or(z.literal("")),
+  jobTitle: z.string().max(100).optional().or(z.literal("")),
+  email: z.string().email("Invalid email format").max(255).optional().or(z.literal("")),
+  phone: z.string().max(20).optional().or(z.literal("")),
+  department: z.string().max(100).optional().or(z.literal("")),
+});
+
+const vendorServicesOfferedSchema = z.object({
+  plumbing: z.boolean().default(false),
+  electrical: z.boolean().default(false),
+  hvac: z.boolean().default(false),
+  carpentry: z.boolean().default(false),
+  painting: z.boolean().default(false),
+  landscaping: z.boolean().default(false),
+  cleaning: z.boolean().default(false),
+  roofing: z.boolean().default(false),
+  security: z.boolean().default(false),
+  pestControl: z.boolean().default(false),
+  applianceRepair: z.boolean().default(false),
+  maintenance: z.boolean().default(false),
+  other: z.boolean().default(false),
+});
+
+const vendorInsuranceInfoSchema = z.object({
+  provider: z.string().max(200).optional().or(z.literal("")),
+  policyNumber: z.string().max(50).optional().or(z.literal("")),
+  expirationDate: z.string().nullable().optional(),
+  coverageAmount: z.number().min(0).optional(),
+});
+
+const vendorServiceAreasSchema = z.object({
+  baseLocation: z.string().max(200).optional().or(z.literal("")),
+  maxDistance: z.number().min(10).max(50).optional(),
+});
+
+const vendorAddressSchema = z.object({
+  fullAddress: z.string().max(500).optional().or(z.literal("")),
+  street: z.string().max(200).optional().or(z.literal("")),
+  streetNumber: z.string().optional().or(z.literal("")),
+  unitNumber: z.string().optional().or(z.literal("")),
+  city: z.string().max(100).optional().or(z.literal("")),
+  state: z.string().max(100).optional().or(z.literal("")),
+  country: z.string().max(100).optional().or(z.literal("")),
+  postCode: z.string().max(20).optional().or(z.literal("")),
+});
+
+export const vendorEditSchema = z.object({
+  personalInfo: z.object({
+    firstName: z.string().min(1, "First name is required").max(50),
+    lastName: z.string().min(1, "Last name is required").max(50),
+    email: z.string().email("Invalid email format"),
+    phoneNumber: z.string().max(20).optional().or(z.literal("")),
+  }),
+  companyName: z.string().min(1, "Company name is required").max(200),
+  businessType: z.string().max(200).optional().or(z.literal("")),
+  yearsInBusiness: z.number().min(0).max(100).optional(),
+  registrationNumber: z.string().max(50).optional().or(z.literal("")),
+  taxId: z.string().max(50).optional().or(z.literal("")),
+  address: vendorAddressSchema.optional(),
+  contactPerson: vendorContactPersonSchema.optional(),
+  servicesOffered: vendorServicesOfferedSchema.optional(),
+  serviceAreas: vendorServiceAreasSchema.optional(),
+  insuranceInfo: vendorInsuranceInfoSchema.optional(),
+});
+
+export type VendorEditFormValues = z.infer<typeof vendorEditSchema>;
+
+export const defaultVendorEditValues: VendorEditFormValues = {
+  personalInfo: { firstName: "", lastName: "", email: "", phoneNumber: "" },
+  companyName: "",
+  businessType: "",
+  yearsInBusiness: 0,
+  registrationNumber: "",
+  taxId: "",
+  address: {
+    fullAddress: "", street: "", streetNumber: "", unitNumber: "",
+    city: "", state: "", country: "", postCode: "",
+  },
+  contactPerson: { name: "", jobTitle: "", email: "", phone: "", department: "" },
+  servicesOffered: {
+    plumbing: false, electrical: false, hvac: false, carpentry: false,
+    painting: false, landscaping: false, cleaning: false, roofing: false,
+    security: false, pestControl: false, applianceRepair: false,
+    maintenance: false, other: false,
+  },
+  serviceAreas: { baseLocation: "", maxDistance: 25 },
+  insuranceInfo: { provider: "", policyNumber: "", expirationDate: null, coverageAmount: 0 },
+};
+
 // Main Profile Schema
 export const profileSchema = z.object({
   personalInfo: personalInfoSchema,
   settings: settingsSchema,
-  identification: identificationSchema,
   documents: documentsSchema,
   employeeInfo: employeeInfoSchema,
   vendorInfo: vendorInfoSchema,
@@ -190,7 +230,6 @@ export const profileSchema = z.object({
 // Export individual schemas for specific use cases
 export const personalInfoValidation = personalInfoSchema;
 export const settingsValidation = settingsSchema;
-export const identificationValidation = identificationSchema;
 export const documentsValidation = documentsSchema;
 export const documentValidation = documentSchema;
 export const employeeInfoValidation = employeeInfoSchema;
@@ -199,7 +238,6 @@ export const vendorInfoValidation = vendorInfoSchema;
 // TypeScript types derived from schemas
 export type PersonalInfoFormValues = z.infer<typeof personalInfoSchema>;
 export type SettingsFormValues = z.infer<typeof settingsSchema>;
-export type IdentificationFormValues = z.infer<typeof identificationSchema>;
 export type DocumentFormValues = z.infer<typeof documentSchema>;
 export type DocumentsFormValues = z.infer<typeof documentsSchema>;
 export type EmployeeInfoFormValues = z.infer<typeof employeeInfoSchema>;
@@ -240,14 +278,6 @@ export const defaultProfileValues: ProfileFormValues = {
     timeZone: "",
     lang: "en",
   },
-  identification: {
-    idType: "passport",
-    issueDate: null,
-    expiryDate: null,
-    idNumber: "",
-    authority: "",
-    issuingState: "",
-  },
   documents: {
     items: [],
   },
@@ -283,14 +313,6 @@ export const profileTabFields = {
     "personalInfo.bio",
     "personalInfo.headline",
     "personalInfo.avatar",
-  ],
-  identification: [
-    "identification.idType",
-    "identification.issueDate",
-    "identification.expiryDate",
-    "identification.idNumber",
-    "identification.authority",
-    "identification.issuingState",
   ],
   settings: [
     "settings.theme",

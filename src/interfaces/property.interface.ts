@@ -109,6 +109,23 @@ export interface IPropertyAddress {
   coordinates?: number[];
 }
 
+export type OwnershipType = "company_owned" | "external_owner" | "self_owned";
+
+export interface IPropertyOwner {
+  type: OwnershipType;
+  name?: string;
+  email?: string;
+  phone?: string;
+  taxId?: string;
+  notes?: string;
+}
+
+export interface IPropertyAuthorization {
+  isActive: boolean;
+  expiresAt?: string | null;
+  notes?: string;
+}
+
 export interface IPropertyNote {
   _id?: string;
   text: string;
@@ -152,6 +169,8 @@ export interface IPropertyDocument {
   pid: string;
   documents: Record<string, unknown>[];
   notes?: IPropertyNote[];
+  owner?: IPropertyOwner;
+  authorization?: IPropertyAuthorization;
   __v: number;
   pendingChangesPreview?: Record<string, unknown>;
   pendingChanges?: IPendingChanges | null;
@@ -363,4 +382,17 @@ export const defaultPropertyValues: PropertyFormValues = {
   maxAllowedUnits: 1,
   documents: [],
   images: [],
+  owner: {
+    type: "company_owned",
+    name: "",
+    email: "",
+    phone: "",
+    taxId: "",
+    notes: "",
+  },
+  authorization: {
+    isActive: true,
+    expiresAt: "",
+    notes: "",
+  },
 };
