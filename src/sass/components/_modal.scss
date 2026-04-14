@@ -282,3 +282,65 @@
     transform: translateY(0);
   }
 }
+
+// Payout Setup Modal content
+.payout-setup-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  padding: 0.8rem 0;
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+    background: themeColor('primary', 0.1);
+    align-self: center;
+
+    i {
+      font-size: 2.8rem;
+      color: themeColor('primary');
+    }
+  }
+
+  &__description {
+    font-size: $fs-base;
+    color: themeColor('primary');
+    text-align: center;
+    line-height: $base-line-height;
+    margin: 0;
+  }
+
+  &__checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: $fs-base;
+      color: themeColor('primary');
+
+      i {
+        font-size: 1.8rem;
+        color: themeColor('success');
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  &__note {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    text-align: center;
+    margin: 0;
+  }
+}
