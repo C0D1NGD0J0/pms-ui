@@ -41,6 +41,11 @@ export function useTenantEditForm({
           lastName: tenant.profile.lastName || "",
           email: tenant.profile.email || "",
           phoneNumber: tenant.profile.phoneNumber || "",
+          displayName: tenant.profile.displayName || "",
+          headline: tenant.profile.headline || "",
+          bio: tenant.profile.bio || "",
+          location: tenant.profile.location || "",
+          dob: tenant.profile.dob || "",
         },
         tenantInfo: {
           employerInfo: clientEmployerInfo.map((emp: any) => ({
