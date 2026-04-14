@@ -12,13 +12,13 @@ import {
 interface PropertyTenantTabProps {
   tenantInfo?: LeaseDetailData["tenant"];
   unitInfo?: LeaseUnitDetails;
-  propertyInfo: Partial<LeasePropertyDetail>;
+  propertyInfo?: Partial<LeasePropertyDetail>;
   additionalOccupants?: LeaseDetailData["coTenants"];
 }
 
 export const PropertyTenantTab: React.FC<PropertyTenantTabProps> = ({
   tenantInfo,
-  propertyInfo,
+  propertyInfo = {},
   additionalOccupants,
   unitInfo,
 }) => {

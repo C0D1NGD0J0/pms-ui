@@ -17,6 +17,8 @@ import {
   UtilityEnum,
 } from "@interfaces/lease.interface";
 
+import { useQuery } from "@tanstack/react-query";
+import { userService } from "@services/users";
 import { useGetLeasePreview } from "./useLeasePreview";
 import { useGetLeaseByLuid } from "./useGetLeaseByLuid";
 import { useAvailableTenants } from "./useAvailableTenants";
@@ -99,6 +101,12 @@ export function useLeaseFormManagement({
   const { data: availableTenants = [], isLoading: isLoadingTenants } =
     useAvailableTenants({ cuid });
 
+  const { data: managersResult, isLoading: isLoadingManagers } = useQuery({
+    queryKey: [`/users/${cuid}/property_managers`],
+    queryFn: () => userService.getClientPropertyManagers(cuid, { limit: 100 }),
+    enabled: !!cuid,
+  });
+
   const properties = propertiesResult?.properties || [];
   const propertiesMetadata = propertiesResult?.metadata || null;
   const filteredProperties = propertiesMetadata?.filteredProperties || [];
@@ -131,6 +139,17 @@ export function useLeaseFormManagement({
       })),
     ];
   }, [availableTenants]);
+
+  const managerOptions = useMemo(() => {
+    const items: any[] = managersResult?.data?.items || [];
+    return [
+      { value: "", label: "No specific manager" },
+      ...items.map((m) => ({
+        value: m.id || m._id,
+        label: m.displayName || m.email,
+      })),
+    ];
+  }, [managersResult]);
 
   const handleTenantSelectionTypeChange = useCallback(
     (type: "existing" | "invite") => {
@@ -515,6 +534,8 @@ export function useLeaseFormManagement({
             isLoading={isLoadingProperties}
             filteredProperties={filteredProperties}
             filteredCount={filteredCount}
+            managerOptions={managerOptions}
+            isLoadingManagers={isLoadingManagers}
           />
         ),
       },

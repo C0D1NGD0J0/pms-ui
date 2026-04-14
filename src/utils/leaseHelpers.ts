@@ -63,6 +63,7 @@ export function transformLeaseForEdit(
       unitId: rawLeaseData.property.unitId || "",
       address: rawLeaseData.property.address.fullAddress || "",
       propertyType: (rawLeaseData as any).metadata?.propertyType || "",
+      managedBy: rawLeaseData.property.managedBy || "",
     },
     fees: {
       monthlyRent: (rawLeaseData.fees.monthlyRent ?? 0) / 100,
