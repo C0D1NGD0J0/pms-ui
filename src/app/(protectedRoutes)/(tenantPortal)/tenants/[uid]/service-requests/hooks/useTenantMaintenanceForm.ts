@@ -124,6 +124,14 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
   });
 
   const handleSubmit = (mediaFiles?: File[]) => {
+    if (!activeLease) {
+      openNotification(
+        "error",
+        "No Active Lease",
+        "You must have an active lease to submit a maintenance request."
+      );
+      return;
+    }
     const validation = form.validate();
     if (!validation.hasErrors) {
       mutation.mutate({ values: form.values, mediaFiles });

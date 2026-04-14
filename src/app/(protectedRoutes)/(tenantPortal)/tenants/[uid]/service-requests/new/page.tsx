@@ -494,7 +494,7 @@ export default function TenantNewServiceRequestPage({
               onClick={() =>
                 handleSubmit(mediaFiles.length ? mediaFiles : undefined)
               }
-              disabled={isSubmitting}
+              disabled={isSubmitting || isLeaseLoading || !activeLease}
             />
           </div>
         </div>

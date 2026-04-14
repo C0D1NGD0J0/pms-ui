@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Select, Input } from "antd";
+import { Select, Input, Tooltip } from "antd";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { Button } from "@components/FormElements";
@@ -75,6 +75,8 @@ export default function TenantServiceRequestsPage({
     requests,
     stats,
     isLoading,
+    isLeaseCheckLoading,
+    hasActiveLease,
     statusFilter,
     searchQuery,
     handleStatusFilter,
@@ -187,12 +189,25 @@ export default function TenantServiceRequestsPage({
         subtitle="Submit and track your maintenance requests"
         withBreadcrumb={false}
         headerBtn={
-          <Button
-            label="New Request"
-            className="btn btn-primary"
-            onClick={() => router.push(`/tenants/${uid}/service-requests/new`)}
-            icon={<i className="bx bx-plus" />}
-          />
+          <Tooltip
+            title={
+              !isLeaseCheckLoading && !hasActiveLease
+                ? "You must have an active lease to submit a maintenance request"
+                : ""
+            }
+          >
+            <span>
+              <Button
+                label="New Request"
+                className="btn btn-primary"
+                onClick={() =>
+                  router.push(`/tenants/${uid}/service-requests/new`)
+                }
+                icon={<i className="bx bx-plus" />}
+                disabled={isLeaseCheckLoading || !hasActiveLease}
+              />
+            </span>
+          </Tooltip>
         }
       />
 
