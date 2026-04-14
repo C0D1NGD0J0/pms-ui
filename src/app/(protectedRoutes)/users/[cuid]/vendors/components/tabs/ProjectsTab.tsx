@@ -16,7 +16,6 @@ interface VendorProjectsTabProps {
 }
 
 export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({ vendor }) => {
-  // Prepare project data for the Table component
   const projectData: ProjectData[] =
     vendor.tasks && vendor.tasks.length > 0
       ? vendor.tasks.slice(0, 5).map((task: any, index: number) => ({
@@ -25,18 +24,9 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({ vendor }) => {
           property: task.property || "Various Properties",
           date: task.date || "Recent",
           status: task.status === "completed" ? "completed" : "in-progress",
-          amount: task.amount || "Contact for Quote",
+          amount: task.amount || "N/A",
         }))
-      : [
-          {
-            id: "project-default",
-            project: "General Maintenance Projects",
-            property: "Various Properties",
-            date: "Ongoing",
-            status: "available" as const,
-            amount: "Contact for Quote",
-          },
-        ];
+      : [];
 
   const projectColumns: TableColumn<ProjectData>[] = [
     {
@@ -75,6 +65,15 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({ vendor }) => {
       render: (amount: string) => <span className="price">{amount}</span>,
     },
   ];
+
+  if (projectData.length === 0) {
+    return (
+      <div className="projects-tab">
+        <h3 className="tab-section-title">Project History</h3>
+        <p className="text-muted">No projects have been assigned yet.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="projects-tab">
