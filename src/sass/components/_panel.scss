@@ -24,7 +24,8 @@
       background: themeColor('white');
       border-bottom: 1px solid themeColor('grey', 0.2);
       &__title {
-        width: 100%;
+        flex: 1;
+        min-width: 0;
         h4 {
           margin: 0;
           font-weight: 700;

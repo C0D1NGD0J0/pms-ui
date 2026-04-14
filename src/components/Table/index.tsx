@@ -277,6 +277,7 @@ export function Table<T extends object>({
           header={{
             title: headerTitle || "",
           }}
+          customFilters={customFilters}
           searchOpts={{
             isVisible: searchOpts?.isVisible || false,
             placeholder: searchOpts?.placeholder || "Search...",
@@ -295,7 +296,9 @@ export function Table<T extends object>({
           }}
         />
       )}
-      {customFilters && <div className="panel-filters">{customFilters}</div>}
+      {!withHeader && customFilters && (
+        <div className="panel-filters">{customFilters}</div>
+      )}
       <PanelContent>{tableComponent}</PanelContent>
     </>
   );
