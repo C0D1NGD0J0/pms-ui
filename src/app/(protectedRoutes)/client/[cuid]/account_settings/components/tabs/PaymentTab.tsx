@@ -5,11 +5,15 @@ import { Icon } from "@components/Icon";
 import { obfuscate } from "@utils/helpers";
 import { Loading } from "@components/Loading";
 import { useCurrentUser } from "@hooks/useCurrentUser";
+import { clientService } from "@services/client";
 import { ExpandableCard } from "@components/ExpandableCard";
-import { FormInput, Button } from "@components/FormElements";
+import { useNotification } from "@hooks/useNotification";
+import { FormInput, Button, Select } from "@components/FormElements";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { toIsoCountryCode, useGeolocation } from "@hooks/useGeolocation";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { CLIENT_QUERY_KEYS, CURRENT_USER_QUERY_KEY } from "@src/utils";
 
 import { usePaymentSetup } from "../../hooks/usePaymentSetup";
 
@@ -23,9 +27,29 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
   const { detectLocation, isDetecting, error: geoError } = useGeolocation();
   const { handleEnablePayments, handleCompleteKYC, handleUpdateAccount, handleViewDashboard, isLoading, isUpdating, isViewingDashboard } =
     usePaymentSetup(cuid);
+  const { openNotification } = useNotification();
+  const queryClient = useQueryClient();
   const [country, setCountry] = useState("US");
   const [countryCode, setCountryCode] = useState("US");
   const [confirmingLocation, setConfirmingLocation] = useState(false);
+
+  const currentPayoutMode = user?.client?.vendorPayoutMode || "platform_hold";
+  const [payoutMode, setPayoutMode] = useState(currentPayoutMode);
+
+  const payoutModeMutation = useMutation({
+    mutationFn: (mode: "express" | "platform_hold") =>
+      clientService.updateClient(cuid, { settings: { vendorPayoutMode: mode } }),
+    onSuccess: () => {
+      openNotification("success", "Saved", "Vendor payout mode updated");
+      queryClient.invalidateQueries({ queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid) });
+      queryClient.invalidateQueries({ queryKey: [CURRENT_USER_QUERY_KEY] });
+    },
+    onError: (error: any) => {
+      const msg = error?.response?.data?.message || error?.message || "Failed to update payout mode";
+      openNotification("error", "Update Failed", msg);
+      setPayoutMode(currentPayoutMode);
+    },
+  });
 
   // Permission check - only SUPER_ADMIN can access
   if (!isSuperAdmin) {
@@ -527,6 +551,50 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                   <span className="cta-text">
                     Access your payment dashboard to manage payouts, view transactions, and update bank details.
                   </span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Vendor Payout Configuration */}
+          <div className="subscription-section" style={{ marginTop: "1.5rem" }}>
+            <h5 className="section-label">VENDOR PAYOUT CONFIGURATION</h5>
+            <div className="plan-card">
+              <div style={{ marginBottom: "1rem" }}>
+                <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", margin: "0 0 1rem" }}>
+                  Choose how vendors receive payments for completed work.
+                </p>
+                <Select
+                  id="vendorPayoutMode"
+                  name="vendorPayoutMode"
+                  value={payoutMode}
+                  onChange={(e) => {
+                    const newMode = e.target.value as "express" | "platform_hold";
+                    setPayoutMode(newMode);
+                    payoutModeMutation.mutate(newMode);
+                  }}
+                  disabled={payoutModeMutation.isPending}
+                  options={[
+                    {
+                      value: "platform_hold",
+                      label: "Platform Hold — You collect and distribute manually",
+                    },
+                    {
+                      value: "express",
+                      label: "Express — Vendors have their own payout accounts",
+                    },
+                  ]}
+                />
+              </div>
+              <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start" }}>
+                <Icon
+                  name="bx-info-circle"
+                  style={{ color: "var(--text-muted)", flexShrink: 0, marginTop: "2px" }}
+                />
+                <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", margin: 0, lineHeight: 1.5 }}>
+                  {payoutMode === "express"
+                    ? "Vendors will be prompted to set up their own Stripe accounts during onboarding. Payments go directly to their accounts."
+                    : "All payments are collected into your account. You manage vendor payouts outside the platform."}
                 </p>
               </div>
             </div>

@@ -119,7 +119,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
 
             {history.hasMore && (
               <button
-                className="btn btn--outline payouts-tab__load-more"
+                className="btn btn-outline payouts-tab__load-more"
                 onClick={history.loadMore}
                 disabled={history.isLoading}
               >

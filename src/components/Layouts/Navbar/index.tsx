@@ -25,7 +25,7 @@ export const Navbar: React.FC = () => {
   const { isLoggedIn, user } = useAuth();
   const { logout } = useAuthActions();
   const publish = usePublish();
-  const { currentRole, getRoleTitle } = useUnifiedPermissions();
+  const { currentRole, getRoleTitle, isVendor, isTenant } = useUnifiedPermissions();
 
   // Map UserRole enum value → CSS modifier string
   const ROLE_CSS: Record<number, string> = {
@@ -286,7 +286,15 @@ export const Navbar: React.FC = () => {
                 </li>
               )}
               <li>
-                <Link href={`/profile/${user?.uid}`}>
+                <Link
+                  href={
+                    isVendor
+                      ? `/vendors/${user?.vendorInfo?.vuid ?? user?.uid}/profile`
+                      : isTenant
+                        ? `/tenants/${user?.uid}/profile`
+                        : `/profile/${user?.uid}`
+                  }
+                >
                   <i className="bx bx-user"></i>
                   Profile
                 </Link>

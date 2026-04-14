@@ -58,12 +58,6 @@ export const useMenuItems = () => {
           label: "Service Requests",
           visible: () => permissions.isTenant && !!uid,
         },
-        {
-          path: `/tenants/${uid}/profile`,
-          icon: "bx bx-user",
-          label: "My Profile",
-          visible: () => permissions.isTenant && !!uid,
-        },
       ],
     },
     // ── Vendor portal navigation ─────────────────────────────────────────────
@@ -95,15 +89,9 @@ export const useMenuItems = () => {
           visible: () => permissions.isVendor && !!vendorUid,
         },
         {
-          path: `/vendors/${vendorUid}/team-members`,
-          icon: "bx bx-group",
-          label: "My Team",
-          visible: () => permissions.isVendor && !!vendorUid,
-        },
-        {
-          path: `/vendors/${vendorUid}/profile`,
-          icon: "bx bx-user",
-          label: "My Profile",
+          path: `/vendors/${vendorUid}/account`,
+          icon: "bx bx-cog",
+          label: "My Account",
           visible: () => permissions.isVendor && !!vendorUid,
         },
       ],

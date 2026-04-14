@@ -10,6 +10,7 @@ import { applyBrandToCss, loadBrand } from "./brand";
 export const ThemeContext = createContext<ThemeContextType>({
   theme: "light",
   toggleTheme: () => {},
+  setTheme: () => {},
   brand: defaultBrand as BrandConfig,
   applyBrand: () => {},
 });
@@ -45,13 +46,19 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     applyTheme(newTheme);
   };
 
+  const applySelectedTheme = useCallback((selectedTheme: Theme) => {
+    setTheme(selectedTheme);
+    storage.set("theme", selectedTheme, "local");
+    applyTheme(selectedTheme);
+  }, []);
+
   const applyBrand = useCallback((config: BrandConfig) => {
     applyBrandToCss(config);
     setBrand(config);
   }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, brand, applyBrand }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme: applySelectedTheme, brand, applyBrand }}>
       {children}
     </ThemeContext.Provider>
   );

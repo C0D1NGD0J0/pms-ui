@@ -2,6 +2,7 @@
 import { Button } from "@components/FormElements";
 import DaySeparator from "@components/DaySeparator";
 import { useCurrentUser } from "@hooks/useCurrentUser";
+import { withClientAccess } from "@hooks/permissionHOCs";
 import { NotificationItem } from "@components/Notifications";
 import React, { useCallback, useState, useMemo } from "react";
 import { groupNotificationsByDate } from "@utils/notificationUtils";
@@ -175,4 +176,4 @@ const NotificationsPage = () => {
   );
 };
 
-export default NotificationsPage;
+export default withClientAccess(NotificationsPage);
