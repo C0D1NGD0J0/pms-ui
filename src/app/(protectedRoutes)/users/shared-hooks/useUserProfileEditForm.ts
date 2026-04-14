@@ -93,14 +93,6 @@ export function useUserProfileEditForm({
                 ?.dataProcessingConsent ?? false,
           },
         },
-        identification: {
-          idType: "passport",
-          issueDate: null,
-          expiryDate: null,
-          idNumber: "",
-          authority: "",
-          issuingState: "",
-        },
         documents: {
           items: [],
         },
@@ -188,7 +180,7 @@ export function useUserProfileEditForm({
 
     try {
       const changedData = extractChanges(originalValues, values, {
-        ignoreKeys: ["identification", "documents", "vendorInfo"], // Don't compare these complex objects
+        ignoreKeys: ["documents", "vendorInfo"], // Don't compare these complex objects
       });
 
       if (!changedData || Object.keys(changedData).length === 0) {

@@ -6,8 +6,10 @@ import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { invitationService } from "@services/invite";
 import { PageHeader } from "@components/PageElements";
+import { withClientAccess } from "@hooks/permissionHOCs";
 import { useNotification } from "@hooks/useNotification";
 import { UsageIndicator } from "@components/UsageIndicator";
+import { withPageAccess } from "@src/components/PageAccessHOC";
 import { useSSENotifications } from "@store/sseNotification.store";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -518,4 +520,8 @@ const InviteUsers: React.FC = () => {
   );
 };
 
-export default InviteUsers;
+export default withClientAccess(
+  withPageAccess(InviteUsers, {
+    requiredPermission: (p) => p.isStaffOrAbove,
+  })
+);

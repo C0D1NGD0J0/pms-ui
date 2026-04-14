@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Loading } from "@components/Loading";
 import { FormSection } from "@components/FormLayout";
 import { Button, Form } from "@components/FormElements";
@@ -8,14 +8,19 @@ import { PanelsWrapper, Panel } from "@components/Panel";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { useSearchParams, useRouter } from "next/navigation";
 import { PageHeader } from "@components/PageElements/Header";
-import { useGetVendor } from "@users/vendors/hooks/vendorHooks";
 import { useGetEmployeeInfo } from "@users/staff/hooks/employeeHooks";
-import { FormField, FormInput, FormLabel } from "@components/FormElements";
-import { useUserProfileEditForm } from "@app/(protectedRoutes)/users/shared-hooks";
 import {
-  VendorInvitationTab,
-  EmployeeDetailsTab,
-} from "@users/add-users/components/tabs";
+  FormField,
+  FormInput,
+  FormLabel,
+  FormRadio,
+  Checkbox,
+  Select,
+} from "@components/FormElements";
+import { useUserProfileEditForm } from "@app/(protectedRoutes)/users/shared-hooks";
+import { EmployeeDetailsTab } from "@users/add-users/components/tabs";
+import { AccordionContainer, AccordionItem } from "@components/Accordion";
+import { useVendorEditForm } from "./hooks/useVendorEditForm";
 
 interface UserEditPageProps {
   params: Promise<{
@@ -24,114 +29,70 @@ interface UserEditPageProps {
   }>;
 }
 
-function UserEditPage({ params }: UserEditPageProps) {
-  const { cuid, uid } = React.use(params);
+// ── Employee Edit (unchanged) ──────────────────────────────────────────────
+function EmployeeEditContent({
+  cuid,
+  uid,
+}: {
+  cuid: string;
+  uid: string;
+}) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const userType = searchParams.get("type") as "employee" | "vendor" | null;
-
   const [messageCount, setMessageCount] = useState(0);
 
   const {
     employee,
-    isLoading: isLoadingEmployee,
-    isError: isErrorEmployee,
-  } = useGetEmployeeInfo(cuid, uid, userType === "employee");
-
-  const {
-    vendor,
-    isLoading: isLoadingVendor,
-    isError: isErrorVendor,
-  } = useGetVendor(cuid, uid, false, userType === "vendor");
-
-  const userData = userType === "employee" ? employee : vendor;
+    isLoading,
+    isError,
+  } = useGetEmployeeInfo(cuid, uid, true);
 
   const { form, isSubmitting, handleSubmit } = useUserProfileEditForm({
     cuid,
     uid,
-    userType: userType || "employee",
-    userData,
+    userType: "employee",
+    userData: employee,
   });
 
-  const handleCancel = () => {
-    router.back();
-  };
-
-  const isLoading =
-    userType === "employee" ? isLoadingEmployee : isLoadingVendor;
-  const isError = userType === "employee" ? isErrorEmployee : isErrorVendor;
-
-  if (!userType) {
-    return (
-      <div className="page-container">
-        <div className="page">
-          <p>
-            Invalid user type. Please specify ?type=employee or ?type=vendor
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (isLoading) {
-    return <Loading description="Loading user data..." />;
-  }
+  if (isLoading) return <Loading description="Loading employee data..." />;
 
   if (isError) {
     return (
       <div className="page-container">
         <div className="page">
-          <p>Error loading user data. Please try again.</p>
-          <Button
-            label="Go Back"
-            onClick={handleCancel}
-            className="btn btn-outline"
-          />
+          <p>Error loading employee data. Please try again.</p>
+          <Button label="Go Back" onClick={() => router.back()} className="btn btn-outline" />
         </div>
       </div>
     );
   }
 
-  const pageTitle = userType === "employee" ? "Edit Employee" : "Edit Vendor";
-
-  const headerButtons = (
-    <div className="flex-row">
-      <Button
-        label="Back"
-        className="btn btn-outline"
-        onClick={handleCancel}
-        icon={<i className="bx bx-arrow-back"></i>}
-      />
-    </div>
-  );
-
   return (
     <div className="page-container">
       <div className="page">
-        <PageHeader title={pageTitle} headerBtn={headerButtons} />
+        <PageHeader
+          title="Edit Employee"
+          headerBtn={
+            <Button
+              label="Back"
+              className="btn btn-outline"
+              onClick={() => router.back()}
+              icon={<i className="bx bx-arrow-back"></i>}
+            />
+          }
+        />
 
         <Form onSubmit={handleSubmit} className="resource-form">
           <PanelsWrapper>
             <Panel variant="alt-2">
               <div className="panel-content">
                 <FormSection
-                  title={
-                    userType === "employee"
-                      ? "Personal Information"
-                      : "Primary Contact Information"
-                  }
-                  description={
-                    userType === "employee"
-                      ? "Edit basic personal details"
-                      : "Edit primary contact person details"
-                  }
+                  title="Personal Information"
+                  description="Edit basic personal details"
                 >
                   <div className="form-fields">
                     <FormField
                       error={{
-                        msg:
-                          (form.errors["personalInfo.firstName"] as string) ||
-                          "",
+                        msg: (form.errors["personalInfo.firstName"] as string) || "",
                         touched: form.isTouched("personalInfo.firstName"),
                       }}
                     >
@@ -143,10 +104,7 @@ function UserEditPage({ params }: UserEditPageProps) {
                         placeholder="Enter first name"
                         value={form.values.personalInfo.firstName}
                         onChange={(e) =>
-                          form.setFieldValue(
-                            "personalInfo.firstName",
-                            e.target.value
-                          )
+                          form.setFieldValue("personalInfo.firstName", e.target.value)
                         }
                         hasError={!!form.errors["personalInfo.firstName"]}
                         required
@@ -154,9 +112,7 @@ function UserEditPage({ params }: UserEditPageProps) {
                     </FormField>
                     <FormField
                       error={{
-                        msg:
-                          (form.errors["personalInfo.lastName"] as string) ||
-                          "",
+                        msg: (form.errors["personalInfo.lastName"] as string) || "",
                         touched: form.isTouched("personalInfo.lastName"),
                       }}
                     >
@@ -168,22 +124,17 @@ function UserEditPage({ params }: UserEditPageProps) {
                         placeholder="Enter last name"
                         value={form.values.personalInfo.lastName}
                         onChange={(e) =>
-                          form.setFieldValue(
-                            "personalInfo.lastName",
-                            e.target.value
-                          )
+                          form.setFieldValue("personalInfo.lastName", e.target.value)
                         }
                         hasError={!!form.errors["personalInfo.lastName"]}
                         required
                       />
                     </FormField>
                   </div>
-
                   <div className="form-fields">
                     <FormField
                       error={{
-                        msg:
-                          (form.errors["personalInfo.email"] as string) || "",
+                        msg: (form.errors["personalInfo.email"] as string) || "",
                         touched: form.isTouched("personalInfo.email"),
                       }}
                     >
@@ -195,10 +146,7 @@ function UserEditPage({ params }: UserEditPageProps) {
                         placeholder="Enter email address"
                         value={form.values.personalInfo.email}
                         onChange={(e) =>
-                          form.setFieldValue(
-                            "personalInfo.email",
-                            e.target.value
-                          )
+                          form.setFieldValue("personalInfo.email", e.target.value)
                         }
                         hasError={!!form.errors["personalInfo.email"]}
                         required
@@ -206,9 +154,7 @@ function UserEditPage({ params }: UserEditPageProps) {
                     </FormField>
                     <FormField
                       error={{
-                        msg:
-                          (form.errors["personalInfo.phoneNumber"] as string) ||
-                          "",
+                        msg: (form.errors["personalInfo.phoneNumber"] as string) || "",
                         touched: form.isTouched("personalInfo.phoneNumber"),
                       }}
                     >
@@ -220,10 +166,7 @@ function UserEditPage({ params }: UserEditPageProps) {
                         placeholder="Enter phone number"
                         value={form.values.personalInfo.phoneNumber || ""}
                         onChange={(e) =>
-                          form.setFieldValue(
-                            "personalInfo.phoneNumber",
-                            e.target.value
-                          )
+                          form.setFieldValue("personalInfo.phoneNumber", e.target.value)
                         }
                         hasError={!!form.errors["personalInfo.phoneNumber"]}
                       />
@@ -231,15 +174,7 @@ function UserEditPage({ params }: UserEditPageProps) {
                   </div>
                 </FormSection>
 
-                {userType === "employee" ? (
-                  <EmployeeDetailsTab form={form} collapsableSections={false} />
-                ) : (
-                  <VendorInvitationTab
-                    form={form}
-                    messageCount={messageCount}
-                    onMessageCountChange={setMessageCount}
-                  />
-                )}
+                <EmployeeDetailsTab form={form} collapsableSections={false} />
 
                 <div
                   className="form-actions"
@@ -255,7 +190,7 @@ function UserEditPage({ params }: UserEditPageProps) {
                   <Button
                     type="button"
                     className="btn btn-outline"
-                    onClick={handleCancel}
+                    onClick={() => router.back()}
                     disabled={isSubmitting}
                     label="Cancel"
                   />
@@ -274,6 +209,718 @@ function UserEditPage({ params }: UserEditPageProps) {
       </div>
     </div>
   );
+}
+
+// ── Vendor Edit (accordion layout) ─────────────────────────────────────────
+function VendorEditContent({
+  cuid,
+  uid,
+}: {
+  cuid: string;
+  uid: string;
+}) {
+  const router = useRouter();
+  const {
+    form,
+    isLoading,
+    isError,
+    isSubmitting,
+    handleSubmit,
+    hasFieldErrors,
+    SERVICE_OPTIONS,
+    BUSINESS_TYPE_OPTIONS,
+    MAX_DISTANCE_OPTIONS,
+  } = useVendorEditForm({ cuid, uid });
+
+  const accordionItems: AccordionItem[] = useMemo(() => [
+    // ── 1. Personal Info ──────────────────────────────────────
+    {
+      id: "personal",
+      label: "Personal Information",
+      subtitle: "Primary contact person details",
+      icon: <i className="bx bx-user"></i>,
+      hasError: hasFieldErrors([
+        "personalInfo.firstName",
+        "personalInfo.lastName",
+        "personalInfo.email",
+      ]),
+      isCompleted: !!(
+        form.values.personalInfo.firstName &&
+        form.values.personalInfo.lastName &&
+        form.values.personalInfo.email
+      ),
+      content: (
+        <FormSection title="Personal Information" description="Edit basic personal details">
+          <div className="form-fields">
+            <FormField
+              error={{
+                msg: (form.errors["personalInfo.firstName"] as string) || "",
+                touched: form.isTouched("personalInfo.firstName"),
+              }}
+            >
+              <FormLabel htmlFor="firstName" label="First Name *" />
+              <FormInput
+                id="firstName"
+                type="text"
+                name="firstName"
+                placeholder="Enter first name"
+                value={form.values.personalInfo.firstName}
+                onChange={(e) => form.setFieldValue("personalInfo.firstName", e.target.value)}
+                hasError={!!form.errors["personalInfo.firstName"]}
+                required
+              />
+            </FormField>
+            <FormField
+              error={{
+                msg: (form.errors["personalInfo.lastName"] as string) || "",
+                touched: form.isTouched("personalInfo.lastName"),
+              }}
+            >
+              <FormLabel htmlFor="lastName" label="Last Name *" />
+              <FormInput
+                id="lastName"
+                type="text"
+                name="lastName"
+                placeholder="Enter last name"
+                value={form.values.personalInfo.lastName}
+                onChange={(e) => form.setFieldValue("personalInfo.lastName", e.target.value)}
+                hasError={!!form.errors["personalInfo.lastName"]}
+                required
+              />
+            </FormField>
+          </div>
+          <div className="form-fields">
+            <FormField
+              error={{
+                msg: (form.errors["personalInfo.email"] as string) || "",
+                touched: form.isTouched("personalInfo.email"),
+              }}
+            >
+              <FormLabel htmlFor="email" label="Email Address *" />
+              <FormInput
+                id="email"
+                type="email"
+                name="email"
+                placeholder="Enter email address"
+                value={form.values.personalInfo.email}
+                onChange={(e) => form.setFieldValue("personalInfo.email", e.target.value)}
+                hasError={!!form.errors["personalInfo.email"]}
+                required
+              />
+            </FormField>
+            <FormField
+              error={{
+                msg: (form.errors["personalInfo.phoneNumber"] as string) || "",
+                touched: form.isTouched("personalInfo.phoneNumber"),
+              }}
+            >
+              <FormLabel htmlFor="phoneNumber" label="Phone Number" />
+              <FormInput
+                id="phoneNumber"
+                type="tel"
+                name="phoneNumber"
+                placeholder="Enter phone number"
+                value={form.values.personalInfo.phoneNumber || ""}
+                onChange={(e) => form.setFieldValue("personalInfo.phoneNumber", e.target.value)}
+                hasError={!!form.errors["personalInfo.phoneNumber"]}
+              />
+            </FormField>
+          </div>
+        </FormSection>
+      ),
+    },
+
+    // ── 2. Company Information ─────────────────────────────────
+    {
+      id: "company",
+      label: "Company Information",
+      subtitle: "Business details and registration",
+      icon: <i className="bx bx-buildings"></i>,
+      hasError: hasFieldErrors(["companyName"]),
+      isCompleted: !!form.values.companyName,
+      content: (
+        <FormSection title="Company Information" description="Enter vendor company details">
+          <div className="form-fields">
+            <FormField
+              error={{
+                msg: (form.errors.companyName as string) || "",
+                touched: form.isTouched("companyName"),
+              }}
+            >
+              <FormLabel htmlFor="companyName" label="Company Name *" />
+              <FormInput
+                id="companyName"
+                type="text"
+                name="companyName"
+                placeholder="Enter company name"
+                value={form.values.companyName}
+                onChange={(e) => form.setFieldValue("companyName", e.target.value)}
+                hasError={!!form.errors.companyName}
+                required
+              />
+            </FormField>
+            <FormField>
+              <FormLabel htmlFor="businessType" label="Business Type" />
+              <Select
+                id="businessType"
+                name="businessType"
+                value={form.values.businessType || ""}
+                onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
+                  form.setFieldValue(
+                    "businessType",
+                    typeof value === "string" ? value : value.target.value
+                  )
+                }
+                options={BUSINESS_TYPE_OPTIONS.map((o) => ({
+                  value: o.value,
+                  label: o.label,
+                }))}
+              />
+            </FormField>
+          </div>
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="taxId" label="Tax ID" />
+              <FormInput
+                id="taxId"
+                type="text"
+                name="taxId"
+                placeholder="Enter tax ID"
+                value={form.values.taxId || ""}
+                onChange={(e) => form.setFieldValue("taxId", e.target.value)}
+              />
+            </FormField>
+            <FormField>
+              <FormLabel htmlFor="registrationNumber" label="Registration Number" />
+              <FormInput
+                id="registrationNumber"
+                type="text"
+                name="registrationNumber"
+                placeholder="Enter registration number"
+                value={form.values.registrationNumber || ""}
+                onChange={(e) => form.setFieldValue("registrationNumber", e.target.value)}
+              />
+            </FormField>
+          </div>
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="yearsInBusiness" label="Years in Business" />
+              <FormInput
+                id="yearsInBusiness"
+                type="number"
+                name="yearsInBusiness"
+                placeholder="Enter years in business"
+                value={form.values.yearsInBusiness?.toString() || "0"}
+                onChange={(e) =>
+                  form.setFieldValue("yearsInBusiness", parseInt(e.target.value) || 0)
+                }
+                min="0"
+                max="100"
+              />
+            </FormField>
+          </div>
+        </FormSection>
+      ),
+    },
+
+    // ── 3. Services Offered ────────────────────────────────────
+    {
+      id: "services",
+      label: "Services Offered",
+      subtitle: "Select all services this vendor provides",
+      icon: <i className="bx bx-wrench"></i>,
+      hasError: false,
+      isCompleted: Object.values(form.values.servicesOffered || {}).some(Boolean),
+      content: (
+        <FormSection
+          title="Services Offered"
+          description="Select all services this vendor can provide"
+        >
+          <div className="form-fields">
+            <FormField>
+              <div className="services-grid">
+                {SERVICE_OPTIONS.map((service) => (
+                  <div key={service.id} className="service-item">
+                    <Checkbox
+                      id={`service-${service.id}`}
+                      name={`servicesOffered.${service.id}`}
+                      checked={
+                        form.values.servicesOffered?.[
+                          service.id as keyof typeof form.values.servicesOffered
+                        ] || false
+                      }
+                      onChange={(e) =>
+                        form.setFieldValue(
+                          `servicesOffered.${service.id}`,
+                          e.target.checked
+                        )
+                      }
+                      label={service.label}
+                    />
+                  </div>
+                ))}
+              </div>
+            </FormField>
+          </div>
+        </FormSection>
+      ),
+    },
+
+    // ── 4. Contact Person ──────────────────────────────────────
+    {
+      id: "contact",
+      label: "Contact Person",
+      subtitle: "Primary contact for this vendor",
+      icon: <i className="bx bx-id-card"></i>,
+      hasError: hasFieldErrors([
+        "contactPerson.name",
+        "contactPerson.email",
+      ]),
+      isCompleted: !!form.values.contactPerson?.name,
+      content: (
+        <FormSection
+          title="Contact Person"
+          description="Primary contact person for this vendor"
+        >
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="contactName" label="Contact Name" />
+              <FormInput
+                id="contactName"
+                type="text"
+                name="contactName"
+                placeholder="Enter contact person name"
+                value={form.values.contactPerson?.name || ""}
+                onChange={(e) =>
+                  form.setFieldValue("contactPerson.name", e.target.value)
+                }
+              />
+            </FormField>
+            <FormField>
+              <FormLabel htmlFor="contactJobTitle" label="Job Title" />
+              <FormInput
+                id="contactJobTitle"
+                type="text"
+                name="contactJobTitle"
+                placeholder="Enter job title"
+                value={form.values.contactPerson?.jobTitle || ""}
+                onChange={(e) =>
+                  form.setFieldValue("contactPerson.jobTitle", e.target.value)
+                }
+              />
+            </FormField>
+          </div>
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="contactEmail" label="Contact Email" />
+              <FormInput
+                id="contactEmail"
+                type="email"
+                name="contactEmail"
+                placeholder="Enter contact email"
+                value={form.values.contactPerson?.email || ""}
+                onChange={(e) =>
+                  form.setFieldValue("contactPerson.email", e.target.value)
+                }
+              />
+            </FormField>
+            <FormField>
+              <FormLabel htmlFor="contactPhone" label="Contact Phone" />
+              <FormInput
+                id="contactPhone"
+                type="tel"
+                name="contactPhone"
+                placeholder="Enter contact phone"
+                value={form.values.contactPerson?.phone || ""}
+                onChange={(e) =>
+                  form.setFieldValue("contactPerson.phone", e.target.value)
+                }
+              />
+            </FormField>
+          </div>
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="contactDepartment" label="Department" />
+              <FormInput
+                id="contactDepartment"
+                type="text"
+                name="contactDepartment"
+                placeholder="Enter department"
+                value={form.values.contactPerson?.department || ""}
+                onChange={(e) =>
+                  form.setFieldValue("contactPerson.department", e.target.value)
+                }
+              />
+            </FormField>
+          </div>
+        </FormSection>
+      ),
+    },
+
+    // ── 5. Address ─────────────────────────────────────────────
+    {
+      id: "address",
+      label: "Business Address",
+      subtitle: "Vendor business location",
+      icon: <i className="bx bx-map"></i>,
+      hasError: false,
+      isCompleted: !!form.values.address?.fullAddress,
+      content: (
+        <FormSection
+          title="Business Address"
+          description="Vendor business location details"
+        >
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="fullAddress" label="Full Address" />
+              <FormInput
+                id="fullAddress"
+                type="text"
+                name="fullAddress"
+                placeholder="Enter full address"
+                value={form.values.address?.fullAddress || ""}
+                onChange={(e) =>
+                  form.setFieldValue("address.fullAddress", e.target.value)
+                }
+              />
+            </FormField>
+          </div>
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="streetNumber" label="Street Number" />
+              <FormInput
+                id="streetNumber"
+                type="text"
+                name="streetNumber"
+                placeholder="Street number"
+                value={form.values.address?.streetNumber || ""}
+                onChange={(e) =>
+                  form.setFieldValue("address.streetNumber", e.target.value)
+                }
+              />
+            </FormField>
+            <FormField>
+              <FormLabel htmlFor="street" label="Street" />
+              <FormInput
+                id="street"
+                type="text"
+                name="street"
+                placeholder="Enter street"
+                value={form.values.address?.street || ""}
+                onChange={(e) =>
+                  form.setFieldValue("address.street", e.target.value)
+                }
+              />
+            </FormField>
+          </div>
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="unitNumber" label="Unit Number" />
+              <FormInput
+                id="unitNumber"
+                type="text"
+                name="unitNumber"
+                placeholder="Unit/Suite number"
+                value={form.values.address?.unitNumber || ""}
+                onChange={(e) =>
+                  form.setFieldValue("address.unitNumber", e.target.value)
+                }
+              />
+            </FormField>
+            <FormField>
+              <FormLabel htmlFor="city" label="City" />
+              <FormInput
+                id="city"
+                type="text"
+                name="city"
+                placeholder="Enter city"
+                value={form.values.address?.city || ""}
+                onChange={(e) =>
+                  form.setFieldValue("address.city", e.target.value)
+                }
+              />
+            </FormField>
+          </div>
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="state" label="State/Province" />
+              <FormInput
+                id="state"
+                type="text"
+                name="state"
+                placeholder="Enter state/province"
+                value={form.values.address?.state || ""}
+                onChange={(e) =>
+                  form.setFieldValue("address.state", e.target.value)
+                }
+              />
+            </FormField>
+            <FormField>
+              <FormLabel htmlFor="postCode" label="Postal Code" />
+              <FormInput
+                id="postCode"
+                type="text"
+                name="postCode"
+                placeholder="Enter postal code"
+                value={form.values.address?.postCode || ""}
+                onChange={(e) =>
+                  form.setFieldValue("address.postCode", e.target.value)
+                }
+              />
+            </FormField>
+          </div>
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="country" label="Country" />
+              <FormInput
+                id="country"
+                type="text"
+                name="country"
+                placeholder="Enter country"
+                value={form.values.address?.country || ""}
+                onChange={(e) =>
+                  form.setFieldValue("address.country", e.target.value)
+                }
+              />
+            </FormField>
+          </div>
+        </FormSection>
+      ),
+    },
+
+    // ── 6. Service Areas ───────────────────────────────────────
+    {
+      id: "serviceAreas",
+      label: "Service Areas",
+      subtitle: "Coverage area and travel distance",
+      icon: <i className="bx bx-target-lock"></i>,
+      hasError: false,
+      isCompleted: !!(form.values.serviceAreas?.maxDistance),
+      content: (
+        <FormSection
+          title="Service Areas"
+          description="Define the vendor's service coverage"
+        >
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="baseLocation" label="Base Location" />
+              <FormInput
+                id="baseLocation"
+                type="text"
+                name="baseLocation"
+                placeholder="Enter base location address"
+                value={form.values.serviceAreas?.baseLocation || ""}
+                onChange={(e) =>
+                  form.setFieldValue("serviceAreas.baseLocation", e.target.value)
+                }
+              />
+            </FormField>
+          </div>
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="maxDistance" label="Maximum Service Distance" />
+              <div className="radio-group">
+                {MAX_DISTANCE_OPTIONS.map((option) => (
+                  <FormRadio
+                    key={option.value}
+                    id={`distance-${option.value}`}
+                    name="maxDistance"
+                    value={option.value.toString()}
+                    checked={form.values.serviceAreas?.maxDistance === option.value}
+                    onChange={() =>
+                      form.setFieldValue("serviceAreas.maxDistance", option.value)
+                    }
+                    label={option.label}
+                  />
+                ))}
+              </div>
+            </FormField>
+          </div>
+        </FormSection>
+      ),
+    },
+
+    // ── 7. Insurance ───────────────────────────────────────────
+    {
+      id: "insurance",
+      label: "Insurance Information",
+      subtitle: "Insurance coverage details",
+      icon: <i className="bx bx-shield-quarter"></i>,
+      hasError: false,
+      isCompleted: !!form.values.insuranceInfo?.provider,
+      content: (
+        <FormSection
+          title="Insurance Information"
+          description="Vendor insurance coverage details"
+        >
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="insuranceProvider" label="Insurance Provider" />
+              <FormInput
+                id="insuranceProvider"
+                type="text"
+                name="insuranceProvider"
+                placeholder="Enter insurance provider name"
+                value={form.values.insuranceInfo?.provider || ""}
+                onChange={(e) =>
+                  form.setFieldValue("insuranceInfo.provider", e.target.value)
+                }
+              />
+            </FormField>
+            <FormField>
+              <FormLabel htmlFor="policyNumber" label="Policy Number" />
+              <FormInput
+                id="policyNumber"
+                type="text"
+                name="policyNumber"
+                placeholder="Enter policy number"
+                value={form.values.insuranceInfo?.policyNumber || ""}
+                onChange={(e) =>
+                  form.setFieldValue("insuranceInfo.policyNumber", e.target.value)
+                }
+              />
+            </FormField>
+          </div>
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="coverageAmount" label="Coverage Amount" />
+              <FormInput
+                id="coverageAmount"
+                type="number"
+                name="coverageAmount"
+                placeholder="Enter coverage amount"
+                value={form.values.insuranceInfo?.coverageAmount?.toString() || "0"}
+                onChange={(e) =>
+                  form.setFieldValue(
+                    "insuranceInfo.coverageAmount",
+                    parseFloat(e.target.value) || 0
+                  )
+                }
+                min="0"
+              />
+            </FormField>
+            <FormField>
+              <FormLabel htmlFor="expirationDate" label="Expiration Date" />
+              <FormInput
+                id="expirationDate"
+                type="date"
+                name="expirationDate"
+                value={
+                  form.values.insuranceInfo?.expirationDate
+                    ? new Date(form.values.insuranceInfo.expirationDate)
+                        .toISOString()
+                        .split("T")[0]
+                    : ""
+                }
+                onChange={(e) =>
+                  form.setFieldValue(
+                    "insuranceInfo.expirationDate",
+                    e.target.value ? new Date(e.target.value).toISOString() : null
+                  )
+                }
+              />
+            </FormField>
+          </div>
+        </FormSection>
+      ),
+    },
+  ], [form.values, form.errors, hasFieldErrors, SERVICE_OPTIONS, BUSINESS_TYPE_OPTIONS, MAX_DISTANCE_OPTIONS]);
+
+  if (isLoading) return <Loading description="Loading vendor data..." />;
+
+  if (isError) {
+    return (
+      <div className="page-container">
+        <div className="page">
+          <p>Error loading vendor data. Please try again.</p>
+          <Button label="Go Back" onClick={() => router.back()} className="btn btn-outline" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page-container">
+      <div className="page edit-property">
+        <PageHeader
+          title="Edit Vendor"
+          headerBtn={
+            <div className="flex-row">
+              <Button
+                className="btn btn-outline mr-2"
+                label="Back"
+                onClick={() => router.back()}
+                icon={<i className="bx bx-arrow-back"></i>}
+              />
+              <Button
+                label="Save Changes"
+                onClick={handleSubmit}
+                className="btn-primary"
+                icon={<i className="bx bx-save"></i>}
+                disabled={isSubmitting}
+              />
+            </div>
+          }
+        />
+
+        <div className="resource-form">
+          <AccordionContainer
+            items={accordionItems}
+            showSidebar={true}
+            defaultActiveId="personal"
+            ariaLabel="Edit vendor form sections"
+            onChange={() => {}}
+            showPreviewDrawer={false}
+          />
+
+          <div className="form-actions">
+            <Button
+              className="btn btn-outline"
+              label="Cancel"
+              icon={<i className="bx bx-x"></i>}
+              onClick={() => router.back()}
+            />
+            <Button
+              label={isSubmitting ? "Updating..." : "Update Vendor"}
+              icon={
+                <i
+                  className={
+                    isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-check"
+                  }
+                ></i>
+              }
+              className="btn btn-primary"
+              onClick={handleSubmit}
+              disabled={isSubmitting}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Router ─────────────────────────────────────────────────────────────────
+function UserEditPage({ params }: UserEditPageProps) {
+  const { cuid, uid } = React.use(params);
+  const searchParams = useSearchParams();
+  const userType = searchParams.get("type") as "employee" | "vendor" | null;
+
+  if (!userType) {
+    return (
+      <div className="page-container">
+        <div className="page">
+          <p>Invalid user type. Please specify ?type=employee or ?type=vendor</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (userType === "vendor") {
+    return <VendorEditContent cuid={cuid} uid={uid} />;
+  }
+
+  return <EmployeeEditContent cuid={cuid} uid={uid} />;
 }
 
 export default withClientAccess(UserEditPage);
