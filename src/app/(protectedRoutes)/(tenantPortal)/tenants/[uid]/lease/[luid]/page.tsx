@@ -9,12 +9,11 @@ import { StatusBadge } from "@components/Badge";
 import { useQuery } from "@tanstack/react-query";
 import { formatDate } from "@utils/dateFormatter";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
+import { formatCurrency } from "@utils/currencyMapper";
 import { PageHeader } from "@components/PageElements/Header";
 import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
 import {
-  LeaseFinancialSummary,
   LeasePropertyDetail,
-  LeaseTenantDetail,
   LeaseUnitDetails,
   LeaseStatusEnum,
   LeaseDetailData,
@@ -56,11 +55,6 @@ const STATUS_BADGE_MAP: Record<
   [LeaseStatusEnum.TERMINATED]: { status: "error", label: "Terminated" },
   [LeaseStatusEnum.CANCELLED]: { status: "error", label: "Cancelled" },
 };
-
-const formatCurrency = (cents: number, currency = "USD") =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency }).format(
-    (cents || 0) / 100
-  );
 
 const formatLeaseType = (type: LeaseTypeEnum) =>
   type === LeaseTypeEnum.MONTH_TO_MONTH ? "Month-to-Month" : "Fixed Term";
@@ -128,12 +122,10 @@ export default function TenantLeaseDetailPage({
     );
   }
 
-  const { lease, property, unit, tenant, financialSummary } = data.data as {
+  const { lease, property, unit } = data.data as {
     lease: LeaseDetailData;
     property: LeasePropertyDetail;
     unit?: LeaseUnitDetails;
-    tenant: LeaseTenantDetail;
-    financialSummary: LeaseFinancialSummary;
   };
 
   const badge = STATUS_BADGE_MAP[lease.status] ?? {

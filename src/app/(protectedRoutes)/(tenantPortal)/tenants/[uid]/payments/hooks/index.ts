@@ -1,0 +1,1 @@
+export { useTenantPayments } from "./useTenantPayments";

@@ -10,6 +10,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import React, { useState, useMemo, use } from "react";
+import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
@@ -63,11 +64,6 @@ const STATUS_BADGE_MAP: Record<
   [LeaseStatusEnum.TERMINATED]: { status: "error", label: "Terminated" },
   [LeaseStatusEnum.CANCELLED]: { status: "error", label: "Cancelled" },
 };
-
-const formatCurrency = (cents: number, currency = "USD") =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency }).format(
-    (cents || 0) / 100
-  );
 
 const formatLeaseType = (type: LeaseTypeEnum) =>
   type === LeaseTypeEnum.MONTH_TO_MONTH ? "Month-to-Month" : "Fixed Term";
