@@ -205,7 +205,7 @@
     padding: $space-xl;
     background: themeColor('off-white', 0.5);
     @include border-radius($border-radius-xl);
-    border: 1px solid themeColor('alice-blue');
+    border: 1px solid themeColor('grey', 0.2);
     margin-bottom: 3rem;
 
     @include breakpoint($bp-sm, max) {
@@ -265,7 +265,7 @@
     padding: $base-font-size;
     @include border-radius($border-radius-xl);
     background: themeColor('off-white', 0.5);
-    border: 1px solid themeColor('alice-blue');
+    border: 1px solid themeColor('grey', 0.2);
 
     @include breakpoint($bp-sm, max) {
       @include flex(column, flex-start, stretch, $space-sm);
@@ -321,7 +321,7 @@
     padding: $base-font-size;
     @include border-radius($border-radius-xl);
     background: themeColor('off-white', 0.5);
-    border: 1px solid themeColor('alice-blue');
+    border: 1px solid themeColor('grey', 0.2);
     @include transition();
 
     &:hover {
@@ -370,8 +370,8 @@
     height: 3.2rem;
     @include border-radius(0.6rem);
     @include flex-center;
-    border: 1px solid themeColor('alice-blue');
-    background: themeColor('white');
+    border: 1px solid themeColor('grey', 0.3);
+    background: themeColor('off-white');
     color: themeColor('primary');
     cursor: pointer;
     @include transition();
@@ -435,7 +435,7 @@
     max-height: 45rem;
     overflow-y: auto;
     @include border-radius(1.6rem);
-    background: themeColor('white');
+    background: themeColor('card-bg');
     @include box-shadow(0 4px 16px themeColor('black', 0.06));
 
     &__header {
@@ -463,8 +463,8 @@
     font-weight: $fw-normal;
     cursor: pointer;
     @include transition();
-    border: 2px solid themeColor('alice-blue');
-    background: themeColor('white');
+    border: 2px solid themeColor('grey', 0.3);
+    background: themeColor('off-white');
     color: themeColor('primary');
 
     &:hover {

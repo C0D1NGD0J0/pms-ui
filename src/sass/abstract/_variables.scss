@@ -1,6 +1,15 @@
 // COLOR PALETTE
 $dark-grey-color: 0, 0%, 20%; // #333333
 $light-grey-color: 0, 0%, 80%; // #cccccc
+
+// Dark theme navy palette — hue follows the brand's blue-ink direction
+$dk-base:    215, 28%, 14%; // #172230 — page background
+$dk-surface: 215, 26%, 18%; // #1f2d3d — cards, panels, inputs
+$dk-raised:  215, 26%, 22%; // #273749 — elevated surfaces (modals, dropdowns)
+$dk-chrome:  215, 32%, 10%; // #0f1a27 — navbar, sidebar, footer
+$dk-border:  215, 20%, 28%; // #374b61 — borders, dividers
+$dk-text:    210, 20%, 90%; // #dde5ef — primary text
+$dk-muted:   210, 14%, 58%; // #7e93aa — secondary/muted text
 $light-gold-color: 48, 100%, 96%; // #fffbea
 $label-color: 0, 61%, 16%; // #421010
 
@@ -69,9 +78,6 @@ $motion: (
 $transition: all 0.5s ease-in-out;
 $box-shadow-alt: 0px 5px 4px -5px hslaGen($black-color, 0.3);
 $box-shadow: 0 0.2rem 0.3rem hslaGen($base-border-color, 1);
-$box-shadow-alt-2: 0 0.2rem 0.3rem hslaGen($off-white-color, 0.2);
-
-$box-shadow-reverse: 0 -0.2rem 0.3rem hslaGen($base-border-color, 0.3); // Bottom-to-top
 $box-shadow-alt-reverse: 0px -5px 4px -5px hslaGen($black-color, 0.3); // Bottom-to-top
 
 $colors: (
@@ -121,14 +127,6 @@ $breakpoints: (
   "xl": $bp-xl,
 );
 
-$raw_breakpoints: (
-  "xs": 480,
-  "sm": 768,
-  "md": 1024,
-  "lg": 1200,
-  "xl": 1440,
-);
-
 // Gap utilities
 $grid-gaps: (
   "0": 0,
@@ -174,7 +172,6 @@ $grid-gaps: (
 /*=============
 GRID VARIABLES
 =============*/
-$max-grid-cols: 12;
 $base-grid-width: 144rem; // 1440px
 $base-grid-v-gutter: 0.8rem;
 $base-grid-h-gutter: 0.8rem;
@@ -209,11 +206,11 @@ $fs-lg:  var(--fs-lg);
 $fs-xlg: var(--fs-xlg);
 $fs-base: var(--fs-base);
 
-$fw-thin:       100; // unused in codebase — raw value retained
+$fw-thin:       100;
 $fw-light:      var(--fw-light);
 $fw-normal:     var(--fw-normal);
 $fw-bold:       var(--fw-bold);
-$fw-extra-bold: 800; // unused in codebase — raw value retained
+$fw-extra-bold: 800;
 
 $base-font-weight:    var(--fw-normal) !default;
 $base-line-height:    var(--line-height) !default;
@@ -288,53 +285,53 @@ $theme-colors-light: (
 
 $theme-colors-dark: (
   // Base colors
-  "background": $dark-grey-color,
-  "primary-text": $white-color,
-  "secondary-text": $light-grey-color,
-  "muted": $light-grey-color,
+  "background": $dk-base,
+  "primary-text": $dk-text,
+  "secondary-text": $dk-muted,
+  "muted": $dk-muted,
   "link-text": $white-color,
 
   // Layout components
-  "navbar-bg": $black-color,
-  "sidebar-bg": $black-color,
-  "footer-bg": $black-color,
+  "navbar-bg": $dk-chrome,
+  "sidebar-bg": $dk-chrome,
+  "footer-bg": $dk-chrome,
 
   // Cards and panels
-  "card-bg": $dark-grey-color,
-  "card-border": $grey-color,
-  "panel-bg": $dark-grey-color,
-  "panel-border": $grey-color,
+  "card-bg": $dk-surface,
+  "card-border": $dk-border,
+  "panel-bg": $dk-surface,
+  "panel-border": $dk-border,
 
   // Form elements
-  "input-bg": $dark-grey-color,
-  "input-border": $grey-color,
-  "input-text": $white-color,
-  "input-placeholder": $light-grey-color,
+  "input-bg": $dk-surface,
+  "input-border": $dk-border,
+  "input-text": $dk-text,
+  "input-placeholder": $dk-muted,
   "input-focus-border": $secondary-color,
 
   // Buttons
   "button-primary-bg": $primary-color,
   "button-primary-text": $white-color,
-  "button-secondary-bg": $dark-grey-color,
-  "button-secondary-text": $white-color,
-  "button-secondary-border": $light-grey-color,
+  "button-secondary-bg": $dk-raised,
+  "button-secondary-text": $dk-text,
+  "button-secondary-border": $dk-border,
 
   // Tables
-  "table-header-bg": $black-color,
-  "table-header-text": $white-color,
-  "table-row-bg": $dark-grey-color,
-  "table-row-alt-bg": $black-color,
-  "table-border": $grey-color,
+  "table-header-bg": $dk-chrome,
+  "table-header-text": $dk-text,
+  "table-row-bg": $dk-surface,
+  "table-row-alt-bg": $dk-base,
+  "table-border": $dk-border,
 
   // Interactive states
-  "hover-bg": $black-color,
-  "active-bg": $grey-color,
+  "hover-bg": $dk-raised,
+  "active-bg": $dk-border,
   "focus-outline": $secondary-color,
 
   // Utilities
-  "border-color": $grey-color,
-  "shadow-color": $black-color,
-  "divider-color": $grey-color,
+  "border-color": $dk-border,
+  "shadow-color": $dk-chrome,
+  "divider-color": $dk-border,
 
   // Status colors
   "success": $success-color,
@@ -343,14 +340,6 @@ $theme-colors-dark: (
 
   // Animation
   "transition": 0.3s ease,
-
-  // Typography
-  // "p": $primary-color,
-  // "h1": $primary-color,
-  // "h2": $primary-color,
-  // "h3": $primary-color,
-  // "h4": $primary-color,
-   // "h5": $primary-color
 );
 
 $theme-transition-duration: 0.3s;
