@@ -40,7 +40,7 @@ export const useGetVendor = (
       } else {
         response = await vendorService.getVendorDetails(cuid, vuid);
       }
-      return response;
+      return (response?.data ?? response) as VendorDetailResponse;
     },
   });
 

@@ -1,18 +1,19 @@
 "use client";
 
-import { Select } from "antd";
 import React, { use } from "react";
+import { Tooltip, Select } from "antd";
 import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
+import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
+import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { useCurrentUser } from "@hooks/useCurrentUser";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
 import { PanelsWrapper, Panel } from "@components/Panel";
-import { StatusBadge } from "@components/Badge";
-import { Button } from "@components/FormElements";
-import { PageHeader } from "@components/PageElements/Header";
 import { useNotification } from "@hooks/useNotification";
+import { PageHeader } from "@components/PageElements/Header";
 import type { PaymentListItem } from "@interfaces/payment.interface";
 import {
   PaymentRecordStatus,
@@ -52,10 +53,12 @@ const formatType = (type: string) =>
 export default function TenantPaymentsPage({
   params,
 }: TenantPaymentsPageProps) {
-  const { uid } = use(params);
+  use(params);
   const { client } = useAuth();
   const cuid = client?.cuid ?? "";
-  const { notify } = useNotification();
+  const { user } = useCurrentUser();
+  const onlinePaymentsEnabled = user?.client?.tenantFeatures?.onlinePayments ?? true;
+  const { openNotification } = useNotification();
 
   const {
     payments,
@@ -74,9 +77,15 @@ export default function TenantPaymentsPage({
   const handlePay = async (pytuid: string) => {
     const result = await payCharge(pytuid);
     if (result.success) {
-      notify("success", "Payment submitted for processing.");
+      openNotification("success", "Payment submitted", "Payment submitted for processing.");
+    } else if (result.disabled) {
+      openNotification(
+        "error",
+        "Payments disabled",
+        "Online payments have been disabled by your property manager. Please contact them to arrange payment."
+      );
     } else {
-      notify("error", "Failed to process payment. Please try again.");
+      openNotification("error", "Payment failed", "Failed to process payment. Please try again.");
     }
   };
 
@@ -132,14 +141,24 @@ export default function TenantPaymentsPage({
         if (!canPay) return null;
 
         return (
-          <Button
-            label={payingPytuid === record.pytuid ? "Processing..." : "Pay"}
-            className="btn btn-primary btn-sm"
-            type="button"
-            onClick={() => handlePay(record.pytuid)}
-            disabled={payingPytuid === record.pytuid}
-            loading={payingPytuid === record.pytuid}
-          />
+          <Tooltip
+            title={
+              !onlinePaymentsEnabled
+                ? "Online payments have been disabled by your property manager"
+                : ""
+            }
+          >
+            <span>
+              <Button
+                label={payingPytuid === record.pytuid ? "Processing..." : "Pay"}
+                className="btn btn-primary btn-sm"
+                type="button"
+                onClick={() => handlePay(record.pytuid)}
+                disabled={!onlinePaymentsEnabled || payingPytuid === record.pytuid}
+                loading={payingPytuid === record.pytuid}
+              />
+            </span>
+          </Tooltip>
         );
       },
     },

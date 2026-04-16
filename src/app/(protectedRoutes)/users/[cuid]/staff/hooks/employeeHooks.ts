@@ -1,7 +1,7 @@
 import { userService } from "@services/users";
 import { propertyService } from "@services/property";
-import { maintenanceService } from "@services/maintenance";
 import { useNotification } from "@hooks/useNotification";
+import { maintenanceService } from "@services/maintenance";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
   FilteredUsersQueryParams,
@@ -30,7 +30,7 @@ export const useGetEmployeeInfo = (
     queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
     queryFn: async () => {
       const response = await userService.getUserEmployeeDetails(cuid, uid);
-      return response;
+      return (response?.data ?? response) as EmployeeDetailResponse;
     },
   });
 
@@ -248,7 +248,7 @@ export const useGetManagedProperties = (cuid: string, uid: string) => {
     enabled: !!cuid && !!uid,
   });
 
-  const raw: any[] = data?.data?.items ?? [];
+  const raw: any[] = data?.items ?? [];
 
   const properties = raw.map((p: any) => ({
     id: p._id ?? p.pid ?? "",
@@ -267,7 +267,7 @@ export const useGetManagedProperties = (cuid: string, uid: string) => {
 
   return {
     properties,
-    totalCount: data?.data?.pagination?.total ?? 0,
+    totalCount: data?.pagination?.total ?? 0,
     isLoading,
     isError,
   };

@@ -19,6 +19,7 @@ import { PaymentTab } from "./tabs/PaymentTab";
 import { AdminUsersTab } from "./tabs/AdminUsersTab";
 import { PreferencesTab } from "./tabs/PreferencesTab";
 import { SubscriptionTab } from "./tabs/SubscriptionTab";
+import { TenantFeaturesTab } from "./tabs/TenantFeaturesTab";
 
 interface AccountTabsProps {
   inEditMode: boolean;
@@ -68,6 +69,11 @@ export function AccountTabs({
         isVisible: isSuperAdmin,
       },
       {
+        key: "tenant-features",
+        tabLabel: "Tenant Features",
+        isVisible: isAdmin,
+      },
+      {
         key: "admin-users",
         tabLabel: "Admin Users",
         isVisible: isAdmin,
@@ -105,6 +111,8 @@ export function AccountTabs({
       case "payment":
         return <PaymentTab cuid={clientInfo.cuid} />;
 
+      case "tenant-features":
+        return <TenantFeaturesTab clientInfo={clientInfo} />;
       case "admin-users":
         return <AdminUsersTab cuid={clientInfo.cuid} />;
       default:

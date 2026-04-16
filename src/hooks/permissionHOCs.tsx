@@ -354,7 +354,23 @@ export function TenantPortalGuard({
     redirect("/not-found");
   }
 
-  return <>{children}</>;
+  const portalActive = user?.client?.tenantFeatures?.tenantPortalActive ?? true;
+
+  return (
+    <>
+      {!portalActive && (
+        <div className="banner banner--warning">
+          <i className="bx bx-lock" />
+          <span>
+            Your tenant portal has been temporarily suspended by your property
+            manager. You have read-only access to your history. Please contact
+            your property manager for assistance.
+          </span>
+        </div>
+      )}
+      {children}
+    </>
+  );
 }
 
 // ============================================================================

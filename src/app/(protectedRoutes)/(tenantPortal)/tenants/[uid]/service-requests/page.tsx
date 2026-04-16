@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Select, Input, Tooltip } from "antd";
+import React, { use } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
+import { Tooltip, Select, Input } from "antd";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
-import React, { use } from "react";
+import { useCurrentUser } from "@hooks/useCurrentUser";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
@@ -70,6 +71,8 @@ export default function TenantServiceRequestsPage({
   const router = useRouter();
   const { client } = useAuth();
   const cuid = client?.cuid ?? "";
+  const { user } = useCurrentUser();
+  const maintenanceEnabled = user?.client?.tenantFeatures?.maintenanceRequests ?? true;
 
   const {
     requests,
@@ -191,9 +194,11 @@ export default function TenantServiceRequestsPage({
         headerBtn={
           <Tooltip
             title={
-              !isLeaseCheckLoading && !hasActiveLease
-                ? "You must have an active lease to submit a maintenance request"
-                : ""
+              !maintenanceEnabled
+                ? "Maintenance requests have been disabled by your property manager"
+                : !isLeaseCheckLoading && !hasActiveLease
+                  ? "You must have an active lease to submit a maintenance request"
+                  : ""
             }
           >
             <span>
@@ -204,7 +209,7 @@ export default function TenantServiceRequestsPage({
                   router.push(`/tenants/${uid}/service-requests/new`)
                 }
                 icon={<i className="bx bx-plus" />}
-                disabled={isLeaseCheckLoading || !hasActiveLease}
+                disabled={!maintenanceEnabled || isLeaseCheckLoading || !hasActiveLease}
               />
             </span>
           </Tooltip>

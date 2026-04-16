@@ -1,20 +1,19 @@
 "use client";
 
-import { useMemo, useEffect, useState } from "react";
 import { useForm } from "@mantine/form";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { userService } from "@services/users";
 import { extractChanges } from "@utils/helpers";
 import { USER_QUERY_KEYS } from "@utils/constants";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { useGetVendor, useUpdateVendor } from "@users/vendors/hooks/vendorHooks";
-import { AccordionItem } from "@components/Accordion";
+import { useUpdateVendor, useGetVendor } from "@users/vendors/hooks/vendorHooks";
 import {
-  vendorEditSchema,
   defaultVendorEditValues,
   VendorEditFormValues,
+  vendorEditSchema,
 } from "@validations/profile.validations";
 
 interface UseVendorEditFormProps {
@@ -308,11 +307,6 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
       return value !== undefined && value !== "" && value !== null;
     });
   };
-
-  const accordionItems: AccordionItem[] = useMemo(() => {
-    // Items will be built in the page component to avoid importing React components here
-    return [];
-  }, []);
 
   return {
     form,

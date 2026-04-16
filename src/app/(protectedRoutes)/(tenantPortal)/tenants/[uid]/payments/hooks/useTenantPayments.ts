@@ -1,10 +1,10 @@
-import { useState, useMemo, useCallback } from "react";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { paymentService } from "@services/payment";
+import { useCallback, useState, useMemo } from "react";
+import { useQueryClient, useQueries } from "@tanstack/react-query";
 import type {
+  PaymentListResponse,
   PaymentListItem,
   PaymentStats,
-  PaymentListResponse,
 } from "@interfaces/payment.interface";
 
 export function useTenantPayments(cuid: string) {
@@ -65,9 +65,10 @@ export function useTenantPayments(cuid: string) {
         await paymentService.payCharge(cuid, pytuid);
         queryClient.invalidateQueries({ queryKey: ["tenant-payments"] });
         queryClient.invalidateQueries({ queryKey: ["tenant-payment-stats"] });
-        return { success: true };
-      } catch {
-        return { success: false };
+        return { success: true, disabled: false };
+      } catch (err: any) {
+        const isDisabled = err?.response?.status === 403;
+        return { success: false, disabled: isDisabled };
       } finally {
         setPayingPytuid(null);
       }

@@ -6,14 +6,21 @@ import { FormInput, FormLabel, FormField } from "@components/FormElements";
 
 import { EmployeeForm } from "./types";
 
+export interface ManagerOption {
+  value: string;
+  label: string;
+}
+
 interface EmployeeDetailsTabProps {
   form: EmployeeForm;
   collapsableSections: boolean;
+  managers?: ManagerOption[];
 }
 
 export const EmployeeDetailsTab = ({
   form,
   collapsableSections = false,
+  managers,
 }: EmployeeDetailsTabProps) => {
   const getEmployeeInfo = () => {
     const values = form.values;
@@ -117,14 +124,34 @@ export const EmployeeDetailsTab = ({
         </FormField>
         <FormField>
           <FormLabel htmlFor="reportsTo" label="Reports To" />
-          <FormInput
-            id="reportsTo"
-            type="text"
-            name="reportsTo"
-            placeholder="Enter supervisor name"
-            value={getFieldValue("reportsTo")}
-            onChange={(e) => setEmployeeField("reportsTo", e.target.value)}
-          />
+          {managers ? (
+            <Select
+              id="reportsTo"
+              name="reportsTo"
+              value={getFieldValue("reportsTo")}
+              onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
+                setEmployeeField(
+                  "reportsTo",
+                  typeof value === "string" ? value : value.target.value
+                )
+              }
+              options={[
+                { value: "", label: "Select supervisor" },
+                ...managers,
+              ]}
+              searchable
+              searchPlaceholder="Search by name..."
+            />
+          ) : (
+            <FormInput
+              id="reportsTo"
+              type="text"
+              name="reportsTo"
+              placeholder="Enter supervisor name"
+              value={getFieldValue("reportsTo")}
+              onChange={(e) => setEmployeeField("reportsTo", e.target.value)}
+            />
+          )}
         </FormField>
       </div>
 
