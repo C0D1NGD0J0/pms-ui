@@ -958,3 +958,100 @@
     color: themeColor('primary');
   }
 }
+
+// ── Payouts Tab ───────────────────────────────────────────────────────────────
+
+.payouts-tab {
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+
+  &__balances {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: $space-md;
+
+    @include breakpoint($bp-sm, max) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__balance-card {
+    padding: $space-lg;
+    background: themeColor('white');
+    border: 1px solid themeColor('light-grey');
+    border-radius: $base-border-radius;
+    border-left: 4px solid themeColor('primary');
+
+    &--pending {
+      border-left-color: themeColor('secondary');
+    }
+  }
+
+  &__balance-label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor('grey');
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 $space-sm;
+  }
+
+  &__balance-amount {
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: themeColor('dark-grey');
+    line-height: 1.1;
+    margin: 0 0 $space-xs;
+  }
+
+  &__balance-currency {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    margin: 0;
+  }
+
+  &__balance-note {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    margin: $space-xs 0 0;
+  }
+
+  &__history {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__history-title {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+    margin: 0;
+  }
+
+  &__error {
+    font-size: $fs-sm;
+    color: themeColor('danger');
+    margin: 0;
+  }
+
+  &__status {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border-radius: 2rem;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+
+    &--paid       { background: themeColor('success', 0.1);   color: themeColor('success'); }
+    &--pending    { background: themeColor('secondary', 0.12); color: themeColor('secondary'); }
+    &--in_transit { background: themeColor('primary', 0.1);   color: themeColor('primary'); }
+    &--canceled   { background: themeColor('grey', 0.12);     color: themeColor('grey'); }
+    &--failed     { background: themeColor('danger', 0.1);    color: themeColor('danger'); }
+  }
+
+  &__load-more {
+    align-self: center;
+    margin-top: $space-sm;
+  }
+}

@@ -67,6 +67,7 @@ jest.mock("@components/Property", () => ({
   ),
   UnitsList: () => <div data-testid="units-list" />,
   UnitDetailsModal: () => <div data-testid="unit-details-modal" />,
+  AllUnitsModal: () => <div data-testid="all-units-modal" />,
 }));
 
 jest.mock("@components/ImageGallery", () => ({
@@ -140,6 +141,9 @@ describe("PropertyDetailPage", () => {
       data: null,
       isLoading: false,
       error: null,
+      fetchNextPage: jest.fn(),
+      hasNextPage: false,
+      isFetchingNextPage: false,
     } as any);
 
     mockUseUnifiedPermissions.mockReturnValue({

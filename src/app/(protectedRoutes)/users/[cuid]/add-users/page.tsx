@@ -6,8 +6,10 @@ import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { invitationService } from "@services/invite";
 import { PageHeader } from "@components/PageElements";
+import { withClientAccess } from "@hooks/permissionHOCs";
 import { useNotification } from "@hooks/useNotification";
 import { UsageIndicator } from "@components/UsageIndicator";
+import { withPageAccess } from "@src/components/PageAccessHOC";
 import { useSSENotifications } from "@store/sseNotification.store";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -37,6 +39,7 @@ const InviteUsers: React.FC = () => {
     Array<Record<string, string | number>>
   >([]);
   const [isFormVisible, setIsFormVisible] = useState(false);
+  const [isRoleLocked, setIsRoleLocked] = useState(false);
   const [loadingItemId, setLoadingItemId] = useState<string | null>(null);
   const [editingInvitation, setEditingInvitation] =
     useState<IInvitationTableData | null>(null);
@@ -112,7 +115,10 @@ const InviteUsers: React.FC = () => {
     if (!email) return;
 
     setIsFormVisible(true);
-    if (role) formBase.handleRoleSelect(role as any);
+    if (role) {
+      formBase.handleRoleSelect(role as any);
+      setIsRoleLocked(true);
+    }
     formBase.invitationForm.setValues((prev: any) => ({
       ...prev,
       inviteeEmail: email,
@@ -453,6 +459,7 @@ const InviteUsers: React.FC = () => {
           permission={permission}
           onPreview={onPreview}
           onSaveDraft={onSaveDraft}
+          isRoleLocked={isRoleLocked}
           isSubmitting={isEditMode ? isUpdating : isSubmitting}
           currentUserRole={user?.client?.role}
           editingInvitation={editingInvitation ?? undefined}
@@ -513,4 +520,8 @@ const InviteUsers: React.FC = () => {
   );
 };
 
-export default InviteUsers;
+export default withClientAccess(
+  withPageAccess(InviteUsers, {
+    requiredPermission: (p) => p.isStaffOrAbove,
+  })
+);

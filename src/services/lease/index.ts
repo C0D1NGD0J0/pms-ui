@@ -103,8 +103,7 @@ class LeaseService {
         url += `?${queryString}`;
       }
 
-      const result = await axios.get<LeaseListResponse>(url, this.axiosConfig);
-      return result.data;
+      return await axios.get<LeaseListResponse>(url, this.axiosConfig);
     } catch (error) {
       throw error;
     }
@@ -261,6 +260,32 @@ class LeaseService {
         this.axiosConfig
       );
       return result.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async approveLease(cuid: string, luid: string, notes?: string) {
+    try {
+      const result = await axios.post<IServerResponse<{ success: boolean; message: string }>>(
+        `${this.baseUrl}/${cuid}/${luid}/approve`,
+        { notes },
+        { ...this.axiosConfig, formId: "approve_lease" }
+      );
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async rejectLease(cuid: string, luid: string, reason: string) {
+    try {
+      const result = await axios.post<IServerResponse<{ success: boolean; message: string }>>(
+        `${this.baseUrl}/${cuid}/${luid}/reject`,
+        { reason },
+        { ...this.axiosConfig, formId: "reject_lease" }
+      );
+      return result;
     } catch (error) {
       throw error;
     }

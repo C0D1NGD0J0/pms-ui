@@ -28,7 +28,10 @@ export const useTableData = <TData,>({
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: [...queryKeys, pagination, filters],
-    queryFn: () => fetchFn({ ...pagination, ...filters }),
+    queryFn: async () => {
+      const result = await fetchFn({ ...pagination, ...filters });
+      return result ?? null;
+    },
     refetchInterval,
     placeholderData: keepPreviousData,
   });

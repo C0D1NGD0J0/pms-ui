@@ -124,6 +124,27 @@ class AuthService {
       throw error;
     }
   };
+
+  setupPaymentIntent = async (
+    cuid: string,
+    returnUrl: string,
+    cancelUrl: string
+  ) => {
+    try {
+      const res = await axios.post<{
+        success: boolean;
+        data: {
+          requiresSetup: boolean;
+          url?: string;
+          paymentMethod?: string;
+          reason?: string;
+        };
+      }>(`${this.baseUrl}/${cuid}/setup_payment_intent`, { returnUrl, cancelUrl });
+      return res.data;
+    } catch (error) {
+      throw error;
+    }
+  };
 }
 
 export const authService = new AuthService();

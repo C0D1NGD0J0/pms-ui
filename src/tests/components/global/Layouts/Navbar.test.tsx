@@ -1,6 +1,7 @@
 import * as authStore from "@store/auth.store";
 import { render } from "@tests/utils/test-utils";
 import { Navbar } from "@components/Layouts/Navbar";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { fireEvent, waitFor, screen, act } from "@testing-library/react";
 
 // Mock auth store
@@ -8,6 +9,9 @@ jest.mock("@store/auth.store", () => ({
   useAuth: jest.fn(),
   useAuthActions: jest.fn(),
 }));
+
+// Mock useUnifiedPermissions
+jest.mock("@hooks/useUnifiedPermissions");
 
 // Mock Next.js Link
 jest.mock("next/link", () => {
@@ -17,6 +21,9 @@ jest.mock("next/link", () => {
 });
 
 const mockLogout = jest.fn();
+const mockUseUnifiedPermissions = useUnifiedPermissions as jest.MockedFunction<
+  typeof useUnifiedPermissions
+>;
 
 describe("Navbar Component", () => {
   beforeEach(() => {
@@ -24,6 +31,11 @@ describe("Navbar Component", () => {
     (authStore.useAuthActions as jest.Mock).mockReturnValue({
       logout: mockLogout,
     });
+    // Default: no role (not logged in / unknown role)
+    mockUseUnifiedPermissions.mockReturnValue({
+      currentRole: null,
+      getRoleTitle: () => "",
+    } as ReturnType<typeof useUnifiedPermissions>);
   });
 
   it("renders navbar with logo and search", () => {
@@ -266,5 +278,88 @@ describe("Navbar Component", () => {
     expect(container.querySelector(".navbar-search")).toBeInTheDocument();
     expect(container.querySelector(".navbar-menu")).toBeInTheDocument();
     expect(container.querySelector(".menuToggle")).toBeInTheDocument();
+  });
+
+  describe("role badge", () => {
+    it("shows role badge next to avatar when logged in with a role", () => {
+      (authStore.useAuth as jest.Mock).mockReturnValue({
+        isLoggedIn: true,
+        user: { uid: "user-1", email: "tenant@example.com", avatarUrl: null },
+      });
+      mockUseUnifiedPermissions.mockReturnValue({
+        currentRole: 2,
+        getRoleTitle: () => "Tenant",
+      } as ReturnType<typeof useUnifiedPermissions>);
+
+      const { container } = render(<Navbar />);
+
+      const badges = container.querySelectorAll(".navbar-role-badge--tenant");
+      expect(badges.length).toBeGreaterThan(0);
+      expect(badges[0]).toHaveTextContent("Tenant");
+    });
+
+    it("shows correct CSS modifier for each role", () => {
+      const cases: [number, string, string][] = [
+        [6, "Super Admin", "super-admin"],
+        [5, "Admin", "admin"],
+        [4, "Manager", "manager"],
+        [3, "Staff", "staff"],
+        [2, "Tenant", "tenant"],
+        [1, "Vendor", "vendor"],
+      ];
+
+      for (const [role, label, cssKey] of cases) {
+        jest.clearAllMocks();
+        (authStore.useAuthActions as jest.Mock).mockReturnValue({ logout: mockLogout });
+        (authStore.useAuth as jest.Mock).mockReturnValue({
+          isLoggedIn: true,
+          user: { uid: "u1", email: "u@test.com", avatarUrl: null },
+        });
+        mockUseUnifiedPermissions.mockReturnValue({
+          currentRole: role,
+          getRoleTitle: () => label,
+        } as ReturnType<typeof useUnifiedPermissions>);
+
+        const { container } = render(<Navbar />);
+        expect(container.querySelector(`.navbar-role-badge--${cssKey}`)).toBeInTheDocument();
+      }
+    });
+
+    it("does not show role badge when not logged in", () => {
+      (authStore.useAuth as jest.Mock).mockReturnValue({ isLoggedIn: false });
+      mockUseUnifiedPermissions.mockReturnValue({
+        currentRole: null,
+        getRoleTitle: () => "",
+      } as ReturnType<typeof useUnifiedPermissions>);
+
+      const { container } = render(<Navbar />);
+      expect(container.querySelector(".navbar-role-badge")).not.toBeInTheDocument();
+    });
+
+    it("shows email and role badge in user dropdown info header", () => {
+      jest.useFakeTimers();
+      (authStore.useAuth as jest.Mock).mockReturnValue({
+        isLoggedIn: true,
+        user: { uid: "u1", email: "manager@example.com", avatarUrl: null },
+      });
+      mockUseUnifiedPermissions.mockReturnValue({
+        currentRole: 4,
+        getRoleTitle: () => "Manager",
+      } as ReturnType<typeof useUnifiedPermissions>);
+
+      const { container } = render(<Navbar />);
+
+      act(() => {
+        const userAvatar = container.querySelector(".user-avatar");
+        fireEvent.mouseEnter(userAvatar!);
+        jest.advanceTimersByTime(200);
+      });
+
+      expect(container.querySelector(".navbar__dropdown-user-info")).toBeInTheDocument();
+      expect(container.querySelector(".navbar__dropdown-user-email")).toHaveTextContent("manager@example.com");
+      expect(container.querySelector(".navbar__dropdown-user-info .navbar-role-badge--manager")).toBeInTheDocument();
+
+      jest.useRealTimers();
+    });
   });
 });

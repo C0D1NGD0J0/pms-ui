@@ -6,6 +6,7 @@ export interface PanelHeaderProps {
   header?: {
     title?: string | ReactNode;
   };
+  customFilters?: ReactNode;
   searchOpts?: {
     isVisible?: boolean;
     value: string;
@@ -26,6 +27,7 @@ export interface PanelHeaderProps {
 const PanelHeaderComponent = ({
   headerTitleComponent,
   header,
+  customFilters,
   searchOpts,
   filterOpts,
 }: PanelHeaderProps) => {
@@ -47,8 +49,9 @@ const PanelHeaderComponent = ({
       <div className="panel-header__title">
         {headerTitleComponent ? headerTitleComponent : <h4>{header?.title}</h4>}
       </div>
-      {(isSeachVisible || isFilterVisible) && (
+      {(isSeachVisible || isFilterVisible || customFilters) && (
         <div className="panel-header__menu">
+          {customFilters}
           {isSeachVisible && (
             <div className="search-bar">
               <input

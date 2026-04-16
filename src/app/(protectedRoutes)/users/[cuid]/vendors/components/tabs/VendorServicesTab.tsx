@@ -6,9 +6,6 @@ interface ServiceData {
   id: string;
   service: string;
   category: string;
-  rate: string;
-  availability: string;
-  responseTime: string;
 }
 
 interface VendorServicesTabProps {
@@ -30,29 +27,15 @@ export const VendorServicesTab: React.FC<VendorServicesTabProps> = ({
         .map(([key]) => formatServiceName(key))
     : [];
 
-  // Prepare service data for the Table component
   const serviceData: ServiceData[] =
     servicesOffered.length > 0
       ? servicesOffered.map((service, index) => ({
           id: `service-${index}`,
           service: service,
-          category: service,
-          rate: "Contact for Quote",
-          availability: "Business Hours",
-          responseTime: "Same Day",
+          category: vendor.vendorInfo?.businessType || "General",
         }))
-      : [
-          {
-            id: "service-default",
-            service: "General Maintenance",
-            category: "General",
-            rate: "Contact for Quote",
-            availability: "Business Hours",
-            responseTime: "Same Day",
-          },
-        ];
+      : [];
 
-  // Define table columns for services
   const serviceColumns: TableColumn<ServiceData>[] = [
     {
       title: "Service",
@@ -68,20 +51,16 @@ export const VendorServicesTab: React.FC<VendorServicesTabProps> = ({
         </span>
       ),
     },
-    {
-      title: "Rate",
-      dataIndex: "rate",
-      render: (rate: string) => <span className="price">{rate}</span>,
-    },
-    {
-      title: "Availability",
-      dataIndex: "availability",
-    },
-    {
-      title: "Response Time",
-      dataIndex: "responseTime",
-    },
   ];
+
+  if (serviceData.length === 0) {
+    return (
+      <div className="services-tab">
+        <h3 className="services-tab__title">Services & Pricing</h3>
+        <p className="text-muted">No services have been configured yet.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="services-tab">

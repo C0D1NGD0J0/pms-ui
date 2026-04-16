@@ -26,6 +26,7 @@ export const useMenuItems = () => {
   const permissions = useUnifiedPermissions();
 
   const uid = currentUser?.uid;
+  const vendorUid = currentUser?.vendorInfo?.vuid ?? currentUser?.uid;
   const isPortalUser = permissions.isTenant || permissions.isVendor;
 
   const menuSections: MenuSection[] = [
@@ -57,12 +58,6 @@ export const useMenuItems = () => {
           label: "Service Requests",
           visible: () => permissions.isTenant && !!uid,
         },
-        {
-          path: `/tenants/${uid}/profile`,
-          icon: "bx bx-user",
-          label: "My Profile",
-          visible: () => permissions.isTenant && !!uid,
-        },
       ],
     },
     // ── Vendor portal navigation ─────────────────────────────────────────────
@@ -70,34 +65,34 @@ export const useMenuItems = () => {
       type: "main",
       items: [
         {
-          path: `/vendors/${uid}/dashboard`,
+          path: `/vendors/${vendorUid}/dashboard`,
           icon: "bx bxs-dashboard",
           label: "My Dashboard",
-          visible: () => permissions.isVendor && !!uid,
+          visible: () => permissions.isVendor && !!vendorUid,
         },
         {
-          path: `/vendors/${uid}/jobs`,
+          path: `/vendors/${vendorUid}/jobs`,
           icon: "bx bx-briefcase",
           label: "My Jobs",
-          visible: () => permissions.isVendor && !!uid,
+          visible: () => permissions.isVendor && !!vendorUid,
         },
         {
-          path: `/vendors/${uid}/payments`,
+          path: `/vendors/${vendorUid}/payments`,
           icon: "bx bx-dollar-circle",
           label: "My Earnings",
-          visible: () => permissions.isVendor && !!uid,
+          visible: () => permissions.isVendor && !!vendorUid,
         },
         {
-          path: `/vendors/${uid}/service-requests`,
+          path: `/vendors/${vendorUid}/service-requests`,
           icon: "bx bx-wrench",
           label: "Service Requests",
-          visible: () => permissions.isVendor && !!uid,
+          visible: () => permissions.isVendor && !!vendorUid,
         },
         {
-          path: `/vendors/${uid}/profile`,
-          icon: "bx bx-user",
-          label: "My Profile",
-          visible: () => permissions.isVendor && !!uid,
+          path: `/vendors/${vendorUid}/account`,
+          icon: "bx bx-cog",
+          label: "My Account",
+          visible: () => permissions.isVendor && !!vendorUid,
         },
       ],
     },

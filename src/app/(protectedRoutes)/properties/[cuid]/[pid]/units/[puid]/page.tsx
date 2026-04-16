@@ -178,11 +178,13 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
             statistics,
           }}
           primaryAction={{
+            isVisible: true,
             label: "View Property",
             icon: <i className="bx bx-buildings"></i>,
             onClick: () => router.push(`/properties/${cuid}/${pid}`),
           }}
           secondaryAction={{
+            isVisible: true,
             label: "View Lease",
             icon: <i className="bx bx-file-blank"></i>,
             onClick: () => setActiveTab("lease"),

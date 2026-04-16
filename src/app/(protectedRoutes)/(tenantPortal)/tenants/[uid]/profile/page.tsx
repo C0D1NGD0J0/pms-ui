@@ -1,18 +1,22 @@
 "use client";
 
-import React, { use } from "react";
 import { useAuth } from "@store/auth.store";
+import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
-import { Button, Form } from "@components/FormElements";
+import { EmptyState } from "@components/EmptyState";
+import React, { useState, useMemo, use } from "react";
+import { useGetClientTenant } from "@users/tenants/hooks";
 import { TabContainer } from "@components/Tab/components";
 import { PageHeader } from "@components/PageElements/Header";
-import { useTenantFormBase, useTenantEditForm } from "@users/tenants/hooks";
+import { UserProfileHeader } from "@components/UserManagement";
+
 import {
   EmergencyContactTab,
-  PersonalInfoTab,
+  OverviewTab,
+  SettingsTab,
   PetsTab,
-} from "@users/tenants/[uid]/edit/tabs";
+} from "./components/tabs";
 
 interface TenantProfilePageProps {
   params: Promise<{ uid: string }>;
@@ -20,97 +24,139 @@ interface TenantProfilePageProps {
 
 export default function TenantProfilePage({ params }: TenantProfilePageProps) {
   const { uid } = use(params);
+  const router = useRouter();
   const { client } = useAuth();
   const cuid = client?.cuid ?? "";
+  const [activeTab, setActiveTab] = useState("overview");
 
-  const {
-    tenantForm,
-    activeTab,
-    setActiveTab,
-    addPet,
-    removePet,
-  } = useTenantFormBase();
+  const { tenant, isLoading } = useGetClientTenant(cuid, uid, ["all"]);
 
-  const { isDataLoading, isSubmitting, handleUpdate } = useTenantEditForm({
-    tenantForm,
-    cuid,
-    uid,
-  });
+  const tabItems: TabItem[] = useMemo(() => {
+    if (!tenant) return [];
 
-  if (isDataLoading) {
+    const p = tenant.profile ?? {};
+    const settings = p.settings ?? {};
+    const policies = p.policies ?? {};
+    const tenantInfo = tenant.tenantInfo ?? {};
+
+    return [
+      {
+        id: "overview",
+        label: "Overview",
+        icon: <i className="bx bx-user" />,
+        content: <OverviewTab profile={p} />,
+      },
+      {
+        id: "settings",
+        label: "Settings",
+        icon: <i className="bx bx-cog" />,
+        content: <SettingsTab settings={settings} policies={policies} />,
+      },
+      {
+        id: "emergency",
+        label: "Emergency Contact",
+        icon: <i className="bx bx-phone" />,
+        content: (
+          <EmergencyContactTab emergencyContact={tenantInfo.emergencyContact} />
+        ),
+      },
+      {
+        id: "pets",
+        label: "Pets",
+        icon: <i className="bx bx-bone" />,
+        content: <PetsTab pets={tenantInfo.pets ?? []} />,
+      },
+    ];
+  }, [tenant]);
+
+  if (isLoading) {
     return <Loading description="Loading your profile..." size="regular" />;
   }
 
-  const tabItems: TabItem[] = [
-    {
-      id: "personal",
-      label: "Personal Info",
-      icon: <i className="bx bx-user"></i>,
-      content: <PersonalInfoTab tenantForm={tenantForm} />,
-    },
-    {
-      id: "pets",
-      label: "Pets",
-      icon: <i className="bx bx-bone"></i>,
-      content: (
-        <PetsTab
-          tenantForm={tenantForm}
-          addPet={addPet}
-          removePet={removePet}
-        />
-      ),
-    },
-    {
-      id: "emergency",
-      label: "Emergency Contact",
-      icon: <i className="bx bx-phone"></i>,
-      content: <EmergencyContactTab tenantForm={tenantForm} />,
-    },
-  ];
+  if (!tenant) {
+    return (
+      <EmptyState
+        type="error"
+        title="Profile Not Found"
+        description="Unable to load your profile. Please try again later."
+      />
+    );
+  }
+
+  const p = tenant.profile ?? {};
+  const tenantInfo = tenant.tenantInfo ?? {};
+  const settings = p.settings ?? {};
+  const activeLeases: any[] = tenantInfo.activeLeases ?? [];
+  const activeLease = activeLeases[0];
+
+  const fullName =
+    p.displayName || `${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() || "N/A";
+
+  const initials =
+    `${p.firstName?.[0] ?? ""}${p.lastName?.[0] ?? ""}`.toUpperCase() || "?";
+
+  const statistics: Record<string, string | number> = {
+    "Login Type": settings.loginType ?? "N/A",
+    "Time Zone": settings.timeZone ?? "N/A",
+    Language: settings.lang?.toUpperCase() ?? "N/A",
+    Theme: settings.theme
+      ? settings.theme.charAt(0).toUpperCase() + settings.theme.slice(1)
+      : "N/A",
+  };
 
   return (
-    <div className="page tenant-portal-profile">
-      <PageHeader
-        title="My Profile"
-        subtitle="Update your personal information and contact details"
-        withBreadcrumb={false}
-        headerBtn={
-          <Button
-            type="submit"
-            form="tenant-profile-form"
-            label={isSubmitting ? "Saving..." : "Save Changes"}
-            onClick={handleUpdate}
-            className="btn-primary"
-            icon={<i className="bx bx-save"></i>}
-            disabled={!tenantForm.isValid() || isSubmitting}
-          />
-        }
-      />
+    <div className="page profile-view tenant-portal-profile">
+      <PageHeader title="" subtitle="" withBreadcrumb={false} />
 
-      <div className="resource-form">
-        <Form
-          id="tenant-profile-form"
-          onSubmit={handleUpdate}
-          disabled={isSubmitting}
-        >
+      <div className="employee-container">
+        <UserProfileHeader
+          user={{
+            personalInfo: {
+              fullName,
+              initials,
+              avatar: p.avatar?.url,
+            },
+            status: activeLeases.length > 0 ? "active" : "inactive",
+            metaInfo: {
+              primary: "Tenant",
+              secondary: activeLease?.propertyAddress ?? p.location ?? undefined,
+              tertiary: activeLease?.unitNumber
+                ? `Unit ${activeLease.unitNumber}`
+                : undefined,
+            },
+            tags: [
+              {
+                type: "employment" as const,
+                label: "Tenant",
+                icon: "bx bx-home-alt",
+              },
+            ],
+            statistics,
+          }}
+          primaryAction={{
+            label: "Edit Profile",
+            isVisible: true,
+            icon: <i className="bx bx-edit" />,
+            onClick: () => router.push(`/tenants/${uid}/profile/edit`),
+          }}
+          secondaryAction={{
+            label: "Back",
+            isVisible: false,
+            icon: <i className="bx bx-arrow-back" />,
+            onClick: () => router.back(),
+          }}
+        />
+
+        <div className="employee-tabs">
           <TabContainer
             variant="profile"
             tabItems={tabItems}
             defaultTab={activeTab}
             onChange={setActiveTab}
             scrollOnChange={false}
-            ariaLabel="Profile tabs"
+            ariaLabel="Tenant profile tabs"
           />
-          <div className="form-actions">
-            <Button
-              type="submit"
-              className="btn btn-primary btn-grow"
-              label={isSubmitting ? "Saving..." : "Save Changes"}
-              disabled={!tenantForm.isValid() || isSubmitting}
-              icon={<i className="bx bx-save"></i>}
-            />
-          </div>
-        </Form>
+        </div>
       </div>
     </div>
   );

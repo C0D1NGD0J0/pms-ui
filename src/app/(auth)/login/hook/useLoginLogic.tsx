@@ -60,8 +60,7 @@ export function useLoginLogic() {
       publish(EventTypes.GET_CURRENT_USER, response.activeAccount);
       router.push("/dashboard");
     } catch {
-      // Mutation errors are handled by the onError callback in useMutation
-      // This catch block only catches non-mutation errors (e.g., runtime errors in try block)
+      // intentionally empty — mutation errors handled by onError callback
     }
   };
 
@@ -77,6 +76,7 @@ export function useLoginLogic() {
       const clientData = {
         cuid: selectedAccount.cuid,
         displayName: selectedAccount.clientDisplayName,
+        isConnected: true,
       };
       setClient(clientData);
       publish(EventTypes.ACCOUNT_SWITCHED, clientData);

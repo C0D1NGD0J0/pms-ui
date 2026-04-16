@@ -1,0 +1,49 @@
+import { useState } from "react";
+import { expenseService } from "@services/expense";
+import type { CreateExpensePayload } from "@src/interfaces";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+
+const EXPENSE_QUERY_KEYS = {
+  list: (cuid: string, filters?: object) => ["expenses", cuid, filters],
+};
+
+export function useExpenses(cuid: string) {
+  const [page, setPage] = useState(1);
+  const [categoryFilter, setCategoryFilter] = useState<string | undefined>(undefined);
+  const queryClient = useQueryClient();
+
+  const filters = { page, limit: 20, category: categoryFilter };
+
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: EXPENSE_QUERY_KEYS.list(cuid, filters),
+    queryFn: () => expenseService.listExpenses(cuid, filters),
+    enabled: !!cuid,
+    throwOnError: false,
+  });
+
+  const expenses = data?.data?.items ?? [];
+  const pagination = data?.data?.pagination;
+
+  return {
+    expenses,
+    pagination,
+    isLoading,
+    page,
+    categoryFilter,
+    setPage,
+    setCategoryFilter,
+    refetch,
+    queryClient,
+  };
+}
+
+export function useCreateExpense(cuid: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CreateExpensePayload) => expenseService.createExpense(cuid, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["expenses", cuid] });
+    },
+  });
+}

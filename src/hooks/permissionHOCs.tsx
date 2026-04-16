@@ -6,6 +6,7 @@
 
 import { useAuth } from "@store/auth.store";
 import { UserRole } from "@utils/permissions";
+import { Skeleton } from "@components/Skeleton";
 import React, { ComponentType, useEffect, use } from "react";
 import { usePathname, useRouter, redirect } from "next/navigation";
 
@@ -258,6 +259,42 @@ export function OnboardingGuard({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+// ============================================================================
+// Component: PortalUserRedirect - Block vendors/tenants from PM routes
+// ============================================================================
+
+/**
+ * Layout-level guard for the shared protected-routes shell.
+ * Redirects vendor and tenant users to their own portal home if they land on
+ * a PM route (anything that is not /vendors/… or /tenants/…).
+ */
+export function PortalUserRedirect({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, isFetchingUser } = useCurrentUser();
+  const { isVendor, isTenant } = useUnifiedPermissions();
+
+  const isPortalPath =
+    pathname.startsWith("/vendors/") ||
+    pathname.startsWith("/tenants/") ||
+    pathname.startsWith("/profile/");
+
+  useEffect(() => {
+    if (isFetchingUser || isPortalPath) return;
+    if (isVendor && user) {
+      const vendorUid = user.vendorInfo?.vuid ?? user.uid;
+      router.replace(`/vendors/${vendorUid}/dashboard`);
+    } else if (isTenant && user) {
+      router.replace(`/tenants/${user.uid}/dashboard`);
+    }
+  }, [isFetchingUser, isPortalPath, isVendor, isTenant, user, router]);
+
+  // Suppress PM shell while redirect is in flight
+  if (!isFetchingUser && !isPortalPath && (isVendor || isTenant)) return null;
+
+  return <>{children}</>;
+}
+
 export interface ClientAccessOptions {
   /**
    * The parameter key to check (default: 'cuid')
@@ -312,7 +349,7 @@ export function TenantPortalGuard({
   const { user, isFetchingUser } = useCurrentUser();
   const { isTenant } = useUnifiedPermissions();
 
-  if (isFetchingUser) return null;
+  if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
 
   if (!isTenant || user?.uid !== uid) {
     redirect("/not-found");
@@ -329,6 +366,8 @@ export function TenantPortalGuard({
  * Layout-level guard for vendor portal routes (/vendors/[uid]/…).
  * Redirects to /not-found if the current user is not a vendor or if the
  * uid in the URL does not match the logged-in user's own uid.
+ * Disconnected vendors (isConnected: false) are redirected to the payments
+ * page and shown a banner — they retain payout-only access.
  */
 export function VendorPortalGuard({
   uid,
@@ -338,15 +377,42 @@ export function VendorPortalGuard({
   children: React.ReactNode;
 }) {
   const { user, isFetchingUser } = useCurrentUser();
+  const { client } = useAuth();
   const { isVendor } = useUnifiedPermissions();
+  const pathname = usePathname();
 
   if (isFetchingUser) return null;
 
-  if (!isVendor || user?.uid !== uid) {
+  const vendorPortalId = user?.vendorInfo?.vuid ?? user?.uid;
+  if (!isVendor || vendorPortalId !== uid) {
     redirect("/not-found");
   }
 
-  return <>{children}</>;
+  const activeClientConnection = user?.clients?.find((c) => c.cuid === client?.cuid);
+  const isDisconnected = activeClientConnection?.isConnected === false;
+
+  const payoutPaths = [`/vendors/${uid}/payments`, `/vendors/${uid}/payout-setup`];
+  const isOnPayoutPage = payoutPaths.some((p) => pathname?.startsWith(p));
+
+  if (isDisconnected && !isOnPayoutPage) {
+    redirect(`/vendors/${uid}/payments`);
+  }
+
+  return (
+    <>
+      {isDisconnected && (
+        <div className="banner banner--warning">
+          <i className="bx bx-info-circle" />
+          <span>
+            Your account has been disconnected from{" "}
+            <strong>{client?.displayName ?? "this organisation"}</strong>. You can still
+            access your payouts.
+          </span>
+        </div>
+      )}
+      {children}
+    </>
+  );
 }
 
 export const withClientAccess = <

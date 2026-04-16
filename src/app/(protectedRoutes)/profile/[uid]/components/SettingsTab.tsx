@@ -1,4 +1,6 @@
 import React from "react";
+import { Theme } from "@interfaces/index";
+import { useTheme } from "@theme/theme.config";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout/formSection";
 import { ProfileFormValues } from "@validations/profile.validations";
@@ -18,6 +20,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   profileForm,
   handleNestedChange,
 }) => {
+  const { setTheme } = useTheme();
+
   return (
     <div className="resource-form">
       <FormSection
@@ -31,9 +35,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               id="theme"
               name="theme"
               value={profileForm.values.settings.theme}
-              onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                handleNestedChange("settings", "theme", e.target.value)
-              }
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                const newTheme = e.target.value as Theme;
+                handleNestedChange("settings", "theme", newTheme);
+                setTheme(newTheme);
+              }}
               options={[
                 { value: "light", label: "Light" },
                 { value: "dark", label: "Dark" },

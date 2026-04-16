@@ -192,7 +192,8 @@ describe("useLeaseFormManagement", () => {
         "123 Main St"
       );
       expect(result.current.leaseForm.values.property.hasUnits).toBe(true);
-      expect(result.current.leaseForm.values.fees.monthlyRent).toBe(200000);
+      // financialInfo.monthlyRent (200000 cents) is divided by 100 → 2000 dollars
+      expect(result.current.leaseForm.values.fees.monthlyRent).toBe(2000);
     });
   });
 

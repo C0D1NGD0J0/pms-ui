@@ -677,6 +677,17 @@ export const PAYMENT_QUERY_KEYS = {
   ],
 };
 
+export const MAINTENANCE_QUERY_KEYS = {
+  getRequests: (cuid: string, filters?: Record<string, unknown>) => [
+    `/maintenance_requests/${cuid}`,
+    filters,
+  ],
+  getStats: (cuid: string) => [`/maintenance_requests/${cuid}/stats`],
+  getRequest: (cuid: string, mruid: string) => [
+    `/maintenance_requests/${cuid}/${mruid}`,
+  ],
+};
+
 export const COMMON_SORT_OPTIONS: FilterOption[] = [
   { label: "All", value: "" },
   { label: "Name", value: "fullName" },
@@ -741,13 +752,6 @@ export const PROFILE_THEME_OPTIONS = [
 export const PROFILE_LOGIN_TYPE_OPTIONS = [
   { value: "password", label: "Password" },
   { value: "otp", label: "One-Time Password" },
-];
-
-export const PROFILE_ID_TYPE_OPTIONS = [
-  { value: "passport", label: "Passport" },
-  { value: "drivers-license", label: "Driver's License" },
-  { value: "national-id", label: "National ID" },
-  { value: "corporation-license", label: "Corporation License" },
 ];
 
 export const PROFILE_DATA_RETENTION_OPTIONS = [

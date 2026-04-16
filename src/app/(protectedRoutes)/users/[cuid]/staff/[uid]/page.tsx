@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { Skeleton } from "@components/Skeleton";
+import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { TabItem } from "@components/Tab/interface";
 import { withClientAccess } from "@hooks/permissionHOCs";
@@ -13,6 +13,7 @@ import { UserProfileHeader } from "@components/UserManagement";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import {
   PerformanceTab,
+  MaintenanceTab,
   PropertiesTab,
   DocumentsTab,
   ContactTab,
@@ -20,7 +21,10 @@ import {
 } from "@components/UserDetail";
 
 import { OverviewTab } from "../components/tabs";
-import { useGetManagedProperties, useGetEmployeeInfo } from "../hooks/employeeHooks";
+import {
+  useGetStaffMaintenanceRequests,
+  useGetEmployeeInfo,
+} from "../hooks/employeeHooks";
 
 interface EmployeeDetailPageProps {
   params: Promise<{
@@ -35,7 +39,8 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
   const { cuid, uid } = React.use(params);
   const [activeTab, setActiveTab] = useState("overview");
   const { employee, isLoading, error } = useGetEmployeeInfo(cuid, uid);
-  const { properties: managedProperties } = useGetManagedProperties(cuid, uid);
+  const { items: maintenanceItems, isLoading: maintenanceLoading } =
+    useGetStaffMaintenanceRequests(cuid, uid);
 
   const isResourceOwner = permission.isOwner("uid", employee?.profile.uid);
   const handleBack = () => {
@@ -44,12 +49,10 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
 
   const handleSendMessage = () => {
     console.log("Send message to employee");
-    // TODO: Implement send message functionality
   };
 
   const handleViewSchedule = () => {
     console.log("View employee schedule");
-    // TODO: Implement view schedule functionality
   };
 
   const handleTabChange = (tabId: string) => {
@@ -63,40 +66,9 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
     { title: employee?.profile?.fullName || "Employee Details" },
   ];
 
-  if (isLoading) {
-    return <Loading description="Loading employee details..." size="regular" />;
-  }
-
-  if (!employee) {
-    const errorBreadcrumbItems = [
-      { title: "Dashboard", href: "/dashboard" },
-      { title: "Users", href: "#" },
-      { title: "Staff", href: `/users/${cuid}/staff` },
-      { title: "Employee Details" },
-    ];
-
-    return (
-      <div className="page">
-        <PageHeader
-          title="Employee Not Found"
-          subtitle={error?.message || "Unable to load employee details."}
-          withBreadcrumb={true}
-          breadcrumbItems={errorBreadcrumbItems}
-          headerBtn={
-            <Button
-              className="btn btn-default"
-              label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
-              onClick={handleBack}
-            />
-          }
-        />
-        <Skeleton type="card" paragraph={{ rows: 4 }} />
-      </div>
-    );
-  }
-
-  const tabItems: TabItem[] = [
+  const tabItems: TabItem[] = useMemo(() => {
+    if (!employee) return [];
+    return [
     {
       id: "overview",
       label: "Overview",
@@ -169,7 +141,28 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
       content: (
         <PropertiesTab
           userType="employee"
-          properties={managedProperties}
+          cuid={cuid}
+          properties={(employee.properties || []).map((p: any) => ({
+            id: p.propertyId,
+            pid: p.pid,
+            name: p.name,
+            location: p.location,
+            units: p.units,
+            occupancy: p.occupancy,
+            since: p.since,
+          }))}
+        />
+      ),
+    },
+    {
+      id: "maintenance",
+      label: "Maintenance",
+      icon: <i className="bx bx-wrench"></i>,
+      content: (
+        <MaintenanceTab
+          cuid={cuid}
+          items={maintenanceItems}
+          isLoading={maintenanceLoading}
         />
       ),
     },
@@ -185,7 +178,41 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
       ),
       isHidden: !isResourceOwner,
     },
-  ];
+    ];
+  }, [employee, isResourceOwner, maintenanceItems, maintenanceLoading, cuid]);
+
+  if (isLoading) {
+    return <Loading description="Loading employee details..." size="regular" />;
+  }
+
+  if (!employee) {
+    const errorBreadcrumbItems = [
+      { title: "Dashboard", href: "/dashboard" },
+      { title: "Users", href: "#" },
+      { title: "Staff", href: `/users/${cuid}/staff` },
+      { title: "Employee Details" },
+    ];
+
+    return (
+      <div className="page">
+        <PageHeader
+          title="Employee Not Found"
+          subtitle={error?.message || "Unable to load employee details."}
+          withBreadcrumb={true}
+          breadcrumbItems={errorBreadcrumbItems}
+          headerBtn={
+            <Button
+              className="btn btn-default"
+              label="Back"
+              icon={<i className="bx bx-arrow-back"></i>}
+              onClick={handleBack}
+            />
+          }
+        />
+        <Skeleton type="card" paragraph={{ rows: 4 }} />
+      </div>
+    );
+  }
 
   const employeeTags = [
     ...employee.profile.roles.map((role: string) => ({
@@ -226,6 +253,7 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
         }
       />
 
+      <div className="employee-container">
       <UserProfileHeader
           user={{
             personalInfo: {
@@ -247,25 +275,30 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
             statistics: statistics,
           }}
           primaryAction={{
+            isVisible: true,
             label: "Send Message",
             icon: <i className="bx bx-message"></i>,
             onClick: handleSendMessage,
           }}
           secondaryAction={{
+            isVisible: true,
             label: "View Schedule",
             icon: <i className="bx bx-calendar"></i>,
             onClick: handleViewSchedule,
           }}
         />
 
-      <TabContainer
-        variant="profile"
-        tabItems={tabItems}
-        defaultTab={activeTab}
-        onChange={handleTabChange}
-        scrollOnChange={false}
-        ariaLabel="Employee information tabs"
-      />
+        <div className="employee-tabs">
+          <TabContainer
+            variant="profile"
+            tabItems={tabItems}
+            defaultTab={activeTab}
+            onChange={handleTabChange}
+            scrollOnChange={false}
+            ariaLabel="Employee information tabs"
+          />
+        </div>
+      </div>
     </div>
   );
 }

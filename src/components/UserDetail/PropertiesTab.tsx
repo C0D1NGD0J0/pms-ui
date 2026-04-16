@@ -1,8 +1,10 @@
 import React from "react";
+import Link from "next/link";
 import { TableColumn, Table } from "@components/Table";
 
 interface Property {
   id: string;
+  pid?: string;
   name: string;
   location: string;
   units: number;
@@ -12,11 +14,13 @@ interface Property {
 
 interface PropertiesTabProps {
   userType: "employee" | "vendor";
+  cuid?: string;
   properties: Property[];
 }
 
 export const PropertiesTab: React.FC<PropertiesTabProps> = ({
   userType,
+  cuid,
   properties,
 }) => {
   const columns: TableColumn<Property>[] = [
@@ -47,6 +51,27 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
       title: "Since",
       dataIndex: "since",
     },
+    ...(cuid
+      ? [
+          {
+            title: "Actions",
+            dataIndex: "pid",
+            render: (_: string, row: Property) => {
+              const pid = row.pid || row.id;
+              if (!pid) return null;
+              return (
+                <Link
+                  href={`/properties/${cuid}/${pid}`}
+                  title="View property"
+                  style={{ color: "hsl(194, 66%, 24%)" }}
+                >
+                  <i className="bx bx-show" style={{ fontSize: "1.25rem" }} />
+                </Link>
+              );
+            },
+          } as TableColumn<Property>,
+        ]
+      : []),
   ];
 
   const title =

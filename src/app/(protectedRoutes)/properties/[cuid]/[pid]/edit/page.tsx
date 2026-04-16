@@ -23,6 +23,7 @@ import {
   AmenitiesTab,
   DocumentsTab,
   FinancialTab,
+  OwnerTab,
   UnitsTab,
   NotesTab,
 } from "@properties/components";
@@ -143,6 +144,21 @@ function EditProperty({ params }: EditPropertyProps) {
               permission={permission}
               handleOnChange={handleOnChange}
               currencyOptions={formConfig?.currencies || []}
+            />
+          ),
+        },
+        {
+          id: "owner",
+          label: "Owner Information",
+          subtitle: "Property ownership and management authorization",
+          icon: <i className="bx bx-user-pin"></i>,
+          hasError: hasTabErrors("owner"),
+          isCompleted: !!propertyData,
+          content: (
+            <OwnerTab
+              form={propertyForm}
+              permission={permission}
+              handleOnChange={handleOnChange}
             />
           ),
         },

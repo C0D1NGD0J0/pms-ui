@@ -46,7 +46,14 @@ export interface ICurrentUser {
     lang?: string;
     timezone?: string;
   };
-  client: { cuid: string; clientDisplayName: string; role: string; requiresOnboarding?: boolean };
+  client: {
+    cuid: string;
+    clientDisplayName: string;
+    role: string;
+    requiresOnboarding?: boolean;
+    vendorPayoutMode?: "express" | "platform_hold";
+    isFormerTenant?: boolean;
+  };
   clients: UserClient[];
   fullname: string | null;
   permissions: string[];
@@ -75,5 +82,17 @@ export interface ICurrentUser {
       | "management"
       | "other";
     jobTitle?: string;
+  };
+  vendorInfo?: {
+    vendorId?: string;
+    vuid?: string;
+    linkedVendorUid?: string;
+    isPrimaryVendor?: boolean;
+    isLinkedAccount?: boolean;
+    payoutAccount?: {
+      isSetup: boolean;
+      payoutsEnabled: boolean;
+      chargesEnabled: boolean;
+    };
   };
 }

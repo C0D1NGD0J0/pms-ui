@@ -7,6 +7,29 @@ import {
   TenantFormValues,
 } from "@validations/tenant.validations";
 
+const tenantTabFields: Record<string, string[]> = {
+  personal: [
+    "personalInfo.firstName",
+    "personalInfo.lastName",
+    "personalInfo.email",
+    "personalInfo.phoneNumber",
+    "personalInfo.displayName",
+    "personalInfo.headline",
+    "personalInfo.bio",
+    "personalInfo.location",
+    "personalInfo.dob",
+  ],
+  pets: ["tenantInfo.pets"],
+  emergency: [
+    "tenantInfo.emergencyContact.name",
+    "tenantInfo.emergencyContact.phone",
+    "tenantInfo.emergencyContact.email",
+    "tenantInfo.emergencyContact.relationship",
+  ],
+  employment: ["tenantInfo.employerInfo"],
+  rentalReferences: ["tenantInfo.rentalReferences"],
+};
+
 export function useTenantFormBase({
   initialValues = defaultTenantFormValues,
 }: {
@@ -20,6 +43,14 @@ export function useTenantFormBase({
     validateInputOnChange: false,
     validate: zodResolver(tenantFormSchema),
   });
+
+  const hasTabErrors = useCallback(
+    (tabId: string): boolean => {
+      const fields = tenantTabFields[tabId] ?? [];
+      return fields.some((field) => !!tenantForm.errors[field as keyof typeof tenantForm.errors]);
+    },
+    [tenantForm.errors]
+  );
 
   const handleNestedChange = useCallback(
     (path: string) => (value: any) => {
@@ -109,6 +140,7 @@ export function useTenantFormBase({
     tenantForm,
     activeTab,
     setActiveTab,
+    hasTabErrors,
     handleNestedChange,
     addEmployerInfo,
     removeEmployerInfo,

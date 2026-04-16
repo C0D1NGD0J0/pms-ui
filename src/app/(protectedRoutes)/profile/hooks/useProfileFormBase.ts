@@ -13,7 +13,6 @@ import {
   PROFILE_LOGIN_TYPE_OPTIONS,
   PROFILE_LANGUAGE_OPTIONS,
   PROFILE_TIMEZONE_OPTIONS,
-  PROFILE_ID_TYPE_OPTIONS,
   PROFILE_THEME_OPTIONS,
 } from "@utils/constants";
 
@@ -209,7 +208,6 @@ export function useProfileFormBase({
 
     themeOptions: PROFILE_THEME_OPTIONS,
     loginTypeOptions: PROFILE_LOGIN_TYPE_OPTIONS,
-    idTypeOptions: PROFILE_ID_TYPE_OPTIONS,
     dataRetentionOptions: PROFILE_DATA_RETENTION_OPTIONS,
     languageOptions: PROFILE_LANGUAGE_OPTIONS,
     timezoneOptions: PROFILE_TIMEZONE_OPTIONS,

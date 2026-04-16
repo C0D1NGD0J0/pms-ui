@@ -3,6 +3,8 @@
 import React from "react";
 import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
+import { userService } from "@services/users";
+import { useQuery } from "@tanstack/react-query";
 import { AccordionItem } from "@components/Accordion";
 import { useEntitlements } from "@src/hooks/contexts";
 import { zodResolver } from "mantine-form-zod-resolver";
@@ -99,6 +101,12 @@ export function useLeaseFormManagement({
   const { data: availableTenants = [], isLoading: isLoadingTenants } =
     useAvailableTenants({ cuid });
 
+  const { data: managersResult, isLoading: isLoadingManagers } = useQuery({
+    queryKey: [`/users/${cuid}/property_managers`],
+    queryFn: () => userService.getClientPropertyManagers(cuid, { limit: 100 }),
+    enabled: !!cuid,
+  });
+
   const properties = propertiesResult?.properties || [];
   const propertiesMetadata = propertiesResult?.metadata || null;
   const filteredProperties = propertiesMetadata?.filteredProperties || [];
@@ -131,6 +139,17 @@ export function useLeaseFormManagement({
       })),
     ];
   }, [availableTenants]);
+
+  const managerOptions = useMemo(() => {
+    const items: any[] = managersResult?.data?.items || [];
+    return [
+      { value: "", label: "No specific manager" },
+      ...items.map((m) => ({
+        value: m.id || m._id,
+        label: m.displayName || m.email,
+      })),
+    ];
+  }, [managersResult]);
 
   const handleTenantSelectionTypeChange = useCallback(
     (type: "existing" | "invite") => {
@@ -180,7 +199,6 @@ export function useLeaseFormManagement({
         const property = properties.find((p) => p.id === actualValue);
         setSelectedProperty(property || null);
         if (property) {
-          // reset entire property object with new property data
           const hasUnits = property.units && property.units.length > 0;
           leaseForm.setFieldValue("property", {
             id: property.id,
@@ -213,13 +231,13 @@ export function useLeaseFormManagement({
             if (property.financialInfo.monthlyRent) {
               leaseForm.setFieldValue(
                 "fees.monthlyRent",
-                property.financialInfo.monthlyRent
+                property.financialInfo.monthlyRent / 100
               );
             }
             if (property.financialInfo.securityDeposit) {
               leaseForm.setFieldValue(
                 "fees.securityDeposit",
-                property.financialInfo.securityDeposit
+                property.financialInfo.securityDeposit / 100
               );
             }
             if (property.financialInfo.currency) {
@@ -248,7 +266,6 @@ export function useLeaseFormManagement({
           });
         }
       } else if (actualField) {
-        // Handle non-nested fields
         leaseForm.setFieldValue(actualField as any, actualValue);
       }
 
@@ -261,13 +278,13 @@ export function useLeaseFormManagement({
           if (unit.financialInfo.monthlyRent) {
             leaseForm.setFieldValue(
               "fees.monthlyRent",
-              unit.financialInfo.monthlyRent
+              unit.financialInfo.monthlyRent / 100
             );
           }
           if (unit.financialInfo.securityDeposit) {
             leaseForm.setFieldValue(
               "fees.securityDeposit",
-              unit.financialInfo.securityDeposit
+              unit.financialInfo.securityDeposit / 100
             );
           }
           if (unit.financialInfo.currency) {
@@ -412,7 +429,6 @@ export function useLeaseFormManagement({
           return !!values.signingMethod;
 
         case "renewalOptions":
-          // Tab is optional, but if autoRenew is enabled, check required fields
           if (!values.renewalOptions?.autoRenew) return true;
           return !!(
             values.renewalOptions.noticePeriodDays &&
@@ -456,7 +472,6 @@ export function useLeaseFormManagement({
     ) {
       const transformedData = transformLeaseForEdit(leaseDataResponse.lease);
 
-      // Find the property to check if it has units
       let propertyHasUnits = false;
       if (transformedData.property?.id) {
         const property = properties.find(
@@ -515,6 +530,8 @@ export function useLeaseFormManagement({
             isLoading={isLoadingProperties}
             filteredProperties={filteredProperties}
             filteredCount={filteredCount}
+            managerOptions={managerOptions}
+            isLoadingManagers={isLoadingManagers}
           />
         ),
       },

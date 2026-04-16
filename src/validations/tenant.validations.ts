@@ -17,6 +17,27 @@ const personalInfoSchema = z.object({
     .max(20, "Phone number is too long")
     .optional()
     .or(z.literal("")),
+  displayName: z
+    .string()
+    .max(100, "Display name must be 100 characters or less")
+    .optional()
+    .or(z.literal("")),
+  headline: z
+    .string()
+    .max(100, "Headline must be 100 characters or less")
+    .optional()
+    .or(z.literal("")),
+  bio: z
+    .string()
+    .max(500, "Bio must be 500 characters or less")
+    .optional()
+    .or(z.literal("")),
+  location: z
+    .string()
+    .max(200, "Location must be 200 characters or less")
+    .optional()
+    .or(z.literal("")),
+  dob: z.string().optional().or(z.literal("")),
 });
 
 const employerInfoSchema = z.object({
@@ -104,6 +125,11 @@ export const defaultTenantFormValues: TenantFormValues = {
     lastName: "",
     email: "",
     phoneNumber: "",
+    displayName: "",
+    headline: "",
+    bio: "",
+    location: "",
+    dob: "",
   },
   tenantInfo: {
     employerInfo: [],

@@ -18,7 +18,7 @@
   position: sticky;
   top: $space-md;
   height: fit-content;
-  background: themeColor('white', 1);
+  background: themeColor('card-bg');
   border-radius: $base-border-radius;
   padding: $space-lg;
   box-shadow: $box-shadow;
@@ -182,7 +182,7 @@
 }
 
 .accordion-section {
-  background: themeColor('white', 1);
+  background: themeColor('card-bg');
   border-radius: $base-border-radius;
   box-shadow: $box-shadow;
   height: max-content;
@@ -300,7 +300,7 @@
   align-items: center;
   justify-content: center;
   min-height: 400px;
-  background: themeColor('white', 1);
+  background: themeColor('card-bg');
   border-radius: $base-border-radius;
   padding: $space-xl;
   text-align: center;
@@ -342,7 +342,7 @@
   top: $space-md;
   height: fit-content;
   max-height: calc(100vh - #{$space-xl});
-  background: themeColor('white', 1);
+  background: themeColor('card-bg');
   border-radius: $base-border-radius;
   box-shadow: $box-shadow;
   overflow-y: auto;
@@ -408,8 +408,8 @@
   flex: 1;
 }
 
-// Responsive adjustments — container queries respond to panel/section width, not viewport
-@container (max-width: 102.4rem) {
+// Responsive adjustments
+@include breakpoint($bp-md, max) {
   .accordion-container.with-sidebar {
     grid-template-columns: 1fr;
   }
@@ -420,7 +420,7 @@
   }
 }
 
-@container (max-width: 76.8rem) {
+@include breakpoint($bp-sm, max) {
   .accordion-container.with-sidebar {
     gap: $space-md;
   }

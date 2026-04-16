@@ -83,3 +83,22 @@ export const dollarsToCents = (dollars: string | number): number => {
   }
   return Math.round(amount * 100);
 };
+
+/**
+ * Converts lease fee amounts from form-internal cents back to dollar values
+ * for the API payload. The form stores monetary values as cents (integers) for
+ * display precision, but the backend expects dollar amounts and converts to cents
+ * itself via parseLeaseFees / stringToCents. Sending cents causes a 100×
+ * double-conversion (e.g. 350000 → 35,000,000).
+ *
+ * Only touches the three amount fields; all other fee fields pass through as-is.
+ */
+export const prepareFeeAmountsForApi = (fees: Record<string, any>): Record<string, any> => {
+  if (!fees) return fees;
+  return {
+    ...fees,
+    ...(fees.monthlyRent != null && { monthlyRent: fees.monthlyRent / 100 }),
+    ...(fees.securityDeposit != null && { securityDeposit: fees.securityDeposit / 100 }),
+    ...(fees.lateFeeAmount != null && { lateFeeAmount: fees.lateFeeAmount / 100 }),
+  };
+};

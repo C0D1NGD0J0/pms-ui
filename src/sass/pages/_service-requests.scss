@@ -55,7 +55,9 @@
 
 // ── Filter row ───────────────────────────────────────────────────────────────
 
-.service-requests-page {
+.service-requests-page,
+.tenant-portal-service-requests,
+.vendor-portal-service-requests {
   .panel-filters {
     display: flex;
     flex-wrap: wrap;
@@ -105,7 +107,9 @@
 // ── Responsive ───────────────────────────────────────────────────────────────
 
 @include breakpoint($bp-sm, max) {
-  .service-requests-page {
+  .service-requests-page,
+  .tenant-portal-service-requests,
+  .vendor-portal-service-requests {
     .panel-filters {
       .sr-filter-select {
         flex: 1;
@@ -125,5 +129,1670 @@
     .sr-title-cell {
       max-width: 15rem;
     }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Page 2 — Create (new service request)
+// ══════════════════════════════════════════════════════════════════════════════
+
+.new-service-request-page {
+  .accordion-content-inner {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+  }
+}
+
+// Pre-filled lease info block (tenant new request form)
+.sr-lease-readonly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: $space-md;
+  padding: $space-md $space-lg;
+  background: themeColor("background");
+  border: 1px solid themeColor("light-grey");
+  border-left: 3px solid themeColor("primary");
+  border-radius: $border-radius-md;
+
+  &__icon {
+    font-size: 1.6rem;
+    color: themeColor("primary");
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 10rem;
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__value {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
+  &__note {
+    width: 100%;
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    font-style: italic;
+    margin: 0;
+    padding-top: $space-xs;
+    border-top: 1px solid themeColor("light-grey");
+  }
+}
+
+// Two-column field rows (Property+Unit, Category+Priority)
+.sr-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: $space-lg;
+}
+
+// Label + input wrapper
+.sr-field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+
+  .sr-field-hint {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin-top: $space-xs;
+  }
+
+  .sr-field-error {
+    font-size: $fs-sm;
+    color: themeColor("danger");
+    animation: fadeIn 0.15s ease-out;
+  }
+}
+
+// Permission-to-enter row (card style, toggle on right)
+.sr-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  padding: $space-md;
+  background: themeColor("off-white");
+  border: 1px solid themeColor("light-grey");
+  border-radius: $base-border-radius;
+
+  .sr-toggle-label {
+    font-weight: $fw-bold;
+    font-size: $fs-sm;
+    color: themeColor("primary");
+    margin: 0;
+  }
+
+  .sr-toggle-desc {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin: $space-xs 0 0;
+  }
+}
+
+// Priority hint box (2-col grid inside Request Details section)
+.sr-priority-hint {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $space-xs $space-md;
+  padding: $space-sm $space-md;
+  background: themeColor("off-white");
+  border-left: 3px solid themeColor("primary", 0.4);
+  border-radius: $base-border-radius;
+  font-size: $fs-sm;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.sr-priority-hint-item {
+  display: flex;
+  gap: $space-xs;
+  align-items: baseline;
+
+  strong {
+    min-width: 5rem;
+    color: themeColor("primary");
+  }
+
+  span {
+    color: themeColor("grey");
+  }
+}
+
+// ── Availability pill grid ────────────────────────────────────────────────────
+
+.availability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-sm;
+}
+
+.availability-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-xs;
+  padding: $space-sm $space-md;
+  border: 1.5px solid themeColor("light-grey");
+  border-radius: $border-radius-lg;
+  cursor: pointer;
+  user-select: none;
+  font-size: $fs-sm;
+  color: themeColor("grey");
+  background: themeColor("white");
+  transition: border-color 0.15s ease, background 0.15s ease,
+    color 0.15s ease, transform 0.1s ease;
+
+  input[type="checkbox"] {
+    display: none;
+  }
+
+  &.selected {
+    border-color: themeColor("primary");
+    background: themeColor("primary", 0.08);
+    color: themeColor("primary");
+    font-weight: $fw-bold;
+    transform: scale(0.97);
+  }
+
+  &:hover:not(.selected) {
+    border-color: themeColor("grey", 0.6);
+    background: themeColor("off-white");
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+// ── Media section ─────────────────────────────────────────────────────────────
+
+.sr-media-section {
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+}
+
+.sr-media-block {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+
+  > label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+  }
+}
+
+.sr-media-hint {
+  font-size: $fs-sm;
+  color: themeColor("grey");
+  font-weight: $fw-normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.sr-media-error {
+  font-size: $fs-sm;
+  color: themeColor("danger");
+  animation: fadeIn 0.15s ease-out;
+}
+
+// Inline file chips (image/video names with remove button)
+.sr-image-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+  margin-top: $space-xs;
+}
+
+.sr-image-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  padding: $space-xs $space-sm;
+  font-size: $fs-sm;
+  background: themeColor("off-white");
+  border: 1px solid themeColor("light-grey");
+  border-radius: $border-radius-md;
+  color: themeColor("primary");
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: themeColor("grey");
+
+    &:hover {
+      color: themeColor("danger");
+    }
+  }
+}
+
+// Gallery preview (fades in when first item added)
+.sr-gallery-preview {
+  margin-top: $space-sm;
+  animation: fadeIn 0.2s ease-out;
+}
+
+// Video player in gallery main view
+.sr-gallery-video {
+  display: block;
+  width: 100%;
+  max-height: 36rem;
+  border-radius: $base-border-radius;
+  background: themeColor("black");
+}
+
+// Video thumbnail in gallery strip (play-icon overlay)
+.sr-gallery-thumb-video {
+  position: relative;
+
+  i {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+    color: themeColor("white");
+    text-shadow: 0 0 8px themeColor("black", 0.6);
+    pointer-events: none;
+  }
+}
+
+// ── Responsive ─────────────────────────────────────────────────────────────
+
+@include breakpoint($bp-sm, max) {
+  .availability-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sr-priority-hint {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Page 3 — Detail
+// ══════════════════════════════════════════════════════════════════════════════
+
+.mr-detail-page {
+
+  // ── Hero header (dark bg, like lease-header) ────────────────────────────────
+
+  .mr-request-header {
+    background: themeColor("blue-ink");
+    color: themeColor("white");
+    padding: 2.8rem 3.2rem;
+    border-radius: $border-radius-lg;
+    margin-bottom: $space-xl;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: $space-xl;
+    flex-wrap: wrap;
+
+    @include breakpoint($bp-sm, max) {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 2rem;
+    }
+
+    &__info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    &__title {
+      font-size: 3rem;
+      font-weight: $fw-bold;
+      color: themeColor("white");
+      margin: 0 0 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      line-height: 1.3;
+
+      @include breakpoint($bp-sm, max) {
+        font-size: 2.2rem;
+      }
+    }
+
+    &__meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      color: themeColor("white", 0.8);
+      font-size: $fs-base;
+
+      i {
+        font-size: $fs-base;
+      }
+    }
+
+    &__actions {
+      display: flex;
+      align-items: center;
+      gap: $space-sm;
+      flex-wrap: wrap;
+      padding-top: 0.4rem;
+
+      // Primary action: white bg for max contrast on dark header
+      .btn-primary {
+        background: themeColor("white");
+        color: themeColor("blue-ink");
+        border-color: themeColor("white");
+
+        &:hover {
+          background: themeColor("off-white");
+          border-color: themeColor("off-white");
+        }
+      }
+
+      // Secondary: semi-transparent white outline
+      .btn-outline {
+        color: themeColor("white");
+        border-color: themeColor("white", 0.55);
+        background: themeColor("white", 0.08);
+
+        &:hover {
+          border-color: themeColor("white");
+          background: themeColor("white", 0.18);
+        }
+      }
+
+      // Destructive: warm amber so it reads on dark bg
+      .btn-danger-outline {
+        color: themeColor("warning");
+        border-color: themeColor("warning", 0.6);
+        background: themeColor("warning", 0.06);
+
+        &:hover {
+          background: themeColor("warning", 0.16);
+          border-color: themeColor("warning");
+        }
+      }
+    }
+  }
+
+  // ── Ref chip (white-on-dark variant) ───────────────────────────────────────
+
+  .mr-ref-chip-dark {
+    display: inline-block;
+    padding: 0.2rem 0.8rem;
+    font-family: monospace;
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    color: themeColor("white");
+    background: themeColor("white", 0.14);
+    border: 1px solid themeColor("white", 0.25);
+    border-radius: $border-radius-sm;
+    white-space: nowrap;
+    user-select: all;
+  }
+
+  .mr-dot-sep {
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: themeColor("white", 0.4);
+    flex-shrink: 0;
+  }
+
+  // ── Sidebar ─────────────────────────────────────────────────────────────────
+
+  .mr-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+  }
+
+  .sidebar-panel {
+    padding: $space-xl;
+    border-radius: $border-radius-lg;
+    background: themeColor("white");
+    box-shadow: 0 2px 10px themeColor("black", 0.05);
+    border: 1px solid themeColor("light-grey", 0.7);
+
+    &__header {
+      font-size: $fs-base;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+      margin: 0 0 $space-md;
+      padding-bottom: $space-sm;
+      border-bottom: 2px solid themeColor("primary", 0.1);
+      display: flex;
+      align-items: center;
+      gap: $space-sm;
+
+      i {
+        font-size: 1.8rem;
+        color: themeColor("secondary");
+      }
+    }
+  }
+
+  // ── Stacked label-above-value list (sidebar panels) ───────────────────────
+  // Better than info-grid in narrow sidebar — no column wrapping
+
+  .mr-sidebar-info {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+
+    &__item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding-bottom: $space-sm;
+      border-bottom: 1px solid themeColor("light-grey", 0.5);
+
+      &:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+    }
+
+    &__label {
+      font-size: $fs-xsm;
+      font-weight: $fw-bold;
+      color: themeColor("grey");
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    &__value {
+      font-size: $fs-sm;
+      color: themeColor("primary");
+      line-height: 1.5;
+      word-break: break-word;
+    }
+  }
+
+  // ── Person card (vendor / tenant) ──────────────────────────────────────────
+
+  .mr-person-card {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    padding: $space-md $space-lg;
+    background: themeColor("off-white", 0.6);
+    border-radius: $border-radius-lg;
+    border: 1px solid themeColor("alice-blue");
+    margin-bottom: $space-sm;
+
+    &__avatar {
+      width: 4.8rem;
+      height: 4.8rem;
+      border-radius: 50%;
+      background: linear-gradient(
+        135deg,
+        themeColor("primary") 0%,
+        themeColor("blue-ink") 100%
+      );
+      color: themeColor("white");
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      flex-shrink: 0;
+    }
+
+    &__info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    &__name {
+      font-size: $fs-base;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+      margin: 0 0 0.2rem;
+    }
+
+    &__role {
+      font-size: $fs-sm;
+      color: themeColor("grey");
+    }
+  }
+
+  // ── Access row in sidebar ──────────────────────────────────────────────────
+
+  .mr-access-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-sm;
+    padding: $space-xs 0;
+    font-size: $fs-sm;
+    border-bottom: 1px solid themeColor("light-grey", 0.4);
+
+    &:last-of-type {
+      border-bottom: none;
+    }
+
+    &__label {
+      color: themeColor("grey");
+    }
+
+    &__value {
+      font-weight: $fw-bold;
+    }
+  }
+
+  // ── Availability chips in sidebar ──────────────────────────────────────────
+
+  .mr-availability-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs;
+    margin-top: $space-md;
+  }
+
+  // ── Tab content wrapper ────────────────────────────────────────────────────
+
+  .mr-tab-content {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xl;
+    padding: $space-sm 0 $space-md;
+  }
+
+  // ── Readable description block ─────────────────────────────────────────────
+
+  .mr-description {
+    font-size: $fs-base;
+    color: themeColor("dark-grey");
+    line-height: 1.8;
+    margin: 0;
+  }
+
+  // ── Count badge for section titles ─────────────────────────────────────────
+
+  .mr-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.2rem;
+    height: 2rem;
+    padding: 0 $space-xs;
+    background: themeColor("primary", 0.1);
+    color: themeColor("primary");
+    border-radius: $border-radius-lg;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    margin-left: $space-sm;
+    vertical-align: middle;
+  }
+
+  // ── info-value highlight (amounts / key values) ────────────────────────────
+
+  .info-value--highlight {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor("success");
+  }
+
+  // ── Unassigned vendor prompt ───────────────────────────────────────────────
+
+  .mr-unassigned-prompt {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    background: themeColor("warning", 0.07);
+    border: 1px solid themeColor("warning", 0.3);
+    border-radius: $border-radius-lg;
+
+    &__icon {
+      width: 4rem;
+      height: 4rem;
+      border-radius: 50%;
+      background: themeColor("warning", 0.15);
+      color: themeColor("warning");
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: $fs-lg;
+      flex-shrink: 0;
+    }
+
+    &__content {
+      flex: 1;
+    }
+
+    &__title {
+      font-weight: $fw-bold;
+      font-size: $fs-sm;
+      color: themeColor("primary");
+      margin: 0 0 0.2rem;
+    }
+
+    &__desc {
+      font-size: $fs-sm;
+      color: themeColor("grey");
+      margin: 0;
+    }
+  }
+
+  // ── Completion / rejection notes ───────────────────────────────────────────
+
+  .mr-completion-note {
+    padding: $space-sm $space-md;
+    border-left: 3px solid themeColor("primary", 0.5);
+    background: themeColor("alice-blue", 0.4);
+    border-radius: 0 $border-radius-sm $border-radius-sm 0;
+
+    & + & {
+      margin-top: $space-sm;
+    }
+
+    p {
+      margin: 0 0 $space-xs;
+      font-size: $fs-sm;
+      color: themeColor("primary");
+    }
+
+    small {
+      font-size: $fs-sm;
+      color: themeColor("grey");
+    }
+
+    &--warning {
+      border-left-color: themeColor("danger", 0.6);
+      background: themeColor("danger", 0.04);
+
+      p {
+        color: themeColor("danger");
+      }
+    }
+  }
+
+  // ── Invoice description note ───────────────────────────────────────────────
+
+  .mr-invoice-note {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    font-style: italic;
+    margin: $space-sm 0 0;
+    padding: $space-sm $space-md;
+    background: themeColor("off-white");
+    border-radius: $border-radius-sm;
+  }
+
+  // ── Panel body padding (non-table panel content) ───────────────────────────
+
+  .mr-panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+    padding: $space-lg $space-xl;
+
+    &--compact {
+      padding: $space-md;
+    }
+  }
+
+  // ── Panel action row (approve / reject buttons inside panel) ───────────────
+
+  .mr-panel-actions {
+    display: flex;
+    gap: $space-sm;
+    margin-top: $space-sm;
+    justify-content: flex-end;
+  }
+
+  // ── Modal warning paragraph ────────────────────────────────────────────────
+
+  .mr-modal-warning {
+    font-size: $fs-sm;
+    color: themeColor("dark-grey");
+    margin-bottom: $space-md;
+    line-height: 1.6;
+  }
+
+  // ── Invoice line-item form row ─────────────────────────────────────────────
+
+  .mr-line-item-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: $space-sm;
+    align-items: center;
+
+    & + & {
+      margin-top: $space-sm;
+    }
+
+    @include breakpoint($bp-sm, max) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}
+
+// ── Global: access / pet indicators (used inside .mr-detail-page and modals) ───
+
+.mr-access-yes {
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor("success");
+}
+
+.mr-access-no {
+  font-size: $fs-sm;
+  color: themeColor("grey");
+}
+
+.mr-pets-yes {
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor("warning");
+}
+
+// ── Utility ────────────────────────────────────────────────────────────────────
+
+.mr-capitalize {
+  text-transform: capitalize;
+}
+
+// ── Tab wrapper (matches payments-tabs-wrapper pattern) ────────────────────────
+
+.mr-tabs-wrapper {
+  margin-top: $space-md;
+
+  .tabs-container {
+    width: 100%;
+  }
+}
+
+// ── Display-only availability chips (no hover, no cursor) ─────────────────────
+.availability-chip.display-only {
+  cursor: default;
+  pointer-events: none;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Page 4 — Tenant SR Detail
+// ══════════════════════════════════════════════════════════════════════════════
+
+.tenant-sr-detail-page {
+
+  // ── Panel header icons (scoped — only on this page) ─────────────────────────
+
+  .panel-header__title h4 {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+
+    i {
+      font-size: 1.8rem;
+      color: themeColor("secondary");
+      flex-shrink: 0;
+    }
+  }
+
+  // ── Header action row ───────────────────────────────────────────────────────
+
+  .tsr-header-actions {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    flex-wrap: wrap;
+  }
+
+  // ── Meta strip (status / priority / category / ref / date) ──────────────────
+
+  .tsr-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-md $space-xl;
+    padding: $space-md $space-lg;
+    background: themeColor("white");
+    border: 1px solid themeColor("light-grey");
+    border-radius: $border-radius-lg;
+    margin-bottom: $space-xl;
+  }
+
+  .tsr-meta-item {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  .tsr-meta-label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("grey");
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .tsr-meta-value {
+    font-size: $fs-sm;
+    color: themeColor("primary");
+    font-weight: $fw-bold;
+  }
+
+  // ── Two-column body ─────────────────────────────────────────────────────────
+
+  .tsr-body {
+    display: grid;
+    grid-template-columns: 1fr 30rem;
+    gap: $space-xl;
+    align-items: start;
+
+    @include breakpoint($bp-md, max) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .tsr-main,
+  .tsr-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+
+    // move sidebar below main on mobile
+    @include breakpoint($bp-md, max) {
+      &.tsr-sidebar {
+        order: -1;
+      }
+    }
+  }
+
+  // ── Panel body (matches .mr-panel-body pattern) ─────────────────────────────
+
+  .mr-panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+    padding: $space-lg $space-xl;
+
+    &--compact {
+      padding: $space-md;
+    }
+  }
+
+  .mr-panel-actions {
+    display: flex;
+    gap: $space-sm;
+    justify-content: flex-end;
+  }
+
+  // ── Detail blocks ───────────────────────────────────────────────────────────
+
+  .tsr-detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    padding-bottom: $space-md;
+    border-bottom: 1px solid themeColor("light-grey", 0.5);
+
+    &:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+  }
+
+  .tsr-detail-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: $space-sm $space-md;
+    background: themeColor("alice-blue", 0.35);
+    border: 1px solid themeColor("primary", 0.1);
+    border-radius: $border-radius-md;
+  }
+
+  .tsr-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    gap: $space-lg;
+    padding-top: $space-sm;
+  }
+
+  .tsr-detail-label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("grey");
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+
+    i {
+      font-size: 1.6rem;
+      color: themeColor("secondary");
+    }
+  }
+
+  .tsr-detail-text {
+    font-size: $fs-base;
+    color: themeColor("dark-grey");
+    line-height: 1.8;
+    margin: 0;
+  }
+
+  .tsr-detail-value {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    line-height: 1.5;
+  }
+
+  .tsr-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs;
+    margin-top: 0.2rem;
+  }
+
+  .tsr-avail-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 1rem;
+    font-size: $fs-sm;
+    border: 1px solid themeColor("primary", 0.35);
+    background: themeColor("primary", 0.06);
+    color: themeColor("primary");
+    border-radius: $border-radius-lg;
+    white-space: nowrap;
+  }
+
+  // ── Completion note card ─────────────────────────────────────────────────────
+
+  .tsr-note-card {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    background: themeColor("alice-blue", 0.4);
+    border-left: 3px solid themeColor("primary", 0.5);
+    border-radius: 0 $border-radius-sm $border-radius-sm 0;
+
+    & + & {
+      margin-top: $space-sm;
+    }
+
+    &__icon {
+      font-size: 2rem;
+      color: themeColor("success");
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    &__body {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .tsr-note-text {
+    margin: 0 0 $space-xs;
+    font-size: $fs-sm;
+    color: themeColor("primary");
+    line-height: 1.6;
+  }
+
+  .tsr-note-meta {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+  }
+
+  // ── Invoice summary ─────────────────────────────────────────────────────────
+
+  .tsr-invoice-icon {
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: $border-radius-lg;
+    background: themeColor("secondary", 0.12);
+    color: themeColor("secondary");
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+    flex-shrink: 0;
+  }
+
+  .tsr-invoice-summary {
+    display: flex;
+    align-items: center;
+    gap: $space-lg;
+    flex-wrap: wrap;
+    padding-bottom: $space-sm;
+    border-bottom: 1px solid themeColor("light-grey", 0.5);
+    margin-bottom: $space-sm;
+  }
+
+  .tsr-invoice-amount {
+    font-size: 2.8rem;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    line-height: 1;
+  }
+
+  .tsr-invoice-desc {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin: 0;
+  }
+
+  .tsr-invoice-rejection {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    background: themeColor("danger", 0.05);
+    border: 1px solid themeColor("danger", 0.2);
+    border-radius: $border-radius-sm;
+    font-size: $fs-sm;
+    color: themeColor("danger");
+    margin-top: $space-sm;
+
+    i {
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+    }
+  }
+
+  // ── Compact media thumbnail grid ────────────────────────────────────────────
+
+  .tsr-media-section-label {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("grey");
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 $space-sm;
+
+    i {
+      font-size: 1.5rem;
+      color: themeColor("primary");
+    }
+  }
+
+  .tsr-media-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-sm;
+  }
+
+  .tsr-media-thumb {
+    width: 9rem;
+    height: 9rem;
+    flex-shrink: 0;
+    border-radius: $border-radius-md;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    border: 2px solid transparent;
+    background: themeColor("background");
+    padding: 0;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    &:hover {
+      border-color: themeColor("primary", 0.5);
+      box-shadow: 0 0 0 3px themeColor("primary", 0.1);
+    }
+
+    &__video {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: $space-xs;
+      background: themeColor("dark-grey", 0.08);
+      color: themeColor("primary");
+
+      i {
+        font-size: 2.8rem;
+      }
+
+      span {
+        font-size: $fs-xsm;
+        color: themeColor("grey");
+        max-width: 90%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    &--more {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+      background: themeColor("background");
+      border: 2px dashed themeColor("light-grey");
+
+      &:hover {
+        background: themeColor("primary", 0.05);
+        border-color: themeColor("primary", 0.4);
+      }
+    }
+  }
+
+  // ── Notes table section ──────────────────────────────────────────────────────
+
+  .tsr-notes-section {
+    margin-top: $space-lg;
+  }
+
+  .tsr-add-note-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-xs;
+    padding: 0.6rem 1.4rem;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("white");
+    background: themeColor("primary");
+    border: none;
+    border-radius: $border-radius-md;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+    margin-left: auto;
+
+    &:hover {
+      background: themeColor("blue-ink");
+    }
+
+    i {
+      font-size: 1.6rem;
+    }
+  }
+
+  // ── Note author cell ──────────────────────────────────────────────────────────
+
+  .tsr-note-author {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .tsr-note-author-name {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
+  .tsr-note-role {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.7rem;
+    border-radius: $border-radius-lg;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    width: fit-content;
+
+    &--tenant {
+      color: themeColor("primary");
+      background: themeColor("primary", 0.1);
+    }
+
+    &--pm {
+      color: themeColor("blue-ink");
+      background: themeColor("blue-ink", 0.1);
+    }
+
+    &--vendor {
+      color: themeColor("secondary");
+      background: themeColor("secondary", 0.12);
+    }
+  }
+
+  .tsr-note-preview {
+    font-size: $fs-sm;
+    color: themeColor("dark-grey");
+    line-height: 1.5;
+  }
+
+  // ── Panel sub-sections (Description / Location / Scheduling) ────────────────
+
+  .tsr-panel-section {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+
+    & + & {
+      padding-top: $space-xl;
+      border-top: 1px solid themeColor("light-grey", 0.6);
+    }
+
+    &__title {
+      font-size: $fs-base;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+      margin: 0;
+      padding-left: $space-sm;
+      border-left: 3px solid themeColor("primary");
+      display: flex;
+      align-items: center;
+      gap: $space-xs;
+
+      i {
+        font-size: 1.8rem;
+        color: themeColor("secondary");
+        flex-shrink: 0;
+      }
+
+      &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: themeColor("light-grey", 0.5);
+        margin-left: $space-sm;
+      }
+    }
+  }
+
+  .tsr-description-text {
+    font-size: $fs-md;
+    color: themeColor("dark-grey");
+    line-height: 1.9;
+    margin: 0;
+  }
+
+  // ── View note modal ──────────────────────────────────────────────────────────
+
+  .tsr-view-note {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xl;
+
+    &__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: $space-lg;
+      padding-bottom: $space-md;
+      border-bottom: 2px solid themeColor("light-grey");
+    }
+
+    &__from {
+      display: flex;
+      flex-direction: column;
+      gap: $space-xs;
+    }
+
+    &__author {
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+    }
+
+    &__date {
+      font-size: $fs-sm;
+      color: themeColor("grey");
+      white-space: nowrap;
+      padding-top: 0.3rem;
+    }
+
+    &__body {
+      font-size: $fs-md;
+      line-height: 1.9;
+      color: themeColor("dark-grey");
+      margin: 0;
+      white-space: pre-wrap;
+    }
+  }
+
+  .tsr-note-date {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin-left: auto;
+  }
+
+  // ── Cancel reason spacing ────────────────────────────────────────────────────
+
+  .tsr-cancel-reason {
+    margin-top: $space-md;
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+  }
+
+  // ── Mobile / small-screen overrides ─────────────────────────────────────────
+
+  @include breakpoint($bp-sm, max) {
+    .tsr-meta-strip {
+      padding: $space-sm $space-md;
+      gap: $space-sm;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tsr-meta-item {
+      flex-shrink: 0;
+    }
+
+    .tsr-detail-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .tsr-panel-section + .tsr-panel-section {
+      padding-top: $space-lg;
+    }
+
+    .tsr-invoice-summary {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .mr-panel-body {
+      padding: $space-md;
+    }
+
+    .panel-header__title h4 {
+      font-size: $fs-sm;
+
+      i {
+        font-size: 1.6rem;
+      }
+    }
+  }
+
+  @include breakpoint($bp-xs, max) {
+    .tsr-header-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+
+    .tsr-media-grid {
+      gap: $space-xs;
+    }
+
+    .tsr-media-thumb {
+      width: 7.5rem;
+      height: 7.5rem;
+    }
+  }
+
+  // ── Vendor card ─────────────────────────────────────────────────────────────
+
+  .tsr-vendor-card {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-md;
+    background: themeColor("off-white");
+    border-radius: $border-radius-lg;
+    border: 1px solid themeColor("alice-blue");
+  }
+
+  .tsr-vendor-avatar {
+    width: 4.4rem;
+    height: 4.4rem;
+    border-radius: 50%;
+    background: themeColor("primary", 0.1);
+    color: themeColor("primary");
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
+
+  .tsr-vendor-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .tsr-vendor-name {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
+  .tsr-vendor-date {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+
+    i {
+      font-size: 1.3rem;
+    }
+  }
+}
+
+// ── Work Order & Technician — shared styles ──────────────────────────────────
+
+.mr-technician-card {
+  margin-top: $space-sm;
+  padding: $space-sm $space-md;
+  border-radius: $border-radius-sm;
+  background: themeColor('primary', 0.04);
+  border: 1px solid themeColor('primary', 0.12);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: themeColor('primary');
+    margin-bottom: $space-xs;
+
+    i {
+      font-size: 1.1rem;
+    }
+  }
+
+  &__name {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    margin: 0 0 $space-xs;
+    color: themeColor('primary');
+  }
+
+  &__detail {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    margin: 0;
+
+    i {
+      font-size: 1rem;
+    }
+  }
+}
+
+.mr-wo-scope {
+  margin-bottom: $space-sm;
+
+  &__label {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: themeColor('grey');
+    margin-bottom: $space-xs;
+  }
+
+  &__text {
+    font-size: $fs-base;
+    color: themeColor('primary');
+    line-height: 1.6;
+    margin: 0;
+  }
+}
+
+.mr-wo-pending-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  padding: 0 $space-sm;
+  height: 36px;
+  border-radius: $border-radius-sm;
+  background: themeColor('warning', 0.1);
+  color: themeColor('warning');
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  white-space: nowrap;
+
+  i {
+    font-size: 1.1rem;
+  }
+}
+
+.mr-panel-header-row {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+
+  h4 {
+    margin: 0;
+  }
+}
+
+.mr-fieldset {
+  border: 1px solid themeColor('light-grey');
+  border-radius: $border-radius-sm;
+  padding: $space-sm $space-md;
+  margin-top: $space-xs;
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor('grey');
+    padding: 0 $space-xs;
+
+    i {
+      font-size: 1.1rem;
+    }
+  }
+}
+
+.mr-modal-info {
+  font-size: $fs-sm;
+  color: themeColor('grey');
+  margin: 0 0 $space-md;
+  line-height: 1.6;
+}
+
+// ── Work order revision history ───────────────────────────────────────────────
+
+.mr-wo-history-item {
+  border: 1px solid themeColor('light-grey');
+  border-radius: $border-radius-sm;
+  overflow: hidden;
+
+  & + & {
+    margin-top: $space-sm;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    width: 100%;
+    padding: $space-sm $space-md;
+    background: themeColor('bg-alt');
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: themeColor('light-grey', 0.5);
+    }
+  }
+
+  &__title {
+    flex: 1;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+
+    i {
+      color: themeColor('grey');
+      font-size: 1rem;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  &__date {
+    font-size: $fs-xsm;
+    color: themeColor('grey');
+    white-space: nowrap;
+  }
+
+  &__chevron {
+    font-size: 1.1rem;
+    color: themeColor('grey');
+    flex-shrink: 0;
+  }
+
+  &__body {
+    padding: $space-md;
+    border-top: 1px solid themeColor('light-grey');
+    background: themeColor('bg');
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
   }
 }

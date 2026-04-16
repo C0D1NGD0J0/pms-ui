@@ -258,7 +258,10 @@ export const leaseSchema = z
     type: z.nativeEnum(LeaseTypeEnum, {
       required_error: "Lease type is required",
     }),
-    signingMethod: z.nativeEnum(SigningMethodEnum).optional(),
+    signingMethod: z.nativeEnum(SigningMethodEnum, {
+      required_error: "Signing method is required",
+      invalid_type_error: "Signing method is required",
+    }),
     utilitiesIncluded: z.array(z.nativeEnum(UtilityEnum)).optional(),
     coTenants: z.array(coTenantSchema).optional(),
     petPolicy: petPolicySchema.optional(),
@@ -311,13 +314,32 @@ export const leaseSchema = z
   )
   .refine(
     (data) => {
-      // End date must be after start date
       const start = new Date(data.duration.startDate);
-      const end = new Date(data.duration.endDate);
-      return end > start;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return start >= today;
     },
     {
-      message: "End date must be after start date",
+      message: "Start date cannot be in the past",
+      path: ["duration", "startDate"],
+    }
+  )
+  .refine(
+    (data) => {
+      const start = new Date(data.duration.startDate);
+      const end = new Date(data.duration.endDate);
+      if (data.type === "month_to_month") {
+        const min = new Date(start);
+        min.setMonth(min.getMonth() + 1);
+        return end >= min;
+      }
+      // fixed_term: minimum 90 days
+      const min = new Date(start);
+      min.setDate(min.getDate() + 90);
+      return end >= min;
+    },
+    {
+      message: "Fixed-term leases require at least 90 days; month-to-month at least 1 month",
       path: ["duration", "endDate"],
     }
   )

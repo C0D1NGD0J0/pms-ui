@@ -1,6 +1,7 @@
 export type UserClient = {
   cuid: string;
   displayName: string;
+  isConnected: boolean;
 };
 
 export interface IClientAccountType {
@@ -45,6 +46,7 @@ export interface IClientSettings {
   notificationPreferences: IClientNotificationPreferences;
   timeZone: string;
   lang: string;
+  vendorPayoutMode?: "express" | "platform_hold";
 }
 
 export interface IClientSubscription {

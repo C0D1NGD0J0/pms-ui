@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
 import { Loading } from "@components/Loading";
 import { Skeleton } from "@components/Skeleton";
+import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { TabItem } from "@components/Tab/interface";
 import { withClientAccess } from "@hooks/permissionHOCs";
@@ -10,15 +10,11 @@ import { TabContainer } from "@components/Tab/components";
 import { useSearchParams, useRouter } from "next/navigation";
 import { PageHeader } from "@components/PageElements/Header";
 import { UserProfileHeader } from "@components/UserManagement";
-import {
-  PerformanceTab,
-  DocumentsTab,
-  ContactTab,
-} from "@components/UserDetail";
+import { DocumentsTab, ContactTab } from "@components/UserDetail";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
 import { useGetVendor } from "../hooks";
 import {
-  VendorServicesTab,
   VendorUsersTab,
   OverviewTab,
   ProjectsTab,
@@ -39,9 +35,19 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
   const [activeTab, setActiveTab] = useState("overview");
   const isTeamMember = searchParams.get("isTeamMember") === "true";
   const { vendor, isLoading, error } = useGetVendor(cuid, vuid, isTeamMember);
+  const { isManagerOrAbove, currentUser } = useUnifiedPermissions();
+
+  // Only PM staff (admin/manager) or the primary account holder can edit vendor info
+  const canEditVendor =
+    isManagerOrAbove ||
+    (currentUser?.uid === vendor?.profile?.uid && vendor?.vendorInfo?.isPrimaryVendor);
 
   const handleBack = () => {
     router.back();
+  };
+
+  const handleEdit = () => {
+    router.push(`/users/${cuid}/user-edit/${vuid}?type=vendor`);
   };
 
   const handleCreateWorkOrder = () => {
@@ -63,85 +69,20 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
     { title: vendor?.profile?.fullName || "Vendor Details" },
   ];
 
-  if (isLoading) {
-    return <Loading description="Loading vendor details..." size="regular" />;
-  }
-
-  if (!vendor) {
-    const errorBreadcrumbItems = [
-      { title: "Dashboard", href: "/dashboard" },
-      { title: "Users", href: "#" },
-      { title: "Vendors", href: `/users/${cuid}/vendors` },
-      { title: "Vendor Details" },
-    ];
-
-    return (
-      <div className="page">
-        <PageHeader
-          title="Vendor Not Found"
-          subtitle={error?.message || "Unable to load vendor details."}
-          withBreadcrumb={true}
-          breadcrumbItems={errorBreadcrumbItems}
-          headerBtn={
-            <Button
-              className="btn btn-default"
-              label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
-              onClick={handleBack}
-            />
-          }
-        />
-        <Skeleton type="card" paragraph={{ rows: 4 }} />
-      </div>
-    );
-  }
-
   const getVendorProperty = (path: string, fallback: any = "N/A"): any => {
     return (
       path.split(".").reduce((obj: any, key) => obj?.[key], vendor) || fallback
     );
   };
 
-  const tabItems: TabItem[] = [
+  const tabItems: TabItem[] = useMemo(() => {
+    if (!vendor) return [];
+    return [
     {
       id: "overview",
       label: "Overview",
       icon: <i className="bx bx-user"></i>,
       content: <OverviewTab vendor={vendor} />,
-    },
-    {
-      id: "services",
-      label: "Services & Pricing",
-      icon: <i className="bx bx-wrench"></i>,
-      content: <VendorServicesTab vendor={vendor} />,
-    },
-    {
-      id: "performance",
-      label: "Performance",
-      icon: <i className="bx bx-trending-up"></i>,
-      content: (
-        <PerformanceTab
-          userType="vendor"
-          metrics={{
-            taskCompletionRate: getVendorProperty(
-              "vendorInfo.stats.onTimeRate",
-              "0%"
-            ),
-            satisfaction: getVendorProperty(
-              "vendorInfo.stats.rating",
-              "0"
-            ).toString(),
-            responseTime: getVendorProperty(
-              "vendorInfo.stats.responseTime",
-              "N/A"
-            ),
-            qualityRating: getVendorProperty(
-              "vendorInfo.stats.rating",
-              "0"
-            ).toString(),
-          }}
-        />
-      ),
     },
     {
       id: "users",
@@ -192,16 +133,50 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
                 }
               : undefined,
             manager: {
-              name: "Property Management",
-              title: "Service Coordinator",
-              phone: "",
-              email: "",
+              name: getVendorProperty("vendorInfo.contactPerson.name", ""),
+              title: getVendorProperty("vendorInfo.contactPerson.jobTitle", ""),
+              phone: getVendorProperty("vendorInfo.contactPerson.phone", ""),
+              email: getVendorProperty("vendorInfo.contactPerson.email", ""),
             },
           }}
         />
       ),
     },
-  ];
+    ];
+  }, [vendor, canEditVendor, cuid, vuid]);
+
+  if (isLoading) {
+    return <Loading description="Loading vendor details..." size="regular" />;
+  }
+
+  if (!vendor) {
+    const errorBreadcrumbItems = [
+      { title: "Dashboard", href: "/dashboard" },
+      { title: "Users", href: "#" },
+      { title: "Vendors", href: `/users/${cuid}/vendors` },
+      { title: "Vendor Details" },
+    ];
+
+    return (
+      <div className="page">
+        <PageHeader
+          title="Vendor Not Found"
+          subtitle={error?.message || "Unable to load vendor details."}
+          withBreadcrumb={true}
+          breadcrumbItems={errorBreadcrumbItems}
+          headerBtn={
+            <Button
+              className="btn btn-default"
+              label="Back"
+              icon={<i className="bx bx-arrow-back"></i>}
+              onClick={handleBack}
+            />
+          }
+        />
+        <Skeleton type="card" paragraph={{ rows: 4 }} />
+      </div>
+    );
+  }
 
   const vendorTags = [
     ...vendor.profile?.roles.map((role: string) => ({
@@ -218,19 +193,19 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
 
   const statistics: Record<string, string | number> = vendor.vendorInfo
     ? {
-        "Total Revenue": getVendorProperty("vendorInfo.totalRevenue", "$0"),
-        "Total Projects": getVendorProperty("vendorInfo.totalProjects", "0"),
-        "Active Projects": getVendorProperty("vendorInfo.activeProjects", "0"),
-        "On Time Rate": getVendorProperty("vendorInfo.stats.onTimeRate"),
-        "Response Time": getVendorProperty("vendorInfo.stats.responseTime"),
-        "Repeat Rate": getVendorProperty("vendorInfo.stats.repeatRate"),
+        "Completed Jobs": getVendorProperty("vendorInfo.stats.completedJobs", "0"),
+        "Active Jobs": getVendorProperty("vendorInfo.stats.activeJobs", "0"),
+        Rating: `${getVendorProperty("vendorInfo.stats.rating", "0")} / 5`,
+        "On Time Rate": getVendorProperty("vendorInfo.stats.onTimeRate", "N/A"),
+        "Response Time": getVendorProperty("vendorInfo.stats.responseTime", "N/A"),
+        "Years in Business": getVendorProperty("vendorInfo.yearsInBusiness", "0"),
       }
     : {
         "Completed Jobs": "0",
         "Active Jobs": "0",
-        "Response Time": "N/A",
-        "On Time Rate": "N/A",
         Rating: "N/A",
+        "On Time Rate": "N/A",
+        "Response Time": "N/A",
         "Years in Business": "N/A",
       };
 
@@ -242,15 +217,26 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
         withBreadcrumb={true}
         breadcrumbItems={breadcrumbItems}
         headerBtn={
-          <Button
-            className="btn btn-default"
-            label="Back"
-            icon={<i className="bx bx-arrow-back"></i>}
-            onClick={handleBack}
-          />
+          <div className="flex-row gap-xs">
+            {canEditVendor && (
+              <Button
+                className="btn btn-outline"
+                label="Edit"
+                icon={<i className="bx bx-edit-alt"></i>}
+                onClick={handleEdit}
+              />
+            )}
+            <Button
+              className="btn btn-default"
+              label="Back"
+              icon={<i className="bx bx-arrow-back"></i>}
+              onClick={handleBack}
+            />
+          </div>
         }
       />
 
+      <div className="employee-container">
       <UserProfileHeader
           user={{
             personalInfo: {
@@ -285,12 +271,14 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
             statistics: statistics,
           }}
           primaryAction={{
+            isVisible: true,
             label: "Create Work Order",
             isDisabled: true,
             icon: <i className="bx bx-plus"></i>,
             onClick: handleCreateWorkOrder,
           }}
           secondaryAction={{
+            isVisible: true,
             label: "Send Message",
             icon: <i className="bx bx-message"></i>,
             isDisabled: true,
@@ -298,20 +286,23 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
           }}
           showRating={{
             rating: parseFloat(
-              getVendorProperty("vendorInfo.rating", "0").toString()
+              getVendorProperty("vendorInfo.stats.rating", "0").toString()
             ),
-            reviewCount: getVendorProperty("vendorInfo.reviewCount", 0),
+            reviewCount: 0,
           }}
         />
 
-      <TabContainer
-        variant="profile"
-        tabItems={tabItems}
-        defaultTab={activeTab}
-        onChange={handleTabChange}
-        scrollOnChange={false}
-        ariaLabel="Vendor information tabs"
-      />
+        <div className="employee-tabs">
+          <TabContainer
+            variant="profile"
+            tabItems={tabItems}
+            defaultTab={activeTab}
+            onChange={handleTabChange}
+            scrollOnChange={false}
+            ariaLabel="Vendor information tabs"
+          />
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,9 +1,14 @@
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { useEntitlements } from "@src/hooks/contexts";
-import { differenceInMonths, differenceInDays } from "date-fns";
 import { useLeaseTemplates } from "@leases/hooks/useLeaseTemplates";
 import { LeaseFormValues, LeaseTypeEnum } from "@interfaces/lease.interface";
+import {
+  differenceInMonths,
+  differenceInDays,
+  addMonths,
+  addDays,
+} from "date-fns";
 import {
   DatePicker,
   FormField,
@@ -63,6 +68,29 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
 
   const isFixedTerm = leaseForm.values.type === LeaseTypeEnum.FIXED_TERM;
   const duration = isFixedTerm ? calculateDuration() : null;
+
+  const startDateStr = leaseForm.values.duration.startDate
+    ? typeof leaseForm.values.duration.startDate === "string"
+      ? leaseForm.values.duration.startDate
+      : leaseForm.values.duration.startDate.toISOString().split("T")[0]
+    : null;
+
+  const endDateStr = leaseForm.values.duration.endDate
+    ? typeof leaseForm.values.duration.endDate === "string"
+      ? leaseForm.values.duration.endDate
+      : leaseForm.values.duration.endDate.toISOString().split("T")[0]
+    : null;
+
+  const minEndDateStr = startDateStr
+    ? (() => {
+        const start = new Date(startDateStr);
+        const min =
+          leaseForm.values.type === LeaseTypeEnum.MONTH_TO_MONTH
+            ? addMonths(start, 1)
+            : addDays(start, 90);
+        return min.toISOString().split("T")[0];
+      })()
+    : null;
 
   return (
     <>
@@ -126,13 +154,18 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             touched: leaseForm.isTouched("duration.startDate"),
           }}
         >
-          <FormLabel htmlFor="startDate" label="Start Date" required />
+          <div className="lease-term-label-row">
+            <FormLabel htmlFor="startDate" label="Start Date" required />
+            <Tooltip content="Must be today or a future date" placement="right">
+              <i className="bx bx-info-circle lease-term-lock-icon" />
+            </Tooltip>
+          </div>
           <DatePicker
             id="startDate"
             name="duration.startDate"
             onChange={(value) => handleOnChange(value, "duration.startDate")}
             placeholder="Select start date"
-            disablePastDates={false}
+            disablePastDates={true}
             value={
               leaseForm.values.duration.startDate
                 ? typeof leaseForm.values.duration.startDate === "string"
@@ -150,12 +183,25 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             touched: leaseForm.isTouched("duration.endDate"),
           }}
         >
-          <FormLabel htmlFor="endDate" label="End Date" required />
+          <div className="lease-term-label-row">
+            <FormLabel htmlFor="endDate" label="End Date" required />
+            <Tooltip
+              content={
+                leaseForm.values.type === LeaseTypeEnum.MONTH_TO_MONTH
+                  ? "Must be at least 1 month after the start date"
+                  : "Must be at least 90 days after the start date"
+              }
+              placement="right"
+            >
+              <i className="bx bx-info-circle lease-term-lock-icon" />
+            </Tooltip>
+          </div>
           <DatePicker
             id="endDate"
             name="duration.endDate"
             onChange={(value) => handleOnChange(value, "duration.endDate")}
             placeholder="Select end date"
+            minDate={minEndDateStr}
             value={
               leaseForm.values.duration.endDate
                 ? typeof leaseForm.values.duration.endDate === "string"
@@ -182,6 +228,8 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             name="duration.moveInDate"
             onChange={(value) => handleOnChange(value, "duration.moveInDate")}
             placeholder="Select move-in date (optional)"
+            minDate={startDateStr}
+            maxDate={endDateStr}
             value={
               leaseForm.values.duration.moveInDate
                 ? typeof leaseForm.values.duration.moveInDate === "string"

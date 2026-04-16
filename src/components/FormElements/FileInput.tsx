@@ -5,6 +5,7 @@ import { Button } from "@components/FormElements";
 interface FileInputProps {
   accept: string;
   multiImage?: boolean;
+  fileType?: "document" | "image" | "video";
   onChange: (files: File | File[] | null) => void;
   instructionText?: string;
   maxFiles?: number;
@@ -17,6 +18,7 @@ export function FileInput({
   onChange,
   instructionText,
   multiImage = false,
+  fileType,
   maxFiles = 5,
   totalSizeAllowed,
   onError,
@@ -135,7 +137,15 @@ export function FileInput({
 
       {selectedFiles.length === 0 ? (
         <div className="file-upload-area">
-          <i className="bx bx-file"></i>
+          <i
+            className={`bx ${
+              fileType === "image"
+                ? "bx-cloud-upload"
+                : fileType === "video"
+                  ? "bx-video"
+                  : "bx-file"
+            }`}
+          ></i>
           <p>Select {multiImage ? "files" : "a file"} to upload</p>
           {instructionText && <p className="help-text">{instructionText}</p>}
           <Button

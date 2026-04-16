@@ -1,0 +1,279 @@
+import axios from "@configs/axios";
+import type {
+  SubmitWorkOrderPayload,
+  ReviewWorkOrderPayload,
+  SubmitInvoicePayload,
+  MaintenanceListItem,
+  MaintenanceRequest,
+  MaintenanceStats,
+} from "@interfaces/maintenanceRequest.interface";
+
+// ── Response shapes ───────────────────────────────────────────────────────────
+
+export interface RawMRListItem {
+  _id: string;
+  mruid: string;
+  cuid: string;
+  title: string;
+  category: string;
+  priority: string;
+  status: string;
+  createdAt: string;
+  scheduledDate?: string;
+  propertyId?: {
+    _id: string;
+    pid?: string;
+    title?: string;
+    address?: { fullAddress?: string };
+  };
+  vendorId?: {
+    _id: string;
+    email?: string;
+    firstName?: string;
+    lastName?: string;
+  } | null;
+  invoice?: {
+    status?: "pending" | "approved" | "rejected" | "paid";
+    totalAmountInCents?: number;
+    submittedAt?: string;
+  };
+  workOrder?: { status?: string };
+}
+
+export interface MaintenanceListResponse {
+  success: boolean;
+  data: {
+    items: RawMRListItem[];
+    pagination: { total: number; page: number; limit: number; pages: number };
+  };
+}
+
+export interface MaintenanceStatsResponse {
+  success: boolean;
+  data: MaintenanceStats;
+}
+
+export interface MaintenanceRequestResponse {
+  success: boolean;
+  data: MaintenanceRequest;
+}
+
+export interface MaintenanceFilters {
+  status?: string;
+  priority?: string;
+  category?: string;
+  pid?: string;
+  puid?: string;
+  vendorUid?: string;
+  tenantUid?: string;
+  isBillable?: boolean;
+  dateFrom?: string;
+  dateTo?: string;
+  page?: number;
+  limit?: number;
+}
+
+// ── Service class ─────────────────────────────────────────────────────────────
+
+class MaintenanceService {
+  private readonly baseUrl = `/api/v1/maintenance_requests`;
+
+  async listRequests(
+    cuid: string,
+    filters?: MaintenanceFilters
+  ): Promise<MaintenanceListResponse> {
+    const params = new URLSearchParams();
+    if (filters?.status) params.append("status", filters.status);
+    if (filters?.priority) params.append("priority", filters.priority);
+    if (filters?.category) params.append("category", filters.category);
+    if (filters?.pid) params.append("pid", filters.pid);
+    if (filters?.puid) params.append("puid", filters.puid);
+    if (filters?.vendorUid) params.append("vendorUid", filters.vendorUid);
+    if (filters?.tenantUid) params.append("tenantUid", filters.tenantUid);
+    if (filters?.isBillable !== undefined)
+      params.append("isBillable", String(filters.isBillable));
+    if (filters?.dateFrom) params.append("dateFrom", filters.dateFrom);
+    if (filters?.dateTo) params.append("dateTo", filters.dateTo);
+    if (filters?.page) params.append("page", filters.page.toString());
+    if (filters?.limit) params.append("limit", filters.limit.toString());
+
+    const url = `${this.baseUrl}/${cuid}${params.toString() ? `?${params.toString()}` : ""}`;
+    return axios.get<MaintenanceListResponse>(url);
+  }
+
+  async getStats(cuid: string): Promise<MaintenanceStatsResponse> {
+    return axios.get(`${this.baseUrl}/${cuid}/stats`);
+  }
+
+  async getRequest(
+    cuid: string,
+    mruid: string
+  ): Promise<MaintenanceRequestResponse> {
+    return axios.get(`${this.baseUrl}/${cuid}/${mruid}`);
+  }
+
+  async createRequest(
+    cuid: string,
+    payload: {
+      pid: string;
+      puid?: string;
+      title: string;
+      description: { text: string; html?: string };
+      category: string;
+      priority?: string;
+      locationDescription?: string;
+      permissionToEnter: boolean;
+      hasPets?: boolean;
+      availabilityInfo?: { preferredDate?: string; options: string[] };
+      media?: File[];
+    }
+  ): Promise<{ success: boolean; data: { mruid: string } }> {
+    if (payload.media && payload.media.length > 0) {
+      const formData = new FormData();
+      formData.append("pid", payload.pid);
+      if (payload.puid) formData.append("puid", payload.puid);
+      formData.append("title", payload.title);
+      formData.append("description[text]", payload.description.text);
+      if (payload.description.html)
+        formData.append("description[html]", payload.description.html);
+      formData.append("category", payload.category);
+      if (payload.priority) formData.append("priority", payload.priority);
+      if (payload.locationDescription)
+        formData.append("locationDescription", payload.locationDescription);
+      formData.append("permissionToEnter", String(payload.permissionToEnter));
+      if (payload.hasPets !== undefined)
+        formData.append("hasPets", String(payload.hasPets));
+      if (payload.availabilityInfo) {
+        if (payload.availabilityInfo.preferredDate)
+          formData.append(
+            "availabilityInfo[preferredDate]",
+            payload.availabilityInfo.preferredDate
+          );
+        payload.availabilityInfo.options.forEach((opt) =>
+          formData.append("availabilityInfo[options][]", opt)
+        );
+      }
+      payload.media.forEach((file, i) =>
+        formData.append(`media[${i}][file]`, file)
+      );
+      return axios.post(`${this.baseUrl}/${cuid}`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+    }
+
+    return axios.post(`${this.baseUrl}/${cuid}`, payload);
+  }
+
+  async assignVendor(
+    cuid: string,
+    mruid: string,
+    payload: { vuid: string; scheduledDate?: string; estimatedCost?: number }
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/vendor_assignment`,
+      payload
+    );
+  }
+
+  async respondToAssignment(
+    cuid: string,
+    mruid: string,
+    payload: {
+      action: "accept" | "decline";
+      reason?: string;
+      technician?: { name: string; phone?: string; email?: string };
+    }
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/assignment`, payload);
+  }
+
+  async completeRequest(
+    cuid: string,
+    mruid: string,
+    payload: { completionNotes?: string; actualCost?: number }
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/complete_request`,
+      payload
+    );
+  }
+
+  async cancelRequest(
+    cuid: string,
+    mruid: string,
+    payload: { reason?: string }
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/cancel_request`,
+      payload
+    );
+  }
+
+  async submitWorkOrder(
+    cuid: string,
+    mruid: string,
+    payload: SubmitWorkOrderPayload
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.post(`${this.baseUrl}/${cuid}/${mruid}/work_order`, payload);
+  }
+
+  async reviewWorkOrder(
+    cuid: string,
+    mruid: string,
+    payload: ReviewWorkOrderPayload
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/work_order_review`,
+      payload
+    );
+  }
+
+  // Invoice amount arrives in dollars from the UI; backend expects integer cents.
+  async submitInvoice(
+    cuid: string,
+    mruid: string,
+    payload: SubmitInvoicePayload
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.post(`${this.baseUrl}/${cuid}/${mruid}/create_invoice`, {
+      ...payload,
+      amount: Math.round(payload.amount * 100),
+    });
+  }
+
+  async reviewInvoice(
+    cuid: string,
+    mruid: string,
+    payload: { action: "approve" | "reject"; rejectionReason?: string }
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/invoice_review`,
+      payload
+    );
+  }
+}
+
+export const maintenanceService = new MaintenanceService();
+
+// ── Response transform helper ─────────────────────────────────────────────────
+
+export function rawToListItem(item: RawMRListItem): MaintenanceListItem {
+  const propertyAddress =
+    item.propertyId?.address?.fullAddress ?? item.propertyId?.title ?? "";
+
+  const vendorName = item.vendorId
+    ? `${item.vendorId.firstName ?? ""} ${item.vendorId.lastName ?? ""}`.trim() ||
+      null
+    : null;
+
+  return {
+    mruid: item.mruid,
+    cuid: item.cuid,
+    title: item.title,
+    category: item.category as MaintenanceListItem["category"],
+    priority: item.priority as MaintenanceListItem["priority"],
+    status: item.status as MaintenanceListItem["status"],
+    propertyAddress,
+    vendorName,
+    createdAt: item.createdAt,
+  };
+}

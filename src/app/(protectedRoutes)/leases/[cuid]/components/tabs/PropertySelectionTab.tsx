@@ -24,8 +24,10 @@ interface Props {
     property: LeaseableProperty;
   }[];
   unitOptions: { value: string; label: string }[];
+  managerOptions: { value: string; label: string }[];
   selectedProperty: LeaseableProperty | null;
   isLoading: boolean;
+  isLoadingManagers?: boolean;
   filteredProperties: FilteredProperty[];
   filteredCount: number;
   cuid: string;
@@ -37,8 +39,10 @@ export const PropertySelectionTab = ({
   handleOnChange,
   propertyOptions,
   unitOptions,
+  managerOptions,
   selectedProperty,
   isLoading,
+  isLoadingManagers,
   filteredProperties,
   cuid,
   filteredCount,
@@ -148,6 +152,28 @@ export const PropertySelectionTab = ({
           </FormField>
         </div>
       )}
+
+      <div className="form-fields">
+        <FormField>
+          <FormLabel htmlFor="propertyManager" label="Property Manager" />
+          <Select
+            id="propertyManager"
+            name="property.managedBy"
+            onChange={(
+              value: string | React.ChangeEvent<HTMLSelectElement>
+            ) => {
+              handleOnChange(value, "property.managedBy");
+            }}
+            options={managerOptions}
+            placeholder={
+              isLoadingManagers ? "Loading managers..." : "Select property manager (optional)"
+            }
+            value={leaseForm.values.property.managedBy || ""}
+            disabled={isLoadingManagers}
+            searchable={managerOptions.length > 5}
+          />
+        </FormField>
+      </div>
     </>
   );
 };

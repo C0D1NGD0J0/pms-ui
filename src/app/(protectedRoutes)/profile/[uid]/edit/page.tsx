@@ -10,7 +10,6 @@ import { AccordionItem } from "@components/Accordion/interface";
 import { useProfileFormBase } from "../../hooks/useProfileFormBase";
 import { useProfileEditForm } from "../../hooks/useProfileEditForm";
 import {
-  IdentificationTab,
   PersonalInfoTab,
   DocumentsTab,
   SecurityTab,
@@ -30,7 +29,6 @@ const ProfileEditPage: React.FC<{ params: Promise<{ uid: string }> }> = ({
     handleProfilePhotoChange,
     setActiveTab,
     hasTabErrors,
-    idTypeOptions,
   } = useProfileFormBase();
 
   const { isDataLoading, isSubmitting, handleUpdate } = useProfileEditForm({
@@ -55,20 +53,6 @@ const ProfileEditPage: React.FC<{ params: Promise<{ uid: string }> }> = ({
             profileForm={profileForm}
             handleNestedChange={handleNestedChange}
             handleProfilePhotoChange={handleProfilePhotoChange}
-          />
-        ),
-      },
-      {
-        id: "identification",
-        label: "Identification",
-        subtitle: "Manage your identification documents",
-        icon: <i className="bx bx-id-card"></i>,
-        hasError: hasTabErrors("identification"),
-        content: (
-          <IdentificationTab
-            profileForm={profileForm}
-            handleNestedChange={handleNestedChange}
-            idTypeOptions={idTypeOptions}
           />
         ),
       },

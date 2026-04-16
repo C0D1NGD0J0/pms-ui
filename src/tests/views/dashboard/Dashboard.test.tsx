@@ -1,49 +1,38 @@
+"use client";
+
 import React from "react";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { render, screen } from "@tests/utils/test-utils";
 import Dashboard from "@app/(protectedRoutes)/dashboard/page";
 
-// Mock the useCurrentUser hook
-jest.mock("@hooks/useCurrentUser");
-const mockUseCurrentUser = useCurrentUser as jest.MockedFunction<
-  typeof useCurrentUser
->;
+// ── Mocks ─────────────────────────────────────────────────────────────────────
 
-// Mock test data imports
-jest.mock("@test-data/index", () => ({
+jest.mock("@hooks/useCurrentUser");
+const mockUseCurrentUser = useCurrentUser as jest.MockedFunction<typeof useCurrentUser>;
+
+jest.mock("@src/test-data/data", () => ({
   serviceRequestColumns: [
-    { title: "ID", dataIndex: "id" },
-    { title: "Description", dataIndex: "description" },
+    { title: "Type", dataIndex: "type" },
+    { title: "Property", dataIndex: "property" },
+    { title: "Priority", dataIndex: "priority", isStatus: true },
+    { title: "Status", dataIndex: "status", isStatus: true },
   ],
   leaseStatusColumns: [
-    { title: "ID", dataIndex: "id" },
-    { title: "Status", dataIndex: "status" },
+    { title: "Property", dataIndex: "property" },
+    { title: "Tenant", dataIndex: "tenant" },
+    { title: "Renewal Status", dataIndex: "status", isStatus: true },
   ],
   insightCardsData: [
-    {
-      id: 1,
-      title: "Total Properties",
-      value: "24",
-      icon: "bx-building",
-      trend: { value: 12, isPositive: true },
-      description: "Active properties",
-    },
-    {
-      id: 2,
-      title: "Total Tenants",
-      value: "156",
-      icon: "bx-user",
-      trend: { value: 8, isPositive: true },
-      description: "Active tenants",
-    },
+    { id: 1, label: "Properties", value: "24", icon: "bx-building", trend: { value: 12, isPositive: true }, description: "Active properties" },
+    { id: 2, label: "Tenants", value: "156", icon: "bx-user", trend: { value: 8, isPositive: true }, description: "Active tenants" },
   ],
   occupancyColumns: [
     { title: "Property", dataIndex: "property" },
-    { title: "Occupancy", dataIndex: "occupancy" },
+    { title: "Occupancy Rate", dataIndex: "occupancyRate" },
   ],
   serviceRequests: [
-    { id: 1, description: "Plumbing repair", status: "pending" },
-    { id: 2, description: "HVAC maintenance", status: "completed" },
+    { id: 1, type: "plumbing", property: "123 Main St", priority: "high", status: "open" },
+    { id: 2, type: "hvac", property: "55 Oak Ave", priority: "urgent", status: "in_progress" },
   ],
   serviceTypeData: [
     { name: "Plumbing", value: 15 },
@@ -51,15 +40,15 @@ jest.mock("@test-data/index", () => ({
   ],
   paymentColumns: [
     { title: "Tenant", dataIndex: "tenant" },
-    { title: "Amount", dataIndex: "amount" },
+    { title: "Amount Due", dataIndex: "amountDue" },
   ],
   leaseStatuses: [
-    { id: 1, tenant: "John Doe", status: "active" },
-    { id: 2, tenant: "Jane Smith", status: "pending" },
+    { id: 1, tenant: "John Doe", property: "Building A", status: "active" },
+    { id: 2, tenant: "Jane Smith", property: "Building B", status: "pending" },
   ],
   occupancyData: [
-    { id: 1, property: "Building A", occupancy: "95%" },
-    { id: 2, property: "Building B", occupancy: "87%" },
+    { id: 1, property: "Building A", occupancyRate: "95%" },
+    { id: 2, property: "Building B", occupancyRate: "87%" },
   ],
   priorityData: [
     { name: "High", value: 5 },
@@ -67,10 +56,18 @@ jest.mock("@test-data/index", () => ({
     { name: "Low", value: 8 },
   ],
   payments: [
-    { id: 1, tenant: "John Doe", amount: "$1,500" },
-    { id: 2, tenant: "Jane Smith", amount: "$2,000" },
+    { id: 1, tenant: "John Doe", amountDue: "$1,500" },
+    { id: 2, tenant: "Jane Smith", amountDue: "$2,000" },
   ],
 }));
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function renderDashboard() {
+  return render(<Dashboard />, { withNotifications: false, withEvents: false });
+}
+
+// ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe("Dashboard Page", () => {
   beforeEach(() => {
@@ -90,292 +87,164 @@ describe("Dashboard Page", () => {
     jest.clearAllMocks();
   });
 
+  // ── Rendering ──────────────────────────────────────────────────────────────
+
   describe("Rendering", () => {
-    it("should render dashboard page", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      expect(screen.getByText("Dashboard")).toBeInTheDocument();
+    it("renders the admin-dashboard page container", () => {
+      const { container } = renderDashboard();
+      expect(container.querySelector(".page.admin-dashboard")).toBeInTheDocument();
     });
 
-    it("should display welcome message with user name", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      expect(screen.getByText(/Welcome John Doe/i)).toBeInTheDocument();
+    it("shows a time-based greeting with the user's first name", () => {
+      renderDashboard();
+      expect(screen.getByText(/John!/i)).toBeInTheDocument();
     });
 
-    it("should display current date in welcome message", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      // Check for month names that should be in the formatted date
-      const dateElement = screen.getByText(/Welcome John Doe/i);
-      expect(dateElement.textContent).toMatch(/\w+day, \w+ \d+, \d{4}/);
+    it("shows current date as the subtitle", () => {
+      renderDashboard();
+      const currentYear = new Date().getFullYear();
+      const dateEl = screen.getByText(new RegExp(String(currentYear)));
+      expect(dateEl).toBeInTheDocument();
     });
 
-    it("should render 'Add new property' button", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      const addButton = screen.getByRole("link", {
-        name: /add new property/i,
-      });
-      expect(addButton).toBeInTheDocument();
-      expect(addButton).toHaveAttribute("href", "/properties/new");
+    it("renders 'Add Property' link to /properties/new", () => {
+      renderDashboard();
+      const link = screen.getByRole("link", { name: /add property/i });
+      expect(link).toBeInTheDocument();
+      expect(link).toHaveAttribute("href", "/properties/new");
     });
   });
 
-  describe("Insight Cards", () => {
-    it("should render insight cards", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
+  // ── Insight Cards ──────────────────────────────────────────────────────────
 
-      expect(screen.getByText("Total Properties")).toBeInTheDocument();
-      expect(screen.getByText("Total Tenants")).toBeInTheDocument();
+  describe("Insight Cards", () => {
+    it("renders all insight card labels", () => {
+      renderDashboard();
+      expect(screen.getByText("Properties")).toBeInTheDocument();
+      expect(screen.getByText("Tenants")).toBeInTheDocument();
     });
 
-    it("should display insight card values", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
+    it("renders insight card values", () => {
+      renderDashboard();
       expect(screen.getByText("24")).toBeInTheDocument();
       expect(screen.getByText("156")).toBeInTheDocument();
     });
 
-    it("should display insight card descriptions", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
+    it("renders insight card descriptions", () => {
+      renderDashboard();
       expect(screen.getByText("Active properties")).toBeInTheDocument();
       expect(screen.getByText("Active tenants")).toBeInTheDocument();
     });
   });
 
-  describe("Data Tables", () => {
-    it("should render Service Requests table", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
+  // ── Data Tables ────────────────────────────────────────────────────────────
 
-      expect(screen.getByText("Service Requests")).toBeInTheDocument();
+  describe("Data Tables", () => {
+    it("renders Recent Service Requests table", () => {
+      renderDashboard();
+      expect(screen.getByText("Recent Service Requests")).toBeInTheDocument();
     });
 
-    it("should render Upcoming Payments table", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
+    it("renders Upcoming Payments table", () => {
+      renderDashboard();
       expect(screen.getByText("Upcoming Payments")).toBeInTheDocument();
     });
 
-    it("should render Lease Status table", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      expect(screen.getByText("Lease Status")).toBeInTheDocument();
+    it("renders Active Leases table", () => {
+      renderDashboard();
+      expect(screen.getByText("Active Leases")).toBeInTheDocument();
     });
 
-    it("should render Occupancy by Property table", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      expect(screen.getByText("Occupancy by Property")).toBeInTheDocument();
+    it("renders Occupancy Overview table", () => {
+      renderDashboard();
+      expect(screen.getByText("Occupancy Overview")).toBeInTheDocument();
     });
   });
 
-  describe("Charts and Analytics", () => {
-    it("should render Maintenance Request Analysis section", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
+  // ── Charts ─────────────────────────────────────────────────────────────────
 
-      expect(
-        screen.getByText("Maintenance Request Analysis")
-      ).toBeInTheDocument();
+  describe("Charts and Analytics", () => {
+    it("renders Priority Distribution panel", () => {
+      renderDashboard();
+      expect(screen.getByText("Priority Distribution")).toBeInTheDocument();
     });
 
-    it("should render By Priority chart", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
+    it("renders By Priority chart label", () => {
+      renderDashboard();
       expect(screen.getByText("By Priority")).toBeInTheDocument();
     });
 
-    it("should render Service type chart", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      expect(screen.getByText("Service type")).toBeInTheDocument();
+    it("renders Service Requests by Type panel", () => {
+      renderDashboard();
+      expect(screen.getByText("Service Requests by Type")).toBeInTheDocument();
     });
   });
+
+  // ── User Context ───────────────────────────────────────────────────────────
 
   describe("User Context", () => {
-    it("should display different user names based on current user", () => {
+    it("greets a different user by first name", () => {
       mockUseCurrentUser.mockReturnValue({
-        user: {
-          uid: "user-456",
-          displayName: "Jane Smith",
-          email: "jane@example.com",
-          role: "manager",
-        },
+        user: { uid: "user-456", displayName: "Jane Smith", email: "jane@example.com", role: "manager" },
         isLoading: false,
         error: null,
       } as any);
 
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      expect(screen.getByText(/Welcome Jane Smith/i)).toBeInTheDocument();
+      renderDashboard();
+      expect(screen.getByText(/Jane!/i)).toBeInTheDocument();
     });
 
-    it("should handle user without displayName", () => {
+    it("falls back to 'there' when displayName is absent", () => {
       mockUseCurrentUser.mockReturnValue({
-        user: {
-          uid: "user-789",
-          email: "user@example.com",
-          role: "staff",
-        },
+        user: { uid: "user-789", email: "user@example.com", role: "staff" },
         isLoading: false,
         error: null,
       } as any);
 
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      // Should still render dashboard even without displayName
-      expect(screen.getByText("Dashboard")).toBeInTheDocument();
+      renderDashboard();
+      expect(screen.getByText(/there!/i)).toBeInTheDocument();
     });
 
-    it("should handle null user gracefully", () => {
-      mockUseCurrentUser.mockReturnValue({
-        user: null,
-        isLoading: false,
-        error: null,
-      } as any);
-
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      // Should still render dashboard structure
-      expect(screen.getByText("Dashboard")).toBeInTheDocument();
+    it("renders dashboard structure even when user is null", () => {
+      mockUseCurrentUser.mockReturnValue({ user: null, isLoading: false, error: null } as any);
+      const { container } = renderDashboard();
+      expect(container.querySelector(".page.admin-dashboard")).toBeInTheDocument();
     });
   });
+
+  // ── Layout ─────────────────────────────────────────────────────────────────
 
   describe("Layout and Structure", () => {
-    it("should have page container with correct class", () => {
-      const { container } = render(<Dashboard />, {
-        withNotifications: false,
-        withEvents: false,
-      });
-
-      const pageElement = container.querySelector(".page.admin-dashboard");
-      expect(pageElement).toBeInTheDocument();
+    it("renders the dashboard-insights grid", () => {
+      const { container } = renderDashboard();
+      expect(container.querySelector(".dashboard-insights")).toBeInTheDocument();
     });
 
-    it("should render insights section", () => {
-      const { container } = render(<Dashboard />, {
-        withNotifications: false,
-        withEvents: false,
-      });
-
-      const insightsSection = container.querySelector(".insights");
-      expect(insightsSection).toBeInTheDocument();
-    });
-
-    it("should render flex-row containers", () => {
-      const { container } = render(<Dashboard />, {
-        withNotifications: false,
-        withEvents: false,
-      });
-
-      const flexRows = container.querySelectorAll(".flex-row");
-      expect(flexRows.length).toBeGreaterThan(0);
+    it("renders the dashboard-grid container", () => {
+      const { container } = renderDashboard();
+      expect(container.querySelector(".dashboard-grid")).toBeInTheDocument();
     });
   });
+
+  // ── Data Display ───────────────────────────────────────────────────────────
 
   describe("Data Display", () => {
-    it("should display service request data", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      expect(screen.getByText("Plumbing repair")).toBeInTheDocument();
-      expect(screen.getByText("HVAC maintenance")).toBeInTheDocument();
+    it("displays tenant names from lease data", () => {
+      renderDashboard();
+      const johnEls = screen.getAllByText("John Doe");
+      expect(johnEls.length).toBeGreaterThan(0);
     });
 
-    it("should display lease status data", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      // Check for tenant names in lease statuses
-      const johnDoeElements = screen.getAllByText("John Doe");
-      expect(johnDoeElements.length).toBeGreaterThan(0);
-
-      const janeSmithElements = screen.getAllByText("Jane Smith");
-      expect(janeSmithElements.length).toBeGreaterThan(0);
+    it("displays occupancy property names", () => {
+      renderDashboard();
+      expect(screen.getAllByText("Building A").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Building B").length).toBeGreaterThan(0);
     });
 
-    it("should display occupancy data", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      expect(screen.getByText("Building A")).toBeInTheDocument();
-      expect(screen.getByText("Building B")).toBeInTheDocument();
-    });
-
-    it("should display payment data", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
+    it("displays payment amounts", () => {
+      renderDashboard();
       expect(screen.getByText("$1,500")).toBeInTheDocument();
       expect(screen.getByText("$2,000")).toBeInTheDocument();
-    });
-  });
-
-  describe("Date Formatting", () => {
-    it("should format date in long format", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      const dateRegex = /\w+day, \w+ \d+, \d{4}/;
-      const welcomeText = screen.getByText(/Welcome/i);
-
-      expect(welcomeText.textContent).toMatch(dateRegex);
-    });
-
-    it("should display current year in date", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      const currentYear = new Date().getFullYear();
-      const welcomeText = screen.getByText(/Welcome/i);
-
-      expect(welcomeText.textContent).toContain(String(currentYear));
-    });
-  });
-
-  describe("Navigation", () => {
-    it("should have correct href for add property button", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      const addButton = screen.getByRole("link", {
-        name: /add new property/i,
-      });
-
-      expect(addButton).toHaveAttribute("href", "/properties/new");
-    });
-
-    it("should have property button with correct icon", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      const addButton = screen.getByRole("link", {
-        name: /add new property/i,
-      });
-      const icon = addButton.querySelector("i.bx-plus-circle");
-
-      expect(icon).toBeInTheDocument();
-    });
-
-    it("should have button with success styling", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      const addButton = screen.getByRole("link", {
-        name: /add new property/i,
-      });
-
-      expect(addButton).toHaveClass("btn", "btn-success");
-    });
-  });
-
-  describe("Accessibility", () => {
-    it("should have proper heading structure", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      // PageHeader should render main heading
-      const heading = screen.getByText("Dashboard");
-      expect(heading).toBeInTheDocument();
-    });
-
-    it("should render tables with proper accessibility", () => {
-      render(<Dashboard />, { withNotifications: false, withEvents: false });
-
-      // Tables should be accessible
-      expect(screen.getByText("Service Requests")).toBeInTheDocument();
-      expect(screen.getByText("Upcoming Payments")).toBeInTheDocument();
     });
   });
 });

@@ -13,13 +13,14 @@ import { TabContainer } from "@components/Tab/components";
 import { PageHeader } from "@components/PageElements/Header";
 import { UserProfileHeader } from "@components/UserManagement";
 import { withPageAccess } from "@src/components/PageAccessHOC";
-import { DocumentsTab, ContactTab } from "@components/UserDetail";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useDeactivateTenant, useGetClientTenant } from "@users/tenants/hooks";
 import { DeactivateTenantModal } from "@users/tenants/components/DeactivateTenantModal";
 
 import {
+  TenantDocumentsTab,
   PaymentHistoryTab,
+  TenantContactTab,
   LeaseDetailsTab,
   MaintenanceTab,
   OverviewTab,
@@ -60,7 +61,11 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
   const { isAdmin } = permission;
 
   const includeParams = getIncludeParamsForTab(activeTab);
-  const { tenant, isLoading, isFetching } = useGetClientTenant(cuid, uid, includeParams);
+  const { tenant, isLoading, isFetching } = useGetClientTenant(
+    cuid,
+    uid,
+    includeParams
+  );
   const deactivateTenantMutation = useDeactivateTenant(cuid, uid);
 
   const handleBack = () => {
@@ -123,7 +128,11 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
         id: "payments",
         label: "Payment History",
         icon: <i className="bx bx-dollar"></i>,
-        content: isFetching ? tabSkeleton : <PaymentHistoryTab tenant={tenant} />,
+        content: isFetching ? (
+          tabSkeleton
+        ) : (
+          <PaymentHistoryTab tenant={tenant} />
+        ),
         isHidden: !permission.canViewTenantFinancials(),
       },
       {
@@ -136,70 +145,13 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
         id: "contact",
         label: "Contact",
         icon: <i className="bx bx-phone"></i>,
-        content: isFetching ? tabSkeleton : (
-          <ContactTab
-            userType="tenant"
-            contactInfo={{
-              primary: {
-                name: tenant.profile?.fullName,
-                phone: tenant.profile?.phoneNumber,
-                email: tenant.profile?.email,
-              },
-              emergency: tenant.tenantInfo?.emergencyContact
-                ? {
-                    name: tenant.tenantInfo.emergencyContact.name,
-                    phone: tenant.tenantInfo.emergencyContact.phone,
-                    relationship:
-                      tenant.tenantInfo.emergencyContact.relationship,
-                  }
-                : undefined,
-              manager: {
-                name: "Property Management",
-                phone: "",
-                email: "",
-                title: "Property Manager",
-              },
-            }}
-          />
-        ),
+        content: isFetching ? tabSkeleton : <TenantContactTab tenant={tenant} />,
       },
       {
         id: "documents",
         label: "Documents",
         icon: <i className="bx bx-file"></i>,
-        content: isFetching ? tabSkeleton : (
-          <DocumentsTab
-            userType="tenant"
-            documents={
-              tenant.tenantInfo?.leaseHistory &&
-              tenant.tenantInfo.leaseHistory.length > 0
-                ? tenant.tenantInfo.leaseHistory.map(
-                    (lease: any, index: number) => ({
-                      id: `lease-${index}`,
-                      title: `Lease Agreement - ${lease.propertyName}`,
-                      type: "lease",
-                      subtitle: `Unit ${lease.unitNumber} • ${
-                        lease.status.charAt(0).toUpperCase() +
-                        lease.status.slice(1)
-                      } • ${new Date(
-                        lease.leaseStart
-                      ).toLocaleDateString()} - ${new Date(
-                        lease.leaseEnd
-                      ).toLocaleDateString()}`,
-                      icon: "lease",
-                      status:
-                        lease.status === "active"
-                          ? ("valid" as const)
-                          : lease.status === "completed"
-                            ? ("expired" as const)
-                            : ("expired" as const),
-                      expiryDate: lease.leaseEnd,
-                    })
-                  )
-                : undefined
-            }
-          />
-        ),
+        content: isFetching ? tabSkeleton : <TenantDocumentsTab tenant={tenant} />,
         isHidden: !permission.canViewTenantDocuments(),
       },
     ];
@@ -245,11 +197,13 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
     );
   }
 
+  const isFormerTenant = (tenant as any).isFormerTenant === true;
+
   const tenantTags = [
     {
       type: "employment" as const,
-      label: "Tenant",
-      icon: "bx bx-user-check",
+      label: isFormerTenant ? "Former Tenant" : "Tenant",
+      icon: isFormerTenant ? "bx bx-user-minus" : "bx bx-user-check",
     },
     ...(tenant.tenantMetrics?.currentRentStatus &&
     tenant.tenantMetrics.currentRentStatus !== "no_lease"
@@ -286,7 +240,9 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
   const isActive = tenant.status?.toLowerCase() === "active";
 
   const statistics = {
-    [isActive ? "Tenant Since" : "Registered"]: formatDate(tenant.joinedDate, { displayFormat: "full" }),
+    [isActive ? "Tenant Since" : "Registered"]: formatDate(tenant.joinedDate, {
+      displayFormat: "full",
+    }),
     "Total Rent Paid": formatCurrency(tenant.tenantMetrics?.totalRentPaid || 0),
     "On-Time Rate": `${tenant.tenantMetrics?.onTimePaymentRate || 0}%`,
     "Avg Payment Delay": `${
@@ -336,49 +292,59 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
         }
       />
 
+      <div className="employee-container">
       <UserProfileHeader
-          user={{
-            personalInfo: {
-              fullName: tenant.profile.fullName,
-              initials: `${tenant.profile.firstName?.[0] || ""}${
-                tenant.profile.lastName?.[0] || ""
-              }`,
-              avatar: tenant.profile.avatar,
-            },
-            status: tenant.status?.toLowerCase() || "inactive",
-            metaInfo: {
-              primary: hasActiveLease ? "Active Lease" : "No Active Lease",
-              secondary:
-                hasActiveLease && activeLease?.leaseNumber
-                  ? `Lease #${activeLease.leaseNumber}`
-                  : hasActiveLease && activeLease?.luid
-                    ? `Lease: ${activeLease.luid}`
-                    : "No active lease",
-              tertiary: `${tenant.status?.toLowerCase() === "active" ? "Tenant since" : "Registered"}: ${formatDate(tenant.joinedDate, { displayFormat: "full" })}`,
-            },
-            tags: tenantTags,
-            statistics: statistics,
-          }}
-          primaryAction={{
-            label: "Send Message",
-            icon: <i className="bx bx-message"></i>,
-            onClick: handleSendMessage,
-          }}
-          secondaryAction={{
-            label: "View Payments",
-            icon: <i className="bx bx-dollar"></i>,
-            onClick: handleViewPayments,
-          }}
-        />
-
-      <TabContainer
-        variant="profile"
-        tabItems={tabItems}
-        defaultTab={activeTab}
-        onChange={handleTabChange}
-        scrollOnChange={false}
-        ariaLabel="Tenant information tabs"
+        user={{
+          personalInfo: {
+            fullName: tenant.profile.fullName,
+            initials: `${tenant.profile.firstName?.[0] || ""}${
+              tenant.profile.lastName?.[0] || ""
+            }`,
+            avatar: tenant.profile.avatar,
+          },
+          status: tenant.status?.toLowerCase() || "inactive",
+          metaInfo: {
+            primary: hasActiveLease
+              ? "Active Lease"
+              : isFormerTenant
+                ? "Former Tenant"
+                : "No Active Lease",
+            secondary:
+              hasActiveLease && activeLease?.leaseNumber
+                ? `Lease #${activeLease.leaseNumber}`
+                : hasActiveLease && activeLease?.luid
+                  ? `Lease: ${activeLease.luid}`
+                  : "No active lease",
+            tertiary: `${tenant.status?.toLowerCase() === "active" ? "Tenant since" : "Registered"}: ${formatDate(tenant.joinedDate, { displayFormat: "full" })}`,
+          },
+          tags: tenantTags,
+          statistics: statistics,
+        }}
+        primaryAction={{
+          label: "Send Message",
+          icon: <i className="bx bx-message"></i>,
+          isVisible: isActive,
+          onClick: handleSendMessage,
+        }}
+        secondaryAction={{
+          isVisible: isActive,
+          label: "View Payments",
+          onClick: handleViewPayments,
+          icon: <i className="bx bx-dollar"></i>,
+        }}
       />
+
+        <div className="employee-tabs">
+          <TabContainer
+            variant="profile"
+            tabItems={tabItems}
+            defaultTab={activeTab}
+            onChange={handleTabChange}
+            scrollOnChange={false}
+            ariaLabel="Tenant information tabs"
+          />
+        </div>
+      </div>
 
       <DeactivateTenantModal
         isOpen={showDeactivateModal}

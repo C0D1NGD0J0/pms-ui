@@ -20,9 +20,11 @@ export enum SigningMethodEnum {
 }
 
 export enum PaymentMethodEnum {
+  AUTO_DEBIT = "auto-debit",
+  CASH = "cash",
   E_TRANSFER = "e-transfer",
+  CHECK = "check",
   CREDIT_CARD = "credit_card",
-  CRYPTO = "crypto",
 }
 
 export enum UtilityEnum {
@@ -43,6 +45,7 @@ export interface LeaseProperty {
   unitId?: string;
   propertyType?: string;
   hasUnits?: boolean;
+  managedBy?: string;
 }
 
 export interface LeaseFees {
@@ -327,9 +330,7 @@ export interface FilteredLeasesResponse {
 
 // Actual API response structure for getFilteredLeases
 export interface LeaseListResponse {
-  success: boolean;
-  data: LeaseListItem[];
-  message: string;
+  items: LeaseListItem[];
   pagination: {
     total: number;
     perPage: number;
@@ -382,6 +383,7 @@ export interface LeaseDetailData {
     id: string;
     unitId?: string;
     address: { fullAddress: string };
+    managedBy?: string;
   };
   signingMethod: SigningMethodEnum;
   renewalOptions?: RenewalOptions;

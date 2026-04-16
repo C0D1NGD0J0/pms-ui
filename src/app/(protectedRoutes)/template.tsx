@@ -89,7 +89,8 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     }
 
     if (isVendor && !isOnVendorPortal) {
-      router.replace(`/vendors/${user.uid}/dashboard`);
+      const vendorPortalId = user.vendorInfo?.vuid ?? user.uid;
+      router.replace(`/vendors/${vendorPortalId}/dashboard`);
     }
   }, [user, isTenant, isVendor, isOnTenantPortal, isOnVendorPortal, router]);
 
