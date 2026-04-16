@@ -13,50 +13,46 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({
     { label: "Lease Type", value: leaseData.type },
     {
       label: "Start Date",
-      value: formatDate(leaseData.duration.startDate, {
-        displayFormat: "shortMonth",
-      }),
+      value: leaseData.duration?.startDate
+        ? formatDate(leaseData.duration.startDate, { displayFormat: "shortMonth" })
+        : "N/A",
     },
     {
       label: "End Date",
-      value: formatDate(leaseData.duration.endDate, {
-        displayFormat: "shortMonth",
-      }),
+      value: leaseData.duration?.endDate
+        ? formatDate(leaseData.duration.endDate, { displayFormat: "shortMonth" })
+        : "N/A",
     },
     {
       label: "Notice Period",
-      value: leaseData.renewalOptions.noticePeriodDays,
+      value: leaseData.renewalOptions?.noticePeriodDays ?? "N/A",
     },
     {
       label: "Renewal Option",
-      value: leaseData.renewalOptions.autoRenew
-        ? "Auto-Renew"
-        : "No Auto-Renew",
+      value: leaseData.renewalOptions?.autoRenew ? "Auto-Renew" : "No Auto-Renew",
     },
     {
       label: "Signed Date",
       value:
         leaseData.signatures?.length && leaseData.signatures[0].signedAt
-          ? formatDate(leaseData.signatures[0].signedAt, {
-              displayFormat: "shortMonth",
-            })
+          ? formatDate(leaseData.signatures[0].signedAt, { displayFormat: "shortMonth" })
           : "Not Signed",
     },
     {
       label: "Move-in Date",
-      value: formatDate(leaseData.duration.moveInDate, {
-        displayFormat: "shortMonth",
-      }),
+      value: leaseData.duration?.moveInDate
+        ? formatDate(leaseData.duration.moveInDate, { displayFormat: "shortMonth" })
+        : "N/A",
     },
     {
       label: "Pets Allowed",
-      value: leaseData.petPolicy.allowed
+      value: leaseData.petPolicy?.allowed
         ? leaseData.petPolicy.maxPets != null
           ? `Allowed - ${leaseData.petPolicy.maxPets} Pets`
           : "Allowed"
         : "Not Allowed",
     },
-    { label: "Parking Spaces", value: leaseData.parkingSpaces || 0 },
+    { label: "Parking Spaces", value: leaseData.parkingSpaces ?? 0 },
   ];
 
   return (
