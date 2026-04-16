@@ -40,7 +40,10 @@ export function useMaintenanceForm(cuid: string) {
   const { data: unitsData, isLoading: isLoadingUnits } = useQuery({
     queryKey: ["mr-units", cuid, selectedPropertyId],
     queryFn: async () => {
-      const res = await propertyUnitService.getPropertyUnits(cuid, selectedPropertyId);
+      const res = await propertyUnitService.getPropertyUnits(
+        cuid,
+        selectedPropertyId
+      );
       return res?.items || [];
     },
     enabled: !!cuid && !!selectedPropertyId,
@@ -58,7 +61,10 @@ export function useMaintenanceForm(cuid: string) {
   }));
 
   const mutation = useMutation({
-    mutationFn: (args: { values: MaintenanceCreateFormValues; mediaFiles?: File[] }) => {
+    mutationFn: (args: {
+      values: MaintenanceCreateFormValues;
+      mediaFiles?: File[];
+    }) => {
       const { values, mediaFiles } = args;
       return maintenanceService.createRequest(cuid, {
         pid: values.propertyId,
@@ -69,7 +75,7 @@ export function useMaintenanceForm(cuid: string) {
         priority: values.priority,
         locationDescription: values.locationDescription || undefined,
         permissionToEnter: values.permissionToEnter,
-        hasPet: values.hasPets,
+        hasPets: values.hasPets,
         availabilityInfo: {
           preferredDate: values.preferredDate || undefined,
           options: values.availability,
@@ -91,7 +97,10 @@ export function useMaintenanceForm(cuid: string) {
       }
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Submission Failed",
