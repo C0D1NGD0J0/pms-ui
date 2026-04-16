@@ -4,15 +4,15 @@ import { Select } from "antd";
 import React, { use } from "react";
 import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
+import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
+import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
 import { PanelsWrapper, Panel } from "@components/Panel";
-import { StatusBadge } from "@components/Badge";
-import { Button } from "@components/FormElements";
-import { PageHeader } from "@components/PageElements/Header";
 import { useNotification } from "@hooks/useNotification";
+import { PageHeader } from "@components/PageElements/Header";
 import type { PaymentListItem } from "@interfaces/payment.interface";
 import {
   PaymentRecordStatus,
@@ -36,7 +36,10 @@ const STATUS_OPTIONS = [
 
 const STATUS_BADGE_MAP: Record<
   string,
-  { status: "active" | "inactive" | "warning" | "completed" | "error"; label: string }
+  {
+    status: "active" | "inactive" | "warning" | "completed" | "error";
+    label: string;
+  }
 > = {
   pending: { status: "warning", label: "Pending" },
   paid: { status: "completed", label: "Paid" },
@@ -52,10 +55,11 @@ const formatType = (type: string) =>
 export default function TenantPaymentsPage({
   params,
 }: TenantPaymentsPageProps) {
-  const { uid } = use(params);
-  const { client } = useAuth();
+  use(params);
+  const { client, user } = useAuth();
   const cuid = client?.cuid ?? "";
-  const { notify } = useNotification();
+  const isFormerTenant = user?.client?.isFormerTenant ?? false;
+  const { message } = useNotification();
 
   const {
     payments,
@@ -74,9 +78,9 @@ export default function TenantPaymentsPage({
   const handlePay = async (pytuid: string) => {
     const result = await payCharge(pytuid);
     if (result.success) {
-      notify("success", "Payment submitted for processing.");
+      message.success("Payment submitted for processing.");
     } else {
-      notify("error", "Failed to process payment. Please try again.");
+      message.error("Failed to process payment. Please try again.");
     }
   };
 
@@ -125,6 +129,7 @@ export default function TenantPaymentsPage({
       dataIndex: "pytuid",
       render: (_: string, record: PaymentListItem) => {
         const canPay =
+          !isFormerTenant &&
           (record.status === PaymentRecordStatus.PENDING ||
             record.status === PaymentRecordStatus.OVERDUE) &&
           record.paymentType === PaymentRecordType.MAINTENANCE;

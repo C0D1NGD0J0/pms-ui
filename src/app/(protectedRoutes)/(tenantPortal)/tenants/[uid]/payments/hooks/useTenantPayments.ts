@@ -1,10 +1,10 @@
-import { useState, useMemo, useCallback } from "react";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { paymentService } from "@services/payment";
+import { useCallback, useState, useMemo } from "react";
+import { useQueryClient, useQueries } from "@tanstack/react-query";
 import type {
+  PaymentListResponse,
   PaymentListItem,
   PaymentStats,
-  PaymentListResponse,
 } from "@interfaces/payment.interface";
 
 export function useTenantPayments(cuid: string) {
