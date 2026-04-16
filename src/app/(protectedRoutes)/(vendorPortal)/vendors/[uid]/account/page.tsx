@@ -1,19 +1,19 @@
 "use client";
 
-import React, { use, useState } from "react";
 import { useAuth } from "@store/auth.store";
+import React, { useState, use } from "react";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { useGetVendor } from "@users/vendors/hooks";
 import { useCurrentUser } from "@hooks/useCurrentUser";
-import { PageHeader } from "@components/PageElements/Header";
 import { TabContainer } from "@components/Tab/components";
+import { PageHeader } from "@components/PageElements/Header";
 
 import {
   BusinessProfileTab,
-  TeamTab,
-  PayoutTab,
   PreferencesTab,
+  PayoutTab,
+  TeamTab,
 } from "./components";
 
 interface AccountPageProps {
@@ -23,7 +23,7 @@ interface AccountPageProps {
 export default function VendorAccountPage({ params }: AccountPageProps) {
   const { uid } = use(params);
   const { client, user } = useAuth();
-  const { refreshUser } = useCurrentUser();
+  useCurrentUser();
   const cuid = client?.cuid ?? "";
   const vuid = user?.vendorInfo?.vuid ?? uid;
   const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor === true;
@@ -80,7 +80,7 @@ export default function VendorAccountPage({ params }: AccountPageProps) {
 
       <div className="page-content">
         <TabContainer
-          variant="default"
+          variant="settings"
           tabItems={tabItems}
           defaultTab={activeTab}
           onChange={setActiveTab}
