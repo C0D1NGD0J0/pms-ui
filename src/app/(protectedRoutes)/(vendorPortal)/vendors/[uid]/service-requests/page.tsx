@@ -14,17 +14,14 @@ import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { maintenanceService, RawMRListItem } from "@services/maintenance";
 import type {
   MaintenanceListItem,
+  MRCategory,
   MRPriority,
   MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
 interface VendorServiceRequestsPageProps {
   params: Promise<{ uid: string }>;
 }
-
-// ── Constants ─────────────────────────────────────────────────────────────────
 
 const STATUS_OPTIONS = [
   { value: "assigned", label: "Assigned" },
@@ -57,23 +54,22 @@ const STATUS_BADGE_MAP: Record<
 const formatCategory = (cat: string) =>
   cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
 type VendorListItem = MaintenanceListItem & { scheduledDate?: string };
 
 const toListItem = (r: RawMRListItem): VendorListItem => ({
   mruid: r.mruid,
   title: r.title,
-  category: r.category,
+  category: r.category as MRCategory,
   priority: r.priority as MRPriority,
   status: r.status as MRStatus,
+  vendorName: r.vendorId
+    ? (`${r.vendorId.firstName ?? ""} ${r.vendorId.lastName ?? ""}`.trim() || null)
+    : null,
   propertyAddress:
     r.propertyId?.address?.fullAddress ?? r.propertyId?.title ?? "—",
   scheduledDate: r.scheduledDate,
   createdAt: r.createdAt,
 });
-
-// ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function VendorServiceRequestsPage({
   params,

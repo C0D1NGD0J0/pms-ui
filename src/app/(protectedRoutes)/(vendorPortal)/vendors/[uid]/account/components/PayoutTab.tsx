@@ -2,11 +2,11 @@
 
 import React, { useState } from "react";
 import { useAuth } from "@store/auth.store";
-import { CardGrid, Card } from "@components/Cards";
 import { vendorService } from "@services/vendors";
+import { CardGrid, Card } from "@components/Cards";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useNotification } from "@hooks/useNotification";
-import { PanelsWrapper, Panel, PanelHeader, PanelContent } from "@components/Panel";
+import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
 
 import { PayoutSetupModal } from "../../components/PayoutSetupModal";
 
@@ -18,7 +18,7 @@ interface PayoutTabProps {
 
 export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
   const { user } = useAuth();
-  const { refreshUser } = useCurrentUser();
+  useCurrentUser();
   const { openNotification } = useNotification();
 
   const payoutAccount = user?.vendorInfo?.payoutAccount;

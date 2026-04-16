@@ -1,10 +1,10 @@
-import { useState, useMemo } from "react";
 import { useQueries } from "@tanstack/react-query";
+import { useEffect, useState, useMemo } from "react";
 import { useTableFilter } from "@hooks/useTableFilter";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import {
-  maintenanceService,
   MaintenanceListResponse,
+  maintenanceService,
   rawToListItem,
 } from "@services/maintenance";
 import type {
@@ -46,23 +46,27 @@ export function useMaintenanceList(cuid: string) {
         queryFn: () => maintenanceService.listRequests(cuid, filters),
         enabled: !!cuid,
         throwOnError: false,
-        meta: {
-          onError: (err: unknown) =>
-            console.error("[maintenance] list query failed:", err),
-        },
       },
       {
         queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
         queryFn: () => maintenanceService.getStats(cuid),
         enabled: !!cuid,
         throwOnError: false,
-        meta: {
-          onError: (err: unknown) =>
-            console.error("[maintenance] stats query failed:", err),
-        },
       },
     ],
   });
+
+  useEffect(() => {
+    if (listQuery.error) {
+      console.error("[maintenance] list query failed:", listQuery.error);
+    }
+  }, [listQuery.error]);
+
+  useEffect(() => {
+    if (statsQuery.error) {
+      console.error("[maintenance] stats query failed:", statsQuery.error);
+    }
+  }, [statsQuery.error]);
 
   const rawItems = useMemo(
     () =>
@@ -80,6 +84,7 @@ export function useMaintenanceList(cuid: string) {
     filteredData: requests,
     searchTerm: searchQuery,
     handleSearchChange: handleSearch,
+    clearSearch: resetSearch,
   } = useTableFilter({
     data: allRequests,
     searchFields: ["title", "mruid"],
@@ -104,5 +109,6 @@ export function useMaintenanceList(cuid: string) {
     handlePriorityFilter: (v: string) => setPriorityFilter(v),
     handleCategoryFilter: (v: string) => setCategoryFilter(v),
     handleSearch,
+    resetSearch,
   };
 }

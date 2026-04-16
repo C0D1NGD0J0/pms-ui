@@ -4,16 +4,16 @@ import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { obfuscate } from "@utils/helpers";
 import { Loading } from "@components/Loading";
-import { useCurrentUser } from "@hooks/useCurrentUser";
 import { clientService } from "@services/client";
-import { ExpandableCard } from "@components/ExpandableCard";
+import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useNotification } from "@hooks/useNotification";
-import { FormInput, Button, Select } from "@components/FormElements";
+import { ExpandableCard } from "@components/ExpandableCard";
 import { FormSection } from "@components/FormLayout/formSection";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { FormInput, Button, Select } from "@components/FormElements";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { CURRENT_USER_QUERY_KEY, CLIENT_QUERY_KEYS } from "@src/utils";
 import { toIsoCountryCode, useGeolocation } from "@hooks/useGeolocation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CLIENT_QUERY_KEYS, CURRENT_USER_QUERY_KEY } from "@src/utils";
 
 import { usePaymentSetup } from "../../hooks/usePaymentSetup";
 
@@ -42,7 +42,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
     onSuccess: () => {
       openNotification("success", "Saved", "Vendor payout mode updated");
       queryClient.invalidateQueries({ queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid) });
-      queryClient.invalidateQueries({ queryKey: [CURRENT_USER_QUERY_KEY] });
+      queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
     },
     onError: (error: any) => {
       const msg = error?.response?.data?.message || error?.message || "Failed to update payout mode";
@@ -51,7 +51,6 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
     },
   });
 
-  // Permission check - only SUPER_ADMIN can access
   if (!isSuperAdmin) {
     return (
       <div className="resource-form">
@@ -81,7 +80,6 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
   const payoutsEnabled = paymentProcessor?.payoutsEnabled || false;
   const needsOnboarding = paymentProcessor?.needsOnboarding || false;
 
-  // State 1: No Payment Processor - Show "Enable Online Payments"
   if (!hasPaymentProcessor) {
     return (
       <div className="resource-form">
@@ -250,7 +248,6 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                             if (result.location) setCountry(result.location);
                             if (result.countryCode)
                               setCountryCode(result.countryCode);
-                            // Always show confirmation — even if denied, user can type manually
                             setConfirmingLocation(true);
                           }}
                           disabled={isDetecting}
@@ -309,7 +306,6 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
     );
   }
 
-  // State 2: Needs Onboarding - Show "Complete KYC Verification"
   if (needsOnboarding) {
     return (
       <div className="resource-form">
@@ -399,7 +395,6 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
     );
   }
 
-  // State 3: Active — SUPER_ADMIN only reaches here
   if (chargesEnabled) {
     const onboardedAt = paymentProcessor?.onboardedAt;
     const accountId = paymentProcessor?.accountId
@@ -568,7 +563,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                   id="vendorPayoutMode"
                   name="vendorPayoutMode"
                   value={payoutMode}
-                  onChange={(e) => {
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
                     const newMode = e.target.value as "express" | "platform_hold";
                     setPayoutMode(newMode);
                     payoutModeMutation.mutate(newMode);
@@ -604,7 +599,6 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
     );
   }
 
-  // Fallback - should never reach here
   return (
     <div className="resource-form">
       <FormSection

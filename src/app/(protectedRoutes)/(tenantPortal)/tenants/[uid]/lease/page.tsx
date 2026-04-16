@@ -20,13 +20,9 @@ import {
   LeaseTypeEnum,
 } from "@interfaces/lease.interface";
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
 interface TenantLeasePageProps {
   params: Promise<{ uid: string }>;
 }
-
-// ── Constants ─────────────────────────────────────────────────────────────────
 
 const STATUS_OPTIONS = [
   { value: LeaseStatusEnum.ACTIVE, label: "Active" },
@@ -68,8 +64,6 @@ const STATUS_BADGE_MAP: Record<
 const formatLeaseType = (type: LeaseTypeEnum) =>
   type === LeaseTypeEnum.MONTH_TO_MONTH ? "Month-to-Month" : "Fixed Term";
 
-// ── Page ──────────────────────────────────────────────────────────────────────
-
 export default function TenantLeasePage({ params }: TenantLeasePageProps) {
   const { uid } = use(params);
   const { client } = useAuth();
@@ -79,8 +73,8 @@ export default function TenantLeasePage({ params }: TenantLeasePageProps) {
 
   const { data, isLoading } = useQuery({
     enabled: !!cuid && !!uid,
-    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { tenantId: uid }),
-    queryFn: () => leaseService.getFilteredLeases(cuid, { tenantId: uid }),
+    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
+    queryFn: () => leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
   });
 
   const leases: LeaseListItem[] = data?.items ?? [];
@@ -133,12 +127,12 @@ export default function TenantLeasePage({ params }: TenantLeasePageProps) {
     {
       title: "Start",
       dataIndex: "startDate",
-      render: (value: string) => formatDate(value, { displayFormat: "short" }),
+      render: (value: string) => formatDate(value, { displayFormat: "numeric" }),
     },
     {
       title: "End",
       dataIndex: "endDate",
-      render: (value: string) => formatDate(value, { displayFormat: "short" }),
+      render: (value: string) => formatDate(value, { displayFormat: "numeric" }),
     },
     {
       title: "Status",
@@ -223,7 +217,7 @@ export default function TenantLeasePage({ params }: TenantLeasePageProps) {
             <Card
               label="Lease Ends"
               value={formatDate(activeLease.endDate, {
-                displayFormat: "short",
+                displayFormat: "numeric",
               })}
               icon={<i className="bx bx-calendar" />}
             />

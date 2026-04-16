@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import { TableColumn, Table } from "@components/Table";
 import { RawMRListItem } from "@services/maintenance";
+import { TableColumn, Table } from "@components/Table";
 
 interface MaintenanceTabProps {
   cuid: string;

@@ -4,11 +4,11 @@ import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { MediaItem } from "@components/ImageGallery";
-import React, { useState, useMemo, use } from "react";
 import { AccordionItem } from "@components/Accordion";
 import { PageHeader } from "@components/PageElements";
 import { ImageGallery } from "@components/ImageGallery";
 import { AccordionContainer } from "@components/Accordion";
+import React, { useEffect, useState, useMemo, use } from "react";
 import type {
   MRAvailabilityWindow,
   MRCategory,
@@ -27,8 +27,6 @@ import {
 } from "@components/FormElements";
 
 import { useTenantMaintenanceForm } from "../hooks";
-
-// ── Constants ─────────────────────────────────────────────────────────────────
 
 const CATEGORY_OPTIONS = [
   { value: "plumbing", label: "Plumbing" },
@@ -70,8 +68,6 @@ const MAX_IMAGES = 8;
 const MAX_IMAGE_SIZE_MB = 15;
 const MAX_VIDEO_SIZE_MB = 150;
 
-// ── Page ──────────────────────────────────────────────────────────────────────
-
 interface TenantNewServiceRequestPageProps {
   params: Promise<{ uid: string }>;
 }
@@ -81,13 +77,19 @@ export default function TenantNewServiceRequestPage({
 }: TenantNewServiceRequestPageProps) {
   const { uid } = use(params);
   const router = useRouter();
-  const { client } = useAuth();
+  const { client, user } = useAuth();
   const cuid = client?.cuid ?? "";
-
   const backUrl = `/tenants/${uid}/service-requests`;
+  const isFormerTenant = user?.client?.isFormerTenant ?? false;
 
   const { form, handleSubmit, isSubmitting, activeLease, isLeaseLoading } =
     useTenantMaintenanceForm(cuid, uid);
+
+  useEffect(() => {
+    if (isFormerTenant) {
+      router.replace(backUrl);
+    }
+  }, [isFormerTenant, router, backUrl]);
 
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -111,6 +113,11 @@ export default function TenantNewServiceRequestPage({
       : [];
     return [...images, ...video];
   }, [imageFiles, videoFile]);
+
+  if (isFormerTenant) {
+    router.replace(backUrl);
+    return null;
+  }
 
   const handleImagesChange = (files: File | File[] | null) => {
     setImageError(null);

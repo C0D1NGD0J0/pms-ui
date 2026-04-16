@@ -11,8 +11,6 @@ BASE STYLES
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  -moz-box-sizing: border-box;
-  -webkit-box-sizing: border-box;
 }
 
 * {
@@ -76,10 +74,6 @@ a:active {
   color: themeColor('primary');
   text-decoration: none;
   transition: $transition;
-  -webkit-transition: $transition;
-  -moz-transition: $transition;
-  -ms-transition: $transition;
-  -o-transition: $transition;
 
   strong {
     color: currentColor;
@@ -95,28 +89,24 @@ a:visited {
   text-decoration: none;
   transition: $transition;
   color: themeColor('grey', 0.7);
-  -webkit-transition: $transition;
-  -moz-transition: $transition;
-  -ms-transition: $transition;
-  -o-transition: $transition;
 }
 
 i {
   margin-left: 0.2rem;
   &.danger {
-    color: orangered;
+    color: themeColor('danger');
   }
   &.success {
-    color: green;
+    color: themeColor('success');
   }
   &.warning {
-    color: orange;
+    color: themeColor('warning');
   }
   &.ghost {
-    color: white;
+    color: themeColor('white');
   }
   &.info {
-    color: dodgerblue;
+    color: themeColor('primary');
   }
   &.default {
     color: themeColor('grey');

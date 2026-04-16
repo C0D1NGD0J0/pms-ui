@@ -243,7 +243,7 @@ describe("SubscriptionService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/subscriptions/test-cuid/seats",
         { seatDelta: 5 },
-        {}
+        { formId: "manage_seats" }
       );
       expect(result).toEqual(mockResponse.data);
     });
@@ -272,7 +272,7 @@ describe("SubscriptionService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/subscriptions/test-cuid/seats",
         { seatDelta: -3 },
-        {}
+        { formId: "manage_seats" }
       );
       expect(result).toEqual(mockResponse.data);
     });
@@ -301,7 +301,7 @@ describe("SubscriptionService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/subscriptions/test-cuid/seats",
         { seatDelta: 0 },
-        {}
+        { formId: "manage_seats" }
       );
       expect(result).toEqual(mockResponse.data);
     });
@@ -340,14 +340,14 @@ describe("SubscriptionService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/subscriptions/client-123/seats",
         { seatDelta: 2 },
-        {}
+        { formId: "manage_seats" }
       );
 
       await subscriptionService.manageSeats("client-456", -1);
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/subscriptions/client-456/seats",
         { seatDelta: -1 },
-        {}
+        { formId: "manage_seats" }
       );
     });
   });

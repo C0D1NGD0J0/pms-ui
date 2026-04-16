@@ -1,10 +1,9 @@
 "use client";
 
-import React, { ChangeEvent, useState } from "react";
 import { Button } from "@components/FormElements";
+import React, { ChangeEvent, useState } from "react";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
-
 import { EditTeamMemberModal } from "@users/vendors/components/EditTeamMemberModal";
 import {
   useToggleTeamMemberStatus,

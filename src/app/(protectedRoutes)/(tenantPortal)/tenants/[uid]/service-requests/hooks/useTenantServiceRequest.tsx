@@ -1,17 +1,17 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { maintenanceService } from "@services/maintenance";
+import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
+import { maintenanceService } from "@services/maintenance";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import type {
   CancelMaintenancePayload,
   MaintenanceRequest,
 } from "@interfaces/maintenanceRequest.interface";
 
-// ── Hook ─────────────────────────────────────────────────────────────────────
-
 export function useTenantServiceRequest(cuid: string, mruid: string) {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
 
   const queryKey = MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid);
 
@@ -42,19 +42,7 @@ export function useTenantServiceRequest(cuid: string, mruid: string) {
         queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
       });
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Cancellation Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to cancel the request."
-      );
-    },
+    onError: (error) => handleMutationError(error, "Failed to cancel the request."),
   });
 
   return {

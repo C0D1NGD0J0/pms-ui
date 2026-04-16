@@ -8,7 +8,7 @@
   &_header {
     padding: $space-md;
     border-bottom: 1px solid themeColor('grey', 0.1);
-    background-color: themeColor('background', 0.5);
+    background-color: themeColor('off-white');
     @include border-radius($border-radius-md $border-radius-md 0 0);
 
     &-title {

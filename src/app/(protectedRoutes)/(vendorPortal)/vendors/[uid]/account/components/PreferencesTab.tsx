@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ListItem } from "@components/ListItem/ListItem";
-import { PanelsWrapper, Panel, PanelHeader, PanelContent } from "@components/Panel";
+import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
 
 export const PreferencesTab: React.FC = () => {
   const notificationItems = [

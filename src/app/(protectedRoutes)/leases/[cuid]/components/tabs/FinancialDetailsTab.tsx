@@ -2,7 +2,6 @@ import React from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { useFormattedInput } from "@hooks/useFormattedInput";
 import { LeaseFormValues } from "@interfaces/lease.interface";
-
 import {
   FormField,
   FormInput,

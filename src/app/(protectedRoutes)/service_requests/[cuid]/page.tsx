@@ -101,6 +101,7 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
     handlePriorityFilter,
     handleCategoryFilter,
     handleSearch,
+    resetSearch,
   } = useMaintenanceList(cuid);
 
   const hasActiveFilters =
@@ -110,7 +111,7 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
     handleStatusFilter("");
     handlePriorityFilter("");
     handleCategoryFilter("");
-    handleSearch({ target: { value: "" } } as React.ChangeEvent<HTMLInputElement>);
+    resetSearch();
   };
 
   // ── Table columns ──────────────────────────────────────────────────────────

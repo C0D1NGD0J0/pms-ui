@@ -40,6 +40,18 @@ jest.mock("@components/FormElements", () => ({
   FieldActionButton: ({ onClick, label, disabled }: any) => (
     <button onClick={onClick} disabled={disabled}>{label}</button>
   ),
+  LocationAutocomplete: ({ label, value, onChange, name, error }: any) => (
+    <div>
+      {label && <label>{label}</label>}
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value, name)}
+        name={name}
+      />
+      {error && <div>{error}</div>}
+    </div>
+  ),
 }));
 
 function UserInfoWrapper() {
@@ -77,14 +89,13 @@ describe("UserInfo Component", () => {
   it("should render all required user info fields", () => {
     render(<UserInfoWrapper />);
 
-    // Labels use title case in the actual component; no "Display name" field
+    // Labels use title case in the actual component
     expect(screen.getByText("First Name")).toBeInTheDocument();
     expect(screen.getByText("Last Name")).toBeInTheDocument();
     expect(screen.getByText("Email Address")).toBeInTheDocument();
     expect(screen.getByText("Location")).toBeInTheDocument();
     expect(screen.getByText("Phone Number")).toBeInTheDocument();
-    expect(screen.getByText("Password")).toBeInTheDocument();
-    expect(screen.getByText("Confirm Password")).toBeInTheDocument();
+    // Password fields have been moved out of UserInfo into a separate step
   });
 
   it("should render account type field", () => {

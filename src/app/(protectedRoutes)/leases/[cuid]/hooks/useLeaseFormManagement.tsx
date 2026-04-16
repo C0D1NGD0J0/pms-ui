@@ -3,6 +3,8 @@
 import React from "react";
 import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
+import { userService } from "@services/users";
+import { useQuery } from "@tanstack/react-query";
 import { AccordionItem } from "@components/Accordion";
 import { useEntitlements } from "@src/hooks/contexts";
 import { zodResolver } from "mantine-form-zod-resolver";
@@ -17,8 +19,6 @@ import {
   UtilityEnum,
 } from "@interfaces/lease.interface";
 
-import { useQuery } from "@tanstack/react-query";
-import { userService } from "@services/users";
 import { useGetLeasePreview } from "./useLeasePreview";
 import { useGetLeaseByLuid } from "./useGetLeaseByLuid";
 import { useAvailableTenants } from "./useAvailableTenants";
@@ -199,7 +199,6 @@ export function useLeaseFormManagement({
         const property = properties.find((p) => p.id === actualValue);
         setSelectedProperty(property || null);
         if (property) {
-          // reset entire property object with new property data
           const hasUnits = property.units && property.units.length > 0;
           leaseForm.setFieldValue("property", {
             id: property.id,
@@ -267,7 +266,6 @@ export function useLeaseFormManagement({
           });
         }
       } else if (actualField) {
-        // Handle non-nested fields
         leaseForm.setFieldValue(actualField as any, actualValue);
       }
 
@@ -431,7 +429,6 @@ export function useLeaseFormManagement({
           return !!values.signingMethod;
 
         case "renewalOptions":
-          // Tab is optional, but if autoRenew is enabled, check required fields
           if (!values.renewalOptions?.autoRenew) return true;
           return !!(
             values.renewalOptions.noticePeriodDays &&
@@ -475,7 +472,6 @@ export function useLeaseFormManagement({
     ) {
       const transformedData = transformLeaseForEdit(leaseDataResponse.lease);
 
-      // Find the property to check if it has units
       let propertyHasUnits = false;
       if (transformedData.property?.id) {
         const property = properties.find(

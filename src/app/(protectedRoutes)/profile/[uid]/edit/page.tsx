@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
-import { withClientAccess } from "@hooks/permissionHOCs";
 import { AccordionContainer } from "@components/Accordion";
 import { AccordionItem } from "@components/Accordion/interface";
 
@@ -161,4 +160,4 @@ const ProfileEditPage: React.FC<{ params: Promise<{ uid: string }> }> = ({
   );
 };
 
-export default withClientAccess(ProfileEditPage);
+export default ProfileEditPage;

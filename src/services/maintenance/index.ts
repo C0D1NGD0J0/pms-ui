@@ -1,11 +1,11 @@
 import axios from "@configs/axios";
 import type {
-  MaintenanceListItem,
-  MaintenanceRequest,
-  MaintenanceStats,
   SubmitWorkOrderPayload,
   ReviewWorkOrderPayload,
   SubmitInvoicePayload,
+  MaintenanceListItem,
+  MaintenanceRequest,
+  MaintenanceStats,
 } from "@interfaces/maintenanceRequest.interface";
 
 // ── Response shapes ───────────────────────────────────────────────────────────
@@ -123,7 +123,7 @@ class MaintenanceService {
       priority?: string;
       locationDescription?: string;
       permissionToEnter: boolean;
-      hasPet?: boolean;
+      hasPets?: boolean;
       availabilityInfo?: { preferredDate?: string; options: string[] };
       media?: File[];
     }
@@ -141,8 +141,8 @@ class MaintenanceService {
       if (payload.locationDescription)
         formData.append("locationDescription", payload.locationDescription);
       formData.append("permissionToEnter", String(payload.permissionToEnter));
-      if (payload.hasPet !== undefined)
-        formData.append("hasPet", String(payload.hasPet));
+      if (payload.hasPets !== undefined)
+        formData.append("hasPets", String(payload.hasPets));
       if (payload.availabilityInfo) {
         if (payload.availabilityInfo.preferredDate)
           formData.append(

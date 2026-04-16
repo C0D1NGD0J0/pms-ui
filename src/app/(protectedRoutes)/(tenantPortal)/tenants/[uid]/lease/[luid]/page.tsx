@@ -20,13 +20,9 @@ import {
   LeaseTypeEnum,
 } from "@interfaces/lease.interface";
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
 interface TenantLeaseDetailPageProps {
   params: Promise<{ uid: string; luid: string }>;
 }
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
 
 const STATUS_BADGE_MAP: Record<
   LeaseStatusEnum,
@@ -74,8 +70,6 @@ function DetailRow({
   );
 }
 
-// ── Page ──────────────────────────────────────────────────────────────────────
-
 export default function TenantLeaseDetailPage({
   params,
 }: TenantLeaseDetailPageProps) {
@@ -96,7 +90,7 @@ export default function TenantLeaseDetailPage({
     return <Loading description="Loading lease details..." size="regular" />;
   }
 
-  if (isError || !data?.data?.lease) {
+  if (isError || !data?.lease) {
     return (
       <div className="page tenant-portal-lease-detail">
         <PageHeader
@@ -122,7 +116,7 @@ export default function TenantLeaseDetailPage({
     );
   }
 
-  const { lease, property, unit } = data.data as {
+  const { lease, property, unit } = data as {
     lease: LeaseDetailData;
     property: LeasePropertyDetail;
     unit?: LeaseUnitDetails;
@@ -150,7 +144,7 @@ export default function TenantLeaseDetailPage({
         <PanelsWrapper>
           {/* Lease Overview */}
           <Panel variant="alt-2">
-            <PanelHeader title="Lease Overview" />
+            <PanelHeader header={{ title: "Lease Overview" }} />
             <PanelContent>
               <div className="detail-grid">
                 <DetailRow label="Lease Number" value={lease.leaseNumber} />
@@ -169,20 +163,20 @@ export default function TenantLeaseDetailPage({
                 <DetailRow
                   label="Start Date"
                   value={formatDate(lease.duration.startDate as string, {
-                    displayFormat: "short",
+                    displayFormat: "numeric",
                   })}
                 />
                 <DetailRow
                   label="End Date"
                   value={formatDate(lease.duration.endDate as string, {
-                    displayFormat: "short",
+                    displayFormat: "numeric",
                   })}
                 />
                 {lease.duration.moveInDate && (
                   <DetailRow
                     label="Move-in Date"
                     value={formatDate(lease.duration.moveInDate as string, {
-                      displayFormat: "short",
+                      displayFormat: "numeric",
                     })}
                   />
                 )}
@@ -192,7 +186,7 @@ export default function TenantLeaseDetailPage({
 
           {/* Financial Terms */}
           <Panel variant="alt-2">
-            <PanelHeader title="Financial Terms" />
+            <PanelHeader header={{ title: "Financial Terms" }} />
             <PanelContent>
               <div className="detail-grid">
                 <DetailRow
@@ -237,7 +231,7 @@ export default function TenantLeaseDetailPage({
           {/* Property */}
           {property && (
             <Panel variant="alt-2">
-              <PanelHeader title="Property" />
+              <PanelHeader header={{ title: "Property" }} />
               <PanelContent>
                 <div className="detail-grid">
                   <DetailRow label="Address" value={property.address?.fullAddress} />
@@ -276,7 +270,7 @@ export default function TenantLeaseDetailPage({
           {/* Included Utilities */}
           {lease.utilitiesIncluded && lease.utilitiesIncluded.length > 0 && (
             <Panel variant="alt-2">
-              <PanelHeader title="Included Utilities" />
+              <PanelHeader header={{ title: "Included Utilities" }} />
               <PanelContent>
                 <div className="utilities-list">
                   {lease.utilitiesIncluded.map((u) => (

@@ -1,20 +1,18 @@
 import { useState, useMemo } from "react";
+import { leaseService } from "@services/lease";
 import { useQueries } from "@tanstack/react-query";
 import { useTableFilter } from "@hooks/useTableFilter";
-import { leaseService } from "@services/lease";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
-import { LEASE_QUERY_KEYS, MAINTENANCE_QUERY_KEYS } from "@utils/constants";
+import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import {
-  maintenanceService,
   MaintenanceListResponse,
+  maintenanceService,
   rawToListItem,
 } from "@services/maintenance";
 import type {
   MaintenanceListItem,
   MaintenanceStats,
 } from "@interfaces/maintenanceRequest.interface";
-
-// ── Hook ─────────────────────────────────────────────────────────────────────
 
 export function useTenantMaintenanceList(cuid: string, uid: string) {
   const [statusFilter, setStatusFilter] = useState("");
@@ -43,7 +41,6 @@ export function useTenantMaintenanceList(cuid: string, uid: string) {
       },
       {
         queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { tenantId: uid }),
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         queryFn: () => leaseService.getFilteredLeases(cuid, { tenantId: uid } as any),
         enabled: !!cuid && !!uid,
         throwOnError: false,

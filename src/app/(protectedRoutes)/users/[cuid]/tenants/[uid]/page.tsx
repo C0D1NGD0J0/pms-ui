@@ -197,11 +197,13 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
     );
   }
 
+  const isFormerTenant = (tenant as any).isFormerTenant === true;
+
   const tenantTags = [
     {
       type: "employment" as const,
-      label: "Tenant",
-      icon: "bx bx-user-check",
+      label: isFormerTenant ? "Former Tenant" : "Tenant",
+      icon: isFormerTenant ? "bx bx-user-minus" : "bx bx-user-check",
     },
     ...(tenant.tenantMetrics?.currentRentStatus &&
     tenant.tenantMetrics.currentRentStatus !== "no_lease"
@@ -302,7 +304,11 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
           },
           status: tenant.status?.toLowerCase() || "inactive",
           metaInfo: {
-            primary: hasActiveLease ? "Active Lease" : "No Active Lease",
+            primary: hasActiveLease
+              ? "Active Lease"
+              : isFormerTenant
+                ? "Former Tenant"
+                : "No Active Lease",
             secondary:
               hasActiveLease && activeLease?.leaseNumber
                 ? `Lease #${activeLease.leaseNumber}`

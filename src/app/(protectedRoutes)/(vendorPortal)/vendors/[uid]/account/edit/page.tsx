@@ -1,20 +1,20 @@
 "use client";
 
-import React, { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
+import React, { useState, use } from "react";
 import { Loading } from "@components/Loading";
-import { useGetVendor, useUpdateVendor } from "@users/vendors/hooks";
-import { PageHeader } from "@components/PageElements/Header";
 import { AccordionContainer } from "@components/Accordion";
+import { PageHeader } from "@components/PageElements/Header";
 import { AccordionItem } from "@components/Accordion/interface";
 import { FormSection } from "@components/FormLayout/formSection";
+import { useUpdateVendor, useGetVendor } from "@users/vendors/hooks";
 import {
-  Button,
-  Form,
   FormField,
   FormInput,
   FormLabel,
+  Button,
+  Form,
 } from "@components/FormElements";
 
 interface EditPageProps {
@@ -36,7 +36,6 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [initialized, setInitialized] = useState(false);
 
-  // Initialize form data once vendor loads
   if (vendor && !initialized) {
     setFormData({
       companyName: vendorInfo?.companyName || "",
@@ -111,6 +110,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="companyName" label="Company Name" />
                 <FormInput
                   id="companyName"
+                  name="companyName"
                   type="text"
                   value={formData.companyName}
                   onChange={(e) => handleChange("companyName", e.target.value)}
@@ -120,6 +120,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="businessType" label="Business Type" />
                 <FormInput
                   id="businessType"
+                  name="businessType"
                   type="text"
                   value={formData.businessType}
                   onChange={(e) => handleChange("businessType", e.target.value)}
@@ -131,6 +132,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="yearsInBusiness" label="Years in Business" />
                 <FormInput
                   id="yearsInBusiness"
+                  name="yearsInBusiness"
                   type="number"
                   value={String(formData.yearsInBusiness)}
                   onChange={(e) =>
@@ -142,6 +144,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="registrationNumber" label="Registration #" />
                 <FormInput
                   id="registrationNumber"
+                  name="registrationNumber"
                   type="text"
                   value={formData.registrationNumber}
                   onChange={(e) =>
@@ -155,6 +158,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="taxId" label="Tax ID" />
                 <FormInput
                   id="taxId"
+                  name="taxId"
                   type="text"
                   value={formData.taxId}
                   onChange={(e) => handleChange("taxId", e.target.value)}
@@ -181,6 +185,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="contactName" label="Name" />
                 <FormInput
                   id="contactName"
+                  name="contactName"
                   type="text"
                   value={formData.contactPerson?.name || ""}
                   onChange={(e) =>
@@ -192,6 +197,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="contactJobTitle" label="Job Title" />
                 <FormInput
                   id="contactJobTitle"
+                  name="contactJobTitle"
                   type="text"
                   value={formData.contactPerson?.jobTitle || ""}
                   onChange={(e) =>
@@ -209,6 +215,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="contactEmail" label="Email" />
                 <FormInput
                   id="contactEmail"
+                  name="contactEmail"
                   type="email"
                   value={formData.contactPerson?.email || ""}
                   onChange={(e) =>
@@ -220,6 +227,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="contactPhone" label="Phone" />
                 <FormInput
                   id="contactPhone"
+                  name="contactPhone"
                   type="tel"
                   value={formData.contactPerson?.phone || ""}
                   onChange={(e) =>
@@ -248,6 +256,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="insuranceProvider" label="Provider" />
                 <FormInput
                   id="insuranceProvider"
+                  name="insuranceProvider"
                   type="text"
                   value={formData.insuranceInfo?.provider || ""}
                   onChange={(e) =>
@@ -263,6 +272,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="policyNumber" label="Policy #" />
                 <FormInput
                   id="policyNumber"
+                  name="policyNumber"
                   type="text"
                   value={formData.insuranceInfo?.policyNumber || ""}
                   onChange={(e) =>
@@ -280,6 +290,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="coverageAmount" label="Coverage Amount" />
                 <FormInput
                   id="coverageAmount"
+                  name="coverageAmount"
                   type="number"
                   value={String(formData.insuranceInfo?.coverageAmount || "")}
                   onChange={(e) =>
@@ -312,6 +323,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="baseLocation" label="Base Location" />
                 <FormInput
                   id="baseLocation"
+                  name="baseLocation"
                   type="text"
                   value={formData.serviceAreas?.baseLocation || ""}
                   onChange={(e) =>
@@ -327,6 +339,7 @@ export default function VendorProfileEditPage({ params }: EditPageProps) {
                 <FormLabel htmlFor="maxDistance" label="Max Distance (km)" />
                 <FormInput
                   id="maxDistance"
+                  name="maxDistance"
                   type="number"
                   value={String(formData.serviceAreas?.maxDistance || "")}
                   onChange={(e) =>

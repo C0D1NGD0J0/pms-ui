@@ -49,12 +49,10 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
 
   const handleSendMessage = () => {
     console.log("Send message to employee");
-    // TODO: Implement send message functionality
   };
 
   const handleViewSchedule = () => {
     console.log("View employee schedule");
-    // TODO: Implement view schedule functionality
   };
 
   const handleTabChange = (tabId: string) => {
@@ -277,11 +275,13 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
             statistics: statistics,
           }}
           primaryAction={{
+            isVisible: true,
             label: "Send Message",
             icon: <i className="bx bx-message"></i>,
             onClick: handleSendMessage,
           }}
           secondaryAction={{
+            isVisible: true,
             label: "View Schedule",
             icon: <i className="bx bx-calendar"></i>,
             onClick: handleViewSchedule,

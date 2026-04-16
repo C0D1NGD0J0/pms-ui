@@ -59,6 +59,7 @@ export interface ICurrentUser {
       onlinePayments: boolean;
       tenantPortalActive: boolean;
     };
+    isFormerTenant?: boolean;
   };
   clients: UserClient[];
   fullname: string | null;

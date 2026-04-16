@@ -8,7 +8,6 @@ import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
-import { useCurrentUser } from "@hooks/useCurrentUser";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -37,7 +36,10 @@ const STATUS_OPTIONS = [
 
 const STATUS_BADGE_MAP: Record<
   string,
-  { status: "active" | "inactive" | "warning" | "completed" | "error"; label: string }
+  {
+    status: "active" | "inactive" | "warning" | "completed" | "error";
+    label: string;
+  }
 > = {
   pending: { status: "warning", label: "Pending" },
   paid: { status: "completed", label: "Paid" },
@@ -54,9 +56,9 @@ export default function TenantPaymentsPage({
   params,
 }: TenantPaymentsPageProps) {
   use(params);
-  const { client } = useAuth();
+  const { client, user } = useAuth();
   const cuid = client?.cuid ?? "";
-  const { user } = useCurrentUser();
+  const isFormerTenant = user?.client?.isFormerTenant ?? false;
   const onlinePaymentsEnabled = user?.client?.tenantFeatures?.onlinePayments ?? true;
   const { openNotification } = useNotification();
 
@@ -134,6 +136,7 @@ export default function TenantPaymentsPage({
       dataIndex: "pytuid",
       render: (_: string, record: PaymentListItem) => {
         const canPay =
+          !isFormerTenant &&
           (record.status === PaymentRecordStatus.PENDING ||
             record.status === PaymentRecordStatus.OVERDUE) &&
           record.paymentType === PaymentRecordType.MAINTENANCE;

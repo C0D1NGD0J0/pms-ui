@@ -7,9 +7,9 @@ import { extractChanges } from "@utils/helpers";
 import { useMutation } from "@tanstack/react-query";
 import React, { useCallback, useState } from "react";
 import { useLeaseFormManagement } from "@leases/hooks";
+import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { LeaseFormValues } from "@interfaces/lease.interface";
-
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { LeaseValidationResult, canEditLease } from "@utils/leaseHelpers";
 
@@ -25,6 +25,7 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   const router = useRouter();
   const { client } = useAuth();
   const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
   const { currentRole } = useUnifiedPermissions();
 
   const formManagement = useLeaseFormManagement({
@@ -35,11 +36,10 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
 
   const leaseData = formManagement.leaseData;
 
-  // Validate if lease can be edited
   const validationResult: LeaseValidationResult =
     leaseData && !formManagement.isLoadingEdit
       ? canEditLease(leaseData, currentRole)
-      : { canProceed: true }; // Allow during loading
+      : { canProceed: true };
 
   const [showCoTenantWarning, setShowCoTenantWarning] = useState(false);
   const [showPropertyChangeWarning, setShowPropertyChangeWarning] =
@@ -72,11 +72,7 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
         );
       }
     },
-    onError: (error: any) => {
-      const errorMessage =
-        error?.message || "Failed to update lease. Please try again.";
-      openNotification("error", "Update Lease Failed", errorMessage);
-    },
+    onError: (error) => handleMutationError(error, "Failed to update lease."),
   });
 
   const signatureRequestMutation = useMutation({
@@ -104,16 +100,12 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
         );
       }
     },
-    onError: (error: any) => {
-      const errorMessage =
-        error?.message || "Failed to send signature request. Please try again.";
-      openNotification("error", "Signature Request Failed", errorMessage);
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to send signature request."),
   });
 
   const handleUpdateSubmit = useCallback(async () => {
     if (!formManagement.originalValues) {
-      console.warn("Original values not available for comparison");
       return;
     }
 
@@ -152,8 +144,8 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
       } else {
         openNotification("info", "No Changes", "No changes detected to update");
       }
-    } catch (error: { message?: string } | any) {
-      console.error("Error updating lease:", error);
+    } catch {
+      // handled by mutation onError
     }
   }, [
     cuid,
@@ -166,7 +158,6 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   ]);
 
   const handleUpdateLease = useCallback(() => {
-    // Check if property address changed
     const propertyAddressChanged =
       formManagement.originalValues?.property?.address !==
       formManagement.leaseForm.values.property.address;
@@ -176,7 +167,6 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
       return;
     }
 
-    // Check co-tenants
     const hasCoTenants =
       formManagement.leaseForm.values.coTenants &&
       formManagement.leaseForm.values.coTenants.length > 0;
@@ -205,7 +195,6 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   const handleConfirmPropertyChange = useCallback(() => {
     setShowPropertyChangeWarning(false);
 
-    // After confirming property change, check co-tenants
     const hasCoTenants =
       formManagement.leaseForm.values.coTenants &&
       formManagement.leaseForm.values.coTenants.length > 0;

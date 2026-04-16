@@ -1,8 +1,8 @@
 import * as authStore from "@store/auth.store";
 import { render } from "@tests/utils/test-utils";
 import { Navbar } from "@components/Layouts/Navbar";
-import { fireEvent, waitFor, screen, act } from "@testing-library/react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { fireEvent, waitFor, screen, act } from "@testing-library/react";
 
 // Mock auth store
 jest.mock("@store/auth.store", () => ({

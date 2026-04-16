@@ -1,11 +1,11 @@
-import { useRouter } from "next/navigation";
 import { useForm } from "@mantine/form";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { propertyService } from "@services/property";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { maintenanceService } from "@services/maintenance";
-import { propertyService } from "@services/property";
 import { propertyUnitService } from "@services/propertyUnit";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   defaultMaintenanceCreateValues,
   MaintenanceCreateFormValues,
@@ -31,7 +31,7 @@ export function useMaintenanceForm(cuid: string) {
     queryKey: ["mr-properties", cuid],
     queryFn: async () => {
       const res = await propertyService.getClientProperties(cuid);
-      return res?.data?.items || [];
+      return res?.items || [];
     },
     enabled: !!cuid,
     staleTime: 5 * 60 * 1000,
@@ -40,8 +40,11 @@ export function useMaintenanceForm(cuid: string) {
   const { data: unitsData, isLoading: isLoadingUnits } = useQuery({
     queryKey: ["mr-units", cuid, selectedPropertyId],
     queryFn: async () => {
-      const res = await propertyUnitService.getPropertyUnits(cuid, selectedPropertyId);
-      return res?.data?.items || [];
+      const res = await propertyUnitService.getPropertyUnits(
+        cuid,
+        selectedPropertyId
+      );
+      return res?.items || [];
     },
     enabled: !!cuid && !!selectedPropertyId,
     staleTime: 5 * 60 * 1000,
@@ -58,7 +61,10 @@ export function useMaintenanceForm(cuid: string) {
   }));
 
   const mutation = useMutation({
-    mutationFn: (args: { values: MaintenanceCreateFormValues; mediaFiles?: File[] }) => {
+    mutationFn: (args: {
+      values: MaintenanceCreateFormValues;
+      mediaFiles?: File[];
+    }) => {
       const { values, mediaFiles } = args;
       return maintenanceService.createRequest(cuid, {
         pid: values.propertyId,
@@ -69,7 +75,7 @@ export function useMaintenanceForm(cuid: string) {
         priority: values.priority,
         locationDescription: values.locationDescription || undefined,
         permissionToEnter: values.permissionToEnter,
-        hasPet: values.hasPets,
+        hasPets: values.hasPets,
         availabilityInfo: {
           preferredDate: values.preferredDate || undefined,
           options: values.availability,
@@ -91,7 +97,10 @@ export function useMaintenanceForm(cuid: string) {
       }
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Submission Failed",

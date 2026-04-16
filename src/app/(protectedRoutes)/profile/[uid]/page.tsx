@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
-import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
@@ -157,4 +156,4 @@ const ProfileViewPage: React.FC<ProfileViewPageProps> = ({ params }) => {
   );
 };
 
-export default withClientAccess(ProfileViewPage);
+export default ProfileViewPage;

@@ -8,7 +8,6 @@ import { Tooltip, Select, Input } from "antd";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
-import { useCurrentUser } from "@hooks/useCurrentUser";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
@@ -21,13 +20,9 @@ import type {
 
 import { useTenantMaintenanceList } from "./hooks";
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
 interface TenantServiceRequestsPageProps {
   params: Promise<{ uid: string }>;
 }
-
-// ── Constants ─────────────────────────────────────────────────────────────────
 
 const STATUS_OPTIONS = [
   { value: "pending", label: "Pending" },
@@ -62,16 +57,14 @@ const STATUS_BADGE_MAP: Record<
 const formatCategory = (cat: string) =>
   cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-// ── Page ──────────────────────────────────────────────────────────────────────
-
 export default function TenantServiceRequestsPage({
   params,
 }: TenantServiceRequestsPageProps) {
   const { uid } = use(params);
   const router = useRouter();
-  const { client } = useAuth();
+  const { client, user } = useAuth();
   const cuid = client?.cuid ?? "";
-  const { user } = useCurrentUser();
+  const isFormerTenant = user?.client?.isFormerTenant ?? false;
   const maintenanceEnabled = user?.client?.tenantFeatures?.maintenanceRequests ?? true;
 
   const {
@@ -194,11 +187,13 @@ export default function TenantServiceRequestsPage({
         headerBtn={
           <Tooltip
             title={
-              !maintenanceEnabled
-                ? "Maintenance requests have been disabled by your property manager"
-                : !isLeaseCheckLoading && !hasActiveLease
-                  ? "You must have an active lease to submit a maintenance request"
-                  : ""
+              isFormerTenant
+                ? "Your lease has ended. Contact your property manager to renew."
+                : !maintenanceEnabled
+                  ? "Maintenance requests have been disabled by your property manager"
+                  : !isLeaseCheckLoading && !hasActiveLease
+                    ? "You must have an active lease to submit a maintenance request"
+                    : ""
             }
           >
             <span>
@@ -209,7 +204,7 @@ export default function TenantServiceRequestsPage({
                   router.push(`/tenants/${uid}/service-requests/new`)
                 }
                 icon={<i className="bx bx-plus" />}
-                disabled={!maintenanceEnabled || isLeaseCheckLoading || !hasActiveLease}
+                disabled={isFormerTenant || !maintenanceEnabled || isLeaseCheckLoading || !hasActiveLease}
               />
             </span>
           </Tooltip>

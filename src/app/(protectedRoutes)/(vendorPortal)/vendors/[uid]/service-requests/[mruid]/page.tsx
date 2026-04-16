@@ -3,11 +3,11 @@
 import { useRouter } from "next/navigation";
 import { Timeline } from "@components/Timeline";
 import { StatusBadge } from "@components/Badge";
-import { Modal } from "@components/FormElements";
 import { PriorityBadge } from "@components/Badge";
 import React, { useState, useMemo, use } from "react";
 import { PageHeader } from "@components/PageElements";
 import type { TimelineItem } from "@components/Timeline";
+import { ModalFooter, Modal } from "@components/FormElements";
 import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
 import {
   PanelsWrapper,
@@ -32,8 +32,6 @@ import type {
   MRPriority,
   MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
 
 function fmtDate(iso?: string | null): string {
   if (!iso) return "—";
@@ -75,8 +73,6 @@ function buildTimeline(r: MaintenanceRequest): TimelineItem[] {
   }
   return items;
 }
-
-// ── Status helpers ────────────────────────────────────────────────────────────
 
 const STATUS_BADGE_MAP: Record<MRStatus, StatusBadgeProps["status"]> = {
   pending: "warning",
@@ -121,10 +117,7 @@ const WO_STATUS_LABEL: Record<MRWorkOrderStatus, string> = {
   rejected: "Rejected",
 };
 
-// ── Mock data — one request per WO state ─────────────────────────────────────
-
 const VENDOR_MOCK_REQUESTS: Record<string, MaintenanceRequest> = {
-  // ① No work order yet — vendor should fill in the form
   "MR-PQR678GH": {
     _id: "doc-pqr",
     id: "doc-pqr",
@@ -154,7 +147,6 @@ const VENDOR_MOCK_REQUESTS: Record<string, MaintenanceRequest> = {
     updatedAt: "2026-04-01T08:00:00Z",
   },
 
-  // ② Work order submitted — pending PM review
   "MR-ABC123XY": {
     _id: "doc-abc",
     id: "doc-abc",
@@ -195,7 +187,6 @@ const VENDOR_MOCK_REQUESTS: Record<string, MaintenanceRequest> = {
     updatedAt: "2026-03-23T09:00:00Z",
   },
 
-  // ③ Work order approved — vendor can proceed / accept
   "MR-DEF456ZZ": {
     _id: "doc-def",
     id: "doc-def",
@@ -244,7 +235,6 @@ const VENDOR_MOCK_REQUESTS: Record<string, MaintenanceRequest> = {
     updatedAt: "2026-03-24T15:30:00Z",
   },
 
-  // ④ Work order rejected — vendor must resubmit
   "MR-VEN789RJ": {
     _id: "doc-ven789",
     id: "doc-ven789",
@@ -283,8 +273,6 @@ const VENDOR_MOCK_REQUESTS: Record<string, MaintenanceRequest> = {
   },
 };
 
-// ── Hook ──────────────────────────────────────────────────────────────────────
-
 function useVendorServiceRequest(mruid: string) {
   const [request, setRequest] = useState<MaintenanceRequest | null>(
     VENDOR_MOCK_REQUESTS[mruid] ?? null
@@ -320,8 +308,6 @@ function useVendorServiceRequest(mruid: string) {
 
   return { request, isLoading: false, submitWorkOrder, acceptAssignment };
 }
-
-// ── VendorWorkOrderPanel ──────────────────────────────────────────────────────
 
 function VendorWorkOrderPanel({
   workOrder,
@@ -374,7 +360,6 @@ function VendorWorkOrderPanel({
     setLineItems([{ description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 }]);
   };
 
-  // Read-only: approved or pending review
   if (workOrder && workOrder.status !== "rejected") {
     return (
       <Panel variant="alt-2">
@@ -452,7 +437,6 @@ function VendorWorkOrderPanel({
     );
   }
 
-  // Form: no WO or rejected
   const isResubmit = workOrder?.status === "rejected";
   return (
     <Panel variant="alt-2">
@@ -568,8 +552,6 @@ function VendorWorkOrderPanel({
     </Panel>
   );
 }
-
-// ── Page ──────────────────────────────────────────────────────────────────────
 
 interface VendorSRDetailPageProps {
   params: Promise<{ uid: string; mruid: string }>;
@@ -793,7 +775,11 @@ export default function VendorSRDetailPage({ params }: VendorSRDetailPageProps) 
           onClose={() => setShowAcceptConfirm(false)}
           title="Accept Assignment"
           size="small"
-          footer={
+        >
+          <p className="modal-body-text">
+            Confirm you are accepting this assignment. Status will move to In Progress.
+          </p>
+          <ModalFooter>
             <div className="mr-panel-actions">
               <Button
                 label="Cancel"
@@ -809,11 +795,7 @@ export default function VendorSRDetailPage({ params }: VendorSRDetailPageProps) 
                 }}
               />
             </div>
-          }
-        >
-          <p className="modal-body-text">
-            Confirm you are accepting this assignment. Status will move to In Progress.
-          </p>
+          </ModalFooter>
         </Modal>
       </div>
     </div>

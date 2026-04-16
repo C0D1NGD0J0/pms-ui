@@ -38,40 +38,276 @@
   }
 }
 
-// Dark mode — override the base palette colors that shift in dark mode.
-// navbar-bg and sidebar-bg intentionally do NOT shift — they are brand
-// identity colors that stay consistent between light and dark mode.
+// Dark mode — override base palette colors to dark navy surfaces.
 [data-theme="dark"] {
-  // Background surfaces shift from near-white to dark-grey
-  --color-background-h: #{list.nth($dark-grey-color, 1)};
-  --color-background-s: #{list.nth($dark-grey-color, 2)};
-  --color-background-l: #{list.nth($dark-grey-color, 3)};
+  // Page background → dark navy base
+  --color-background-h: #{list.nth($dk-base, 1)};
+  --color-background-s: #{list.nth($dk-base, 2)};
+  --color-background-l: #{list.nth($dk-base, 3)};
 
-  // Off-white surfaces shift to black
-  --color-off-white-h: #{list.nth($black-color, 1)};
-  --color-off-white-s: #{list.nth($black-color, 2)};
-  --color-off-white-l: #{list.nth($black-color, 3)};
+  // Off-white surfaces → raised navy
+  --color-off-white-h: #{list.nth($dk-raised, 1)};
+  --color-off-white-s: #{list.nth($dk-raised, 2)};
+  --color-off-white-l: #{list.nth($dk-raised, 3)};
 
-  // Alice blue surfaces shift to dark-grey
-  --color-alice-blue-h: #{list.nth($dark-grey-color, 1)};
-  --color-alice-blue-s: #{list.nth($dark-grey-color, 2)};
-  --color-alice-blue-l: #{list.nth($dark-grey-color, 3)};
+  // Alice blue surfaces → navy surface
+  --color-alice-blue-h: #{list.nth($dk-surface, 1)};
+  --color-alice-blue-s: #{list.nth($dk-surface, 2)};
+  --color-alice-blue-l: #{list.nth($dk-surface, 3)};
 
-  // Card and modal surfaces shift to dark-grey
-  --color-card-bg-h: #{list.nth($dark-grey-color, 1)};
-  --color-card-bg-s: #{list.nth($dark-grey-color, 2)};
-  --color-card-bg-l: #{list.nth($dark-grey-color, 3)};
+  // Card and modal surfaces → navy surface
+  --color-card-bg-h: #{list.nth($dk-surface, 1)};
+  --color-card-bg-s: #{list.nth($dk-surface, 2)};
+  --color-card-bg-l: #{list.nth($dk-surface, 3)};
 
-  --color-modal-bg-h: #{list.nth($dark-grey-color, 1)};
-  --color-modal-bg-s: #{list.nth($dark-grey-color, 2)};
-  --color-modal-bg-l: #{list.nth($dark-grey-color, 3)};
+  --color-modal-bg-h: #{list.nth($dk-raised, 1)};
+  --color-modal-bg-s: #{list.nth($dk-raised, 2)};
+  --color-modal-bg-l: #{list.nth($dk-raised, 3)};
 
-  // Buttons invert in dark mode — white bg, dark text
-  --color-btn-bg-h: #{list.nth($white-color, 1)};
-  --color-btn-bg-s: #{list.nth($white-color, 2)};
-  --color-btn-bg-l: #{list.nth($white-color, 3)};
+  // Buttons keep brand primary bg; text stays white
+  --color-btn-bg-h: #{list.nth($primary-color, 1)};
+  --color-btn-bg-s: #{list.nth($primary-color, 2)};
+  --color-btn-bg-l: #{list.nth($primary-color, 3)};
 
-  --color-btn-text-h: #{list.nth($dark-grey-color, 1)};
-  --color-btn-text-s: #{list.nth($dark-grey-color, 2)};
-  --color-btn-text-l: #{list.nth($dark-grey-color, 3)};
+  --color-btn-text-h: #{list.nth($white-color, 1)};
+  --color-btn-text-s: #{list.nth($white-color, 2)};
+  --color-btn-text-l: #{list.nth($white-color, 3)};
+
+  // ── Text-colour token remaps ─────────────────────────────────────────────────
+  // primary (194,66%,24% — dark teal) and black (0,0%,0%) are used pervasively
+  // for text, icon colour, and subtle tints.  On dark navy they are invisible.
+  // Remap to near-white so every themeColor('primary') / themeColor('black')
+  // call in component SCSS becomes readable without touching each file.
+  // NOTE: elements that use primary as a solid BACKGROUND (buttons, active states,
+  // avatar gradients) are overridden back to the brand colour below.
+  --color-primary-h: #{list.nth($dk-text, 1)};
+  --color-primary-s: #{list.nth($dk-text, 2)};
+  --color-primary-l: #{list.nth($dk-text, 3)};
+
+  --color-black-h: #{list.nth($dk-text, 1)};
+  --color-black-s: #{list.nth($dk-text, 2)};
+  --color-black-l: #{list.nth($dk-text, 3)};
+
+  // dark-grey (0,0%,20%) also used for label / secondary text
+  --color-dark-grey-h: #{list.nth($dk-text, 1)};
+  --color-dark-grey-s: #{list.nth($dk-text, 2)};
+  --color-dark-grey-l: #{list.nth($dk-text, 3)};
+
+  // grey → muted blue-grey so secondary/helper text stays legible but softer
+  --color-grey-h: #{list.nth($dk-muted, 1)};
+  --color-grey-s: #{list.nth($dk-muted, 2)};
+  --color-grey-l: #{list.nth($dk-muted, 3)};
+
+  // Form label color: $label-color (0,61%,16% — dark maroon)
+  --color-labels-h: #{list.nth($dk-muted, 1)};
+  --color-labels-s: #{list.nth($dk-muted, 2)};
+  --color-labels-l: #{list.nth($dk-muted, 3)};
+
+  // ── Background-colour exceptions ─────────────────────────────────────────────
+  // Re-pin elements that use themeColor('primary') as a BACKGROUND so they keep
+  // the brand teal instead of getting the near-white text colour above.
+  .btn-primary,
+  .btn-employee.primary,
+  .accordion-toggle.active,
+  .date-picker-cell.is-selected,
+  .form-input_checkbox:checked,
+  .employee-avatar,
+  .list-item__icon {
+    background-color: hslaGen($primary-color) !important;
+  }
+
+  // Active-state subtle tints — keep teal tint, not white wash
+  .accordion-nav-item.active,
+  .accordion-icon,
+  .settings-tab.active {
+    background: hslaGen($primary-color, 0.12) !important;
+  }
+
+  // The left-accent border stripe on .card should stay teal as a design accent
+  .card::after {
+    background: hslaGen($primary-color) !important;
+  }
+
+  // blue-ink is only used as a BACKGROUND (navbar, sidebar, lease-header) — leave
+  // the token alone so those dark-blue backgrounds are preserved.
+  // The 2 text uses (panel sort/search buttons) are overridden below.
+  .sort-direction-btn,
+  .search-btn {
+    color: hslaGen($dk-text);
+  }
+
+  // Subtle borders to visually separate surfaces from the page background.
+  // Applied here (not in generate-theme) because these are dark-mode-only rules.
+  .employee-header,
+  .profile-tabs,
+  .tabs-container-profile .tab-content,
+  .tab-content,
+  .panel,
+  .panel.panel-alt-2,
+  .card,
+  .metric-card,
+  .insight-card,
+  .accordion-section,
+  .accordion-sidebar,
+  .accordion-preview-panel,
+  .accordion-empty-state,
+  .modal-content,
+  .list-item--info,
+  .list-item--document {
+    border: 1px solid hslaGen($dk-border, 0.6);
+  }
+
+  // metric-card uses themeColor('white') background — switch to surface
+  .metric-card {
+    background: hslaGen($dk-surface);
+  }
+
+  // Timeline — dot border uses themeColor('primary') which is now near-white;
+  // give it a gold ring so it's visible against dark surfaces
+  .timeline-item::before {
+    background: hslaGen($dk-raised);
+    border-color: hslaGen($secondary-color);
+  }
+
+  .timeline-item.upcoming::before {
+    background: hslaGen($dk-surface);
+    border-color: hslaGen($dk-border);
+  }
+
+  .timeline::before {
+    background: linear-gradient(180deg, hslaGen($secondary-color) 0%, hslaGen($dk-border) 100%);
+  }
+
+  // List item row dividers — make separators visible on dark surfaces
+  .list-item {
+    border-bottom: 1px solid hslaGen($dk-border, 0.4);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  // Stat-item column dividers inside the employee stats bar
+  .stat-item {
+    border-right-color: hslaGen($dk-border, 0.5);
+  }
+
+  // Input focus ring in dark mode — use secondary (gold) so it pops
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline-color: hslaGen($secondary-color, 0.6);
+    border-color: hslaGen($secondary-color, 0.6) !important;
+  }
+
+  // Form inputs — .form-input uses $form-input-bg (#fff hardcoded) and
+  // themeColor('primary') for text. Override both for dark surfaces.
+  .form-input {
+    background: hslaGen($dk-surface);
+    color: hslaGen($dk-text);
+    border-bottom-color: hslaGen($dk-border, 0.7);
+
+    &::placeholder {
+      color: hslaGen($dk-muted, 0.7);
+    }
+
+    &:focus {
+      border-bottom-color: hslaGen($secondary-color, 0.8);
+      box-shadow: 0 2px 0 0 hslaGen($secondary-color, 0.25);
+    }
+  }
+
+  // .form-field-error has a white bg that would flash on dark surfaces
+  .form-field-error {
+    background-color: hslaGen($dk-surface);
+  }
+
+  // Date picker panel — white calendar popup on dark bg
+  .date-picker-panel {
+    background: hslaGen($dk-raised);
+    border-color: hslaGen($dk-border, 0.7);
+
+    &__header {
+      border-bottom-color: hslaGen($dk-border, 0.5);
+
+      button {
+        color: hslaGen($dk-muted);
+
+        &:hover {
+          background: hslaGen($dk-surface);
+          color: hslaGen($dk-text);
+        }
+      }
+    }
+
+    &__month-label {
+      color: hslaGen($dk-text);
+    }
+
+    &__weekdays span {
+      color: hslaGen($dk-muted);
+    }
+
+    &__footer {
+      border-top-color: hslaGen($dk-border, 0.5);
+    }
+  }
+
+  .date-picker-cell {
+    color: hslaGen($dk-text);
+
+    &:hover:not(:disabled):not(.is-selected) {
+      background: hslaGen($dk-border, 0.4);
+    }
+
+    &.is-today {
+      color: hslaGen($secondary-color);
+      outline-color: hslaGen($secondary-color, 0.4);
+    }
+
+    &.is-other-month {
+      color: hslaGen($dk-muted, 0.4);
+    }
+
+    &.is-selected {
+      background: hslaGen($primary-color);
+      color: hslaGen($white-color);
+    }
+  }
+
+  .date-picker__value {
+    color: hslaGen($dk-text);
+
+    &--placeholder {
+      color: hslaGen($dk-muted, 0.7);
+    }
+  }
+
+  // Panel / accordion header titles — primary (dark teal) is unreadable on
+  // dark surfaces; override to near-white text
+  .panel-header__title h4,
+  .panel-header__title h3,
+  .accordion-title h3,
+  .accordion-preview-title {
+    color: hslaGen($dk-text);
+  }
+
+  // Tab labels — inactive uses muted, active switches to bright near-white so
+  // it's clearly readable (the teal underline still signals active state)
+  .profile-tabs .settings-tab {
+    color: hslaGen($dk-muted);
+
+    &.active {
+      color: hslaGen($dk-text);
+    }
+  }
+
+  .settings-tabs .settings-tab {
+    color: hslaGen($dk-muted);
+
+    &.active {
+      color: hslaGen($dk-text);
+    }
+  }
+
 }
