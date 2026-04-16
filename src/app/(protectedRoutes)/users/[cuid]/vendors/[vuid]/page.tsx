@@ -132,14 +132,12 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
                   ),
                 }
               : undefined,
-            manager: vendor.vendorInfo?.contactPerson
-              ? {
-                  name: getVendorProperty("vendorInfo.contactPerson.name", ""),
-                  title: getVendorProperty("vendorInfo.contactPerson.jobTitle", ""),
-                  phone: getVendorProperty("vendorInfo.contactPerson.phone", ""),
-                  email: getVendorProperty("vendorInfo.contactPerson.email", ""),
-                }
-              : undefined,
+            manager: {
+              name: getVendorProperty("vendorInfo.contactPerson.name", ""),
+              title: getVendorProperty("vendorInfo.contactPerson.jobTitle", ""),
+              phone: getVendorProperty("vendorInfo.contactPerson.phone", ""),
+              email: getVendorProperty("vendorInfo.contactPerson.email", ""),
+            },
           }}
         />
       ),
@@ -273,12 +271,14 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
             statistics: statistics,
           }}
           primaryAction={{
+            isVisible: true,
             label: "Create Work Order",
             isDisabled: true,
             icon: <i className="bx bx-plus"></i>,
             onClick: handleCreateWorkOrder,
           }}
           secondaryAction={{
+            isVisible: true,
             label: "Send Message",
             icon: <i className="bx bx-message"></i>,
             isDisabled: true,

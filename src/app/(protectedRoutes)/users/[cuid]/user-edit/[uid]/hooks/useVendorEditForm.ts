@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useEffect, useState } from "react";
 import { useForm } from "@mantine/form";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { userService } from "@services/users";
 import { extractChanges } from "@utils/helpers";
@@ -9,12 +9,14 @@ import { USER_QUERY_KEYS } from "@utils/constants";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { useGetVendor, useUpdateVendor } from "@users/vendors/hooks/vendorHooks";
-import { AccordionItem } from "@components/Accordion";
 import {
-  vendorEditSchema,
+  useUpdateVendor,
+  useGetVendor,
+} from "@users/vendors/hooks/vendorHooks";
+import {
   defaultVendorEditValues,
   VendorEditFormValues,
+  vendorEditSchema,
 } from "@validations/profile.validations";
 
 interface UseVendorEditFormProps {
@@ -22,7 +24,6 @@ interface UseVendorEditFormProps {
   uid: string;
 }
 
-// ── Service option definitions ──────────────────────────────────────────────
 const SERVICE_OPTIONS = [
   { id: "plumbing", label: "Plumbing" },
   { id: "electrical", label: "Electrical" },
@@ -66,19 +67,13 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { message } = useNotification();
-  const [originalValues, setOriginalValues] = useState<VendorEditFormValues | null>(null);
+  const [originalValues, setOriginalValues] =
+    useState<VendorEditFormValues | null>(null);
 
-  // Fetch vendor data
-  const {
-    vendor,
-    isLoading,
-    isError,
-  } = useGetVendor(cuid, uid, false, true);
+  const { vendor, isLoading, isError } = useGetVendor(cuid, uid, false, true);
 
-  // Vendor business data mutation
   const updateVendorMutation = useUpdateVendor(cuid, uid);
 
-  // Profile data mutation (firstName, lastName, email, phone)
   const updateProfileMutation = useMutation({
     mutationFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
     onSuccess: () => {
@@ -100,7 +95,6 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
     validate: zodResolver(vendorEditSchema),
   });
 
-  // Map API response → form values
   useEffect(() => {
     if (!vendor?.profile || !vendor?.vendorInfo) return;
 
@@ -182,8 +176,7 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
     setOriginalValues(formValues);
   }, [vendor]);
 
-  // ── Submit handler ─────────────────────────────────────────────────────────
-  const isSubmitting =
+    const isSubmitting =
     updateVendorMutation.isPending || updateProfileMutation.isPending;
 
   const handleSubmit = async () => {
@@ -200,7 +193,6 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
     try {
       const promises: Promise<any>[] = [];
 
-      // 1. Profile changes (personalInfo)
       const profileChanged = extractChanges(
         originalValues.personalInfo,
         values.personalInfo
@@ -213,7 +205,6 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
         );
       }
 
-      // 2. Vendor business data changes
       const vendorPayload: Record<string, any> = {};
       if (values.companyName !== originalValues.companyName) {
         vendorPayload.companyName = values.companyName;
@@ -231,7 +222,6 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
         vendorPayload.taxId = values.taxId;
       }
 
-      // Compare nested objects (cast to Record to satisfy extractChanges signature)
       const contactChanged = extractChanges(
         (originalValues.contactPerson || {}) as Record<string, unknown>,
         (values.contactPerson || {}) as Record<string, unknown>
@@ -309,11 +299,6 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
     });
   };
 
-  const accordionItems: AccordionItem[] = useMemo(() => {
-    // Items will be built in the page component to avoid importing React components here
-    return [];
-  }, []);
-
   return {
     form,
     vendor,
@@ -324,7 +309,6 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
     handleCancel,
     hasFieldErrors,
     isSectionCompleted,
-    // Constants for the form
     SERVICE_OPTIONS,
     BUSINESS_TYPE_OPTIONS,
     MAX_DISTANCE_OPTIONS,

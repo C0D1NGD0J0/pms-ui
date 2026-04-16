@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import { Loading } from "@components/Loading";
 import { FormSection } from "@components/FormLayout";
 import { Button, Form } from "@components/FormElements";
@@ -9,6 +9,9 @@ import { withClientAccess } from "@hooks/permissionHOCs";
 import { useSearchParams, useRouter } from "next/navigation";
 import { PageHeader } from "@components/PageElements/Header";
 import { useGetEmployeeInfo } from "@users/staff/hooks/employeeHooks";
+import { EmployeeDetailsTab } from "@users/add-users/components/tabs";
+import { AccordionContainer, AccordionItem } from "@components/Accordion";
+import { useUserProfileEditForm } from "@app/(protectedRoutes)/users/shared-hooks";
 import {
   FormField,
   FormInput,
@@ -17,9 +20,7 @@ import {
   Checkbox,
   Select,
 } from "@components/FormElements";
-import { useUserProfileEditForm } from "@app/(protectedRoutes)/users/shared-hooks";
-import { EmployeeDetailsTab } from "@users/add-users/components/tabs";
-import { AccordionContainer, AccordionItem } from "@components/Accordion";
+
 import { useVendorEditForm } from "./hooks/useVendorEditForm";
 
 interface UserEditPageProps {
@@ -38,7 +39,6 @@ function EmployeeEditContent({
   uid: string;
 }) {
   const router = useRouter();
-  const [messageCount, setMessageCount] = useState(0);
 
   const {
     employee,
