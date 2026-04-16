@@ -252,7 +252,7 @@ describe("Payment Service", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid",
         paymentData,
-        {}
+        { formId: "create-payment" }
       );
 
       expect(result).toEqual(mockResponse);
@@ -283,7 +283,7 @@ describe("Payment Service", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid",
         paymentData,
-        {}
+        { formId: "create-payment" }
       );
     });
 
@@ -344,6 +344,7 @@ describe("Payment Service", () => {
           headers: {
             "Content-Type": "multipart/form-data",
           },
+          formId: "record-manual-payment",
         }
       );
 
@@ -383,6 +384,7 @@ describe("Payment Service", () => {
           headers: {
             "Content-Type": "multipart/form-data",
           },
+          formId: "record-manual-payment",
         }
       );
     });
@@ -518,7 +520,7 @@ describe("Payment Service", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/pyt_123/cancel",
         {},
-        {}
+        { formId: "cancel-payment" }
       );
 
       expect(result).toEqual(mockResponse);

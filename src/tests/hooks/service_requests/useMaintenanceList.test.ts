@@ -1,6 +1,6 @@
 import React from "react";
-import { renderHook, act, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderHook, waitFor, act } from "@testing-library/react";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useMaintenanceList } from "@app/(protectedRoutes)/service_requests/[cuid]/hooks/useMaintenanceList";
 
 // ── Mock the service ──────────────────────────────────────────────────────────
@@ -61,8 +61,10 @@ const mockStats = {
 
 function makeWrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return ({ children }: { children: React.ReactNode }) =>
+  const Wrapper = ({ children }: { children: React.ReactNode }) =>
     React.createElement(QueryClientProvider, { client }, children);
+  Wrapper.displayName = "QueryWrapper";
+  return Wrapper;
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────

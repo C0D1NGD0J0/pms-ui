@@ -372,7 +372,7 @@ describe("UserService", () => {
 
       const result = await userService.getTenants(mockCuid, params);
 
-      const expectedUrl = `/api/v1/users/${mockCuid}/filtered-tenants?status=active&search=test&page=1&limit=20&sortBy=firstName&sort=desc`;
+      const expectedUrl = `/api/v1/users/${mockCuid}/filtered-tenants?status=active&filter%5Bsearch%5D=test&page=1&limit=20&sortBy=firstName&sort=desc`;
       expect(mockedAxios.get).toHaveBeenCalledWith(expectedUrl, {});
       expect(result).toEqual(mockResponse.data);
     });

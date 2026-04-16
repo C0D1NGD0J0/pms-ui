@@ -1,6 +1,6 @@
-import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/react";
 import { render } from "@tests/utils/test-utils";
+import userEvent from "@testing-library/user-event";
 import { DatePicker } from "@components/FormElements/DatePicker";
 
 describe("DatePicker Component", () => {
