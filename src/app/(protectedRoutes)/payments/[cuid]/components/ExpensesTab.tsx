@@ -1,9 +1,9 @@
 "use client";
 
 import { formatCurrency } from "@utils/index";
-import { ExpenseItem } from "@services/expense";
 import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import type { ExpenseItem } from "@src/interfaces";
 import { EmptyState } from "@components/EmptyState";
 import { propertyService } from "@services/property";
 import { TableColumn, Table } from "@components/Table";

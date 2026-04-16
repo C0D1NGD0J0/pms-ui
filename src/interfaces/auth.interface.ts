@@ -52,6 +52,7 @@ export interface ICurrentUser {
     role: string;
     requiresOnboarding?: boolean;
     vendorPayoutMode?: "express" | "platform_hold";
+    isFormerTenant?: boolean;
   };
   clients: UserClient[];
   fullname: string | null;

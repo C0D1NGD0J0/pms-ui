@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { CreateExpensePayload, expenseService } from "@services/expense";
+import { expenseService } from "@services/expense";
+import type { CreateExpensePayload } from "@src/interfaces";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
 const EXPENSE_QUERY_KEYS = {
