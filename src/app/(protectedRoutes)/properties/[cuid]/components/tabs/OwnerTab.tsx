@@ -11,6 +11,7 @@ import {
   FormField,
   FormLabel,
   FormInput,
+  Checkbox,
   Select,
 } from "@components/FormElements";
 
@@ -150,10 +151,9 @@ export function OwnerTab({ form, handleOnChange }: Props) {
           <div className="form-fields">
             <FormField>
               <FormLabel htmlFor="authIsActive" label="Authorization Active" />
-              <FormInput
+              <Checkbox
                 id="authIsActive"
                 name="authorization.isActive"
-                type="checkbox"
                 checked={form.values.authorization?.isActive ?? true}
                 onChange={handleOnChange}
               />

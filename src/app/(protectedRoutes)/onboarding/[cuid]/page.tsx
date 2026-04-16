@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import React, { useState, use, useEffect, useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@store/auth.store";
+import { authService } from "@services/auth";
+import { Loading } from "@components/Loading";
+import { useSearchParams, useRouter } from "next/navigation";
+import React, { useCallback, useEffect, useState, use } from "react";
 import { OnboardingFormValues, onboardingSchema } from "@validations/auth.validations";
 import {
   FormField,
@@ -12,9 +15,7 @@ import {
   Button,
   Form,
 } from "@components/FormElements";
-import { useAuth } from "@store/auth.store";
-import { authService } from "@services/auth";
-import { Loading } from "@components/Loading";
+
 import { useCompleteOnboarding } from "./hooks/useCompleteOnboarding";
 
 interface OnboardingPageProps {
@@ -42,7 +43,6 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Tenant payment state
   const [paymentSetupLoading, setPaymentSetupLoading] = useState(false);
   const [paymentSetupData, setPaymentSetupData] = useState<{
     requiresSetup: boolean;
@@ -55,7 +55,6 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     router.replace(`/client/${cuid}/dashboard`);
   }, [router, cuid]);
 
-  // Handle return from Stripe-hosted setup page
   useEffect(() => {
     const paymentSetup = searchParams.get("payment_setup");
     if (paymentSetup === "complete") {
@@ -63,7 +62,6 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     }
   }, [searchParams, redirectToDashboard]);
 
-  // After form success — determine next step based on role
   const handleFormSuccess = useCallback(() => {
     const role = user?.client?.role;
     const vendorPayoutMode = user?.client?.vendorPayoutMode;
@@ -92,7 +90,6 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     onSuccess: handleFormSuccess,
   });
 
-  // Fetch setupPaymentIntent when entering tenant-payment step
   useEffect(() => {
     if (step !== "tenant-payment") return;
 
@@ -104,20 +101,18 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     authService
       .setupPaymentIntent(cuid, successUrl, cancelUrl)
       .then((res) => {
-        const data = res.data;
+        const data = res;
         if (!data.requiresSetup && data.reason === "no_active_lease") {
           redirectToDashboard();
           return;
         }
         if (data.requiresSetup && data.url) {
-          // Redirect to Stripe-hosted checkout session
           window.location.href = data.url;
           return;
         }
         setPaymentSetupData(data);
       })
       .catch(() => {
-        // On error: skip payment step rather than blocking onboarding completion
         redirectToDashboard();
       })
       .finally(() => setPaymentSetupLoading(false));
@@ -153,7 +148,6 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     submit(result.data);
   };
 
-  // ── Vendor payout step ───────────────────────────────────────────────────
   if (step === "vendor-payout") {
     const vuid = user?.vendorInfo?.vuid ?? "";
     return (
@@ -201,14 +195,11 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     );
   }
 
-  // ── Tenant payment step ──────────────────────────────────────────────────
   if (step === "tenant-payment") {
-    // Show loader while fetching session or while redirecting to Stripe
     if (paymentSetupLoading || !paymentSetupData) {
       return <Loading description="Setting up payment method..." size="regular" />;
     }
 
-    // Non-electronic lease — show informational card
     return (
       <div className="onboarding-page">
         <div className="onboarding-page__container">
@@ -244,7 +235,6 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     );
   }
 
-  // ── Step 1: Onboarding form ──────────────────────────────────────────────
   return (
     <div className="onboarding-page">
       <div className="onboarding-page__container">

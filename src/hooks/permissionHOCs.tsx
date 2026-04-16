@@ -6,6 +6,7 @@
 
 import { useAuth } from "@store/auth.store";
 import { UserRole } from "@utils/permissions";
+import { Skeleton } from "@components/Skeleton";
 import React, { ComponentType, useEffect, use } from "react";
 import { usePathname, useRouter, redirect } from "next/navigation";
 
@@ -348,7 +349,7 @@ export function TenantPortalGuard({
   const { user, isFetchingUser } = useCurrentUser();
   const { isTenant } = useUnifiedPermissions();
 
-  if (isFetchingUser) return null;
+  if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
 
   if (!isTenant || user?.uid !== uid) {
     redirect("/not-found");

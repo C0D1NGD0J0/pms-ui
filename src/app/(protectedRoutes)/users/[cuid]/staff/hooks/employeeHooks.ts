@@ -1,7 +1,7 @@
 import { userService } from "@services/users";
 import { propertyService } from "@services/property";
-import { maintenanceService } from "@services/maintenance";
 import { useNotification } from "@hooks/useNotification";
+import { maintenanceService } from "@services/maintenance";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
   FilteredUsersQueryParams,
@@ -78,7 +78,6 @@ export const useRemoveEmployee = (cuid: string, uid: string) => {
     onSuccess: (response) => {
       message.success("Employee removed successfully!");
 
-      // Invalidate employee lists
       queryClient.invalidateQueries({
         queryKey: [USER_QUERY_KEYS.getClientUsers, cuid],
       });
@@ -86,12 +85,10 @@ export const useRemoveEmployee = (cuid: string, uid: string) => {
         queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
       });
 
-      // Invalidate stats for employee charts
       queryClient.invalidateQueries({
         queryKey: ["userStats", cuid],
       });
 
-      // Check if seat was freed (employee roles: super-admin, admin, manager, staff)
       const actions = response?.data?.actions || [];
       const hasSeatAction = actions.some(
         (action: any) =>
@@ -100,7 +97,6 @@ export const useRemoveEmployee = (cuid: string, uid: string) => {
       );
 
       if (hasSeatAction) {
-        // Invalidate subscription usage to update seat count
         queryClient.invalidateQueries({
           queryKey: ["subscriptionUsage", cuid],
         });
@@ -131,7 +127,6 @@ export const useReconnectEmployee = (cuid: string, uid: string) => {
     onSuccess: () => {
       message.success("Employee reconnected successfully!");
 
-      // Invalidate employee lists
       queryClient.invalidateQueries({
         queryKey: [USER_QUERY_KEYS.getClientUsers, cuid],
       });
@@ -139,12 +134,10 @@ export const useReconnectEmployee = (cuid: string, uid: string) => {
         queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
       });
 
-      // Invalidate stats
       queryClient.invalidateQueries({
         queryKey: ["userStats", cuid],
       });
 
-      // Invalidate subscription usage (seat count will increment)
       queryClient.invalidateQueries({
         queryKey: ["subscriptionUsage", cuid],
       });
@@ -191,12 +184,10 @@ export const useGetEmployees = (
     employees: baseHook.data,
     totalCount: baseHook.totalCount,
 
-    // Loading states
     isLoading: baseHook.isLoading,
     isError: baseHook.isError,
     error: baseHook.error,
 
-    // Actions
     refetch: baseHook.refetch,
     queryParams: {
       role: Array.isArray(baseHook.queryParams.role)
@@ -211,7 +202,6 @@ export const useGetEmployees = (
       sort: baseHook.queryParams.sort,
     } as EmployeeQueryParams,
 
-    // Backward compatibility pagination object
     pagination: {
       page: baseHook.queryParams.page || 1,
       limit: baseHook.queryParams.limit || 10,
@@ -219,20 +209,18 @@ export const useGetEmployees = (
       sort: baseHook.queryParams.sort,
     },
 
-    // Handlers (delegate to base hook)
     handlePageChange: baseHook.handlePageChange,
     handleLimitChange: baseHook.handleLimitChange,
     handleSortDirectionChange: baseHook.handleSortDirectionChange,
     handleSortByChange: baseHook.handleSortByChange,
     handleSearch: baseHook.handleSearch,
-    handleRoleFilter, // Custom employee role handler
+    handleRoleFilter,
     handleDepartmentFilter: baseHook.handleDepartmentFilter,
     handleStatusFilter: baseHook.handleStatusFilter,
 
-    // Filter options (use shared constants)
     sortOptions: COMMON_SORT_OPTIONS,
     departmentOptions: COMMON_DEPARTMENT_OPTIONS,
-    roleOptions: EMPLOYEE_ROLE_OPTIONS, // Employee-specific roles only
+    roleOptions: EMPLOYEE_ROLE_OPTIONS,
     statusOptions: COMMON_STATUS_OPTIONS,
   };
 };
@@ -248,7 +236,7 @@ export const useGetManagedProperties = (cuid: string, uid: string) => {
     enabled: !!cuid && !!uid,
   });
 
-  const raw: any[] = data?.data?.items ?? [];
+  const raw: any[] = data?.items ?? [];
 
   const properties = raw.map((p: any) => ({
     id: p._id ?? p.pid ?? "",
@@ -267,7 +255,7 @@ export const useGetManagedProperties = (cuid: string, uid: string) => {
 
   return {
     properties,
-    totalCount: data?.data?.pagination?.total ?? 0,
+    totalCount: data?.pagination?.total ?? 0,
     isLoading,
     isError,
   };
