@@ -1,11 +1,11 @@
-import { useRouter } from "next/navigation";
 import { useForm } from "@mantine/form";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { propertyService } from "@services/property";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { maintenanceService } from "@services/maintenance";
-import { propertyService } from "@services/property";
 import { propertyUnitService } from "@services/propertyUnit";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   defaultMaintenanceCreateValues,
   MaintenanceCreateFormValues,
@@ -31,7 +31,7 @@ export function useMaintenanceForm(cuid: string) {
     queryKey: ["mr-properties", cuid],
     queryFn: async () => {
       const res = await propertyService.getClientProperties(cuid);
-      return res?.data?.items || [];
+      return res?.items || [];
     },
     enabled: !!cuid,
     staleTime: 5 * 60 * 1000,
@@ -41,7 +41,7 @@ export function useMaintenanceForm(cuid: string) {
     queryKey: ["mr-units", cuid, selectedPropertyId],
     queryFn: async () => {
       const res = await propertyUnitService.getPropertyUnits(cuid, selectedPropertyId);
-      return res?.data?.items || [];
+      return res?.items || [];
     },
     enabled: !!cuid && !!selectedPropertyId,
     staleTime: 5 * 60 * 1000,
