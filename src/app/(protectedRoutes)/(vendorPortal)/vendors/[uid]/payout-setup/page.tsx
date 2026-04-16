@@ -83,7 +83,7 @@ export default function PayoutSetupPage({ params }: PayoutSetupPageProps) {
     } else {
       router.replace(`/vendors/${uid}/payments`);
     }
-  }, [returnParam]);
+  }, [returnParam, syncAndRedirect, reInitiateAndRedirect, router, uid]);
 
   if (status === "loading") {
     return (

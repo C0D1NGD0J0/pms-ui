@@ -2,7 +2,7 @@ export interface ExpenseItem {
   expuid: string;
   clientId: string;
   propertyId:
-    | { _id: string; name: string; address?: any; pid?: string }
+    | { _id: string; name: string; address?: string | Record<string, string>; pid?: string }
     | string;
   unitId?: { _id: string; unitNumber: string; puid?: string } | string | null;
   amount: number;
@@ -13,7 +13,7 @@ export interface ExpenseItem {
   vendor?: string;
   paymentMethod: string;
   notes?: string;
-  createdBy?: any;
+  createdBy?: string | { _id: string; name?: string; email?: string };
   isDeleted: boolean;
   createdAt: string;
   updatedAt: string;

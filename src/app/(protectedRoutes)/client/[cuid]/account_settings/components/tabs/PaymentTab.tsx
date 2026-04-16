@@ -42,7 +42,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
     onSuccess: () => {
       openNotification("success", "Saved", "Vendor payout mode updated");
       queryClient.invalidateQueries({ queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid) });
-      queryClient.invalidateQueries({ queryKey: [CURRENT_USER_QUERY_KEY] });
+      queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
     },
     onError: (error: any) => {
       const msg = error?.response?.data?.message || error?.message || "Failed to update payout mode";
