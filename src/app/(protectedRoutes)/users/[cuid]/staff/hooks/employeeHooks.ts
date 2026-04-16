@@ -261,11 +261,11 @@ export const useGetManagedProperties = (cuid: string, uid: string) => {
   };
 };
 
-export const useGetStaffMaintenanceRequests = (cuid: string, uid: string) => {
+export const useGetStaffMaintenanceRequests = (cuid: string) => {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["staffMaintenanceRequests", cuid],
     queryFn: () => maintenanceService.listRequests(cuid, { limit: 50 }),
-    enabled: !!cuid && !!uid,
+    enabled: !!cuid,
   });
 
   return {
