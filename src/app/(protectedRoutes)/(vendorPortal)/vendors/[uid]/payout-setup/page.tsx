@@ -2,11 +2,12 @@
 
 import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
-import { vendorService } from "@services/vendors";
 import { Button } from "@components/FormElements";
+import { vendorService } from "@services/vendors";
+import { useMutation } from "@tanstack/react-query";
+import React, { useEffect, useState, use } from "react";
 import { PageHeader } from "@components/PageElements/Header";
 import { useSearchParams, useRouter } from "next/navigation";
-import React, { useCallback, useEffect, useState, use } from "react";
 
 interface PayoutSetupPageProps {
   params: Promise<{ uid: string }>;
@@ -28,62 +29,53 @@ export default function PayoutSetupPage({ params }: PayoutSetupPageProps) {
 
   const returnParam = searchParams.get("status");
 
-  const syncAndRedirect = useCallback(async () => {
-    if (!cuid || !vuid) return;
-    try {
-      const res = await vendorService.syncPayoutAccountStatus(cuid, vuid);
+  const syncMutation = useMutation({
+    mutationFn: () => vendorService.syncPayoutAccountStatus(cuid, vuid),
+    onSuccess: (res) => {
       if (res.data.isSetup) {
         router.replace(`/vendors/${uid}/payments?payoutConfigured=1`);
       } else {
         setStatus("pending");
-        setMessage(
-          "Your account is still under review. You can check back later."
-        );
+        setMessage("Your account is still under review. You can check back later.");
       }
-    } catch {
+    },
+    onError: () => {
       setStatus("error");
       setMessage("Could not verify your account status. Please try again.");
-    }
-  }, [cuid, vuid, uid, router]);
+    },
+  });
 
-  const reInitiateAndRedirect = useCallback(async () => {
-    if (!cuid || !vuid) return;
-    try {
-      const origin =
-        typeof window !== "undefined" ? window.location.origin : "";
+  const refreshMutation = useMutation({
+    mutationFn: async () => {
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
       const returnUrl = `${origin}/vendors/${uid}/payout-setup?status=return`;
       const refreshUrl = `${origin}/vendors/${uid}/payout-setup?status=refresh`;
-
-      const linkRes = await vendorService.getPayoutOnboardingLink(
-        cuid,
-        vuid,
-        returnUrl,
-        refreshUrl
-      );
-
+      return vendorService.getPayoutOnboardingLink(cuid, vuid, returnUrl, refreshUrl);
+    },
+    onSuccess: (linkRes) => {
       if (linkRes.data?.url) {
         window.location.href = linkRes.data.url;
       } else {
         setStatus("error");
-        setMessage(
-          "Failed to resume onboarding. Please go back and try again."
-        );
+        setMessage("Failed to resume onboarding. Please go back and try again.");
       }
-    } catch {
+    },
+    onError: () => {
       setStatus("error");
       setMessage("Something went wrong. Please go back and try again.");
-    }
-  }, [cuid, vuid, uid]);
+    },
+  });
 
   useEffect(() => {
     if (returnParam === "return") {
-      syncAndRedirect();
+      syncMutation.mutate();
     } else if (returnParam === "refresh") {
-      reInitiateAndRedirect();
+      refreshMutation.mutate();
     } else {
       router.replace(`/vendors/${uid}/payments`);
     }
-  }, [returnParam, syncAndRedirect, reInitiateAndRedirect, router, uid]);
+   
+  }, [returnParam, uid]);
 
   if (status === "loading") {
     return (

@@ -2,13 +2,11 @@
 
 import React, { useState } from "react";
 import { useAuth } from "@store/auth.store";
-import { vendorService } from "@services/vendors";
 import { CardGrid, Card } from "@components/Cards";
-import { useCurrentUser } from "@hooks/useCurrentUser";
-import { useNotification } from "@hooks/useNotification";
 import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
 
 import { PayoutSetupModal } from "../../components/PayoutSetupModal";
+import { useVendorPayoutActions } from "../../hooks/useVendorPayoutActions";
 
 interface PayoutTabProps {
   cuid: string;
@@ -18,78 +16,13 @@ interface PayoutTabProps {
 
 export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
   const { user } = useAuth();
-  useCurrentUser();
-  const { openNotification } = useNotification();
+  const { initiateOnboarding, isInitiating, openDashboard, isDashboardLoading } =
+    useVendorPayoutActions({ cuid, vuid, uid });
 
   const payoutAccount = user?.vendorInfo?.payoutAccount;
   const isSetup = payoutAccount?.isSetup ?? false;
 
   const [showSetupModal, setShowSetupModal] = useState(false);
-  const [isInitiating, setIsInitiating] = useState(false);
-  const [isDashboardLoading, setIsDashboardLoading] = useState(false);
-
-  const initiateAndRedirect = async () => {
-    if (!cuid || !vuid) return;
-    setIsInitiating(true);
-    try {
-      await vendorService.initiatePayoutOnboarding(cuid, vuid);
-
-      const origin =
-        typeof window !== "undefined" ? window.location.origin : "";
-      const returnUrl = `${origin}/vendors/${uid}/payout-setup?status=return`;
-      const refreshUrl = `${origin}/vendors/${uid}/payout-setup?status=refresh`;
-
-      const linkRes = await vendorService.getPayoutOnboardingLink(
-        cuid,
-        vuid,
-        returnUrl,
-        refreshUrl
-      );
-
-      if (linkRes.data?.url) {
-        window.location.href = linkRes.data.url;
-      } else {
-        setIsInitiating(false);
-        openNotification(
-          "error",
-          "Setup failed",
-          "Failed to generate onboarding link. Please try again."
-        );
-      }
-    } catch {
-      setIsInitiating(false);
-      openNotification(
-        "error",
-        "Setup failed",
-        "Something went wrong. Please try again."
-      );
-    }
-  };
-
-  const openStripeDashboard = async () => {
-    if (!cuid || !vuid) return;
-    setIsDashboardLoading(true);
-    try {
-      const res = await vendorService.getPayoutDashboardLink(cuid, vuid);
-      if (res.data?.url) {
-        window.open(res.data.url, "_blank");
-      } else {
-        openNotification(
-          "error",
-          "Dashboard unavailable",
-          "Could not open the Stripe dashboard. Please try again."
-        );
-      }
-    } catch {
-      openNotification(
-        "error",
-        "Dashboard unavailable",
-        "Something went wrong. Please try again."
-      );
-    } finally {
-      setIsDashboardLoading(false);
-    }
-  };
 
   if (!isSetup) {
     return (
@@ -122,7 +55,7 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
           isOpen={showSetupModal}
           isInitiating={isInitiating}
           onClose={() => setShowSetupModal(false)}
-          onSetup={initiateAndRedirect}
+          onSetup={initiateOnboarding}
         />
       </>
     );
@@ -162,7 +95,7 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
             </p>
             <button
               className="btn btn-primary"
-              onClick={openStripeDashboard}
+              onClick={() => openDashboard()}
               disabled={isDashboardLoading}
             >
               <i className="bx bx-link-external" />

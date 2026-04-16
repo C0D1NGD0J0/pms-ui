@@ -3,7 +3,6 @@
 import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
 import { formatDate } from "@utils/dateFormatter";
-import { vendorService } from "@services/vendors";
 import { CardGrid, Card } from "@components/Cards";
 import { useGetVendor } from "@users/vendors/hooks";
 import { TableColumn, Table } from "@components/Table";
@@ -12,12 +11,13 @@ import { useCurrentUser } from "@hooks/useCurrentUser";
 import React, { useEffect, useState, use } from "react";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { useNotification } from "@hooks/useNotification";
+import type { RawMRListItem } from "@services/maintenance";
 import { useSearchParams, useRouter } from "next/navigation";
 import { PageHeader } from "@components/PageElements/Header";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { maintenanceService, RawMRListItem } from "@services/maintenance";
 
+import { useVendorInvoices } from "./hooks/useVendorInvoices";
 import { PayoutSetupModal } from "../components/PayoutSetupModal";
+import { useVendorPayoutActions } from "../hooks/useVendorPayoutActions";
 
 interface VendorPaymentsPageProps {
   params: Promise<{ uid: string }>;
@@ -68,12 +68,11 @@ export default function VendorPaymentsPage({
   const [showSetupModal, setShowSetupModal] = useState(false);
 
   const { vendor, isLoading: vendorLoading } = useGetVendor(cuid, uid);
-
-  const { data: mrData, isLoading: mrLoading } = useQuery({
-    enabled: !!cuid,
-    queryKey: ["vendor-invoices", cuid],
-    queryFn: () =>
-      maintenanceService.listRequests(cuid, { status: "completed", limit: 50 }),
+  const { data: mrData, isLoading: mrLoading } = useVendorInvoices(cuid);
+  const { initiateOnboarding, isInitiating } = useVendorPayoutActions({
+    cuid,
+    vuid,
+    uid,
   });
 
   useEffect(() => {
@@ -87,34 +86,6 @@ export default function VendorPaymentsPage({
       router.replace(`/vendors/${uid}/payments`);
     }
   }, []);
-
-  const initiateOnboardingMutation = useMutation({
-    mutationFn: async () => {
-      await vendorService.initiatePayoutOnboarding(cuid, vuid);
-      const origin = typeof window !== "undefined" ? window.location.origin : "";
-      const returnUrl = `${origin}/vendors/${uid}/payout-setup?status=return`;
-      const refreshUrl = `${origin}/vendors/${uid}/payout-setup?status=refresh`;
-      return vendorService.getPayoutOnboardingLink(cuid, vuid, returnUrl, refreshUrl);
-    },
-    onSuccess: (linkRes) => {
-      if (linkRes.data?.url) {
-        window.location.href = linkRes.data.url;
-      } else {
-        openNotification(
-          "error",
-          "Setup failed",
-          "Failed to generate onboarding link. Please try again."
-        );
-      }
-    },
-    onError: () => {
-      openNotification(
-        "error",
-        "Setup failed",
-        "Something went wrong. Please try again."
-      );
-    },
-  });
 
   if (vendorLoading) {
     return <Loading description="Loading your earnings..." size="regular" />;
@@ -237,9 +208,9 @@ export default function VendorPaymentsPage({
 
       <PayoutSetupModal
         isOpen={showSetupModal}
-        isInitiating={initiateOnboardingMutation.isPending}
+        isInitiating={isInitiating}
         onClose={() => setShowSetupModal(false)}
-        onSetup={initiateOnboardingMutation.mutate}
+        onSetup={initiateOnboarding}
       />
     </div>
   );

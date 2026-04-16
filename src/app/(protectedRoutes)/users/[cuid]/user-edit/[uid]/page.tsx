@@ -2,19 +2,19 @@
 
 import React, { useMemo } from "react";
 import { Loading } from "@components/Loading";
+import { userService } from "@services/users";
+import { useQuery } from "@tanstack/react-query";
 import { FormSection } from "@components/FormLayout";
 import { Button, Form } from "@components/FormElements";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { useSearchParams, useRouter } from "next/navigation";
 import { PageHeader } from "@components/PageElements/Header";
-import { useQuery } from "@tanstack/react-query";
-import { userService } from "@services/users";
 import { useGetEmployeeInfo } from "@users/staff/hooks/employeeHooks";
 import { EmployeeDetailsTab } from "@users/add-users/components/tabs";
-import type { ManagerOption } from "@users/add-users/components/tabs/EmployeeDetailsTab";
 import { AccordionContainer, AccordionItem } from "@components/Accordion";
 import { useUserProfileEditForm } from "@app/(protectedRoutes)/users/shared-hooks";
+import type { ManagerOption } from "@users/add-users/components/tabs/EmployeeDetailsTab";
 import {
   FormField,
   FormInput,
@@ -57,14 +57,15 @@ function EmployeeEditContent({
 
   const managers: ManagerOption[] = useMemo(() => {
     const items: any[] = managersData?.items ?? [];
+    const employeeId = (employee?.profile as any)?.id;
     return items
-      .filter((m) => m._id !== employee?.profile?.id)
+      .filter((m) => m._id !== employeeId)
       .map((m) => {
         const name = m.displayName || m.email;
         const role = m.role ? ` (${m.role})` : "";
         return { value: name, label: `${name}${role}` };
       });
-  }, [managersData, employee?.profile?.id]);
+  }, [managersData, employee?.profile]);
 
   const { form, isSubmitting, handleSubmit } = useUserProfileEditForm({
     cuid,

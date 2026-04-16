@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAuth } from "@store/auth.store";
 import { authService } from "@services/auth";
 import { Loading } from "@components/Loading";
+import { useMutation } from "@tanstack/react-query";
 import { useSearchParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState, use } from "react";
 import { OnboardingFormValues, onboardingSchema } from "@validations/auth.validations";
@@ -90,33 +91,37 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     onSuccess: handleFormSuccess,
   });
 
+  const paymentIntentMutation = useMutation({
+    mutationFn: () => {
+      const successUrl = `${window.location.origin}/onboarding/${cuid}?payment_setup=complete`;
+      const cancelUrl = `${window.location.origin}/onboarding/${cuid}`;
+      return authService.setupPaymentIntent(cuid, successUrl, cancelUrl);
+    },
+    onSuccess: (data) => {
+      if (!data.requiresSetup && data.reason === "no_active_lease") {
+        redirectToDashboard();
+        return;
+      }
+      if (data.requiresSetup && data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      setPaymentSetupData(data);
+    },
+    onError: () => {
+      redirectToDashboard();
+    },
+    onSettled: () => {
+      setPaymentSetupLoading(false);
+    },
+  });
+
   useEffect(() => {
     if (step !== "tenant-payment") return;
-
     setPaymentSetupLoading(true);
-
-    const successUrl = `${window.location.origin}/onboarding/${cuid}?payment_setup=complete`;
-    const cancelUrl = `${window.location.origin}/onboarding/${cuid}`;
-
-    authService
-      .setupPaymentIntent(cuid, successUrl, cancelUrl)
-      .then((res) => {
-        const data = res;
-        if (!data.requiresSetup && data.reason === "no_active_lease") {
-          redirectToDashboard();
-          return;
-        }
-        if (data.requiresSetup && data.url) {
-          window.location.href = data.url;
-          return;
-        }
-        setPaymentSetupData(data);
-      })
-      .catch(() => {
-        redirectToDashboard();
-      })
-      .finally(() => setPaymentSetupLoading(false));
-  }, [step, cuid, redirectToDashboard]);
+    paymentIntentMutation.mutate();
+   
+  }, [step, cuid]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

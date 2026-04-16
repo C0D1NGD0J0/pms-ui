@@ -4,20 +4,21 @@ import Link from "next/link";
 import { Select, Input } from "antd";
 import { useAuth } from "@store/auth.store";
 import React, { useState, use } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import type { RawMRListItem } from "@services/maintenance";
 import { PageHeader } from "@components/PageElements/Header";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
-import { maintenanceService, RawMRListItem } from "@services/maintenance";
 import type {
   MaintenanceListItem,
   MRCategory,
   MRPriority,
   MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
+
+import { useVendorServiceRequests } from "./hooks/useVendorServiceRequests";
 
 interface VendorServiceRequestsPageProps {
   params: Promise<{ uid: string }>;
@@ -81,15 +82,7 @@ export default function VendorServiceRequestsPage({
   const [statusFilter, setStatusFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data, isLoading } = useQuery({
-    enabled: !!cuid,
-    queryKey: ["vendor-service-requests", cuid, statusFilter],
-    queryFn: () =>
-      maintenanceService.listRequests(cuid, {
-        status: statusFilter || undefined,
-        limit: 50,
-      }),
-  });
+  const { data, isLoading } = useVendorServiceRequests(cuid, statusFilter || undefined);
 
   const allItems = (data?.data?.items ?? []).map(toListItem);
 

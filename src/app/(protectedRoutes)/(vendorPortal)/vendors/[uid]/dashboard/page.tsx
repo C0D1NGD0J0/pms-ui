@@ -4,15 +4,14 @@ import { useAuth } from "@store/auth.store";
 import { Banner } from "@components/Banner";
 import React, { useState, use } from "react";
 import { Loading } from "@components/Loading";
-import { vendorService } from "@services/vendors";
 import { CardGrid, Card } from "@components/Cards";
 import { useGetVendor } from "@users/vendors/hooks";
-import { useNotification } from "@hooks/useNotification";
 import { ListItem } from "@components/ListItem/ListItem";
 import { PageHeader } from "@components/PageElements/Header";
 import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
 
 import { PayoutSetupModal } from "../components/PayoutSetupModal";
+import { useVendorPayoutActions } from "../hooks/useVendorPayoutActions";
 
 interface VendorDashboardPageProps {
   params: Promise<{ uid: string }>;
@@ -23,7 +22,6 @@ export default function VendorDashboardPage({
 }: VendorDashboardPageProps) {
   const { uid } = use(params);
   const { client, user } = useAuth();
-  const { openNotification } = useNotification();
   const cuid = client?.cuid ?? "";
   const vuid = user?.vendorInfo?.vuid ?? uid;
 
@@ -33,47 +31,14 @@ export default function VendorDashboardPage({
     !user?.vendorInfo?.payoutAccount?.isSetup;
 
   const [showSetupModal, setShowSetupModal] = useState(false);
-  const [isInitiating, setIsInitiating] = useState(false);
 
   const { vendor, isLoading } = useGetVendor(cuid, uid);
 
-  const initiateAndRedirect = async () => {
-    if (!cuid || !vuid) return;
-    setIsInitiating(true);
-    try {
-      await vendorService.initiatePayoutOnboarding(cuid, vuid);
-
-      const origin =
-        typeof window !== "undefined" ? window.location.origin : "";
-      const returnUrl = `${origin}/vendors/${uid}/payout-setup?status=return`;
-      const refreshUrl = `${origin}/vendors/${uid}/payout-setup?status=refresh`;
-
-      const linkRes = await vendorService.getPayoutOnboardingLink(
-        cuid,
-        vuid,
-        returnUrl,
-        refreshUrl
-      );
-
-      if (linkRes.data?.url) {
-        window.location.href = linkRes.data.url;
-      } else {
-        setIsInitiating(false);
-        openNotification(
-          "error",
-          "Setup failed",
-          "Failed to generate onboarding link. Please try again."
-        );
-      }
-    } catch {
-      setIsInitiating(false);
-      openNotification(
-        "error",
-        "Setup failed",
-        "Something went wrong. Please try again."
-      );
-    }
-  };
+  const { initiateOnboarding, isInitiating } = useVendorPayoutActions({
+    cuid,
+    vuid,
+    uid,
+  });
 
   if (isLoading) {
     return <Loading description="Loading your dashboard..." size="regular" />;
@@ -113,7 +78,7 @@ export default function VendorDashboardPage({
             actions={[
               {
                 label: "Set up now",
-                variant: "primary",
+                variant: "primary" as const,
                 onClick: () => setShowSetupModal(true),
               },
             ]}
@@ -187,7 +152,7 @@ export default function VendorDashboardPage({
         isOpen={showSetupModal}
         isInitiating={isInitiating}
         onClose={() => setShowSetupModal(false)}
-        onSetup={initiateAndRedirect}
+        onSetup={initiateOnboarding}
       />
     </div>
   );
