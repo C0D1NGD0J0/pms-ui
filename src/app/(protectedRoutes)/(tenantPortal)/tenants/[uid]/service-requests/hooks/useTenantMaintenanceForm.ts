@@ -84,7 +84,7 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
         priority: values.priority,
         locationDescription: values.locationDescription || undefined,
         permissionToEnter: values.permissionToEnter,
-        hasPet: values.hasPets,
+        hasPets: values.hasPets,
         availabilityInfo: {
           preferredDate: values.preferredDate || undefined,
           options: values.availability,
@@ -105,7 +105,8 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
           : `/tenants/${uid}/service-requests`
       );
     },
-    onError: (error) => handleMutationError(error, "Failed to submit the request."),
+    onError: (error) =>
+      handleMutationError(error, "Failed to submit the request."),
   });
 
   const handleSubmit = (mediaFiles?: File[]) => {
