@@ -1,22 +1,22 @@
+import { useForm } from "@mantine/form";
 import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "@mantine/form";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { zodResolver } from "mantine-form-zod-resolver";
 import { leaseService } from "@services/lease";
-import { useNotification } from "@hooks/useNotification";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
+import { zodResolver } from "mantine-form-zod-resolver";
+import { useErrorHandler } from "@hooks/useErrorHandler";
+import { useNotification } from "@hooks/useNotification";
 import { maintenanceService } from "@services/maintenance";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import {
   defaultMaintenanceCreateValues,
-  maintenanceCreateSchema,
   MaintenanceCreateFormValues,
+  maintenanceCreateSchema,
 } from "@validations/maintenanceRequest.validations";
 
 export type { MaintenanceCreateFormValues };
 
-// Backend extends the list item with property.pid but it isn't in the TS interface yet
 interface LeaseListItemWithPid {
   status: string;
   propertyAddress: string;
@@ -30,15 +30,14 @@ interface ActiveLeaseInfo {
   unitNumber?: string | null;
 }
 
-// ── Hook ─────────────────────────────────────────────────────────────────────
-
 export function useTenantMaintenanceForm(cuid: string, uid: string) {
   const router = useRouter();
   const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
 
   const { data: leaseData, isLoading: isLeaseLoading } = useQuery({
     queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { tenantId: uid }),
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     queryFn: () =>
       leaseService.getFilteredLeases(cuid, { tenantId: uid } as any),
     enabled: !!cuid && !!uid,
@@ -64,12 +63,10 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
     validate: zodResolver(maintenanceCreateSchema),
   });
 
-  // Pre-fill property from active lease once it loads
   useEffect(() => {
     if (activeLease?.propertyId) {
       form.setFieldValue("propertyId", activeLease.propertyId);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeLease?.propertyId]);
 
   const mutation = useMutation({
@@ -108,19 +105,7 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
           : `/tenants/${uid}/service-requests`
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Submission Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to submit request. Please try again."
-      );
-    },
+    onError: (error) => handleMutationError(error, "Failed to submit the request."),
   });
 
   const handleSubmit = (mediaFiles?: File[]) => {
