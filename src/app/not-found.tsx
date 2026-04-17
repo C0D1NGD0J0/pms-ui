@@ -1,13 +1,30 @@
+"use client";
+
 import React from "react";
+import Link from "next/link";
+import { useAuth } from "@store/auth.store";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
   ModernAuthLayout,
   AuthBrandPanel,
   AuthFormPanel,
 } from "@components/AuthLayout";
 
-import { BackToDashboardLink } from "./BackToDashboardLink";
-
 const Custom404 = () => {
+  const { user } = useAuth();
+  const { isTenant, isVendor } = useUnifiedPermissions();
+
+  const cuid = user?.client?.cuid ?? "";
+  const uid = user?.uid ?? "";
+  const vendorUid = user?.vendorInfo?.vuid ?? uid;
+
+  let dashboardHref = "/dashboard";
+  if (isTenant && cuid && uid) {
+    dashboardHref = `/tenants/${cuid}/${uid}/dashboard`;
+  } else if (isVendor && cuid && vendorUid) {
+    dashboardHref = `/vendors/${cuid}/${vendorUid}/dashboard`;
+  }
+
   return (
     <ModernAuthLayout
       brandContent={
@@ -15,8 +32,8 @@ const Custom404 = () => {
           <i className="bx bx-compass auth-brand-panel__icon"></i>
           <h1 className="auth-brand-panel__title">Took a Wrong Turn?</h1>
           <p className="auth-brand-panel__subtitle">
-            This page doesn&apos;t exist or may have been moved. Here are a few things
-            that might help:
+            This page doesn&apos;t exist or may have been moved. Here are a few
+            things that might help:
           </p>
           <ul className="auth-brand-panel__features">
             <li className="auth-brand-panel__feature">
@@ -44,7 +61,10 @@ const Custom404 = () => {
             doesn&apos;t exist. Check the URL or navigate back to a familiar
             location.
           </p>
-          <BackToDashboardLink />
+          <Link href={dashboardHref} className="btn btn-primary btn-full-width">
+            <i className="bx bx-home-alt"></i>
+            Back to Dashboard
+          </Link>
         </div>
       </AuthFormPanel>
     </ModernAuthLayout>
