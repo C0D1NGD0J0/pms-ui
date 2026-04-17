@@ -49,15 +49,16 @@ export function NotificationsView({
       <div className="notification-header-actions">
         <div className="notification-filter">
           {filterOptions.map((option) => (
-            <div
+            <button
               key={option.value}
+              type="button"
               className={`filter-chip ${
                 activeFilter === option.value ? "active" : ""
               }`}
               onClick={() => setActiveFilter(option.value)}
             >
               {option.label}
-            </div>
+            </button>
           ))}
         </div>
 

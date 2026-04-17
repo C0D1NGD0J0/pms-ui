@@ -97,8 +97,6 @@ export function ProfileEditView({
       },
     ];
 
-    console.log("[ProfileEditPage] Form errors:", profileForm.errors);
-
     return items;
   }, [profileForm.errors]);
 

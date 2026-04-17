@@ -81,11 +81,11 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
-  const { mutate, isPending } = useMutation({
+  const { mutateAsync, isPending } = useMutation({
     mutationFn: (features: FeaturesState) =>
       clientService.updateTenantFeatures(clientInfo.cuid, features),
-    onSuccess: (_, saved) => {
-      setSavedFeatures(saved);
+    onSuccess: (_data, variables) => {
+      setSavedFeatures(variables);
       openNotification("success", "Settings saved", "Tenant portal features updated.");
     },
     onError: () => {
@@ -94,8 +94,8 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
   });
 
   const handleSave = useCallback(async () => {
-    mutate(pendingFeatures);
-  }, [mutate, pendingFeatures]);
+    await mutateAsync(pendingFeatures);
+  }, [mutateAsync, pendingFeatures]);
 
   const handleCancel = () => {
     setPendingFeatures(savedFeatures);
@@ -157,7 +157,7 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
         />
         <Button
           label={isPending ? "Saving..." : isDirty ? "Save Changes" : "Save"}
-          onClick={handleSave}
+          onClick={() => void handleSave()}
           className="btn-primary"
           icon={
             isPending ? (

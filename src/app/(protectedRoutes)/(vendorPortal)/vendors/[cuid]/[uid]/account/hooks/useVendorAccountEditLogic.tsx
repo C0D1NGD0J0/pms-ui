@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
 import { useUpdateVendor, useGetVendor } from "@users/vendors/hooks";
 
 export function useVendorAccountEditLogic(cuid: string, uid: string) {
@@ -16,31 +16,33 @@ export function useVendorAccountEditLogic(cuid: string, uid: string) {
   const [formData, setFormData] = useState<Record<string, unknown>>({});
   const [initialized, setInitialized] = useState(false);
 
-  if (vendor && !initialized) {
-    setFormData({
-      companyName: vendorInfo?.companyName || "",
-      businessType: vendorInfo?.businessType || "",
-      yearsInBusiness: vendorInfo?.yearsInBusiness || "",
-      registrationNumber: vendorInfo?.registrationNumber || "",
-      taxId: vendorInfo?.taxId || "",
-      contactPerson: {
-        name: vendorInfo?.contactPerson?.name || "",
-        jobTitle: vendorInfo?.contactPerson?.jobTitle || "",
-        email: vendorInfo?.contactPerson?.email || "",
-        phone: vendorInfo?.contactPerson?.phone || "",
-      },
-      insuranceInfo: {
-        provider: vendorInfo?.insuranceInfo?.provider || "",
-        policyNumber: vendorInfo?.insuranceInfo?.policyNumber || "",
-        coverageAmount: vendorInfo?.insuranceInfo?.coverageAmount || "",
-      },
-      serviceAreas: {
-        baseLocation: vendorInfo?.serviceAreas?.baseLocation || "",
-        maxDistance: vendorInfo?.serviceAreas?.maxDistance || 25,
-      },
-    });
-    setInitialized(true);
-  }
+  useEffect(() => {
+    if (vendor && !initialized) {
+      setFormData({
+        companyName: vendorInfo?.companyName || "",
+        businessType: vendorInfo?.businessType || "",
+        yearsInBusiness: vendorInfo?.yearsInBusiness || "",
+        registrationNumber: vendorInfo?.registrationNumber || "",
+        taxId: vendorInfo?.taxId || "",
+        contactPerson: {
+          name: vendorInfo?.contactPerson?.name || "",
+          jobTitle: vendorInfo?.contactPerson?.jobTitle || "",
+          email: vendorInfo?.contactPerson?.email || "",
+          phone: vendorInfo?.contactPerson?.phone || "",
+        },
+        insuranceInfo: {
+          provider: vendorInfo?.insuranceInfo?.provider || "",
+          policyNumber: vendorInfo?.insuranceInfo?.policyNumber || "",
+          coverageAmount: vendorInfo?.insuranceInfo?.coverageAmount || "",
+        },
+        serviceAreas: {
+          baseLocation: vendorInfo?.serviceAreas?.baseLocation || "",
+          maxDistance: vendorInfo?.serviceAreas?.maxDistance || 25,
+        },
+      });
+      setInitialized(true);
+    }
+  }, [vendor, initialized, vendorInfo]);
 
   const handleChange = (field: string, value: unknown) => {
     setFormData((prev) => ({ ...prev, [field]: value }));

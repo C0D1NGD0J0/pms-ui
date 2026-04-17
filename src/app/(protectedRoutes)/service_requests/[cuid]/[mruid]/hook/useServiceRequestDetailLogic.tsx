@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import React, { useState, useMemo } from "react";
+import { useState, useMemo, use } from "react";
 import type { MediaItem } from "@components/ImageGallery";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import type {
@@ -40,7 +40,7 @@ interface ServiceRequestDetailLogicParams {
 }
 
 export function useServiceRequestDetailLogic({ params }: ServiceRequestDetailLogicParams) {
-  const { cuid, mruid } = React.use(params);
+  const { cuid, mruid } = use(params);
   const router = useRouter();
   const permissions = useUnifiedPermissions();
 

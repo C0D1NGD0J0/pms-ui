@@ -1,49 +1,56 @@
 import Link from "next/link";
+import { Skeleton } from "@components/Skeleton";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
-import { TableColumn, Table } from "@components/Table";
 import { ICurrentUser } from "@interfaces/auth.interface";
 import { AnalyticCard, CardGrid, Card } from "@components/Cards";
 import { HorizontalBarChart, DonutChart } from "@components/Charts";
 import { PanelContent, PanelHeader, Panel } from "@components/Panel";
-import { InsightCardData } from "@app/(protectedRoutes)/dashboard/interfaces";
 
 interface ChartDataPoint {
   name: string;
   value: number;
 }
 
+interface DashboardCard {
+  id: string;
+  label: string;
+  value: string | number;
+  icon: React.ReactNode;
+  subText?: string;
+  href: string;
+}
+
 export interface DashboardViewProps {
   user: ICurrentUser | null | undefined;
   greeting: string;
   formattedDate: string;
-  insightCardsData: InsightCardData[];
-  serviceRequestColumns: TableColumn<object>[];
-  serviceRequests: object[];
-  paymentColumns: TableColumn<object>[];
-  payments: object[];
-  occupancyColumns: TableColumn<object>[];
-  occupancyData: object[];
+  isLoading: boolean;
+  isError: boolean;
+  keyMetricCards: DashboardCard[];
+  leaseHealthCards: DashboardCard[];
   priorityData: ChartDataPoint[];
-  serviceTypeData: ChartDataPoint[];
-  leaseStatusColumns: TableColumn<object>[];
-  leaseStatuses: object[];
+  categoryData: ChartDataPoint[];
+}
+
+function ViewAllLink({ href }: { href: string }) {
+  return (
+    <Link href={href} className="dashboard-card__view-all">
+      View all <i className="bx bx-right-arrow-alt" />
+    </Link>
+  );
 }
 
 export function DashboardView({
   user,
   greeting,
   formattedDate,
-  insightCardsData,
-  serviceRequestColumns,
-  serviceRequests,
-  paymentColumns,
-  payments,
-  occupancyColumns,
-  occupancyData,
+  isLoading,
+  isError,
+  keyMetricCards,
+  leaseHealthCards,
   priorityData,
-  serviceTypeData,
-  leaseStatusColumns,
-  leaseStatuses,
+  categoryData,
 }: DashboardViewProps) {
   return (
     <div className="page admin-dashboard">
@@ -51,104 +58,111 @@ export function DashboardView({
         title={`${greeting}, ${user?.displayName?.split(" ")[0] || "there"}!`}
         subtitle={formattedDate}
         headerBtn={
-          <Link className="btn btn-primary" href={"/properties/new"}>
-            <i className="bx bx-plus-circle"></i>
-            Add Property
-          </Link>
+          user?.client?.cuid ? (
+            <Link className="btn btn-primary" href={`/properties/${user.client.cuid}/new`}>
+              <i className="bx bx-plus-circle" />
+              Add Property
+            </Link>
+          ) : null
         }
       />
 
-      <CardGrid className="dashboard-insights">
-        {insightCardsData.map((card) => (
-          <Card
-            key={card.id}
-            label={card.label}
-            value={card.value}
-            icon={card.icon}
-            trend={card.trend}
-            description={card.description}
-          />
-        ))}
-      </CardGrid>
+      {isError && (
+        <EmptyState
+          type="error"
+          title="Could not load dashboard"
+          description="Check your connection and refresh the page."
+        />
+      )}
 
-      <div className="dashboard-grid">
-        <div className="dashboard-section dashboard-section--dual">
-          <Panel className="dashboard-panel">
-            <Table
-              withHeader
-              headerTitle="Recent Service Requests"
-              columns={serviceRequestColumns}
-              dataSource={serviceRequests}
-              pagination={{ pageSize: 5 }}
-              rowKey="id"
-            />
-          </Panel>
-          <Panel className="dashboard-panel">
-            <Table
-              withHeader
-              headerTitle="Upcoming Payments"
-              columns={paymentColumns}
-              dataSource={payments}
-              pagination={{ pageSize: 5 }}
-              rowKey="id"
-            />
-          </Panel>
-        </div>
+      {/* ── Row 1: Key metrics ─────────────────────────────────────────── */}
+      <section className="dashboard-section">
+        <Skeleton type="card" active={isLoading} loading={isLoading} paragraph={{ rows: 1 }}>
+          <CardGrid className="dashboard-insights">
+            {keyMetricCards.map((card) => (
+              <Card
+                key={card.id}
+                label={card.label}
+                value={card.value}
+                icon={card.icon}
+                subText={card.subText}
+                description={<ViewAllLink href={card.href} />}
+              />
+            ))}
+          </CardGrid>
+        </Skeleton>
+      </section>
 
-        <div className="dashboard-section dashboard-section--full">
-          <Panel className="dashboard-panel">
-            <Table
-              withHeader
-              headerTitle="Occupancy Overview"
-              columns={occupancyColumns}
-              dataSource={occupancyData}
-              pagination={{ pageSize: 5 }}
-              rowKey="id"
-            />
-          </Panel>
-        </div>
+      {/* ── Row 2: Lease health ────────────────────────────────────────── */}
+      <section className="dashboard-section">
+        <Skeleton type="card" active={isLoading} loading={isLoading} paragraph={{ rows: 1 }}>
+          <CardGrid className="dashboard-insights dashboard-insights--3col">
+            {leaseHealthCards.map((card) => (
+              <Card
+                key={card.id}
+                label={card.label}
+                value={card.value}
+                icon={card.icon}
+                subText={card.subText}
+                description={<ViewAllLink href={card.href} />}
+              />
+            ))}
+          </CardGrid>
+        </Skeleton>
+      </section>
 
-        <div className="dashboard-section dashboard-section--dual">
-          <Panel className="dashboard-panel">
-            <PanelHeader header={{ title: "Priority Distribution" }} />
-            <PanelContent>
-              <AnalyticCard
-                title="By Priority"
-                data={priorityData}
-                nameKey={"name"}
-                valueKey={"value"}
-                showLegend
-              >
-                <DonutChart data={priorityData} className="priority-chart" />
-              </AnalyticCard>
-            </PanelContent>
-          </Panel>
+      {/* ── Row 3: Charts ─────────────────────────────────────────────── */}
+      <div className="dashboard-section dashboard-section--dual">
+        <Panel className="dashboard-panel">
+          <PanelHeader header={{ title: "Maintenance by Priority" }} />
+          <PanelContent>
+            <Skeleton type="default" active={isLoading} loading={isLoading}>
+              {priorityData.length > 0 ? (
+                <AnalyticCard
+                  title="By Priority"
+                  data={priorityData}
+                  nameKey="name"
+                  valueKey="value"
+                  showLegend
+                >
+                  <DonutChart data={priorityData} className="priority-chart" />
+                </AnalyticCard>
+              ) : (
+                !isLoading && (
+                  <EmptyState
+                    type="info"
+                    title="No data"
+                    description="No maintenance requests recorded yet."
+                  />
+                )
+              )}
+            </Skeleton>
+          </PanelContent>
+        </Panel>
 
-          <Panel className="dashboard-panel">
-            <PanelHeader header={{ title: "Service Requests by Type" }} />
-            <PanelContent>
-              <AnalyticCard title="By Service Type" data={serviceTypeData}>
-                <HorizontalBarChart
-                  data={serviceTypeData}
-                  className="horizontal-bar-chart"
-                />
-              </AnalyticCard>
-            </PanelContent>
-          </Panel>
-        </div>
-
-        <div className="dashboard-section dashboard-section--full">
-          <Panel className="dashboard-panel">
-            <Table
-              headerTitle="Active Leases"
-              columns={leaseStatusColumns}
-              dataSource={leaseStatuses}
-              pagination={{ pageSize: 6 }}
-              rowKey="id"
-              withHeader
-            />
-          </Panel>
-        </div>
+        <Panel className="dashboard-panel">
+          <PanelHeader header={{ title: "Maintenance by Category" }} />
+          <PanelContent>
+            <Skeleton type="default" active={isLoading} loading={isLoading}>
+              {categoryData.length > 0 ? (
+                <AnalyticCard title="By Category" data={categoryData}>
+                  <HorizontalBarChart
+                    data={categoryData}
+                    className="horizontal-bar-chart"
+                  />
+                </AnalyticCard>
+              ) : (
+                !isLoading && (
+                  <EmptyState
+                    type="info"
+                    title="No data"
+                    description="No maintenance requests recorded yet."
+                  />
+                )
+              )}
+            </Skeleton>
+          </PanelContent>
+        </Panel>
       </div>
     </div>
   );

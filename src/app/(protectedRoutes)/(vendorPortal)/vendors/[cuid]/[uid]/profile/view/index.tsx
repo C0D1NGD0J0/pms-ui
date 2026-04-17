@@ -1,4 +1,5 @@
 import React from "react";
+import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { EmptyState } from "@components/EmptyState";
 import { TabContainer } from "@components/Tab/components";
@@ -35,7 +36,7 @@ export function VendorProfileView({
   handleEditProfile,
 }: VendorProfileViewProps) {
   if (isLoading) {
-    return null;
+    return <Loading description="Loading your profile..." size="regular" />;
   }
 
   if (!vendor) {

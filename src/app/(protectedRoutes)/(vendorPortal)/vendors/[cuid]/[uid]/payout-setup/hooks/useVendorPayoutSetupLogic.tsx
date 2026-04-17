@@ -74,7 +74,7 @@ export function useVendorPayoutSetupLogic(cuid: string, uid: string) {
     } else {
       router.replace(`/vendors/${cuid}/${uid}/payments`);
     }
-  }, [returnParam, uid]);
+  }, [returnParam, uid, cuid, router, syncMutation.mutate, refreshMutation.mutate]);
 
   const handleBackToPayments = () => router.push(`/vendors/${cuid}/${uid}/payments`);
 

@@ -120,8 +120,7 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     if (step !== "tenant-payment") return;
     setPaymentSetupLoading(true);
     paymentIntentMutation.mutate();
-   
-  }, [step, cuid]);
+  }, [step, paymentIntentMutation.mutate, redirectToDashboard]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
