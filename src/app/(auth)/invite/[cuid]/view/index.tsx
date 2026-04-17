@@ -15,7 +15,7 @@ import {
 } from "@src/interfaces/invitation.interface";
 
 import { AccountSetup } from "../components/AccountSetup";
-import { useAccountSetupForm } from "../hooks/useAccountSetupForm";
+import { useAccountSetupForm } from "../hook/useAccountSetupForm";
 import { InvitationDetails } from "../components/InvitationDetails";
 import { InvitationConsentStep } from "../components/InvitationConsentStep";
 import { DeclineInvitationModal } from "../components/DeclineInvitationModal";
