@@ -4,11 +4,7 @@ import React from "react";
 import { EmptyState } from "@components/EmptyState";
 import { withClientAccess } from "@hooks/permissionHOCs";
 
-interface VisitorRequestDetailPageProps {
-  params: Promise<{ cuid: string; vrid: string }>;
-}
-
-function VisitorRequestDetailPage(_props: VisitorRequestDetailPageProps) {
+function VisitorRequestDetailPage() {
   return (
     <EmptyState
       type="info"

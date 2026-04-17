@@ -1,7 +1,7 @@
 import React from "react";
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { PayoutSetupModal } from "@app/(protectedRoutes)/(vendorPortal)/vendors/[uid]/dashboard/components/PayoutSetupModal";
+import { PayoutSetupModal } from "@app/(protectedRoutes)/(vendorPortal)/vendors/[cuid]/[uid]/dashboard/components/PayoutSetupModal";
 
 describe("PayoutSetupModal", () => {
   const defaultProps = {
