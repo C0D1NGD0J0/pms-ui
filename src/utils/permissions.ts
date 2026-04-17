@@ -46,6 +46,7 @@ export const NAVIGATION_PERMISSIONS = {
   viewings: UserRole.TENANT, // Tenants and above
   service_requests: UserRole.VENDOR, // Vendors and above
   payments: UserRole.STAFF,
+  visitor_requests: UserRole.STAFF, // Security department staff + above
 } as const;
 
 export const RESOURCE_PERMISSIONS = {
@@ -342,3 +343,48 @@ export const canManageRole = (
 export type NavigationKey = keyof typeof NAVIGATION_PERMISSIONS;
 export type ResourcePermissionKey = keyof typeof RESOURCE_PERMISSIONS;
 export type ProtectedRoute = keyof typeof PROTECTED_ROUTES;
+
+/**
+ * Department → allowed navigation keys mapping.
+ * Derived from backend permissions.json (roles.staff.departments).
+ * Non-staff roles bypass this map entirely and use role-level checks.
+ */
+export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> =
+  {
+    security: ["properties", "visitor_requests"],
+    maintenance: ["service_requests", "properties"],
+    accounting: ["payments", "leases", "reports", "users.tenants"],
+    operations: [
+      "properties",
+      "service_requests",
+      "leases",
+      "payments",
+      "reports",
+      "users.tenants",
+    ],
+    management: [
+      "dashboard",
+      "properties",
+      "service_requests",
+      "leases",
+      "payments",
+      "reports",
+      "users.tenants",
+      "users.vendors",
+      "users.employees",
+      "users.add",
+    ],
+    other: ["dashboard", "properties"],
+  };
+
+/**
+ * Check if a staff user's department allows access to a navigation key.
+ * Returns false when department is undefined (no access by default).
+ */
+export const canStaffAccessNav = (
+  department: string | undefined,
+  key: NavigationKey
+): boolean => {
+  if (!department) return false;
+  return DEPARTMENT_NAV_ACCESS[department]?.includes(key) ?? false;
+};
