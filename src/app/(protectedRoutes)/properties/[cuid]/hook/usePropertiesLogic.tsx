@@ -1,0 +1,163 @@
+"use client";
+import { useState } from "react";
+import { Link } from "@components/Link";
+import { useAuth } from "@store/auth.store";
+import { useEntitlements } from "@src/hooks/contexts";
+import { useGetAllProperties } from "@properties/hooks";
+import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
+
+export function usePropertiesLogic() {
+  const { client } = useAuth();
+  const permissions = useUnifiedPermissions();
+  const { canCreate, showUpgradeModal } = useEntitlements();
+  const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
+  const [selectedProperty, setSelectedProperty] = useState<any>(null);
+  const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
+
+  const {
+    filterOptions,
+    properties,
+    totalCount,
+    pagination,
+    handleSortDirectionChange,
+    handlePageChange,
+    handleSortByChange,
+    refetch,
+  } = useGetAllProperties(client?.cuid || "");
+
+  const openCsvModal = () => {
+    if (!canCreate("property")) {
+      showUpgradeModal(
+        "You've reached your property limit. Please upgrade your plan to import more properties."
+      );
+      return;
+    }
+    setIsCsvModalOpen(true);
+  };
+
+  const closeCsvModal = () => {
+    setIsCsvModalOpen(false);
+  };
+
+  const openChangesModal = (property: any) => {
+    setSelectedProperty(property);
+    setIsChangesModalOpen(true);
+  };
+
+  const closeChangesModal = () => {
+    setSelectedProperty(null);
+    setIsChangesModalOpen(false);
+  };
+
+  const handleModalSuccess = () => {
+    closeChangesModal();
+    refetch();
+  };
+
+  const propertyColumns = [
+    {
+      title: "Name",
+      dataIndex: "name",
+    },
+    {
+      title: "Property Type",
+      dataIndex: "propertyType",
+      render: (type: string) => type.charAt(0).toUpperCase() + type.slice(1),
+    },
+    {
+      title: "Address",
+      dataIndex: "address",
+      render: (address: any) => {
+        if (address.state !== address.city) {
+          return `${address.street}, ${address.city}, ${address.state}, ${address.country}`;
+        }
+        return `${address.street}, ${address.city}, ${address.country}`;
+      },
+    },
+    {
+      title: "Details",
+      dataIndex: "specifications",
+      render: (specs: any, record: any) => {
+        if (
+          record.propertyType === "commercial" ||
+          record.propertyType === "industrial"
+        ) {
+          return `${specs?.totalArea || 0} sq ft`;
+        }
+        return `${specs?.bedrooms || 0} bed, ${specs?.bathrooms || 0} bath, ${
+          specs?.totalArea || 0
+        } sq ft`;
+      },
+    },
+    { title: "Status", dataIndex: "status", isStatus: true },
+    ...(permissions.isManagerOrAbove
+      ? [
+          {
+            title: "Review",
+            dataIndex: "pendingChangesPreview",
+            render: (pendingChanges: any, record: any) => {
+              if (!pendingChanges || !permissions.isManagerOrAbove)
+                return "N/A";
+              return (
+                <div className="flex items-center gap-2">
+                  <i
+                    className="bx bx-search-alt"
+                    onClick={() => openChangesModal(record)}
+                  ></i>
+                </div>
+              );
+            },
+          },
+        ]
+      : []),
+    {
+      title: "Action",
+      dataIndex: "pid",
+      render: (pid: string, record: any) => {
+        const show =
+          permissions.isManagerOrAbove ||
+          permissions.isOwner("sub", record.createdBy);
+        return (
+          <div className="action-icons">
+            <Link
+              href={`/properties/${client?.cuid}/${pid}`}
+              className="action-icon view-icon"
+              title="View Property"
+            >
+              <i className="bx bx-show"></i>
+            </Link>
+            {show && client?.cuid && (
+              <Link
+                href={`/properties/${client.cuid}/${pid}/edit`}
+                className="action-icon edit-icon"
+                title="Edit Property"
+              >
+                <i className="bx bx-edit"></i>
+              </Link>
+            )}
+          </div>
+        );
+      },
+    },
+  ];
+
+  return {
+    client,
+    permissions,
+    properties,
+    totalCount,
+    pagination,
+    filterOptions,
+    isCsvModalOpen,
+    selectedProperty,
+    isChangesModalOpen,
+    propertyColumns,
+    openCsvModal,
+    closeCsvModal,
+    closeChangesModal,
+    handleModalSuccess,
+    handlePageChange,
+    handleSortByChange,
+    handleSortDirectionChange,
+  };
+}
