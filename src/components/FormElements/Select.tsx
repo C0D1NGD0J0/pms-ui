@@ -38,6 +38,7 @@ interface SelectProps {
   grouped?: boolean;
   groupedOptions?: SelectOptionGroup[];
   searchable?: boolean;
+  searchPlaceholder?: string;
 }
 
 // Interface for the new modern select functionality
@@ -65,6 +66,7 @@ const SelectComponent = forwardRef<
     grouped = false,
     groupedOptions = [],
     searchable = false,
+    searchPlaceholder = "Search...",
   } = props;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -311,7 +313,7 @@ const SelectComponent = forwardRef<
               <input
                 type="text"
                 className="form-input"
-                placeholder="Search leases or tenants..."
+                placeholder={searchPlaceholder}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onClick={(e) => e.stopPropagation()}

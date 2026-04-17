@@ -1,0 +1,137 @@
+"use client";
+
+import React, { use } from "react";
+import { useRouter } from "next/navigation";
+import { AccordionItem } from "@components/Accordion/interface";
+import { useTenantFormBase, useTenantEditForm } from "@users/tenants/hooks";
+import {
+  EmergencyContactTab,
+  RentalReferencesTab,
+  PersonalInfoTab,
+  EmploymentTab,
+  PetsTab,
+} from "@users/tenants/[uid]/edit/tabs";
+
+interface TenantProfileEditLogicParams {
+  params: Promise<{ cuid: string; uid: string }>;
+}
+
+export function useTenantProfileEditLogic({
+  params,
+}: TenantProfileEditLogicParams) {
+  const { cuid, uid } = use(params);
+  const router = useRouter();
+
+  const backUrl = `/tenants/${cuid}/${uid}/profile`;
+
+  const {
+    tenantForm,
+    activeTab,
+    setActiveTab,
+    hasTabErrors,
+    addPet,
+    removePet,
+    addEmployerInfo,
+    removeEmployerInfo,
+    addRentalReference,
+    removeRentalReference,
+  } = useTenantFormBase();
+
+  const { isDataLoading, isSubmitting, handleUpdate } = useTenantEditForm({
+    tenantForm,
+    cuid,
+    uid,
+  });
+
+  const pi = tenantForm.values.personalInfo;
+  const ec = tenantForm.values.tenantInfo.emergencyContact;
+  const pets = tenantForm.values.tenantInfo.pets;
+  const employers = tenantForm.values.tenantInfo.employerInfo;
+  const rentalRefs = tenantForm.values.tenantInfo.rentalReferences;
+
+  const accordionItems: AccordionItem[] = React.useMemo(
+    () => [
+      {
+        id: "personal",
+        label: "Personal Info",
+        icon: <i className="bx bx-user" />,
+        hasError: hasTabErrors("personal"),
+        isCompleted: !!(pi.firstName && pi.lastName && pi.email),
+        content: <PersonalInfoTab tenantForm={tenantForm} hideHeader />,
+      },
+      {
+        id: "pets",
+        label: "Pets",
+        icon: <i className="bx bx-bone" />,
+        hasError: hasTabErrors("pets"),
+        isCompleted: pets.length > 0,
+        content: (
+          <PetsTab
+            tenantForm={tenantForm}
+            addPet={addPet}
+            removePet={removePet}
+            hideHeader
+          />
+        ),
+      },
+      {
+        id: "emergency",
+        label: "Emergency Contact",
+        icon: <i className="bx bx-phone" />,
+        hasError: hasTabErrors("emergency"),
+        isCompleted: !!ec?.name,
+        content: <EmergencyContactTab tenantForm={tenantForm} hideHeader />,
+      },
+      {
+        id: "employment",
+        label: "Employment",
+        icon: <i className="bx bx-briefcase" />,
+        hasError: hasTabErrors("employment"),
+        isCompleted: employers.length > 0,
+        content: (
+          <EmploymentTab
+            tenantForm={tenantForm}
+            addEmployerInfo={addEmployerInfo}
+            removeEmployerInfo={removeEmployerInfo}
+          />
+        ),
+      },
+      {
+        id: "rentalReferences",
+        label: "Rental References",
+        icon: <i className="bx bx-building-house" />,
+        hasError: hasTabErrors("rentalReferences"),
+        isCompleted: rentalRefs.length > 0,
+        content: (
+          <RentalReferencesTab
+            tenantForm={tenantForm}
+            addRentalReference={addRentalReference}
+            removeRentalReference={removeRentalReference}
+          />
+        ),
+      },
+    ],
+    [
+      tenantForm.errors,
+      tenantForm.values,
+      addPet,
+      removePet,
+      addEmployerInfo,
+      removeEmployerInfo,
+      addRentalReference,
+      removeRentalReference,
+    ]
+  );
+
+  return {
+    isDataLoading,
+    isSubmitting,
+    handleUpdate,
+    tenantForm,
+    activeTab,
+    setActiveTab,
+    accordionItems,
+    backUrl,
+    handleBack: () => router.push(backUrl),
+  };
+}

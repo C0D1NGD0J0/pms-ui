@@ -396,14 +396,15 @@
 .sidebar {
   position: sticky;
   top: 0;
+  z-index: 1;
   width: 100%;
   display: flex;
   align-self: start;
-  height: 100%;
+  max-height: 100dvh;
   grid-area: sidebar;
   padding: 1rem 1.4rem;
   flex-direction: column;
-  background: themeColor('sidebar-bg', 1);
+  background: transparent;
   transition:
     width 0.3s ease,
     transform 0.3s ease;

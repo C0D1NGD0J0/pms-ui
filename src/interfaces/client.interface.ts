@@ -42,11 +42,20 @@ export interface IClientNotificationPreferences {
   inApp: boolean;
 }
 
+export interface ITenantFeatureSettings {
+  smsNotifications: boolean;
+  visitorPass: boolean;
+  maintenanceRequests: boolean;
+  onlinePayments: boolean;
+  tenantPortalActive: boolean;
+}
+
 export interface IClientSettings {
   notificationPreferences: IClientNotificationPreferences;
   timeZone: string;
   lang: string;
   vendorPayoutMode?: "express" | "platform_hold";
+  tenantFeatures?: ITenantFeatureSettings;
 }
 
 export interface IClientSubscription {

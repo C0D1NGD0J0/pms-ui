@@ -1,4 +1,5 @@
 import axios from "@configs/axios";
+import { ITenantFeatureSettings } from "@interfaces/client.interface";
 import { UpdateClientDetailsFormData } from "@validations/client.validations";
 
 class ClientService {
@@ -47,6 +48,15 @@ class ClientService {
       console.error("Error verifying account:", error);
       throw error;
     }
+  }
+
+  async updateTenantFeatures(cuid: string, features: Partial<ITenantFeatureSettings>) {
+    const result = await axios.patch(
+      `${this.baseUrl}/${cuid}/settings/tenant-features`,
+      features,
+      this.axiosConfig
+    );
+    return result.data;
   }
 
   async initiateIdentityVerification(cuid: string) {

@@ -1,7 +1,7 @@
 import React from "react";
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { PayoutSetupModal } from "@app/(protectedRoutes)/(vendorPortal)/vendors/[uid]/components/PayoutSetupModal";
+import { PayoutSetupModal } from "@app/(protectedRoutes)/(vendorPortal)/vendors/[cuid]/[uid]/dashboard/components/PayoutSetupModal";
 
 describe("PayoutSetupModal", () => {
   const defaultProps = {
@@ -45,7 +45,9 @@ describe("PayoutSetupModal", () => {
     it("should render the checklist items", () => {
       render(<PayoutSetupModal {...defaultProps} />);
 
-      expect(screen.getByText("Business or personal information")).toBeInTheDocument();
+      expect(
+        screen.getByText("Business or personal information")
+      ).toBeInTheDocument();
       expect(screen.getByText("Bank account details")).toBeInTheDocument();
       expect(screen.getByText("Identity verification")).toBeInTheDocument();
     });

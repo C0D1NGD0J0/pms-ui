@@ -1,0 +1,112 @@
+import React from "react";
+import { Button } from "@components/FormElements";
+import DaySeparator from "@components/DaySeparator";
+import { NotificationItem } from "@components/Notifications";
+import { INotification } from "@interfaces/notification.interface";
+
+interface FilterOption {
+  value: string;
+  label: string;
+}
+
+export interface NotificationsViewProps {
+  activeFilter: string;
+  filterOptions: FilterOption[];
+  unreadCount: number;
+  groupedNotifications: [string, INotification[]][];
+  setActiveFilter: (filter: string) => void;
+  handleMarkAsRead: (nuid: string, isTransient?: boolean) => Promise<void>;
+  handleReconnect: () => void;
+  handleMarkAllAsRead: () => Promise<void>;
+  handleDeleteNotification: (nuid: string) => void;
+}
+
+export function NotificationsView({
+  activeFilter,
+  filterOptions,
+  unreadCount,
+  groupedNotifications,
+  setActiveFilter,
+  handleMarkAsRead,
+  handleReconnect,
+  handleMarkAllAsRead,
+  handleDeleteNotification,
+}: NotificationsViewProps) {
+  return (
+    <div className="page notifications">
+      <div className="page-header">
+        <div className="page-header__title">
+          <h2>
+            Notifications{" "}
+            {unreadCount > 0 && (
+              <span className="notification-counter">{unreadCount}</span>
+            )}
+          </h2>
+          <small>Stay updated with important alerts and information</small>
+        </div>
+      </div>
+
+      <div className="notification-header-actions">
+        <div className="notification-filter">
+          {filterOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={`filter-chip ${
+                activeFilter === option.value ? "active" : ""
+              }`}
+              onClick={() => setActiveFilter(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="bulk-actions">
+          <Button
+            type="button"
+            className="btn-outline"
+            label="Mark All as Read"
+            onClick={handleMarkAllAsRead}
+            disabled={unreadCount === 0}
+            icon={<i className="bx success bx-check-double"></i>}
+          />
+        </div>
+      </div>
+
+      {groupedNotifications.length === 0 ? (
+        <div className="empty-state">
+          <div className="empty-state-icon">
+            <i className="bx bx-bell-off"></i>
+          </div>
+          <div className="empty-state-text">No notifications to display</div>
+          <Button
+            className="btn-outline"
+            label="Refresh"
+            onClick={handleReconnect}
+            icon={<i className="bx bx-refresh"></i>}
+          />
+        </div>
+      ) : (
+        groupedNotifications.map(([dateKey, dayNotifications]) => {
+          return (
+            <React.Fragment key={dateKey}>
+              <DaySeparator date={new Date(dateKey)} />
+
+              <div className="notifications-container">
+                {dayNotifications.map((notification) => (
+                  <NotificationItem
+                    key={notification.nuid}
+                    notification={notification}
+                    onMarkAsRead={handleMarkAsRead}
+                    onDelete={handleDeleteNotification}
+                  />
+                ))}
+              </div>
+            </React.Fragment>
+          );
+        })
+      )}
+    </div>
+  );
+}

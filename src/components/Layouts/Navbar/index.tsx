@@ -289,9 +289,9 @@ export const Navbar: React.FC = () => {
                 <Link
                   href={
                     isVendor
-                      ? `/vendors/${user?.vendorInfo?.vuid ?? user?.uid}/profile`
+                      ? `/vendors/${cuid}/${user?.vendorInfo?.vuid ?? user?.uid}/profile`
                       : isTenant
-                        ? `/tenants/${user?.uid}/profile`
+                        ? `/tenants/${cuid}/${user?.uid}/profile`
                         : `/profile/${user?.uid}`
                   }
                 >

@@ -30,7 +30,7 @@ export const useGetEmployeeInfo = (
     queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
     queryFn: async () => {
       const response = await userService.getUserEmployeeDetails(cuid, uid);
-      return response;
+      return (response?.data ?? response) as EmployeeDetailResponse;
     },
   });
 

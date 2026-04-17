@@ -55,6 +55,15 @@ export function useMaintenanceForm(cuid: string) {
     label: p.name,
   }));
 
+  const selectedProperty = (propertiesData ?? []).find(
+    (p) => p.pid === selectedPropertyId
+  );
+
+  const showUnitField =
+    !!selectedPropertyId &&
+    !!selectedProperty &&
+    selectedProperty.maxAllowedUnits > 1;
+
   const unitOptions = (unitsData ?? []).map((u) => ({
     value: u.puid,
     label: u.unitNumber,
@@ -124,6 +133,7 @@ export function useMaintenanceForm(cuid: string) {
     isSubmitting: mutation.isPending,
     propertyOptions,
     unitOptions,
+    showUnitField,
     isLoadingProperties,
     isLoadingUnits,
   };

@@ -6,6 +6,7 @@ import {
   getAccessibleNavigation as getAccessibleNavigationItems,
   belongsToDepartment,
   canAccessNavigation,
+  canStaffAccessNav,
   PermissionContext,
   canPerformAction,
   buildPermission,
@@ -63,9 +64,14 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
   const canAccess = useCallback(
     (navigationKey: NavigationKey): boolean => {
       if (!currentRole) return false;
+      // Staff access is governed by department, not raw role level
+      if (currentRole === UserRole.STAFF) {
+        const dept = currentUser?.employeeInfo?.department;
+        return canStaffAccessNav(dept, navigationKey);
+      }
       return canAccessNavigation(currentRole, navigationKey);
     },
-    [currentRole]
+    [currentRole, currentUser]
   );
 
   /**

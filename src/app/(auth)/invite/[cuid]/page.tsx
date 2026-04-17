@@ -5,7 +5,7 @@ import { Skeleton } from "@src/components/Skeleton";
 import React, { useEffect, useState, use } from "react";
 import { IInvitationDocument } from "@src/interfaces/invitation.interface";
 
-import { useValidateInviteToken } from "./hooks";
+import { useValidateInviteToken } from "./hook";
 import { InvitationAcceptanceView } from "./view";
 import { InvalidInvitationError } from "./components";
 

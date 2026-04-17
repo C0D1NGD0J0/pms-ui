@@ -1,5 +1,3 @@
-"use client";
-
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";

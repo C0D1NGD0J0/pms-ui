@@ -52,6 +52,13 @@ export interface ICurrentUser {
     role: string;
     requiresOnboarding?: boolean;
     vendorPayoutMode?: "express" | "platform_hold";
+    tenantFeatures?: {
+      smsNotifications: boolean;
+      visitorPass: boolean;
+      maintenanceRequests: boolean;
+      onlinePayments: boolean;
+      tenantPortalActive: boolean;
+    };
     isFormerTenant?: boolean;
   };
   clients: UserClient[];
