@@ -114,8 +114,27 @@
   transition: grid-template-columns 0.35s linear;
   grid-template-areas: "sidebar dashboard-content";
 
+  // Full-height sidebar column background via pseudo-element
+  // Keeps sidebar background intact when sidebar content is shorter than the page
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 22rem;
+    background: themeColor('sidebar-bg', 1);
+    pointer-events: none;
+    transition: width 0.35s linear;
+    z-index: 0;
+  }
+
   @include breakpoint("992px", max) {
     grid-template-columns: 18rem auto;
+
+    &::before {
+      width: 18rem;
+    }
   }
 
   @include breakpoint($bp-sm, max) {
@@ -123,14 +142,26 @@
     grid-template-columns: 1fr;
     grid-template-areas: "dashboard-content";
     padding-left: 0;
+
+    &::before {
+      display: none;
+    }
   }
 
   /* apply collapsed sidebar grid directly to .main class */
   &.sidebar-collapsed {
     grid-template-columns: 7.5rem auto !important;
 
+    &::before {
+      width: 7.5rem;
+    }
+
     @include breakpoint("992px", max) {
       grid-template-columns: 7rem auto !important;
+
+      &::before {
+        width: 7rem;
+      }
     }
 
     @include breakpoint($bp-sm, max) {

@@ -48,6 +48,32 @@
   }
 }
 
+// Unsaved-changes banner inside TenantFeaturesTab
+.tenant-features-unsaved-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem 1.2rem;
+  margin-bottom: 1.6rem;
+  background-color: themeColor('warning', 0.1);
+  border-left: 4px solid themeColor('warning');
+  border-radius: 0 $border-radius-sm $border-radius-sm 0;
+  color: themeColor('warning');
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+
+  i {
+    font-size: $fs-md;
+    flex-shrink: 0;
+  }
+}
+
+// Top save action bar shown above the tab panel when tenant-features are dirty
+.tenant-features-top-actions {
+  margin-bottom: 1.2rem;
+  justify-content: flex-end;
+}
+
 // Form field status indicators (optional enhancement)
 .field-status-indicator {
   display: inline-flex;
