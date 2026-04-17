@@ -1,0 +1,120 @@
+import React from "react";
+import { TabItem } from "@components/Tab/interface";
+import { EmptyState } from "@components/EmptyState";
+import { TabContainer } from "@components/Tab/components";
+import { PageHeader } from "@components/PageElements/Header";
+import { UserProfileHeader } from "@components/UserManagement";
+import type { VendorDetailResponse } from "@interfaces/user.interface";
+import { VendorServicesTab, OverviewTab } from "@users/vendors/components/tabs";
+
+interface VendorProfileViewProps {
+  vendor: VendorDetailResponse | undefined;
+  isLoading: boolean;
+  fullName: string;
+  initials: string;
+  tags: Array<{ type: "employment"; label: string; icon: string }>;
+  statistics: Record<string, string | number>;
+  isPrimaryVendor: boolean;
+  showRating: { rating: number; reviewCount: number } | undefined;
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
+  handleEditProfile: () => void;
+}
+
+export function VendorProfileView({
+  vendor,
+  isLoading,
+  fullName,
+  initials,
+  tags,
+  statistics,
+  isPrimaryVendor,
+  showRating,
+  activeTab,
+  setActiveTab,
+  handleEditProfile,
+}: VendorProfileViewProps) {
+  if (isLoading) {
+    return null;
+  }
+
+  if (!vendor) {
+    return (
+      <EmptyState
+        type="error"
+        title="Profile Not Found"
+        description="Unable to load your profile. Please try again later."
+      />
+    );
+  }
+
+  const profile = vendor.profile;
+  const vendorInfo = vendor.vendorInfo;
+
+  const tabItems: TabItem[] = [
+    {
+      id: "overview",
+      label: "Overview",
+      icon: <i className="bx bx-user" />,
+      content: <OverviewTab vendor={vendor} />,
+    },
+    {
+      id: "services",
+      label: "Services",
+      icon: <i className="bx bx-wrench" />,
+      content: <VendorServicesTab vendor={vendor} />,
+    },
+  ];
+
+  return (
+    <div className="page profile-view">
+      <PageHeader title="" subtitle="" withBreadcrumb={false} />
+
+      <div className="employee-container">
+        <UserProfileHeader
+          user={{
+            personalInfo: {
+              fullName,
+              initials,
+              avatar: profile?.avatar?.url,
+            },
+            status: profile?.isActive ? "active" : "inactive",
+            metaInfo: {
+              primary: vendorInfo?.companyName || "Vendor",
+              secondary: vendorInfo?.businessType || undefined,
+              tertiary: vendorInfo?.yearsInBusiness
+                ? `${vendorInfo.yearsInBusiness} years in business`
+                : undefined,
+            },
+            tags,
+            statistics,
+          }}
+          primaryAction={{
+            label: "Edit Profile",
+            isVisible: isPrimaryVendor,
+            icon: <i className="bx bx-edit" />,
+            onClick: handleEditProfile,
+          }}
+          secondaryAction={{
+            label: "Back",
+            isVisible: false,
+            icon: <i className="bx bx-arrow-back" />,
+            onClick: () => {},
+          }}
+          showRating={showRating}
+        />
+
+        <div className="employee-tabs">
+          <TabContainer
+            variant="profile"
+            tabItems={tabItems}
+            defaultTab={activeTab}
+            onChange={setActiveTab}
+            scrollOnChange={false}
+            ariaLabel="Vendor profile tabs"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
