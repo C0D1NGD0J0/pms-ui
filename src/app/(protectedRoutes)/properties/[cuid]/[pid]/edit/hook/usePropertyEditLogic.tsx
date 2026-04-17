@@ -1,0 +1,116 @@
+"use client";
+import { useAuth } from "@store/index";
+import React, { useState, use } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import {
+  usePropertyEditForm,
+  usePropertyFormBase,
+  usePropertyData,
+} from "@properties/hooks";
+
+interface UsePropertyEditLogicProps {
+  params: Promise<{ cuid: string; pid: string }>;
+}
+
+export function usePropertyEditLogic({ params }: UsePropertyEditLogicProps) {
+  const { pid } = use(params);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { user } = useAuth();
+  const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
+
+  const {
+    activeTab,
+    formConfig,
+    saveAddress,
+    hasTabErrors,
+    isTabVisible,
+    propertyForm,
+    handleOnChange,
+    propertyManagers,
+    documentTypeOptions,
+    propertyTypeOptions,
+    propertyStatusOptions,
+  } = usePropertyFormBase();
+  const { handleUpdate, propertyData, isDataLoading, isSubmitting } =
+    usePropertyEditForm({ propertyForm, pid });
+  const permission = useUnifiedPermissions();
+  const { data, refetch } = usePropertyData(pid);
+
+  React.useEffect(() => {
+    const showChanges = searchParams.get("showChanges");
+    if (
+      showChanges === "true" &&
+      data?.property?.pendingChangesPreview &&
+      !isChangesModalOpen
+    ) {
+      setIsChangesModalOpen(true);
+
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete("showChanges");
+      router.replace(newUrl.pathname, { scroll: false });
+    }
+  }, [
+    searchParams,
+    data?.property?.pendingChangesPreview,
+    isChangesModalOpen,
+    router,
+  ]);
+
+  const canEdit = data?.property
+    ? Object.keys(data.property?.pendingChanges || []).length === 0 ||
+      permission.isManagerOrAbove
+    : true;
+
+  const handleViewChanges = () => {
+    setIsChangesModalOpen(true);
+  };
+
+  const closeChangesModal = () => {
+    setIsChangesModalOpen(false);
+  };
+
+  const handleModalSuccess = () => {
+    closeChangesModal();
+    router.refresh();
+    refetch();
+  };
+
+  const handleBack = React.useCallback(() => {
+    router.back();
+  }, [router]);
+
+  const handleCancel = React.useCallback(() => {
+    router.back();
+  }, [router]);
+
+  return {
+    pid,
+    user,
+    data,
+    permission,
+    activeTab,
+    formConfig,
+    saveAddress,
+    hasTabErrors,
+    isTabVisible,
+    propertyForm,
+    handleOnChange,
+    propertyManagers,
+    documentTypeOptions,
+    propertyTypeOptions,
+    propertyStatusOptions,
+    handleUpdate,
+    propertyData,
+    isDataLoading,
+    isSubmitting,
+    canEdit,
+    isChangesModalOpen,
+    handleViewChanges,
+    closeChangesModal,
+    handleModalSuccess,
+    handleBack,
+    handleCancel,
+  };
+}

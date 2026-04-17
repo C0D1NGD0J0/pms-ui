@@ -6,8 +6,8 @@ import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
 import { withClientAccess } from "@hooks/permissionHOCs";
 
-import { LeaseEditView } from "./view/LeaseEditView";
-import { useLeaseEditLogic } from "./hook/useLeaseEditLogic";
+import { LeaseEditView } from "./view";
+import { useLeaseEditLogic } from "./hook";
 
 interface LeaseEditPageProps {
   params: Promise<{
