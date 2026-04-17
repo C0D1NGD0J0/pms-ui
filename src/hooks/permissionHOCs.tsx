@@ -282,10 +282,12 @@ export function PortalUserRedirect({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (isFetchingUser || isPortalPath) return;
     if (isVendor && user) {
+      const cuid = user.client?.cuid ?? "";
       const vendorUid = user.vendorInfo?.vuid ?? user.uid;
-      router.replace(`/vendors/${vendorUid}/dashboard`);
+      router.replace(`/vendors/${cuid}/${vendorUid}/dashboard`);
     } else if (isTenant && user) {
-      router.replace(`/tenants/${user.uid}/dashboard`);
+      const cuid = user.client?.cuid ?? "";
+      router.replace(`/tenants/${cuid}/${user.uid}/dashboard`);
     }
   }, [isFetchingUser, isPortalPath, isVendor, isTenant, user, router]);
 
@@ -340,18 +342,21 @@ export interface ClientAccessOptions {
  * uid in the URL does not match the logged-in user's own uid.
  */
 export function TenantPortalGuard({
+  cuid,
   uid,
   children,
 }: {
+  cuid: string;
   uid: string;
   children: React.ReactNode;
 }) {
   const { user, isFetchingUser } = useCurrentUser();
+  const { client } = useAuth();
   const { isTenant } = useUnifiedPermissions();
 
   if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
 
-  if (!isTenant || user?.uid !== uid) {
+  if (!isTenant || user?.uid !== uid || client?.cuid !== cuid) {
     redirect("/not-found");
   }
 
@@ -386,9 +391,11 @@ export function TenantPortalGuard({
  * page and shown a banner — they retain payout-only access.
  */
 export function VendorPortalGuard({
+  cuid,
   uid,
   children,
 }: {
+  cuid: string;
   uid: string;
   children: React.ReactNode;
 }) {
@@ -400,18 +407,18 @@ export function VendorPortalGuard({
   if (isFetchingUser) return null;
 
   const vendorPortalId = user?.vendorInfo?.vuid ?? user?.uid;
-  if (!isVendor || vendorPortalId !== uid) {
+  if (!isVendor || vendorPortalId !== uid || client?.cuid !== cuid) {
     redirect("/not-found");
   }
 
   const activeClientConnection = user?.clients?.find((c) => c.cuid === client?.cuid);
   const isDisconnected = activeClientConnection?.isConnected === false;
 
-  const payoutPaths = [`/vendors/${uid}/payments`, `/vendors/${uid}/payout-setup`];
+  const payoutPaths = [`/vendors/${cuid}/${uid}/payments`, `/vendors/${cuid}/${uid}/payout-setup`];
   const isOnPayoutPage = payoutPaths.some((p) => pathname?.startsWith(p));
 
   if (isDisconnected && !isOnPayoutPage) {
-    redirect(`/vendors/${uid}/payments`);
+    redirect(`/vendors/${cuid}/${uid}/payments`);
   }
 
   return (
