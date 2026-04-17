@@ -1,15 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
 import { clientService } from "@services/client";
 import { Toggle } from "@components/FormElements";
+import { Button } from "@components/FormElements";
 import { useMutation } from "@tanstack/react-query";
 import { IClient } from "@interfaces/client.interface";
 import { useNotification } from "@hooks/useNotification";
 import { FormSection } from "@components/FormLayout/formSection";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 
 interface TenantFeaturesTabProps {
   clientInfo: IClient;
+  onDirtyChange?: (isDirty: boolean) => void;
+  saveRef?: React.MutableRefObject<(() => Promise<void>) | null>;
 }
 
 const FEATURE_CONFIG = [
@@ -45,62 +48,127 @@ const FEATURE_CONFIG = [
 ] as const;
 
 type FeatureKey = (typeof FEATURE_CONFIG)[number]["key"];
+type FeaturesState = Record<FeatureKey, boolean>;
+
+const buildDefaults = (clientInfo: IClient): FeaturesState => ({
+  tenantPortalActive: clientInfo.settings.tenantFeatures?.tenantPortalActive ?? true,
+  onlinePayments: clientInfo.settings.tenantFeatures?.onlinePayments ?? true,
+  maintenanceRequests: clientInfo.settings.tenantFeatures?.maintenanceRequests ?? true,
+  smsNotifications: clientInfo.settings.tenantFeatures?.smsNotifications ?? true,
+  visitorPass: clientInfo.settings.tenantFeatures?.visitorPass ?? true,
+});
 
 export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
   clientInfo,
+  onDirtyChange,
+  saveRef,
 }) => {
   const { openNotification } = useNotification();
 
-  const defaults = clientInfo.settings.tenantFeatures ?? {
-    tenantPortalActive: true,
-    onlinePayments: true,
-    maintenanceRequests: true,
-    smsNotifications: true,
-    visitorPass: true,
-  };
+  const [savedFeatures, setSavedFeatures] = useState<FeaturesState>(() =>
+    buildDefaults(clientInfo)
+  );
+  const [pendingFeatures, setPendingFeatures] = useState<FeaturesState>(() =>
+    buildDefaults(clientInfo)
+  );
 
-  const [features, setFeatures] = useState(defaults);
+  const isDirty =
+    (Object.keys(pendingFeatures) as FeatureKey[]).some(
+      (k) => pendingFeatures[k] !== savedFeatures[k]
+    );
 
-  const { mutate, isPending, variables } = useMutation({
-    mutationFn: ({ key, value }: { key: FeatureKey; value: boolean }) =>
-      clientService.updateTenantFeatures(clientInfo.cuid, { [key]: value }),
-    onSuccess: (_, { key, value }) => {
-      setFeatures((prev) => ({ ...prev, [key]: value }));
-      openNotification("success", "Setting saved", "Tenant feature updated.");
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: (features: FeaturesState) =>
+      clientService.updateTenantFeatures(clientInfo.cuid, features),
+    onSuccess: (_, saved) => {
+      setSavedFeatures(saved);
+      openNotification("success", "Settings saved", "Tenant portal features updated.");
     },
     onError: () => {
-      openNotification("error", "Save failed", "Could not update tenant feature. Please try again.");
+      openNotification("error", "Save failed", "Could not update tenant features. Please try again.");
     },
   });
 
-  const handleToggle = (key: FeatureKey, newValue: boolean) => {
-    mutate({ key, value: newValue });
+  const handleSave = useCallback(async () => {
+    mutate(pendingFeatures);
+  }, [mutate, pendingFeatures]);
+
+  const handleCancel = () => {
+    setPendingFeatures(savedFeatures);
   };
+
+  const handleToggle = (key: FeatureKey, newValue: boolean) => {
+    setPendingFeatures((prev) => ({ ...prev, [key]: newValue }));
+  };
+
+  // Expose save handler to parent for the top save button
+  const handleSaveRef = useRef(handleSave);
+  handleSaveRef.current = handleSave;
+
+  useEffect(() => {
+    if (saveRef) {
+      saveRef.current = () => handleSaveRef.current();
+    }
+    return () => {
+      if (saveRef) saveRef.current = null;
+    };
+  }, [saveRef]);
 
   return (
     <div className="resource-form">
+      {isDirty && (
+        <div className="tenant-features-unsaved-banner">
+          <i className="bx bx-info-circle"></i>
+          <span>You have unsaved changes — save to apply them to your tenants.</span>
+        </div>
+      )}
+
       <FormSection
         title="Tenant Portal Features"
         description="Control which features are available to your tenants. Changes take effect within 30 minutes as tenant sessions refresh."
       >
-        {FEATURE_CONFIG.map(({ key, label, description }) => {
-          const isSaving = isPending && variables?.key === key;
-          return (
-            <div className="toggle-container" key={key}>
-              <div className="toggle-label">
-                <h4>{label}</h4>
-                <p>{description}</p>
-              </div>
-              <Toggle
-                name={`tenantFeatures.${key}`}
-                initialState={features[key]}
-                onChange={(newState) => handleToggle(key, newState)}
-                disabled={isSaving}
-              />
+        {FEATURE_CONFIG.map(({ key, label, description }) => (
+          <div className="toggle-container" key={key}>
+            <div className="toggle-label">
+              <h4>{label}</h4>
+              <p>{description}</p>
             </div>
-          );
-        })}
+            <Toggle
+              name={`tenantFeatures.${key}`}
+              initialState={pendingFeatures[key]}
+              onChange={(newState) => handleToggle(key, newState)}
+              disabled={isPending}
+            />
+          </div>
+        ))}
       </FormSection>
+
+      <div className="btn-group">
+        <Button
+          label="Cancel"
+          onClick={handleCancel}
+          className="btn-outline"
+          icon={<i className="bx bx-x"></i>}
+          disabled={isPending || !isDirty}
+        />
+        <Button
+          label={isPending ? "Saving..." : isDirty ? "Save Changes" : "Save"}
+          onClick={handleSave}
+          className="btn-primary"
+          icon={
+            isPending ? (
+              <i className="bx bx-loader-alt bx-spin"></i>
+            ) : (
+              <i className="bx bx-save"></i>
+            )
+          }
+          disabled={isPending || !isDirty}
+        />
+      </div>
     </div>
   );
 };

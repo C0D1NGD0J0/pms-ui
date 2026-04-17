@@ -28,6 +28,8 @@ interface AccountTabsProps {
   onTabChange: (tab: string) => void;
   hasTabErrors: (tabId: string) => boolean;
   clientForm?: UseFormReturnType<UpdateClientDetailsFormData>;
+  onTenantFeaturesDirtyChange?: (isDirty: boolean) => void;
+  tenantFeaturesSaveRef?: React.MutableRefObject<(() => Promise<void>) | null>;
 }
 
 export function AccountTabs({
@@ -37,6 +39,8 @@ export function AccountTabs({
   activeTab,
   onTabChange,
   hasTabErrors,
+  onTenantFeaturesDirtyChange,
+  tenantFeaturesSaveRef,
 }: AccountTabsProps) {
   const { isSuperAdmin, isAdmin } = useUnifiedPermissions();
 
@@ -112,7 +116,13 @@ export function AccountTabs({
         return <PaymentTab cuid={clientInfo.cuid} />;
 
       case "tenant-features":
-        return <TenantFeaturesTab clientInfo={clientInfo} />;
+        return (
+          <TenantFeaturesTab
+            clientInfo={clientInfo}
+            onDirtyChange={onTenantFeaturesDirtyChange}
+            saveRef={tenantFeaturesSaveRef}
+          />
+        );
       case "admin-users":
         return <AdminUsersTab cuid={clientInfo.cuid} />;
       default:
