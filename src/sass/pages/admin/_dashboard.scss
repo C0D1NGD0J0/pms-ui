@@ -1,6 +1,7 @@
 @use "../../abstract/index" as *;
 
-// Dashboard Layout
+// ─── Dashboard Layout ─────────────────────────────────────────────────────────
+
 .admin-dashboard {
   .dashboard-insights {
     display: grid;
@@ -41,30 +42,97 @@
       grid-template-columns: 1fr;
     }
   }
+}
 
-  .dashboard-panel {
+// ─── Dashboard chart panels ───────────────────────────────────────────────────
+// Standalone <Panel> components on the dashboard sit outside .panels so they
+// get no card chrome from _panel.scss. We apply it here via .dashboard-panel.
+
+.dashboard-panel {
+  overflow: hidden;
+  border-radius: $border-radius-lg;
+  background: themeColor('card-bg');
+  box-shadow: 0 2px 12px themeColor('black', 0.06);
+  border: 1px solid themeColor('grey', 0.12);
+
+  // Panel header — matches the style inside .panels .panel
+  .panel-header {
     display: flex;
-    flex-direction: column;
-  }
+    align-items: center;
+    padding: $space-lg;
+    background: themeColor('card-bg');
+    border-bottom: 1px solid themeColor('grey', 0.15);
 
-  .analytics-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    padding: 1.5rem;
-
-    @include breakpoint($bp-sm, max) {
-      padding: 1rem;
-      gap: 1.5rem;
+    &__title h4 {
+      margin: 0;
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      color: themeColor('dark-grey');
     }
   }
 
+  // Panel content — breathing room around charts
   .panel-content {
-    padding: 0 !important;
+    padding: $space-xl !important;
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+  }
+
+  // Strip double-card look off analytics-card (panel already provides chrome)
+  .analytics-card {
+    flex: 1;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  // Strip border/bg off the recharts horizontal bar wrapper
+  .horizontal-bar-chart {
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  // ── Legend ──────────────────────────────────────────────────────────────────
+  .chart-container {
+    margin-top: $space-sm;
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-sm $space-lg;
+    justify-content: flex-start;
+    padding-top: $space-sm;
+    border-top: 1px solid themeColor('grey', 0.1);
+    margin-top: $space-sm;
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: $fs-sm;
+      color: themeColor('grey');
+      margin: 0;
+    }
+
+    .legend-color {
+      flex-shrink: 0;
+      width: 1rem;
+      height: 1rem;
+      border-radius: 0.2rem;
+      margin-right: 0;
+    }
   }
 }
 
-/* Placeholder chart styles */
+// ─── Placeholder / legacy chart styles (kept for backward compat) ─────────────
+
 .placeholder-chart {
   display: flex;
   align-items: flex-end;
@@ -95,92 +163,13 @@
   }
 }
 
-.chart-legend {
-  display: flex;
-  justify-content: center;
-  margin-top: 10px;
-
-  .legend-item {
-    display: flex;
-    align-items: center;
-    margin: 0 10px;
-    font-size: 14px;
-  }
-
-  .legend-color {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    margin-right: 5px;
-    border-radius: 2px;
-
-    &.primary {
-      background: themeColor('primary');
-    }
-
-    &.secondary {
-      background: themeColor('secondary');
-    }
-
-    &.warning {
-      background: themeColor('warning');
-    }
-
-    &.danger {
-      background: themeColor('danger');
-    }
-  }
-}
-
-/* Donut chart placeholder */
-.donut-placeholder {
-  position: relative;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  margin: 0 auto;
-
-  .donut-segment {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    clip-path: polygon(
-      50% 50%,
-      50% 0,
-      calc(50% + 50% * sin(var(--percentage) * 3.6deg))
-        calc(50% - 50% * cos(var(--percentage) * 3.6deg))
-    );
-    background: themeColor('primary', 0.2);
-    transform: rotate(calc(var(--rotation, 0) * 3.6deg));
-  }
-
-  .donut-center {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 60px;
-    height: 60px;
-    background: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 18px;
-  }
-}
-
 .chart-x-labels,
 .chart-y-labels {
   position: absolute;
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: #888;
+  color: themeColor('grey');
 }
 
 .chart-x-labels {
@@ -198,47 +187,26 @@
   align-items: flex-end;
 }
 
-/* Horizontal bar chart */
-.horizontal-bar-chart {
-  padding: 1.5rem;
-  border: 1px solid themeColor('grey', 0.3);
-  background-color: themeColor('off-white');
+.donut-placeholder {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  margin: 0 auto;
 
-  .bar-item {
+  .donut-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    background: themeColor('white');
+    border-radius: 50%;
     display: flex;
     align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .bar-label {
-    width: 100px;
-    font-size: 14px;
-  }
-
-  .bar-container {
-    flex: 1;
-    height: 20px;
-    background: themeColor('background');
-    border-radius: 4px;
-    position: relative;
-
-    .bar {
-      height: 100%;
-      background: themeColor('primary');
-      border-radius: 4px;
-
-      &.secondary {
-        background: themeColor('secondary');
-      }
-    }
-
-    .bar-value {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 12px;
-      font-weight: 500;
-    }
+    justify-content: center;
+    font-weight: bold;
+    font-size: 18px;
   }
 }
