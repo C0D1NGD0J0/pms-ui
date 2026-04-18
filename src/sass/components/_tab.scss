@@ -11,14 +11,12 @@
   overflow-block: hidden;
 
   .settings-tab {
-    // flex: 1;
     padding: 1.2rem;
     cursor: pointer;
     font-weight: 500;
     color: themeColor('grey');
     position: relative;
     white-space: nowrap;
-    // margin: 0 auto;
     text-align: center;
     transition: all 0.3s ease;
 

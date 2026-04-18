@@ -44,126 +44,140 @@
 .card {
   display: flex;
   align-items: flex-start;
-  padding: $space-lg;
+  gap: 1.4rem;
+  padding: $space-lg $space-lg $space-md;
   overflow: hidden;
   position: relative;
   background: themeColor('card-bg');
-  border-radius: $base-border-radius;
-  box-shadow: 0 2px 8px themeColor('black', 0.08);
-  transition: $transition;
+  border-radius: $border-radius-lg;
+  box-shadow: 0 2px 12px themeColor('black', 0.07);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 
-  // Left accent border
-  &::after {
+  // Top accent stripe
+  &::before {
     content: "";
     position: absolute;
     top: 0;
     left: 0;
-    height: 100%;
-    width: 0.4rem;
+    right: 0;
+    height: 0.4rem;
     background: themeColor('primary');
+    border-radius: $border-radius-lg $border-radius-lg 0 0;
   }
 
   &:hover {
     transform: translateY(-3px);
-    box-shadow: 0 0.6rem 1.2rem themeColor('black', 0.12);
+    box-shadow: 0 0.8rem 1.8rem themeColor('black', 0.12);
+  }
+
+  // ── Color variants — tinted background + accent stripe ────────────────────
+
+  &--primary {
+    background: hsla(194, 66%, 24%, 0.06);
+    &::before { background: themeColor('primary'); }
+  }
+
+  &--success {
+    background: hsla(130, 100%, 37%, 0.06);
+    &::before { background: themeColor('success'); }
+  }
+
+  &--warning {
+    background: hsla(37, 100%, 67%, 0.08);
+    &::before { background: themeColor('warning'); }
+  }
+
+  &--danger {
+    background: hsla(0, 100%, 50%, 0.06);
+    &::before { background: themeColor('danger'); }
+  }
+
+  &--revenue {
+    background: hsla(39, 73%, 49%, 0.08);
+    &::before { background: themeColor('secondary'); }
+  }
+
+  &--info {
+    background: hsla(204, 88%, 17%, 0.06);
+    &::before { background: themeColor('blue-ink'); }
   }
 
   // ── Variants ──────────────────────────────────────────────────────────────
 
-  // compact: text-only, no icon slot, centered
   &--compact {
     flex-direction: column;
     align-items: center;
     text-align: center;
 
-    .card__icon-container {
-      display: none;
-    }
-
-    .card__content {
-      text-align: center;
-    }
+    .card__icon-container { display: none; }
+    .card__content { text-align: center; }
   }
 
-  // horizontal: icon left, content right, left-aligned text
   &--horizontal {
     align-items: center;
-    text-align: left;
 
-    .card__icon-container {
-      margin-bottom: 0;
-      margin-right: $space-md;
-    }
-
-    .card__content {
-      text-align: left;
-    }
-
-    .card__value {
-      font-size: $fs-xlg;
-    }
-  }
-
-  // ── Color variants (left border + icon tint) ──────────────────────────────
-
-  &--success::after {
-    background: themeColor('success');
-  }
-
-  &--warning::after {
-    background: themeColor('warning');
-  }
-
-  &--danger::after {
-    background: themeColor('danger');
-  }
-
-  &--revenue::after {
-    background: themeColor('secondary');
+    .card__content { text-align: left; }
+    .card__value { font-size: $fs-xlg; }
   }
 
   // ── Clickable ─────────────────────────────────────────────────────────────
 
-  &--clickable {
-    cursor: pointer;
-  }
+  &--clickable { cursor: pointer; }
 
-  // ── Sub-elements ──────────────────────────────────────────────────────────
+  // ── Icon container — rounded badge ────────────────────────────────────────
 
   &__icon-container {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    margin-right: 1.2rem;
-    width: 5rem;
     flex-shrink: 0;
+    width: 5.2rem;
+    height: 5.2rem;
+    border-radius: $border-radius-lg;
+    background: themeColor('primary', 0.12);
+    margin-top: 0.6rem;
 
     i {
-      font-size: 5rem;
+      font-size: 2.4rem;
       color: themeColor('primary');
     }
 
-    &--success i {
-      color: themeColor('success');
+    &--primary {
+      background: themeColor('primary', 0.14);
+      i { color: themeColor('primary'); }
     }
 
-    &--warning i {
-      color: themeColor('warning');
+    &--success {
+      background: themeColor('success', 0.12);
+      i { color: themeColor('success'); }
     }
 
-    &--danger i {
-      color: themeColor('danger');
+    &--warning {
+      background: themeColor('warning', 0.18);
+      i { color: themeColor('warning'); }
     }
 
-    &--revenue i {
-      color: themeColor('secondary');
+    &--danger {
+      background: themeColor('danger', 0.1);
+      i { color: themeColor('danger'); }
+    }
+
+    &--revenue {
+      background: themeColor('secondary', 0.16);
+      i { color: themeColor('secondary'); }
+    }
+
+    &--info {
+      background: themeColor('blue-ink', 0.1);
+      i { color: themeColor('blue-ink'); }
     }
   }
 
+  // ── Content ───────────────────────────────────────────────────────────────
+
   &__content {
     flex: 1;
-    text-align: center;
+    min-width: 0;
   }
 
   &__label {
@@ -172,14 +186,17 @@
     font-weight: $fw-bold;
     margin-bottom: $space-xs;
     text-transform: uppercase;
-    letter-spacing: 0.05rem;
+    letter-spacing: 0.06rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__value {
-    font-size: 2rem;
+    font-size: 2.4rem;
     font-weight: 700;
-    line-height: 1.2;
-    display: inline-block;
+    line-height: 1.15;
+    display: block;
     margin-bottom: $space-xs;
     color: themeColor('dark-grey');
   }
@@ -193,14 +210,9 @@
   &__trend {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: $space-xs;
     margin-top: $space-xs;
     font-size: $fs-sm;
-
-    .card--horizontal & {
-      justify-content: flex-start;
-    }
   }
 
   &__trend-value {
@@ -209,17 +221,9 @@
     gap: 0.2rem;
     font-weight: $fw-bold;
 
-    i {
-      font-size: $fs-md;
-    }
-
-    &--up {
-      color: themeColor('success');
-    }
-
-    &--down {
-      color: themeColor('danger');
-    }
+    i { font-size: $fs-md; }
+    &--up { color: themeColor('success'); }
+    &--down { color: themeColor('danger'); }
   }
 
   &__trend-period {
@@ -230,7 +234,7 @@
   &__description {
     font-size: $fs-sm;
     color: themeColor('grey');
-    margin-top: $space-xs;
+    margin-top: $space-sm;
     line-height: 1.4;
 
     span {
