@@ -24,7 +24,7 @@ import {
   Select,
 } from "@components/FormElements";
 
-import { useVendorEditForm } from "../hooks/useVendorEditForm";
+import { useVendorEditForm } from "../hooks";
 
 function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
   const router = useRouter();

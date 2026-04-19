@@ -4,9 +4,9 @@ import React, { ChangeEvent } from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { IClient } from "@interfaces/client.interface";
 import { FormSection } from "@components/FormLayout/formSection";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
 import { useIdentityVerification } from "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks";
-import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
   FormLabel,
   FormInput,

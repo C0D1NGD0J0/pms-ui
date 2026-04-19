@@ -1,8 +1,8 @@
 import React from "react";
-import { act, renderHook, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { userService } from "@services/users";
 import { useNotification } from "@hooks/useNotification";
+import { renderHook, waitFor, act } from "@testing-library/react";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useUserProfileEditForm } from "@app/(protectedRoutes)/users/shared-hooks/useUserProfileEditForm";
 
 jest.mock("@services/users");

@@ -178,13 +178,17 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
     setOriginalValues(formValues);
   }, [vendor]);
 
-    const isSubmitting =
+  const isSubmitting =
     updateVendorMutation.isPending || updateProfileMutation.isPending;
 
   const handleSubmit = async () => {
     const validation = form.validate();
     if (validation.hasErrors) {
-      openNotification("error", "Validation Error", "Please fix the form errors before saving.");
+      openNotification(
+        "error",
+        "Validation Error",
+        "Please fix the form errors before saving."
+      );
       return;
     }
 
@@ -273,11 +277,20 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
       }
 
       await Promise.all(promises);
-      openNotification("success", "Vendor Updated", "Vendor profile has been saved successfully.");
+      openNotification(
+        "success",
+        "Vendor Updated",
+        "Vendor profile has been saved successfully."
+      );
       setOriginalValues(values);
       router.push(`/users/${cuid}/vendors/${uid}`);
     } catch (error) {
-      openNotification("error", "Update Failed", "An unexpected error occurred. Please try again.");
+      void error;
+      openNotification(
+        "error",
+        "Update Failed",
+        "An unexpected error occurred. Please try again."
+      );
     }
   };
 

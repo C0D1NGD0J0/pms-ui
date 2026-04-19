@@ -3,8 +3,8 @@
 import { Loading } from "@components/Loading";
 import { withClientAccess } from "@hooks/permissionHOCs";
 
-import { NewServiceRequestView } from "../../new/view";
 import { useServiceRequestEditLogic } from "./hook";
+import { NewServiceRequestView } from "../../new/view";
 
 interface MREditPageProps {
   params: Promise<{ cuid: string; mruid: string }>;

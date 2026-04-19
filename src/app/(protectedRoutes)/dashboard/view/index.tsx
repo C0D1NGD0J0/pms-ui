@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Skeleton } from "@components/Skeleton";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
-import { ICurrentUser, IUserSubscription } from "@interfaces/auth.interface";
 import { AnalyticCard, CardGrid, Card } from "@components/Cards";
 import { HorizontalBarChart, DonutChart } from "@components/Charts";
 import { PanelContent, PanelHeader, Panel } from "@components/Panel";
+import { IUserSubscription, ICurrentUser } from "@interfaces/auth.interface";
 
 interface ChartDataPoint {
   name: string;
