@@ -4,18 +4,15 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
-import {
-  useMaintenanceList,
-  MaintenanceRequest,
-  MRPriority,
-  MRStatus,
-} from "../hooks";
+import { useMaintenanceList } from "./";
 
 interface ServiceRequestsLogicParams {
   params: Promise<{ cuid: string }>;
 }
 
-export function useServiceRequestsLogic({ params }: ServiceRequestsLogicParams) {
+export function useServiceRequestsLogic({
+  params,
+}: ServiceRequestsLogicParams) {
   const { cuid } = React.use(params);
   const router = useRouter();
   const permissions = useUnifiedPermissions();
@@ -68,5 +65,3 @@ export function useServiceRequestsLogic({ params }: ServiceRequestsLogicParams) 
     handleNewRequest,
   };
 }
-
-export type { MaintenanceRequest, MRPriority, MRStatus };
