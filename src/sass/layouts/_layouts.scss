@@ -139,6 +139,7 @@
 
   @include breakpoint($bp-sm, max) {
     display: grid;
+    transition: none;
     grid-template-columns: 1fr;
     grid-template-areas: "dashboard-content";
     padding-left: 0;
