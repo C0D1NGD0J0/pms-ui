@@ -29,7 +29,6 @@ export function PaymentsView({
   currency,
   isLoading,
   permission,
-  chargesEnabled,
 }: PaymentsViewProps) {
   if (isLoading && !stats) {
     return (
