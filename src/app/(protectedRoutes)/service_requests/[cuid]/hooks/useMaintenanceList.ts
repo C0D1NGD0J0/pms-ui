@@ -1,5 +1,5 @@
+import { useState, useMemo } from "react";
 import { useQueries } from "@tanstack/react-query";
-import { useEffect, useState, useMemo } from "react";
 import { useTableFilter } from "@hooks/useTableFilter";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import {
@@ -56,17 +56,6 @@ export function useMaintenanceList(cuid: string) {
     ],
   });
 
-  useEffect(() => {
-    if (listQuery.error) {
-      console.error("[maintenance] list query failed:", listQuery.error);
-    }
-  }, [listQuery.error]);
-
-  useEffect(() => {
-    if (statsQuery.error) {
-      console.error("[maintenance] stats query failed:", statsQuery.error);
-    }
-  }, [statsQuery.error]);
 
   const rawItems = useMemo(
     () =>

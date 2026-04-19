@@ -199,6 +199,8 @@ interface ServiceRequestDetailViewProps {
   setShowRejectModal: (v: boolean) => void;
   setShowWorkOrderViewModal: (v: boolean) => void;
   setShowWorkOrderReviewModal: (v: boolean) => void;
+  canEdit: boolean;
+  handleEditRequest: () => void;
   handleBack: () => void;
   handleAssignVendor: (p: AssignVendorPayload) => void;
   handleMarkComplete: (p: CompleteMaintenancePayload) => void;
@@ -241,6 +243,8 @@ export function ServiceRequestDetailView({
   setShowRejectModal,
   setShowWorkOrderViewModal,
   setShowWorkOrderReviewModal,
+  canEdit,
+  handleEditRequest,
   handleAssignVendor,
   handleMarkComplete,
   handleSubmitInvoice,
@@ -290,6 +294,14 @@ export function ServiceRequestDetailView({
 
   const headerActions = (
     <div className="mr-request-header__actions">
+      {canEdit && (
+        <Button
+          label="Edit Request"
+          className="btn btn-outline"
+          icon={<i className="bx bx-edit" />}
+          onClick={handleEditRequest}
+        />
+      )}
       {permissions.isManagerOrAbove && request.status === "open" && (
         <Button
           label="Assign Vendor"

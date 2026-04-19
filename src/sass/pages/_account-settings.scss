@@ -1,32 +1,5 @@
 @use "../abstract/index" as *;
 
-// Form Sections
-// .form-section {
-//   margin-bottom: 3rem;
-//   padding-bottom: 2rem;
-//   border-bottom: 1px solid hsla(213, 14%, 56%, 0.2);
-
-//   &:last-child {
-//     border-bottom: none;
-//     margin-bottom: 0;
-//   }
-
-//   &_header {
-//     margin-bottom: 2rem;
-
-//     .form-section_title {
-//       font-size: 1.8rem;
-//       margin-bottom: 0.5rem;
-//       color: hsl(194, 66%, 24%);
-//     }
-
-//     p {
-//       color: hsl(213, 14%, 56%);
-//       font-size: 1.4rem;
-//     }
-//   }
-// }
-
 .profile-image-upload {
   gap: 3rem;
   display: flex;

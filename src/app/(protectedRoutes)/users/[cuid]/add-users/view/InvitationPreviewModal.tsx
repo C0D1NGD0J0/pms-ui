@@ -20,12 +20,10 @@ export const InvitationPreviewModal: React.FC<InvitationPreviewModalProps> = ({
   isLoading,
   error,
 }) => {
-  const handleError = (err: Error) => {
-    console.error("InvitationPreviewModal error:", err);
+  const handleError = () => {
   };
 
   const handleLoad = () => {
-    console.log("InvitationPreviewModal content loaded successfully");
   };
 
   const fallbackContent = `

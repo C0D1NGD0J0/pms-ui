@@ -538,6 +538,8 @@ export interface LeaseUserPermissions {
 export interface LeaseFinancialSummary {
   monthlyRent: string;
   monthlyRentRaw: number;
+  petFee?: string;
+  petFeeRaw?: number;
   securityDeposit: string;
   securityDepositRaw: number;
   currency: string;
@@ -551,6 +553,16 @@ export interface LeaseFinancialSummary {
   totalOwed: number;
   lastPaymentDate: string | null;
   nextPaymentDate: string;
+  // First-payment breakdown (pro-rated move-in)
+  proRatedFirstMonthAmount?: number;
+  proRatedFirstMonthFormatted?: string;
+  proRatedDays?: number;
+  proRatedDaysInMonth?: number;
+  isFirstMonthFullMonth?: boolean;
+  firstPaymentAmount?: number;
+  firstPaymentAmountFormatted?: string;
+  firstPaymentDate?: string;
+  firstPaymentMonth?: string;
 }
 
 // Lease Renewal Interfaces

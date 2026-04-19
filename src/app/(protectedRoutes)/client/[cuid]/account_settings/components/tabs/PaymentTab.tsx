@@ -7,6 +7,7 @@ import { Loading } from "@components/Loading";
 import { clientService } from "@services/client";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useNotification } from "@hooks/useNotification";
+import { ButtonSpinner } from "@components/ButtonSpinner";
 import { ExpandableCard } from "@components/ExpandableCard";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -38,7 +39,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
 
   const payoutModeMutation = useMutation({
     mutationFn: (mode: "express" | "platform_hold") =>
-      clientService.updateClient(cuid, { settings: { vendorPayoutMode: mode } }),
+      clientService.updateClient(cuid, { settings: { vendorPayoutMode: mode } }, "update-vendor-payout-mode"),
     onSuccess: () => {
       openNotification("success", "Saved", "Vendor payout mode updated");
       queryClient.invalidateQueries({ queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid) });
@@ -580,6 +581,12 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                     },
                   ]}
                 />
+                {payoutModeMutation.isPending && (
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.5rem" }}>
+                    <ButtonSpinner size="sm" />
+                    <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>Saving...</span>
+                  </div>
+                )}
               </div>
               <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start" }}>
                 <Icon

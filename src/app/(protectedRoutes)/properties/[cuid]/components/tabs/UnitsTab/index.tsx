@@ -58,6 +58,11 @@ export function UnitsTab({ property }: Props) {
     propertyManagers,
   } = useUnitForm({ property });
   const canAddMoreUnits = property.unitInfo?.canAddUnit || canAddUnit;
+
+  // Lock structural identity fields when the unit is in edit mode and has an active lease.
+  // The backend enforces this for historical leases too — the frontend fast-path covers active leases.
+  const isStructuralFieldLocked =
+    isEditMode && !!(currentUnit as any)?.currentLease;
   const pendingUnits = newUnits.filter(
     (unit) => !unit.id || !unit.propertyId
   ).length;
@@ -314,6 +319,7 @@ export function UnitsTab({ property }: Props) {
             unitTypeOptions={formConfig?.unitTypes || []}
             unitStatusOptions={formConfig?.unitStatus || []}
             propertyManagers={propertyManagers}
+            isStructuralFieldLocked={isStructuralFieldLocked}
           />
         </div>
 

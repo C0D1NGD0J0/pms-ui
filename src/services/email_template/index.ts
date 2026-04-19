@@ -64,12 +64,11 @@ class EmailTemplateService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/${templateType}/render`,
         templateVariables,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "render-email-template" }
       );
 
       const responseData = result.data;
 
-      // Check if renderedHtml exists in the response (could be nested in data or at root level)
       const renderedHtml =
         responseData.data?.renderedHtml || responseData.renderedHtml;
       const renderedText =
@@ -83,10 +82,7 @@ class EmailTemplateService {
         );
       }
 
-      return {
-        renderedHtml,
-        renderedText,
-      };
+      return { renderedHtml, renderedText };
     } catch (error) {
       console.error("Error rendering template:", error);
       if (error instanceof Error) {

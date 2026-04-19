@@ -83,7 +83,7 @@ describe("MaintenanceService", () => {
 
       await maintenanceService.createRequest(CUID, basePayload);
 
-      expect(mockedAxios.post).toHaveBeenCalledWith(`${BASE}/${CUID}`, basePayload);
+      expect(mockedAxios.post).toHaveBeenCalledWith(`${BASE}/${CUID}`, basePayload, { formId: "create-maintenance-request" });
     });
 
     it("should POST FormData when media files are provided", async () => {
@@ -116,7 +116,8 @@ describe("MaintenanceService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/vendor_assignment`,
-        { vuid: "ven-001", scheduledDate: "2026-04-15", estimatedCost: 15000 }
+        { vuid: "ven-001", scheduledDate: "2026-04-15", estimatedCost: 15000 },
+        { formId: "assign-vendor" }
       );
     });
   });
@@ -131,7 +132,8 @@ describe("MaintenanceService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/assignment`,
-        { action: "accept" }
+        { action: "accept" },
+        { formId: "respond-to-assignment" }
       );
     });
 
@@ -145,7 +147,8 @@ describe("MaintenanceService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/assignment`,
-        { action: "decline", reason: "Not available" }
+        { action: "decline", reason: "Not available" },
+        { formId: "respond-to-assignment" }
       );
     });
   });
@@ -163,7 +166,8 @@ describe("MaintenanceService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/complete_request`,
-        { completionNotes: "Fixed the faucet", actualCost: 32000 }
+        { completionNotes: "Fixed the faucet", actualCost: 32000 },
+        { formId: "complete-maintenance-request" }
       );
     });
   });
@@ -178,8 +182,71 @@ describe("MaintenanceService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/cancel_request`,
-        { reason: "Resolved" }
+        { reason: "Resolved" },
+        { formId: "cancel-maintenance-request" }
       );
+    });
+  });
+
+  // ── updateRequest ─────────────────────────────────────────────────────────
+
+  describe("updateRequest", () => {
+    it("should PATCH update_request with the provided fields", async () => {
+      mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
+
+      await maintenanceService.updateRequest(CUID, MRUID, {
+        title: "Updated title",
+        description: { text: "Updated description text." },
+        category: "electrical",
+        priority: "high",
+        permissionToEnter: false,
+        hasPet: true,
+      });
+
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/${MRUID}/update_request`,
+        {
+          title: "Updated title",
+          description: { text: "Updated description text." },
+          category: "electrical",
+          priority: "high",
+          permissionToEnter: false,
+          hasPet: true,
+        },
+        { formId: "update-maintenance-request" }
+      );
+    });
+
+    it("should PATCH update_request with partial fields (only priority)", async () => {
+      mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
+
+      await maintenanceService.updateRequest(CUID, MRUID, { priority: "urgent" });
+
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/${MRUID}/update_request`,
+        { priority: "urgent" },
+        expect.anything()
+      );
+    });
+
+    it("should include availabilityInfo when provided", async () => {
+      mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
+
+      await maintenanceService.updateRequest(CUID, MRUID, {
+        availabilityInfo: {
+          preferredDate: "2026-05-20",
+          options: ["morning", "afternoon"],
+        },
+      });
+
+      const [url, body] = mockedAxios.patch.mock.calls[0] as [string, object];
+      expect(url).toBe(`${BASE}/${CUID}/${MRUID}/update_request`);
+      expect(body).toMatchObject({
+        availabilityInfo: {
+          preferredDate: "2026-05-20",
+          options: ["morning", "afternoon"],
+        },
+      });
     });
   });
 
@@ -196,7 +263,8 @@ describe("MaintenanceService", () => {
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/work_order`,
-        { scope: "Replace faucet cartridge", estimatedCostInCents: 18500 }
+        { scope: "Replace faucet cartridge", estimatedCostInCents: 18500 },
+        expect.anything()
       );
     });
   });
@@ -211,7 +279,8 @@ describe("MaintenanceService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/work_order_review`,
-        { action: "approve" }
+        { action: "approve" },
+        expect.anything()
       );
     });
   });
@@ -257,7 +326,8 @@ describe("MaintenanceService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/invoice_review`,
-        { action: "approve" }
+        { action: "approve" },
+        expect.anything()
       );
     });
 
@@ -274,7 +344,8 @@ describe("MaintenanceService", () => {
         {
           action: "reject",
           rejectionReason: "Missing itemised breakdown for labour costs",
-        }
+        },
+        expect.anything()
       );
     });
   });

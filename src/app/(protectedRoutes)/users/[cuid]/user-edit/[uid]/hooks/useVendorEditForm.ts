@@ -66,7 +66,7 @@ const MAX_DISTANCE_OPTIONS = [
 export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { message } = useNotification();
+  const { openNotification } = useNotification();
   const [originalValues, setOriginalValues] =
     useState<VendorEditFormValues | null>(null);
 
@@ -82,7 +82,9 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
       });
     },
     onError: (error: any) => {
-      message.error(
+      openNotification(
+        "error",
+        "Update Failed",
         error?.response?.data?.message || "Failed to update profile"
       );
     },
@@ -176,25 +178,28 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
     setOriginalValues(formValues);
   }, [vendor]);
 
-    const isSubmitting =
+  const isSubmitting =
     updateVendorMutation.isPending || updateProfileMutation.isPending;
 
   const handleSubmit = async () => {
     const validation = form.validate();
     if (validation.hasErrors) {
-      message.error("Please fix the form errors before saving");
+      openNotification(
+        "error",
+        "Validation Error",
+        "Please fix the form errors before saving."
+      );
       return;
     }
 
-    if (!originalValues) return;
-
     const values = form.values;
+    const baseline = originalValues ?? defaultVendorEditValues;
 
     try {
       const promises: Promise<any>[] = [];
 
       const profileChanged = extractChanges(
-        originalValues.personalInfo,
+        baseline.personalInfo,
         values.personalInfo
       );
       if (profileChanged && Object.keys(profileChanged).length > 0) {
@@ -206,24 +211,24 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
       }
 
       const vendorPayload: Record<string, any> = {};
-      if (values.companyName !== originalValues.companyName) {
+      if (values.companyName !== baseline.companyName) {
         vendorPayload.companyName = values.companyName;
       }
-      if (values.businessType !== originalValues.businessType) {
+      if (values.businessType !== baseline.businessType) {
         vendorPayload.businessType = values.businessType;
       }
-      if (values.yearsInBusiness !== originalValues.yearsInBusiness) {
+      if (values.yearsInBusiness !== baseline.yearsInBusiness) {
         vendorPayload.yearsInBusiness = values.yearsInBusiness;
       }
-      if (values.registrationNumber !== originalValues.registrationNumber) {
+      if (values.registrationNumber !== baseline.registrationNumber) {
         vendorPayload.registrationNumber = values.registrationNumber;
       }
-      if (values.taxId !== originalValues.taxId) {
+      if (values.taxId !== baseline.taxId) {
         vendorPayload.taxId = values.taxId;
       }
 
       const contactChanged = extractChanges(
-        (originalValues.contactPerson || {}) as Record<string, unknown>,
+        (baseline.contactPerson || {}) as Record<string, unknown>,
         (values.contactPerson || {}) as Record<string, unknown>
       );
       if (contactChanged && Object.keys(contactChanged).length > 0) {
@@ -231,7 +236,7 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
       }
 
       const servicesChanged = extractChanges(
-        (originalValues.servicesOffered || {}) as Record<string, unknown>,
+        (baseline.servicesOffered || {}) as Record<string, unknown>,
         (values.servicesOffered || {}) as Record<string, unknown>
       );
       if (servicesChanged && Object.keys(servicesChanged).length > 0) {
@@ -239,7 +244,7 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
       }
 
       const serviceAreasChanged = extractChanges(
-        (originalValues.serviceAreas || {}) as Record<string, unknown>,
+        (baseline.serviceAreas || {}) as Record<string, unknown>,
         (values.serviceAreas || {}) as Record<string, unknown>
       );
       if (serviceAreasChanged && Object.keys(serviceAreasChanged).length > 0) {
@@ -247,7 +252,7 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
       }
 
       const insuranceChanged = extractChanges(
-        (originalValues.insuranceInfo || {}) as Record<string, unknown>,
+        (baseline.insuranceInfo || {}) as Record<string, unknown>,
         (values.insuranceInfo || {}) as Record<string, unknown>
       );
       if (insuranceChanged && Object.keys(insuranceChanged).length > 0) {
@@ -255,7 +260,7 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
       }
 
       const addressChanged = extractChanges(
-        (originalValues.address || {}) as Record<string, unknown>,
+        (baseline.address || {}) as Record<string, unknown>,
         (values.address || {}) as Record<string, unknown>
       );
       if (addressChanged && Object.keys(addressChanged).length > 0) {
@@ -267,15 +272,25 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
       }
 
       if (promises.length === 0) {
-        message.info("No changes detected");
+        openNotification("info", "No Changes", "No changes were detected.");
         return;
       }
 
       await Promise.all(promises);
-      message.success("Vendor updated successfully!");
+      openNotification(
+        "success",
+        "Vendor Updated",
+        "Vendor profile has been saved successfully."
+      );
       setOriginalValues(values);
+      router.push(`/users/${cuid}/vendors/${uid}`);
     } catch (error) {
-      console.error("Error updating vendor:", error);
+      void error;
+      openNotification(
+        "error",
+        "Update Failed",
+        "An unexpected error occurred. Please try again."
+      );
     }
   };
 

@@ -63,8 +63,12 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const dismissed = storage.get<boolean>("onboarding_dismissed");
 
+    const flow = user?.subscription?.paymentFlow;
+    const isPastDueGracePeriod = flow?.reason === "past_due";
+
     if (
-      user?.subscription?.paymentFlow?.requiresPayment &&
+      flow?.requiresPayment &&
+      !isPastDueGracePeriod &&
       pathname !== "/subscription/onboarding" &&
       !dismissed &&
       isSuperAdmin

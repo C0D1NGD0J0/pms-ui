@@ -83,8 +83,8 @@ export function useVendorsLogic(cuid: string) {
     router.push(`/users/${cuid}/vendors/${vendor.vendorInfo?.vuid}`);
   };
 
-  const handleMessageVendor = (vendor: FilteredUserTableData) => {
-    console.log("Message vendor:", vendor);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const handleMessageVendor = (_vendor: FilteredUserTableData) => {
   };
 
   const handleDeactivateVendor = (vendor: FilteredUserTableData) => {
@@ -123,8 +123,7 @@ export function useVendorsLogic(cuid: string) {
     try {
       await reconnectVendorMutation.mutateAsync();
       setSelectedVendor(null);
-    } catch (error) {
-      console.error("Failed to reconnect vendor:", error);
+    } catch {
     }
   };
 
@@ -136,8 +135,7 @@ export function useVendorsLogic(cuid: string) {
       setShowDeactivateModal(false);
       setSelectedVendor(null);
       setVendorWarnings([]);
-    } catch (error) {
-      console.error("Failed to remove vendor:", error);
+    } catch {
       setShowDeactivateModal(false);
     }
   };
@@ -168,7 +166,6 @@ export function useVendorsLogic(cuid: string) {
         queryKey: [`/vendors/${cuid}`, cuid],
       });
     } catch (error: any) {
-      console.error("Failed to send vendor invitation:", error);
       message.error(
         error?.response?.data?.message ||
           "Failed to send vendor invitation. Please try again."

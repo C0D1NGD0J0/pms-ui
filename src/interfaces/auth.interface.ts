@@ -17,7 +17,7 @@ export type ILoginForm = z.infer<typeof LoginSchema>;
 export interface IUserSubscription {
   plan: {
     name: "essential" | "growth" | "portfolio";
-    status: "active" | "inactive" | "pending_payment" | "expired";
+    status: "active" | "inactive" | "pending_payment" | "past_due" | "expired";
     billingInterval: "monthly" | "annual";
   };
   entitlements: {
@@ -34,6 +34,7 @@ export interface IUserSubscription {
       | "grace_period"
       | "expired"
       | "pending_payment"
+      | "past_due"
       | null;
     gracePeriodEndsAt: string | null;
     daysUntilDowngrade: number | null;

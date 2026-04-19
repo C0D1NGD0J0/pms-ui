@@ -85,8 +85,7 @@ export function InvitationAcceptanceView({
       setSavedAccountValues(formValues);
       setCurrentStep("consent");
     },
-    onError: (error) => {
-      console.error("Account setup failed:", error);
+    onError: () => {
     },
   });
 

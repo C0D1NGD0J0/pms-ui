@@ -223,14 +223,7 @@ export const Sidebar = () => {
             <div className="theme">
               <div className="theme__icons">
                 <i
-                  className={`bx bx-moon moon ${
-                    theme === "dark" ? "hidden" : ""
-                  }`}
-                ></i>
-                <i
-                  className={`bx bx-sun sun ${
-                    theme === "light" ? "hidden" : ""
-                  }`}
+                  className={`bx ${theme === "dark" ? "bx-sun" : "bx-moon"}`}
                 ></i>
               </div>
               <label className="toggle-switch">

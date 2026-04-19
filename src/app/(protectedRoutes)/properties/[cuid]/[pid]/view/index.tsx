@@ -2,13 +2,13 @@ import React from "react";
 import Link from "next/link";
 import { Loading } from "@components/Loading";
 import { formatCurrency } from "@utils/index";
-import { IUnit } from "@interfaces/unit.interface";
 import { TabItem } from "@components/Tab/interface";
 import { Button } from "@src/components/FormElements";
 import { PageHeader } from "@components/PageElements";
 import { ImageGallery } from "@components/ImageGallery";
 import { TabContainer } from "@components/Tab/components";
 import { SidebarLayout } from "@components/SidebarLayout";
+import { ILease, IUnit } from "@interfaces/unit.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {
@@ -55,6 +55,7 @@ interface PropertyDetailViewProps {
   unitsError: Error | null;
   isFetchingNextPage: boolean;
   savedUnits: IUnit[];
+  singleUnitLease: ILease | null;
   hasPendingChanges: boolean;
   handleViewChanges: () => void;
   closeChangesModal: () => void;
@@ -83,6 +84,7 @@ export function PropertyDetailView({
   unitsError,
   isFetchingNextPage,
   savedUnits,
+  singleUnitLease,
   hasPendingChanges,
   handleViewChanges,
   closeChangesModal,
@@ -92,6 +94,10 @@ export function PropertyDetailView({
 }: PropertyDetailViewProps) {
   const tabItems: TabItem[] = React.useMemo(() => {
     if (!data?.property) return [];
+    const hasActiveLease = isMultiUnit
+      ? (data.unitInfo?.unitStats?.occupied ?? 0) > 0
+      : !!singleUnitLease?.luid;
+
     return [
       {
         id: "tenant",
@@ -99,30 +105,7 @@ export function PropertyDetailView({
         icon: <i className="bx bx-info-circle"></i>,
         content: (
           <ActiveLeaseTab
-            tenant={null}
-            unitsInfo={{
-              totalUnits: data.unitInfo.totalUnits,
-              occupied: data?.unitInfo.unitStats.occupied,
-              maxAllowedUnits: data?.unitInfo?.maxAllowedUnits,
-            }}
-            property={data?.property}
-            isMultiUnit={isMultiUnit}
-          />
-        ),
-      },
-      {
-        id: "tenants",
-        label: isMultiUnit ? "Active Leases" : "Active Lease",
-        icon: <i className="bx bx-file"></i>,
-        content: isMultiUnit ? (
-          <ActiveLeasesTab
-            units={savedUnits}
-            isLoading={isUnitsLoading}
             cuid={cuid}
-          />
-        ) : (
-          <ActiveLeaseTab
-            tenant={null}
             unitsInfo={{
               totalUnits: data.unitInfo.totalUnits,
               occupied: data?.unitInfo.unitStats.occupied,
@@ -133,11 +116,44 @@ export function PropertyDetailView({
           />
         ),
       },
+      ...(hasActiveLease
+        ? [
+            {
+              id: "tenants",
+              label: isMultiUnit ? "Active Leases" : "Active Lease",
+              icon: <i className="bx bx-file"></i>,
+              content: isMultiUnit ? (
+                <ActiveLeasesTab
+                  units={savedUnits}
+                  isLoading={isUnitsLoading}
+                  cuid={cuid}
+                />
+              ) : (
+                <ActiveLeaseTab
+                  cuid={cuid}
+                  unitsInfo={{
+                    totalUnits: data.unitInfo.totalUnits,
+                    occupied: data?.unitInfo.unitStats.occupied,
+                    maxAllowedUnits: data?.unitInfo?.maxAllowedUnits,
+                  }}
+                  property={data?.property}
+                  isMultiUnit={isMultiUnit}
+                  currentLease={singleUnitLease}
+                />
+              ),
+            },
+          ]
+        : []),
       {
         id: "maintenance",
         label: "Maintenance Log",
         icon: <i className="bx bx-wrench"></i>,
-        content: <MaintenanceLogTab />,
+        content: (
+          <MaintenanceLogTab
+            cuid={cuid}
+            maintenanceHistory={data?.maintenanceHistory}
+          />
+        ),
       },
       {
         id: "payments",
@@ -153,13 +169,13 @@ export function PropertyDetailView({
       {
         id: "documents",
         label: "Documents",
-        icon: <i className="bx bx-file"></i>,
+        icon: <i className="bx bx-folder"></i>,
         content: (
-          <DocumentsTab propertyDocuments={data.property.documents || []} />
+          <DocumentsTab propertyDocuments={data.property.documents ?? []} />
         ),
       },
     ];
-  }, [data, isMultiUnit, savedUnits, isUnitsLoading, cuid, isLoading]);
+  }, [data, isMultiUnit, savedUnits, isUnitsLoading, cuid, isLoading, singleUnitLease]);
 
   if (isLoading) {
     return <Loading description="Fetching property details" />;
@@ -175,6 +191,12 @@ export function PropertyDetailView({
       </div>
     );
   }
+
+  const isOccupied = data.property.occupancyStatus === "occupied";
+  const leaseHref =
+    !isMultiUnit && isOccupied && singleUnitLease?.luid
+      ? `/leases/${cuid}/${singleUnitLease.luid}`
+      : null;
 
   return (
     <div className="page property-show">
@@ -276,6 +298,46 @@ export function PropertyDetailView({
                   stats: [],
                 }}
               />
+            )}
+
+            {/* Active lease summary — single-unit with a confirmed active lease only */}
+            {!isMultiUnit && leaseHref && (
+              <div className="sidebar-section">
+                <h4>Active Lease</h4>
+                {leaseHref ? (
+                  <div className="sidebar-lease-card">
+                    <div className="sidebar-lease-row">
+                      <span className="sidebar-lease-label">Lease ID</span>
+                      <Link href={leaseHref} className="sidebar-lease-value link-primary">
+                        {singleUnitLease!.luid}
+                      </Link>
+                    </div>
+                    <div className="sidebar-lease-row">
+                      <span className="sidebar-lease-label">Status</span>
+                      <span className="badge success">Active</span>
+                    </div>
+                    {data.property.fees?.rentalAmount &&
+                      parseFloat(data.property.fees.rentalAmount) > 0 && (
+                        <div className="sidebar-lease-row">
+                          <span className="sidebar-lease-label">Rent</span>
+                          <span className="sidebar-lease-value">
+                            {formatCurrency(
+                              parseFloat(data.property.fees.rentalAmount),
+                              data.property.fees.currency ?? "USD"
+                            )}
+                            /mo
+                          </span>
+                        </div>
+                      )}
+                    <Link href={leaseHref} className="btn btn-sm btn-outline sidebar-lease-btn">
+                      <i className="bx bx-file"></i>
+                      View Lease Details
+                    </Link>
+                  </div>
+                ) : (
+                  <p className="sidebar-muted">Lease details unavailable</p>
+                )}
+              </div>
             )}
           </PropertySidebar>
         }

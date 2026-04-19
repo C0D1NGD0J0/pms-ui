@@ -88,6 +88,7 @@ interface TenantServiceRequestNewViewProps {
   setImageError: (err: string | null) => void;
   setVideoError: (err: string | null) => void;
   handleBack: () => void;
+  mode?: "create" | "edit";
 }
 
 export function TenantServiceRequestNewView({
@@ -109,7 +110,9 @@ export function TenantServiceRequestNewView({
   setImageError,
   setVideoError,
   handleBack,
+  mode = "create",
 }: TenantServiceRequestNewViewProps) {
+  const isEdit = mode === "edit";
   const locationSection = (
     <div className="accordion-content-inner">
       {isLeaseLoading ? (
@@ -424,7 +427,7 @@ export function TenantServiceRequestNewView({
     <div className="page-container">
       <div className="page new-service-request-page">
         <PageHeader
-          title="New Service Request"
+          title={isEdit ? "Edit Service Request" : "New Service Request"}
           subtitle={
             activeLease
               ? `${activeLease.propertyAddress}${activeLease.unitNumber ? `, Unit ${activeLease.unitNumber}` : ""}`
@@ -446,7 +449,7 @@ export function TenantServiceRequestNewView({
             items={accordionItems}
             showSidebar={true}
             defaultActiveId="details"
-            ariaLabel="New service request form"
+            ariaLabel={isEdit ? "Edit service request form" : "New service request form"}
             onChange={() => {}}
             showPreviewDrawer={false}
           />
@@ -460,11 +463,11 @@ export function TenantServiceRequestNewView({
             />
             <Button
               className="btn btn-primary"
-              label={isSubmitting ? "Submitting..." : "Submit Request"}
+              label={isSubmitting ? (isEdit ? "Saving..." : "Submitting...") : (isEdit ? "Save Changes" : "Submit Request")}
               icon={
                 <i
                   className={
-                    isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-send"
+                    isSubmitting ? "bx bx-loader-alt bx-spin" : (isEdit ? "bx bx-save" : "bx bx-send")
                   }
                 />
               }

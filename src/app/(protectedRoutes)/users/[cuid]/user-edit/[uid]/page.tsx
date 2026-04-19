@@ -3,7 +3,7 @@ import React from "react";
 import { withClientAccess } from "@hooks/permissionHOCs";
 
 import { UserEditView } from "./view";
-import { useUserEditLogic } from "./hook";
+import { useUserEditLogic } from "./hooks";
 
 interface UserEditPageProps {
   params: Promise<{ cuid: string; uid: string }>;

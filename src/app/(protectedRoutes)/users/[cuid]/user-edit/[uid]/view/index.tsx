@@ -7,7 +7,9 @@ import { useQuery } from "@tanstack/react-query";
 import { FormSection } from "@components/FormLayout";
 import { Button, Form } from "@components/FormElements";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { ForbiddenPage } from "@components/ForbiddenPage";
 import { PageHeader } from "@components/PageElements/Header";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useGetEmployeeInfo } from "@users/staff/hooks/employeeHooks";
 import { EmployeeDetailsTab } from "@users/add-users/components/tabs";
 import { AccordionContainer, AccordionItem } from "@components/Accordion";
@@ -22,38 +24,63 @@ import {
   Select,
 } from "@components/FormElements";
 
-import { useVendorEditForm } from "../hooks/useVendorEditForm";
+import { useVendorEditForm } from "../hooks";
 
-// ── Employee Edit ─────────────────────────────────────────────────────────
 function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
   const router = useRouter();
+  const { isAdmin, isSuperAdmin } = useUnifiedPermissions();
 
   const { employee, isLoading, isError } = useGetEmployeeInfo(cuid, uid, true);
 
+  // Derive the employee's current primary role from their roles array.
+  const employeeCurrentRole = useMemo(() => {
+    const roles: string[] = (employee?.profile as any)?.roles ?? [];
+    const priority = ["admin", "manager", "staff"];
+    return priority.find((r) => roles.includes(r)) ?? roles[0] ?? "staff";
+  }, [employee]);
+
+  // Fetch all managers + admins so the supervisor dropdown includes every
+  // possible supervisor, not just those assigned to properties.
   const { data: managersData } = useQuery({
-    queryKey: ["property-managers", cuid],
-    queryFn: () => userService.getClientPropertyManagers(cuid, { limit: 100 }),
+    queryKey: ["all-supervisors", cuid],
+    queryFn: () =>
+      userService.getFilteredUsers(cuid, {
+        filter: { role: ["manager", "admin"] },
+        pagination: { page: 1, limit: 200 },
+      }),
     enabled: !!cuid,
   });
 
   const managers: ManagerOption[] = useMemo(() => {
     const items: any[] = managersData?.items ?? [];
-    const employeeId = (employee?.profile as any)?.id;
+    const employeeUid = employee?.profile?.uid;
     return items
-      .filter((m) => m._id !== employeeId)
+      .filter((m) => m.uid !== employeeUid)
       .map((m) => {
-        const name = m.displayName || m.email;
-        const role = m.role ? ` (${m.role})` : "";
-        return { value: name, label: `${name}${role}` };
+        const name = m.displayName || m.fullName || m.email;
+        return { value: m.uid, label: name };
       });
   }, [managersData, employee?.profile]);
 
-  const { form, isSubmitting, handleSubmit } = useUserProfileEditForm({
+  const {
+    form,
+    currentRole,
+    pendingRole,
+    setPendingRole,
+    isSubmitting,
+    handleSubmit,
+  } = useUserProfileEditForm({
     cuid,
     uid,
     userType: "employee",
     userData: employee,
+    currentRole: employeeCurrentRole,
+    canEditSensitiveFields: isSuperAdmin,
+    onSuccess: () => router.push(`/users/${cuid}/staff/${uid}`),
   });
+
+  // Gate AFTER all hooks — Rules of Hooks requires hooks to be called unconditionally.
+  if (!isAdmin) return <ForbiddenPage />;
 
   if (isLoading) return <Loading description="Loading employee data..." />;
 
@@ -87,7 +114,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
           }
         />
 
-        <Form onSubmit={handleSubmit} className="resource-form">
+        <Form onSubmit={(e) => e.preventDefault()} className="resource-form">
           <PanelsWrapper>
             <Panel variant="alt-2">
               <div className="panel-content">
@@ -99,9 +126,8 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                     <FormField
                       error={{
                         msg:
-                          (form.errors[
-                            "personalInfo.firstName"
-                          ] as string) || "",
+                          (form.errors["personalInfo.firstName"] as string) ||
+                          "",
                         touched: form.isTouched("personalInfo.firstName"),
                       }}
                     >
@@ -125,7 +151,8 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                     <FormField
                       error={{
                         msg:
-                          (form.errors["personalInfo.lastName"] as string) || "",
+                          (form.errors["personalInfo.lastName"] as string) ||
+                          "",
                         touched: form.isTouched("personalInfo.lastName"),
                       }}
                     >
@@ -148,36 +175,26 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                     </FormField>
                   </div>
                   <div className="form-fields">
-                    <FormField
-                      error={{
-                        msg:
-                          (form.errors["personalInfo.email"] as string) || "",
-                        touched: form.isTouched("personalInfo.email"),
-                      }}
-                    >
-                      <FormLabel htmlFor="email" label="Email Address *" />
+                    <FormField>
+                      <FormLabel
+                        htmlFor="email"
+                        label="Email Address (read-only)"
+                      />
+                      {/* Email changes require account-level verification and are
+                          intentionally excluded from this form for all roles. */}
                       <FormInput
                         id="email"
                         type="email"
                         name="email"
-                        placeholder="Enter email address"
                         value={form.values.personalInfo.email}
-                        onChange={(e) =>
-                          form.setFieldValue(
-                            "personalInfo.email",
-                            e.target.value
-                          )
-                        }
-                        hasError={!!form.errors["personalInfo.email"]}
-                        required
+                        disabled
                       />
                     </FormField>
                     <FormField
                       error={{
                         msg:
-                          (form.errors[
-                            "personalInfo.phoneNumber"
-                          ] as string) || "",
+                          (form.errors["personalInfo.phoneNumber"] as string) ||
+                          "",
                         touched: form.isTouched("personalInfo.phoneNumber"),
                       }}
                     >
@@ -204,6 +221,12 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   form={form}
                   collapsableSections={false}
                   managers={managers}
+                  allowRoleChange={isSuperAdmin}
+                  allowAdminRole={isSuperAdmin}
+                  allowSensitiveFields={isSuperAdmin}
+                  currentRole={currentRole}
+                  pendingRole={pendingRole ?? undefined}
+                  onRoleChange={setPendingRole}
                 />
 
                 <div
@@ -225,11 +248,12 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                     label="Cancel"
                   />
                   <Button
-                    type="submit"
+                    type="button"
                     className="btn btn-primary"
                     loading={isSubmitting}
                     loadingText="Updating..."
                     label="Save Changes"
+                    onClick={handleSubmit}
                   />
                 </div>
               </div>
@@ -241,9 +265,9 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
   );
 }
 
-// ── Vendor Edit ───────────────────────────────────────────────────────────
 function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
   const router = useRouter();
+  const { isAdmin: canEditVendor } = useUnifiedPermissions();
   const {
     form,
     isLoading,
@@ -281,8 +305,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
             <div className="form-fields">
               <FormField
                 error={{
-                  msg:
-                    (form.errors["personalInfo.firstName"] as string) || "",
+                  msg: (form.errors["personalInfo.firstName"] as string) || "",
                   touched: form.isTouched("personalInfo.firstName"),
                 }}
               >
@@ -432,9 +455,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   name="taxId"
                   placeholder="Enter tax ID"
                   value={form.values.taxId || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("taxId", e.target.value)
-                  }
+                  onChange={(e) => form.setFieldValue("taxId", e.target.value)}
                 />
               </FormField>
               <FormField>
@@ -906,6 +927,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
     ]
   );
 
+  if (!canEditVendor) return <ForbiddenPage />;
+
   if (isLoading) return <Loading description="Loading vendor data..." />;
 
   if (isError) {
@@ -984,7 +1007,6 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
   );
 }
 
-// ── Router View ───────────────────────────────────────────────────────────
 interface UserEditViewProps {
   cuid: string;
   uid: string;
@@ -996,7 +1018,9 @@ export function UserEditView({ cuid, uid, userType }: UserEditViewProps) {
     return (
       <div className="page-container">
         <div className="page">
-          <p>Invalid user type. Please specify ?type=employee or ?type=vendor</p>
+          <p>
+            Invalid user type. Please specify ?type=employee or ?type=vendor
+          </p>
         </div>
       </div>
     );

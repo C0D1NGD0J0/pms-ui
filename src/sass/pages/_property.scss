@@ -440,6 +440,60 @@
       padding: $space-sm;
     }
   }
+
+  // ── Sidebar lease summary card ─────────────────────────────────────────────
+
+  .sidebar-lease-card {
+    background: themeColor('off-white');
+    border: 1px solid themeColor('light-grey', 0.6);
+    @include border-radius($border-radius-lg);
+    padding: $space-md;
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  .sidebar-lease-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  .sidebar-lease-label {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    flex-shrink: 0;
+  }
+
+  .sidebar-lease-value {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor('dark-grey');
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &.link-primary {
+      color: themeColor('primary');
+      &:hover { text-decoration: underline; }
+    }
+  }
+
+  .sidebar-lease-btn {
+    margin-top: $space-xs;
+    width: 100%;
+    justify-content: center;
+    gap: $space-xs;
+  }
+
+  .sidebar-muted {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    font-style: italic;
+    margin: 0;
+  }
 }
 
 // Tab Content Styling

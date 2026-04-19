@@ -118,6 +118,8 @@ export function useServiceRequestDetailLogic({ params }: ServiceRequestDetailLog
   };
 
   const isActive = request ? !["completed", "cancelled"].includes(request.status) : false;
+  const canEdit = request ? ["pending", "open"].includes(request.status) && permissions.isManagerOrAbove : false;
+  const handleEditRequest = () => router.push(`/service_requests/${cuid}/${mruid}/edit`);
 
   return {
     cuid,
@@ -128,6 +130,8 @@ export function useServiceRequestDetailLogic({ params }: ServiceRequestDetailLog
     vendors,
     mediaItems,
     isActive,
+    canEdit,
+    handleEditRequest,
     showAssignModal,
     showAcceptModal,
     showDeclineModal,

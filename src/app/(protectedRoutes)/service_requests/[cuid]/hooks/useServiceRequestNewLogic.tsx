@@ -6,19 +6,19 @@ import React, { useEffect, useState, useMemo } from "react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { MRAvailabilityWindow } from "@interfaces/maintenanceRequest.interface";
 
-import { useMaintenanceForm } from "../../hooks";
+import { useMaintenanceForm } from "../hooks";
 
-const MAX_IMAGES = 8;
-const MAX_IMAGE_SIZE_MB = 15;
-const MAX_VIDEO_SIZE_MB = 150;
-
-export { MAX_IMAGES, MAX_IMAGE_SIZE_MB, MAX_VIDEO_SIZE_MB };
+export const MAX_IMAGES = 8;
+export const MAX_IMAGE_SIZE_MB = 15;
+export const MAX_VIDEO_SIZE_MB = 150;
 
 interface ServiceRequestNewLogicParams {
   params: Promise<{ cuid: string }>;
 }
 
-export function useServiceRequestNewLogic({ params }: ServiceRequestNewLogicParams) {
+export function useServiceRequestNewLogic({
+  params,
+}: ServiceRequestNewLogicParams) {
   const { cuid } = React.use(params);
   const router = useRouter();
   const permissions = useUnifiedPermissions();
@@ -49,7 +49,7 @@ export function useServiceRequestNewLogic({ params }: ServiceRequestNewLogicPara
       imageFiles.forEach((f) => URL.revokeObjectURL(URL.createObjectURL(f)));
       if (videoFile) URL.revokeObjectURL(URL.createObjectURL(videoFile));
     };
-  }, []);  
+  }, []);
 
   const previewItems = useMemo<MediaItem[]>(() => {
     const images = imageFiles.map((f) => ({

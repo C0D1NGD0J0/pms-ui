@@ -74,8 +74,7 @@ export function useInvitationPreview() {
             startDateFormatted =
               formData.employeeInfo.startDate.toLocaleDateString();
           }
-        } catch (error) {
-          console.warn("Error formatting start date:", error);
+        } catch {
         }
       }
 

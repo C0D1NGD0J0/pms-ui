@@ -11,16 +11,48 @@ export interface ManagerOption {
   label: string;
 }
 
+
+// Derives the best department from a set of checked permission IDs.
+// Priority: billing/reports → accounting, maintenance → maintenance,
+// users/properties/tenants → management (broadest), otherwise operations.
+function deriveDepartment(perms: string[]): string {
+  if (perms.includes("billing") || perms.includes("reports")) return "accounting";
+  if (perms.includes("maintenance") && perms.length === 1) return "maintenance";
+  if (
+    perms.includes("users") ||
+    perms.includes("properties") ||
+    perms.includes("tenants")
+  )
+    return "management";
+  if (perms.length > 0) return "operations";
+  return "";
+}
+
 interface EmployeeDetailsTabProps {
   form: EmployeeForm;
   collapsableSections: boolean;
   managers?: ManagerOption[];
+  /** When true a Role selector is rendered (admin/super-admin edit flow only). */
+  allowRoleChange?: boolean;
+  /** When true the admin option is included in the role selector (super-admin only). */
+  allowAdminRole?: boolean;
+  /** When false, employeeId and startDate fields are read-only (super-admin only). */
+  allowSensitiveFields?: boolean;
+  currentRole?: string;
+  pendingRole?: string;
+  onRoleChange?: (role: string) => void;
 }
 
 export const EmployeeDetailsTab = ({
   form,
   collapsableSections = false,
   managers,
+  allowRoleChange = false,
+  allowAdminRole = false,
+  allowSensitiveFields = true,
+  currentRole,
+  pendingRole,
+  onRoleChange,
 }: EmployeeDetailsTabProps) => {
   const getEmployeeInfo = () => {
     const values = form.values;
@@ -41,6 +73,22 @@ export const EmployeeDetailsTab = ({
     return Array.isArray(permissions)
       ? permissions.filter((p): p is string => typeof p === "string")
       : [];
+  };
+
+  // When a permission checkbox is toggled, sync both the permissions array
+  // AND the department field to the best matching department so the backend
+  // actually enforces the access (permissions.json derives access from department).
+  const handlePermissionChange = (id: string, checked: boolean) => {
+    const current = getPermissions();
+    const next = checked
+      ? [...current, id]
+      : current.filter((p) => p !== id);
+    setEmployeeField("permissions", next);
+
+    // Derive the best department from the updated set and always sync it,
+    // including clearing it when all permissions are unchecked.
+    const dept = deriveDepartment(next);
+    setEmployeeField("department", dept);
   };
 
   const getStartDate = (): string => {
@@ -74,7 +122,10 @@ export const EmployeeDetailsTab = ({
     >
       <div className="form-fields">
         <FormField>
-          <FormLabel htmlFor="employeeId" label="Employee ID" />
+          <FormLabel
+            htmlFor="employeeId"
+            label={allowSensitiveFields ? "Employee ID" : "Employee ID (read-only)"}
+          />
           <FormInput
             id="employeeId"
             type="text"
@@ -82,6 +133,7 @@ export const EmployeeDetailsTab = ({
             placeholder="Enter employee ID"
             value={getFieldValue("employeeId")}
             onChange={(e) => setEmployeeField("employeeId", e.target.value)}
+            disabled={!allowSensitiveFields}
           />
         </FormField>
         <FormField>
@@ -157,7 +209,10 @@ export const EmployeeDetailsTab = ({
 
       <div className="form-fields">
         <FormField>
-          <FormLabel htmlFor="employeeStartDate" label="Start Date" />
+          <FormLabel
+            htmlFor="employeeStartDate"
+            label={allowSensitiveFields ? "Start Date" : "Start Date (read-only)"}
+          />
           <FormInput
             id="employeeStartDate"
             type="date"
@@ -169,12 +224,41 @@ export const EmployeeDetailsTab = ({
                 e.target.value ? new Date(e.target.value) : null
               )
             }
+            disabled={!allowSensitiveFields}
           />
         </FormField>
       </div>
 
+      {allowRoleChange && (
+        <div className="form-fields">
+          <FormField>
+            <FormLabel htmlFor="employeeRole" label="Role *" />
+            <Select
+              id="employeeRole"
+              name="employeeRole"
+              value={pendingRole ?? currentRole ?? ""}
+              onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) => {
+                const v =
+                  typeof value === "string" ? value : value.target.value;
+                onRoleChange?.(v);
+              }}
+              options={[
+                { value: "staff", label: "Staff — Read-only, department-scoped" },
+                { value: "manager", label: "Manager — Full operations access" },
+                ...(allowAdminRole
+                  ? [{ value: "admin", label: "Admin — Full system access" }]
+                  : []),
+              ]}
+            />
+            <small className="form-field-hint">
+              Role determines base access. Department refines it for staff users.
+            </small>
+          </FormField>
+        </div>
+      )}
+
       <div className="form-fields">
-        <FormField>
+        <FormField fullWidth>
           <FormLabel htmlFor="permissions" label="Permissions" />
           <div className="services-grid">
             {[
@@ -190,13 +274,9 @@ export const EmployeeDetailsTab = ({
                   id={`perm-${permission.id}`}
                   name="employeeInfo.permissions"
                   checked={getPermissions().includes(permission.id)}
-                  onChange={(e) => {
-                    const permissions = getPermissions();
-                    const newPermissions = e.target.checked
-                      ? [...permissions, permission.id]
-                      : permissions.filter((p: string) => p !== permission.id);
-                    setEmployeeField("permissions", newPermissions);
-                  }}
+                  onChange={(e) =>
+                    handlePermissionChange(permission.id, e.target.checked)
+                  }
                   label={permission.label}
                 />
               </div>
@@ -207,3 +287,4 @@ export const EmployeeDetailsTab = ({
     </FormSection>
   );
 };
+

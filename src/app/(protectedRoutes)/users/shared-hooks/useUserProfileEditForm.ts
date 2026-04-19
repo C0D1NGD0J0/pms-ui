@@ -1,7 +1,7 @@
+import { z } from "zod";
 import { useForm } from "@mantine/form";
 import { useEffect, useState } from "react";
 import { userService } from "@services/users";
-import { extractChanges } from "@utils/helpers";
 import { USER_QUERY_KEYS } from "@utils/constants";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
@@ -12,11 +12,37 @@ import {
   profileSchema,
 } from "@validations/profile.validations";
 
+// Reverse-maps a department to the permission checkboxes that represent it.
+function permissionsFromDepartment(dept: string): string[] {
+  const map: Record<string, string[]> = {
+    management: ["properties", "tenants", "maintenance", "reports", "users"],
+    accounting: ["billing", "reports"],
+    maintenance: ["maintenance"],
+    operations: ["properties", "tenants", "maintenance", "reports"],
+    security: [],
+    other: [],
+  };
+  return map[dept] ?? [];
+}
+
+// displayName is required in the full profile schema but the employee edit form
+// does not render that field — make it optional here and derive it in the payload.
+const employeeEditSchema = profileSchema.extend({
+  personalInfo: profileSchema.shape.personalInfo.extend({
+    displayName: z.string().optional().or(z.literal("")),
+  }),
+});
+
 interface UseUserProfileEditFormProps {
   cuid: string;
   uid: string;
   userType: "employee" | "vendor";
   userData: any; // Employee or Vendor response
+  /** The employee's current role string (e.g. "staff", "manager"). */
+  currentRole?: string;
+  /** When true, employeeId and startDate are included in the update payload. */
+  canEditSensitiveFields?: boolean;
+  onSuccess?: () => void;
 }
 
 export function useUserProfileEditForm({
@@ -24,22 +50,29 @@ export function useUserProfileEditForm({
   uid,
   userType,
   userData,
+  currentRole,
+  canEditSensitiveFields = false,
+  onSuccess,
 }: UseUserProfileEditFormProps) {
   const queryClient = useQueryClient();
-  const { message } = useNotification();
-  const [originalValues, setOriginalValues] = useState<any>(null);
+  const { openNotification } = useNotification();
+
+  // Tracks a role change requested in the UI — null means no change pending.
+  const [pendingRole, setPendingRole] = useState<string | null>(null);
 
   const form = useForm<ProfileFormValues>({
     initialValues: defaultProfileValues,
     validateInputOnBlur: true,
     validateInputOnChange: false,
-    validate: zodResolver(profileSchema.partial()),
+    validate: zodResolver(employeeEditSchema.partial()),
   });
 
   useEffect(() => {
     if (userData?.profile) {
       // Fallback: split fullName for users whose personalInfo was never populated
-      const fullNameParts = (userData.profile.fullName || "").trim().split(/\s+/);
+      const fullNameParts = (userData.profile.fullName || "")
+        .trim()
+        .split(/\s+/);
       const firstNameFallback =
         !userData.profile.firstName && fullNameParts.length >= 1
           ? fullNameParts[0]
@@ -105,9 +138,12 @@ export function useUserProfileEditForm({
             userType === "employee"
               ? userData.employeeInfo?.department || ""
               : "",
+          // supervisorUid is the stable uid of the supervisor — use it as the
+          // dropdown value. We do NOT fall back to directManager (display name)
+          // because storing a raw name string would corrupt the ObjectId ref on save.
           reportsTo:
             userType === "employee"
-              ? userData.employeeInfo?.directManager || ""
+              ? userData.employeeInfo?.supervisorUid || ""
               : "",
           employeeId:
             userType === "employee"
@@ -117,7 +153,11 @@ export function useUserProfileEditForm({
             userType === "employee" && userData.employeeInfo?.hireDate
               ? new Date(userData.employeeInfo.hireDate)
               : null,
-          permissions: [],
+          permissions: permissionsFromDepartment(
+            userType === "employee"
+              ? userData.employeeInfo?.department || ""
+              : ""
+          ),
         },
         vendorInfo: {
           vendorId:
@@ -133,7 +173,8 @@ export function useUserProfileEditForm({
         },
         policies: {
           tos: {
-            accepted: (userData.profile as any).policies?.tos?.accepted ?? false,
+            accepted:
+              (userData.profile as any).policies?.tos?.accepted ?? false,
           },
           marketing: {
             accepted:
@@ -143,18 +184,43 @@ export function useUserProfileEditForm({
       };
 
       form.setValues(formValues);
-      setOriginalValues(formValues);
     }
   }, [userData, userType]);
 
-  // Update mutation
   const updateMutation = useMutation({
     mutationFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
     onSuccess: () => {
-      message.success(
-        `${
-          userType === "employee" ? "Employee" : "Vendor"
-        } updated successfully!`
+      openNotification(
+        "success",
+        `${userType === "employee" ? "Employee" : "Vendor"} Updated`,
+        "Profile changes have been saved successfully."
+      );
+      queryClient.invalidateQueries({
+        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: [USER_QUERY_KEYS.getClientUsers, cuid],
+      });
+      onSuccess?.();
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Update Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          `Failed to update ${userType}`
+      );
+    },
+  });
+
+  const roleMutation = useMutation({
+    mutationFn: (role: string) => userService.assignUserRole(cuid, uid, role),
+    onSuccess: () => {
+      openNotification(
+        "success",
+        "Role Updated",
+        "User role has been changed."
       );
       queryClient.invalidateQueries({
         queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
@@ -164,81 +230,65 @@ export function useUserProfileEditForm({
       });
     },
     onError: (error: any) => {
-      message.error(
+      openNotification(
+        "error",
+        "Role Update Failed",
         error?.response?.data?.message ||
           error?.message ||
-          `Failed to update ${userType}`
+          "Failed to update role"
       );
     },
   });
 
-  const handleSubmit = async (values: ProfileFormValues) => {
-    if (!originalValues) {
-      console.warn("Original values not available for comparison");
-      return;
+  const handleSubmit = () => {
+    const { hasErrors } = form.validate();
+    if (hasErrors) return;
+
+    const values = form.values;
+    const derivedDisplayName =
+      values.personalInfo.displayName ||
+      `${values.personalInfo.firstName} ${values.personalInfo.lastName}`.trim();
+
+    const payload: Record<string, any> = {
+      personalInfo: {
+        firstName: values.personalInfo.firstName,
+        lastName: values.personalInfo.lastName,
+        phoneNumber: values.personalInfo.phoneNumber || undefined,
+        displayName: derivedDisplayName || undefined,
+        bio: values.personalInfo.bio || undefined,
+      },
+    };
+
+    if (userType === "employee") {
+      payload.employeeInfo = {
+        jobTitle: values.employeeInfo.jobTitle || undefined,
+        department: values.employeeInfo.department || undefined,
+        reportsTo: values.employeeInfo.reportsTo || undefined,
+        // employeeId and startDate are super-admin-only fields; only include them
+        // in the payload when the actor has the required permission.
+        ...(canEditSensitiveFields && {
+          employeeId: values.employeeInfo.employeeId || undefined,
+          startDate: values.employeeInfo.startDate
+            ? values.employeeInfo.startDate.toISOString()
+            : undefined,
+        }),
+      };
     }
 
-    try {
-      const changedData = extractChanges(originalValues, values, {
-        ignoreKeys: ["documents", "vendorInfo"], // Don't compare these complex objects
-      });
+    updateMutation.mutate(payload);
 
-      if (!changedData || Object.keys(changedData).length === 0) {
-        message.info("No changes detected");
-        return;
-      }
-
-      // const profileUpdatePayload: any = {};
-
-      // Personal info changes
-      // if (changedData.personalInfo) {
-      //   profileUpdatePayload.personalInfo = {
-      //     firstName: values.personalInfo.firstName,
-      //     lastName: values.personalInfo.lastName,
-      //     phoneNumber: values.personalInfo.phoneNumber,
-      //   };
-
-      //   // Email goes in userInfo section
-      //   if (values.personalInfo.email !== originalValues.personalInfo.email) {
-      //     profileUpdatePayload.userInfo = {
-      //       email: values.personalInfo.email,
-      //     };
-      //   }
-      // }
-
-      // // Employee info changes
-      // if (changedData.employeeInfo && userType === "employee") {
-      //   profileUpdatePayload.employeeInfo = {
-      //     jobTitle: values.employeeInfo.jobTitle,
-      //     department: values.employeeInfo.department,
-      //     employeeId: values.employeeInfo.employeeId,
-      //     reportsTo: values.employeeInfo.reportsTo,
-      //     startDate: values.employeeInfo.startDate || undefined,
-      //   };
-      // }
-
-      // // Vendor info changes (if we need to support this later)
-      // if (changedData.vendorInfo && userType === "vendor") {
-      //   profileUpdatePayload.vendorInfo = values.vendorInfo;
-      // }
-
-      // // Settings changes (though admins shouldn't edit user settings typically)
-      // if (changedData.settings) {
-      //   profileUpdatePayload.settings = {
-      //     lang: values.settings.lang,
-      //     timeZone: values.settings.timeZone,
-      //   };
-      // }
-
-      await updateMutation.mutateAsync(changedData);
-    } catch (error) {
-      console.error("Error updating user:", error);
+    // Fire role assignment only when it differs from the current role.
+    if (pendingRole && pendingRole !== currentRole) {
+      roleMutation.mutate(pendingRole);
     }
   };
 
   return {
     form,
-    isSubmitting: updateMutation.isPending,
-    handleSubmit: form.onSubmit(handleSubmit),
+    currentRole,
+    pendingRole,
+    setPendingRole,
+    isSubmitting: updateMutation.isPending || roleMutation.isPending,
+    handleSubmit,
   };
 }

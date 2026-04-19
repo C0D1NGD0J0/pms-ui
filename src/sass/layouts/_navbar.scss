@@ -408,7 +408,6 @@
   transition:
     width 0.3s ease,
     transform 0.3s ease;
-  // overflow-y: auto;
 
   .sidebar-toggle {
     left: 20rem;
@@ -580,7 +579,6 @@
 
   // Theme toggle inside navbar
   &__navbar-item.theme-item {
-    // margin-top: 9rem;
     padding-top: 2rem;
     border-top: 1px solid themeColor('white', 0.1);
   }
@@ -607,11 +605,6 @@
       i {
         position: absolute;
         transition: $transition;
-
-        &.sun {
-          display: none;
-          transition: $transition;
-        }
       }
     }
 
@@ -658,13 +651,6 @@
       }
     }
 
-    // DOESNT WORK, AS HTML STRUCTURE NEEDS TO BE CHANGED
-    .toggle-checkbox:checked ~ .theme__icons .moon {
-      display: none !important;
-    }
-    .toggle-checkbox:checked ~ .theme__icons .sun {
-      display: block !important;
-    }
   }
 
   &__dropdown {

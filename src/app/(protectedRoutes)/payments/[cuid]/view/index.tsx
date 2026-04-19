@@ -20,8 +20,6 @@ interface PaymentsViewProps {
   currency: string;
   isLoading: boolean;
   permission: IUnifiedPermissions;
-  chargesEnabled: boolean;
-  payoutsEnabled: boolean;
 }
 
 export function PaymentsView({
@@ -30,8 +28,6 @@ export function PaymentsView({
   currency,
   isLoading,
   permission,
-  chargesEnabled,
-  payoutsEnabled,
 }: PaymentsViewProps) {
   if (isLoading && !stats) {
     return (
@@ -69,7 +65,7 @@ export function PaymentsView({
       id: "create-payment",
       label: "Request Payment",
       content: <CreatePaymentTab cuid={cuid} />,
-      isHidden: !permission.isManagerOrAbove || !chargesEnabled,
+      isHidden: !permission.isManagerOrAbove,
     },
     {
       id: "record-payment",
@@ -86,7 +82,7 @@ export function PaymentsView({
       id: "payouts",
       label: "Payouts",
       content: <PayoutsTab cuid={cuid} />,
-      isHidden: !permission.isManagerOrAbove || !payoutsEnabled,
+      isHidden: !permission.isSuperAdmin,
     },
     {
       id: "financial-reports",

@@ -41,6 +41,7 @@ export interface EmployeeDetailResponse {
     department: string;
     position: string;
     directManager: string;
+    supervisorUid: string;
     skills: string[];
     officeInfo: {
       address: string;

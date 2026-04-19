@@ -122,13 +122,11 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
         return false;
       }
 
-      if (
-        status === "inactive" ||
-        status === "expired" ||
-        status === "pending_payment"
-      ) {
+      if (status === "inactive" || status === "expired") {
         return false;
       }
+      // pending_payment: redirect to onboarding handled by template.tsx
+      // past_due: grace period active — allow creation, banner shown globally
 
       const resourceMap: Record<
         "property" | "unit" | "user",

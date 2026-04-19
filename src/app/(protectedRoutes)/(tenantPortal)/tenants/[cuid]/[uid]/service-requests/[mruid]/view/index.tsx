@@ -45,6 +45,8 @@ interface TenantSRDetailViewProps {
   mediaItems: MediaItem[];
   timeline: TimelineItem[];
   canCancel: boolean | null;
+  canEdit: boolean | null;
+  handleEditRequest: () => void;
   notes: NoteEntry[];
   noteText: string;
   setNoteText: (text: string) => void;
@@ -73,6 +75,8 @@ export function TenantSRDetailView({
   mediaItems,
   timeline,
   canCancel,
+  canEdit,
+  handleEditRequest,
   notes,
   noteText,
   setNoteText,
@@ -182,6 +186,14 @@ export function TenantSRDetailView({
           withBreadcrumb={false}
           headerBtn={
             <div className="tsr-header-actions">
+              {canEdit && (
+                <Button
+                  label="Edit Request"
+                  className="btn btn-outline"
+                  icon={<i className="bx bx-edit" />}
+                  onClick={handleEditRequest}
+                />
+              )}
               {canCancel && (
                 <Button
                   label="Cancel Request"

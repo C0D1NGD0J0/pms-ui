@@ -142,7 +142,6 @@ export function useTenantsLogic(cuid: string) {
       setSelectedTenant(null);
       setModalErrorMessage("");
     } catch (error: any) {
-      console.error("Failed to remove tenant:", error);
       const errorMessage = error?.response?.data?.message || error?.message;
 
       if (errorMessage?.includes("active lease")) {

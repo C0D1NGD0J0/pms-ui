@@ -75,7 +75,7 @@ table,
   border-radius: 0.6rem !important;
   border-collapse: collapse !important;
   transition: all 0.4s ease-in-out !important;
-  background-color: themeColor('white') !important;
+  background-color: themeColor('card-bg') !important;
   box-shadow: 0px 7px 29px -5px themeColor('black', 0.3) !important;
   -webkit-border-radius: 0.6rem !important;
   -moz-border-radius: 0.6rem !important;
@@ -87,7 +87,7 @@ table thead,
 .panel-content-table table thead,
 .custom-thead {
   font-weight: 500 !important;
-  background-color: themeColor('white') !important;
+  background-color: themeColor('card-bg') !important;
   box-shadow: 0px 5px 10px -5px themeColor('black', 0.3) !important;
 }
 
@@ -162,7 +162,6 @@ table tbody tr:hover,
 .ant-table-selection-column {
   padding: 1rem !important;
   text-align: center !important;
-  // width: 50px !important;
 }
 
 /* Checkbox styles */
@@ -382,7 +381,6 @@ tfoot {
   border-radius: 2rem;
   font-size: 1.2rem;
   font-weight: 500;
-  // text-transform: uppercase;
 
   &.success {
     background-color: themeColor('success', 0.1);
@@ -410,4 +408,91 @@ tfoot {
   @include text-truncate;
   display: block;
   width: 100%;
+}
+
+// Dark mode overrides — row dividers and hover that reference non-remapped tokens
+[data-theme="dark"] {
+  table tbody tr,
+  .panel-content-table table tbody tr,
+  .custom-tbody .custom-tr {
+    border-bottom-color: hslaGen($dk-border, 0.5) !important;
+  }
+
+  table tbody tr:hover,
+  .panel-content-table table tbody tr:hover,
+  .custom-tbody .custom-tr:hover {
+    background-color: hslaGen($dk-raised) !important;
+  }
+
+  tfoot {
+    background-color: hslaGen($dk-chrome, 0.6);
+
+    .pagination a {
+      background-color: hslaGen($dk-surface);
+      color: hslaGen($dk-text);
+      box-shadow: none;
+
+      &.active {
+        background-color: hslaGen($dk-raised);
+      }
+
+      &:first-child,
+      &:last-child {
+        background-color: transparent;
+
+        &:hover {
+          background-color: hslaGen($dk-border, 0.3);
+        }
+      }
+    }
+  }
+
+  // table-alt-2 has hardcoded Tailwind palette values that don't respond to
+  // dark mode; override them all here with the dark navy surface tokens.
+  .table-alt-2 {
+    background: hslaGen($dk-surface) !important;
+    border-color: hslaGen($dk-border, 0.6) !important;
+
+    th {
+      color: hslaGen($dk-muted) !important;
+      background-color: hslaGen($dk-chrome) !important;
+      border-bottom-color: hslaGen($dk-border, 0.7) !important;
+    }
+
+    td {
+      color: hslaGen($dk-text) !important;
+      border-bottom-color: hslaGen($dk-border, 0.4) !important;
+    }
+
+    tbody tr:hover {
+      background-color: hslaGen($dk-raised) !important;
+    }
+
+    .status {
+      &.success {
+        background-color: hslaGen($success-color, 0.15) !important;
+        color: hslaGen($success-color) !important;
+      }
+
+      &.warning {
+        background-color: hslaGen($warning-color, 0.15) !important;
+        color: hslaGen($warning-color) !important;
+      }
+
+      &.primary {
+        background-color: hslaGen($primary-color, 0.2) !important;
+        color: hslaGen($dk-text) !important;
+      }
+
+      &.muted {
+        background-color: hslaGen($dk-border, 0.35) !important;
+        color: hslaGen($dk-muted) !important;
+      }
+
+      &.danger {
+        background-color: hslaGen($danger-color, 0.15) !important;
+        color: hslaGen($danger-color) !important;
+      }
+    }
+  }
 }

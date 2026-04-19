@@ -56,7 +56,13 @@ export function usePropertyDetailLogic({ params }: UsePropertyDetailLogicProps) 
     data?.property?.cuid ?? "",
     pid,
     { limit: 100, page: 1 },
-    { enabled: isMultiUnit && !!data?.property?.cuid && !!pid }
+    {
+      enabled:
+        !!data?.property?.cuid &&
+        !!pid &&
+        (isMultiUnit ||
+          data?.property?.occupancyStatus === "occupied"),
+    }
   );
 
   useEffect(() => {
@@ -74,6 +80,13 @@ export function usePropertyDetailLogic({ params }: UsePropertyDetailLogicProps) 
     }
     return [];
   }, [units]);
+
+  // For single-unit occupied properties expose the unit's current lease
+  const singleUnitLease = React.useMemo(() => {
+    if (isMultiUnit || !savedUnits.length) return null;
+    const lease = savedUnits[0]?.currentLease;
+    return lease && typeof lease === "object" ? lease : null;
+  }, [isMultiUnit, savedUnits]);
 
   const hasPendingChanges =
     Object.keys(data?.property?.pendingChanges || []).length > 0;
@@ -121,6 +134,7 @@ export function usePropertyDetailLogic({ params }: UsePropertyDetailLogicProps) 
     unitsError: unitsError as Error | null,
     isFetchingNextPage,
     savedUnits,
+    singleUnitLease,
     hasPendingChanges,
     handleViewChanges,
     closeChangesModal,

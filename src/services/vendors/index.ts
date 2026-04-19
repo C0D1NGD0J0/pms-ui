@@ -119,7 +119,7 @@ class VendorService {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/vendor/${vuid}`,
         data,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "update-vendor" }
       );
       return result.data;
     } catch (error) {
@@ -138,7 +138,7 @@ class VendorService {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/vendor/${vuid}/team_members/${uid}`,
         data,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "update-team-member" }
       );
       return result.data;
     } catch (error) {
@@ -157,7 +157,7 @@ class VendorService {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/vendor/${vuid}/team_members/${uid}/status`,
         { isActive },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "toggle-team-member-status" }
       );
       return result.data;
     } catch (error) {
@@ -169,7 +169,9 @@ class VendorService {
   async initiatePayoutOnboarding(cuid: string, vuid: string) {
     try {
       const result = await axios.post(
-        `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/initiate`
+        `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/initiate`,
+        {},
+        { ...this.axiosConfig, formId: "initiate-payout-onboarding" }
       );
       return result.data;
     } catch (error) {
@@ -211,7 +213,9 @@ class VendorService {
   async syncPayoutAccountStatus(cuid: string, vuid: string) {
     try {
       const result = await axios.post(
-        `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/sync`
+        `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/sync`,
+        {},
+        { ...this.axiosConfig, formId: "sync-payout-account" }
       );
       return result as {
         success: boolean;

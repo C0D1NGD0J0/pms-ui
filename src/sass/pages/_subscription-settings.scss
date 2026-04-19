@@ -28,7 +28,7 @@
 }
 
 .plan-card {
-  background: themeColor('white');
+  background: themeColor('card-bg');
   border: 1px solid themeColor('light-grey');
   border-radius: $base-border-radius;
   padding: $space-lg;
@@ -38,6 +38,16 @@
 
   &--current {
     border: 2px solid themeColor('primary');
+  }
+}
+
+[data-theme="dark"] {
+  .plan-card {
+    border-color: hslaGen($dk-border, 0.6);
+
+    &--current {
+      border-color: hslaGen($secondary-color, 0.6);
+    }
   }
 }
 

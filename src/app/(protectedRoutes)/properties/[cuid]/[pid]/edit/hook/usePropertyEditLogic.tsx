@@ -63,6 +63,10 @@ export function usePropertyEditLogic({ params }: UsePropertyEditLogicProps) {
       permission.isManagerOrAbove
     : true;
 
+  // Structural fields (address, propertyType) are locked for ALL roles once the property
+  // has had any non-draft lease. The API enforces this server-side; the UI reflects it.
+  const hasLeaseHistory = data?.hasLeaseHistory ?? false;
+
   const handleViewChanges = () => {
     setIsChangesModalOpen(true);
   };
@@ -106,6 +110,7 @@ export function usePropertyEditLogic({ params }: UsePropertyEditLogicProps) {
     isDataLoading,
     isSubmitting,
     canEdit,
+    hasLeaseHistory,
     isChangesModalOpen,
     handleViewChanges,
     closeChangesModal,

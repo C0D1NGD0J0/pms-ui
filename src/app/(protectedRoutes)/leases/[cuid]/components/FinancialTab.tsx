@@ -100,8 +100,57 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
     }
   }
 
+  const showFirstPaymentBreakdown =
+    financialSummary.proRatedDays !== undefined &&
+    !financialSummary.isFirstMonthFullMonth;
+
+  const firstPaymentDateDisplay = financialSummary.firstPaymentDate
+    ? new Date(financialSummary.firstPaymentDate).toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "Move-in date";
+
   return (
     <div>
+      {showFirstPaymentBreakdown && (
+        <div className="first-payment-banner">
+          <h4 className="first-payment-banner__title">
+            First Payment Due at Move-In &nbsp;
+            <span className="first-payment-banner__date">
+              {firstPaymentDateDisplay}
+            </span>
+          </h4>
+          <div className="info-grid">
+            <div className="info-row">
+              <div className="info-label">
+                Pro-rated Rent ({financialSummary.firstPaymentMonth}:{" "}
+                {financialSummary.proRatedDays} of{" "}
+                {financialSummary.proRatedDaysInMonth} days):
+              </div>
+              <div className="info-value highlight-value">
+                {financialSummary.proRatedFirstMonthFormatted}
+              </div>
+            </div>
+            <div className="info-row">
+              <div className="info-label">Security Deposit:</div>
+              <div className="info-value">
+                {formatCurrency(financialSummary.securityDepositRaw, currencyCode)}
+              </div>
+            </div>
+            <div className="info-row first-payment-banner__total">
+              <div className="info-label">
+                <strong>Total Due at Move-In:</strong>
+              </div>
+              <div className="info-value highlight-value">
+                <strong>{financialSummary.firstPaymentAmountFormatted}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <h3 className="section-title">Rent Details</h3>
       <div className="info-grid">
         {rentDetails.map((item, idx) => (
