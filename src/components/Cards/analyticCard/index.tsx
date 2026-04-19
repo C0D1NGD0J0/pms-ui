@@ -2,7 +2,7 @@ import React from "react";
 import { DEFAULT_COLOR_ARRAY } from "@components/Charts";
 
 type IProps = {
-  title: string;
+  title?: string;
   showLegend?: boolean;
   data: Array<{ [key: string]: any }>;
   colors?: string[];
@@ -22,9 +22,11 @@ export function AnalyticCard({
 }: IProps) {
   return (
     <div className="analytics-card">
-      <div className="analytics-header">
-        <h4>{title}</h4>
-      </div>
+      {title && (
+        <div className="analytics-header">
+          <h4>{title}</h4>
+        </div>
+      )}
 
       {children}
       {showLegend && children && (

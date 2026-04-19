@@ -14,7 +14,7 @@ export interface CardProps {
   trend?: CardTrend;
   description?: string | React.ReactNode;
   variant?: "default" | "compact" | "horizontal";
-  color?: "default" | "success" | "warning" | "danger" | "revenue";
+  color?: "default" | "primary" | "success" | "warning" | "danger" | "revenue" | "info";
   onClick?: () => void;
   className?: string;
 }

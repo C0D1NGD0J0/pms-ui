@@ -7,6 +7,7 @@
 import { useAuth } from "@store/auth.store";
 import { UserRole } from "@utils/permissions";
 import { Skeleton } from "@components/Skeleton";
+import { EmptyState } from "@components/EmptyState";
 import React, { ComponentType, useEffect, use } from "react";
 import { usePathname, useRouter, redirect } from "next/navigation";
 
@@ -362,21 +363,18 @@ export function TenantPortalGuard({
 
   const portalActive = user?.client?.tenantFeatures?.tenantPortalActive ?? true;
 
-  return (
-    <>
-      {!portalActive && (
-        <div className="banner banner--warning">
-          <i className="bx bx-lock" />
-          <span>
-            Your tenant portal has been temporarily suspended by your property
-            manager. You have read-only access to your history. Please contact
-            your property manager for assistance.
-          </span>
-        </div>
-      )}
-      {children}
-    </>
-  );
+  if (!portalActive) {
+    return (
+      <EmptyState
+        type="error"
+        icon={{ name: "bx-lock-alt", variant: "boxicon" }}
+        title="Portal Suspended"
+        description="Your tenant portal has been temporarily suspended by your property manager. Please contact your property manager for assistance."
+      />
+    );
+  }
+
+  return <>{children}</>;
 }
 
 // ============================================================================
