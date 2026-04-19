@@ -10,7 +10,6 @@ import {
   MRCategory,
 } from "@interfaces/maintenanceRequest.interface";
 import {
-  CustomDropdown,
   DatePicker,
   FileInput,
   FormInput,
@@ -19,16 +18,15 @@ import {
   TextArea,
   Button,
   Toggle,
+  Select,
 } from "@components/FormElements";
 
+import { useServiceRequestNewLogic } from "../../hooks";
 import {
-  useServiceRequestNewLogic,
-  MAX_VIDEO_SIZE_MB,
   MAX_IMAGE_SIZE_MB,
+  MAX_VIDEO_SIZE_MB,
   MAX_IMAGES,
-} from "../hook/useServiceRequestNewLogic";
-
-// ── Constants ─────────────────────────────────────────────────────────────────
+} from "../../hooks/useServiceRequestNewLogic";
 
 const CATEGORY_OPTIONS = [
   { value: "plumbing", label: "Plumbing" },
@@ -66,9 +64,9 @@ const AVAILABILITY_OPTIONS: { value: MRAvailabilityWindow; label: string }[] = [
   { value: "weekends_only", label: "Weekends Only" },
 ];
 
-// ── Props ─────────────────────────────────────────────────────────────────────
-
-type NewServiceRequestLogicReturn = ReturnType<typeof useServiceRequestNewLogic>;
+type NewServiceRequestLogicReturn = ReturnType<
+  typeof useServiceRequestNewLogic
+>;
 
 interface NewServiceRequestViewProps {
   form: NewServiceRequestLogicReturn["form"];
@@ -93,9 +91,9 @@ interface NewServiceRequestViewProps {
   handleFormSubmit: () => void;
   setImageError: (err: string | null) => void;
   setVideoError: (err: string | null) => void;
+  mode?: "create" | "edit";
+  propertyAddress?: string;
 }
-
-// ── View ──────────────────────────────────────────────────────────────────────
 
 export function NewServiceRequestView({
   form,
@@ -120,39 +118,73 @@ export function NewServiceRequestView({
   handleFormSubmit,
   setImageError,
   setVideoError,
+  mode = "create",
+  propertyAddress,
 }: NewServiceRequestViewProps) {
+  const isEdit = mode === "edit";
+
   const locationSection = useMemo(
     () => (
       <div className="accordion-content-inner">
-        <div className="sr-form-row">
-          <div className="sr-field">
-            <FormLabel htmlFor="propertyId" label="Property" required />
-            <CustomDropdown
-              id="propertyId"
-              options={propertyOptions}
-              value={form.values.propertyId}
-              disabled={isLoadingProperties}
-              onChange={(val) => {
-                form.setFieldValue("propertyId", val);
-                form.setFieldValue("unitId", "");
-              }}
-              placeholder="Select a property"
-              errorMsg={form.errors.propertyId}
-            />
-          </div>
-          {showUnitField && (
-            <div className="sr-field">
-              <FormLabel htmlFor="unitId" label="Unit" />
-              <CustomDropdown
-                id="unitId"
-                options={unitOptions}
-                value={form.values.unitId ?? ""}
-                onChange={(val) => form.setFieldValue("unitId", val)}
-                placeholder="Select a unit"
-              />
+        {isEdit && propertyAddress ? (
+          <div className="sr-lease-readonly">
+            <i className="bx bx-lock-alt sr-lease-readonly__icon" />
+            <div className="sr-lease-readonly__info">
+              <span className="sr-lease-readonly__label">Property</span>
+              <span className="sr-lease-readonly__value">{propertyAddress}</span>
             </div>
-          )}
-        </div>
+            <p className="sr-lease-readonly__note">
+              Property cannot be changed when editing an existing request.
+            </p>
+          </div>
+        ) : (
+          <div className="sr-form-row">
+            <div className="sr-field">
+              <FormLabel htmlFor="propertyId" label="Property" required />
+              <Select
+                id="propertyId"
+                name="propertyId"
+                options={propertyOptions}
+                value={form.values.propertyId}
+                disabled={isLoadingProperties}
+                onChange={(
+                  val: string | React.ChangeEvent<HTMLSelectElement, Element>
+                ) => {
+                  const v = typeof val === "string" ? val : val.target.value;
+                  form.setFieldValue("propertyId", v);
+                  form.setFieldValue("unitId", "");
+                }}
+                placeholder={
+                  isLoadingProperties
+                    ? "Loading properties..."
+                    : "Select a property"
+                }
+                searchable
+              />
+              {form.errors.propertyId && (
+                <span className="sr-field-error">{form.errors.propertyId}</span>
+              )}
+            </div>
+            {showUnitField && (
+              <div className="sr-field">
+                <FormLabel htmlFor="unitId" label="Unit" />
+                <Select
+                  id="unitId"
+                  name="unitId"
+                  options={unitOptions}
+                  value={form.values.unitId ?? ""}
+                  onChange={(
+                    val: string | React.ChangeEvent<HTMLSelectElement, Element>
+                  ) => {
+                    const v = typeof val === "string" ? val : val.target.value;
+                    form.setFieldValue("unitId", v);
+                  }}
+                  placeholder="Select a unit"
+                />
+              </div>
+            )}
+          </div>
+        )}
         <FormField>
           <FormLabel
             htmlFor="locationDescription"
@@ -175,7 +207,7 @@ export function NewServiceRequestView({
         </FormField>
       </div>
     ),
-     
+
     [
       form.values.propertyId,
       form.values.unitId,
@@ -186,6 +218,8 @@ export function NewServiceRequestView({
       unitOptions,
       showUnitField,
       isLoadingProperties,
+      isEdit,
+      propertyAddress,
     ]
   );
 
@@ -229,22 +263,36 @@ export function NewServiceRequestView({
         <div className="sr-form-row">
           <div className="sr-field">
             <FormLabel htmlFor="category" label="Category" required />
-            <CustomDropdown
+            <Select
               id="category"
+              name="category"
               options={CATEGORY_OPTIONS}
               value={form.values.category ?? ""}
-              onChange={(val) => form.setFieldValue("category", val as MRCategory)}
+              onChange={(
+                val: string | React.ChangeEvent<HTMLSelectElement, Element>
+              ) => {
+                const v = typeof val === "string" ? val : val.target.value;
+                form.setFieldValue("category", v as MRCategory);
+              }}
               placeholder="Select category"
-              errorMsg={form.errors.category}
             />
+            {form.errors.category && (
+              <span className="sr-field-error">{form.errors.category}</span>
+            )}
           </div>
           <div className="sr-field">
             <FormLabel htmlFor="priority" label="Priority" required />
-            <CustomDropdown
+            <Select
               id="priority"
+              name="priority"
               options={PRIORITY_OPTIONS}
               value={form.values.priority}
-              onChange={(val) => form.setFieldValue("priority", val as MRPriority)}
+              onChange={(
+                val: string | React.ChangeEvent<HTMLSelectElement, Element>
+              ) => {
+                const v = typeof val === "string" ? val : val.target.value;
+                form.setFieldValue("priority", v as MRPriority);
+              }}
             />
             {form.values.priority && (
               <div className="sr-priority-hint">
@@ -260,7 +308,7 @@ export function NewServiceRequestView({
         </div>
       </div>
     ),
-     
+
     [
       form.values.title,
       form.values.description,
@@ -353,7 +401,7 @@ export function NewServiceRequestView({
         </div>
       </div>
     ),
-     
+
     [
       form.values.permissionToEnter,
       form.values.hasPets,
@@ -414,7 +462,7 @@ export function NewServiceRequestView({
         )}
       </div>
     ),
-     
+
     [imageFiles, videoFile, imageError, videoError, previewItems]
   );
 
@@ -476,7 +524,7 @@ export function NewServiceRequestView({
     <div className="page-container">
       <div className="page new-service-request-page">
         <PageHeader
-          title="New Service Request"
+          title={isEdit ? "Edit Service Request" : "New Service Request"}
           headerBtn={
             <Button
               label="Back"
@@ -491,8 +539,8 @@ export function NewServiceRequestView({
           <AccordionContainer
             items={accordionItems}
             showSidebar={true}
-            defaultActiveId="location"
-            ariaLabel="New service request form"
+            defaultActiveId={isEdit ? "details" : "location"}
+            ariaLabel={isEdit ? "Edit service request form" : "New service request form"}
             onChange={() => {}}
             showPreviewDrawer={false}
           />
@@ -506,11 +554,11 @@ export function NewServiceRequestView({
             />
             <Button
               className="btn btn-primary"
-              label={isSubmitting ? "Submitting..." : "Submit Request"}
+              label={isSubmitting ? (isEdit ? "Saving..." : "Submitting...") : (isEdit ? "Save Changes" : "Submit Request")}
               icon={
                 <i
                   className={
-                    isSubmitting ? "bx bx-loader-alt bx-spin" : "bx bx-send"
+                    isSubmitting ? "bx bx-loader-alt bx-spin" : (isEdit ? "bx bx-save" : "bx bx-send")
                   }
                 ></i>
               }

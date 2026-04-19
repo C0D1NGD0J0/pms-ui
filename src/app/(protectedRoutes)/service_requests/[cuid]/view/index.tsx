@@ -9,8 +9,9 @@ import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
+import type { MRPriority, MRStatus } from "@interfaces/maintenanceRequest.interface";
 
-import type { MaintenanceRequest, MRPriority, MRStatus } from "../hook/useServiceRequestsLogic";
+import type { MaintenanceRequest } from "../hooks/useMaintenanceList";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 

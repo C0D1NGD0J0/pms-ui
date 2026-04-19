@@ -4,7 +4,7 @@ import React from "react";
 import { withClientAccess } from "@hooks/permissionHOCs";
 
 import { NewServiceRequestView } from "./view";
-import { useServiceRequestNewLogic } from "./hook";
+import { useServiceRequestNewLogic } from "../hooks";
 
 interface NewServiceRequestPageProps {
   params: Promise<{ cuid: string }>;
