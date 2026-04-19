@@ -22,12 +22,12 @@ class ClientService {
     }
   }
 
-  async updateClient(cuid: string, data: UpdateClientDetailsFormData) {
+  async updateClient(cuid: string, data: UpdateClientDetailsFormData, formId = "update-client-details") {
     try {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/client_details`,
         data,
-        this.axiosConfig
+        { ...this.axiosConfig, formId }
       );
       return result.data.data;
     } catch (error) {
@@ -41,7 +41,7 @@ class ClientService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/verify-account`,
         {},
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "verify-client-account" }
       );
       return result.data;
     } catch (error) {
@@ -54,7 +54,7 @@ class ClientService {
     const result = await axios.patch(
       `${this.baseUrl}/${cuid}/settings/tenant-features`,
       features,
-      this.axiosConfig
+      { ...this.axiosConfig, formId: "update-tenant-features" }
     );
     return result.data;
   }
@@ -63,7 +63,7 @@ class ClientService {
     const result = await axios.post(
       `${this.baseUrl}/${cuid}/verify_client_identity`,
       {},
-      this.axiosConfig
+      { ...this.axiosConfig, formId: "identity-verification" }
     );
     return result.data as { url: string; sessionId: string };
   }

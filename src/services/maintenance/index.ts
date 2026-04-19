@@ -157,11 +157,12 @@ class MaintenanceService {
         formData.append(`media[${i}][file]`, file)
       );
       return axios.post(`${this.baseUrl}/${cuid}`, formData, {
+        formId: "create-maintenance-request",
         headers: { "Content-Type": "multipart/form-data" },
-      });
+      } as any);
     }
 
-    return axios.post(`${this.baseUrl}/${cuid}`, payload);
+    return axios.post(`${this.baseUrl}/${cuid}`, payload, { formId: "create-maintenance-request" } as any);
   }
 
   async assignVendor(
@@ -171,7 +172,8 @@ class MaintenanceService {
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/vendor_assignment`,
-      payload
+      payload,
+      { formId: "assign-vendor" } as any
     );
   }
 
@@ -184,7 +186,11 @@ class MaintenanceService {
       technician?: { name: string; phone?: string; email?: string };
     }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/assignment`, payload);
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/assignment`,
+      payload,
+      { formId: "respond-to-assignment" } as any
+    );
   }
 
   async completeRequest(
@@ -194,7 +200,8 @@ class MaintenanceService {
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/complete_request`,
-      payload
+      payload,
+      { formId: "complete-maintenance-request" } as any
     );
   }
 
@@ -205,7 +212,29 @@ class MaintenanceService {
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/cancel_request`,
-      payload
+      payload,
+      { formId: "cancel-maintenance-request" } as any
+    );
+  }
+
+  async updateRequest(
+    cuid: string,
+    mruid: string,
+    payload: {
+      title?: string;
+      description?: { text: string; html?: string };
+      category?: string;
+      priority?: string;
+      locationDescription?: string;
+      permissionToEnter?: boolean;
+      hasPet?: boolean;
+      availabilityInfo?: { preferredDate?: string; options: string[] };
+    }
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/update_request`,
+      payload,
+      { formId: "update-maintenance-request" } as any
     );
   }
 
@@ -214,7 +243,11 @@ class MaintenanceService {
     mruid: string,
     payload: SubmitWorkOrderPayload
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.post(`${this.baseUrl}/${cuid}/${mruid}/work_order`, payload);
+    return axios.post(
+      `${this.baseUrl}/${cuid}/${mruid}/work_order`,
+      payload,
+      { formId: "submit-work-order" } as any
+    );
   }
 
   async reviewWorkOrder(
@@ -224,20 +257,21 @@ class MaintenanceService {
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/work_order_review`,
-      payload
+      payload,
+      { formId: "review-work-order" } as any
     );
   }
 
-  // Invoice amount arrives in dollars from the UI; backend expects integer cents.
   async submitInvoice(
     cuid: string,
     mruid: string,
     payload: SubmitInvoicePayload
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.post(`${this.baseUrl}/${cuid}/${mruid}/create_invoice`, {
-      ...payload,
-      amount: Math.round(payload.amount * 100),
-    });
+    return axios.post(
+      `${this.baseUrl}/${cuid}/${mruid}/create_invoice`,
+      { ...payload, amount: Math.round(payload.amount * 100) },
+      { formId: "submit-maintenance-invoice" } as any
+    );
   }
 
   async reviewInvoice(
@@ -247,7 +281,8 @@ class MaintenanceService {
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/invoice_review`,
-      payload
+      payload,
+      { formId: "review-maintenance-invoice" } as any
     );
   }
 }

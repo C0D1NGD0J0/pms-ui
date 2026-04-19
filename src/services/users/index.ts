@@ -72,7 +72,6 @@ class UsersService {
 
   async getUserStats(cuid: string, params?: NestedQueryParams): Promise<any> {
     try {
-      // Handle role array specially - backend expects comma-separated string
       let processedParams = params;
       if (params?.filter?.role && Array.isArray(params.filter.role)) {
         processedParams = {
@@ -139,9 +138,7 @@ class UsersService {
         url += `?${queryParams.toString()}`;
       }
 
-      const result = await axios.get(url, {
-        ...this.axiosConfig,
-      });
+      const result = await axios.get(url, { ...this.axiosConfig });
       return result.data;
     } catch (error) {
       console.error("Error fetching user - profile details:", error);
@@ -159,9 +156,8 @@ class UsersService {
 
       const config = {
         ...this.axiosConfig,
-        headers: {
-          ...headers,
-        },
+        formId: "update-user-profile",
+        headers: { ...headers },
       };
 
       const queryParams = new URLSearchParams();
@@ -232,7 +228,7 @@ class UsersService {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/tenant_details/${uid}`,
         data,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "update-tenant" }
       );
       return result.data;
     } catch (error) {
@@ -245,7 +241,7 @@ class UsersService {
     try {
       const result = await axios.delete(
         `${this.baseUrl}/${cuid}/tenant_details/${uid}`,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "deactivate-tenant" }
       );
       return result.data;
     } catch (error) {
@@ -293,16 +289,11 @@ class UsersService {
     }
   }
 
-  /**
-   * Remove/disconnect a user (soft delete)
-   * Sets isConnected: false, preserves data for audit
-   * Handles employees, tenants, vendors
-   */
   async removeUser(cuid: string, uid: string) {
     try {
       const result = await axios.delete(
         `${this.baseUrl}/${cuid}/${uid}`,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "remove-user" }
       );
       return result.data;
     } catch (error) {
@@ -311,16 +302,12 @@ class UsersService {
     }
   }
 
-  /**
-   * Reconnect a previously disconnected user
-   * Sets isConnected: true
-   */
   async reconnectUser(cuid: string, uid: string) {
     try {
       const result = await axios.post(
         `/api/v1/clients/${cuid}/users/${uid}/reconnect`,
         {},
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "reconnect-user" }
       );
       return result.data;
     } catch (error) {
@@ -329,21 +316,26 @@ class UsersService {
     }
   }
 
-  /**
-   * Alternative disconnect method (simpler, without property reassignment)
-   */
   async disconnectUser(cuid: string, uid: string) {
     try {
       const result = await axios.post(
         `/api/v1/clients/${cuid}/users/${uid}/disconnect`,
         {},
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "disconnect-user" }
       );
       return result.data;
     } catch (error) {
       console.error("Error disconnecting user:", error);
       throw error;
     }
+  }
+
+  async assignUserRole(cuid: string, uid: string, role: string) {
+    const result = await axios.post(
+      `${this.baseUrl}/${cuid}/users/${uid}/roles`,
+      { role }
+    );
+    return result.data;
   }
 }
 
