@@ -79,13 +79,6 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
       return;
     }
 
-    console.log("Update security:", {
-      currentPassword: securityForm.currentPassword,
-      emailChanged,
-      passwordChanged,
-      newEmail: emailChanged ? securityForm.newEmail : undefined,
-      newPassword: passwordChanged ? securityForm.newPassword : undefined,
-    });
   };
 
   const hasChanges = () => {

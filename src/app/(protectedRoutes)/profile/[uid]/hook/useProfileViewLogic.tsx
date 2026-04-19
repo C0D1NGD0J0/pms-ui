@@ -59,10 +59,9 @@ export function useProfileViewLogic(params: Promise<{ uid: string }>) {
       : "N/A",
   };
 
-  const handlePrimaryAction = () =>
-    isOwnProfile
-      ? router.push(`/profile/${uid}/edit`)
-      : console.log("Send message");
+  const handlePrimaryAction = () => {
+    if (isOwnProfile) router.push(`/profile/${uid}/edit`);
+  };
 
   const handleBack = () => router.back();
 

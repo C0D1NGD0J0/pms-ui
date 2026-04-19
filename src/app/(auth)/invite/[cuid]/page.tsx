@@ -107,7 +107,6 @@ export default function InvitationPage({ params }: InvitationPageProps) {
   ) {
     return <InvalidInvitationError errorType="expired" />;
   }
-  console.log("Rendering InvitationAcceptanceView with:", validationState);
   return (
     <InvitationAcceptanceView
       cuid={cuid}
