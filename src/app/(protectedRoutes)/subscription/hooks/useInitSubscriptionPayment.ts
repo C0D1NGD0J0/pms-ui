@@ -1,5 +1,7 @@
+import { CLIENT_QUERY_KEYS } from "@src/utils";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { subscriptionService } from "@services/subscription";
+import { useNotification } from "@src/hooks/useNotification";
 import { EventTypes, events } from "@services/events/eventSystem";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 
@@ -77,7 +79,9 @@ export function useInitSubscriptionPayment(
         }
       } else {
         // Subscription update - no redirect needed
-        queryClient.invalidateQueries({ queryKey: ["clientDetails", variables.cuid] });
+        queryClient.invalidateQueries({
+          queryKey: ["clientDetails", variables.cuid],
+        });
         queryClient.invalidateQueries({ queryKey: ["currentUser"] });
 
         if (customOnSuccess) {
@@ -95,5 +99,35 @@ export function useInitSubscriptionPayment(
     isError: mutation.isError,
     error: mutation.error,
     data: mutation.data,
+  };
+}
+
+export function useSubscriptionSync() {
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
+
+  const mutation = useMutation({
+    mutationFn: async (cuid: string) => {
+      return subscriptionService.syncFromStripe(cuid);
+    },
+    onSuccess: (response, cuid) => {
+      queryClient.invalidateQueries({
+        queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid),
+      });
+      openNotification(
+        "success",
+        "Synced",
+        "Subscription synced from Stripe successfully."
+      );
+    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to sync subscription"),
+  });
+
+  return {
+    syncFromStripe: mutation.mutate,
+    isSyncing: mutation.isPending,
+    syncError: mutation.error,
   };
 }

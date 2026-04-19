@@ -183,6 +183,29 @@ class SubscriptionService {
       throw error;
     }
   }
+
+  async syncFromStripe(cuid: string) {
+    try {
+      const result = await axios.post<{
+        success: boolean;
+        message: string;
+        data: {
+          planName: string;
+          status: string;
+          startDate: string;
+          endDate: string;
+        };
+      }>(
+        `${this.baseUrl}/${cuid}/sync-from-stripe`,
+        {},
+        { ...this.axiosConfig, formId: "sync-subscription-from-stripe" }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error syncing subscription from Stripe:", error);
+      throw error;
+    }
+  }
 }
 
 export const subscriptionService = new SubscriptionService();

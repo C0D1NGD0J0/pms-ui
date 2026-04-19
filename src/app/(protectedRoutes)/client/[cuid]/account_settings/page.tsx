@@ -3,7 +3,7 @@
 import { withClientAccess } from "@hooks/permissionHOCs";
 
 import { AccountSettingsView } from "./view";
-import { useAccountSettingsLogic } from "./hook";
+import { useAccountSettingsLogic } from "./hooks";
 
 function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
   const logic = useAccountSettingsLogic(params);

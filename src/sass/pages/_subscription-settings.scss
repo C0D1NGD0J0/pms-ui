@@ -170,6 +170,12 @@
   color: themeColor('primary');
 }
 
+.billing-info__value-group {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+}
+
 .features-section {
   display: flex;
   flex-direction: column;

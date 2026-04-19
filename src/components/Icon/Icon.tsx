@@ -43,6 +43,11 @@ export interface IconProps extends Omit<
    * @example 90, 180, 270
    */
   rotate?: number;
+
+  /**
+   * Onclick handler for the icon
+   */
+  onClick?: React.MouseEventHandler<HTMLElement>;
 }
 
 export const Icon: React.FC<IconProps> = ({
@@ -53,6 +58,7 @@ export const Icon: React.FC<IconProps> = ({
   spin = false,
   rotate,
   className = "",
+  onClick = () => {},
   style = {},
   ...rest
 }) => {
@@ -75,6 +81,7 @@ export const Icon: React.FC<IconProps> = ({
         style={combinedStyle}
         spin={spin}
         rotate={rotate}
+        onClick={onClick}
         className={className}
         {...rest}
       />
@@ -91,7 +98,14 @@ export const Icon: React.FC<IconProps> = ({
     .filter(Boolean)
     .join(" ");
 
-  return <i className={boxiconClasses} style={combinedStyle} {...rest} />;
+  return (
+    <i
+      className={boxiconClasses}
+      style={combinedStyle}
+      onClick={onClick}
+      {...rest}
+    />
+  );
 };
 
 Icon.displayName = "Icon";
