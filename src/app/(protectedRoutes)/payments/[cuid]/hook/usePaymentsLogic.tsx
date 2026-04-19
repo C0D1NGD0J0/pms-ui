@@ -15,7 +15,6 @@ export function usePaymentsLogic({ params }: PaymentsLogicParams) {
   const { cuid } = use(params);
   const { client, user } = useAuth();
   const chargesEnabled = (user as any)?.paymentProcessor?.chargesEnabled ?? false;
-  const payoutsEnabled = (user as any)?.paymentProcessor?.payoutsEnabled ?? false;
   const permission = useUnifiedPermissions();
 
   const { data: statsData, isLoading } = useQuery({
@@ -23,9 +22,6 @@ export function usePaymentsLogic({ params }: PaymentsLogicParams) {
     queryFn: async () => await paymentService.getPaymentStats(cuid),
     enabled: !!cuid,
     throwOnError: false,
-    meta: {
-      onError: (err: unknown) => console.error("[payments] stats query failed:", err),
-    },
   });
 
   const stats = (statsData as any)?.data || null;
@@ -38,6 +34,5 @@ export function usePaymentsLogic({ params }: PaymentsLogicParams) {
     isLoading,
     permission,
     chargesEnabled,
-    payoutsEnabled,
   };
 }

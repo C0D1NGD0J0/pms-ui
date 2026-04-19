@@ -6,6 +6,7 @@ import { IClient } from "@interfaces/client.interface";
 import { FormSection } from "@components/FormLayout/formSection";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
 import { useIdentityVerification } from "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
   FormLabel,
   FormInput,
@@ -27,6 +28,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 }) => {
   const form = clientForm;
 
+  const { isSuperAdmin } = useUnifiedPermissions();
   const { identityVerification, isVerified, cuid, verificationDeadline } =
     clientInfo;
   const sessionStatus = identityVerification?.sessionStatus;
@@ -197,7 +199,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         </div>
       </FormSection>
 
-      <FormSection
+      {isSuperAdmin && <FormSection
         title="Identity Verification"
         description="Stripe-powered identity verification for KYC compliance"
       >
@@ -243,7 +245,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             </div>
           )}
         </div>
-      </FormSection>
+      </FormSection>}
     </div>
   );
 };

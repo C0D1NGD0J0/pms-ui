@@ -3,10 +3,11 @@
 import { clientService } from "@services/client";
 import { Toggle } from "@components/FormElements";
 import { Button } from "@components/FormElements";
-import { useMutation } from "@tanstack/react-query";
+import { CLIENT_QUERY_KEYS } from "@utils/constants";
 import { IClient } from "@interfaces/client.interface";
 import { useNotification } from "@hooks/useNotification";
 import { FormSection } from "@components/FormLayout/formSection";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import React, { useCallback, useEffect, useState, useRef } from "react";
 
 interface TenantFeaturesTabProps {
@@ -63,6 +64,7 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
   onDirtyChange,
   saveRef,
 }) => {
+  const queryClient = useQueryClient();
   const { openNotification } = useNotification();
 
   const [savedFeatures, setSavedFeatures] = useState<FeaturesState>(() =>
@@ -86,6 +88,7 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
       clientService.updateTenantFeatures(clientInfo.cuid, features),
     onSuccess: (_data, variables) => {
       setSavedFeatures(variables);
+      queryClient.invalidateQueries({ queryKey: CLIENT_QUERY_KEYS.getClientBycuid(clientInfo.cuid) });
       openNotification("success", "Settings saved", "Tenant portal features updated.");
     },
     onError: () => {

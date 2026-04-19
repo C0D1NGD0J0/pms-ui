@@ -3,6 +3,7 @@
 import React from "react";
 import { CardGrid, Card } from "@components/Cards";
 import { IAccountMetric } from "@interfaces/client.interface";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
 interface ComponentProps {
   accountStats: {
@@ -16,6 +17,7 @@ interface ComponentProps {
 
 export function AccountOverview(props: ComponentProps) {
   const { accountStats } = props;
+  const { isSuperAdmin } = useUnifiedPermissions();
 
   const accountMetrics: IAccountMetric[] = [
     {
@@ -33,17 +35,21 @@ export function AccountOverview(props: ComponentProps) {
       description: "Total number of users",
       icon: <i className="bx bx-group"></i>,
     },
-    {
-      label: "Subscription",
-      value: accountStats.planName
-        ? accountStats.planName.charAt(0).toUpperCase() +
-          accountStats.planName.slice(1) +
-          " Plan"
-        : "N/A Plan",
-      description: "Subscription type",
-      icon: <i className="bx bx-calendar-check"></i>,
-      color: "revenue",
-    },
+    ...(isSuperAdmin
+      ? [
+          {
+            label: "Subscription",
+            value: accountStats.planName
+              ? accountStats.planName.charAt(0).toUpperCase() +
+                accountStats.planName.slice(1) +
+                " Plan"
+              : "N/A Plan",
+            description: "Subscription type",
+            icon: <i className="bx bx-calendar-check"></i>,
+            color: "revenue" as const,
+          },
+        ]
+      : []),
     {
       label: "Properties",
       value: `${accountStats.totalProperties} Propert${
