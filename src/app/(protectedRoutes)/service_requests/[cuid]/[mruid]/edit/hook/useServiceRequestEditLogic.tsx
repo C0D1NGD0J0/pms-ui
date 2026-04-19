@@ -1,8 +1,8 @@
 "use client";
 
 import { use } from "react";
-import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useEffect, useState, useMemo } from "react";
 import type { MediaItem } from "@components/ImageGallery";
 import type { MRAvailabilityWindow } from "@interfaces/maintenanceRequest.interface";
 
