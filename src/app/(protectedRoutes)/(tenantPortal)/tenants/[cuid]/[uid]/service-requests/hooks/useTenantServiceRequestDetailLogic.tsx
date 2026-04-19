@@ -263,6 +263,9 @@ export function useTenantServiceRequestDetailLogic({
   const canCancel =
     request && ["pending", "open"].includes(request.status);
 
+  const canEdit =
+    request && ["pending", "open"].includes(request.status);
+
   const handleAddNote = () => {
     if (!noteText.trim()) return;
     const newNote: NoteEntry = {
@@ -292,6 +295,7 @@ export function useTenantServiceRequestDetailLogic({
     mediaItems,
     timeline,
     canCancel,
+    canEdit,
     notes,
     noteText,
     setNoteText,
@@ -312,5 +316,7 @@ export function useTenantServiceRequestDetailLogic({
     handleAddNote,
     handleConfirmCancel,
     handleBack: () => router.push(backUrl),
+    handleEditRequest: () =>
+      router.push(`/tenants/${cuid}/${uid}/service-requests/${mruid}/edit`),
   };
 }

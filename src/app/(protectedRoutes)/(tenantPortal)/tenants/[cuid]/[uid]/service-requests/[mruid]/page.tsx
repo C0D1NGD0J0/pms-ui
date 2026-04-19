@@ -20,6 +20,8 @@ export default function TenantSRDetailPage({
       mediaItems={logic.mediaItems}
       timeline={logic.timeline}
       canCancel={logic.canCancel}
+      canEdit={logic.canEdit}
+      handleEditRequest={logic.handleEditRequest}
       notes={logic.notes}
       noteText={logic.noteText}
       setNoteText={logic.setNoteText}
