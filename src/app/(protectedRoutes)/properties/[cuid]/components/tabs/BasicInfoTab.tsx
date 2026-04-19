@@ -18,6 +18,8 @@ import {
 interface Props {
   permission?: ReturnType<typeof useUnifiedPermissions>;
   canEditProperty?: boolean;
+  /** True when the property has had at least one non-draft lease — locks address and propertyType */
+  hasLeaseHistory?: boolean;
   saveAddress: (address: EditPropertyFormValues["address"]) => void;
   propertyForm: UseFormReturnType<PropertyFormValues | EditPropertyFormValues>;
   propertyManagers: { value: string; label: string }[];
@@ -37,6 +39,7 @@ export function BasicInfoTab({
   handleOnChange,
   permission,
   canEditProperty,
+  hasLeaseHistory = false,
 }: Props) {
   return (
     <>
@@ -77,6 +80,7 @@ export function BasicInfoTab({
               options={propertyTypeOptions}
               placeholder="Select property type"
               value={form.values.propertyType || ""}
+              disabled={hasLeaseHistory}
             />
           </FormField>
           <FormField
@@ -158,7 +162,7 @@ export function BasicInfoTab({
             </div>
             <GooglePlacesAutocomplete
               id="address"
-              disabled={!permission?.isAdmin}
+              disabled={!permission?.isAdmin || hasLeaseHistory}
               onChange={handleOnChange}
               name="address.fullAddress"
               placeholder="Enter street address"

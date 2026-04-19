@@ -42,6 +42,7 @@ interface EditPropertyViewProps {
   isDataLoading: boolean;
   isSubmitting: boolean;
   canEdit: boolean;
+  hasLeaseHistory: boolean;
   isChangesModalOpen: boolean;
   handleViewChanges: () => void;
   closeChangesModal: () => void;
@@ -70,6 +71,7 @@ export function EditPropertyView({
   isDataLoading,
   isSubmitting,
   canEdit,
+  hasLeaseHistory,
   isChangesModalOpen,
   handleViewChanges,
   closeChangesModal,
@@ -90,6 +92,7 @@ export function EditPropertyView({
           <BasicInfoTab
             permission={permission}
             canEditProperty={canEdit}
+            hasLeaseHistory={hasLeaseHistory}
             saveAddress={saveAddress}
             propertyForm={propertyForm}
             handleOnChange={handleOnChange}
@@ -265,6 +268,7 @@ export function EditPropertyView({
     propertyData,
     isTabVisible,
     canEdit,
+    hasLeaseHistory,
   ]);
 
   if (isDataLoading) {
