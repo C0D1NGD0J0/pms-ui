@@ -4,6 +4,7 @@ import { Card } from "@components/Cards";
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@utils/index";
 import { IUnit } from "@interfaces/unit.interface";
+import { Tooltip } from "@components/FormElements";
 
 interface UnitOverviewTabProps {
   unit: IUnit;
@@ -111,9 +112,12 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
           <span className="metric-value">
             {formatCurrency(unit.fees?.rentAmount || 0, unit.fees?.currency || "USD")}
           </span>
-          <span className="metric-label">
-            <i className="bx bx-dollar-circle"></i> Monthly Rent
-          </span>
+          <Tooltip content="Base price — actual rent may differ per lease." placement="top">
+            <span className="metric-label">
+              <i className="bx bx-dollar-circle"></i> Monthly Rent{" "}
+              <i className="bx bx-info-circle" />
+            </span>
+          </Tooltip>
         </div>
         {unit.fees?.securityDeposit !== undefined && unit.fees.securityDeposit > 0 && (
           <div className="metric-card">

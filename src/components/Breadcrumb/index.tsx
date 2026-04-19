@@ -50,7 +50,7 @@ const generateBreadcrumbItems = (pathname: string): BreadcrumbItem[] => {
     currentPath += `/${segment}`;
 
     const formattedName = segment
-      .replace(/-/g, " ")
+      .replace(/[-_]/g, " ")
       .replace(/\b\w/g, (char) => char.toUpperCase());
 
     breadcrumbItems.push({

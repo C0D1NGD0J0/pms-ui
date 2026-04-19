@@ -99,9 +99,15 @@ export function transformLeaseForEdit(
           }
         : defaultLeaseFormValues.tenantInfo,
     duration: {
-      startDate: rawLeaseData.duration.startDate || "",
-      endDate: rawLeaseData.duration.endDate || "",
-      moveInDate: rawLeaseData.duration.moveInDate || "",
+      startDate: rawLeaseData.duration.startDate
+        ? rawLeaseData.duration.startDate.split("T")[0]
+        : "",
+      endDate: rawLeaseData.duration.endDate
+        ? rawLeaseData.duration.endDate.split("T")[0]
+        : "",
+      moveInDate: rawLeaseData.duration.moveInDate
+        ? rawLeaseData.duration.moveInDate.split("T")[0]
+        : "",
     },
     coTenants: rawLeaseData.coTenants || [],
     leaseDocument: [],

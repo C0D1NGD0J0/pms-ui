@@ -116,12 +116,11 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
     <div>
       {showFirstPaymentBreakdown && (
         <div className="first-payment-banner">
-          <h4 className="first-payment-banner__title">
-            First Payment Due at Move-In &nbsp;
-            <span className="first-payment-banner__date">
-              {firstPaymentDateDisplay}
-            </span>
-          </h4>
+          <h3 className="section-title">First Payment Due at Move-In</h3>
+          <div className="info-row first-payment-banner__date">
+            <div className="info-label">Expected Move-In Date:</div>
+            <div className="info-value">{firstPaymentDateDisplay}</div>
+          </div>
           <div className="info-grid">
             <div className="info-row">
               <div className="info-label">

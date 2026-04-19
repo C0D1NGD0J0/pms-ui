@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Loading } from "@components/Loading";
-import { formatCurrency } from "@utils/index";
+import { dollarsToCents, formatCurrency } from "@utils/index";
 import { TabItem } from "@components/Tab/interface";
 import { Button } from "@src/components/FormElements";
 import { PageHeader } from "@components/PageElements";
@@ -322,7 +322,7 @@ export function PropertyDetailView({
                           <span className="sidebar-lease-label">Rent</span>
                           <span className="sidebar-lease-value">
                             {formatCurrency(
-                              parseFloat(data.property.fees.rentalAmount),
+                              dollarsToCents(data.property.fees.rentalAmount),
                               data.property.fees.currency ?? "USD"
                             )}
                             /mo
