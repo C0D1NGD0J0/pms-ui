@@ -1,7 +1,7 @@
 "use client";
 
 import { use } from "react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import type { MediaItem } from "@components/ImageGallery";
 import type { MRAvailabilityWindow } from "@interfaces/maintenanceRequest.interface";
@@ -36,6 +36,14 @@ export function useServiceRequestEditLogic({ params }: ServiceRequestEditLogicPa
       : [];
     return [...images, ...video];
   }, [imageFiles, videoFile]);
+
+  // Revoke object URLs when the file selection changes or the component unmounts
+  // to prevent memory leaks.
+  useEffect(() => {
+    return () => {
+      previewItems.forEach((item) => URL.revokeObjectURL(item.url));
+    };
+  }, [previewItems]);
 
   const handleImagesChange = (files: File | File[] | null) => {
     setImageError(null);

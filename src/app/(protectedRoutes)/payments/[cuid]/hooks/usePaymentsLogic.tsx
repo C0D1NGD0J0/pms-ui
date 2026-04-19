@@ -13,8 +13,7 @@ interface PaymentsLogicParams {
 
 export function usePaymentsLogic({ params }: PaymentsLogicParams) {
   const { cuid } = use(params);
-  const { client, user } = useAuth();
-  const chargesEnabled = (user as any)?.paymentProcessor?.chargesEnabled ?? false;
+  const { client } = useAuth();
   const permission = useUnifiedPermissions();
 
   const { data: statsData, isLoading } = useQuery({
@@ -33,6 +32,5 @@ export function usePaymentsLogic({ params }: PaymentsLogicParams) {
     currency,
     isLoading,
     permission,
-    chargesEnabled,
   };
 }

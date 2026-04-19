@@ -20,7 +20,6 @@ interface PaymentsViewProps {
   currency: string;
   isLoading: boolean;
   permission: IUnifiedPermissions;
-  chargesEnabled: boolean;
 }
 
 export function PaymentsView({

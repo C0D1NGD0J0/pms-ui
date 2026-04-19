@@ -331,11 +331,17 @@ class UsersService {
   }
 
   async assignUserRole(cuid: string, uid: string, role: string) {
-    const result = await axios.post(
-      `${this.baseUrl}/${cuid}/users/${uid}/roles`,
-      { role }
-    );
-    return result.data;
+    try {
+      const result = await axios.post(
+        `${this.baseUrl}/${cuid}/${uid}/roles`,
+        { role },
+        { ...this.axiosConfig, formId: "assign-user-role" }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error assigning user role:", error);
+      throw error;
+    }
   }
 }
 

@@ -331,13 +331,12 @@ describe("EmployeeDetailsTab", () => {
       const maintenanceBox = screen.getByRole("checkbox", { name: /maintenance/i });
       fireEvent.click(maintenanceBox);
 
-      // When next permissions would be empty, deriveDepartment returns "" so
-      // setFieldValue for department should NOT be called (the branch only fires
-      // when dept is truthy).
-      const deptCalls = (form.setFieldValue as jest.Mock).mock.calls.filter(
-        (call: string[]) => call[0] === "employeeInfo.department"
+      // deriveDepartment returns "" when permissions are empty — the component
+      // always syncs the department (including clearing it with "").
+      expect(form.setFieldValue).toHaveBeenCalledWith(
+        "employeeInfo.department",
+        ""
       );
-      expect(deptCalls).toHaveLength(0);
     });
   });
 

@@ -10,7 +10,7 @@ export class NotificationService {
       const response = await axios.patch(
         `${this.baseURL}/${cuid}/mark-read/${nuid}`,
         {},
-        { withCredentials: true, formId: "mark-notification-read" } as any
+        { withCredentials: true, formId: "mark-notification-read" }
       );
       return response.data;
     } catch (error) {

@@ -85,9 +85,10 @@ export const EmployeeDetailsTab = ({
       : current.filter((p) => p !== id);
     setEmployeeField("permissions", next);
 
-    // Derive the best department from the updated set.
+    // Derive the best department from the updated set and always sync it,
+    // including clearing it when all permissions are unchecked.
     const dept = deriveDepartment(next);
-    if (dept) setEmployeeField("department", dept);
+    setEmployeeField("department", dept);
   };
 
   const getStartDate = (): string => {

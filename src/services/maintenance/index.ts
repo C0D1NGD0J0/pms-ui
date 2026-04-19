@@ -159,10 +159,10 @@ class MaintenanceService {
       return axios.post(`${this.baseUrl}/${cuid}`, formData, {
         formId: "create-maintenance-request",
         headers: { "Content-Type": "multipart/form-data" },
-      } as any);
+      });
     }
 
-    return axios.post(`${this.baseUrl}/${cuid}`, payload, { formId: "create-maintenance-request" } as any);
+    return axios.post(`${this.baseUrl}/${cuid}`, payload, { formId: "create-maintenance-request" });
   }
 
   async assignVendor(
@@ -173,7 +173,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/vendor_assignment`,
       payload,
-      { formId: "assign-vendor" } as any
+      { formId: "assign-vendor" }
     );
   }
 
@@ -189,7 +189,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/assignment`,
       payload,
-      { formId: "respond-to-assignment" } as any
+      { formId: "respond-to-assignment" }
     );
   }
 
@@ -201,7 +201,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/complete_request`,
       payload,
-      { formId: "complete-maintenance-request" } as any
+      { formId: "complete-maintenance-request" }
     );
   }
 
@@ -213,7 +213,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/cancel_request`,
       payload,
-      { formId: "cancel-maintenance-request" } as any
+      { formId: "cancel-maintenance-request" }
     );
   }
 
@@ -234,7 +234,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/update_request`,
       payload,
-      { formId: "update-maintenance-request" } as any
+      { formId: "update-maintenance-request" }
     );
   }
 
@@ -246,7 +246,7 @@ class MaintenanceService {
     return axios.post(
       `${this.baseUrl}/${cuid}/${mruid}/work_order`,
       payload,
-      { formId: "submit-work-order" } as any
+      { formId: "submit-work-order" }
     );
   }
 
@@ -258,7 +258,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/work_order_review`,
       payload,
-      { formId: "review-work-order" } as any
+      { formId: "review-work-order" }
     );
   }
 
@@ -270,7 +270,7 @@ class MaintenanceService {
     return axios.post(
       `${this.baseUrl}/${cuid}/${mruid}/create_invoice`,
       { ...payload, amount: Math.round(payload.amount * 100) },
-      { formId: "submit-maintenance-invoice" } as any
+      { formId: "submit-maintenance-invoice" }
     );
   }
 
@@ -282,7 +282,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/invoice_review`,
       payload,
-      { formId: "review-maintenance-invoice" } as any
+      { formId: "review-maintenance-invoice" }
     );
   }
 }
