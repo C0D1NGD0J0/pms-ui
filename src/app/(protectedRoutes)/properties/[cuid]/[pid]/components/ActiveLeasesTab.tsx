@@ -19,9 +19,8 @@ export function ActiveLeasesTab({
   const router = useRouter();
 
   const handleViewLease = (lease: ILease) => {
-    const luid = lease && typeof lease === "object" ? lease.tenantId : null;
-    if (luid) {
-      router.push(`leases/${cuid}/${luid}`);
+    if (lease?.luid) {
+      router.push(`/leases/${cuid}/${lease.luid}`);
     }
   };
 
@@ -142,7 +141,6 @@ export function ActiveLeasesTab({
             <Button
               label="View"
               className="btn-sm btn-primary"
-              disabled={typeof lease === "string"}
               onClick={() => handleViewLease(lease)}
             />
           </div>
