@@ -167,14 +167,6 @@ const useSSENotificationStore = create<NotificationState>()(
           newPersonalSource.addEventListener("subscription_update", (event) => {
             const data = JSON.parse(event.data);
 
-            console.log("🔔 [SSE] subscription_update received:", {
-              eventType: data.eventType,
-              message: data.message,
-              subscription: data.subscription,
-              timestamp: data.timestamp,
-              action: data.action,
-            });
-
             if (data.action === "REFETCH_CURRENT_USER") {
               get().actions.handleSubscriptionUpdate(data);
 
@@ -242,8 +234,7 @@ const useSSENotificationStore = create<NotificationState>()(
             }
           });
 
-          newAnnouncementsSource.onerror = (error) => {
-            console.error("Announcements SSE error:", error);
+          newAnnouncementsSource.onerror = () => {
           };
         },
 
@@ -271,10 +262,6 @@ const useSSENotificationStore = create<NotificationState>()(
           });
 
           setTimeout(() => {
-            console.log(
-              `Attempting SSE reconnection (${newAttempts}/${maxReconnectAttempts})`
-            );
-
             if (streamType === "personal") {
               const { personalSourceRef } = get();
               personalSourceRef?.close();
@@ -361,6 +348,10 @@ const useSSENotificationStore = create<NotificationState>()(
             },
             payment_failed: {
               title: "⚠️ Payment Failed",
+              priority: "high",
+            },
+            subscription_expired: {
+              title: "Subscription Expired",
               priority: "high",
             },
             subscription_canceled: {

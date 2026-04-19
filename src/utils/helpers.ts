@@ -59,13 +59,10 @@ export const throttle = <T extends unknown[]>(
       func.apply(this, args);
       inThrottle = true;
 
-      // allow calls again after the limit
       timeoutId = setTimeout(() => {
         inThrottle = false;
 
-        // where there were any calls during the wait, run the function with the most recent args
         if (lastArgs) {
-          // not really sure whats going on here, but it works
           Function.prototype.apply.call(func, this, lastArgs);
           lastArgs = null;
         }
@@ -75,7 +72,6 @@ export const throttle = <T extends unknown[]>(
 
   type ThrottledFunction = ((...args: T) => void) & { cancel: () => void };
 
-  // cancel method
   (throttled as ThrottledFunction).cancel = () => {
     if (timeoutId) {
       clearTimeout(timeoutId);
@@ -91,7 +87,6 @@ export const throttle = <T extends unknown[]>(
 export const errorFormatter = (error: unknown): string => {
   let result = "";
 
-  // if it's custom error type
   if (
     error !== null &&
     typeof error === "object" &&
@@ -102,9 +97,7 @@ export const errorFormatter = (error: unknown): string => {
     customError.errors?.forEach((err) => {
       result += `* ${err.message}.\n`;
     });
-  }
-  // if it's axios error
-  else if (axios.isAxiosError(error)) {
+  } else if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<any>;
     const errors = axiosError.response?.data?.errors;
     if (Array.isArray(errors)) {
@@ -112,10 +105,7 @@ export const errorFormatter = (error: unknown): string => {
         result += `* ${err.message || err}.\n`;
       });
     }
-  }
-  // regular error object
-  else {
-    console.log(error);
+  } else {
     result = (error as Error)?.message;
   }
   return result;

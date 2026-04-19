@@ -203,6 +203,7 @@ export interface IPropertyMetrics {
 
 export type ClientPropertyResponse = {
   property: IPropertyDocument;
+  hasLeaseHistory: boolean;
   unitInfo: IUnitInfo;
   metrics?: IPropertyMetrics;
   paymentHistory?: Record<string, unknown>[];
