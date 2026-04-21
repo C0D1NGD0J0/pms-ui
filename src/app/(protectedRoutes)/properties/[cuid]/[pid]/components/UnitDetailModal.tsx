@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Modal, Tooltip } from "@components/FormElements";
 import { IUnit } from "@interfaces/unit.interface";
+import { Tooltip, Modal } from "@components/FormElements";
 
 interface UnitDetailModalProps {
   unit: IUnit | null;

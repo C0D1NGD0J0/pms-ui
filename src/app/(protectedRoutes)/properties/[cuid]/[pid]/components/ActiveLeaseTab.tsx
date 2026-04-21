@@ -1,9 +1,9 @@
 import React from "react";
 import Link from "next/link";
-import { ILease } from "@interfaces/unit.interface";
 import { Tooltip } from "@components/FormElements";
-import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
+import { ILease } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@interfaces/property.interface";
+import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
 
 export interface ActiveLeaseTabProps {
   cuid?: string;

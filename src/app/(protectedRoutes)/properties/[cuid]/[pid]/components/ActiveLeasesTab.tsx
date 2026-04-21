@@ -1,8 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { Button, Tooltip } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
+import { Tooltip, Button } from "@components/FormElements";
 import { ILease, IUnit } from "@interfaces/unit.interface";
 
 interface ActiveLeasesTabProps {

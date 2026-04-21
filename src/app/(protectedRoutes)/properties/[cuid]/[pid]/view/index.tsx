@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import { Loading } from "@components/Loading";
-import { dollarsToCents, formatCurrency } from "@utils/index";
 import { TabItem } from "@components/Tab/interface";
 import { Button } from "@src/components/FormElements";
 import { PageHeader } from "@components/PageElements";
@@ -9,6 +8,7 @@ import { ImageGallery } from "@components/ImageGallery";
 import { TabContainer } from "@components/Tab/components";
 import { SidebarLayout } from "@components/SidebarLayout";
 import { ILease, IUnit } from "@interfaces/unit.interface";
+import { dollarsToCents, formatCurrency } from "@utils/index";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {
