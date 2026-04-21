@@ -190,6 +190,8 @@ class PaymentService {
       searchTerm?: string;
       startDate?: string;
       endDate?: string;
+      /** PM only: filter stats for a specific tenant (Profile._id). Ignored when role=tenant. */
+      tenantId?: string;
     }
   ): Promise<PaymentListResponse> {
     try {
@@ -204,6 +206,7 @@ class PaymentService {
       if (filters?.startDate)
         queryParams.append("startDate", filters.startDate);
       if (filters?.endDate) queryParams.append("endDate", filters.endDate);
+      if (filters?.tenantId) queryParams.append("tenantId", filters.tenantId);
 
       const url = `${this.baseUrl}/${cuid}${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
 
@@ -370,7 +373,15 @@ class PaymentService {
     }
   }
 
-  async getPaymentStats(cuid: string): Promise<{
+  /**
+   * Get payment statistics and analytics.
+   * @param cuid - Client unique identifier
+   * @param tenantId - PM only: scope stats to a specific tenant (Profile._id). Ignored when role=tenant.
+   */
+  async getPaymentStats(
+    cuid: string,
+    tenantId?: string
+  ): Promise<{
     success: boolean;
     data: any;
   }> {
@@ -378,7 +389,10 @@ class PaymentService {
       const result = await axios.get<{
         success: boolean;
         data: any;
-      }>(`${this.baseUrl}/${cuid}/stats`, this.axiosConfig);
+      }>(`${this.baseUrl}/${cuid}/stats`, {
+        ...this.axiosConfig,
+        params: tenantId ? { tenantId } : undefined,
+      });
       return result;
     } catch (error) {
       console.error("Error fetching payment stats:", error);

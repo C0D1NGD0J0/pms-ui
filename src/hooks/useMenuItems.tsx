@@ -54,7 +54,7 @@ export const useMenuItems = () => {
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
-          path: `/tenants/${cuid}/${uid}/guest-passes`,
+          path: `/tenants/${cuid}/${uid}/guest-requests`,
           icon: "bx bx-id-card",
           label: "Guest Passes",
           visible: () => permissions.isTenant && !!uid && !!cuid,

@@ -184,13 +184,19 @@ describe("LEASE_UPDATED SSE integration", () => {
       data: { leasesByStatus: { active: 5 } },
     } as any);
 
-    renderHook(() => useGetAllLeases(TEST_CUID), {
+    // Both hooks must be mounted so that the stats query is active and React
+    // Query will refetch it after the cache is invalidated by useGetAllLeases.
+    renderHook(() => {
+      useGetAllLeases(TEST_CUID);
+      useGetLeaseStats(TEST_CUID);
+    }, {
       wrapper: createWrapper(),
     });
 
-    // Wait for initial fetches.
+    // Wait for initial fetches of both queries.
     await waitFor(() => {
       expect(mockLeaseService.getFilteredLeases).toHaveBeenCalledTimes(1);
+      expect(mockLeaseService.getLeaseStats).toHaveBeenCalledTimes(1);
     });
 
     act(() => {
@@ -199,7 +205,7 @@ describe("LEASE_UPDATED SSE integration", () => {
 
     // The stats query key is also invalidated by useGetAllLeases on LEASE_UPDATED.
     await waitFor(() => {
-      expect(mockLeaseService.getFilteredLeases).toHaveBeenCalledTimes(2);
+      expect(mockLeaseService.getLeaseStats).toHaveBeenCalledTimes(2);
     });
   });
 });

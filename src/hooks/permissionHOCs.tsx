@@ -358,7 +358,7 @@ export function TenantPortalGuard({
   const { user, isFetchingUser } = useCurrentUser();
   const { client } = useAuth();
   const { isTenant } = useUnifiedPermissions();
-  const { isSwitching, switchFailed } = useCuidSync(cuid);
+  const { isSwitching, switchFailed } = useCuidSync(isTenant ? cuid : "");
 
   if (isFetchingUser || isSwitching) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
 

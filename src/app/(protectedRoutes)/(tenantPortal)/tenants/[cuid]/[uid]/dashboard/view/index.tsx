@@ -7,6 +7,7 @@ import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { formatCurrency } from "@utils/currencyMapper";
+import { useNotification } from "@hooks/useNotification";
 import { PageHeader } from "@components/PageElements/Header";
 import { PaymentListItem } from "@interfaces/payment.interface";
 import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
@@ -56,15 +57,24 @@ export function TenantDashboardView({
   metrics,
 }: TenantDashboardViewProps) {
   const router = useRouter();
+  const { openNotification } = useNotification();
 
   const handleSetupPayment = async () => {
-    const successUrl = `${window.location.origin}/tenants/${cuid}/${uid}/dashboard?payment_setup=complete`;
-    const cancelUrl = `${window.location.origin}/tenants/${cuid}/${uid}/dashboard`;
-    const result = await authService.setupPaymentIntent(cuid, successUrl, cancelUrl);
-    if (result?.url) {
-      window.location.href = result.url;
-    } else {
-      router.push(`/tenants/${cuid}/${uid}/payments`);
+    try {
+      const successUrl = `${window.location.origin}/tenants/${cuid}/${uid}/dashboard?payment_setup=complete`;
+      const cancelUrl = `${window.location.origin}/tenants/${cuid}/${uid}/dashboard`;
+      const result = await authService.setupPaymentIntent(cuid, successUrl, cancelUrl);
+      if (result?.url) {
+        window.location.href = result.url;
+      } else {
+        router.push(`/tenants/${cuid}/${uid}/payments`);
+      }
+    } catch (error: any) {
+      openNotification(
+        "error",
+        "Payment Setup Failed",
+        error?.response?.data?.message || error?.message || "Failed to set up payment. Please try again.",
+      );
     }
   };
 
