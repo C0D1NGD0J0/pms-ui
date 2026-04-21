@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { authService } from "@services/auth";
-import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
-import { useAuth, useAuthActions } from "@store/auth.store";
 import { useQueryClient } from "@tanstack/react-query";
+import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
+import { useAuthActions, useAuth } from "@store/auth.store";
 
 /**
  * Detects when the URL cuid doesn't match the JWT/store cuid and automatically
@@ -46,7 +46,7 @@ export function useCuidSync(cuid: string) {
     return () => {
       cancelled = true;
     };
-  }, [cuid, client?.cuid]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [cuid, client?.cuid]);  
 
   return { isSwitching, switchFailed };
 }

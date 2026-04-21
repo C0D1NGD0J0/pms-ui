@@ -8,8 +8,8 @@ import { useQuery } from "@tanstack/react-query";
 import { AccordionItem } from "@components/Accordion";
 import { useEntitlements } from "@src/hooks/contexts";
 import { zodResolver } from "mantine-form-zod-resolver";
-import { canEditLease, transformLeaseForEdit } from "@utils/leaseHelpers";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
+import { transformLeaseForEdit, canEditLease } from "@utils/leaseHelpers";
 import { leaseTabFields, leaseSchema } from "@validations/lease.validations";
 import { useCallback, ChangeEvent, useEffect, useState, useMemo } from "react";
 import {

@@ -1,8 +1,8 @@
 import { ReactNode } from "react";
 import { authService } from "@services/auth";
-import { renderHook, waitFor, act } from "@testing-library/react";
-import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useCuidSync } from "@hooks/useCuidSync";
+import { renderHook, waitFor } from "@testing-library/react";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 
 jest.mock("@services/auth");
 jest.mock("@store/auth.store", () => ({
@@ -10,7 +10,7 @@ jest.mock("@store/auth.store", () => ({
   useAuthActions: jest.fn(),
 }));
 
-import { useAuth, useAuthActions } from "@store/auth.store";
+import { useAuthActions, useAuth } from "@store/auth.store";
 
 const mockUseAuth = useAuth as jest.Mock;
 const mockUseAuthActions = useAuthActions as jest.Mock;
@@ -34,7 +34,9 @@ describe("useCuidSync", () => {
   });
 
   it("does nothing when cuid matches store client", () => {
-    mockUseAuth.mockReturnValue({ client: { cuid: "c1", displayName: "One", isConnected: true } });
+    mockUseAuth.mockReturnValue({
+      client: { cuid: "c1", displayName: "One", isConnected: true },
+    });
 
     const { result } = renderHook(() => useCuidSync("c1"), {
       wrapper: TestWrapper,
@@ -57,7 +59,9 @@ describe("useCuidSync", () => {
   });
 
   it("switches context when cuid differs from store client", async () => {
-    mockUseAuth.mockReturnValue({ client: { cuid: "c1", displayName: "One", isConnected: true } });
+    mockUseAuth.mockReturnValue({
+      client: { cuid: "c1", displayName: "One", isConnected: true },
+    });
     mockAuthService.switchClientAccount.mockResolvedValue({
       accessToken: "tok",
       refreshToken: "ref",
@@ -75,15 +79,19 @@ describe("useCuidSync", () => {
     expect(mockAuthService.switchClientAccount).toHaveBeenCalledWith("c2");
     expect(mockSetClient).toHaveBeenCalledWith({
       cuid: "c2",
-      displayName: "Two",  // mapped from clientDisplayName
+      displayName: "Two", // mapped from clientDisplayName
       isConnected: true,
     });
     expect(result.current.switchFailed).toBe(false);
   });
 
   it("sets switchFailed when switchClientAccount throws", async () => {
-    mockUseAuth.mockReturnValue({ client: { cuid: "c1", displayName: "One", isConnected: true } });
-    mockAuthService.switchClientAccount.mockRejectedValue(new Error("Not a member"));
+    mockUseAuth.mockReturnValue({
+      client: { cuid: "c1", displayName: "One", isConnected: true },
+    });
+    mockAuthService.switchClientAccount.mockRejectedValue(
+      new Error("Not a member")
+    );
 
     const { result } = renderHook(() => useCuidSync("c-unknown"), {
       wrapper: TestWrapper,

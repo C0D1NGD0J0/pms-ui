@@ -2,10 +2,10 @@
 
 import { use } from "react";
 import { leaseService } from "@services/lease";
-import { paymentService } from "@services/payment";
 import { useQuery } from "@tanstack/react-query";
-import { LEASE_QUERY_KEYS, PAYMENT_QUERY_KEYS } from "@utils/constants";
+import { paymentService } from "@services/payment";
 import { useGetClientTenant } from "@users/tenants/hooks";
+import { PAYMENT_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 
 interface TenantDashboardLogicParams {
