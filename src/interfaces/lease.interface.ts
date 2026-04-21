@@ -129,6 +129,9 @@ export interface LeaseFormValues {
   renewalOptions?: RenewalOptions;
   internalNotes?: InternalNote[] | string; // TODO: Migrate to InternalNote[] format after UI update
   leaseDocument?: LeaseDocument[];
+  includeManagementFee?: boolean;
+  includeParkingInfo?: boolean;
+  generateFirstPaymentOnActivation?: boolean;
   [key: string]: any;
 }
 
@@ -180,6 +183,9 @@ export const defaultLeaseFormValues: LeaseFormValues = {
   },
   internalNotes: [],
   leaseDocument: [],
+  includeManagementFee: false,
+  includeParkingInfo: false,
+  generateFirstPaymentOnActivation: false,
 };
 
 export interface CreateLeaseRequest extends Omit<LeaseFormValues, "property"> {
@@ -512,8 +518,8 @@ export interface LeaseActivityEvent {
 export interface LeaseTimeline {
   created: string;
   startDate: string;
-  endDate: string;
-  moveInDate: string;
+  endDate?: string;
+  moveInDate?: string;
   daysRemaining: number;
   daysElapsed: number;
   isActive: boolean;

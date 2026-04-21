@@ -3,10 +3,11 @@
 import { useAuth } from "@store/index";
 import { useRouter } from "next/navigation";
 import { leaseService } from "@services/lease";
-import { useMutation } from "@tanstack/react-query";
+import { LEASE_QUERY_KEYS } from "@utils/constants";
 import React, { useCallback, useState } from "react";
 import { useNotification } from "@hooks/useNotification";
 import { LeaseFormValues } from "@interfaces/lease.interface";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 import { useLeaseFormManagement } from "../../hooks";
 
@@ -20,6 +21,7 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
   const { cuid } = React.use(params);
   const router = useRouter();
   const { client } = useAuth();
+  const queryClient = useQueryClient();
   const { openNotification } = useNotification();
 
   const formManagement = useLeaseFormManagement({
@@ -40,6 +42,12 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
           "Lease Created",
           "Lease has been created successfully!"
         );
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getFilteredLeases(client?.cuid || cuid),
+        });
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getLeaseStats(client?.cuid || cuid),
+        });
         router.push(`/leases/${client?.cuid}`);
       } else {
         const errors = result.data.errors as { message: string }[] | undefined;
