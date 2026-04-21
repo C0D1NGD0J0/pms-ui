@@ -25,7 +25,7 @@ export function useCompleteOnboarding(
       if (options?.onSuccess) {
         options.onSuccess();
       } else {
-        router.replace(`/client/${cuid}/dashboard`);
+        router.replace(`/dashboard/${cuid}`);
       }
     },
   });

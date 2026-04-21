@@ -44,6 +44,7 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Tenant payment setup state — not loaded until the tenant clicks "Set Up"
   const [paymentSetupLoading, setPaymentSetupLoading] = useState(false);
   const [paymentSetupData, setPaymentSetupData] = useState<{
     requiresSetup: boolean;
@@ -52,10 +53,27 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     reason?: string;
   } | null>(null);
 
+  /**
+   * Redirect to the correct portal for the user's role.
+   * Tenants → /tenants/:cuid/:uid/dashboard
+   * Vendors  → /vendors/:cuid/:uid/dashboard
+   * PM/staff → /dashboard/:cuid
+   */
   const redirectToDashboard = useCallback(() => {
-    router.replace(`/client/${cuid}/dashboard`);
-  }, [router, cuid]);
+    const role = user?.client?.role;
+    const activeCuid = user?.client?.cuid ?? cuid;
 
+    if (role === "tenant") {
+      router.replace(`/tenants/${activeCuid}/${user!.uid}/dashboard`);
+    } else if (role === "vendor") {
+      const vendorUid = user?.vendorInfo?.vuid ?? user!.uid;
+      router.replace(`/vendors/${activeCuid}/${vendorUid}/dashboard`);
+    } else {
+      router.replace(`/dashboard/${activeCuid}`);
+    }
+  }, [router, cuid, user]);
+
+  // After Stripe redirects back with ?payment_setup=complete, go to portal
   useEffect(() => {
     const paymentSetup = searchParams.get("payment_setup");
     if (paymentSetup === "complete") {
@@ -107,20 +125,26 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
         return;
       }
       setPaymentSetupData(data);
+      setPaymentSetupLoading(false);
     },
-    onError: () => {
-      redirectToDashboard();
-    },
-    onSettled: () => {
+    onError: (error: unknown) => {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      const msg: string =
+        (error as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message ?? "";
+      if (status === 404 && msg.toLowerCase().includes("payment processor")) {
+        setPaymentSetupData({ requiresSetup: false, reason: "processor_not_configured" });
+      } else {
+        redirectToDashboard();
+      }
       setPaymentSetupLoading(false);
     },
   });
 
-  useEffect(() => {
-    if (step !== "tenant-payment") return;
+  const handleSetupBankAccount = () => {
     setPaymentSetupLoading(true);
     paymentIntentMutation.mutate();
-  }, [step, paymentIntentMutation.mutate, redirectToDashboard]);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,6 +175,8 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
 
     submit(result.data);
   };
+
+  // ─── Vendor payout step ──────────────────────────────────────────────────────
 
   if (step === "vendor-payout") {
     const vuid = user?.vendorInfo?.vuid ?? "";
@@ -199,28 +225,115 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
     );
   }
 
+  // ─── Tenant payment step ─────────────────────────────────────────────────────
+
   if (step === "tenant-payment") {
-    if (paymentSetupLoading || !paymentSetupData) {
-      return <Loading description="Setting up payment method..." size="regular" />;
+    // Redirecting to Stripe or waiting for Stripe to return
+    if (paymentSetupLoading) {
+      return <Loading description="Setting up your payment method..." size="regular" />;
     }
 
+    // Processor hasn't been configured by the PM yet
+    if (paymentSetupData?.reason === "processor_not_configured") {
+      return (
+        <div className="onboarding-page">
+          <div className="onboarding-page__container">
+            <div className="onboarding-page__header">
+              <h1 className="onboarding-page__title">Payment Setup</h1>
+            </div>
+
+            <section className="onboarding-page__section">
+              <div className="info-card info-card--warning">
+                <i className="bx bx-info-circle info-card__icon" />
+                <div className="info-card__body">
+                  <h3>Online payments coming soon</h3>
+                  <p>
+                    Your property manager hasn&apos;t finished configuring online
+                    payments yet. You can still access your portal — we&apos;ll
+                    notify you when payment setup is available.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <div className="btn-group">
+              <Button
+                label="Go to Dashboard"
+                className="btn btn-primary btn-full"
+                type="button"
+                onClick={redirectToDashboard}
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Lease uses a manual payment method (cash, cheque, e-transfer)
+    if (paymentSetupData && !paymentSetupData.requiresSetup && paymentSetupData.paymentMethod) {
+      const methodLabel = paymentSetupData.paymentMethod
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+
+      return (
+        <div className="onboarding-page">
+          <div className="onboarding-page__container">
+            <div className="onboarding-page__header">
+              <h1 className="onboarding-page__title">Payment Method</h1>
+            </div>
+
+            <section className="onboarding-page__section">
+              <div className="info-card info-card--payment">
+                <i className="bx bx-credit-card info-card__icon" />
+                <div className="info-card__body">
+                  <h3>How you&apos;ll pay rent</h3>
+                  <p>
+                    Your lease uses <strong>{methodLabel}</strong> for rent
+                    payments. Please arrange payments directly with your property
+                    manager as agreed in your lease.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <div className="btn-group">
+              <Button
+                label="Got it, go to Dashboard"
+                className="btn btn-primary btn-full"
+                type="button"
+                onClick={redirectToDashboard}
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Default: show the bank account setup prompt
+    const pmName = user?.client?.clientDisplayName;
     return (
       <div className="onboarding-page">
         <div className="onboarding-page__container">
           <div className="onboarding-page__header">
-            <h1 className="onboarding-page__title">Payment Method</h1>
+            <h1 className="onboarding-page__title">Set Up Rent Autopay</h1>
+            <p className="onboarding-page__subtitle">
+              {pmName
+                ? `${pmName} collects rent electronically.`
+                : "Your lease uses electronic rent collection."}{" "}
+              Link your bank account so rent is paid automatically on the due
+              date.
+            </p>
           </div>
 
           <section className="onboarding-page__section">
             <div className="info-card info-card--payment">
-              <i className="bx bx-info-circle info-card__icon" />
+              <i className="bx bx-bank info-card__icon" />
               <div className="info-card__body">
-                <h3>Payment arrangement</h3>
+                <h3>Bank account required</h3>
                 <p>
-                  Your lease uses{" "}
-                  <strong>{paymentSetupData.paymentMethod}</strong> for rent
-                  payments. Please arrange payments directly with your property
-                  manager as agreed in your lease.
+                  You&apos;ll be redirected to our secure payment provider to
+                  link your bank account. This takes about two minutes and only
+                  needs to be done once.
                 </p>
               </div>
             </div>
@@ -228,16 +341,26 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
 
           <div className="btn-group">
             <Button
-              label="Got it"
+              label="Link Bank Account"
               className="btn btn-primary btn-full"
               type="button"
-              onClick={redirectToDashboard}
+              onClick={handleSetupBankAccount}
+              loading={paymentSetupLoading}
             />
+            <button
+              type="button"
+              onClick={redirectToDashboard}
+              className="btn btn-ghost btn-full"
+            >
+              Skip for now
+            </button>
           </div>
         </div>
       </div>
     );
   }
+
+  // ─── Initial form step (all roles) ──────────────────────────────────────────
 
   return (
     <div className="onboarding-page">

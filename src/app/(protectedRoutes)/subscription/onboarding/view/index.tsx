@@ -78,40 +78,43 @@ export function OnboardingView({
     queryClient.invalidateQueries({ queryKey: ["clientInfo"] });
   }, [returningFromPayment, queryClient]);
 
+  const cuid = user?.client?.cuid ?? "";
+  const dashboardHref = cuid ? `/dashboard/${cuid}` : "/dashboard";
+
   // Redirect when subscription is active — covers direct navigation, refresh, and post-payment
   const subscriptionIsActive = user?.subscription?.plan?.status === "active";
   useEffect(() => {
     if (subscriptionIsActive) {
       const timer = setTimeout(() => {
-        router.push("/dashboard");
+        router.push(dashboardHref);
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [subscriptionIsActive, router]);
+  }, [subscriptionIsActive, router, dashboardHref]);
 
   // Auto-redirect to dashboard when returning from payment with SSE success
   useEffect(() => {
     if (returningFromPayment && showPaymentModal && paymentStatus === "success") {
       const timer = setTimeout(() => {
-        router.push("/dashboard");
+        router.push(dashboardHref);
       }, 1000);
       return () => clearTimeout(timer);
     }
-  }, [returningFromPayment, showPaymentModal, paymentStatus, router]);
+  }, [returningFromPayment, showPaymentModal, paymentStatus, router, dashboardHref]);
 
   // Fallback: if still on loading screen after 6s, hard-redirect to dashboard.
   // Covers cases where SSE was missed and auth store didn't update in time.
   useEffect(() => {
     if (!returningFromPayment) return;
     const timer = setTimeout(() => {
-      window.location.href = "/dashboard";
+      window.location.href = dashboardHref;
     }, 6000);
     return () => clearTimeout(timer);
-  }, [returningFromPayment]);
+  }, [returningFromPayment, dashboardHref]);
 
   const handleSuccessAction = () => {
     closePaymentModal();
-    router.push("/dashboard");
+    router.push(dashboardHref);
   };
 
   // Show loading state when subscription is active (redirect in progress) or returning from payment
