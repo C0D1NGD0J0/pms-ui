@@ -54,6 +54,12 @@ export const useMenuItems = () => {
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
+          path: `/tenants/${cuid}/${uid}/guest-passes`,
+          icon: "bx bx-id-card",
+          label: "Guest Passes",
+          visible: () => permissions.isTenant && !!uid && !!cuid,
+        },
+        {
           path: `/tenants/${cuid}/${uid}/service-requests`,
           icon: "bx bx-wrench",
           label: "Service Requests",
@@ -182,15 +188,13 @@ export const useMenuItems = () => {
           path: `/payments/${currentUser?.client.cuid}`,
           icon: "bx bx-dollar-circle",
           label: "Payments",
-          visible: () =>
-            !isPortalUser && permissions.canAccess("wallet"),
+          visible: () => !isPortalUser && permissions.canAccess("wallet"),
         },
         {
           path: "/viewings",
           icon: "bx bx-street-view",
           label: "Viewings",
-          visible: () =>
-            !isPortalUser && permissions.canAccess("viewings"),
+          visible: () => !isPortalUser && permissions.canAccess("viewings"),
         },
       ],
     },

@@ -42,7 +42,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
           };
 
           publish(EventTypes.GET_CURRENT_USER, selectedAccount);
-          router.replace("/dashboard");
+          router.replace(`/dashboard/${accountCuid}`);
         } catch (error) {
           void error;
           setProcessingInvite(false);
@@ -79,13 +79,19 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
 
   const isOnTenantPortal = pathname.startsWith("/tenants/");
   const isOnVendorPortal = pathname.startsWith("/vendors/");
+  // Shared routes accessible to all authenticated users regardless of role
+  const isSharedRoute =
+    pathname.startsWith("/notifications") ||
+    pathname.startsWith("/profile/") ||
+    pathname.startsWith("/onboarding/");
   const needsPortalRedirect =
     !!user &&
+    !isSharedRoute &&
     ((isTenant && !isOnTenantPortal) || (isVendor && !isOnVendorPortal));
 
   // Redirect tenants and vendors to their own portal on login
   useEffect(() => {
-    if (!user) return;
+    if (!user || isSharedRoute) return;
 
     if (isTenant && !isOnTenantPortal) {
       const tenantCuid = user.client?.cuid;
@@ -98,7 +104,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
       const vendorCuid = user.client?.cuid;
       if (vendorCuid) router.replace(`/vendors/${vendorCuid}/${vendorPortalId}/dashboard`);
     }
-  }, [user, isTenant, isVendor, isOnTenantPortal, isOnVendorPortal, router]);
+  }, [user, isTenant, isVendor, isOnTenantPortal, isOnVendorPortal, isSharedRoute, router]);
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout | null = null;

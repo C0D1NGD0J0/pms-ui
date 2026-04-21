@@ -17,7 +17,7 @@ interface AuthProviderProps {
  * 3. Redirects authenticated users away from auth routes
  */
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, client } = useAuth();
   const { isFetchingUser, isError } = useCurrentUser();
   const pathname = usePathname();
   const router = useRouter();
@@ -37,7 +37,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     if (!isFetchingUser) {
       // If user is logged in but tries to access auth routes, redirect to dashboard
       if (isLoggedIn && isAuthRoute) {
-        router.replace("/dashboard");
+        router.replace(client?.cuid ? `/dashboard/${client.cuid}` : "/dashboard");
       }
 
       // If user is not logged in but tries to access protected routes, redirect to login
