@@ -20,6 +20,7 @@ interface Props {
   ) => void;
   addCoTenant: () => void;
   removeCoTenant: (index: number) => void;
+  isLimitedEdit?: boolean;
 }
 
 export const CoTenantsTab = ({
@@ -27,6 +28,7 @@ export const CoTenantsTab = ({
   handleCoTenantChange,
   addCoTenant,
   removeCoTenant,
+  isLimitedEdit = false,
 }: Props) => {
   const coTenants = leaseForm.values.coTenants || [];
 
@@ -39,6 +41,7 @@ export const CoTenantsTab = ({
           label="Add Co-Tenant"
           icon={<i className="bx bx-plus"></i>}
           onClick={addCoTenant}
+          disabled={isLimitedEdit}
         />
       </div>
 
@@ -52,6 +55,7 @@ export const CoTenantsTab = ({
                 label="Remove"
                 icon={<i className="bx bx-trash"></i>}
                 onClick={() => removeCoTenant(index)}
+                disabled={isLimitedEdit}
               />
             )}
           </div>
@@ -79,6 +83,7 @@ export const CoTenantsTab = ({
                 placeholder="Enter co-tenant name"
                 value={coTenant.name}
                 hasError={!!leaseForm.errors[`coTenants.${index}.name`]}
+                disabled={isLimitedEdit}
               />
             </FormField>
             <FormField
@@ -104,6 +109,7 @@ export const CoTenantsTab = ({
                 placeholder="Enter co-tenant email"
                 value={coTenant.email}
                 hasError={!!leaseForm.errors[`coTenants.${index}.email`]}
+                disabled={isLimitedEdit}
               />
             </FormField>
           </div>
@@ -132,6 +138,7 @@ export const CoTenantsTab = ({
                 placeholder="Enter co-tenant phone"
                 value={coTenant.phone}
                 hasError={!!leaseForm.errors[`coTenants.${index}.phone`]}
+                disabled={isLimitedEdit}
               />
             </FormField>
             <FormField
@@ -157,6 +164,7 @@ export const CoTenantsTab = ({
                 placeholder="Enter occupation (optional)"
                 value={coTenant.occupation || ""}
                 hasError={!!leaseForm.errors[`coTenants.${index}.occupation`]}
+                disabled={isLimitedEdit}
               />
             </FormField>
           </div>

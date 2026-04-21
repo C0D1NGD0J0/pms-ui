@@ -22,6 +22,7 @@ export function usePropertiesLogic() {
     handleSortDirectionChange,
     handlePageChange,
     handleSortByChange,
+    handleSearch,
     refetch,
   } = useGetAllProperties(client?.cuid || "");
 
@@ -78,15 +79,26 @@ export function usePropertiesLogic() {
       title: "Details",
       dataIndex: "specifications",
       render: (specs: any, record: any) => {
-        if (
+        const isNonResidential =
           record.propertyType === "commercial" ||
-          record.propertyType === "industrial"
-        ) {
-          return `${specs?.totalArea || 0} sq ft`;
-        }
-        return `${specs?.bedrooms || 0} bed, ${specs?.bathrooms || 0} bath, ${
-          specs?.totalArea || 0
-        } sq ft`;
+          record.propertyType === "industrial";
+        return (
+          <div className="property-specs">
+            {!isNonResidential && (
+              <span className="property-specs__item">
+                <i className="bx bx-bed success" /> {specs?.bedrooms || 0}
+              </span>
+            )}
+            {!isNonResidential && (
+              <span className="property-specs__item">
+                <i className="bx bx-bath warning" /> {specs?.bathrooms || 0}
+              </span>
+            )}
+            <span className="property-specs__item">
+              <i className="bx bx-area primary" /> {specs?.totalArea || 0} sq ft
+            </span>
+          </div>
+        );
       },
     },
     { title: "Status", dataIndex: "status", isStatus: true },
@@ -101,7 +113,7 @@ export function usePropertiesLogic() {
               return (
                 <div className="flex items-center gap-2">
                   <i
-                    className="bx bx-search-alt"
+                    className="bx bx-search-alt primary"
                     onClick={() => openChangesModal(record)}
                   ></i>
                 </div>
@@ -118,10 +130,10 @@ export function usePropertiesLogic() {
           permissions.isManagerOrAbove ||
           permissions.isOwner("sub", record.createdBy);
         return (
-          <div className="action-icons">
+          <div className="table-actions">
             <Link
               href={`/properties/${client?.cuid}/${pid}`}
-              className="action-icon view-icon"
+              className="action-icon view-icon success"
               title="View Property"
             >
               <i className="bx bx-show"></i>
@@ -129,7 +141,7 @@ export function usePropertiesLogic() {
             {show && client?.cuid && (
               <Link
                 href={`/properties/${client.cuid}/${pid}/edit`}
-                className="action-icon edit-icon"
+                className="action-icon edit-icon primary"
                 title="Edit Property"
               >
                 <i className="bx bx-edit"></i>
@@ -159,5 +171,6 @@ export function usePropertiesLogic() {
     handlePageChange,
     handleSortByChange,
     handleSortDirectionChange,
+    handleSearch,
   };
 }

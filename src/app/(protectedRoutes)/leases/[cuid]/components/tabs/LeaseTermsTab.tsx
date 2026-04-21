@@ -24,9 +24,10 @@ interface Props {
   >;
   handleOnChange: (e: any, field?: string) => void;
   cuid: string;
+  isLimitedEdit?: boolean;
 }
 
-export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
+export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid, isLimitedEdit = false }: Props) => {
   const { hasFeature } = useEntitlements();
   const hasTemplates = hasFeature("leaseTemplates");
   const { data: templates, isLoading } = useLeaseTemplates(cuid);
@@ -111,6 +112,7 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             options={leaseTypeOptions}
             placeholder="Select lease type"
             value={leaseForm.values.type}
+            disabled={isLimitedEdit}
           />
         </FormField>
 
@@ -142,7 +144,7 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
               isLoading ? "Loading templates…" : "Select lease template"
             }
             value={leaseForm.values.templateType || ""}
-            disabled={!hasTemplates}
+            disabled={!hasTemplates || isLimitedEdit}
           />
         </FormField>
       </div>
@@ -165,7 +167,8 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             name="duration.startDate"
             onChange={(value) => handleOnChange(value, "duration.startDate")}
             placeholder="Select start date"
-            disablePastDates={true}
+            disablePastDates={!isLimitedEdit}
+            disabled={isLimitedEdit}
             value={
               leaseForm.values.duration.startDate
                 ? typeof leaseForm.values.duration.startDate === "string"
@@ -201,7 +204,8 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             name="duration.endDate"
             onChange={(value) => handleOnChange(value, "duration.endDate")}
             placeholder="Select end date"
-            minDate={minEndDateStr}
+            minDate={isLimitedEdit ? null : minEndDateStr}
+            disabled={isLimitedEdit}
             value={
               leaseForm.values.duration.endDate
                 ? typeof leaseForm.values.duration.endDate === "string"
@@ -228,8 +232,9 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             name="duration.moveInDate"
             onChange={(value) => handleOnChange(value, "duration.moveInDate")}
             placeholder="Select move-in date (optional)"
-            minDate={startDateStr}
-            maxDate={endDateStr}
+            minDate={isLimitedEdit ? null : startDateStr}
+            maxDate={isLimitedEdit ? null : endDateStr}
+            disabled={isLimitedEdit}
             value={
               leaseForm.values.duration.moveInDate
                 ? typeof leaseForm.values.duration.moveInDate === "string"
