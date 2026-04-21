@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AccordionItem } from "@components/Accordion";
 import { useEntitlements } from "@src/hooks/contexts";
 import { zodResolver } from "mantine-form-zod-resolver";
-import { transformLeaseForEdit } from "@utils/leaseHelpers";
+import { canEditLease, transformLeaseForEdit } from "@utils/leaseHelpers";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { leaseTabFields, leaseSchema } from "@validations/lease.validations";
 import { useCallback, ChangeEvent, useEffect, useState, useMemo } from "react";
@@ -53,6 +53,7 @@ export function useLeaseFormManagement({
   initialValues = defaultLeaseFormValues,
 }: LeaseFormManagementProps) {
   const permissions = useUnifiedPermissions();
+  const { currentRole } = permissions;
   const { hasFeature } = useEntitlements();
   const [selectedProperty, setSelectedProperty] =
     useState<LeaseableProperty | null>(null);
@@ -89,6 +90,11 @@ export function useLeaseFormManagement({
     mode === "edit" && luid ? luid : "",
     false
   );
+
+  const isLimitedEdit = useMemo(() => {
+    if (mode !== "edit" || !leaseDataResponse?.lease || isLoadingEdit) return false;
+    return canEditLease(leaseDataResponse.lease, currentRole).limitedEdit ?? false;
+  }, [mode, leaseDataResponse?.lease, isLoadingEdit, currentRole]);
 
   const { previewHtml, isLoadingPreview, fetchPreview } = useGetLeasePreview(
     mode === "edit" && luid ? cuid : "",
@@ -141,7 +147,7 @@ export function useLeaseFormManagement({
   }, [availableTenants]);
 
   const managerOptions = useMemo(() => {
-    const items: any[] = managersResult?.data?.items || [];
+    const items: any[] = managersResult?.items || [];
     return [
       { value: "", label: "No specific manager" },
       ...items.map((m) => ({
@@ -491,6 +497,7 @@ export function useLeaseFormManagement({
           address: transformedData.property?.address,
           unitId: transformedData.property?.unitId,
           propertyType: transformedData.property?.propertyType,
+          managedBy: transformedData.property?.managedBy,
           hasUnits: propertyHasUnits,
         },
       };
@@ -532,6 +539,7 @@ export function useLeaseFormManagement({
             filteredCount={filteredCount}
             managerOptions={managerOptions}
             isLoadingManagers={isLoadingManagers}
+            isLimitedEdit={isLimitedEdit}
           />
         ),
       },
@@ -566,6 +574,7 @@ export function useLeaseFormManagement({
             leaseForm={leaseForm}
             handleOnChange={handleOnChange}
             cuid={cuid}
+            isLimitedEdit={isLimitedEdit}
           />
         ),
       },
@@ -580,6 +589,7 @@ export function useLeaseFormManagement({
           <FinancialDetailsTab
             leaseForm={leaseForm}
             handleOnChange={handleOnChange}
+            isLimitedEdit={isLimitedEdit}
           />
         ),
       },
@@ -591,7 +601,11 @@ export function useLeaseFormManagement({
         hasError: hasTabErrors("signature"),
         isCompleted: isTabCompleted("signature"),
         content: (
-          <SignatureTab leaseForm={leaseForm} handleOnChange={handleOnChange} />
+          <SignatureTab
+            leaseForm={leaseForm}
+            handleOnChange={handleOnChange}
+            isLimitedEdit={isLimitedEdit}
+          />
         ),
       },
       ...(permissions.isAdmin
@@ -640,6 +654,7 @@ export function useLeaseFormManagement({
             handleCoTenantChange={handleCoTenantChange}
             addCoTenant={addCoTenant}
             removeCoTenant={removeCoTenant}
+            isLimitedEdit={isLimitedEdit}
           />
         ),
       },
@@ -687,6 +702,7 @@ export function useLeaseFormManagement({
       hasTabErrors,
       isTabCompleted,
       permissions.isAdmin,
+      isLimitedEdit,
     ]
   );
 
@@ -710,6 +726,7 @@ export function useLeaseFormManagement({
     originalValues: mode === "edit" ? originalValues : null,
     leaseStatus: mode === "edit" ? leaseDataResponse?.lease?.status : null,
     leaseData: mode === "edit" ? leaseDataResponse?.lease : null,
+    isLimitedEdit,
     html: mode === "edit" && showPreview ? previewHtml : "",
     isLoadingPreview: mode === "edit" ? isLoadingPreview : false,
     handlePreviewClick,

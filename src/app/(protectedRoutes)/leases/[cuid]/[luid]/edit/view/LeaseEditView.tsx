@@ -33,6 +33,7 @@ interface LeaseEditViewProps {
   isSignatureRequestLoading: boolean;
   isLoadingEdit: boolean;
   editError: string | null;
+  isLimitedEdit?: boolean;
   handleUpdateLease: () => void;
   handleConfirmPropertyChange: () => void;
   handleConfirmWithoutCoTenants: () => void;
@@ -59,6 +60,7 @@ export function LeaseEditView({
   leaseStatus,
   isLoadingEdit,
   editError,
+  isLimitedEdit = false,
   requestSignatures,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   signatureRequestError,
@@ -72,7 +74,8 @@ export function LeaseEditView({
 }: LeaseEditViewProps) {
   const isReadOnlyStatus =
     leaseStatus &&
-    ["active", "terminated", "expired", "cancelled"].includes(leaseStatus);
+    ["active", "terminated", "expired", "cancelled"].includes(leaseStatus) &&
+    !isLimitedEdit;
 
   if (isLoadingEdit) {
     return <Loading description="Loading lease data..." />;
@@ -142,7 +145,30 @@ export function LeaseEditView({
         {leaseStatus &&
           ["active", "terminated", "expired", "cancelled"].includes(
             leaseStatus
-          ) && (
+          ) &&
+          (isLimitedEdit ? (
+            <div
+              className="banner banner-info"
+              style={{ marginBottom: "2rem" }}
+            >
+              <div className="banner-content">
+                <div className="banner-content__icon">
+                  <i className="bx bx-edit-alt"></i>
+                </div>
+                <div className="banner-content__info">
+                  <p>
+                    <strong>Limited Administrative Edit</strong>
+                  </p>
+                  <p className="mb-0">
+                    Core lease terms (dates, rent, property, co-tenants,
+                    signing method) are locked. You can update administrative
+                    fields: late fees, payment method, renewal options,
+                    documents, and internal notes.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
             <div
               className="banner banner-warning"
               style={{ marginBottom: "2rem" }}
@@ -169,7 +195,7 @@ export function LeaseEditView({
                 </div>
               </div>
             </div>
-          )}
+          ))}
 
         <div className="resource-form">
           <AccordionContainer

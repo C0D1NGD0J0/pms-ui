@@ -4,12 +4,13 @@ import { useAuth } from "@store/index";
 import { useRouter } from "next/navigation";
 import { leaseService } from "@services/lease";
 import { extractChanges } from "@utils/helpers";
-import { useMutation } from "@tanstack/react-query";
+import { LEASE_QUERY_KEYS } from "@utils/constants";
 import React, { useCallback, useState } from "react";
 import { useLeaseFormManagement } from "@leases/hooks";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { LeaseFormValues } from "@interfaces/lease.interface";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { LeaseValidationResult, canEditLease } from "@utils/leaseHelpers";
 
@@ -24,6 +25,7 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   const { cuid, luid } = React.use(params);
   const router = useRouter();
   const { client } = useAuth();
+  const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const { handleMutationError } = useErrorHandler();
   const { currentRole } = useUnifiedPermissions();
@@ -34,12 +36,14 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
     luid,
   });
 
-  const leaseData = formManagement.leaseData;
-
   const validationResult: LeaseValidationResult =
-    leaseData && !formManagement.isLoadingEdit
-      ? canEditLease(leaseData, currentRole)
+    formManagement.leaseData && !formManagement.isLoadingEdit
+      ? canEditLease(formManagement.leaseData, currentRole)
       : { canProceed: true };
+
+  const isLimitedEdit = formManagement.isLimitedEdit;
+
+  const leaseData = formManagement.leaseData;
 
   const [showCoTenantWarning, setShowCoTenantWarning] = useState(false);
   const [showPropertyChangeWarning, setShowPropertyChangeWarning] =
@@ -63,6 +67,12 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
           "Lease Updated",
           "Lease has been updated successfully!"
         );
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getFilteredLeases(client?.cuid || cuid),
+        });
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getLeaseStats(client?.cuid || cuid),
+        });
         router.push(`/leases/${client?.cuid}`);
       } else {
         openNotification(
@@ -92,6 +102,13 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
           "Signature Request Sent",
           result?.message || "Signature request has been sent successfully!"
         );
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getFilteredLeases(client?.cuid || cuid),
+        });
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getLeaseStats(client?.cuid || cuid),
+        });
+        router.push(`/leases/${client?.cuid}`);
       } else {
         openNotification(
           "error",
@@ -239,6 +256,7 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
     editError: formManagement.editError,
     hasUnsavedChanges: formManagement.hasUnsavedChanges,
     validationResult,
+    isLimitedEdit,
     handleUpdateLease,
     handleConfirmPropertyChange,
     handleConfirmWithoutCoTenants,
