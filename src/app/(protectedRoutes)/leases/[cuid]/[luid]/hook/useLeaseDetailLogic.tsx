@@ -1,6 +1,8 @@
 "use client";
 
+import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
+import { useEvent } from "@hooks/event/useEvent";
 import { TabItem } from "@components/Tab/interface";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { DocumentsTab } from "@components/UserDetail";
@@ -29,9 +31,24 @@ interface UseLeaseDetailLogicProps {
 export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const router = useRouter();
   const permissions = useUnifiedPermissions();
-  const { user: currentUser } = useCurrentUser();
+  useCurrentUser();
   const { luid, cuid } = use(params);
   const queryClient = useQueryClient();
+
+  useEvent(
+    EventTypes.LEASE_UPDATED,
+    useCallback(
+      (data: any) => {
+        if (data?.luid === luid) {
+          queryClient.invalidateQueries({
+            queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+          });
+        }
+      },
+      [queryClient, cuid, luid]
+    )
+  );
+
   const { openNotification } = useNotification();
   const { handleMutationError } = useErrorHandler();
   const {
@@ -240,10 +257,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const isReadOnlyStatus =
     isTerminatedStatus || isExpiredStatus || isCancelledStatus;
 
-  const canRenewLease = Boolean(
-    permissions.isAdmin ||
-    (lease?.createdBy?._id && currentUser?.sub === lease.createdBy._id)
-  );
+  const canRenewLease = permissions.isAdmin || permissions.isSuperAdmin;
 
   const tabItems: TabItem[] = lease
     ? [

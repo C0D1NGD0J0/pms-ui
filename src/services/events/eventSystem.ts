@@ -11,6 +11,7 @@ export enum EventTypes {
   RATE_LIMIT_EXCEEDED = "RATE_LIMIT_EXCEEDED",
   MOBILE_MENU_TOGGLE = "MOBILE_MENU_TOGGLE",
   TEST_EVENT = "TEST_EVENT",
+  LEASE_UPDATED = "LEASE_UPDATED",
 }
 
 export type EventSystemHandler<T = any> = (data: T) => void;

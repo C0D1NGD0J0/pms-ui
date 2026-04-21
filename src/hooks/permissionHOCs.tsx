@@ -11,6 +11,7 @@ import { EmptyState } from "@components/EmptyState";
 import React, { ComponentType, useEffect, use } from "react";
 import { usePathname, useRouter, redirect } from "next/navigation";
 
+import { useCuidSync } from "./useCuidSync";
 import { useCurrentUser } from "./useCurrentUser";
 import { useNotification } from "./useNotification";
 import { useUnifiedPermissions } from "./useUnifiedPermissions";
@@ -244,17 +245,18 @@ export const withOnboardingCheck = <
 export function OnboardingGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, isFetchingUser } = useCurrentUser();
 
   const onOnboardingRoute = pathname.startsWith("/onboarding/");
   const needsOnboarding = !!user?.client?.requiresOnboarding;
 
   useEffect(() => {
-    if (!onOnboardingRoute && needsOnboarding) {
+    if (!isFetchingUser && !onOnboardingRoute && needsOnboarding) {
       router.replace(`/onboarding/${user!.client.cuid}`);
     }
-  }, [needsOnboarding, onOnboardingRoute, router, user]);
+  }, [isFetchingUser, needsOnboarding, onOnboardingRoute, router, user]);
 
+  if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
   if (needsOnboarding && !onOnboardingRoute) return null;
 
   return <>{children}</>;
@@ -278,7 +280,9 @@ export function PortalUserRedirect({ children }: { children: React.ReactNode }) 
   const isPortalPath =
     pathname.startsWith("/vendors/") ||
     pathname.startsWith("/tenants/") ||
-    pathname.startsWith("/profile/");
+    pathname.startsWith("/profile/") ||
+    pathname.startsWith("/notifications") ||
+    pathname.startsWith("/onboarding/");
 
   useEffect(() => {
     if (isFetchingUser || isPortalPath) return;
@@ -354,10 +358,15 @@ export function TenantPortalGuard({
   const { user, isFetchingUser } = useCurrentUser();
   const { client } = useAuth();
   const { isTenant } = useUnifiedPermissions();
+  const { isSwitching, switchFailed } = useCuidSync(isTenant ? cuid : "");
 
-  if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
+  if (isFetchingUser || isSwitching) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
 
-  if (!isTenant || user?.uid !== uid || client?.cuid !== cuid) {
+  if (!isTenant || user?.uid !== uid) {
+    redirect("/not-found");
+  }
+
+  if (switchFailed || client?.cuid !== cuid) {
     redirect("/not-found");
   }
 

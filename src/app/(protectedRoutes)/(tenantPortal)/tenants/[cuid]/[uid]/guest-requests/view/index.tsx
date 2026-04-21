@@ -1,0 +1,212 @@
+import Link from "next/link";
+import { Select } from "antd";
+import React, { useMemo } from "react";
+import { StatusBadge } from "@components/Badge";
+import { formatDate } from "@utils/dateFormatter";
+import { CardGrid, Card } from "@components/Cards";
+import { formatCurrency } from "@utils/currencyMapper";
+import { TableColumn, Table } from "@components/Table";
+import { PanelsWrapper, Panel } from "@components/Panel";
+import { PageHeader } from "@components/PageElements/Header";
+import type {
+  LeaseStatusEnum,
+  LeaseListItem,
+  LeaseTypeEnum,
+} from "@interfaces/lease.interface";
+
+import {
+  STATUS_BADGE_MAP,
+  formatLeaseType,
+  STATUS_OPTIONS,
+} from "../hooks/useTenantLeaseLogic";
+
+interface TenantLeaseViewProps {
+  cuid: string;
+  uid: string;
+  isLoading: boolean;
+  activeLease: LeaseListItem | undefined;
+  filteredLeases: LeaseListItem[];
+  stats: { active: number; history: number };
+  statusFilter: string;
+  hasActiveFilter: boolean;
+  setStatusFilter: (v: string) => void;
+}
+
+export function TenantLeaseView({
+  cuid,
+  uid,
+  isLoading,
+  activeLease,
+  filteredLeases,
+  stats,
+  statusFilter,
+  hasActiveFilter,
+  setStatusFilter,
+}: TenantLeaseViewProps) {
+  const columns: TableColumn<LeaseListItem>[] = useMemo(
+    () => [
+      {
+        title: "Lease #",
+        dataIndex: "leaseNumber",
+        render: (value: string) => <span className="sr-ref-chip">{value}</span>,
+      },
+      {
+        title: "Property",
+        dataIndex: "propertyAddress",
+        render: (value: string, record: LeaseListItem) => (
+          <span>
+            {value}
+            {record.unitNumber ? (
+              <span className="unit-label"> · Unit {record.unitNumber}</span>
+            ) : null}
+          </span>
+        ),
+      },
+      {
+        title: "Type",
+        dataIndex: "type",
+        render: (value: LeaseTypeEnum) => formatLeaseType(value),
+      },
+      {
+        title: "Monthly Rent",
+        dataIndex: "monthlyRent",
+        render: (value: number, record: LeaseListItem) =>
+          formatCurrency(value, record.currency),
+      },
+      {
+        title: "Start",
+        dataIndex: "startDate",
+        render: (value: string) =>
+          formatDate(value, { displayFormat: "numeric" }),
+      },
+      {
+        title: "End",
+        dataIndex: "endDate",
+        render: (value: string) =>
+          formatDate(value, { displayFormat: "numeric" }),
+      },
+      {
+        title: "Status",
+        dataIndex: "status",
+        render: (value: LeaseStatusEnum) => {
+          const badge = STATUS_BADGE_MAP[value] ?? {
+            status: "inactive" as const,
+            label: value,
+          };
+          return <StatusBadge status={badge.status}>{badge.label}</StatusBadge>;
+        },
+      },
+      {
+        title: "Actions",
+        dataIndex: "luid",
+        render: (luid: string) => (
+          <div className="action-icons">
+            <Link
+              href={`/tenants/${cuid}/${uid}/lease/${luid}`}
+              className="action-icon view-icon"
+              title="View lease"
+            >
+              <i className="bx bx-show" />
+            </Link>
+          </div>
+        ),
+      },
+    ],
+    [cuid, uid]
+  );
+
+  const filters = (
+    <>
+      <Select
+        placeholder="All Statuses"
+        options={STATUS_OPTIONS}
+        value={statusFilter || undefined}
+        onChange={(v) => setStatusFilter(v ?? "")}
+        allowClear
+        style={{ minWidth: 180 }}
+      />
+      {hasActiveFilter && (
+        <button
+          className="sr-filters-clear"
+          onClick={() => setStatusFilter("")}
+          type="button"
+        >
+          Clear filters
+        </button>
+      )}
+    </>
+  );
+
+  return (
+    <div className="page tenant-portal-lease">
+      <PageHeader
+        title="My Leases"
+        subtitle="Your active lease and lease history"
+        withBreadcrumb={false}
+      />
+
+      <div className="page-content">
+        <CardGrid>
+          <Card
+            label="Active Lease"
+            value={stats.active}
+            icon={<i className="bx bx-file" />}
+            color={stats.active > 0 ? "success" : undefined}
+          />
+          {activeLease && (
+            <Card
+              label="Monthly Rent"
+              value={formatCurrency(
+                activeLease.monthlyRent,
+                activeLease.currency
+              )}
+              icon={<i className="bx bx-money" />}
+            />
+          )}
+          {activeLease && (
+            <Card
+              label="Lease Ends"
+              value={formatDate(activeLease.endDate, {
+                displayFormat: "numeric",
+              })}
+              icon={<i className="bx bx-calendar" />}
+            />
+          )}
+          <Card
+            label="Previous Leases"
+            value={stats.history}
+            icon={<i className="bx bx-archive" />}
+          />
+        </CardGrid>
+
+        <div className="flex-row">
+          <PanelsWrapper>
+            <Panel variant="alt-2">
+              <Table<LeaseListItem>
+                columns={columns}
+                dataSource={filteredLeases}
+                loading={isLoading}
+                rowKey="luid"
+                withHeader
+                headerTitle="All Leases"
+                showRowNumbers
+                customFilters={filters}
+                emptyText={
+                  hasActiveFilter
+                    ? "No leases match the selected filter"
+                    : "No leases found for your account"
+                }
+                pagination={{
+                  pageSize: 10,
+                  showSizeChanger: false,
+                  showTotal: (total) =>
+                    `${total} lease${total !== 1 ? "s" : ""}`,
+                }}
+              />
+            </Panel>
+          </PanelsWrapper>
+        </div>
+      </div>
+    </div>
+  );
+}

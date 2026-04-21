@@ -7,6 +7,7 @@ import {
   FormInput,
   FormLabel,
   Select,
+  Toggle,
 } from "@components/FormElements";
 
 interface Props {
@@ -15,9 +16,10 @@ interface Props {
     (values: LeaseFormValues) => LeaseFormValues
   >;
   handleOnChange: (e: any, field?: string) => void;
+  isLimitedEdit?: boolean;
 }
 
-export const FinancialDetailsTab = ({ leaseForm, handleOnChange }: Props) => {
+export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit = false }: Props) => {
   const lateFeeType = leaseForm.values.fees.lateFeeType;
   const isFixed = lateFeeType === "fixed";
   const isPercentage = lateFeeType === "percentage";
@@ -106,6 +108,7 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange }: Props) => {
             onBlur={monthlyRentInput.handleBlur}
             hasError={!!leaseForm.errors["fees.monthlyRent"]}
             value={monthlyRentInput.displayValue}
+            disabled={isLimitedEdit}
           />
         </FormField>
         <FormField
@@ -129,6 +132,7 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange }: Props) => {
             name="fees.securityDeposit"
             hasError={!!leaseForm.errors["fees.securityDeposit"]}
             value={securityDepositInput.displayValue}
+            disabled={isLimitedEdit}
           />
         </FormField>
       </div>
@@ -168,6 +172,7 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange }: Props) => {
             }
             options={currencyOptions}
             value={leaseForm.values.fees.currency || "USD"}
+            disabled={isLimitedEdit}
           />
         </FormField>
       </div>
@@ -277,6 +282,29 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange }: Props) => {
           />
         </FormField>
       </div>
+
+      {/* Payment Generation */}
+      {!isLimitedEdit && (
+        <div className="toggle-container mt-4">
+          <div className="toggle-label">
+            <h4>Auto-Generate First Payment</h4>
+            <p>
+              Automatically create the first month&apos;s invoice (pro-rated
+              rent + deposits) when the tenant signs the lease
+            </p>
+          </div>
+          <Toggle
+            id="generateFirstPaymentOnActivation"
+            name="generateFirstPaymentOnActivation"
+            initialState={
+              leaseForm.values.generateFirstPaymentOnActivation || false
+            }
+            onChange={(checked) =>
+              handleOnChange(checked, "generateFirstPaymentOnActivation")
+            }
+          />
+        </div>
+      )}
     </>
   );
 };

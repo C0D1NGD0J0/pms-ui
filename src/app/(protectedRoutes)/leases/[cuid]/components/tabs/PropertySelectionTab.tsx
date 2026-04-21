@@ -3,7 +3,7 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import { UseFormReturnType } from "@mantine/form";
-import { FormField, FormLabel, Select } from "@components/FormElements";
+import { FormField, FormLabel, Tooltip, Select } from "@components/FormElements";
 import {
   LeaseableProperty,
   FilteredProperty,
@@ -32,6 +32,7 @@ interface Props {
   filteredCount: number;
   cuid: string;
   disableFields?: boolean;
+  isLimitedEdit?: boolean;
 }
 
 export const PropertySelectionTab = ({
@@ -46,6 +47,7 @@ export const PropertySelectionTab = ({
   filteredProperties,
   cuid,
   filteredCount,
+  isLimitedEdit = false,
 }: Props) => {
   const hasUnits = selectedProperty?.units && selectedProperty.units.length > 0;
   const [showAllFiltered, setShowAllFiltered] = useState(false);
@@ -120,7 +122,7 @@ export const PropertySelectionTab = ({
               isLoading ? "Loading properties..." : "Select property"
             }
             value={leaseForm.values.property.id}
-            disabled={isLoading}
+            disabled={isLoading || isLimitedEdit}
             searchable={true}
           />
         </FormField>
@@ -145,7 +147,7 @@ export const PropertySelectionTab = ({
               }}
               options={unitOptions}
               placeholder="Select unit"
-              disabled={isLoading}
+              disabled={isLoading || isLimitedEdit}
               value={leaseForm.values.property.unitId || ""}
               searchable={unitOptions.length > 5}
             />
@@ -155,7 +157,15 @@ export const PropertySelectionTab = ({
 
       <div className="form-fields">
         <FormField>
-          <FormLabel htmlFor="propertyManager" label="Property Manager" />
+          <div className="lease-term-label-row">
+            <FormLabel htmlFor="propertyManager" label="Assigned To" />
+            <Tooltip
+              content="Override the default property manager for this lease. Determines who signs as the landlord-side signer when sending for e-signature."
+              placement="right"
+            >
+              <i className="bx bx-info-circle lease-term-lock-icon" />
+            </Tooltip>
+          </div>
           <Select
             id="propertyManager"
             name="property.managedBy"
@@ -165,9 +175,7 @@ export const PropertySelectionTab = ({
               handleOnChange(value, "property.managedBy");
             }}
             options={managerOptions}
-            placeholder={
-              isLoadingManagers ? "Loading managers..." : "Select property manager (optional)"
-            }
+            placeholder={isLoadingManagers ? "Loading..." : "Select team member"}
             value={leaseForm.values.property.managedBy || ""}
             disabled={isLoadingManagers}
             searchable={managerOptions.length > 5}

@@ -14,9 +14,11 @@ export default function TenantDashboardPage({ params }: TenantDashboardPageProps
     <TenantDashboardView
       isLoading={logic.isLoading}
       firstName={logic.firstName}
+      cuid={logic.cuid}
+      uid={logic.uid}
       activeLease={logic.activeLease}
       metrics={logic.metrics}
-      leaseInfoItems={logic.leaseInfoItems}
+      firstPendingPayment={logic.firstPendingPayment}
     />
   );
 }

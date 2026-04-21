@@ -20,7 +20,7 @@ export const useGetAllProperties = (cuid: string) => {
         ...(params.order && { order: params.order }),
       },
       filter: {
-        ...params.filter,
+        ...(params.searchTerm && { searchTerm: params.searchTerm }),
       },
     };
     return await propertyService.getClientProperties(cuid, queryParams);
@@ -34,10 +34,15 @@ export const useGetAllProperties = (cuid: string) => {
     },
   });
 
+  const handleSearch = (search: string) => {
+    tableData.handleFilterChange("searchTerm", search);
+  };
+
   return {
     ...tableData,
     filterOptions: sortOptions,
     properties: tableData.data?.items || [],
     totalCount: tableData.data?.pagination.total || 0,
+    handleSearch,
   };
 };

@@ -99,13 +99,22 @@ export function transformLeaseForEdit(
           }
         : defaultLeaseFormValues.tenantInfo,
     duration: {
-      startDate: rawLeaseData.duration.startDate || "",
-      endDate: rawLeaseData.duration.endDate || "",
-      moveInDate: rawLeaseData.duration.moveInDate || "",
+      startDate: rawLeaseData.duration.startDate
+        ? String(rawLeaseData.duration.startDate).split("T")[0]
+        : "",
+      endDate: rawLeaseData.duration.endDate
+        ? String(rawLeaseData.duration.endDate).split("T")[0]
+        : "",
+      moveInDate: rawLeaseData.duration.moveInDate
+        ? String(rawLeaseData.duration.moveInDate).split("T")[0]
+        : "",
     },
     coTenants: rawLeaseData.coTenants || [],
     leaseDocument: [],
     internalNotes: rawLeaseData.internalNotes || "",
+    includeManagementFee: (rawLeaseData as any).includeManagementFee ?? false,
+    includeParkingInfo: (rawLeaseData as any).includeParkingInfo ?? false,
+    generateFirstPaymentOnActivation: (rawLeaseData as any).generateFirstPaymentOnActivation ?? false,
   };
 }
 
@@ -114,6 +123,7 @@ export function transformLeaseForEdit(
  */
 export interface LeaseValidationResult {
   canProceed: boolean;
+  limitedEdit?: boolean;
   reason?: string;
   action?: "redirect" | "error";
 }
@@ -200,6 +210,14 @@ export function canEditLease(
     }
 
     if (lease.status === LeaseStatusEnum.ACTIVE) {
+      if (userRole === UserRole.SUPER_ADMIN) {
+        return {
+          canProceed: true,
+          limitedEdit: true,
+          reason:
+            "Active lease: only administrative fields (late fees, payment method, notes, documents, renewal options) can be edited. Core terms require a new lease.",
+        };
+      }
       return {
         canProceed: false,
         reason:

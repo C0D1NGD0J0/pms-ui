@@ -816,3 +816,62 @@
     position: relative;
   }
 }
+
+// Property Info Tab — section spacing
+.user-detail-tab .section-title + .info-grid,
+.user-detail-tab .section-title {
+  &:not(:first-child) {
+    margin-top: 3rem;
+  }
+}
+
+// Property Info Tab — amenity tags and description
+.property-amenity-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+  margin-bottom: $space-xl;
+}
+
+.property-amenity-tag {
+  @include flex(row, flex-start, center, 0.5rem);
+  padding: 0.5rem 1.2rem;
+  background: themeColor('alice-blue');
+  border: 1px solid themeColor('primary', 0.15);
+  @include border-radius($border-radius-xl);
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor('primary');
+
+  i {
+    font-size: 1.4rem;
+    color: themeColor('primary', 0.7);
+  }
+}
+
+.property-info-description {
+  font-size: $fs-base;
+  color: themeColor('dark-grey');
+  line-height: $base-line-height;
+  margin-bottom: $space-xl;
+}
+
+.property-specs {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  white-space: nowrap;
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: $fs-sm;
+    color: themeColor('primary');
+
+    i {
+      font-size: $fs-base;
+      color: themeColor('grey');
+    }
+  }
+}

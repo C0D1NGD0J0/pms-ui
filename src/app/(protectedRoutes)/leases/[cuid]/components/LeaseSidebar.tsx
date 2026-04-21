@@ -11,58 +11,72 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
   timeline,
   renewalNoticeDays = 60,
 }) => {
-  // Calculate renewal notice date
-  const endDate = new Date(timeline.endDate);
-  const renewalNoticeDate = new Date(endDate);
-  renewalNoticeDate.setDate(endDate.getDate() - renewalNoticeDays);
-
   const today = new Date();
   const startDate = new Date(timeline.startDate);
-  const moveInDate = new Date(timeline.moveInDate);
+  const endDate = timeline.endDate ? new Date(timeline.endDate) : null;
+  const moveInDate = timeline.moveInDate ? new Date(timeline.moveInDate) : null;
+  const renewalNoticeDate = endDate ? new Date(endDate) : null;
+  if (renewalNoticeDate) {
+    renewalNoticeDate.setDate(endDate!.getDate() - renewalNoticeDays);
+  }
 
   // Determine completion status based on isActive flag and dates
   const leaseHasStarted = timeline.isActive && today >= startDate;
-  const tenantHasMovedIn = timeline.isActive && today >= moveInDate;
+  const tenantHasMovedIn = Boolean(
+    timeline.isActive && moveInDate && today >= moveInDate
+  );
 
   const timelineItems: TimelineItem[] = [
-    {
-      date: endDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      title: timeline.isExpiringSoon ? "Lease Ending Soon" : "Lease End Date",
-      desc: timeline.isActive
-        ? `${timeline.daysRemaining} days remaining`
-        : "End of lease term",
-      completed: timeline.isActive && today >= endDate,
-    },
-    {
-      date: renewalNoticeDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      title: "Renewal Decision",
-      desc: timeline.isActive
-        ? `Notice required by (${renewalNoticeDays} days)`
-        : "Pending lease activation",
-      completed: timeline.isActive && today >= renewalNoticeDate,
-    },
-    {
-      date: moveInDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      title: "Move-in Date",
-      desc: tenantHasMovedIn
-        ? "Tenant moved in"
-        : timeline.isActive
-          ? "Scheduled move-in"
-          : "Awaiting lease activation",
-      completed: tenantHasMovedIn,
-    },
+    ...(endDate
+      ? [
+          {
+            date: endDate.toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }),
+            title: timeline.isExpiringSoon ? "Lease Ending Soon" : "Lease End Date",
+            desc: timeline.isActive
+              ? `${timeline.daysRemaining} days remaining`
+              : "End of lease term",
+            completed: timeline.isActive && today >= endDate,
+          },
+          ...(renewalNoticeDate
+            ? [
+                {
+                  date: renewalNoticeDate.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  }),
+                  title: "Renewal Decision",
+                  desc: timeline.isActive
+                    ? `Notice required by (${renewalNoticeDays} days)`
+                    : "Pending lease activation",
+                  completed: timeline.isActive && today >= renewalNoticeDate,
+                },
+              ]
+            : []),
+        ]
+      : []),
+    ...(moveInDate
+      ? [
+          {
+            date: moveInDate.toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }),
+            title: "Move-in Date",
+            desc: tenantHasMovedIn
+              ? "Tenant moved in"
+              : timeline.isActive
+                ? "Scheduled move-in"
+                : "Awaiting lease activation",
+            completed: tenantHasMovedIn,
+          },
+        ]
+      : []),
     {
       date: startDate.toLocaleDateString("en-US", {
         month: "short",

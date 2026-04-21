@@ -12,9 +12,10 @@ interface Props {
     (values: LeaseFormValues) => LeaseFormValues
   >;
   handleOnChange: (e: any, field?: string) => void;
+  isLimitedEdit?: boolean;
 }
 
-export const SignatureTab = ({ leaseForm, handleOnChange }: Props) => {
+export const SignatureTab = ({ leaseForm, handleOnChange, isLimitedEdit = false }: Props) => {
   const signingMethodOptions = [
     { value: "", label: "Select signing method" },
     {
@@ -71,6 +72,7 @@ export const SignatureTab = ({ leaseForm, handleOnChange }: Props) => {
             options={signingMethodOptions}
             placeholder="Select how this lease will be signed"
             value={leaseForm.values.signingMethod || ""}
+            disabled={isLimitedEdit}
           />
         </FormField>
       </div>

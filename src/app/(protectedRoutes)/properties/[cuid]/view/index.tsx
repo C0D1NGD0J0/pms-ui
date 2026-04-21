@@ -1,6 +1,6 @@
-import { ChangeEvent } from "react";
 import { Link } from "@components/Link";
 import { Table } from "@components/Table";
+import { ChangeEvent, useState } from "react";
 import { Button } from "@components/FormElements";
 import { PageHeader } from "@components/PageElements";
 import { CsvUploadModal } from "@properties/components";
@@ -33,6 +33,7 @@ interface PropertiesViewProps {
   handlePageChange: (page: number) => void;
   handleSortByChange: (value: string) => void;
   handleSortDirectionChange: () => void;
+  handleSearch: (search: string) => void;
 }
 
 export function PropertiesView({
@@ -53,7 +54,9 @@ export function PropertiesView({
   handlePageChange,
   handleSortByChange,
   handleSortDirectionChange,
+  handleSearch,
 }: PropertiesViewProps) {
+  const [searchValue, setSearchValue] = useState("");
   if (!client?.cuid) {
     return <div className="page properties">No client selected.</div>;
   }
@@ -102,8 +105,11 @@ export function PropertiesView({
               showRowNumbers={true}
               searchOpts={{
                 isVisible: true,
-                value: "",
-                onChange: (e: ChangeEvent<HTMLInputElement>) => void e,
+                value: searchValue,
+                onChange: (e: ChangeEvent<HTMLInputElement>) => {
+                  setSearchValue(e.target.value);
+                  handleSearch(e.target.value);
+                },
                 placeholder: "Search by name, city, or property type",
               }}
               filterOpts={{

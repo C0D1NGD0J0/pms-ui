@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Modal } from "@components/FormElements";
 import { IUnit } from "@interfaces/unit.interface";
+import { Tooltip, Modal } from "@components/FormElements";
 
 interface UnitDetailModalProps {
   unit: IUnit | null;
@@ -102,7 +102,11 @@ export function UnitDetailModal({
           <div className="unit-detail-modal__grid">
             {unit.fees?.rentAmount && (
               <div>
-                <div className="table-secondary-text">Monthly Rent</div>
+                <Tooltip content="Base price — actual rent may differ per lease." placement="top">
+                  <div className="table-secondary-text">
+                    Monthly Rent <i className="bx bx-info-circle" />
+                  </div>
+                </Tooltip>
                 <div className="table-primary-text unit-detail-modal__rent-value">
                   {formatCurrency(unit.fees.rentAmount)}
                 </div>

@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
+import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { Button, Modal } from "@components/FormElements";
 
@@ -35,6 +35,20 @@ export function RenewalConfirmationModal({
   luid,
   canRenewLease,
 }: RenewalConfirmationModalProps) {
+  const windowOpenDate = useMemo(() => {
+    if (!renewalMetadata) return null;
+    const { daysUntilExpiry, renewalWindowDays } = renewalMetadata;
+    const daysUntilOpen = daysUntilExpiry - renewalWindowDays;
+    if (daysUntilOpen <= 0) return null;
+    const date = new Date();
+    date.setDate(date.getDate() + daysUntilOpen);
+    return date.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  }, [renewalMetadata]);
+
   if (!renewalMetadata) {
     return null;
   }
@@ -56,8 +70,8 @@ export function RenewalConfirmationModal({
                 <div className="banner-content__info">
                   <h4 className="mb-1">Access Restricted</h4>
                   <p className="mb-0">
-                    You don&apos;t have permission to renew this lease. Only the
-                    lease creator or administrators can initiate lease renewals.
+                    You don&apos;t have permission to renew this lease. Only
+                    administrators and super-admins can initiate lease renewals.
                   </p>
                 </div>
               </div>
@@ -137,10 +151,11 @@ export function RenewalConfirmationModal({
               )}
             </div>
 
-            <p className="muted mt-3">
-              You will be able to renew this lease once it enters the renewal
-              window period.
-            </p>
+            {windowOpenDate && (
+              <p className="muted mt-3">
+                Renewal window opens on <strong>{windowOpenDate}</strong>.
+              </p>
+            )}
           </div>
         )}
       </Modal.Content>

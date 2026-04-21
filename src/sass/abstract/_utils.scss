@@ -33,3 +33,8 @@
 .text-right {
   text-align: right;
 }
+
+.text-inverse {
+  color: hslaGen($white-color);
+  mix-blend-mode: difference;
+}

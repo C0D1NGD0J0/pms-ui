@@ -48,6 +48,10 @@ export interface ITenant {
 export interface ILease {
   luid: string;
   tenantId?: ITenant | string;
+  fees?: {
+    monthlyRent: number;
+    currency: string;
+  };
 }
 
 export interface IUnit {

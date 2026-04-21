@@ -15,7 +15,6 @@ import {
   RenewalSummaryCard,
   AdditionalTermsTab,
   LeaseTermsTab,
-  CoTenantsTab,
 } from "@leases/components";
 
 interface LeaseRenewalViewProps {
@@ -71,13 +70,7 @@ export function LeaseRenewalView({
     setPendingFormData(null);
   };
 
-  const {
-    addCoTenant,
-    handleCoTenantChange,
-    handleOnChange,
-    handleUtilityToggle,
-    removeCoTenant,
-  } = useFormChangeHandler(renewalForm);
+  const { handleOnChange, handleUtilityToggle } = useFormChangeHandler(renewalForm);
 
   // Validation tracking for accordion checkmarks
   const isTabCompleted = React.useCallback(
@@ -86,23 +79,13 @@ export function LeaseRenewalView({
 
       switch (tabId) {
         case "lease-terms":
-          return !!(
-            values.type &&
-            values.duration?.startDate &&
-            values.duration?.endDate
-          );
+          return !!(values.duration?.startDate && values.duration?.endDate);
 
         case "financial-details":
-          return !!(
-            values.fees?.monthlyRent &&
-            values.fees.monthlyRent > 0 &&
-            values.fees?.securityDeposit !== undefined &&
-            values.fees.securityDeposit >= 0
-          );
+          return !!(values.fees?.monthlyRent && values.fees.monthlyRent > 0);
 
         case "additional-terms":
-        case "co-tenants":
-          return true; // Optional sections
+          return true; // Optional section
 
         default:
           return false;
@@ -138,7 +121,7 @@ export function LeaseRenewalView({
       },
       {
         id: "additional-terms",
-        label: "Additional Terms",
+        label: "Pet Policy",
         isCompleted: isTabCompleted("additional-terms"),
         content: (
           <AdditionalTermsTab
@@ -148,29 +131,8 @@ export function LeaseRenewalView({
           />
         ),
       },
-      {
-        id: "co-tenants",
-        label: "Co-Tenants",
-        isCompleted: isTabCompleted("co-tenants"),
-        content: (
-          <CoTenantsTab
-            leaseForm={renewalForm}
-            handleCoTenantChange={handleCoTenantChange}
-            addCoTenant={addCoTenant}
-            removeCoTenant={removeCoTenant}
-          />
-        ),
-      },
     ],
-    [
-      isTabCompleted,
-      renewalForm,
-      handleOnChange,
-      handleUtilityToggle,
-      handleCoTenantChange,
-      addCoTenant,
-      removeCoTenant,
-    ]
+    [isTabCompleted, renewalForm, handleOnChange, handleUtilityToggle]
   );
 
   // Memoize props to prevent unnecessary re-renders of RenewalSummaryCard

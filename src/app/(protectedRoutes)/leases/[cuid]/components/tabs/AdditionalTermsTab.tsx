@@ -177,6 +177,39 @@ export const AdditionalTermsTab = ({
         )}
       </div>
 
+      {/* Document Inclusions Section */}
+      <div className="mb-4">
+        <h4 className="mb-2">Lease Document Inclusions</h4>
+        <div className="toggle-container">
+          <div className="toggle-label">
+            <h4>Include Management Fee</h4>
+            <p>Display the property management fee on the lease document</p>
+          </div>
+          <Toggle
+            id="includeManagementFee"
+            name="includeManagementFee"
+            initialState={leaseForm.values.includeManagementFee || false}
+            onChange={(checked) =>
+              handleOnChange(checked, "includeManagementFee")
+            }
+          />
+        </div>
+        <div className="toggle-container mt-2">
+          <div className="toggle-label">
+            <h4>Include Parking Information</h4>
+            <p>Display parking availability and spaces on the lease document</p>
+          </div>
+          <Toggle
+            id="includeParkingInfo"
+            name="includeParkingInfo"
+            initialState={leaseForm.values.includeParkingInfo || false}
+            onChange={(checked) =>
+              handleOnChange(checked, "includeParkingInfo")
+            }
+          />
+        </div>
+      </div>
+
       {/* Internal Notes Section */}
       <div>
         <h4 className="mb-2">Internal Notes</h4>

@@ -1,9 +1,12 @@
+import { useCallback } from "react";
+import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
-import { useQuery } from "@tanstack/react-query";
+import { useEvent } from "@hooks/event/useEvent";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { useTableData } from "@components/Table/hook";
 import { FilterOption } from "@interfaces/common.interface";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 
 export const useGetLeaseStats = (cuid: string) => {
   return useQuery({
@@ -18,6 +21,20 @@ export const useGetLeaseStats = (cuid: string) => {
 };
 
 export const useGetAllLeases = (cuid: string) => {
+  const queryClient = useQueryClient();
+
+  useEvent(
+    EventTypes.LEASE_UPDATED,
+    useCallback(() => {
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseStats(cuid),
+      });
+    }, [queryClient, cuid])
+  );
+
   const filterOptions: FilterOption[] = [
     { label: "All Leases", value: "" },
     { label: "Active", value: LeaseStatusEnum.ACTIVE },

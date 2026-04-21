@@ -70,13 +70,13 @@ export function TenantProfileEditView({
           <div className="form-actions">
             <Button
               label="Cancel"
-              className="btn btn-outline btn-grow"
+              className="btn btn-outline"
               onClick={handleBack}
               icon={<i className="bx bx-x" />}
             />
             <Button
               type="submit"
-              className="btn btn-primary btn-grow"
+              className="btn btn-primary"
               label={isSubmitting ? "Saving..." : "Save Changes"}
               disabled={isSubmitting}
               icon={<i className="bx bx-save" />}
