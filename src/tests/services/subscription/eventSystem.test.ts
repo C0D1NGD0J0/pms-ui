@@ -487,5 +487,9 @@ describe("EventSystem", () => {
       expect(EventTypes.RATE_LIMIT_EXCEEDED).toBeDefined();
       expect(EventTypes.TEST_EVENT).toBeDefined();
     });
+
+    it("should include LEASE_UPDATED event type", () => {
+      expect(EventTypes.LEASE_UPDATED).toBe("LEASE_UPDATED");
+    });
   });
 });

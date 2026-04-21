@@ -58,7 +58,7 @@ export function useLoginLogic() {
       form.reset();
       publish(EventTypes.LOGIN_SUCCESS, response.activeAccount);
       publish(EventTypes.GET_CURRENT_USER, response.activeAccount);
-      router.push("/dashboard");
+      router.push(`/dashboard/${response.activeAccount.cuid}`);
     } catch {
       // intentionally empty — mutation errors handled by onError callback
     }
@@ -68,19 +68,24 @@ export function useLoginLogic() {
     setSelectedClient(cuid);
   };
 
-  const handleModalConfirm = () => {
+  const handleModalConfirm = async () => {
     const selectedAccount = userAccounts.find(
       (account) => account.cuid === selectedClient
     );
     if (selectedAccount) {
-      const clientData = {
-        cuid: selectedAccount.cuid,
-        displayName: selectedAccount.clientDisplayName,
-        isConnected: true,
-      };
-      setClient(clientData);
-      publish(EventTypes.ACCOUNT_SWITCHED, clientData);
-      router.push("/dashboard");
+      try {
+        const res = await authService.switchClientAccount(selectedAccount.cuid);
+        const clientData = {
+          cuid: res.activeAccount.cuid,
+          displayName: res.activeAccount.clientDisplayName,
+          isConnected: true,
+        };
+        setClient(clientData);
+        publish(EventTypes.ACCOUNT_SWITCHED, clientData);
+        router.push(`/dashboard/${res.activeAccount.cuid}`);
+      } catch {
+        openNotification("error", "Account Switch", "Failed to switch account. Please try again.");
+      }
     }
     setIsModalOpen(false);
   };

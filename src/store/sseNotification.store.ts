@@ -196,6 +196,11 @@ const useSSENotificationStore = create<NotificationState>()(
             }
           });
 
+          newPersonalSource.addEventListener("lease-updated", (event) => {
+            const data = JSON.parse(event.data);
+            events.publish(EventTypes.LEASE_UPDATED, data);
+          });
+
           newPersonalSource.onerror = () => {
             if (newPersonalSource.readyState === EventSource.CLOSED) {
               set({ connectionStatus: "error" });

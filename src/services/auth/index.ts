@@ -141,6 +141,20 @@ class AuthService {
     }
   };
 
+  switchClientAccount = async (cuid: string) => {
+    try {
+      // axios.patch<T> returns response.data typed as T — pass the inner data shape directly
+      const res = await axios.patch<{
+        accessToken: string;
+        refreshToken: string;
+        activeAccount: { cuid: string; clientDisplayName: string };
+      }>(`${this.baseUrl}/switch_client_account`, { clientId: cuid });
+      return res;
+    } catch (error) {
+      throw error;
+    }
+  };
+
   setupPaymentIntent = async (
     cuid: string,
     returnUrl: string,
