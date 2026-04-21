@@ -153,7 +153,7 @@ export function TenantLeaseDetailView({
           ?.replace(/_/g, " ")
           .replace(/\b\w/g, (c) => c.toUpperCase()) ?? "—",
     },
-    ...(unit ? [{ icon: "bx-door-open", label: "Unit", value: unit.unitNumber ?? "—" }] : []),
+    ...(unit?.unitNumber ? [{ icon: "bx-door-open", label: "Unit", value: unit.unitNumber }] : []),
     ...((unit?.specifications?.bedrooms ?? 0) > 0
       ? [{ icon: "bx-bed", label: "Bedrooms", value: String(unit?.specifications?.bedrooms) }]
       : []),
