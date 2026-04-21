@@ -3,7 +3,7 @@ import React from "react";
 export interface ListItemProps {
   icon: string;
   title: string;
-  subtitle: string;
+  subtitle: React.ReactNode;
   variant?: "document" | "review" | "generic" | "info";
   actionIcon?: string;
   onAction?: () => void;

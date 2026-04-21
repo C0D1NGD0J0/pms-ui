@@ -96,9 +96,10 @@ export function TenantLeaseDetailView({
     {
       icon: "bx-pen",
       label: "Signing Method",
-      value: lease.signingMethod
-        ?.replace(/_/g, " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase()),
+      value:
+        lease.signingMethod
+          ?.replace(/_/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase()) ?? "—",
     },
     ...(lease.duration.moveInDate
       ? [
@@ -142,16 +143,17 @@ export function TenantLeaseDetailView({
   ];
 
   const propertyItems = [
-    { icon: "bx-buildings", label: "Property", value: property?.name },
-    { icon: "bx-map-pin", label: "Address", value: property?.address?.fullAddress },
+    { icon: "bx-buildings", label: "Property", value: property?.name ?? "—" },
+    { icon: "bx-map-pin", label: "Address", value: property?.address?.fullAddress ?? "—" },
     {
       icon: "bx-home",
       label: "Type",
-      value: property?.propertyType
-        ?.replace(/_/g, " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase()),
+      value:
+        property?.propertyType
+          ?.replace(/_/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase()) ?? "—",
     },
-    ...(unit ? [{ icon: "bx-door-open", label: "Unit", value: unit.unitNumber }] : []),
+    ...(unit ? [{ icon: "bx-door-open", label: "Unit", value: unit.unitNumber ?? "—" }] : []),
     ...((unit?.specifications?.bedrooms ?? 0) > 0
       ? [{ icon: "bx-bed", label: "Bedrooms", value: String(unit?.specifications?.bedrooms) }]
       : []),
@@ -222,7 +224,7 @@ export function TenantLeaseDetailView({
                     variant="info"
                     icon={item.icon}
                     title={item.label}
-                    subtitle={item.value as string}
+                    subtitle={item.value}
                   />
                 ))}
               </div>
@@ -239,7 +241,7 @@ export function TenantLeaseDetailView({
                     variant="info"
                     icon={item.icon}
                     title={item.label}
-                    subtitle={item.value as string}
+                    subtitle={item.value}
                   />
                 ))}
               </div>
@@ -257,7 +259,7 @@ export function TenantLeaseDetailView({
                       variant="info"
                       icon={item.icon}
                       title={item.label}
-                      subtitle={item.value as string}
+                      subtitle={item.value}
                     />
                   ))}
                 </div>
