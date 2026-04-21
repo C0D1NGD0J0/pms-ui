@@ -1,92 +1,58 @@
 "use client";
 
 import React from "react";
-import { useCurrentUser } from "@hooks/useCurrentUser";
 import { render, screen } from "@tests/utils/test-utils";
-import Dashboard from "@app/(protectedRoutes)/dashboard/page";
-
-// ── Mocks ─────────────────────────────────────────────────────────────────────
-
-jest.mock("@hooks/useCurrentUser");
-const mockUseCurrentUser = useCurrentUser as jest.MockedFunction<typeof useCurrentUser>;
-
-jest.mock("@src/test-data/data", () => ({
-  serviceRequestColumns: [
-    { title: "Type", dataIndex: "type" },
-    { title: "Property", dataIndex: "property" },
-    { title: "Priority", dataIndex: "priority", isStatus: true },
-    { title: "Status", dataIndex: "status", isStatus: true },
-  ],
-  leaseStatusColumns: [
-    { title: "Property", dataIndex: "property" },
-    { title: "Tenant", dataIndex: "tenant" },
-    { title: "Renewal Status", dataIndex: "status", isStatus: true },
-  ],
-  insightCardsData: [
-    { id: 1, label: "Properties", value: "24", icon: "bx-building", trend: { value: 12, isPositive: true }, description: "Active properties" },
-    { id: 2, label: "Tenants", value: "156", icon: "bx-user", trend: { value: 8, isPositive: true }, description: "Active tenants" },
-  ],
-  occupancyColumns: [
-    { title: "Property", dataIndex: "property" },
-    { title: "Occupancy Rate", dataIndex: "occupancyRate" },
-  ],
-  serviceRequests: [
-    { id: 1, type: "plumbing", property: "123 Main St", priority: "high", status: "open" },
-    { id: 2, type: "hvac", property: "55 Oak Ave", priority: "urgent", status: "in_progress" },
-  ],
-  serviceTypeData: [
-    { name: "Plumbing", value: 15 },
-    { name: "Electrical", value: 10 },
-  ],
-  paymentColumns: [
-    { title: "Tenant", dataIndex: "tenant" },
-    { title: "Amount Due", dataIndex: "amountDue" },
-  ],
-  leaseStatuses: [
-    { id: 1, tenant: "John Doe", property: "Building A", status: "active" },
-    { id: 2, tenant: "Jane Smith", property: "Building B", status: "pending" },
-  ],
-  occupancyData: [
-    { id: 1, property: "Building A", occupancyRate: "95%" },
-    { id: 2, property: "Building B", occupancyRate: "87%" },
-  ],
-  priorityData: [
-    { name: "High", value: 5 },
-    { name: "Medium", value: 12 },
-    { name: "Low", value: 8 },
-  ],
-  payments: [
-    { id: 1, tenant: "John Doe", amountDue: "$1,500" },
-    { id: 2, tenant: "Jane Smith", amountDue: "$2,000" },
-  ],
-}));
+import { DashboardView } from "@app/(protectedRoutes)/dashboard/[cuid]/view";
+import type { DashboardViewProps } from "@app/(protectedRoutes)/dashboard/[cuid]/view";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function renderDashboard() {
-  return render(<Dashboard />, { withNotifications: false, withEvents: false });
+const TEST_CUID = "test-cuid-123";
+
+function makeBaseProps(overrides: Partial<DashboardViewProps> = {}): DashboardViewProps {
+  return {
+    user: {
+      uid: "user-123",
+      displayName: "John Doe",
+      email: "john@example.com",
+      role: "admin",
+      client: { cuid: TEST_CUID },
+    } as DashboardViewProps["user"],
+    greeting: "Good morning",
+    formattedDate: "Monday, January 1, 2025",
+    isLoading: false,
+    isError: false,
+    isSuperAdmin: false,
+    subscription: null,
+    paymentProcessor: null,
+    keyMetricCards: [
+      { id: "properties", label: "Properties", value: 3, icon: <i />, subText: "2 occupied · 1 vacant", href: `/properties/${TEST_CUID}`, color: "primary" },
+      { id: "tenants", label: "Tenants", value: 5, icon: <i />, subText: "5 active tenants", href: `/users/${TEST_CUID}/tenants`, color: "info" },
+      { id: "staff", label: "Staff Members", value: 2, icon: <i />, subText: "Employees & managers", href: `/users/${TEST_CUID}/staff`, color: "success" },
+      { id: "service-requests", label: "Service Requests", value: 4, icon: <i />, subText: "1 in progress", href: `/service_requests/${TEST_CUID}`, color: "warning" },
+      { id: "monthly-revenue", label: "Monthly Revenue", value: "$12,000", icon: <i />, subText: "0 overdue", href: `/payments/${TEST_CUID}`, color: "revenue" },
+    ],
+    leaseHealthCards: [
+      { id: "active-leases", label: "Active Leases", value: 4, icon: <i />, subText: "1 expiring in 30 days", href: `/leases/${TEST_CUID}`, color: "info" },
+      { id: "occupancy-rate", label: "Occupancy Rate", value: "80.0%", icon: <i />, subText: "78.5% lease occupancy", href: `/properties/${TEST_CUID}`, color: "primary" },
+      { id: "pending-payments", label: "Pending Payments", value: "$2,500", icon: <i />, subText: "On-time rate: 92.0%", href: `/payments/${TEST_CUID}`, color: "danger" },
+    ],
+    priorityData: [{ name: "High", value: 5 }, { name: "Medium", value: 12 }],
+    categoryData: [{ name: "Plumbing", value: 8 }, { name: "Electrical", value: 4 }],
+    ...overrides,
+  };
+}
+
+function renderDashboard(overrides: Partial<DashboardViewProps> = {}) {
+  return render(<DashboardView {...makeBaseProps(overrides)} />, {
+    withNotifications: false,
+    withEvents: false,
+  });
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe("Dashboard Page", () => {
-  beforeEach(() => {
-    mockUseCurrentUser.mockReturnValue({
-      user: {
-        uid: "user-123",
-        displayName: "John Doe",
-        email: "john@example.com",
-        role: "admin",
-      },
-      isLoading: false,
-      error: null,
-    } as any);
-  });
-
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
-
   // ── Rendering ──────────────────────────────────────────────────────────────
 
   describe("Rendering", () => {
@@ -95,88 +61,76 @@ describe("Dashboard Page", () => {
       expect(container.querySelector(".page.admin-dashboard")).toBeInTheDocument();
     });
 
-    it("shows a time-based greeting with the user's first name", () => {
+    it("shows greeting and user's first name", () => {
       renderDashboard();
-      expect(screen.getByText(/John!/i)).toBeInTheDocument();
+      expect(screen.getByText(/Good morning, John!/i)).toBeInTheDocument();
     });
 
-    it("shows current date as the subtitle", () => {
+    it("shows formatted date as subtitle", () => {
       renderDashboard();
-      const currentYear = new Date().getFullYear();
-      const dateEl = screen.getByText(new RegExp(String(currentYear)));
-      expect(dateEl).toBeInTheDocument();
+      expect(screen.getByText("Monday, January 1, 2025")).toBeInTheDocument();
     });
 
-    it("renders 'Add Property' link to /properties/new", () => {
+    it("renders Add Property link with cuid in path", () => {
       renderDashboard();
       const link = screen.getByRole("link", { name: /add property/i });
       expect(link).toBeInTheDocument();
-      expect(link).toHaveAttribute("href", "/properties/new");
+      expect(link).toHaveAttribute("href", `/properties/${TEST_CUID}/new`);
+    });
+
+    it("does not show Add Property link when user has no cuid", () => {
+      renderDashboard({ user: { uid: "x", displayName: "No Cuid" } as DashboardViewProps["user"] });
+      expect(screen.queryByRole("link", { name: /add property/i })).not.toBeInTheDocument();
     });
   });
 
-  // ── Insight Cards ──────────────────────────────────────────────────────────
+  // ── Metric Cards ───────────────────────────────────────────────────────────
 
-  describe("Insight Cards", () => {
-    it("renders all insight card labels", () => {
+  describe("Metric Cards", () => {
+    it("renders all key metric card labels", () => {
       renderDashboard();
       expect(screen.getByText("Properties")).toBeInTheDocument();
       expect(screen.getByText("Tenants")).toBeInTheDocument();
+      expect(screen.getByText("Staff Members")).toBeInTheDocument();
+      expect(screen.getByText("Service Requests")).toBeInTheDocument();
+      expect(screen.getByText("Monthly Revenue")).toBeInTheDocument();
     });
 
-    it("renders insight card values", () => {
-      renderDashboard();
-      expect(screen.getByText("24")).toBeInTheDocument();
-      expect(screen.getByText("156")).toBeInTheDocument();
-    });
-
-    it("renders insight card descriptions", () => {
-      renderDashboard();
-      expect(screen.getByText("Active properties")).toBeInTheDocument();
-      expect(screen.getByText("Active tenants")).toBeInTheDocument();
-    });
-  });
-
-  // ── Data Tables ────────────────────────────────────────────────────────────
-
-  describe("Data Tables", () => {
-    it("renders Recent Service Requests table", () => {
-      renderDashboard();
-      expect(screen.getByText("Recent Service Requests")).toBeInTheDocument();
-    });
-
-    it("renders Upcoming Payments table", () => {
-      renderDashboard();
-      expect(screen.getByText("Upcoming Payments")).toBeInTheDocument();
-    });
-
-    it("renders Active Leases table", () => {
+    it("renders all lease health card labels", () => {
       renderDashboard();
       expect(screen.getByText("Active Leases")).toBeInTheDocument();
+      expect(screen.getByText("Occupancy Rate")).toBeInTheDocument();
+      expect(screen.getByText("Pending Payments")).toBeInTheDocument();
     });
 
-    it("renders Occupancy Overview table", () => {
+    it("renders card values", () => {
       renderDashboard();
-      expect(screen.getByText("Occupancy Overview")).toBeInTheDocument();
+      expect(screen.getByText("3")).toBeInTheDocument(); // Properties
+      expect(screen.getByText("$12,000")).toBeInTheDocument(); // Monthly Revenue
+      expect(screen.getByText("$2,500")).toBeInTheDocument(); // Pending Payments
     });
   });
 
   // ── Charts ─────────────────────────────────────────────────────────────────
 
-  describe("Charts and Analytics", () => {
-    it("renders Priority Distribution panel", () => {
+  describe("Charts", () => {
+    it("renders Maintenance by Priority panel", () => {
       renderDashboard();
-      expect(screen.getByText("Priority Distribution")).toBeInTheDocument();
+      expect(screen.getByText("Maintenance by Priority")).toBeInTheDocument();
     });
 
-    it("renders By Priority chart label", () => {
+    it("renders Maintenance by Category panel", () => {
       renderDashboard();
-      expect(screen.getByText("By Priority")).toBeInTheDocument();
+      expect(screen.getByText("Maintenance by Category")).toBeInTheDocument();
     });
+  });
 
-    it("renders Service Requests by Type panel", () => {
-      renderDashboard();
-      expect(screen.getByText("Service Requests by Type")).toBeInTheDocument();
+  // ── Error State ────────────────────────────────────────────────────────────
+
+  describe("Error State", () => {
+    it("shows error message when isError is true", () => {
+      renderDashboard({ isError: true });
+      expect(screen.getByText("Could not load dashboard")).toBeInTheDocument();
     });
   });
 
@@ -184,67 +138,36 @@ describe("Dashboard Page", () => {
 
   describe("User Context", () => {
     it("greets a different user by first name", () => {
-      mockUseCurrentUser.mockReturnValue({
-        user: { uid: "user-456", displayName: "Jane Smith", email: "jane@example.com", role: "manager" },
-        isLoading: false,
-        error: null,
-      } as any);
-
-      renderDashboard();
-      expect(screen.getByText(/Jane!/i)).toBeInTheDocument();
+      renderDashboard({
+        user: { uid: "u2", displayName: "Jane Smith", client: { cuid: TEST_CUID } } as DashboardViewProps["user"],
+        greeting: "Good afternoon",
+      });
+      expect(screen.getByText(/Good afternoon, Jane!/i)).toBeInTheDocument();
     });
 
     it("falls back to 'there' when displayName is absent", () => {
-      mockUseCurrentUser.mockReturnValue({
-        user: { uid: "user-789", email: "user@example.com", role: "staff" },
-        isLoading: false,
-        error: null,
-      } as any);
-
-      renderDashboard();
-      expect(screen.getByText(/there!/i)).toBeInTheDocument();
-    });
-
-    it("renders dashboard structure even when user is null", () => {
-      mockUseCurrentUser.mockReturnValue({ user: null, isLoading: false, error: null } as any);
-      const { container } = renderDashboard();
-      expect(container.querySelector(".page.admin-dashboard")).toBeInTheDocument();
+      renderDashboard({
+        user: { uid: "u3", email: "x@x.com" } as DashboardViewProps["user"],
+        greeting: "Good evening",
+      });
+      expect(screen.getByText(/Good evening, there!/i)).toBeInTheDocument();
     });
   });
 
-  // ── Layout ─────────────────────────────────────────────────────────────────
+  // ── Super Admin Section ────────────────────────────────────────────────────
 
-  describe("Layout and Structure", () => {
-    it("renders the dashboard-insights grid", () => {
-      const { container } = renderDashboard();
-      expect(container.querySelector(".dashboard-insights")).toBeInTheDocument();
+  describe("Super Admin Cards", () => {
+    it("does not render super-admin section for regular admin", () => {
+      renderDashboard({ isSuperAdmin: false });
+      expect(screen.queryByText("Subscription Plan")).not.toBeInTheDocument();
+      expect(screen.queryByText("Payout Account")).not.toBeInTheDocument();
     });
 
-    it("renders the dashboard-grid container", () => {
-      const { container } = renderDashboard();
-      expect(container.querySelector(".dashboard-grid")).toBeInTheDocument();
-    });
-  });
-
-  // ── Data Display ───────────────────────────────────────────────────────────
-
-  describe("Data Display", () => {
-    it("displays tenant names from lease data", () => {
-      renderDashboard();
-      const johnEls = screen.getAllByText("John Doe");
-      expect(johnEls.length).toBeGreaterThan(0);
-    });
-
-    it("displays occupancy property names", () => {
-      renderDashboard();
-      expect(screen.getAllByText("Building A").length).toBeGreaterThan(0);
-      expect(screen.getAllByText("Building B").length).toBeGreaterThan(0);
-    });
-
-    it("displays payment amounts", () => {
-      renderDashboard();
-      expect(screen.getByText("$1,500")).toBeInTheDocument();
-      expect(screen.getByText("$2,000")).toBeInTheDocument();
+    it("renders super-admin section when isSuperAdmin is true", () => {
+      renderDashboard({ isSuperAdmin: true });
+      expect(screen.getByText("Subscription Plan")).toBeInTheDocument();
+      expect(screen.getByText("Payout Account")).toBeInTheDocument();
+      expect(screen.getByText("Billing Status")).toBeInTheDocument();
     });
   });
 });

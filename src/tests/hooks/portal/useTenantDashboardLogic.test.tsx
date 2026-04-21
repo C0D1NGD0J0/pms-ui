@@ -1,5 +1,5 @@
 import React from "react";
-import { renderHook } from "@testing-library/react";
+import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useTenantDashboardLogic } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/dashboard/hooks/useTenantDashboardLogic";
 
@@ -18,30 +18,30 @@ jest.mock("@app/(protectedRoutes)/users/[cuid]/tenants/hooks", () => ({
   useGetClientTenant: (...args: unknown[]) => mockUseGetClientTenant(...args),
 }));
 
-jest.mock("@utils/dateFormatter", () => ({
-  formatDate: () => "Jan 1, 2026",
-}));
-
-jest.mock("@utils/currencyMapper", () => ({
-  formatCurrency: (n: number) => `$${n.toFixed(2)}`,
+jest.mock("@services/lease", () => ({
+  leaseService: {
+    getFilteredLeases: jest.fn().mockResolvedValue({ items: [] }),
+  },
 }));
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
-const activeLease = {
+const activeLeaseItem = {
   luid: "lease-1",
   leaseNumber: "L-001",
   propertyAddress: "123 Main St",
+  propertyName: "Main Building",
   unitNumber: "4B",
   monthlyRent: 1500,
+  currency: "USD",
   startDate: "2025-01-01",
   endDate: "2026-01-01",
+  status: "active",
 };
 
 const mockTenant = {
   profile: { firstName: "Alice" },
-  tenantInfo: { activeLeases: [activeLease] },
-  tenantMetrics: { openRequests: 2, pendingPayments: 1 },
+  tenantMetrics: { totalRentPaid: 18000, onTimePaymentRate: 95, averagePaymentDelay: 0, totalMaintenanceRequests: 2 },
 };
 
 // ── Wrapper ───────────────────────────────────────────────────────────────────
@@ -63,10 +63,10 @@ describe("useTenantDashboardLogic", () => {
     jest.clearAllMocks();
   });
 
-  it("calls useGetClientTenant with cuid, uid and lease include", () => {
+  it("calls useGetClientTenant with cuid and uid", () => {
     mockUseGetClientTenant.mockReturnValue({ tenant: null, isLoading: true });
     renderHook(() => useTenantDashboardLogic({ params }), { wrapper: makeWrapper() });
-    expect(mockUseGetClientTenant).toHaveBeenCalledWith(CUID, UID, ["lease"]);
+    expect(mockUseGetClientTenant).toHaveBeenCalledWith(CUID, UID);
   });
 
   it("exposes isLoading from the underlying hook", () => {
@@ -80,20 +80,9 @@ describe("useTenantDashboardLogic", () => {
   describe("when tenant data is loaded", () => {
     beforeEach(() => {
       mockUseGetClientTenant.mockReturnValue({ tenant: mockTenant, isLoading: false });
-    });
 
-    it("returns the active lease", () => {
-      const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      expect(result.current.activeLease).toEqual(activeLease);
-    });
-
-    it("returns the tenant metrics", () => {
-      const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
-        wrapper: makeWrapper(),
-      });
-      expect(result.current.metrics).toEqual(mockTenant.tenantMetrics);
+      const { leaseService } = jest.requireMock("@services/lease");
+      leaseService.getFilteredLeases.mockResolvedValue({ items: [activeLeaseItem] });
     });
 
     it("returns firstName from profile", () => {
@@ -103,51 +92,44 @@ describe("useTenantDashboardLogic", () => {
       expect(result.current.firstName).toBe("Alice");
     });
 
-    it("builds leaseInfoItems with correct labels", () => {
+    it("returns the tenant metrics", () => {
       const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
         wrapper: makeWrapper(),
       });
-      const labels = result.current.leaseInfoItems.map((i) => i.label);
-      expect(labels).toEqual(
-        expect.arrayContaining(["Property", "Unit", "Monthly Rent", "Lease Start", "Lease End", "Lease Number"])
-      );
+      expect(result.current.metrics).toEqual(mockTenant.tenantMetrics);
     });
 
-    it("formats monthly rent as currency", () => {
+    it("returns activeLease from lease query once loaded", async () => {
       const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
         wrapper: makeWrapper(),
       });
-      const rentItem = result.current.leaseInfoItems.find((i) => i.label === "Monthly Rent");
-      expect(rentItem?.value).toBe("$1500.00");
+      await waitFor(() => {
+        expect(result.current.activeLease?.luid).toBe("lease-1");
+      });
     });
 
-    it("uses leaseNumber over luid for Lease Number item", () => {
+    it("returns cuid and uid from params", () => {
       const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
         wrapper: makeWrapper(),
       });
-      const numItem = result.current.leaseInfoItems.find((i) => i.label === "Lease Number");
-      expect(numItem?.value).toBe("L-001");
+      expect(result.current.cuid).toBe(CUID);
+      expect(result.current.uid).toBe(UID);
     });
   });
 
   describe("when tenant has no active leases", () => {
     beforeEach(() => {
-      mockUseGetClientTenant.mockReturnValue({
-        tenant: { ...mockTenant, tenantInfo: { activeLeases: [] } },
-        isLoading: false,
-      });
+      mockUseGetClientTenant.mockReturnValue({ tenant: mockTenant, isLoading: false });
+      const { leaseService } = jest.requireMock("@services/lease");
+      leaseService.getFilteredLeases.mockResolvedValue({ items: [] });
     });
 
-    it("returns empty leaseInfoItems", () => {
+    it("returns undefined activeLease when no active lease exists", async () => {
       const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
         wrapper: makeWrapper(),
       });
-      expect(result.current.leaseInfoItems).toHaveLength(0);
-    });
-
-    it("returns undefined activeLease", () => {
-      const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
-        wrapper: makeWrapper(),
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
       });
       expect(result.current.activeLease).toBeUndefined();
     });
@@ -165,11 +147,11 @@ describe("useTenantDashboardLogic", () => {
       expect(result.current.firstName).toBe("Tenant");
     });
 
-    it("returns empty leaseInfoItems", () => {
+    it("returns undefined metrics", () => {
       const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
         wrapper: makeWrapper(),
       });
-      expect(result.current.leaseInfoItems).toHaveLength(0);
+      expect(result.current.metrics).toBeUndefined();
     });
   });
 });
