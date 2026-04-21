@@ -1,9 +1,12 @@
 "use client";
 
 import { use } from "react";
-import { formatDate } from "@utils/dateFormatter";
-import { formatCurrency } from "@utils/currencyMapper";
+import { leaseService } from "@services/lease";
+import { paymentService } from "@services/payment";
+import { useQuery } from "@tanstack/react-query";
+import { LEASE_QUERY_KEYS, PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useGetClientTenant } from "@users/tenants/hooks";
+import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 
 interface TenantDashboardLogicParams {
   params: Promise<{ cuid: string; uid: string }>;
@@ -12,61 +15,34 @@ interface TenantDashboardLogicParams {
 export function useTenantDashboardLogic({ params }: TenantDashboardLogicParams) {
   const { cuid, uid } = use(params);
 
-  const { tenant, isLoading } = useGetClientTenant(cuid, uid, ["lease"]);
+  const { tenant, isLoading: isLoadingTenant } = useGetClientTenant(cuid, uid);
 
-  const activeLeases = tenant?.tenantInfo?.activeLeases || [];
-  const activeLease = activeLeases[0];
+  const { data: leaseData, isLoading: isLoadingLeases } = useQuery({
+    enabled: !!cuid && !!uid,
+    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
+    queryFn: () =>
+      leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
+  });
+
+  const leases: LeaseListItem[] = leaseData?.items ?? [];
+  const activeLease = leases.find((l) => l.status === LeaseStatusEnum.ACTIVE);
   const metrics = tenant?.tenantMetrics;
 
-  const leaseInfoItems = activeLease
-    ? [
-        {
-          icon: "bx-home",
-          label: "Property",
-          value: activeLease.propertyAddress || "N/A",
-        },
-        {
-          icon: "bx-door-open",
-          label: "Unit",
-          value: activeLease.unitNumber || "N/A",
-        },
-        {
-          icon: "bx-dollar-circle",
-          label: "Monthly Rent",
-          value: formatCurrency(activeLease.monthlyRent || 0),
-        },
-        {
-          icon: "bx-calendar-check",
-          label: "Lease Start",
-          value: activeLease.startDate
-            ? formatDate(String(activeLease.startDate), {
-                displayFormat: "shortMonth",
-              })
-            : "N/A",
-        },
-        {
-          icon: "bx-calendar-x",
-          label: "Lease End",
-          value: activeLease.endDate
-            ? formatDate(String(activeLease.endDate), {
-                displayFormat: "shortMonth",
-              })
-            : "N/A",
-        },
-        {
-          icon: "bx-file",
-          label: "Lease Number",
-          value: activeLease.leaseNumber || activeLease.luid || "N/A",
-        },
-      ]
-    : [];
+  const { data: pendingPaymentsData } = useQuery({
+    enabled: !!cuid && !!activeLease,
+    queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, { status: "pending", limit: 1 }),
+    queryFn: () => paymentService.listPayments(cuid, { status: "pending", limit: 1 }),
+  });
+  const firstPendingPayment = pendingPaymentsData?.data?.items?.[0] ?? null;
 
   return {
     tenant,
-    isLoading,
+    isLoading: isLoadingTenant || isLoadingLeases,
     activeLease,
     metrics,
-    leaseInfoItems,
     firstName: tenant?.profile?.firstName || "Tenant",
+    firstPendingPayment,
+    cuid,
+    uid,
   };
 }

@@ -114,7 +114,8 @@ export function TenantPaymentsView({
             !isFormerTenant &&
             (record.status === PaymentRecordStatus.PENDING ||
               record.status === PaymentRecordStatus.OVERDUE) &&
-            record.paymentType === PaymentRecordType.MAINTENANCE;
+            (record.paymentType === PaymentRecordType.MAINTENANCE ||
+              record.paymentType === PaymentRecordType.RENT);
 
           if (!canPay) return null;
 

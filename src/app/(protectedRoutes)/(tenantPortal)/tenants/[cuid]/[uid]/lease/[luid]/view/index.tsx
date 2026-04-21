@@ -2,7 +2,9 @@ import React from "react";
 import Link from "next/link";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
+import { ListItem } from "@components/ListItem";
 import { formatDate } from "@utils/dateFormatter";
+import { CardGrid, Card } from "@components/Cards";
 import { formatCurrency } from "@utils/currencyMapper";
 import { PageHeader } from "@components/PageElements/Header";
 import {
@@ -23,21 +25,6 @@ import {
   formatLeaseType,
 } from "../hooks/useTenantLeaseDetailLogic";
 
-function DetailRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: React.ReactNode;
-}) {
-  return (
-    <div className="detail-row">
-      <span className="detail-label">{label}</span>
-      <span className="detail-value">{value ?? "—"}</span>
-    </div>
-  );
-}
-
 interface TenantLeaseDetailViewProps {
   cuid: string;
   uid: string;
@@ -57,6 +44,9 @@ export function TenantLeaseDetailView({
   property,
   unit,
 }: TenantLeaseDetailViewProps) {
+  const backHref = `/tenants/${cuid}/${uid}/lease`;
+  const newRequestHref = `/tenants/${cuid}/${uid}/service-requests/new`;
+
   if (isLoading) {
     return <Loading description="Loading lease details..." size="regular" />;
   }
@@ -68,9 +58,14 @@ export function TenantLeaseDetailView({
           title="Lease Details"
           withBreadcrumb={false}
           headerBtn={
-            <Link href={`/tenants/${cuid}/${uid}/lease`} className="btn btn-secondary">
-              <i className="bx bx-arrow-back" /> Back to Leases
-            </Link>
+            <div className="tld-header-actions">
+              <Link href={newRequestHref} className="btn btn-primary">
+                <i className="bx bx-plus" /> Service Request
+              </Link>
+              <Link href={backHref} className="btn btn-outline">
+                <i className="bx bx-arrow-back" /> Back to Leases
+              </Link>
+            </div>
           }
         />
         <div className="page-content">
@@ -89,6 +84,82 @@ export function TenantLeaseDetailView({
     label: lease.status,
   };
 
+  const leaseType = formatLeaseType(lease.type);
+
+  const overviewItems = [
+    {
+      icon: "bx-badge-check",
+      label: "Status",
+      value: <StatusBadge status={badge.status}>{badge.label}</StatusBadge>,
+    },
+    { icon: "bx-file", label: "Lease Type", value: leaseType },
+    {
+      icon: "bx-pen",
+      label: "Signing Method",
+      value: lease.signingMethod
+        ?.replace(/_/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase()),
+    },
+    ...(lease.duration.moveInDate
+      ? [
+          {
+            icon: "bx-door-open",
+            label: "Move-in Date",
+            value: formatDate(lease.duration.moveInDate as string, {
+              displayFormat: "shortMonth",
+            }),
+          },
+        ]
+      : []),
+  ];
+
+  const financialItems = [
+    {
+      icon: "bx-calendar",
+      label: "Rent Due",
+      value: `Day ${lease.fees.rentDueDay} of each month`,
+    },
+    ...(lease.fees.lateFeeAmount
+      ? [
+          {
+            icon: "bx-error",
+            label: "Late Fee",
+            value: formatCurrency(lease.fees.lateFeeAmount, lease.fees.currency),
+          },
+        ]
+      : []),
+    ...(lease.fees.acceptedPaymentMethod
+      ? [
+          {
+            icon: "bx-credit-card",
+            label: "Payment Method",
+            value: lease.fees.acceptedPaymentMethod
+              .replace(/_/g, " ")
+              .replace(/\b\w/g, (c) => c.toUpperCase()),
+          },
+        ]
+      : []),
+  ];
+
+  const propertyItems = [
+    { icon: "bx-buildings", label: "Property", value: property?.name },
+    { icon: "bx-map-pin", label: "Address", value: property?.address?.fullAddress },
+    {
+      icon: "bx-home",
+      label: "Type",
+      value: property?.propertyType
+        ?.replace(/_/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase()),
+    },
+    ...(unit ? [{ icon: "bx-door-open", label: "Unit", value: unit.unitNumber }] : []),
+    ...((unit?.specifications?.bedrooms ?? 0) > 0
+      ? [{ icon: "bx-bed", label: "Bedrooms", value: String(unit?.specifications?.bedrooms) }]
+      : []),
+    ...((unit?.specifications?.bathrooms ?? 0) > 0
+      ? [{ icon: "bx-bath", label: "Bathrooms", value: String(unit?.specifications?.bathrooms) }]
+      : []),
+  ];
+
   return (
     <div className="page tenant-portal-lease-detail">
       <PageHeader
@@ -96,141 +167,113 @@ export function TenantLeaseDetailView({
         subtitle={property?.address?.fullAddress}
         withBreadcrumb={false}
         headerBtn={
-          <Link href={`/tenants/${cuid}/${uid}/lease`} className="btn btn-secondary">
-            <i className="bx bx-arrow-back" /> Back to Leases
-          </Link>
+          <div className="tld-header-actions">
+            <Link href={newRequestHref} className="btn btn-primary">
+              <i className="bx bx-plus" /> Service Request
+            </Link>
+            <Link href={backHref} className="btn btn-outline">
+              <i className="bx bx-arrow-back" /> Back to Leases
+            </Link>
+          </div>
         }
       />
 
       <div className="page-content">
+        <CardGrid cols={4}>
+          <Card
+            label="Monthly Rent"
+            value={formatCurrency(lease.fees.monthlyRent, lease.fees.currency)}
+            color="primary"
+            icon={<i className="bx bx-dollar-circle" />}
+          />
+          <Card
+            label="Security Deposit"
+            value={formatCurrency(lease.fees.securityDeposit, lease.fees.currency)}
+            icon={<i className="bx bx-shield" />}
+          />
+          <Card
+            label="Lease Start"
+            value={
+              lease.duration.startDate
+                ? formatDate(lease.duration.startDate as string, { displayFormat: "shortMonth" })
+                : "—"
+            }
+            icon={<i className="bx bx-calendar-check" />}
+          />
+          <Card
+            label="Lease End"
+            value={
+              lease.duration.endDate
+                ? formatDate(lease.duration.endDate as string, { displayFormat: "shortMonth" })
+                : "Month-to-month"
+            }
+            icon={<i className="bx bx-calendar-x" />}
+          />
+        </CardGrid>
+
         <PanelsWrapper>
-          <Panel variant="alt-2">
+          <Panel>
             <PanelHeader header={{ title: "Lease Overview" }} />
             <PanelContent>
-              <div className="detail-grid">
-                <DetailRow label="Lease Number" value={lease.leaseNumber} />
-                <DetailRow
-                  label="Status"
-                  value={
-                    <StatusBadge status={badge.status}>
-                      {badge.label}
-                    </StatusBadge>
-                  }
-                />
-                <DetailRow label="Type" value={formatLeaseType(lease.type)} />
-                <DetailRow
-                  label="Start Date"
-                  value={formatDate(lease.duration.startDate as string, {
-                    displayFormat: "numeric",
-                  })}
-                />
-                <DetailRow
-                  label="End Date"
-                  value={formatDate(lease.duration.endDate as string, {
-                    displayFormat: "numeric",
-                  })}
-                />
-                {lease.duration.moveInDate && (
-                  <DetailRow
-                    label="Move-in Date"
-                    value={formatDate(lease.duration.moveInDate as string, {
-                      displayFormat: "numeric",
-                    })}
+              <div className="info-list">
+                {overviewItems.map((item) => (
+                  <ListItem
+                    key={item.label}
+                    variant="info"
+                    icon={item.icon}
+                    title={item.label}
+                    subtitle={item.value as string}
                   />
-                )}
+                ))}
               </div>
             </PanelContent>
           </Panel>
 
-          <Panel variant="alt-2">
+          <Panel>
             <PanelHeader header={{ title: "Financial Terms" }} />
             <PanelContent>
-              <div className="detail-grid">
-                <DetailRow
-                  label="Monthly Rent"
-                  value={formatCurrency(
-                    lease.fees.monthlyRent,
-                    lease.fees.currency
-                  )}
-                />
-                <DetailRow
-                  label="Security Deposit"
-                  value={formatCurrency(
-                    lease.fees.securityDeposit,
-                    lease.fees.currency
-                  )}
-                />
-                <DetailRow
-                  label="Rent Due Day"
-                  value={`Day ${lease.fees.rentDueDay} of the month`}
-                />
-                {lease.fees.lateFeeAmount ? (
-                  <DetailRow
-                    label="Late Fee"
-                    value={formatCurrency(
-                      lease.fees.lateFeeAmount,
-                      lease.fees.currency
-                    )}
+              <div className="info-list">
+                {financialItems.map((item) => (
+                  <ListItem
+                    key={item.label}
+                    variant="info"
+                    icon={item.icon}
+                    title={item.label}
+                    subtitle={item.value as string}
                   />
-                ) : null}
-                {lease.fees.acceptedPaymentMethod && (
-                  <DetailRow
-                    label="Payment Method"
-                    value={lease.fees.acceptedPaymentMethod
-                      .replace(/_/g, " ")
-                      .replace(/\b\w/g, (c) => c.toUpperCase())}
-                  />
-                )}
+                ))}
               </div>
             </PanelContent>
           </Panel>
 
           {property && (
-            <Panel variant="alt-2">
-              <PanelHeader header={{ title: "Property" }} />
+            <Panel>
+              <PanelHeader header={{ title: "Property & Unit" }} />
               <PanelContent>
-                <div className="detail-grid">
-                  <DetailRow
-                    label="Address"
-                    value={property.address?.fullAddress}
-                  />
-                  <DetailRow label="Property Name" value={property.name} />
-                  <DetailRow
-                    label="Type"
-                    value={property.propertyType
-                      ?.replace(/_/g, " ")
-                      .replace(/\b\w/g, (c) => c.toUpperCase())}
-                  />
-                  {unit && (
-                    <>
-                      <DetailRow label="Unit Number" value={unit.unitNumber} />
-                      {unit.specifications.bedrooms > 0 && (
-                        <DetailRow
-                          label="Bedrooms"
-                          value={unit.specifications.bedrooms}
-                        />
-                      )}
-                      {unit.specifications.bathrooms > 0 && (
-                        <DetailRow
-                          label="Bathrooms"
-                          value={unit.specifications.bathrooms}
-                        />
-                      )}
-                    </>
-                  )}
+                <div className="info-list">
+                  {propertyItems.map((item) => (
+                    <ListItem
+                      key={item.label}
+                      variant="info"
+                      icon={item.icon}
+                      title={item.label}
+                      subtitle={item.value as string}
+                    />
+                  ))}
                 </div>
               </PanelContent>
             </Panel>
           )}
 
           {lease.utilitiesIncluded && lease.utilitiesIncluded.length > 0 && (
-            <Panel variant="alt-2">
+            <Panel>
               <PanelHeader header={{ title: "Included Utilities" }} />
               <PanelContent>
-                <div className="utilities-list">
+                <div className="property-amenity-grid">
                   {lease.utilitiesIncluded.map((u) => (
-                    <span key={u} className="utility-chip">
-                      {u.replace(/\b\w/g, (c) => c.toUpperCase())}
+                    <span key={u} className="property-amenity-tag">
+                      <i className="bx bx-check" />
+                      {u.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
                     </span>
                   ))}
                 </div>
