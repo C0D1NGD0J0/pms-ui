@@ -109,6 +109,219 @@
   }
 }
 
+// ── Active Lease Summary Card (dashboard) ──────────────────────────────────
+.tenant-lease-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  // ── Panel header title + link row ──
+  &__panel-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+
+    h4 {
+      margin: 0;
+    }
+  }
+
+  &__panel-link {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: $fs-sm;
+    color: themeColor("primary");
+    font-weight: $fw-bold;
+    text-decoration: none;
+    transition: opacity 0.15s ease;
+
+    i {
+      font-size: 1.6rem;
+      transition: transform 0.15s ease;
+    }
+
+    &:hover {
+      opacity: 0.75;
+
+      i {
+        transform: translateX(3px);
+      }
+    }
+  }
+
+  // ── Hero rent + lease id block ──
+  &__hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.6rem 2rem;
+    background-color: themeColor("primary", 0.05);
+    border-radius: $border-radius-md;
+    border-left: 4px solid themeColor("primary");
+    margin-bottom: 2rem;
+
+    @include breakpoint($bp-xs, max) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.2rem;
+    }
+  }
+
+  &__hero-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  &__rent-label {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    text-transform: uppercase;
+    letter-spacing: 0.06rem;
+    font-weight: $fw-bold;
+  }
+
+  &__rent-amount {
+    font-size: 2.8rem;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    line-height: 1.1;
+
+    &::after {
+      content: "/mo";
+      font-size: $fs-sm;
+      font-weight: $fw-normal;
+      color: themeColor("grey");
+      margin-left: 0.4rem;
+    }
+  }
+
+  &__hero-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+
+    @include breakpoint($bp-xs, max) {
+      align-items: flex-start;
+    }
+  }
+
+  &__id {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  &__number {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    letter-spacing: 0.04rem;
+  }
+
+  &__property-name {
+    font-size: $fs-sm;
+    margin: 0;
+  }
+
+  // ── Detail fields grid ──
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    border: 1px solid themeColor("grey", 0.12);
+    border-radius: $border-radius-md;
+    overflow: hidden;
+
+    @include breakpoint($bp-xs, max) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.2rem 1.6rem;
+    border-bottom: 1px solid themeColor("grey", 0.12);
+    border-right: 1px solid themeColor("grey", 0.12);
+
+    &:nth-child(even) {
+      border-right: none;
+    }
+
+    &:nth-last-child(-n+2):not(&--full) {
+      border-bottom: none;
+    }
+
+    &--full {
+      grid-column: 1 / -1;
+      border-right: none;
+      border-bottom: none;
+    }
+  }
+
+  &__field-label {
+    font-size: 1.1rem;
+    color: themeColor("grey");
+    text-transform: uppercase;
+    letter-spacing: 0.06rem;
+    font-weight: $fw-bold;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    i {
+      font-size: 1.3rem;
+    }
+  }
+
+  &__field-value {
+    font-size: $fs-base;
+    color: themeColor("dark-grey");
+    font-weight: $fw-normal;
+  }
+
+  &__expiry-warning {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: $fs-sm;
+    color: themeColor("warning");
+    font-weight: $fw-bold;
+    padding: 1rem 1.6rem;
+    background-color: themeColor("warning", 0.08);
+    border-radius: $border-radius-md;
+
+    i {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+  }
+}
+
+// ── Tenant Lease Detail Page ───────────────────────────────────────────────
+
+// Header action buttons (Back + New Service Request)
+.tld-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+
+  @include breakpoint($bp-xs, max) {
+    flex-direction: column;
+    width: 100%;
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
 /* Contact component styles */
 .contacts {
   &-container {

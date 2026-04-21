@@ -855,3 +855,23 @@
   line-height: $base-line-height;
   margin-bottom: $space-xl;
 }
+
+.property-specs {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  white-space: nowrap;
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: $fs-sm;
+    color: themeColor('primary');
+
+    i {
+      font-size: $fs-base;
+      color: themeColor('grey');
+    }
+  }
+}

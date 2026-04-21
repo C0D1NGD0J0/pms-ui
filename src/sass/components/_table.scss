@@ -1,10 +1,12 @@
 @use "../abstract/index" as *;
 
 // Table actions styling
-.table-actions {
+.table-actions,
+.action-icons {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+  white-space: nowrap;
   padding-right: 1rem; // Add spacing from table edge
 
   .btn {
