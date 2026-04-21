@@ -10,6 +10,14 @@ const personalInfoSchema = z.object({
     .min(1, "Last name is required")
     .max(50, "Last name is too long"),
   email: z.string().email("Invalid email format"),
+  avatar: z
+    .object({
+      url: z.string().optional(),
+      filename: z.string().optional(),
+      key: z.string().optional(),
+      file: z.any().optional(),
+    })
+    .optional(),
   phoneNumber: z
     .string()
     .regex(/^\+?[\d\s\-\(\)]+$/, "Invalid phone number format")
@@ -130,6 +138,7 @@ export const defaultTenantFormValues: TenantFormValues = {
     bio: "",
     location: "",
     dob: "",
+    avatar: { url: "", filename: "", key: "" },
   },
   tenantInfo: {
     employerInfo: [],

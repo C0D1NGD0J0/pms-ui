@@ -225,10 +225,11 @@ class UsersService {
 
   async updateTenant(cuid: string, uid: string, data: any) {
     try {
+      const { data: requestData, headers } = prepareRequestData(data);
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/tenant_details/${uid}`,
-        data,
-        { ...this.axiosConfig, formId: "update-tenant" }
+        requestData,
+        { ...this.axiosConfig, formId: "update-tenant", headers: { ...headers } }
       );
       return result.data;
     } catch (error) {

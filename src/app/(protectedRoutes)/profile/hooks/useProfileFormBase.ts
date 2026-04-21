@@ -1,7 +1,7 @@
 import { useForm } from "@mantine/form";
 import { zodResolver } from "mantine-form-zod-resolver";
+import { useCallback, ChangeEvent, useState } from "react";
 import { ProfileFormValues } from "@validations/profile.validations";
-import { useCallback, ChangeEvent, useEffect, useState } from "react";
 import {
   defaultProfileValues,
   profileTabFields,
@@ -27,12 +27,9 @@ export function useProfileFormBase({
 
   const profileForm = useForm<ProfileFormValues>({
     initialValues,
+    validateInputOnChange: true,
     validate: zodResolver(profileSchema),
   });
-
-  useEffect(() => {
-    profileForm.validate();
-  }, [profileForm.values]);
 
   // Check if tab has validation errors using direct field access
   const hasTabErrors = useCallback(

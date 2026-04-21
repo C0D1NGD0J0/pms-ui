@@ -9,6 +9,7 @@ import { ProfileFormValues } from "@validations/profile.validations";
 
 import {
   PersonalInfoTab,
+  ProfilePhotoTab,
   DocumentsTab,
   SecurityTab,
   SettingsTab,
@@ -17,6 +18,7 @@ import {
 export interface ProfileEditViewProps {
   uid: string;
   activeTab: string;
+  profileData: any;
   profileForm: UseFormReturnType<ProfileFormValues>;
   handleNestedChange: (section: string, field: string, value: unknown) => void;
   handleProfilePhotoChange: (file: File | null) => void;
@@ -30,6 +32,7 @@ export interface ProfileEditViewProps {
 
 export function ProfileEditView({
   activeTab,
+  profileData,
   profileForm,
   handleNestedChange,
   handleProfilePhotoChange,
@@ -43,16 +46,29 @@ export function ProfileEditView({
   const accordionItems: AccordionItem[] = React.useMemo(() => {
     const items = [
       {
+        id: "photo",
+        label: "Profile Photo",
+        subtitle: "Upload or change your profile picture",
+        icon: <i className="bx bx-image"></i>,
+        hasError: false,
+        content: (
+          <ProfilePhotoTab
+            profileForm={profileForm}
+            handleNestedChange={handleNestedChange}
+            handleProfilePhotoChange={handleProfilePhotoChange}
+          />
+        ),
+      },
+      {
         id: "personal",
         label: "Personal Info",
-        subtitle: "Update your personal details and profile photo",
+        subtitle: "Update your personal details",
         icon: <i className="bx bx-user"></i>,
         hasError: hasTabErrors("personal"),
         content: (
           <PersonalInfoTab
             profileForm={profileForm}
             handleNestedChange={handleNestedChange}
-            handleProfilePhotoChange={handleProfilePhotoChange}
           />
         ),
       },
@@ -100,7 +116,7 @@ export function ProfileEditView({
     return items;
   }, [profileForm.errors]);
 
-  if (isDataLoading) {
+  if (isDataLoading || !profileData) {
     return <Loading size="regular" description="Loading profile data..." />;
   }
 

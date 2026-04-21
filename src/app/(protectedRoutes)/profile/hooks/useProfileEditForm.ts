@@ -168,7 +168,7 @@ export function useProfileEditForm({
   };
 
   return {
-    isDataLoading,
+    isDataLoading: isDataLoading || !profileApiData,
     profileData: profileApiData,
     hasError: updateProfileMutation.isError,
     isSuccess: updateProfileMutation.isSuccess,

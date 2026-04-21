@@ -136,12 +136,38 @@ export function useTenantFormBase({
     [tenantForm]
   );
 
+  const handleProfilePhotoChange = useCallback(
+    (file: File | null) => {
+      if (file) {
+        const currentAvatar = tenantForm.values.personalInfo.avatar || {
+          url: "",
+          filename: "",
+          key: "",
+        };
+        tenantForm.setFieldValue("personalInfo.avatar", {
+          ...currentAvatar,
+          filename: file.name,
+          file,
+        });
+      } else {
+        tenantForm.setFieldValue("personalInfo.avatar", {
+          url: "",
+          filename: "",
+          key: "",
+          file: undefined,
+        });
+      }
+    },
+    [tenantForm]
+  );
+
   return {
     tenantForm,
     activeTab,
     setActiveTab,
     hasTabErrors,
     handleNestedChange,
+    handleProfilePhotoChange,
     addEmployerInfo,
     removeEmployerInfo,
     addRentalReference,
