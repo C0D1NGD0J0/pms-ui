@@ -123,7 +123,7 @@ export function TenantDashboardView({
               </strong>
               <p>
                 Your first payment of{" "}
-                <strong>{formatCurrency(firstPendingPayment.baseAmount)}</strong>{" "}
+                <strong>{formatCurrency(firstPendingPayment.baseAmount, activeLease?.currency)}</strong>{" "}
                 is due on {formatDate(firstPendingPayment.dueDate, { displayFormat: "shortMonth" })}.
                 Set up your payment method to get started.
               </p>
