@@ -15,7 +15,7 @@ export interface UnitsListProps {
 
 const formatUnitDetails = (specifications: IUnit["specifications"]) => {
   const parts = [];
-  if (specifications.rooms) parts.push(`${specifications.rooms} bed`);
+  if (specifications.bedrooms) parts.push(`${specifications.bedrooms} bed`);
   if (specifications.bathrooms) parts.push(`${specifications.bathrooms} bath`);
   if (specifications.totalArea) parts.push(`${specifications.totalArea} sq ft`);
   return parts.join(", ") || "No details available";

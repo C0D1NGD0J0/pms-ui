@@ -14,8 +14,8 @@ export interface MenuItem {
 }
 
 export interface MenuSection {
-  items: MenuItem[];
   type: "main" | "dropdown" | "bottom";
+  items: MenuItem[];
   title?: string;
   icon?: string;
   isDropdown?: boolean;
@@ -31,26 +31,25 @@ export const useMenuItems = () => {
   const isPortalUser = permissions.isTenant || permissions.isVendor;
 
   const menuSections: MenuSection[] = [
-    // ── Tenant portal navigation ─────────────────────────────────────────────
     {
       type: "main",
       items: [
         {
           path: `/tenants/${cuid}/${uid}/dashboard`,
           icon: "bx bxs-dashboard",
-          label: "My Dashboard",
+          label: "Dashboard",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
           path: `/tenants/${cuid}/${uid}/lease`,
           icon: "bx bx-file-blank",
-          label: "My Lease",
+          label: "Leases",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
           path: `/tenants/${cuid}/${uid}/payments`,
           icon: "bx bx-wallet",
-          label: "My Payments",
+          label: "Payments",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
@@ -67,26 +66,25 @@ export const useMenuItems = () => {
         },
       ],
     },
-    // ── Vendor portal navigation ─────────────────────────────────────────────
     {
       type: "main",
       items: [
         {
           path: `/vendors/${cuid}/${vendorUid}/dashboard`,
           icon: "bx bxs-dashboard",
-          label: "My Dashboard",
+          label: "Dashboard",
           visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/jobs`,
           icon: "bx bx-briefcase",
-          label: "My Jobs",
+          label: "Jobs",
           visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/payments`,
           icon: "bx bx-dollar-circle",
-          label: "My Earnings",
+          label: "Earnings",
           visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
@@ -98,12 +96,11 @@ export const useMenuItems = () => {
         {
           path: `/vendors/${cuid}/${vendorUid}/account`,
           icon: "bx bx-cog",
-          label: "My Account",
+          label: "Account",
           visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
       ],
     },
-    // ── Staff / admin navigation ──────────────────────────────────────────────
     {
       type: "main",
       items: [

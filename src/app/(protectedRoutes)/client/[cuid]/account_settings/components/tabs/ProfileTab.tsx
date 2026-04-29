@@ -157,7 +157,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               placeholder="Enter account type"
               value={clientInfo.accountType.category}
               onChange={() => ""}
-              disabled={inEditMode}
+              disabled
               hasError={false}
             />
           </FormField>

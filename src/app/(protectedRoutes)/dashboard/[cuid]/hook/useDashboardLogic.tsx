@@ -30,7 +30,7 @@ export function useDashboardLogic(cuid: string) {
     {
       id: "properties",
       label: "Properties",
-      value: stats?.properties.total ?? 0,
+      value: stats?.properties.propertyCount ?? stats?.properties.total ?? 0,
       icon: <i className="bx bx-building-house" />,
       subText: stats
         ? `${stats.properties.occupied} occupied · ${stats.properties.vacant} vacant`

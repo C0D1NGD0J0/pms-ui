@@ -4,6 +4,7 @@ import { CardGrid, Card } from "@components/Cards";
 export interface MetricData {
   value: string | number;
   label: string;
+  tooltip?: string;
   change?: {
     value: string;
     trend: "positive" | "negative" | "neutral";
@@ -23,6 +24,7 @@ export function PropertyMetrics({ metrics }: PropertyMetricsProps) {
           variant="compact"
           value={metric.value}
           label={metric.label}
+          tooltip={metric.tooltip}
           trend={
             metric.change
               ? {

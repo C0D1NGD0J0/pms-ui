@@ -47,7 +47,7 @@ export function UnitDetailsModal({ unit, visible, onClose, pid }: UnitDetailsMod
       icon: "bx-dollar-circle",
       show: true,
     },
-    { label: "Bedrooms", value: unit.specifications?.rooms || "N/A", icon: "bx-bed", show: unit.specifications?.rooms },
+    { label: "Bedrooms", value: unit.specifications?.bedrooms || "N/A", icon: "bx-bed", show: unit.specifications?.bedrooms },
     {
       label: "Bathrooms",
       value: unit.specifications?.bathrooms || "N/A",

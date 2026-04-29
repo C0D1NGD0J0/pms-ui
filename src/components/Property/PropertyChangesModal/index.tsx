@@ -179,15 +179,13 @@ export const PropertyChangesModal: React.FC<PropertyChangesModalProps> = ({
       floors: "Number of Floors",
       garageSpaces: "Garage Spaces",
       maxOccupants: "Maximum Occupants",
-      rooms: "Total Rooms",
     };
     return specLabels[field] || formatGenericField(field);
   };
 
   const formatFeeField = (field: string): string => {
     const feeLabels: Record<string, string> = {
-      rentalAmount: "Rental Amount",
-      taxAmount: "Tax Amount",
+      rentAmount: "Rental Amount",
       managementFees: "Management Fees",
       securityDeposit: "Security Deposit",
       currency: "Currency",
