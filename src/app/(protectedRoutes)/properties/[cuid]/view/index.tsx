@@ -2,10 +2,11 @@ import { Link } from "@components/Link";
 import { Table } from "@components/Table";
 import { ChangeEvent, useState } from "react";
 import { Button } from "@components/FormElements";
+import { IUnit } from "@interfaces/unit.interface";
 import { PageHeader } from "@components/PageElements";
 import { CsvUploadModal } from "@properties/components";
 import { PanelsWrapper, Panel } from "@components/Panel";
-import { PropertyChangesModal } from "@components/Property";
+import { AllUnitsModal, PropertyChangesModal } from "@components/Property";
 import { UsageIndicator } from "@components/UsageIndicator";
 import { FilterOption } from "@interfaces/common.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
@@ -26,10 +27,15 @@ interface PropertiesViewProps {
   selectedProperty: any;
   isChangesModalOpen: boolean;
   propertyColumns: any[];
+  selectedPropertyForUnits: { pid: string; unitInfo: any } | null;
+  modalUnits: IUnit[];
+  isLoadingUnits: boolean;
   openCsvModal: () => void;
   closeCsvModal: () => void;
   closeChangesModal: () => void;
   handleModalSuccess: () => void;
+  closeUnitsModal: () => void;
+  handleUnitClick: (unit: IUnit) => void;
   handlePageChange: (page: number) => void;
   handleSortByChange: (value: string) => void;
   handleSortDirectionChange: () => void;
@@ -47,10 +53,15 @@ export function PropertiesView({
   selectedProperty,
   isChangesModalOpen,
   propertyColumns,
+  selectedPropertyForUnits,
+  modalUnits,
+  isLoadingUnits,
   openCsvModal,
   closeCsvModal,
   closeChangesModal,
   handleModalSuccess,
+  closeUnitsModal,
+  handleUnitClick,
   handlePageChange,
   handleSortByChange,
   handleSortDirectionChange,
@@ -137,6 +148,14 @@ export function PropertiesView({
         </PanelsWrapper>
       </div>
       <CsvUploadModal isOpen={isCsvModalOpen} onClose={closeCsvModal} />
+      <AllUnitsModal
+        isOpen={!!selectedPropertyForUnits}
+        onClose={closeUnitsModal}
+        units={modalUnits}
+        isLoading={isLoadingUnits}
+        unitsStats={selectedPropertyForUnits?.unitInfo}
+        onUnitClick={handleUnitClick}
+      />
       {selectedProperty && (
         <PropertyChangesModal
           visible={isChangesModalOpen}

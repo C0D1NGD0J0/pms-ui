@@ -6,6 +6,13 @@ const MONTH_NAMES = [
   "July", "August", "September", "October", "November", "December",
 ];
 
+const MONTH_SHORT = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+type ViewMode = "day" | "month" | "year";
+
 function buildGrid(year: number, month: number): Date[] {
   const start = new Date(year, month, 1).getDay();
   return Array.from({ length: 42 }, (_, i) => new Date(year, month, i - start + 1));
@@ -62,10 +69,14 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [openUp, setOpenUp] = useState(false);
   const [alignRight, setAlignRight] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>("day");
 
   const parsed = value ? new Date(value + "T00:00:00") : null;
   const [viewYear, setViewYear] = useState(parsed?.getFullYear() ?? new Date().getFullYear());
   const [viewMonth, setViewMonth] = useState(parsed?.getMonth() ?? new Date().getMonth());
+
+  // Year range: 12-year blocks aligned to multiples of 12
+  const yearRangeStart = Math.floor(viewYear / 12) * 12;
 
   const openPanel = () => {
     if (!wrapperRef.current) return;
@@ -75,6 +86,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       (!position.startsWith("top") && rect.bottom + PANEL_H > window.innerHeight)
     );
     setAlignRight(position.endsWith("Right"));
+    setViewMode("day");
     setIsOpen(true);
   };
 
@@ -84,7 +96,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       setViewYear(parsed.getFullYear());
       setViewMonth(parsed.getMonth());
     }
-  }, [value]);  
+  }, [value]);
 
   // Click-outside + Escape
   useEffect(() => {
@@ -95,9 +107,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         return;
       }
       const target = (e as MouseEvent).target as Node;
-      if (!wrapperRef.current?.contains(target)) {
-        setIsOpen(false);
-      }
+      if (!wrapperRef.current?.contains(target)) setIsOpen(false);
     };
     document.addEventListener("mousedown", handler);
     document.addEventListener("keydown", handler);
@@ -138,33 +148,69 @@ export const DatePicker: React.FC<DatePickerProps> = ({
 
   const goToToday = () => {
     const today = new Date();
+    setViewYear(today.getFullYear());
+    setViewMonth(today.getMonth());
+    setViewMode("day");
     if (!isDateDisabled(today)) {
       onChange(toYMD(today), name);
       setIsOpen(false);
-    } else {
-      setViewYear(today.getFullYear());
-      setViewMonth(today.getMonth());
     }
   };
 
-  const prevMonth = (e: React.MouseEvent) => {
+  // Unified prev/next navigation — behaviour depends on active view mode
+  const prevNav = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setViewMonth((m) => {
-      if (m === 0) { setViewYear((y) => y - 1); return 11; }
-      return m - 1;
-    });
+    if (viewMode === "day") {
+      setViewMonth((m) => {
+        if (m === 0) { setViewYear((y) => y - 1); return 11; }
+        return m - 1;
+      });
+    } else if (viewMode === "month") {
+      setViewYear((y) => y - 1);
+    } else {
+      setViewYear((y) => y - 12);
+    }
   };
 
-  const nextMonth = (e: React.MouseEvent) => {
+  const nextNav = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setViewMonth((m) => {
-      if (m === 11) { setViewYear((y) => y + 1); return 0; }
-      return m + 1;
-    });
+    if (viewMode === "day") {
+      setViewMonth((m) => {
+        if (m === 11) { setViewYear((y) => y + 1); return 0; }
+        return m + 1;
+      });
+    } else if (viewMode === "month") {
+      setViewYear((y) => y + 1);
+    } else {
+      setViewYear((y) => y + 12);
+    }
+  };
+
+  // Clicking the header label drills into year selection; from year drills back to day
+  const handleHeaderClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setViewMode((m) => (m === "day" ? "year" : m === "month" ? "year" : "day"));
+  };
+
+  const selectYear = (year: number) => {
+    setViewYear(year);
+    setViewMode("month");
+  };
+
+  const selectMonth = (month: number) => {
+    setViewMonth(month);
+    setViewMode("day");
+  };
+
+  const headerLabel = () => {
+    if (viewMode === "day") return `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+    if (viewMode === "month") return `${viewYear}`;
+    return `${yearRangeStart} – ${yearRangeStart + 11}`;
   };
 
   const grid = buildGrid(viewYear, viewMonth);
   const todayYMD = toYMD(new Date());
+  const todayDate = new Date();
 
   const cellClass = (date: Date): string => {
     const ymd = toYMD(date);
@@ -235,43 +281,102 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           role="dialog"
           aria-label="Date picker"
         >
+          {/* Header — prev/label/next; label click drills into year/month selection */}
           <div className="date-picker-panel__header">
-            <button type="button" onClick={prevMonth} aria-label="Previous month">
+            <button type="button" onClick={prevNav} aria-label="Previous">
               <i className="bx bx-chevron-left" />
             </button>
-            <span className="date-picker-panel__month-label">
-              {MONTH_NAMES[viewMonth]} {viewYear}
-            </span>
-            <button type="button" onClick={nextMonth} aria-label="Next month">
+            <button
+              type="button"
+              className="date-picker-panel__month-label"
+              onClick={handleHeaderClick}
+              title={viewMode === "year" ? "Back to day" : "Select year"}
+            >
+              {headerLabel()}
+              <i className={`bx bx-chevron-${viewMode === "day" ? "down" : "up"}`} />
+            </button>
+            <button type="button" onClick={nextNav} aria-label="Next">
               <i className="bx bx-chevron-right" />
             </button>
           </div>
 
-          <div className="date-picker-panel__weekdays">
-            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-              <span key={d}>{d}</span>
-            ))}
-          </div>
+          {/* Day view */}
+          {viewMode === "day" && (
+            <>
+              <div className="date-picker-panel__weekdays">
+                {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+                  <span key={d}>{d}</span>
+                ))}
+              </div>
+              <div className="date-picker-panel__grid">
+                {grid.map((date, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className={cellClass(date)}
+                    disabled={isDateDisabled(date)}
+                    onClick={() => selectDate(date)}
+                    aria-label={date.toLocaleDateString("en-US", {
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                    aria-pressed={value === toYMD(date)}
+                  >
+                    {date.getDate()}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
 
-          <div className="date-picker-panel__grid">
-            {grid.map((date, i) => (
-              <button
-                key={i}
-                type="button"
-                className={cellClass(date)}
-                disabled={isDateDisabled(date)}
-                onClick={() => selectDate(date)}
-                aria-label={date.toLocaleDateString("en-US", {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-                aria-pressed={value === toYMD(date)}
-              >
-                {date.getDate()}
-              </button>
-            ))}
-          </div>
+          {/* Month view */}
+          {viewMode === "month" && (
+            <div className="date-picker-panel__sub-grid">
+              {MONTH_SHORT.map((label, i) => {
+                const isCurrent = i === todayDate.getMonth() && viewYear === todayDate.getFullYear();
+                const isSelected = parsed && i === parsed.getMonth() && viewYear === parsed.getFullYear();
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    className={[
+                      "date-picker-sub-cell",
+                      isCurrent ? "is-current" : "",
+                      isSelected ? "is-selected" : "",
+                    ].filter(Boolean).join(" ")}
+                    onClick={() => selectMonth(i)}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Year view */}
+          {viewMode === "year" && (
+            <div className="date-picker-panel__sub-grid">
+              {Array.from({ length: 12 }, (_, i) => yearRangeStart + i).map((year) => {
+                const isCurrent = year === todayDate.getFullYear();
+                const isSelected = parsed && year === parsed.getFullYear();
+                return (
+                  <button
+                    key={year}
+                    type="button"
+                    className={[
+                      "date-picker-sub-cell",
+                      isCurrent ? "is-current" : "",
+                      isSelected ? "is-selected" : "",
+                    ].filter(Boolean).join(" ")}
+                    onClick={() => selectYear(year)}
+                  >
+                    {year}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="date-picker-panel__footer">
             <button

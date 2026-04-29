@@ -1,4 +1,5 @@
 import React from "react";
+import { Tooltip } from "@components/FormElements";
 
 export interface CardTrend {
   value: string;
@@ -13,6 +14,7 @@ export interface CardProps {
   subText?: string;
   trend?: CardTrend;
   description?: string | React.ReactNode;
+  tooltip?: string;
   variant?: "default" | "compact" | "horizontal";
   color?: "default" | "primary" | "success" | "warning" | "danger" | "revenue" | "info";
   onClick?: () => void;
@@ -26,6 +28,7 @@ export const Card: React.FC<CardProps> = ({
   subText,
   trend,
   description,
+  tooltip,
   variant = "default",
   color = "default",
   onClick,
@@ -50,6 +53,13 @@ export const Card: React.FC<CardProps> = ({
 
   return (
     <div className={classes} onClick={onClick}>
+      {tooltip && (
+        <Tooltip content={tooltip} placement="bottom">
+          <span className="card__tooltip-trigger">
+            <i className="bx bx-info-circle" />
+          </span>
+        </Tooltip>
+      )}
       {icon && (
         <div
           className={[

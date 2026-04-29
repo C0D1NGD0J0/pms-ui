@@ -518,7 +518,7 @@ export function useBaseUnitForm({
       isActive: true,
       specifications: {
         totalArea: 450,
-        rooms: 3,
+        bedrooms: 3,
         bathrooms: 2,
         maxOccupants: 5,
       },

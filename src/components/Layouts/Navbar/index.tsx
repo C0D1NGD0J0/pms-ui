@@ -47,8 +47,13 @@ export const Navbar: React.FC = () => {
   const { notifications, announcements, isConnected, isConnecting, hasError } =
     useSSENotifications();
 
-  const { initializeConnection, markAsRead, reconnect, disconnectStreams } =
-    useSSENotificationActions();
+  const {
+    initializeConnection,
+    markAsRead,
+    markAllAsRead,
+    reconnect,
+    disconnectStreams,
+  } = useSSENotificationActions();
 
   const { data: completionData } = useProfileCompletion();
   const notificationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -72,6 +77,12 @@ export const Navbar: React.FC = () => {
     },
     [cuid, markAsRead]
   );
+
+  const handleMarkAllAsRead = useCallback(() => {
+    if (cuid) {
+      markAllAsRead(cuid);
+    }
+  }, [cuid, markAllAsRead]);
 
   const handleReconnect = useCallback(() => {
     if (cuid) {
@@ -224,6 +235,7 @@ export const Navbar: React.FC = () => {
                 notifications={notifications}
                 announcements={announcements}
                 markAsRead={handleMarkAsRead}
+                markAllAsRead={handleMarkAllAsRead}
                 isConnected={isConnected}
                 isConnecting={isConnecting}
                 hasError={hasError}

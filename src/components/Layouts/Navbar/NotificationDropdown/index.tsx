@@ -10,6 +10,7 @@ interface INotificationDropdownProps {
   notifications: INotification[];
   announcements: INotification[];
   markAsRead: (id: string) => void;
+  markAllAsRead: () => void;
   isConnected: boolean;
   isConnecting: boolean;
   hasError: boolean;
@@ -51,6 +52,7 @@ const NotificationDropdown = ({
   notifications,
   announcements,
   markAsRead,
+  markAllAsRead,
   isConnected,
   isConnecting,
   hasError,
@@ -86,13 +88,8 @@ const NotificationDropdown = ({
   );
 
   const handleMarkAllAsRead = useCallback(() => {
-    const unreadNotifications = allNotifications.filter(
-      (n) => !n.isRead && !n.metadata?.isTransient
-    );
-    unreadNotifications.forEach((notification) => {
-      markAsRead(notification.nuid);
-    });
-  }, [allNotifications, markAsRead]);
+    markAllAsRead();
+  }, [markAllAsRead]);
 
   const handleViewAll = useCallback(() => {
     router.push("/notifications");

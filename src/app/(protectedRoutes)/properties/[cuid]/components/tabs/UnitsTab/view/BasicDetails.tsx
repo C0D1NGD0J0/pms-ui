@@ -121,23 +121,23 @@ export function UnitBasicInfo({
         </FormField>
       </div>
       <div className="form-fields">
-        {isFieldVisible("rooms", "specifications") && (
+        {isFieldVisible("bedrooms", "specifications") && (
           <FormField
             error={{
-              msg: (errors["specifications.rooms"] as string) || "",
-              touched: isTouched("specifications.rooms"),
+              msg: (errors["specifications.bedrooms"] as string) || "",
+              touched: isTouched("specifications.bedrooms"),
             }}
           >
-            <FormLabel htmlFor="unit-rooms" label="Rooms" />
+            <FormLabel htmlFor="unit-bedrooms" label="Rooms" />
             <FormInput
               min="0"
               type="number"
-              id="unit-rooms"
+              id="unit-bedrooms"
               onChange={onFieldChange}
-              name="specifications.rooms"
+              name="specifications.bedrooms"
               placeholder="Number of rooms"
-              value={unit.specifications.rooms}
-              hasError={!!errors["specifications.rooms"]}
+              value={unit.specifications.bedrooms}
+              hasError={!!errors["specifications.bedrooms"]}
             />
           </FormField>
         )}

@@ -1,18 +1,25 @@
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { Link } from "@components/Link";
 import { useAuth } from "@store/auth.store";
+import { IUnit } from "@interfaces/unit.interface";
 import { useEntitlements } from "@src/hooks/contexts";
-import { useGetAllProperties } from "@properties/hooks";
+import { useGetAllProperties, useGetPropertyUnits } from "@properties/hooks";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 
 export function usePropertiesLogic() {
   const { client } = useAuth();
+  const router = useRouter();
   const permissions = useUnifiedPermissions();
   const { canCreate, showUpgradeModal } = useEntitlements();
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
   const [selectedProperty, setSelectedProperty] = useState<any>(null);
   const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
+  const [selectedPropertyForUnits, setSelectedPropertyForUnits] = useState<{
+    pid: string;
+    unitInfo: any;
+  } | null>(null);
 
   const {
     filterOptions,
@@ -25,6 +32,21 @@ export function usePropertiesLogic() {
     handleSearch,
     refetch,
   } = useGetAllProperties(client?.cuid || "");
+
+  const { data: unitsData, isLoading: isLoadingUnits } = useGetPropertyUnits(
+    client?.cuid || "",
+    selectedPropertyForUnits?.pid || "",
+    { page: 1, limit: 100 },
+    { enabled: !!selectedPropertyForUnits?.pid && !!client?.cuid }
+  );
+
+  const modalUnits = useMemo<IUnit[]>(() => {
+    if (!unitsData) return [];
+    if ("pages" in unitsData) {
+      return (unitsData as any).pages.flatMap((p: any) => p?.items ?? []);
+    }
+    return [];
+  }, [unitsData]);
 
   const openCsvModal = () => {
     if (!canCreate("property")) {
@@ -53,6 +75,20 @@ export function usePropertiesLogic() {
   const handleModalSuccess = () => {
     closeChangesModal();
     refetch();
+  };
+
+  const openUnitsModal = (record: any) => {
+    setSelectedPropertyForUnits({ pid: record.pid, unitInfo: record.unitInfo });
+  };
+
+  const closeUnitsModal = () => setSelectedPropertyForUnits(null);
+
+  const handleUnitClick = (unit: IUnit) => {
+    if (!selectedPropertyForUnits) return;
+    closeUnitsModal();
+    router.push(
+      `/properties/${client?.cuid}/${selectedPropertyForUnits.pid}/units/${unit.puid}`
+    );
   };
 
   const propertyColumns = [
@@ -123,6 +159,26 @@ export function usePropertiesLogic() {
         ]
       : []),
     {
+      title: "Units",
+      dataIndex: "unitInfo",
+      render: (_: any, record: any) => {
+        const count: number = record.unitInfo?.currentUnits ?? 0;
+        if (count === 0) return <span className="text-muted">—</span>;
+        return (
+          <div
+            className="property-specs property-specs--clickable"
+            title="View all units"
+            onClick={(e) => { e.stopPropagation(); openUnitsModal(record); }}
+          >
+            <span className="property-specs__item">
+              <i className="bx bx-buildings" />
+              {count} {count === 1 ? "unit" : "units"}
+            </span>
+          </div>
+        );
+      },
+    },
+    {
       title: "Action",
       dataIndex: "pid",
       render: (pid: string, record: any) => {
@@ -164,10 +220,15 @@ export function usePropertiesLogic() {
     selectedProperty,
     isChangesModalOpen,
     propertyColumns,
+    selectedPropertyForUnits,
+    modalUnits,
+    isLoadingUnits,
     openCsvModal,
     closeCsvModal,
     closeChangesModal,
     handleModalSuccess,
+    closeUnitsModal,
+    handleUnitClick,
     handlePageChange,
     handleSortByChange,
     handleSortDirectionChange,
