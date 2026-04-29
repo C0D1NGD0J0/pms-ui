@@ -34,7 +34,8 @@ import {
   ROLE_LABEL,
 } from "../../hooks";
 
-const fmtDate = (d?: string | null) => formatDate(d, { displayFormat: "shortMonth" });
+const fmtDate = (d?: string | null) =>
+  formatDate(d, { displayFormat: "shortMonth" });
 
 const MAX_VISIBLE_THUMBS = 4;
 
@@ -197,7 +198,7 @@ export function TenantSRDetailView({
               {canCancel && (
                 <Button
                   label="Cancel Request"
-                  className="btn btn-danger-outline"
+                  className="btn btn-outline-danger"
                   icon={<i className="bx bx-x-circle" />}
                   onClick={() => setShowCancelModal(true)}
                 />
@@ -228,7 +229,9 @@ export function TenantSRDetailView({
           <div className="tsr-meta-item">
             <span className="tsr-meta-label">Category</span>
             <span className="tsr-meta-value">
-              {CATEGORY_LABEL[request.category]}
+              <StatusBadge status={STATUS_BADGE_MAP["pending"]}>
+                {CATEGORY_LABEL[request.category]}
+              </StatusBadge>
             </span>
           </div>
           <div className="tsr-meta-item">

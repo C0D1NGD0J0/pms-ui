@@ -12,6 +12,8 @@ import {
   PetsTab,
 } from "@users/tenants/[uid]/edit/tabs";
 
+import { TenantProfilePhotoTab, NotificationsTab } from "../components/tabs";
+
 interface TenantProfileEditLogicParams {
   params: Promise<{ cuid: string; uid: string }>;
 }
@@ -29,6 +31,7 @@ export function useTenantProfileEditLogic({
     activeTab,
     setActiveTab,
     hasTabErrors,
+    handleProfilePhotoChange,
     addPet,
     removePet,
     addEmployerInfo,
@@ -51,6 +54,19 @@ export function useTenantProfileEditLogic({
 
   const accordionItems: AccordionItem[] = React.useMemo(
     () => [
+      {
+        id: "photo",
+        label: "Profile Photo",
+        subtitle: "Upload or change your profile picture",
+        icon: <i className="bx bx-image" />,
+        hasError: false,
+        content: (
+          <TenantProfilePhotoTab
+            tenantForm={tenantForm}
+            handleProfilePhotoChange={handleProfilePhotoChange}
+          />
+        ),
+      },
       {
         id: "personal",
         label: "Personal Info",
@@ -110,10 +126,18 @@ export function useTenantProfileEditLogic({
           />
         ),
       },
+      {
+        id: "notifications",
+        label: "Notification Preferences",
+        icon: <i className="bx bx-bell" />,
+        hasError: hasTabErrors("notifications"),
+        content: <NotificationsTab tenantForm={tenantForm} />,
+      },
     ],
     [
       tenantForm.errors,
       tenantForm.values,
+      handleProfilePhotoChange,
       addPet,
       removePet,
       addEmployerInfo,

@@ -5,6 +5,7 @@ import { EmptyState } from "@components/EmptyState";
 import { TabContainer } from "@components/Tab/components";
 import { PageHeader } from "@components/PageElements/Header";
 import { UserProfileHeader } from "@components/UserManagement";
+import { useProfileCompletion } from "@hooks/useProfileCompletion";
 
 import {
   EmergencyContactTab,
@@ -31,6 +32,7 @@ export function TenantProfileView({
   handleEditProfile,
   handleBack,
 }: TenantProfileViewProps) {
+  const { data: completionData } = useProfileCompletion();
   const tabItems: TabItem[] = useMemo(() => {
     if (!tenant) return [];
 
@@ -44,7 +46,13 @@ export function TenantProfileView({
         id: "overview",
         label: "Overview",
         icon: <i className="bx bx-user" />,
-        content: <OverviewTab profile={p} />,
+        content: (
+          <OverviewTab
+            profile={p}
+            completionData={completionData}
+            onEditProfile={handleEditProfile}
+          />
+        ),
       },
       {
         id: "settings",

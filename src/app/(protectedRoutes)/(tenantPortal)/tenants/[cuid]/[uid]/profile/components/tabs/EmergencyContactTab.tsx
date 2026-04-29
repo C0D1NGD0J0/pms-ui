@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { EmptyState } from "@components/EmptyState";
 import { ListItem } from "@components/ListItem/ListItem";
 import {
   PanelsWrapper,
@@ -29,27 +28,23 @@ export const EmergencyContactTab: React.FC<EmergencyContactTabProps> = ({
       <Panel>
         <PanelHeader header={{ title: "Emergency Contact" }} />
         <PanelContent>
-          {ec?.name ? (
-            <div className="info-list">
-              {emergencyItems.map((item, i) =>
-                item.value ? (
-                  <ListItem
-                    key={i}
-                    variant="info"
-                    icon={item.icon}
-                    title={item.label}
-                    subtitle={item.value}
-                  />
-                ) : null
-              )}
-            </div>
-          ) : (
-            <EmptyState
-              type="info"
-              title="No Emergency Contact"
-              description="No emergency contact has been added to your profile."
-            />
-          )}
+          <div className="info-list">
+            {emergencyItems.map((item, i) => (
+              <ListItem
+                key={i}
+                variant="info"
+                icon={item.icon}
+                title={item.label}
+                subtitle={
+                  item.value ? (
+                    item.value
+                  ) : (
+                    <span className="muted">Not provided</span>
+                  )
+                }
+              />
+            ))}
+          </div>
         </PanelContent>
       </Panel>
     </PanelsWrapper>
