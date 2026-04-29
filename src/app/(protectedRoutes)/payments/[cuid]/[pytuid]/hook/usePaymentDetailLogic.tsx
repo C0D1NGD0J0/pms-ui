@@ -91,6 +91,7 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     try {
       await cancelPayment();
       setShowCancelConfirm(false);
+      router.push(`/payments/${cuid}`);
     } catch {
       // error handled by mutation
     }
@@ -130,10 +131,11 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     }
   };
 
+  // Receipt URL is set by Stripe webhook (online payments) or by the background
+  // PDF worker after a manual entry is recorded. Just open whatever URL is available.
   const handleDownloadReceipt = () => {
-    if (payment?.receipt?.url) {
-      window.open(payment.receipt.url, "_blank");
-    }
+    const url = payment?.receipt?.url || payment?.invoiceDocument?.url;
+    if (url) window.open(url, "_blank");
   };
 
   const breadcrumbItems = [
@@ -146,13 +148,19 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     payment &&
     permission.canUpdatePayment() &&
     (payment.status === PaymentRecordStatus.PENDING ||
-      payment.status === PaymentRecordStatus.OVERDUE);
+      payment.status === PaymentRecordStatus.OVERDUE ||
+      payment.status === PaymentRecordStatus.FAILED);
 
   const canRefund =
     payment &&
     permission.canUpdatePayment() &&
     payment.status === PaymentRecordStatus.PAID &&
     !!payment.gatewayChargeId;
+
+  // Button enabled only once the receipt URL is on the record
+  const canDownloadReceipt = !!(
+    payment?.receipt?.url || payment?.invoiceDocument?.url
+  );
 
   const totalAmount = payment ? payment.baseAmount + payment.processingFee : 0;
 
@@ -170,6 +178,7 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     breadcrumbItems,
     canCancel,
     canRefund,
+    canDownloadReceipt,
     totalAmount,
     handleBack,
     handleCancelPayment,

@@ -61,9 +61,11 @@ export interface DashboardLinkResponse {
  * Must match backend: app/interfaces/payments.interface.ts
  */
 export enum PaymentRecordType {
-  RENT = "rent",
+  SECURITY_DEPOSIT = "security_deposit",
+  DEPOSIT_REFUND = "deposit_refund",
   MAINTENANCE = "maintenance",
   LATE_FEE = "late_fee",
+  RENT = "rent",
 }
 
 /**
@@ -131,13 +133,30 @@ export interface PaymentRecord {
   };
   paymentType: PaymentRecordType;
   baseAmount: number; // Amount in cents
-  processingFee: number; // Platform fee in cents
+  processingFee: number; // Stripe gateway fee estimate in cents (2.9% + $0.30)
+  applicationFee?: number; // Platform's application fee in cents (what platform keeps)
+  lineItems?: {
+    description: string;
+    amountInCents: number;
+  }[];
   currency: string;
   status: PaymentRecordStatus;
   invoiceNumber: string; // Invoice/receipt number
   period?: {
     month: number; // 1-12
     year: number; // e.g., 2025
+  };
+  failure?: {
+    retryCount: number; // Number of manual retry attempts made by the tenant
+    reason?: string;    // Last Stripe error message from invoice.payment_failed webhook
+    lastFailedAt?: string;
+  };
+  isManualEntry?: boolean; // True for cash/check/bank-transfer entries recorded by PM
+  paymentMethod?: PaymentMethod; // Payment method used
+  invoiceDocument?: {
+    url: string;
+    key: string;
+    generatedAt: string;
   };
   gatewayPaymentId?: string; // Stripe invoice ID
   gatewayChargeId?: string; // Stripe charge ID (only for online payments)
@@ -212,12 +231,21 @@ export interface PaymentListItem {
   amount: number;
   baseAmount: number;
   processingFee: number;
+  applicationFee?: number; // Platform's application fee in cents
   status: PaymentRecordStatus;
   paymentType: PaymentRecordType;
   paymentMethod: PaymentMethod;
   dueDate: string;
   paidAt?: string;
   period?: { month: number; year: number };
+  receipt?: { url?: string; filename?: string };
+  failure?: {
+    retryCount: number; // Number of manual retry attempts; drives retry cap in UI
+    reason?: string;    // Last Stripe error message — shown as tooltip on FAILED badge
+    lastFailedAt?: string;
+  };
+  currency?: string;
+  lineItems?: { description: string; amountInCents: number }[];
 }
 
 /**
