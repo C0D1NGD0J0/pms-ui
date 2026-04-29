@@ -37,7 +37,7 @@ class PaymentService {
           payoutsEnabled: boolean;
           detailsSubmitted: boolean;
         };
-      }>(`${this.baseUrl}/${cuid}/payout-account`, data, this.axiosConfig);
+      }>(`${this.baseUrl}/${cuid}/payout-account`, data, { ...this.axiosConfig, formId: "create-connect-account" });
       return result;
     } catch (error) {
       console.error("Error creating Stripe Connect account:", error);
@@ -192,6 +192,8 @@ class PaymentService {
       endDate?: string;
       /** PM only: filter stats for a specific tenant (Profile._id). Ignored when role=tenant. */
       tenantId?: string;
+      /** Filter payments for a specific lease by its public luid. */
+      luid?: string;
     }
   ): Promise<PaymentListResponse> {
     try {
@@ -207,6 +209,7 @@ class PaymentService {
         queryParams.append("startDate", filters.startDate);
       if (filters?.endDate) queryParams.append("endDate", filters.endDate);
       if (filters?.tenantId) queryParams.append("tenantId", filters.tenantId);
+      if (filters?.luid) queryParams.append("luid", filters.luid);
 
       const url = `${this.baseUrl}/${cuid}${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
 
@@ -302,6 +305,25 @@ class PaymentService {
     }
   }
 
+  async requestInvoice(
+    cuid: string,
+    pytuid: string
+  ): Promise<
+    | { status: "ready"; url: string }
+    | { status: "queued"; jobId: string | number }
+  > {
+    try {
+      const result = await axios.post<{
+        success: boolean;
+        data: { status: "ready"; url: string } | { status: "queued"; jobId: string | number };
+      }>(`${this.baseUrl}/${cuid}/${pytuid}/invoice`, {}, this.axiosConfig);
+      return (result as any).data;
+    } catch (error) {
+      console.error("Error requesting invoice:", error);
+      throw error;
+    }
+  }
+
   async getPayoutBalance(cuid: string): Promise<{
     success: boolean;
     data: {
@@ -317,6 +339,44 @@ class PaymentService {
       return result;
     } catch (error) {
       console.error("Error fetching payout balance:", error);
+      throw error;
+    }
+  }
+
+  async getPayoutSchedule(cuid: string): Promise<{
+    success: boolean;
+    data: {
+      interval: 'daily' | 'weekly' | 'monthly';
+      weeklyAnchor?: string;
+      monthlyAnchor?: number;
+      delayDays?: number;
+    };
+  }> {
+    try {
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/payout-account/schedule`,
+        this.axiosConfig
+      );
+      return result;
+    } catch (error) {
+      console.error("Error fetching payout schedule:", error);
+      throw error;
+    }
+  }
+
+  async updatePayoutSchedule(
+    cuid: string,
+    data: { interval: 'daily' | 'weekly' | 'monthly'; weeklyAnchor?: string }
+  ): Promise<{ success: boolean; data: null; message?: string }> {
+    try {
+      const result = await axios.patch(
+        `${this.baseUrl}/${cuid}/payout-account/schedule`,
+        data,
+        this.axiosConfig
+      );
+      return result;
+    } catch (error) {
+      console.error("Error updating payout schedule:", error);
       throw error;
     }
   }
@@ -369,6 +429,25 @@ class PaymentService {
       return result;
     } catch (error) {
       console.error("Error paying charge:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Transfer funds from PM's Stripe Connect account to vendor's Connect account.
+   * @param cuid - Client unique identifier
+   * @param mruid - Maintenance request UID whose approved invoice is being paid out
+   */
+  async payVendor(cuid: string, mruid: string): Promise<{ success: boolean; data: any }> {
+    try {
+      const result = await axios.post<{ success: boolean; data: any }>(
+        `${this.baseUrl}/${cuid}/vendor-payout/${mruid}`,
+        {},
+        { ...this.axiosConfig, formId: "pay-vendor" }
+      );
+      return result;
+    } catch (error) {
+      console.error("Error paying vendor:", error);
       throw error;
     }
   }

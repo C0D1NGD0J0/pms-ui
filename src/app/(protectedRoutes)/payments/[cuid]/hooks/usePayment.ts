@@ -26,28 +26,36 @@ export const usePayment = (cuid: string, pytuid: string) => {
 
   const cancelMutation = useMutation({
     mutationFn: () => paymentService.cancelPayment(cuid, pytuid),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid) });
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) });
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) });
+  });
+
+  const cancelPaymentAndInvalidate = async () => {
+    try {
+      await cancelMutation.mutateAsync();
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid) }),
+        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) }),
+        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) }),
+      ]);
       openNotification("success", "Payment Cancelled", "The payment has been cancelled successfully.");
-    },
-    onError: (error: any) => {
+    } catch (error: any) {
       const message =
         error?.response?.data?.message ||
         error?.message ||
         "Failed to cancel payment. Please try again.";
       openNotification("error", "Cancellation Failed", message);
-    },
-  });
+      throw error;
+    }
+  };
 
   const refundMutation = useMutation({
     mutationFn: (data: { amount?: number; reason?: string }) =>
       paymentService.refundPayment(cuid, pytuid, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid) });
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) });
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid) }),
+        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) }),
+        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) }),
+      ]);
       openNotification("success", "Refund Processed", "The refund has been processed successfully.");
     },
     onError: (error: any) => {
@@ -63,7 +71,7 @@ export const usePayment = (cuid: string, pytuid: string) => {
     payment: data ?? null,
     isLoading,
     error,
-    cancelPayment: cancelMutation.mutateAsync,
+    cancelPayment: cancelPaymentAndInvalidate,
     isCancelling: cancelMutation.isPending,
     refundPayment: refundMutation.mutateAsync,
     isRefunding: refundMutation.isPending,

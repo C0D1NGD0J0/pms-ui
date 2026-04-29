@@ -1,8 +1,10 @@
-import { useState, useMemo } from "react";
-import { useQueries } from "@tanstack/react-query";
+import { useEvent } from "@hooks/event/useEvent";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
+import { useCallback, useState, useMemo } from "react";
 import { useTableFilter } from "@hooks/useTableFilter";
+import { EventTypes } from "@services/events/eventSystem";
+import { useQueryClient, useQueries } from "@tanstack/react-query";
 import {
   PaymentRecordStatus,
   PaymentListResponse,
@@ -11,6 +13,7 @@ import {
 } from "@interfaces/payment.interface";
 
 export const usePayments = (cuid: string, options?: { limit?: number }) => {
+  const queryClient = useQueryClient();
   const [limit] = useState(options?.limit ?? 10);
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -48,9 +51,16 @@ export const usePayments = (cuid: string, options?: { limit?: number }) => {
     ],
   });
 
+  useEvent(
+    EventTypes.PAYMENT_UPDATED,
+    useCallback(() => {
+      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) });
+      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) });
+    }, [queryClient, cuid])
+  );
+
   const paymentsData = paymentsQuery.data;
   const statsData = statsQuery.data;
-  const isLoadingPayments = paymentsQuery.isLoading;
   const isLoadingStats = statsQuery.isLoading;
   const refetch = paymentsQuery.refetch;
 
@@ -58,6 +68,13 @@ export const usePayments = (cuid: string, options?: { limit?: number }) => {
     () => (paymentsData as PaymentListResponse | undefined)?.data?.items || [],
     [paymentsData]
   );
+
+  // Show loading when: initial fetch OR background refetch with no cached data.
+  // The second condition prevents "No Payments Found" flashing while stale empty
+  // cache is served after a tab switch (TabContainer mounts tabs lazily).
+  const isLoadingPayments =
+    paymentsQuery.isLoading ||
+    (paymentsQuery.isFetching && allPayments.length === 0);
 
   // Use reusable table filter hook for client-side search
   const {

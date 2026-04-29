@@ -1,173 +1,425 @@
+import { useForm } from "@mantine/form";
 import { leaseService } from "@services/lease";
 import { paymentService } from "@services/payment";
-import { PAYMENT_QUERY_KEYS } from "@utils/constants";
+import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
-import React, { useEffect, useState, useMemo } from "react";
+import { zodResolver } from "mantine-form-zod-resolver";
+import React, { useEffect, useMemo, useCallback } from "react";
 import { SelectOptionGroup } from "@components/FormElements";
 import { PaymentRecordType } from "@interfaces/payment.interface";
+import { calculateDaysLate } from "@utils/leaseHelpers";
+import { PAYMENT_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
+import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  startOfToday,
+  addMonths,
+  getMonth,
+  parseISO,
+  getYear,
+  isAfter,
+  setDate,
+  format,
+  max,
+} from "date-fns";
 
-export const useCreatePaymentTab = (cuid: string) => {
+import {
+  createPaymentSchema,
+  defaultCreatePaymentValues,
+  CreatePaymentFormValues,
+} from "@validations/payment.validations";
+
+// ── Template definition ───────────────────────────────────────────────────────
+
+export type PaymentTemplate =
+  | "first_month"
+  | "monthly_rent"
+  | "last_month"
+  | "maintenance"
+  | "late_fee";
+
+export const TEMPLATE_OPTIONS: { label: string; value: PaymentTemplate }[] = [
+  { label: "First Month Bundle (rent + fees + deposits)", value: "first_month" },
+  { label: "Monthly Rent + Fees", value: "monthly_rent" },
+  { label: "Last Month (Pro-rated)", value: "last_month" },
+  { label: "Maintenance Charge", value: "maintenance" },
+  { label: "Late Fee", value: "late_fee" },
+];
+
+const TEMPLATE_TO_PAYMENT_TYPE: Record<PaymentTemplate, PaymentRecordType> = {
+  first_month: PaymentRecordType.RENT,
+  monthly_rent: PaymentRecordType.RENT,
+  last_month: PaymentRecordType.RENT,
+  maintenance: PaymentRecordType.MAINTENANCE,
+  late_fee: PaymentRecordType.LATE_FEE,
+};
+
+// ── Fee preview types ─────────────────────────────────────────────────────────
+
+export interface FeeLineItem {
+  label: string;
+  amount: number;
+}
+
+export interface FeePreview {
+  items: FeeLineItem[];
+  total: number;
+  currency: string;
+  isProrated: boolean;
+  isLastMonth: boolean;
+  note?: string;
+}
+
+function defaultDueDateForTemplate(
+  template: PaymentTemplate,
+  rentDueDay: number,
+  startDate: string,
+  endDate: string
+): string {
+  const today = startOfToday();
+
+  switch (template) {
+    case "first_month": {
+      const start = parseISO(startDate);
+      return format(max([start, today]), "yyyy-MM-dd");
+    }
+    case "monthly_rent": {
+      let next = setDate(today, rentDueDay);
+      if (!isAfter(next, today)) next = addMonths(next, 1);
+      return format(next, "yyyy-MM-dd");
+    }
+    case "last_month":
+      return String(endDate).slice(0, 10);
+    default:
+      return "";
+  }
+}
+
+export const useCreatePaymentTab = (cuid: string, options?: { onSuccess?: () => void }) => {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
+  const { onSuccess: onSuccessCallback } = options ?? {};
 
-  const [selectedValue, setSelectedValue] = useState("");
-  const [paymentType, setPaymentType] = useState<PaymentRecordType>(
-    PaymentRecordType.RENT
+  const form = useForm<CreatePaymentFormValues>({
+    validate: zodResolver(createPaymentSchema),
+    initialValues: { ...defaultCreatePaymentValues },
+    validateInputOnBlur: true,
+  });
+
+  const template = form.values.template as PaymentTemplate;
+  const selectedValue = form.values.selectedValue;
+  const dueDate = form.values.dueDate;
+  const daysLate = form.values.daysLate ?? "";
+  const notes = form.values.notes ?? "";
+  const notifyByEmail = form.values.notifyByEmail ?? false;
+
+  const paymentType = TEMPLATE_TO_PAYMENT_TYPE[template];
+  const selectedLuid = useMemo(() => {
+    if (!selectedValue.startsWith("lease:")) return "";
+    return selectedValue.split(":")[1] ?? "";
+  }, [selectedValue]);
+
+  // ── Queries ──────────────────────────────────────────────────────────────
+
+  const mapLeaseToOption = useCallback(
+    (lease: any) => ({
+      label: `${lease.tenantName || "Unknown"} — ${lease.propertyAddress || "Unknown Property"}${lease.unitNumber ? ` · Unit ${lease.unitNumber}` : ""}`,
+      value: `lease:${lease.luid}`,
+    }),
+    []
   );
-  const [dueDate, setDueDate] = useState("");
-  const [daysLate, setDaysLate] = useState("");
-  const [notes, setNotes] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    if (Object.keys(errors).length === 0) return;
-    const timer = setTimeout(() => {
-      setErrors({});
-      setTouched({});
-    }, 7000);
-    return () => clearTimeout(timer);
-  }, [errors]);
-
-  const { data: leasesData } = useQuery({
+  const {
+    allItems: leases,
+    groupedOptions: leaseGroupedOptions,
+    isLoading: isLoadingLeases,
+    hasMore: hasMoreLeases,
+    isLoadingMore: isLoadingMoreLeases,
+    fetchNextPage: fetchNextLeases,
+  } = useInfiniteSelectOptions({
     queryKey: PAYMENT_QUERY_KEYS.getActiveLeases(cuid),
-    queryFn: () =>
+    queryFn: (page) =>
       leaseService.getFilteredLeases(cuid, {
         filter: { status: "active" },
-        pagination: { page: 1, limit: 100 },
+        pagination: { page, limit: 25 },
       }),
+    mapToOption: mapLeaseToOption,
+    groupBy: () => "Active Leases",
     enabled: !!cuid,
   });
 
-  const leases: any[] = Array.isArray(leasesData)
-    ? leasesData
-    : (leasesData as any)?.data || [];
+  const groupedOptions: SelectOptionGroup[] = leaseGroupedOptions;
 
-  const groupedOptions: SelectOptionGroup[] = useMemo(() => {
-    if (leases.length === 0) return [];
-    return [
-      {
-        label: "Active Leases",
-        options: leases.map((lease: any) => ({
-          label: `${lease.tenantName || "Unknown"} — ${lease.propertyAddress || "Unknown Property"}${lease.unitNumber ? ` · Unit ${lease.unitNumber}` : ""}`,
-          value: `lease:${lease.luid}`,
-        })),
-      },
-    ];
-  }, [leases]);
+  const { data: leaseDetail, isFetching: isLoadingDetail } = useQuery({
+    queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, selectedLuid),
+    queryFn: () => leaseService.getLeaseByLuid(cuid, selectedLuid),
+    enabled: !!selectedLuid,
+    staleTime: 2 * 60 * 1000,
+  });
+
+  // Auto-select "first_month" template when this is the first payment on the lease
+  useEffect(() => {
+    if (!leaseDetail) return;
+    const financialSummary = leaseDetail.financialSummary;
+    if (financialSummary && financialSummary.totalPaid === 0) {
+      form.setFieldValue("template", "first_month");
+    }
+  }, [leaseDetail]);
+
+  // Auto-fill due date based on template + lease dates
+  useEffect(() => {
+    if (!leaseDetail) return;
+    const fees = leaseDetail.lease?.fees;
+    const duration = leaseDetail.lease?.duration;
+    if (!fees || !duration) return;
+    const auto = defaultDueDateForTemplate(
+      template,
+      fees.rentDueDay,
+      String(duration.startDate),
+      String(duration.endDate)
+    );
+    if (auto) form.setFieldValue("dueDate", auto);
+  }, [template, leaseDetail]);
+
+  // ── Fee preview ──────────────────────────────────────────────────────────
+
+  const feePreview = useMemo((): FeePreview | null => {
+    if (!leaseDetail) return null;
+    const lease = leaseDetail.lease;
+    const financialSummary = leaseDetail.financialSummary;
+    if (!lease || !financialSummary) return null;
+    const fees = lease.fees;
+    const currency = fees.currency;
+
+    switch (template) {
+      case "first_month": {
+        const days = financialSummary.proRatedDays ?? "?";
+        const daysInMonth = financialSummary.proRatedDaysInMonth ?? "?";
+        const isProrated = !financialSummary.isFirstMonthFullMonth;
+        const items: FeeLineItem[] = [];
+
+        items.push(
+          isProrated
+            ? {
+                label: `Pro-rated Rent (${days} of ${daysInMonth} days)`,
+                amount: financialSummary.proRatedFirstMonthAmount ?? fees.rentAmount,
+              }
+            : { label: "Monthly Rent", amount: fees.rentAmount }
+        );
+
+        if (financialSummary.managementFeeRaw && financialSummary.managementFeeRaw > 0) {
+          items.push(
+            isProrated
+              ? {
+                  label: `Pro-rated Management Fee (${days} of ${daysInMonth} days)`,
+                  amount: financialSummary.proRatedManagementFeeAmount ?? financialSummary.managementFeeRaw,
+                }
+              : { label: "Management Fee", amount: financialSummary.managementFeeRaw }
+          );
+        }
+
+        if (fees.securityDeposit > 0) {
+          items.push({ label: "Security Deposit", amount: fees.securityDeposit });
+        }
+        if (financialSummary.petDepositRaw && financialSummary.petDepositRaw > 0) {
+          items.push({ label: "Pet Deposit", amount: financialSummary.petDepositRaw });
+        }
+        if (financialSummary.petFeeRaw && financialSummary.petFeeRaw > 0) {
+          items.push({ label: "Pet Monthly Fee", amount: financialSummary.petFeeRaw });
+        }
+        return {
+          items,
+          total: items.reduce((s, i) => s + i.amount, 0),
+          currency,
+          isProrated,
+          isLastMonth: false,
+          note: "All first-payment items are bundled into a single invoice automatically.",
+        };
+      }
+
+      case "monthly_rent": {
+        const items: FeeLineItem[] = [
+          { label: "Monthly Rent", amount: fees.rentAmount },
+        ];
+        if (financialSummary.managementFeeRaw && financialSummary.managementFeeRaw > 0) {
+          items.push({ label: "Management Fee", amount: financialSummary.managementFeeRaw });
+        }
+        if (financialSummary.petFeeRaw && financialSummary.petFeeRaw > 0) {
+          items.push({ label: "Pet Monthly Fee", amount: financialSummary.petFeeRaw });
+        }
+        return {
+          items,
+          total: items.reduce((s, i) => s + i.amount, 0),
+          currency,
+          isProrated: false,
+          isLastMonth: false,
+        };
+      }
+
+      case "last_month": {
+        const amount =
+          financialSummary.proRatedLastMonthAmount ?? fees.rentAmount;
+        const days = financialSummary.proRatedLastMonthDays;
+        const daysInMonth = financialSummary.proRatedLastMonthDaysInMonth;
+        const dailyRate = financialSummary.proRatedLastMonthDailyRate;
+        return {
+          items: [
+            {
+              label: `Pro-rated Rent (${days} of ${daysInMonth} days @ ${formatCurrency(dailyRate ?? 0, currency)}/day)`,
+              amount,
+            },
+          ],
+          total: amount,
+          currency,
+          isProrated: !financialSummary.isLastMonthFullMonth,
+          isLastMonth: true,
+          note: `Based on ${formatCurrency(fees.rentAmount, currency)}/mo ÷ ${daysInMonth} days × ${days} days occupied.`,
+        };
+      }
+
+      case "late_fee": {
+        const gracePeriod = financialSummary.lateFeeDays ?? 5;
+        const days = Number(daysLate) || 0;
+
+        if (days < gracePeriod) {
+          return {
+            items: [],
+            total: 0,
+            currency,
+            isProrated: false,
+            isLastMonth: false,
+            note: `Late fee applies after ${gracePeriod} days. Currently ${days} day${days === 1 ? "" : "s"} — within the grace period.`,
+          };
+        }
+
+        const lateFeeType = financialSummary.lateFeeType ?? "fixed";
+        const fee =
+          lateFeeType === "percentage"
+            ? Math.round((financialSummary.rentAmountRaw ?? fees.rentAmount) * (financialSummary.lateFeePercentage ?? 0) / 100)
+            : financialSummary.lateFeeAmount ?? 0;
+        const label =
+          lateFeeType === "percentage"
+            ? `Late Fee (${financialSummary.lateFeePercentage}% – ${days} days late)`
+            : `Late Fee (${days} days late)`;
+
+        return {
+          items: [{ label, amount: fee }],
+          total: fee,
+          currency,
+          isProrated: false,
+          isLastMonth: false,
+          note: `Grace period: ${gracePeriod} days. The tenant is ${days} days past due.`,
+        };
+      }
+
+      default:
+        return null;
+    }
+  }, [leaseDetail, template, daysLate]);
+
+  // ── Mutation ───────────────────────────────────────────────────────────────
 
   const { mutate: createPayment, isPending: isCreating } = useMutation({
     mutationFn: (data: any) => paymentService.createRentPayment(cuid, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
-      });
-      queryClient.invalidateQueries({
-        queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
-      });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.refetchQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+        }),
+      ]);
       openNotification(
         "success",
         "Payment Request Created",
         "The payment request has been created and sent to the tenant."
       );
-      handleReset();
+      form.reset();
+      onSuccessCallback?.();
     },
     onError: (error: any) => {
-      const msg =
+      openNotification(
+        "error",
+        "Payment Request Failed",
         error?.response?.data?.message ||
-        error?.message ||
-        "Failed to create payment request. Please try again.";
-      openNotification("error", "Payment Request Failed", msg);
+          error?.message ||
+          "Failed to create payment request."
+      );
     },
   });
 
-  const validate = () => {
-    const newErrors: Record<string, string> = {};
-    if (!selectedValue) newErrors.selectedValue = "Lease or tenant is required";
-    if (!paymentType) newErrors.paymentType = "Payment type is required";
-    if (!dueDate) newErrors.dueDate = "Due date is required";
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  // ── Submit ─────────────────────────────────────────────────────────────────
 
-  const handleReset = () => {
-    setSelectedValue("");
-    setPaymentType(PaymentRecordType.RENT);
-    setDueDate("");
-    setDaysLate("");
-    setNotes("");
-    setErrors({});
-    setTouched({});
-  };
+  const handleSubmit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      const validation = form.validate();
+      if (validation.hasErrors) return;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+      const values = form.values;
+      const [, id] = values.selectedValue.split(":");
+      const lease = leases.find((l: any) => l.luid === id);
+      const parsedDue = parseISO(values.dueDate);
 
-    setTouched({
-      selectedValue: true,
-      paymentType: true,
-      dueDate: true,
-    });
-
-    if (!validate()) return;
-
-    const payload: any = {
-      paymentType,
-      dueDate: new Date(dueDate).toISOString(),
-    };
-
-    const [, id] = selectedValue.split(":");
-    payload.leaseId = id;
-    const lease = leases.find((l: any) => l.luid === id);
-    if (lease?.tenantUid) payload.tenantId = lease.tenantUid;
-
-    if (paymentType === PaymentRecordType.RENT && dueDate) {
-      const dueDateObj = new Date(dueDate);
-      payload.period = {
-        month: dueDateObj.getMonth() + 1,
-        year: dueDateObj.getFullYear(),
+      const payload: any = {
+        paymentType,
+        leaseId: id,
+        dueDate: parsedDue.toISOString(),
       };
+      if (lease?.tenantUid) payload.tenantId = lease.tenantUid;
+
+      if (paymentType === PaymentRecordType.RENT || paymentType === PaymentRecordType.LATE_FEE) {
+        payload.period = {
+          month: getMonth(parsedDue) + 1,
+          year: getYear(parsedDue),
+        };
+      }
+      const daysLateNum = Number(values.daysLate);
+      if (daysLateNum > 0) payload.daysLate = daysLateNum;
+      if (values.notes) payload.description = values.notes;
+      if (values.notifyByEmail) payload.notifyByEmail = true;
+
+      createPayment(payload);
+    },
+    [form, leases, paymentType, createPayment]
+  );
+
+  // Auto-calculate daysLate when switching to late_fee, clear otherwise
+  useEffect(() => {
+    if (template !== "late_fee") {
+      form.setFieldValue("daysLate", "");
+      return;
     }
+    const rentDueDay = leaseDetail?.lease?.fees?.rentDueDay;
+    if (rentDueDay) {
+      form.setFieldValue("daysLate", String(calculateDaysLate(rentDueDay)));
+    }
+  }, [template, leaseDetail]);
 
-    if (daysLate && Number(daysLate) > 0) payload.daysLate = Number(daysLate);
-    if (notes) payload.notes = notes;
-
-    createPayment(payload);
-  };
-
-  const setField = {
-    selectedValue: (val: string) => {
-      setSelectedValue(val);
-      setTouched((t) => ({ ...t, selectedValue: true }));
-    },
-    paymentType: (val: PaymentRecordType) => {
-      setPaymentType(val);
-      setTouched((t) => ({ ...t, paymentType: true }));
-    },
-    dueDate: (val: string) => {
-      setDueDate(val);
-      setTouched((t) => ({ ...t, dueDate: true }));
-    },
-    daysLate: setDaysLate,
-    notes: setNotes,
-  };
+  const isFirstPayment =
+    !!leaseDetail?.financialSummary &&
+    leaseDetail.financialSummary.totalPaid === 0;
 
   return {
-    // form state
-    selectedValue,
+    form,
+    template,
     paymentType,
     dueDate,
     daysLate,
     notes,
-    errors,
-    touched,
-    // derived
+    notifyByEmail,
+    selectedValue,
     groupedOptions,
     isCreating,
-    // handlers
-    setField,
+    isLoadingDetail,
+    isLoadingLeases,
+    feePreview,
+    leaseDetail,
+    isFirstPayment,
     handleSubmit,
-    handleReset,
+    hasMoreLeases,
+    isLoadingMoreLeases,
+    fetchNextLeases,
   };
 };
