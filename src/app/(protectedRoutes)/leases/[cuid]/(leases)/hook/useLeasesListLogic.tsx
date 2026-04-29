@@ -138,9 +138,9 @@ export function useLeasesListLogic() {
       },
       {
         title: "Monthly Rent",
-        dataIndex: "monthlyRent",
-        render: (monthlyRent: number, record: LeaseListItem) => {
-          return formatCurrency(monthlyRent, record.currency || "USD");
+        dataIndex: "rentAmount",
+        render: (rentAmount: number, record: LeaseListItem) => {
+          return formatCurrency(rentAmount, record.currency || "USD");
         },
       },
       {

@@ -47,11 +47,6 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
 
   const rentDetails = [
     {
-      label: "Monthly Rent",
-      value: formatCurrency(financialSummary.monthlyRentRaw, currencyCode),
-      highlight: true,
-    },
-    {
       label: "Security Deposit",
       value: formatCurrency(financialSummary.securityDepositRaw, currencyCode),
     },
@@ -100,21 +95,30 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
     }
   }
 
-  const showFirstPaymentBreakdown =
+  const moveInDate = financialSummary.firstPaymentDate
+    ? new Date(financialSummary.firstPaymentDate)
+    : null;
+  const moveInPassed = moveInDate ? moveInDate < new Date() : false;
+  const hasFirstPaymentBeenMade = (financialSummary.totalPaid ?? 0) > 0;
+  const isProRated =
     financialSummary.proRatedDays !== undefined &&
     !financialSummary.isFirstMonthFullMonth;
 
-  const firstPaymentDateDisplay = financialSummary.firstPaymentDate
-    ? new Date(financialSummary.firstPaymentDate).toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
+  const showFirstPaymentBanner = isProRated && !hasFirstPaymentBeenMade;
+  const showUpcomingRent = moveInPassed && (hasFirstPaymentBeenMade || !isProRated);
+
+  const firstPaymentDateDisplay = moveInDate
+    ? moveInDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
     : "Move-in date";
+
+  const hasManagementFee = (financialSummary.managementFeeRaw ?? 0) > 0;
+  const hasPetFee = (financialSummary.petFeeRaw ?? 0) > 0;
+  const hasPetDeposit = (financialSummary.petDepositRaw ?? 0) > 0;
 
   return (
     <div>
-      {showFirstPaymentBreakdown && (
+      {/* ── First Payment / Upcoming Rent ─────────────────────── */}
+      {showFirstPaymentBanner && (
         <div className="first-payment-banner">
           <h3 className="section-title">First Payment Due at Move-In</h3>
           <div className="info-row first-payment-banner__date">
@@ -132,6 +136,30 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
                 {financialSummary.proRatedFirstMonthFormatted}
               </div>
             </div>
+            {hasManagementFee && (
+              <div className="info-row">
+                <div className="info-label">Management Fee (pro-rated):</div>
+                <div className="info-value">
+                  {formatCurrency(financialSummary.proRatedManagementFeeAmount ?? 0, currencyCode)}
+                </div>
+              </div>
+            )}
+            {hasPetFee && (
+              <div className="info-row">
+                <div className="info-label">Pet Fee:</div>
+                <div className="info-value">
+                  {formatCurrency(financialSummary.petFeeRaw!, currencyCode)}
+                </div>
+              </div>
+            )}
+            {hasPetDeposit && (
+              <div className="info-row">
+                <div className="info-label">Pet Deposit:</div>
+                <div className="info-value">
+                  {formatCurrency(financialSummary.petDepositRaw!, currencyCode)}
+                </div>
+              </div>
+            )}
             <div className="info-row">
               <div className="info-label">Security Deposit:</div>
               <div className="info-value">
@@ -139,9 +167,7 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
               </div>
             </div>
             <div className="info-row first-payment-banner__total">
-              <div className="info-label">
-                <strong>Total Due at Move-In:</strong>
-              </div>
+              <div className="info-label"><strong>Total Due at Move-In:</strong></div>
               <div className="info-value highlight-value">
                 <strong>{financialSummary.firstPaymentAmountFormatted}</strong>
               </div>
@@ -150,18 +176,61 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
         </div>
       )}
 
+      {showUpcomingRent && (
+        <div className="first-payment-banner">
+          <h3 className="section-title">Upcoming Rent</h3>
+          <div className="info-grid">
+            <div className="info-row">
+              <div className="info-label">Next Payment Due:</div>
+              <div className="info-value">{nextPaymentDisplay}</div>
+            </div>
+            <div className="info-row first-payment-banner__total">
+              <div className="info-label"><strong>Amount Due:</strong></div>
+              <div className="info-value highlight-value">
+                <strong>{formatCurrency(financialSummary.rentAmountRaw, currencyCode)}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Rent Details ──────────────────────────────────────── */}
       <h3 className="section-title">Rent Details</h3>
       <div className="info-grid">
+        <div className="info-row">
+          <div className="info-label">Base Rent:</div>
+          <div className="info-value highlight-value">
+            {formatCurrency(financialSummary.baseRentRaw, currencyCode)}
+          </div>
+        </div>
+        {hasManagementFee && (
+          <div className="info-row">
+            <div className="info-label">Management Fee:</div>
+            <div className="info-value">
+              {formatCurrency(financialSummary.managementFeeRaw!, currencyCode)}
+            </div>
+          </div>
+        )}
+        {hasPetFee && (
+          <div className="info-row">
+            <div className="info-label">Pet Fee:</div>
+            <div className="info-value">
+              {formatCurrency(financialSummary.petFeeRaw!, currencyCode)}
+            </div>
+          </div>
+        )}
+        {(hasManagementFee || hasPetFee) && (
+          <div className="info-row">
+            <div className="info-label"><strong>Total Monthly Rent:</strong></div>
+            <div className="info-value highlight-value">
+              <strong>{formatCurrency(financialSummary.rentAmountRaw, currencyCode)}</strong>
+            </div>
+          </div>
+        )}
         {rentDetails.map((item, idx) => (
           <div key={idx} className="info-row">
             <div className="info-label">{item.label}:</div>
-            <div
-              className={`info-value ${
-                item.highlight ? "highlight-value" : ""
-              }`}
-            >
-              {item.value}
-            </div>
+            <div className="info-value">{item.value}</div>
           </div>
         ))}
       </div>

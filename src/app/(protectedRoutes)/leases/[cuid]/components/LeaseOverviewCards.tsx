@@ -10,7 +10,7 @@ import {
 interface LeaseOverviewCardsProps {
   startDate: string;
   endDate: string;
-  monthlyRent: number;
+  rentAmount: number;
   securityDeposit: number;
   currency?: string;
   dateFormat?: DateDisplayFormat;
@@ -20,14 +20,14 @@ interface LeaseOverviewCardsProps {
 export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
   startDate,
   endDate,
-  monthlyRent,
+  rentAmount,
   securityDeposit,
   currency = "USD",
   dateFormat = "shortMonth",
   rentDueDay = 1,
 }) => {
   const currencyInfo = getCurrencyInfo(currency);
-  const depositRatio = (securityDeposit / monthlyRent).toFixed(1);
+  const depositRatio = (securityDeposit / rentAmount).toFixed(1);
   const ordinal =
     rentDueDay === 1
       ? "st"
@@ -53,8 +53,8 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
         description="Expiration date"
       />
       <Card
-        label="MONTHLY RENT"
-        value={formatCurrency(monthlyRent, currency)}
+        label="BASE RENT"
+        value={formatCurrency(rentAmount, currency)}
         icon={<i className={`bx ${currencyInfo.icon}`}></i>}
         color="revenue"
         description={`Due on ${rentDueDay}${ordinal} of month`}

@@ -274,7 +274,7 @@ export function LeaseDetailView({
         <LeaseOverviewCards
           startDate={lease.duration.startDate.toLocaleString()}
           endDate={lease.duration.endDate?.toLocaleString() || "N/A"}
-          monthlyRent={lease.fees.monthlyRent}
+          rentAmount={lease.fees.rentAmount}
           securityDeposit={lease.fees.securityDeposit}
           currency={lease.fees.currency}
           rentDueDay={lease.fees.rentDueDay}

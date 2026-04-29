@@ -63,7 +63,7 @@ export const LeasePreviewContent: React.FC<LeasePreviewContentProps> = ({
         </div>
         <div className="info-item">
           <dt>Monthly Rent</dt>
-          <dd className="amount">${data?.fees?.monthlyRent || 0}</dd>
+          <dd className="amount">${data?.fees?.rentAmount || 0}</dd>
         </div>
         <div className="info-item">
           <dt>Security Deposit</dt>

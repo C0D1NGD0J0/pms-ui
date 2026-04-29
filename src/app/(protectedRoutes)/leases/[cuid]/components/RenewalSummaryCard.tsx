@@ -17,9 +17,9 @@ export const RenewalSummaryCard = React.memo(
     newStartDate,
     newEndDate,
   }: RenewalSummaryCardProps) => {
-    const rentChange = newRent ? newRent - renewalLease.fees.monthlyRent : 0;
-    const rentChangePercent = renewalLease.fees.monthlyRent
-      ? ((rentChange / renewalLease.fees.monthlyRent) * 100).toFixed(1)
+    const rentChange = newRent ? newRent - renewalLease.fees.rentAmount : 0;
+    const rentChangePercent = renewalLease.fees.rentAmount
+      ? ((rentChange / renewalLease.fees.rentAmount) * 100).toFixed(1)
       : 0;
 
     const currency = renewalLease.fees.currency || "USD";
@@ -75,9 +75,9 @@ export const RenewalSummaryCard = React.memo(
               <span className="summary-item">
                 <i className="bx bx-dollar"></i>
                 <strong>Monthly Rent:</strong>{" "}
-                {formatCurrency(renewalLease.fees.monthlyRent, currency)}
+                {formatCurrency(renewalLease.fees.rentAmount, currency)}
               </span>
-              {newRent && newRent !== renewalLease.fees.monthlyRent && (
+              {newRent && newRent !== renewalLease.fees.rentAmount && (
                 <span
                   className={`summary-item ${
                     rentChange > 0

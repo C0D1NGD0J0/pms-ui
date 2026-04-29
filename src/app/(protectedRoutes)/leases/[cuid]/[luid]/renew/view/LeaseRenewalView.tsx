@@ -82,7 +82,7 @@ export function LeaseRenewalView({
           return !!(values.duration?.startDate && values.duration?.endDate);
 
         case "financial-details":
-          return !!(values.fees?.monthlyRent && values.fees.monthlyRent > 0);
+          return !!(values.fees?.rentAmount && values.fees.rentAmount > 0);
 
         case "additional-terms":
           return true; // Optional section
@@ -139,12 +139,12 @@ export function LeaseRenewalView({
   const renewalSummaryProps = React.useMemo(
     () => ({
       renewalLease: renewalForm.values as any,
-      newRent: renewalForm.values.fees?.monthlyRent,
+      newRent: renewalForm.values.fees?.rentAmount,
       newStartDate: renewalForm.values.duration?.startDate as string,
       newEndDate: renewalForm.values.duration?.endDate as string,
     }),
     [
-      renewalForm.values.fees?.monthlyRent,
+      renewalForm.values.fees?.rentAmount,
       renewalForm.values.duration?.startDate,
       renewalForm.values.duration?.endDate,
     ]

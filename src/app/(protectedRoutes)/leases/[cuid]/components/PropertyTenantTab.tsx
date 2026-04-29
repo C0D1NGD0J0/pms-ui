@@ -47,7 +47,7 @@ export const PropertyTenantTab: React.FC<PropertyTenantTabProps> = ({
       label: "Bedrooms / Bathrooms",
       value:
         isMultiUnit && unitInfo
-          ? `${unitInfo.specifications?.rooms || 0} / ${
+          ? `${unitInfo.specifications?.bedrooms || 0} / ${
               unitInfo.specifications?.bathrooms || 0
             }`
           : `${propertyInfo.specifications?.bedrooms || 0} / ${
