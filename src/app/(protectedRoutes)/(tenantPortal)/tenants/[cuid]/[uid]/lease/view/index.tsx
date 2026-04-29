@@ -69,7 +69,7 @@ export function TenantLeaseView({
       },
       {
         title: "Monthly Rent",
-        dataIndex: "monthlyRent",
+        dataIndex: "rentAmount",
         render: (value: number, record: LeaseListItem) =>
           formatCurrency(value, record.currency),
       },
@@ -157,7 +157,7 @@ export function TenantLeaseView({
             <Card
               label="Monthly Rent"
               value={formatCurrency(
-                activeLease.monthlyRent,
+                activeLease.rentAmount,
                 activeLease.currency
               )}
               icon={<i className="bx bx-money" />}

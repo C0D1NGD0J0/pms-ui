@@ -1,34 +1,65 @@
 import Link from "next/link";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@store/auth.store";
+import { Banner } from "@components/Banner";
 import { authService } from "@services/auth";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
-import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
+import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { bankSetupFlag } from "@utils/bankSetupFlag";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { PageHeader } from "@components/PageElements/Header";
 import { PaymentListItem } from "@interfaces/payment.interface";
-import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import {
+  LeaseFinancialSummary,
+  PaymentMethodEnum,
+  LeaseStatusEnum,
+  LeaseListItem,
+} from "@interfaces/lease.interface";
+
+import { PayConfirmModal } from "../../payments/components/PayConfirmModal";
 
 const STATUS_BADGE_MAP: Record<
   string,
-  { status: "active" | "inactive" | "warning" | "in-progress" | "completed" | "error"; label: string }
+  {
+    status:
+      | "active"
+      | "inactive"
+      | "warning"
+      | "in-progress"
+      | "completed"
+      | "error";
+    label: string;
+  }
 > = {
   [LeaseStatusEnum.ACTIVE]: { status: "active", label: "Active" },
-  [LeaseStatusEnum.PENDING_SIGNATURE]: { status: "warning", label: "Pending Signature" },
+  [LeaseStatusEnum.PENDING_SIGNATURE]: {
+    status: "warning",
+    label: "Pending Signature",
+  },
   [LeaseStatusEnum.DRAFT]: { status: "inactive", label: "Draft" },
   [LeaseStatusEnum.EXPIRED]: { status: "completed", label: "Expired" },
   [LeaseStatusEnum.TERMINATED]: { status: "error", label: "Terminated" },
   [LeaseStatusEnum.CANCELLED]: { status: "error", label: "Cancelled" },
 };
+
+interface PaymentMethodData {
+  hasPaymentMethod: boolean;
+  bankName?: string;
+  last4?: string;
+  accountType?: string;
+  type?: string;
+}
 
 interface TenantDashboardViewProps {
   isLoading: boolean;
@@ -36,7 +67,17 @@ interface TenantDashboardViewProps {
   cuid: string;
   uid: string;
   activeLease: LeaseListItem | undefined;
+  totalMonthlyRent: number;
+  financialSummary: LeaseFinancialSummary | null;
   firstPendingPayment: PaymentListItem | null | undefined;
+  paymentMethod: PaymentMethodData | null;
+  confirmPayment: PaymentListItem | null;
+  setConfirmPayment: (p: PaymentListItem | null) => void;
+  isPayingFirst: boolean;
+  handleDashboardPayNow: () => void;
+  handleDashboardConfirmPay: () => void;
+  showUpcomingBanner: boolean;
+  nextDueDate: Date | null;
   metrics:
     | {
         totalRentPaid?: number;
@@ -53,18 +94,42 @@ export function TenantDashboardView({
   cuid,
   uid,
   activeLease,
+  totalMonthlyRent,
+  financialSummary,
   firstPendingPayment,
+  paymentMethod,
+  confirmPayment,
+  setConfirmPayment,
+  isPayingFirst,
+  handleDashboardPayNow,
+  handleDashboardConfirmPay,
+  showUpcomingBanner,
+  nextDueDate,
   metrics,
 }: TenantDashboardViewProps) {
   const router = useRouter();
+  const { user } = useAuth();
   const { openNotification } = useNotification();
+  const onlinePaymentsEnabled =
+    user?.client?.tenantFeatures?.onlinePayments ?? true;
+  const userUid = user?.uid ?? "";
+  const [bankBannerVisible, setBankBannerVisible] = useState(
+    () => !!userUid && bankSetupFlag.isSet(userUid)
+  );
+
+  const showBankBanner = onlinePaymentsEnabled && bankBannerVisible;
 
   const handleSetupPayment = async () => {
     try {
       const successUrl = `${window.location.origin}/tenants/${cuid}/${uid}/dashboard?payment_setup=complete`;
       const cancelUrl = `${window.location.origin}/tenants/${cuid}/${uid}/dashboard`;
-      const result = await authService.setupPaymentIntent(cuid, successUrl, cancelUrl);
+      const result = await authService.setupPaymentIntent(
+        cuid,
+        successUrl,
+        cancelUrl
+      );
       if (result?.url) {
+        if (userUid) bankSetupFlag.clear(userUid);
         window.location.href = result.url;
       } else {
         router.push(`/tenants/${cuid}/${uid}/payments`);
@@ -73,7 +138,9 @@ export function TenantDashboardView({
       openNotification(
         "error",
         "Payment Setup Failed",
-        error?.response?.data?.message || error?.message || "Failed to set up payment. Please try again.",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to set up payment. Please try again."
       );
     }
   };
@@ -83,7 +150,10 @@ export function TenantDashboardView({
   }
 
   const badge = activeLease
-    ? (STATUS_BADGE_MAP[activeLease.status] ?? { status: "inactive" as const, label: activeLease.status })
+    ? (STATUS_BADGE_MAP[activeLease.status] ?? {
+        status: "inactive" as const,
+        label: activeLease.status,
+      })
     : null;
 
   return (
@@ -95,6 +165,38 @@ export function TenantDashboardView({
       />
 
       <div className="page-content">
+        {showBankBanner && (
+          <div className="bank-setup-banner">
+            <div className="bank-setup-banner__left">
+              <i className="bx bx-bank bank-setup-banner__icon" />
+              <span className="bank-setup-banner__text">
+                Link your bank account to enable rent autopay and pay your first
+                month&apos;s rent.
+              </span>
+            </div>
+            <div className="bank-setup-banner__actions">
+              <button
+                type="button"
+                className="bank-setup-banner__cta"
+                onClick={handleSetupPayment}
+              >
+                Set Up Now
+              </button>
+              <button
+                type="button"
+                className="bank-setup-banner__dismiss"
+                aria-label="Dismiss"
+                onClick={() => {
+                  if (userUid) bankSetupFlag.clear(userUid);
+                  setBankBannerVisible(false);
+                }}
+              >
+                <i className="bx bx-x" />
+              </button>
+            </div>
+          </div>
+        )}
+
         <CardGrid cols={4}>
           <Card
             label="Total Rent Paid"
@@ -124,27 +226,117 @@ export function TenantDashboardView({
           />
         </CardGrid>
 
+        <div className="btn-group gap-sm" style={{ margin: "2rem 0" }}>
+          <Button
+            label="New Service Request"
+            icon={<i className="bx bx-wrench" />}
+            className="btn-success"
+            onClick={() =>
+              router.push(`/tenants/${cuid}/${uid}/service-requests/new`)
+            }
+          />
+          <Button
+            label="Contact Manager"
+            icon={<i className="bx bx-message-dots" />}
+            className="btn-primary"
+            disabled
+          />
+          <Button
+            label="Schedule Inspection"
+            icon={<i className="bx bx-calendar-event" />}
+            className="btn-warning"
+            disabled
+          />
+        </div>
+
+        {showUpcomingBanner && nextDueDate && activeLease && (
+          <Banner
+            type="warning"
+            icon="bx-calendar-event"
+            title="Upcoming Rent Payment"
+            description={
+              <>
+                Your monthly rent of{" "}
+                <strong>
+                  {formatCurrency(totalMonthlyRent, activeLease.currency)}
+                </strong>{" "}
+                is due on{" "}
+                {formatDate(nextDueDate.toISOString(), {
+                  displayFormat: "shortMonth",
+                })}
+                . The actual charge may include additional fees.
+                {activeLease.acceptedPaymentMethod ===
+                PaymentMethodEnum.AUTO_DEBIT
+                  ? paymentMethod?.hasPaymentMethod
+                    ? ` Your linked account (••••${paymentMethod.last4}) will be charged automatically.`
+                    : " Set up your bank account to enable autopay."
+                  : " Please arrange payment with your property manager."}
+              </>
+            }
+            actions={
+              activeLease.acceptedPaymentMethod ===
+                PaymentMethodEnum.AUTO_DEBIT && !paymentMethod?.hasPaymentMethod
+                ? [
+                    {
+                      label: "Set Up Now",
+                      onClick: handleSetupPayment,
+                      variant: "primary" as const,
+                    },
+                  ]
+                : []
+            }
+          />
+        )}
+
         {firstPendingPayment && (
-          <div className="alert alert-warning mb-4">
-            <div className="alert-content">
-              <strong>
-                <i className="bx bx-credit-card mr-1" />
-                First Payment Due
-              </strong>
-              <p>
-                Your first payment of{" "}
-                <strong>{formatCurrency(firstPendingPayment.baseAmount, activeLease?.currency)}</strong>{" "}
-                is due on {formatDate(firstPendingPayment.dueDate, { displayFormat: "shortMonth" })}.
-                Set up your payment method to get started.
-              </p>
-            </div>
-            <Button
-              label="Set Up Payment & Pay"
-              className="btn btn-primary btn-sm"
-              type="button"
-              onClick={handleSetupPayment}
-            />
-          </div>
+          <Banner
+            type="warning"
+            icon="bx-credit-card"
+            title="Payment Due"
+            description={
+              <>
+                You have a payment of{" "}
+                <strong>
+                  {formatCurrency(
+                    firstPendingPayment.baseAmount,
+                    activeLease?.currency
+                  )}
+                </strong>{" "}
+                due on{" "}
+                {formatDate(firstPendingPayment.dueDate, {
+                  displayFormat: "shortMonth",
+                })}
+                .
+                {firstPendingPayment.lineItems &&
+                  firstPendingPayment.lineItems.length > 0 && (
+                    <>
+                      {" "}
+                      Includes:{" "}
+                      {firstPendingPayment.lineItems
+                        .map((item) => item.description)
+                        .join(", ")}
+                      .
+                    </>
+                  )}
+                {paymentMethod?.hasPaymentMethod
+                  ? " Click Pay Now to initiate payment from your linked bank account."
+                  : " Set up your bank account to enable online payments."}
+              </>
+            }
+            actions={[
+              paymentMethod?.hasPaymentMethod
+                ? {
+                    label: "Pay Now",
+                    onClick: handleDashboardPayNow,
+                    variant: "primary",
+                  }
+                : {
+                    label: "Set Up Payment & Pay",
+                    onClick: handleSetupPayment,
+                    variant: "primary",
+                  },
+            ]}
+          />
         )}
 
         <PanelsWrapper>
@@ -170,10 +362,49 @@ export function TenantDashboardView({
                   {/* Hero rent block */}
                   <div className="tenant-lease-summary__hero">
                     <div className="tenant-lease-summary__hero-left">
-                      <span className="tenant-lease-summary__rent-label">Monthly Rent</span>
-                      <span className="tenant-lease-summary__rent-amount">
-                        {formatCurrency(activeLease.monthlyRent, activeLease.currency)}
+                      <span className="tenant-lease-summary__rent-label">
+                        Monthly Rent
                       </span>
+                      <span className="tenant-lease-summary__rent-amount">
+                        {formatCurrency(totalMonthlyRent, activeLease.currency)}
+                      </span>
+                      {financialSummary &&
+                        financialSummary.rentAmountRaw >
+                          activeLease.rentAmount && (
+                          <div className="tenant-lease-summary__fee-breakdown">
+                            <span className="tenant-lease-summary__fee-row">
+                              <span>Base Rent</span>
+                              <span>
+                                {formatCurrency(
+                                  activeLease.rentAmount,
+                                  activeLease.currency
+                                )}
+                              </span>
+                            </span>
+                            {(financialSummary.managementFeeRaw ?? 0) > 0 && (
+                              <span className="tenant-lease-summary__fee-row">
+                                <span>Management Fee</span>
+                                <span>
+                                  {formatCurrency(
+                                    financialSummary.managementFeeRaw!,
+                                    activeLease.currency
+                                  )}
+                                </span>
+                              </span>
+                            )}
+                            {(financialSummary.petFeeRaw ?? 0) > 0 && (
+                              <span className="tenant-lease-summary__fee-row">
+                                <span>Pet Fee</span>
+                                <span>
+                                  {formatCurrency(
+                                    financialSummary.petFeeRaw!,
+                                    activeLease.currency
+                                  )}
+                                </span>
+                              </span>
+                            )}
+                          </div>
+                        )}
                     </div>
                     <div className="tenant-lease-summary__hero-right">
                       <div className="tenant-lease-summary__id">
@@ -222,7 +453,9 @@ export function TenantDashboardView({
                       </span>
                       <span className="tenant-lease-summary__field-value">
                         {activeLease.startDate
-                          ? formatDate(activeLease.startDate, { displayFormat: "shortMonth" })
+                          ? formatDate(activeLease.startDate, {
+                              displayFormat: "shortMonth",
+                            })
                           : "—"}
                       </span>
                     </div>
@@ -233,7 +466,9 @@ export function TenantDashboardView({
                       </span>
                       <span className="tenant-lease-summary__field-value">
                         {activeLease.endDate
-                          ? formatDate(activeLease.endDate, { displayFormat: "shortMonth" })
+                          ? formatDate(activeLease.endDate, {
+                              displayFormat: "shortMonth",
+                            })
                           : "Month-to-month"}
                       </span>
                     </div>
@@ -242,7 +477,8 @@ export function TenantDashboardView({
                       <div className="tenant-lease-summary__field tenant-lease-summary__field--full">
                         <span className="tenant-lease-summary__expiry-warning">
                           <i className="bx bx-error" />
-                          Lease expires in {activeLease.daysUntilExpiry} days — contact your property manager
+                          Lease expires in {activeLease.daysUntilExpiry} days —
+                          contact your property manager
                         </span>
                       </div>
                     )}
@@ -259,6 +495,16 @@ export function TenantDashboardView({
           </Panel>
         </PanelsWrapper>
       </div>
+
+      <PayConfirmModal
+        payment={confirmPayment}
+        paymentMethod={paymentMethod}
+        currency={activeLease?.currency ?? "USD"}
+        isOpen={!!confirmPayment}
+        onClose={() => setConfirmPayment(null)}
+        onConfirm={handleDashboardConfirmPay}
+        isProcessing={isPayingFirst}
+      />
     </div>
   );
 }

@@ -17,8 +17,18 @@ export default function TenantDashboardPage({ params }: TenantDashboardPageProps
       cuid={logic.cuid}
       uid={logic.uid}
       activeLease={logic.activeLease}
+      totalMonthlyRent={logic.totalMonthlyRent}
+      financialSummary={logic.financialSummary}
       metrics={logic.metrics}
       firstPendingPayment={logic.firstPendingPayment}
+      paymentMethod={logic.paymentMethod}
+      confirmPayment={logic.confirmPayment}
+      setConfirmPayment={logic.setConfirmPayment}
+      isPayingFirst={logic.isPayingFirst}
+      handleDashboardPayNow={logic.handleDashboardPayNow}
+      handleDashboardConfirmPay={logic.handleDashboardConfirmPay}
+      showUpcomingBanner={logic.showUpcomingBanner}
+      nextDueDate={logic.nextDueDate}
     />
   );
 }

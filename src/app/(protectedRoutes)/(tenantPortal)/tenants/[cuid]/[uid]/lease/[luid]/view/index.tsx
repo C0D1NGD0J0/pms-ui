@@ -14,6 +14,7 @@ import {
   Panel,
 } from "@components/Panel";
 import type {
+  LeaseFinancialSummary,
   LeasePropertyDetail,
   LeaseUnitDetails,
   LeaseStatusEnum,
@@ -33,6 +34,7 @@ interface TenantLeaseDetailViewProps {
   lease: LeaseDetailData | null;
   property: LeasePropertyDetail | null;
   unit: LeaseUnitDetails | undefined;
+  financialSummary: LeaseFinancialSummary | null;
 }
 
 export function TenantLeaseDetailView({
@@ -43,6 +45,7 @@ export function TenantLeaseDetailView({
   lease,
   property,
   unit,
+  financialSummary,
 }: TenantLeaseDetailViewProps) {
   const backHref = `/tenants/${cuid}/${uid}/lease`;
   const newRequestHref = `/tenants/${cuid}/${uid}/service-requests/new`;
@@ -162,6 +165,65 @@ export function TenantLeaseDetailView({
       : []),
   ];
 
+  type SummaryCard = {
+    key: string;
+    label: string;
+    value: string;
+    icon: React.ReactNode;
+    color?: "primary" | "success" | "warning" | "danger";
+    trend?: { value: string; direction: "up" | "down" | "neutral" };
+  };
+
+  const summaryCards: SummaryCard[] = [
+    {
+      key: "base-rent",
+      label: "Base Rent",
+      value: formatCurrency(lease.fees.rentAmount, lease.fees.currency),
+      color: "primary",
+      icon: <i className="bx bx-dollar-circle" />,
+      trend:
+        financialSummary && financialSummary.rentAmountRaw > lease.fees.rentAmount
+          ? { value: `Total: ${formatCurrency(financialSummary.rentAmountRaw, lease.fees.currency)}/mo`, direction: "neutral" }
+          : undefined,
+    },
+    ...(financialSummary && (financialSummary.managementFeeRaw ?? 0) > 0
+      ? [{ key: "management-fee", label: "Management Fee",
+           value: formatCurrency(financialSummary.managementFeeRaw!, lease.fees.currency),
+           icon: <i className="bx bx-building" /> }] as SummaryCard[]
+      : []),
+    ...(financialSummary && (financialSummary.petFeeRaw ?? 0) > 0
+      ? [{ key: "pet-fee", label: "Pet Fee",
+           value: formatCurrency(financialSummary.petFeeRaw!, lease.fees.currency),
+           icon: <i className="bx bx-cat" /> }] as SummaryCard[]
+      : []),
+    { key: "security-deposit", label: "Security Deposit",
+      value: formatCurrency(lease.fees.securityDeposit, lease.fees.currency),
+      icon: <i className="bx bx-shield" /> },
+    ...(financialSummary && (financialSummary.petDepositRaw ?? 0) > 0
+      ? [{ key: "pet-deposit", label: "Pet Deposit",
+           value: formatCurrency(financialSummary.petDepositRaw!, lease.fees.currency),
+           icon: <i className="bx bx-paw" /> }] as SummaryCard[]
+      : []),
+    {
+      key: "lease-start",
+      label: "Lease Start",
+      value: lease.duration.startDate
+        ? formatDate(lease.duration.startDate as string, { displayFormat: "shortMonth" })
+        : "—",
+      icon: <i className="bx bx-calendar-check" />,
+    },
+    {
+      key: "lease-end",
+      label: "Lease End",
+      value: lease.duration.endDate
+        ? formatDate(lease.duration.endDate as string, { displayFormat: "shortMonth" })
+        : "Month-to-month",
+      icon: <i className="bx bx-calendar-x" />,
+    },
+  ];
+
+  const summaryCols = Math.min(4, Math.max(2, summaryCards.length)) as 2 | 3 | 4;
+
   return (
     <div className="page tenant-portal-lease-detail">
       <PageHeader
@@ -181,36 +243,17 @@ export function TenantLeaseDetailView({
       />
 
       <div className="page-content">
-        <CardGrid cols={4}>
-          <Card
-            label="Monthly Rent"
-            value={formatCurrency(lease.fees.monthlyRent, lease.fees.currency)}
-            color="primary"
-            icon={<i className="bx bx-dollar-circle" />}
-          />
-          <Card
-            label="Security Deposit"
-            value={formatCurrency(lease.fees.securityDeposit, lease.fees.currency)}
-            icon={<i className="bx bx-shield" />}
-          />
-          <Card
-            label="Lease Start"
-            value={
-              lease.duration.startDate
-                ? formatDate(lease.duration.startDate as string, { displayFormat: "shortMonth" })
-                : "—"
-            }
-            icon={<i className="bx bx-calendar-check" />}
-          />
-          <Card
-            label="Lease End"
-            value={
-              lease.duration.endDate
-                ? formatDate(lease.duration.endDate as string, { displayFormat: "shortMonth" })
-                : "Month-to-month"
-            }
-            icon={<i className="bx bx-calendar-x" />}
-          />
+        <CardGrid cols={summaryCols}>
+          {summaryCards.map((c) => (
+            <Card
+              key={c.key}
+              label={c.label}
+              value={c.value}
+              color={c.color}
+              icon={c.icon}
+              trend={c.trend}
+            />
+          ))}
         </CardGrid>
 
         <PanelsWrapper>

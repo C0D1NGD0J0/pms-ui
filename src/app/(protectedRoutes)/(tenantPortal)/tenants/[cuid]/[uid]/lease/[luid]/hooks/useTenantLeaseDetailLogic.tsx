@@ -5,6 +5,7 @@ import { leaseService } from "@services/lease";
 import { useQuery } from "@tanstack/react-query";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import {
+  LeaseFinancialSummary,
   LeasePropertyDetail,
   LeaseUnitDetails,
   LeaseStatusEnum,
@@ -66,6 +67,8 @@ export function useTenantLeaseDetailLogic({
     (data as { property?: LeasePropertyDetail } | undefined)?.property ?? null;
   const unit =
     (data as { unit?: LeaseUnitDetails } | undefined)?.unit ?? undefined;
+  const financialSummary =
+    (data as { financialSummary?: LeaseFinancialSummary } | undefined)?.financialSummary ?? null;
 
   return {
     cuid,
@@ -76,5 +79,6 @@ export function useTenantLeaseDetailLogic({
     lease,
     property,
     unit,
+    financialSummary,
   };
 }

@@ -21,6 +21,7 @@ export default function TenantLeaseDetailPage({
       lease={logic.lease}
       property={logic.property}
       unit={logic.unit}
+      financialSummary={logic.financialSummary}
     />
   );
 }
