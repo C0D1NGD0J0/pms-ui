@@ -1,5 +1,6 @@
 import React from "react";
 import { useRouter } from "next/navigation";
+import { StatusBadge } from "@components/Badge";
 import { EmptyState } from "@components/EmptyState";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency, formatDate } from "@utils/index";
@@ -7,6 +8,18 @@ import {
   PaymentRecordStatus,
   PaymentListItem,
 } from "@interfaces/payment.interface";
+
+const STATUS_BADGE_MAP: Record<
+  string,
+  { status: "active" | "inactive" | "warning" | "completed" | "error"; label: string }
+> = {
+  pending:   { status: "warning",   label: "Pending" },
+  paid:      { status: "completed", label: "Paid" },
+  overdue:   { status: "error",     label: "Overdue" },
+  failed:    { status: "error",     label: "Failed" },
+  cancelled: { status: "inactive",  label: "Cancelled" },
+  refunded:  { status: "active",    label: "Refunded" },
+};
 
 interface PaymentTableViewProps {
   payments: PaymentListItem[];
@@ -99,7 +112,13 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
       title: "Status",
       dataIndex: "status",
       key: "status",
-      isStatus: true,
+      render: (value: string) => {
+        const { status, label } = STATUS_BADGE_MAP[value] ?? {
+          status: "inactive" as const,
+          label: value,
+        };
+        return <StatusBadge status={status}>{label}</StatusBadge>;
+      },
     },
     {
       title: "Actions",

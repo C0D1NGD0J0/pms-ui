@@ -1,10 +1,17 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Loading } from "@components/Loading";
+import { Button, Select } from "@components/FormElements";
+import {
+  Panel,
+  PanelContent,
+  PanelHeader,
+  PanelsWrapper,
+} from "@components/Panel";
 import { formatCurrency, formatDate } from "@utils/index";
 
-import { usePayoutBalance, usePayoutHistory } from "../hooks/usePayouts";
+import { usePayoutBalance, usePayoutHistory, usePayoutSchedule } from "../hooks/usePayouts";
 
 interface PayoutsTabProps {
   cuid: string;
@@ -18,9 +25,40 @@ const STATUS_LABEL: Record<string, string> = {
   failed: "Failed",
 };
 
+const INTERVAL_OPTIONS = [
+  { label: "Daily", value: "daily" },
+  { label: "Weekly", value: "weekly" },
+  { label: "Monthly", value: "monthly" },
+];
+
+const WEEKLY_ANCHOR_OPTIONS = [
+  { label: "Monday", value: "monday" },
+  { label: "Tuesday", value: "tuesday" },
+  { label: "Wednesday", value: "wednesday" },
+  { label: "Thursday", value: "thursday" },
+  { label: "Friday", value: "friday" },
+  { label: "Saturday", value: "saturday" },
+  { label: "Sunday", value: "sunday" },
+];
+
 export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
   const balance = usePayoutBalance(cuid);
   const history = usePayoutHistory(cuid);
+  const { schedule, isLoading: scheduleLoading, isSaving, saveSchedule } = usePayoutSchedule(cuid);
+
+  const [interval, setInterval] = useState<"daily" | "weekly" | "monthly">("weekly");
+  const [weeklyAnchor, setWeeklyAnchor] = useState("monday");
+
+  useEffect(() => {
+    if (schedule) {
+      setInterval(schedule.interval ?? "weekly");
+      setWeeklyAnchor(schedule.weeklyAnchor ?? "monday");
+    }
+  }, [schedule]);
+
+  const handleSaveSchedule = () => {
+    saveSchedule({ interval, weeklyAnchor: interval === "weekly" ? weeklyAnchor : undefined });
+  };
 
   return (
     <div className="payouts-tab">
@@ -58,6 +96,65 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
             </>
           )}
         </div>
+      </div>
+
+      <div className="payouts-tab__schedule">
+        <PanelsWrapper>
+          <Panel variant="alt-2">
+            <PanelHeader header={{ title: "Payout Schedule" }} />
+            <PanelContent>
+              {scheduleLoading ? (
+                <Loading size="small" description="Loading schedule..." />
+              ) : (
+                <div className="payouts-tab__schedule-form">
+                  <div className="payouts-tab__schedule-row">
+                    <div className="payouts-tab__schedule-field">
+                      <label className="form-label" htmlFor="payout-interval">
+                        Frequency
+                      </label>
+                      <Select
+                        id="payout-interval"
+                        name="payout-interval"
+                        value={interval}
+                        options={INTERVAL_OPTIONS}
+                        onChange={(e) =>
+                          setInterval(e.target.value as "daily" | "weekly" | "monthly")
+                        }
+                        disabled={isSaving}
+                      />
+                    </div>
+
+                    {interval === "weekly" && (
+                      <div className="payouts-tab__schedule-field">
+                        <label className="form-label" htmlFor="payout-anchor">
+                          Payout Day
+                        </label>
+                        <Select
+                          id="payout-anchor"
+                          name="payout-anchor"
+                          value={weeklyAnchor}
+                          options={WEEKLY_ANCHOR_OPTIONS}
+                          onChange={(e) => setWeeklyAnchor(e.target.value)}
+                          disabled={isSaving}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <Button
+                    label="Save Schedule"
+                    loadingText="Saving..."
+                    className="btn btn-primary"
+                    onClick={handleSaveSchedule}
+                    disabled={isSaving}
+                    loading={isSaving}
+                    icon={<i className="bx bx-save" />}
+                  />
+                </div>
+              )}
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
       </div>
 
       <div className="payouts-tab__history">
