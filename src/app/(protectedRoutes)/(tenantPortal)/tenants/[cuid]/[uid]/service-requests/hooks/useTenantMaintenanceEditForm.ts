@@ -84,7 +84,7 @@ export function useTenantMaintenanceEditForm(cuid: string, uid: string, mruid: s
       locationDescription: r.locationDescription ?? "",
       permissionToEnter: r.permissionToEnter ?? false,
       hasPets: r.hasPets ?? false,
-      preferredDate: r.availabilityInfo?.preferredDate ?? "",
+      preferredDate: r.availabilityInfo?.preferredDate?.split("T")[0] ?? "",
       availability: (r.availabilityInfo?.options ?? []) as MaintenanceCreateFormValues["availability"],
     });
    

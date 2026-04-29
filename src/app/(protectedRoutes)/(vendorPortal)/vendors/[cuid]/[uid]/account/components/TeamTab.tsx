@@ -1,6 +1,8 @@
 "use client";
 
+import { StatusBadge } from "@components/Badge";
 import { Button } from "@components/FormElements";
+import { formatDate } from "@utils/dateFormatter";
 import React, { ChangeEvent, useState } from "react";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -54,15 +56,6 @@ export const TeamTab: React.FC<TeamTabProps> = ({ cuid, vuid }) => {
     return phoneNumber;
   };
 
-  const formatJoinDate = (joinDate?: Date | string) => {
-    if (!joinDate) return "N/A";
-    return new Date(joinDate).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSearchValue(e.target.value);
   };
@@ -88,11 +81,9 @@ export const TeamTab: React.FC<TeamTabProps> = ({ cuid, vuid }) => {
       title: "Name",
       dataIndex: "fullName",
       render: (_, record) => (
-        <div className="table-user-cell">
-          <div className="user-avatar">
-            {`${record.firstName} ${record.lastName}`}
-          </div>
-        </div>
+        <span className="table-primary-text">
+          {`${record.firstName} ${record.lastName}`}
+        </span>
       ),
     },
     {
@@ -111,15 +102,18 @@ export const TeamTab: React.FC<TeamTabProps> = ({ cuid, vuid }) => {
       title: "Status",
       dataIndex: "status",
       render: (_, record) => (
-        <span className={`badge ${record.isActive ? "success" : "danger"}`}>
+        <StatusBadge status={record.isActive ? "active" : "error"}>
           {record.isActive ? "Active" : "Inactive"}
-        </span>
+        </StatusBadge>
       ),
     },
     {
       title: "Join Date",
       dataIndex: "joinDate",
-      render: (_, record) => formatJoinDate(record.joinedDate),
+      render: (_, record) =>
+        record.joinedDate
+          ? formatDate(record.joinedDate, { displayFormat: "shortMonth" })
+          : "N/A",
     },
     {
       title: "Actions",

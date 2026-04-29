@@ -84,18 +84,21 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
 
   return (
     <div className="vendor-overview">
-      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "1rem" }}>
-        <Button
-          label="Edit Profile"
-          className="btn btn-primary btn-sm"
-          icon={<i className="bx bx-edit" />}
-          onClick={() => router.push(`/vendors/${cuid}/${uid}/account/edit`)}
-        />
-      </div>
-
       <PanelsWrapper>
         <Panel>
-          <PanelHeader header={{ title: "Company Information" }} />
+          <PanelHeader
+            headerTitleComponent={
+              <div className="mr-panel-header-row">
+                <h4>Company Information</h4>
+                <Button
+                  label="Edit Profile"
+                  className="btn btn-primary btn-sm"
+                  icon={<i className="bx bx-edit" />}
+                  onClick={() => router.push(`/vendors/${cuid}/${uid}/account/edit`)}
+                />
+              </div>
+            }
+          />
           <PanelContent>
             <div className="info-list">
               {companyItems.map((item, i) => (

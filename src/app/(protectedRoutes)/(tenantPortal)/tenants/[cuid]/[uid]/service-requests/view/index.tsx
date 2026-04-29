@@ -90,9 +90,7 @@ export function TenantServiceRequestsView({
       {
         title: "Ref #",
         dataIndex: "mruid",
-        render: (value: string) => (
-          <span className="sr-ref-chip">{value}</span>
-        ),
+        render: (value: string) => <span className="sr-ref-chip">{value}</span>,
       },
       {
         title: "Title",
@@ -106,7 +104,9 @@ export function TenantServiceRequestsView({
       {
         title: "Category",
         dataIndex: "category",
-        render: (value: string) => formatCategory(value),
+        render: (value: string) => {
+          return formatCategory(value);
+        },
       },
       {
         title: "Priority",

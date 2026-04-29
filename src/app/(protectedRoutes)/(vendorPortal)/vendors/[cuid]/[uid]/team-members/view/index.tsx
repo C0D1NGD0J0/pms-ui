@@ -1,4 +1,7 @@
 import React, { useMemo } from "react";
+import { Loading } from "@components/Loading";
+import { StatusBadge } from "@components/Badge";
+import { formatDate } from "@utils/dateFormatter";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
@@ -52,26 +55,24 @@ export function VendorTeamMembersView({
         title: "Status",
         dataIndex: "isActive",
         render: (_: string, record: TeamMemberRow) => (
-          <span className={`badge ${record.isActive ? "success" : "danger"}`}>
+          <StatusBadge status={record.isActive ? "active" : "error"}>
             {record.isActive ? "Active" : "Inactive"}
-          </span>
+          </StatusBadge>
         ),
       },
       {
         title: "Joined",
         dataIndex: "joinedDate",
         render: (value: string) =>
-          value
-            ? new Date(value).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })
-            : "—",
+          value ? formatDate(value, { displayFormat: "shortMonth" }) : "—",
       },
     ],
     [],
   );
+
+  if (isLoading && teamMembers.length === 0) {
+    return <Loading description="Loading your team..." size="regular" />;
+  }
 
   return (
     <div className="page vendor-portal-team-members">

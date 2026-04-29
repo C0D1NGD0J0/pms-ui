@@ -1,8 +1,10 @@
-import { useState, useMemo } from "react";
 import { leaseService } from "@services/lease";
-import { useQueries } from "@tanstack/react-query";
+import { useEvent } from "@hooks/event/useEvent";
+import { useCallback, useState, useMemo } from "react";
 import { useTableFilter } from "@hooks/useTableFilter";
+import { EventTypes } from "@services/events/eventSystem";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
+import { useQueryClient, useQueries } from "@tanstack/react-query";
 import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import {
   MaintenanceListResponse,
@@ -15,6 +17,7 @@ import type {
 } from "@interfaces/maintenanceRequest.interface";
 
 export function useTenantMaintenanceList(cuid: string, uid: string) {
+  const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState("");
 
   const filters = useMemo(
@@ -23,6 +26,14 @@ export function useTenantMaintenanceList(cuid: string, uid: string) {
       tenantUid: uid || undefined,
     }),
     [statusFilter, uid]
+  );
+
+  useEvent(
+    EventTypes.MAINTENANCE_UPDATED,
+    useCallback(() => {
+      queryClient.invalidateQueries({ queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid) });
+      queryClient.invalidateQueries({ queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid) });
+    }, [queryClient, cuid])
   );
 
   const [listQuery, statsQuery, leaseQuery] = useQueries({
@@ -84,7 +95,7 @@ export function useTenantMaintenanceList(cuid: string, uid: string) {
   return {
     requests,
     stats,
-    isLoading: listQuery.isLoading || statsQuery.isLoading,
+    isLoading: listQuery.isLoading || statsQuery.isLoading || (listQuery.isFetching && allRequests.length === 0),
     isLeaseCheckLoading: leaseQuery.isLoading,
     hasActiveLease,
     statusFilter,

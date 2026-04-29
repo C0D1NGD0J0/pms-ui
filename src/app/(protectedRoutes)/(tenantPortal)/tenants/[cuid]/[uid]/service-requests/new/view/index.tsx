@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { MediaItem } from "@components/ImageGallery";
 import { AccordionItem } from "@components/Accordion";
@@ -14,6 +15,7 @@ import type {
 } from "@interfaces/maintenanceRequest.interface";
 import {
   CustomDropdown,
+  ToggleListItem,
   DatePicker,
   FileInput,
   FormField,
@@ -21,7 +23,6 @@ import {
   FormLabel,
   TextArea,
   Button,
-  Toggle,
 } from "@components/FormElements";
 
 const CATEGORY_OPTIONS = [
@@ -119,7 +120,7 @@ export function TenantServiceRequestNewView({
         <Loading description="Loading lease info…" />
       ) : activeLease ? (
         <div className="sr-lease-readonly">
-          <i className="bx bx-lock-alt sr-lease-readonly__icon" />
+          <Icon name="bx-lock-alt" className="sr-lease-readonly__icon" />
           <div className="sr-lease-readonly__info">
             <span className="sr-lease-readonly__label">Property</span>
             <span className="sr-lease-readonly__value">
@@ -243,39 +244,21 @@ export function TenantServiceRequestNewView({
 
   const schedulingSection = (
     <div className="accordion-content-inner">
-      <div className="sr-toggle-row">
-        <div>
-          <p className="sr-toggle-label">Permission to Enter</p>
-          <p className="sr-toggle-desc">
-            Allow maintenance staff to enter your unit without you present
-          </p>
-        </div>
-        <div className="toggle-container">
-          <Toggle
-            id="permissionToEnter"
-            name="permissionToEnter"
-            initialState={form.values.permissionToEnter}
-            onChange={(val) => form.setFieldValue("permissionToEnter", val)}
-          />
-        </div>
-      </div>
+      <ToggleListItem
+        name="permissionToEnter"
+        title="Permission to Enter"
+        description="Allow maintenance staff to enter your unit without you present"
+        initialState={form.values.permissionToEnter}
+        onChange={(val) => form.setFieldValue("permissionToEnter", val)}
+      />
 
-      <div className="sr-toggle-row">
-        <div>
-          <p className="sr-toggle-label">Pets on Premises</p>
-          <p className="sr-toggle-desc">
-            Let the maintenance team know if there are pets in the unit
-          </p>
-        </div>
-        <div className="toggle-container">
-          <Toggle
-            id="hasPets"
-            name="hasPets"
-            initialState={form.values.hasPets}
-            onChange={(val) => form.setFieldValue("hasPets", val)}
-          />
-        </div>
-      </div>
+      <ToggleListItem
+        name="hasPets"
+        title="Pets on Premises"
+        description="Let the maintenance team know if there are pets in the unit"
+        initialState={form.values.hasPets}
+        onChange={(val) => form.setFieldValue("hasPets", val)}
+      />
 
       <div className="sr-field">
         <FormLabel htmlFor="preferredDate" label="Preferred Date" required />
@@ -303,15 +286,16 @@ export function TenantServiceRequestNewView({
           {AVAILABILITY_OPTIONS.map((opt) => {
             const isSelected = form.values.availability.includes(opt.value);
             return (
-              <label
+              <button
                 key={opt.value}
+                type="button"
                 className={`availability-chip ${isSelected ? "selected" : ""}`}
                 onClick={() => toggleAvailability(opt.value)}
+                aria-pressed={isSelected}
               >
-                <input type="checkbox" readOnly checked={isSelected} />
-                {isSelected && <i className="bx bx-check" />}
+                {isSelected && <Icon name="bx-check" />}
                 {opt.label}
-              </label>
+              </button>
             );
           })}
         </div>
@@ -325,13 +309,13 @@ export function TenantServiceRequestNewView({
   const attachmentsSection = (
     <div className="sr-media-section">
       <div className="sr-media-block">
-        <label>
+        <FormLabel htmlFor="photos" label="">
           Photos
           <span className="sr-media-hint">
             {" "}
             — up to {MAX_IMAGES}, max {MAX_IMAGE_SIZE_MB} MB each
           </span>
-        </label>
+        </FormLabel>
         <FileInput
           accept="image/jpeg,image/png,image/webp,image/heic"
           fileType="image"
@@ -346,13 +330,13 @@ export function TenantServiceRequestNewView({
       </div>
 
       <div className="sr-media-block">
-        <label>
+        <FormLabel htmlFor="video" label="">
           Video
           <span className="sr-media-hint">
             {" "}
             — 1 max, up to {MAX_VIDEO_SIZE_MB} MB
           </span>
-        </label>
+        </FormLabel>
         <FileInput
           accept="video/mp4,video/quicktime,video/webm"
           fileType="video"
@@ -439,7 +423,7 @@ export function TenantServiceRequestNewView({
               label="Back"
               className="btn btn-outline"
               onClick={handleBack}
-              icon={<i className="bx bx-arrow-back" />}
+              icon={<Icon name="bx-arrow-back" />}
             />
           }
         />
@@ -458,21 +442,17 @@ export function TenantServiceRequestNewView({
             <Button
               className="btn btn-outline"
               label="Cancel"
-              icon={<i className="bx bx-x" />}
+              icon={<Icon name="bx-x" />}
               onClick={handleBack}
             />
             <Button
               className="btn btn-primary"
-              label={isSubmitting ? (isEdit ? "Saving..." : "Submitting...") : (isEdit ? "Save Changes" : "Submit Request")}
-              icon={
-                <i
-                  className={
-                    isSubmitting ? "bx bx-loader-alt bx-spin" : (isEdit ? "bx bx-save" : "bx bx-send")
-                  }
-                />
-              }
+              label={isEdit ? "Save Changes" : "Submit Request"}
+              icon={<Icon name={isEdit ? "bx-save" : "bx-send"} />}
               onClick={handleFormSubmit}
               disabled={isSubmitting || isLeaseLoading || !activeLease}
+              loading={isSubmitting}
+              loadingText={isEdit ? "Saving..." : "Submitting..."}
             />
           </div>
         </div>
