@@ -1,3 +1,4 @@
+import Link from "next/link";
 import React, { useMemo } from "react";
 import { Tooltip, Select } from "antd";
 import { Loading } from "@components/Loading";
@@ -9,11 +10,19 @@ import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
-import type { PaymentListItem, PaymentStats } from "@interfaces/payment.interface";
+import {
+  isPaymentActionable,
+  isPaymentRetryable,
+  MAX_PAYMENT_RETRIES,
+} from "@utils/paymentWindowUtils";
 import {
   PaymentRecordStatus,
   PaymentRecordType,
 } from "@interfaces/payment.interface";
+import type { PaymentListItem, PaymentStats } from "@interfaces/payment.interface";
+
+import { PayConfirmModal } from "../components/PayConfirmModal";
+import { PaymentMethodCard } from "../components/PaymentMethodCard";
 
 const STATUS_OPTIONS = [
   { value: "pending", label: "Pending" },
@@ -42,7 +51,17 @@ const STATUS_BADGE_MAP: Record<
 const formatType = (type: string) =>
   type.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
+interface PaymentMethodData {
+  hasPaymentMethod: boolean;
+  bankName?: string;
+  last4?: string;
+  accountType?: string;
+  type?: string;
+}
+
 interface TenantPaymentsViewProps {
+  cuid: string;
+  uid: string;
   isLoading: boolean;
   payments: PaymentListItem[];
   stats: PaymentStats | null;
@@ -52,9 +71,23 @@ interface TenantPaymentsViewProps {
   handlePay: (pytuid: string) => void;
   isFormerTenant: boolean;
   onlinePaymentsEnabled: boolean;
+  // confirm modal
+  confirmPayment: PaymentListItem | null;
+  setConfirmPayment: (p: PaymentListItem | null) => void;
+  handleConfirmPay: () => void;
+  // payment method
+  paymentMethod: PaymentMethodData | null;
+  isLoadingMethod: boolean;
+  handleUpdateMethod: () => void;
+  handleRemoveMethod: () => void;
+  isUpdatingMethod: boolean;
+  pmName?: string;
+  gracePeriodDays: number;
 }
 
 export function TenantPaymentsView({
+  cuid,
+  uid,
   isLoading,
   payments,
   stats,
@@ -64,7 +97,19 @@ export function TenantPaymentsView({
   handlePay,
   isFormerTenant,
   onlinePaymentsEnabled,
+  confirmPayment,
+  setConfirmPayment,
+  handleConfirmPay,
+  paymentMethod,
+  isLoadingMethod,
+  handleUpdateMethod,
+  handleRemoveMethod,
+  isUpdatingMethod,
+  pmName,
+  gracePeriodDays,
 }: TenantPaymentsViewProps) {
+  const currency = stats?.currency ?? "USD";
+
   const columns: TableColumn<PaymentListItem>[] = useMemo(
     () => [
       {
@@ -75,7 +120,7 @@ export function TenantPaymentsView({
       {
         title: "Amount",
         dataIndex: "baseAmount",
-        render: (value: number) => formatCurrency(value),
+        render: (value: number) => formatCurrency(value, currency),
       },
       {
         title: "Due Date",
@@ -86,12 +131,16 @@ export function TenantPaymentsView({
       {
         title: "Status",
         dataIndex: "status",
-        render: (value: string) => {
+        render: (value: string, record: PaymentListItem) => {
           const { status, label } = STATUS_BADGE_MAP[value] ?? {
             status: "inactive" as const,
             label: value,
           };
-          return <StatusBadge status={status}>{label}</StatusBadge>;
+          const badge = <StatusBadge status={status}>{label}</StatusBadge>;
+          if (value === PaymentRecordStatus.FAILED && record.failure?.reason) {
+            return <Tooltip title={record.failure.reason}>{badge}</Tooltip>;
+          }
+          return badge;
         },
       },
       {
@@ -112,42 +161,99 @@ export function TenantPaymentsView({
         render: (_: string, record: PaymentListItem) => {
           const canPay =
             !isFormerTenant &&
-            (record.status === PaymentRecordStatus.PENDING ||
-              record.status === PaymentRecordStatus.OVERDUE) &&
-            (record.paymentType === PaymentRecordType.MAINTENANCE ||
-              record.paymentType === PaymentRecordType.RENT);
+            record.paymentType !== PaymentRecordType.LATE_FEE &&
+            isPaymentActionable(record, gracePeriodDays);
 
-          if (!canPay) return null;
+          const canRetry =
+            !isFormerTenant && isPaymentRetryable(record);
+
+          const isMaxedOut =
+            !isFormerTenant &&
+            record.status === PaymentRecordStatus.FAILED &&
+            (record.failure?.retryCount ?? 0) >= MAX_PAYMENT_RETRIES;
+
+          const detailLink = (
+            <Link
+              href={`/tenants/${cuid}/${uid}/payments/${record.pytuid}`}
+              className="btn btn-sm btn-outline"
+            >
+              Details
+            </Link>
+          );
+
+          if (!canPay && !canRetry && !isMaxedOut) {
+            if (record.receipt?.url && record.status === PaymentRecordStatus.PAID) {
+              return (
+                <div className="table-actions">
+                  <a
+                    href={record.receipt.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-sm btn-outline"
+                  >
+                    View Invoice
+                  </a>
+                  {detailLink}
+                </div>
+              );
+            }
+            return detailLink;
+          }
+
+          if (isMaxedOut) {
+            return (
+              <div className="table-actions">
+                <Tooltip title="Maximum retry attempts reached — please contact your property manager">
+                  <span>
+                    <Button
+                      label="Max retries reached"
+                      className="btn btn-sm btn-danger"
+                      type="button"
+                      disabled
+                    />
+                  </span>
+                </Tooltip>
+                {detailLink}
+              </div>
+            );
+          }
+
+          const isRetry = canRetry && !canPay;
+          const isProcessing = payingPytuid === record.pytuid;
 
           return (
-            <Tooltip
-              title={
-                !onlinePaymentsEnabled
-                  ? "Online payments have been disabled by your property manager"
-                  : ""
-              }
-            >
-              <span>
-                <Button
-                  label={
-                    payingPytuid === record.pytuid ? "Processing..." : "Pay"
-                  }
-                  className="btn btn-primary btn-sm"
-                  type="button"
-                  onClick={() => handlePay(record.pytuid)}
-                  disabled={
-                    !onlinePaymentsEnabled ||
-                    payingPytuid === record.pytuid
-                  }
-                  loading={payingPytuid === record.pytuid}
-                />
-              </span>
-            </Tooltip>
+            <div className="table-actions">
+              <Tooltip
+                title={
+                  !onlinePaymentsEnabled
+                    ? "Online payments have been disabled by your property manager"
+                    : ""
+                }
+              >
+                <span>
+                  <Button
+                    label={
+                      isProcessing
+                        ? "Processing..."
+                        : isRetry
+                          ? "Retry"
+                          : "Pay"
+                    }
+                    className={`btn btn-sm ${isRetry ? "btn-warning" : "btn-primary"}`}
+                    type="button"
+                    onClick={() => handlePay(record.pytuid)}
+                    disabled={!onlinePaymentsEnabled || isProcessing}
+                    loading={isProcessing}
+                  />
+                </span>
+              </Tooltip>
+              {detailLink}
+            </div>
           );
         },
       },
     ],
-    [isFormerTenant, onlinePaymentsEnabled, payingPytuid, handlePay]
+    [cuid, uid, isFormerTenant, onlinePaymentsEnabled, payingPytuid, handlePay, currency, gracePeriodDays]
   );
 
   if (isLoading) {
@@ -177,26 +283,35 @@ export function TenantPaymentsView({
         <CardGrid>
           <Card
             label="Total Paid"
-            value={formatCurrency(stats?.collected ?? 0)}
+            value={formatCurrency(stats?.collected ?? 0, currency)}
             color="success"
             icon={<i className="bx bx-dollar-circle" />}
             trend={{ value: "All time", direction: "up" }}
           />
           <Card
             label="Pending"
-            value={formatCurrency(stats?.pending ?? 0)}
+            value={formatCurrency(stats?.pending ?? 0, currency)}
             color="warning"
             icon={<i className="bx bx-time-five" />}
             trend={{ value: "Awaiting payment", direction: "neutral" }}
           />
           <Card
             label="Overdue"
-            value={formatCurrency(stats?.overdue ?? 0)}
+            value={formatCurrency(stats?.overdue ?? 0, currency)}
             color="danger"
             icon={<i className="bx bx-error-circle" />}
             trend={{ value: "Past due", direction: "neutral" }}
           />
         </CardGrid>
+
+        <PaymentMethodCard
+          paymentMethod={paymentMethod}
+          isLoading={isLoadingMethod}
+          onUpdate={handleUpdateMethod}
+          onRemove={handleRemoveMethod}
+          isUpdating={isUpdatingMethod}
+          onlinePaymentsEnabled={onlinePaymentsEnabled}
+        />
 
         <PanelsWrapper>
           <Panel variant="alt-2">
@@ -220,6 +335,17 @@ export function TenantPaymentsView({
           </Panel>
         </PanelsWrapper>
       </div>
+
+      <PayConfirmModal
+        payment={confirmPayment}
+        paymentMethod={paymentMethod}
+        currency={currency}
+        isOpen={!!confirmPayment}
+        onClose={() => setConfirmPayment(null)}
+        onConfirm={handleConfirmPay}
+        isProcessing={!!payingPytuid}
+        pmName={pmName}
+      />
     </div>
   );
 }

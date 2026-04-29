@@ -14,6 +14,8 @@ export default function TenantPaymentsPage({
 
   return (
     <TenantPaymentsView
+      cuid={logic.cuid}
+      uid={logic.uid}
       isLoading={logic.isLoading}
       payments={logic.payments}
       stats={logic.stats}
@@ -23,6 +25,16 @@ export default function TenantPaymentsPage({
       handlePay={logic.handlePay}
       isFormerTenant={logic.isFormerTenant}
       onlinePaymentsEnabled={logic.onlinePaymentsEnabled}
+      confirmPayment={logic.confirmPayment}
+      setConfirmPayment={logic.setConfirmPayment}
+      handleConfirmPay={logic.handleConfirmPay}
+      paymentMethod={logic.paymentMethod}
+      isLoadingMethod={logic.isLoadingMethod}
+      handleUpdateMethod={logic.handleUpdateMethod}
+      handleRemoveMethod={logic.handleRemoveMethod}
+      isUpdatingMethod={logic.isUpdatingMethod}
+      pmName={logic.pmName}
+      gracePeriodDays={logic.gracePeriodDays}
     />
   );
 }
