@@ -11,6 +11,7 @@ import { IUnit } from "@interfaces/unit.interface";
 interface UnitLeaseTabProps {
   unit: IUnit;
   cuid: string;
+  puid: string;
 }
 
 const leaseStatusBadge = (status: string) => {
@@ -38,15 +39,13 @@ const formatDate = (date: string | Date | undefined) => {
   });
 };
 
-export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
-  const unitMongoId = (unit as any)._id || (unit as any).id;
-
+export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
   const { data: leasesData, isLoading } = useQuery({
-    enabled: !!cuid && !!unitMongoId,
-    queryKey: [`/leases/${cuid}/unit/${unitMongoId}`],
+    enabled: !!cuid && !!puid,
+    queryKey: [`/leases/${cuid}/unit/${puid}`],
     queryFn: async () => {
       const response = await leaseService.getFilteredLeases(cuid, {
-        filter: { unitId: unitMongoId },
+        filter: { unitPuid: puid },
         pagination: { limit: 20, page: 1 },
       });
       return response;
@@ -55,8 +54,12 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
 
   const leases: any[] =
     (leasesData as any)?.data?.items || (leasesData as any)?.items || [];
+
+  // Guard against stale unit data: if the unit prop hasn't updated yet for
+  // this puid (still showing the previous unit), don't show its currentLease.
+  const unitIsStale = unit.puid !== puid;
   const activeLease =
-    unit.currentLease && typeof unit.currentLease === "object"
+    !unitIsStale && unit.currentLease && typeof unit.currentLease === "object"
       ? (unit.currentLease as any)
       : null;
 
@@ -81,27 +84,27 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
     },
     {
       title: "Start Date",
-      dataIndex: "duration",
+      dataIndex: "startDate",
       key: "startDate",
-      render: (_: unknown, r: any) => (
-        <div className="table-secondary-text">{formatDate(r.duration?.startDate)}</div>
+      render: (value: string) => (
+        <div className="table-secondary-text">{formatDate(value)}</div>
       ),
     },
     {
       title: "End Date",
-      dataIndex: "duration",
+      dataIndex: "endDate",
       key: "endDate",
-      render: (_: unknown, r: any) => (
-        <div className="table-secondary-text">{formatDate(r.duration?.endDate)}</div>
+      render: (value: string) => (
+        <div className="table-secondary-text">{formatDate(value)}</div>
       ),
     },
     {
       title: "Rent",
-      dataIndex: "fees",
+      dataIndex: "rentAmount",
       key: "rent",
       render: (_: unknown, r: any) => (
         <div className="table-primary-text">
-          {formatCurrency(r.fees?.monthlyRent || 0, r.fees?.currency ?? unit.fees?.currency ?? "USD")}
+          {formatCurrency(r.rentAmount || 0, r.currency ?? unit.fees?.currency ?? "USD")}
         </div>
       ),
     },
@@ -135,7 +138,7 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
               </div>
               <div className="metric-card">
                 <span className="metric-value">
-                  {formatCurrency(activeLease.fees?.monthlyRent || 0, activeLease.fees?.currency ?? unit.fees?.currency ?? "USD")}
+                  {formatCurrency(activeLease.fees?.rentAmount || 0, activeLease.fees?.currency ?? unit.fees?.currency ?? "USD")}
                 </span>
                 <span className="metric-label">Monthly Rent</span>
               </div>

@@ -316,13 +316,13 @@ export function PropertyDetailView({
                       <span className="sidebar-lease-label">Status</span>
                       <span className="badge success">Active</span>
                     </div>
-                    {data.property.fees?.rentalAmount &&
-                      parseFloat(data.property.fees.rentalAmount) > 0 && (
+                    {data.property.fees?.rentAmount &&
+                      parseFloat(data.property.fees.rentAmount) > 0 && (
                         <div className="sidebar-lease-row">
                           <span className="sidebar-lease-label">Rent</span>
                           <span className="sidebar-lease-value">
                             {formatCurrency(
-                              dollarsToCents(data.property.fees.rentalAmount),
+                              dollarsToCents(data.property.fees.rentAmount),
                               data.property.fees.currency ?? "USD"
                             )}
                             /mo
@@ -347,10 +347,12 @@ export function PropertyDetailView({
             metrics={[
               {
                 value: formatCurrency(
-                  data.metrics.monthlyRent,
+                  data.metrics.rentAmount,
                   data.property?.fees?.currency || "USD"
                 ),
                 label: "Monthly Rent",
+                tooltip:
+                  "Total rent collected from all active leases, including any pet fees.",
               },
               {
                 value: formatCurrency(
@@ -358,10 +360,14 @@ export function PropertyDetailView({
                   data.property?.fees?.currency || "USD"
                 ),
                 label: "Annual Revenue",
+                tooltip:
+                  "Monthly rent × 12. Reflects gross income before management fees.",
               },
               {
                 value: `${data.metrics.occupancyRate}%`,
                 label: "Occupancy Rate",
+                tooltip:
+                  "Percentage of units currently occupied (active leases ÷ total units).",
               },
               {
                 value: formatCurrency(
@@ -369,6 +375,8 @@ export function PropertyDetailView({
                   data.property?.fees?.currency || "USD"
                 ),
                 label: "Monthly Net Income",
+                tooltip:
+                  "Monthly rent minus the management fee set on this property.",
               },
             ]}
           />

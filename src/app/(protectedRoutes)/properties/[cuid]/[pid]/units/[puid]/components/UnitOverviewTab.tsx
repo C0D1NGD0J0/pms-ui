@@ -45,13 +45,17 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
       activeTenant.userId
     : null;
 
+  // Derive status from the current lease — unit.status can lag behind the lease lifecycle
+  const leaseStatus = (lease as any)?.status;
+  const effectiveStatus = leaseStatus === "active" ? "occupied" : unit.status;
+
   return (
     <div className="user-detail-tab">
       <div className="metrics-grid cols-3">
         <div className="metric-card">
           <span className="metric-value">
-            <span className={`badge ${getStatusBadgeClass(unit.status)}`}>
-              {unit.status?.toUpperCase()}
+            <span className={`badge ${getStatusBadgeClass(effectiveStatus)}`}>
+              {effectiveStatus?.toUpperCase()}
             </span>
           </span>
           <span className="metric-label">Status</span>
@@ -78,9 +82,9 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
             </span>
           </div>
         )}
-        {unit.specifications?.rooms !== undefined && unit.specifications.rooms > 0 && (
+        {unit.specifications?.bedrooms !== undefined && unit.specifications.bedrooms > 0 && (
           <div className="metric-card">
-            <span className="metric-value">{unit.specifications.rooms}</span>
+            <span className="metric-value">{unit.specifications.bedrooms}</span>
             <span className="metric-label">
               <i className="bx bx-bed"></i> Bedrooms
             </span>
@@ -143,9 +147,9 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
         </>
       )}
 
-      {!activeTenant && unit.status === "occupied" && (
+      {!activeTenant && effectiveStatus === "occupied" && leaseStatus !== "active" && (
         <div className="unit-detail-modal__warning-card">
-          <i className="bx bx-info-circle"></i> Unit is occupied but no active tenant
+          <i className="bx bx-info-circle"></i> Unit is occupied but no active lease
           found.
         </div>
       )}

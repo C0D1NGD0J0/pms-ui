@@ -69,11 +69,11 @@ export function UnitDetailModal({
                 </div>
               </div>
             )}
-            {unit.specifications?.rooms !== undefined && (
+            {unit.specifications?.bedrooms !== undefined && (
               <div>
                 <div className="table-secondary-text">Bedrooms</div>
                 <div className="table-primary-text">
-                  {unit.specifications.rooms}
+                  {unit.specifications.bedrooms}
                 </div>
               </div>
             )}

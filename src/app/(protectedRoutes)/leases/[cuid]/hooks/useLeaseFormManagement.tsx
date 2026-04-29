@@ -234,10 +234,10 @@ export function useLeaseFormManagement({
           leaseForm.setFieldValue("templateType", templateType);
 
           if (property.financialInfo) {
-            if (property.financialInfo.monthlyRent) {
+            if (property.financialInfo.rentAmount) {
               leaseForm.setFieldValue(
-                "fees.monthlyRent",
-                property.financialInfo.monthlyRent / 100
+                "fees.rentAmount",
+                property.financialInfo.rentAmount / 100
               );
             }
             if (property.financialInfo.securityDeposit) {
@@ -246,12 +246,11 @@ export function useLeaseFormManagement({
                 property.financialInfo.securityDeposit / 100
               );
             }
-            if (property.financialInfo.currency) {
-              leaseForm.setFieldValue(
-                "fees.currency",
-                property.financialInfo.currency
-              );
-            }
+          }
+
+          // Currency from property (auto-derived from country on the backend)
+          if (property.financialInfo?.currency) {
+            leaseForm.setFieldValue("fees.currency", property.financialInfo.currency);
           }
         }
       } else if (
@@ -281,10 +280,10 @@ export function useLeaseFormManagement({
       ) {
         const unit = selectedProperty?.units?.find((u) => u.id === actualValue);
         if (unit?.financialInfo) {
-          if (unit.financialInfo.monthlyRent) {
+          if (unit.financialInfo.rentAmount) {
             leaseForm.setFieldValue(
-              "fees.monthlyRent",
-              unit.financialInfo.monthlyRent / 100
+              "fees.rentAmount",
+              unit.financialInfo.rentAmount / 100
             );
           }
           if (unit.financialInfo.securityDeposit) {
@@ -424,7 +423,7 @@ export function useLeaseFormManagement({
 
         case "financial":
           return !!(
-            values.fees.monthlyRent > 0 &&
+            values.fees.rentAmount > 0 &&
             values.fees.securityDeposit >= 0 &&
             values.fees.rentDueDay >= 1 &&
             values.fees.rentDueDay <= 31 &&

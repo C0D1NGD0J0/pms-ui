@@ -47,7 +47,7 @@ export const useGetAllLeases = (cuid: string) => {
   const sortOptions: FilterOption[] = [
     { label: "All", value: "" },
     { label: "Status", value: "status" },
-    { label: "Monthly Rent", value: "fees.monthlyRent" },
+    { label: "Monthly Rent", value: "fees.rentAmount" },
     { label: "Date Created", value: "createdAt" },
   ];
 

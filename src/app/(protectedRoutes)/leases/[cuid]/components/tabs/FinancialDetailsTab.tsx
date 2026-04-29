@@ -37,10 +37,10 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit =
     }
   };
 
-  const monthlyRentInput = useFormattedInput({
-    value: leaseForm.values.fees.monthlyRent,
+  const rentAmountInput = useFormattedInput({
+    value: leaseForm.values.fees.rentAmount,
     onChange: (dollars: number) =>
-      leaseForm.setFieldValue("fees.monthlyRent", dollars),
+      leaseForm.setFieldValue("fees.rentAmount", dollars),
     formatForDisplay: (val: number | undefined | null) =>
       (val ?? 0).toFixed(2),
     parseFromInput: (str: string) => parseFloat(str) || 0,
@@ -72,6 +72,14 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit =
     { value: "CAD", label: "CAD - Canadian Dollar" },
     { value: "EUR", label: "EUR - Euro" },
     { value: "GBP", label: "GBP - British Pound" },
+    { value: "NGN", label: "NGN - Nigerian Naira" },
+    { value: "KES", label: "KES - Kenyan Shilling" },
+    { value: "ZAR", label: "ZAR - South African Rand" },
+    { value: "GHS", label: "GHS - Ghanaian Cedi" },
+    { value: "AUD", label: "AUD - Australian Dollar" },
+    { value: "JPY", label: "JPY - Japanese Yen" },
+    { value: "INR", label: "INR - Indian Rupee" },
+    { value: "AED", label: "AED - UAE Dirham" },
   ];
 
   const paymentMethodOptions = [
@@ -93,21 +101,21 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit =
       <div className="form-fields">
         <FormField
           error={{
-            msg: (leaseForm.errors["fees.monthlyRent"] as string) || "",
-            touched: leaseForm.isTouched("fees.monthlyRent"),
+            msg: (leaseForm.errors["fees.rentAmount"] as string) || "",
+            touched: leaseForm.isTouched("fees.rentAmount"),
           }}
         >
-          <FormLabel htmlFor="monthlyRent" label="Monthly Rent" required />
+          <FormLabel htmlFor="rentAmount" label="Monthly Rent" required />
           <FormInput
             type="text"
-            id="monthlyRent"
+            id="rentAmount"
             placeholder="0.00"
-            name="fees.monthlyRent"
-            onChange={monthlyRentInput.handleChange}
-            onFocus={monthlyRentInput.handleFocus}
-            onBlur={monthlyRentInput.handleBlur}
-            hasError={!!leaseForm.errors["fees.monthlyRent"]}
-            value={monthlyRentInput.displayValue}
+            name="fees.rentAmount"
+            onChange={rentAmountInput.handleChange}
+            onFocus={rentAmountInput.handleFocus}
+            onBlur={rentAmountInput.handleBlur}
+            hasError={!!leaseForm.errors["fees.rentAmount"]}
+            value={rentAmountInput.displayValue}
             disabled={isLimitedEdit}
           />
         </FormField>
@@ -172,8 +180,13 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit =
             }
             options={currencyOptions}
             value={leaseForm.values.fees.currency || "USD"}
-            disabled={isLimitedEdit}
+            disabled={isLimitedEdit || !!leaseForm.values.property?.id}
           />
+          {leaseForm.values.property?.id && (
+            <span className="muted" style={{ fontSize: "0.8rem" }}>
+              Currency is determined by the property&apos;s country
+            </span>
+          )}
         </FormField>
       </div>
 

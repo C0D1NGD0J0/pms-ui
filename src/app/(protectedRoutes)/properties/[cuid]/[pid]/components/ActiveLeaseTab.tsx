@@ -64,12 +64,12 @@ export function ActiveLeaseTab({
                   <span className="badge success">Active</span>
                 </div>
               </div>
-              {lease.fees?.monthlyRent && lease.fees.monthlyRent > 0 && (
+              {lease.fees?.rentAmount && lease.fees.rentAmount > 0 && (
                 <div className="info-row">
                   <div className="info-label">Rent:</div>
                   <div className="info-value">
                     {formatCurrency(
-                      lease.fees.monthlyRent,
+                      lease.fees.rentAmount,
                       lease.fees.currency ?? "USD"
                     )}
                     /month
@@ -133,10 +133,10 @@ export function ActiveLeaseTab({
         label: "Target Rent",
         tooltip: "Base price — actual rent may differ per lease.",
         value:
-          property.fees?.rentalAmount && parseFloat(property.fees.rentalAmount) > 0
-            ? formatCurrency(dollarsToCents(property.fees.rentalAmount), currency) + "/month"
+          property.fees?.rentAmount && parseFloat(property.fees.rentAmount) > 0
+            ? formatCurrency(dollarsToCents(property.fees.rentAmount), currency) + "/month"
             : null,
-        show: !!property.fees?.rentalAmount && parseFloat(property.fees.rentalAmount) > 0,
+        show: !!property.fees?.rentAmount && parseFloat(property.fees.rentAmount) > 0,
       },
       {
         label: "Security Deposit",
@@ -153,14 +153,6 @@ export function ActiveLeaseTab({
             ? formatCurrency(dollarsToCents(property.fees.managementFees), currency) + "/month"
             : null,
         show: !!property.fees?.managementFees && parseFloat(property.fees.managementFees) > 0,
-      },
-      {
-        label: "Tax",
-        value:
-          property.fees?.taxAmount && parseFloat(property.fees.taxAmount) > 0
-            ? formatCurrency(dollarsToCents(property.fees.taxAmount), currency) + "/month"
-            : null,
-        show: !!property.fees?.taxAmount && parseFloat(property.fees.taxAmount) > 0,
       },
     ];
 
