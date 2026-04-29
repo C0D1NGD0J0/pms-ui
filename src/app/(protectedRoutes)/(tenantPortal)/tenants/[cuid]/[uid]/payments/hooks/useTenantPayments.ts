@@ -1,5 +1,7 @@
+import { useEvent } from "@hooks/event/useEvent";
 import { paymentService } from "@services/payment";
 import { useCallback, useState, useMemo } from "react";
+import { EventTypes } from "@services/events/eventSystem";
 import { useQueryClient, useQueries } from "@tanstack/react-query";
 import type {
   PaymentListResponse,
@@ -58,6 +60,14 @@ export function useTenantPayments(cuid: string) {
     [statsQuery.data]
   );
 
+  useEvent(
+    EventTypes.PAYMENT_UPDATED,
+    useCallback(() => {
+      queryClient.invalidateQueries({ queryKey: ["tenant-payments", cuid] });
+      queryClient.invalidateQueries({ queryKey: ["tenant-payment-stats", cuid] });
+    }, [queryClient, cuid])
+  );
+
   const payCharge = useCallback(
     async (pytuid: string) => {
       setPayingPytuid(pytuid);
@@ -68,7 +78,8 @@ export function useTenantPayments(cuid: string) {
         return { success: true, disabled: false };
       } catch (err: any) {
         const isDisabled = err?.response?.status === 403;
-        return { success: false, disabled: isDisabled };
+        const errorMessage: string | undefined = err?.response?.data?.message;
+        return { success: false, disabled: isDisabled, errorMessage };
       } finally {
         setPayingPytuid(null);
       }
@@ -80,7 +91,7 @@ export function useTenantPayments(cuid: string) {
     payments,
     stats,
     pagination,
-    isLoading: listQuery.isLoading || statsQuery.isLoading,
+    isLoading: listQuery.isLoading || statsQuery.isLoading || (listQuery.isFetching && payments.length === 0),
     statusFilter,
     page,
     payingPytuid,
