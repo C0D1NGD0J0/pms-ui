@@ -34,7 +34,7 @@ export function useVendorServiceRequestsLogic(cuid: string, uid: string) {
   const [statusFilter, setStatusFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data, isLoading } = useVendorServiceRequests(
+  const { data, isLoading: isLoadingRaw, isFetching } = useVendorServiceRequests(
     cuid,
     statusFilter || undefined,
   );
@@ -66,7 +66,7 @@ export function useVendorServiceRequestsLogic(cuid: string, uid: string) {
   return {
     cuid,
     uid,
-    isLoading,
+    isLoading: isLoadingRaw || (isFetching && allItems.length === 0),
     requests,
     stats,
     statusFilter,

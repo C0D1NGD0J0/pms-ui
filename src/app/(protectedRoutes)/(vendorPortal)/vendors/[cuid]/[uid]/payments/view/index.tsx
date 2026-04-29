@@ -1,13 +1,23 @@
 import React, { useMemo } from "react";
 import { Loading } from "@components/Loading";
+import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
+import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { TableColumn, Table } from "@components/Table";
+import { formatCurrency } from "@utils/currencyMapper";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
+import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
 
 import type { InvoiceRow } from "../hooks/useVendorPaymentsLogic";
-import { INVOICE_STATUS_BADGE } from "../hooks/useVendorPaymentsLogic";
+
+const INVOICE_STATUS_MAP: Record<string, StatusBadgeProps["status"]> = {
+  paid: "completed",
+  approved: "active",
+  pending: "warning",
+  rejected: "error",
+};
 import { PayoutSetupModal } from "../../dashboard/components/PayoutSetupModal";
 
 interface VendorPaymentsViewProps {
@@ -55,21 +65,24 @@ export function VendorPaymentsView({
       {
         title: "Amount",
         dataIndex: "totalAmountInCents",
-        render: (value: number) =>
-          new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: "USD",
-          }).format(value / 100),
+        render: (value: number) => formatCurrency(value, "USD"),
       },
       {
         title: "Invoice Status",
         dataIndex: "invoiceStatus",
         render: (value: string) => (
-          <span
-            className={`badge ${INVOICE_STATUS_BADGE[value] ?? "secondary"}`}
-          >
+          <StatusBadge status={INVOICE_STATUS_MAP[value] ?? "inactive"}>
             {value.charAt(0).toUpperCase() + value.slice(1)}
-          </span>
+          </StatusBadge>
+        ),
+      },
+      {
+        title: "Payout",
+        dataIndex: "vendorPayoutStatus",
+        render: (value: string) => (
+          <StatusBadge status={value === "paid" ? "completed" : "warning"}>
+            {value === "paid" ? "Paid" : "Pending"}
+          </StatusBadge>
         ),
       },
       {
@@ -94,13 +107,12 @@ export function VendorPaymentsView({
         withBreadcrumb={false}
         headerBtn={
           showPayoutSetup ? (
-            <button
+            <Button
+              label="Set up payouts"
               className="btn btn-sm btn-primary"
+              icon={<i className="bx bx-credit-card" />}
               onClick={() => setShowSetupModal(true)}
-            >
-              <i className="bx bx-credit-card" />
-              Set up payouts
-            </button>
+            />
           ) : undefined
         }
       />

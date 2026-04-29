@@ -1,11 +1,12 @@
 import React, { useMemo } from "react";
+import { Loading } from "@components/Loading";
 import { Timeline } from "@components/Timeline";
-import { StatusBadge } from "@components/Badge";
-import { PriorityBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
+import { Table } from "@components/Table";
 import type { TimelineItem } from "@components/Timeline";
-import { ModalFooter, Modal } from "@components/FormElements";
+import { PriorityBadge, StatusBadge } from "@components/Badge";
 import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
 import {
   PanelsWrapper,
@@ -14,11 +15,13 @@ import {
   Panel,
 } from "@components/Panel";
 import {
+  ModalFooter,
   FormField,
   FormInput,
   FormLabel,
   TextArea,
   Button,
+  Modal,
 } from "@components/FormElements";
 import type {
   SubmitWorkOrderPayload,
@@ -36,7 +39,8 @@ import {
   buildTimeline,
 } from "../../hooks/useVendorServiceRequestDetailLogic";
 
-const fmtDate = (d?: string | null) => formatDate(d, { displayFormat: "shortMonth" });
+const fmtDate = (d?: string | null) =>
+  formatDate(d, { displayFormat: "shortMonth" });
 
 const STATUS_BADGE_MAP: Record<MRStatus, StatusBadgeProps["status"]> = {
   pending: "warning",
@@ -154,40 +158,26 @@ function VendorWorkOrderPanel({
               <p className="mr-invoice-note">{workOrder.notes}</p>
             )}
             {(workOrder.lineItems?.length ?? 0) > 0 && (
-              <div className="table-container">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th>Description</th>
-                      <th>Qty</th>
-                      <th>Unit Price</th>
-                      <th>Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {workOrder.lineItems!.map((item, idx) => (
-                      <tr key={idx}>
-                        <td>{item.description}</td>
-                        <td>{item.quantity}</td>
-                        <td>{centsToDisplay(item.unitPriceInCents)}</td>
-                        <td>{centsToDisplay(item.amountInCents)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td colSpan={3}>
-                        <strong>Estimated Total</strong>
-                      </td>
-                      <td>
-                        <strong>
-                          {centsToDisplay(workOrder.estimatedCostInCents)}
-                        </strong>
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
+              <Table<MRWorkOrderLineItem>
+                columns={[
+                  { title: "Description", dataIndex: "description" },
+                  { title: "Qty", dataIndex: "quantity" },
+                  {
+                    title: "Unit Price",
+                    dataIndex: "unitPriceInCents",
+                    render: (v: number) => centsToDisplay(v),
+                  },
+                  {
+                    title: "Amount",
+                    dataIndex: "amountInCents",
+                    render: (v: number) => centsToDisplay(v),
+                  },
+                ]}
+                dataSource={workOrder.lineItems!}
+                rowKey="description"
+                tableVariant="alt-2"
+                emptyText="No line items"
+              />
             )}
             {workOrder.status === "pending_review" && (
               <p className="mr-modal-info">
@@ -304,7 +294,7 @@ function VendorWorkOrderPanel({
                 />
                 <Button
                   label=""
-                  className="btn-sm btn-rounded btn-danger-outline"
+                  className="btn-sm btn-rounded btn-outline-danger"
                   icon={<i className="bx bx-x" />}
                   onClick={() => removeLineItem(idx)}
                 />
@@ -367,35 +357,23 @@ export function VendorSRDetailView({
   );
 
   if (isLoading) {
-    return (
-      <div className="page-container">
-        <div className="page">
-          <div className="empty-state">
-            <p className="empty-state__description">Loading request…</p>
-          </div>
-        </div>
-      </div>
-    );
+    return <Loading description="Loading request..." size="regular" />;
   }
 
   if (!request) {
     return (
-      <div className="page-container">
-        <div className="page">
-          <div className="empty-state">
-            <i className="bx bx-error-circle empty-state__icon" />
-            <p className="empty-state__title">Request not found</p>
-            <p className="empty-state__description">
-              This service request does not exist or you do not have access.
-            </p>
-            <Button
-              label="Back to My Jobs"
-              className="btn btn-primary"
-              onClick={handleBack}
-            />
-          </div>
-        </div>
-      </div>
+      <EmptyState
+        type="error"
+        title="Request not found"
+        description="This service request does not exist or you do not have access."
+        action={
+          <Button
+            label="Back to My Jobs"
+            className="btn btn-primary"
+            onClick={handleBack}
+          />
+        }
+      />
     );
   }
 

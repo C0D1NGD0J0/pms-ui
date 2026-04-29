@@ -18,6 +18,7 @@ export interface InvoiceRow {
   title: string;
   propertyAddress: string;
   invoiceStatus: string;
+  vendorPayoutStatus: "pending" | "paid";
   totalAmountInCents: number;
   submittedAt?: string;
 }
@@ -35,6 +36,7 @@ export const toInvoiceRow = (r: RawMRListItem): InvoiceRow => ({
   propertyAddress:
     r.propertyId?.address?.fullAddress ?? r.propertyId?.title ?? "—",
   invoiceStatus: r.invoice?.status ?? "pending",
+  vendorPayoutStatus: r.invoice?.vendorPayoutStatus ?? "pending",
   totalAmountInCents: r.invoice?.totalAmountInCents ?? 0,
   submittedAt: r.invoice?.submittedAt,
 });
@@ -54,7 +56,7 @@ export function useVendorPaymentsLogic(cuid: string, uid: string) {
   const [showSetupModal, setShowSetupModal] = useState(false);
 
   const { vendor, isLoading: vendorLoading } = useGetVendor(cuid, uid);
-  const { data: mrData, isLoading: mrLoading } = useVendorInvoices(cuid);
+  const { data: mrData, isLoading: mrLoadingRaw, isFetching: mrFetching } = useVendorInvoices(cuid);
   const { initiateOnboarding, isInitiating } = useVendorPayoutActions({
     cuid,
     vuid,
@@ -77,12 +79,14 @@ export function useVendorPaymentsLogic(cuid: string, uid: string) {
     .filter((r) => !!r.invoice)
     .map(toInvoiceRow);
 
+  const mrLoading = mrLoadingRaw || (mrFetching && invoiceItems.length === 0);
+
   const totalPaid = invoiceItems
-    .filter((r) => r.invoiceStatus === "paid")
+    .filter((r) => r.invoiceStatus === "approved" && r.vendorPayoutStatus === "paid")
     .reduce((sum, r) => sum + r.totalAmountInCents, 0);
 
   const pendingPayout = invoiceItems
-    .filter((r) => r.invoiceStatus === "approved")
+    .filter((r) => r.invoiceStatus === "approved" && r.vendorPayoutStatus !== "paid")
     .reduce((sum, r) => sum + r.totalAmountInCents, 0);
 
   const completedJobs = vendor?.vendorInfo?.stats?.completedJobs ?? 0;

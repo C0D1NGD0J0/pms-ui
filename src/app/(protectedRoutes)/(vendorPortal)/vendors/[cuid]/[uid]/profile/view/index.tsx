@@ -5,8 +5,8 @@ import { EmptyState } from "@components/EmptyState";
 import { TabContainer } from "@components/Tab/components";
 import { PageHeader } from "@components/PageElements/Header";
 import { UserProfileHeader } from "@components/UserManagement";
-import type { VendorDetailResponse } from "@interfaces/user.interface";
 import { VendorServicesTab, OverviewTab } from "@users/vendors/components/tabs";
+import type { VendorDetailResponse, IProfileCompletion } from "@interfaces/user.interface";
 
 interface VendorProfileViewProps {
   vendor: VendorDetailResponse | undefined;
@@ -17,6 +17,7 @@ interface VendorProfileViewProps {
   statistics: Record<string, string | number>;
   isPrimaryVendor: boolean;
   showRating: { rating: number; reviewCount: number } | undefined;
+  completionData: IProfileCompletion | undefined;
   activeTab: string;
   setActiveTab: (tab: string) => void;
   handleEditProfile: () => void;
@@ -31,6 +32,7 @@ export function VendorProfileView({
   statistics,
   isPrimaryVendor,
   showRating,
+  completionData,
   activeTab,
   setActiveTab,
   handleEditProfile,
@@ -57,7 +59,13 @@ export function VendorProfileView({
       id: "overview",
       label: "Overview",
       icon: <i className="bx bx-user" />,
-      content: <OverviewTab vendor={vendor} />,
+      content: (
+        <OverviewTab
+          vendor={vendor}
+          completionData={completionData}
+          onEditProfile={isPrimaryVendor ? handleEditProfile : undefined}
+        />
+      ),
     },
     {
       id: "services",
@@ -71,7 +79,7 @@ export function VendorProfileView({
     <div className="page profile-view">
       <PageHeader title="" subtitle="" withBreadcrumb={false} />
 
-      <div className="employee-container">
+      <div className="page-content">
         <UserProfileHeader
           user={{
             personalInfo: {
@@ -105,16 +113,14 @@ export function VendorProfileView({
           showRating={showRating}
         />
 
-        <div className="employee-tabs">
-          <TabContainer
-            variant="profile"
-            tabItems={tabItems}
-            defaultTab={activeTab}
-            onChange={setActiveTab}
-            scrollOnChange={false}
-            ariaLabel="Vendor profile tabs"
-          />
-        </div>
+        <TabContainer
+          variant="profile"
+          tabItems={tabItems}
+          defaultTab={activeTab}
+          onChange={setActiveTab}
+          scrollOnChange={false}
+          ariaLabel="Vendor profile tabs"
+        />
       </div>
     </div>
   );

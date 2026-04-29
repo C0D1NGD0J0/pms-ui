@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { useGetVendor } from "@users/vendors/hooks";
+import { useProfileCompletion } from "@hooks/useProfileCompletion";
 
 export function useVendorProfileLogic(cuid: string, uid: string) {
   const router = useRouter();
@@ -11,6 +12,7 @@ export function useVendorProfileLogic(cuid: string, uid: string) {
   const [activeTab, setActiveTab] = useState("overview");
 
   const { vendor, isLoading } = useGetVendor(cuid, uid);
+  const { data: completionData } = useProfileCompletion();
 
   const profile = vendor?.profile;
   const vendorInfo = vendor?.vendorInfo;
@@ -71,6 +73,7 @@ export function useVendorProfileLogic(cuid: string, uid: string) {
     statistics,
     isPrimaryVendor,
     showRating,
+    completionData,
     activeTab,
     setActiveTab,
     handleEditProfile,
