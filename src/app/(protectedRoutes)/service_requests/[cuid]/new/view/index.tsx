@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { MediaItem } from "@components/ImageGallery";
 import { AccordionItem } from "@components/Accordion";
 import { PageHeader } from "@components/PageElements";
@@ -10,6 +11,7 @@ import {
   MRCategory,
 } from "@interfaces/maintenanceRequest.interface";
 import {
+  ToggleListItem,
   DatePicker,
   FileInput,
   FormInput,
@@ -17,7 +19,6 @@ import {
   FormField,
   TextArea,
   Button,
-  Toggle,
   Select,
 } from "@components/FormElements";
 
@@ -128,10 +129,12 @@ export function NewServiceRequestView({
       <div className="accordion-content-inner">
         {isEdit && propertyAddress ? (
           <div className="sr-lease-readonly">
-            <i className="bx bx-lock-alt sr-lease-readonly__icon" />
+            <Icon name="bx-lock-alt" className="sr-lease-readonly__icon" />
             <div className="sr-lease-readonly__info">
               <span className="sr-lease-readonly__label">Property</span>
-              <span className="sr-lease-readonly__value">{propertyAddress}</span>
+              <span className="sr-lease-readonly__value">
+                {propertyAddress}
+              </span>
             </div>
             <p className="sr-lease-readonly__note">
               Property cannot be changed when editing an existing request.
@@ -323,39 +326,21 @@ export function NewServiceRequestView({
   const schedulingSection = useMemo(
     () => (
       <div className="accordion-content-inner">
-        <div className="sr-toggle-row">
-          <div>
-            <p className="sr-toggle-label">Permission to Enter</p>
-            <p className="sr-toggle-desc">
-              Allow maintenance staff to enter your unit without you present
-            </p>
-          </div>
-          <div className="toggle-container">
-            <Toggle
-              id="permissionToEnter"
-              name="permissionToEnter"
-              initialState={form.values.permissionToEnter}
-              onChange={(val) => form.setFieldValue("permissionToEnter", val)}
-            />
-          </div>
-        </div>
+        <ToggleListItem
+          name="permissionToEnter"
+          title="Permission to Enter"
+          description="Allow maintenance staff to enter your unit without you present"
+          initialState={form.values.permissionToEnter}
+          onChange={(val) => form.setFieldValue("permissionToEnter", val)}
+        />
 
-        <div className="sr-toggle-row">
-          <div>
-            <p className="sr-toggle-label">Pets on Premises</p>
-            <p className="sr-toggle-desc">
-              Let the maintenance team know if there are pets in the unit
-            </p>
-          </div>
-          <div className="toggle-container">
-            <Toggle
-              id="hasPets"
-              name="hasPets"
-              initialState={form.values.hasPets}
-              onChange={(val) => form.setFieldValue("hasPets", val)}
-            />
-          </div>
-        </div>
+        <ToggleListItem
+          name="hasPets"
+          title="Pets on Premises"
+          description="Let the maintenance team know if there are pets in the unit"
+          initialState={form.values.hasPets}
+          onChange={(val) => form.setFieldValue("hasPets", val)}
+        />
 
         <div className="sr-field">
           <FormLabel htmlFor="preferredDate" label="Preferred Date" required />
@@ -383,15 +368,16 @@ export function NewServiceRequestView({
             {AVAILABILITY_OPTIONS.map((opt) => {
               const isSelected = form.values.availability.includes(opt.value);
               return (
-                <label
+                <button
                   key={opt.value}
+                  type="button"
                   className={`availability-chip ${isSelected ? "selected" : ""}`}
                   onClick={() => toggleAvailability(opt.value)}
+                  aria-pressed={isSelected}
                 >
-                  <input type="checkbox" readOnly checked={isSelected} />
-                  {isSelected && <i className="bx bx-check"></i>}
+                  {isSelected && <Icon name="bx-check" />}
                   {opt.label}
-                </label>
+                </button>
               );
             })}
           </div>
@@ -416,13 +402,13 @@ export function NewServiceRequestView({
     () => (
       <div className="sr-media-section">
         <div className="sr-media-block">
-          <label>
+          <FormLabel htmlFor="photos" label="">
             Photos
             <span className="sr-media-hint">
               {" "}
               — up to {MAX_IMAGES}, max {MAX_IMAGE_SIZE_MB} MB each
             </span>
-          </label>
+          </FormLabel>
           <FileInput
             accept="image/jpeg,image/png,image/webp,image/heic"
             fileType="image"
@@ -437,13 +423,13 @@ export function NewServiceRequestView({
         </div>
 
         <div className="sr-media-block">
-          <label>
+          <FormLabel htmlFor="video" label="">
             Video
             <span className="sr-media-hint">
               {" "}
               — 1 max, up to {MAX_VIDEO_SIZE_MB} MB
             </span>
-          </label>
+          </FormLabel>
           <FileInput
             accept="video/mp4,video/quicktime,video/webm"
             fileType="video"
@@ -530,7 +516,7 @@ export function NewServiceRequestView({
               label="Back"
               className="btn btn-outline"
               onClick={handleBack}
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
             />
           }
         />
@@ -540,7 +526,9 @@ export function NewServiceRequestView({
             items={accordionItems}
             showSidebar={true}
             defaultActiveId={isEdit ? "details" : "location"}
-            ariaLabel={isEdit ? "Edit service request form" : "New service request form"}
+            ariaLabel={
+              isEdit ? "Edit service request form" : "New service request form"
+            }
             onChange={() => {}}
             showPreviewDrawer={false}
           />
@@ -549,21 +537,17 @@ export function NewServiceRequestView({
             <Button
               className="btn btn-outline"
               label="Cancel"
-              icon={<i className="bx bx-x"></i>}
+              icon={<Icon name="bx-x" />}
               onClick={handleBack}
             />
             <Button
               className="btn btn-primary"
-              label={isSubmitting ? (isEdit ? "Saving..." : "Submitting...") : (isEdit ? "Save Changes" : "Submit Request")}
-              icon={
-                <i
-                  className={
-                    isSubmitting ? "bx bx-loader-alt bx-spin" : (isEdit ? "bx bx-save" : "bx bx-send")
-                  }
-                ></i>
-              }
+              label={isEdit ? "Save Changes" : "Submit Request"}
+              icon={<Icon name={isEdit ? "bx-save" : "bx-send"} />}
               onClick={handleFormSubmit}
               disabled={isSubmitting}
+              loading={isSubmitting}
+              loadingText={isEdit ? "Saving..." : "Submitting..."}
             />
           </div>
         </div>

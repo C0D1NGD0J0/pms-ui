@@ -1,7 +1,9 @@
-import { useState, useMemo } from "react";
-import { useQueries } from "@tanstack/react-query";
+import { useEvent } from "@hooks/event/useEvent";
+import { useCallback, useState, useMemo } from "react";
 import { useTableFilter } from "@hooks/useTableFilter";
+import { EventTypes } from "@services/events/eventSystem";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
+import { useQueryClient, useQueries } from "@tanstack/react-query";
 import {
   MaintenanceListResponse,
   maintenanceService,
@@ -26,6 +28,7 @@ export type {
 // ── Hook ─────────────────────────────────────────────────────────────────────
 
 export function useMaintenanceList(cuid: string) {
+  const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -37,6 +40,18 @@ export function useMaintenanceList(cuid: string) {
       category: categoryFilter || undefined,
     }),
     [statusFilter, priorityFilter, categoryFilter]
+  );
+
+  useEvent(
+    EventTypes.MAINTENANCE_UPDATED,
+    useCallback(() => {
+      queryClient.invalidateQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
+      });
+    }, [queryClient, cuid])
   );
 
   const [listQuery, statsQuery] = useQueries({
@@ -55,7 +70,6 @@ export function useMaintenanceList(cuid: string) {
       },
     ],
   });
-
 
   const rawItems = useMemo(
     () =>
@@ -89,7 +103,10 @@ export function useMaintenanceList(cuid: string) {
   return {
     requests,
     stats,
-    isLoading: listQuery.isLoading || statsQuery.isLoading,
+    isLoading:
+      listQuery.isLoading ||
+      statsQuery.isLoading ||
+      (listQuery.isFetching && allRequests.length === 0),
     statusFilter,
     priorityFilter,
     categoryFilter,

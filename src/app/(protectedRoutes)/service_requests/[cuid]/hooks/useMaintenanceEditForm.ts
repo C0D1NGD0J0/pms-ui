@@ -65,12 +65,14 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
       title: r.title ?? "",
       description: r.description?.text ?? "",
       category: (r.category ?? "") as MaintenanceCreateFormValues["category"],
-      priority: (r.priority ?? "medium") as MaintenanceCreateFormValues["priority"],
+      priority: (r.priority ??
+        "medium") as MaintenanceCreateFormValues["priority"],
       locationDescription: r.locationDescription ?? "",
       permissionToEnter: r.permissionToEnter ?? false,
       hasPets: r.hasPets ?? false,
-      preferredDate: r.availabilityInfo?.preferredDate ?? "",
-      availability: (r.availabilityInfo?.options ?? []) as MaintenanceCreateFormValues["availability"],
+      preferredDate: r.availabilityInfo?.preferredDate?.split("T")[0] ?? "",
+      availability: (r.availabilityInfo?.options ??
+        []) as MaintenanceCreateFormValues["availability"],
     });
   }, [requestData]);
 
@@ -100,7 +102,8 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
       });
       router.push(`/service_requests/${cuid}/${mruid}`);
     },
-    onError: (error) => handleMutationError(error, "Failed to update the request."),
+    onError: (error) =>
+      handleMutationError(error, "Failed to update the request."),
   });
 
   const handleSubmit = () => {

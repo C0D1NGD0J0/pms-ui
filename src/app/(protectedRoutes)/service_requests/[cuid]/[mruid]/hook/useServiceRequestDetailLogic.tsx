@@ -39,7 +39,9 @@ interface ServiceRequestDetailLogicParams {
   params: Promise<{ cuid: string; mruid: string }>;
 }
 
-export function useServiceRequestDetailLogic({ params }: ServiceRequestDetailLogicParams) {
+export function useServiceRequestDetailLogic({
+  params,
+}: ServiceRequestDetailLogicParams) {
   const { cuid, mruid } = use(params);
   const router = useRouter();
   const permissions = useUnifiedPermissions();
@@ -57,6 +59,8 @@ export function useServiceRequestDetailLogic({ params }: ServiceRequestDetailLog
     approveInvoice,
     rejectInvoice,
     cancelRequest,
+    payVendor,
+    isPayingVendor,
     vendors,
   } = useMaintenanceRequest(cuid, mruid);
 
@@ -68,11 +72,13 @@ export function useServiceRequestDetailLogic({ params }: ServiceRequestDetailLog
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [showWorkOrderViewModal, setShowWorkOrderViewModal] = useState(false);
-  const [showWorkOrderReviewModal, setShowWorkOrderReviewModal] = useState(false);
+  const [showWorkOrderReviewModal, setShowWorkOrderReviewModal] =
+    useState(false);
+  const [showPayVendorModal, setShowPayVendorModal] = useState(false);
 
   const mediaItems = useMemo<MediaItem[]>(
     () => mrMediaToMediaItem(request?.media ?? []),
-    [request?.media],
+    [request?.media]
   );
 
   const handleBack = () => router.push(`/service_requests/${cuid}`);
@@ -102,6 +108,11 @@ export function useServiceRequestDetailLogic({ params }: ServiceRequestDetailLog
     setShowRejectModal(false);
   };
 
+  const handlePayVendor = async () => {
+    await payVendor();
+    setShowPayVendorModal(false);
+  };
+
   const handleDeclineAssignment = (payload: DeclineAssignmentPayload) => {
     declineAssignment(payload);
     setShowDeclineModal(false);
@@ -117,9 +128,15 @@ export function useServiceRequestDetailLogic({ params }: ServiceRequestDetailLog
     setShowWorkOrderReviewModal(false);
   };
 
-  const isActive = request ? !["completed", "cancelled"].includes(request.status) : false;
-  const canEdit = request ? ["pending", "open"].includes(request.status) && permissions.isManagerOrAbove : false;
-  const handleEditRequest = () => router.push(`/service_requests/${cuid}/${mruid}/edit`);
+  const isActive = request
+    ? !["completed", "cancelled"].includes(request.status)
+    : false;
+  const canEdit = request
+    ? ["pending", "open"].includes(request.status) &&
+      permissions.isManagerOrAbove
+    : false;
+  const handleEditRequest = () =>
+    router.push(`/service_requests/${cuid}/${mruid}/edit`);
 
   return {
     cuid,
@@ -141,6 +158,7 @@ export function useServiceRequestDetailLogic({ params }: ServiceRequestDetailLog
     showRejectModal,
     showWorkOrderViewModal,
     showWorkOrderReviewModal,
+    showPayVendorModal,
     setShowAssignModal,
     setShowAcceptModal,
     setShowDeclineModal,
@@ -150,6 +168,7 @@ export function useServiceRequestDetailLogic({ params }: ServiceRequestDetailLog
     setShowRejectModal,
     setShowWorkOrderViewModal,
     setShowWorkOrderReviewModal,
+    setShowPayVendorModal,
     handleBack,
     handleAssignVendor,
     handleMarkComplete,
@@ -159,6 +178,8 @@ export function useServiceRequestDetailLogic({ params }: ServiceRequestDetailLog
     handleDeclineAssignment,
     handleAcceptAssignment,
     handleReviewWorkOrder,
+    handlePayVendor,
+    isPayingVendor,
     approveInvoice,
     reviewWorkOrder,
     submitWorkOrder,

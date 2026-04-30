@@ -7,13 +7,17 @@ import { formatDate } from "@utils/dateFormatter";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { ImageGallery } from "@components/ImageGallery";
-import type { TimelineItem } from "@components/Timeline";
 import { SidebarLayout } from "@components/SidebarLayout";
 import type { MediaItem } from "@components/ImageGallery";
-import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
+import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { TabContainer } from "@components/Tab/components/TabContainer";
-import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
 import {
   CustomDropdown,
   DatePicker,
@@ -23,6 +27,14 @@ import {
   TextArea,
   Button,
 } from "@components/FormElements";
+import {
+  MR_AVAILABILITY_LABEL as AVAILABILITY_LABEL,
+  MR_STATUS_BADGE_MAP as STATUS_BADGE_MAP,
+  MR_CATEGORY_LABEL as CATEGORY_LABEL,
+  MR_STATUS_LABEL as STATUS_LABEL,
+  WO_STATUS_BADGE,
+  WO_STATUS_LABEL,
+} from "@utils/statusMaps";
 import type {
   CompleteMaintenancePayload,
   CancelMaintenancePayload,
@@ -32,75 +44,13 @@ import type {
   SubmitWorkOrderPayload,
   RejectInvoicePayload,
   SubmitInvoicePayload,
-  MRAvailabilityWindow,
   AssignVendorPayload,
   MRWorkOrderLineItem,
   MaintenanceRequest,
-  MRWorkOrderStatus,
   MRInvoiceLineItem,
   MRWorkOrder,
-  MRCategory,
   MRPriority,
-  MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
-
-// ── Work Order status helpers ──────────────────────────────────────────────────
-
-const WO_STATUS_BADGE: Record<MRWorkOrderStatus, "warning" | "completed" | "inactive"> = {
-  pending_review: "warning",
-  approved: "completed",
-  rejected: "inactive",
-};
-
-const WO_STATUS_LABEL: Record<MRWorkOrderStatus, string> = {
-  pending_review: "Pending Review",
-  approved: "Approved",
-  rejected: "Rejected",
-};
-
-// ── Label maps ────────────────────────────────────────────────────────────────
-
-const STATUS_BADGE_MAP: Record<MRStatus, StatusBadgeProps["status"]> = {
-  pending: "warning",
-  open: "active",
-  assigned: "pending",
-  in_progress: "in-progress",
-  completed: "completed",
-  cancelled: "inactive",
-};
-
-const STATUS_LABEL: Record<MRStatus, string> = {
-  pending: "Pending",
-  open: "Open",
-  assigned: "Assigned",
-  in_progress: "In Progress",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
-
-const CATEGORY_LABEL: Record<MRCategory, string> = {
-  plumbing: "Plumbing",
-  electrical: "Electrical",
-  hvac: "HVAC",
-  appliance: "Appliance",
-  structural: "Structural",
-  cosmetic: "Cosmetic",
-  pest_control: "Pest Control",
-  landscaping: "Landscaping",
-  general: "General",
-  other: "Other",
-};
-
-const AVAILABILITY_LABEL: Record<MRAvailabilityWindow, string> = {
-  morning: "Morning (8am–12pm)",
-  afternoon: "Afternoon (12pm–5pm)",
-  evening: "Evening (5pm–8pm)",
-  all_day: "All Day",
-  weekdays_only: "Weekdays Only",
-  weekends_only: "Weekends Only",
-};
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
 
 function initials(name: string): string {
   return name
@@ -110,67 +60,8 @@ function initials(name: string): string {
     .join("");
 }
 
-function buildTimeline(r: MaintenanceRequest): TimelineItem[] {
-  const items: TimelineItem[] = [
-    { date: formatDate(r.createdAt, { displayFormat: "shortMonth" }), title: "Request Submitted", completed: true },
-  ];
-  if (r.status !== "pending") {
-    items.push({ date: formatDate(r.updatedAt, { displayFormat: "shortMonth" }), title: "Request Opened", completed: true });
-  }
-  if (r.assignedAt) {
-    items.push({
-      date: formatDate(r.assignedAt, { displayFormat: "shortMonth" }),
-      title: "Vendor Assigned",
-      desc: r.vendorName ?? undefined,
-      completed: true,
-    });
-  }
-  if (r.workOrder) {
-    items.push({
-      date: formatDate(r.workOrder.submittedAt, { displayFormat: "shortMonth" }),
-      title: "Work Order Submitted",
-      desc: `Est. ${formatCurrency(r.workOrder.estimatedCostInCents)}`,
-      completed: true,
-    });
-    if (r.workOrder.status === "approved") {
-      items.push({
-        date: formatDate(r.workOrder.reviewedAt, { displayFormat: "shortMonth" }),
-        title: "Work Order Approved",
-        completed: true,
-      });
-    }
-    if (r.workOrder.status === "rejected") {
-      items.push({
-        date: formatDate(r.workOrder.reviewedAt, { displayFormat: "shortMonth" }),
-        title: "Work Order Rejected",
-        desc: r.workOrder.rejectionReason,
-        completed: true,
-      });
-    }
-  }
-  if (["in_progress", "completed"].includes(r.status)) {
-    items.push({ date: "—", title: "Work In Progress", completed: true });
-  }
-  if (r.completedAt) {
-    items.push({ date: formatDate(r.completedAt, { displayFormat: "shortMonth" }), title: "Completed", completed: true });
-  }
-  if (r.status === "cancelled") {
-    items.push({ date: formatDate(r.updatedAt, { displayFormat: "shortMonth" }), title: "Cancelled", completed: true });
-    return items;
-  }
-  if (!["completed", "cancelled"].includes(r.status)) {
-    if (!r.vendorId) {
-      items.push({ date: "—", title: "Awaiting Vendor Assignment", completed: false });
-    }
-    if (!["in_progress", "completed"].includes(r.status)) {
-      items.push({ date: "—", title: "Awaiting Work Start", completed: false });
-    }
-    items.push({ date: "—", title: "Completion", completed: false });
-  }
-  return items;
-}
-
-// ── Props ─────────────────────────────────────────────────────────────────────
+const buildTimeline = (r: MaintenanceRequest) =>
+  buildServiceRequestTimeline(r, "pm");
 
 interface ServiceRequestDetailViewProps {
   cuid: string;
@@ -213,6 +104,10 @@ interface ServiceRequestDetailViewProps {
   approveInvoice: () => void;
   reviewWorkOrder: (p: ReviewWorkOrderPayload) => void;
   submitWorkOrder: (p: SubmitWorkOrderPayload) => void;
+  showPayVendorModal: boolean;
+  setShowPayVendorModal: (v: boolean) => void;
+  handlePayVendor: () => void;
+  isPayingVendor: boolean;
 }
 
 // ── View ──────────────────────────────────────────────────────────────────────
@@ -256,6 +151,10 @@ export function ServiceRequestDetailView({
   approveInvoice,
   reviewWorkOrder,
   submitWorkOrder,
+  showPayVendorModal,
+  setShowPayVendorModal,
+  handlePayVendor,
+  isPayingVendor,
 }: ServiceRequestDetailViewProps) {
   if (isLoading) {
     return (
@@ -326,38 +225,40 @@ export function ServiceRequestDetailView({
           onClick={() => setShowCompleteModal(true)}
         />
       )}
-      {permissions.isManagerOrAbove && request.invoice?.status === "pending" && (
-        <>
-          <Button
-            label="Approve Invoice"
-            className="btn btn-primary"
-            icon={<i className="bx bx-check" />}
-            onClick={approveInvoice}
-          />
-          <Button
-            label="Reject Invoice"
-            className="btn btn-outline"
-            icon={<i className="bx bx-x" />}
-            onClick={() => setShowRejectModal(true)}
-          />
-        </>
-      )}
-      {permissions.isManagerOrAbove && request.workOrder?.status === "pending_review" && (
-        <>
-          <Button
-            label="Approve Work Order"
-            className="btn btn-primary"
-            icon={<i className="bx bx-check-shield" />}
-            onClick={() => reviewWorkOrder({ action: "approve" })}
-          />
-          <Button
-            label="Reject Work Order"
-            className="btn btn-danger-outline"
-            icon={<i className="bx bx-x" />}
-            onClick={() => setShowWorkOrderReviewModal(true)}
-          />
-        </>
-      )}
+      {permissions.isManagerOrAbove &&
+        request.invoice?.status === "pending" && (
+          <>
+            <Button
+              label="Approve Invoice"
+              className="btn btn-primary"
+              icon={<i className="bx bx-check" />}
+              onClick={approveInvoice}
+            />
+            <Button
+              label="Reject Invoice"
+              className="btn btn-outline"
+              icon={<i className="bx bx-x" />}
+              onClick={() => setShowRejectModal(true)}
+            />
+          </>
+        )}
+      {permissions.isManagerOrAbove &&
+        request.workOrder?.status === "pending_review" && (
+          <>
+            <Button
+              label="Approve Work Order"
+              className="btn btn-primary"
+              icon={<i className="bx bx-check-shield" />}
+              onClick={() => reviewWorkOrder({ action: "approve" })}
+            />
+            <Button
+              label="Reject Work Order"
+              className="btn btn-outline-danger"
+              icon={<i className="bx bx-x" />}
+              onClick={() => setShowWorkOrderReviewModal(true)}
+            />
+          </>
+        )}
       {permissions.isVendor && request.status === "assigned" && (
         <>
           {request.workOrder?.status === "pending_review" && (
@@ -377,7 +278,7 @@ export function ServiceRequestDetailView({
           />
           <Button
             label="Decline"
-            className="btn btn-danger-outline"
+            className="btn btn-outline-danger"
             icon={<i className="bx bx-x" />}
             onClick={() => setShowDeclineModal(true)}
           />
@@ -401,10 +302,11 @@ export function ServiceRequestDetailView({
       )}
       {isActive &&
         (permissions.isManagerOrAbove ||
-          (permissions.isTenant && ["pending", "open"].includes(request.status))) && (
+          (permissions.isTenant &&
+            ["pending", "open"].includes(request.status))) && (
           <Button
             label="Cancel"
-            className="btn btn-danger-outline"
+            className="btn btn-outline-danger"
             icon={<i className="bx bx-x-circle" />}
             onClick={() => setShowCancelModal(true)}
           />
@@ -424,19 +326,25 @@ export function ServiceRequestDetailView({
           {request.propertyAddress && (
             <div className="mr-sidebar-info__item">
               <span className="mr-sidebar-info__label">Address</span>
-              <span className="mr-sidebar-info__value">{request.propertyAddress}</span>
+              <span className="mr-sidebar-info__value">
+                {request.propertyAddress}
+              </span>
             </div>
           )}
           {request.propertyUnitId && (
             <div className="mr-sidebar-info__item">
               <span className="mr-sidebar-info__label">Unit</span>
-              <span className="mr-sidebar-info__value">{request.propertyUnitId}</span>
+              <span className="mr-sidebar-info__value">
+                {request.propertyUnitId}
+              </span>
             </div>
           )}
           {request.locationDescription && (
             <div className="mr-sidebar-info__item">
               <span className="mr-sidebar-info__label">Location</span>
-              <span className="mr-sidebar-info__value">{request.locationDescription}</span>
+              <span className="mr-sidebar-info__value">
+                {request.locationDescription}
+              </span>
             </div>
           )}
         </div>
@@ -448,7 +356,9 @@ export function ServiceRequestDetailView({
             <i className="bx bx-user" /> Tenant
           </h4>
           <div className="mr-person-card">
-            <div className="mr-person-card__avatar">{initials(request.tenantName)}</div>
+            <div className="mr-person-card__avatar">
+              {initials(request.tenantName)}
+            </div>
             <div className="mr-person-card__info">
               <p className="mr-person-card__name">{request.tenantName}</p>
               <p className="mr-person-card__role">Tenant</p>
@@ -492,7 +402,10 @@ export function ServiceRequestDetailView({
         <h4 className="sidebar-panel__header">
           <i className="bx bx-time-five" /> Timeline
         </h4>
-        <Timeline items={buildTimeline(request)} ariaLabel="Request status history" />
+        <Timeline
+          items={buildTimeline(request)}
+          ariaLabel="Request status history"
+        />
       </div>
     </div>
   );
@@ -511,12 +424,16 @@ export function ServiceRequestDetailView({
                 <div className="info-grid">
                   <div className="info-row">
                     <span className="info-label">Category</span>
-                    <span className="info-value">{CATEGORY_LABEL[request.category]}</span>
+                    <span className="info-value">
+                      {CATEGORY_LABEL[request.category]}
+                    </span>
                   </div>
                   <div className="info-row">
                     <span className="info-label">Priority</span>
                     <span className="info-value">
-                      <PriorityBadge priority={request.priority as MRPriority} />
+                      <PriorityBadge
+                        priority={request.priority as MRPriority}
+                      />
                     </span>
                   </div>
                   <div className="info-row">
@@ -529,26 +446,38 @@ export function ServiceRequestDetailView({
                   </div>
                   <div className="info-row">
                     <span className="info-label">Submitted</span>
-                    <span className="info-value">{formatDate(request.createdAt, { displayFormat: "shortMonth" })}</span>
+                    <span className="info-value">
+                      {formatDate(request.createdAt, {
+                        displayFormat: "shortMonth",
+                      })}
+                    </span>
                   </div>
                   {request.locationDescription && (
                     <div className="info-row">
                       <span className="info-label">Location in Unit</span>
-                      <span className="info-value">{request.locationDescription}</span>
+                      <span className="info-value">
+                        {request.locationDescription}
+                      </span>
                     </div>
                   )}
                   {request.availabilityInfo?.preferredDate && (
                     <div className="info-row">
                       <span className="info-label">Preferred Date</span>
                       <span className="info-value">
-                        {formatDate(request.availabilityInfo.preferredDate, { displayFormat: "shortMonth" })}
+                        {formatDate(request.availabilityInfo.preferredDate, {
+                          displayFormat: "shortMonth",
+                        })}
                       </span>
                     </div>
                   )}
                   {request.scheduledDate && (
                     <div className="info-row">
                       <span className="info-label">Scheduled Date</span>
-                      <span className="info-value">{formatDate(request.scheduledDate, { displayFormat: "shortMonth" })}</span>
+                      <span className="info-value">
+                        {formatDate(request.scheduledDate, {
+                          displayFormat: "shortMonth",
+                        })}
+                      </span>
                     </div>
                   )}
                   {request.estimatedCost !== undefined && (
@@ -585,9 +514,33 @@ export function ServiceRequestDetailView({
                               {request.vendorName ?? request.vendorId}
                             </p>
                             <p className="mr-person-card__role">
-                              Assigned {formatDate(request.assignedAt, { displayFormat: "shortMonth" })}
+                              Assigned{" "}
+                              {formatDate(request.assignedAt, {
+                                displayFormat: "shortMonth",
+                              })}
                             </p>
                           </div>
+                          <StatusBadge
+                            status={
+                              request.status === "assigned"
+                                ? "warning"
+                                : request.status === "in_progress"
+                                  ? "active"
+                                  : request.status === "completed"
+                                    ? "completed"
+                                    : "inactive"
+                            }
+                          >
+                            {request.status === "assigned"
+                              ? "Awaiting Response"
+                              : request.status === "in_progress"
+                                ? "Accepted"
+                                : request.status === "completed"
+                                  ? "Completed"
+                                  : request.status === "cancelled"
+                                    ? "Cancelled"
+                                    : request.status}
+                          </StatusBadge>
                         </div>
                         {request.assignedTechnician && (
                           <div className="mr-technician-card">
@@ -596,15 +549,19 @@ export function ServiceRequestDetailView({
                               <span>Technician on Site</span>
                             </div>
                             <div className="mr-technician-card__body">
-                              <p className="mr-technician-card__name">{request.assignedTechnician.name}</p>
+                              <p className="mr-technician-card__name">
+                                {request.assignedTechnician.name}
+                              </p>
                               {request.assignedTechnician.phone && (
                                 <p className="mr-technician-card__detail">
-                                  <i className="bx bx-phone" /> {request.assignedTechnician.phone}
+                                  <i className="bx bx-phone" />{" "}
+                                  {request.assignedTechnician.phone}
                                 </p>
                               )}
                               {request.assignedTechnician.email && (
                                 <p className="mr-technician-card__detail">
-                                  <i className="bx bx-envelope" /> {request.assignedTechnician.email}
+                                  <i className="bx bx-envelope" />{" "}
+                                  {request.assignedTechnician.email}
                                 </p>
                               )}
                             </div>
@@ -618,7 +575,9 @@ export function ServiceRequestDetailView({
                               icon={<i className="bx bx-clipboard" />}
                               onClick={() => setShowWorkOrderViewModal(true)}
                             />
-                            <StatusBadge status={WO_STATUS_BADGE[request.workOrder.status]}>
+                            <StatusBadge
+                              status={WO_STATUS_BADGE[request.workOrder.status]}
+                            >
                               {WO_STATUS_LABEL[request.workOrder.status]}
                             </StatusBadge>
                           </div>
@@ -630,7 +589,9 @@ export function ServiceRequestDetailView({
                           <i className="bx bx-user-x" />
                         </div>
                         <div className="mr-unassigned-prompt__content">
-                          <p className="mr-unassigned-prompt__title">No vendor assigned yet</p>
+                          <p className="mr-unassigned-prompt__title">
+                            No vendor assigned yet
+                          </p>
                           <p className="mr-unassigned-prompt__desc">
                             Assign a vendor to get this request in progress.
                           </p>
@@ -662,12 +623,20 @@ export function ServiceRequestDetailView({
                   <div className="info-grid">
                     <div className="info-row">
                       <span className="info-label">Assigned On</span>
-                      <span className="info-value">{formatDate(request.assignedAt, { displayFormat: "shortMonth" })}</span>
+                      <span className="info-value">
+                        {formatDate(request.assignedAt, {
+                          displayFormat: "shortMonth",
+                        })}
+                      </span>
                     </div>
                     {request.scheduledDate && (
                       <div className="info-row">
                         <span className="info-label">Scheduled Date</span>
-                        <span className="info-value">{formatDate(request.scheduledDate, { displayFormat: "shortMonth" })}</span>
+                        <span className="info-value">
+                          {formatDate(request.scheduledDate, {
+                            displayFormat: "shortMonth",
+                          })}
+                        </span>
                       </div>
                     )}
                     {request.estimatedCost !== undefined && (
@@ -681,15 +650,27 @@ export function ServiceRequestDetailView({
                     <div className="info-row">
                       <span className="info-label">Permission to Enter</span>
                       <span className="info-value">
-                        <span className={request.permissionToEnter ? "mr-access-yes" : "mr-access-no"}>
-                          {request.permissionToEnter ? "✓ Granted" : "✗ Not granted"}
+                        <span
+                          className={
+                            request.permissionToEnter
+                              ? "mr-access-yes"
+                              : "mr-access-no"
+                          }
+                        >
+                          {request.permissionToEnter
+                            ? "✓ Granted"
+                            : "✗ Not granted"}
                         </span>
                       </span>
                     </div>
                     <div className="info-row">
                       <span className="info-label">Pets on Premises</span>
                       <span className="info-value">
-                        <span className={request.hasPets ? "mr-pets-yes" : "mr-access-no"}>
+                        <span
+                          className={
+                            request.hasPets ? "mr-pets-yes" : "mr-access-no"
+                          }
+                        >
                           {request.hasPets ? "Yes — please be aware" : "No"}
                         </span>
                       </span>
@@ -702,15 +683,19 @@ export function ServiceRequestDetailView({
                         <span>Assigned Technician</span>
                       </div>
                       <div className="mr-technician-card__body">
-                        <p className="mr-technician-card__name">{request.assignedTechnician.name}</p>
+                        <p className="mr-technician-card__name">
+                          {request.assignedTechnician.name}
+                        </p>
                         {request.assignedTechnician.phone && (
                           <p className="mr-technician-card__detail">
-                            <i className="bx bx-phone" /> {request.assignedTechnician.phone}
+                            <i className="bx bx-phone" />{" "}
+                            {request.assignedTechnician.phone}
                           </p>
                         )}
                         {request.assignedTechnician.email && (
                           <p className="mr-technician-card__detail">
-                            <i className="bx bx-envelope" /> {request.assignedTechnician.email}
+                            <i className="bx bx-envelope" />{" "}
+                            {request.assignedTechnician.email}
                           </p>
                         )}
                       </div>
@@ -742,7 +727,9 @@ export function ServiceRequestDetailView({
                 headerTitleComponent={
                   <div className="mr-panel-header-row">
                     <h4>Work Order</h4>
-                    <StatusBadge status={WO_STATUS_BADGE[request.workOrder.status]}>
+                    <StatusBadge
+                      status={WO_STATUS_BADGE[request.workOrder.status]}
+                    >
                       {WO_STATUS_LABEL[request.workOrder.status]}
                     </StatusBadge>
                   </div>
@@ -752,7 +739,9 @@ export function ServiceRequestDetailView({
                 <div className="mr-panel-body">
                   <div className="mr-wo-scope">
                     <p className="mr-wo-scope__label">Scope of Work</p>
-                    <p className="mr-wo-scope__text">{request.workOrder.scope}</p>
+                    <p className="mr-wo-scope__text">
+                      {request.workOrder.scope}
+                    </p>
                   </div>
                   <div className="info-grid">
                     <div className="info-row">
@@ -763,12 +752,20 @@ export function ServiceRequestDetailView({
                     </div>
                     <div className="info-row">
                       <span className="info-label">Submitted</span>
-                      <span className="info-value">{formatDate(request.workOrder.submittedAt, { displayFormat: "shortMonth" })}</span>
+                      <span className="info-value">
+                        {formatDate(request.workOrder.submittedAt, {
+                          displayFormat: "shortMonth",
+                        })}
+                      </span>
                     </div>
                     {request.workOrder.reviewedAt && (
                       <div className="info-row">
                         <span className="info-label">Reviewed</span>
-                        <span className="info-value">{formatDate(request.workOrder.reviewedAt, { displayFormat: "shortMonth" })}</span>
+                        <span className="info-value">
+                          {formatDate(request.workOrder.reviewedAt, {
+                            displayFormat: "shortMonth",
+                          })}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -778,7 +775,8 @@ export function ServiceRequestDetailView({
                   {request.workOrder.rejectionReason && (
                     <div className="mr-completion-note mr-completion-note--warning">
                       <p>
-                        <strong>Rejection reason:</strong> {request.workOrder.rejectionReason}
+                        <strong>Rejection reason:</strong>{" "}
+                        {request.workOrder.rejectionReason}
                       </p>
                     </div>
                   )}
@@ -805,29 +803,38 @@ export function ServiceRequestDetailView({
                         </tbody>
                         <tfoot>
                           <tr>
-                            <td colSpan={3}><strong>Estimated Total</strong></td>
-                            <td><strong>{formatCurrency(request.workOrder.estimatedCostInCents)}</strong></td>
+                            <td colSpan={3}>
+                              <strong>Estimated Total</strong>
+                            </td>
+                            <td>
+                              <strong>
+                                {formatCurrency(
+                                  request.workOrder.estimatedCostInCents
+                                )}
+                              </strong>
+                            </td>
                           </tr>
                         </tfoot>
                       </table>
                     </div>
                   )}
-                  {permissions.isManagerOrAbove && request.workOrder.status === "pending_review" && (
-                    <div className="mr-panel-actions">
-                      <Button
-                        label="Approve Work Order"
-                        className="btn btn-primary"
-                        icon={<i className="bx bx-check-shield" />}
-                        onClick={() => reviewWorkOrder({ action: "approve" })}
-                      />
-                      <Button
-                        label="Reject Work Order"
-                        className="btn btn-danger-outline"
-                        icon={<i className="bx bx-x" />}
-                        onClick={() => setShowWorkOrderReviewModal(true)}
-                      />
-                    </div>
-                  )}
+                  {permissions.isManagerOrAbove &&
+                    request.workOrder.status === "pending_review" && (
+                      <div className="mr-panel-actions">
+                        <Button
+                          label="Approve Work Order"
+                          className="btn btn-primary"
+                          icon={<i className="bx bx-check-shield" />}
+                          onClick={() => reviewWorkOrder({ action: "approve" })}
+                        />
+                        <Button
+                          label="Reject Work Order"
+                          className="btn btn-outline-danger"
+                          icon={<i className="bx bx-x" />}
+                          onClick={() => setShowWorkOrderReviewModal(true)}
+                        />
+                      </div>
+                    )}
                 </div>
               </PanelContent>
             </Panel>
@@ -835,27 +842,32 @@ export function ServiceRequestDetailView({
         </div>
       )}
 
-      {!permissions.isTenant && !permissions.isVendor &&
+      {!permissions.isTenant &&
+        !permissions.isVendor &&
         (request.workOrderHistory?.length ?? 0) > 0 && (
-        <div className="flex-row">
-          <PanelsWrapper>
-            <Panel variant="alt-2">
-              <PanelHeader header={{ title: `Work Order Revisions (${request.workOrderHistory!.length})` }} />
-              <PanelContent>
-                <div className="mr-panel-body">
-                  {request.workOrderHistory!.map((wo, idx) => (
-                    <WorkOrderHistoryItem
-                      key={idx}
-                      revision={idx + 1}
-                      workOrder={wo}
-                    />
-                  ))}
-                </div>
-              </PanelContent>
-            </Panel>
-          </PanelsWrapper>
-        </div>
-      )}
+          <div className="flex-row">
+            <PanelsWrapper>
+              <Panel variant="alt-2">
+                <PanelHeader
+                  header={{
+                    title: `Work Order Revisions (${request.workOrderHistory!.length})`,
+                  }}
+                />
+                <PanelContent>
+                  <div className="mr-panel-body">
+                    {request.workOrderHistory!.map((wo, idx) => (
+                      <WorkOrderHistoryItem
+                        key={idx}
+                        revision={idx + 1}
+                        workOrder={wo}
+                      />
+                    ))}
+                  </div>
+                </PanelContent>
+              </Panel>
+            </PanelsWrapper>
+          </div>
+        )}
 
       {(request.completionNotes?.length ?? 0) > 0 && (
         <div className="flex-row">
@@ -865,10 +877,16 @@ export function ServiceRequestDetailView({
               <PanelContent>
                 <div className="mr-panel-body">
                   {request.completionNotes!.map((note) => (
-                    <div key={note._id ?? note.createdAt} className="mr-completion-note">
+                    <div
+                      key={note._id ?? note.createdAt}
+                      className="mr-completion-note"
+                    >
                       <p>{note.note}</p>
                       <small>
-                        {note.author} · {formatDate(note.createdAt, { displayFormat: "shortMonth" })}
+                        {note.author} ·{" "}
+                        {formatDate(note.createdAt, {
+                          displayFormat: "shortMonth",
+                        })}
                       </small>
                     </div>
                   ))}
@@ -899,7 +917,10 @@ export function ServiceRequestDetailView({
         <Panel variant="alt-2">
           <PanelHeader
             header={{
-              title: mediaItems.length > 0 ? `Attachments (${mediaItems.length})` : "Attachments",
+              title:
+                mediaItems.length > 0
+                  ? `Attachments (${mediaItems.length})`
+                  : "Attachments",
             }}
           />
           <PanelContent>
@@ -983,47 +1004,90 @@ export function ServiceRequestDetailView({
                   <div className="info-row">
                     <span className="info-label">Total Amount</span>
                     <span className="info-value info-value--highlight">
-                      {formatCurrency(request.invoice.amountInCents, request.invoice.currency)}
+                      {formatCurrency(
+                        request.invoice.amountInCents,
+                        request.invoice.currency
+                      )}
                     </span>
                   </div>
                   <div className="info-row">
                     <span className="info-label">Submitted</span>
-                    <span className="info-value">{formatDate(request.invoice.submittedAt, { displayFormat: "shortMonth" })}</span>
+                    <span className="info-value">
+                      {formatDate(request.invoice.submittedAt, {
+                        displayFormat: "shortMonth",
+                      })}
+                    </span>
                   </div>
                   {request.invoice.source && (
                     <div className="info-row">
                       <span className="info-label">Source</span>
-                      <span className="info-value mr-capitalize">{request.invoice.source}</span>
+                      <span className="info-value mr-capitalize">
+                        {request.invoice.source}
+                      </span>
                     </div>
                   )}
                 </div>
                 {request.invoice.description && (
-                  <p className="mr-invoice-note">{request.invoice.description}</p>
+                  <p className="mr-invoice-note">
+                    {request.invoice.description}
+                  </p>
                 )}
                 {request.invoice.rejectionReason && (
                   <div className="mr-completion-note mr-completion-note--warning">
                     <p>
-                      <strong>Rejection reason:</strong> {request.invoice.rejectionReason}
+                      <strong>Rejection reason:</strong>{" "}
+                      {request.invoice.rejectionReason}
                     </p>
-                    <small>Reviewed {formatDate(request.invoice.reviewedAt, { displayFormat: "shortMonth" })}</small>
+                    <small>
+                      Reviewed{" "}
+                      {formatDate(request.invoice.reviewedAt, {
+                        displayFormat: "shortMonth",
+                      })}
+                    </small>
                   </div>
                 )}
-                {permissions.isManagerOrAbove && request.invoice.status === "pending" && (
-                  <div className="mr-panel-actions">
-                    <Button
-                      label="Approve Invoice"
-                      className="btn btn-primary"
-                      icon={<i className="bx bx-check" />}
-                      onClick={approveInvoice}
-                    />
-                    <Button
-                      label="Reject Invoice"
-                      className="btn btn-danger-outline"
-                      icon={<i className="bx bx-x" />}
-                      onClick={() => setShowRejectModal(true)}
-                    />
-                  </div>
-                )}
+                {permissions.isManagerOrAbove &&
+                  request.invoice.status === "pending" && (
+                    <div className="mr-panel-actions">
+                      <Button
+                        label="Approve Invoice"
+                        className="btn btn-primary"
+                        icon={<i className="bx bx-check" />}
+                        onClick={approveInvoice}
+                      />
+                      <Button
+                        label="Reject Invoice"
+                        className="btn btn-outline-danger"
+                        icon={<i className="bx bx-x" />}
+                        onClick={() => setShowRejectModal(true)}
+                      />
+                    </div>
+                  )}
+                {permissions.isManagerOrAbove &&
+                  request.invoice.status === "approved" && (
+                    <div className="info-row">
+                      <span className="info-label">Vendor Payout</span>
+                      <span className="info-value">
+                        {request.invoice.vendorPayoutStatus === "paid" ? (
+                          <StatusBadge status="completed">Paid</StatusBadge>
+                        ) : (
+                          <StatusBadge status="warning">Pending</StatusBadge>
+                        )}
+                      </span>
+                    </div>
+                  )}
+                {permissions.isManagerOrAbove &&
+                  request.invoice.status === "approved" &&
+                  request.invoice.vendorPayoutStatus !== "paid" && (
+                    <div className="mr-panel-actions">
+                      <Button
+                        label="Pay Vendor"
+                        className="btn btn-primary"
+                        icon={<i className="bx bx-transfer" />}
+                        onClick={() => setShowPayVendorModal(true)}
+                      />
+                    </div>
+                  )}
               </div>
             </PanelContent>
           </Panel>
@@ -1056,10 +1120,16 @@ export function ServiceRequestDetailView({
                           <td>{item.description}</td>
                           <td>{item.quantity}</td>
                           <td>
-                            {formatCurrency(item.unitPriceInCents, request.invoice!.currency)}
+                            {formatCurrency(
+                              item.unitPriceInCents,
+                              request.invoice!.currency
+                            )}
                           </td>
                           <td>
-                            {formatCurrency(item.amountInCents, request.invoice!.currency)}
+                            {formatCurrency(
+                              item.amountInCents,
+                              request.invoice!.currency
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -1073,7 +1143,7 @@ export function ServiceRequestDetailView({
                           <strong>
                             {formatCurrency(
                               request.invoice.amountInCents,
-                              request.invoice.currency,
+                              request.invoice.currency
                             )}
                           </strong>
                         </td>
@@ -1198,6 +1268,15 @@ export function ServiceRequestDetailView({
         onClose={() => setShowWorkOrderReviewModal(false)}
         onSubmit={handleReviewWorkOrder}
       />
+      <PayVendorModal
+        isOpen={showPayVendorModal}
+        amountInCents={request?.invoice?.amountInCents}
+        currency={request?.invoice?.currency}
+        vendorName={request?.vendorName ?? undefined}
+        isLoading={isPayingVendor}
+        onClose={() => setShowPayVendorModal(false)}
+        onConfirm={handlePayVendor}
+      />
     </div>
   );
 }
@@ -1269,7 +1348,9 @@ function AssignVendorModal({
             onSubmit({
               vendorId,
               scheduledDate: scheduledDate ?? undefined,
-              estimatedCost: estimatedCost ? parseFloat(estimatedCost) : undefined,
+              estimatedCost: estimatedCost
+                ? parseFloat(estimatedCost)
+                : undefined,
             });
           }}
         />
@@ -1307,7 +1388,9 @@ function CompleteRequestModal({
             className={notes.length > 0 && !notesValid ? "input-error" : ""}
           />
           {notes.length > 0 && !notesValid && (
-            <span className="sr-field-error">Notes must be at least 10 characters</span>
+            <span className="sr-field-error">
+              Notes must be at least 10 characters
+            </span>
           )}
         </FormField>
         <FormField>
@@ -1365,7 +1448,11 @@ function SubmitInvoiceModal({
   const removeLineItem = (idx: number) =>
     setLineItems((prev) => prev.filter((_, i) => i !== idx));
 
-  const updateLineItem = (idx: number, field: keyof MRInvoiceLineItem, value: string) => {
+  const updateLineItem = (
+    idx: number,
+    field: keyof MRInvoiceLineItem,
+    value: string
+  ) => {
     setLineItems((prev) =>
       prev.map((item, i) => {
         if (i !== idx) return item;
@@ -1373,9 +1460,11 @@ function SubmitInvoiceModal({
           ...item,
           [field]: field === "description" ? value : parseFloat(value) || 0,
         };
-        updated.amountInCents = Math.round(updated.quantity * updated.unitPriceInCents);
+        updated.amountInCents = Math.round(
+          updated.quantity * updated.unitPriceInCents
+        );
         return updated;
-      }),
+      })
     );
   };
 
@@ -1414,7 +1503,9 @@ function SubmitInvoiceModal({
                 name={`si-line-desc-${idx}`}
                 type="text"
                 value={item.description}
-                onChange={(e) => updateLineItem(idx, "description", e.target.value)}
+                onChange={(e) =>
+                  updateLineItem(idx, "description", e.target.value)
+                }
                 placeholder="Description"
               />
               <FormInput
@@ -1422,7 +1513,9 @@ function SubmitInvoiceModal({
                 name={`si-line-qty-${idx}`}
                 type="number"
                 value={String(item.quantity)}
-                onChange={(e) => updateLineItem(idx, "quantity", e.target.value)}
+                onChange={(e) =>
+                  updateLineItem(idx, "quantity", e.target.value)
+                }
                 placeholder="Qty"
               />
               <FormInput
@@ -1434,14 +1527,14 @@ function SubmitInvoiceModal({
                   updateLineItem(
                     idx,
                     "unitPriceInCents",
-                    String(parseFloat(e.target.value) * 100),
+                    String(parseFloat(e.target.value) * 100)
                   )
                 }
                 placeholder="Unit $"
               />
               <Button
                 label=""
-                className="btn-sm btn-rounded btn-danger-outline"
+                className="btn-sm btn-rounded btn-outline-danger"
                 icon={<i className="bx bx-x" />}
                 onClick={() => removeLineItem(idx)}
               />
@@ -1491,7 +1584,8 @@ function CancelRequestModal({
       <Modal.Header title="Cancel Request" onClose={onClose} />
       <Modal.Content>
         <p className="mr-modal-warning">
-          Are you sure you want to cancel this service request? This action cannot be undone.
+          Are you sure you want to cancel this service request? This action
+          cannot be undone.
         </p>
         <FormField>
           <FormLabel htmlFor="cancel-reason" label="Reason (optional)" />
@@ -1506,7 +1600,11 @@ function CancelRequestModal({
         </FormField>
       </Modal.Content>
       <Modal.Footer>
-        <Button label="Keep Request" className="btn btn-outline" onClick={onClose} />
+        <Button
+          label="Keep Request"
+          className="btn btn-outline"
+          onClick={onClose}
+        />
         <Button
           label="Cancel Request"
           className="btn btn-danger"
@@ -1537,7 +1635,11 @@ function RejectInvoiceModal({
       <Modal.Header title="Reject Invoice" onClose={onClose} />
       <Modal.Content>
         <FormField>
-          <FormLabel htmlFor="reject-reason" label="Rejection Reason" required />
+          <FormLabel
+            htmlFor="reject-reason"
+            label="Rejection Reason"
+            required
+          />
           <TextArea
             id="reject-reason"
             name="reject-reason"
@@ -1581,7 +1683,8 @@ function DeclineAssignmentModal({
       <Modal.Header title="Decline Assignment" onClose={onClose} />
       <Modal.Content>
         <p className="mr-modal-warning">
-          Are you sure you want to decline this assignment? The request will return to unassigned.
+          Are you sure you want to decline this assignment? The request will
+          return to unassigned.
         </p>
         <FormField>
           <FormLabel htmlFor="decline-reason" label="Reason (optional)" />
@@ -1596,7 +1699,11 @@ function DeclineAssignmentModal({
         </FormField>
       </Modal.Content>
       <Modal.Footer>
-        <Button label="Keep Assignment" className="btn btn-outline" onClick={onClose} />
+        <Button
+          label="Keep Assignment"
+          className="btn btn-outline"
+          onClick={onClose}
+        />
         <Button
           label="Decline Assignment"
           className="btn btn-danger"
@@ -1628,8 +1735,8 @@ function AcceptAssignmentModal({
       <Modal.Header title="Accept Assignment" onClose={onClose} />
       <Modal.Content>
         <p className="mr-modal-info">
-          Confirm you are accepting this assignment. Optionally name the technician who will
-          perform the work on site.
+          Confirm you are accepting this assignment. Optionally name the
+          technician who will perform the work on site.
         </p>
         <fieldset className="mr-fieldset">
           <legend className="mr-fieldset__legend">
@@ -1719,9 +1826,13 @@ function WorkOrderHistoryItem({
           <StatusBadge status={WO_STATUS_BADGE[workOrder.status]}>
             {WO_STATUS_LABEL[workOrder.status]}
           </StatusBadge>
-          <span className="mr-wo-history-item__date">{formatDate(workOrder.submittedAt, { displayFormat: "shortMonth" })}</span>
+          <span className="mr-wo-history-item__date">
+            {formatDate(workOrder.submittedAt, { displayFormat: "shortMonth" })}
+          </span>
         </span>
-        <i className={`bx ${expanded ? "bx-chevron-up" : "bx-chevron-down"} mr-wo-history-item__chevron`} />
+        <i
+          className={`bx ${expanded ? "bx-chevron-up" : "bx-chevron-down"} mr-wo-history-item__chevron`}
+        />
       </button>
 
       {expanded && (
@@ -1739,12 +1850,20 @@ function WorkOrderHistoryItem({
             </div>
             <div className="info-row">
               <span className="info-label">Submitted</span>
-              <span className="info-value">{formatDate(workOrder.submittedAt, { displayFormat: "shortMonth" })}</span>
+              <span className="info-value">
+                {formatDate(workOrder.submittedAt, {
+                  displayFormat: "shortMonth",
+                })}
+              </span>
             </div>
             {workOrder.reviewedAt && (
               <div className="info-row">
                 <span className="info-label">Reviewed</span>
-                <span className="info-value">{formatDate(workOrder.reviewedAt, { displayFormat: "shortMonth" })}</span>
+                <span className="info-value">
+                  {formatDate(workOrder.reviewedAt, {
+                    displayFormat: "shortMonth",
+                  })}
+                </span>
               </div>
             )}
           </div>
@@ -1778,8 +1897,14 @@ function WorkOrderHistoryItem({
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td colSpan={3}><strong>Estimated Total</strong></td>
-                    <td><strong>{formatCurrency(workOrder.estimatedCostInCents)}</strong></td>
+                    <td colSpan={3}>
+                      <strong>Estimated Total</strong>
+                    </td>
+                    <td>
+                      <strong>
+                        {formatCurrency(workOrder.estimatedCostInCents)}
+                      </strong>
+                    </td>
                   </tr>
                 </tfoot>
               </table>
@@ -1817,7 +1942,11 @@ function VendorWorkOrderPanel({
   const removeLineItem = (idx: number) =>
     setLineItems((prev) => prev.filter((_, i) => i !== idx));
 
-  const updateLineItem = (idx: number, field: keyof MRWorkOrderLineItem, value: string) => {
+  const updateLineItem = (
+    idx: number,
+    field: keyof MRWorkOrderLineItem,
+    value: string
+  ) => {
     setLineItems((prev) =>
       prev.map((item, i) => {
         if (i !== idx) return item;
@@ -1825,9 +1954,11 @@ function VendorWorkOrderPanel({
           ...item,
           [field]: field === "description" ? value : parseFloat(value) || 0,
         };
-        updated.amountInCents = Math.round(updated.quantity * updated.unitPriceInCents);
+        updated.amountInCents = Math.round(
+          updated.quantity * updated.unitPriceInCents
+        );
         return updated;
-      }),
+      })
     );
   };
 
@@ -1842,7 +1973,9 @@ function VendorWorkOrderPanel({
     setScope("");
     setEstimatedCost("");
     setNotes("");
-    setLineItems([{ description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 }]);
+    setLineItems([
+      { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
+    ]);
   };
 
   if (workOrder && workOrder.status !== "rejected") {
@@ -1873,12 +2006,20 @@ function VendorWorkOrderPanel({
               </div>
               <div className="info-row">
                 <span className="info-label">Submitted</span>
-                <span className="info-value">{formatDate(workOrder.submittedAt, { displayFormat: "shortMonth" })}</span>
+                <span className="info-value">
+                  {formatDate(workOrder.submittedAt, {
+                    displayFormat: "shortMonth",
+                  })}
+                </span>
               </div>
               {workOrder.reviewedAt && (
                 <div className="info-row">
                   <span className="info-label">Reviewed</span>
-                  <span className="info-value">{formatDate(workOrder.reviewedAt, { displayFormat: "shortMonth" })}</span>
+                  <span className="info-value">
+                    {formatDate(workOrder.reviewedAt, {
+                      displayFormat: "shortMonth",
+                    })}
+                  </span>
                 </div>
               )}
             </div>
@@ -1908,8 +2049,14 @@ function VendorWorkOrderPanel({
                   </tbody>
                   <tfoot>
                     <tr>
-                      <td colSpan={3}><strong>Estimated Total</strong></td>
-                      <td><strong>{formatCurrency(workOrder.estimatedCostInCents)}</strong></td>
+                      <td colSpan={3}>
+                        <strong>Estimated Total</strong>
+                      </td>
+                      <td>
+                        <strong>
+                          {formatCurrency(workOrder.estimatedCostInCents)}
+                        </strong>
+                      </td>
                     </tr>
                   </tfoot>
                 </table>
@@ -1917,8 +2064,9 @@ function VendorWorkOrderPanel({
             )}
             {workOrder.status === "pending_review" && (
               <p className="mr-modal-info">
-                <i className="bx bx-info-circle" /> Your work order is awaiting PM review. You
-                will be able to accept the assignment once it is approved.
+                <i className="bx bx-info-circle" /> Your work order is awaiting
+                PM review. You will be able to accept the assignment once it is
+                approved.
               </p>
             )}
           </div>
@@ -1930,7 +2078,9 @@ function VendorWorkOrderPanel({
   const isResubmit = workOrder?.status === "rejected";
   return (
     <Panel variant="alt-2">
-      <PanelHeader header={{ title: isResubmit ? "Resubmit Work Order" : "Work Order" }} />
+      <PanelHeader
+        header={{ title: isResubmit ? "Resubmit Work Order" : "Work Order" }}
+      />
       <PanelContent>
         <div className="mr-panel-body">
           {isResubmit && workOrder?.rejectionReason && (
@@ -1942,8 +2092,9 @@ function VendorWorkOrderPanel({
           )}
           {!isResubmit && (
             <p className="mr-modal-info">
-              Optionally submit a work order for PM approval before accepting this assignment.
-              Include scope, estimated cost, and any line items.
+              Optionally submit a work order for PM approval before accepting
+              this assignment. Include scope, estimated cost, and any line
+              items.
             </p>
           )}
           <FormField>
@@ -1958,7 +2109,9 @@ function VendorWorkOrderPanel({
               className={scope.length > 0 && !scopeValid ? "input-error" : ""}
             />
             {scope.length > 0 && !scopeValid && (
-              <span className="sr-field-error">Scope must be at least 10 characters</span>
+              <span className="sr-field-error">
+                Scope must be at least 10 characters
+              </span>
             )}
           </FormField>
           <FormField>
@@ -1992,7 +2145,9 @@ function VendorWorkOrderPanel({
                   name={`wo-line-desc-${idx}`}
                   type="text"
                   value={item.description}
-                  onChange={(e) => updateLineItem(idx, "description", e.target.value)}
+                  onChange={(e) =>
+                    updateLineItem(idx, "description", e.target.value)
+                  }
                   placeholder="Description"
                 />
                 <FormInput
@@ -2000,7 +2155,9 @@ function VendorWorkOrderPanel({
                   name={`wo-line-qty-${idx}`}
                   type="number"
                   value={String(item.quantity)}
-                  onChange={(e) => updateLineItem(idx, "quantity", e.target.value)}
+                  onChange={(e) =>
+                    updateLineItem(idx, "quantity", e.target.value)
+                  }
                   placeholder="Qty"
                 />
                 <FormInput
@@ -2012,14 +2169,14 @@ function VendorWorkOrderPanel({
                     updateLineItem(
                       idx,
                       "unitPriceInCents",
-                      String(parseFloat(e.target.value) * 100),
+                      String(parseFloat(e.target.value) * 100)
                     )
                   }
                   placeholder="Unit $"
                 />
                 <Button
                   label=""
-                  className="btn-sm btn-rounded btn-danger-outline"
+                  className="btn-sm btn-rounded btn-outline-danger"
                   icon={<i className="bx bx-x" />}
                   onClick={() => removeLineItem(idx)}
                 />
@@ -2080,12 +2237,20 @@ function ViewWorkOrderModal({
           </div>
           <div className="info-row">
             <span className="info-label">Submitted</span>
-            <span className="info-value">{formatDate(workOrder.submittedAt, { displayFormat: "shortMonth" })}</span>
+            <span className="info-value">
+              {formatDate(workOrder.submittedAt, {
+                displayFormat: "shortMonth",
+              })}
+            </span>
           </div>
           {workOrder.reviewedAt && (
             <div className="info-row">
               <span className="info-label">Reviewed</span>
-              <span className="info-value">{formatDate(workOrder.reviewedAt, { displayFormat: "shortMonth" })}</span>
+              <span className="info-value">
+                {formatDate(workOrder.reviewedAt, {
+                  displayFormat: "shortMonth",
+                })}
+              </span>
             </div>
           )}
         </div>
@@ -2115,8 +2280,14 @@ function ViewWorkOrderModal({
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={3}><strong>Estimated Total</strong></td>
-                  <td><strong>{formatCurrency(workOrder.estimatedCostInCents)}</strong></td>
+                  <td colSpan={3}>
+                    <strong>Estimated Total</strong>
+                  </td>
+                  <td>
+                    <strong>
+                      {formatCurrency(workOrder.estimatedCostInCents)}
+                    </strong>
+                  </td>
                 </tr>
               </tfoot>
             </table>
@@ -2147,7 +2318,11 @@ function ReviewWorkOrderModal({
       <Modal.Header title="Reject Work Order" onClose={onClose} />
       <Modal.Content>
         <FormField>
-          <FormLabel htmlFor="wo-reject-reason" label="Rejection Reason" required />
+          <FormLabel
+            htmlFor="wo-reject-reason"
+            label="Rejection Reason"
+            required
+          />
           <TextArea
             id="wo-reject-reason"
             name="wo-reject-reason"
@@ -2169,6 +2344,60 @@ function ReviewWorkOrderModal({
             onSubmit({ action: "reject", rejectionReason: reason.trim() });
             setReason("");
           }}
+        />
+      </Modal.Footer>
+    </Modal>
+  );
+}
+
+function PayVendorModal({
+  isOpen,
+  amountInCents,
+  currency,
+  vendorName,
+  isLoading,
+  onClose,
+  onConfirm,
+}: {
+  isOpen: boolean;
+  amountInCents?: number;
+  currency?: string;
+  vendorName?: string;
+  isLoading: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} size="small" destroyOnHidden>
+      <Modal.Header title="Pay Vendor" onClose={onClose} />
+      <Modal.Content>
+        <p>
+          Transfer{" "}
+          <strong>
+            {amountInCents != null
+              ? formatCurrency(amountInCents, currency ?? "usd")
+              : "—"}
+          </strong>{" "}
+          to <strong>{vendorName ?? "the assigned vendor"}</strong>?
+        </p>
+        <p className="mr-invoice-note">
+          This will initiate a Stripe transfer from your Connect account to the
+          vendor&apos;s payout account. The action cannot be undone.
+        </p>
+      </Modal.Content>
+      <Modal.Footer>
+        <Button
+          label="Cancel"
+          className="btn btn-outline"
+          onClick={onClose}
+          disabled={isLoading}
+        />
+        <Button
+          label={isLoading ? "Processing…" : "Confirm & Pay"}
+          className="btn btn-primary"
+          icon={<i className="bx bx-transfer" />}
+          disabled={isLoading}
+          onClick={onConfirm}
         />
       </Modal.Footer>
     </Modal>

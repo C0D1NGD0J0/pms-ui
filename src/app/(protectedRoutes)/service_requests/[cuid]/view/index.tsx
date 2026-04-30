@@ -9,7 +9,11 @@ import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
-import type { MRPriority, MRStatus } from "@interfaces/maintenanceRequest.interface";
+import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
+import type {
+  MRPriority,
+  MRStatus,
+} from "@interfaces/maintenanceRequest.interface";
 
 import type { MaintenanceRequest } from "../hooks/useMaintenanceList";
 
@@ -44,27 +48,6 @@ const CATEGORY_OPTIONS = [
   { value: "other", label: "Other" },
 ];
 
-const STATUS_BADGE_MAP: Record<
-  MRStatus,
-  {
-    status:
-      | "active"
-      | "inactive"
-      | "warning"
-      | "in-progress"
-      | "completed"
-      | "error";
-    label: string;
-  }
-> = {
-  pending: { status: "inactive", label: "Pending" },
-  open: { status: "active", label: "Open" },
-  assigned: { status: "warning", label: "Assigned" },
-  in_progress: { status: "in-progress", label: "In Progress" },
-  completed: { status: "completed", label: "Completed" },
-  cancelled: { status: "error", label: "Cancelled" },
-};
-
 const formatCategory = (cat: string) =>
   cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -73,7 +56,13 @@ const formatCategory = (cat: string) =>
 interface ServiceRequestsViewProps {
   cuid: string;
   requests: MaintenanceRequest[];
-  stats: { open?: number; inProgress?: number; completed?: number; pendingInvoices?: number; total?: number } | null;
+  stats: {
+    open?: number;
+    inProgress?: number;
+    completed?: number;
+    pendingInvoices?: number;
+    total?: number;
+  } | null;
   isLoading: boolean;
   permissions: IUnifiedPermissions;
   statusFilter: string;
@@ -142,10 +131,8 @@ export function ServiceRequestsView({
       title: "Status",
       dataIndex: "status",
       render: (value: MRStatus) => {
-        const { status, label } = STATUS_BADGE_MAP[value] ?? {
-          status: "inactive" as const,
-          label: value,
-        };
+        const status = MR_STATUS_BADGE_MAP[value] ?? "inactive";
+        const label = MR_STATUS_LABEL[value] ?? value;
         return <StatusBadge status={status}>{label}</StatusBadge>;
       },
     },
@@ -253,7 +240,10 @@ export function ServiceRequestsView({
             label="Open"
             value={stats?.open ?? 0}
             icon={<i className="bx bx-folder-open" />}
-            trend={{ value: `${stats?.total ?? 0} total`, direction: "neutral" }}
+            trend={{
+              value: `${stats?.total ?? 0} total`,
+              direction: "neutral",
+            }}
           />
           <Card
             label="In Progress"

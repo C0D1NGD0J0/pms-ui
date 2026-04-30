@@ -12,7 +12,9 @@ interface ServiceRequestEditLogicParams {
   params: Promise<{ cuid: string; mruid: string }>;
 }
 
-export function useServiceRequestEditLogic({ params }: ServiceRequestEditLogicParams) {
+export function useServiceRequestEditLogic({
+  params,
+}: ServiceRequestEditLogicParams) {
   const { cuid, mruid } = use(params);
   const router = useRouter();
   const backUrl = `/service_requests/${cuid}/${mruid}`;
@@ -32,7 +34,13 @@ export function useServiceRequestEditLogic({ params }: ServiceRequestEditLogicPa
       filename: f.name,
     }));
     const video = videoFile
-      ? [{ url: URL.createObjectURL(videoFile), type: "video" as const, filename: videoFile.name }]
+      ? [
+          {
+            url: URL.createObjectURL(videoFile),
+            type: "video" as const,
+            filename: videoFile.name,
+          },
+        ]
       : [];
     return [...images, ...video];
   }, [imageFiles, videoFile]);

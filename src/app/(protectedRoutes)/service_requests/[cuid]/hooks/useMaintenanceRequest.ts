@@ -1,8 +1,10 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { vendorService } from "@services/vendors";
+import { paymentService } from "@services/payment";
 import { useNotification } from "@hooks/useNotification";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
+import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import type {
   CompleteMaintenancePayload,
@@ -44,20 +46,26 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
 
   const request: MaintenanceRequest | null = data ?? null;
 
-  const { data: vendorsData } = useQuery({
-    queryKey: ["mr-vendors", cuid],
-    queryFn: async () => {
-      const res = await vendorService.getFilteredVendors(cuid, { limit: 100 });
-      return res?.items || [];
-    },
-    enabled: !!cuid,
-    staleTime: 5 * 60 * 1000,
-  });
+  const mapVendorToOption = useCallback(
+    (v: any) => ({
+      value: v.vendorInfo?.vuid || v.uid,
+      label: v.vendorInfo?.companyName || v.displayName,
+    }),
+    []
+  );
 
-  const vendors = (vendorsData ?? []).map((v) => ({
-    value: v.vendorInfo?.vuid || v.uid,
-    label: v.vendorInfo?.companyName || v.displayName,
-  }));
+  const {
+    options: vendors,
+    hasMore: hasMoreVendors,
+    isLoadingMore: isLoadingMoreVendors,
+    fetchNextPage: fetchNextVendors,
+  } = useInfiniteSelectOptions({
+    queryKey: ["mr-vendors", cuid],
+    queryFn: (page) =>
+      vendorService.getFilteredVendors(cuid, { limit: 25, page }),
+    mapToOption: mapVendorToOption,
+    enabled: !!cuid,
+  });
 
   // ── Helper: invalidate relevant caches ──────────────────────────────────────
 
@@ -87,14 +95,23 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       invalidateSingle();
       invalidateList();
       invalidateStats();
-      openNotification("success", "Vendor Assigned", "Vendor has been assigned to this request.");
+      openNotification(
+        "success",
+        "Vendor Assigned",
+        "Vendor has been assigned to this request."
+      );
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Assignment Failed",
-        err?.response?.data?.message || err?.message || "Failed to assign vendor."
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to assign vendor."
       );
     },
   });
@@ -109,14 +126,23 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       }),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Assignment Accepted", "You have accepted this job.");
+      openNotification(
+        "success",
+        "Assignment Accepted",
+        "You have accepted this job."
+      );
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Accept Failed",
-        err?.response?.data?.message || err?.message || "Failed to accept assignment."
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to accept assignment."
       );
     },
   });
@@ -131,14 +157,23 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       invalidateSingle();
       invalidateList();
       invalidateStats();
-      openNotification("success", "Assignment Declined", "The assignment has been declined.");
+      openNotification(
+        "success",
+        "Assignment Declined",
+        "The assignment has been declined."
+      );
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Decline Failed",
-        err?.response?.data?.message || err?.message || "Failed to decline assignment."
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to decline assignment."
       );
     },
   });
@@ -150,14 +185,23 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       maintenanceService.submitWorkOrder(cuid, mruid, payload),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Work Order Submitted", "Your work order is pending review.");
+      openNotification(
+        "success",
+        "Work Order Submitted",
+        "Your work order is pending review."
+      );
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Submission Failed",
-        err?.response?.data?.message || err?.message || "Failed to submit work order."
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to submit work order."
       );
     },
   });
@@ -167,14 +211,23 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       maintenanceService.reviewWorkOrder(cuid, mruid, payload),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Work Order Reviewed", "The work order has been reviewed.");
+      openNotification(
+        "success",
+        "Work Order Reviewed",
+        "The work order has been reviewed."
+      );
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Review Failed",
-        err?.response?.data?.message || err?.message || "Failed to review work order."
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to review work order."
       );
     },
   });
@@ -188,14 +241,23 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       invalidateSingle();
       invalidateList();
       invalidateStats();
-      openNotification("success", "Request Completed", "The service request has been marked complete.");
+      openNotification(
+        "success",
+        "Request Completed",
+        "The service request has been marked complete."
+      );
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Completion Failed",
-        err?.response?.data?.message || err?.message || "Failed to complete request."
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to complete request."
       );
     },
   });
@@ -207,14 +269,23 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       maintenanceService.submitInvoice(cuid, mruid, payload),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Invoice Submitted", "Your invoice is pending approval.");
+      openNotification(
+        "success",
+        "Invoice Submitted",
+        "Your invoice is pending approval."
+      );
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Invoice Failed",
-        err?.response?.data?.message || err?.message || "Failed to submit invoice."
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to submit invoice."
       );
     },
   });
@@ -224,14 +295,23 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       maintenanceService.reviewInvoice(cuid, mruid, { action: "approve" }),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Invoice Approved", "The invoice has been approved.");
+      openNotification(
+        "success",
+        "Invoice Approved",
+        "The invoice has been approved."
+      );
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Approval Failed",
-        err?.response?.data?.message || err?.message || "Failed to approve invoice."
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to approve invoice."
       );
     },
   });
@@ -244,14 +324,48 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       }),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Invoice Rejected", "The invoice has been rejected.");
+      openNotification(
+        "success",
+        "Invoice Rejected",
+        "The invoice has been rejected."
+      );
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Rejection Failed",
-        err?.response?.data?.message || err?.message || "Failed to reject invoice."
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to reject invoice."
+      );
+    },
+  });
+
+  // ── Pay vendor ───────────────────────────────────────────────────────────────
+
+  const payVendorMutation = useMutation({
+    mutationFn: () => paymentService.payVendor(cuid, mruid),
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification(
+        "success",
+        "Vendor Paid",
+        "The vendor has been paid successfully."
+      );
+    },
+    onError: (error: unknown) => {
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
+      openNotification(
+        "error",
+        "Payment Failed",
+        err?.response?.data?.message || err?.message || "Failed to pay vendor."
       );
     },
   });
@@ -265,14 +379,23 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       invalidateSingle();
       invalidateList();
       invalidateStats();
-      openNotification("success", "Request Cancelled", "The service request has been cancelled.");
+      openNotification(
+        "success",
+        "Request Cancelled",
+        "The service request has been cancelled."
+      );
     },
     onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
       openNotification(
         "error",
         "Cancellation Failed",
-        err?.response?.data?.message || err?.message || "Failed to cancel request."
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to cancel request."
       );
     },
   });
@@ -282,6 +405,9 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     isLoading,
     isFetching,
     vendors,
+    hasMoreVendors,
+    isLoadingMoreVendors,
+    fetchNextVendors,
     assignVendor: assignVendorMutation.mutateAsync,
     acceptAssignment: acceptAssignmentMutation.mutateAsync,
     declineAssignment: declineAssignmentMutation.mutateAsync,
@@ -292,5 +418,7 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     approveInvoice: approveInvoiceMutation.mutateAsync,
     rejectInvoice: rejectInvoiceMutation.mutateAsync,
     cancelRequest: cancelRequestMutation.mutateAsync,
+    payVendor: payVendorMutation.mutateAsync,
+    isPayingVendor: payVendorMutation.isPending,
   };
 }
