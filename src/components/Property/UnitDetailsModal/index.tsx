@@ -5,7 +5,11 @@ import { useAuth } from "@store/index";
 import { Card } from "@components/Cards";
 import { useRouter } from "next/navigation";
 import { IUnit } from "@interfaces/unit.interface";
-import { ModalContent, ModalHeader, Modal } from "@components/FormElements/Modal";
+import {
+  ModalContent,
+  ModalHeader,
+  Modal,
+} from "@components/FormElements/Modal";
 
 interface UnitDetailsModalProps {
   unit: IUnit | null;
@@ -14,7 +18,12 @@ interface UnitDetailsModalProps {
   pid?: string;
 }
 
-export function UnitDetailsModal({ unit, visible, onClose, pid }: UnitDetailsModalProps) {
+export function UnitDetailsModal({
+  unit,
+  visible,
+  onClose,
+  pid,
+}: UnitDetailsModalProps) {
   const { client } = useAuth();
   const router = useRouter();
 
@@ -28,13 +37,25 @@ export function UnitDetailsModal({ unit, visible, onClose, pid }: UnitDetailsMod
   if (!unit) return null;
 
   const unitDetails = [
-    { label: "Unit Number", value: unit.unitNumber, icon: "bx-hash", show: true },
+    {
+      label: "Unit Number",
+      value: unit.unitNumber,
+      icon: "bx-hash",
+      show: true,
+    },
     { label: "Floor", value: unit.floor || 1, icon: "bx-layer", show: true },
-    { label: "Unit Type", value: unit.unitType?.replace(/_/g, " "), icon: "bx-category", show: true },
+    {
+      label: "Unit Type",
+      value: unit.unitType?.replace(/_/g, " "),
+      icon: "bx-category",
+      show: true,
+    },
     {
       label: "Status",
       value: (
-        <span className={`badge ${unit.status === "occupied" ? "success" : "default"}`}>
+        <span
+          className={`badge ${unit.status === "occupied" ? "success" : "default"}`}
+        >
           {unit.status?.toUpperCase()}
         </span>
       ),
@@ -47,7 +68,12 @@ export function UnitDetailsModal({ unit, visible, onClose, pid }: UnitDetailsMod
       icon: "bx-dollar-circle",
       show: true,
     },
-    { label: "Bedrooms", value: unit.specifications?.bedrooms || "N/A", icon: "bx-bed", show: unit.specifications?.bedrooms },
+    {
+      label: "Bedrooms",
+      value: unit.specifications?.bedrooms || "N/A",
+      icon: "bx-bed",
+      show: unit.specifications?.bedrooms,
+    },
     {
       label: "Bathrooms",
       value: unit.specifications?.bathrooms || "N/A",
@@ -64,7 +90,9 @@ export function UnitDetailsModal({ unit, visible, onClose, pid }: UnitDetailsMod
 
   const lease = unit.currentLease;
   const leaseTenant =
-    lease && typeof lease === "object" && "tenantId" in lease ? lease.tenantId : null;
+    lease && typeof lease === "object" && "tenantId" in lease
+      ? lease.tenantId
+      : null;
   const activeLease =
     leaseTenant &&
     typeof leaseTenant === "object" &&
@@ -80,7 +108,10 @@ export function UnitDetailsModal({ unit, visible, onClose, pid }: UnitDetailsMod
 
   return (
     <Modal isOpen={visible} onClose={onClose} size="medium">
-      <ModalHeader title={`Unit ${unit.unitNumber} Details`} onClose={onClose} />
+      <ModalHeader
+        title={`Unit ${unit.unitNumber} Details`}
+        onClose={onClose}
+      />
       <ModalContent>
         <div className="user-detail-tab">
           <div className="metrics-grid cols-2">
@@ -105,7 +136,9 @@ export function UnitDetailsModal({ unit, visible, onClose, pid }: UnitDetailsMod
                 value="View Lease Details"
                 icon={<i className="bx bx-file" />}
                 onClick={() => {
-                  router.push(`/users/${client?.cuid}/tenants/${activeLease.uid}`);
+                  router.push(
+                    `/users/${client?.cuid}/tenants/${activeLease.uid}`
+                  );
                   onClose();
                 }}
               />

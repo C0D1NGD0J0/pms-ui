@@ -143,7 +143,8 @@ export function useDashboardLogic(cuid: string) {
         value,
       }))
     : [];
-  const priorityData = priorityMapped.length > 0 ? priorityMapped : staticPriorityData;
+  const priorityData =
+    priorityMapped.length > 0 ? priorityMapped : staticPriorityData;
 
   const categoryMapped = stats
     ? Object.entries(stats.maintenance.byCategory).map(([name, value]) => ({
@@ -151,10 +152,13 @@ export function useDashboardLogic(cuid: string) {
         value,
       }))
     : [];
-  const categoryData = categoryMapped.length > 0 ? categoryMapped : staticCategoryData;
+  const categoryData =
+    categoryMapped.length > 0 ? categoryMapped : staticCategoryData;
 
   const subscription = user?.subscription ?? null;
-  const paymentProcessor = isSuperAdmin ? (user?.paymentProcessor ?? null) : null;
+  const paymentProcessor = isSuperAdmin
+    ? (user?.paymentProcessor ?? null)
+    : null;
 
   return {
     user,

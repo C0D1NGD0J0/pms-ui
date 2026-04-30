@@ -114,7 +114,12 @@ export function ProfileEditView({
     ];
 
     return items;
-  }, [profileForm.errors, profileForm.values, handleNestedChange, handleProfilePhotoChange]);
+  }, [
+    profileForm.errors,
+    profileForm.values,
+    handleNestedChange,
+    handleProfilePhotoChange,
+  ]);
 
   if (isDataLoading || !profileData) {
     return <Loading size="regular" description="Loading profile data..." />;

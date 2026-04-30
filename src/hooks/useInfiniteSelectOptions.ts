@@ -1,8 +1,5 @@
 import { useMemo } from "react";
-import {
-  useInfiniteQuery,
-  type QueryKey,
-} from "@tanstack/react-query";
+import { useInfiniteQuery, type QueryKey } from "@tanstack/react-query";
 import type {
   SearchableSelectOption,
   SearchableSelectGroup,

@@ -6,7 +6,10 @@ import { useAuth } from "@store/auth.store";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
 import { LeaseListItem } from "@interfaces/lease.interface";
-import { OnboardingFormValues, onboardingSchema } from "@validations/auth.validations";
+import {
+  OnboardingFormValues,
+  onboardingSchema,
+} from "@validations/auth.validations";
 import {
   FormField,
   FormInput,
@@ -24,7 +27,10 @@ interface OnboardingFormStepProps {
   onSuccess: () => void;
 }
 
-const ROLE_CONFIG: Record<string, { icon: string; title: string; subtitle: string }> = {
+const ROLE_CONFIG: Record<
+  string,
+  { icon: string; title: string; subtitle: string }
+> = {
   tenant: {
     icon: "bx-home-heart",
     title: "Welcome to your new home",
@@ -42,7 +48,11 @@ const ROLE_CONFIG: Record<string, { icon: string; title: string; subtitle: strin
   },
 };
 
-export function OnboardingFormStep({ cuid, activeLease, onSuccess }: OnboardingFormStepProps) {
+export function OnboardingFormStep({
+  cuid,
+  activeLease,
+  onSuccess,
+}: OnboardingFormStepProps) {
   const { user } = useAuth();
   const role = user?.client?.role ?? "default";
   const config = ROLE_CONFIG[role] ?? ROLE_CONFIG.default;
@@ -58,7 +68,9 @@ export function OnboardingFormStep({ cuid, activeLease, onSuccess }: OnboardingF
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const { submit, isSubmitting, isError } = useCompleteOnboarding(cuid, { onSuccess });
+  const { submit, isSubmitting, isError } = useCompleteOnboarding(cuid, {
+    onSuccess,
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,14 +131,23 @@ export function OnboardingFormStep({ cuid, activeLease, onSuccess }: OnboardingF
               {activeLease.startDate && (
                 <div className="onboarding-features-preview__item">
                   <i className="bx bx-calendar-check" />
-                  <span>Move-in: {formatDate(activeLease.startDate, { displayFormat: "shortMonth" })}</span>
+                  <span>
+                    Move-in:{" "}
+                    {formatDate(activeLease.startDate, {
+                      displayFormat: "shortMonth",
+                    })}
+                  </span>
                 </div>
               )}
               {activeLease.rentAmount > 0 && (
                 <div className="onboarding-features-preview__item">
                   <i className="bx bx-dollar-circle" />
                   <span>
-                    {formatCurrency(activeLease.rentAmount, activeLease.currency)} / month
+                    {formatCurrency(
+                      activeLease.rentAmount,
+                      activeLease.currency
+                    )}{" "}
+                    / month
                   </span>
                 </div>
               )}
@@ -138,15 +159,23 @@ export function OnboardingFormStep({ cuid, activeLease, onSuccess }: OnboardingF
       {/* ── Right panel: form ── */}
       <div className="onboarding-content__payment">
         <div className="onboarding-form-panel">
-          <Form onSubmit={handleSubmit} id="onboarding-form" disabled={isSubmitting}>
+          <Form
+            onSubmit={handleSubmit}
+            id="onboarding-form"
+            disabled={isSubmitting}
+          >
             <div className="onboarding-form-panel__section">
-              <h3 className="onboarding-form-panel__section-title">Policies &amp; Consent</h3>
+              <h3 className="onboarding-form-panel__section-title">
+                Policies &amp; Consent
+              </h3>
 
               <Checkbox
                 id="tos"
                 name="tos"
                 checked={values.tosAccepted}
-                onChange={(e) => setValues((v) => ({ ...v, tosAccepted: e.target.checked }))}
+                onChange={(e) =>
+                  setValues((v) => ({ ...v, tosAccepted: e.target.checked }))
+                }
                 required
                 label={
                   <>
@@ -159,14 +188,21 @@ export function OnboardingFormStep({ cuid, activeLease, onSuccess }: OnboardingF
                 }
               />
               {errors["policies.tos.accepted"] && (
-                <small className="form-error">{errors["policies.tos.accepted"]}</small>
+                <small className="form-error">
+                  {errors["policies.tos.accepted"]}
+                </small>
               )}
 
               <Checkbox
                 id="privacy"
                 name="privacy"
                 checked={values.privacyAccepted}
-                onChange={(e) => setValues((v) => ({ ...v, privacyAccepted: e.target.checked }))}
+                onChange={(e) =>
+                  setValues((v) => ({
+                    ...v,
+                    privacyAccepted: e.target.checked,
+                  }))
+                }
                 required
                 label={
                   <>
@@ -179,7 +215,9 @@ export function OnboardingFormStep({ cuid, activeLease, onSuccess }: OnboardingF
                 }
               />
               {errors["policies.privacy.accepted"] && (
-                <small className="form-error">{errors["policies.privacy.accepted"]}</small>
+                <small className="form-error">
+                  {errors["policies.privacy.accepted"]}
+                </small>
               )}
 
               <Checkbox
@@ -187,7 +225,10 @@ export function OnboardingFormStep({ cuid, activeLease, onSuccess }: OnboardingF
                 name="marketing"
                 checked={values.marketingAccepted}
                 onChange={(e) =>
-                  setValues((v) => ({ ...v, marketingAccepted: e.target.checked }))
+                  setValues((v) => ({
+                    ...v,
+                    marketingAccepted: e.target.checked,
+                  }))
                 }
                 label="I would like to receive product updates and marketing emails (optional)"
               />
@@ -196,15 +237,20 @@ export function OnboardingFormStep({ cuid, activeLease, onSuccess }: OnboardingF
             <div className="onboarding-form-panel__section">
               <h3 className="onboarding-form-panel__section-title">
                 Set Your Password{" "}
-                <span className="onboarding-form-panel__section-optional">(optional)</span>
+                <span className="onboarding-form-panel__section-optional">
+                  (optional)
+                </span>
               </h3>
               <p className="onboarding-form-panel__section-hint">
-                A temporary password was sent to your email. You may set a new one now.
+                A temporary password was sent to your email. You may set a new
+                one now.
               </p>
 
               <FormField
                 error={
-                  errors.newPassword ? { msg: errors.newPassword, touched: true } : undefined
+                  errors.newPassword
+                    ? { msg: errors.newPassword, touched: true }
+                    : undefined
                 }
               >
                 <FormLabel htmlFor="newPassword" label="New Password" />
@@ -213,7 +259,9 @@ export function OnboardingFormStep({ cuid, activeLease, onSuccess }: OnboardingF
                   type="password"
                   name="newPassword"
                   value={values.newPassword}
-                  onChange={(e) => setValues((v) => ({ ...v, newPassword: e.target.value }))}
+                  onChange={(e) =>
+                    setValues((v) => ({ ...v, newPassword: e.target.value }))
+                  }
                   hasError={!!errors.newPassword}
                 />
               </FormField>
@@ -232,7 +280,10 @@ export function OnboardingFormStep({ cuid, activeLease, onSuccess }: OnboardingF
                   name="confirmPassword"
                   value={values.confirmPassword}
                   onChange={(e) =>
-                    setValues((v) => ({ ...v, confirmPassword: e.target.value }))
+                    setValues((v) => ({
+                      ...v,
+                      confirmPassword: e.target.value,
+                    }))
                   }
                   hasError={!!errors.confirmPassword}
                 />
@@ -250,7 +301,9 @@ export function OnboardingFormStep({ cuid, activeLease, onSuccess }: OnboardingF
                 label={isSubmitting ? "Saving..." : "Complete Setup"}
                 className="btn btn-primary btn-full"
                 type="submit"
-                disabled={!values.tosAccepted || !values.privacyAccepted || isSubmitting}
+                disabled={
+                  !values.tosAccepted || !values.privacyAccepted || isSubmitting
+                }
                 loading={isSubmitting}
               />
             </div>

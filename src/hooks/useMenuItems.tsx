@@ -94,6 +94,12 @@ export const useMenuItems = () => {
           visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
+          path: `/vendors/${cuid}/${vendorUid}/team-members`,
+          icon: "bx bx-group",
+          label: "Team",
+          visible: () => permissions.isVendor && !!vendorUid && !!cuid,
+        },
+        {
           path: `/vendors/${cuid}/${vendorUid}/account`,
           icon: "bx bx-cog",
           label: "Account",
