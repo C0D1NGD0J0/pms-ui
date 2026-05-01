@@ -3,7 +3,10 @@ import { UseFormReturnType } from "@mantine/form";
 import React, { useEffect, useState } from "react";
 import { FileInput } from "@components/FormElements";
 import { FormSection } from "@components/FormLayout/formSection";
-import { PersonalInfoFormValues, ProfileFormValues } from "@validations/profile.validations";
+import {
+  PersonalInfoFormValues,
+  ProfileFormValues,
+} from "@validations/profile.validations";
 
 interface ProfilePhotoTabProps {
   profileForm: UseFormReturnType<ProfileFormValues>;
@@ -19,7 +22,8 @@ export const ProfilePhotoTab: React.FC<ProfilePhotoTabProps> = ({
   const [imageError, setImageError] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
-  const personalInfo = profileForm.values.personalInfo as PersonalInfoFormValues;
+  const personalInfo = profileForm.values
+    .personalInfo as PersonalInfoFormValues;
   const avatarUrl = personalInfo?.avatar?.url;
   const cleanAvatarUrl = avatarUrl ? decodeURIComponent(avatarUrl.trim()) : "";
 
@@ -41,7 +45,11 @@ export const ProfilePhotoTab: React.FC<ProfilePhotoTabProps> = ({
     } else {
       setImagePreview(null);
       setImageError(false);
-      handleNestedChange("personalInfo", "avatar", { url: "", filename: "", key: "" });
+      handleNestedChange("personalInfo", "avatar", {
+        url: "",
+        filename: "",
+        key: "",
+      });
       handleProfilePhotoChange(null);
     }
   };
@@ -54,7 +62,9 @@ export const ProfilePhotoTab: React.FC<ProfilePhotoTabProps> = ({
 
   const displayImageSrc =
     imagePreview ||
-    (imageError || !cleanAvatarUrl ? "/assets/imgs/avatar.png" : cleanAvatarUrl);
+    (imageError || !cleanAvatarUrl
+      ? "/assets/imgs/avatar.png"
+      : cleanAvatarUrl);
 
   return (
     <div className="resource-form">

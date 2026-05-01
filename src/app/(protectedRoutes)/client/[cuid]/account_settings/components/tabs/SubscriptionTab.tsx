@@ -94,6 +94,19 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   );
 
   const seatInfo = (usageData as any)?.seatInfo;
+  const manualRecords = (usageData as any)?.manualRecords as
+    | {
+        countThisPeriod: number;
+        quota: number;
+        remaining: number;
+        overageFeeCents: number;
+        overageCount: number;
+        projectedOverageCents: number;
+      }
+    | undefined;
+  const manualRecordsPercentage = manualRecords
+    ? (manualRecords.countThisPeriod / manualRecords.quota) * 100
+    : 0;
 
   const seatDetails = useMemo(() => {
     if (!currentPlan || !subscription || !seatInfo) return null;
@@ -706,6 +719,84 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                 </div>
               </ExpandableCard>
             </div>
+
+            {manualRecords && (
+              <div className="subscription-section">
+                <h5 className="section-label">MANUAL PAYMENT RECORDS</h5>
+                <ExpandableCard collapsedHeight={100}>
+                  <div className="plan-card">
+                    <div className="seat-usage">
+                      <div className="seat-usage__header">
+                        <span className="seat-usage__count">
+                          {manualRecords.countThisPeriod} /{" "}
+                          {manualRecords.quota}
+                        </span>
+                        <span className="seat-usage__label">
+                          records used this period
+                        </span>
+                      </div>
+
+                      <div
+                        className={`progress-bar-container ${
+                          manualRecordsPercentage >= 90
+                            ? "progress-bar-container--danger"
+                            : manualRecordsPercentage >= 80
+                              ? "progress-bar-container--warning"
+                              : "progress-bar-container--success"
+                        }`}
+                      >
+                        <div
+                          className="progress-bar"
+                          style={{
+                            width: `${Math.min(manualRecordsPercentage, 100)}%`,
+                            backgroundColor:
+                              manualRecordsPercentage >= 90
+                                ? "var(--danger-color)"
+                                : manualRecordsPercentage >= 80
+                                  ? "var(--warning-color)"
+                                  : "var(--success-color)",
+                          }}
+                        />
+                      </div>
+
+                      <div className="seat-breakdown">
+                        {manualRecords.overageCount > 0 ? (
+                          <div className="seat-breakdown__row seat-breakdown__row--highlight seat-breakdown__row--error">
+                            <Icon name="bx-error-circle" />
+                            <span>
+                              {manualRecords.overageCount} record
+                              {manualRecords.overageCount !== 1 ? "s" : ""} over
+                              quota &mdash; $
+                              {(
+                                manualRecords.projectedOverageCents / 100
+                              ).toFixed(2)}{" "}
+                              will be added to your next invoice
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="seat-breakdown__row">
+                            <Icon name="bx-check-circle" />
+                            <span>
+                              {manualRecords.remaining} record
+                              {manualRecords.remaining !== 1 ? "s" : ""}{" "}
+                              remaining
+                            </span>
+                          </div>
+                        )}
+                        <div className="seat-breakdown__row">
+                          <Icon name="bx-info-circle" />
+                          <span>
+                            Resets each billing cycle &middot; $
+                            {(manualRecords.overageFeeCents / 100).toFixed(2)}
+                            /record over {manualRecords.quota} free
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ExpandableCard>
+              </div>
+            )}
 
             <div className="subscription-section">
               <h5 className="section-label">MANAGE SEATS</h5>

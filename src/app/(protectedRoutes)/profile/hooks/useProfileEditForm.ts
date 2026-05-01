@@ -87,7 +87,9 @@ export function useProfileEditForm({
         },
         policies: {
           tos: { accepted: profile.policies?.tos?.accepted || false },
-          marketing: { accepted: profile.policies?.marketing?.accepted || false },
+          marketing: {
+            accepted: profile.policies?.marketing?.accepted || false,
+          },
         },
         documents: { items: [] },
         // profile.documents?.map((doc: any) => ({

@@ -4,13 +4,8 @@ import React, { ChangeEvent } from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { IClient } from "@interfaces/client.interface";
 import { FormSection } from "@components/FormLayout/formSection";
+import { FormField, FormLabel, Select, Toggle } from "@components/FormElements";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
-import {
-  FormField,
-  FormLabel,
-  Select,
-  Toggle,
-} from "@components/FormElements";
 
 interface PreferencesTabProps {
   clientInfo: IClient;

@@ -78,7 +78,6 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
       alert("No changes to save");
       return;
     }
-
   };
 
   const hasChanges = () => {

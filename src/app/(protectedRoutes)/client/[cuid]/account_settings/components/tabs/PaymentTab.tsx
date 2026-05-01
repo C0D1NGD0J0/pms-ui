@@ -26,8 +26,15 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
   const { user } = useCurrentUser();
   const { isSuperAdmin } = useUnifiedPermissions();
   const { detectLocation, isDetecting, error: geoError } = useGeolocation();
-  const { handleEnablePayments, handleCompleteKYC, handleUpdateAccount, handleViewDashboard, isLoading, isUpdating, isViewingDashboard } =
-    usePaymentSetup(cuid);
+  const {
+    handleEnablePayments,
+    handleCompleteKYC,
+    handleUpdateAccount,
+    handleViewDashboard,
+    isLoading,
+    isUpdating,
+    isViewingDashboard,
+  } = usePaymentSetup(cuid);
   const { openNotification } = useNotification();
   const queryClient = useQueryClient();
   const [country, setCountry] = useState("US");
@@ -39,14 +46,23 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
 
   const payoutModeMutation = useMutation({
     mutationFn: (mode: "express" | "platform_hold") =>
-      clientService.updateClient(cuid, { settings: { vendorPayoutMode: mode } }, "update-vendor-payout-mode"),
+      clientService.updateClient(
+        cuid,
+        { settings: { vendorPayoutMode: mode } },
+        "update-vendor-payout-mode"
+      ),
     onSuccess: () => {
       openNotification("success", "Saved", "Vendor payout mode updated");
-      queryClient.invalidateQueries({ queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid) });
+      queryClient.invalidateQueries({
+        queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid),
+      });
       queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
     },
     onError: (error: any) => {
-      const msg = error?.response?.data?.message || error?.message || "Failed to update payout mode";
+      const msg =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to update payout mode";
       openNotification("error", "Update Failed", msg);
       setPayoutMode(currentPayoutMode);
     },
@@ -221,7 +237,10 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                             }
                             className="btn-primary btn-full"
                             onClick={() =>
-                              handleEnablePayments(user?.email || "", countryCode)
+                              handleEnablePayments(
+                                user?.email || "",
+                                countryCode
+                              )
                             }
                             disabled={isLoading || countryCode.length !== 2}
                             loading={isLoading}
@@ -420,15 +439,26 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
             <div className="payment-card__decoration payment-card__decoration--bottom" />
             <div className="payment-card__content">
               <div className="payment-card__header">
-                <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "1rem" }}
+                >
                   <div className="plan-icon">
                     <Icon name="bx-check-shield" />
                   </div>
                   <div>
-                    <p className="plan-label" style={{ color: "rgba(255,255,255,0.75)", marginBottom: "0.25rem" }}>
+                    <p
+                      className="plan-label"
+                      style={{
+                        color: "rgba(255,255,255,0.75)",
+                        marginBottom: "0.25rem",
+                      }}
+                    >
                       PAYMENT PROCESSOR
                     </p>
-                    <h3 className="plan-name" style={{ color: "white", fontSize: "1.4rem" }}>
+                    <h3
+                      className="plan-name"
+                      style={{ color: "white", fontSize: "1.4rem" }}
+                    >
                       Payment Processing Active
                     </h3>
                   </div>
@@ -451,7 +481,9 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                   <div className="plan-card__header">
                     <Icon name="bx-id-card" className="feature-icon" />
                     <div className="plan-info">
-                      <span className="billing-info__label">Payout Account ID</span>
+                      <span className="billing-info__label">
+                        Payout Account ID
+                      </span>
                       <span
                         className="billing-info__value"
                         style={{ fontFamily: "monospace", fontSize: "0.95rem" }}
@@ -465,7 +497,11 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                 {onboardedAt && (
                   <div className="billing-info">
                     <div className="plan-card__header">
-                      <Icon name="bx-calendar-check" className="feature-icon" style={{ color: "var(--success-color)" }} />
+                      <Icon
+                        name="bx-calendar-check"
+                        className="feature-icon"
+                        style={{ color: "var(--success-color)" }}
+                      />
                       <div className="plan-info">
                         <span className="billing-info__label">Verified On</span>
                         <span className="billing-info__value">
@@ -490,29 +526,62 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                   <li className="feature-item">
                     <Icon name="bx-check-shield" className="feature-icon" />
                     <span>KYC Verified</span>
-                    <span className="badge badge--success" style={{ marginLeft: "auto" }}>
+                    <span
+                      className="badge badge--success"
+                      style={{ marginLeft: "auto" }}
+                    >
                       Active
                     </span>
                   </li>
                   <li className="feature-item">
                     <Icon name="bx-credit-card" className="feature-icon" />
                     <span>Charges Enabled</span>
-                    <span className="badge badge--success" style={{ marginLeft: "auto" }}>
+                    <span
+                      className="badge badge--success"
+                      style={{ marginLeft: "auto" }}
+                    >
                       Active
                     </span>
                   </li>
-                  <li className={`feature-item${!payoutsEnabled ? " feature-item--excluded" : ""}`}>
+                  <li
+                    className={`feature-item${!payoutsEnabled ? " feature-item--excluded" : ""}`}
+                  >
                     <Icon
                       name="bx-transfer"
                       className="feature-icon"
-                      style={!payoutsEnabled ? { color: "var(--warning-color)" } : undefined}
+                      style={
+                        !payoutsEnabled
+                          ? { color: "var(--warning-color)" }
+                          : undefined
+                      }
                     />
-                    <span style={!payoutsEnabled ? { textDecoration: "none", color: "inherit", opacity: 1 } : undefined}>
+                    <span
+                      style={
+                        !payoutsEnabled
+                          ? {
+                              textDecoration: "none",
+                              color: "inherit",
+                              opacity: 1,
+                            }
+                          : undefined
+                      }
+                    >
                       {payoutsEnabled ? "Payouts Enabled" : "Payouts Pending"}
                     </span>
                     <span
                       className={`badge ${payoutsEnabled ? "badge--success" : "badge--primary"}`}
-                      style={!payoutsEnabled ? { marginLeft: "auto", background: "var(--warning-bg, rgba(234,179,8,0.12))", color: "var(--warning-color)", borderColor: "var(--warning-border, rgba(234,179,8,0.3))" } : { marginLeft: "auto" }}
+                      style={
+                        !payoutsEnabled
+                          ? {
+                              marginLeft: "auto",
+                              background:
+                                "var(--warning-bg, rgba(234,179,8,0.12))",
+                              color: "var(--warning-color)",
+                              borderColor:
+                                "var(--warning-border, rgba(234,179,8,0.3))",
+                            }
+                          : { marginLeft: "auto" }
+                      }
                     >
                       {payoutsEnabled ? "Active" : "Pending"}
                     </span>
@@ -526,7 +595,14 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
           <div className="subscription-section">
             <h5 className="section-label">MANAGE ACCOUNT</h5>
             <div className="plan-card">
-              <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "1rem",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                }}
+              >
                 <Button
                   label="View Payment Dashboard"
                   className="btn-primary"
@@ -543,9 +619,18 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                   loading={isUpdating}
                   icon={<Icon name="bx-edit-alt" />}
                 />
-                <p className="annual-billing-cta" style={{ flex: 1, minWidth: "180px", padding: "0.75rem 1rem", margin: 0 }}>
+                <p
+                  className="annual-billing-cta"
+                  style={{
+                    flex: 1,
+                    minWidth: "180px",
+                    padding: "0.75rem 1rem",
+                    margin: 0,
+                  }}
+                >
                   <span className="cta-text">
-                    Access your payment dashboard to manage payouts, view transactions, and update bank details.
+                    Access your payment dashboard to manage payouts, view
+                    transactions, and update bank details.
                   </span>
                 </p>
               </div>
@@ -557,7 +642,13 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
             <h5 className="section-label">VENDOR PAYOUT CONFIGURATION</h5>
             <div className="plan-card">
               <div style={{ marginBottom: "1rem" }}>
-                <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", margin: "0 0 1rem" }}>
+                <p
+                  style={{
+                    color: "var(--text-muted)",
+                    fontSize: "0.9rem",
+                    margin: "0 0 1rem",
+                  }}
+                >
                   Choose how vendors receive payments for completed work.
                 </p>
                 <Select
@@ -565,7 +656,9 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                   name="vendorPayoutMode"
                   value={payoutMode}
                   onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                    const newMode = e.target.value as "express" | "platform_hold";
+                    const newMode = e.target.value as
+                      | "express"
+                      | "platform_hold";
                     setPayoutMode(newMode);
                     payoutModeMutation.mutate(newMode);
                   }}
@@ -573,7 +666,8 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                   options={[
                     {
                       value: "platform_hold",
-                      label: "Platform Hold — You collect and distribute manually",
+                      label:
+                        "Platform Hold — You collect and distribute manually",
                     },
                     {
                       value: "express",
@@ -582,18 +676,49 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                   ]}
                 />
                 {payoutModeMutation.isPending && (
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.5rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.5rem",
+                      marginTop: "0.5rem",
+                    }}
+                  >
                     <ButtonSpinner size="sm" />
-                    <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>Saving...</span>
+                    <span
+                      style={{
+                        fontSize: "0.85rem",
+                        color: "var(--text-muted)",
+                      }}
+                    >
+                      Saving...
+                    </span>
                   </div>
                 )}
               </div>
-              <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start" }}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "0.75rem",
+                  alignItems: "flex-start",
+                }}
+              >
                 <Icon
                   name="bx-info-circle"
-                  style={{ color: "var(--text-muted)", flexShrink: 0, marginTop: "2px" }}
+                  style={{
+                    color: "var(--text-muted)",
+                    flexShrink: 0,
+                    marginTop: "2px",
+                  }}
                 />
-                <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", margin: 0, lineHeight: 1.5 }}>
+                <p
+                  style={{
+                    color: "var(--text-muted)",
+                    fontSize: "0.85rem",
+                    margin: 0,
+                    lineHeight: 1.5,
+                  }}
+                >
                   {payoutMode === "express"
                     ? "Vendors will be prompted to set up their own Stripe accounts during onboarding. Payments go directly to their accounts."
                     : "All payments are collected into your account. You manage vendor payouts outside the platform."}
