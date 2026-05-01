@@ -52,10 +52,13 @@ type FeatureKey = (typeof FEATURE_CONFIG)[number]["key"];
 type FeaturesState = Record<FeatureKey, boolean>;
 
 const buildDefaults = (clientInfo: IClient): FeaturesState => ({
-  tenantPortalActive: clientInfo.settings.tenantFeatures?.tenantPortalActive ?? true,
+  tenantPortalActive:
+    clientInfo.settings.tenantFeatures?.tenantPortalActive ?? true,
   onlinePayments: clientInfo.settings.tenantFeatures?.onlinePayments ?? true,
-  maintenanceRequests: clientInfo.settings.tenantFeatures?.maintenanceRequests ?? true,
-  smsNotifications: clientInfo.settings.tenantFeatures?.smsNotifications ?? true,
+  maintenanceRequests:
+    clientInfo.settings.tenantFeatures?.maintenanceRequests ?? true,
+  smsNotifications:
+    clientInfo.settings.tenantFeatures?.smsNotifications ?? true,
   visitorPass: clientInfo.settings.tenantFeatures?.visitorPass ?? true,
 });
 
@@ -74,10 +77,9 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
     buildDefaults(clientInfo)
   );
 
-  const isDirty =
-    (Object.keys(pendingFeatures) as FeatureKey[]).some(
-      (k) => pendingFeatures[k] !== savedFeatures[k]
-    );
+  const isDirty = (Object.keys(pendingFeatures) as FeatureKey[]).some(
+    (k) => pendingFeatures[k] !== savedFeatures[k]
+  );
 
   useEffect(() => {
     onDirtyChange?.(isDirty);
@@ -88,11 +90,21 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
       clientService.updateTenantFeatures(clientInfo.cuid, features),
     onSuccess: (_data, variables) => {
       setSavedFeatures(variables);
-      queryClient.invalidateQueries({ queryKey: CLIENT_QUERY_KEYS.getClientBycuid(clientInfo.cuid) });
-      openNotification("success", "Settings saved", "Tenant portal features updated.");
+      queryClient.invalidateQueries({
+        queryKey: CLIENT_QUERY_KEYS.getClientBycuid(clientInfo.cuid),
+      });
+      openNotification(
+        "success",
+        "Settings saved",
+        "Tenant portal features updated."
+      );
     },
     onError: () => {
-      openNotification("error", "Save failed", "Could not update tenant features. Please try again.");
+      openNotification(
+        "error",
+        "Save failed",
+        "Could not update tenant features. Please try again."
+      );
     },
   });
 
@@ -126,7 +138,9 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
       {isDirty && (
         <div className="tenant-features-unsaved-banner">
           <i className="bx bx-info-circle"></i>
-          <span>You have unsaved changes — save to apply them to your tenants.</span>
+          <span>
+            You have unsaved changes — save to apply them to your tenants.
+          </span>
         </div>
       )}
 

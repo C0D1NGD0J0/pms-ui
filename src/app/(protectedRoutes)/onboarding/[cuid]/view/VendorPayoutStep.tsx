@@ -20,7 +20,9 @@ export function VendorPayoutStep({ onDashboard }: VendorPayoutStepProps) {
           <div className="onboarding-visual-card__icon">
             <i className="bx bx-dollar-circle" />
           </div>
-          <h3 className="onboarding-visual-card__title">Get paid for your work</h3>
+          <h3 className="onboarding-visual-card__title">
+            Get paid for your work
+          </h3>
           <p className="onboarding-visual-card__description">
             Connect a payout account to receive payments for completed jobs
             directly to your bank.
@@ -46,19 +48,28 @@ export function VendorPayoutStep({ onDashboard }: VendorPayoutStepProps) {
       <div className="onboarding-content__payment">
         <div className="onboarding-form-panel">
           <div className="onboarding-form-panel__section">
-            <h3 className="onboarding-form-panel__section-title">Payout Account Required</h3>
+            <h3 className="onboarding-form-panel__section-title">
+              Payout Account Required
+            </h3>
             <p className="onboarding-form-panel__section-hint">
-              You&apos;ll be redirected to our secure payment provider to connect
-              your bank account. This only needs to be done once and takes about
-              two minutes.
+              You&apos;ll be redirected to our secure payment provider to
+              connect your bank account. This only needs to be done once and
+              takes about two minutes.
             </p>
           </div>
 
           <div className="btn-group">
-            <Link href={`/vendors/${vuid}/payout-setup`} className="btn btn-primary btn-full">
+            <Link
+              href={`/vendors/${vuid}/payout-setup`}
+              className="btn btn-primary btn-full"
+            >
               Set Up Payout Account
             </Link>
-            <button type="button" className="btn btn-ghost btn-full" onClick={onDashboard}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-full"
+              onClick={onDashboard}
+            >
               Skip for now
             </button>
           </div>

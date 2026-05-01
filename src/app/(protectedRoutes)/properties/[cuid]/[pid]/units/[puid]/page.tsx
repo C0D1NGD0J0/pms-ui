@@ -119,14 +119,17 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
   const isOccupied = activeLease?.status === "active";
   const occupancyLabel = isOccupied
     ? "Occupied"
-    : (unit.status?.charAt(0).toUpperCase() ?? "") + (unit.status?.slice(1) ?? "");
+    : (unit.status?.charAt(0).toUpperCase() ?? "") +
+      (unit.status?.slice(1) ?? "");
 
   const tenantInfo = activeLease?.tenantId;
   const tenantName =
     tenantInfo && typeof tenantInfo === "object"
       ? [tenantInfo.personalInfo?.firstName, tenantInfo.personalInfo?.lastName]
           .filter(Boolean)
-          .join(" ") || tenantInfo.email || null
+          .join(" ") ||
+        tenantInfo.email ||
+        null
       : null;
 
   const tags = [
@@ -143,19 +146,24 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
   ];
 
   const specParts: string[] = [];
-  if (unit.specifications?.bedrooms) specParts.push(`${unit.specifications.bedrooms} bed`);
+  if (unit.specifications?.bedrooms)
+    specParts.push(`${unit.specifications.bedrooms} bed`);
   if (unit.specifications?.bathrooms)
     specParts.push(`${unit.specifications.bathrooms} bath`);
   if (unit.specifications?.totalArea)
     specParts.push(`${unit.specifications.totalArea} sq ft`);
 
-  const rentAmount = activeLease?.fees?.rentAmount ?? unit.fees?.rentAmount ?? 0;
-  const rentCurrency = activeLease?.fees?.currency ?? unit.fees?.currency ?? "USD";
+  const rentAmount =
+    activeLease?.fees?.rentAmount ?? unit.fees?.rentAmount ?? 0;
+  const rentCurrency =
+    activeLease?.fees?.currency ?? unit.fees?.currency ?? "USD";
 
   const statistics: Record<string, string | number> = {
     "Rent/mo": formatCurrency(rentAmount, rentCurrency),
     Floor: unit.floor || 1,
-    ...(unit.specifications?.bedrooms ? { Bedrooms: unit.specifications.bedrooms } : {}),
+    ...(unit.specifications?.bedrooms
+      ? { Bedrooms: unit.specifications.bedrooms }
+      : {}),
     ...(unit.specifications?.bathrooms
       ? { Bathrooms: unit.specifications.bathrooms }
       : {}),

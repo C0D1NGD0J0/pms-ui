@@ -111,7 +111,10 @@ export function ActiveLeasesTab({
       title: "Rent",
       dataIndex: "rent",
       render: (_, record) => (
-        <Tooltip content="Base price — actual rent may differ per lease." placement="top">
+        <Tooltip
+          content="Base price — actual rent may differ per lease."
+          placement="top"
+        >
           <div className="table-primary-text" style={{ fontWeight: 600 }}>
             {record.fees?.rentAmount
               ? formatCurrency(
@@ -119,7 +122,10 @@ export function ActiveLeasesTab({
                   record.fees.currency || "USD"
                 )
               : "N/A"}{" "}
-            <i className="bx bx-info-circle" style={{ opacity: 0.5, fontSize: "1.2rem" }} />
+            <i
+              className="bx bx-info-circle"
+              style={{ opacity: 0.5, fontSize: "1.2rem" }}
+            />
           </div>
         </Tooltip>
       ),

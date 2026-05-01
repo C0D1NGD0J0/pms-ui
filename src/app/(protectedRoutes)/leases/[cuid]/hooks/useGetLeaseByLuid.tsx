@@ -9,7 +9,10 @@ export function useGetLeaseByLuid(
 ) {
   const query = useQuery({
     enabled: !!cuid && !!luid,
-    queryKey: [...LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid), includeFormattedData],
+    queryKey: [
+      ...LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+      includeFormattedData,
+    ],
     queryFn: async () => {
       const filters = {
         meta: {

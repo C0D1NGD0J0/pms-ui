@@ -19,7 +19,14 @@ interface DashboardCard {
   icon: React.ReactNode;
   subText?: string;
   href: string;
-  color?: "default" | "primary" | "success" | "warning" | "danger" | "revenue" | "info";
+  color?:
+    | "default"
+    | "primary"
+    | "success"
+    | "warning"
+    | "danger"
+    | "revenue"
+    | "info";
 }
 
 export interface DashboardViewProps {
@@ -66,7 +73,10 @@ export function DashboardView({
         subtitle={formattedDate}
         headerBtn={
           user?.client?.cuid ? (
-            <Link className="btn btn-primary" href={`/properties/${user.client.cuid}/new`}>
+            <Link
+              className="btn btn-primary"
+              href={`/properties/${user.client.cuid}/new`}
+            >
               <i className="bx bx-plus-circle" />
               Add Property
             </Link>
@@ -84,7 +94,12 @@ export function DashboardView({
 
       {/* ── Row 1: Key metrics ─────────────────────────────────────────── */}
       <section className="dashboard-section">
-        <Skeleton type="card" active={isLoading} loading={isLoading} paragraph={{ rows: 1 }}>
+        <Skeleton
+          type="card"
+          active={isLoading}
+          loading={isLoading}
+          paragraph={{ rows: 1 }}
+        >
           <CardGrid className="dashboard-insights">
             {keyMetricCards.map((card) => (
               <Card
@@ -103,7 +118,12 @@ export function DashboardView({
 
       {/* ── Row 2: Lease health ────────────────────────────────────────── */}
       <section className="dashboard-section">
-        <Skeleton type="card" active={isLoading} loading={isLoading} paragraph={{ rows: 1 }}>
+        <Skeleton
+          type="card"
+          active={isLoading}
+          loading={isLoading}
+          paragraph={{ rows: 1 }}
+        >
           <CardGrid className="dashboard-insights dashboard-insights--3col">
             {leaseHealthCards.map((card) => (
               <Card
@@ -203,11 +223,13 @@ export function DashboardView({
                 subscription?.paymentFlow?.daysUntilDowngrade != null
                   ? `${subscription.paymentFlow.daysUntilDowngrade}d until downgrade`
                   : subscription?.paymentFlow?.requiresPayment
-                    ? subscription.paymentFlow.reason ?? "Payment needed"
+                    ? (subscription.paymentFlow.reason ?? "Payment needed")
                     : "No issues"
               }
               color={
-                subscription?.paymentFlow?.requiresPayment ? "danger" : "success"
+                subscription?.paymentFlow?.requiresPayment
+                  ? "danger"
+                  : "success"
               }
               description={
                 user?.client?.cuid ? (

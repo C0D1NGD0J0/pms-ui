@@ -85,7 +85,8 @@ export function useAccountSettingsLogic(
     revertChanges,
     hasTabErrors,
   } = useClientForm({
-    clientData: clientInfo ?? ({} as Parameters<typeof useClientForm>[0]["clientData"]),
+    clientData:
+      clientInfo ?? ({} as Parameters<typeof useClientForm>[0]["clientData"]),
     cuid: cuid || "",
   });
 

@@ -3,7 +3,12 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import { UseFormReturnType } from "@mantine/form";
-import { FormField, FormLabel, Tooltip, Select } from "@components/FormElements";
+import {
+  FormField,
+  FormLabel,
+  Tooltip,
+  Select,
+} from "@components/FormElements";
 import {
   LeaseableProperty,
   FilteredProperty,
@@ -175,7 +180,9 @@ export const PropertySelectionTab = ({
               handleOnChange(value, "property.managedBy");
             }}
             options={managerOptions}
-            placeholder={isLoadingManagers ? "Loading..." : "Select team member"}
+            placeholder={
+              isLoadingManagers ? "Loading..." : "Select team member"
+            }
             value={leaseForm.values.property.managedBy || ""}
             disabled={isLoadingManagers}
             searchable={managerOptions.length > 5}

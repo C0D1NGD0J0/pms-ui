@@ -70,7 +70,8 @@ export function LeaseRenewalView({
     setPendingFormData(null);
   };
 
-  const { handleOnChange, handleUtilityToggle } = useFormChangeHandler(renewalForm);
+  const { handleOnChange, handleUtilityToggle } =
+    useFormChangeHandler(renewalForm);
 
   // Validation tracking for accordion checkmarks
   const isTabCompleted = React.useCallback(

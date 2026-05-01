@@ -91,7 +91,9 @@ export default function OnboardingPage({ params }: OnboardingPageProps) {
                 className={[
                   "onboarding-progress__step",
                   i + 1 < currentStep ? "onboarding-progress__step--done" : "",
-                  i + 1 === currentStep ? "onboarding-progress__step--active" : "",
+                  i + 1 === currentStep
+                    ? "onboarding-progress__step--active"
+                    : "",
                 ]
                   .filter(Boolean)
                   .join(" ")}

@@ -96,7 +96,11 @@ export function AccountActivationView({
       >
         <span
           className="link-text"
-          style={{ cursor: "pointer", marginBottom: "15px", display: "inline-block" }}
+          style={{
+            cursor: "pointer",
+            marginBottom: "15px",
+            display: "inline-block",
+          }}
         >
           Request new link
         </span>

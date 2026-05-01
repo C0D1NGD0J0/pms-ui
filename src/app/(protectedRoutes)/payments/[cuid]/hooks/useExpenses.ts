@@ -4,7 +4,8 @@ import type { CreateExpensePayload } from "@src/interfaces";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
 export const EXPENSE_QUERY_KEYS = {
-  list: (cuid: string, filters?: object) => ["expenses", cuid, filters] as const,
+  list: (cuid: string, filters?: object) =>
+    ["expenses", cuid, filters] as const,
   base: (cuid: string) => ["expenses", cuid] as const,
 };
 

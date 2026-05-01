@@ -92,8 +92,11 @@ export function useLeaseFormManagement({
   );
 
   const isLimitedEdit = useMemo(() => {
-    if (mode !== "edit" || !leaseDataResponse?.lease || isLoadingEdit) return false;
-    return canEditLease(leaseDataResponse.lease, currentRole).limitedEdit ?? false;
+    if (mode !== "edit" || !leaseDataResponse?.lease || isLoadingEdit)
+      return false;
+    return (
+      canEditLease(leaseDataResponse.lease, currentRole).limitedEdit ?? false
+    );
   }, [mode, leaseDataResponse?.lease, isLoadingEdit, currentRole]);
 
   const { previewHtml, isLoadingPreview, fetchPreview } = useGetLeasePreview(
@@ -228,7 +231,8 @@ export function useLeaseFormManagement({
               commercial: "commercial-office",
               industrial: "commercial-office",
             };
-            templateType = typeMapping[propertyType] || "residential-single-family";
+            templateType =
+              typeMapping[propertyType] || "residential-single-family";
           }
 
           leaseForm.setFieldValue("templateType", templateType);
@@ -250,7 +254,10 @@ export function useLeaseFormManagement({
 
           // Currency from property (auto-derived from country on the backend)
           if (property.financialInfo?.currency) {
-            leaseForm.setFieldValue("fees.currency", property.financialInfo.currency);
+            leaseForm.setFieldValue(
+              "fees.currency",
+              property.financialInfo.currency
+            );
           }
         }
       } else if (
@@ -675,9 +682,7 @@ export function useLeaseFormManagement({
         icon: <Icon name="bx-note" />,
         hasError: false,
         isCompleted: true,
-        content: (
-          <LeaseNotesTab leaseForm={leaseForm} />
-        ),
+        content: <LeaseNotesTab leaseForm={leaseForm} />,
       },
     ],
     [

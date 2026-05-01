@@ -2,12 +2,12 @@ import { useForm } from "@mantine/form";
 import { leaseService } from "@services/lease";
 import { paymentService } from "@services/payment";
 import { formatCurrency } from "@utils/currencyMapper";
-import { useNotification } from "@hooks/useNotification";
 import { zodResolver } from "mantine-form-zod-resolver";
-import React, { useEffect, useMemo, useCallback } from "react";
-import { SelectOptionGroup } from "@components/FormElements";
-import { PaymentRecordType } from "@interfaces/payment.interface";
 import { calculateDaysLate } from "@utils/leaseHelpers";
+import { useNotification } from "@hooks/useNotification";
+import { SelectOptionGroup } from "@components/FormElements";
+import React, { useCallback, useEffect, useMemo } from "react";
+import { PaymentRecordType } from "@interfaces/payment.interface";
 import { PAYMENT_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
@@ -22,11 +22,10 @@ import {
   format,
   max,
 } from "date-fns";
-
 import {
-  createPaymentSchema,
   defaultCreatePaymentValues,
   CreatePaymentFormValues,
+  createPaymentSchema,
 } from "@validations/payment.validations";
 
 // ── Template definition ───────────────────────────────────────────────────────
@@ -39,7 +38,10 @@ export type PaymentTemplate =
   | "late_fee";
 
 export const TEMPLATE_OPTIONS: { label: string; value: PaymentTemplate }[] = [
-  { label: "First Month Bundle (rent + fees + deposits)", value: "first_month" },
+  {
+    label: "First Month Bundle (rent + fees + deposits)",
+    value: "first_month",
+  },
   { label: "Monthly Rent + Fees", value: "monthly_rent" },
   { label: "Last Month (Pro-rated)", value: "last_month" },
   { label: "Maintenance Charge", value: "maintenance" },
@@ -95,7 +97,10 @@ function defaultDueDateForTemplate(
   }
 }
 
-export const useCreatePaymentTab = (cuid: string, options?: { onSuccess?: () => void }) => {
+export const useCreatePaymentTab = (
+  cuid: string,
+  options?: { onSuccess?: () => void }
+) => {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const { onSuccess: onSuccessCallback } = options ?? {};
@@ -202,30 +207,51 @@ export const useCreatePaymentTab = (cuid: string, options?: { onSuccess?: () => 
           isProrated
             ? {
                 label: `Pro-rated Rent (${days} of ${daysInMonth} days)`,
-                amount: financialSummary.proRatedFirstMonthAmount ?? fees.rentAmount,
+                amount:
+                  financialSummary.proRatedFirstMonthAmount ?? fees.rentAmount,
               }
             : { label: "Monthly Rent", amount: fees.rentAmount }
         );
 
-        if (financialSummary.managementFeeRaw && financialSummary.managementFeeRaw > 0) {
+        if (
+          financialSummary.managementFeeRaw &&
+          financialSummary.managementFeeRaw > 0
+        ) {
           items.push(
             isProrated
               ? {
                   label: `Pro-rated Management Fee (${days} of ${daysInMonth} days)`,
-                  amount: financialSummary.proRatedManagementFeeAmount ?? financialSummary.managementFeeRaw,
+                  amount:
+                    financialSummary.proRatedManagementFeeAmount ??
+                    financialSummary.managementFeeRaw,
                 }
-              : { label: "Management Fee", amount: financialSummary.managementFeeRaw }
+              : {
+                  label: "Management Fee",
+                  amount: financialSummary.managementFeeRaw,
+                }
           );
         }
 
         if (fees.securityDeposit > 0) {
-          items.push({ label: "Security Deposit", amount: fees.securityDeposit });
+          items.push({
+            label: "Security Deposit",
+            amount: fees.securityDeposit,
+          });
         }
-        if (financialSummary.petDepositRaw && financialSummary.petDepositRaw > 0) {
-          items.push({ label: "Pet Deposit", amount: financialSummary.petDepositRaw });
+        if (
+          financialSummary.petDepositRaw &&
+          financialSummary.petDepositRaw > 0
+        ) {
+          items.push({
+            label: "Pet Deposit",
+            amount: financialSummary.petDepositRaw,
+          });
         }
         if (financialSummary.petFeeRaw && financialSummary.petFeeRaw > 0) {
-          items.push({ label: "Pet Monthly Fee", amount: financialSummary.petFeeRaw });
+          items.push({
+            label: "Pet Monthly Fee",
+            amount: financialSummary.petFeeRaw,
+          });
         }
         return {
           items,
@@ -241,11 +267,20 @@ export const useCreatePaymentTab = (cuid: string, options?: { onSuccess?: () => 
         const items: FeeLineItem[] = [
           { label: "Monthly Rent", amount: fees.rentAmount },
         ];
-        if (financialSummary.managementFeeRaw && financialSummary.managementFeeRaw > 0) {
-          items.push({ label: "Management Fee", amount: financialSummary.managementFeeRaw });
+        if (
+          financialSummary.managementFeeRaw &&
+          financialSummary.managementFeeRaw > 0
+        ) {
+          items.push({
+            label: "Management Fee",
+            amount: financialSummary.managementFeeRaw,
+          });
         }
         if (financialSummary.petFeeRaw && financialSummary.petFeeRaw > 0) {
-          items.push({ label: "Pet Monthly Fee", amount: financialSummary.petFeeRaw });
+          items.push({
+            label: "Pet Monthly Fee",
+            amount: financialSummary.petFeeRaw,
+          });
         }
         return {
           items,
@@ -295,8 +330,12 @@ export const useCreatePaymentTab = (cuid: string, options?: { onSuccess?: () => 
         const lateFeeType = financialSummary.lateFeeType ?? "fixed";
         const fee =
           lateFeeType === "percentage"
-            ? Math.round((financialSummary.rentAmountRaw ?? fees.rentAmount) * (financialSummary.lateFeePercentage ?? 0) / 100)
-            : financialSummary.lateFeeAmount ?? 0;
+            ? Math.round(
+                ((financialSummary.rentAmountRaw ?? fees.rentAmount) *
+                  (financialSummary.lateFeePercentage ?? 0)) /
+                  100
+              )
+            : (financialSummary.lateFeeAmount ?? 0);
         const label =
           lateFeeType === "percentage"
             ? `Late Fee (${financialSummary.lateFeePercentage}% – ${days} days late)`
@@ -369,7 +408,10 @@ export const useCreatePaymentTab = (cuid: string, options?: { onSuccess?: () => 
       };
       if (lease?.tenantUid) payload.tenantId = lease.tenantUid;
 
-      if (paymentType === PaymentRecordType.RENT || paymentType === PaymentRecordType.LATE_FEE) {
+      if (
+        paymentType === PaymentRecordType.RENT ||
+        paymentType === PaymentRecordType.LATE_FEE
+      ) {
         payload.period = {
           month: getMonth(parsedDue) + 1,
           year: getYear(parsedDue),

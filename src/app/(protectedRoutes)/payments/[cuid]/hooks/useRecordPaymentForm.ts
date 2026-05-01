@@ -6,7 +6,7 @@ import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { getCurrencyInfo } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
-import React, { ChangeEvent, useState, useCallback } from "react";
+import React, { ChangeEvent, useCallback, useState } from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import {
@@ -14,14 +14,16 @@ import {
   PaymentRecordType,
   PaymentMethod,
 } from "@interfaces/payment.interface";
-
 import {
-  recordManualPaymentSchema,
   defaultRecordManualPaymentValues,
   RecordManualPaymentFormValues,
+  recordManualPaymentSchema,
 } from "@validations/payment.validations";
 
-export const useRecordPaymentForm = (cuid: string, options?: { onSuccess?: () => void }) => {
+export const useRecordPaymentForm = (
+  cuid: string,
+  options?: { onSuccess?: () => void }
+) => {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const { client } = useAuth();
@@ -39,7 +41,9 @@ export const useRecordPaymentForm = (cuid: string, options?: { onSuccess?: () =>
   // Receipt file is outside Mantine form since it's a File object (not serializable)
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   // Status dropdown — not in Zod schema since it has a sensible default
-  const [status, setStatus] = useState<PaymentRecordStatus>(PaymentRecordStatus.PAID);
+  const [status, setStatus] = useState<PaymentRecordStatus>(
+    PaymentRecordStatus.PAID
+  );
 
   const mapLeaseToOption = useCallback(
     (lease: any) => ({
@@ -132,19 +136,29 @@ export const useRecordPaymentForm = (cuid: string, options?: { onSuccess?: () =>
       formData.append("paymentType", values.paymentType);
       formData.append("paymentMethod", values.paymentMethod);
       formData.append("status", status);
-      formData.append("baseAmount", Math.round(values.baseAmount * 100).toString());
+      formData.append(
+        "baseAmount",
+        Math.round(values.baseAmount * 100).toString()
+      );
       if (values.processingFee) {
-        formData.append("processingFee", Math.round(values.processingFee * 100).toString());
+        formData.append(
+          "processingFee",
+          Math.round(values.processingFee * 100).toString()
+        );
       }
       formData.append("paidAt", new Date(values.paidAt).toISOString());
 
       if (values.paymentType === PaymentRecordType.RENT && values.paidAt) {
         const paymentDate = new Date(values.paidAt);
-        formData.append("period[month]", (paymentDate.getMonth() + 1).toString());
+        formData.append(
+          "period[month]",
+          (paymentDate.getMonth() + 1).toString()
+        );
         formData.append("period[year]", paymentDate.getFullYear().toString());
       }
 
-      if (values.description) formData.append("description", values.description);
+      if (values.description)
+        formData.append("description", values.description);
       if (receiptFile) formData.append("receipt.file", receiptFile);
 
       recordPayment(formData);

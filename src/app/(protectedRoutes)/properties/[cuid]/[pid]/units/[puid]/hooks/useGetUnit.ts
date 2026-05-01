@@ -9,7 +9,7 @@ export const useGetUnit = (cuid: string, pid: string, puid: string) => {
     queryKey: [`/properties/${cuid}/${pid}/units/${puid}`],
     queryFn: async () => {
       const response = await propertyUnitService.getUnit(cuid, pid, puid);
-      return (response as any)?.data as IUnit ?? (response as any) as IUnit;
+      return ((response as any)?.data as IUnit) ?? (response as any as IUnit);
     },
   });
 

@@ -14,8 +14,8 @@ const Custom404 = () => {
           <i className="bx bx-map-alt auth-brand-panel__icon"></i>
           <h1 className="auth-brand-panel__title">Got Lost?</h1>
           <p className="auth-brand-panel__subtitle">
-            We can&apos;t seem to find the page you&apos;re looking for. Let us help you
-            get back on track.
+            We can&apos;t seem to find the page you&apos;re looking for. Let us
+            help you get back on track.
           </p>
           <ul className="auth-brand-panel__features">
             <li className="auth-brand-panel__feature">
@@ -51,9 +51,9 @@ const Custom404 = () => {
             }}
           ></i>
           <p style={{ textAlign: "center" }}>
-            The page you&apos;re looking for may have been moved, deleted, or doesn&apos;t
-            exist. Make sure you&apos;ve entered the correct URL or try navigating
-            back to the home page.
+            The page you&apos;re looking for may have been moved, deleted, or
+            doesn&apos;t exist. Make sure you&apos;ve entered the correct URL or
+            try navigating back to the home page.
           </p>
           <Link href="/dashboard" className="btn btn-primary btn-full-width">
             <i className="bx bx-home-alt"></i>

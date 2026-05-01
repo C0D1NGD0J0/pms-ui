@@ -264,7 +264,7 @@ export const useGetManagedProperties = (cuid: string, uid: string) => {
 export const useGetStaffMaintenanceRequests = (cuid: string, uid: string) => {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["staffMaintenanceRequests", cuid, uid],
-    queryFn: () => maintenanceService.listRequests(cuid, { limit: 50 }),
+    queryFn: () => maintenanceService.listRequests(cuid, { managedByUid: uid, limit: 50 }),
     enabled: !!cuid && !!uid,
   });
 

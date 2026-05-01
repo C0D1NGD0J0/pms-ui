@@ -1,12 +1,12 @@
 "use client";
+import { Link } from "@components/Link";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Link } from "@components/Link";
 import { useAuth } from "@store/auth.store";
 import { IUnit } from "@interfaces/unit.interface";
 import { useEntitlements } from "@src/hooks/contexts";
-import { useGetAllProperties, useGetPropertyUnits } from "@properties/hooks";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
+import { useGetAllProperties, useGetPropertyUnits } from "@properties/hooks";
 
 export function usePropertiesLogic() {
   const { client } = useAuth();
@@ -168,7 +168,10 @@ export function usePropertiesLogic() {
           <div
             className="property-specs property-specs--clickable"
             title="View all units"
-            onClick={(e) => { e.stopPropagation(); openUnitsModal(record); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              openUnitsModal(record);
+            }}
           >
             <span className="property-specs__item">
               <i className="bx bx-buildings" />

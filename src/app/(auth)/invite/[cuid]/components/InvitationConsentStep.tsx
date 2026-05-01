@@ -123,9 +123,7 @@ export const InvitationConsentStep: React.FC<InvitationConsentStepProps> = ({
           name="consentDate"
           value={form.values.consentDate}
           onChange={(e) => form.setFieldValue("consentDate", e.target.value)}
-          error={
-            form.errors.consentDate ? String(form.errors.consentDate) : ""
-          }
+          error={form.errors.consentDate ? String(form.errors.consentDate) : ""}
         />
 
         <div className="consent-form__actions">
@@ -137,7 +135,9 @@ export const InvitationConsentStep: React.FC<InvitationConsentStepProps> = ({
             disabled={isPending}
           />
           <Button
-            label={isPending ? "Creating Account..." : "I Consent & Create Account"}
+            label={
+              isPending ? "Creating Account..." : "I Consent & Create Account"
+            }
             className="btn btn-primary"
             type="submit"
             disabled={!form.isValid() || isPending}

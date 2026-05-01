@@ -118,7 +118,14 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
         autoComplete="address-level2"
       />
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "1rem",
+          marginBottom: "1.5rem",
+        }}
+      >
         <CustomDropdown
           id="timeZone"
           placeholder="Time Zone"
@@ -157,7 +164,13 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
         />
       </div>
 
-      <div style={{ display: "flex", gap: "1rem", justifyContent: "space-between" }}>
+      <div
+        style={{
+          display: "flex",
+          gap: "1rem",
+          justifyContent: "space-between",
+        }}
+      >
         <Button
           label="Back"
           className="btn btn-outline"

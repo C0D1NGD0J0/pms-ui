@@ -17,8 +17,6 @@ export const usePayments = (cuid: string, options?: { limit?: number }) => {
   const [limit] = useState(options?.limit ?? 10);
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
-
   const filters = useMemo(() => {
     const f: any = { page, limit };
     // Don't send searchTerm to backend - we'll filter client-side
@@ -54,8 +52,12 @@ export const usePayments = (cuid: string, options?: { limit?: number }) => {
   useEvent(
     EventTypes.PAYMENT_UPDATED,
     useCallback(() => {
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) });
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) });
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+      });
     }, [queryClient, cuid])
   );
 
@@ -136,10 +138,6 @@ export const usePayments = (cuid: string, options?: { limit?: number }) => {
     setPage(1);
   };
 
-  const handleSortDirectionChange = (direction: "asc" | "desc") => {
-    setSortDirection(direction);
-  };
-
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
   };
@@ -154,11 +152,9 @@ export const usePayments = (cuid: string, options?: { limit?: number }) => {
     filterOptions,
     searchTerm,
     statusFilter,
-    sortDirection,
     totalCount,
     handleSearchChange,
     handleFilterChange,
-    handleSortDirectionChange,
     handlePageChange,
     refetch,
   };

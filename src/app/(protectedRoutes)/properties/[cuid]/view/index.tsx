@@ -6,10 +6,10 @@ import { IUnit } from "@interfaces/unit.interface";
 import { PageHeader } from "@components/PageElements";
 import { CsvUploadModal } from "@properties/components";
 import { PanelsWrapper, Panel } from "@components/Panel";
-import { AllUnitsModal, PropertyChangesModal } from "@components/Property";
 import { UsageIndicator } from "@components/UsageIndicator";
 import { FilterOption } from "@interfaces/common.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
+import { PropertyChangesModal, AllUnitsModal } from "@components/Property";
 
 interface PropertiesViewProps {
   client: { cuid: string } | null;

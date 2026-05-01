@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { paymentService } from "@services/payment";
 import { useNotification } from "@hooks/useNotification";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
 const PAYOUT_QUERY_KEYS = {
   balance: (cuid: string) => [`/payments/${cuid}/payout-account/balance`],
@@ -53,7 +53,15 @@ export function usePayoutHistory(cuid: string) {
 
   const reset = () => setCursor(undefined);
 
-  return { payouts, hasMore, isLoading: isLoading || (isFetching && payouts.length === 0), error, loadMore, reset, refetch };
+  return {
+    payouts,
+    hasMore,
+    isLoading: isLoading || (isFetching && payouts.length === 0),
+    error,
+    loadMore,
+    reset,
+    refetch,
+  };
 }
 
 export function usePayoutSchedule(cuid: string) {
@@ -71,17 +79,27 @@ export function usePayoutSchedule(cuid: string) {
   const schedule = (data as any)?.data ?? null;
 
   const { mutate: saveSchedule, isPending: isSaving } = useMutation({
-    mutationFn: (payload: { interval: "daily" | "weekly" | "monthly"; weeklyAnchor?: string }) =>
-      paymentService.updatePayoutSchedule(cuid, payload),
+    mutationFn: (payload: {
+      interval: "daily" | "weekly" | "monthly";
+      weeklyAnchor?: string;
+    }) => paymentService.updatePayoutSchedule(cuid, payload),
     onSuccess: async () => {
-      await queryClient.refetchQueries({ queryKey: PAYOUT_QUERY_KEYS.schedule(cuid) });
-      openNotification("success", "Schedule Updated", "Payout schedule has been saved.");
+      await queryClient.refetchQueries({
+        queryKey: PAYOUT_QUERY_KEYS.schedule(cuid),
+      });
+      openNotification(
+        "success",
+        "Schedule Updated",
+        "Payout schedule has been saved."
+      );
     },
     onError: (error: any) => {
       openNotification(
         "error",
         "Update Failed",
-        error?.response?.data?.message || error?.message || "Failed to update payout schedule."
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to update payout schedule."
       );
     },
   });

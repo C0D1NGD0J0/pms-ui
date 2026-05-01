@@ -65,12 +65,16 @@ export function TenantPaymentStep({
 
   // Loading lease data
   if (isLoadingLease) {
-    return <Loading description="Loading your lease details..." size="regular" />;
+    return (
+      <Loading description="Loading your lease details..." size="regular" />
+    );
   }
 
   // Processing charge — shown only after tenant explicitly clicks "Pay Now"
   if (isCharging) {
-    return <Loading description="Processing your first payment..." size="regular" />;
+    return (
+      <Loading description="Processing your first payment..." size="regular" />
+    );
   }
 
   // State B — bank linked, awaiting explicit tenant confirmation
@@ -87,10 +91,12 @@ export function TenantPaymentStep({
             <div className="onboarding-visual-card__icon">
               <i className="bx bx-check-circle" />
             </div>
-            <h3 className="onboarding-visual-card__title">Bank account linked!</h3>
+            <h3 className="onboarding-visual-card__title">
+              Bank account linked!
+            </h3>
             <p className="onboarding-visual-card__description">
-              Your bank account has been successfully verified. Review the payment
-              details below before authorizing your first charge.
+              Your bank account has been successfully verified. Review the
+              payment details below before authorizing your first charge.
             </p>
             {activeLease && (
               <div className="onboarding-lease-card">
@@ -99,7 +105,9 @@ export function TenantPaymentStep({
                     <span className="onboarding-lease-card__label">
                       <i className="bx bx-building-house" /> Property
                     </span>
-                    <span className="onboarding-lease-card__value">{activeLease.propertyName}</span>
+                    <span className="onboarding-lease-card__value">
+                      {activeLease.propertyName}
+                    </span>
                   </div>
                 )}
                 {activeLease.unitNumber && (
@@ -107,15 +115,21 @@ export function TenantPaymentStep({
                     <span className="onboarding-lease-card__label">
                       <i className="bx bx-door-open" /> Unit
                     </span>
-                    <span className="onboarding-lease-card__value">Unit {activeLease.unitNumber}</span>
+                    <span className="onboarding-lease-card__value">
+                      Unit {activeLease.unitNumber}
+                    </span>
                   </div>
                 )}
                 {rentAmount && (
                   <>
                     <div className="onboarding-lease-card__divider" />
                     <div className="onboarding-lease-card__row onboarding-lease-card__row--total">
-                      <span className="onboarding-lease-card__label">First Month&apos;s Rent</span>
-                      <span className="onboarding-lease-card__value">{rentAmount}</span>
+                      <span className="onboarding-lease-card__label">
+                        First Month&apos;s Rent
+                      </span>
+                      <span className="onboarding-lease-card__value">
+                        {rentAmount}
+                      </span>
                     </div>
                   </>
                 )}
@@ -127,12 +141,14 @@ export function TenantPaymentStep({
         <div className="onboarding-content__payment">
           <div className="onboarding-form-panel">
             <div className="onboarding-form-panel__section">
-              <h3 className="onboarding-form-panel__section-title">Authorize Payment</h3>
+              <h3 className="onboarding-form-panel__section-title">
+                Authorize Payment
+              </h3>
               <p className="onboarding-form-panel__section-hint">
-                By clicking <strong>Pay Now</strong>, you authorize {pmName} to charge
-                your linked bank account for your first month&apos;s rent and any
-                applicable security deposit as outlined in your lease agreement.
-                This charge cannot be reversed once processed.
+                By clicking <strong>Pay Now</strong>, you authorize {pmName} to
+                charge your linked bank account for your first month&apos;s rent
+                and any applicable security deposit as outlined in your lease
+                agreement. This charge cannot be reversed once processed.
               </p>
             </div>
             <div className="btn-group">
@@ -142,7 +158,11 @@ export function TenantPaymentStep({
                 type="button"
                 onClick={() => chargeFirstPayment()}
               />
-              <button type="button" className="btn btn-ghost btn-full" onClick={onDashboard}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-full"
+                onClick={onDashboard}
+              >
                 Pay later
               </button>
             </div>
@@ -166,9 +186,12 @@ export function TenantPaymentStep({
             <div className="onboarding-visual-card__icon">
               <i className="bx bx-check-shield" />
             </div>
-            <h3 className="onboarding-visual-card__title">You&apos;re all set!</h3>
+            <h3 className="onboarding-visual-card__title">
+              You&apos;re all set!
+            </h3>
             <p className="onboarding-visual-card__description">
-              Your bank account has been linked and your first payment is being processed.
+              Your bank account has been linked and your first payment is being
+              processed.
             </p>
             <div className="onboarding-check-list">
               <div className="onboarding-check-list__item">
@@ -190,7 +213,9 @@ export function TenantPaymentStep({
         <div className="onboarding-content__payment">
           <div className="onboarding-form-panel">
             <div className="onboarding-form-panel__section">
-              <h3 className="onboarding-form-panel__section-title">Payment Confirmed</h3>
+              <h3 className="onboarding-form-panel__section-title">
+                Payment Confirmed
+              </h3>
               {formattedAmount && (
                 <div className="onboarding-payment-box__summary">
                   <div className="onboarding-payment-box__row onboarding-payment-box__row--total">
@@ -200,8 +225,8 @@ export function TenantPaymentStep({
                 </div>
               )}
               <p className="onboarding-form-panel__section-hint">
-                Your first month&apos;s rent and security deposit have been initiated.
-                Rent will auto-charge on your due date each month.
+                Your first month&apos;s rent and security deposit have been
+                initiated. Rent will auto-charge on your due date each month.
               </p>
             </div>
 
@@ -230,8 +255,8 @@ export function TenantPaymentStep({
             </div>
             <h3 className="onboarding-visual-card__title">Payment issue</h3>
             <p className="onboarding-visual-card__description">
-              Your bank was linked successfully, but we couldn&apos;t process the
-              first payment automatically.
+              Your bank was linked successfully, but we couldn&apos;t process
+              the first payment automatically.
             </p>
           </div>
         </div>
@@ -239,7 +264,9 @@ export function TenantPaymentStep({
         <div className="onboarding-content__payment">
           <div className="onboarding-form-panel">
             <div className="onboarding-form-panel__section">
-              <h3 className="onboarding-form-panel__section-title">Payment failed</h3>
+              <h3 className="onboarding-form-panel__section-title">
+                Payment failed
+              </h3>
               <p className="onboarding-form-panel__section-hint">
                 Please retry below or contact your property manager if the issue
                 persists.
@@ -253,7 +280,11 @@ export function TenantPaymentStep({
                 onClick={() => chargeFirstPayment()}
                 loading={isCharging}
               />
-              <button type="button" className="btn btn-ghost btn-full" onClick={onDashboard}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-full"
+                onClick={onDashboard}
+              >
                 Go to Dashboard
               </button>
             </div>
@@ -264,13 +295,20 @@ export function TenantPaymentStep({
   }
 
   // Setup error: processor not configured
-  const setupErrorStatus = (setupError as { response?: { status?: number } })?.response?.status;
+  const setupErrorStatus = (setupError as { response?: { status?: number } })
+    ?.response?.status;
   const setupErrorMsg: string =
-    (setupError as { response?: { data?: { message?: string } } })?.response?.data?.message ?? "";
+    (setupError as { response?: { data?: { message?: string } } })?.response
+      ?.data?.message ?? "";
   const processorNotConfigured =
-    isSetupError && setupErrorStatus === 404 && setupErrorMsg.toLowerCase().includes("payment processor");
+    isSetupError &&
+    setupErrorStatus === 404 &&
+    setupErrorMsg.toLowerCase().includes("payment processor");
 
-  if (processorNotConfigured || paymentSetupData?.reason === "processor_not_configured") {
+  if (
+    processorNotConfigured ||
+    paymentSetupData?.reason === "processor_not_configured"
+  ) {
     return (
       <div className="onboarding-content">
         <div className="onboarding-content__visual">
@@ -278,10 +316,13 @@ export function TenantPaymentStep({
             <div className="onboarding-visual-card__icon">
               <i className="bx bx-time-five" />
             </div>
-            <h3 className="onboarding-visual-card__title">Online payments coming soon</h3>
+            <h3 className="onboarding-visual-card__title">
+              Online payments coming soon
+            </h3>
             <p className="onboarding-visual-card__description">
               Your property manager is still setting up online payments. You can
-              access your portal now — we&apos;ll let you know when it&apos;s ready.
+              access your portal now — we&apos;ll let you know when it&apos;s
+              ready.
             </p>
           </div>
         </div>
@@ -289,7 +330,9 @@ export function TenantPaymentStep({
         <div className="onboarding-content__payment">
           <div className="onboarding-form-panel">
             <div className="onboarding-form-panel__section">
-              <h3 className="onboarding-form-panel__section-title">No action needed</h3>
+              <h3 className="onboarding-form-panel__section-title">
+                No action needed
+              </h3>
               <p className="onboarding-form-panel__section-hint">
                 Your account is ready. Arrange your first payment directly with
                 your property manager until online payments are available.
@@ -310,7 +353,11 @@ export function TenantPaymentStep({
   }
 
   // Manual payment method
-  if (paymentSetupData && !paymentSetupData.requiresSetup && paymentSetupData.paymentMethod) {
+  if (
+    paymentSetupData &&
+    !paymentSetupData.requiresSetup &&
+    paymentSetupData.paymentMethod
+  ) {
     const methodLabel = paymentSetupData.paymentMethod
       .replace(/_/g, " ")
       .replace(/\b\w/g, (c) => c.toUpperCase());
@@ -322,7 +369,9 @@ export function TenantPaymentStep({
             <div className="onboarding-visual-card__icon">
               <i className="bx bx-credit-card" />
             </div>
-            <h3 className="onboarding-visual-card__title">How you&apos;ll pay rent</h3>
+            <h3 className="onboarding-visual-card__title">
+              How you&apos;ll pay rent
+            </h3>
             <p className="onboarding-visual-card__description">
               Your lease uses <strong>{methodLabel}</strong> for rent payments.
             </p>
@@ -338,7 +387,11 @@ export function TenantPaymentStep({
                   <div className="onboarding-features-preview__item">
                     <i className="bx bx-dollar-circle" />
                     <span>
-                      {formatCurrency(activeLease.rentAmount, activeLease.currency)} / month
+                      {formatCurrency(
+                        activeLease.rentAmount,
+                        activeLease.currency
+                      )}{" "}
+                      / month
                     </span>
                   </div>
                 )}
@@ -350,7 +403,9 @@ export function TenantPaymentStep({
         <div className="onboarding-content__payment">
           <div className="onboarding-form-panel">
             <div className="onboarding-form-panel__section">
-              <h3 className="onboarding-form-panel__section-title">Payment arrangement</h3>
+              <h3 className="onboarding-form-panel__section-title">
+                Payment arrangement
+              </h3>
               <p className="onboarding-form-panel__section-hint">
                 Please arrange rent payments directly with your property manager
                 as agreed in your lease.
@@ -383,7 +438,9 @@ export function TenantPaymentStep({
           </div>
           <h3 className="onboarding-visual-card__title">First Payment</h3>
           <p className="onboarding-visual-card__description">
-            {pmName ? `${pmName} collects rent electronically.` : "Your lease uses electronic rent collection."}
+            {pmName
+              ? `${pmName} collects rent electronically.`
+              : "Your lease uses electronic rent collection."}
           </p>
 
           {activeLease && (
@@ -393,7 +450,9 @@ export function TenantPaymentStep({
                   <span className="onboarding-lease-card__label">
                     <i className="bx bx-building-house" /> Property
                   </span>
-                  <span className="onboarding-lease-card__value">{activeLease.propertyName}</span>
+                  <span className="onboarding-lease-card__value">
+                    {activeLease.propertyName}
+                  </span>
                 </div>
               )}
               {activeLease.unitNumber && (
@@ -401,7 +460,9 @@ export function TenantPaymentStep({
                   <span className="onboarding-lease-card__label">
                     <i className="bx bx-door-open" /> Unit
                   </span>
-                  <span className="onboarding-lease-card__value">Unit {activeLease.unitNumber}</span>
+                  <span className="onboarding-lease-card__value">
+                    Unit {activeLease.unitNumber}
+                  </span>
                 </div>
               )}
               {activeLease.startDate && (
@@ -409,16 +470,26 @@ export function TenantPaymentStep({
                   <span className="onboarding-lease-card__label">
                     <i className="bx bx-calendar-check" /> Move-in
                   </span>
-                  <span className="onboarding-lease-card__value">{formatDate(activeLease.startDate, { displayFormat: "shortMonth" })}</span>
+                  <span className="onboarding-lease-card__value">
+                    {formatDate(activeLease.startDate, {
+                      displayFormat: "shortMonth",
+                    })}
+                  </span>
                 </div>
               )}
               {activeLease.rentAmount > 0 && (
                 <>
                   <div className="onboarding-lease-card__divider" />
                   <div className="onboarding-lease-card__row onboarding-lease-card__row--total">
-                    <span className="onboarding-lease-card__label">Monthly Rent</span>
+                    <span className="onboarding-lease-card__label">
+                      Monthly Rent
+                    </span>
                     <span className="onboarding-lease-card__value">
-                      {formatCurrency(activeLease.rentAmount, activeLease.currency)} / mo
+                      {formatCurrency(
+                        activeLease.rentAmount,
+                        activeLease.currency
+                      )}{" "}
+                      / mo
                     </span>
                   </div>
                 </>
@@ -432,11 +503,13 @@ export function TenantPaymentStep({
       <div className="onboarding-content__payment">
         <div className="onboarding-form-panel">
           <div className="onboarding-form-panel__section">
-            <h3 className="onboarding-form-panel__section-title">Set Up Autopay</h3>
+            <h3 className="onboarding-form-panel__section-title">
+              Set Up Autopay
+            </h3>
             <p className="onboarding-form-panel__section-hint">
-              Link your bank account so rent is paid automatically on the due date.
-              You&apos;ll be redirected to our secure payment provider — this takes
-              about two minutes.
+              Link your bank account so rent is paid automatically on the due
+              date. You&apos;ll be redirected to our secure payment provider —
+              this takes about two minutes.
             </p>
           </div>
 

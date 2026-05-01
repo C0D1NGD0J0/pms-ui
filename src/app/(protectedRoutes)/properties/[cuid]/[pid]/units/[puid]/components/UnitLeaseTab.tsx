@@ -104,7 +104,10 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
       key: "rent",
       render: (_: unknown, r: any) => (
         <div className="table-primary-text">
-          {formatCurrency(r.rentAmount || 0, r.currency ?? unit.fees?.currency ?? "USD")}
+          {formatCurrency(
+            r.rentAmount || 0,
+            r.currency ?? unit.fees?.currency ?? "USD"
+          )}
         </div>
       ),
     },
@@ -114,7 +117,10 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
       key: "action",
       render: (_: unknown, r: any) =>
         r.luid ? (
-          <Link href={`/leases/${cuid}/${r.luid}`} className="btn btn-outline btn-sm">
+          <Link
+            href={`/leases/${cuid}/${r.luid}`}
+            className="btn btn-outline btn-sm"
+          >
             View
           </Link>
         ) : null,
@@ -130,7 +136,9 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
             <div className="metrics-grid cols-2">
               <div className="metric-card">
                 <span className="metric-value">
-                  <span className={`badge ${leaseStatusBadge(activeLease.status)}`}>
+                  <span
+                    className={`badge ${leaseStatusBadge(activeLease.status)}`}
+                  >
                     {activeLease.status?.toUpperCase()}
                   </span>
                 </span>
@@ -138,7 +146,10 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
               </div>
               <div className="metric-card">
                 <span className="metric-value">
-                  {formatCurrency(activeLease.fees?.rentAmount || 0, activeLease.fees?.currency ?? unit.fees?.currency ?? "USD")}
+                  {formatCurrency(
+                    activeLease.fees?.rentAmount || 0,
+                    activeLease.fees?.currency ?? unit.fees?.currency ?? "USD"
+                  )}
                 </span>
                 <span className="metric-label">Monthly Rent</span>
               </div>
@@ -173,7 +184,9 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
           <div className="empty-state__icon">
             <i className="bx bx-file-blank"></i>
           </div>
-          <p className="empty-state__description">No lease history found for this unit.</p>
+          <p className="empty-state__description">
+            No lease history found for this unit.
+          </p>
         </div>
       ) : (
         <Table

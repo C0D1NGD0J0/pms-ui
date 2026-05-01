@@ -94,13 +94,23 @@ export function OnboardingView({
 
   // Auto-redirect to dashboard when returning from payment with SSE success
   useEffect(() => {
-    if (returningFromPayment && showPaymentModal && paymentStatus === "success") {
+    if (
+      returningFromPayment &&
+      showPaymentModal &&
+      paymentStatus === "success"
+    ) {
       const timer = setTimeout(() => {
         router.push(dashboardHref);
       }, 1000);
       return () => clearTimeout(timer);
     }
-  }, [returningFromPayment, showPaymentModal, paymentStatus, router, dashboardHref]);
+  }, [
+    returningFromPayment,
+    showPaymentModal,
+    paymentStatus,
+    router,
+    dashboardHref,
+  ]);
 
   // Fallback: if still on loading screen after 6s, hard-redirect to dashboard.
   // Covers cases where SSE was missed and auth store didn't update in time.
@@ -211,8 +221,8 @@ export function OnboardingView({
   const displayPlanName =
     selectedPlan?.name || planName.charAt(0).toUpperCase() + planName.slice(1);
   const displayPrice = isAnnual
-    ? (selectedPlan?.pricing.annual.displayPrice || "$79")
-    : (selectedPlan?.pricing.monthly.displayPrice || "$79");
+    ? selectedPlan?.pricing.annual.displayPrice || "$79"
+    : selectedPlan?.pricing.monthly.displayPrice || "$79";
   const billingPeriod = isAnnual ? "year" : "month";
   const billingCycle = isAnnual ? "Annual" : "Monthly";
 
@@ -281,14 +291,18 @@ export function OnboardingView({
           <div className="onboarding-content__payment">
             <div className="onboarding-payment-box">
               <div className="billing-toggle">
-                <span className={`billing-toggle__label ${!isAnnual ? "active" : ""}`}>
+                <span
+                  className={`billing-toggle__label ${!isAnnual ? "active" : ""}`}
+                >
                   Monthly
                 </span>
                 <div
                   className={`billing-toggle__switch ${isAnnual ? "annual" : ""}`}
                   onClick={onBillingToggle}
                 />
-                <span className={`billing-toggle__label ${isAnnual ? "active" : ""}`}>
+                <span
+                  className={`billing-toggle__label ${isAnnual ? "active" : ""}`}
+                >
                   Annual
                 </span>
                 <span className="billing-toggle__badge">Save 20%</span>
@@ -366,10 +380,16 @@ export function OnboardingView({
                   onClick={handleCheckout}
                   disabled={isCheckingOut}
                   loading={isCheckingOut}
-                  label={isFreeplan ? "Activate for Free" : "Continue to Payment"}
+                  label={
+                    isFreeplan ? "Activate for Free" : "Continue to Payment"
+                  }
                   loadingText="Processing..."
                   className="btn-primary btn-full onboarding-payment-box__cta"
-                  icon={<Icon name={isFreeplan ? "bx-check-circle" : "bx-credit-card"} />}
+                  icon={
+                    <Icon
+                      name={isFreeplan ? "bx-check-circle" : "bx-credit-card"}
+                    />
+                  }
                 />
               </div>
 

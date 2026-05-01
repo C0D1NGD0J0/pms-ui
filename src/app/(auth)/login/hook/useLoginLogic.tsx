@@ -84,7 +84,11 @@ export function useLoginLogic() {
         publish(EventTypes.ACCOUNT_SWITCHED, clientData);
         router.push(`/dashboard/${res.activeAccount.cuid}`);
       } catch {
-        openNotification("error", "Account Switch", "Failed to switch account. Please try again.");
+        openNotification(
+          "error",
+          "Account Switch",
+          "Failed to switch account. Please try again."
+        );
       }
     }
     setIsModalOpen(false);

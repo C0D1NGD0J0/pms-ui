@@ -62,7 +62,9 @@ export const PayoutCard: React.FC<PayoutCardProps> = ({
 
       <div className="payout-card-dark__footer">
         <i className="bx bx-calendar"></i>
-        <span>Next scheduled: {formatDate(date, { displayFormat: "shortMonth" })}</span>
+        <span>
+          Next scheduled: {formatDate(date, { displayFormat: "shortMonth" })}
+        </span>
       </div>
     </div>
   );

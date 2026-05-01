@@ -27,7 +27,12 @@ interface Props {
   isLimitedEdit?: boolean;
 }
 
-export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid, isLimitedEdit = false }: Props) => {
+export const LeaseTermsTab = ({
+  leaseForm,
+  handleOnChange,
+  cuid,
+  isLimitedEdit = false,
+}: Props) => {
   const { hasFeature } = useEntitlements();
   const hasTemplates = hasFeature("leaseTemplates");
   const { data: templates, isLoading } = useLeaseTemplates(cuid);

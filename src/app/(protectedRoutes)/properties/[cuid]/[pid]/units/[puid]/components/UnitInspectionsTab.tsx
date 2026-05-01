@@ -40,7 +40,9 @@ export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
       dataIndex: "inspectionDate",
       key: "date",
       render: (_: unknown, r: any) => (
-        <div className="table-secondary-text">{formatDate(r.inspectionDate)}</div>
+        <div className="table-secondary-text">
+          {formatDate(r.inspectionDate)}
+        </div>
       ),
     },
     {
@@ -99,7 +101,9 @@ export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
           <div className="empty-state__icon">
             <i className="bx bx-image"></i>
           </div>
-          <p className="empty-state__description">No photos uploaded for this unit.</p>
+          <p className="empty-state__description">
+            No photos uploaded for this unit.
+          </p>
         </div>
       ) : (
         <div className="unit-detail-modal__amenities-grid">
@@ -111,7 +115,9 @@ export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
                 width={300}
                 height={200}
               />
-              {photo.isPrimary && <span className="badge primary">Primary</span>}
+              {photo.isPrimary && (
+                <span className="badge primary">Primary</span>
+              )}
               {photo.caption && (
                 <p className="table-secondary-text">{photo.caption}</p>
               )}

@@ -102,7 +102,10 @@ export function UnitDetailModal({
           <div className="unit-detail-modal__grid">
             {unit.fees?.rentAmount && (
               <div>
-                <Tooltip content="Base price — actual rent may differ per lease." placement="top">
+                <Tooltip
+                  content="Base price — actual rent may differ per lease."
+                  placement="top"
+                >
                   <div className="table-secondary-text">
                     Monthly Rent <i className="bx bx-info-circle" />
                   </div>
@@ -132,9 +135,7 @@ export function UnitDetailModal({
                 ([key, value]) =>
                   value && (
                     <div key={key} className="unit-detail-modal__amenity-item">
-                      <i
-                        className="bx bx-check-circle unit-detail-modal__amenity-icon"
-                      ></i>
+                      <i className="bx bx-check-circle unit-detail-modal__amenity-icon"></i>
                       <span className="unit-detail-modal__amenity-label">
                         {key
                           .replace(/([A-Z])/g, " $1")
@@ -171,8 +172,8 @@ export function UnitDetailModal({
 
         {!unit.currentLease && unit.status === "occupied" && (
           <div className="unit-detail-modal__warning-card">
-            <i className="bx bx-info-circle"></i> No active lease found for
-            this occupied unit.
+            <i className="bx bx-info-circle"></i> No active lease found for this
+            occupied unit.
           </div>
         )}
       </div>

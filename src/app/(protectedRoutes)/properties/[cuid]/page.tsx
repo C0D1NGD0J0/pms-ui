@@ -2,7 +2,7 @@
 import { withClientAccess } from "@src/hooks/permissionHOCs";
 
 import { PropertiesView } from "./view";
-import { usePropertiesLogic } from "./hook";
+import { usePropertiesLogic } from "./hooks";
 
 function Properties() {
   const logic = usePropertiesLogic();

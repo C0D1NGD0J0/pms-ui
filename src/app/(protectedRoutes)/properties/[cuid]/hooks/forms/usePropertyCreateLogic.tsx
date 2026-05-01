@@ -4,7 +4,10 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { useEntitlements } from "@src/hooks/contexts";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
-import { usePropertyCreateForm, usePropertyFormBase } from "@app/(protectedRoutes)/properties/[cuid]/hooks";
+import {
+  usePropertyCreateForm,
+  usePropertyFormBase,
+} from "@app/(protectedRoutes)/properties/[cuid]/hooks";
 
 export function usePropertyCreateLogic() {
   const router = useRouter();

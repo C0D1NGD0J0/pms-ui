@@ -19,8 +19,12 @@ export const usePayment = (cuid: string, pytuid: string) => {
     meta: {
       onError: (err: unknown) => {
         console.error("[payments] detail query failed:", err);
-        openNotification("error", "Failed to Load Payment", "Could not load payment details. Please try again.");
-      }
+        openNotification(
+          "error",
+          "Failed to Load Payment",
+          "Could not load payment details. Please try again."
+        );
+      },
     },
   });
 
@@ -32,11 +36,21 @@ export const usePayment = (cuid: string, pytuid: string) => {
     try {
       await cancelMutation.mutateAsync();
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid) }),
-        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) }),
-        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+        }),
       ]);
-      openNotification("success", "Payment Cancelled", "The payment has been cancelled successfully.");
+      openNotification(
+        "success",
+        "Payment Cancelled",
+        "The payment has been cancelled successfully."
+      );
     } catch (error: any) {
       const message =
         error?.response?.data?.message ||
@@ -52,11 +66,21 @@ export const usePayment = (cuid: string, pytuid: string) => {
       paymentService.refundPayment(cuid, pytuid, data),
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid) }),
-        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) }),
-        queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+        }),
       ]);
-      openNotification("success", "Refund Processed", "The refund has been processed successfully.");
+      openNotification(
+        "success",
+        "Refund Processed",
+        "The refund has been processed successfully."
+      );
     },
     onError: (error: any) => {
       const message =

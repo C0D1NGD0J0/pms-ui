@@ -19,7 +19,11 @@ interface Props {
   isLimitedEdit?: boolean;
 }
 
-export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit = false }: Props) => {
+export const FinancialDetailsTab = ({
+  leaseForm,
+  handleOnChange,
+  isLimitedEdit = false,
+}: Props) => {
   const lateFeeType = leaseForm.values.fees.lateFeeType;
   const isFixed = lateFeeType === "fixed";
   const isPercentage = lateFeeType === "percentage";
@@ -41,8 +45,7 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit =
     value: leaseForm.values.fees.rentAmount,
     onChange: (dollars: number) =>
       leaseForm.setFieldValue("fees.rentAmount", dollars),
-    formatForDisplay: (val: number | undefined | null) =>
-      (val ?? 0).toFixed(2),
+    formatForDisplay: (val: number | undefined | null) => (val ?? 0).toFixed(2),
     parseFromInput: (str: string) => parseFloat(str) || 0,
     validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
   });
@@ -51,8 +54,7 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit =
     value: leaseForm.values.fees.securityDeposit,
     onChange: (dollars: number) =>
       leaseForm.setFieldValue("fees.securityDeposit", dollars),
-    formatForDisplay: (val: number | undefined | null) =>
-      (val ?? 0).toFixed(2),
+    formatForDisplay: (val: number | undefined | null) => (val ?? 0).toFixed(2),
     parseFromInput: (str: string) => parseFloat(str) || 0,
     validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
   });
@@ -61,8 +63,7 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit =
     value: leaseForm.values.fees.lateFeeAmount ?? 0,
     onChange: (dollars: number) =>
       leaseForm.setFieldValue("fees.lateFeeAmount", dollars),
-    formatForDisplay: (val: number | undefined | null) =>
-      (val ?? 0).toFixed(2),
+    formatForDisplay: (val: number | undefined | null) => (val ?? 0).toFixed(2),
     parseFromInput: (str: string) => parseFloat(str) || 0,
     validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
   });

@@ -35,7 +35,9 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
               day: "numeric",
               year: "numeric",
             }),
-            title: timeline.isExpiringSoon ? "Lease Ending Soon" : "Lease End Date",
+            title: timeline.isExpiringSoon
+              ? "Lease Ending Soon"
+              : "Lease End Date",
             desc: timeline.isActive
               ? `${timeline.daysRemaining} days remaining`
               : "End of lease term",

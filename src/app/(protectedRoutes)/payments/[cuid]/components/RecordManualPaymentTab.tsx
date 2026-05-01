@@ -8,6 +8,7 @@ import {
   PaymentMethod,
 } from "@interfaces/payment.interface";
 import {
+  SearchableSelect,
   DatePicker,
   FormField,
   FormInput,
@@ -15,7 +16,6 @@ import {
   TextArea,
   Button,
   Select,
-  SearchableSelect,
 } from "@components/FormElements";
 
 import { useRecordPaymentForm } from "../hooks/useRecordPaymentForm";
@@ -66,7 +66,9 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
     hasMoreLeases,
     isLoadingMoreLeases,
     fetchNextLeases,
-  } = useRecordPaymentForm(cuid, { onSuccess: () => setActiveTabId("rent-payments") });
+  } = useRecordPaymentForm(cuid, {
+    onSuccess: () => setActiveTabId("rent-payments"),
+  });
 
   const values = form.values;
 
@@ -84,8 +86,9 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
         <div className="form-fields">
           <FormField
             error={{
-              msg: form.errors.leaseOrTenant as string ?? "",
-              touched: form.isTouched("leaseOrTenant") || !!form.errors.leaseOrTenant,
+              msg: (form.errors.leaseOrTenant as string) ?? "",
+              touched:
+                form.isTouched("leaseOrTenant") || !!form.errors.leaseOrTenant,
             }}
           >
             <FormLabel htmlFor="leaseOrTenant" label="Lease" required />
@@ -108,8 +111,9 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
         <div className="form-row-2">
           <FormField
             error={{
-              msg: form.errors.paymentType as string ?? "",
-              touched: form.isTouched("paymentType") || !!form.errors.paymentType,
+              msg: (form.errors.paymentType as string) ?? "",
+              touched:
+                form.isTouched("paymentType") || !!form.errors.paymentType,
             }}
           >
             <FormLabel htmlFor="paymentType" label="Payment Type" required />
@@ -118,7 +122,10 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               name="paymentType"
               value={values.paymentType}
               onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                form.setFieldValue("paymentType", e.target.value as PaymentRecordType)
+                form.setFieldValue(
+                  "paymentType",
+                  e.target.value as PaymentRecordType
+                )
               }
               options={PAYMENT_TYPE_OPTIONS}
               disabled={isRecording}
@@ -127,17 +134,25 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
 
           <FormField
             error={{
-              msg: form.errors.paymentMethod as string ?? "",
-              touched: form.isTouched("paymentMethod") || !!form.errors.paymentMethod,
+              msg: (form.errors.paymentMethod as string) ?? "",
+              touched:
+                form.isTouched("paymentMethod") || !!form.errors.paymentMethod,
             }}
           >
-            <FormLabel htmlFor="paymentMethod" label="Payment Method" required />
+            <FormLabel
+              htmlFor="paymentMethod"
+              label="Payment Method"
+              required
+            />
             <Select
               id="paymentMethod"
               name="paymentMethod"
               value={values.paymentMethod}
               onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                form.setFieldValue("paymentMethod", e.target.value as PaymentMethod)
+                form.setFieldValue(
+                  "paymentMethod",
+                  e.target.value as PaymentMethod
+                )
               }
               options={PAYMENT_METHOD_OPTIONS}
               disabled={isRecording}
@@ -163,7 +178,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
 
           <FormField
             error={{
-              msg: form.errors.paidAt as string ?? "",
+              msg: (form.errors.paidAt as string) ?? "",
               touched: form.isTouched("paidAt") || !!form.errors.paidAt,
             }}
           >
@@ -174,7 +189,10 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               value={values.paidAt}
               onChange={(val) => form.setFieldValue("paidAt", val)}
               disabled={isRecording}
-              hasError={!!form.errors.paidAt && form.isTouched("paidAt") || !!form.errors.paidAt}
+              hasError={
+                (!!form.errors.paidAt && form.isTouched("paidAt")) ||
+                !!form.errors.paidAt
+              }
               placeholder="Select payment date"
             />
             <small className="field-hint">When payment was received</small>
@@ -184,48 +202,69 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
         <div className="form-row-2">
           <FormField
             error={{
-              msg: form.errors.baseAmount as string ?? "",
+              msg: (form.errors.baseAmount as string) ?? "",
               touched: form.isTouched("baseAmount") || !!form.errors.baseAmount,
             }}
           >
-            <FormLabel htmlFor="baseAmount" label={`Base Amount (${currencySymbol})`} required />
+            <FormLabel
+              htmlFor="baseAmount"
+              label={`Base Amount (${currencySymbol})`}
+              required
+            />
             <FormInput
               type="number"
               id="baseAmount"
               name="baseAmount"
               value={values.baseAmount || ""}
               onChange={(e) =>
-                form.setFieldValue("baseAmount", e.target.value ? Number(e.target.value) : 0)
+                form.setFieldValue(
+                  "baseAmount",
+                  e.target.value ? Number(e.target.value) : 0
+                )
               }
               placeholder="1500.00"
               step="0.01"
               min="0"
               disabled={isRecording}
-              hasError={!!form.errors.baseAmount && form.isTouched("baseAmount") || !!form.errors.baseAmount}
+              hasError={
+                (!!form.errors.baseAmount && form.isTouched("baseAmount")) ||
+                !!form.errors.baseAmount
+              }
             />
             <small className="field-hint">Payment amount before fees</small>
           </FormField>
 
           <FormField
             error={{
-              msg: form.errors.processingFee as string ?? "",
-              touched: form.isTouched("processingFee") || !!form.errors.processingFee,
+              msg: (form.errors.processingFee as string) ?? "",
+              touched:
+                form.isTouched("processingFee") || !!form.errors.processingFee,
             }}
           >
-            <FormLabel htmlFor="processingFee" label={`Processing Fee (${currencySymbol})`} />
+            <FormLabel
+              htmlFor="processingFee"
+              label={`Processing Fee (${currencySymbol})`}
+            />
             <FormInput
               type="number"
               id="processingFee"
               name="processingFee"
               value={values.processingFee || ""}
               onChange={(e) =>
-                form.setFieldValue("processingFee", e.target.value ? Number(e.target.value) : 0)
+                form.setFieldValue(
+                  "processingFee",
+                  e.target.value ? Number(e.target.value) : 0
+                )
               }
               placeholder="0.00"
               step="0.01"
               min="0"
               disabled={isRecording}
-              hasError={!!form.errors.processingFee && form.isTouched("processingFee") || !!form.errors.processingFee}
+              hasError={
+                (!!form.errors.processingFee &&
+                  form.isTouched("processingFee")) ||
+                !!form.errors.processingFee
+              }
             />
             <small className="field-hint">Platform or gateway fees</small>
           </FormField>
@@ -264,7 +303,9 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               name="description"
               rows={3}
               value={values.description ?? ""}
-              onChange={(e) => form.setFieldValue("description", e.target.value)}
+              onChange={(e) =>
+                form.setFieldValue("description", e.target.value)
+              }
               placeholder="e.g., Cash payment received at office"
               disabled={isRecording}
             />
@@ -323,7 +364,9 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               icon={
                 <i
                   className={
-                    isRecording ? "bx bx-loader-alt bx-spin" : "bx bx-check-circle"
+                    isRecording
+                      ? "bx bx-loader-alt bx-spin"
+                      : "bx bx-check-circle"
                   }
                 />
               }

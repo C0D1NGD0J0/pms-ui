@@ -13,13 +13,17 @@ export function useTenantOnboardingPayment(cuid: string) {
 
   const { data: leaseData, isLoading: isLoadingLease } = useQuery({
     enabled: !!cuid && !!uid,
-    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
-    queryFn: () => leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
+    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, {
+      filter: { tenantId: uid },
+    }),
+    queryFn: () =>
+      leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
     staleTime: 5 * 60 * 1000,
   });
 
   const items: LeaseListItem[] = (leaseData as any)?.items ?? [];
-  const activeLease = items.find((l) => l.status === LeaseStatusEnum.ACTIVE) ?? null;
+  const activeLease =
+    items.find((l) => l.status === LeaseStatusEnum.ACTIVE) ?? null;
 
   const {
     mutate: chargeFirstPayment,

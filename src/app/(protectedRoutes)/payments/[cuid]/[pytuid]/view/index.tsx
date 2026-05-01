@@ -382,7 +382,11 @@ export function PaymentDetailView({
                     <div className="detail-row">
                       <span className="detail-label">Platform Fee</span>
                       <span className="detail-value payment-amount--deduction">
-                        -{formatCurrency(payment.applicationFee!, payment.currency)}
+                        -
+                        {formatCurrency(
+                          payment.applicationFee!,
+                          payment.currency
+                        )}
                       </span>
                     </div>
                   )}

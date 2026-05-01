@@ -95,16 +95,26 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
 
     if (isTenant && !isOnTenantPortal) {
       const tenantCuid = user.client?.cuid;
-      if (tenantCuid) router.replace(`/tenants/${tenantCuid}/${user.uid}/dashboard`);
+      if (tenantCuid)
+        router.replace(`/tenants/${tenantCuid}/${user.uid}/dashboard`);
       return;
     }
 
     if (isVendor && !isOnVendorPortal) {
       const vendorPortalId = user.vendorInfo?.vuid ?? user.uid;
       const vendorCuid = user.client?.cuid;
-      if (vendorCuid) router.replace(`/vendors/${vendorCuid}/${vendorPortalId}/dashboard`);
+      if (vendorCuid)
+        router.replace(`/vendors/${vendorCuid}/${vendorPortalId}/dashboard`);
     }
-  }, [user, isTenant, isVendor, isOnTenantPortal, isOnVendorPortal, isSharedRoute, router]);
+  }, [
+    user,
+    isTenant,
+    isVendor,
+    isOnTenantPortal,
+    isOnVendorPortal,
+    isSharedRoute,
+    router,
+  ]);
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout | null = null;

@@ -1,17 +1,18 @@
 "use client";
 
-import React, { ChangeEvent, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import React, { ChangeEvent, useMemo } from "react";
 import { propertyService } from "@services/property";
+import { useFormattedInput } from "@hooks/useFormattedInput";
 import {
-  Button,
   DatePicker,
   FormField,
   FormInput,
   FormLabel,
-  Modal,
-  Select,
   TextArea,
+  Button,
+  Select,
+  Modal,
 } from "@components/FormElements";
 
 import { useLogExpenseForm } from "../hooks/useLogExpenseForm";
@@ -59,6 +60,15 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
 
   const values = form.values;
 
+  const amountInput = useFormattedInput({
+    value: values.amount,
+    onChange: (dollars: number) => form.setFieldValue("amount", dollars),
+    formatForDisplay: (val: number | undefined | null) =>
+      val ? val.toFixed(2) : "",
+    parseFromInput: (str: string) => parseFloat(str) || 0,
+    validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
+  });
+
   const { data: propertiesData } = useQuery({
     queryKey: ["expense-properties", cuid],
     queryFn: () => propertyService.getClientProperties(cuid),
@@ -89,8 +99,7 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
             <FormField
               error={{
                 msg: (form.errors.propertyId as string) ?? "",
-                touched:
-                  form.isTouched("propertyId") || !!form.errors.propertyId,
+                touched: form.isTouched("propertyId"),
               }}
             >
               <FormLabel htmlFor="propertyId" label="Property" required />
@@ -100,6 +109,8 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
                 value={values.propertyId}
                 placeholder="Select property"
                 options={propertyOptions}
+                searchable
+                searchPlaceholder="Search properties..."
                 onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                   form.setFieldValue("propertyId", e.target.value)
                 }
@@ -112,7 +123,7 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
             <FormField
               error={{
                 msg: (form.errors.category as string) ?? "",
-                touched: form.isTouched("category") || !!form.errors.category,
+                touched: form.isTouched("category"),
               }}
             >
               <FormLabel htmlFor="category" label="Category" required />
@@ -132,8 +143,7 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
             <FormField
               error={{
                 msg: (form.errors.paymentMethod as string) ?? "",
-                touched:
-                  form.isTouched("paymentMethod") || !!form.errors.paymentMethod,
+                touched: form.isTouched("paymentMethod"),
               }}
             >
               <FormLabel
@@ -159,7 +169,7 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
             <FormField
               error={{
                 msg: (form.errors.date as string) ?? "",
-                touched: form.isTouched("date") || !!form.errors.date,
+                touched: form.isTouched("date"),
               }}
             >
               <FormLabel htmlFor="date" label="Date" required />
@@ -177,24 +187,19 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
             <FormField
               error={{
                 msg: (form.errors.amount as string) ?? "",
-                touched: form.isTouched("amount") || !!form.errors.amount,
+                touched: form.isTouched("amount"),
               }}
             >
               <FormLabel htmlFor="amount" label="Amount (USD)" required />
               <FormInput
-                type="number"
+                type="text"
                 id="amount"
                 name="amount"
-                value={values.amount || ""}
-                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                  form.setFieldValue(
-                    "amount",
-                    e.target.value ? Number(e.target.value) : 0
-                  )
-                }
+                value={amountInput.displayValue}
+                onChange={amountInput.handleChange}
+                onFocus={amountInput.handleFocus}
+                onBlur={amountInput.handleBlur}
                 placeholder="0.00"
-                step="0.01"
-                min="0.01"
                 disabled={isSubmitting}
                 hasError={!!form.errors.amount && form.isTouched("amount")}
               />
@@ -205,8 +210,7 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
             <FormField
               error={{
                 msg: (form.errors.description as string) ?? "",
-                touched:
-                  form.isTouched("description") || !!form.errors.description,
+                touched: form.isTouched("description"),
               }}
             >
               <FormLabel htmlFor="description" label="Description" required />
@@ -241,7 +245,6 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
                 placeholder="Vendor or payee name"
                 disabled={isSubmitting}
               />
-              <small className="field-hint">Who was paid for this expense</small>
             </FormField>
           </div>
 

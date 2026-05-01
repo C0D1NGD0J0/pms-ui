@@ -175,7 +175,15 @@ export function PropertyDetailView({
         ),
       },
     ];
-  }, [data, isMultiUnit, savedUnits, isUnitsLoading, cuid, isLoading, singleUnitLease]);
+  }, [
+    data,
+    isMultiUnit,
+    savedUnits,
+    isUnitsLoading,
+    cuid,
+    isLoading,
+    singleUnitLease,
+  ]);
 
   if (isLoading) {
     return <Loading description="Fetching property details" />;
@@ -308,7 +316,10 @@ export function PropertyDetailView({
                   <div className="sidebar-lease-card">
                     <div className="sidebar-lease-row">
                       <span className="sidebar-lease-label">Lease ID</span>
-                      <Link href={leaseHref} className="sidebar-lease-value link-primary">
+                      <Link
+                        href={leaseHref}
+                        className="sidebar-lease-value link-primary"
+                      >
                         {singleUnitLease!.luid}
                       </Link>
                     </div>
@@ -329,7 +340,10 @@ export function PropertyDetailView({
                           </span>
                         </div>
                       )}
-                    <Link href={leaseHref} className="btn btn-sm btn-outline sidebar-lease-btn">
+                    <Link
+                      href={leaseHref}
+                      className="btn btn-sm btn-outline sidebar-lease-btn"
+                    >
                       <i className="bx bx-file"></i>
                       View Lease Details
                     </Link>

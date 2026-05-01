@@ -85,8 +85,7 @@ export function InvitationAcceptanceView({
       setSavedAccountValues(formValues);
       setCurrentStep("consent");
     },
-    onError: () => {
-    },
+    onError: () => {},
   });
 
   useEffect(() => {
@@ -111,7 +110,9 @@ export function InvitationAcceptanceView({
     setCurrentStep("account-setup");
   };
 
-  const handleConsentConfirm = async (consentValues: InvitationConsentValues) => {
+  const handleConsentConfirm = async (
+    consentValues: InvitationConsentValues
+  ) => {
     if (!savedAccountValues) return;
     await submitWithConsent(savedAccountValues, consentValues);
   };

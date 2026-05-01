@@ -82,7 +82,11 @@ export function UnitPaymentsTab({ unit, cuid, puid }: UnitPaymentsTabProps) {
       render: (_: unknown, r: any) => (
         <div className="table-secondary-text">
           {r.dueDate
-            ? new Date(r.dueDate).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })
+            ? new Date(r.dueDate).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              })
             : "—"}
         </div>
       ),
@@ -137,7 +141,9 @@ export function UnitPaymentsTab({ unit, cuid, puid }: UnitPaymentsTabProps) {
           <div className="empty-state__icon">
             <i className="bx bx-credit-card"></i>
           </div>
-          <p className="empty-state__description">No payments found for this unit.</p>
+          <p className="empty-state__description">
+            No payments found for this unit.
+          </p>
         </div>
       ) : (
         <Table

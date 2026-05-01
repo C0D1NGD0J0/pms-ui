@@ -89,7 +89,11 @@ export function BasicInfoTab({
               touched: form.isTouched("operationalStatus"),
             }}
           >
-            <FormLabel htmlFor="operationalStatus" label="Property Status" required />
+            <FormLabel
+              htmlFor="operationalStatus"
+              label="Property Status"
+              required
+            />
             <Select
               id="operationalStatus"
               name="operationalStatus"

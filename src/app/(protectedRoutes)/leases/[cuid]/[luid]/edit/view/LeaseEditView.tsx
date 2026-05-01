@@ -160,10 +160,10 @@ export function LeaseEditView({
                     <strong>Limited Administrative Edit</strong>
                   </p>
                   <p className="mb-0">
-                    Core lease terms (dates, rent, property, co-tenants,
-                    signing method) are locked. You can update administrative
-                    fields: late fees, payment method, renewal options,
-                    documents, and internal notes.
+                    Core lease terms (dates, rent, property, co-tenants, signing
+                    method) are locked. You can update administrative fields:
+                    late fees, payment method, renewal options, documents, and
+                    internal notes.
                   </p>
                 </div>
               </div>

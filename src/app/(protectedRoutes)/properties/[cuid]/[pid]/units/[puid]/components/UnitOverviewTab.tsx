@@ -76,24 +76,31 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
       <div className="metrics-grid cols-2">
         {unit.specifications?.totalArea > 0 && (
           <div className="metric-card">
-            <span className="metric-value">{unit.specifications.totalArea} sq ft</span>
+            <span className="metric-value">
+              {unit.specifications.totalArea} sq ft
+            </span>
             <span className="metric-label">
               <i className="bx bx-area"></i> Area
             </span>
           </div>
         )}
-        {unit.specifications?.bedrooms !== undefined && unit.specifications.bedrooms > 0 && (
-          <div className="metric-card">
-            <span className="metric-value">{unit.specifications.bedrooms}</span>
-            <span className="metric-label">
-              <i className="bx bx-bed"></i> Bedrooms
-            </span>
-          </div>
-        )}
+        {unit.specifications?.bedrooms !== undefined &&
+          unit.specifications.bedrooms > 0 && (
+            <div className="metric-card">
+              <span className="metric-value">
+                {unit.specifications.bedrooms}
+              </span>
+              <span className="metric-label">
+                <i className="bx bx-bed"></i> Bedrooms
+              </span>
+            </div>
+          )}
         {unit.specifications?.bathrooms !== undefined &&
           unit.specifications.bathrooms > 0 && (
             <div className="metric-card">
-              <span className="metric-value">{unit.specifications.bathrooms}</span>
+              <span className="metric-value">
+                {unit.specifications.bathrooms}
+              </span>
               <span className="metric-label">
                 <i className="bx bx-bath"></i> Bathrooms
               </span>
@@ -102,7 +109,9 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
         {unit.specifications?.maxOccupants !== undefined &&
           unit.specifications.maxOccupants > 0 && (
             <div className="metric-card">
-              <span className="metric-value">{unit.specifications.maxOccupants}</span>
+              <span className="metric-value">
+                {unit.specifications.maxOccupants}
+              </span>
               <span className="metric-label">
                 <i className="bx bx-group"></i> Max Occupants
               </span>
@@ -114,25 +123,35 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
       <div className="metrics-grid cols-2">
         <div className="metric-card">
           <span className="metric-value">
-            {formatCurrency(unit.fees?.rentAmount || 0, unit.fees?.currency || "USD")}
+            {formatCurrency(
+              unit.fees?.rentAmount || 0,
+              unit.fees?.currency || "USD"
+            )}
           </span>
-          <Tooltip content="Base price — actual rent may differ per lease." placement="top">
+          <Tooltip
+            content="Base price — actual rent may differ per lease."
+            placement="top"
+          >
             <span className="metric-label">
               <i className="bx bx-dollar-circle"></i> Monthly Rent{" "}
               <i className="bx bx-info-circle" />
             </span>
           </Tooltip>
         </div>
-        {unit.fees?.securityDeposit !== undefined && unit.fees.securityDeposit > 0 && (
-          <div className="metric-card">
-            <span className="metric-value">
-              {formatCurrency(unit.fees.securityDeposit, unit.fees?.currency || "USD")}
-            </span>
-            <span className="metric-label">
-              <i className="bx bx-lock-alt"></i> Security Deposit
-            </span>
-          </div>
-        )}
+        {unit.fees?.securityDeposit !== undefined &&
+          unit.fees.securityDeposit > 0 && (
+            <div className="metric-card">
+              <span className="metric-value">
+                {formatCurrency(
+                  unit.fees.securityDeposit,
+                  unit.fees?.currency || "USD"
+                )}
+              </span>
+              <span className="metric-label">
+                <i className="bx bx-lock-alt"></i> Security Deposit
+              </span>
+            </div>
+          )}
       </div>
 
       {activeTenant && tenantName && (
@@ -142,17 +161,21 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
             label={tenantName}
             value="View Tenant"
             icon={<i className="bx bx-user" />}
-            onClick={() => router.push(`/users/${cuid}/tenants/${activeTenant.uid}`)}
+            onClick={() =>
+              router.push(`/users/${cuid}/tenants/${activeTenant.uid}`)
+            }
           />
         </>
       )}
 
-      {!activeTenant && effectiveStatus === "occupied" && leaseStatus !== "active" && (
-        <div className="unit-detail-modal__warning-card">
-          <i className="bx bx-info-circle"></i> Unit is occupied but no active lease
-          found.
-        </div>
-      )}
+      {!activeTenant &&
+        effectiveStatus === "occupied" &&
+        leaseStatus !== "active" && (
+          <div className="unit-detail-modal__warning-card">
+            <i className="bx bx-info-circle"></i> Unit is occupied but no active
+            lease found.
+          </div>
+        )}
     </div>
   );
 }

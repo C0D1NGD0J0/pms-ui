@@ -4,22 +4,11 @@ import { StatusBadge } from "@components/Badge";
 import { EmptyState } from "@components/EmptyState";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency, formatDate } from "@utils/index";
+import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PaymentRecordStatus,
   PaymentListItem,
 } from "@interfaces/payment.interface";
-
-const STATUS_BADGE_MAP: Record<
-  string,
-  { status: "active" | "inactive" | "warning" | "completed" | "error"; label: string }
-> = {
-  pending:   { status: "warning",   label: "Pending" },
-  paid:      { status: "completed", label: "Paid" },
-  overdue:   { status: "error",     label: "Overdue" },
-  failed:    { status: "error",     label: "Failed" },
-  cancelled: { status: "inactive",  label: "Cancelled" },
-  refunded:  { status: "active",    label: "Refunded" },
-};
 
 interface PaymentTableViewProps {
   payments: PaymentListItem[];
@@ -86,9 +75,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         if (!property) {
           return <span className="text-muted">-</span>;
         }
-        return (
-          <div className="table-primary-text">{property}</div>
-        );
+        return <div className="table-primary-text">{property}</div>;
       },
     },
     {

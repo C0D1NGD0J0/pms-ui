@@ -15,7 +15,11 @@ interface Props {
   isLimitedEdit?: boolean;
 }
 
-export const SignatureTab = ({ leaseForm, handleOnChange, isLimitedEdit = false }: Props) => {
+export const SignatureTab = ({
+  leaseForm,
+  handleOnChange,
+  isLimitedEdit = false,
+}: Props) => {
   const signingMethodOptions = [
     { value: "", label: "Select signing method" },
     {
