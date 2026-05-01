@@ -260,7 +260,9 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect(mockMessageSuccess).toHaveBeenCalledWith("Successfully added 3 seats");
+    expect(mockMessageSuccess).toHaveBeenCalledWith(
+      "Successfully added 3 seats"
+    );
   });
 
   it("should show success notification when seats are removed", async () => {
@@ -287,7 +289,9 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect(mockMessageSuccess).toHaveBeenCalledWith("Successfully removed 2 seats");
+    expect(mockMessageSuccess).toHaveBeenCalledWith(
+      "Successfully removed 2 seats"
+    );
   });
 
   it("should handle seat removal validation error with 'Cannot remove' message", async () => {
@@ -351,7 +355,9 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect(mockMessageSuccess).toHaveBeenCalledWith("Successfully added 1 seat");
+    expect(mockMessageSuccess).toHaveBeenCalledWith(
+      "Successfully added 1 seat"
+    );
   });
 
   it("should calculate correct pricing for additional seats", async () => {
@@ -430,6 +436,8 @@ describe("useManageSeats", () => {
     });
 
     expect(result.current.data?.data.paymentGateway.seatItemId).toBeDefined();
-    expect(result.current.data?.data.paymentGateway.seatItemId).toContain("si_");
+    expect(result.current.data?.data.paymentGateway.seatItemId).toContain(
+      "si_"
+    );
   });
 });

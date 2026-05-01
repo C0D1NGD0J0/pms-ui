@@ -27,7 +27,8 @@ import { maintenanceService } from "@services/maintenance";
 
 const mockGetRequest = maintenanceService.getRequest as jest.Mock;
 const mockAssignVendor = maintenanceService.assignVendor as jest.Mock;
-const mockRespondToAssignment = maintenanceService.respondToAssignment as jest.Mock;
+const mockRespondToAssignment =
+  maintenanceService.respondToAssignment as jest.Mock;
 const mockSubmitWorkOrder = maintenanceService.submitWorkOrder as jest.Mock;
 const mockReviewWorkOrder = maintenanceService.reviewWorkOrder as jest.Mock;
 const mockCompleteRequest = maintenanceService.completeRequest as jest.Mock;
@@ -53,7 +54,9 @@ const mockRequest = {
 // ── Wrapper ───────────────────────────────────────────────────────────────────
 
 function makeWrapper() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const Wrapper = ({ children }: { children: React.ReactNode }) =>
     React.createElement(QueryClientProvider, { client }, children);
   Wrapper.displayName = "QueryWrapper";
@@ -72,10 +75,9 @@ describe("useMaintenanceRequest", () => {
 
   describe("initial state", () => {
     it("starts in loading state and resolves to data", async () => {
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       expect(result.current.isLoading).toBe(true);
 
@@ -87,10 +89,9 @@ describe("useMaintenanceRequest", () => {
     });
 
     it("exposes all action functions", async () => {
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -113,10 +114,9 @@ describe("useMaintenanceRequest", () => {
     it("calls assignVendor service with mapped vuid field", async () => {
       mockAssignVendor.mockResolvedValue({ success: true, data: {} });
 
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -142,10 +142,9 @@ describe("useMaintenanceRequest", () => {
     it("calls respondToAssignment with action:accept", async () => {
       mockRespondToAssignment.mockResolvedValue({ success: true, data: {} });
 
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -167,10 +166,9 @@ describe("useMaintenanceRequest", () => {
     it("calls respondToAssignment with action:decline and reason", async () => {
       mockRespondToAssignment.mockResolvedValue({ success: true, data: {} });
 
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -191,10 +189,9 @@ describe("useMaintenanceRequest", () => {
     it("calls submitWorkOrder service with payload", async () => {
       mockSubmitWorkOrder.mockResolvedValue({ success: true, data: {} });
 
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -218,10 +215,9 @@ describe("useMaintenanceRequest", () => {
     it("calls reviewWorkOrder service with approve action", async () => {
       mockReviewWorkOrder.mockResolvedValue({ success: true, data: {} });
 
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -229,7 +225,9 @@ describe("useMaintenanceRequest", () => {
         await result.current.reviewWorkOrder({ action: "approve" });
       });
 
-      expect(mockReviewWorkOrder).toHaveBeenCalledWith(CUID, MRUID, { action: "approve" });
+      expect(mockReviewWorkOrder).toHaveBeenCalledWith(CUID, MRUID, {
+        action: "approve",
+      });
     });
   });
 
@@ -239,10 +237,9 @@ describe("useMaintenanceRequest", () => {
     it("calls completeRequest service with payload", async () => {
       mockCompleteRequest.mockResolvedValue({ success: true, data: {} });
 
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -266,10 +263,9 @@ describe("useMaintenanceRequest", () => {
     it("calls submitInvoice service with payload", async () => {
       mockSubmitInvoice.mockResolvedValue({ success: true, data: {} });
 
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -295,10 +291,9 @@ describe("useMaintenanceRequest", () => {
     it("calls reviewInvoice service with action:approve", async () => {
       mockReviewInvoice.mockResolvedValue({ success: true, data: {} });
 
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -306,7 +301,9 @@ describe("useMaintenanceRequest", () => {
         await result.current.approveInvoice();
       });
 
-      expect(mockReviewInvoice).toHaveBeenCalledWith(CUID, MRUID, { action: "approve" });
+      expect(mockReviewInvoice).toHaveBeenCalledWith(CUID, MRUID, {
+        action: "approve",
+      });
     });
   });
 
@@ -316,10 +313,9 @@ describe("useMaintenanceRequest", () => {
     it("calls reviewInvoice service with action:reject and rejectionReason", async () => {
       mockReviewInvoice.mockResolvedValue({ success: true, data: {} });
 
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -342,15 +338,16 @@ describe("useMaintenanceRequest", () => {
     it("calls cancelRequest service with reason", async () => {
       mockCancelRequest.mockResolvedValue({ success: true, data: {} });
 
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        await result.current.cancelRequest({ reason: "Resolved independently" });
+        await result.current.cancelRequest({
+          reason: "Resolved independently",
+        });
       });
 
       expect(mockCancelRequest).toHaveBeenCalledWith(CUID, MRUID, {
@@ -361,10 +358,9 @@ describe("useMaintenanceRequest", () => {
     it("calls cancelRequest service without reason when not provided", async () => {
       mockCancelRequest.mockResolvedValue({ success: true, data: {} });
 
-      const { result } = renderHook(
-        () => useMaintenanceRequest(CUID, MRUID),
-        { wrapper: makeWrapper() }
-      );
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 

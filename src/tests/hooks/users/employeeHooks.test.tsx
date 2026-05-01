@@ -164,10 +164,7 @@ describe("Employee Hooks", () => {
 
       mockedUserService.removeUser.mockResolvedValue(mockResponse);
 
-      const invalidateQueriesSpy = jest.spyOn(
-        queryClient,
-        "invalidateQueries"
-      );
+      const invalidateQueriesSpy = jest.spyOn(queryClient, "invalidateQueries");
 
       const { result } = renderHook(
         () => useRemoveEmployee(mockCuid, mockUid),
@@ -276,10 +273,7 @@ describe("Employee Hooks", () => {
 
       mockedUserService.reconnectUser.mockResolvedValue(mockResponse);
 
-      const invalidateQueriesSpy = jest.spyOn(
-        queryClient,
-        "invalidateQueries"
-      );
+      const invalidateQueriesSpy = jest.spyOn(queryClient, "invalidateQueries");
 
       const { result } = renderHook(
         () => useReconnectEmployee(mockCuid, mockUid),

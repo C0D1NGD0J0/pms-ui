@@ -201,7 +201,12 @@ describe("useUserProfileEditForm", () => {
 
       await waitFor(() =>
         expect(result.current.form.values.employeeInfo.permissions).toEqual(
-          expect.arrayContaining(["properties", "tenants", "maintenance", "reports"])
+          expect.arrayContaining([
+            "properties",
+            "tenants",
+            "maintenance",
+            "reports",
+          ])
         )
       );
     });

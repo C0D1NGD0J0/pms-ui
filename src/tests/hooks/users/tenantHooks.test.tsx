@@ -145,10 +145,7 @@ describe("Tenant Hooks", () => {
 
       mockedUserService.removeUser.mockResolvedValue(mockResponse);
 
-      const invalidateQueriesSpy = jest.spyOn(
-        queryClient,
-        "invalidateQueries"
-      );
+      const invalidateQueriesSpy = jest.spyOn(queryClient, "invalidateQueries");
 
       const { result } = renderHook(
         () => useDeactivateTenant(mockCuid, mockUid),

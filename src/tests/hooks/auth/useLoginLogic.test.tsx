@@ -164,7 +164,9 @@ describe("useLoginLogic Hook", () => {
     };
 
     mockAuthService.login.mockResolvedValue(mockLoginResponse);
-    mockAuthService.switchClientAccount.mockRejectedValue(new Error("switch failed"));
+    mockAuthService.switchClientAccount.mockRejectedValue(
+      new Error("switch failed")
+    );
 
     const { result } = renderHook(() => useLoginLogic(), {
       wrapper: TestWrapper,

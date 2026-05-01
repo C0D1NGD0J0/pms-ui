@@ -60,7 +60,9 @@ const mockStats = {
 // ── Wrapper ───────────────────────────────────────────────────────────────────
 
 function makeWrapper() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const Wrapper = ({ children }: { children: React.ReactNode }) =>
     React.createElement(QueryClientProvider, { client }, children);
   Wrapper.displayName = "QueryWrapper";
@@ -73,16 +75,18 @@ describe("useMaintenanceList", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockListRequests.mockResolvedValue({
-      data: { items: mockItems, pagination: { total: 2, page: 1, limit: 10, pages: 1 } },
+      data: {
+        items: mockItems,
+        pagination: { total: 2, page: 1, limit: 10, pages: 1 },
+      },
     });
     mockGetStats.mockResolvedValue({ data: mockStats });
   });
 
   it("starts in loading state and resolves to data", async () => {
-    const { result } = renderHook(
-      () => useMaintenanceList("cuid-1"),
-      { wrapper: makeWrapper() }
-    );
+    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
+      wrapper: makeWrapper(),
+    });
 
     // Initially loading
     expect(result.current.isLoading).toBe(true);
@@ -96,10 +100,9 @@ describe("useMaintenanceList", () => {
   });
 
   it("exposes filter state and setters", () => {
-    const { result } = renderHook(
-      () => useMaintenanceList("cuid-1"),
-      { wrapper: makeWrapper() }
-    );
+    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
+      wrapper: makeWrapper(),
+    });
 
     expect(result.current.statusFilter).toBe("");
     expect(result.current.priorityFilter).toBe("");
@@ -112,10 +115,9 @@ describe("useMaintenanceList", () => {
   });
 
   it("updates statusFilter state when handleStatusFilter is called", () => {
-    const { result } = renderHook(
-      () => useMaintenanceList("cuid-1"),
-      { wrapper: makeWrapper() }
-    );
+    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
+      wrapper: makeWrapper(),
+    });
 
     act(() => {
       result.current.handleStatusFilter("open");
@@ -125,10 +127,9 @@ describe("useMaintenanceList", () => {
   });
 
   it("updates priorityFilter state when handlePriorityFilter is called", () => {
-    const { result } = renderHook(
-      () => useMaintenanceList("cuid-1"),
-      { wrapper: makeWrapper() }
-    );
+    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
+      wrapper: makeWrapper(),
+    });
 
     act(() => {
       result.current.handlePriorityFilter("urgent");
@@ -138,10 +139,9 @@ describe("useMaintenanceList", () => {
   });
 
   it("updates categoryFilter state when handleCategoryFilter is called", () => {
-    const { result } = renderHook(
-      () => useMaintenanceList("cuid-1"),
-      { wrapper: makeWrapper() }
-    );
+    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
+      wrapper: makeWrapper(),
+    });
 
     act(() => {
       result.current.handleCategoryFilter("plumbing");
@@ -151,34 +151,40 @@ describe("useMaintenanceList", () => {
   });
 
   it("client-side search filters requests by title", async () => {
-    const { result } = renderHook(
-      () => useMaintenanceList("cuid-1"),
-      { wrapper: makeWrapper() }
-    );
+    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
+      wrapper: makeWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
     });
 
     act(() => {
-      result.current.handleSearch({ target: { value: "faucet" } } as React.ChangeEvent<HTMLInputElement>);
+      result.current.handleSearch({
+        target: { value: "faucet" },
+      } as React.ChangeEvent<HTMLInputElement>);
     });
 
-    expect(result.current.requests.every((r) => r.title.toLowerCase().includes("faucet"))).toBe(true);
+    expect(
+      result.current.requests.every((r) =>
+        r.title.toLowerCase().includes("faucet")
+      )
+    ).toBe(true);
   });
 
   it("client-side search filters requests by mruid", async () => {
-    const { result } = renderHook(
-      () => useMaintenanceList("cuid-1"),
-      { wrapper: makeWrapper() }
-    );
+    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
+      wrapper: makeWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
     });
 
     act(() => {
-      result.current.handleSearch({ target: { value: "MR-001" } } as React.ChangeEvent<HTMLInputElement>);
+      result.current.handleSearch({
+        target: { value: "MR-001" },
+      } as React.ChangeEvent<HTMLInputElement>);
     });
 
     expect(result.current.requests).toHaveLength(1);
@@ -186,10 +192,9 @@ describe("useMaintenanceList", () => {
   });
 
   it("passes status filter to listRequests query key when filter changes", async () => {
-    const { result } = renderHook(
-      () => useMaintenanceList("cuid-1"),
-      { wrapper: makeWrapper() }
-    );
+    const { result } = renderHook(() => useMaintenanceList("cuid-1"), {
+      wrapper: makeWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -198,7 +203,10 @@ describe("useMaintenanceList", () => {
     });
 
     await waitFor(() => {
-      expect(mockListRequests).toHaveBeenCalledWith("cuid-1", expect.objectContaining({ status: "open" }));
+      expect(mockListRequests).toHaveBeenCalledWith(
+        "cuid-1",
+        expect.objectContaining({ status: "open" })
+      );
     });
   });
 });

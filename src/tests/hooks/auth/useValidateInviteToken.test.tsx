@@ -121,7 +121,10 @@ describe("useValidateInviteToken Hook", () => {
 
   it("should not use expired cache entries", async () => {
     const pastDate = new Date(Date.now() - 1000).toISOString(); // already expired
-    const staleData = { data: { invitation: { id: "old" } }, expiresAt: pastDate };
+    const staleData = {
+      data: { invitation: { id: "old" } },
+      expiresAt: pastDate,
+    };
     sessionStorage.setItem(
       "pms_invite_cuid-2_tok-2",
       JSON.stringify(staleData)
@@ -148,7 +151,10 @@ describe("useValidateInviteToken Hook", () => {
   it("should clear cache on error", async () => {
     const futureDate = new Date(Date.now() + 60 * 60 * 1000).toISOString();
     const cachedData = { data: { some: "data" }, expiresAt: futureDate };
-    sessionStorage.setItem("pms_invite_cuid-3_tok-3", JSON.stringify(cachedData));
+    sessionStorage.setItem(
+      "pms_invite_cuid-3_tok-3",
+      JSON.stringify(cachedData)
+    );
 
     const mockError = new Error("Server error");
     (helpersModule.parseError as jest.Mock).mockReturnValue({
@@ -162,7 +168,10 @@ describe("useValidateInviteToken Hook", () => {
 
     // Force a cache miss by using different cuid/token that won't hit cache
     await act(async () => {
-      await result.current.validateToken({ cuid: "cuid-err", token: "tok-err" });
+      await result.current.validateToken({
+        cuid: "cuid-err",
+        token: "tok-err",
+      });
     });
 
     // The error path should have cleared any entry for cuid-err/tok-err (nothing to clear but no throw)

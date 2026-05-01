@@ -355,7 +355,9 @@ describe("VendorTableView", () => {
     });
 
     it("should not show Edit button when isAdmin is false", () => {
-      render(<VendorTableView {...defaultProps} permissions={nonAdminPermissions} />);
+      render(
+        <VendorTableView {...defaultProps} permissions={nonAdminPermissions} />
+      );
 
       expect(screen.queryByText("Edit")).not.toBeInTheDocument();
     });
@@ -363,7 +365,9 @@ describe("VendorTableView", () => {
     it("should NOT show Edit button for disconnected vendors", () => {
       const disconnectedVendor = [mockVendors[1]]; // vendor-2 is disconnected
 
-      render(<VendorTableView {...defaultProps} vendors={disconnectedVendor} />);
+      render(
+        <VendorTableView {...defaultProps} vendors={disconnectedVendor} />
+      );
 
       expect(screen.queryByText("Edit")).not.toBeInTheDocument();
     });
@@ -387,7 +391,9 @@ describe("VendorTableView", () => {
     });
 
     it("should show Message button for non-admin users on connected vendors", () => {
-      render(<VendorTableView {...defaultProps} permissions={nonAdminPermissions} />);
+      render(
+        <VendorTableView {...defaultProps} permissions={nonAdminPermissions} />
+      );
 
       // Message is not permission-gated — all connected vendors get Message
       const messageButtons = screen.getAllByText("Message");
@@ -397,7 +403,9 @@ describe("VendorTableView", () => {
     it("should NOT show Message button for disconnected vendors", () => {
       const disconnectedVendor = [mockVendors[1]]; // vendor-2 is disconnected
 
-      render(<VendorTableView {...defaultProps} vendors={disconnectedVendor} />);
+      render(
+        <VendorTableView {...defaultProps} vendors={disconnectedVendor} />
+      );
 
       expect(screen.queryByText("Message")).not.toBeInTheDocument();
     });
@@ -460,7 +468,9 @@ describe("VendorTableView", () => {
     it("should show correct button set for disconnected vendor (admin)", () => {
       const disconnectedVendor = [mockVendors[1]]; // vendor-2 is disconnected
 
-      render(<VendorTableView {...defaultProps} vendors={disconnectedVendor} />);
+      render(
+        <VendorTableView {...defaultProps} vendors={disconnectedVendor} />
+      );
 
       expect(screen.getByText("Reconnect")).toBeInTheDocument();
       expect(screen.getByText("View")).toBeInTheDocument();
@@ -472,7 +482,13 @@ describe("VendorTableView", () => {
     it("should show only View and Message for connected vendor (non-admin)", () => {
       const connectedVendor = [mockVendors[0]];
 
-      render(<VendorTableView {...defaultProps} vendors={connectedVendor} permissions={nonAdminPermissions} />);
+      render(
+        <VendorTableView
+          {...defaultProps}
+          vendors={connectedVendor}
+          permissions={nonAdminPermissions}
+        />
+      );
 
       expect(screen.getByText("View")).toBeInTheDocument();
       expect(screen.getByText("Message")).toBeInTheDocument();
@@ -501,7 +517,9 @@ describe("VendorTableView", () => {
         },
       ];
 
-      render(<VendorTableView {...defaultProps} vendors={vendorsWithoutInfo} />);
+      render(
+        <VendorTableView {...defaultProps} vendors={vendorsWithoutInfo} />
+      );
 
       expect(screen.getAllByText("Test Vendor").length).toBeGreaterThan(0);
     });

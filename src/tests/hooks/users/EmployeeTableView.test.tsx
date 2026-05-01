@@ -327,7 +327,12 @@ describe("EmployeeTableView", () => {
     });
 
     it("should not show Edit button when isAdmin is false", () => {
-      render(<EmployeeTableView {...defaultProps} permissions={nonAdminPermissions} />);
+      render(
+        <EmployeeTableView
+          {...defaultProps}
+          permissions={nonAdminPermissions}
+        />
+      );
 
       expect(screen.queryByText("Edit")).not.toBeInTheDocument();
     });
@@ -347,9 +352,7 @@ describe("EmployeeTableView", () => {
       const viewButtons = screen.getAllByText("View");
       fireEvent.click(viewButtons[0]);
 
-      expect(defaultProps.onViewDetails).toHaveBeenCalledWith(
-        mockEmployees[0]
-      );
+      expect(defaultProps.onViewDetails).toHaveBeenCalledWith(mockEmployees[0]);
     });
   });
 
@@ -374,7 +377,9 @@ describe("EmployeeTableView", () => {
     it("should show Remove button for connected employee (super admin)", () => {
       const connectedEmployee = [mockEmployees[0]]; // emp-1 is connected
 
-      render(<EmployeeTableView {...defaultProps} employees={connectedEmployee} />);
+      render(
+        <EmployeeTableView {...defaultProps} employees={connectedEmployee} />
+      );
 
       expect(screen.getByText("Remove")).toBeInTheDocument();
       expect(screen.queryByText("Reconnect")).not.toBeInTheDocument();
