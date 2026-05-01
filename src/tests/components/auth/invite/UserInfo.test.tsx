@@ -17,11 +17,20 @@ jest.mock("@hooks/useNotification", () => ({
     message: { error: jest.fn() },
     openNotification: jest.fn(),
   })),
-  NotificationProvider: ({ children }: { children: React.ReactNode }) => children,
+  NotificationProvider: ({ children }: { children: React.ReactNode }) =>
+    children,
 }));
 
 jest.mock("@components/FormElements", () => ({
-  AuthIconInput: ({ label, value, onChange, name, error, type, disabled }: any) => (
+  AuthIconInput: ({
+    label,
+    value,
+    onChange,
+    name,
+    error,
+    type,
+    disabled,
+  }: any) => (
     <div>
       {label && <label>{label}</label>}
       <input
@@ -38,7 +47,9 @@ jest.mock("@components/FormElements", () => ({
     <div data-testid="password-strength">{password ? "has-password" : ""}</div>
   ),
   FieldActionButton: ({ onClick, label, disabled }: any) => (
-    <button onClick={onClick} disabled={disabled}>{label}</button>
+    <button onClick={onClick} disabled={disabled}>
+      {label}
+    </button>
   ),
   LocationAutocomplete: ({ label, value, onChange, name, error }: any) => (
     <div>

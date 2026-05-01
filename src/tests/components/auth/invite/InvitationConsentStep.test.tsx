@@ -65,27 +65,34 @@ describe("InvitationConsentStep", () => {
   it("pre-populates firstName and lastName from invitationPersonalInfo", () => {
     render(<InvitationConsentStep {...defaultProps} />);
 
-    expect((screen.getByTestId("input-firstName") as HTMLInputElement).value).toBe("Jane");
-    expect((screen.getByTestId("input-lastName") as HTMLInputElement).value).toBe("Doe");
+    expect(
+      (screen.getByTestId("input-firstName") as HTMLInputElement).value
+    ).toBe("Jane");
+    expect(
+      (screen.getByTestId("input-lastName") as HTMLInputElement).value
+    ).toBe("Doe");
   });
 
   it("pre-populates consentDate with today's date", () => {
     const today = new Date().toISOString().slice(0, 10);
     render(<InvitationConsentStep {...defaultProps} />);
 
-    expect((screen.getByTestId("input-consentDate") as HTMLInputElement).value).toBe(today);
+    expect(
+      (screen.getByTestId("input-consentDate") as HTMLInputElement).value
+    ).toBe(today);
   });
 
   it("leaves firstName/lastName empty when not provided in invitationPersonalInfo", () => {
     render(
-      <InvitationConsentStep
-        {...defaultProps}
-        invitationPersonalInfo={{}}
-      />
+      <InvitationConsentStep {...defaultProps} invitationPersonalInfo={{}} />
     );
 
-    expect((screen.getByTestId("input-firstName") as HTMLInputElement).value).toBe("");
-    expect((screen.getByTestId("input-lastName") as HTMLInputElement).value).toBe("");
+    expect(
+      (screen.getByTestId("input-firstName") as HTMLInputElement).value
+    ).toBe("");
+    expect(
+      (screen.getByTestId("input-lastName") as HTMLInputElement).value
+    ).toBe("");
   });
 
   it("calls onBack when Back button is clicked", () => {

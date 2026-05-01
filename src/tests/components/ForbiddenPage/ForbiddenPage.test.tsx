@@ -10,7 +10,15 @@ jest.mock("@hooks/useCurrentUser", () => ({
 }));
 
 jest.mock("next/link", () => {
-  const MockLink = ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) => (
+  const MockLink = ({
+    href,
+    children,
+    className,
+  }: {
+    href: string;
+    children: React.ReactNode;
+    className?: string;
+  }) => (
     <a href={href} className={className}>
       {children}
     </a>
@@ -53,7 +61,9 @@ describe("ForbiddenPage", () => {
     mockUseCurrentUser.mockReturnValue({ user: null });
     render(<ForbiddenPage />);
 
-    expect(screen.getByRole("link", { name: /go to dashboard/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /go to dashboard/i })
+    ).toBeInTheDocument();
   });
 
   describe("dashboard link href", () => {
@@ -91,9 +101,17 @@ describe("ForbiddenPage", () => {
     const { container } = render(<ForbiddenPage />);
 
     expect(container.querySelector(".forbidden-page")).toBeInTheDocument();
-    expect(container.querySelector(".forbidden-page__content")).toBeInTheDocument();
-    expect(container.querySelector(".forbidden-page__icon")).toBeInTheDocument();
-    expect(container.querySelector(".forbidden-page__title")).toBeInTheDocument();
-    expect(container.querySelector(".forbidden-page__description")).toBeInTheDocument();
+    expect(
+      container.querySelector(".forbidden-page__content")
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(".forbidden-page__icon")
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(".forbidden-page__title")
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(".forbidden-page__description")
+    ).toBeInTheDocument();
   });
 });

@@ -39,7 +39,9 @@ describe("EmployeeDetailsTab", () => {
         />
       );
 
-      expect(screen.getByRole("textbox", { name: /employee id/i })).not.toBeDisabled();
+      expect(
+        screen.getByRole("textbox", { name: /employee id/i })
+      ).not.toBeDisabled();
     });
 
     it("renders employeeId field as disabled when allowSensitiveFields=false", () => {
@@ -51,7 +53,9 @@ describe("EmployeeDetailsTab", () => {
         />
       );
 
-      expect(screen.getByRole("textbox", { name: /employee id/i })).toBeDisabled();
+      expect(
+        screen.getByRole("textbox", { name: /employee id/i })
+      ).toBeDisabled();
     });
 
     it("shows read-only label on employeeId when allowSensitiveFields=false", () => {
@@ -63,7 +67,9 @@ describe("EmployeeDetailsTab", () => {
         />
       );
 
-      expect(screen.getByText(/employee id \(read-only\)/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/employee id \(read-only\)/i)
+      ).toBeInTheDocument();
     });
 
     it("renders start date field as disabled when allowSensitiveFields=false", () => {
@@ -76,7 +82,9 @@ describe("EmployeeDetailsTab", () => {
       );
 
       // The date input is identified by its id
-      const dateInput = document.getElementById("employeeStartDate") as HTMLInputElement;
+      const dateInput = document.getElementById(
+        "employeeStartDate"
+      ) as HTMLInputElement;
       expect(dateInput).toBeDisabled();
     });
 
@@ -101,7 +109,9 @@ describe("EmployeeDetailsTab", () => {
         />
       );
 
-      const dateInput = document.getElementById("employeeStartDate") as HTMLInputElement;
+      const dateInput = document.getElementById(
+        "employeeStartDate"
+      ) as HTMLInputElement;
       expect(dateInput).not.toBeDisabled();
     });
   });
@@ -130,7 +140,9 @@ describe("EmployeeDetailsTab", () => {
         />
       );
 
-      expect(screen.queryAllByText(/role determines base access/i).length).toBeGreaterThan(0);
+      expect(
+        screen.queryAllByText(/role determines base access/i).length
+      ).toBeGreaterThan(0);
     });
 
     it("includes admin option when allowAdminRole=true", () => {
@@ -147,7 +159,9 @@ describe("EmployeeDetailsTab", () => {
       // The custom Select only renders option <li>s when the dropdown is open.
       const trigger = document.getElementById("employeeRole");
       fireEvent.click(trigger!);
-      expect(screen.getByText(/admin — full system access/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/admin — full system access/i)
+      ).toBeInTheDocument();
     });
 
     it("excludes admin option when allowAdminRole=false", () => {
@@ -164,7 +178,9 @@ describe("EmployeeDetailsTab", () => {
       // Even after opening, admin option should not be present.
       const trigger = document.getElementById("employeeRole");
       fireEvent.click(trigger!);
-      expect(screen.queryByText(/admin — full system access/i)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/admin — full system access/i)
+      ).not.toBeInTheDocument();
     });
 
     it("always includes staff and manager options when allowRoleChange=true", () => {
@@ -182,8 +198,12 @@ describe("EmployeeDetailsTab", () => {
       // so there can be multiple elements matching the text; queryAllByText handles that.
       const trigger = document.getElementById("employeeRole");
       fireEvent.click(trigger!);
-      expect(screen.queryAllByText(/staff — read-only/i).length).toBeGreaterThan(0);
-      expect(screen.queryAllByText(/manager — full operations access/i).length).toBeGreaterThan(0);
+      expect(
+        screen.queryAllByText(/staff — read-only/i).length
+      ).toBeGreaterThan(0);
+      expect(
+        screen.queryAllByText(/manager — full operations access/i).length
+      ).toBeGreaterThan(0);
     });
 
     it("calls onRoleChange when role is selected", () => {
@@ -203,7 +223,9 @@ describe("EmployeeDetailsTab", () => {
       fireEvent.click(trigger!);
 
       // Click the "Manager" option <li> to fire onRoleChange.
-      const managerOption = screen.getByText(/manager — full operations access/i);
+      const managerOption = screen.getByText(
+        /manager — full operations access/i
+      );
       fireEvent.click(managerOption);
 
       expect(onRoleChange).toHaveBeenCalledWith("manager");
@@ -221,7 +243,9 @@ describe("EmployeeDetailsTab", () => {
         />
       );
 
-      expect(screen.getByPlaceholderText(/enter supervisor name/i)).toBeInTheDocument();
+      expect(
+        screen.getByPlaceholderText(/enter supervisor name/i)
+      ).toBeInTheDocument();
     });
 
     it("renders a Select when managers array is provided", () => {
@@ -256,9 +280,13 @@ describe("EmployeeDetailsTab", () => {
         />
       );
 
-      const propertiesBox = screen.getByRole("checkbox", { name: /properties/i });
+      const propertiesBox = screen.getByRole("checkbox", {
+        name: /properties/i,
+      });
       const tenantsBox = screen.getByRole("checkbox", { name: /tenants/i });
-      const maintenanceBox = screen.getByRole("checkbox", { name: /maintenance/i });
+      const maintenanceBox = screen.getByRole("checkbox", {
+        name: /maintenance/i,
+      });
 
       expect(propertiesBox).toBeChecked();
       expect(tenantsBox).toBeChecked();
@@ -268,13 +296,12 @@ describe("EmployeeDetailsTab", () => {
     it("calls setFieldValue for permissions when a checkbox is toggled", () => {
       const form = makeMockForm({ permissions: [] });
       render(
-        <EmployeeDetailsTab
-          form={form as any}
-          collapsableSections={false}
-        />
+        <EmployeeDetailsTab form={form as any} collapsableSections={false} />
       );
 
-      const maintenanceBox = screen.getByRole("checkbox", { name: /maintenance/i });
+      const maintenanceBox = screen.getByRole("checkbox", {
+        name: /maintenance/i,
+      });
       fireEvent.click(maintenanceBox);
 
       expect(form.setFieldValue).toHaveBeenCalledWith(
@@ -286,10 +313,7 @@ describe("EmployeeDetailsTab", () => {
     it("syncs department to accounting when billing is checked", () => {
       const form = makeMockForm({ permissions: [] });
       render(
-        <EmployeeDetailsTab
-          form={form as any}
-          collapsableSections={false}
-        />
+        <EmployeeDetailsTab form={form as any} collapsableSections={false} />
       );
 
       const billingBox = screen.getByRole("checkbox", { name: /billing/i });
@@ -304,13 +328,12 @@ describe("EmployeeDetailsTab", () => {
     it("syncs department to management when users checkbox is checked", () => {
       const form = makeMockForm({ permissions: [] });
       render(
-        <EmployeeDetailsTab
-          form={form as any}
-          collapsableSections={false}
-        />
+        <EmployeeDetailsTab form={form as any} collapsableSections={false} />
       );
 
-      const usersBox = screen.getByRole("checkbox", { name: /user management/i });
+      const usersBox = screen.getByRole("checkbox", {
+        name: /user management/i,
+      });
       fireEvent.click(usersBox);
 
       expect(form.setFieldValue).toHaveBeenCalledWith(
@@ -322,13 +345,12 @@ describe("EmployeeDetailsTab", () => {
     it("clears department when all permissions are unchecked", () => {
       const form = makeMockForm({ permissions: ["maintenance"] });
       render(
-        <EmployeeDetailsTab
-          form={form as any}
-          collapsableSections={false}
-        />
+        <EmployeeDetailsTab form={form as any} collapsableSections={false} />
       );
 
-      const maintenanceBox = screen.getByRole("checkbox", { name: /maintenance/i });
+      const maintenanceBox = screen.getByRole("checkbox", {
+        name: /maintenance/i,
+      });
       fireEvent.click(maintenanceBox);
 
       // deriveDepartment returns "" when permissions are empty — the component
@@ -352,7 +374,9 @@ describe("EmployeeDetailsTab", () => {
         />
       );
 
-      expect(screen.getByRole("textbox", { name: /job title/i })).not.toBeDisabled();
+      expect(
+        screen.getByRole("textbox", { name: /job title/i })
+      ).not.toBeDisabled();
     });
 
     it("renders department select as enabled regardless of allowSensitiveFields", () => {
@@ -364,7 +388,9 @@ describe("EmployeeDetailsTab", () => {
         />
       );
 
-      const deptSelect = document.getElementById("department") as HTMLSelectElement;
+      const deptSelect = document.getElementById(
+        "department"
+      ) as HTMLSelectElement;
       expect(deptSelect).not.toBeDisabled();
     });
   });

@@ -29,7 +29,9 @@ function makePermissions(role: UserRole, canAccess = true) {
   };
 }
 
-const ChildContent = () => <div data-testid="child-content">Protected Content</div>;
+const ChildContent = () => (
+  <div data-testid="child-content">Protected Content</div>
+);
 
 // ── Tests ────────────────────────────────────────────────────────────────────
 
@@ -67,7 +69,9 @@ describe("StaffAccessGuard", () => {
 
   describe("staff on unmapped paths", () => {
     beforeEach(() => {
-      mockUseUnifiedPermissions.mockReturnValue(makePermissions(UserRole.STAFF, false));
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions(UserRole.STAFF, false)
+      );
     });
 
     it.each([
@@ -93,7 +97,9 @@ describe("StaffAccessGuard", () => {
 
   describe("staff on mapped paths with access granted", () => {
     beforeEach(() => {
-      mockUseUnifiedPermissions.mockReturnValue(makePermissions(UserRole.STAFF, true));
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions(UserRole.STAFF, true)
+      );
     });
 
     it.each([
@@ -125,7 +131,9 @@ describe("StaffAccessGuard", () => {
 
   describe("staff on mapped paths without access", () => {
     beforeEach(() => {
-      mockUseUnifiedPermissions.mockReturnValue(makePermissions(UserRole.STAFF, false));
+      mockUseUnifiedPermissions.mockReturnValue(
+        makePermissions(UserRole.STAFF, false)
+      );
     });
 
     it.each([

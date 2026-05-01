@@ -52,20 +52,28 @@ describe("DeactivateUserModal", () => {
       render(<DeactivateUserModal {...defaultProps} userType="employee" />);
 
       expect(screen.getByText(/free up 1 seat/i)).toBeInTheDocument();
-      expect(screen.getByText(/disconnect them from this client/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/disconnect them from this client/i)
+      ).toBeInTheDocument();
     });
 
     it("should show tenant-specific actions", () => {
       render(<DeactivateUserModal {...defaultProps} userType="tenant" />);
 
-      expect(screen.getByText(/validate no active leases exist/i)).toBeInTheDocument();
-      expect(screen.getByText(/disconnect them from this client/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/validate no active leases exist/i)
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/disconnect them from this client/i)
+      ).toBeInTheDocument();
     });
 
     it("should show vendor-specific actions", () => {
       render(<DeactivateUserModal {...defaultProps} userType="vendor" />);
 
-      expect(screen.getByText(/disconnect them from this client/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/disconnect them from this client/i)
+      ).toBeInTheDocument();
       expect(screen.queryByText(/free up 1 seat/i)).not.toBeInTheDocument();
     });
 
@@ -107,16 +115,15 @@ describe("DeactivateUserModal", () => {
         screen.getAllByText("This is a primary vendor account.").length
       ).toBeGreaterThan(0);
       expect(
-        screen.getAllByText("Removing will also disconnect linked accounts.").length
+        screen.getAllByText("Removing will also disconnect linked accounts.")
+          .length
       ).toBeGreaterThan(0);
     });
 
     it("should display warning section when warnings present", () => {
       const warnings = ["Warning message"];
 
-      render(
-        <DeactivateUserModal {...defaultProps} warnings={warnings} />
-      );
+      render(<DeactivateUserModal {...defaultProps} warnings={warnings} />);
 
       // The warning section heading has the exact text "⚠️ Warning:"
       expect(screen.getByText("⚠️ Warning:")).toBeInTheDocument();
@@ -193,7 +200,9 @@ describe("DeactivateUserModal", () => {
       render(<DeactivateUserModal {...defaultProps} />);
 
       // Use role query to specifically target the confirm button
-      const confirmButton = screen.getByRole("button", { name: /^remove employee$/i });
+      const confirmButton = screen.getByRole("button", {
+        name: /^remove employee$/i,
+      });
       fireEvent.click(confirmButton);
 
       expect(defaultProps.onConfirm).toHaveBeenCalledTimes(1);
@@ -228,7 +237,9 @@ describe("DeactivateUserModal", () => {
     it("should not be disabled when isSubmitting is false", () => {
       render(<DeactivateUserModal {...defaultProps} isSubmitting={false} />);
 
-      const confirmButton = screen.getByRole("button", { name: /^remove employee$/i });
+      const confirmButton = screen.getByRole("button", {
+        name: /^remove employee$/i,
+      });
       expect(confirmButton).not.toBeDisabled();
     });
   });
@@ -299,7 +310,9 @@ describe("DeactivateUserModal", () => {
       expect(screen.getByText(/free up 1 seat/i)).toBeInTheDocument();
       expect(screen.getByText(/removing\.\.\./i)).toBeInTheDocument();
 
-      const confirmButton = screen.getByText(/removing\.\.\./i).closest("button");
+      const confirmButton = screen
+        .getByText(/removing\.\.\./i)
+        .closest("button");
       expect(confirmButton).toBeDisabled();
     });
   });
@@ -316,7 +329,9 @@ describe("DeactivateUserModal", () => {
       render(<DeactivateUserModal {...defaultProps} />);
 
       // Use role query to specifically target the confirm button
-      const confirmButton = screen.getByRole("button", { name: /^remove employee$/i });
+      const confirmButton = screen.getByRole("button", {
+        name: /^remove employee$/i,
+      });
       confirmButton.focus();
       expect(confirmButton).toHaveFocus();
     });

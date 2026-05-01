@@ -24,7 +24,15 @@ jest.mock("@components/FormElements", () => ({
     </div>
   ),
   // AccountSetup uses AuthIconInput, not FormInput/FormLabel/FormField
-  AuthIconInput: ({ label, value, onChange, name, error, type, disabled }: any) => (
+  AuthIconInput: ({
+    label,
+    value,
+    onChange,
+    name,
+    error,
+    type,
+    disabled,
+  }: any) => (
     <div data-testid="form-field">
       {label && <label>{label}</label>}
       <input
@@ -51,14 +59,7 @@ jest.mock("@components/FormElements", () => ({
       <label htmlFor={id}>{label}</label>
     </div>
   ),
-  Button: ({
-    label,
-    onClick,
-    disabled,
-    className,
-    type,
-    loading,
-  }: any) => (
+  Button: ({ label, onClick, disabled, className, type, loading }: any) => (
     <button
       onClick={onClick}
       disabled={disabled || loading}
