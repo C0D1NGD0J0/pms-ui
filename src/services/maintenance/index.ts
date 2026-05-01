@@ -36,6 +36,7 @@ export interface RawMRListItem {
     status?: "pending" | "approved" | "rejected" | "paid";
     totalAmountInCents?: number;
     submittedAt?: string;
+    vendorPayoutStatus?: "pending" | "paid";
   };
   workOrder?: { status?: string };
 }
@@ -66,6 +67,7 @@ export interface MaintenanceFilters {
   puid?: string;
   vendorUid?: string;
   tenantUid?: string;
+  managedByUid?: string;
   isBillable?: boolean;
   dateFrom?: string;
   dateTo?: string;
@@ -90,6 +92,7 @@ class MaintenanceService {
     if (filters?.puid) params.append("puid", filters.puid);
     if (filters?.vendorUid) params.append("vendorUid", filters.vendorUid);
     if (filters?.tenantUid) params.append("tenantUid", filters.tenantUid);
+    if (filters?.managedByUid) params.append("managedByUid", filters.managedByUid);
     if (filters?.isBillable !== undefined)
       params.append("isBillable", String(filters.isBillable));
     if (filters?.dateFrom) params.append("dateFrom", filters.dateFrom);
@@ -162,7 +165,9 @@ class MaintenanceService {
       });
     }
 
-    return axios.post(`${this.baseUrl}/${cuid}`, payload, { formId: "create-maintenance-request" });
+    return axios.post(`${this.baseUrl}/${cuid}`, payload, {
+      formId: "create-maintenance-request",
+    });
   }
 
   async assignVendor(
@@ -186,11 +191,9 @@ class MaintenanceService {
       technician?: { name: string; phone?: string; email?: string };
     }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/assignment`,
-      payload,
-      { formId: "respond-to-assignment" }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/assignment`, payload, {
+      formId: "respond-to-assignment",
+    });
   }
 
   async completeRequest(
@@ -243,11 +246,9 @@ class MaintenanceService {
     mruid: string,
     payload: SubmitWorkOrderPayload
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.post(
-      `${this.baseUrl}/${cuid}/${mruid}/work_order`,
-      payload,
-      { formId: "submit-work-order" }
-    );
+    return axios.post(`${this.baseUrl}/${cuid}/${mruid}/work_order`, payload, {
+      formId: "submit-work-order",
+    });
   }
 
   async reviewWorkOrder(

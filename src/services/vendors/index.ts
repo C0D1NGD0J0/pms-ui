@@ -219,7 +219,11 @@ class VendorService {
       );
       return result as {
         success: boolean;
-        data: { isSetup: boolean; payoutsEnabled: boolean; chargesEnabled: boolean };
+        data: {
+          isSetup: boolean;
+          payoutsEnabled: boolean;
+          chargesEnabled: boolean;
+        };
       };
     } catch (error) {
       console.error("Error syncing payout account status:", error);

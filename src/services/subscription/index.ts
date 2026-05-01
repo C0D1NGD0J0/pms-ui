@@ -148,6 +148,14 @@ class SubscriptionService {
             daysRemaining: number | null;
             accountCreatedAt: Date;
           };
+          manualRecords?: {
+            countThisPeriod: number;
+            quota: number;
+            remaining: number;
+            overageFeeCents: number;
+            overageCount: number;
+            projectedOverageCents: number;
+          };
         };
       }>(`${this.baseUrl}/${cuid}/plan-usage`, this.axiosConfig);
       return result.data;

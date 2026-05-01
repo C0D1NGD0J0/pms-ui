@@ -229,7 +229,11 @@ class UsersService {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/tenant_details/${uid}`,
         requestData,
-        { ...this.axiosConfig, formId: "update-tenant", headers: { ...headers } }
+        {
+          ...this.axiosConfig,
+          formId: "update-tenant",
+          headers: { ...headers },
+        }
       );
       return result.data;
     } catch (error) {
@@ -292,10 +296,10 @@ class UsersService {
 
   async removeUser(cuid: string, uid: string) {
     try {
-      const result = await axios.delete(
-        `${this.baseUrl}/${cuid}/${uid}`,
-        { ...this.axiosConfig, formId: "remove-user" }
-      );
+      const result = await axios.delete(`${this.baseUrl}/${cuid}/${uid}`, {
+        ...this.axiosConfig,
+        formId: "remove-user",
+      });
       return result.data;
     } catch (error) {
       console.error("Error removing user:", error);

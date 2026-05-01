@@ -22,7 +22,11 @@ class ClientService {
     }
   }
 
-  async updateClient(cuid: string, data: UpdateClientDetailsFormData, formId = "update-client-details") {
+  async updateClient(
+    cuid: string,
+    data: UpdateClientDetailsFormData,
+    formId = "update-client-details"
+  ) {
     try {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/client_details`,
@@ -50,7 +54,10 @@ class ClientService {
     }
   }
 
-  async updateTenantFeatures(cuid: string, features: Partial<ITenantFeatureSettings>) {
+  async updateTenantFeatures(
+    cuid: string,
+    features: Partial<ITenantFeatureSettings>
+  ) {
     const result = await axios.patch(
       `${this.baseUrl}/${cuid}/settings/tenant-features`,
       features,

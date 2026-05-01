@@ -267,7 +267,9 @@ class LeaseService {
 
   async approveLease(cuid: string, luid: string, notes?: string) {
     try {
-      const result = await axios.post<IServerResponse<{ success: boolean; message: string }>>(
+      const result = await axios.post<
+        IServerResponse<{ success: boolean; message: string }>
+      >(
         `${this.baseUrl}/${cuid}/${luid}/approve`,
         { notes },
         { ...this.axiosConfig, formId: "approve_lease" }
@@ -280,7 +282,9 @@ class LeaseService {
 
   async rejectLease(cuid: string, luid: string, reason: string) {
     try {
-      const result = await axios.post<IServerResponse<{ success: boolean; message: string }>>(
+      const result = await axios.post<
+        IServerResponse<{ success: boolean; message: string }>
+      >(
         `${this.baseUrl}/${cuid}/${luid}/reject`,
         { reason },
         { ...this.axiosConfig, formId: "reject_lease" }

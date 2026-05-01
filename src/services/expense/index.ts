@@ -36,7 +36,9 @@ class ExpenseService {
     cuid: string,
     data: CreateExpensePayload
   ): Promise<{ success: boolean; data: ExpenseItem }> {
-    return axios.post(`${this.baseUrl}/${cuid}`, data, { formId: "create-expense" } as any);
+    return axios.post(`${this.baseUrl}/${cuid}`, data, {
+      formId: "create-expense",
+    } as any);
   }
 
   async getExpense(
@@ -51,14 +53,18 @@ class ExpenseService {
     expuid: string,
     data: Partial<CreateExpensePayload>
   ): Promise<{ success: boolean; data: ExpenseItem }> {
-    return axios.patch(`${this.baseUrl}/${cuid}/${expuid}`, data, { formId: "update-expense" } as any);
+    return axios.patch(`${this.baseUrl}/${cuid}/${expuid}`, data, {
+      formId: "update-expense",
+    } as any);
   }
 
   async deleteExpense(
     cuid: string,
     expuid: string
   ): Promise<{ success: boolean }> {
-    return axios.delete(`${this.baseUrl}/${cuid}/${expuid}`, { formId: "delete-expense" } as any);
+    return axios.delete(`${this.baseUrl}/${cuid}/${expuid}`, {
+      formId: "delete-expense",
+    } as any);
   }
 
   async getPnLSummary(

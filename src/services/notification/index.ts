@@ -18,6 +18,19 @@ export class NotificationService {
     }
   }
 
+  async markAllAsRead(cuid: string) {
+    try {
+      const response = await axios.patch(
+        `${this.baseURL}/${cuid}/mark-all-read`,
+        {},
+        { withCredentials: true, formId: "mark-all-notifications-read" }
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
   createPersonalNotificationsStream(
     cuid: string,
     filters?: NotificationFilters
