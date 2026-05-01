@@ -14,7 +14,11 @@ import { brandToAntdTokens } from "./brand";
  *
  * Must be a "use client" component so it can read from ThemeContext.
  */
-export function AntdConfigProvider({ children }: { children: React.ReactNode }) {
+export function AntdConfigProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { brand, theme } = useTheme();
 
   return (

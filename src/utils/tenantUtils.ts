@@ -109,4 +109,3 @@ export const getRentStatusText = (status: string): string => {
       return "Unknown";
   }
 };
-

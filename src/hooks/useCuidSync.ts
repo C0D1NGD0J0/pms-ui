@@ -46,7 +46,7 @@ export function useCuidSync(cuid: string) {
     return () => {
       cancelled = true;
     };
-  }, [cuid, client?.cuid]);  
+  }, [cuid, client?.cuid]);
 
   return { isSwitching, switchFailed };
 }

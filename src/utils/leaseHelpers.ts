@@ -16,11 +16,14 @@ export function transformLeaseForDuplication(
       address: "",
     },
     fees: {
-      monthlyRent: (rawLeaseData.fees.monthlyRent ?? 0) / 100,
+      rentAmount: (rawLeaseData.fees.rentAmount ?? 0) / 100,
       currency: rawLeaseData.fees.currency,
       rentDueDay: rawLeaseData.fees.rentDueDay,
       securityDeposit: (rawLeaseData.fees.securityDeposit ?? 0) / 100,
-      lateFeeAmount: rawLeaseData.fees.lateFeeAmount != null ? rawLeaseData.fees.lateFeeAmount / 100 : undefined,
+      lateFeeAmount:
+        rawLeaseData.fees.lateFeeAmount != null
+          ? rawLeaseData.fees.lateFeeAmount / 100
+          : undefined,
       lateFeeDays: rawLeaseData.fees.lateFeeDays,
       lateFeeType: rawLeaseData.fees.lateFeeType,
       lateFeePercentage: rawLeaseData.fees.lateFeePercentage,
@@ -66,11 +69,14 @@ export function transformLeaseForEdit(
       managedBy: rawLeaseData.property.managedBy || "",
     },
     fees: {
-      monthlyRent: (rawLeaseData.fees.monthlyRent ?? 0) / 100,
+      rentAmount: (rawLeaseData.fees.rentAmount ?? 0) / 100,
       currency: rawLeaseData.fees.currency,
       rentDueDay: rawLeaseData.fees.rentDueDay,
       securityDeposit: (rawLeaseData.fees.securityDeposit ?? 0) / 100,
-      lateFeeAmount: rawLeaseData.fees.lateFeeAmount != null ? rawLeaseData.fees.lateFeeAmount / 100 : undefined,
+      lateFeeAmount:
+        rawLeaseData.fees.lateFeeAmount != null
+          ? rawLeaseData.fees.lateFeeAmount / 100
+          : undefined,
       lateFeeDays: rawLeaseData.fees.lateFeeDays,
       lateFeeType: rawLeaseData.fees.lateFeeType,
       lateFeePercentage: rawLeaseData.fees.lateFeePercentage,
@@ -114,7 +120,8 @@ export function transformLeaseForEdit(
     internalNotes: rawLeaseData.internalNotes || "",
     includeManagementFee: (rawLeaseData as any).includeManagementFee ?? false,
     includeParkingInfo: (rawLeaseData as any).includeParkingInfo ?? false,
-    generateFirstPaymentOnActivation: (rawLeaseData as any).generateFirstPaymentOnActivation ?? false,
+    generateFirstPaymentOnActivation:
+      (rawLeaseData as any).generateFirstPaymentOnActivation ?? false,
   };
 }
 
@@ -234,4 +241,25 @@ export function canEditLease(
   }
 
   return { canProceed: true };
+}
+
+/**
+ * Calculate how many days late a payment is based on the lease's rent due day.
+ * Returns 0 if rent is not yet past due.
+ */
+export function calculateDaysLate(rentDueDay: number): number {
+  const today = new Date();
+  const dueThisMonth = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    rentDueDay
+  );
+  const ref =
+    dueThisMonth <= today
+      ? dueThisMonth
+      : new Date(today.getFullYear(), today.getMonth() - 1, rentDueDay);
+  return Math.max(
+    0,
+    Math.floor((today.getTime() - ref.getTime()) / 86_400_000)
+  );
 }

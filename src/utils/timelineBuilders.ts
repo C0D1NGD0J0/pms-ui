@@ -1,0 +1,106 @@
+import { formatDate } from "@utils/dateFormatter";
+import { formatCurrency } from "@utils/currencyMapper";
+import type { TimelineItem } from "@components/Timeline";
+import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
+
+const fmt = (d?: string | null) =>
+  formatDate(d, { displayFormat: "shortMonth" });
+
+/**
+ * Builds a timeline for a service/maintenance request.
+ * Works for PM, tenant, and vendor views — the timeline structure is the same,
+ * only the wording differs slightly by role.
+ */
+export function buildServiceRequestTimeline(
+  r: MaintenanceRequest,
+  role: "pm" | "tenant" | "vendor" = "pm"
+): TimelineItem[] {
+  const items: TimelineItem[] = [
+    { date: fmt(r.createdAt), title: "Request Submitted", completed: true },
+  ];
+
+  if (r.status !== "pending") {
+    items.push({
+      date: fmt(r.updatedAt),
+      title: role === "pm" ? "Request Opened" : "Request Received",
+      completed: true,
+    });
+  }
+
+  if (r.assignedAt) {
+    items.push({
+      date: fmt(r.assignedAt),
+      title: role === "vendor" ? "Assigned to You" : "Vendor Assigned",
+      desc: r.vendorName ?? undefined,
+      completed: true,
+    });
+  }
+
+  if (r.workOrder) {
+    items.push({
+      date: fmt(r.workOrder.submittedAt),
+      title: "Work Order Submitted",
+      desc: r.workOrder.estimatedCostInCents
+        ? `Est. ${formatCurrency(r.workOrder.estimatedCostInCents)}`
+        : undefined,
+      completed: true,
+    });
+    if (r.workOrder.status === "approved") {
+      items.push({
+        date: fmt(r.workOrder.reviewedAt),
+        title: "Work Order Approved",
+        completed: true,
+      });
+    }
+    if (r.workOrder.status === "rejected") {
+      items.push({
+        date: fmt(r.workOrder.reviewedAt),
+        title: "Work Order Rejected",
+        desc: r.workOrder.rejectionReason,
+        completed: true,
+      });
+    }
+  }
+
+  if (["in_progress", "completed"].includes(r.status)) {
+    items.push({ date: "—", title: "Work In Progress", completed: true });
+  }
+
+  if (r.completedAt) {
+    items.push({
+      date: fmt(r.completedAt),
+      title: role === "tenant" ? "Work Completed" : "Completed",
+      completed: true,
+    });
+  }
+
+  if (r.status === "cancelled") {
+    items.push({
+      date: fmt(r.updatedAt),
+      title: role === "tenant" ? "Request Cancelled" : "Cancelled",
+      completed: true,
+    });
+    return items;
+  }
+
+  // Future steps
+  if (!["completed", "cancelled"].includes(r.status)) {
+    if (!r.vendorId) {
+      items.push({
+        date: "—",
+        title: "Awaiting Assignment",
+        completed: false,
+      });
+    }
+    if (!["in_progress", "completed"].includes(r.status)) {
+      items.push({
+        date: "—",
+        title: role === "pm" ? "Awaiting Work Start" : "Work Scheduled",
+        completed: false,
+      });
+    }
+    items.push({ date: "—", title: "Completion", completed: false });
+  }
+
+  return items;
+}

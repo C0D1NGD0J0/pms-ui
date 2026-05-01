@@ -35,6 +35,7 @@ interface NotificationState {
     initializeConnection: (cuid: string, filters?: NotificationFilters) => void;
     disconnectStreams: () => void;
     markAsRead: (cuid: string, nuid: string) => Promise<void>;
+    markAllAsRead: (cuid: string) => Promise<void>;
     reconnect: (cuid: string, filters?: NotificationFilters) => void;
     setupPersonalStream: (cuid: string, filters?: NotificationFilters) => void;
     setupAnnouncementsStream: (
@@ -95,20 +96,49 @@ const useSSENotificationStore = create<NotificationState>()(
           newPersonalSource.addEventListener("my-notifications", (event) => {
             const data = JSON.parse(event.data);
 
-            if (data.isInitial) {
-              set({
-                notifications: data.notifications,
-                connectionStatus: "connected",
-                error: undefined,
-                reconnectAttempts: 0,
-              });
-            } else {
-              set((state) => ({
-                notifications: [...data.notifications, ...state.notifications],
-                connectionStatus: "connected",
-                error: undefined,
-                reconnectAttempts: 0,
-              }));
+            // `shouldDisplay` controls badge/list/toast — defaults true for
+            // backwards compatibility with server responses that lack the field.
+            const shouldDisplay = data.shouldDisplay !== false;
+
+            if (shouldDisplay) {
+              if (data.isInitial) {
+                set({
+                  notifications: data.notifications,
+                  connectionStatus: "connected",
+                  error: undefined,
+                  reconnectAttempts: 0,
+                });
+              } else {
+                set((state) => ({
+                  notifications: [
+                    ...data.notifications,
+                    ...state.notifications,
+                  ],
+                  connectionStatus: "connected",
+                  error: undefined,
+                  reconnectAttempts: 0,
+                }));
+              }
+            }
+
+            // Always publish domain events so query hooks invalidate stale data,
+            // even when the user has disabled in-app notification display.
+            // dataRefreshType is set when shouldDisplay=false and no notification
+            // document was created — it carries just the notification category.
+            const incoming: INotification[] = data.notifications ?? [];
+            const refreshType: string | undefined = data.dataRefreshType;
+
+            if (
+              incoming.some((n) => n.type === "payment") ||
+              refreshType === "payment"
+            ) {
+              events.publish(EventTypes.PAYMENT_UPDATED, null);
+            }
+            if (
+              incoming.some((n) => n.type === "maintenance") ||
+              refreshType === "maintenance"
+            ) {
+              events.publish(EventTypes.MAINTENANCE_UPDATED, null);
             }
           });
 
@@ -205,6 +235,18 @@ const useSSENotificationStore = create<NotificationState>()(
             }
           });
 
+          newPersonalSource.addEventListener(
+            "payment-method-updated",
+            (event) => {
+              try {
+                const data = JSON.parse(event.data);
+                events.publish(EventTypes.PAYMENT_METHOD_UPDATED, data);
+              } catch {
+                // Malformed payload — discard silently to keep the EventSource alive.
+              }
+            }
+          );
+
           newPersonalSource.onerror = () => {
             if (newPersonalSource.readyState === EventSource.CLOSED) {
               set({ connectionStatus: "error" });
@@ -241,10 +283,18 @@ const useSSENotificationStore = create<NotificationState>()(
                 ],
               }));
             }
+
+            // Publish domain events so query hooks can invalidate stale data.
+            const incoming: INotification[] = data.notifications ?? [];
+            if (incoming.some((n) => n.type === "payment")) {
+              events.publish(EventTypes.PAYMENT_UPDATED, null);
+            }
+            if (incoming.some((n) => n.type === "maintenance")) {
+              events.publish(EventTypes.MAINTENANCE_UPDATED, null);
+            }
           });
 
-          newAnnouncementsSource.onerror = () => {
-          };
+          newAnnouncementsSource.onerror = () => {};
         },
 
         attemptReconnection: (
@@ -296,6 +346,27 @@ const useSSENotificationStore = create<NotificationState>()(
             }));
           } catch (error) {
             console.error("Failed to mark notification as read:", error);
+          }
+        },
+
+        markAllAsRead: async (cuid: string) => {
+          if (!cuid) return;
+
+          try {
+            await notificationService.markAllAsRead(cuid);
+
+            set((state) => ({
+              notifications: state.notifications.map((notif) => ({
+                ...notif,
+                isRead: true,
+              })),
+              announcements: state.announcements.map((notif) => ({
+                ...notif,
+                isRead: true,
+              })),
+            }));
+          } catch (error) {
+            console.error("Failed to mark all notifications as read:", error);
           }
         },
 
@@ -456,6 +527,7 @@ export const useSSENotificationActions = () => {
     initializeConnection: actions.initializeConnection,
     disconnectStreams: actions.disconnectStreams,
     markAsRead: actions.markAsRead,
+    markAllAsRead: actions.markAllAsRead,
     reconnect: actions.reconnect,
     clearState: actions.clearState,
     closePaymentModal: actions.closePaymentModal,

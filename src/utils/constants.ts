@@ -71,8 +71,7 @@ const BASE_FIELDS = {
     "marketValue",
     "propertyTax",
     "lastAssessmentDate",
-    "taxAmount",
-    "rentalAmount",
+    "rentAmount",
     "managementFees",
     "securityDeposit",
   ],
@@ -369,7 +368,7 @@ const createUnitRule = (overrides: Partial<UnitTypeRule>): UnitTypeRule => {
   const defaults: UnitTypeRule = {
     requiredFields: ["unitNumber", "unitType", "totalArea", "rentAmount"],
     visibleFields: {
-      specifications: ["totalArea", "rooms", "bathrooms", "maxOccupants"],
+      specifications: ["totalArea", "bedrooms", "bathrooms", "maxOccupants"],
       amenities: ["airConditioning", "washerDryer", "dishwasher", "parking"],
       utilities: ["gas", "trash", "water", "heating", "centralAC"],
       fees: ["rentAmount", "securityDeposit"],
@@ -401,13 +400,13 @@ export const unitTypeRules: UnitTypeRules = {
   [UnitTypeEnum.RESIDENTIAL]: createUnitRule({
     requiredFields: [
       "unitNumber",
-      "rooms",
+      "bedrooms",
       "unitType",
       "totalArea",
       "rentAmount",
     ],
     visibleFields: {
-      specifications: ["totalArea", "rooms", "bathrooms", "maxOccupants"],
+      specifications: ["totalArea", "bedrooms", "bathrooms", "maxOccupants"],
       amenities: [
         "airConditioning",
         "heating",
@@ -420,7 +419,7 @@ export const unitTypeRules: UnitTypeRules = {
     },
     helpText: {
       bathrooms: "Number of bathrooms in this residential unit",
-      rooms: "Number of rooms/bedrooms in this unit",
+      bedrooms: "Number of bedrooms in this unit",
       maxOccupants: "Maximum number of people allowed in this unit",
     },
   }),
@@ -428,7 +427,7 @@ export const unitTypeRules: UnitTypeRules = {
   [UnitTypeEnum.COMMERCIAL]: createUnitRule({
     requiredFields: ["unitNumber", "unitType", "totalArea", "rentAmount"],
     visibleFields: {
-      specifications: ["totalArea", "maxOccupants", "rooms"],
+      specifications: ["totalArea", "maxOccupants", "bedrooms"],
       amenities: ["airConditioning", "parking"],
       utilities: ["gas", "trash", "water", "heating", "centralAC"],
       fees: ["rentAmount", "securityDeposit"],
@@ -442,14 +441,14 @@ export const unitTypeRules: UnitTypeRules = {
   [UnitTypeEnum.MIXED_USE]: createUnitRule({
     requiredFields: ["unitNumber", "unitType", "totalArea", "rentAmount"],
     visibleFields: {
-      specifications: ["totalArea", "rooms", "bathrooms", "maxOccupants"],
+      specifications: ["totalArea", "bedrooms", "bathrooms", "maxOccupants"],
       amenities: ["airConditioning", "washerDryer", "dishwasher", "parking"],
       utilities: ["gas", "trash", "water", "heating", "centralAC"],
       fees: ["rentAmount", "securityDeposit"],
     },
     helpText: {
       bathrooms: "Number of bathrooms (if applicable for mixed-use)",
-      rooms: "Number of rooms (if residential portion exists)",
+      bedrooms: "Number of bedrooms (if residential portion exists)",
     },
   }),
 
@@ -473,10 +472,10 @@ export const unitTypeRules: UnitTypeRules = {
       "unitType",
       "totalArea",
       "rentAmount",
-      "rooms",
+      "bedrooms",
     ],
     visibleFields: {
-      specifications: ["totalArea", "maxOccupants", "rooms"],
+      specifications: ["totalArea", "maxOccupants", "bedrooms"],
       amenities: ["airConditioning", "parking"],
       utilities: ["gas", "trash", "water", "heating"],
       fees: ["rentAmount", "securityDeposit"],
@@ -662,10 +661,10 @@ export const SUBSCRIPTION_QUERY_KEYS = {
 };
 
 export const PAYMENT_QUERY_KEYS = {
-  getPayments: (cuid: string, filters?: Record<string, any>) => [
-    `/payments/${cuid}`,
-    filters,
-  ],
+  getPayments: (cuid: string, filters?: Record<string, any>) =>
+    filters !== undefined
+      ? [`/payments/${cuid}`, filters]
+      : [`/payments/${cuid}`],
   getPaymentStats: (cuid: string) => [`/payments/${cuid}/stats`],
   getPaymentByPytuid: (cuid: string, pytuid: string) => [
     `/payments/${cuid}/${pytuid}`,
@@ -678,10 +677,10 @@ export const PAYMENT_QUERY_KEYS = {
 };
 
 export const MAINTENANCE_QUERY_KEYS = {
-  getRequests: (cuid: string, filters?: Record<string, unknown>) => [
-    `/maintenance_requests/${cuid}`,
-    filters,
-  ],
+  getRequests: (cuid: string, filters?: Record<string, unknown>) =>
+    filters !== undefined
+      ? [`/maintenance_requests/${cuid}`, filters]
+      : [`/maintenance_requests/${cuid}`],
   getStats: (cuid: string) => [`/maintenance_requests/${cuid}/stats`],
   getRequest: (cuid: string, mruid: string) => [
     `/maintenance_requests/${cuid}/${mruid}`,

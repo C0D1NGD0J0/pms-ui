@@ -271,7 +271,11 @@ export function OnboardingGuard({ children }: { children: React.ReactNode }) {
  * Redirects vendor and tenant users to their own portal home if they land on
  * a PM route (anything that is not /vendors/… or /tenants/…).
  */
-export function PortalUserRedirect({ children }: { children: React.ReactNode }) {
+export function PortalUserRedirect({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, isFetchingUser } = useCurrentUser();
@@ -360,7 +364,8 @@ export function TenantPortalGuard({
   const { isTenant } = useUnifiedPermissions();
   const { isSwitching, switchFailed } = useCuidSync(isTenant ? cuid : "");
 
-  if (isFetchingUser || isSwitching) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
+  if (isFetchingUser || isSwitching)
+    return <Skeleton type="form" paragraph={{ rows: 6 }} />;
 
   if (!isTenant || user?.uid !== uid) {
     redirect("/not-found");
@@ -418,10 +423,15 @@ export function VendorPortalGuard({
     redirect("/not-found");
   }
 
-  const activeClientConnection = user?.clients?.find((c) => c.cuid === client?.cuid);
+  const activeClientConnection = user?.clients?.find(
+    (c) => c.cuid === client?.cuid
+  );
   const isDisconnected = activeClientConnection?.isConnected === false;
 
-  const payoutPaths = [`/vendors/${cuid}/${uid}/payments`, `/vendors/${cuid}/${uid}/payout-setup`];
+  const payoutPaths = [
+    `/vendors/${cuid}/${uid}/payments`,
+    `/vendors/${cuid}/${uid}/payout-setup`,
+  ];
   const isOnPayoutPage = payoutPaths.some((p) => pathname?.startsWith(p));
 
   if (isDisconnected && !isOnPayoutPage) {
@@ -435,8 +445,8 @@ export function VendorPortalGuard({
           <i className="bx bx-info-circle" />
           <span>
             Your account has been disconnected from{" "}
-            <strong>{client?.displayName ?? "this organisation"}</strong>. You can still
-            access your payouts.
+            <strong>{client?.displayName ?? "this organisation"}</strong>. You
+            can still access your payouts.
           </span>
         </div>
       )}

@@ -201,7 +201,15 @@ export const invitationSchema = z
     }),
     inviteeEmail: z.string().email("Please enter a valid email address"),
     role: z.enum(
-      ["manager", "vendor", "tenant", "staff", "admin", "landlord", "super-admin"],
+      [
+        "manager",
+        "vendor",
+        "tenant",
+        "staff",
+        "admin",
+        "landlord",
+        "super-admin",
+      ],
       {
         required_error: "Please select a role",
       }
@@ -413,7 +421,6 @@ export const invitationSchema = z
         path: ["tenantInfo", "emergencyContact", "email"],
       });
     }
-
   });
 
 export type InvitationFormValues = z.infer<typeof invitationSchema>;
@@ -451,11 +458,9 @@ const todayStr = () => new Date().toISOString().slice(0, 10);
 export const invitationConsentSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters"),
   lastName: z.string().min(2, "Last name must be at least 2 characters"),
-  consentDate: z
-    .string()
-    .refine((val) => val === todayStr(), {
-      message: "Date must be today's date",
-    }),
+  consentDate: z.string().refine((val) => val === todayStr(), {
+    message: "Date must be today's date",
+  }),
 });
 
 export type InvitationConsentValues = z.infer<typeof invitationConsentSchema>;

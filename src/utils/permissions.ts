@@ -349,33 +349,32 @@ export type ProtectedRoute = keyof typeof PROTECTED_ROUTES;
  * Derived from backend permissions.json (roles.staff.departments).
  * Non-staff roles bypass this map entirely and use role-level checks.
  */
-export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> =
-  {
-    security: ["properties", "visitor_requests"],
-    maintenance: ["service_requests", "properties"],
-    accounting: ["payments", "leases", "reports", "users.tenants"],
-    operations: [
-      "properties",
-      "service_requests",
-      "leases",
-      "payments",
-      "reports",
-      "users.tenants",
-    ],
-    management: [
-      "dashboard",
-      "properties",
-      "service_requests",
-      "leases",
-      "payments",
-      "reports",
-      "users.tenants",
-      "users.vendors",
-      "users.employees",
-      "users.add",
-    ],
-    other: ["dashboard", "properties"],
-  };
+export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
+  security: ["properties", "visitor_requests"],
+  maintenance: ["service_requests", "properties"],
+  accounting: ["payments", "leases", "reports", "users.tenants"],
+  operations: [
+    "properties",
+    "service_requests",
+    "leases",
+    "payments",
+    "reports",
+    "users.tenants",
+  ],
+  management: [
+    "dashboard",
+    "properties",
+    "service_requests",
+    "leases",
+    "payments",
+    "reports",
+    "users.tenants",
+    "users.vendors",
+    "users.employees",
+    "users.add",
+  ],
+  other: ["dashboard", "properties"],
+};
 
 /**
  * Check if a staff user's department allows access to a navigation key.
