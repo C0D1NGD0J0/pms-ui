@@ -23,7 +23,11 @@ interface ActiveLeaseInfo {
   unitNumber?: string | null;
 }
 
-export function useTenantMaintenanceEditForm(cuid: string, uid: string, mruid: string) {
+export function useTenantMaintenanceEditForm(
+  cuid: string,
+  uid: string,
+  mruid: string
+) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
@@ -38,8 +42,13 @@ export function useTenantMaintenanceEditForm(cuid: string, uid: string, mruid: s
 
   const request = useMemo(() => {
     const res = requestData as { data?: ReturnType<typeof Object> } | undefined;
-    return (res as { data?: { propertyAddress?: string; [key: string]: unknown } } | undefined)
-      ?.data ?? null;
+    return (
+      (
+        res as
+          | { data?: { propertyAddress?: string; [key: string]: unknown } }
+          | undefined
+      )?.data ?? null
+    );
   }, [requestData]);
 
   const activeLease = useMemo<ActiveLeaseInfo | null>(() => {
@@ -80,14 +89,15 @@ export function useTenantMaintenanceEditForm(cuid: string, uid: string, mruid: s
       title: r.title ?? "",
       description: r.description?.text ?? "",
       category: (r.category ?? "") as MaintenanceCreateFormValues["category"],
-      priority: (r.priority ?? "medium") as MaintenanceCreateFormValues["priority"],
+      priority: (r.priority ??
+        "medium") as MaintenanceCreateFormValues["priority"],
       locationDescription: r.locationDescription ?? "",
       permissionToEnter: r.permissionToEnter ?? false,
       hasPets: r.hasPets ?? false,
       preferredDate: r.availabilityInfo?.preferredDate?.split("T")[0] ?? "",
-      availability: (r.availabilityInfo?.options ?? []) as MaintenanceCreateFormValues["availability"],
+      availability: (r.availabilityInfo?.options ??
+        []) as MaintenanceCreateFormValues["availability"],
     });
-   
   }, [requestData]);
 
   const mutation = useMutation({

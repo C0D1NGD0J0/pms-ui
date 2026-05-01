@@ -2,24 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useMemo, use } from "react";
-import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
 import type { TimelineItem } from "@components/Timeline";
 import type { MediaItem } from "@components/ImageGallery";
-import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
+import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
 import type {
-  MRAvailabilityWindow,
   MaintenanceRequest,
-  MRWorkOrderStatus,
-  MRCategory,
-  MRPriority,
-  MRStatus,
   MRMedia,
 } from "@interfaces/maintenanceRequest.interface";
 
 import { useTenantServiceRequest } from "./useTenantServiceRequest";
-
-const fmt = (d?: string | null) => formatDate(d, { displayFormat: "shortMonth" });
 
 export interface NoteEntry {
   id: string;
@@ -29,149 +21,22 @@ export interface NoteEntry {
   createdAt: string;
 }
 
-export const STATUS_BADGE_MAP: Record<MRStatus, StatusBadgeProps["status"]> = {
-  pending: "warning",
-  open: "active",
-  assigned: "pending",
-  in_progress: "in-progress",
-  completed: "completed",
-  cancelled: "inactive",
-};
-
-export const STATUS_LABEL: Record<MRStatus, string> = {
-  pending: "Pending",
-  open: "Open",
-  assigned: "Assigned",
-  in_progress: "In Progress",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
-
-export const CATEGORY_LABEL: Record<MRCategory, string> = {
-  plumbing: "Plumbing",
-  electrical: "Electrical",
-  hvac: "HVAC",
-  appliance: "Appliance",
-  structural: "Structural",
-  cosmetic: "Cosmetic",
-  pest_control: "Pest Control",
-  landscaping: "Landscaping",
-  general: "General",
-  other: "Other",
-};
-
-export const AVAILABILITY_LABEL: Record<MRAvailabilityWindow, string> = {
-  morning: "Morning (8am–12pm)",
-  afternoon: "Afternoon (12pm–5pm)",
-  evening: "Evening (5pm–8pm)",
-  all_day: "All Day",
-  weekdays_only: "Weekdays Only",
-  weekends_only: "Weekends Only",
-};
-
-export const PRIORITY_LABEL: Record<MRPriority, string> = {
-  urgent: "Urgent",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
-};
-
-export const ROLE_LABEL: Record<NoteEntry["authorRole"], string> = {
-  tenant: "Tenant",
-  pm: "Property Manager",
-  vendor: "Vendor",
-};
-
-export const WO_STATUS_BADGE: Record<
-  MRWorkOrderStatus,
-  "warning" | "completed" | "inactive"
-> = {
-  pending_review: "warning",
-  approved: "completed",
-  rejected: "inactive",
-};
-
-export const WO_STATUS_LABEL: Record<MRWorkOrderStatus, string> = {
-  pending_review: "Pending Review",
-  approved: "Approved",
-  rejected: "Rejected",
-};
+// Re-export maps from shared utils for consumers that import from this hook
+export {
+  MR_STATUS_BADGE_MAP as STATUS_BADGE_MAP,
+  MR_STATUS_LABEL as STATUS_LABEL,
+  MR_CATEGORY_LABEL as CATEGORY_LABEL,
+  MR_AVAILABILITY_LABEL as AVAILABILITY_LABEL,
+  MR_PRIORITY_LABEL as PRIORITY_LABEL,
+  NOTE_ROLE_LABEL as ROLE_LABEL,
+  WO_STATUS_BADGE,
+  WO_STATUS_LABEL,
+} from "@utils/statusMaps";
 
 export { formatCurrency as centsToDisplay };
 
-function buildTimeline(r: MaintenanceRequest): TimelineItem[] {
-  const items: TimelineItem[] = [
-    { date: fmt(r.createdAt), title: "Request Submitted", completed: true },
-  ];
-  if (r.status !== "pending") {
-    items.push({
-      date: fmt(r.updatedAt),
-      title: "Request Received",
-      completed: true,
-    });
-  }
-  if (r.assignedAt) {
-    items.push({
-      date: fmt(r.assignedAt),
-      title: "Vendor Assigned",
-      desc: r.vendorName ?? undefined,
-      completed: true,
-    });
-  }
-  if (r.workOrder) {
-    items.push({
-      date: fmt(r.workOrder.submittedAt),
-      title: "Work Order Submitted",
-      completed: true,
-    });
-    if (r.workOrder.status === "approved") {
-      items.push({
-        date: fmt(r.workOrder.reviewedAt),
-        title: "Work Order Approved",
-        completed: true,
-      });
-    }
-    if (r.workOrder.status === "rejected") {
-      items.push({
-        date: fmt(r.workOrder.reviewedAt),
-        title: "Work Order Rejected",
-        completed: true,
-      });
-    }
-  }
-  if (["in_progress", "completed"].includes(r.status)) {
-    items.push({ date: "—", title: "Work In Progress", completed: true });
-  }
-  if (r.completedAt) {
-    items.push({
-      date: fmt(r.completedAt),
-      title: "Work Completed",
-      completed: true,
-    });
-  }
-  if (r.status === "cancelled") {
-    items.push({
-      date: fmt(r.updatedAt),
-      title: "Request Cancelled",
-      completed: true,
-    });
-    return items;
-  }
-  if (!["completed", "cancelled"].includes(r.status)) {
-    if (!r.vendorId) {
-      items.push({
-        date: "—",
-        title: "Awaiting Assignment",
-        completed: false,
-      });
-    }
-    if (!["in_progress", "completed"].includes(r.status)) {
-      items.push({ date: "—", title: "Work Scheduled", completed: false });
-    }
-    items.push({ date: "—", title: "Completion", completed: false });
-  }
-  return items;
-}
+const buildTimeline = (r: MaintenanceRequest) =>
+  buildServiceRequestTimeline(r, "tenant");
 
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|avi|mkv|ogv)(\?.*)?$/i;
 
@@ -260,11 +125,9 @@ export function useTenantServiceRequestDetailLogic({
     [request]
   );
 
-  const canCancel =
-    request && ["pending", "open"].includes(request.status);
+  const canCancel = request && ["pending", "open"].includes(request.status);
 
-  const canEdit =
-    request && ["pending", "open"].includes(request.status);
+  const canEdit = request && ["pending", "open"].includes(request.status);
 
   const handleAddNote = () => {
     if (!noteText.trim()) return;

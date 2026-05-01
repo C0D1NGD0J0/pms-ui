@@ -56,7 +56,11 @@ export function useVendorPaymentsLogic(cuid: string, uid: string) {
   const [showSetupModal, setShowSetupModal] = useState(false);
 
   const { vendor, isLoading: vendorLoading } = useGetVendor(cuid, uid);
-  const { data: mrData, isLoading: mrLoadingRaw, isFetching: mrFetching } = useVendorInvoices(cuid);
+  const {
+    data: mrData,
+    isLoading: mrLoadingRaw,
+    isFetching: mrFetching,
+  } = useVendorInvoices(cuid);
   const { initiateOnboarding, isInitiating } = useVendorPayoutActions({
     cuid,
     vuid,
@@ -82,11 +86,15 @@ export function useVendorPaymentsLogic(cuid: string, uid: string) {
   const mrLoading = mrLoadingRaw || (mrFetching && invoiceItems.length === 0);
 
   const totalPaid = invoiceItems
-    .filter((r) => r.invoiceStatus === "approved" && r.vendorPayoutStatus === "paid")
+    .filter(
+      (r) => r.invoiceStatus === "approved" && r.vendorPayoutStatus === "paid"
+    )
     .reduce((sum, r) => sum + r.totalAmountInCents, 0);
 
   const pendingPayout = invoiceItems
-    .filter((r) => r.invoiceStatus === "approved" && r.vendorPayoutStatus !== "paid")
+    .filter(
+      (r) => r.invoiceStatus === "approved" && r.vendorPayoutStatus !== "paid"
+    )
     .reduce((sum, r) => sum + r.totalAmountInCents, 0);
 
   const completedJobs = vendor?.vendorInfo?.stats?.completedJobs ?? 0;

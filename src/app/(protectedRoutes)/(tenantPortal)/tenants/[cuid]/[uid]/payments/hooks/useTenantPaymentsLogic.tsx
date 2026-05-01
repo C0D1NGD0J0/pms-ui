@@ -24,16 +24,22 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     user?.client?.tenantFeatures?.onlinePayments ?? true;
   const { openNotification } = useNotification();
 
-  const [confirmPayment, setConfirmPayment] = useState<PaymentListItem | null>(null);
+  const [confirmPayment, setConfirmPayment] = useState<PaymentListItem | null>(
+    null
+  );
   const [isUpdatingMethod, setIsUpdatingMethod] = useState(false);
 
   const { data: leaseData } = useQuery({
     enabled: !!cuid && !!uid,
-    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
-    queryFn: () => leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
+    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, {
+      filter: { tenantId: uid },
+    }),
+    queryFn: () =>
+      leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
   });
   const gracePeriodDays =
-    leaseData?.items?.find((l) => l.status === LeaseStatusEnum.ACTIVE)?.gracePeriodDays ?? 5;
+    leaseData?.items?.find((l) => l.status === LeaseStatusEnum.ACTIVE)
+      ?.gracePeriodDays ?? 5;
 
   const {
     payments,
@@ -97,7 +103,11 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
       }
     } catch {
       setIsUpdatingMethod(false);
-      openNotification("error", "Error", "Could not initiate payment method update. Please try again.");
+      openNotification(
+        "error",
+        "Error",
+        "Could not initiate payment method update. Please try again."
+      );
     }
   };
 

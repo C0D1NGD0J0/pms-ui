@@ -31,8 +31,12 @@ export function useTenantMaintenanceList(cuid: string, uid: string) {
   useEvent(
     EventTypes.MAINTENANCE_UPDATED,
     useCallback(() => {
-      queryClient.invalidateQueries({ queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid) });
-      queryClient.invalidateQueries({ queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid) });
+      queryClient.invalidateQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
+      });
     }, [queryClient, cuid])
   );
 
@@ -52,7 +56,8 @@ export function useTenantMaintenanceList(cuid: string, uid: string) {
       },
       {
         queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { tenantId: uid }),
-        queryFn: () => leaseService.getFilteredLeases(cuid, { tenantId: uid } as any),
+        queryFn: () =>
+          leaseService.getFilteredLeases(cuid, { tenantId: uid } as any),
         enabled: !!cuid && !!uid,
         throwOnError: false,
       },
@@ -95,7 +100,10 @@ export function useTenantMaintenanceList(cuid: string, uid: string) {
   return {
     requests,
     stats,
-    isLoading: listQuery.isLoading || statsQuery.isLoading || (listQuery.isFetching && allRequests.length === 0),
+    isLoading:
+      listQuery.isLoading ||
+      statsQuery.isLoading ||
+      (listQuery.isFetching && allRequests.length === 0),
     isLeaseCheckLoading: leaseQuery.isLoading,
     hasActiveLease,
     statusFilter,

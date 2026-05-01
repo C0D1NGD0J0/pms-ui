@@ -5,7 +5,10 @@ import { useEvent } from "@hooks/event/useEvent";
 import { EventTypes } from "@services/events/eventSystem";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
-const PAYMENT_METHOD_QUERY_KEY = (cuid: string) => ["tenant-payment-method", cuid];
+const PAYMENT_METHOD_QUERY_KEY = (cuid: string) => [
+  "tenant-payment-method",
+  cuid,
+];
 
 export function useTenantPaymentMethod(cuid: string) {
   const queryClient = useQueryClient();
@@ -26,7 +29,9 @@ export function useTenantPaymentMethod(cuid: string) {
   const { mutate: removePaymentMethod, isPending: isRemoving } = useMutation({
     mutationFn: () => authService.removePaymentMethod(cuid),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: PAYMENT_METHOD_QUERY_KEY(cuid) });
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_METHOD_QUERY_KEY(cuid),
+      });
     },
   });
 

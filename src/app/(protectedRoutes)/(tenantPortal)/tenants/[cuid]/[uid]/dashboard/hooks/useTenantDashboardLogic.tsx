@@ -8,9 +8,13 @@ import { useGetClientTenant } from "@users/tenants/hooks";
 import { EventTypes } from "@services/events/eventSystem";
 import { useCallback, useState, useMemo, use } from "react";
 import { PaymentListItem } from "@interfaces/payment.interface";
-import { PAYMENT_QUERY_KEYS, LEASE_QUERY_KEYS, USER_QUERY_KEYS } from "@utils/constants";
-import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  PAYMENT_QUERY_KEYS,
+  LEASE_QUERY_KEYS,
+  USER_QUERY_KEYS,
+} from "@utils/constants";
 
 import { useTenantPaymentMethod } from "../../payments/hooks/useTenantPaymentMethod";
 
@@ -18,7 +22,9 @@ interface TenantDashboardLogicParams {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-export function useTenantDashboardLogic({ params }: TenantDashboardLogicParams) {
+export function useTenantDashboardLogic({
+  params,
+}: TenantDashboardLogicParams) {
   const { cuid, uid } = use(params);
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
@@ -27,7 +33,9 @@ export function useTenantDashboardLogic({ params }: TenantDashboardLogicParams) 
 
   const { data: leaseData, isLoading: isLoadingLeases } = useQuery({
     enabled: !!cuid && !!uid,
-    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
+    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, {
+      filter: { tenantId: uid },
+    }),
     queryFn: () =>
       leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
   });
@@ -45,36 +53,58 @@ export function useTenantDashboardLogic({ params }: TenantDashboardLogicParams) 
 
   const financialSummary = activeLeaseDetail?.financialSummary ?? null;
 
-  const totalMonthlyRent = financialSummary?.rentAmountRaw ?? activeLease?.rentAmount ?? 0;
+  const totalMonthlyRent =
+    financialSummary?.rentAmountRaw ?? activeLease?.rentAmount ?? 0;
 
   const tenantMongoId = tenant?.profile?.id;
 
   const { data: pendingPaymentsData } = useQuery({
     enabled: !!cuid && !!activeLease && !!tenantMongoId,
-    queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, { status: "pending", limit: 1, tenantId: tenantMongoId }),
+    queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, {
+      status: "pending",
+      limit: 1,
+      tenantId: tenantMongoId,
+    }),
     queryFn: () =>
-      paymentService.listPayments(cuid, { status: "pending", limit: 1, tenantId: tenantMongoId! }),
+      paymentService.listPayments(cuid, {
+        status: "pending",
+        limit: 1,
+        tenantId: tenantMongoId!,
+      }),
   });
   const firstPendingPayment = pendingPaymentsData?.data?.items?.[0] ?? null;
 
-  const { paymentMethod, isLoading: isLoadingMethod } = useTenantPaymentMethod(cuid);
+  const { paymentMethod, isLoading: isLoadingMethod } =
+    useTenantPaymentMethod(cuid);
 
   const showUpcomingBanner = !!activeLease && !firstPendingPayment;
 
   const nextDueDate = useMemo(() => {
     if (!activeLease?.rentDueDay) return null;
     const today = new Date();
-    const candidate = new Date(today.getFullYear(), today.getMonth(), activeLease.rentDueDay);
+    const candidate = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      activeLease.rentDueDay
+    );
     return candidate >= today
       ? candidate
-      : new Date(today.getFullYear(), today.getMonth() + 1, activeLease.rentDueDay);
+      : new Date(
+          today.getFullYear(),
+          today.getMonth() + 1,
+          activeLease.rentDueDay
+        );
   }, [activeLease]);
 
   useEvent(
     EventTypes.PAYMENT_UPDATED,
     useCallback(() => {
       queryClient.invalidateQueries({
-        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, { status: "pending", limit: 1, tenantId: tenantMongoId }),
+        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, {
+          status: "pending",
+          limit: 1,
+          tenantId: tenantMongoId,
+        }),
       });
       // Refresh tenant metrics (Total Rent Paid, On-Time Rate, etc.)
       queryClient.invalidateQueries({
@@ -87,7 +117,9 @@ export function useTenantDashboardLogic({ params }: TenantDashboardLogicParams) 
     EventTypes.LEASE_UPDATED,
     useCallback(() => {
       queryClient.invalidateQueries({
-        queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
+        queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, {
+          filter: { tenantId: uid },
+        }),
       });
       if (activeLease?.luid) {
         queryClient.invalidateQueries({
@@ -97,14 +129,20 @@ export function useTenantDashboardLogic({ params }: TenantDashboardLogicParams) 
     }, [queryClient, cuid, uid, activeLease?.luid])
   );
 
-  const [confirmPayment, setConfirmPayment] = useState<PaymentListItem | null>(null);
+  const [confirmPayment, setConfirmPayment] = useState<PaymentListItem | null>(
+    null
+  );
 
   const { mutate: payCharge, isPending: isPayingFirst } = useMutation({
     mutationFn: (pytuid: string) => paymentService.payCharge(cuid, pytuid),
     onSuccess: () => {
       setConfirmPayment(null);
       queryClient.invalidateQueries({
-        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, { status: "pending", limit: 1, tenantId: tenantMongoId }),
+        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, {
+          status: "pending",
+          limit: 1,
+          tenantId: tenantMongoId,
+        }),
       });
       openNotification(
         "success",
@@ -116,7 +154,9 @@ export function useTenantDashboardLogic({ params }: TenantDashboardLogicParams) 
       openNotification(
         "error",
         "Payment Failed",
-        error?.response?.data?.message || error?.message || "Could not process payment."
+        error?.response?.data?.message ||
+          error?.message ||
+          "Could not process payment."
       );
     },
   });

@@ -60,7 +60,8 @@ export function useVendorProfileLogic(cuid: string, uid: string) {
       }
     : undefined;
 
-  const handleEditProfile = () => router.push(`/vendors/${cuid}/${uid}/account/edit`);
+  const handleEditProfile = () =>
+    router.push(`/vendors/${cuid}/${uid}/account/edit`);
 
   return {
     vendor,

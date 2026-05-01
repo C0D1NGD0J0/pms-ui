@@ -14,6 +14,7 @@ import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { PageHeader } from "@components/PageElements/Header";
 import { PaymentListItem } from "@interfaces/payment.interface";
+import { LEASE_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PanelsWrapper,
   PanelContent,
@@ -23,35 +24,10 @@ import {
 import {
   LeaseFinancialSummary,
   PaymentMethodEnum,
-  LeaseStatusEnum,
   LeaseListItem,
 } from "@interfaces/lease.interface";
 
 import { PayConfirmModal } from "../../payments/components/PayConfirmModal";
-
-const STATUS_BADGE_MAP: Record<
-  string,
-  {
-    status:
-      | "active"
-      | "inactive"
-      | "warning"
-      | "in-progress"
-      | "completed"
-      | "error";
-    label: string;
-  }
-> = {
-  [LeaseStatusEnum.ACTIVE]: { status: "active", label: "Active" },
-  [LeaseStatusEnum.PENDING_SIGNATURE]: {
-    status: "warning",
-    label: "Pending Signature",
-  },
-  [LeaseStatusEnum.DRAFT]: { status: "inactive", label: "Draft" },
-  [LeaseStatusEnum.EXPIRED]: { status: "completed", label: "Expired" },
-  [LeaseStatusEnum.TERMINATED]: { status: "error", label: "Terminated" },
-  [LeaseStatusEnum.CANCELLED]: { status: "error", label: "Cancelled" },
-};
 
 interface PaymentMethodData {
   hasPaymentMethod: boolean;

@@ -5,12 +5,7 @@ import { TabContainer } from "@components/Tab/components";
 import { PageHeader } from "@components/PageElements/Header";
 import type { VendorDetailResponse } from "@interfaces/user.interface";
 
-import {
-  BusinessProfileTab,
-  PreferencesTab,
-  PayoutTab,
-  TeamTab,
-} from "../components";
+import { BusinessProfileTab, PreferencesTab, PayoutTab } from "../components";
 
 interface VendorAccountViewProps {
   vendor: VendorDetailResponse | undefined;
@@ -46,13 +41,6 @@ export function VendorAccountView({
       content: vendor ? (
         <BusinessProfileTab cuid={cuid} vuid={vuid} uid={uid} vendor={vendor} />
       ) : null,
-    },
-    {
-      id: "team",
-      label: "Team",
-      icon: <i className="bx bx-group" />,
-      isHidden: !isPrimaryVendor,
-      content: <TeamTab cuid={cuid} vuid={vuid} />,
     },
     {
       id: "payout",

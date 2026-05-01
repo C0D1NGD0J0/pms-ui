@@ -28,7 +28,10 @@ export const PetsTab: React.FC<PetsTabProps> = ({ pets }) => (
                 icon="bx-bone"
                 title={pet.type}
                 subtitle={
-                  [pet.breed || null, pet.isServiceAnimal ? "Service Animal" : null]
+                  [
+                    pet.breed || null,
+                    pet.isServiceAnimal ? "Service Animal" : null,
+                  ]
                     .filter(Boolean)
                     .join(" · ") || "No additional info"
                 }

@@ -64,7 +64,9 @@ export function useTenantPayments(cuid: string) {
     EventTypes.PAYMENT_UPDATED,
     useCallback(() => {
       queryClient.invalidateQueries({ queryKey: ["tenant-payments", cuid] });
-      queryClient.invalidateQueries({ queryKey: ["tenant-payment-stats", cuid] });
+      queryClient.invalidateQueries({
+        queryKey: ["tenant-payment-stats", cuid],
+      });
     }, [queryClient, cuid])
   );
 
@@ -91,7 +93,10 @@ export function useTenantPayments(cuid: string) {
     payments,
     stats,
     pagination,
-    isLoading: listQuery.isLoading || statsQuery.isLoading || (listQuery.isFetching && payments.length === 0),
+    isLoading:
+      listQuery.isLoading ||
+      statsQuery.isLoading ||
+      (listQuery.isFetching && payments.length === 0),
     statusFilter,
     page,
     payingPytuid,

@@ -7,7 +7,9 @@ interface TenantDashboardPageProps {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-export default function TenantDashboardPage({ params }: TenantDashboardPageProps) {
+export default function TenantDashboardPage({
+  params,
+}: TenantDashboardPageProps) {
   const logic = useTenantDashboardLogic({ params });
 
   return (

@@ -30,27 +30,29 @@ export const toListItem = (r: RawMRListItem): VendorListItem => ({
 });
 
 export function useVendorServiceRequestsLogic(cuid: string, uid: string) {
-
   const [statusFilter, setStatusFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data, isLoading: isLoadingRaw, isFetching } = useVendorServiceRequests(
-    cuid,
-    statusFilter || undefined,
-  );
+  const {
+    data,
+    isLoading: isLoadingRaw,
+    isFetching,
+  } = useVendorServiceRequests(cuid, statusFilter || undefined);
 
   const allItems = (data?.data?.items ?? []).map(toListItem);
 
   const requests = searchQuery
     ? allItems.filter((r) => {
         const q = searchQuery.toLowerCase();
-        return r.title.toLowerCase().includes(q) || r.mruid.toLowerCase().includes(q);
+        return (
+          r.title.toLowerCase().includes(q) || r.mruid.toLowerCase().includes(q)
+        );
       })
     : allItems;
 
   const stats = {
     assigned: allItems.filter((r) =>
-      ["assigned", "in_progress"].includes(r.status),
+      ["assigned", "in_progress"].includes(r.status)
     ).length,
     inProgress: allItems.filter((r) => r.status === "in_progress").length,
     completed: allItems.filter((r) => r.status === "completed").length,

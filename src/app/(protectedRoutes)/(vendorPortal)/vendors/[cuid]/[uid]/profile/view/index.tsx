@@ -6,7 +6,10 @@ import { TabContainer } from "@components/Tab/components";
 import { PageHeader } from "@components/PageElements/Header";
 import { UserProfileHeader } from "@components/UserManagement";
 import { VendorServicesTab, OverviewTab } from "@users/vendors/components/tabs";
-import type { VendorDetailResponse, IProfileCompletion } from "@interfaces/user.interface";
+import type {
+  VendorDetailResponse,
+  IProfileCompletion,
+} from "@interfaces/user.interface";
 
 interface VendorProfileViewProps {
   vendor: VendorDetailResponse | undefined;
@@ -76,10 +79,10 @@ export function VendorProfileView({
   ];
 
   return (
-    <div className="page profile-view">
+    <div className="page profile-view vendor-portal-profile">
       <PageHeader title="" subtitle="" withBreadcrumb={false} />
 
-      <div className="page-content">
+      <div className="employee-container">
         <UserProfileHeader
           user={{
             personalInfo: {
@@ -113,14 +116,16 @@ export function VendorProfileView({
           showRating={showRating}
         />
 
-        <TabContainer
-          variant="profile"
-          tabItems={tabItems}
-          defaultTab={activeTab}
-          onChange={setActiveTab}
-          scrollOnChange={false}
-          ariaLabel="Vendor profile tabs"
-        />
+        <div className="employee-tabs">
+          <TabContainer
+            variant="profile"
+            tabItems={tabItems}
+            defaultTab={activeTab}
+            onChange={setActiveTab}
+            scrollOnChange={false}
+            ariaLabel="Vendor profile tabs"
+          />
+        </div>
       </div>
     </div>
   );

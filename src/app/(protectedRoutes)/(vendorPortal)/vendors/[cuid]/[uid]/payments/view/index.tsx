@@ -6,18 +6,11 @@ import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
+import { INVOICE_STATUS_MAP } from "@utils/statusMaps";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
-import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
 
 import type { InvoiceRow } from "../hooks/useVendorPaymentsLogic";
-
-const INVOICE_STATUS_MAP: Record<string, StatusBadgeProps["status"]> = {
-  paid: "completed",
-  approved: "active",
-  pending: "warning",
-  rejected: "error",
-};
 import { PayoutSetupModal } from "../../dashboard/components/PayoutSetupModal";
 
 interface VendorPaymentsViewProps {

@@ -1,13 +1,15 @@
-import React, { useMemo } from "react";
+import { Table } from "@components/Table";
 import { Loading } from "@components/Loading";
+import { InfoGrid } from "@components/InfoGrid";
 import { Timeline } from "@components/Timeline";
 import { formatDate } from "@utils/dateFormatter";
+import React, { ChangeEvent, useMemo } from "react";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
-import { Table } from "@components/Table";
+import { ImageGallery } from "@components/ImageGallery";
 import type { TimelineItem } from "@components/Timeline";
+import type { MediaItem } from "@components/ImageGallery";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
-import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
 import {
   PanelsWrapper,
   PanelContent,
@@ -15,7 +17,6 @@ import {
   Panel,
 } from "@components/Panel";
 import {
-  ModalFooter,
   FormField,
   FormInput,
   FormLabel,
@@ -27,11 +28,15 @@ import type {
   SubmitWorkOrderPayload,
   MRWorkOrderLineItem,
   MaintenanceRequest,
-  MRWorkOrderStatus,
-  MRCategory,
   MRPriority,
-  MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
+import {
+  MR_STATUS_BADGE_MAP as STATUS_BADGE_MAP,
+  MR_CATEGORY_LABEL as CATEGORY_LABEL,
+  MR_STATUS_LABEL as STATUS_LABEL,
+  WO_STATUS_BADGE,
+  WO_STATUS_LABEL,
+} from "@utils/statusMaps";
 
 import {
   useWorkOrderForm,
@@ -42,60 +47,16 @@ import {
 const fmtDate = (d?: string | null) =>
   formatDate(d, { displayFormat: "shortMonth" });
 
-const STATUS_BADGE_MAP: Record<MRStatus, StatusBadgeProps["status"]> = {
-  pending: "warning",
-  open: "active",
-  assigned: "pending",
-  in_progress: "in-progress",
-  completed: "completed",
-  cancelled: "inactive",
-};
-
-const STATUS_LABEL: Record<MRStatus, string> = {
-  pending: "Pending",
-  open: "Open",
-  assigned: "Assigned",
-  in_progress: "In Progress",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
-
-const CATEGORY_LABEL: Record<MRCategory, string> = {
-  plumbing: "Plumbing",
-  electrical: "Electrical",
-  hvac: "HVAC",
-  appliance: "Appliance",
-  structural: "Structural",
-  cosmetic: "Cosmetic",
-  pest_control: "Pest Control",
-  landscaping: "Landscaping",
-  general: "General",
-  other: "Other",
-};
-
-const WO_STATUS_BADGE: Record<
-  MRWorkOrderStatus,
-  "warning" | "completed" | "inactive"
-> = {
-  pending_review: "warning",
-  approved: "completed",
-  rejected: "inactive",
-};
-
-const WO_STATUS_LABEL: Record<MRWorkOrderStatus, string> = {
-  pending_review: "Pending Review",
-  approved: "Approved",
-  rejected: "Rejected",
-};
-
 interface VendorWorkOrderPanelProps {
   workOrder: MaintenanceRequest["workOrder"];
   onSubmit: (p: SubmitWorkOrderPayload) => void;
+  isSubmitting: boolean;
 }
 
 function VendorWorkOrderPanel({
   workOrder,
   onSubmit,
+  isSubmitting,
 }: VendorWorkOrderPanelProps) {
   const {
     scope,
@@ -132,28 +93,27 @@ function VendorWorkOrderPanel({
               <p className="mr-wo-scope__label">Scope of Work</p>
               <p className="mr-wo-scope__text">{workOrder.scope}</p>
             </div>
-            <div className="info-grid">
-              <div className="info-row">
-                <span className="info-label">Estimated Cost</span>
-                <span className="info-value info-value--highlight">
-                  {centsToDisplay(workOrder.estimatedCostInCents)}
-                </span>
-              </div>
-              <div className="info-row">
-                <span className="info-label">Submitted</span>
-                <span className="info-value">
-                  {fmtDate(workOrder.submittedAt)}
-                </span>
-              </div>
-              {workOrder.reviewedAt && (
-                <div className="info-row">
-                  <span className="info-label">Reviewed</span>
-                  <span className="info-value">
-                    {fmtDate(workOrder.reviewedAt)}
-                  </span>
-                </div>
-              )}
-            </div>
+            <InfoGrid
+              items={[
+                {
+                  label: "Estimated Cost",
+                  value: centsToDisplay(workOrder.estimatedCostInCents),
+                  highlight: true,
+                },
+                {
+                  label: "Submitted",
+                  value: fmtDate(workOrder.submittedAt),
+                },
+                ...(workOrder.reviewedAt
+                  ? [
+                      {
+                        label: "Reviewed",
+                        value: fmtDate(workOrder.reviewedAt),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
             {workOrder.notes && (
               <p className="mr-invoice-note">{workOrder.notes}</p>
             )}
@@ -225,6 +185,7 @@ function VendorWorkOrderPanel({
               placeholder="Describe the work to be performed, materials needed, and estimated time…"
               rows={5}
               className={scope.length > 0 && !scopeValid ? "input-error" : ""}
+              disabled={isSubmitting}
             />
             {scope.length > 0 && !scopeValid && (
               <span className="sr-field-error">
@@ -239,8 +200,11 @@ function VendorWorkOrderPanel({
               name="wo-cost"
               type="number"
               value={estimatedCost}
-              onChange={(e) => setEstimatedCost(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setEstimatedCost(e.target.value)
+              }
               placeholder="0.00"
+              disabled={isSubmitting}
             />
           </FormField>
           <FormField>
@@ -252,6 +216,7 @@ function VendorWorkOrderPanel({
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Any scheduling notes, access requirements, etc."
               rows={3}
+              disabled={isSubmitting}
             />
           </FormField>
           <FormField>
@@ -263,27 +228,29 @@ function VendorWorkOrderPanel({
                   name={`wo-line-desc-${idx}`}
                   type="text"
                   value={item.description}
-                  onChange={(e) =>
+                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
                     updateLineItem(idx, "description", e.target.value)
                   }
                   placeholder="Description"
+                  disabled={isSubmitting}
                 />
                 <FormInput
                   id={`wo-line-qty-${idx}`}
                   name={`wo-line-qty-${idx}`}
                   type="number"
                   value={String(item.quantity)}
-                  onChange={(e) =>
+                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
                     updateLineItem(idx, "quantity", e.target.value)
                   }
                   placeholder="Qty"
+                  disabled={isSubmitting}
                 />
                 <FormInput
                   id={`wo-line-price-${idx}`}
                   name={`wo-line-price-${idx}`}
                   type="number"
                   value={String(item.unitPriceInCents / 100)}
-                  onChange={(e) =>
+                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
                     updateLineItem(
                       idx,
                       "unitPriceInCents",
@@ -291,12 +258,14 @@ function VendorWorkOrderPanel({
                     )
                   }
                   placeholder="Unit $"
+                  disabled={isSubmitting}
                 />
                 <Button
                   label=""
                   className="btn-sm btn-rounded btn-outline-danger"
                   icon={<i className="bx bx-x" />}
                   onClick={() => removeLineItem(idx)}
+                  disabled={isSubmitting}
                 />
               </div>
             ))}
@@ -305,6 +274,7 @@ function VendorWorkOrderPanel({
               className="btn btn-outline btn-sm"
               icon={<i className="bx bx-plus" />}
               onClick={addLineItem}
+              disabled={isSubmitting}
             />
           </FormField>
           <div className="mr-panel-actions">
@@ -312,7 +282,8 @@ function VendorWorkOrderPanel({
               label={isResubmit ? "Resubmit Work Order" : "Submit Work Order"}
               className="btn btn-primary"
               icon={<i className="bx bx-send" />}
-              disabled={!scopeValid || !costValid}
+              disabled={!scopeValid || !costValid || isSubmitting}
+              loading={isSubmitting}
               onClick={handleSubmit}
             />
           </div>
@@ -322,19 +293,43 @@ function VendorWorkOrderPanel({
   );
 }
 
+const MAX_VISIBLE_THUMBS = 4;
+
 interface VendorSRDetailViewProps {
   cuid: string;
   uid: string;
   backUrl: string;
   request: MaintenanceRequest | null;
   isLoading: boolean;
+  mediaItems: MediaItem[];
+  showGalleryModal: boolean;
+  setShowGalleryModal: (open: boolean) => void;
   canAccept: boolean;
+  canDecline: boolean;
   woStatus: string | undefined;
+  // Accept
   showAcceptConfirm: boolean;
   setShowAcceptConfirm: (open: boolean) => void;
-  submitWorkOrder: (p: SubmitWorkOrderPayload) => void;
-  handleBack: () => void;
+  techName: string;
+  setTechName: (v: string) => void;
+  techPhone: string;
+  setTechPhone: (v: string) => void;
+  techEmail: string;
+  setTechEmail: (v: string) => void;
   handleAcceptConfirm: () => void;
+  isAccepting: boolean;
+  // Decline
+  showDeclineConfirm: boolean;
+  setShowDeclineConfirm: (open: boolean) => void;
+  declineReason: string;
+  setDeclineReason: (v: string) => void;
+  handleDeclineConfirm: () => void;
+  isDeclining: boolean;
+  // Work order
+  submitWorkOrder: (p: SubmitWorkOrderPayload) => void;
+  isSubmittingWorkOrder: boolean;
+  // Navigation
+  handleBack: () => void;
 }
 
 export function VendorSRDetailView({
@@ -343,13 +338,31 @@ export function VendorSRDetailView({
   backUrl,
   request,
   isLoading,
+  mediaItems,
+  showGalleryModal,
+  setShowGalleryModal,
   canAccept,
+  canDecline,
   woStatus,
   showAcceptConfirm,
   setShowAcceptConfirm,
-  submitWorkOrder,
-  handleBack,
+  techName,
+  setTechName,
+  techPhone,
+  setTechPhone,
+  techEmail,
+  setTechEmail,
   handleAcceptConfirm,
+  isAccepting,
+  showDeclineConfirm,
+  setShowDeclineConfirm,
+  declineReason,
+  setDeclineReason,
+  handleDeclineConfirm,
+  isDeclining,
+  submitWorkOrder,
+  isSubmittingWorkOrder,
+  handleBack,
 }: VendorSRDetailViewProps) {
   const timeline = useMemo<TimelineItem[]>(
     () => (request ? buildTimeline(request) : []),
@@ -419,6 +432,14 @@ export function VendorSRDetailView({
                 <i className="bx bx-time-five" /> Work Order Under Review
               </span>
             )}
+            {canDecline && (
+              <Button
+                label="Decline"
+                className="btn btn-outline-danger"
+                icon={<i className="bx bx-x" />}
+                onClick={() => setShowDeclineConfirm(true)}
+              />
+            )}
             {canAccept && (
               <Button
                 label="Accept Assignment"
@@ -445,62 +466,66 @@ export function VendorSRDetailView({
                   <PanelContent>
                     <div className="mr-panel-body">
                       <p className="mr-description">
-                        {request.description.text}
+                        {typeof request.description === "object"
+                          ? request.description.text
+                          : request.description}
                       </p>
-                      <div className="info-grid">
-                        <div className="info-row">
-                          <span className="info-label">Category</span>
-                          <span className="info-value">
-                            {CATEGORY_LABEL[request.category]}
-                          </span>
-                        </div>
-                        {request.locationDescription && (
-                          <div className="info-row">
-                            <span className="info-label">Location</span>
-                            <span className="info-value">
-                              {request.locationDescription}
-                            </span>
-                          </div>
-                        )}
-                        <div className="info-row">
-                          <span className="info-label">
-                            Permission to Enter
-                          </span>
-                          <span className="info-value">
-                            <span
-                              className={
-                                request.permissionToEnter
-                                  ? "mr-access-yes"
-                                  : "mr-access-no"
-                              }
-                            >
-                              {request.permissionToEnter
-                                ? "✓ Granted"
-                                : "✗ Not granted"}
-                            </span>
-                          </span>
-                        </div>
-                        <div className="info-row">
-                          <span className="info-label">Pets on Premises</span>
-                          <span className="info-value">
-                            <span
-                              className={
-                                request.hasPets ? "mr-pets-yes" : "mr-access-no"
-                              }
-                            >
-                              {request.hasPets ? "Yes — please be aware" : "No"}
-                            </span>
-                          </span>
-                        </div>
-                        {request.scheduledDate && (
-                          <div className="info-row">
-                            <span className="info-label">Scheduled Date</span>
-                            <span className="info-value">
-                              {fmtDate(request.scheduledDate)}
-                            </span>
-                          </div>
-                        )}
-                      </div>
+                      <InfoGrid
+                        items={[
+                          {
+                            label: "Category",
+                            value: CATEGORY_LABEL[request.category],
+                          },
+                          ...(request.locationDescription
+                            ? [
+                                {
+                                  label: "Location",
+                                  value: request.locationDescription,
+                                },
+                              ]
+                            : []),
+                          {
+                            label: "Permission to Enter",
+                            value: (
+                              <span
+                                className={
+                                  request.permissionToEnter
+                                    ? "mr-access-yes"
+                                    : "mr-access-no"
+                                }
+                              >
+                                {request.permissionToEnter
+                                  ? "✓ Granted"
+                                  : "✗ Not granted"}
+                              </span>
+                            ),
+                          },
+                          {
+                            label: "Pets on Premises",
+                            value: (
+                              <span
+                                className={
+                                  request.hasPets
+                                    ? "mr-pets-yes"
+                                    : "mr-access-no"
+                                }
+                              >
+                                {request.hasPets
+                                  ? "Yes — please be aware"
+                                  : "No"}
+                              </span>
+                            ),
+                          },
+                          ...(request.scheduledDate
+                            ? [
+                                {
+                                  label: "Scheduled Date",
+                                  value: fmtDate(request.scheduledDate),
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
                       {request.assignedTechnician && (
                         <div className="mr-technician-card">
                           <div className="mr-technician-card__header">
@@ -532,11 +557,71 @@ export function VendorSRDetailView({
               </PanelsWrapper>
             </div>
 
+            {mediaItems.length > 0 && (
+              <div className="flex-row">
+                <PanelsWrapper>
+                  <Panel variant="alt-2">
+                    <PanelHeader
+                      header={{
+                        title: (
+                          <>
+                            <i className="bx bx-images" /> Attachments (
+                            {mediaItems.length})
+                          </>
+                        ),
+                      }}
+                    />
+                    <PanelContent>
+                      <div className="mr-panel-body--compact">
+                        <div className="tsr-media-grid">
+                          {mediaItems
+                            .slice(0, MAX_VISIBLE_THUMBS)
+                            .map((item, i) => (
+                              <button
+                                key={i}
+                                type="button"
+                                className="tsr-media-thumb"
+                                onClick={() => setShowGalleryModal(true)}
+                                title={item.filename ?? `Photo ${i + 1}`}
+                              >
+                                {item.type === "video" ? (
+                                  <div className="tsr-media-thumb__video">
+                                    <i className="bx bx-play-circle" />
+                                    <span>{item.filename ?? "Video"}</span>
+                                  </div>
+                                ) : (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={item.url}
+                                    alt={item.filename ?? `Photo ${i + 1}`}
+                                  />
+                                )}
+                              </button>
+                            ))}
+                          {mediaItems.length > MAX_VISIBLE_THUMBS && (
+                            <button
+                              type="button"
+                              className="tsr-media-thumb tsr-media-thumb--more"
+                              onClick={() => setShowGalleryModal(true)}
+                              title={`View all ${mediaItems.length} attachments`}
+                            >
+                              +{mediaItems.length - MAX_VISIBLE_THUMBS} more
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </PanelContent>
+                  </Panel>
+                </PanelsWrapper>
+              </div>
+            )}
+
             <div className="flex-row">
               <PanelsWrapper>
                 <VendorWorkOrderPanel
                   workOrder={request.workOrder}
                   onSubmit={submitWorkOrder}
+                  isSubmitting={isSubmittingWorkOrder}
                 />
               </PanelsWrapper>
             </div>
@@ -556,31 +641,159 @@ export function VendorSRDetailView({
           </div>
         </div>
 
+        {/* Accept Assignment Modal */}
         <Modal
           isOpen={showAcceptConfirm}
           onClose={() => setShowAcceptConfirm(false)}
-          title="Accept Assignment"
-          size="small"
+          size="medium"
         >
-          <p className="modal-body-text">
-            Confirm you are accepting this assignment. Status will move to In
-            Progress.
-          </p>
-          <ModalFooter>
-            <div className="mr-panel-actions">
-              <Button
-                label="Cancel"
-                className="btn btn-outline"
-                onClick={() => setShowAcceptConfirm(false)}
-              />
-              <Button
-                label="Accept"
-                className="btn btn-primary"
-                onClick={handleAcceptConfirm}
-              />
+          <Modal.Header
+            title="Accept Assignment"
+            onClose={() => setShowAcceptConfirm(false)}
+          />
+          <Modal.Content>
+            <p className="modal-body-text">
+              Confirm you are accepting this assignment. The request status will
+              move to <strong>In Progress</strong>.
+            </p>
+
+            <div className="form-fields">
+              <FormField error={{ msg: "", touched: false }}>
+                <FormLabel
+                  htmlFor="tech-name"
+                  label="Technician Name (optional)"
+                />
+                <FormInput
+                  type="text"
+                  id="tech-name"
+                  name="tech-name"
+                  value={techName}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                    setTechName(e.target.value)
+                  }
+                  placeholder="Name of the technician assigned to this job"
+                  disabled={isAccepting}
+                />
+              </FormField>
             </div>
-          </ModalFooter>
+
+            <div className="form-row-2">
+              <FormField error={{ msg: "", touched: false }}>
+                <FormLabel htmlFor="tech-phone" label="Phone" />
+                <FormInput
+                  type="text"
+                  id="tech-phone"
+                  name="tech-phone"
+                  value={techPhone}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                    setTechPhone(e.target.value)
+                  }
+                  placeholder="Phone number"
+                  disabled={isAccepting}
+                />
+              </FormField>
+              <FormField error={{ msg: "", touched: false }}>
+                <FormLabel htmlFor="tech-email" label="Email" />
+                <FormInput
+                  type="email"
+                  id="tech-email"
+                  name="tech-email"
+                  value={techEmail}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                    setTechEmail(e.target.value)
+                  }
+                  placeholder="Email address"
+                  disabled={isAccepting}
+                />
+              </FormField>
+            </div>
+          </Modal.Content>
+          <Modal.Footer>
+            <Button
+              label="Cancel"
+              className="btn btn-default"
+              onClick={() => setShowAcceptConfirm(false)}
+              disabled={isAccepting}
+            />
+            <Button
+              label={isAccepting ? "Accepting..." : "Accept Assignment"}
+              className="btn btn-primary"
+              icon={<i className="bx bx-check" />}
+              onClick={handleAcceptConfirm}
+              loading={isAccepting}
+              disabled={isAccepting}
+            />
+          </Modal.Footer>
         </Modal>
+
+        {/* Decline Assignment Modal */}
+        <Modal
+          isOpen={showDeclineConfirm}
+          onClose={() => setShowDeclineConfirm(false)}
+          size="medium"
+        >
+          <Modal.Header
+            title="Decline Assignment"
+            onClose={() => setShowDeclineConfirm(false)}
+          />
+          <Modal.Content>
+            <p className="modal-body-text">
+              Are you sure you want to decline this assignment? The request will
+              be returned to the property manager for reassignment.
+            </p>
+            <div className="form-fields">
+              <FormField error={{ msg: "", touched: false }}>
+                <FormLabel htmlFor="decline-reason" label="Reason (optional)" />
+                <TextArea
+                  id="decline-reason"
+                  name="decline-reason"
+                  value={declineReason}
+                  onChange={(e) => setDeclineReason(e.target.value)}
+                  placeholder="Let the property manager know why you're declining..."
+                  rows={3}
+                  disabled={isDeclining}
+                />
+              </FormField>
+            </div>
+          </Modal.Content>
+          <Modal.Footer>
+            <Button
+              label="Cancel"
+              className="btn btn-default"
+              onClick={() => setShowDeclineConfirm(false)}
+              disabled={isDeclining}
+            />
+            <Button
+              label={isDeclining ? "Declining..." : "Decline Assignment"}
+              className="btn btn-danger"
+              icon={<i className="bx bx-x" />}
+              onClick={handleDeclineConfirm}
+              loading={isDeclining}
+              disabled={isDeclining}
+            />
+          </Modal.Footer>
+        </Modal>
+
+        {/* Gallery Modal */}
+        {mediaItems.length > 0 && (
+          <Modal
+            isOpen={showGalleryModal}
+            onClose={() => setShowGalleryModal(false)}
+            size="medium"
+          >
+            <Modal.Header
+              title={`Attachments (${mediaItems.length})`}
+              onClose={() => setShowGalleryModal(false)}
+            />
+            <Modal.Content>
+              <ImageGallery
+                mediaItems={mediaItems}
+                title="Attachments"
+                layout="grid"
+              />
+            </Modal.Content>
+          </Modal>
+        )}
       </div>
     </div>
   );

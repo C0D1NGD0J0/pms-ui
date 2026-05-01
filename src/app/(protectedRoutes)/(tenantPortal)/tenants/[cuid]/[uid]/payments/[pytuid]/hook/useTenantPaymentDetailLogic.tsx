@@ -1,19 +1,19 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
 import { PaymentRecord } from "@interfaces/payment.interface";
-import {
-  isPaymentActionable,
-  isPaymentRetryable,
-  MAX_PAYMENT_RETRIES,
-} from "@utils/paymentWindowUtils";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  isPaymentActionable,
+  MAX_PAYMENT_RETRIES,
+  isPaymentRetryable,
+} from "@utils/paymentWindowUtils";
 
 import { useTenantPaymentMethod } from "../../hooks/useTenantPaymentMethod";
 
@@ -93,9 +93,7 @@ export function useTenantPaymentDetailLogic({
   const handlePay = () => setShowConfirm(true);
   const handleConfirmPay = () => payCharge();
 
-  const totalAmount = payment
-    ? payment.baseAmount + payment.processingFee
-    : 0;
+  const totalAmount = payment ? payment.baseAmount + payment.processingFee : 0;
 
   const canPay =
     !!payment &&

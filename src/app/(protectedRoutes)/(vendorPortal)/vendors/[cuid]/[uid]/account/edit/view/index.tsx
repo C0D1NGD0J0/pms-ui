@@ -61,7 +61,9 @@ export function VendorAccountEditView({
                     name="companyName"
                     type="text"
                     value={formData.companyName as string}
-                    onChange={(e) => handleChange("companyName", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("companyName", e.target.value)
+                    }
                   />
                 </FormField>
                 <FormField>
@@ -91,7 +93,7 @@ export function VendorAccountEditView({
                     onChange={(e) =>
                       handleChange(
                         "yearsInBusiness",
-                        Number(e.target.value) || 0,
+                        Number(e.target.value) || 0
                       )
                     }
                   />
@@ -147,10 +149,15 @@ export function VendorAccountEditView({
                     name="contactName"
                     type="text"
                     value={
-                      ((formData.contactPerson as NestedRecord)?.name as string) || ""
+                      ((formData.contactPerson as NestedRecord)
+                        ?.name as string) || ""
                     }
                     onChange={(e) =>
-                      handleNestedChange("contactPerson", "name", e.target.value)
+                      handleNestedChange(
+                        "contactPerson",
+                        "name",
+                        e.target.value
+                      )
                     }
                   />
                 </FormField>
@@ -168,7 +175,7 @@ export function VendorAccountEditView({
                       handleNestedChange(
                         "contactPerson",
                         "jobTitle",
-                        e.target.value,
+                        e.target.value
                       )
                     }
                   />
@@ -189,7 +196,7 @@ export function VendorAccountEditView({
                       handleNestedChange(
                         "contactPerson",
                         "email",
-                        e.target.value,
+                        e.target.value
                       )
                     }
                   />
@@ -208,7 +215,7 @@ export function VendorAccountEditView({
                       handleNestedChange(
                         "contactPerson",
                         "phone",
-                        e.target.value,
+                        e.target.value
                       )
                     }
                   />
@@ -244,7 +251,7 @@ export function VendorAccountEditView({
                       handleNestedChange(
                         "insuranceInfo",
                         "provider",
-                        e.target.value,
+                        e.target.value
                       )
                     }
                   />
@@ -263,7 +270,7 @@ export function VendorAccountEditView({
                       handleNestedChange(
                         "insuranceInfo",
                         "policyNumber",
-                        e.target.value,
+                        e.target.value
                       )
                     }
                   />
@@ -277,14 +284,14 @@ export function VendorAccountEditView({
                     name="coverageAmount"
                     type="number"
                     value={String(
-                      (formData.insuranceInfo as NestedRecord)?.coverageAmount ||
-                        "",
+                      (formData.insuranceInfo as NestedRecord)
+                        ?.coverageAmount || ""
                     )}
                     onChange={(e) =>
                       handleNestedChange(
                         "insuranceInfo",
                         "coverageAmount",
-                        Number(e.target.value) || 0,
+                        Number(e.target.value) || 0
                       )
                     }
                   />
@@ -320,7 +327,7 @@ export function VendorAccountEditView({
                       handleNestedChange(
                         "serviceAreas",
                         "baseLocation",
-                        e.target.value,
+                        e.target.value
                       )
                     }
                   />
@@ -332,13 +339,13 @@ export function VendorAccountEditView({
                     name="maxDistance"
                     type="number"
                     value={String(
-                      (formData.serviceAreas as NestedRecord)?.maxDistance || "",
+                      (formData.serviceAreas as NestedRecord)?.maxDistance || ""
                     )}
                     onChange={(e) =>
                       handleNestedChange(
                         "serviceAreas",
                         "maxDistance",
-                        Number(e.target.value) || 0,
+                        Number(e.target.value) || 0
                       )
                     }
                   />
@@ -349,7 +356,7 @@ export function VendorAccountEditView({
         ),
       },
     ],
-    [formData, handleChange, handleNestedChange],
+    [formData, handleChange, handleNestedChange]
   );
 
   if (isLoading || !initialized) {

@@ -12,7 +12,7 @@ export function useVendorAccountLogic(cuid: string, uid: string) {
   const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor === true;
 
   const [activeTab, setActiveTab] = useState(
-    isPrimaryVendor ? "business-profile" : "preferences",
+    isPrimaryVendor ? "business-profile" : "preferences"
   );
 
   const { vendor, isLoading } = useGetVendor(cuid, uid);

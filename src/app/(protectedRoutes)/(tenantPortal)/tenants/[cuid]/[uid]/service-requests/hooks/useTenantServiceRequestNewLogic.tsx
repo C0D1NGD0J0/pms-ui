@@ -44,9 +44,10 @@ export function useTenantServiceRequestNewLogic({
       type: "image" as const,
       filename: f.name,
     }));
-    const video = videoFile && videoUrl
-      ? [{ url: videoUrl, type: "video" as const, filename: videoFile.name }]
-      : [];
+    const video =
+      videoFile && videoUrl
+        ? [{ url: videoUrl, type: "video" as const, filename: videoFile.name }]
+        : [];
 
     return [...images, ...video];
   }, [imageFiles, videoFile]);

@@ -10,6 +10,8 @@ import {
   LeaseTypeEnum,
 } from "@interfaces/lease.interface";
 
+export { LEASE_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
+
 export const STATUS_OPTIONS = [
   { value: LeaseStatusEnum.ACTIVE, label: "Active" },
   { value: LeaseStatusEnum.PENDING_SIGNATURE, label: "Pending Signature" },
@@ -18,34 +20,6 @@ export const STATUS_OPTIONS = [
   { value: LeaseStatusEnum.CANCELLED, label: "Cancelled" },
   { value: LeaseStatusEnum.DRAFT, label: "Draft" },
 ];
-
-export const STATUS_BADGE_MAP: Record<
-  LeaseStatusEnum,
-  {
-    status:
-      | "active"
-      | "inactive"
-      | "warning"
-      | "in-progress"
-      | "completed"
-      | "error";
-    label: string;
-  }
-> = {
-  [LeaseStatusEnum.ACTIVE]: { status: "active", label: "Active" },
-  [LeaseStatusEnum.PENDING_SIGNATURE]: {
-    status: "warning",
-    label: "Pending Signature",
-  },
-  [LeaseStatusEnum.DRAFT]: { status: "inactive", label: "Draft" },
-  [LeaseStatusEnum.DRAFT_RENEWAL]: {
-    status: "in-progress",
-    label: "Draft Renewal",
-  },
-  [LeaseStatusEnum.EXPIRED]: { status: "completed", label: "Expired" },
-  [LeaseStatusEnum.TERMINATED]: { status: "error", label: "Terminated" },
-  [LeaseStatusEnum.CANCELLED]: { status: "error", label: "Cancelled" },
-};
 
 export const formatLeaseType = (type: LeaseTypeEnum) =>
   type === LeaseTypeEnum.MONTH_TO_MONTH ? "Month-to-Month" : "Fixed Term";

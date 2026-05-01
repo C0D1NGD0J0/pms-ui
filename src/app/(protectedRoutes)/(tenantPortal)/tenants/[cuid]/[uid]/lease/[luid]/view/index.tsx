@@ -7,6 +7,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { formatCurrency } from "@utils/currencyMapper";
 import { PageHeader } from "@components/PageElements/Header";
+import type { PaymentListItem } from "@interfaces/payment.interface";
 import {
   PanelsWrapper,
   PanelContent,
@@ -35,6 +36,7 @@ interface TenantLeaseDetailViewProps {
   property: LeasePropertyDetail | null;
   unit: LeaseUnitDetails | undefined;
   financialSummary: LeaseFinancialSummary | null;
+  leasePayments: PaymentListItem[];
 }
 
 export function TenantLeaseDetailView({
@@ -46,6 +48,7 @@ export function TenantLeaseDetailView({
   property,
   unit,
   financialSummary,
+  leasePayments,
 }: TenantLeaseDetailViewProps) {
   const backHref = `/tenants/${cuid}/${uid}/lease`;
   const newRequestHref = `/tenants/${cuid}/${uid}/service-requests/new`;
@@ -128,7 +131,10 @@ export function TenantLeaseDetailView({
           {
             icon: "bx-error",
             label: "Late Fee",
-            value: formatCurrency(lease.fees.lateFeeAmount, lease.fees.currency),
+            value: formatCurrency(
+              lease.fees.lateFeeAmount,
+              lease.fees.currency
+            ),
           },
         ]
       : []),
@@ -147,7 +153,11 @@ export function TenantLeaseDetailView({
 
   const propertyItems = [
     { icon: "bx-buildings", label: "Property", value: property?.name ?? "—" },
-    { icon: "bx-map-pin", label: "Address", value: property?.address?.fullAddress ?? "—" },
+    {
+      icon: "bx-map-pin",
+      label: "Address",
+      value: property?.address?.fullAddress ?? "—",
+    },
     {
       icon: "bx-home",
       label: "Type",
@@ -156,12 +166,26 @@ export function TenantLeaseDetailView({
           ?.replace(/_/g, " ")
           .replace(/\b\w/g, (c) => c.toUpperCase()) ?? "—",
     },
-    ...(unit?.unitNumber ? [{ icon: "bx-door-open", label: "Unit", value: unit.unitNumber }] : []),
+    ...(unit?.unitNumber
+      ? [{ icon: "bx-door-open", label: "Unit", value: unit.unitNumber }]
+      : []),
     ...((unit?.specifications?.bedrooms ?? 0) > 0
-      ? [{ icon: "bx-bed", label: "Bedrooms", value: String(unit?.specifications?.bedrooms) }]
+      ? [
+          {
+            icon: "bx-bed",
+            label: "Bedrooms",
+            value: String(unit?.specifications?.bedrooms),
+          },
+        ]
       : []),
     ...((unit?.specifications?.bathrooms ?? 0) > 0
-      ? [{ icon: "bx-bath", label: "Bathrooms", value: String(unit?.specifications?.bathrooms) }]
+      ? [
+          {
+            icon: "bx-bath",
+            label: "Bathrooms",
+            value: String(unit?.specifications?.bathrooms),
+          },
+        ]
       : []),
   ];
 
@@ -182,33 +206,66 @@ export function TenantLeaseDetailView({
       color: "primary",
       icon: <i className="bx bx-dollar-circle" />,
       trend:
-        financialSummary && financialSummary.rentAmountRaw > lease.fees.rentAmount
-          ? { value: `Total: ${formatCurrency(financialSummary.rentAmountRaw, lease.fees.currency)}/mo`, direction: "neutral" }
+        financialSummary &&
+        financialSummary.rentAmountRaw > lease.fees.rentAmount
+          ? {
+              value: `Total: ${formatCurrency(financialSummary.rentAmountRaw, lease.fees.currency)}/mo`,
+              direction: "neutral",
+            }
           : undefined,
     },
     ...(financialSummary && (financialSummary.managementFeeRaw ?? 0) > 0
-      ? [{ key: "management-fee", label: "Management Fee",
-           value: formatCurrency(financialSummary.managementFeeRaw!, lease.fees.currency),
-           icon: <i className="bx bx-building" /> }] as SummaryCard[]
+      ? ([
+          {
+            key: "management-fee",
+            label: "Management Fee",
+            value: formatCurrency(
+              financialSummary.managementFeeRaw!,
+              lease.fees.currency
+            ),
+            icon: <i className="bx bx-building" />,
+          },
+        ] as SummaryCard[])
       : []),
     ...(financialSummary && (financialSummary.petFeeRaw ?? 0) > 0
-      ? [{ key: "pet-fee", label: "Pet Fee",
-           value: formatCurrency(financialSummary.petFeeRaw!, lease.fees.currency),
-           icon: <i className="bx bx-cat" /> }] as SummaryCard[]
+      ? ([
+          {
+            key: "pet-fee",
+            label: "Pet Fee",
+            value: formatCurrency(
+              financialSummary.petFeeRaw!,
+              lease.fees.currency
+            ),
+            icon: <i className="bx bx-cat" />,
+          },
+        ] as SummaryCard[])
       : []),
-    { key: "security-deposit", label: "Security Deposit",
+    {
+      key: "security-deposit",
+      label: "Security Deposit",
       value: formatCurrency(lease.fees.securityDeposit, lease.fees.currency),
-      icon: <i className="bx bx-shield" /> },
+      icon: <i className="bx bx-shield" />,
+    },
     ...(financialSummary && (financialSummary.petDepositRaw ?? 0) > 0
-      ? [{ key: "pet-deposit", label: "Pet Deposit",
-           value: formatCurrency(financialSummary.petDepositRaw!, lease.fees.currency),
-           icon: <i className="bx bx-paw" /> }] as SummaryCard[]
+      ? ([
+          {
+            key: "pet-deposit",
+            label: "Pet Deposit",
+            value: formatCurrency(
+              financialSummary.petDepositRaw!,
+              lease.fees.currency
+            ),
+            icon: <i className="bx bx-paw" />,
+          },
+        ] as SummaryCard[])
       : []),
     {
       key: "lease-start",
       label: "Lease Start",
       value: lease.duration.startDate
-        ? formatDate(lease.duration.startDate as string, { displayFormat: "shortMonth" })
+        ? formatDate(lease.duration.startDate as string, {
+            displayFormat: "shortMonth",
+          })
         : "—",
       icon: <i className="bx bx-calendar-check" />,
     },
@@ -216,13 +273,18 @@ export function TenantLeaseDetailView({
       key: "lease-end",
       label: "Lease End",
       value: lease.duration.endDate
-        ? formatDate(lease.duration.endDate as string, { displayFormat: "shortMonth" })
+        ? formatDate(lease.duration.endDate as string, {
+            displayFormat: "shortMonth",
+          })
         : "Month-to-month",
       icon: <i className="bx bx-calendar-x" />,
     },
   ];
 
-  const summaryCols = Math.min(4, Math.max(2, summaryCards.length)) as 2 | 3 | 4;
+  const summaryCols = Math.min(4, Math.max(2, summaryCards.length)) as
+    | 2
+    | 3
+    | 4;
 
   return (
     <div className="page tenant-portal-lease-detail">
@@ -255,6 +317,131 @@ export function TenantLeaseDetailView({
             />
           ))}
         </CardGrid>
+
+        {leasePayments.length > 0 && (
+          <PanelsWrapper>
+            <Panel>
+              <PanelHeader header={{ title: "Payment Status" }} />
+              <PanelContent>
+                <div className="info-list">
+                  {(() => {
+                    const now = new Date();
+                    const currentMonth = now.getMonth() + 1;
+                    const currentYear = now.getFullYear();
+
+                    const currentRent = leasePayments.find(
+                      (p) =>
+                        p.paymentType === "rent" &&
+                        p.period?.month === currentMonth &&
+                        p.period?.year === currentYear
+                    );
+
+                    const isFirstMonth =
+                      lease.duration.startDate &&
+                      new Date(
+                        lease.duration.startDate as string
+                      ).getMonth() === now.getMonth() &&
+                      new Date(
+                        lease.duration.startDate as string
+                      ).getFullYear() === now.getFullYear();
+
+                    return (
+                      <>
+                        {isFirstMonth && (
+                          <ListItem
+                            variant="info"
+                            icon="bx-door-open"
+                            title="Move-in Payment"
+                            subtitle={
+                              currentRent?.status === "paid" ? (
+                                <StatusBadge status="completed">
+                                  Paid
+                                  {currentRent.paidAt
+                                    ? ` — ${formatDate(currentRent.paidAt, { displayFormat: "shortMonth" })}`
+                                    : ""}
+                                </StatusBadge>
+                              ) : currentRent?.status === "overdue" ? (
+                                <StatusBadge status="error">
+                                  Overdue
+                                </StatusBadge>
+                              ) : currentRent ? (
+                                <StatusBadge status="warning">
+                                  Pending
+                                </StatusBadge>
+                              ) : (
+                                <StatusBadge status="warning">
+                                  Not Yet Created
+                                </StatusBadge>
+                              )
+                            }
+                          />
+                        )}
+                        {!isFirstMonth && (
+                          <ListItem
+                            variant="info"
+                            icon="bx-calendar-check"
+                            title={`${now.toLocaleDateString("en-US", { month: "long", year: "numeric" })} Rent`}
+                            subtitle={
+                              currentRent?.status === "paid" ? (
+                                <StatusBadge status="completed">
+                                  Paid
+                                  {currentRent.paidAt
+                                    ? ` — ${formatDate(currentRent.paidAt, { displayFormat: "shortMonth" })}`
+                                    : ""}
+                                </StatusBadge>
+                              ) : currentRent?.status === "overdue" ? (
+                                <StatusBadge status="error">
+                                  Overdue
+                                </StatusBadge>
+                              ) : currentRent ? (
+                                <StatusBadge status="warning">
+                                  Pending — due{" "}
+                                  {formatDate(currentRent.dueDate, {
+                                    displayFormat: "shortMonth",
+                                  })}
+                                </StatusBadge>
+                              ) : (
+                                <span className="muted">
+                                  No charge this period
+                                </span>
+                              )
+                            }
+                          />
+                        )}
+                        <ListItem
+                          variant="info"
+                          icon="bx-money"
+                          title="Total Paid"
+                          subtitle={formatCurrency(
+                            financialSummary?.totalPaid ?? 0,
+                            lease.fees.currency
+                          )}
+                        />
+                        <ListItem
+                          variant="info"
+                          icon="bx-wallet"
+                          title="Outstanding"
+                          subtitle={formatCurrency(
+                            financialSummary?.totalOwed ?? 0,
+                            lease.fees.currency
+                          )}
+                        />
+                      </>
+                    );
+                  })()}
+                </div>
+                <div className="mr-panel-actions">
+                  <Link
+                    href={`/tenants/${cuid}/${uid}/payments`}
+                    className="btn btn-outline btn-sm"
+                  >
+                    <i className="bx bx-history" /> View Full Payment History
+                  </Link>
+                </div>
+              </PanelContent>
+            </Panel>
+          </PanelsWrapper>
+        )}
 
         <PanelsWrapper>
           <Panel>
@@ -318,7 +505,9 @@ export function TenantLeaseDetailView({
                   {lease.utilitiesIncluded.map((u) => (
                     <span key={u} className="property-amenity-tag">
                       <i className="bx bx-check" />
-                      {u.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
+                      {u
+                        .replace(/_/g, " ")
+                        .replace(/\b\w/g, (c) => c.toUpperCase())}
                     </span>
                   ))}
                 </div>

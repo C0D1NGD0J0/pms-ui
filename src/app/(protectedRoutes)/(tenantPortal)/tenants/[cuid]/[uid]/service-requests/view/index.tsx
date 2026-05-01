@@ -8,6 +8,7 @@ import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
+import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
 import type {
   MaintenanceListItem,
   MaintenanceStats,
@@ -23,27 +24,6 @@ const STATUS_OPTIONS = [
   { value: "completed", label: "Completed" },
   { value: "cancelled", label: "Cancelled" },
 ];
-
-const STATUS_BADGE_MAP: Record<
-  MRStatus,
-  {
-    status:
-      | "active"
-      | "inactive"
-      | "warning"
-      | "in-progress"
-      | "completed"
-      | "error";
-    label: string;
-  }
-> = {
-  pending: { status: "inactive", label: "Pending" },
-  open: { status: "active", label: "Open" },
-  assigned: { status: "warning", label: "Assigned" },
-  in_progress: { status: "in-progress", label: "In Progress" },
-  completed: { status: "completed", label: "Completed" },
-  cancelled: { status: "error", label: "Cancelled" },
-};
 
 const formatCategory = (cat: string) =>
   cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -121,10 +101,8 @@ export function TenantServiceRequestsView({
         title: "Status",
         dataIndex: "status",
         render: (value: MRStatus) => {
-          const { status, label } = STATUS_BADGE_MAP[value] ?? {
-            status: "inactive" as const,
-            label: value,
-          };
+          const status = MR_STATUS_BADGE_MAP[value] ?? "inactive";
+          const label = MR_STATUS_LABEL[value] ?? value;
           return <StatusBadge status={status}>{label}</StatusBadge>;
         },
       },

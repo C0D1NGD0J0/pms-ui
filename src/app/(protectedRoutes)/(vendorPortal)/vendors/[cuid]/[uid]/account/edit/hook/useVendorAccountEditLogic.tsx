@@ -49,7 +49,7 @@ export function useVendorAccountEditLogic(cuid: string, uid: string) {
   const handleNestedChange = (
     section: string,
     field: string,
-    value: unknown,
+    value: unknown
   ) => {
     setFormData((prev) => ({
       ...prev,

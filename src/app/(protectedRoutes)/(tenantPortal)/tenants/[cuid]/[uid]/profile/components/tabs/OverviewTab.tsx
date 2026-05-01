@@ -32,7 +32,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     {
       icon: "bx-calendar",
       label: "Date of Birth",
-      value: p.dob ? formatDate(p.dob, { displayFormat: "numeric" }) : undefined,
+      value: p.dob
+        ? formatDate(p.dob, { displayFormat: "numeric" })
+        : undefined,
     },
     { icon: "bx-badge", label: "Headline", value: p.headline },
     { icon: "bx-text", label: "Bio", value: p.bio },

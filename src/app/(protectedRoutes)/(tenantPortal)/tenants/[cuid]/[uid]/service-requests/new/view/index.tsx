@@ -433,7 +433,9 @@ export function TenantServiceRequestNewView({
             items={accordionItems}
             showSidebar={true}
             defaultActiveId="details"
-            ariaLabel={isEdit ? "Edit service request form" : "New service request form"}
+            ariaLabel={
+              isEdit ? "Edit service request form" : "New service request form"
+            }
             onChange={() => {}}
             showPreviewDrawer={false}
           />

@@ -28,7 +28,7 @@ export function useVendorPayoutSetupLogic(cuid: string, uid: string) {
       } else {
         setStatus("pending");
         setMessage(
-          "Your account is still under review. You can check back later.",
+          "Your account is still under review. You can check back later."
         );
       }
     },
@@ -40,14 +40,15 @@ export function useVendorPayoutSetupLogic(cuid: string, uid: string) {
 
   const refreshMutation = useMutation({
     mutationFn: async () => {
-      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const origin =
+        typeof window !== "undefined" ? window.location.origin : "";
       const returnUrl = `${origin}/vendors/${cuid}/${uid}/payout-setup?status=return`;
       const refreshUrl = `${origin}/vendors/${cuid}/${uid}/payout-setup?status=refresh`;
       return vendorService.getPayoutOnboardingLink(
         cuid,
         vuid,
         returnUrl,
-        refreshUrl,
+        refreshUrl
       );
     },
     onSuccess: (linkRes) => {
@@ -56,7 +57,7 @@ export function useVendorPayoutSetupLogic(cuid: string, uid: string) {
       } else {
         setStatus("error");
         setMessage(
-          "Failed to resume onboarding. Please go back and try again.",
+          "Failed to resume onboarding. Please go back and try again."
         );
       }
     },
@@ -74,9 +75,17 @@ export function useVendorPayoutSetupLogic(cuid: string, uid: string) {
     } else {
       router.replace(`/vendors/${cuid}/${uid}/payments`);
     }
-  }, [returnParam, uid, cuid, router, syncMutation.mutate, refreshMutation.mutate]);
+  }, [
+    returnParam,
+    uid,
+    cuid,
+    router,
+    syncMutation.mutate,
+    refreshMutation.mutate,
+  ]);
 
-  const handleBackToPayments = () => router.push(`/vendors/${cuid}/${uid}/payments`);
+  const handleBackToPayments = () =>
+    router.push(`/vendors/${cuid}/${uid}/payments`);
 
   return {
     status,

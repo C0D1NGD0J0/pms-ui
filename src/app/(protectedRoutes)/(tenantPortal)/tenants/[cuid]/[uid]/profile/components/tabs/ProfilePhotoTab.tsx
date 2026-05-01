@@ -57,7 +57,9 @@ export const TenantProfilePhotoTab: React.FC<TenantProfilePhotoTabProps> = ({
 
   const displayImageSrc =
     imagePreview ||
-    (imageError || !cleanAvatarUrl ? "/assets/imgs/avatar.png" : cleanAvatarUrl);
+    (imageError || !cleanAvatarUrl
+      ? "/assets/imgs/avatar.png"
+      : cleanAvatarUrl);
 
   return (
     <div className="resource-form">

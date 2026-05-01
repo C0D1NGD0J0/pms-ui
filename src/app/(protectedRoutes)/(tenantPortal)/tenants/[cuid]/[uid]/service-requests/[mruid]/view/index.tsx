@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Loading } from "@components/Loading";
+import { InfoGrid } from "@components/InfoGrid";
 import { Timeline } from "@components/Timeline";
 import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
@@ -487,6 +488,33 @@ export function TenantSRDetailView({
                           {request.invoice.description}
                         </p>
                       )}
+                      {(request.invoice.lineItems?.length ?? 0) > 0 && (
+                        <InfoGrid
+                          items={request.invoice.lineItems!.map((item) => ({
+                            label: `${item.description}${item.quantity > 1 ? ` (x${item.quantity})` : ""}`,
+                            value: centsToDisplay(
+                              item.amountInCents,
+                              request.invoice!.currency
+                            ),
+                          }))}
+                        />
+                      )}
+                      {(request.invoice.attachmentUrl ||
+                        request.invoice.externalInvoiceUrl) && (
+                        <div className="mr-panel-actions">
+                          <Button
+                            label="Download Invoice"
+                            className="btn btn-outline btn-sm"
+                            icon={<i className="bx bx-download" />}
+                            onClick={() => {
+                              const url =
+                                request.invoice!.attachmentUrl ||
+                                request.invoice!.externalInvoiceUrl;
+                              if (url) window.open(url, "_blank");
+                            }}
+                          />
+                        </div>
+                      )}
                       {request.invoice.status === "rejected" &&
                         request.invoice.rejectionReason && (
                           <div className="tsr-invoice-rejection">
@@ -568,6 +596,25 @@ export function TenantSRDetailView({
                           <span className="tsr-vendor-name">
                             {request.vendorName}
                           </span>
+                          <StatusBadge
+                            status={
+                              request.status === "assigned"
+                                ? "warning"
+                                : request.status === "in_progress"
+                                  ? "active"
+                                  : request.status === "completed"
+                                    ? "completed"
+                                    : "inactive"
+                            }
+                          >
+                            {request.status === "assigned"
+                              ? "Pending Acceptance"
+                              : request.status === "in_progress"
+                                ? "Accepted"
+                                : request.status === "completed"
+                                  ? "Completed"
+                                  : request.status}
+                          </StatusBadge>
                           {request.scheduledDate && (
                             <span className="tsr-vendor-date">
                               <i className="bx bx-calendar-check" />
@@ -669,7 +716,11 @@ export function TenantSRDetailView({
             onClose={() => setShowGalleryModal(false)}
           />
           <Modal.Content>
-            <ImageGallery mediaItems={mediaItems} title="Attachments" />
+            <ImageGallery
+              mediaItems={mediaItems}
+              title="Attachments"
+              layout="grid"
+            />
           </Modal.Content>
         </Modal>
 

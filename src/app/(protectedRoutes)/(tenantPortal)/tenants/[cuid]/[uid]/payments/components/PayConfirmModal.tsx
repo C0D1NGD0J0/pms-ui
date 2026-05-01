@@ -6,8 +6,8 @@ import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
 import {
-  PaymentRecordStatus,
   type PaymentListItem,
+  PaymentRecordStatus,
 } from "@interfaces/payment.interface";
 
 interface PaymentMethodData {
@@ -97,7 +97,9 @@ export function PayConfirmModal({
           {hasLineItems ? (
             payment.lineItems!.map((item, idx) => (
               <div key={idx} className="pay-confirm-modal__row">
-                <span className="pay-confirm-modal__label">{item.description}</span>
+                <span className="pay-confirm-modal__label">
+                  {item.description}
+                </span>
                 <span className="pay-confirm-modal__value">
                   {formatCurrency(item.amountInCents, paymentCurrency)}
                 </span>
@@ -132,9 +134,9 @@ export function PayConfirmModal({
         <p className="pay-confirm-modal__disclosure">
           {isRetry ? (
             <>
-              By clicking <strong>Retry Payment</strong>, you are re-attempting a
-              previously failed charge. {pmName ?? "Your property manager"} will
-              charge the amount above to your linked bank account.
+              By clicking <strong>Retry Payment</strong>, you are re-attempting
+              a previously failed charge. {pmName ?? "Your property manager"}{" "}
+              will charge the amount above to your linked bank account.
             </>
           ) : (
             <>
@@ -158,7 +160,13 @@ export function PayConfirmModal({
             disabled={isProcessing}
           />
           <Button
-            label={isProcessing ? "Processing..." : isRetry ? "Retry Payment" : "Confirm Payment"}
+            label={
+              isProcessing
+                ? "Processing..."
+                : isRetry
+                  ? "Retry Payment"
+                  : "Confirm Payment"
+            }
             className="btn btn-primary"
             type="button"
             onClick={onConfirm}

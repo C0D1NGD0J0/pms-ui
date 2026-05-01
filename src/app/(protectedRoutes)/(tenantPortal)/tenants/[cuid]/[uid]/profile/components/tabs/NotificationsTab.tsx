@@ -2,8 +2,8 @@
 
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
-import { FormSection } from "@components/FormLayout/formSection";
 import { ToggleListItem } from "@components/FormElements";
+import { FormSection } from "@components/FormLayout/formSection";
 import { TenantFormValues } from "@validations/tenant.validations";
 
 interface NotificationsTabProps {

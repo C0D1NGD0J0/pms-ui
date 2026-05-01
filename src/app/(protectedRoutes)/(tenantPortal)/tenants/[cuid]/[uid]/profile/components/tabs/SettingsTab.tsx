@@ -52,12 +52,16 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     {
       icon: "bx-envelope",
       label: "Email Notifications",
-      value: settings.notifications?.emailNotifications ? "Enabled" : "Disabled",
+      value: settings.notifications?.emailNotifications
+        ? "Enabled"
+        : "Disabled",
     },
     {
       icon: "bx-mobile",
       label: "In-App Notifications",
-      value: settings.notifications?.inAppNotifications ? "Enabled" : "Disabled",
+      value: settings.notifications?.inAppNotifications
+        ? "Enabled"
+        : "Disabled",
     },
     {
       icon: "bx-wrench",

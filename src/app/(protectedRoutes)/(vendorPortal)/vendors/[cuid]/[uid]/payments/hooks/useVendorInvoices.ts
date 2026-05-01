@@ -11,7 +11,9 @@ export function useVendorInvoices(cuid: string) {
   useEvent(
     EventTypes.MAINTENANCE_UPDATED,
     useCallback(() => {
-      queryClient.invalidateQueries({ queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid) });
+      queryClient.invalidateQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      });
     }, [queryClient, cuid])
   );
 

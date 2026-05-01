@@ -42,7 +42,8 @@ export function useTenantServiceRequest(cuid: string, mruid: string) {
         queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
       });
     },
-    onError: (error) => handleMutationError(error, "Failed to cancel the request."),
+    onError: (error) =>
+      handleMutationError(error, "Failed to cancel the request."),
   });
 
   return {

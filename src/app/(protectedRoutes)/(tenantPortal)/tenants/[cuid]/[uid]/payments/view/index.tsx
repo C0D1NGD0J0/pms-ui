@@ -10,16 +10,20 @@ import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
-import {
-  isPaymentActionable,
-  isPaymentRetryable,
-  MAX_PAYMENT_RETRIES,
-} from "@utils/paymentWindowUtils";
+import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
+import type {
+  PaymentListItem,
+  PaymentStats,
+} from "@interfaces/payment.interface";
 import {
   PaymentRecordStatus,
   PaymentRecordType,
 } from "@interfaces/payment.interface";
-import type { PaymentListItem, PaymentStats } from "@interfaces/payment.interface";
+import {
+  isPaymentActionable,
+  MAX_PAYMENT_RETRIES,
+  isPaymentRetryable,
+} from "@utils/paymentWindowUtils";
 
 import { PayConfirmModal } from "../components/PayConfirmModal";
 import { PaymentMethodCard } from "../components/PaymentMethodCard";
@@ -32,21 +36,6 @@ const STATUS_OPTIONS = [
   { value: "cancelled", label: "Cancelled" },
   { value: "refunded", label: "Refunded" },
 ];
-
-const STATUS_BADGE_MAP: Record<
-  string,
-  {
-    status: "active" | "inactive" | "warning" | "completed" | "error";
-    label: string;
-  }
-> = {
-  pending: { status: "warning", label: "Pending" },
-  paid: { status: "completed", label: "Paid" },
-  overdue: { status: "error", label: "Overdue" },
-  failed: { status: "error", label: "Failed" },
-  cancelled: { status: "inactive", label: "Cancelled" },
-  refunded: { status: "active", label: "Refunded" },
-};
 
 const formatType = (type: string) =>
   type.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -164,8 +153,7 @@ export function TenantPaymentsView({
             record.paymentType !== PaymentRecordType.LATE_FEE &&
             isPaymentActionable(record, gracePeriodDays);
 
-          const canRetry =
-            !isFormerTenant && isPaymentRetryable(record);
+          const canRetry = !isFormerTenant && isPaymentRetryable(record);
 
           const isMaxedOut =
             !isFormerTenant &&
@@ -182,7 +170,10 @@ export function TenantPaymentsView({
           );
 
           if (!canPay && !canRetry && !isMaxedOut) {
-            if (record.receipt?.url && record.status === PaymentRecordStatus.PAID) {
+            if (
+              record.receipt?.url &&
+              record.status === PaymentRecordStatus.PAID
+            ) {
               return (
                 <div className="table-actions">
                   <a
@@ -233,11 +224,7 @@ export function TenantPaymentsView({
                 <span>
                   <Button
                     label={
-                      isProcessing
-                        ? "Processing..."
-                        : isRetry
-                          ? "Retry"
-                          : "Pay"
+                      isProcessing ? "Processing..." : isRetry ? "Retry" : "Pay"
                     }
                     className={`btn btn-sm ${isRetry ? "btn-warning" : "btn-primary"}`}
                     type="button"
@@ -253,7 +240,16 @@ export function TenantPaymentsView({
         },
       },
     ],
-    [cuid, uid, isFormerTenant, onlinePaymentsEnabled, payingPytuid, handlePay, currency, gracePeriodDays]
+    [
+      cuid,
+      uid,
+      isFormerTenant,
+      onlinePaymentsEnabled,
+      payingPytuid,
+      handlePay,
+      currency,
+      gracePeriodDays,
+    ]
   );
 
   if (isLoading) {
