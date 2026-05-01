@@ -6,7 +6,11 @@ interface SidebarLayoutProps {
   className?: string;
 }
 
-export function SidebarLayout({ children, sidebar, className }: SidebarLayoutProps) {
+export function SidebarLayout({
+  children,
+  sidebar,
+  className,
+}: SidebarLayoutProps) {
   const hasSidebar = sidebar != null;
   const rootClass = [
     "sidebar-layout",
@@ -19,7 +23,9 @@ export function SidebarLayout({ children, sidebar, className }: SidebarLayoutPro
   return (
     <div className={rootClass}>
       <div className="sidebar-layout__main">{children}</div>
-      {hasSidebar && <aside className="sidebar-layout__sidebar">{sidebar}</aside>}
+      {hasSidebar && (
+        <aside className="sidebar-layout__sidebar">{sidebar}</aside>
+      )}
     </div>
   );
 }

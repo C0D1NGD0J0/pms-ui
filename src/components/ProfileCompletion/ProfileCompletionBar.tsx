@@ -22,7 +22,9 @@ const SectionRow: React.FC<{ section: ICompletionSection }> = ({ section }) => (
         style={{ width: `${section.percent}%` }}
       />
     </div>
-    <span className="profile-completion__section-percent">{section.percent}%</span>
+    <span className="profile-completion__section-percent">
+      {section.percent}%
+    </span>
   </div>
 );
 

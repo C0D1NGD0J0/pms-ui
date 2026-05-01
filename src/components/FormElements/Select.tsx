@@ -81,7 +81,7 @@ const SelectComponent = forwardRef<
   // Flatten grouped options for easier access
   const flatOptions = useMemo(() => {
     if (grouped && groupedOptions.length > 0) {
-      return groupedOptions.flatMap(group => group.options);
+      return groupedOptions.flatMap((group) => group.options);
     }
     return options;
   }, [grouped, groupedOptions, options]);
@@ -89,7 +89,7 @@ const SelectComponent = forwardRef<
   // Filter options if searchable
   const filteredOptions = useMemo(() => {
     if (!searchable || !searchTerm) return flatOptions;
-    return flatOptions.filter(option =>
+    return flatOptions.filter((option) =>
       option.label.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [searchable, searchTerm, flatOptions]);
@@ -167,7 +167,10 @@ const SelectComponent = forwardRef<
             setIsOpen(true);
             setFocusedIndex(0);
           } else {
-            const nextIndex = Math.min(focusedIndex + 1, filteredOptions.length - 1);
+            const nextIndex = Math.min(
+              focusedIndex + 1,
+              filteredOptions.length - 1
+            );
             setFocusedIndex(nextIndex);
           }
           break;
@@ -322,72 +325,75 @@ const SelectComponent = forwardRef<
               />
             </li>
           )}
-          {grouped && groupedOptions.length > 0 ? (
-            // Render grouped options with headers
-            (() => {
-              let flatIndex = 0;
-              return groupedOptions.map((group, groupIndex) => {
-                const filteredGroupOptions = group.options.filter(opt =>
-                  filteredOptions.some(fOpt => fOpt.value === opt.value)
-                );
-                if (filteredGroupOptions.length === 0) return null;
-                return (
-                  <React.Fragment key={`group-${groupIndex}`}>
-                    <li className="select-option-group-label" role="presentation">
-                      {group.label}
-                    </li>
-                    {filteredGroupOptions.map((option) => {
-                      const currentIndex = flatIndex++;
-                      return (
-                        <li
-                          key={`${option.value}_${currentIndex}`}
-                          ref={(el) => {
-                            optionRefs.current[currentIndex] = el;
-                          }}
-                          className={`select-option ${
-                            currentIndex === focusedIndex ? "focused" : ""
-                          } ${option.value === value ? "selected" : ""} ${
-                            option.disabled ? "disabled" : ""
-                          }`}
-                          role="option"
-                          aria-selected={option.value === value}
-                          aria-disabled={option.disabled}
-                          onClick={() => handleOptionClick(option)}
-                          onMouseEnter={() =>
-                            !option.disabled && setFocusedIndex(currentIndex)
-                          }
-                        >
-                          {option.label}
-                        </li>
-                      );
-                    })}
-                  </React.Fragment>
-                );
-              });
-            })()
-          ) : (
-            // Render regular options
-            filteredOptions?.map((option, index) => (
-              <li
-                key={`$${option.value}_${index}`}
-                ref={(el) => {
-                  optionRefs.current[index] = el;
-                }}
-                className={`select-option ${
-                  index === focusedIndex ? "focused" : ""
-                } ${option.value === value ? "selected" : ""} ${
-                  option.disabled ? "disabled" : ""
-                }`}
-                role="option"
-                aria-selected={option.value === value}
-                aria-disabled={option.disabled}
-                onClick={() => handleOptionClick(option)}
-                onMouseEnter={() => !option.disabled && setFocusedIndex(index)}
-              >
-                {option.label}
-              </li>
-            ))
-          )}
+          {grouped && groupedOptions.length > 0
+            ? // Render grouped options with headers
+              (() => {
+                let flatIndex = 0;
+                return groupedOptions.map((group, groupIndex) => {
+                  const filteredGroupOptions = group.options.filter((opt) =>
+                    filteredOptions.some((fOpt) => fOpt.value === opt.value)
+                  );
+                  if (filteredGroupOptions.length === 0) return null;
+                  return (
+                    <React.Fragment key={`group-${groupIndex}`}>
+                      <li
+                        className="select-option-group-label"
+                        role="presentation"
+                      >
+                        {group.label}
+                      </li>
+                      {filteredGroupOptions.map((option) => {
+                        const currentIndex = flatIndex++;
+                        return (
+                          <li
+                            key={`${option.value}_${currentIndex}`}
+                            ref={(el) => {
+                              optionRefs.current[currentIndex] = el;
+                            }}
+                            className={`select-option ${
+                              currentIndex === focusedIndex ? "focused" : ""
+                            } ${option.value === value ? "selected" : ""} ${
+                              option.disabled ? "disabled" : ""
+                            }`}
+                            role="option"
+                            aria-selected={option.value === value}
+                            aria-disabled={option.disabled}
+                            onClick={() => handleOptionClick(option)}
+                            onMouseEnter={() =>
+                              !option.disabled && setFocusedIndex(currentIndex)
+                            }
+                          >
+                            {option.label}
+                          </li>
+                        );
+                      })}
+                    </React.Fragment>
+                  );
+                });
+              })()
+            : // Render regular options
+              filteredOptions?.map((option, index) => (
+                <li
+                  key={`$${option.value}_${index}`}
+                  ref={(el) => {
+                    optionRefs.current[index] = el;
+                  }}
+                  className={`select-option ${
+                    index === focusedIndex ? "focused" : ""
+                  } ${option.value === value ? "selected" : ""} ${
+                    option.disabled ? "disabled" : ""
+                  }`}
+                  role="option"
+                  aria-selected={option.value === value}
+                  aria-disabled={option.disabled}
+                  onClick={() => handleOptionClick(option)}
+                  onMouseEnter={() =>
+                    !option.disabled && setFocusedIndex(index)
+                  }
+                >
+                  {option.label}
+                </li>
+              ))}
         </ul>
       )}
 

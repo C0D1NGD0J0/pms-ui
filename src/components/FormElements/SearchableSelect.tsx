@@ -24,7 +24,9 @@ interface SearchableSelectProps {
   grouped?: boolean;
   groupedOptions?: SearchableSelectGroup[];
   options?: SearchableSelectOption[];
-  onSearch?: (query: string) => Promise<SearchableSelectOption[] | SearchableSelectGroup[]>;
+  onSearch?: (
+    query: string
+  ) => Promise<SearchableSelectOption[] | SearchableSelectGroup[]>;
   searchPlaceholder?: string;
   minSearchLength?: number;
   debounceMs?: number;
@@ -51,7 +53,9 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   hasMore = false,
   isLoadingMore = false,
 }) => {
-  const [searchResults, setSearchResults] = React.useState<SearchableSelectOption[] | SearchableSelectGroup[]>([]);
+  const [searchResults, setSearchResults] = React.useState<
+    SearchableSelectOption[] | SearchableSelectGroup[]
+  >([]);
   const [isSearching, setIsSearching] = React.useState(false);
   const debounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadingRef = React.useRef(false);
@@ -94,7 +98,12 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     }, debounceMs);
   };
 
-  const displayOptions = searchResults.length > 0 ? searchResults : (grouped ? groupedOptions : options);
+  const displayOptions =
+    searchResults.length > 0
+      ? searchResults
+      : grouped
+        ? groupedOptions
+        : options;
 
   const antdOptions: SelectProps["options"] = grouped
     ? (displayOptions as SearchableSelectGroup[]).map((group) => ({

@@ -58,8 +58,8 @@ export function AccountVerificationBanner({
               variant="warning"
               text={`${daysRemaining} day${daysRemaining !== 1 ? "s" : ""} remaining`}
             />{" "}
-            to verify your account. After that, you won&apos;t be able to create new
-            properties, leases, or invite users.
+            to verify your account. After that, you won&apos;t be able to create
+            new properties, leases, or invite users.
           </>
         ) : (
           <>

@@ -2,20 +2,43 @@
 import React, { useEffect, useState, useRef } from "react";
 
 const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 const MONTH_SHORT = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 
 type ViewMode = "day" | "month" | "year";
 
 function buildGrid(year: number, month: number): Date[] {
   const start = new Date(year, month, 1).getDay();
-  return Array.from({ length: 42 }, (_, i) => new Date(year, month, i - start + 1));
+  return Array.from(
+    { length: 42 },
+    (_, i) => new Date(year, month, i - start + 1)
+  );
 }
 
 function toYMD(date: Date): string {
@@ -28,7 +51,11 @@ function toYMD(date: Date): string {
 function formatDisplay(ymd: string): string {
   const [y, m, d] = ymd.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 interface DatePickerProps {
@@ -72,8 +99,12 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   const [viewMode, setViewMode] = useState<ViewMode>("day");
 
   const parsed = value ? new Date(value + "T00:00:00") : null;
-  const [viewYear, setViewYear] = useState(parsed?.getFullYear() ?? new Date().getFullYear());
-  const [viewMonth, setViewMonth] = useState(parsed?.getMonth() ?? new Date().getMonth());
+  const [viewYear, setViewYear] = useState(
+    parsed?.getFullYear() ?? new Date().getFullYear()
+  );
+  const [viewMonth, setViewMonth] = useState(
+    parsed?.getMonth() ?? new Date().getMonth()
+  );
 
   // Year range: 12-year blocks aligned to multiples of 12
   const yearRangeStart = Math.floor(viewYear / 12) * 12;
@@ -83,7 +114,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     const rect = wrapperRef.current.getBoundingClientRect();
     setOpenUp(
       position.startsWith("top") ||
-      (!position.startsWith("top") && rect.bottom + PANEL_H > window.innerHeight)
+        (!position.startsWith("top") &&
+          rect.bottom + PANEL_H > window.innerHeight)
     );
     setAlignRight(position.endsWith("Right"));
     setViewMode("day");
@@ -162,7 +194,10 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     e.stopPropagation();
     if (viewMode === "day") {
       setViewMonth((m) => {
-        if (m === 0) { setViewYear((y) => y - 1); return 11; }
+        if (m === 0) {
+          setViewYear((y) => y - 1);
+          return 11;
+        }
         return m - 1;
       });
     } else if (viewMode === "month") {
@@ -176,7 +211,10 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     e.stopPropagation();
     if (viewMode === "day") {
       setViewMonth((m) => {
-        if (m === 11) { setViewYear((y) => y + 1); return 0; }
+        if (m === 11) {
+          setViewYear((y) => y + 1);
+          return 0;
+        }
         return m + 1;
       });
     } else if (viewMode === "month") {
@@ -241,7 +279,12 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     .join(" ");
 
   return (
-    <div ref={wrapperRef} className="date-picker" id={id} aria-required={required}>
+    <div
+      ref={wrapperRef}
+      className="date-picker"
+      id={id}
+      aria-required={required}
+    >
       <div
         className={triggerClasses}
         onClick={!disabled ? openPanel : undefined}
@@ -256,7 +299,13 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
-        <span className={value ? "date-picker__value" : "date-picker__value date-picker__value--placeholder"}>
+        <span
+          className={
+            value
+              ? "date-picker__value"
+              : "date-picker__value date-picker__value--placeholder"
+          }
+        >
           {value ? formatDisplay(value) : placeholder}
         </span>
         {value && !disabled ? (
@@ -293,7 +342,9 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               title={viewMode === "year" ? "Back to day" : "Select year"}
             >
               {headerLabel()}
-              <i className={`bx bx-chevron-${viewMode === "day" ? "down" : "up"}`} />
+              <i
+                className={`bx bx-chevron-${viewMode === "day" ? "down" : "up"}`}
+              />
             </button>
             <button type="button" onClick={nextNav} aria-label="Next">
               <i className="bx bx-chevron-right" />
@@ -334,8 +385,13 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           {viewMode === "month" && (
             <div className="date-picker-panel__sub-grid">
               {MONTH_SHORT.map((label, i) => {
-                const isCurrent = i === todayDate.getMonth() && viewYear === todayDate.getFullYear();
-                const isSelected = parsed && i === parsed.getMonth() && viewYear === parsed.getFullYear();
+                const isCurrent =
+                  i === todayDate.getMonth() &&
+                  viewYear === todayDate.getFullYear();
+                const isSelected =
+                  parsed &&
+                  i === parsed.getMonth() &&
+                  viewYear === parsed.getFullYear();
                 return (
                   <button
                     key={i}
@@ -344,7 +400,9 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                       "date-picker-sub-cell",
                       isCurrent ? "is-current" : "",
                       isSelected ? "is-selected" : "",
-                    ].filter(Boolean).join(" ")}
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
                     onClick={() => selectMonth(i)}
                   >
                     {label}
@@ -357,24 +415,28 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           {/* Year view */}
           {viewMode === "year" && (
             <div className="date-picker-panel__sub-grid">
-              {Array.from({ length: 12 }, (_, i) => yearRangeStart + i).map((year) => {
-                const isCurrent = year === todayDate.getFullYear();
-                const isSelected = parsed && year === parsed.getFullYear();
-                return (
-                  <button
-                    key={year}
-                    type="button"
-                    className={[
-                      "date-picker-sub-cell",
-                      isCurrent ? "is-current" : "",
-                      isSelected ? "is-selected" : "",
-                    ].filter(Boolean).join(" ")}
-                    onClick={() => selectYear(year)}
-                  >
-                    {year}
-                  </button>
-                );
-              })}
+              {Array.from({ length: 12 }, (_, i) => yearRangeStart + i).map(
+                (year) => {
+                  const isCurrent = year === todayDate.getFullYear();
+                  const isSelected = parsed && year === parsed.getFullYear();
+                  return (
+                    <button
+                      key={year}
+                      type="button"
+                      className={[
+                        "date-picker-sub-cell",
+                        isCurrent ? "is-current" : "",
+                        isSelected ? "is-selected" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                      onClick={() => selectYear(year)}
+                    >
+                      {year}
+                    </button>
+                  );
+                }
+              )}
             </div>
           )}
 

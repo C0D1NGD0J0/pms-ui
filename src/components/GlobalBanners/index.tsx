@@ -25,7 +25,8 @@ export function GlobalBanners() {
     !!cuid &&
     paymentFlow?.requiresPayment === true &&
     !!paymentFlow.gracePeriodEndsAt &&
-    (paymentFlow.reason === "past_due" || paymentFlow.reason === "grace_period");
+    (paymentFlow.reason === "past_due" ||
+      paymentFlow.reason === "grace_period");
 
   const handlePayNow = () => {
     router.push("/subscription/onboarding");

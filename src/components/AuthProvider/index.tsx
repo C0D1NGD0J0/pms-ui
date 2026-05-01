@@ -37,7 +37,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     if (!isFetchingUser) {
       // If user is logged in but tries to access auth routes, redirect to dashboard
       if (isLoggedIn && isAuthRoute) {
-        router.replace(client?.cuid ? `/dashboard/${client.cuid}` : "/dashboard");
+        router.replace(
+          client?.cuid ? `/dashboard/${client.cuid}` : "/dashboard"
+        );
       }
 
       // If user is not logged in but tries to access protected routes, redirect to login

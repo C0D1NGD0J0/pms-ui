@@ -29,7 +29,9 @@ export interface PropertyGalleryProps {
   layout?: "sidebar" | "grid";
 }
 
-function toMediaItems(images: IPropertyDocument["images"] | undefined): MediaItem[] {
+function toMediaItems(
+  images: IPropertyDocument["images"] | undefined
+): MediaItem[] {
   if (!images) return [];
   return images.map((img) => ({
     url: img.url,
@@ -38,7 +40,12 @@ function toMediaItems(images: IPropertyDocument["images"] | undefined): MediaIte
   }));
 }
 
-export function ImageGallery({ images, mediaItems, title, layout = "sidebar" }: PropertyGalleryProps) {
+export function ImageGallery({
+  images,
+  mediaItems,
+  title,
+  layout = "sidebar",
+}: PropertyGalleryProps) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
@@ -55,7 +62,7 @@ export function ImageGallery({ images, mediaItems, title, layout = "sidebar" }: 
       if (e.key === "ArrowRight")
         setLightboxIdx((i) => (i! < items.length - 1 ? i! + 1 : 0));
     },
-    [lightboxIdx, items.length, closeLightbox],
+    [lightboxIdx, items.length, closeLightbox]
   );
 
   useEffect(() => {
@@ -108,7 +115,11 @@ export function ImageGallery({ images, mediaItems, title, layout = "sidebar" }: 
                         width={100}
                         height={75}
                         preload="metadata"
-                        style={{ width: "100%", height: "75px", objectFit: "cover" }}
+                        style={{
+                          width: "100%",
+                          height: "75px",
+                          objectFit: "cover",
+                        }}
                       />
                       <i className="bx bx-play-circle"></i>
                     </>
@@ -233,7 +244,9 @@ export function ImageGallery({ images, mediaItems, title, layout = "sidebar" }: 
             )}
             <p className="media-lightbox__caption">
               {lightboxItem.filename && (
-                <span className="media-lightbox__filename">{lightboxItem.filename}</span>
+                <span className="media-lightbox__filename">
+                  {lightboxItem.filename}
+                </span>
               )}
               <span className="media-lightbox__counter">
                 {lightboxIdx + 1} / {items.length}

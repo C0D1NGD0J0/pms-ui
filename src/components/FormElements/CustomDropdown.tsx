@@ -172,11 +172,7 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
         </div>
 
         {isOpen && (
-          <ul
-            id={`${id}-options`}
-            className="options-list"
-            role="listbox"
-          >
+          <ul id={`${id}-options`} className="options-list" role="listbox">
             {options.map((option, index) => (
               <li
                 key={option.value}

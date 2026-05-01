@@ -25,7 +25,8 @@ export const Navbar: React.FC = () => {
   const { isLoggedIn, user } = useAuth();
   const { logout } = useAuthActions();
   const publish = usePublish();
-  const { currentRole, getRoleTitle, isVendor, isTenant } = useUnifiedPermissions();
+  const { currentRole, getRoleTitle, isVendor, isTenant } =
+    useUnifiedPermissions();
 
   // Map UserRole enum value → CSS modifier string
   const ROLE_CSS: Record<number, string> = {
@@ -36,7 +37,8 @@ export const Navbar: React.FC = () => {
     2: "tenant",
     1: "vendor",
   };
-  const roleKey = currentRole != null ? (ROLE_CSS[currentRole] ?? "staff") : null;
+  const roleKey =
+    currentRole != null ? (ROLE_CSS[currentRole] ?? "staff") : null;
   const roleLabel = currentRole != null ? getRoleTitle() : null;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
@@ -129,7 +131,10 @@ export const Navbar: React.FC = () => {
 
   // Detect new notifications and trigger shake animation
   useEffect(() => {
-    if (allNotifications.length > prevNotificationCountRef.current && prevNotificationCountRef.current > 0) {
+    if (
+      allNotifications.length > prevNotificationCountRef.current &&
+      prevNotificationCountRef.current > 0
+    ) {
       setHasNewNotification(true);
 
       // Remove shake class after 2 seconds
@@ -275,7 +280,9 @@ export const Navbar: React.FC = () => {
             </span>
 
             {roleKey && roleLabel && (
-              <span className={`navbar-role-badge navbar-role-badge--${roleKey}`}>
+              <span
+                className={`navbar-role-badge navbar-role-badge--${roleKey}`}
+              >
                 {roleLabel}
               </span>
             )}
@@ -292,7 +299,9 @@ export const Navbar: React.FC = () => {
                   <span className="navbar__dropdown-user-email">
                     {user?.email}
                   </span>
-                  <span className={`navbar-role-badge navbar-role-badge--${roleKey}`}>
+                  <span
+                    className={`navbar-role-badge navbar-role-badge--${roleKey}`}
+                  >
                     {roleLabel}
                   </span>
                 </li>
