@@ -46,7 +46,7 @@
   align-items: flex-start;
   gap: 1.4rem;
   padding: $space-lg $space-lg $space-md;
-  overflow: hidden;
+  overflow: visible;
   position: relative;
   background: themeColor('card-bg');
   border-radius: $border-radius-lg;
@@ -118,6 +118,45 @@
 
     .card__content { text-align: left; }
     .card__value { font-size: $fs-xlg; }
+  }
+
+  // ── Tooltip trigger — info icon in top-right corner ──────────────────────
+  // The Tooltip component renders a .custom-tooltip wrapper div as a direct
+  // child of .card — we position that wrapper, not the inner span.
+
+  > .custom-tooltip {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.8rem;
+    width: auto;
+    display: block;
+
+    // Align popup to right edge of icon so it extends leftward, not off-screen
+    .custom-tooltip__content__bottom {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    .custom-tooltip__arrow__bottom {
+      left: auto;
+      right: 0.6rem;
+      transform: none;
+    }
+
+    .card__tooltip-trigger {
+      color: themeColor('grey', 0.5);
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: default;
+      display: block;
+
+      i { display: block; }
+
+      &:hover {
+        color: themeColor('primary');
+      }
+    }
   }
 
   // ── Clickable ─────────────────────────────────────────────────────────────

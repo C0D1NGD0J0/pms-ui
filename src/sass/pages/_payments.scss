@@ -441,6 +441,17 @@
     display: flex;
     flex-direction: column;
     padding: 0.5rem 0;
+
+    &--bordered {
+      margin-top: $space-lg;
+      padding-top: $space-lg;
+      border-top: 1px solid themeColor("grey", 0.1);
+    }
+  }
+
+  .detail-link {
+    color: themeColor("primary");
+    text-decoration: underline;
   }
 
   .detail-row {
@@ -491,6 +502,10 @@
       font-size: 1.8rem;
       font-weight: 700;
       color: themeColor('success');
+    }
+
+    &--deduction {
+      color: themeColor('danger');
     }
   }
 
@@ -1053,5 +1068,273 @@
   &__load-more {
     align-self: center;
     margin-top: $space-sm;
+  }
+
+  &__schedule {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__schedule-form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__schedule-row {
+    display: flex;
+    gap: $space-md;
+    flex-wrap: wrap;
+
+    @include breakpoint($bp-sm, max) {
+      flex-direction: column;
+    }
+  }
+
+  &__schedule-field {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+    flex: 1;
+    min-width: 18rem;
+  }
+}
+
+// ─── Tenant Portal: Payment Method Card ──────────────────────────────────────
+.tenant-payment-method-card {
+  background: themeColor('white');
+  border: 1px solid themeColor('light-grey', 0.6);
+  border-radius: $border-radius-lg;
+  padding: $space-lg;
+  margin-bottom: $space-lg;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: $space-md;
+    flex-wrap: wrap;
+    gap: $space-sm;
+  }
+
+  &__title-row {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  &__icon {
+    font-size: 2rem;
+    color: themeColor('primary');
+  }
+
+  &__title {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  &__body {
+    display: flex;
+    align-items: center;
+  }
+
+  &__loading {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+  }
+
+  &__method {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    flex-wrap: wrap;
+  }
+
+  &__status-icon {
+    font-size: 1.8rem;
+
+    &--ok      { color: themeColor('success'); }
+    &--missing { color: themeColor('danger'); }
+  }
+
+  &__method-label {
+    font-size: $fs-base;
+    color: themeColor('dark-grey');
+    font-weight: $fw-normal;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.8rem;
+    border-radius: 2rem;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    background: themeColor('success', 0.12);
+    color: themeColor('success');
+  }
+}
+
+// ─── Tenant Portal: Pay Confirmation Modal ────────────────────────────────────
+.pay-confirm-modal {
+  &__summary {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    margin-bottom: $space-md;
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: $fs-base;
+
+    &--total {
+      font-weight: $fw-bold;
+      font-size: $fs-md;
+      color: themeColor('primary');
+    }
+  }
+
+  &__label {
+    color: themeColor('grey');
+  }
+
+  &__value {
+    color: themeColor('dark-grey');
+    font-weight: $fw-normal;
+  }
+
+  &__divider {
+    height: 1px;
+    background: themeColor('light-grey', 0.6);
+    margin: $space-xs 0;
+  }
+
+  &__method {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin-top: $space-sm;
+    padding: $space-sm $space-md;
+    background: themeColor('alice-blue');
+    border-radius: $border-radius-md;
+    font-size: $fs-sm;
+    color: themeColor('primary');
+
+    i {
+      font-size: 1.6rem;
+    }
+  }
+
+  &__disclosure {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    line-height: 1.6;
+    margin-top: $space-md;
+    padding: $space-sm $space-md;
+    border-left: 3px solid themeColor('secondary', 0.5);
+    background: themeColor('light-gold');
+    border-radius: 0 $border-radius-md $border-radius-md 0;
+  }
+}
+
+// ── Lease fee preview card (Create Payment Tab) ───────────────────────────────
+
+.lease-fee-preview {
+  border: 1px solid themeColor('primary', 0.2);
+  border-radius: $border-radius-lg;
+  background: themeColor('alice-blue');
+  padding: $space-md $space-lg;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin-bottom: $space-md;
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+    font-size: $fs-sm;
+
+    i { font-size: $fs-lg; }
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: $fs-sm;
+    padding: $space-xs 0;
+
+    &--total {
+      font-weight: $fw-bold;
+      font-size: $fs-base;
+      color: themeColor('primary');
+      padding-top: $space-sm;
+    }
+  }
+
+  &__label {
+    color: themeColor('grey');
+
+    .lease-fee-preview__row--total & {
+      color: themeColor('primary');
+    }
+  }
+
+  &__amount {
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+  }
+
+  &__divider {
+    height: 1px;
+    background: themeColor('primary', 0.15);
+    margin: $space-sm 0;
+  }
+
+  &__note {
+    margin-top: $space-sm;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    line-height: 1.5;
+
+    i { margin-right: $space-xs; color: themeColor('primary', 0.6); }
+  }
+
+  &__manual-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-sm;
+    margin-top: $space-md;
+    padding: $space-sm $space-md;
+    background: themeColor('warning', 0.1);
+    border: 1px solid themeColor('warning', 0.3);
+    border-radius: $border-radius-md;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    line-height: 1.5;
+
+    i {
+      flex-shrink: 0;
+      font-size: $fs-lg;
+      color: themeColor('secondary');
+      margin-top: 0.1rem;
+    }
   }
 }

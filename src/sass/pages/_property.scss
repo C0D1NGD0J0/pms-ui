@@ -496,14 +496,6 @@
   }
 }
 
-// Tab Content Styling
-.tab-content {
-  display: none;
-
-  &.active {
-    display: block;
-  }
-}
 
 // Tenant View Specific Styles
 .tenant-view {
@@ -872,6 +864,14 @@
     i {
       font-size: $fs-base;
       color: themeColor('grey');
+    }
+  }
+
+  &--clickable {
+    cursor: pointer;
+
+    &:hover .property-specs__item {
+      opacity: 0.7;
     }
   }
 }

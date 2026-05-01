@@ -109,6 +109,153 @@
   }
 }
 
+// ── Profile Completion Nudge ───────────────────────────────────────────────
+.profile-completion-nudge {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1rem 1.4rem;
+  margin-bottom: 1.6rem;
+  background: themeColor('warning', 0.07);
+  border: 0.1rem solid themeColor('warning', 0.3);
+  @include border-radius($border-radius-lg);
+
+  @include breakpoint($bp-sm, max) {
+    flex-direction: column;
+  }
+
+  &__left {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__icon {
+    font-size: 1.6rem;
+    color: themeColor('warning');
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  &__text {
+    font-size: 1.3rem;
+    color: themeColor('dark-grey');
+    line-height: 1.5;
+  }
+
+  &__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  &__tab-link {
+    padding: 0.4rem 1rem;
+    font-size: 1.2rem;
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+    background: themeColor('primary', 0.08);
+    border: 0.1rem solid themeColor('primary', 0.2);
+    @include border-radius($border-radius-md);
+    cursor: pointer;
+    @include transition(all);
+    white-space: nowrap;
+
+    &:hover {
+      background: themeColor('primary', 0.15);
+    }
+  }
+}
+
+// ── Bank Setup Reminder Banner ─────────────────────────────────────────────
+.bank-setup-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1rem 1.4rem;
+  margin-bottom: 1.6rem;
+  background: themeColor('primary', 0.06);
+  border: 0.1rem solid themeColor('primary', 0.2);
+  @include border-radius($border-radius-lg);
+
+  @include breakpoint($bp-xs, max) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__icon {
+    font-size: 1.8rem;
+    color: themeColor('primary');
+    flex-shrink: 0;
+  }
+
+  &__text {
+    font-size: 1.3rem;
+    color: themeColor('primary');
+    line-height: 1.4;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  &__cta {
+    padding: 0.5rem 1.2rem;
+    font-size: 1.2rem;
+    font-weight: $fw-bold;
+    color: themeColor('white');
+    background: themeColor('primary');
+    border: none;
+    @include border-radius($border-radius-md);
+    cursor: pointer;
+    @include transition(all);
+    white-space: nowrap;
+
+    &:hover {
+      background: themeColor('blue-ink');
+    }
+  }
+
+  &__dismiss {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: themeColor('grey');
+    @include transition(color);
+
+    i {
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    &:hover {
+      color: themeColor('primary');
+    }
+  }
+}
+
 // ── Active Lease Summary Card (dashboard) ──────────────────────────────────
 .tenant-lease-summary {
   display: flex;
@@ -195,6 +342,30 @@
       font-weight: $fw-normal;
       color: themeColor("grey");
       margin-left: 0.4rem;
+    }
+  }
+
+  // ── Fee breakdown (shown when total > base rent) ──
+  &__fee-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-top: 0.8rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid themeColor("primary", 0.15);
+  }
+
+  &__fee-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    font-size: $fs-sm;
+    color: themeColor("grey");
+
+    span:last-child {
+      font-weight: $fw-bold;
+      color: themeColor("primary-text");
+      white-space: nowrap;
     }
   }
 

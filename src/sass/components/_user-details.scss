@@ -184,6 +184,84 @@
   }
 }
 
+// Feature grid — icon cards for amenities / utilities on unit detail page
+.unit-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.unit-feature-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.4rem 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid themeColor('grey', 0.15);
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  i {
+    font-size: 2.2rem;
+  }
+
+  span {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: themeColor('dark-grey');
+    line-height: 1.3;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px themeColor('black', 0.08);
+  }
+
+  &--amenity {
+    background: themeColor('primary', 0.05);
+
+    i { color: themeColor('primary'); }
+  }
+
+  &--utility {
+    background: themeColor('success', 0.05);
+
+    i { color: themeColor('success'); }
+  }
+}
+
+@container (max-width: 76.8rem) {
+  .unit-feature-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@container (max-width: 48rem) {
+  .unit-feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+// Tag row — flex-wrap chip list for amenities, utilities, etc.
+.detail-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+
+  .badge {
+    font-size: 1.2rem;
+    padding: 0.5rem 1rem;
+
+    i {
+      margin-right: 0.4rem;
+    }
+  }
+}
+
 // Note/Info Box (for displaying informational messages)
 .detail-info-box {
   padding: 1rem;

@@ -259,6 +259,15 @@
     color: themeColor('dark-grey', 1);
     line-height: $base-line-height;
   }
+
+  &--success {
+    background-color: themeColor('success', 0.08);
+    border-color: themeColor('success', 0.3);
+
+    > i {
+      color: themeColor('success', 1);
+    }
+  }
 }
 
 @keyframes modal-fade-in {

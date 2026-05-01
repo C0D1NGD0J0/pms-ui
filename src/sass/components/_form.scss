@@ -568,8 +568,7 @@
 .form-input[type="date"],
 .form-input[type="number"],
 .form-input[type="time"] {
-  height: 3.5rem;
-  padding: 0.8rem;
+  padding: 1.1rem;
   border-radius: $border-radius-md;
   border: 1px solid themeColor("grey", 0.3);
   background-color: $form-input-bg;
