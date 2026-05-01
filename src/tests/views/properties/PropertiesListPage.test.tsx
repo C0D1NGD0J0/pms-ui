@@ -73,7 +73,9 @@ jest.mock("@components/Property", () => ({
   PropertyChangesModal: () => <div data-testid="property-changes-modal" />,
   PropertyManager: () => <div data-testid="property-manager" />,
   PropertyMetrics: () => <div data-testid="property-metrics" />,
-  PropertySidebar: ({ children }: { children: React.ReactNode }) => <div data-testid="property-sidebar">{children}</div>,
+  PropertySidebar: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="property-sidebar">{children}</div>
+  ),
   UnitsList: () => <div data-testid="units-list" />,
 }));
 jest.mock("@properties/components", () => ({
@@ -195,7 +197,9 @@ describe("PropertiesListPage", () => {
 
     render(<PropertiesPage />);
 
-    expect(screen.queryByText("Import Properties via CSV")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Import Properties via CSV")
+    ).not.toBeInTheDocument();
   });
 
   it("should display property names", () => {

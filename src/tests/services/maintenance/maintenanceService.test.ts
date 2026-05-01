@@ -1,5 +1,9 @@
 import axios from "@configs/axios";
-import { maintenanceService, rawToListItem, RawMRListItem } from "@services/maintenance";
+import {
+  maintenanceService,
+  rawToListItem,
+  RawMRListItem,
+} from "@services/maintenance";
 
 jest.mock("@configs/axios");
 
@@ -16,7 +20,10 @@ describe("MaintenanceService", () => {
 
   describe("listRequests", () => {
     it("should GET list endpoint without filters", async () => {
-      mockedAxios.get.mockResolvedValue({ success: true, data: { items: [], pagination: {} } });
+      mockedAxios.get.mockResolvedValue({
+        success: true,
+        data: { items: [], pagination: {} },
+      });
 
       await maintenanceService.listRequests(CUID);
 
@@ -24,7 +31,10 @@ describe("MaintenanceService", () => {
     });
 
     it("should append query params when filters are provided", async () => {
-      mockedAxios.get.mockResolvedValue({ success: true, data: { items: [], pagination: {} } });
+      mockedAxios.get.mockResolvedValue({
+        success: true,
+        data: { items: [], pagination: {} },
+      });
 
       await maintenanceService.listRequests(CUID, {
         status: "open",
@@ -79,15 +89,25 @@ describe("MaintenanceService", () => {
     };
 
     it("should POST JSON when no media files provided", async () => {
-      mockedAxios.post.mockResolvedValue({ success: true, data: { mruid: MRUID } });
+      mockedAxios.post.mockResolvedValue({
+        success: true,
+        data: { mruid: MRUID },
+      });
 
       await maintenanceService.createRequest(CUID, basePayload);
 
-      expect(mockedAxios.post).toHaveBeenCalledWith(`${BASE}/${CUID}`, basePayload, { formId: "create-maintenance-request" });
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `${BASE}/${CUID}`,
+        basePayload,
+        { formId: "create-maintenance-request" }
+      );
     });
 
     it("should POST FormData when media files are provided", async () => {
-      mockedAxios.post.mockResolvedValue({ success: true, data: { mruid: MRUID } });
+      mockedAxios.post.mockResolvedValue({
+        success: true,
+        data: { mruid: MRUID },
+      });
       const file = new File(["data"], "photo.jpg", { type: "image/jpeg" });
 
       await maintenanceService.createRequest(CUID, {
@@ -95,7 +115,11 @@ describe("MaintenanceService", () => {
         media: [file],
       });
 
-      const [url, body, config] = mockedAxios.post.mock.calls[0] as [string, FormData, { headers: Record<string, string> }];
+      const [url, body, config] = mockedAxios.post.mock.calls[0] as [
+        string,
+        FormData,
+        { headers: Record<string, string> },
+      ];
       expect(url).toBe(`${BASE}/${CUID}`);
       expect(body).toBeInstanceOf(FormData);
       expect(config.headers["Content-Type"]).toBe("multipart/form-data");
@@ -128,7 +152,9 @@ describe("MaintenanceService", () => {
     it("should PATCH assignment with action:accept", async () => {
       mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
 
-      await maintenanceService.respondToAssignment(CUID, MRUID, { action: "accept" });
+      await maintenanceService.respondToAssignment(CUID, MRUID, {
+        action: "accept",
+      });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/assignment`,
@@ -178,7 +204,9 @@ describe("MaintenanceService", () => {
     it("should PATCH cancel_request", async () => {
       mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
 
-      await maintenanceService.cancelRequest(CUID, MRUID, { reason: "Resolved" });
+      await maintenanceService.cancelRequest(CUID, MRUID, {
+        reason: "Resolved",
+      });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/cancel_request`,
@@ -220,7 +248,9 @@ describe("MaintenanceService", () => {
     it("should PATCH update_request with partial fields (only priority)", async () => {
       mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
 
-      await maintenanceService.updateRequest(CUID, MRUID, { priority: "urgent" });
+      await maintenanceService.updateRequest(CUID, MRUID, {
+        priority: "urgent",
+      });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/update_request`,
@@ -275,7 +305,9 @@ describe("MaintenanceService", () => {
     it("should PATCH work_order_review with approve action", async () => {
       mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
 
-      await maintenanceService.reviewWorkOrder(CUID, MRUID, { action: "approve" });
+      await maintenanceService.reviewWorkOrder(CUID, MRUID, {
+        action: "approve",
+      });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/work_order_review`,
@@ -292,15 +324,20 @@ describe("MaintenanceService", () => {
       mockedAxios.post.mockResolvedValue({ success: true, data: {} });
 
       await maintenanceService.submitInvoice(CUID, MRUID, {
-        amount: 250,     // dollars
+        amount: 250, // dollars
         description: "Replaced faucet cartridge and supply lines",
         currency: "USD",
       });
 
-      const [url, body] = mockedAxios.post.mock.calls[0] as [string, { amount: number; description: string; currency: string }];
+      const [url, body] = mockedAxios.post.mock.calls[0] as [
+        string,
+        { amount: number; description: string; currency: string },
+      ];
       expect(url).toBe(`${BASE}/${CUID}/${MRUID}/create_invoice`);
-      expect(body.amount).toBe(25000);  // 250 dollars → 25000 cents
-      expect(body.description).toBe("Replaced faucet cartridge and supply lines");
+      expect(body.amount).toBe(25000); // 250 dollars → 25000 cents
+      expect(body.description).toBe(
+        "Replaced faucet cartridge and supply lines"
+      );
     });
 
     it("rounds fractional dollar amounts to nearest cent", async () => {
@@ -311,8 +348,11 @@ describe("MaintenanceService", () => {
         description: "Test",
       });
 
-      const [, body] = mockedAxios.post.mock.calls[0] as [string, { amount: number }];
-      expect(body.amount).toBe(10000);  // Math.round(99.999 * 100) = 10000
+      const [, body] = mockedAxios.post.mock.calls[0] as [
+        string,
+        { amount: number },
+      ];
+      expect(body.amount).toBe(10000); // Math.round(99.999 * 100) = 10000
     });
   });
 
@@ -322,7 +362,9 @@ describe("MaintenanceService", () => {
     it("should PATCH invoice_review with approve action", async () => {
       mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
 
-      await maintenanceService.reviewInvoice(CUID, MRUID, { action: "approve" });
+      await maintenanceService.reviewInvoice(CUID, MRUID, {
+        action: "approve",
+      });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/invoice_review`,

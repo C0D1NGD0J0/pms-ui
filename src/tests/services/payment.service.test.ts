@@ -5,9 +5,12 @@ jest.mock("@configs/axios");
 jest.mock("@utils/helpers", () => ({
   ...jest.requireActual("@utils/helpers"),
   getPaymentProcessorUrls: jest.fn(() => ({
-    kycReturnUrl: "https://example.com/client/test-cuid/account_settings/payment/success",
-    refreshUrl: "https://example.com/client/test-cuid/account_settings/payment/refresh",
-    accountUpdateReturnUrl: "https://example.com/client/test-cuid/account_settings?activeTab=payment",
+    kycReturnUrl:
+      "https://example.com/client/test-cuid/account_settings/payment/success",
+    refreshUrl:
+      "https://example.com/client/test-cuid/account_settings/payment/refresh",
+    accountUpdateReturnUrl:
+      "https://example.com/client/test-cuid/account_settings?activeTab=payment",
   })),
 }));
 
@@ -44,7 +47,7 @@ describe("Payment Service", () => {
           email: "test@example.com",
           country: "US",
         },
-        {}
+        { formId: "create-connect-account" }
       );
 
       expect(result).toEqual(mockResponse);
@@ -74,7 +77,7 @@ describe("Payment Service", () => {
           email: "individual@example.com",
           country: "US",
         },
-        {}
+        { formId: "create-connect-account" }
       );
     });
 
@@ -180,8 +183,7 @@ describe("Payment Service", () => {
       const result = await paymentService.getDashboardLink("test-cuid");
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/payments/test-cuid/payout-account/dashboard",
-        {}
+        "/api/v1/payments/test-cuid/payout-account/dashboard"
       );
 
       expect(result).toEqual(mockResponse);
@@ -431,8 +433,7 @@ describe("Payment Service", () => {
       );
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/payments/test-cuid/pyt_123",
-        {}
+        "/api/v1/payments/test-cuid/pyt_123"
       );
 
       expect(result).toEqual(mockResponse);
@@ -467,8 +468,7 @@ describe("Payment Service", () => {
       });
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/payments/test-cuid?status=paid&page=1&limit=10",
-        {}
+        "/api/v1/payments/test-cuid?status=paid&page=1&limit=10"
       );
 
       expect(result).toEqual(mockResponse);
@@ -493,8 +493,7 @@ describe("Payment Service", () => {
       await paymentService.listPayments("test-cuid");
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/payments/test-cuid",
-        {}
+        "/api/v1/payments/test-cuid"
       );
     });
   });
@@ -512,10 +511,7 @@ describe("Payment Service", () => {
 
       mockedAxios.patch.mockResolvedValue(mockResponse);
 
-      const result = await paymentService.cancelPayment(
-        "test-cuid",
-        "pyt_123"
-      );
+      const result = await paymentService.cancelPayment("test-cuid", "pyt_123");
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/pyt_123/cancel",
@@ -552,6 +548,96 @@ describe("Payment Service", () => {
       );
 
       expect(result).toEqual(mockResponse);
+    });
+  });
+
+  describe("getPayoutSchedule", () => {
+    it("should get payout schedule successfully", async () => {
+      const mockResponse = {
+        success: true,
+        data: {
+          interval: "weekly",
+          weeklyAnchor: "monday",
+          delayDays: 2,
+        },
+      };
+
+      mockedAxios.get.mockResolvedValue(mockResponse);
+
+      const result = await paymentService.getPayoutSchedule("test-cuid");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account/schedule"
+      );
+      expect(result).toEqual(mockResponse);
+    });
+
+    it("should handle error when no Connect account exists", async () => {
+      const mockError = {
+        response: {
+          status: 404,
+          data: { success: false, message: "No Connect account found" },
+        },
+      };
+
+      mockedAxios.get.mockRejectedValue(mockError);
+
+      await expect(
+        paymentService.getPayoutSchedule("test-cuid")
+      ).rejects.toEqual(mockError);
+    });
+  });
+
+  describe("updatePayoutSchedule", () => {
+    it("should update schedule to weekly with anchor", async () => {
+      const mockResponse = {
+        success: true,
+        data: null,
+        message: "Payout schedule updated successfully",
+      };
+
+      mockedAxios.patch.mockResolvedValue(mockResponse);
+
+      const result = await paymentService.updatePayoutSchedule("test-cuid", {
+        interval: "weekly",
+        weeklyAnchor: "friday",
+      });
+
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account/schedule",
+        { interval: "weekly", weeklyAnchor: "friday" }
+      );
+      expect(result).toEqual(mockResponse);
+    });
+
+    it("should update schedule to daily without anchor", async () => {
+      const mockResponse = { success: true, data: null };
+
+      mockedAxios.patch.mockResolvedValue(mockResponse);
+
+      await paymentService.updatePayoutSchedule("test-cuid", {
+        interval: "daily",
+      });
+
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        "/api/v1/payments/test-cuid/payout-account/schedule",
+        { interval: "daily" }
+      );
+    });
+
+    it("should throw when payouts are not enabled", async () => {
+      const mockError = {
+        response: {
+          status: 400,
+          data: { success: false, message: "Payouts are not enabled" },
+        },
+      };
+
+      mockedAxios.patch.mockRejectedValue(mockError);
+
+      await expect(
+        paymentService.updatePayoutSchedule("test-cuid", { interval: "weekly" })
+      ).rejects.toEqual(mockError);
     });
   });
 

@@ -31,9 +31,7 @@ describe("ForgotPasswordView Component", () => {
     expect(
       screen.getByText("Don't worry, it happens to everyone")
     ).toBeInTheDocument();
-    expect(
-      screen.getByPlaceholderText("Enter your email")
-    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Enter your email")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Send Reset Link" })
     ).toBeInTheDocument();
@@ -51,9 +49,7 @@ describe("ForgotPasswordView Component", () => {
   it("should render footer link to login", () => {
     render(<ForgotPasswordViewWrapper />);
 
-    expect(
-      screen.getByText(/Remember your password\?/)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Remember your password\?/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
   });
 });

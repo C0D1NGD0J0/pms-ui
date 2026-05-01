@@ -88,9 +88,7 @@ describe("AccountActivationView Component", () => {
   it("should render consent notice text", () => {
     render(<AccountActivationViewWrapper />);
 
-    expect(
-      screen.getByText(/Terms of Use/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Terms of Use/i)).toBeInTheDocument();
     expect(screen.getByText(/Data Collection/i)).toBeInTheDocument();
   });
 });

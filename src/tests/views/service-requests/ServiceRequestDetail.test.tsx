@@ -22,12 +22,9 @@ jest.mock("@hooks/permissionHOCs", () => ({
   withPermissionCheck: (Component: React.ComponentType) => Component,
 }));
 
-jest.mock(
-  "@app/(protectedRoutes)/service_requests/[cuid]/hooks",
-  () => ({
-    useMaintenanceRequest: jest.fn(),
-  }),
-);
+jest.mock("@app/(protectedRoutes)/service_requests/[cuid]/hooks", () => ({
+  useMaintenanceRequest: jest.fn(),
+}));
 
 jest.mock("@hooks/useUnifiedPermissions");
 
@@ -63,6 +60,9 @@ const noOpActions = {
   isLoading: false,
   isFetching: false,
   vendors: [],
+  hasMoreVendors: false,
+  isLoadingMoreVendors: false,
+  fetchNextVendors: jest.fn(),
   assignVendor: jest.fn(),
   acceptAssignment: jest.fn(),
   declineAssignment: jest.fn(),
@@ -73,6 +73,8 @@ const noOpActions = {
   approveInvoice: jest.fn(),
   rejectInvoice: jest.fn(),
   cancelRequest: jest.fn(),
+  payVendor: jest.fn(),
+  isPayingVendor: false,
 };
 
 const pmPermissions = {
@@ -123,7 +125,10 @@ const openRequest = {
   completionNotes: [],
   createdAt: "2026-03-20T09:00:00Z",
   updatedAt: "2026-03-20T09:00:00Z",
-  availabilityInfo: { preferredDate: "2026-04-10", options: ["morning" as const] },
+  availabilityInfo: {
+    preferredDate: "2026-04-10",
+    options: ["morning" as const],
+  },
 };
 
 const assignedRequest = {
@@ -148,7 +153,10 @@ const completedRequest = {
   completedAt: "2026-03-25T14:00:00Z",
 };
 
-const resolvedParams = Promise.resolve({ cuid: "cuid-001", mruid: "MR-TEST001" });
+const resolvedParams = Promise.resolve({
+  cuid: "cuid-001",
+  mruid: "MR-TEST001",
+});
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -166,7 +174,10 @@ describe("ServiceRequestDetail page", () => {
 
   describe("not found state", () => {
     it("shows 'Request not found' when hook returns null request", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: null });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: null,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.getByText("Request not found")).toBeInTheDocument();
@@ -174,17 +185,25 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("shows a back button on the not-found screen", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: null });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: null,
+      });
       renderPage();
       await waitFor(() => {
-        expect(screen.getByText("Back to Service Requests")).toBeInTheDocument();
+        expect(
+          screen.getByText("Back to Service Requests")
+        ).toBeInTheDocument();
       });
     });
   });
 
   describe("request rendering", () => {
     it("renders the request title in the page header", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: openRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.getAllByText("Leaking faucet").length).toBeGreaterThan(0);
@@ -192,7 +211,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("renders the mruid reference chip", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: openRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.getAllByText("MR-TEST001").length).toBeGreaterThan(0);
@@ -200,7 +222,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("renders the category label", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: openRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.getByText("Plumbing")).toBeInTheDocument();
@@ -208,7 +233,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("renders tenant name in sidebar", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: openRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.getByText("Marcus Webb")).toBeInTheDocument();
@@ -216,7 +244,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("renders property address in sidebar", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: openRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.getByText("123 Main St")).toBeInTheDocument();
@@ -224,17 +255,23 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("renders the request description in overview tab", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: openRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(
-          screen.getByText("Water is leaking from the kitchen faucet."),
+          screen.getByText("Water is leaking from the kitchen faucet.")
         ).toBeInTheDocument();
       });
     });
 
     it("shows assignment card when request has a vendor", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: assignedRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: assignedRequest,
+      });
       renderPage();
       await waitFor(() => {
         // vendor name appears in sidebar AND in the closed modal's dropdown options
@@ -245,7 +282,10 @@ describe("ServiceRequestDetail page", () => {
 
   describe("PM action buttons", () => {
     it("shows 'Assign Vendor' when PM views an open request", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: openRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
       renderPage();
       // "Assign Vendor" appears in both the header actions and the unassigned panel prompt
       await waitFor(() => {
@@ -254,7 +294,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("shows 'Reassign' when PM views an assigned request", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: assignedRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: assignedRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.getByText("Reassign")).toBeInTheDocument();
@@ -262,7 +305,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("shows 'Cancel' for PM on active requests", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: openRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.getByText("Cancel")).toBeInTheDocument();
@@ -270,7 +316,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("does not show action buttons for completed requests", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: completedRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: completedRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.queryByText("Assign Vendor")).not.toBeInTheDocument();
@@ -286,7 +335,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("shows 'Accept' and 'Decline' when vendor views assigned request", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: assignedRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: assignedRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.getByText("Accept")).toBeInTheDocument();
@@ -295,7 +347,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("shows 'Mark Complete' and 'Submit Invoice' when vendor views in_progress request", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: inProgressRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: inProgressRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.getByText("Mark Complete")).toBeInTheDocument();
@@ -304,7 +359,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("does not show vendor buttons on open request (not yet assigned to them)", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: openRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.queryByText("Accept")).not.toBeInTheDocument();
@@ -318,7 +376,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("shows 'Cancel' when tenant views an open request", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: openRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.getByText("Cancel")).toBeInTheDocument();
@@ -326,7 +387,10 @@ describe("ServiceRequestDetail page", () => {
     });
 
     it("does not show cancel for tenant when request is assigned (past open/pending)", async () => {
-      mockUseMaintenanceRequest.mockReturnValue({ ...noOpActions, request: assignedRequest });
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: assignedRequest,
+      });
       renderPage();
       await waitFor(() => {
         expect(screen.queryByText("Cancel")).not.toBeInTheDocument();

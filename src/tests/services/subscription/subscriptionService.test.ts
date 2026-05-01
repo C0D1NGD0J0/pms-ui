@@ -68,7 +68,11 @@ describe("SubscriptionService", () => {
           displayOrder: 2,
           isFeatured: false,
           ctaText: "Get Started",
-          featureList: ["Up to 5 properties", "2 team members", "Basic reporting"],
+          featureList: [
+            "Up to 5 properties",
+            "2 team members",
+            "Basic reporting",
+          ],
           trialDays: 0,
           priceInCents: 799,
           transactionFeePercent: 0,
@@ -207,9 +211,9 @@ describe("SubscriptionService", () => {
       const mockError = new Error("Network error");
       mockedAxios.get.mockRejectedValue(mockError);
 
-      await expect(
-        subscriptionService.getSubscriptionPlans()
-      ).rejects.toThrow("Network error");
+      await expect(subscriptionService.getSubscriptionPlans()).rejects.toThrow(
+        "Network error"
+      );
 
       expect(console.error).toHaveBeenCalledWith(
         "Error fetching subscription plans:",

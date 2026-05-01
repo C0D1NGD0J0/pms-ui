@@ -178,8 +178,12 @@ describe("permissions", () => {
   describe("Tenant permissions", () => {
     it("should correctly check tenant.deactivate permission", () => {
       expect(canPerformAction(UserRole.ADMIN, "tenant.deactivate")).toBe(true);
-      expect(canPerformAction(UserRole.SUPER_ADMIN, "tenant.deactivate")).toBe(true);
-      expect(canPerformAction(UserRole.MANAGER, "tenant.deactivate")).toBe(false);
+      expect(canPerformAction(UserRole.SUPER_ADMIN, "tenant.deactivate")).toBe(
+        true
+      );
+      expect(canPerformAction(UserRole.MANAGER, "tenant.deactivate")).toBe(
+        false
+      );
       expect(canPerformAction(UserRole.STAFF, "tenant.deactivate")).toBe(false);
     });
 
@@ -189,19 +193,35 @@ describe("permissions", () => {
       // (only "tenant.financials.view" with a dot is defined, but the lookup strips the scope).
       // Directly check "tenant.financials.view" via RESOURCE_PERMISSIONS lookup instead.
       // All calls return false because "tenant.financials" is not found in RESOURCE_PERMISSIONS.
-      expect(canPerformAction(UserRole.ADMIN, "tenant.financials.view")).toBe(false);
-      expect(canPerformAction(UserRole.MANAGER, "tenant.financials.view")).toBe(false);
-      expect(canPerformAction(UserRole.STAFF, "tenant.financials.view")).toBe(false);
-      expect(canPerformAction(UserRole.TENANT, "tenant.financials.view")).toBe(false);
+      expect(canPerformAction(UserRole.ADMIN, "tenant.financials.view")).toBe(
+        false
+      );
+      expect(canPerformAction(UserRole.MANAGER, "tenant.financials.view")).toBe(
+        false
+      );
+      expect(canPerformAction(UserRole.STAFF, "tenant.financials.view")).toBe(
+        false
+      );
+      expect(canPerformAction(UserRole.TENANT, "tenant.financials.view")).toBe(
+        false
+      );
     });
 
     it("should correctly check tenant.documents.view permission", () => {
       // Same reason as above — "tenant.documents" is not found in RESOURCE_PERMISSIONS
       // because canPerformAction strips the scope when building the lookup key.
-      expect(canPerformAction(UserRole.ADMIN, "tenant.documents.view")).toBe(false);
-      expect(canPerformAction(UserRole.MANAGER, "tenant.documents.view")).toBe(false);
-      expect(canPerformAction(UserRole.STAFF, "tenant.documents.view")).toBe(false);
-      expect(canPerformAction(UserRole.TENANT, "tenant.documents.view")).toBe(false);
+      expect(canPerformAction(UserRole.ADMIN, "tenant.documents.view")).toBe(
+        false
+      );
+      expect(canPerformAction(UserRole.MANAGER, "tenant.documents.view")).toBe(
+        false
+      );
+      expect(canPerformAction(UserRole.STAFF, "tenant.documents.view")).toBe(
+        false
+      );
+      expect(canPerformAction(UserRole.TENANT, "tenant.documents.view")).toBe(
+        false
+      );
     });
 
     it("should check department-based access for staff", () => {
@@ -211,20 +231,32 @@ describe("permissions", () => {
 
       // Staff in finance should see financials
       expect(
-        belongsToDepartment(financeContext.departments, ["property_management", "finance"])
+        belongsToDepartment(financeContext.departments, [
+          "property_management",
+          "finance",
+        ])
       ).toBe(true);
 
       // Staff in legal should see documents
       expect(
-        belongsToDepartment(legalContext.departments, ["property_management", "legal"])
+        belongsToDepartment(legalContext.departments, [
+          "property_management",
+          "legal",
+        ])
       ).toBe(true);
 
       // Staff in maintenance should not see financials or documents
       expect(
-        belongsToDepartment(maintenanceContext.departments, ["property_management", "finance"])
+        belongsToDepartment(maintenanceContext.departments, [
+          "property_management",
+          "finance",
+        ])
       ).toBe(false);
       expect(
-        belongsToDepartment(maintenanceContext.departments, ["property_management", "legal"])
+        belongsToDepartment(maintenanceContext.departments, [
+          "property_management",
+          "legal",
+        ])
       ).toBe(false);
     });
   });

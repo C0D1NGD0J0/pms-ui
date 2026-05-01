@@ -502,10 +502,8 @@ describe("UserService", () => {
           success: true,
           message: "User removed successfully",
           data: {
-            actions: [
-              { action: "user_disconnected", uid: mockUid }
-            ]
-          }
+            actions: [{ action: "user_disconnected", uid: mockUid }],
+          },
         },
       };
 
@@ -524,9 +522,9 @@ describe("UserService", () => {
       const mockError = new Error("Cannot remove user");
       mockedAxios.delete.mockRejectedValue(mockError);
 
-      await expect(
-        userService.removeUser(mockCuid, mockUid)
-      ).rejects.toThrow("Cannot remove user");
+      await expect(userService.removeUser(mockCuid, mockUid)).rejects.toThrow(
+        "Cannot remove user"
+      );
       expect(console.error).toHaveBeenCalledWith(
         "Error removing user:",
         mockError
@@ -542,8 +540,8 @@ describe("UserService", () => {
           message: "User reconnected successfully",
           data: {
             uid: mockUid,
-            isConnected: true
-          }
+            isConnected: true,
+          },
         },
       };
 
@@ -581,8 +579,8 @@ describe("UserService", () => {
           message: "User disconnected successfully",
           data: {
             uid: mockUid,
-            isConnected: false
-          }
+            isConnected: false,
+          },
         },
       };
 

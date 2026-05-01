@@ -176,10 +176,7 @@ describe("PaymentService", () => {
 
       await paymentService.listPayments(CUID);
 
-      expect(mockedAxios.get).toHaveBeenCalledWith(
-        `${BASE}/${CUID}`,
-        {}
-      );
+      expect(mockedAxios.get).toHaveBeenCalledWith(`${BASE}/${CUID}`, {});
     });
 
     it("should append status and page as query params", async () => {
@@ -278,10 +275,7 @@ describe("PaymentService", () => {
 
       const result = await paymentService.getPaymentStats(CUID);
 
-      expect(mockedAxios.get).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/stats`,
-        {}
-      );
+      expect(mockedAxios.get).toHaveBeenCalledWith(`${BASE}/${CUID}/stats`, {});
       expect(result.data.collected).toBe(350000);
     });
   });

@@ -17,7 +17,7 @@ describe("transformLeaseForDuplication", () => {
       name: "Property 1",
     },
     fees: {
-      monthlyRent: 250000,
+      rentAmount: 250000,
       currency: "USD",
       rentDueDay: 1,
       securityDeposit: 250000,
@@ -74,7 +74,7 @@ describe("transformLeaseForDuplication", () => {
 
     // transformLeaseForDuplication divides cent values by 100 for display
     expect(result.fees).toEqual({
-      monthlyRent: 2500,
+      rentAmount: 2500,
       currency: "USD",
       rentDueDay: 1,
       securityDeposit: 2500,
@@ -176,7 +176,7 @@ describe("transformLeaseForDuplication", () => {
     const result = transformLeaseForDuplication(mockLeaseData);
 
     // transformLeaseForDuplication divides cent values by 100 for the form
-    expect(result.fees?.monthlyRent).toBe(2500); // 250000 cents → $2,500.00
+    expect(result.fees?.rentAmount).toBe(2500); // 250000 cents → $2,500.00
     expect(result.fees?.securityDeposit).toBe(2500); // 250000 cents → $2,500.00
     expect(result.fees?.lateFeeAmount).toBe(50); // 5000 cents → $50.00
   });
