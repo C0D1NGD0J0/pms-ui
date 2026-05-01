@@ -37,7 +37,11 @@ export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
     onFieldChange("tenantInfo.rentalReferences", newReferences);
   };
 
-  const updateRentalReference = (index: number, field: string, value: unknown) => {
+  const updateRentalReference = (
+    index: number,
+    field: string,
+    value: unknown
+  ) => {
     const newReferences = [...rentalReferences];
     newReferences[index] = {
       ...newReferences[index],

@@ -11,12 +11,12 @@ export interface ManagerOption {
   label: string;
 }
 
-
 // Derives the best department from a set of checked permission IDs.
 // Priority: billing/reports → accounting, maintenance → maintenance,
 // users/properties/tenants → management (broadest), otherwise operations.
 function deriveDepartment(perms: string[]): string {
-  if (perms.includes("billing") || perms.includes("reports")) return "accounting";
+  if (perms.includes("billing") || perms.includes("reports"))
+    return "accounting";
   if (perms.includes("maintenance") && perms.length === 1) return "maintenance";
   if (
     perms.includes("users") ||
@@ -80,9 +80,7 @@ export const EmployeeDetailsTab = ({
   // actually enforces the access (permissions.json derives access from department).
   const handlePermissionChange = (id: string, checked: boolean) => {
     const current = getPermissions();
-    const next = checked
-      ? [...current, id]
-      : current.filter((p) => p !== id);
+    const next = checked ? [...current, id] : current.filter((p) => p !== id);
     setEmployeeField("permissions", next);
 
     // Derive the best department from the updated set and always sync it,
@@ -124,7 +122,9 @@ export const EmployeeDetailsTab = ({
         <FormField>
           <FormLabel
             htmlFor="employeeId"
-            label={allowSensitiveFields ? "Employee ID" : "Employee ID (read-only)"}
+            label={
+              allowSensitiveFields ? "Employee ID" : "Employee ID (read-only)"
+            }
           />
           <FormInput
             id="employeeId"
@@ -181,16 +181,15 @@ export const EmployeeDetailsTab = ({
               id="reportsTo"
               name="reportsTo"
               value={getFieldValue("reportsTo")}
-              onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
+              onChange={(
+                value: string | React.ChangeEvent<HTMLSelectElement>
+              ) =>
                 setEmployeeField(
                   "reportsTo",
                   typeof value === "string" ? value : value.target.value
                 )
               }
-              options={[
-                { value: "", label: "Select supervisor" },
-                ...managers,
-              ]}
+              options={[{ value: "", label: "Select supervisor" }, ...managers]}
               searchable
               searchPlaceholder="Search by name..."
             />
@@ -211,7 +210,9 @@ export const EmployeeDetailsTab = ({
         <FormField>
           <FormLabel
             htmlFor="employeeStartDate"
-            label={allowSensitiveFields ? "Start Date" : "Start Date (read-only)"}
+            label={
+              allowSensitiveFields ? "Start Date" : "Start Date (read-only)"
+            }
           />
           <FormInput
             id="employeeStartDate"
@@ -237,13 +238,18 @@ export const EmployeeDetailsTab = ({
               id="employeeRole"
               name="employeeRole"
               value={pendingRole ?? currentRole ?? ""}
-              onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) => {
+              onChange={(
+                value: string | React.ChangeEvent<HTMLSelectElement>
+              ) => {
                 const v =
                   typeof value === "string" ? value : value.target.value;
                 onRoleChange?.(v);
               }}
               options={[
-                { value: "staff", label: "Staff — Read-only, department-scoped" },
+                {
+                  value: "staff",
+                  label: "Staff — Read-only, department-scoped",
+                },
                 { value: "manager", label: "Manager — Full operations access" },
                 ...(allowAdminRole
                   ? [{ value: "admin", label: "Admin — Full system access" }]
@@ -251,7 +257,8 @@ export const EmployeeDetailsTab = ({
               ]}
             />
             <small className="form-field-hint">
-              Role determines base access. Department refines it for staff users.
+              Role determines base access. Department refines it for staff
+              users.
             </small>
           </FormField>
         </div>
@@ -287,4 +294,3 @@ export const EmployeeDetailsTab = ({
     </FormSection>
   );
 };
-

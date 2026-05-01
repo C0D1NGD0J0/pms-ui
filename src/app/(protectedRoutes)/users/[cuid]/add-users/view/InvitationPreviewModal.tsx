@@ -20,11 +20,9 @@ export const InvitationPreviewModal: React.FC<InvitationPreviewModalProps> = ({
   isLoading,
   error,
 }) => {
-  const handleError = () => {
-  };
+  const handleError = () => {};
 
-  const handleLoad = () => {
-  };
+  const handleLoad = () => {};
 
   const fallbackContent = `
     <div style="padding: 20px; font-family: Arial, sans-serif;">

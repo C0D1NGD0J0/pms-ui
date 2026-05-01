@@ -76,7 +76,10 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
           showInviteMessage={showInviteMessage}
           onRoleSelect={handleRoleSelect}
           onFieldChange={(field, value) =>
-            invitationForm.setFieldValue(field as keyof InvitationFormValues, value)
+            invitationForm.setFieldValue(
+              field as keyof InvitationFormValues,
+              value
+            )
           }
           onMessageCountChange={handleMessageCountChange}
           onShowInviteMessageToggle={handleShowInviteMessageToggle}
