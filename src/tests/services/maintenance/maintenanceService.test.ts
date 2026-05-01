@@ -51,6 +51,22 @@ describe("MaintenanceService", () => {
       expect(calledUrl).toContain("page=2");
       expect(calledUrl).toContain("limit=10");
     });
+
+    it("should append managedByUid filter when provided", async () => {
+      mockedAxios.get.mockResolvedValue({
+        success: true,
+        data: { items: [], pagination: {} },
+      });
+
+      await maintenanceService.listRequests(CUID, {
+        managedByUid: "user-789",
+        limit: 50,
+      });
+
+      const calledUrl = mockedAxios.get.mock.calls[0][0] as string;
+      expect(calledUrl).toContain("managedByUid=user-789");
+      expect(calledUrl).toContain("limit=50");
+    });
   });
 
   // ── getStats ──────────────────────────────────────────────────────────────

@@ -1,14 +1,19 @@
 import { userService } from "@services/users";
+import { maintenanceService } from "@services/maintenance";
 import { useNotification } from "@hooks/useNotification";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import {
+  useGetStaffMaintenanceRequests,
   useReconnectEmployee,
   useRemoveEmployee,
 } from "@app/(protectedRoutes)/users/[cuid]/staff/hooks/employeeHooks";
 
 jest.mock("@services/users");
+jest.mock("@services/maintenance");
 jest.mock("@hooks/useNotification");
+
+const mockedMaintenanceService = maintenanceService as jest.Mocked<typeof maintenanceService>;
 
 const mockedUserService = userService as jest.Mocked<typeof userService>;
 const mockedUseNotification = useNotification as jest.MockedFunction<
@@ -292,6 +297,41 @@ describe("Employee Hooks", () => {
       expect(invalidateQueriesSpy).toHaveBeenCalledWith({
         queryKey: ["subscriptionUsage", mockCuid],
       });
+    });
+  });
+
+  describe("useGetStaffMaintenanceRequests", () => {
+    it("should pass managedByUid filter with the employee uid", async () => {
+      mockedMaintenanceService.listRequests.mockResolvedValue({
+        success: true,
+        data: { items: [], pagination: { total: 0, page: 1, limit: 50, pages: 0 } },
+      } as any);
+
+      renderHook(
+        () => useGetStaffMaintenanceRequests(mockCuid, mockUid),
+        { wrapper }
+      );
+
+      await waitFor(() =>
+        expect(mockedMaintenanceService.listRequests).toHaveBeenCalledWith(
+          mockCuid,
+          { managedByUid: mockUid, limit: 50 }
+        )
+      );
+    });
+
+    it("should not fetch when cuid or uid is missing", () => {
+      mockedMaintenanceService.listRequests.mockResolvedValue({
+        success: true,
+        data: { items: [], pagination: { total: 0, page: 1, limit: 50, pages: 0 } },
+      } as any);
+
+      renderHook(
+        () => useGetStaffMaintenanceRequests("", mockUid),
+        { wrapper }
+      );
+
+      expect(mockedMaintenanceService.listRequests).not.toHaveBeenCalled();
     });
   });
 });
