@@ -12,8 +12,7 @@ export const T = {
   cuid: "MMQHHVX09JJT",
   adminUid: "IRAOW2Z2E6WP",
   vendorUid: "GNTM8EMXMA2Z",
-  staffUid:
-    "9c2ee2e401a07a163cc24a19361eb4cd382dcaf826cb90c7f233c6f2f5e1ab0e",
+  staffUid: "9c2ee2e401a07a163cc24a19361eb4cd382dcaf826cb90c7f233c6f2f5e1ab0e",
   // Portal UIDs for the tenant/vendor user accounts (not the admin viewing them)
   tenantUid: process.env.QA_TENANT_UID ?? "",
   vendorPortalUid: process.env.QA_VENDOR_PORTAL_UID ?? "",
@@ -27,15 +26,9 @@ export const T = {
  * Wait for all #loading overlays to clear and the .page wrapper to appear.
  * This mirrors the pattern used in baseline.spec.ts.
  */
-export async function waitForPage(
-  page: Page,
-  timeout = 15_000
-): Promise<void> {
+export async function waitForPage(page: Page, timeout = 15_000): Promise<void> {
   await expect(page.locator("#loading")).toHaveCount(0, { timeout });
-  await page
-    .locator(".page")
-    .first()
-    .waitFor({ state: "visible", timeout });
+  await page.locator(".page").first().waitFor({ state: "visible", timeout });
 }
 
 /**

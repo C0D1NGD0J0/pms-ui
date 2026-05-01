@@ -70,9 +70,7 @@ test.describe("Lease Detail", () => {
   test("7.3.1 — lease detail page loads from list", async ({ page }) => {
     await gotoAndWait(page, `/leases/${T.cuid}/`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasLease = await firstRow.isVisible();
     if (!hasLease) {
       test.skip();
@@ -89,9 +87,7 @@ test.describe("Lease Detail", () => {
   }) => {
     await gotoAndWait(page, `/leases/${T.cuid}/`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasLease = await firstRow.isVisible();
     if (!hasLease) {
       test.skip();
@@ -109,7 +105,9 @@ test.describe("Lease Detail", () => {
 
     // Click to the Lease Details tab (if tabs exist)
     const detailsTab = page
-      .locator("[role='tab']:has-text('Detail'), [class*='tab']:has-text('Detail')")
+      .locator(
+        "[role='tab']:has-text('Detail'), [class*='tab']:has-text('Detail')"
+      )
       .first();
     if (await detailsTab.isVisible()) {
       await detailsTab.click();
@@ -130,9 +128,7 @@ test.describe("Lease Detail", () => {
   }) => {
     await gotoAndWait(page, `/leases/${T.cuid}/`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasLease = await firstRow.isVisible();
     if (!hasLease) {
       test.skip();
@@ -144,7 +140,9 @@ test.describe("Lease Detail", () => {
 
     // The details tab should render .info-grid rows (may show "N/A" for missing fields)
     const detailsTab = page
-      .locator("[role='tab']:has-text('Detail'), [class*='tab']:has-text('Detail')")
+      .locator(
+        "[role='tab']:has-text('Detail'), [class*='tab']:has-text('Detail')"
+      )
       .first();
     if (await detailsTab.isVisible()) {
       await detailsTab.click();
@@ -167,9 +165,7 @@ test.describe("Edit Lease", () => {
   }) => {
     await gotoAndWait(page, `/leases/${T.cuid}/`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasLease = await firstRow.isVisible();
     if (!hasLease) {
       test.skip();
@@ -192,9 +188,7 @@ test.describe("Edit Lease", () => {
   }) => {
     await gotoAndWait(page, `/leases/${T.cuid}/`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasLease = await firstRow.isVisible();
     if (!hasLease) {
       test.skip();

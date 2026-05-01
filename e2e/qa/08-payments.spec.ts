@@ -43,9 +43,7 @@ test.describe("Payments Dashboard", () => {
   }) => {
     // The 6 tabs should be present (Payments, Request Payment, Record Payment,
     // Expenses, Payouts, Reports)
-    const tabs = page.locator(
-      "[role='tab'], .tab-item, [class*='tab-item']"
-    );
+    const tabs = page.locator("[role='tab'], .tab-item, [class*='tab-item']");
     await expect(tabs.first()).toBeVisible();
     // At least 3 tabs present
     const count = await tabs.count();
@@ -56,9 +54,11 @@ test.describe("Payments Dashboard", () => {
     page,
   }) => {
     // Stats section or metric cards should render
-    const stats = page.locator(
-      ".metric-card, .analytic-card, [class*='stats'], [class*='metric']"
-    ).first();
+    const stats = page
+      .locator(
+        ".metric-card, .analytic-card, [class*='stats'], [class*='metric']"
+      )
+      .first();
     const hasStats = await stats.isVisible();
     // It's acceptable if stats aren't present (e.g., Stripe not connected)
     // but the page should not crash
@@ -68,7 +68,9 @@ test.describe("Payments Dashboard", () => {
 
   test("8.2.5 — Record Payment tab renders when clicked", async ({ page }) => {
     const recordTab = page
-      .locator("[role='tab']:has-text('Record'), [class*='tab']:has-text('Record')")
+      .locator(
+        "[role='tab']:has-text('Record'), [class*='tab']:has-text('Record')"
+      )
       .first();
 
     const tabVisible = await recordTab.isVisible();
@@ -85,7 +87,9 @@ test.describe("Payments Dashboard", () => {
 
   test("8.2.7 — Expenses tab renders when clicked", async ({ page }) => {
     const expensesTab = page
-      .locator("[role='tab']:has-text('Expense'), [class*='tab']:has-text('Expense')")
+      .locator(
+        "[role='tab']:has-text('Expense'), [class*='tab']:has-text('Expense')"
+      )
       .first();
 
     const tabVisible = await expensesTab.isVisible();
@@ -109,9 +113,7 @@ test.describe("Payment Detail", () => {
     await gotoAndWait(page, `/payments/${T.cuid}/`);
 
     // Try clicking a payment row if any exist
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasPayment = await firstRow.isVisible();
 
     if (!hasPayment) {

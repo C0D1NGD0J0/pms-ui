@@ -19,7 +19,9 @@ test.describe("Navigation — SUPER_ADMIN", () => {
   });
 
   test("3.1.1 — sidebar renders and is visible", async ({ page }) => {
-    await expect(page.locator(".sidebar, [class*='sidebar']").first()).toBeVisible();
+    await expect(
+      page.locator(".sidebar, [class*='sidebar']").first()
+    ).toBeVisible();
   });
 
   test("3.1.1 — navbar renders", async ({ page }) => {
@@ -28,7 +30,9 @@ test.describe("Navigation — SUPER_ADMIN", () => {
 
   test("3.1.5 — role badge visible in navbar", async ({ page }) => {
     // Role badge added in recent navbar enhancement
-    const badge = page.locator(".navbar .role-badge, .navbar [class*='badge']").first();
+    const badge = page
+      .locator(".navbar .role-badge, .navbar [class*='badge']")
+      .first();
     await expect(badge).toBeVisible();
   });
 });
@@ -75,7 +79,8 @@ test.describe("Cross-tenant isolation", () => {
     await page.waitForLoadState("domcontentloaded");
     // Either shows a 404 page or redirects to dashboard
     const is404 = await page.locator("text=404").isVisible();
-    const isRedirected = page.url().includes("/dashboard") || page.url().includes("/login");
+    const isRedirected =
+      page.url().includes("/dashboard") || page.url().includes("/login");
     expect(is404 || isRedirected).toBeTruthy();
   });
 });

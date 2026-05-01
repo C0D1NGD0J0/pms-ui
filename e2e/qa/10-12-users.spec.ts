@@ -89,9 +89,7 @@ test.describe("Tenant Detail", () => {
   test("11.2.1 — tenant detail page loads from list", async ({ page }) => {
     await gotoAndWait(page, `/users/${T.cuid}/tenants`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasTenant = await firstRow.isVisible();
 
     if (!hasTenant) {
@@ -109,9 +107,7 @@ test.describe("Tenant Detail", () => {
   }) => {
     await gotoAndWait(page, `/users/${T.cuid}/tenants`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasTenant = await firstRow.isVisible();
 
     if (!hasTenant) {
@@ -146,9 +142,7 @@ test.describe("Tenant Detail", () => {
   }) => {
     await gotoAndWait(page, `/users/${T.cuid}/tenants`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasTenant = await firstRow.isVisible();
 
     if (!hasTenant) {
@@ -172,7 +166,10 @@ test.describe("Tenant Detail", () => {
     await page.waitForTimeout(400);
 
     // Should show either a pet list or an empty state — never blank
-    const hasPets = await page.locator(".info-list, .list-item").first().isVisible();
+    const hasPets = await page
+      .locator(".info-list, .list-item")
+      .first()
+      .isVisible();
     const hasEmpty = await page.locator(".empty-state").isVisible();
     expect(hasPets || hasEmpty).toBeTruthy();
   });
@@ -182,9 +179,7 @@ test.describe("Tenant Detail", () => {
   }) => {
     await gotoAndWait(page, `/users/${T.cuid}/tenants`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasTenant = await firstRow.isVisible();
 
     if (!hasTenant) {
@@ -226,9 +221,7 @@ test.describe("Edit Tenant", () => {
   test("11.3.1 — edit tenant page loads", async ({ page }) => {
     await gotoAndWait(page, `/users/${T.cuid}/tenants`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasTenant = await firstRow.isVisible();
 
     if (!hasTenant) {
@@ -250,9 +243,7 @@ test.describe("Edit Tenant", () => {
   }) => {
     await gotoAndWait(page, `/users/${T.cuid}/tenants`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasTenant = await firstRow.isVisible();
 
     if (!hasTenant) {
@@ -311,7 +302,9 @@ test.describe("Vendor List", () => {
 // ---------------------------------------------------------------------------
 
 test.describe("Vendor Detail", () => {
-  test("12.2.1 — vendor detail page loads (via vendorUid)", async ({ page }) => {
+  test("12.2.1 — vendor detail page loads (via vendorUid)", async ({
+    page,
+  }) => {
     await gotoAndWait(page, `/users/${T.cuid}/vendors/${T.vendorUid}`);
     await expect(page.locator(".page")).toBeVisible();
   });

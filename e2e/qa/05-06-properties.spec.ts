@@ -19,12 +19,13 @@ test.describe("Property List", () => {
     await expect(page.locator(".page")).toBeVisible();
   });
 
-  test("5.1.1 — property list shows table or empty state", async ({
-    page,
-  }) => {
+  test("5.1.1 — property list shows table or empty state", async ({ page }) => {
     await gotoAndWait(page, `/properties/${T.cuid}/`);
     // Either the table or the empty-state component should be visible
-    const hasTable = await page.locator(".table-container, table").first().isVisible();
+    const hasTable = await page
+      .locator(".table-container, table")
+      .first()
+      .isVisible();
     const hasEmpty = await page.locator(".empty-state").isVisible();
     expect(hasTable || hasEmpty).toBeTruthy();
   });
@@ -37,7 +38,10 @@ test.describe("Property List", () => {
     await gotoAndWait(page, `/properties/${T.cuid}/`);
     // Filter out known third-party noise
     const appErrors = errors.filter(
-      (e) => !e.includes("favicon") && !e.includes("chunk") && !e.includes("ResizeObserver")
+      (e) =>
+        !e.includes("favicon") &&
+        !e.includes("chunk") &&
+        !e.includes("ResizeObserver")
     );
     expect(appErrors).toHaveLength(0);
   });
