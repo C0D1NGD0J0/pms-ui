@@ -186,12 +186,15 @@ describe("LEASE_UPDATED SSE integration", () => {
 
     // Both hooks must be mounted so that the stats query is active and React
     // Query will refetch it after the cache is invalidated by useGetAllLeases.
-    renderHook(() => {
-      useGetAllLeases(TEST_CUID);
-      useGetLeaseStats(TEST_CUID);
-    }, {
-      wrapper: createWrapper(),
-    });
+    renderHook(
+      () => {
+        useGetAllLeases(TEST_CUID);
+        useGetLeaseStats(TEST_CUID);
+      },
+      {
+        wrapper: createWrapper(),
+      }
+    );
 
     // Wait for initial fetches of both queries.
     await waitFor(() => {

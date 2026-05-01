@@ -52,7 +52,9 @@ const mockVendor = {
 // ── Wrapper ───────────────────────────────────────────────────────────────────
 
 function makeWrapper() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const Wrapper = ({ children }: { children: React.ReactNode }) =>
     React.createElement(QueryClientProvider, { client }, children);
   Wrapper.displayName = "QueryWrapper";
@@ -79,7 +81,9 @@ describe("useVendorDashboardLogic", () => {
   });
 
   it("calls useGetVendor with cuid and uid", () => {
-    renderHook(() => useVendorDashboardLogic(CUID, UID), { wrapper: makeWrapper() });
+    renderHook(() => useVendorDashboardLogic(CUID, UID), {
+      wrapper: makeWrapper(),
+    });
     expect(mockUseGetVendor).toHaveBeenCalledWith(CUID, UID);
   });
 
@@ -106,7 +110,11 @@ describe("useVendorDashboardLogic", () => {
         user: {
           uid: UID,
           client: { cuid: CUID, vendorPayoutMode: "express" },
-          vendorInfo: { vuid: VUID, isPrimaryVendor: true, payoutAccount: { isSetup: true } },
+          vendorInfo: {
+            vuid: VUID,
+            isPrimaryVendor: true,
+            payoutAccount: { isSetup: true },
+          },
         },
       });
       const { result } = renderHook(() => useVendorDashboardLogic(CUID, UID), {
@@ -120,7 +128,11 @@ describe("useVendorDashboardLogic", () => {
         user: {
           uid: UID,
           client: { cuid: CUID, vendorPayoutMode: "express" },
-          vendorInfo: { vuid: VUID, isPrimaryVendor: false, payoutAccount: { isSetup: false } },
+          vendorInfo: {
+            vuid: VUID,
+            isPrimaryVendor: false,
+            payoutAccount: { isSetup: false },
+          },
         },
       });
       const { result } = renderHook(() => useVendorDashboardLogic(CUID, UID), {
@@ -134,7 +146,11 @@ describe("useVendorDashboardLogic", () => {
         user: {
           uid: UID,
           client: { cuid: CUID, vendorPayoutMode: "manual" },
-          vendorInfo: { vuid: VUID, isPrimaryVendor: true, payoutAccount: { isSetup: false } },
+          vendorInfo: {
+            vuid: VUID,
+            isPrimaryVendor: true,
+            payoutAccount: { isSetup: false },
+          },
         },
       });
       const { result } = renderHook(() => useVendorDashboardLogic(CUID, UID), {
@@ -156,7 +172,10 @@ describe("useVendorDashboardLogic", () => {
 
     it("falls back to profile.fullName when companyName is absent", () => {
       mockUseGetVendor.mockReturnValue({
-        vendor: { profile: { fullName: "Bob Smith" }, vendorInfo: { ...mockVendorInfo, companyName: undefined } },
+        vendor: {
+          profile: { fullName: "Bob Smith" },
+          vendorInfo: { ...mockVendorInfo, companyName: undefined },
+        },
         isLoading: false,
       });
       const { result } = renderHook(() => useVendorDashboardLogic(CUID, UID), {
@@ -207,7 +226,10 @@ describe("useVendorDashboardLogic", () => {
 
     it("shows N/A for missing stats fields", () => {
       mockUseGetVendor.mockReturnValue({
-        vendor: { profile: {}, vendorInfo: { ...mockVendorInfo, stats: undefined } },
+        vendor: {
+          profile: {},
+          vendorInfo: { ...mockVendorInfo, stats: undefined },
+        },
         isLoading: false,
       });
       const { result } = renderHook(() => useVendorDashboardLogic(CUID, UID), {

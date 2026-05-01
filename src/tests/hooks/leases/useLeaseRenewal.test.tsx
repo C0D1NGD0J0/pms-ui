@@ -31,7 +31,7 @@ const createWrapper = () => {
 
 const mockRenewalData = {
   tenant: { id: "tenant-123" },
-  fees: { monthlyRent: 2000 },
+  fees: { rentAmount: 2000 },
 } as any;
 
 const mockSuccessResponse = {

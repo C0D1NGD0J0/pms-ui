@@ -13,6 +13,8 @@ jest.mock("@hooks/useNotification");
 jest.mock("@store/index");
 jest.mock("next/navigation");
 
+const useLeaseForm = undefined as any;
+
 const mockLeaseService = leaseService as jest.Mocked<typeof leaseService>;
 const mockUseNotification = useNotification as jest.MockedFunction<
   typeof useNotification
@@ -71,7 +73,7 @@ describe.skip("useLeaseForm - hook doesn't exist", () => {
       values: {
         type: "fixed-term",
         property: { id: "prop-123" },
-        fees: { monthlyRent: 1500 },
+        fees: { rentAmount: 1500 },
         duration: { startDate: "2025-01-01", endDate: "2026-01-01" },
       },
       validate: jest.fn().mockReturnValue({ hasErrors: false }),
@@ -168,7 +170,7 @@ describe.skip("useLeaseForm - hook doesn't exist", () => {
       values: {
         type: "fixed-term",
         property: { id: "prop-123" },
-        fees: { monthlyRent: 1500 },
+        fees: { rentAmount: 1500 },
         duration: { startDate: "2025-01-01", endDate: "2026-01-01" },
         coTenants: [
           { name: "John Doe", email: "john@test.com", phone: "123456" },

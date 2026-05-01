@@ -1,4 +1,5 @@
 import React from "react";
+import { UtilityEnum } from "@interfaces/lease.interface";
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useLeaseFormManagement } from "@app/(protectedRoutes)/leases/[cuid]/hooks/useLeaseFormManagement";
@@ -61,7 +62,7 @@ jest.mock(
               { id: "unit-2", unitNumber: "102" },
             ],
             financialInfo: {
-              monthlyRent: 200000,
+              rentAmount: 200000,
               securityDeposit: 200000,
               currency: "USD",
             },
@@ -192,8 +193,8 @@ describe("useLeaseFormManagement", () => {
         "123 Main St"
       );
       expect(result.current.leaseForm.values.property.hasUnits).toBe(true);
-      // financialInfo.monthlyRent (200000 cents) is divided by 100 → 2000 dollars
-      expect(result.current.leaseForm.values.fees.monthlyRent).toBe(2000);
+      // financialInfo.rentAmount (200000 cents) is divided by 100 → 2000 dollars
+      expect(result.current.leaseForm.values.fees.rentAmount).toBe(2000);
     });
   });
 
@@ -364,30 +365,30 @@ describe("useLeaseFormManagement", () => {
     );
 
     act(() => {
-      result.current.handleUtilityToggle("water", true);
+      result.current.handleUtilityToggle(UtilityEnum.WATER, true);
     });
 
     expect(result.current.leaseForm.values.utilitiesIncluded).toContain(
-      "water"
+      UtilityEnum.WATER
     );
 
     act(() => {
-      result.current.handleUtilityToggle("electricity", true);
+      result.current.handleUtilityToggle(UtilityEnum.ELECTRICITY, true);
     });
 
     expect(result.current.leaseForm.values.utilitiesIncluded).toContain(
-      "electricity"
+      UtilityEnum.ELECTRICITY
     );
 
     act(() => {
-      result.current.handleUtilityToggle("water", false);
+      result.current.handleUtilityToggle(UtilityEnum.WATER, false);
     });
 
     expect(result.current.leaseForm.values.utilitiesIncluded).not.toContain(
-      "water"
+      UtilityEnum.WATER
     );
     expect(result.current.leaseForm.values.utilitiesIncluded).toContain(
-      "electricity"
+      UtilityEnum.ELECTRICITY
     );
   });
 
