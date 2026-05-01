@@ -3,7 +3,20 @@ export interface INotification {
   nuid: string;
   title: string;
   message: string;
-  type: "system" | "property" | "user";
+  type:
+    | "system"
+    | "property"
+    | "user"
+    | "payment"
+    | "maintenance"
+    | "lease"
+    | "announcement"
+    | "message"
+    | "comment"
+    | "success"
+    | "error"
+    | "task"
+    | "info";
   priority: "high" | "medium" | "low";
   recipientType: "individual" | "announcement";
   recipient?: string;

@@ -148,7 +148,7 @@ export interface PaymentRecord {
   };
   failure?: {
     retryCount: number; // Number of manual retry attempts made by the tenant
-    reason?: string;    // Last Stripe error message from invoice.payment_failed webhook
+    reason?: string; // Last Stripe error message from invoice.payment_failed webhook
     lastFailedAt?: string;
   };
   isManualEntry?: boolean; // True for cash/check/bank-transfer entries recorded by PM
@@ -241,7 +241,7 @@ export interface PaymentListItem {
   receipt?: { url?: string; filename?: string };
   failure?: {
     retryCount: number; // Number of manual retry attempts; drives retry cap in UI
-    reason?: string;    // Last Stripe error message — shown as tooltip on FAILED badge
+    reason?: string; // Last Stripe error message — shown as tooltip on FAILED badge
     lastFailedAt?: string;
   };
   currency?: string;

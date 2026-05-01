@@ -28,6 +28,7 @@ export interface IDashboardLeaseStats {
 
 export interface IDashboardPropertyStats {
   total: number;
+  propertyCount: number;
   occupied: number;
   vacant: number;
   occupancyRate: number;

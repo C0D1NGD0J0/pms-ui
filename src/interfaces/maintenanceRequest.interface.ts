@@ -52,7 +52,12 @@ export type MRInvoiceStatus = "pending" | "approved" | "rejected";
 
 export type MRInvoiceSource = "manual" | "quickbooks" | "freshbooks" | "jobber";
 
-export type MRMediaStatus = "pending" | "processing" | "active" | "inactive" | "deleted";
+export type MRMediaStatus =
+  | "pending"
+  | "processing"
+  | "active"
+  | "inactive"
+  | "deleted";
 
 export type MRAvailabilityWindow =
   | "morning"
@@ -100,6 +105,8 @@ export interface MRInvoiceLineItem {
   amountInCents: number;
 }
 
+export type MRVendorPayoutStatus = "pending" | "paid";
+
 export interface MRInvoice {
   submittedBy: string; // User ID
   submittedAt: string; // ISO date string
@@ -116,6 +123,8 @@ export interface MRInvoice {
   rejectionReason?: string;
   externalInvoiceId?: string;
   externalInvoiceUrl?: string;
+  vendorPayoutStatus?: MRVendorPayoutStatus;
+  vendorPaidAt?: string; // ISO date string
 }
 
 export interface MRAIAnalysis {
@@ -179,7 +188,7 @@ export interface MaintenanceListItem {
   category: MRCategory;
   priority: MRPriority;
   status: MRStatus;
-  propertyAddress: string;  // populated from propertyId
+  propertyAddress: string; // populated from propertyId
   vendorName: string | null; // populated from vendorId
   createdAt: string;
 }
