@@ -1,6 +1,18 @@
 import React from "react";
+import { StatusBadge } from "@components/Badge";
 import { TableColumn, Table } from "@components/Table";
+import { PanelsWrapper, Panel } from "@components/Panel";
 import { VendorDetailResponse } from "@interfaces/user.interface";
+import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
+
+const STATUS_MAP: Record<
+  string,
+  { status: StatusBadgeProps["status"]; label: string }
+> = {
+  completed: { status: "completed", label: "Completed" },
+  "in-progress": { status: "in-progress", label: "In Progress" },
+  available: { status: "active", label: "Available" },
+};
 
 interface ProjectData {
   id: string;
@@ -46,17 +58,11 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({ vendor }) => {
       title: "Status",
       dataIndex: "status",
       render: (status: ProjectData["status"]) => {
-        const statusConfig = {
-          completed: { className: "completed", label: "Completed" },
-          "in-progress": { className: "in-progress", label: "In Progress" },
-          available: { className: "completed", label: "Available" },
+        const config = STATUS_MAP[status] ?? {
+          status: "inactive" as const,
+          label: status,
         };
-        const config = statusConfig[status];
-        return (
-          <span className={`status-badge ${config.className}`}>
-            {config.label}
-          </span>
-        );
+        return <StatusBadge status={config.status}>{config.label}</StatusBadge>;
       },
     },
     {
@@ -66,26 +72,21 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({ vendor }) => {
     },
   ];
 
-  if (projectData.length === 0) {
-    return (
-      <div className="projects-tab">
-        <h3 className="tab-section-title">Project History</h3>
-        <p className="text-muted">No projects have been assigned yet.</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="projects-tab">
-      <h3 className="tab-section-title">Project History</h3>
-      <Table
-        columns={projectColumns}
-        dataSource={projectData}
-        rowKey="id"
-        pagination={false}
-        tableVariant="default"
-      />
-    </div>
+    <PanelsWrapper>
+      <Panel variant="alt-2">
+        <Table
+          columns={projectColumns}
+          dataSource={projectData}
+          rowKey="id"
+          withHeader
+          headerTitle="Project History"
+          tableVariant="alt-2"
+          emptyText="No projects have been assigned yet."
+          pagination={false}
+        />
+      </Panel>
+    </PanelsWrapper>
   );
 };
 

@@ -33,7 +33,11 @@ interface VendorsViewProps {
   isSubmittingInvite: boolean;
   showDeactivateModal: boolean;
   vendorWarnings: string[];
-  selectedVendor: { uid: string; name: string; isPrimaryVendor: boolean } | null;
+  selectedVendor: {
+    uid: string;
+    name: string;
+    isPrimaryVendor: boolean;
+  } | null;
   removeVendorMutation: { isPending: boolean };
   onEditVendor: (vendor: FilteredUserTableData) => void;
   onViewVendorDetails: (vendor: FilteredUserTableData) => void;

@@ -437,7 +437,9 @@ export const useGetVendorTeamMembers = (
     teamMembers: query.data?.items || [],
     totalCount: query.data?.pagination?.total || 0,
 
-    isLoading: query.isLoading,
+    isLoading:
+      query.isLoading ||
+      (query.isFetching && (query.data?.items || []).length === 0),
     isError: query.isError,
     error: query.error,
 

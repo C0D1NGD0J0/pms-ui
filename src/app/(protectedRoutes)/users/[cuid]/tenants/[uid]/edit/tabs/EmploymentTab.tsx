@@ -2,13 +2,18 @@ import React from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { EmptyState } from "@components/EmptyState";
 import { TenantFormValues } from "@validations/tenant.validations";
-import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
 import {
   FormField,
   FormInput,
   FormLabel,
   Button,
 } from "@components/FormElements";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
 
 interface EmploymentTabProps {
   tenantForm: UseFormReturnType<TenantFormValues>;

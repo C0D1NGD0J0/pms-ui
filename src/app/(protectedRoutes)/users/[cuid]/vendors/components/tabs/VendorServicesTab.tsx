@@ -64,9 +64,7 @@ export const VendorServicesTab: React.FC<VendorServicesTabProps> = ({
 
   return (
     <div className="services-tab">
-      <h3 className="services-tab__title">
-        Services & Pricing
-      </h3>
+      <h3 className="services-tab__title">Services & Pricing</h3>
       <Table
         columns={serviceColumns}
         dataSource={serviceData}
