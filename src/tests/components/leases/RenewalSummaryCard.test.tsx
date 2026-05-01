@@ -19,7 +19,7 @@ jest.mock("@utils/currencyMapper", () => ({
   }),
 }));
 
-const mockRenewalLease: LeaseDetailData = {
+const mockRenewalLease = {
   luid: "lease-123",
   tenant: { id: "tenant-123", fullname: "John Doe", email: "john@example.com" },
   property: {
@@ -40,7 +40,7 @@ const mockRenewalLease: LeaseDetailData = {
     moveInDate: "2024-01-01",
   },
   fees: {
-    monthlyRent: 2000,
+    rentAmount: 2000,
     currency: "USD",
     rentDueDay: 1,
     securityDeposit: 2000,
@@ -51,7 +51,7 @@ const mockRenewalLease: LeaseDetailData = {
   },
   type: "fixed_term",
   status: "active",
-} as LeaseDetailData;
+} as unknown as LeaseDetailData;
 
 describe("RenewalSummaryCard", () => {
   it("should render renewal lease information", () => {

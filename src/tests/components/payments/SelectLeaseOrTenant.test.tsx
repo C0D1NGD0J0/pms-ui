@@ -8,6 +8,7 @@
  */
 import React from "react";
 import { leaseService } from "@services/lease";
+import { TabsContext } from "@components/Tab/hook";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { fireEvent, waitFor, render, screen } from "@testing-library/react";
 import { RecordManualPaymentTab } from "@app/(protectedRoutes)/payments/[cuid]/components/RecordManualPaymentTab";
@@ -56,7 +57,7 @@ describe("SelectLeaseOrTenant Component", () => {
     });
 
     mockLeaseService.getFilteredLeases.mockResolvedValue({
-      data: mockLeases,
+      items: mockLeases,
     } as any);
   });
 
@@ -64,10 +65,18 @@ describe("SelectLeaseOrTenant Component", () => {
     jest.clearAllMocks();
   });
 
+  const tabsContextValue = {
+    activeTabId: "record-payment",
+    setActiveTabId: jest.fn(),
+    registerTab: jest.fn(),
+  };
+
   const renderComponent = () => {
     return render(
       <QueryClientProvider client={queryClient}>
-        <RecordManualPaymentTab cuid="test-cuid" />
+        <TabsContext.Provider value={tabsContextValue}>
+          <RecordManualPaymentTab cuid="test-cuid" />
+        </TabsContext.Provider>
       </QueryClientProvider>
     );
   };
@@ -84,9 +93,7 @@ describe("SelectLeaseOrTenant Component", () => {
       renderComponent();
 
       // There is no separate "Active Leases" label visible outside the dropdown
-      expect(
-        screen.queryByText("Active Leases")
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText("Active Leases")).not.toBeInTheDocument();
     });
 
     it("should render in lease mode by default", async () => {
@@ -148,12 +155,8 @@ describe("SelectLeaseOrTenant Component", () => {
       fireEvent.click(document.getElementById("leaseOrTenant")!);
 
       await waitFor(() => {
-        expect(
-          screen.getByText(/John Doe — Property A/)
-        ).toBeInTheDocument();
-        expect(
-          screen.getByText(/Jane Smith — Property B/)
-        ).toBeInTheDocument();
+        expect(screen.getByText(/John Doe — Property A/)).toBeInTheDocument();
+        expect(screen.getByText(/Jane Smith — Property B/)).toBeInTheDocument();
       });
     });
 
@@ -164,9 +167,7 @@ describe("SelectLeaseOrTenant Component", () => {
       fireEvent.click(document.getElementById("leaseOrTenant")!);
 
       await waitFor(() => {
-        expect(
-          screen.getByText(/John Doe — Property A/)
-        ).toBeInTheDocument();
+        expect(screen.getByText(/John Doe — Property A/)).toBeInTheDocument();
       });
 
       // Click the first lease option
@@ -174,9 +175,7 @@ describe("SelectLeaseOrTenant Component", () => {
 
       // After selection the trigger should show the selected label
       await waitFor(() => {
-        expect(
-          screen.getByText("John Doe — Property A")
-        ).toBeInTheDocument();
+        expect(screen.getByText("John Doe — Property A")).toBeInTheDocument();
       });
     });
 
@@ -187,17 +186,13 @@ describe("SelectLeaseOrTenant Component", () => {
       fireEvent.click(document.getElementById("leaseOrTenant")!);
 
       await waitFor(() => {
-        expect(
-          screen.getByText(/John Doe — Property A/)
-        ).toBeInTheDocument();
+        expect(screen.getByText(/John Doe — Property A/)).toBeInTheDocument();
       });
 
       fireEvent.click(screen.getByText(/John Doe — Property A/));
 
       await waitFor(() => {
-        expect(
-          screen.getByText("John Doe — Property A")
-        ).toBeInTheDocument();
+        expect(screen.getByText("John Doe — Property A")).toBeInTheDocument();
       });
     });
   });
@@ -249,7 +244,7 @@ describe("SelectLeaseOrTenant Component", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(/lease is required/i)
+          screen.getByText(/please select a lease or tenant/i)
         ).toBeInTheDocument();
       });
     });
@@ -258,9 +253,7 @@ describe("SelectLeaseOrTenant Component", () => {
       renderComponent();
 
       // No validation error shown before form submission
-      expect(
-        screen.queryByText(/lease is required/i)
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/lease is required/i)).not.toBeInTheDocument();
     });
   });
 

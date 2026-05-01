@@ -39,12 +39,16 @@ describe("DatePicker Component", () => {
 
   it("shows clear button when value is set", () => {
     render(<DatePicker {...defaultProps} value="2024-01-15" />);
-    expect(screen.getByRole("button", { name: /clear date/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /clear date/i })
+    ).toBeInTheDocument();
   });
 
   it("calls onChange with empty string when clear is clicked", async () => {
     const onChange = jest.fn();
-    render(<DatePicker {...defaultProps} onChange={onChange} value="2024-01-15" />);
+    render(
+      <DatePicker {...defaultProps} onChange={onChange} value="2024-01-15" />
+    );
 
     await userEvent.click(screen.getByRole("button", { name: /clear date/i }));
     expect(onChange).toHaveBeenCalledWith("", "test-datepicker");
@@ -91,11 +95,7 @@ describe("DatePicker Component", () => {
 
     it("disables dates before minDate", async () => {
       const { container } = render(
-        <DatePicker
-          {...defaultProps}
-          value="2024-06-15"
-          minDate="2024-06-10"
-        />
+        <DatePicker {...defaultProps} value="2024-06-15" minDate="2024-06-10" />
       );
       await userEvent.click(container.querySelector(".date-picker__trigger")!);
 
@@ -106,11 +106,7 @@ describe("DatePicker Component", () => {
 
     it("keeps the minDate itself enabled (inclusive lower bound)", async () => {
       const { container } = render(
-        <DatePicker
-          {...defaultProps}
-          value="2024-06-15"
-          minDate="2024-06-10"
-        />
+        <DatePicker {...defaultProps} value="2024-06-15" minDate="2024-06-10" />
       );
       await userEvent.click(container.querySelector(".date-picker__trigger")!);
 
@@ -127,11 +123,7 @@ describe("DatePicker Component", () => {
 
     it("disables dates after maxDate", async () => {
       const { container } = render(
-        <DatePicker
-          {...defaultProps}
-          value="2024-06-15"
-          maxDate="2024-06-20"
-        />
+        <DatePicker {...defaultProps} value="2024-06-15" maxDate="2024-06-20" />
       );
       await userEvent.click(container.querySelector(".date-picker__trigger")!);
 
@@ -142,11 +134,7 @@ describe("DatePicker Component", () => {
 
     it("keeps the maxDate itself enabled (inclusive upper bound)", async () => {
       const { container } = render(
-        <DatePicker
-          {...defaultProps}
-          value="2024-06-15"
-          maxDate="2024-06-20"
-        />
+        <DatePicker {...defaultProps} value="2024-06-15" maxDate="2024-06-20" />
       );
       await userEvent.click(container.querySelector(".date-picker__trigger")!);
 

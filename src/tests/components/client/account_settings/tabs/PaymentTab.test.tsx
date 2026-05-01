@@ -45,8 +45,9 @@ jest.mock(
 const mockUseCurrentUser = useCurrentUser as jest.MockedFunction<
   typeof useCurrentUser
 >;
-const mockUseUnifiedPermissions =
-  useUnifiedPermissions as jest.MockedFunction<typeof useUnifiedPermissions>;
+const mockUseUnifiedPermissions = useUnifiedPermissions as jest.MockedFunction<
+  typeof useUnifiedPermissions
+>;
 
 describe("PaymentTab", () => {
   const queryClient = new QueryClient({
@@ -266,9 +267,7 @@ describe("PaymentTab", () => {
     it("should render active status UI", () => {
       render(<PaymentTab cuid="test-cuid" />, { wrapper });
 
-      expect(
-        screen.getByText("Payment Processing Active")
-      ).toBeInTheDocument();
+      expect(screen.getByText("Payment Processing Active")).toBeInTheDocument();
       expect(
         screen.getByText(
           "Your account is verified and ready to collect rent online"

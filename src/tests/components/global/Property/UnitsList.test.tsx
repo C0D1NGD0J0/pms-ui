@@ -3,17 +3,17 @@ import { UnitStatus, IUnit } from "@interfaces/unit.interface";
 import { fireEvent, render, screen } from "@tests/utils/test-utils";
 
 // Rent amounts stored in cents (divided by 100 to display in dollars)
-const mockUnits: IUnit[] = [
+const mockUnits = [
   {
     id: "1",
     puid: "unit-1",
     unitNumber: "A",
-    unitType: "studio",
+    unitType: "residential",
     floor: 1,
     isActive: true,
     status: "occupied" as UnitStatus,
     specifications: {
-      rooms: 2,
+      bedrooms: 2,
       bathrooms: 1,
       totalArea: 850,
     },
@@ -31,18 +31,17 @@ const mockUnits: IUnit[] = [
       cableTV: false,
       internet: false,
     },
-    leases: [],
   },
   {
     id: "2",
     puid: "unit-2",
     unitNumber: "B",
-    unitType: "studio",
+    unitType: "residential",
     floor: 1,
     isActive: true,
     status: "available" as UnitStatus,
     specifications: {
-      rooms: 1,
+      bedrooms: 1,
       bathrooms: 1,
       totalArea: 600,
     },
@@ -60,18 +59,17 @@ const mockUnits: IUnit[] = [
       cableTV: false,
       internet: false,
     },
-    leases: [],
   },
   {
     id: "3",
     puid: "unit-3",
     unitNumber: "C",
-    unitType: "studio",
+    unitType: "residential",
     floor: 2,
     isActive: true,
     status: "maintenance" as UnitStatus,
     specifications: {
-      rooms: 3,
+      bedrooms: 3,
       bathrooms: 2,
       totalArea: 1100,
     },
@@ -89,12 +87,12 @@ const mockUnits: IUnit[] = [
       cableTV: false,
       internet: false,
     },
-    leases: [],
   },
-];
+] as unknown as IUnit[];
 
 const mockUnitsStats = {
   currentUnits: 3,
+  totalUnits: 3,
   maxAllowedUnits: 5,
   availableSpaces: 2,
   unitStats: {
@@ -244,11 +242,11 @@ describe("UnitsList Component", () => {
   });
 
   it("handles units without complete specifications", () => {
-    const incompleteUnit: IUnit = {
+    const incompleteUnit = {
       id: "4",
       puid: "unit-4",
       unitNumber: "D",
-      unitType: "studio",
+      unitType: "residential",
       floor: 1,
       isActive: true,
       status: "available" as UnitStatus,
@@ -269,10 +267,14 @@ describe("UnitsList Component", () => {
         cableTV: false,
         internet: false,
       },
-      leases: [],
     };
 
-    render(<UnitsList {...defaultProps} units={[incompleteUnit]} />);
+    render(
+      <UnitsList
+        {...defaultProps}
+        units={[incompleteUnit as unknown as IUnit]}
+      />
+    );
 
     expect(screen.getByText("No details available")).toBeInTheDocument();
   });

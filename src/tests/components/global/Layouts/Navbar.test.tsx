@@ -310,7 +310,9 @@ describe("Navbar Component", () => {
 
       for (const [role, label, cssKey] of cases) {
         jest.clearAllMocks();
-        (authStore.useAuthActions as jest.Mock).mockReturnValue({ logout: mockLogout });
+        (authStore.useAuthActions as jest.Mock).mockReturnValue({
+          logout: mockLogout,
+        });
         (authStore.useAuth as jest.Mock).mockReturnValue({
           isLoggedIn: true,
           user: { uid: "u1", email: "u@test.com", avatarUrl: null },
@@ -321,7 +323,9 @@ describe("Navbar Component", () => {
         } as ReturnType<typeof useUnifiedPermissions>);
 
         const { container } = render(<Navbar />);
-        expect(container.querySelector(`.navbar-role-badge--${cssKey}`)).toBeInTheDocument();
+        expect(
+          container.querySelector(`.navbar-role-badge--${cssKey}`)
+        ).toBeInTheDocument();
       }
     });
 
@@ -333,7 +337,9 @@ describe("Navbar Component", () => {
       } as ReturnType<typeof useUnifiedPermissions>);
 
       const { container } = render(<Navbar />);
-      expect(container.querySelector(".navbar-role-badge")).not.toBeInTheDocument();
+      expect(
+        container.querySelector(".navbar-role-badge")
+      ).not.toBeInTheDocument();
     });
 
     it("shows email and role badge in user dropdown info header", () => {
@@ -355,9 +361,17 @@ describe("Navbar Component", () => {
         jest.advanceTimersByTime(200);
       });
 
-      expect(container.querySelector(".navbar__dropdown-user-info")).toBeInTheDocument();
-      expect(container.querySelector(".navbar__dropdown-user-email")).toHaveTextContent("manager@example.com");
-      expect(container.querySelector(".navbar__dropdown-user-info .navbar-role-badge--manager")).toBeInTheDocument();
+      expect(
+        container.querySelector(".navbar__dropdown-user-info")
+      ).toBeInTheDocument();
+      expect(
+        container.querySelector(".navbar__dropdown-user-email")
+      ).toHaveTextContent("manager@example.com");
+      expect(
+        container.querySelector(
+          ".navbar__dropdown-user-info .navbar-role-badge--manager"
+        )
+      ).toBeInTheDocument();
 
       jest.useRealTimers();
     });

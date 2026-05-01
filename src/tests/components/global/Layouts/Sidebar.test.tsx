@@ -141,7 +141,9 @@ describe("Sidebar Component", () => {
     fireEvent.click(dropdownToggle);
 
     // Query fresh after click to get current state
-    expect(container.querySelector(".sidebar__dropdown")).toHaveClass("open-dd");
+    expect(container.querySelector(".sidebar__dropdown")).toHaveClass(
+      "open-dd"
+    );
 
     // Should show dropdown items
     expect(screen.getByText("Staff")).toBeInTheDocument();
@@ -225,7 +227,9 @@ describe("Sidebar Component", () => {
     // Open dropdown
     const dropdownToggle = screen.getByText("Users");
     fireEvent.click(dropdownToggle);
-    expect(container.querySelector(".sidebar__dropdown")).toHaveClass("open-dd");
+    expect(container.querySelector(".sidebar__dropdown")).toHaveClass(
+      "open-dd"
+    );
 
     // Close dropdown
     fireEvent.click(dropdownToggle);
