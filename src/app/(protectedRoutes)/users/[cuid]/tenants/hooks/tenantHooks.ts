@@ -2,12 +2,17 @@ import { useState } from "react";
 import { userService } from "@services/index";
 import { useNotification } from "@hooks/useNotification";
 import { IFilteredTenantsParams } from "@interfaces/user.interface";
-import { keepPreviousData, useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
   COMMON_STATUS_OPTIONS,
   COMMON_SORT_OPTIONS,
   USER_QUERY_KEYS,
 } from "@src/utils";
+import {
+  keepPreviousData,
+  useQueryClient,
+  useMutation,
+  useQuery,
+} from "@tanstack/react-query";
 
 export const useGetClientTenant = (
   cuid: string,
@@ -16,7 +21,10 @@ export const useGetClientTenant = (
 ) => {
   const query = useQuery({
     enabled: !!cuid && !!uid,
-    queryKey: [...USER_QUERY_KEYS.getClientTenant(cuid, uid), ...(include ?? [])],
+    queryKey: [
+      ...USER_QUERY_KEYS.getClientTenant(cuid, uid),
+      ...(include ?? []),
+    ],
     queryFn: async () => {
       const response = await userService.getClientTenantDetails(
         cuid,

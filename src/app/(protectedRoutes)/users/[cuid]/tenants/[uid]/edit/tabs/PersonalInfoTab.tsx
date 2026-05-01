@@ -25,11 +25,15 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
   const [imageError, setImageError] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const avatar = tenantForm.values.personalInfo.avatar;
-  const cleanAvatarUrl = avatar?.url ? decodeURIComponent(avatar.url.trim()) : "";
+  const cleanAvatarUrl = avatar?.url
+    ? decodeURIComponent(avatar.url.trim())
+    : "";
 
   const displayImageSrc =
     imagePreview ||
-    (imageError || !cleanAvatarUrl ? "/assets/imgs/avatar.png" : cleanAvatarUrl);
+    (imageError || !cleanAvatarUrl
+      ? "/assets/imgs/avatar.png"
+      : cleanAvatarUrl);
 
   const handlePhotoChange = (file: File | null) => {
     if (file) {
@@ -50,7 +54,11 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
     } else {
       setImagePreview(null);
       setImageError(false);
-      tenantForm.setFieldValue("personalInfo.avatar", { url: "", filename: "", key: "" });
+      tenantForm.setFieldValue("personalInfo.avatar", {
+        url: "",
+        filename: "",
+        key: "",
+      });
     }
   };
 
@@ -61,7 +69,14 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
   }, [imagePreview]);
 
   const photoSection = (
-    <div style={{ display: "flex", alignItems: "flex-start", gap: "2rem", padding: "1rem 0" }}>
+    <div
+      style={{
+        display: "flex",
+        alignItems: "flex-start",
+        gap: "2rem",
+        padding: "1rem 0",
+      }}
+    >
       <div
         style={{
           width: "100px",
@@ -85,7 +100,9 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
       <div style={{ flex: 1, minWidth: 0 }}>
         <FileInput
           accept="image/*"
-          onChange={(file) => handlePhotoChange(Array.isArray(file) ? null : file)}
+          onChange={(file) =>
+            handlePhotoChange(Array.isArray(file) ? null : file)
+          }
           instructionText={
             imageError
               ? "Invalid file. Please select a valid image under 5MB"

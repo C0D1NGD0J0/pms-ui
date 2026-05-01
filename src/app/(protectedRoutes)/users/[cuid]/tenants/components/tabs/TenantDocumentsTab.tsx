@@ -11,8 +11,7 @@ export const TenantDocumentsTab: React.FC<TenantDocumentsTabProps> = ({
   tenant,
 }) => {
   const documents =
-    tenant.tenantInfo?.leaseHistory &&
-    tenant.tenantInfo.leaseHistory.length > 0
+    tenant.tenantInfo?.leaseHistory && tenant.tenantInfo.leaseHistory.length > 0
       ? tenant.tenantInfo.leaseHistory.map((lease: any, index: number) => ({
           id: `lease-${index}`,
           title: `Lease Agreement - ${lease.propertyName}`,

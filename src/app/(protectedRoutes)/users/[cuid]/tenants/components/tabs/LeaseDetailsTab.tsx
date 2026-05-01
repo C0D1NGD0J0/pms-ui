@@ -93,7 +93,7 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
       : []),
     {
       label: "Monthly Rent",
-      value: formatCurrency(activeLease?.monthlyRent || 0),
+      value: formatCurrency(activeLease?.rentAmount || 0),
     },
     {
       label: "Lease Start",
@@ -156,7 +156,7 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
                       {lease.leaseNumber || lease.luid || "Lease"}
                     </span>
                     <span className="metric-label">
-                      {formatCurrency(lease.monthlyRent || 0)}/month
+                      {formatCurrency(lease.rentAmount || 0)}/month
                       {lease.unitNumber ? ` • Unit ${lease.unitNumber}` : ""}
                     </span>
                     <span

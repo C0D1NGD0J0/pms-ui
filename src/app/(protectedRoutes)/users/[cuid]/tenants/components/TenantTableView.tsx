@@ -75,7 +75,7 @@ export const TenantTableView: React.FC<TenantTableViewProps> = ({
     {
       title: "Monthly Rent",
       dataIndex: "rent",
-      render: (_, record) => formatRent(record.tenantInfo?.monthlyRent),
+      render: (_, record) => formatRent(record.tenantInfo?.rentAmount),
     },
     {
       title: "Lease Status",

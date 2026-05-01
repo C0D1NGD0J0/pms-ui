@@ -107,7 +107,11 @@ export function TenantDetailView({
         id: "contact",
         label: "Contact",
         icon: <i className="bx bx-phone"></i>,
-        content: isFetching ? tabSkeleton : <TenantContactTab tenant={tenant} />,
+        content: isFetching ? (
+          tabSkeleton
+        ) : (
+          <TenantContactTab tenant={tenant} />
+        ),
       },
       {
         id: "documents",
@@ -162,9 +166,7 @@ export function TenantDetailView({
             type: "achievement" as const,
             label:
               tenant.tenantMetrics.currentRentStatus.charAt(0).toUpperCase() +
-              tenant.tenantMetrics.currentRentStatus
-                .slice(1)
-                .replace("_", " "),
+              tenant.tenantMetrics.currentRentStatus.slice(1).replace("_", " "),
             icon:
               tenant.tenantMetrics.currentRentStatus === "current"
                 ? "bx bx-check-circle"
@@ -198,8 +200,7 @@ export function TenantDetailView({
     "Avg Payment Delay": `${
       tenant.tenantMetrics?.averagePaymentDelay || 0
     } days`,
-    "Maintenance Requests":
-      tenant.tenantMetrics?.totalMaintenanceRequests || 0,
+    "Maintenance Requests": tenant.tenantMetrics?.totalMaintenanceRequests || 0,
     "Active Leases": activeLeases.length,
   };
 
