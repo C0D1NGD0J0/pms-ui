@@ -16,7 +16,14 @@ export interface CardProps {
   description?: string | React.ReactNode;
   tooltip?: string;
   variant?: "default" | "compact" | "horizontal";
-  color?: "default" | "primary" | "success" | "warning" | "danger" | "revenue" | "info";
+  color?:
+    | "default"
+    | "primary"
+    | "success"
+    | "warning"
+    | "danger"
+    | "revenue"
+    | "info";
   onClick?: () => void;
   className?: string;
 }
@@ -91,9 +98,7 @@ export const Card: React.FC<CardProps> = ({
             )}
           </div>
         )}
-        {description && (
-          <div className="card__description">{description}</div>
-        )}
+        {description && <div className="card__description">{description}</div>}
       </div>
     </div>
   );

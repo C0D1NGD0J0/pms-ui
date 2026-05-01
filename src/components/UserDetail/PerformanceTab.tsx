@@ -69,7 +69,11 @@ export const PerformanceTab: React.FC<PerformanceTabProps> = ({
       dataIndex: "performanceScore",
       render: (value: string) => {
         const score = parseInt(value.replace("%", ""));
-        return <strong className={score >= 90 ? "score--success" : "score--warning"}>{value}</strong>;
+        return (
+          <strong className={score >= 90 ? "score--success" : "score--warning"}>
+            {value}
+          </strong>
+        );
       },
     },
   ];

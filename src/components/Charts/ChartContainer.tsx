@@ -102,14 +102,19 @@ export const ChartContainer: React.FC<ChartContainerProps> = ({
 
     switch (type) {
       case "donut":
-        return <DonutChart {...baseProps} {...(chartProps?.donutchart || {})} />;
+        return (
+          <DonutChart {...baseProps} {...(chartProps?.donutchart || {})} />
+        );
       case "verticalBar":
         return (
           <VerticalBarChart {...baseProps} {...(chartProps?.barChart || {})} />
         );
       case "horizontalBar":
         return (
-          <HorizontalBarChart {...baseProps} {...(chartProps?.barChart || {})} />
+          <HorizontalBarChart
+            {...baseProps}
+            {...(chartProps?.barChart || {})}
+          />
         );
       case "line":
         // LineChart requires dataKeys, so we need to handle it specially

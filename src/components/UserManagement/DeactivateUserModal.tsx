@@ -137,11 +137,12 @@ export const DeactivateUserModal: React.FC<DeactivateUserModalProps> = ({
                   paddingLeft: "1.5rem",
                 }}
               >
-                {getActionsList(userType, hasWarnings ? warnings : undefined).map(
-                  (action, index) => (
-                    <li key={index}>{action}</li>
-                  )
-                )}
+                {getActionsList(
+                  userType,
+                  hasWarnings ? warnings : undefined
+                ).map((action, index) => (
+                  <li key={index}>{action}</li>
+                ))}
               </ul>
               <p
                 style={{
