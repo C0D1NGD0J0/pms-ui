@@ -114,27 +114,39 @@ export const VendorProfileHeader: React.FC<VendorProfileHeaderProps> = ({
 
       <div className="employee-stats">
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.stats?.completedJobs ?? 0}</span>
+          <span className="stat-number">
+            {vendorInfo?.stats?.completedJobs ?? 0}
+          </span>
           <span className="stat-label">Completed Jobs</span>
         </div>
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.stats?.activeJobs ?? 0}</span>
+          <span className="stat-number">
+            {vendorInfo?.stats?.activeJobs ?? 0}
+          </span>
           <span className="stat-label">Active Jobs</span>
         </div>
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.stats?.rating ?? "0"}</span>
+          <span className="stat-number">
+            {vendorInfo?.stats?.rating ?? "0"}
+          </span>
           <span className="stat-label">Rating</span>
         </div>
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.stats?.onTimeRate ?? "N/A"}</span>
+          <span className="stat-number">
+            {vendorInfo?.stats?.onTimeRate ?? "N/A"}
+          </span>
           <span className="stat-label">On-Time Rate</span>
         </div>
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.stats?.responseTime ?? "N/A"}</span>
+          <span className="stat-number">
+            {vendorInfo?.stats?.responseTime ?? "N/A"}
+          </span>
           <span className="stat-label">Response Time</span>
         </div>
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.yearsInBusiness ?? 0}</span>
+          <span className="stat-number">
+            {vendorInfo?.yearsInBusiness ?? 0}
+          </span>
           <span className="stat-label">Years in Business</span>
         </div>
       </div>

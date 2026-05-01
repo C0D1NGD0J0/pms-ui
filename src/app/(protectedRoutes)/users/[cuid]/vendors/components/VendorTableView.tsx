@@ -140,8 +140,8 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
               label="Message"
             />
           )}
-          {permissions.canRemoveUser() && (
-            record.isConnected ? (
+          {permissions.canRemoveUser() &&
+            (record.isConnected ? (
               <Button
                 label="Remove"
                 className="btn-sm btn-danger"
@@ -155,8 +155,7 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
                 onClick={() => onReconnect(record)}
                 title="Reconnect vendor"
               />
-            )
-          )}
+            ))}
         </div>
       ),
     },

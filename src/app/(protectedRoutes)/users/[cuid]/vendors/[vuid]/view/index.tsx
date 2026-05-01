@@ -240,10 +240,7 @@ export function VendorDetailView({
                 getVendorProperty("profile.fullName", "Vendor")
               ),
               secondary:
-                getVendorProperty(
-                  "vendorInfo.businessType",
-                  "service provider"
-                )
+                getVendorProperty("vendorInfo.businessType", "service provider")
                   .charAt(0)
                   .toUpperCase() +
                 getVendorProperty(

@@ -108,8 +108,7 @@ export function StaffDetailView({
                 employee.employeeInfo.performance.taskCompletionRate,
               satisfaction:
                 employee.employeeInfo.performance.tenantSatisfaction,
-              occupancyRate:
-                employee.employeeInfo.performance.avgOccupancyRate,
+              occupancyRate: employee.employeeInfo.performance.avgOccupancyRate,
               responseTime: employee.employeeInfo.performance.avgResponseTime,
             }}
             monthlyData={[]}
@@ -121,9 +120,7 @@ export function StaffDetailView({
         id: "tasks",
         label: "Tasks",
         icon: <i className="bx bx-task"></i>,
-        content: (
-          <TasksTab userType="employee" tasks={employee.tasks || []} />
-        ),
+        content: <TasksTab userType="employee" tasks={employee.tasks || []} />,
       },
       {
         id: "properties",

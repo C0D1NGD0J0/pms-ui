@@ -68,8 +68,8 @@ export function useStaffLogic(cuid: string) {
 
   const managerCount = useMemo(
     () =>
-      roleDistribution.find((r) => r.name.toLowerCase() === "manager")
-        ?.value ?? 0,
+      roleDistribution.find((r) => r.name.toLowerCase() === "manager")?.value ??
+      0,
     [roleDistribution]
   );
 
