@@ -39,10 +39,10 @@
       "@providers/*": ["src/providers/*"],
 
       "@vendorsPortal/*": [
-        "src/app/(protectedRoutes)/(vendorPortal)/vendors/[cuid]/*"
+        "src/app/(protectedRoutes)/(vendorPortal)/vendors/[cuid]/[uid]/*"
       ],
       "@tenantsPortal/*": [
-        "src/app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/*"
+        "src/app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/*"
       ],
       "@maintenanceRequest/*": [
         "src/app/(protectedRoutes)/service_requests/[cuid]/*"

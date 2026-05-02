@@ -13,23 +13,52 @@
     min-height: 12rem;
     font-size: $fs-base;
     border-radius: 0.4rem;
-    color: themeColor('primary');
-    border: 1px solid themeColor('grey', 0.3);
+    color: themeColor("primary");
+    border: 1px solid themeColor("grey", 0.3);
     transition:
       border-color 0.3s ease,
       box-shadow 0.3s ease;
     background: $form-input-bg;
 
     &:focus {
-      border-color: themeColor('primary', 0.5);
-      box-shadow: 0 0 0 3px themeColor('primary', 0.1);
+      border-color: themeColor("primary", 0.5);
+      box-shadow: 0 0 0 3px themeColor("primary", 0.1);
     }
 
     &:disabled,
     &[disabled] {
       opacity: 0.6;
       cursor: not-allowed;
-      background-color: themeColor('light-grey', 0.2);
+      background-color: themeColor("light-grey", 0.2);
+    }
+
+    // Restore list styling inside the editor (global reset strips list-style
+    // from all ul/ol). Bullets/numbers are required for the editor's
+    // BtnBulletList / BtnNumberedList toolbar buttons to render correctly.
+    ul,
+    ol {
+      padding-left: 2.4rem;
+      margin: 0.5rem 0;
+    }
+
+    ul {
+      list-style: disc outside;
+    }
+
+    ol {
+      list-style: decimal outside;
+    }
+
+    ul ul {
+      list-style: circle outside;
+    }
+
+    ul ul ul {
+      list-style: square outside;
+    }
+
+    li {
+      margin: 0.2rem 0;
     }
   }
 
@@ -38,8 +67,8 @@
     margin-bottom: 0.5rem;
     padding: 0.5rem;
     border-radius: 0.4rem;
-    background: themeColor('light-grey', 0.1);
-    border: 1px solid themeColor('grey', 0.2);
+    background: themeColor("light-grey", 0.1);
+    border: 1px solid themeColor("grey", 0.2);
 
     button {
       padding: 0.4rem 0.6rem;
@@ -48,11 +77,11 @@
       background: transparent;
       cursor: pointer;
       border-radius: 0.2rem;
-      color: themeColor('primary');
+      color: themeColor("primary");
       transition: background-color 0.2s ease;
 
       &:hover {
-        background: themeColor('primary', 0.1);
+        background: themeColor("primary", 0.1);
       }
 
       &:disabled {

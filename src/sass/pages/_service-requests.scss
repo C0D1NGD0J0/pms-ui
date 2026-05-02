@@ -878,16 +878,21 @@
 
   .mr-line-item-row {
     display: grid;
-    grid-template-columns: 1fr auto auto auto;
-    gap: $space-sm;
-    align-items: center;
+    gap: $space-md;
+    align-items: end;
+    grid-template-columns: 1fr repeat(2, minmax(6rem, 10rem)) auto auto;
 
     & + & {
       margin-top: $space-sm;
     }
 
+    &__add {
+      grid-column: -2 / -1;
+      margin-top: $space-xs;
+    }
+
     @include breakpoint($bp-sm, max) {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
     }
   }
 }

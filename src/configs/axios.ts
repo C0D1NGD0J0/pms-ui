@@ -25,7 +25,12 @@ const handleAuthFailure = () => {
   events.publish(EventTypes.AUTH_FAILURE, { reason: "token_refresh_failed" });
   if (typeof window !== "undefined") {
     setTimeout(() => {
-      window.location.href = "/login";
+      const currentPath = window.location.pathname + window.location.search;
+      const isAuthPage = currentPath.startsWith("/login") || currentPath.startsWith("/register");
+      const returnParam = !isAuthPage && currentPath !== "/"
+        ? `?returnUrl=${encodeURIComponent(currentPath)}`
+        : "";
+      window.location.href = `/login${returnParam}`;
     }, 100);
   }
 };
