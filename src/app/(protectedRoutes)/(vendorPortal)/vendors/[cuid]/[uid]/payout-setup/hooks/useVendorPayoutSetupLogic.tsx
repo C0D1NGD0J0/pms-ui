@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useAuth } from "@store/auth.store";
 import { vendorService } from "@services/vendors";
+import { useEffect, useState, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useSearchParams, useRouter } from "next/navigation";
 
@@ -12,6 +12,7 @@ export function useVendorPayoutSetupLogic(cuid: string, uid: string) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
+  const hasTriggered = useRef(false);
 
   const vuid = user?.vendorInfo?.vuid ?? uid;
 
@@ -28,7 +29,7 @@ export function useVendorPayoutSetupLogic(cuid: string, uid: string) {
       } else {
         setStatus("pending");
         setMessage(
-          "Your account is still under review. You can check back later."
+          "Your account is still under review by Stripe. This can take a few minutes. You can check back later."
         );
       }
     },
@@ -42,7 +43,7 @@ export function useVendorPayoutSetupLogic(cuid: string, uid: string) {
     mutationFn: async () => {
       const origin =
         typeof window !== "undefined" ? window.location.origin : "";
-      const returnUrl = `${origin}/vendors/${cuid}/${uid}/payout-setup?status=return`;
+      const returnUrl = `${origin}/vendors/${cuid}/${uid}/payout-setup?status=onboarding_complete`;
       const refreshUrl = `${origin}/vendors/${cuid}/${uid}/payout-setup?status=refresh`;
       return vendorService.getPayoutOnboardingLink(
         cuid,
@@ -68,21 +69,18 @@ export function useVendorPayoutSetupLogic(cuid: string, uid: string) {
   });
 
   useEffect(() => {
-    if (returnParam === "return") {
+    if (hasTriggered.current) return;
+    hasTriggered.current = true;
+
+    if (returnParam === "onboarding_complete" || returnParam === "return") {
       syncMutation.mutate();
     } else if (returnParam === "refresh") {
       refreshMutation.mutate();
     } else {
       router.replace(`/vendors/${cuid}/${uid}/payments`);
     }
-  }, [
-    returnParam,
-    uid,
-    cuid,
-    router,
-    syncMutation.mutate,
-    refreshMutation.mutate,
-  ]);
+     
+  }, [returnParam]);
 
   const handleBackToPayments = () =>
     router.push(`/vendors/${cuid}/${uid}/payments`);

@@ -63,6 +63,10 @@ function initials(name: string): string {
 const buildTimeline = (r: MaintenanceRequest) =>
   buildServiceRequestTimeline(r, "pm");
 
+function getScopeText(scope: string | { text: string; html?: string }): string {
+  return typeof scope === "object" ? scope.text : scope;
+}
+
 interface ServiceRequestDetailViewProps {
   cuid: string;
   mruid: string;
@@ -94,7 +98,8 @@ interface ServiceRequestDetailViewProps {
   handleEditRequest: () => void;
   handleBack: () => void;
   handleAssignVendor: (p: AssignVendorPayload) => void;
-  handleMarkComplete: (p: CompleteMaintenancePayload) => void;
+  handleMarkWorkDone: (p: CompleteMaintenancePayload) => void;
+  handleFinalizeCompletion: () => void;
   handleSubmitInvoice: (p: SubmitInvoicePayload) => void;
   handleCancelRequest: (p: CancelMaintenancePayload) => void;
   handleRejectInvoice: (p: RejectInvoicePayload) => void;
@@ -141,7 +146,8 @@ export function ServiceRequestDetailView({
   canEdit,
   handleEditRequest,
   handleAssignVendor,
-  handleMarkComplete,
+  handleMarkWorkDone,
+  handleFinalizeCompletion,
   handleSubmitInvoice,
   handleCancelRequest,
   handleRejectInvoice,
@@ -219,12 +225,21 @@ export function ServiceRequestDetailView({
       )}
       {permissions.isManagerOrAbove && request.status === "in_progress" && (
         <Button
-          label="Mark Complete"
+          label="Mark Work Done"
           className="btn btn-primary"
           icon={<i className="bx bx-check-double" />}
           onClick={() => setShowCompleteModal(true)}
         />
       )}
+      {permissions.isManagerOrAbove &&
+        request.status === "awaiting_invoice" && (
+          <Button
+            label="Finalize & Complete"
+            className="btn btn-success"
+            icon={<i className="bx bx-check-circle" />}
+            onClick={handleFinalizeCompletion}
+          />
+        )}
       {permissions.isManagerOrAbove &&
         request.invoice?.status === "pending" && (
           <>
@@ -287,7 +302,7 @@ export function ServiceRequestDetailView({
       {permissions.isVendor && request.status === "in_progress" && (
         <>
           <Button
-            label="Mark Complete"
+            label="Mark Work Done"
             className="btn btn-primary"
             icon={<i className="bx bx-check-double" />}
             onClick={() => setShowCompleteModal(true)}
@@ -740,7 +755,7 @@ export function ServiceRequestDetailView({
                   <div className="mr-wo-scope">
                     <p className="mr-wo-scope__label">Scope of Work</p>
                     <p className="mr-wo-scope__text">
-                      {request.workOrder.scope}
+                      {getScopeText(request.workOrder.scope)}
                     </p>
                   </div>
                   <div className="info-grid">
@@ -1231,7 +1246,7 @@ export function ServiceRequestDetailView({
       <CompleteRequestModal
         isOpen={showCompleteModal}
         onClose={() => setShowCompleteModal(false)}
-        onSubmit={handleMarkComplete}
+        onSubmit={handleMarkWorkDone}
       />
       <SubmitInvoiceModal
         isOpen={showInvoiceModal}
@@ -1839,7 +1854,7 @@ function WorkOrderHistoryItem({
         <div className="mr-wo-history-item__body">
           <div className="mr-wo-scope">
             <p className="mr-wo-scope__label">Scope of Work</p>
-            <p className="mr-wo-scope__text">{workOrder.scope}</p>
+            <p className="mr-wo-scope__text">{getScopeText(workOrder.scope)}</p>
           </div>
           <div className="info-grid">
             <div className="info-row">
@@ -1995,7 +2010,7 @@ function VendorWorkOrderPanel({
           <div className="mr-panel-body">
             <div className="mr-wo-scope">
               <p className="mr-wo-scope__label">Scope of Work</p>
-              <p className="mr-wo-scope__text">{workOrder.scope}</p>
+              <p className="mr-wo-scope__text">{getScopeText(workOrder.scope)}</p>
             </div>
             <div className="info-grid">
               <div className="info-row">
@@ -2226,7 +2241,7 @@ function ViewWorkOrderModal({
         </div>
         <div className="mr-wo-scope">
           <p className="mr-wo-scope__label">Scope of Work</p>
-          <p className="mr-wo-scope__text">{workOrder.scope}</p>
+          <p className="mr-wo-scope__text">{getScopeText(workOrder.scope)}</p>
         </div>
         <div className="info-grid">
           <div className="info-row">

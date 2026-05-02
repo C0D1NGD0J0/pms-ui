@@ -1,7 +1,9 @@
 import { useCallback, useMemo } from "react";
+import { useEvent } from "@hooks/event/useEvent";
 import { vendorService } from "@services/vendors";
 import { paymentService } from "@services/payment";
 import { useNotification } from "@hooks/useNotification";
+import { EventTypes } from "@services/events/eventSystem";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
@@ -45,6 +47,19 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
   });
 
   const request: MaintenanceRequest | null = data ?? null;
+
+  // Refetch when SSE notifies of changes (e.g. vendor accepts/declines)
+  useEvent(
+    EventTypes.MAINTENANCE_UPDATED,
+    useCallback(
+      (eventData: any) => {
+        if (eventData?.mruid === mruid) {
+          queryClient.invalidateQueries({ queryKey: requestKey });
+        }
+      },
+      [queryClient, mruid, requestKey]
+    )
+  );
 
   const mapVendorToOption = useCallback(
     (v: any) => ({
@@ -232,19 +247,19 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     },
   });
 
-  // ── Mark complete ────────────────────────────────────────────────────────────
+  // ── Mark work done (vendor) ───────────────────────────────────────────────
 
-  const markCompleteMutation = useMutation({
+  const markWorkDoneMutation = useMutation({
     mutationFn: (payload: CompleteMaintenancePayload) =>
-      maintenanceService.completeRequest(cuid, mruid, payload),
+      maintenanceService.markWorkDone(cuid, mruid, payload),
     onSuccess: () => {
       invalidateSingle();
       invalidateList();
       invalidateStats();
       openNotification(
         "success",
-        "Request Completed",
-        "The service request has been marked complete."
+        "Work Marked Done",
+        "The vendor has 72 hours to submit their invoice."
       );
     },
     onError: (error: unknown) => {
@@ -258,6 +273,35 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         err?.response?.data?.message ||
           err?.message ||
           "Failed to complete request."
+      );
+    },
+  });
+
+  // ── Finalize completion (PM) ──────────────────────────────────────────────
+
+  const finalizeCompletionMutation = useMutation({
+    mutationFn: () => maintenanceService.finalizeCompletion(cuid, mruid),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      invalidateStats();
+      openNotification(
+        "success",
+        "Request Finalized",
+        "The service request has been marked as completed."
+      );
+    },
+    onError: (error: unknown) => {
+      const err = error as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
+      openNotification(
+        "error",
+        "Finalization Failed",
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to finalize request."
       );
     },
   });
@@ -413,7 +457,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     declineAssignment: declineAssignmentMutation.mutateAsync,
     submitWorkOrder: submitWorkOrderMutation.mutateAsync,
     reviewWorkOrder: reviewWorkOrderMutation.mutateAsync,
-    markComplete: markCompleteMutation.mutateAsync,
+    markWorkDone: markWorkDoneMutation.mutateAsync,
+    finalizeCompletion: finalizeCompletionMutation.mutateAsync,
     submitInvoice: submitInvoiceMutation.mutateAsync,
     approveInvoice: approveInvoiceMutation.mutateAsync,
     rejectInvoice: rejectInvoiceMutation.mutateAsync,

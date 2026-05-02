@@ -92,7 +92,8 @@ class MaintenanceService {
     if (filters?.puid) params.append("puid", filters.puid);
     if (filters?.vendorUid) params.append("vendorUid", filters.vendorUid);
     if (filters?.tenantUid) params.append("tenantUid", filters.tenantUid);
-    if (filters?.managedByUid) params.append("managedByUid", filters.managedByUid);
+    if (filters?.managedByUid)
+      params.append("managedByUid", filters.managedByUid);
     if (filters?.isBillable !== undefined)
       params.append("isBillable", String(filters.isBillable));
     if (filters?.dateFrom) params.append("dateFrom", filters.dateFrom);
@@ -196,15 +197,42 @@ class MaintenanceService {
     });
   }
 
-  async completeRequest(
+  async markWorkDone(
     cuid: string,
     mruid: string,
     payload: { completionNotes?: string; actualCost?: number }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/complete_request`,
+      `${this.baseUrl}/${cuid}/${mruid}/mark_work_done`,
       payload,
-      { formId: "complete-maintenance-request" }
+      { formId: "mark-work-done" }
+    );
+  }
+
+  async finalizeCompletion(
+    cuid: string,
+    mruid: string
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/finalize`,
+      {},
+      { formId: "finalize-completion" }
+    );
+  }
+
+  async submitTenantFeedback(
+    cuid: string,
+    mruid: string,
+    payload: {
+      status: "confirmed" | "disputed";
+      rating?: number;
+      comment?: string;
+    }
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/tenant_feedback`,
+      payload,
+      { formId: "submit-tenant-feedback" }
     );
   }
 

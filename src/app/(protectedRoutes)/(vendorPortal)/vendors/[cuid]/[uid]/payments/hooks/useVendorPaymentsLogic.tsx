@@ -43,15 +43,21 @@ export const toInvoiceRow = (r: RawMRListItem): InvoiceRow => ({
 
 export function useVendorPaymentsLogic(cuid: string, uid: string) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { user } = useAuth();
+  const searchParams = useSearchParams();
   const { refreshUser } = useCurrentUser();
   const { openNotification } = useNotification();
 
-  const showPayoutSetup =
-    user?.vendorInfo?.isPrimaryVendor === true &&
-    !user?.vendorInfo?.payoutAccount?.isSetup;
+  const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor === true;
   const vuid = user?.vendorInfo?.vuid ?? uid;
+  const payoutConfiguredParam = searchParams.get("payoutConfigured") === "1";
+
+  // hides button if user just completed setup (param present) or already set up
+  const [justConfigured, setJustConfigured] = useState(false);
+  const showPayoutSetup =
+    isPrimaryVendor &&
+    !user?.vendorInfo?.payoutAccount?.isSetup &&
+    !justConfigured;
 
   const [showSetupModal, setShowSetupModal] = useState(false);
 
@@ -69,7 +75,8 @@ export function useVendorPaymentsLogic(cuid: string, uid: string) {
 
   useEffect(() => {
     refreshUser();
-    if (searchParams.get("payoutConfigured") === "1") {
+    if (payoutConfiguredParam) {
+      setJustConfigured(true);
       openNotification(
         "success",
         "Payout account ready",

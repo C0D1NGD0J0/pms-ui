@@ -31,6 +31,7 @@ export type MRStatus =
   | "open"
   | "assigned"
   | "in_progress"
+  | "awaiting_invoice"
   | "completed"
   | "cancelled";
 
@@ -167,6 +168,13 @@ export interface MaintenanceRequest {
   scheduledDate?: string; // ISO date string
   assignedAt?: string; // ISO date string
   completedAt?: string; // ISO date string
+  invoiceDeadline?: string; // ISO date string — 72hr window for invoice submission
+  tenantFeedback?: {
+    status: "pending" | "confirmed" | "disputed";
+    rating?: number;
+    comment?: string;
+    submittedAt?: string;
+  };
   deletedAt?: string; // ISO date string
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
@@ -242,7 +250,7 @@ export interface MRWorkOrder {
   status: MRWorkOrderStatus;
   submittedBy: string;
   reviewedBy?: string;
-  scope: string;
+  scope: string | { text: string; html?: string };
   estimatedCostInCents: number;
   lineItems?: MRWorkOrderLineItem[];
   rejectionReason?: string;
@@ -321,6 +329,9 @@ export interface SubmitWorkOrderPayload {
   estimatedCostInCents: number;
   lineItems?: MRWorkOrderLineItem[];
   notes?: string;
+  invoiceSource?: MRInvoiceSource;
+  externalInvoiceId?: string;
+  externalInvoiceUrl?: string;
 }
 
 export interface ReviewWorkOrderPayload {

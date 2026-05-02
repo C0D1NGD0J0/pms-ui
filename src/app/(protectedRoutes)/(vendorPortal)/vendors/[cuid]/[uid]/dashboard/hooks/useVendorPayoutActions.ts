@@ -22,7 +22,7 @@ export function useVendorPayoutActions({
       await vendorService.initiatePayoutOnboarding(cuid, vuid);
       const origin =
         typeof window !== "undefined" ? window.location.origin : "";
-      const returnUrl = `${origin}/vendors/${cuid}/${uid}/payout-setup?status=return`;
+      const returnUrl = `${origin}/vendors/${cuid}/${uid}/payout-setup?status=onboarding_complete`;
       const refreshUrl = `${origin}/vendors/${cuid}/${uid}/payout-setup?status=refresh`;
       return vendorService.getPayoutOnboardingLink(
         cuid,

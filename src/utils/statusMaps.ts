@@ -16,6 +16,7 @@ export const MR_STATUS_BADGE_MAP: Record<MRStatus, StatusBadgeProps["status"]> =
     open: "active",
     assigned: "pending",
     in_progress: "in-progress",
+    awaiting_invoice: "warning",
     completed: "completed",
     cancelled: "inactive",
   };
@@ -25,6 +26,7 @@ export const MR_STATUS_LABEL: Record<MRStatus, string> = {
   open: "Open",
   assigned: "Assigned",
   in_progress: "In Progress",
+  awaiting_invoice: "Awaiting Invoice",
   completed: "Completed",
   cancelled: "Cancelled",
 };
