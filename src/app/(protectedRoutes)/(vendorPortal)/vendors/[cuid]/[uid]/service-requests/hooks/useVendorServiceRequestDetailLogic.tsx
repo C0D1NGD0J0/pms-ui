@@ -2,17 +2,20 @@
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@store/auth.store";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import type { MediaItem } from "@components/ImageGallery";
 import { maintenanceService } from "@services/maintenance";
+import { useGetVendorTeamMembers } from "@users/vendors/hooks";
 import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import type {
   SubmitWorkOrderPayload,
   MRWorkOrderLineItem,
   MaintenanceRequest,
+  MRInvoiceSource,
   MRMedia,
 } from "@interfaces/maintenanceRequest.interface";
 
@@ -27,12 +30,49 @@ export function useWorkOrderForm(
   const [scope, setScope] = useState("");
   const [estimatedCost, setEstimatedCost] = useState("");
   const [notes, setNotes] = useState("");
+  const [invoiceSource, setInvoiceSource] = useState<MRInvoiceSource>("manual");
+  const [externalInvoiceId, setExternalInvoiceId] = useState("");
+  const [externalInvoiceUrl, setExternalInvoiceUrl] = useState("");
   const [lineItems, setLineItems] = useState<MRWorkOrderLineItem[]>([
     { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
   ]);
+  // Track raw dollar strings for unit price inputs to avoid cents↔dollars round-trip issues
+  const [priceDisplays, setPriceDisplays] = useState<Record<number, string>>({});
 
-  const scopeValid = scope.trim().length >= 10;
-  const costValid = parseFloat(estimatedCost) > 0;
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  const scopeValid = scope.replace(/<[^>]*>/g, "").trim().length >= 10;
+  const isExternalSource = invoiceSource !== "manual";
+
+  // Active line items = rows with a description filled in
+  const activeLineItems = lineItems.filter((l) => l.description.trim());
+  const hasLineItems = activeLineItems.length > 0;
+
+  const lineItemsTotal = activeLineItems.reduce(
+    (sum, l) => sum + l.amountInCents,
+    0
+  );
+
+  // If line items exist, estimated cost is auto-calculated from them
+  const effectiveCostInCents = hasLineItems
+    ? lineItemsTotal
+    : Math.round(parseFloat(estimatedCost || "0") * 100);
+  const costValid = effectiveCostInCents > 0;
+
+  const lineItemErrors = lineItems.map((item) => ({
+    description: !item.description.trim() ? "Description is required" : "",
+    quantity: item.quantity <= 0 ? "Must be greater than 0" : "",
+    unitPrice:
+      item.unitPriceInCents <= 0 ? "Must be greater than 0" : "",
+  }));
+
+  const lineItemsValid =
+    !hasLineItems ||
+    activeLineItems.every(
+      (l) => l.description.trim() && l.quantity > 0 && l.unitPriceInCents > 0
+    );
+
+  const formValid = scopeValid && costValid && lineItemsValid;
 
   const addLineItem = () =>
     setLineItems((prev) => [
@@ -48,6 +88,24 @@ export function useWorkOrderForm(
     field: keyof MRWorkOrderLineItem,
     value: string
   ) => {
+    // For unit price: store raw display string, convert dollars→cents for data
+    if (field === "unitPriceInCents") {
+      setPriceDisplays((prev) => ({ ...prev, [idx]: value }));
+      const dollars = parseFloat(value) || 0;
+      const cents = Math.round(dollars * 100);
+      setLineItems((prev) =>
+        prev.map((item, i) => {
+          if (i !== idx) return item;
+          return {
+            ...item,
+            unitPriceInCents: cents,
+            amountInCents: item.quantity * cents,
+          };
+        })
+      );
+      return;
+    }
+
     setLineItems((prev) =>
       prev.map((item, i) => {
         if (i !== idx) return item;
@@ -55,28 +113,38 @@ export function useWorkOrderForm(
           ...item,
           [field]: field === "description" ? value : parseFloat(value) || 0,
         };
-        updated.amountInCents = Math.round(
-          updated.quantity * updated.unitPriceInCents
-        );
+        updated.amountInCents = updated.quantity * updated.unitPriceInCents;
         return updated;
       })
     );
   };
 
   const handleSubmit = () => {
-    if (!scopeValid || !costValid) return;
+    setTouched({ scope: true, estimatedCost: true, lineItems: true });
+    if (!formValid) return;
     onSubmit({
       scope: scope.trim(),
-      estimatedCostInCents: Math.round(parseFloat(estimatedCost) * 100),
+      estimatedCostInCents: effectiveCostInCents,
       notes: notes.trim() || undefined,
       lineItems: lineItems.filter((l) => l.description),
+      invoiceSource,
+      externalInvoiceId: isExternalSource
+        ? externalInvoiceId.trim() || undefined
+        : undefined,
+      externalInvoiceUrl: isExternalSource
+        ? externalInvoiceUrl.trim() || undefined
+        : undefined,
     });
     setScope("");
     setEstimatedCost("");
     setNotes("");
+    setInvoiceSource("manual");
+    setExternalInvoiceId("");
+    setExternalInvoiceUrl("");
     setLineItems([
       { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
     ]);
+    setPriceDisplays({});
   };
 
   return {
@@ -86,9 +154,23 @@ export function useWorkOrderForm(
     setEstimatedCost,
     notes,
     setNotes,
+    invoiceSource,
+    setInvoiceSource,
+    externalInvoiceId,
+    setExternalInvoiceId,
+    externalInvoiceUrl,
+    setExternalInvoiceUrl,
+    isExternalSource,
     lineItems,
     scopeValid,
     costValid,
+    formValid,
+    lineItemErrors,
+    lineItemsTotal,
+    hasLineItems,
+    priceDisplays,
+    touched,
+    setTouched,
     addLineItem,
     removeLineItem,
     updateLineItem,
@@ -149,22 +231,50 @@ export function useVendorServiceRequestDetailLogic(
       queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
     });
 
+  // ── Team members (for technician selection) ─────────────────────────────────
+
+  const { user } = useAuth();
+  const vuid = user?.vendorInfo?.vuid ?? uid;
+
+  const { teamMembers } = useGetVendorTeamMembers(cuid, vuid);
+
+  const teamMemberOptions = useMemo(
+    () =>
+      (teamMembers ?? [])
+        .filter((m: any) => m.isActive)
+        .map((m: any) => ({
+          label: `${m.firstName} ${m.lastName}`,
+          value: m.uid,
+        })),
+    [teamMembers]
+  );
+
   // ── Accept assignment ───────────────────────────────────────────────────────
 
   const [showAcceptConfirm, setShowAcceptConfirm] = useState(false);
-  const [techName, setTechName] = useState("");
-  const [techPhone, setTechPhone] = useState("");
-  const [techEmail, setTechEmail] = useState("");
+  const [selectedTechUid, setSelectedTechUid] = useState("");
+
+  const selectedTechMember = useMemo(
+    () =>
+      selectedTechUid
+        ? (teamMembers ?? []).find((m: any) => m.uid === selectedTechUid)
+        : null,
+    [selectedTechUid, teamMembers]
+  );
 
   const acceptMutation = useMutation({
     mutationFn: () =>
       maintenanceService.respondToAssignment(cuid, mruid, {
         action: "accept",
-        technician: techName.trim()
+        technician: selectedTechMember
           ? {
-              name: techName.trim(),
-              ...(techPhone.trim() && { phone: techPhone.trim() }),
-              ...(techEmail.trim() && { email: techEmail.trim() }),
+              name: `${selectedTechMember.firstName} ${selectedTechMember.lastName}`.trim(),
+              ...(selectedTechMember.phoneNumber && {
+                phone: selectedTechMember.phoneNumber,
+              }),
+              ...(selectedTechMember.email && {
+                email: selectedTechMember.email,
+              }),
             }
           : undefined,
       }),
@@ -172,9 +282,7 @@ export function useVendorServiceRequestDetailLogic(
       invalidateSingle();
       invalidateList();
       setShowAcceptConfirm(false);
-      setTechName("");
-      setTechPhone("");
-      setTechEmail("");
+      setSelectedTechUid("");
       openNotification(
         "success",
         "Assignment Accepted",
@@ -274,12 +382,9 @@ export function useVendorServiceRequestDetailLogic(
     // Accept
     showAcceptConfirm,
     setShowAcceptConfirm,
-    techName,
-    setTechName,
-    techPhone,
-    setTechPhone,
-    techEmail,
-    setTechEmail,
+    teamMemberOptions,
+    selectedTechUid,
+    setSelectedTechUid,
     handleAcceptConfirm: () => acceptMutation.mutate(),
     isAccepting: acceptMutation.isPending,
     // Decline

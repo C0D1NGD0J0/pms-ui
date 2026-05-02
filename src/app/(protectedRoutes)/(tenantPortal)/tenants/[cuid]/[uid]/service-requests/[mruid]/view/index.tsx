@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { InfoGrid } from "@components/InfoGrid";
 import { Timeline } from "@components/Timeline";
@@ -22,6 +23,7 @@ import type {
   MRWorkOrderStatus,
 } from "@interfaces/maintenanceRequest.interface";
 
+import { TenantFeedbackModal } from "../../components/TenantFeedbackModal";
 import {
   AVAILABILITY_LABEL,
   STATUS_BADGE_MAP,
@@ -68,6 +70,14 @@ interface TenantSRDetailViewProps {
   setShowViewNoteModal: (open: boolean) => void;
   handleAddNote: () => void;
   handleConfirmCancel: () => void;
+  showFeedbackModal: boolean;
+  setShowFeedbackModal: (open: boolean) => void;
+  submitFeedback: (data: {
+    status: "confirmed" | "disputed";
+    rating?: number;
+    comment?: string;
+  }) => void;
+  isSubmittingFeedback: boolean;
   handleBack: () => void;
 }
 
@@ -98,6 +108,10 @@ export function TenantSRDetailView({
   setShowViewNoteModal,
   handleAddNote,
   handleConfirmCancel,
+  showFeedbackModal,
+  setShowFeedbackModal,
+  submitFeedback,
+  isSubmittingFeedback,
   handleBack,
 }: TenantSRDetailViewProps) {
   const noteColumns: TableColumn<NoteEntry>[] = useMemo(
@@ -437,6 +451,76 @@ export function TenantSRDetailView({
                           </div>
                         </div>
                       ))}
+                    </div>
+                  </PanelContent>
+                </Panel>
+              </PanelsWrapper>
+            )}
+
+            {request.status === "completed" &&
+              !request.tenantFeedback?.submittedAt && (
+                <Banner
+                  type="info"
+                  icon="bx-message-square-dots"
+                  title="How was the service?"
+                  description="Rate your experience and let us know if the work was satisfactory."
+                  actions={[
+                    {
+                      label: "Leave Feedback",
+                      onClick: () => setShowFeedbackModal(true),
+                      variant: "primary",
+                    },
+                  ]}
+                />
+              )}
+
+            {request.tenantFeedback?.submittedAt && (
+              <PanelsWrapper>
+                <Panel variant="default">
+                  <PanelHeader
+                    header={{
+                      title: (
+                        <>
+                          <i className="bx bx-message-check" /> Your Feedback
+                        </>
+                      ),
+                    }}
+                  />
+                  <PanelContent>
+                    <div className="mr-panel-body">
+                      <div className="tsr-feedback-display">
+                        <div className="tsr-feedback-display__stars">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <i
+                              key={star}
+                              className={`bx ${
+                                star <= (request.tenantFeedback?.rating ?? 0)
+                                  ? "bxs-star"
+                                  : "bx-star"
+                              } tsr-feedback-display__star`}
+                            />
+                          ))}
+                        </div>
+                        <StatusBadge
+                          status={
+                            request.tenantFeedback?.status === "confirmed"
+                              ? "completed"
+                              : "error"
+                          }
+                        >
+                          {request.tenantFeedback?.status === "confirmed"
+                            ? "Confirmed"
+                            : "Disputed"}
+                        </StatusBadge>
+                      </div>
+                      {request.tenantFeedback?.comment && (
+                        <p className="tsr-feedback-display__comment">
+                          {request.tenantFeedback.comment}
+                        </p>
+                      )}
+                      <span className="tsr-feedback-display__date">
+                        Submitted {fmtDate(request.tenantFeedback.submittedAt)}
+                      </span>
                     </div>
                   </PanelContent>
                 </Panel>
@@ -857,7 +941,9 @@ export function TenantSRDetailView({
                 <div className="tsr-panel-section">
                   <h4 className="tsr-panel-section__title">Scope of Work</h4>
                   <p className="tsr-description-text">
-                    {request.workOrder.scope}
+                    {typeof request.workOrder.scope === "object"
+                      ? request.workOrder.scope.text
+                      : request.workOrder.scope}
                   </p>
                 </div>
 
@@ -1014,6 +1100,13 @@ export function TenantSRDetailView({
             </div>
           </Modal.Footer>
         </Modal>
+        {/* Feedback Modal */}
+        <TenantFeedbackModal
+          isOpen={showFeedbackModal}
+          onClose={() => setShowFeedbackModal(false)}
+          onSubmit={submitFeedback}
+          isSubmitting={isSubmittingFeedback}
+        />
       </div>
     </div>
   );

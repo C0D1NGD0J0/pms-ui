@@ -3,8 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useMemo, use } from "react";
 import { formatCurrency } from "@utils/currencyMapper";
+import { useNotification } from "@hooks/useNotification";
 import type { TimelineItem } from "@components/Timeline";
 import type { MediaItem } from "@components/ImageGallery";
+import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
+import { maintenanceService } from "@services/maintenance";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
 import type {
   MaintenanceRequest,
@@ -96,6 +100,8 @@ export function useTenantServiceRequestDetailLogic({
 }: TenantServiceRequestDetailLogicParams) {
   const { cuid, uid, mruid } = use(params);
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
   const backUrl = `/tenants/${cuid}/${uid}/service-requests`;
 
   const { request, isLoading, cancelRequest } = useTenantServiceRequest(
@@ -105,6 +111,7 @@ export function useTenantServiceRequestDetailLogic({
 
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [showWorkOrderModal, setShowWorkOrderModal] = useState(false);
   const [showGalleryModal, setShowGalleryModal] = useState(false);
   const [showAddNoteModal, setShowAddNoteModal] = useState(false);
@@ -149,6 +156,34 @@ export function useTenantServiceRequestDetailLogic({
     setCancelReason("");
   };
 
+  const feedbackMutation = useMutation({
+    mutationFn: (payload: {
+      status: "confirmed" | "disputed";
+      rating?: number;
+      comment?: string;
+    }) => maintenanceService.submitTenantFeedback(cuid, mruid, payload),
+    onSuccess: () => {
+      setShowFeedbackModal(false);
+      queryClient.invalidateQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
+      });
+      openNotification(
+        "success",
+        "Feedback Submitted",
+        "Thank you for your feedback."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Submission Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to submit feedback."
+      );
+    },
+  });
+
   return {
     uid,
     mruid,
@@ -178,6 +213,11 @@ export function useTenantServiceRequestDetailLogic({
     setShowViewNoteModal,
     handleAddNote,
     handleConfirmCancel,
+    // Feedback
+    showFeedbackModal,
+    setShowFeedbackModal,
+    submitFeedback: feedbackMutation.mutate,
+    isSubmittingFeedback: feedbackMutation.isPending,
     handleBack: () => router.push(backUrl),
     handleEditRequest: () =>
       router.push(`/tenants/${cuid}/${uid}/service-requests/${mruid}/edit`),

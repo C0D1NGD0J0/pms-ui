@@ -41,6 +41,10 @@ export default function TenantSRDetailPage({
       setShowViewNoteModal={logic.setShowViewNoteModal}
       handleAddNote={logic.handleAddNote}
       handleConfirmCancel={logic.handleConfirmCancel}
+      showFeedbackModal={logic.showFeedbackModal}
+      setShowFeedbackModal={logic.setShowFeedbackModal}
+      submitFeedback={logic.submitFeedback}
+      isSubmittingFeedback={logic.isSubmittingFeedback}
       handleBack={logic.handleBack}
     />
   );

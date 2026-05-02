@@ -1,14 +1,14 @@
-import { Table } from "@components/Table";
 import { Loading } from "@components/Loading";
 import { InfoGrid } from "@components/InfoGrid";
 import { Timeline } from "@components/Timeline";
+import { Icon } from "@src/components/Icon/Icon";
 import { formatDate } from "@utils/dateFormatter";
-import React, { ChangeEvent, useMemo } from "react";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { ImageGallery } from "@components/ImageGallery";
 import type { TimelineItem } from "@components/Timeline";
 import type { MediaItem } from "@components/ImageGallery";
+import React, { ChangeEvent, useState, useMemo } from "react";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import {
   PanelsWrapper,
@@ -17,17 +17,25 @@ import {
   Panel,
 } from "@components/Panel";
 import {
+  RichTextArea,
   FormField,
   FormInput,
   FormLabel,
   TextArea,
+  Select,
   Button,
   Modal,
 } from "@components/FormElements";
+import {
+  useWorkOrderForm,
+  centsToDisplay,
+  buildTimeline,
+} from "@vendorsPortal/service-requests/hooks/useVendorServiceRequestDetailLogic";
 import type {
   SubmitWorkOrderPayload,
   MRWorkOrderLineItem,
   MaintenanceRequest,
+  MRInvoiceSource,
   MRPriority,
 } from "@interfaces/maintenanceRequest.interface";
 import {
@@ -37,12 +45,6 @@ import {
   WO_STATUS_BADGE,
   WO_STATUS_LABEL,
 } from "@utils/statusMaps";
-
-import {
-  useWorkOrderForm,
-  centsToDisplay,
-  buildTimeline,
-} from "../../hooks/useVendorServiceRequestDetailLogic";
 
 const fmtDate = (d?: string | null) =>
   formatDate(d, { displayFormat: "shortMonth" });
@@ -65,14 +67,37 @@ function VendorWorkOrderPanel({
     setEstimatedCost,
     notes,
     setNotes,
+    invoiceSource,
+    setInvoiceSource,
+    externalInvoiceId,
+    setExternalInvoiceId,
+    externalInvoiceUrl,
+    setExternalInvoiceUrl,
+    isExternalSource,
     lineItems,
     scopeValid,
     costValid,
+    formValid,
+    lineItemErrors,
+    lineItemsTotal,
+    hasLineItems,
+    priceDisplays,
+    touched,
+    setTouched,
     addLineItem,
     removeLineItem,
     updateLineItem,
     handleSubmit,
   } = useWorkOrderForm(onSubmit);
+  const isResubmit = workOrder?.status === "rejected";
+  const [showForm, setShowForm] = useState(isResubmit);
+
+  const invoiceSourceOptions: { label: string; value: MRInvoiceSource }[] = [
+    { label: "Manual", value: "manual" },
+    { label: "QuickBooks", value: "quickbooks" },
+    { label: "FreshBooks", value: "freshbooks" },
+    { label: "Jobber", value: "jobber" },
+  ];
 
   if (workOrder && workOrder.status !== "rejected") {
     return (
@@ -91,7 +116,18 @@ function VendorWorkOrderPanel({
           <div className="mr-panel-body">
             <div className="mr-wo-scope">
               <p className="mr-wo-scope__label">Scope of Work</p>
-              <p className="mr-wo-scope__text">{workOrder.scope}</p>
+              {typeof workOrder.scope === "object" && workOrder.scope.html ? (
+                <div
+                  className="mr-wo-scope__text"
+                  dangerouslySetInnerHTML={{ __html: workOrder.scope.html }}
+                />
+              ) : (
+                <p className="mr-wo-scope__text">
+                  {typeof workOrder.scope === "object"
+                    ? workOrder.scope.text
+                    : workOrder.scope}
+                </p>
+              )}
             </div>
             <InfoGrid
               items={[
@@ -118,29 +154,18 @@ function VendorWorkOrderPanel({
               <p className="mr-invoice-note">{workOrder.notes}</p>
             )}
             {(workOrder.lineItems?.length ?? 0) > 0 && (
-              <Table<MRWorkOrderLineItem>
-                columns={[
-                  { title: "Description", dataIndex: "description" },
-                  { title: "Qty", dataIndex: "quantity" },
-                  {
-                    title: "Unit Price",
-                    dataIndex: "unitPriceInCents",
-                    render: (v: number) => centsToDisplay(v),
-                  },
-                  {
-                    title: "Amount",
-                    dataIndex: "amountInCents",
-                    render: (v: number) => centsToDisplay(v),
-                  },
-                ]}
-                dataSource={workOrder.lineItems!}
-                rowKey="description"
-                tableVariant="alt-2"
-                emptyText="No line items"
-              />
+              <>
+                <h4 className="section-title">Line Items</h4>
+                <InfoGrid
+                  items={workOrder.lineItems!.map((item) => ({
+                    label: `${item.description} (x${item.quantity})`,
+                    value: centsToDisplay(item.amountInCents),
+                  }))}
+                />
+              </>
             )}
             {workOrder.status === "pending_review" && (
-              <p className="mr-modal-info">
+              <p className="mr-description muted">
                 <i className="bx bx-info-circle" /> Your work order is awaiting
                 PM review. You will be able to accept the assignment once it is
                 approved.
@@ -152,7 +177,29 @@ function VendorWorkOrderPanel({
     );
   }
 
-  const isResubmit = workOrder?.status === "rejected";
+  if (!showForm && !isResubmit) {
+    return (
+      <Panel variant="alt-2">
+        <PanelHeader header={{ title: "Work Order" }} />
+        <PanelContent>
+          <div className="mr-panel-body">
+            <p className="mr-description">
+              Submit a work order for PM approval before accepting this
+              assignment. Include scope of work, estimated cost, and line items.
+            </p>
+            <div className="mr-panel-actions">
+              <Button
+                label="Add Work Order"
+                className="btn btn-primary"
+                icon={<i className="bx bx-plus" />}
+                onClick={() => setShowForm(true)}
+              />
+            </div>
+          </div>
+        </PanelContent>
+      </Panel>
+    );
+  }
 
   return (
     <Panel variant="alt-2">
@@ -160,7 +207,7 @@ function VendorWorkOrderPanel({
         header={{ title: isResubmit ? "Resubmit Work Order" : "Work Order" }}
       />
       <PanelContent>
-        <div className="mr-panel-body">
+        <div className="mr-panel-body resource-form">
           {isResubmit && workOrder?.rejectionReason && (
             <div className="mr-completion-note mr-completion-note--warning">
               <p>
@@ -168,121 +215,274 @@ function VendorWorkOrderPanel({
               </p>
             </div>
           )}
-          {!isResubmit && (
-            <p className="mr-modal-info">
-              Optionally submit a work order for PM approval before accepting
-              this assignment. Include scope, estimated cost, and any line
-              items.
-            </p>
-          )}
-          <FormField>
-            <FormLabel htmlFor="wo-scope" label="Scope of Work" required />
-            <TextArea
-              id="wo-scope"
-              name="wo-scope"
-              value={scope}
-              onChange={(e) => setScope(e.target.value)}
-              placeholder="Describe the work to be performed, materials needed, and estimated time…"
-              rows={5}
-              className={scope.length > 0 && !scopeValid ? "input-error" : ""}
-              disabled={isSubmitting}
-            />
-            {scope.length > 0 && !scopeValid && (
+          <div className="form-fields">
+            <FormField>
+              <FormLabel htmlFor="wo-scope" label="Scope of Work" required />
+              <RichTextArea
+                name="wo-scope"
+                value={scope}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                  setScope(e.target.value)
+                }
+                placeholder="Describe the work to be performed, materials needed, and estimated time…"
+                rows={5}
+                disabled={isSubmitting}
+              />
+            </FormField>
+            {touched.scope && !scopeValid && (
               <span className="sr-field-error">
                 Scope must be at least 10 characters
               </span>
             )}
-          </FormField>
-          <FormField>
-            <FormLabel htmlFor="wo-cost" label="Estimated Cost ($)" required />
-            <FormInput
-              id="wo-cost"
-              name="wo-cost"
-              type="number"
-              value={estimatedCost}
-              onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                setEstimatedCost(e.target.value)
-              }
-              placeholder="0.00"
-              disabled={isSubmitting}
-            />
-          </FormField>
-          <FormField>
-            <FormLabel htmlFor="wo-notes" label="Additional Notes (optional)" />
-            <TextArea
-              id="wo-notes"
-              name="wo-notes"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Any scheduling notes, access requirements, etc."
-              rows={3}
-              disabled={isSubmitting}
-            />
-          </FormField>
-          <FormField>
-            <FormLabel htmlFor="wo-lines" label="Line Items (optional)" />
-            {lineItems.map((item: MRWorkOrderLineItem, idx: number) => (
-              <div key={idx} className="mr-line-item-row">
+          </div>
+
+          <div className="form-row-2">
+            {!hasLineItems && (
+              <FormField
+                error={{
+                  msg: !costValid ? "Estimated cost is required" : "",
+                  touched: !!touched.estimatedCost,
+                }}
+              >
+                <FormLabel htmlFor="wo-cost" label="Estimated Cost" required />
                 <FormInput
-                  id={`wo-line-desc-${idx}`}
-                  name={`wo-line-desc-${idx}`}
+                  id="wo-cost"
+                  name="wo-cost"
                   type="text"
-                  value={item.description}
+                  value={estimatedCost}
                   onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    updateLineItem(idx, "description", e.target.value)
+                    setEstimatedCost(e.target.value)
                   }
-                  placeholder="Description"
+                  onBlur={() =>
+                    setTouched((prev) => ({ ...prev, estimatedCost: true }))
+                  }
+                  placeholder="0.00"
                   disabled={isSubmitting}
+                  hasError={!!touched.estimatedCost && !costValid}
+                />
+              </FormField>
+            )}
+            <FormField>
+              <FormLabel htmlFor="wo-invoice-source" label="Invoice Source" />
+              <Select
+                id="wo-invoice-source"
+                name="wo-invoice-source"
+                value={invoiceSource}
+                options={invoiceSourceOptions}
+                onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                  setInvoiceSource(e.target.value as MRInvoiceSource)
+                }
+                disabled={isSubmitting}
+              />
+            </FormField>
+          </div>
+
+          {isExternalSource && (
+            <div className="form-row-2">
+              <FormField>
+                <FormLabel
+                  htmlFor="wo-ext-invoice-id"
+                  label="External Invoice ID"
                 />
                 <FormInput
-                  id={`wo-line-qty-${idx}`}
-                  name={`wo-line-qty-${idx}`}
-                  type="number"
-                  value={String(item.quantity)}
+                  id="wo-ext-invoice-id"
+                  name="wo-ext-invoice-id"
+                  type="text"
+                  value={externalInvoiceId}
                   onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    updateLineItem(idx, "quantity", e.target.value)
+                    setExternalInvoiceId(e.target.value)
                   }
-                  placeholder="Qty"
+                  placeholder="e.g. INV-00123"
                   disabled={isSubmitting}
+                />
+              </FormField>
+              <FormField>
+                <FormLabel
+                  htmlFor="wo-ext-invoice-url"
+                  label="External Invoice URL"
                 />
                 <FormInput
-                  id={`wo-line-price-${idx}`}
-                  name={`wo-line-price-${idx}`}
-                  type="number"
-                  value={String(item.unitPriceInCents / 100)}
+                  id="wo-ext-invoice-url"
+                  name="wo-ext-invoice-url"
+                  type="url"
+                  value={externalInvoiceUrl}
                   onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    updateLineItem(
-                      idx,
-                      "unitPriceInCents",
-                      String(parseFloat(e.target.value) * 100)
-                    )
+                    setExternalInvoiceUrl(e.target.value)
                   }
-                  placeholder="Unit $"
+                  placeholder="https://..."
                   disabled={isSubmitting}
                 />
-                <Button
-                  label=""
-                  className="btn-sm btn-rounded btn-outline-danger"
-                  icon={<i className="bx bx-x" />}
-                  onClick={() => removeLineItem(idx)}
-                  disabled={isSubmitting}
-                />
-              </div>
-            ))}
-            <Button
-              label="Add Line Item"
-              className="btn btn-outline btn-sm"
-              icon={<i className="bx bx-plus" />}
-              onClick={addLineItem}
-              disabled={isSubmitting}
-            />
-          </FormField>
+              </FormField>
+            </div>
+          )}
+
+          <div className="form-fields">
+            <FormField>
+              <FormLabel
+                htmlFor="wo-notes"
+                label="Additional Notes (optional)"
+              />
+              <TextArea
+                id="wo-notes"
+                name="wo-notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Any scheduling notes, access requirements, etc."
+                rows={3}
+                disabled={isSubmitting}
+              />
+            </FormField>
+          </div>
+
+          <div className="form-fields">
+            <FormField>
+              <FormLabel
+                htmlFor="wo-lines"
+                label="Line Items (optional)"
+                className="mb-4"
+              />
+              {lineItems.map((item: MRWorkOrderLineItem, idx: number) => (
+                <div key={idx} className="mr-line-item-row resource-form mb-4">
+                  <FormField
+                    error={{
+                      msg: lineItemErrors[idx]?.description || "",
+                      touched: !!touched.lineItems && !!item.description.trim(),
+                    }}
+                  >
+                    {idx === 0 && (
+                      <FormLabel
+                        htmlFor={`wo-line-desc-${idx}`}
+                        label="Description"
+                      />
+                    )}
+                    <FormInput
+                      id={`wo-line-desc-${idx}`}
+                      name={`wo-line-desc-${idx}`}
+                      type="text"
+                      value={item.description}
+                      onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                        updateLineItem(idx, "description", e.target.value)
+                      }
+                      placeholder="e.g. Cartridge replacement"
+                      disabled={isSubmitting}
+                      hasError={
+                        !!touched.lineItems &&
+                        !!lineItemErrors[idx]?.description
+                      }
+                    />
+                  </FormField>
+                  <FormField
+                    error={{
+                      msg: lineItemErrors[idx]?.quantity || "",
+                      touched: !!touched.lineItems && !!item.description.trim(),
+                    }}
+                  >
+                    {idx === 0 && (
+                      <FormLabel htmlFor={`wo-line-qty-${idx}`} label="Qty" />
+                    )}
+                    <FormInput
+                      id={`wo-line-qty-${idx}`}
+                      name={`wo-line-qty-${idx}`}
+                      type="text"
+                      value={String(item.quantity)}
+                      onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                        updateLineItem(idx, "quantity", e.target.value)
+                      }
+                      placeholder="1"
+                      disabled={isSubmitting}
+                      hasError={
+                        !!touched.lineItems && !!lineItemErrors[idx]?.quantity
+                      }
+                    />
+                  </FormField>
+                  <FormField
+                    error={{
+                      msg: lineItemErrors[idx]?.unitPrice || "",
+                      touched: !!touched.lineItems && !!item.description.trim(),
+                    }}
+                  >
+                    {idx === 0 && (
+                      <FormLabel
+                        htmlFor={`wo-line-price-${idx}`}
+                        label="Unit Price"
+                      />
+                    )}
+                    <FormInput
+                      id={`wo-line-price-${idx}`}
+                      name={`wo-line-price-${idx}`}
+                      type="text"
+                      value={
+                        priceDisplays[idx] ??
+                        String(item.unitPriceInCents / 100)
+                      }
+                      onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                        updateLineItem(idx, "unitPriceInCents", e.target.value)
+                      }
+                      placeholder="0.00"
+                      disabled={isSubmitting}
+                      hasError={
+                        !!touched.lineItems && !!lineItemErrors[idx]?.unitPrice
+                      }
+                    />
+                  </FormField>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "0.5rem",
+                      alignItems: "center",
+                      minHeight: "90%",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Icon
+                      className="btn-ghost danger btn-outline"
+                      name="bx-trash"
+                      size="2rem"
+                      onClick={() => removeLineItem(idx)}
+                    />
+                    <Icon
+                      className="btn-ghost primary btn-outline"
+                      name="bx-plus"
+                      size="2rem"
+                      disabled={isSubmitting}
+                      onClick={() => addLineItem()}
+                    />
+                  </div>
+                </div>
+              ))}
+            </FormField>
+          </div>
+          {lineItemsTotal > 0 && (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: "1rem",
+                borderTop: "1px solid #ccc",
+              }}
+            >
+              <span className="info-label">
+                <strong>Estimated Total</strong>
+              </span>
+              <span className="highlight-value">
+                <strong>{(lineItemsTotal / 100).toFixed(2)}</strong>
+              </span>
+            </div>
+          )}
           <div className="mr-panel-actions">
+            {!isResubmit && (
+              <Button
+                label="Cancel"
+                className="btn btn-default"
+                onClick={() => setShowForm(false)}
+                disabled={isSubmitting}
+              />
+            )}
             <Button
               label={isResubmit ? "Resubmit Work Order" : "Submit Work Order"}
               className="btn btn-primary"
-              icon={<i className="bx bx-send" />}
-              disabled={!scopeValid || !costValid || isSubmitting}
+              icon={<i className="bx bx-check" />}
+              disabled={!formValid || isSubmitting}
               loading={isSubmitting}
               onClick={handleSubmit}
             />
@@ -310,12 +510,9 @@ interface VendorSRDetailViewProps {
   // Accept
   showAcceptConfirm: boolean;
   setShowAcceptConfirm: (open: boolean) => void;
-  techName: string;
-  setTechName: (v: string) => void;
-  techPhone: string;
-  setTechPhone: (v: string) => void;
-  techEmail: string;
-  setTechEmail: (v: string) => void;
+  teamMemberOptions: { label: string; value: string }[];
+  selectedTechUid: string;
+  setSelectedTechUid: (v: string) => void;
   handleAcceptConfirm: () => void;
   isAccepting: boolean;
   // Decline
@@ -346,12 +543,9 @@ export function VendorSRDetailView({
   woStatus,
   showAcceptConfirm,
   setShowAcceptConfirm,
-  techName,
-  setTechName,
-  techPhone,
-  setTechPhone,
-  techEmail,
-  setTechEmail,
+  teamMemberOptions,
+  selectedTechUid,
+  setSelectedTechUid,
   handleAcceptConfirm,
   isAccepting,
   showDeclineConfirm,
@@ -646,63 +840,35 @@ export function VendorSRDetailView({
           isOpen={showAcceptConfirm}
           onClose={() => setShowAcceptConfirm(false)}
           size="medium"
+          destroyOnHidden
         >
           <Modal.Header
             title="Accept Assignment"
             onClose={() => setShowAcceptConfirm(false)}
           />
-          <Modal.Content>
+          <Modal.Content className="resource-form">
             <p className="modal-body-text">
               Confirm you are accepting this assignment. The request status will
               move to <strong>In Progress</strong>.
             </p>
 
-            <div className="form-fields">
+            <div className="form-fields" style={{ minHeight: "12rem" }}>
               <FormField error={{ msg: "", touched: false }}>
                 <FormLabel
-                  htmlFor="tech-name"
-                  label="Technician Name (optional)"
+                  htmlFor="tech-select"
+                  label="Assign Team Member (optional)"
                 />
-                <FormInput
-                  type="text"
-                  id="tech-name"
-                  name="tech-name"
-                  value={techName}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    setTechName(e.target.value)
+                <Select
+                  id="tech-select"
+                  name="tech-select"
+                  value={selectedTechUid}
+                  placeholder="Select a team member..."
+                  options={teamMemberOptions}
+                  searchable
+                  searchPlaceholder="Search team members..."
+                  onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                    setSelectedTechUid(e.target.value)
                   }
-                  placeholder="Name of the technician assigned to this job"
-                  disabled={isAccepting}
-                />
-              </FormField>
-            </div>
-
-            <div className="form-row-2">
-              <FormField error={{ msg: "", touched: false }}>
-                <FormLabel htmlFor="tech-phone" label="Phone" />
-                <FormInput
-                  type="text"
-                  id="tech-phone"
-                  name="tech-phone"
-                  value={techPhone}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    setTechPhone(e.target.value)
-                  }
-                  placeholder="Phone number"
-                  disabled={isAccepting}
-                />
-              </FormField>
-              <FormField error={{ msg: "", touched: false }}>
-                <FormLabel htmlFor="tech-email" label="Email" />
-                <FormInput
-                  type="email"
-                  id="tech-email"
-                  name="tech-email"
-                  value={techEmail}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    setTechEmail(e.target.value)
-                  }
-                  placeholder="Email address"
                   disabled={isAccepting}
                 />
               </FormField>

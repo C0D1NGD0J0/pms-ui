@@ -1,5 +1,8 @@
+import { useCallback } from "react";
+import { useEvent } from "@hooks/event/useEvent";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
+import { EventTypes } from "@services/events/eventSystem";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
@@ -24,6 +27,19 @@ export function useTenantServiceRequest(cuid: string, mruid: string) {
 
   const request =
     (data as { data?: MaintenanceRequest } | undefined)?.data ?? null;
+
+  // Refetch when SSE notifies of changes (e.g. vendor accepts, work order submitted)
+  useEvent(
+    EventTypes.MAINTENANCE_UPDATED,
+    useCallback(
+      (eventData: any) => {
+        if (eventData?.mruid === mruid) {
+          queryClient.invalidateQueries({ queryKey });
+        }
+      },
+      [queryClient, mruid, queryKey]
+    )
+  );
 
   const cancelMutation = useMutation({
     mutationFn: (payload: CancelMaintenancePayload) =>

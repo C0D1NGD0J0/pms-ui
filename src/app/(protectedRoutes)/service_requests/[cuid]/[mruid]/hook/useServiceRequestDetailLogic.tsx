@@ -54,7 +54,8 @@ export function useServiceRequestDetailLogic({
     declineAssignment,
     submitWorkOrder,
     reviewWorkOrder,
-    markComplete,
+    markWorkDone,
+    finalizeCompletion,
     submitInvoice,
     approveInvoice,
     rejectInvoice,
@@ -88,9 +89,13 @@ export function useServiceRequestDetailLogic({
     setShowAssignModal(false);
   };
 
-  const handleMarkComplete = (payload: CompleteMaintenancePayload) => {
-    markComplete(payload);
+  const handleMarkWorkDone = (payload: CompleteMaintenancePayload) => {
+    markWorkDone(payload);
     setShowCompleteModal(false);
+  };
+
+  const handleFinalizeCompletion = () => {
+    finalizeCompletion();
   };
 
   const handleSubmitInvoice = (payload: SubmitInvoicePayload) => {
@@ -171,7 +176,8 @@ export function useServiceRequestDetailLogic({
     setShowPayVendorModal,
     handleBack,
     handleAssignVendor,
-    handleMarkComplete,
+    handleMarkWorkDone,
+    handleFinalizeCompletion,
     handleSubmitInvoice,
     handleCancelRequest,
     handleRejectInvoice,
