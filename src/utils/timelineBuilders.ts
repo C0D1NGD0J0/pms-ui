@@ -62,8 +62,16 @@ export function buildServiceRequestTimeline(
     }
   }
 
-  if (["in_progress", "completed"].includes(r.status)) {
+  if (["in_progress", "awaiting_invoice", "completed"].includes(r.status)) {
     items.push({ date: "—", title: "Work In Progress", completed: true });
+  }
+
+  if (["awaiting_invoice", "completed"].includes(r.status)) {
+    items.push({
+      date: fmt(r.updatedAt),
+      title: "Work Done — Awaiting Invoice",
+      completed: true,
+    });
   }
 
   if (r.completedAt) {
@@ -92,7 +100,7 @@ export function buildServiceRequestTimeline(
         completed: false,
       });
     }
-    if (!["in_progress", "completed"].includes(r.status)) {
+    if (!["in_progress", "awaiting_invoice", "completed"].includes(r.status)) {
       items.push({
         date: "—",
         title: role === "pm" ? "Awaiting Work Start" : "Work Scheduled",

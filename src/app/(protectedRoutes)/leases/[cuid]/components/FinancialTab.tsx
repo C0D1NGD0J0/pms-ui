@@ -419,54 +419,54 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
       {/* ── Rent Details ─────────────────────────────────────── */}
       <h3 className="section-title">Rent Details</h3>
       <ExpandableCard collapsedHeight={180}>
-      <InfoGrid
-        items={[
-          {
-            label: "Base Rent",
-            value: formatCurrency(financialSummary.baseRentRaw, currencyCode),
-            highlight: true,
-          },
-          ...(hasManagementFee
-            ? [
-                {
-                  label: "Management Fee",
-                  value: formatCurrency(
-                    financialSummary.managementFeeRaw!,
-                    currencyCode
-                  ),
-                },
-              ]
-            : []),
-          ...(hasPetFee
-            ? [
-                {
-                  label: "Pet Fee",
-                  value: formatCurrency(
-                    financialSummary.petFeeRaw!,
-                    currencyCode
-                  ),
-                },
-              ]
-            : []),
-          ...((hasManagementFee || hasPetFee)
-            ? [
-                {
-                  label: "Total Monthly Rent",
-                  value: (
-                    <strong>
-                      {formatCurrency(
-                        financialSummary.rentAmountRaw,
-                        currencyCode
-                      )}
-                    </strong>
-                  ),
-                  highlight: true,
-                },
-              ]
-            : []),
-          ...rentDetails,
-        ]}
-      />
+        <InfoGrid
+          items={[
+            {
+              label: "Base Rent",
+              value: formatCurrency(financialSummary.baseRentRaw, currencyCode),
+              highlight: true,
+            },
+            ...(hasManagementFee
+              ? [
+                  {
+                    label: "Management Fee",
+                    value: formatCurrency(
+                      financialSummary.managementFeeRaw!,
+                      currencyCode
+                    ),
+                  },
+                ]
+              : []),
+            ...(hasPetFee
+              ? [
+                  {
+                    label: "Pet Fee",
+                    value: formatCurrency(
+                      financialSummary.petFeeRaw!,
+                      currencyCode
+                    ),
+                  },
+                ]
+              : []),
+            ...(hasManagementFee || hasPetFee
+              ? [
+                  {
+                    label: "Total Monthly Rent",
+                    value: (
+                      <strong>
+                        {formatCurrency(
+                          financialSummary.rentAmountRaw,
+                          currencyCode
+                        )}
+                      </strong>
+                    ),
+                    highlight: true,
+                  },
+                ]
+              : []),
+            ...rentDetails,
+          ]}
+        />
       </ExpandableCard>
 
       {/* ── Recent Payments ───────────────────────────────────── */}

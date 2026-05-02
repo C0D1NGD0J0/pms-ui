@@ -124,7 +124,13 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
         setIdleSession(true);
       }
       timeoutId = setTimeout(() => {
-        push("/login");
+        const currentPath = typeof window !== "undefined"
+          ? window.location.pathname + window.location.search
+          : "";
+        const returnParam = currentPath && currentPath !== "/"
+          ? `?returnUrl=${encodeURIComponent(currentPath)}`
+          : "";
+        push(`/login${returnParam}`);
       }, 5000);
     }
 
