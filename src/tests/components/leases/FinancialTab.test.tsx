@@ -1,13 +1,13 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
+import type { PaymentListItem } from "@interfaces/payment.interface";
+import type { LeaseFinancialSummary } from "@interfaces/lease.interface";
+import { FinancialTab } from "@app/(protectedRoutes)/leases/[cuid]/components/FinancialTab";
 import {
   PaymentRecordStatus,
   PaymentRecordType,
   PaymentMethod,
 } from "@interfaces/payment.interface";
-import type { PaymentListItem } from "@interfaces/payment.interface";
-import type { LeaseFinancialSummary } from "@interfaces/lease.interface";
-import { FinancialTab } from "@app/(protectedRoutes)/leases/[cuid]/components/FinancialTab";
 
 jest.mock("@utils/dateFormatter", () => ({
   formatDate: jest.fn((date: string) =>
@@ -123,7 +123,11 @@ describe("FinancialTab", () => {
   it("shows recent payments when leasePayments provided", () => {
     const payments = [
       makePayment({ pytuid: "p1", status: PaymentRecordStatus.PAID }),
-      makePayment({ pytuid: "p2", status: PaymentRecordStatus.PENDING, paidAt: undefined }),
+      makePayment({
+        pytuid: "p2",
+        status: PaymentRecordStatus.PENDING,
+        paidAt: undefined,
+      }),
     ];
     render(
       <FinancialTab financialSummary={baseSummary} leasePayments={payments} />

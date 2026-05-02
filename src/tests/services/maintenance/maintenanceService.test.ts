@@ -195,21 +195,21 @@ describe("MaintenanceService", () => {
     });
   });
 
-  // ── completeRequest ───────────────────────────────────────────────────────
+  // ── markWorkDone ─────────────────────────────────────────────────────────
 
-  describe("completeRequest", () => {
-    it("should PATCH complete_request", async () => {
+  describe("markWorkDone", () => {
+    it("should PATCH mark_work_done", async () => {
       mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
 
-      await maintenanceService.completeRequest(CUID, MRUID, {
+      await maintenanceService.markWorkDone(CUID, MRUID, {
         completionNotes: "Fixed the faucet",
         actualCost: 32000,
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/complete_request`,
+        `${BASE}/${CUID}/${MRUID}/mark_work_done`,
         { completionNotes: "Fixed the faucet", actualCost: 32000 },
-        { formId: "complete-maintenance-request" }
+        { formId: "mark-work-done" }
       );
     });
   });

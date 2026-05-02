@@ -1,6 +1,6 @@
 import { userService } from "@services/users";
-import { maintenanceService } from "@services/maintenance";
 import { useNotification } from "@hooks/useNotification";
+import { maintenanceService } from "@services/maintenance";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import {
@@ -13,7 +13,9 @@ jest.mock("@services/users");
 jest.mock("@services/maintenance");
 jest.mock("@hooks/useNotification");
 
-const mockedMaintenanceService = maintenanceService as jest.Mocked<typeof maintenanceService>;
+const mockedMaintenanceService = maintenanceService as jest.Mocked<
+  typeof maintenanceService
+>;
 
 const mockedUserService = userService as jest.Mocked<typeof userService>;
 const mockedUseNotification = useNotification as jest.MockedFunction<
@@ -304,13 +306,15 @@ describe("Employee Hooks", () => {
     it("should pass managedByUid filter with the employee uid", async () => {
       mockedMaintenanceService.listRequests.mockResolvedValue({
         success: true,
-        data: { items: [], pagination: { total: 0, page: 1, limit: 50, pages: 0 } },
+        data: {
+          items: [],
+          pagination: { total: 0, page: 1, limit: 50, pages: 0 },
+        },
       } as any);
 
-      renderHook(
-        () => useGetStaffMaintenanceRequests(mockCuid, mockUid),
-        { wrapper }
-      );
+      renderHook(() => useGetStaffMaintenanceRequests(mockCuid, mockUid), {
+        wrapper,
+      });
 
       await waitFor(() =>
         expect(mockedMaintenanceService.listRequests).toHaveBeenCalledWith(
@@ -323,13 +327,15 @@ describe("Employee Hooks", () => {
     it("should not fetch when cuid or uid is missing", () => {
       mockedMaintenanceService.listRequests.mockResolvedValue({
         success: true,
-        data: { items: [], pagination: { total: 0, page: 1, limit: 50, pages: 0 } },
+        data: {
+          items: [],
+          pagination: { total: 0, page: 1, limit: 50, pages: 0 },
+        },
       } as any);
 
-      renderHook(
-        () => useGetStaffMaintenanceRequests("", mockUid),
-        { wrapper }
-      );
+      renderHook(() => useGetStaffMaintenanceRequests("", mockUid), {
+        wrapper,
+      });
 
       expect(mockedMaintenanceService.listRequests).not.toHaveBeenCalled();
     });

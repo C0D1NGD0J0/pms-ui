@@ -413,7 +413,7 @@ describe("VendorService", () => {
 
   describe("getPayoutOnboardingLink", () => {
     const returnUrl =
-      "https://app.example.com/vendors/v1/payout-setup?status=return";
+      "https://app.example.com/vendors/v1/payout-setup?status=onboarding_complete";
     const refreshUrl =
       "https://app.example.com/vendors/v1/payout-setup?status=refresh";
 
