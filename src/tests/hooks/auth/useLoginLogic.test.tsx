@@ -201,7 +201,10 @@ describe("useLoginLogic Hook", () => {
 
   describe("returnUrl handling", () => {
     it("should redirect to returnUrl after login when present", async () => {
-      mockSearchParams.set("returnUrl", encodeURIComponent("/tenants/CUID/UID/service-requests"));
+      mockSearchParams.set(
+        "returnUrl",
+        encodeURIComponent("/tenants/CUID/UID/service-requests")
+      );
       const mockResponse = {
         msg: "Login successful",
         accounts: [],
@@ -223,7 +226,9 @@ describe("useLoginLogic Hook", () => {
       });
 
       await waitFor(() => {
-        expect(mockPush).toHaveBeenCalledWith("/tenants/CUID/UID/service-requests");
+        expect(mockPush).toHaveBeenCalledWith(
+          "/tenants/CUID/UID/service-requests"
+        );
       });
 
       mockSearchParams.delete("returnUrl");

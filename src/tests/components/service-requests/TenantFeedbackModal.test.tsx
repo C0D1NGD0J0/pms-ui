@@ -73,8 +73,7 @@ describe("TenantFeedbackModal", () => {
     const buttons = screen.getAllByRole("button");
     const actionButtons = buttons.filter(
       (b) =>
-        b.textContent?.includes("Confirm") ||
-        b.textContent?.includes("Dispute")
+        b.textContent?.includes("Confirm") || b.textContent?.includes("Dispute")
     );
     actionButtons.forEach((btn) => {
       expect(btn).toBeDisabled();
