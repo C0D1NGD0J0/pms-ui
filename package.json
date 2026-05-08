@@ -27,7 +27,7 @@
     "@tanstack/react-query": "^5.69.0",
     "@tanstack/react-query-devtools": "^5.69.0",
     "antd": "^5.24.4",
-    "axios": "^1.15.0",
+    "axios": "^1.16.0",
     "cookies-next": "^5.1.0",
     "country-state-city": "^3.2.1",
     "date-fns": "^4.1.0",
