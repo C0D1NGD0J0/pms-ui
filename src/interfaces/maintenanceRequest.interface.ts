@@ -126,6 +126,7 @@ export interface MRInvoice {
   externalInvoiceUrl?: string;
   vendorPayoutStatus?: MRVendorPayoutStatus;
   vendorPaidAt?: string; // ISO date string
+  tenantPaymentStatus?: "paid" | "pending";
 }
 
 export interface MRAIAnalysis {
@@ -196,6 +197,7 @@ export interface MaintenanceListItem {
   category: MRCategory;
   priority: MRPriority;
   status: MRStatus;
+  invoiceStatus?: MRInvoiceStatus | null; // populated from invoiceId ref
   propertyAddress: string; // populated from propertyId
   vendorName: string | null; // populated from vendorId
   createdAt: string;
@@ -305,6 +307,7 @@ export interface SubmitInvoicePayload {
   lineItems?: MRInvoiceLineItem[];
   externalInvoiceId?: string;
   externalInvoiceUrl?: string;
+  attachment?: { url: string; key: string; filename: string };
 }
 
 export interface RejectInvoicePayload {
@@ -337,4 +340,15 @@ export interface SubmitWorkOrderPayload {
 export interface ReviewWorkOrderPayload {
   action: "approve" | "reject";
   rejectionReason?: string;
+}
+
+export interface InvoiceExtractionResult {
+  description: string;
+  amountInCents: number;
+  currency?: string;
+  confidence: number;
+  lineItems?: MRInvoiceLineItem[];
+  vendorName?: string;
+  invoiceNumber?: string;
+  invoiceDate?: string;
 }

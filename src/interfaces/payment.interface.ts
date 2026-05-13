@@ -100,6 +100,8 @@ export interface PaymentRecord {
   pytuid: string; // Payment record unique ID
   cuid: string; // Client unique ID
   luid: string; // Lease unique ID
+  maintenanceRequestUid?: string; // MR uid for maintenance/vendor payments
+  description?: string; // Job description for maintenance payments
   tenant: {
     uid: string; // Tenant Profile ID
     fullName: string;
@@ -246,6 +248,7 @@ export interface PaymentListItem {
   };
   currency?: string;
   lineItems?: { description: string; amountInCents: number }[];
+  maintenanceRequestUid?: string;
 }
 
 /**

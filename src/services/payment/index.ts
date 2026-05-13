@@ -112,6 +112,18 @@ class PaymentService {
     }>(`${this.baseUrl}/${cuid}/${pytuid}`);
   }
 
+  async ensureMaintenanceCharge(
+    cuid: string,
+    mruid: string,
+    amountInCents: number
+  ): Promise<{ pytuid: string; [key: string]: any }> {
+    return axios.post(
+      `${this.baseUrl}/${cuid}/maintenance-charge/ensure`,
+      { mruid, amountInCents },
+      { formId: `ensure-maintenance-charge-${mruid}` } as any
+    );
+  }
+
   async listPayments(
     cuid: string,
     filters?: {
@@ -124,6 +136,8 @@ class PaymentService {
       endDate?: string;
       tenantId?: string;
       luid?: string;
+      maintenanceRequestUid?: string;
+      sortDirection?: "asc" | "desc";
     }
   ): Promise<PaymentListResponse> {
     const queryParams = new URLSearchParams();
@@ -138,6 +152,13 @@ class PaymentService {
     if (filters?.endDate) queryParams.append("endDate", filters.endDate);
     if (filters?.tenantId) queryParams.append("tenantId", filters.tenantId);
     if (filters?.luid) queryParams.append("luid", filters.luid);
+    if (filters?.maintenanceRequestUid)
+      queryParams.append(
+        "maintenanceRequestUid",
+        filters.maintenanceRequestUid
+      );
+    if (filters?.sortDirection)
+      queryParams.append("sortDirection", filters.sortDirection);
 
     const url = `${this.baseUrl}/${cuid}${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
 
@@ -299,6 +320,50 @@ class PaymentService {
     }>(`${this.baseUrl}/${cuid}/stats`, {
       params: tenantId ? { tenantId } : undefined,
     });
+  }
+
+  async getVendorEarnings(
+    cuid: string,
+    filters?: { page?: number; limit?: number }
+  ): Promise<{
+    success: boolean;
+    data: {
+      items: {
+        pytuid: string;
+        mruid: string;
+        title: string;
+        amountInCents: number;
+        status: string;
+        paidAt?: string;
+        createdAt: string;
+      }[];
+      stats: {
+        totalPaidInCents: number;
+        pendingPayoutInCents: number;
+        completedJobs: number;
+        expectedEarningsInCents: number;
+      };
+      pagination: { total: number; page: number; limit: number; pages: number };
+    };
+  }> {
+    const params = new URLSearchParams();
+    if (filters?.page) params.append("page", String(filters.page));
+    if (filters?.limit) params.append("limit", String(filters.limit));
+    const query = params.toString();
+    return axios.get(`${this.baseUrl}/${cuid}/vendor-earnings${query ? `?${query}` : ""}`);
+  }
+
+  async createCardPaymentSession(
+    cuid: string,
+    pytuid: string,
+    successUrl: string,
+    cancelUrl: string
+  ): Promise<{ success: boolean; data: { checkoutUrl: string } }> {
+    return axios.post<{ success: boolean; data: { checkoutUrl: string } }>(
+      `${this.baseUrl}/${cuid}/${pytuid}/card-checkout`,
+      { successUrl, cancelUrl },
+      { formId: "card-checkout" }
+    );
   }
 }
 

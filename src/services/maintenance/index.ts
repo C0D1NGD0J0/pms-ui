@@ -8,8 +8,6 @@ import type {
   MaintenanceStats,
 } from "@interfaces/maintenanceRequest.interface";
 
-// ── Response shapes ───────────────────────────────────────────────────────────
-
 export interface RawMRListItem {
   _id: string;
   mruid: string;
@@ -39,6 +37,12 @@ export interface RawMRListItem {
     vendorPayoutStatus?: "pending" | "paid";
   };
   workOrder?: { status?: string };
+  assignedTechnician?: {
+    userId?: string;
+    name: string;
+    phone?: string;
+    email?: string;
+  };
 }
 
 export interface MaintenanceListResponse {
@@ -74,8 +78,6 @@ export interface MaintenanceFilters {
   page?: number;
   limit?: number;
 }
-
-// ── Service class ─────────────────────────────────────────────────────────────
 
 class MaintenanceService {
   private readonly baseUrl = `/api/v1/maintenance_requests`;
@@ -314,11 +316,59 @@ class MaintenanceService {
       { formId: "review-maintenance-invoice" }
     );
   }
+
+  async scanInvoice(
+    cuid: string,
+    mruid: string,
+    file: File
+  ): Promise<{
+    success: boolean;
+    data: {
+      extracted: {
+        description: string;
+        amountInCents: number;
+        confidence: number;
+        lineItems?: {
+          description: string;
+          quantity: number;
+          unitPriceInCents: number;
+          amountInCents: number;
+        }[];
+      };
+      attachment?: { url: string; key: string; filename: string };
+    };
+  }> {
+    const formData = new FormData();
+    formData.append("invoice", file);
+    return axios.post(`${this.baseUrl}/${cuid}/${mruid}/scan_invoice`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  }
+
+  async acceptAISuggestion(
+    cuid: string,
+    mruid: string
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.post(
+      `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/accept`,
+      {},
+      { formId: "accept-ai-suggestion" }
+    );
+  }
+
+  async dismissAISuggestion(
+    cuid: string,
+    mruid: string
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.post(
+      `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/dismiss`,
+      {},
+      { formId: "dismiss-ai-suggestion" }
+    );
+  }
 }
 
 export const maintenanceService = new MaintenanceService();
-
-// ── Response transform helper ─────────────────────────────────────────────────
 
 export function rawToListItem(item: RawMRListItem): MaintenanceListItem {
   const propertyAddress =
