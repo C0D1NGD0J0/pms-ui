@@ -1,6 +1,7 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
 import { Tooltip, Select } from "antd";
+import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
@@ -64,6 +65,8 @@ interface TenantPaymentsViewProps {
   confirmPayment: PaymentListItem | null;
   setConfirmPayment: (p: PaymentListItem | null) => void;
   handleConfirmPay: () => void;
+  handlePayWithCard: () => void;
+  isRedirecting: boolean;
   // payment method
   paymentMethod: PaymentMethodData | null;
   isLoadingMethod: boolean;
@@ -89,6 +92,8 @@ export function TenantPaymentsView({
   confirmPayment,
   setConfirmPayment,
   handleConfirmPay,
+  handlePayWithCard,
+  isRedirecting,
   paymentMethod,
   isLoadingMethod,
   handleUpdateMethod,
@@ -98,6 +103,18 @@ export function TenantPaymentsView({
   gracePeriodDays,
 }: TenantPaymentsViewProps) {
   const currency = stats?.currency ?? "USD";
+
+  // First actionable overdue rent payment — drives the pay-now banner
+  const firstOverdueRent = useMemo(
+    () =>
+      payments.find(
+        (p) =>
+          p.status === PaymentRecordStatus.OVERDUE &&
+          p.paymentType === PaymentRecordType.RENT &&
+          isPaymentActionable(p, gracePeriodDays)
+      ) ?? null,
+    [payments, gracePeriodDays]
+  );
 
   const columns: TableColumn<PaymentListItem>[] = useMemo(
     () => [
@@ -300,6 +317,20 @@ export function TenantPaymentsView({
           />
         </CardGrid>
 
+        {firstOverdueRent && (
+          <Banner
+            type="error"
+            icon="bx-error-circle"
+            title="Rent Payment Overdue"
+            description={`${formatCurrency(firstOverdueRent.baseAmount, currency)} was due on ${new Date(firstOverdueRent.dueDate).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}. Pay now to avoid late fees.`}
+            actions={
+              onlinePaymentsEnabled
+                ? [{ label: "Pay Now", onClick: () => setConfirmPayment(firstOverdueRent), variant: "primary" }]
+                : []
+            }
+          />
+        )}
+
         <PaymentMethodCard
           paymentMethod={paymentMethod}
           isLoading={isLoadingMethod}
@@ -339,7 +370,9 @@ export function TenantPaymentsView({
         isOpen={!!confirmPayment}
         onClose={() => setConfirmPayment(null)}
         onConfirm={handleConfirmPay}
+        onPayWithCard={handlePayWithCard}
         isProcessing={!!payingPytuid}
+        isRedirecting={isRedirecting}
         pmName={pmName}
       />
     </div>

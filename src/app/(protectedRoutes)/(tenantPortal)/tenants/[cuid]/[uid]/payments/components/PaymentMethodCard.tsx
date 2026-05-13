@@ -55,39 +55,35 @@ export function PaymentMethodCard({
   onlinePaymentsEnabled,
 }: PaymentMethodCardProps) {
   if (!onlinePaymentsEnabled) return null;
-
   return (
     <div className="tenant-payment-method-card">
       <div className="tenant-payment-method-card__header">
         <div className="tenant-payment-method-card__title-row">
-          <i className="bx bx-bank tenant-payment-method-card__icon" />
+          <i className="bx bx-wallet tenant-payment-method-card__icon" />
           <span className="tenant-payment-method-card__title">
             Payment Method
           </span>
         </div>
 
         {!isLoading && (
-          <div className="tenant-payment-method-card__actions">
+          <div className="btn-group">
             <Button
               label={isUpdating ? "Redirecting..." : "Update"}
-              className="btn btn-secondary btn-sm"
+              className="btn-primary btn-sm"
               type="button"
               onClick={onUpdate}
               loading={isUpdating}
               disabled={isUpdating}
             />
             <Tooltip title="You must keep at least one payment method on file">
-              <span>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={onRemove}
-                  disabled
-                  aria-disabled="true"
-                >
-                  Remove
-                </button>
-              </span>
+              <Button
+                label={isUpdating ? "Redirecting..." : "Remove"}
+                className="btn-secondary btn-sm"
+                type="button"
+                onClick={onRemove}
+                loading={isUpdating}
+                disabled={paymentMethod?.hasPaymentMethod}
+              />
             </Tooltip>
           </div>
         )}

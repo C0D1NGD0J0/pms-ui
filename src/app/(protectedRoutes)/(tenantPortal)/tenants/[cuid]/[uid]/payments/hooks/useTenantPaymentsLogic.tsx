@@ -1,15 +1,16 @@
 "use client";
 
-import { useState, use } from "react";
 import { useAuth } from "@store/auth.store";
 import { leaseService } from "@services/lease";
+import { useEffect, useState, use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
+import { useCardPayment } from "@hooks/useCardPayment";
 import { useNotification } from "@hooks/useNotification";
+import { usePaymentsList } from "@hooks/usePaymentsList";
+import { useSearchParams, useRouter } from "next/navigation";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
-import type { PaymentListItem } from "@interfaces/payment.interface";
 
-import { useTenantPayments } from "./";
 import { useTenantPaymentMethod } from "./useTenantPaymentMethod";
 
 interface TenantPaymentsLogicParams {
@@ -18,16 +19,36 @@ interface TenantPaymentsLogicParams {
 
 export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
   const { cuid, uid } = use(params);
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { user } = useAuth();
   const isFormerTenant = user?.client?.isFormerTenant ?? false;
   const onlinePaymentsEnabled =
     user?.client?.tenantFeatures?.onlinePayments ?? true;
   const { openNotification } = useNotification();
 
-  const [confirmPayment, setConfirmPayment] = useState<PaymentListItem | null>(
-    null
-  );
   const [isUpdatingMethod, setIsUpdatingMethod] = useState(false);
+
+  // Fallback handler: Stripe may redirect here with payment_success if an older
+  // session URL targets the list page. Show feedback and clean the param.
+  useEffect(() => {
+    const paymentSuccess = searchParams.get("payment_success");
+    if (paymentSuccess === "true") {
+      openNotification(
+        "success",
+        "Payment submitted",
+        "Your payment is being processed. The status will update shortly."
+      );
+      const clean = new URLSearchParams(searchParams.toString());
+      clean.delete("payment_success");
+      const qs = clean.toString();
+      router.replace(
+        `/tenants/${cuid}/${uid}/payments${qs ? `?${qs}` : ""}`,
+        { scroll: false }
+      );
+    }
+     
+  }, []);
 
   const { data: leaseData } = useQuery({
     enabled: !!cuid && !!uid,
@@ -47,9 +68,8 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     isLoading,
     statusFilter,
     handleStatusFilter,
-    payCharge,
     payingPytuid,
-  } = useTenantPayments(cuid);
+  } = usePaymentsList(cuid, { tenantId: uid });
 
   const {
     paymentMethod,
@@ -59,35 +79,20 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     updatePaymentMethod,
   } = useTenantPaymentMethod(cuid);
 
+  const {
+    confirmPayment,
+    setConfirmPayment,
+    isRedirecting,
+    isPaying,
+    handlePayNow,
+    handleConfirmPay,
+    handlePayWithCard,
+  } = useCardPayment(cuid, uid);
+
   // Open confirm modal instead of paying directly
   const handlePay = (pytuid: string) => {
     const found = payments.find((p) => p.pytuid === pytuid) ?? null;
-    setConfirmPayment(found);
-  };
-
-  const handleConfirmPay = async () => {
-    if (!confirmPayment) return;
-    const result = await payCharge(confirmPayment.pytuid);
-    setConfirmPayment(null);
-    if (result.success) {
-      openNotification(
-        "success",
-        "Payment submitted",
-        "Payment submitted for processing."
-      );
-    } else if (result.disabled) {
-      openNotification(
-        "error",
-        "Payments disabled",
-        "Online payments have been disabled by your property manager. Please contact them to arrange payment."
-      );
-    } else {
-      openNotification(
-        "error",
-        "Payment failed",
-        result.errorMessage || "Failed to process payment. Please try again."
-      );
-    }
+    if (found) handlePayNow(found);
   };
 
   const handleUpdateMethod = async () => {
@@ -142,6 +147,10 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     confirmPayment,
     setConfirmPayment,
     handleConfirmPay,
+    handlePayWithCard: () =>
+      confirmPayment ? handlePayWithCard(confirmPayment.pytuid) : Promise.resolve(),
+    isRedirecting,
+    isPaying,
     // payment method
     paymentMethod,
     isLoadingMethod,

@@ -56,11 +56,13 @@ interface TenantPaymentDetailViewProps {
   isMaxedOut: boolean;
   showConfirm: boolean;
   setShowConfirm: (v: boolean) => void;
+  isRedirecting: boolean;
   canDownloadReceipt: boolean;
   handleBack: () => void;
   handleDownloadReceipt: () => void;
   handlePay: () => void;
   handleConfirmPay: () => void;
+  handlePayWithCard: () => void;
 }
 
 export function TenantPaymentDetailView({
@@ -77,10 +79,12 @@ export function TenantPaymentDetailView({
   isMaxedOut,
   showConfirm,
   setShowConfirm,
+  isRedirecting,
   handleBack,
   handleDownloadReceipt,
   handlePay,
   handleConfirmPay,
+  handlePayWithCard,
 }: TenantPaymentDetailViewProps) {
   if (isLoading) {
     return <Loading size="regular" description="Loading payment details..." />;
@@ -426,7 +430,9 @@ export function TenantPaymentDetailView({
         isOpen={showConfirm}
         onClose={() => setShowConfirm(false)}
         onConfirm={handleConfirmPay}
+        onPayWithCard={handlePayWithCard}
         isProcessing={isPaying}
+        isRedirecting={isRedirecting}
         pmName={pmName}
       />
     </div>

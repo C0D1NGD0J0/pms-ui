@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, use } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
+import { useEffect, useState, use } from "react";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
+import { useCardPayment } from "@hooks/useCardPayment";
 import { useNotification } from "@hooks/useNotification";
+import { useSearchParams, useRouter } from "next/navigation";
 import { PaymentRecord } from "@interfaces/payment.interface";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
-import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
   isPaymentActionable,
   MAX_PAYMENT_RETRIES,
@@ -26,6 +27,7 @@ export function useTenantPaymentDetailLogic({
 }: TenantPaymentDetailLogicParams) {
   const { cuid, uid, pytuid } = use(params);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { openNotification } = useNotification();
@@ -45,41 +47,60 @@ export function useTenantPaymentDetailLogic({
     throwOnError: false,
   });
 
-  const { paymentMethod, isLoading: isLoadingMethod } =
-    useTenantPaymentMethod(cuid);
+  // Handle Stripe redirect-back params. Show feedback immediately; the webhook
+  // will update the payment status asynchronously via SSE + cache invalidation.
+  useEffect(() => {
+    const paymentSuccess = searchParams.get("payment_success");
+    const paymentCancelled = searchParams.get("payment_cancelled");
 
-  const { mutate: payCharge, isPending: isPaying } = useMutation({
-    mutationFn: () => paymentService.payCharge(cuid, pytuid),
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
-        }),
-      ]);
-      setShowConfirm(false);
+    if (paymentSuccess === "true") {
       openNotification(
         "success",
         "Payment submitted",
-        "Your payment has been submitted for processing."
+        "Your payment is being processed. The status will update shortly."
       );
-    },
-    onError: (error: any) => {
-      setShowConfirm(false);
+      // Pre-emptively invalidate so the page refetches when the webhook fires.
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+      });
+      // Strip the param from the URL so a refresh doesn't re-trigger the toast.
+      const clean = new URLSearchParams(searchParams.toString());
+      clean.delete("payment_success");
+      const qs = clean.toString();
+      router.replace(
+        `/tenants/${cuid}/${uid}/payments/${pytuid}${qs ? `?${qs}` : ""}`,
+        { scroll: false }
+      );
+    }
+
+    if (paymentCancelled === "true") {
       openNotification(
-        "error",
-        "Payment failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to process payment. Please try again."
+        "info",
+        "Payment cancelled",
+        "You cancelled the payment. No charge was made."
       );
-    },
-  });
+      const clean = new URLSearchParams(searchParams.toString());
+      clean.delete("payment_cancelled");
+      const qs = clean.toString();
+      router.replace(
+        `/tenants/${cuid}/${uid}/payments/${pytuid}${qs ? `?${qs}` : ""}`,
+        { scroll: false }
+      );
+    }
+    // Run once on mount — searchParams is stable on the initial render.
+     
+  }, []);
+
+  const { paymentMethod, isLoading: isLoadingMethod } =
+    useTenantPaymentMethod(cuid);
+
+  const {
+    isRedirecting,
+    isPaying,
+    handleConfirmPay: cardHandleConfirmPay,
+    handlePayWithCard,
+    setConfirmPayment,
+  } = useCardPayment(cuid, uid);
 
   const handleBack = () => router.push(`/tenants/${cuid}/${uid}/payments`);
 
@@ -91,9 +112,17 @@ export function useTenantPaymentDetailLogic({
   };
 
   const handlePay = () => setShowConfirm(true);
-  const handleConfirmPay = () => payCharge();
 
-  const totalAmount = payment ? payment.baseAmount + payment.processingFee : 0;
+  const handleConfirmPay = () => {
+    if (!payment) return;
+    setConfirmPayment({ pytuid } as any);
+    cardHandleConfirmPay();
+    setShowConfirm(false);
+  };
+
+  const handlePayWithCardForThis = () => handlePayWithCard(pytuid);
+
+  const totalAmount = payment?.baseAmount ?? 0;
 
   const canPay =
     !!payment &&
@@ -131,9 +160,11 @@ export function useTenantPaymentDetailLogic({
     isMaxedOut,
     showConfirm,
     setShowConfirm,
+    isRedirecting,
     handleBack,
     handleDownloadReceipt,
     handlePay,
     handleConfirmPay,
+    handlePayWithCard: handlePayWithCardForThis,
   };
 }

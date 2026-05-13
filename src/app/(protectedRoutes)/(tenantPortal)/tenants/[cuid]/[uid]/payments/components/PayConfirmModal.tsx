@@ -25,7 +25,9 @@ interface PayConfirmModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
+  onPayWithCard: () => void;
   isProcessing: boolean;
+  isRedirecting?: boolean;
   pmName?: string;
 }
 
@@ -50,130 +52,178 @@ export function PayConfirmModal({
   isOpen,
   onClose,
   onConfirm,
+  onPayWithCard,
   isProcessing,
+  isRedirecting = false,
   pmName,
 }: PayConfirmModalProps) {
   if (!payment) return null;
 
   const isRetry = payment.status === PaymentRecordStatus.FAILED;
+  const hasBankAccount = !!paymentMethod?.hasPaymentMethod;
   const paymentCurrency = payment.currency || currency;
-  const amount = formatCurrency(payment.baseAmount, paymentCurrency);
-  const fee = payment.processingFee
-    ? formatCurrency(payment.processingFee, paymentCurrency)
-    : null;
-  const total = payment.amount
-    ? formatCurrency(payment.amount, paymentCurrency)
-    : amount;
   const dueDate = payment.dueDate
     ? formatDate(payment.dueDate, { displayFormat: "shortMonth" })
     : "—";
-  const period = payment.period
-    ? `${payment.period.month}/${payment.period.year}`
-    : null;
-  const hasLineItems = payment.lineItems && payment.lineItems.length > 0;
+  const hasLineItems = !!(payment.lineItems && payment.lineItems.length > 0);
+  const totalAmount = hasLineItems
+    ? payment.lineItems!.reduce((s, li) => s + li.amountInCents, 0)
+    : (payment.baseAmount ?? 0);
+
+  const isDisabled = isProcessing || isRedirecting;
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="small" destroyOnHidden>
       <Modal.Header title={isRetry ? "Retry Payment" : "Confirm Payment"} />
 
       <Modal.Content>
-        <div className="pay-confirm-modal__summary">
-          <div className="pay-confirm-modal__row">
-            <span className="pay-confirm-modal__label">Type</span>
-            <span className="pay-confirm-modal__value">
+        <div className="pcm">
+        {/* ── Section 1: Payment Summary ── */}
+        <div className="pcm__section">
+          <span className="pcm__section-label">Payment Summary</span>
+          <div className="pcm__identity">
+            <span className="pcm__type-badge">
               {formatType(payment.paymentType)}
             </span>
-          </div>
-          {period && (
-            <div className="pay-confirm-modal__row">
-              <span className="pay-confirm-modal__label">Period</span>
-              <span className="pay-confirm-modal__value">{period}</span>
-            </div>
-          )}
-          <div className="pay-confirm-modal__row">
-            <span className="pay-confirm-modal__label">Due Date</span>
-            <span className="pay-confirm-modal__value">{dueDate}</span>
-          </div>
-          {hasLineItems ? (
-            payment.lineItems!.map((item, idx) => (
-              <div key={idx} className="pay-confirm-modal__row">
-                <span className="pay-confirm-modal__label">
-                  {item.description}
-                </span>
-                <span className="pay-confirm-modal__value">
-                  {formatCurrency(item.amountInCents, paymentCurrency)}
-                </span>
-              </div>
-            ))
-          ) : (
-            <div className="pay-confirm-modal__row">
-              <span className="pay-confirm-modal__label">Amount</span>
-              <span className="pay-confirm-modal__value">{amount}</span>
-            </div>
-          )}
-          {fee && (
-            <div className="pay-confirm-modal__row">
-              <span className="pay-confirm-modal__label">Processing fee</span>
-              <span className="pay-confirm-modal__value">{fee}</span>
-            </div>
-          )}
-          <div className="pay-confirm-modal__divider" />
-          <div className="pay-confirm-modal__row pay-confirm-modal__row--total">
-            <span className="pay-confirm-modal__label">Total charged</span>
-            <span className="pay-confirm-modal__value">{total}</span>
+            <span className="pcm__due-label">Due {dueDate}</span>
           </div>
 
-          {paymentMethod?.hasPaymentMethod && (
-            <div className="pay-confirm-modal__method">
-              <i className="bx bx-bank" />
-              <span>{formatMethodShort(paymentMethod)}</span>
+          {hasLineItems ? (
+            <div className="pcm__breakdown">
+              {payment.lineItems!.map((item, idx) => (
+                <div key={idx} className="pcm__breakdown-row">
+                  <span className="pcm__breakdown-desc">{item.description}</span>
+                  <span className="pcm__breakdown-amount">
+                    {formatCurrency(item.amountInCents, paymentCurrency)}
+                  </span>
+                </div>
+              ))}
+              <div className="pcm__breakdown-row pcm__breakdown-row--total">
+                <span className="pcm__breakdown-desc">Total due</span>
+                <span className="pcm__breakdown-amount">
+                  {formatCurrency(totalAmount, paymentCurrency)}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="pcm__breakdown">
+              <div className="pcm__breakdown-row pcm__breakdown-row--total">
+                <span className="pcm__breakdown-desc">Total due</span>
+                <span className="pcm__breakdown-amount">
+                  {formatCurrency(totalAmount, paymentCurrency)}
+                </span>
+              </div>
             </div>
           )}
         </div>
 
-        <p className="pay-confirm-modal__disclosure">
-          {isRetry ? (
+        {/* ── Section 2: Payment Method ── */}
+        <div className="pcm__section">
+          <span className="pcm__section-label">Payment Method</span>
+          {hasBankAccount ? (
+            <div className="pcm__method">
+              <div className="pcm__method-icon-wrap">
+                <i className="bx bx-bank" />
+              </div>
+              <div className="pcm__method-details">
+                <span className="pcm__method-name">
+                  {formatMethodShort(paymentMethod!)}
+                </span>
+                <span className="pcm__method-sub">Bank account · Verified</span>
+              </div>
+              <i className="bx bx-check-circle pcm__method-check" />
+            </div>
+          ) : (
+            <div className="pcm__method pcm__method--no-account">
+              <div className="pcm__method-icon-wrap pcm__method-icon-wrap--warning">
+                <i className="bx bx-credit-card" />
+              </div>
+              <div className="pcm__method-details">
+                <span className="pcm__method-name">No bank account linked</span>
+                <span className="pcm__method-sub">You&apos;ll pay by card</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <p className="pcm__disclosure">
+          {!hasBankAccount ? (
+            <>
+              You&apos;ll be redirected to complete your payment securely via
+              card. Your card details will not be saved.
+            </>
+          ) : isRetry ? (
             <>
               By clicking <strong>Retry Payment</strong>, you are re-attempting
-              a previously failed charge. {pmName ?? "Your property manager"}{" "}
-              will charge the amount above to your linked bank account.
+              a previously failed charge.{" "}
+              {pmName ?? "Your property manager"} will debit the amount above
+              from your linked bank account.
             </>
           ) : (
             <>
               By clicking <strong>Confirm Payment</strong>, you authorize{" "}
-              {pmName ?? "your property manager"} to charge the amount above to
-              your linked bank account. This payment cannot be reversed once
-              submitted.
+              {pmName ?? "your property manager"} to debit the amount above from
+              your linked bank account. This cannot be reversed once submitted.
             </>
           )}
         </p>
+        </div>
       </Modal.Content>
 
       <Modal.Footer>
-        <div className="btn-group btn-group--row">
-          <Button
-            label={isProcessing ? "Cancelling..." : "Cancel"}
-            className="btn btn-ghost"
-            type="button"
-            onClick={onClose}
-            loading={isProcessing}
-            disabled={isProcessing}
-          />
-          <Button
-            label={
-              isProcessing
-                ? "Processing..."
-                : isRetry
-                  ? "Retry Payment"
-                  : "Confirm Payment"
-            }
-            className="btn btn-primary"
-            type="button"
-            onClick={onConfirm}
-            loading={isProcessing}
-            disabled={isProcessing}
-          />
-        </div>
+        {hasBankAccount ? (
+          <>
+            <div className="pcm__actions-primary">
+              <Button
+                label="Cancel"
+                className="btn btn-ghost"
+                type="button"
+                onClick={onClose}
+                disabled={isDisabled}
+              />
+              <Button
+                label={
+                  isProcessing
+                    ? "Processing..."
+                    : isRetry
+                      ? "Retry Payment"
+                      : "Confirm Payment"
+                }
+                className="btn btn-primary"
+                type="button"
+                onClick={onConfirm}
+                loading={isProcessing}
+                disabled={isDisabled}
+              />
+            </div>
+            <button
+              type="button"
+              className="pcm__card-fallback"
+              onClick={onPayWithCard}
+              disabled={isDisabled}
+            >
+              Pay with card instead
+            </button>
+          </>
+        ) : (
+          <div className="pcm__actions-primary">
+            <Button
+              label="Cancel"
+              className="btn btn-ghost"
+              type="button"
+              onClick={onClose}
+              disabled={isDisabled}
+            />
+            <Button
+              label={isRedirecting ? "Redirecting..." : "Pay with Card"}
+              className="btn btn-primary"
+              type="button"
+              onClick={onPayWithCard}
+              loading={isRedirecting}
+              disabled={isDisabled}
+            />
+          </div>
+        )}
       </Modal.Footer>
     </Modal>
   );
