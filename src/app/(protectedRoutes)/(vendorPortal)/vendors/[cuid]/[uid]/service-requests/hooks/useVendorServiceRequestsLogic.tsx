@@ -51,10 +51,9 @@ export function useVendorServiceRequestsLogic(cuid: string, uid: string) {
     : allItems;
 
   const stats = {
-    assigned: allItems.filter((r) =>
-      ["assigned", "in_progress"].includes(r.status)
-    ).length,
+    assigned: allItems.filter((r) => r.status === "assigned").length,
     inProgress: allItems.filter((r) => r.status === "in_progress").length,
+    invoicePending: allItems.filter((r) => r.status === "awaiting_invoice").length,
     completed: allItems.filter((r) => r.status === "completed").length,
   };
 

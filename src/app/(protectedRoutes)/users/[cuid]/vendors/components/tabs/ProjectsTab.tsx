@@ -1,8 +1,14 @@
-import React from "react";
+import Link from "next/link";
+import React, { useMemo } from "react";
 import { StatusBadge } from "@components/Badge";
+import { useQuery } from "@tanstack/react-query";
+import { formatDate } from "@utils/dateFormatter";
 import { TableColumn, Table } from "@components/Table";
+import { formatCurrency } from "@utils/currencyMapper";
 import { PanelsWrapper, Panel } from "@components/Panel";
-import { VendorDetailResponse } from "@interfaces/user.interface";
+import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
+import { maintenanceService } from "@services/maintenance";
+import type { RawMRListItem } from "@services/maintenance";
 import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
 
 const STATUS_MAP: Record<
@@ -10,41 +16,77 @@ const STATUS_MAP: Record<
   { status: StatusBadgeProps["status"]; label: string }
 > = {
   completed: { status: "completed", label: "Completed" },
-  "in-progress": { status: "in-progress", label: "In Progress" },
-  available: { status: "active", label: "Available" },
+  in_progress: { status: "in-progress", label: "In Progress" },
+  assigned: { status: "active", label: "Assigned" },
+  pending: { status: "warning", label: "Pending" },
+  awaiting_invoice: { status: "warning", label: "Awaiting Invoice" },
+  open: { status: "active", label: "Open" },
+  cancelled: { status: "inactive", label: "Cancelled" },
 };
 
-interface ProjectData {
-  id: string;
-  project: string;
+interface ProjectRow {
+  mruid: string;
+  title: string;
   property: string;
   date: string;
-  status: "completed" | "in-progress" | "available";
+  status: string;
   amount: string;
+  cuid: string;
+  uid: string;
 }
 
 interface VendorProjectsTabProps {
-  vendor: VendorDetailResponse;
+  cuid: string;
+  uid: string;
+  /** Pre-fetched jobs — when provided the hook query is skipped */
+  jobs?: RawMRListItem[];
 }
 
-export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({ vendor }) => {
-  const projectData: ProjectData[] =
-    vendor.tasks && vendor.tasks.length > 0
-      ? vendor.tasks.slice(0, 5).map((task: any, index: number) => ({
-          id: `project-${index}`,
-          project: task.title || `Project ${index + 1}`,
-          property: task.property || "Various Properties",
-          date: task.date || "Recent",
-          status: task.status === "completed" ? "completed" : "in-progress",
-          amount: task.amount || "N/A",
-        }))
-      : [];
+export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({
+  cuid,
+  uid,
+  jobs: jobsProp,
+}) => {
+  const { data } = useQuery({
+    enabled: !!cuid && !!uid && !jobsProp,
+    queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, { vendorUid: uid }),
+    queryFn: () =>
+      maintenanceService.listRequests(cuid, { vendorUid: uid, limit: 100 }),
+  });
 
-  const projectColumns: TableColumn<ProjectData>[] = [
+  const jobs = jobsProp ?? data?.data?.items ?? [];
+
+  const rows = useMemo<ProjectRow[]>(
+    () =>
+      jobs.map((job) => ({
+        mruid: job.mruid,
+        title: job.title,
+        property:
+          job.propertyId?.address?.fullAddress ?? job.propertyId?.title ?? "—",
+        date: job.scheduledDate
+          ? formatDate(job.scheduledDate, { displayFormat: "shortMonth" })
+          : formatDate(job.createdAt, { displayFormat: "shortMonth" }),
+        status: job.status,
+        amount: job.invoice?.totalAmountInCents
+          ? formatCurrency(job.invoice.totalAmountInCents)
+          : "—",
+        cuid,
+        uid,
+      })),
+    [jobs, cuid, uid]
+  );
+
+  const columns: TableColumn<ProjectRow>[] = [
     {
       title: "Project",
-      dataIndex: "project",
-      render: (project: string) => <strong>{project}</strong>,
+      dataIndex: "title",
+      render: (title: string, row: ProjectRow) => (
+        <Link
+          href={`/vendors/${row.cuid}/${row.uid}/service-requests/${row.mruid}`}
+        >
+          <strong>{title}</strong>
+        </Link>
+      ),
     },
     {
       title: "Property",
@@ -57,7 +99,7 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({ vendor }) => {
     {
       title: "Status",
       dataIndex: "status",
-      render: (status: ProjectData["status"]) => {
+      render: (status: string) => {
         const config = STATUS_MAP[status] ?? {
           status: "inactive" as const,
           label: status,
@@ -76,9 +118,9 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({ vendor }) => {
     <PanelsWrapper>
       <Panel variant="alt-2">
         <Table
-          columns={projectColumns}
-          dataSource={projectData}
-          rowKey="id"
+          columns={columns}
+          dataSource={rows}
+          rowKey="mruid"
           withHeader
           headerTitle="Project History"
           tableVariant="alt-2"

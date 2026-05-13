@@ -13,6 +13,7 @@ import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import type {
   SubmitWorkOrderPayload,
+  SubmitInvoicePayload,
   MRWorkOrderLineItem,
   MaintenanceRequest,
   MRInvoiceSource,
@@ -37,7 +38,9 @@ export function useWorkOrderForm(
     { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
   ]);
   // Track raw dollar strings for unit price inputs to avoid cents↔dollars round-trip issues
-  const [priceDisplays, setPriceDisplays] = useState<Record<number, string>>({});
+  const [priceDisplays, setPriceDisplays] = useState<Record<number, string>>(
+    {}
+  );
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
@@ -62,8 +65,7 @@ export function useWorkOrderForm(
   const lineItemErrors = lineItems.map((item) => ({
     description: !item.description.trim() ? "Description is required" : "",
     quantity: item.quantity <= 0 ? "Must be greater than 0" : "",
-    unitPrice:
-      item.unitPriceInCents <= 0 ? "Must be greater than 0" : "",
+    unitPrice: item.unitPriceInCents <= 0 ? "Must be greater than 0" : "",
   }));
 
   const lineItemsValid =
@@ -358,11 +360,73 @@ export function useVendorServiceRequestDetailLogic(
     },
   });
 
+  // ── Mark work done ──────────────────────────────────────────────────────────
+
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
+
+  const markWorkDoneMutation = useMutation({
+    mutationFn: (payload: { completionNotes?: string; actualCost?: number }) =>
+      maintenanceService.markWorkDone(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      setShowCompleteModal(false);
+      openNotification(
+        "success",
+        "Work Marked Done",
+        "The PM has been notified. Submit your invoice to get paid."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to mark work as done."
+      );
+    },
+  });
+
+  // ── Submit invoice ──────────────────────────────────────────────────────────
+
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+
+  const submitInvoiceMutation = useMutation({
+    mutationFn: (payload: SubmitInvoicePayload) =>
+      maintenanceService.submitInvoice(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      setShowInvoiceModal(false);
+      openNotification(
+        "success",
+        "Invoice Submitted",
+        "Your invoice is under PM review."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to submit invoice."
+      );
+    },
+  });
+
   const woStatus = request?.workOrder?.status;
   const canAccept =
     request?.status === "assigned" &&
     (!request.workOrder || woStatus === "approved");
   const canDecline = request?.status === "assigned";
+  const canMarkWorkDone =
+    request?.status === "in_progress" && woStatus === "approved";
+  const hasInvoice = !!request?.invoice;
+  const canSubmitInvoice =
+    (request?.status === "in_progress" || request?.status === "awaiting_invoice") &&
+    !hasInvoice;
 
   const handleBack = () => router.push(backUrl);
 
@@ -378,6 +442,9 @@ export function useVendorServiceRequestDetailLogic(
     setShowGalleryModal,
     canAccept,
     canDecline,
+    canMarkWorkDone,
+    canSubmitInvoice,
+    hasInvoice,
     woStatus,
     // Accept
     showAcceptConfirm,
@@ -397,6 +464,18 @@ export function useVendorServiceRequestDetailLogic(
     // Work order
     submitWorkOrder: submitWorkOrderMutation.mutateAsync,
     isSubmittingWorkOrder: submitWorkOrderMutation.isPending,
+    // Mark work done
+    showCompleteModal,
+    setShowCompleteModal,
+    handleMarkWorkDone: (payload: { completionNotes?: string; actualCost?: number }) =>
+      markWorkDoneMutation.mutate(payload),
+    isMarkingWorkDone: markWorkDoneMutation.isPending,
+    // Submit invoice
+    showInvoiceModal,
+    setShowInvoiceModal,
+    handleSubmitInvoice: (payload: SubmitInvoicePayload) =>
+      submitInvoiceMutation.mutate(payload),
+    isSubmittingInvoice: submitInvoiceMutation.isPending,
     // Navigation
     handleBack,
   };

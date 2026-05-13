@@ -78,7 +78,7 @@ export function VendorDetailView({
         id: "projects",
         label: "Projects",
         icon: <i className="bx bx-briefcase"></i>,
-        content: <ProjectsTab vendor={vendor} />,
+        content: <ProjectsTab cuid={cuid} uid={vuid} />,
       },
       {
         id: "reviews",

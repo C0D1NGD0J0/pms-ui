@@ -1,3 +1,4 @@
+import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { InfoGrid } from "@components/InfoGrid";
 import { Timeline } from "@components/Timeline";
@@ -16,6 +17,7 @@ import {
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import { SubmitInvoiceModal } from "@maintenanceRequest/[mruid]/components/SubmitInvoiceModal";
 import {
   RichTextArea,
   FormField,
@@ -31,13 +33,6 @@ import {
   centsToDisplay,
   buildTimeline,
 } from "@vendorsPortal/service-requests/hooks/useVendorServiceRequestDetailLogic";
-import type {
-  SubmitWorkOrderPayload,
-  MRWorkOrderLineItem,
-  MaintenanceRequest,
-  MRInvoiceSource,
-  MRPriority,
-} from "@interfaces/maintenanceRequest.interface";
 import {
   MR_STATUS_BADGE_MAP as STATUS_BADGE_MAP,
   MR_CATEGORY_LABEL as CATEGORY_LABEL,
@@ -45,6 +40,14 @@ import {
   WO_STATUS_BADGE,
   WO_STATUS_LABEL,
 } from "@utils/statusMaps";
+import type {
+  SubmitWorkOrderPayload,
+  SubmitInvoicePayload,
+  MRWorkOrderLineItem,
+  MaintenanceRequest,
+  MRInvoiceSource,
+  MRPriority,
+} from "@interfaces/maintenanceRequest.interface";
 
 const fmtDate = (d?: string | null) =>
   formatDate(d, { displayFormat: "shortMonth" });
@@ -116,18 +119,11 @@ function VendorWorkOrderPanel({
           <div className="mr-panel-body">
             <div className="mr-wo-scope">
               <p className="mr-wo-scope__label">Scope of Work</p>
-              {typeof workOrder.scope === "object" && workOrder.scope.html ? (
-                <div
-                  className="mr-wo-scope__text"
-                  dangerouslySetInnerHTML={{ __html: workOrder.scope.html }}
-                />
-              ) : (
-                <p className="mr-wo-scope__text">
-                  {typeof workOrder.scope === "object"
-                    ? workOrder.scope.text
-                    : workOrder.scope}
-                </p>
-              )}
+              <p className="mr-wo-scope__text">
+                {typeof workOrder.scope === "object"
+                  ? workOrder.scope.text
+                  : workOrder.scope}
+              </p>
             </div>
             <InfoGrid
               items={[
@@ -498,6 +494,7 @@ const MAX_VISIBLE_THUMBS = 4;
 interface VendorSRDetailViewProps {
   cuid: string;
   uid: string;
+  mruid: string;
   backUrl: string;
   request: MaintenanceRequest | null;
   isLoading: boolean;
@@ -506,6 +503,9 @@ interface VendorSRDetailViewProps {
   setShowGalleryModal: (open: boolean) => void;
   canAccept: boolean;
   canDecline: boolean;
+  canMarkWorkDone: boolean;
+  canSubmitInvoice: boolean;
+  hasInvoice: boolean;
   woStatus: string | undefined;
   // Accept
   showAcceptConfirm: boolean;
@@ -525,6 +525,16 @@ interface VendorSRDetailViewProps {
   // Work order
   submitWorkOrder: (p: SubmitWorkOrderPayload) => void;
   isSubmittingWorkOrder: boolean;
+  // Mark work done
+  showCompleteModal: boolean;
+  setShowCompleteModal: (open: boolean) => void;
+  handleMarkWorkDone: (payload: { completionNotes?: string; actualCost?: number }) => void;
+  isMarkingWorkDone: boolean;
+  // Submit invoice
+  showInvoiceModal: boolean;
+  setShowInvoiceModal: (open: boolean) => void;
+  handleSubmitInvoice: (payload: SubmitInvoicePayload) => void;
+  isSubmittingInvoice: boolean;
   // Navigation
   handleBack: () => void;
 }
@@ -532,6 +542,7 @@ interface VendorSRDetailViewProps {
 export function VendorSRDetailView({
   cuid,
   uid,
+  mruid,
   backUrl,
   request,
   isLoading,
@@ -540,6 +551,9 @@ export function VendorSRDetailView({
   setShowGalleryModal,
   canAccept,
   canDecline,
+  canMarkWorkDone,
+  canSubmitInvoice,
+  hasInvoice,
   woStatus,
   showAcceptConfirm,
   setShowAcceptConfirm,
@@ -556,8 +570,17 @@ export function VendorSRDetailView({
   isDeclining,
   submitWorkOrder,
   isSubmittingWorkOrder,
+  showCompleteModal,
+  setShowCompleteModal,
+  handleMarkWorkDone,
+  isMarkingWorkDone,
+  showInvoiceModal,
+  setShowInvoiceModal,
+  handleSubmitInvoice,
   handleBack,
 }: VendorSRDetailViewProps) {
+  const [completionNotes, setCompletionNotes] = useState("");
+  const [actualCost, setActualCost] = useState("");
   const timeline = useMemo<TimelineItem[]>(
     () => (request ? buildTimeline(request) : []),
     [request]
@@ -642,6 +665,22 @@ export function VendorSRDetailView({
                 onClick={() => setShowAcceptConfirm(true)}
               />
             )}
+            {canSubmitInvoice && (
+              <Button
+                label="Submit Invoice"
+                className="btn btn-outline"
+                icon={<i className="bx bx-receipt" />}
+                onClick={() => setShowInvoiceModal(true)}
+              />
+            )}
+            {canMarkWorkDone && (
+              <Button
+                label="Mark Work Done"
+                className="btn btn-primary"
+                icon={<i className="bx bx-check-circle" />}
+                onClick={() => setShowCompleteModal(true)}
+              />
+            )}
             <Button
               label="Back"
               className="btn btn-outline"
@@ -650,6 +689,45 @@ export function VendorSRDetailView({
             />
           </div>
         </div>
+
+        {/* Status-aware banners */}
+        {request.status === "in_progress" && woStatus === "approved" && (
+          <Banner
+            type="info"
+            icon="bx-hard-hat"
+            title="Work is in progress"
+            description="Mark work as done when complete, or submit an invoice directly."
+          />
+        )}
+        {request.status === "awaiting_invoice" && !hasInvoice && (
+          <Banner
+            type="warning"
+            icon="bx-receipt"
+            title="Work marked done — submit your invoice to get paid"
+            actions={[
+              {
+                label: "Submit Invoice",
+                onClick: () => setShowInvoiceModal(true),
+                variant: "primary",
+              },
+            ]}
+          />
+        )}
+        {request.status === "awaiting_invoice" && hasInvoice && (
+          <Banner
+            type="info"
+            icon="bx-time-five"
+            title="Invoice submitted and under review"
+            description="The property manager will review your invoice shortly."
+          />
+        )}
+        {request.status === "completed" && (
+          <Banner
+            type="success"
+            icon="bx-check-circle"
+            title="This service request is complete"
+          />
+        )}
 
         <div className="tsr-body">
           <div className="tsr-main">
@@ -960,6 +1038,114 @@ export function VendorSRDetailView({
             </Modal.Content>
           </Modal>
         )}
+
+        {/* Mark Work Done Modal */}
+        <Modal
+          isOpen={showCompleteModal}
+          onClose={() => {
+            setShowCompleteModal(false);
+            setCompletionNotes("");
+            setActualCost("");
+          }}
+          size="medium"
+          destroyOnHidden
+        >
+          <Modal.Header
+            title="Mark Work as Done"
+            onClose={() => {
+              setShowCompleteModal(false);
+              setCompletionNotes("");
+              setActualCost("");
+            }}
+          />
+          <Modal.Content className="resource-form">
+            <p className="modal-body-text">
+              Confirm that the work has been completed. The property manager will
+              be notified and can finalize the request.
+            </p>
+            <div className="form-fields">
+              <FormField>
+                <FormLabel
+                  htmlFor="wd-notes"
+                  label="Completion Notes"
+                  required
+                />
+                <TextArea
+                  id="wd-notes"
+                  name="wd-notes"
+                  value={completionNotes}
+                  onChange={(e) => setCompletionNotes(e.target.value)}
+                  placeholder="Describe the work completed, any issues encountered, parts replaced, etc."
+                  rows={4}
+                  disabled={isMarkingWorkDone}
+                />
+                {completionNotes.trim().length > 0 &&
+                  completionNotes.trim().length < 10 && (
+                    <span className="sr-field-error">
+                      Notes must be at least 10 characters
+                    </span>
+                  )}
+              </FormField>
+            </div>
+            <div className="form-fields">
+              <FormField>
+                <FormLabel
+                  htmlFor="wd-cost"
+                  label="Actual Cost ($) (optional)"
+                />
+                <FormInput
+                  id="wd-cost"
+                  name="wd-cost"
+                  type="text"
+                  value={actualCost}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                    setActualCost(e.target.value)
+                  }
+                  placeholder="0.00"
+                  disabled={isMarkingWorkDone}
+                />
+              </FormField>
+            </div>
+          </Modal.Content>
+          <Modal.Footer>
+            <Button
+              label="Cancel"
+              className="btn btn-default"
+              onClick={() => {
+                setShowCompleteModal(false);
+                setCompletionNotes("");
+                setActualCost("");
+              }}
+              disabled={isMarkingWorkDone}
+            />
+            <Button
+              label={isMarkingWorkDone ? "Submitting..." : "Mark as Done"}
+              className="btn btn-primary"
+              icon={<i className="bx bx-check-circle" />}
+              disabled={
+                isMarkingWorkDone || completionNotes.trim().length < 10
+              }
+              loading={isMarkingWorkDone}
+              onClick={() =>
+                handleMarkWorkDone({
+                  completionNotes: completionNotes.trim(),
+                  actualCost: actualCost
+                    ? parseFloat(actualCost) || undefined
+                    : undefined,
+                })
+              }
+            />
+          </Modal.Footer>
+        </Modal>
+
+        <SubmitInvoiceModal
+          isOpen={showInvoiceModal}
+          onClose={() => setShowInvoiceModal(false)}
+          onSubmit={handleSubmitInvoice}
+          cuid={cuid}
+          mruid={mruid}
+          workOrder={request?.workOrder}
+        />
       </div>
     </div>
   );

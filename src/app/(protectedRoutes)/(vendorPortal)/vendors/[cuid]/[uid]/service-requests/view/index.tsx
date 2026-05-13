@@ -19,9 +19,15 @@ import type { VendorListItem } from "../hooks";
 const STATUS_OPTIONS = [
   { value: "assigned", label: "Assigned" },
   { value: "in_progress", label: "In Progress" },
+  { value: "awaiting_invoice", label: "Invoice Submitted" },
   { value: "completed", label: "Completed" },
   { value: "cancelled", label: "Cancelled" },
 ];
+
+// Vendor-perspective overrides for SR status labels
+const VENDOR_STATUS_LABEL: Partial<Record<MRStatus, string>> = {
+  awaiting_invoice: "Invoice Submitted",
+};
 
 const formatCategory = (cat: string) =>
   cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -31,7 +37,7 @@ interface VendorServiceRequestsViewProps {
   uid: string;
   isLoading: boolean;
   requests: VendorListItem[];
-  stats: { assigned: number; inProgress: number; completed: number };
+  stats: { assigned: number; inProgress: number; invoicePending: number; completed: number };
   statusFilter: string;
   searchQuery: string;
   hasActiveFilters: boolean;
@@ -88,7 +94,7 @@ export function VendorServiceRequestsView({
         dataIndex: "status",
         render: (value: MRStatus) => {
           const status = MR_STATUS_BADGE_MAP[value] ?? "inactive";
-          const label = MR_STATUS_LABEL[value] ?? value;
+          const label = VENDOR_STATUS_LABEL[value] ?? MR_STATUS_LABEL[value] ?? value;
           return <StatusBadge status={status}>{label}</StatusBadge>;
         },
       },
@@ -162,19 +168,26 @@ export function VendorServiceRequestsView({
       />
 
       <div className="page-content">
-        <CardGrid>
+        <CardGrid cols={4}>
           <Card
             label="Assigned"
             value={stats.assigned}
             color="warning"
             icon={<i className="bx bx-user-check" />}
-            trend={{ value: "Awaiting action", direction: "neutral" }}
+            trend={{ value: "New jobs", direction: "neutral" }}
           />
           <Card
             label="In Progress"
             value={stats.inProgress}
             icon={<i className="bx bx-time-five" />}
             trend={{ value: "Active work", direction: "neutral" }}
+          />
+          <Card
+            label="Invoice Submitted"
+            value={stats.invoicePending}
+            color="warning"
+            icon={<i className="bx bx-receipt" />}
+            trend={{ value: "Awaiting payment", direction: "neutral" }}
           />
           <Card
             label="Completed"
