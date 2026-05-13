@@ -24,7 +24,9 @@ describe("TenantFeedbackModal", () => {
       name: /confirm/i,
     });
     fireEvent.click(confirmBtn);
-    expect(screen.getByText(/please select a rating/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/please select a star rating/i)
+    ).toBeInTheDocument();
     expect(defaultProps.onSubmit).not.toHaveBeenCalled();
   });
 
@@ -52,7 +54,7 @@ describe("TenantFeedbackModal", () => {
     render(<TenantFeedbackModal {...defaultProps} />);
 
     // Type a comment
-    const textarea = screen.getByPlaceholderText(/optional comment/i);
+    const textarea = screen.getByPlaceholderText(/any additional feedback/i);
     fireEvent.change(textarea, {
       target: { value: "Work was incomplete" },
     });

@@ -72,7 +72,7 @@ const pendingPayment = {
 };
 
 const mockTenant = {
-  profile: { firstName: "Alice" },
+  profile: { id: "mongo-tenant-id", firstName: "Alice" },
   tenantMetrics: {
     totalRentPaid: 18000,
     onTimePaymentRate: 95,
@@ -280,13 +280,13 @@ describe("useTenantDashboardLogic", () => {
       expect(result.current.confirmPayment).toBeNull();
     });
 
-    it("sets confirmPayment to firstPendingPayment when handleDashboardPayNow is called", async () => {
+    it("sets confirmPayment to firstActionablePayment when handleDashboardPayNow is called", async () => {
       const { result } = renderHook(() => useTenantDashboardLogic({ params }), {
         wrapper: makeWrapper(),
       });
 
       await waitFor(() => {
-        expect(result.current.firstPendingPayment).not.toBeNull();
+        expect(result.current.firstActionablePayment).not.toBeNull();
       });
 
       act(() => {
@@ -302,7 +302,7 @@ describe("useTenantDashboardLogic", () => {
       });
 
       await waitFor(() => {
-        expect(result.current.firstPendingPayment).not.toBeNull();
+        expect(result.current.firstActionablePayment).not.toBeNull();
       });
 
       act(() => {
@@ -340,7 +340,7 @@ describe("useTenantDashboardLogic", () => {
       });
 
       await waitFor(() => {
-        expect(result.current.firstPendingPayment).not.toBeNull();
+        expect(result.current.firstActionablePayment).not.toBeNull();
       });
 
       act(() => {

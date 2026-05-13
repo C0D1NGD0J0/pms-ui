@@ -1,10 +1,10 @@
 import React from "react";
 import { act } from "@testing-library/react";
 import { paymentService } from "@services/payment";
+import { usePaymentsList } from "@hooks/usePaymentsList";
 import { renderHook, waitFor } from "@testing-library/react";
 import { EventTypes, events } from "@services/events/eventSystem";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { usePayments } from "@app/(protectedRoutes)/payments/[cuid]/hooks/usePayments";
 
 jest.mock("@services/payment");
 const mockPaymentService = paymentService as jest.Mocked<typeof paymentService>;
@@ -22,7 +22,7 @@ const createWrapper = () => {
 
 const TEST_CUID = "pm-client-001";
 
-describe("usePayments — PAYMENT_UPDATED SSE integration", () => {
+describe("usePaymentsList (PM) — PAYMENT_UPDATED SSE integration", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     events.clearAllHandlers();
@@ -41,7 +41,7 @@ describe("usePayments — PAYMENT_UPDATED SSE integration", () => {
   });
 
   it("refetches listPayments when PAYMENT_UPDATED event fires", async () => {
-    renderHook(() => usePayments(TEST_CUID), { wrapper: createWrapper() });
+    renderHook(() => usePaymentsList(TEST_CUID), { wrapper: createWrapper() });
 
     await waitFor(() => {
       expect(mockPaymentService.listPayments).toHaveBeenCalledTimes(1);
@@ -57,7 +57,7 @@ describe("usePayments — PAYMENT_UPDATED SSE integration", () => {
   });
 
   it("refetches getPaymentStats when PAYMENT_UPDATED event fires", async () => {
-    renderHook(() => usePayments(TEST_CUID), { wrapper: createWrapper() });
+    renderHook(() => usePaymentsList(TEST_CUID), { wrapper: createWrapper() });
 
     await waitFor(() => {
       expect(mockPaymentService.getPaymentStats).toHaveBeenCalledTimes(1);
@@ -73,7 +73,7 @@ describe("usePayments — PAYMENT_UPDATED SSE integration", () => {
   });
 
   it("does not fetch when cuid is empty", () => {
-    renderHook(() => usePayments(""), { wrapper: createWrapper() });
+    renderHook(() => usePaymentsList(""), { wrapper: createWrapper() });
     expect(mockPaymentService.listPayments).not.toHaveBeenCalled();
     expect(mockPaymentService.getPaymentStats).not.toHaveBeenCalled();
   });

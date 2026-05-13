@@ -16,7 +16,8 @@ jest.mock("@services/maintenance", () => ({
     respondToAssignment: jest.fn(),
     submitWorkOrder: jest.fn(),
     reviewWorkOrder: jest.fn(),
-    completeRequest: jest.fn(),
+    markWorkDone: jest.fn(),
+    finalizeCompletion: jest.fn(),
     submitInvoice: jest.fn(),
     reviewInvoice: jest.fn(),
     cancelRequest: jest.fn(),
@@ -31,7 +32,8 @@ const mockRespondToAssignment =
   maintenanceService.respondToAssignment as jest.Mock;
 const mockSubmitWorkOrder = maintenanceService.submitWorkOrder as jest.Mock;
 const mockReviewWorkOrder = maintenanceService.reviewWorkOrder as jest.Mock;
-const mockCompleteRequest = maintenanceService.completeRequest as jest.Mock;
+const mockMarkWorkDone = maintenanceService.markWorkDone as jest.Mock;
+const mockFinalizeCompletion = maintenanceService.finalizeCompletion as jest.Mock;
 const mockSubmitInvoice = maintenanceService.submitInvoice as jest.Mock;
 const mockReviewInvoice = maintenanceService.reviewInvoice as jest.Mock;
 const mockCancelRequest = maintenanceService.cancelRequest as jest.Mock;
@@ -100,7 +102,8 @@ describe("useMaintenanceRequest", () => {
       expect(typeof result.current.declineAssignment).toBe("function");
       expect(typeof result.current.submitWorkOrder).toBe("function");
       expect(typeof result.current.reviewWorkOrder).toBe("function");
-      expect(typeof result.current.markComplete).toBe("function");
+      expect(typeof result.current.markWorkDone).toBe("function");
+      expect(typeof result.current.finalizeCompletion).toBe("function");
       expect(typeof result.current.submitInvoice).toBe("function");
       expect(typeof result.current.approveInvoice).toBe("function");
       expect(typeof result.current.rejectInvoice).toBe("function");
@@ -149,7 +152,7 @@ describe("useMaintenanceRequest", () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        await result.current.acceptAssignment({});
+        await result.current.acceptAssignment({ action: "accept" });
       });
 
       expect(mockRespondToAssignment).toHaveBeenCalledWith(
@@ -231,11 +234,11 @@ describe("useMaintenanceRequest", () => {
     });
   });
 
-  // ── markComplete ───────────────────────────────────────────────────────────
+  // ── markWorkDone ───────────────────────────────────────────────────────────
 
-  describe("markComplete", () => {
-    it("calls completeRequest service with payload", async () => {
-      mockCompleteRequest.mockResolvedValue({ success: true, data: {} });
+  describe("markWorkDone", () => {
+    it("calls markWorkDone service with payload", async () => {
+      mockMarkWorkDone.mockResolvedValue({ success: true, data: {} });
 
       const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
         wrapper: makeWrapper(),
@@ -244,16 +247,36 @@ describe("useMaintenanceRequest", () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        await result.current.markComplete({
+        await result.current.markWorkDone({
           completionNotes: "Fixed the faucet",
           actualCost: 32000,
         });
       });
 
-      expect(mockCompleteRequest).toHaveBeenCalledWith(CUID, MRUID, {
+      expect(mockMarkWorkDone).toHaveBeenCalledWith(CUID, MRUID, {
         completionNotes: "Fixed the faucet",
         actualCost: 32000,
       });
+    });
+  });
+
+  // ── finalizeCompletion ────────────────────────────────────────────────────
+
+  describe("finalizeCompletion", () => {
+    it("calls finalizeCompletion service", async () => {
+      mockFinalizeCompletion.mockResolvedValue({ success: true, data: {} });
+
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        await result.current.finalizeCompletion();
+      });
+
+      expect(mockFinalizeCompletion).toHaveBeenCalledWith(CUID, MRUID);
     });
   });
 

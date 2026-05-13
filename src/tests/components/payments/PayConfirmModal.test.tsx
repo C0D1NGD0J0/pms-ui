@@ -138,11 +138,13 @@ describe("PayConfirmModal", () => {
       expect(cardBtn.className).toMatch(/btn-primary/);
     });
 
-    it("shows no-bank-account disclosure", () => {
+    it("shows no-bank-account disclosure and method section", () => {
       render(<PayConfirmModal {...noMethodProps} />);
 
+      // Method section shows the "no account" state
+      expect(document.body.textContent).toMatch(/No bank account linked/i);
+      // Disclosure explains the card flow
       const disclosure = document.body.querySelector(".pcm__disclosure");
-      expect(disclosure?.textContent).toMatch(/No bank account linked/i);
       expect(disclosure?.textContent).toMatch(
         /Your card details will not be saved/i
       );

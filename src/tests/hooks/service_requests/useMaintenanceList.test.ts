@@ -1,7 +1,7 @@
 import React from "react";
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { useMaintenanceList } from "@app/(protectedRoutes)/service_requests/[cuid]/hooks/useMaintenanceList";
+import { useMaintenanceRequests as useMaintenanceList } from "@hooks/useMaintenanceRequests";
 
 // ── Mock the service ──────────────────────────────────────────────────────────
 

@@ -108,14 +108,14 @@ describe("useVendorServiceRequestsLogic", () => {
   // ── Stats ──────────────────────────────────────────────────────────────────
 
   describe("stats", () => {
-    it("counts assigned and in_progress as assigned stat", () => {
+    it("counts only assigned (not in_progress) as assigned stat", () => {
       const { result } = renderHook(
         () => useVendorServiceRequestsLogic(CUID, UID),
         {
           wrapper: makeWrapper(),
         }
       );
-      expect(result.current.stats.assigned).toBe(2); // assigned + in_progress
+      expect(result.current.stats.assigned).toBe(1); // only status === "assigned"
     });
 
     it("counts only in_progress for inProgress stat", () => {
@@ -277,6 +277,7 @@ describe("useVendorServiceRequestsLogic", () => {
     expect(result.current.stats).toEqual({
       assigned: 0,
       inProgress: 0,
+      invoicePending: 0,
       completed: 0,
     });
   });

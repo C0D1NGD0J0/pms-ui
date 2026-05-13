@@ -103,14 +103,10 @@ function makeBaseProps(
         color: "danger",
       },
     ],
-    priorityData: [
-      { name: "High", value: 5 },
-      { name: "Medium", value: 12 },
-    ],
-    categoryData: [
-      { name: "Plumbing", value: 8 },
-      { name: "Electrical", value: 4 },
-    ],
+    cuid: TEST_CUID,
+    recentMRs: [],
+    recentMRsLoading: false,
+    staticMessages: [],
     ...overrides,
   };
 }
@@ -192,17 +188,24 @@ describe("Dashboard Page", () => {
     });
   });
 
-  // ── Charts ─────────────────────────────────────────────────────────────────
+  // ── Activity Tables ────────────────────────────────────────────────────────
 
-  describe("Charts", () => {
-    it("renders Maintenance by Priority panel", () => {
+  describe("Activity Tables", () => {
+    it("renders Recent Service Requests panel", () => {
       renderDashboard();
-      expect(screen.getByText("Maintenance by Priority")).toBeInTheDocument();
+      expect(
+        screen.getByText("Recent Service Requests")
+      ).toBeInTheDocument();
     });
 
-    it("renders Maintenance by Category panel", () => {
+    it("renders Recent Messages panel", () => {
       renderDashboard();
-      expect(screen.getByText("Maintenance by Category")).toBeInTheDocument();
+      expect(screen.getByText("Recent Messages")).toBeInTheDocument();
+    });
+
+    it("shows empty state when no recent MRs", () => {
+      renderDashboard({ recentMRs: [], recentMRsLoading: false });
+      expect(screen.getByText("No requests")).toBeInTheDocument();
     });
   });
 

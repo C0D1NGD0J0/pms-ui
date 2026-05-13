@@ -68,13 +68,20 @@ const noOpActions = {
   declineAssignment: jest.fn(),
   submitWorkOrder: jest.fn(),
   reviewWorkOrder: jest.fn(),
-  markComplete: jest.fn(),
+  isReviewingWorkOrder: false,
+  markWorkDone: jest.fn(),
+  finalizeCompletion: jest.fn(),
+  isFinalizingCompletion: false,
   submitInvoice: jest.fn(),
   approveInvoice: jest.fn(),
   rejectInvoice: jest.fn(),
   cancelRequest: jest.fn(),
   payVendor: jest.fn(),
   isPayingVendor: false,
+  acceptAISuggestion: jest.fn(),
+  dismissAISuggestion: jest.fn(),
+  isAcceptingAI: false,
+  isDismissingAI: false,
 };
 
 const pmPermissions = {

@@ -4,7 +4,7 @@ import { maintenanceService } from "@services/maintenance";
 import { renderHook, waitFor } from "@testing-library/react";
 import { EventTypes, events } from "@services/events/eventSystem";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { useMaintenanceList } from "@app/(protectedRoutes)/service_requests/[cuid]/hooks/useMaintenanceList";
+import { useMaintenanceRequests as useMaintenanceList } from "@hooks/useMaintenanceRequests";
 
 jest.mock("@services/maintenance");
 const mockMaintenanceService = maintenanceService as jest.Mocked<
