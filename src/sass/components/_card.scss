@@ -73,32 +73,32 @@
   // ── Color variants — tinted background + accent stripe ────────────────────
 
   &--primary {
-    background: hsla(194, 66%, 24%, 0.06);
+    background: themeColor('primary', 0.06);
     &::before { background: themeColor('primary'); }
   }
 
   &--success {
-    background: hsla(130, 100%, 37%, 0.06);
+    background: themeColor('success', 0.06);
     &::before { background: themeColor('success'); }
   }
 
   &--warning {
-    background: hsla(37, 100%, 67%, 0.08);
+    background: themeColor('warning', 0.08);
     &::before { background: themeColor('warning'); }
   }
 
   &--danger {
-    background: hsla(0, 100%, 50%, 0.06);
+    background: themeColor('danger', 0.06);
     &::before { background: themeColor('danger'); }
   }
 
   &--revenue {
-    background: hsla(39, 73%, 49%, 0.08);
+    background: themeColor('secondary', 0.08);
     &::before { background: themeColor('secondary'); }
   }
 
   &--info {
-    background: hsla(204, 88%, 17%, 0.06);
+    background: themeColor('blue-ink', 0.06);
     &::before { background: themeColor('blue-ink'); }
   }
 

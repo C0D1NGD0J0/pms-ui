@@ -44,6 +44,33 @@
   }
 }
 
+// ─── Dashboard panel header with inline action ────────────────────────────────
+
+.dashboard-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+
+  .dashboard-card__view-all {
+    font-size: $fs-sm;
+    color: themeColor('primary');
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .dashboard-card__view-all--muted {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+  }
+}
+
 // ─── Dashboard chart panels ───────────────────────────────────────────────────
 // Standalone <Panel> components on the dashboard sit outside .panels so they
 // get no card chrome from _panel.scss. We apply it here via .dashboard-panel.

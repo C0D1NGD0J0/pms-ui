@@ -1608,6 +1608,195 @@
   }
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// Feedback Modal — TenantFeedbackModal
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Intro banner
+.tsr-feedback-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-md;
+  padding: $space-md $space-lg;
+  background: themeColor("primary", 0.05);
+  border-left: 3px solid themeColor("primary", 0.5);
+  border-radius: $border-radius-md;
+  margin-bottom: $space-lg;
+
+  &__icon {
+    width: 3.6rem;
+    height: 3.6rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: themeColor("primary", 0.12);
+    color: themeColor("primary");
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: $fs-base;
+    color: themeColor("dark-grey");
+    line-height: 1.6;
+    padding-top: 0.5rem;
+  }
+}
+
+// Star rating container
+.tsr-feedback-rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-sm;
+  margin-bottom: $space-lg;
+}
+
+// Star row
+.tsr-feedback-stars {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+// Individual star button
+.tsr-feedback-star {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: $border-radius-sm;
+  transition:
+    transform 0.12s ease,
+    color 0.12s ease;
+  color: themeColor("light-grey");
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  i {
+    font-size: 3.4rem;
+    display: block;
+    transition: inherit;
+  }
+
+  &--active {
+    color: themeColor("secondary");
+
+    i {
+      filter: drop-shadow(0 0 4px themeColor("secondary", 0.5));
+    }
+  }
+
+  &:hover:not(:disabled) {
+    transform: scale(1.12);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Rating label ("Excellent", "Good", etc.)
+.tsr-feedback-label {
+  font-size: $fs-md;
+  font-weight: $fw-bold;
+  color: themeColor("secondary");
+  min-height: 2.4rem;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+
+  &--visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Low-rating contextual nudge
+.tsr-feedback-nudge {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  background: themeColor("warning", 0.07);
+  border: 1px solid themeColor("warning", 0.25);
+  border-radius: $border-radius-sm;
+  font-size: $fs-sm;
+  color: themeColor("dark-grey");
+  margin-bottom: $space-md;
+  animation: fadeIn 0.2s ease-out;
+
+  i {
+    flex-shrink: 0;
+    font-size: 1.6rem;
+    color: themeColor("warning");
+    margin-top: 0.1rem;
+  }
+}
+
+// Comment block
+.tsr-feedback-comment {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  margin-bottom: $space-sm;
+
+  &__label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: default;
+  }
+
+  &__optional {
+    font-weight: $fw-normal;
+    text-transform: none;
+    letter-spacing: 0;
+    color: themeColor("grey");
+    font-size: $fs-sm;
+  }
+
+  &__count {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    text-align: right;
+    margin-top: $space-xs;
+  }
+}
+
+// Inline validation error
+.tsr-feedback-error {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  font-size: $fs-sm;
+  color: themeColor("danger");
+  padding: $space-xs $space-sm;
+  background: themeColor("danger", 0.05);
+  border: 1px solid themeColor("danger", 0.2);
+  border-radius: $border-radius-sm;
+  animation: fadeIn 0.15s ease-out;
+
+  i {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+}
+
 // ── Work Order & Technician — shared styles ──────────────────────────────────
 
 .mr-technician-card {
@@ -1671,6 +1860,22 @@
     color: themeColor("primary");
     line-height: 1.6;
     margin: 0;
+  }
+}
+
+.finalize-blocked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-xs;
+
+  .finalize-blocked__hint {
+    font-size: $fs-sm;
+    color: themeColor("warning");
+
+    i {
+      vertical-align: middle;
+    }
   }
 }
 
@@ -1798,5 +2003,197 @@
     display: flex;
     flex-direction: column;
     gap: $space-sm;
+  }
+}
+
+// ── AI Invoice scan ────────────────────────────────────────────────────────────
+
+.mr-invoice-upload-zone {
+  border: 2px dashed hslaGen($primary-color, 0.35);
+  border-radius: var(--radius-md);
+  padding: $space-xl;
+  text-align: center;
+  background: hslaGen($primary-color, 0.03);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  margin-bottom: $space-md;
+
+  &:hover {
+    border-color: hslaGen($primary-color, 0.65);
+    background: hslaGen($primary-color, 0.06);
+  }
+
+  &__icon {
+    font-size: 3.2rem;
+    color: hslaGen($primary-color, 0.6);
+    display: block;
+    margin-bottom: $space-sm;
+  }
+
+  &__title {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: hslaGen($primary-color);
+    margin-bottom: $space-xs;
+  }
+
+  &__sub {
+    font-size: $fs-sm;
+    color: hslaGen($grey-color);
+  }
+}
+
+.mr-invoice-scanning {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $space-xl;
+  border: 2px dashed hslaGen($primary-color, 0.35);
+  border-radius: var(--radius-md);
+  background: hslaGen($primary-color, 0.03);
+  gap: $space-sm;
+  text-align: center;
+  margin-bottom: $space-md;
+
+  &__spinner {
+    font-size: 2.8rem;
+    color: hslaGen($primary-color);
+    animation: spin 1s linear infinite;
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    color: hslaGen($grey-color);
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.mr-invoice-scanned {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  background: hslaGen($success-color, 0.08);
+  border: 1px solid hslaGen($success-color, 0.3);
+  border-radius: var(--radius-md);
+  margin-bottom: $space-md;
+
+  &__icon {
+    font-size: 1.8rem;
+    color: hslaGen($success-color);
+    flex-shrink: 0;
+  }
+
+  &__filename {
+    flex: 1;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: hslaGen($primary-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.mr-confidence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.8rem;
+  border-radius: 2rem;
+  font-size: $fs-xsm;
+  font-weight: $fw-bold;
+  flex-shrink: 0;
+
+  &--high {
+    background: hslaGen($success-color, 0.14);
+    color: hslaGen($success-color);
+  }
+
+  &--med {
+    background: hslaGen($warning-color, 0.18);
+    color: hslaGen($secondary-color);
+  }
+
+  &--low {
+    background: hslaGen($danger-color, 0.12);
+    color: hslaGen($danger-color);
+  }
+}
+
+.mr-invoice-divider {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  margin: $space-md 0;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: hslaGen($light-grey-color);
+  }
+
+  span {
+    font-size: $fs-sm;
+    color: hslaGen($grey-color);
+    white-space: nowrap;
+  }
+}
+
+// ── AI Triage banner ───────────────────────────────────────────────────────────
+
+.mr-ai-triage {
+  border: 1px solid hslaGen($primary-color, 0.25);
+  border-radius: var(--radius-md);
+  background: hslaGen($primary-color, 0.04);
+  padding: $space-sm $space-md;
+  margin-bottom: $space-md;
+  display: flex;
+  align-items: flex-start;
+  gap: $space-sm;
+
+  &__icon {
+    font-size: 1.8rem;
+    color: hslaGen($primary-color);
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: hslaGen($grey-color);
+    margin-bottom: 0.2rem;
+  }
+
+  &__vendor {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: hslaGen($primary-color);
+  }
+
+  &__reasoning {
+    font-size: $fs-sm;
+    color: hslaGen($grey-color);
+    margin-top: 0.2rem;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    flex-shrink: 0;
   }
 }

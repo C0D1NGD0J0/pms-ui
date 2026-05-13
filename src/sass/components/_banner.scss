@@ -8,22 +8,22 @@
   box-shadow: $box-shadow;
 
   &-warning {
-    background: themeColor('light-gold');
+    background: themeColor('warning', 0.08);
     border-color: themeColor('warning');
   }
 
   &-success {
-    background: themeColor('success', 0.1);
+    background: themeColor('success', 0.06);
     border-color: themeColor('success');
   }
 
   &-error {
-    background: themeColor('danger', 0.1);
+    background: themeColor('danger', 0.06);
     border-color: themeColor('danger');
   }
 
   &-info {
-    background: themeColor('primary', 0.1);
+    background: themeColor('primary', 0.06);
     border-color: themeColor('primary');
   }
 

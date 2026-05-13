@@ -1,5 +1,204 @@
 @use "../abstract/index" as *;
 
+// ─── Pay Confirm Modal (pcm) ──────────────────────────────────────────────────
+
+.pcm {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+
+  // ── Section card ──────────────────────────────────────────────────────────
+
+  &__section {
+    border: 1px solid themeColor('grey', 0.15);
+    border-radius: $border-radius-lg;
+    padding: $space-lg;
+    background: themeColor('background');
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__section-label {
+    font-size: $fs-xsm;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: $fw-bold;
+    color: themeColor('grey');
+    margin-bottom: 0.2rem;
+  }
+
+  // ── Identity row (type badge + due date) ──────────────────────────────────
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__type-badge {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: themeColor('primary');
+    background: themeColor('primary', 0.09);
+    padding: 0.3rem 1rem;
+    border-radius: 2rem;
+  }
+
+  &__due-label {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+  }
+
+  // ── Line-item breakdown ───────────────────────────────────────────────────
+
+  &__breakdown {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 0;
+    font-size: $fs-sm;
+    color: themeColor('dark-grey');
+    border-bottom: 1px solid themeColor('grey', 0.1);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &--total {
+      border-top: 2px solid themeColor('grey', 0.2);
+      border-bottom: none;
+      padding-top: 0.9rem;
+      margin-top: 0.2rem;
+      font-weight: $fw-bold;
+      font-size: $fs-base;
+      color: themeColor('primary');
+    }
+  }
+
+  &__breakdown-desc {
+    color: inherit;
+  }
+
+  &__breakdown-amount {
+    font-weight: $fw-bold;
+    color: inherit;
+  }
+
+  // ── Payment method ────────────────────────────────────────────────────────
+
+  &__method {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+  }
+
+  &__method-icon-wrap {
+    flex-shrink: 0;
+    width: 3.8rem;
+    height: 3.8rem;
+    border-radius: $border-radius-lg;
+    background: themeColor('primary', 0.09);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    i {
+      font-size: 1.8rem;
+      color: themeColor('primary');
+    }
+
+    &--warning {
+      background: themeColor('warning', 0.12);
+
+      i {
+        color: themeColor('warning');
+      }
+    }
+  }
+
+  &__method-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  &__method-name {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor('dark-grey');
+  }
+
+  &__method-sub {
+    font-size: $fs-xsm;
+    color: themeColor('grey');
+  }
+
+  &__method-check {
+    font-size: 2rem;
+    color: themeColor('success');
+    flex-shrink: 0;
+  }
+
+  // ── Disclosure text ───────────────────────────────────────────────────────
+
+  &__disclosure {
+    font-size: $fs-xsm;
+    color: themeColor('grey');
+    line-height: 1.7;
+
+    strong {
+      color: themeColor('dark-grey');
+      font-weight: $fw-bold;
+    }
+  }
+
+  // ── Footer actions ────────────────────────────────────────────────────────
+
+  &__actions-primary {
+    display: flex;
+    gap: $space-sm;
+
+    .btn {
+      flex: 1;
+    }
+  }
+
+  &__card-fallback {
+    display: block;
+    width: 100%;
+    margin-top: $space-sm;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: $fs-xsm;
+    color: themeColor('grey');
+    text-align: center;
+    text-decoration: underline;
+    padding: 0.4rem;
+    transition: color 0.15s;
+
+    &:hover {
+      color: themeColor('primary');
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ─── Payments Page ────────────────────────────────────────────────────────────
+
 .payments-page {
   // Access denied state
   .access-denied {
@@ -1184,67 +1383,169 @@
 }
 
 // ─── Tenant Portal: Pay Confirmation Modal ────────────────────────────────────
-.pay-confirm-modal {
-  &__summary {
+.pcm {
+  // Identity row — type badge pill + due date
+  &__identity {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: $space-sm;
     margin-bottom: $space-md;
   }
 
-  &__row {
+  &__type-badge {
+    display: inline-block;
+    padding: 0.2rem 0.8rem;
+    background: themeColor('primary', 0.1);
+    color: themeColor('primary');
+    border-radius: $border-radius-lg;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  &__due-label {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+  }
+
+  // Hero amount block (no line items)
+  &__amount-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: $space-md $space-lg;
+    background: themeColor('primary', 0.05);
+    border-radius: $border-radius-lg;
+    margin-bottom: $space-md;
+    text-align: center;
+  }
+
+  &__amount-label {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  &__amount-value {
+    font-size: 2.8rem;
+    font-weight: $fw-extra-bold;
+    color: themeColor('primary');
+    line-height: 1.1;
+  }
+
+  // Line-items breakdown (when lineItems present)
+  &__breakdown {
+    border-left: 3px solid themeColor('primary', 0.25);
+    padding-left: $space-md;
+    margin-bottom: $space-md;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  &__breakdown-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: $fs-base;
+    font-size: $fs-sm;
 
     &--total {
+      margin-top: 0.4rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid themeColor('light-grey', 0.5);
       font-weight: $fw-bold;
-      font-size: $fs-md;
       color: themeColor('primary');
     }
   }
 
-  &__label {
-    color: themeColor('grey');
-  }
-
-  &__value {
+  &__breakdown-desc {
     color: themeColor('dark-grey');
-    font-weight: $fw-normal;
   }
 
-  &__divider {
-    height: 1px;
-    background: themeColor('light-grey', 0.6);
-    margin: $space-xs 0;
+  &__breakdown-amount {
+    color: themeColor('dark-grey');
+    font-weight: $fw-bold;
   }
 
+  // Linked bank account chip
   &__method {
     display: flex;
     align-items: center;
     gap: $space-sm;
-    margin-top: $space-sm;
     padding: $space-sm $space-md;
     background: themeColor('alice-blue');
     border-radius: $border-radius-md;
+    margin-bottom: $space-md;
     font-size: $fs-sm;
-    color: themeColor('primary');
-
-    i {
-      font-size: 1.6rem;
-    }
   }
 
+  &__method-icon {
+    font-size: 1.8rem;
+    color: themeColor('primary');
+  }
+
+  &__method-name {
+    flex: 1;
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+  }
+
+  &__method-tag {
+    font-size: 1.1rem;
+    color: themeColor('grey');
+    background: themeColor('light-grey', 0.3);
+    padding: 0.1rem 0.5rem;
+    border-radius: $border-radius-sm;
+  }
+
+  &__method-check {
+    font-size: 1.6rem;
+    color: themeColor('success');
+  }
+
+  // Disclosure text
   &__disclosure {
     font-size: $fs-sm;
     color: themeColor('grey');
     line-height: 1.6;
-    margin-top: $space-md;
-    padding: $space-sm $space-md;
-    border-left: 3px solid themeColor('secondary', 0.5);
-    background: themeColor('light-gold');
-    border-radius: 0 $border-radius-md $border-radius-md 0;
+    margin-bottom: $space-sm;
+  }
+
+  // Primary action row (Cancel + Confirm)
+  &__actions-primary {
+    display: flex;
+    gap: $space-sm;
+
+    .btn {
+      flex: 1;
+    }
+  }
+
+  // "Pay with card instead" subtle text link
+  &__card-fallback {
+    all: unset;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: $space-sm;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    cursor: pointer;
+    text-align: center;
+    transition: color 0.15s ease;
+
+    &:hover:not(:disabled) {
+      color: themeColor('primary');
+      text-decoration: underline;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   }
 }
 
