@@ -46,6 +46,16 @@ export default function TenantSRDetailPage({
       submitFeedback={logic.submitFeedback}
       isSubmittingFeedback={logic.isSubmittingFeedback}
       handleBack={logic.handleBack}
+      showPayNow={logic.showPayNow}
+      linkedPayment={logic.linkedPayment}
+      paymentMethod={logic.paymentMethod}
+      confirmPayment={logic.confirmPayment}
+      setConfirmPayment={logic.setConfirmPayment}
+      isPayingCharge={logic.isPayingCharge}
+      isRedirecting={logic.isRedirecting}
+      handlePayNow={logic.handlePayNow}
+      handleConfirmPay={logic.handleConfirmPay}
+      handlePayWithCard={logic.handlePayWithCard}
     />
   );
 }

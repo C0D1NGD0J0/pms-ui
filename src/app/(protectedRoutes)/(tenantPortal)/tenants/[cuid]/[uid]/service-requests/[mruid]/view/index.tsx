@@ -12,6 +12,7 @@ import type { TimelineItem } from "@components/Timeline";
 import type { MediaItem } from "@components/ImageGallery";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { TextArea, Button, Modal } from "@components/FormElements";
+import type { PaymentListItem } from "@interfaces/payment.interface";
 import {
   PanelsWrapper,
   PanelContent,
@@ -24,6 +25,7 @@ import type {
 } from "@interfaces/maintenanceRequest.interface";
 
 import { TenantFeedbackModal } from "../../components/TenantFeedbackModal";
+import { PayConfirmModal } from "../../../payments/components/PayConfirmModal";
 import {
   AVAILABILITY_LABEL,
   STATUS_BADGE_MAP,
@@ -79,6 +81,23 @@ interface TenantSRDetailViewProps {
   }) => void;
   isSubmittingFeedback: boolean;
   handleBack: () => void;
+  // Payment
+  showPayNow: boolean;
+  linkedPayment: PaymentListItem | null;
+  paymentMethod: {
+    hasPaymentMethod: boolean;
+    bankName?: string;
+    last4?: string;
+    accountType?: string;
+    type?: string;
+  } | null;
+  confirmPayment: PaymentListItem | null;
+  setConfirmPayment: (p: PaymentListItem | null) => void;
+  isPayingCharge: boolean;
+  isRedirecting: boolean;
+  handlePayNow: () => void;
+  handleConfirmPay: () => void;
+  handlePayWithCard: (pytuid: string) => void;
 }
 
 export function TenantSRDetailView({
@@ -113,6 +132,16 @@ export function TenantSRDetailView({
   submitFeedback,
   isSubmittingFeedback,
   handleBack,
+  showPayNow,
+  linkedPayment,
+  paymentMethod,
+  confirmPayment,
+  setConfirmPayment,
+  isPayingCharge,
+  isRedirecting,
+  handlePayNow,
+  handleConfirmPay,
+  handlePayWithCard,
 }: TenantSRDetailViewProps) {
   const noteColumns: TableColumn<NoteEntry>[] = useMemo(
     () => [
@@ -554,14 +583,22 @@ export function TenantSRDetailView({
                         <StatusBadge
                           status={
                             request.invoice.status === "approved"
-                              ? "completed"
+                              ? request.isBillable
+                                ? request.invoice.tenantPaymentStatus === "paid"
+                                  ? "completed"
+                                  : "warning"
+                                : "completed"
                               : request.invoice.status === "rejected"
                                 ? "error"
                                 : "warning"
                           }
                         >
                           {request.invoice.status === "approved"
-                            ? "Approved"
+                            ? request.isBillable
+                              ? request.invoice.tenantPaymentStatus === "paid"
+                                ? "Paid"
+                                : "Payment Due"
+                              : "No Charge"
                             : request.invoice.status === "rejected"
                               ? "Rejected"
                               : "Under Review"}
@@ -584,19 +621,31 @@ export function TenantSRDetailView({
                         />
                       )}
                       {(request.invoice.attachmentUrl ||
-                        request.invoice.externalInvoiceUrl) && (
+                        request.invoice.externalInvoiceUrl ||
+                        showPayNow) && (
                         <div className="mr-panel-actions">
-                          <Button
-                            label="Download Invoice"
-                            className="btn btn-outline btn-sm"
-                            icon={<i className="bx bx-download" />}
-                            onClick={() => {
-                              const url =
-                                request.invoice!.attachmentUrl ||
-                                request.invoice!.externalInvoiceUrl;
-                              if (url) window.open(url, "_blank");
-                            }}
-                          />
+                          {(request.invoice.attachmentUrl ||
+                            request.invoice.externalInvoiceUrl) && (
+                            <Button
+                              label="Download Invoice"
+                              className="btn btn-outline btn-sm"
+                              icon={<i className="bx bx-download" />}
+                              onClick={() => {
+                                const url =
+                                  request.invoice!.attachmentUrl ||
+                                  request.invoice!.externalInvoiceUrl;
+                                if (url) window.open(url, "_blank");
+                              }}
+                            />
+                          )}
+                          {showPayNow && (
+                            <Button
+                              label="Pay Now"
+                              className="btn btn-primary btn-sm"
+                              icon={<i className="bx bx-credit-card" />}
+                              onClick={handlePayNow}
+                            />
+                          )}
                         </div>
                       )}
                       {request.invoice.status === "rejected" &&
@@ -686,7 +735,8 @@ export function TenantSRDetailView({
                                 ? "warning"
                                 : request.status === "in_progress"
                                   ? "active"
-                                  : request.status === "completed"
+                                  : request.status === "completed" ||
+                                      request.status === "awaiting_invoice"
                                     ? "completed"
                                     : "inactive"
                             }
@@ -694,10 +744,14 @@ export function TenantSRDetailView({
                             {request.status === "assigned"
                               ? "Pending Acceptance"
                               : request.status === "in_progress"
-                                ? "Accepted"
-                                : request.status === "completed"
-                                  ? "Completed"
-                                  : request.status}
+                                ? "In Progress"
+                                : request.status === "awaiting_invoice"
+                                  ? "Work Complete"
+                                  : request.status === "completed"
+                                    ? "Completed"
+                                    : STATUS_LABEL[
+                                          request.status as keyof typeof STATUS_LABEL
+                                        ] ?? request.status}
                           </StatusBadge>
                           {request.scheduledDate && (
                             <span className="tsr-vendor-date">
@@ -708,18 +762,24 @@ export function TenantSRDetailView({
                         </div>
                       </div>
                       {request.assignedTechnician && (
-                        <div className="tsr-technician-card">
-                          <div className="tsr-technician-card__header">
+                        <div className="mr-technician-card">
+                          <div className="mr-technician-card__header">
                             <i className="bx bx-hard-hat" />
                             <span>Technician on Site</span>
                           </div>
-                          <p className="tsr-technician-card__name">
+                          <p className="mr-technician-card__name">
                             {request.assignedTechnician.name}
                           </p>
                           {request.assignedTechnician.phone && (
-                            <p className="tsr-technician-card__detail">
+                            <p className="mr-technician-card__detail">
                               <i className="bx bx-phone" />{" "}
                               {request.assignedTechnician.phone}
+                            </p>
+                          )}
+                          {request.assignedTechnician.email && (
+                            <p className="mr-technician-card__detail">
+                              <i className="bx bx-envelope" />{" "}
+                              {request.assignedTechnician.email}
                             </p>
                           )}
                         </div>
@@ -730,14 +790,14 @@ export function TenantSRDetailView({
               </PanelsWrapper>
             )}
 
-            {request.workOrder && (
+            {request.invoice ? (
               <PanelsWrapper>
                 <Panel variant="default">
                   <PanelHeader
                     header={{
                       title: (
                         <>
-                          <i className="bx bx-clipboard" /> Work Order
+                          <i className="bx bx-receipt" /> Invoice
                         </>
                       ),
                     }}
@@ -747,44 +807,103 @@ export function TenantSRDetailView({
                       <div className="tsr-wo-summary">
                         <StatusBadge
                           status={
-                            WO_STATUS_BADGE[
-                              request.workOrder.status as MRWorkOrderStatus
-                            ]
+                            request.invoice.status === "approved"
+                              ? request.isBillable
+                                ? request.invoice.tenantPaymentStatus === "paid"
+                                  ? "completed"
+                                  : "warning"
+                                : "completed"
+                              : request.invoice.status === "rejected"
+                                ? "error"
+                                : "warning"
                           }
                         >
-                          {
-                            WO_STATUS_LABEL[
-                              request.workOrder.status as MRWorkOrderStatus
-                            ]
-                          }
+                          {request.invoice.status === "approved"
+                            ? request.isBillable
+                              ? request.invoice.tenantPaymentStatus === "paid"
+                                ? "Paid"
+                                : "Payment Due"
+                              : "No Charge"
+                            : request.invoice.status === "rejected"
+                              ? "Rejected"
+                              : "Under Review"}
                         </StatusBadge>
                         <p className="tsr-wo-summary__cost">
-                          Est.{" "}
                           {centsToDisplay(
-                            request.workOrder.estimatedCostInCents
+                            request.invoice.amountInCents,
+                            request.invoice.currency
                           )}
                         </p>
-                        {request.workOrder.status === "rejected" &&
-                          request.workOrder.rejectionReason && (
-                            <div className="tsr-invoice-rejection">
-                              <i className="bx bx-info-circle" />
-                              <span>
-                                <strong>Rejected:</strong>{" "}
-                                {request.workOrder.rejectionReason}
-                              </span>
-                            </div>
-                          )}
-                        <Button
-                          label="View Work Order"
-                          className="btn btn-outline btn-sm"
-                          icon={<i className="bx bx-clipboard" />}
-                          onClick={() => setShowWorkOrderModal(true)}
-                        />
+                        {showPayNow && (
+                          <Button
+                            label="Pay Now"
+                            className="btn btn-primary btn-sm"
+                            icon={<i className="bx bx-credit-card" />}
+                            onClick={handlePayNow}
+                          />
+                        )}
                       </div>
                     </div>
                   </PanelContent>
                 </Panel>
               </PanelsWrapper>
+            ) : (
+              request.workOrder && (
+                <PanelsWrapper>
+                  <Panel variant="default">
+                    <PanelHeader
+                      header={{
+                        title: (
+                          <>
+                            <i className="bx bx-clipboard" /> Work Order
+                          </>
+                        ),
+                      }}
+                    />
+                    <PanelContent>
+                      <div className="mr-panel-body--compact">
+                        <div className="tsr-wo-summary">
+                          <StatusBadge
+                            status={
+                              WO_STATUS_BADGE[
+                                request.workOrder.status as MRWorkOrderStatus
+                              ]
+                            }
+                          >
+                            {
+                              WO_STATUS_LABEL[
+                                request.workOrder.status as MRWorkOrderStatus
+                              ]
+                            }
+                          </StatusBadge>
+                          <p className="tsr-wo-summary__cost">
+                            Est.{" "}
+                            {centsToDisplay(
+                              request.workOrder.estimatedCostInCents
+                            )}
+                          </p>
+                          {request.workOrder.status === "rejected" &&
+                            request.workOrder.rejectionReason && (
+                              <div className="tsr-invoice-rejection">
+                                <i className="bx bx-info-circle" />
+                                <span>
+                                  <strong>Rejected:</strong>{" "}
+                                  {request.workOrder.rejectionReason}
+                                </span>
+                              </div>
+                            )}
+                          <Button
+                            label="View Work Order"
+                            className="btn btn-outline btn-sm"
+                            icon={<i className="bx bx-clipboard" />}
+                            onClick={() => setShowWorkOrderModal(true)}
+                          />
+                        </div>
+                      </div>
+                    </PanelContent>
+                  </Panel>
+                </PanelsWrapper>
+              )
             )}
           </div>
         </div>
@@ -1100,6 +1219,21 @@ export function TenantSRDetailView({
             </div>
           </Modal.Footer>
         </Modal>
+        {/* Pay Now Modal */}
+        <PayConfirmModal
+          payment={confirmPayment}
+          paymentMethod={paymentMethod}
+          currency={linkedPayment?.currency ?? "usd"}
+          isOpen={!!confirmPayment}
+          onClose={() => setConfirmPayment(null)}
+          onConfirm={handleConfirmPay}
+          onPayWithCard={() =>
+            confirmPayment && handlePayWithCard(confirmPayment.pytuid)
+          }
+          isProcessing={isPayingCharge}
+          isRedirecting={isRedirecting}
+        />
+
         {/* Feedback Modal */}
         <TenantFeedbackModal
           isOpen={showFeedbackModal}

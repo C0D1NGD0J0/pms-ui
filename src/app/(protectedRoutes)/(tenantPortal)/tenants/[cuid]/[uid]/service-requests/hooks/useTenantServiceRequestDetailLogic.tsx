@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { useState, useMemo, use } from "react";
 import { formatCurrency } from "@utils/currencyMapper";
@@ -53,44 +54,6 @@ function mrMediaToMediaItem(media: MRMedia[]): MediaItem[] {
   }));
 }
 
-const MOCK_NOTES: Record<string, NoteEntry[]> = {
-  "MR-ABC123XY": [
-    {
-      id: "note-1",
-      authorName: "Sarah Johnson",
-      authorRole: "pm",
-      content:
-        "We've dispatched Joe's Plumbing. They will contact you to confirm the April 10th appointment window.",
-      createdAt: "2026-03-22T10:00:00Z",
-    },
-    {
-      id: "note-2",
-      authorName: "Marcus Webb",
-      authorRole: "tenant",
-      content: "Thanks! I'll be available from 8am onward that day.",
-      createdAt: "2026-03-22T11:30:00Z",
-    },
-    {
-      id: "note-3",
-      authorName: "Joe's Plumbing",
-      authorRole: "vendor",
-      content:
-        "We'll arrive on April 10 between 9–10am. Please ensure the water shutoff valve under the sink is accessible.",
-      createdAt: "2026-03-23T09:00:00Z",
-    },
-  ],
-  "MR-MNO345EF": [
-    {
-      id: "note-4",
-      authorName: "Sarah Johnson",
-      authorRole: "pm",
-      content:
-        "Work is now complete. Please review the completion notes and let us know if anything needs follow-up.",
-      createdAt: "2026-03-14T16:00:00Z",
-    },
-  ],
-};
-
 interface TenantServiceRequestDetailLogicParams {
   params: Promise<{ cuid: string; uid: string; mruid: string }>;
 }
@@ -102,12 +65,24 @@ export function useTenantServiceRequestDetailLogic({
   const router = useRouter();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
+  const { user } = useAuth();
   const backUrl = `/tenants/${cuid}/${uid}/service-requests`;
 
-  const { request, isLoading, cancelRequest } = useTenantServiceRequest(
-    cuid,
-    mruid
-  );
+  const {
+    request,
+    isLoading,
+    cancelRequest,
+    linkedPayment,
+    paymentMethod,
+    confirmPayment,
+    setConfirmPayment,
+    isPayingCharge,
+    isRedirecting,
+    handlePayNow,
+    handleConfirmPay,
+    handlePayWithCard,
+    showPayNow,
+  } = useTenantServiceRequest(cuid, mruid, uid);
 
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
@@ -118,9 +93,7 @@ export function useTenantServiceRequestDetailLogic({
   const [showViewNoteModal, setShowViewNoteModal] = useState(false);
   const [selectedNote, setSelectedNote] = useState<NoteEntry | null>(null);
   const [noteText, setNoteText] = useState("");
-  const [notes, setNotes] = useState<NoteEntry[]>(
-    () => MOCK_NOTES[mruid] ?? []
-  );
+  const [notes, setNotes] = useState<NoteEntry[]>([]);
 
   const mediaItems = useMemo<MediaItem[]>(
     () => mrMediaToMediaItem(request?.media ?? []),
@@ -140,7 +113,7 @@ export function useTenantServiceRequestDetailLogic({
     if (!noteText.trim()) return;
     const newNote: NoteEntry = {
       id: `n-${Date.now()}`,
-      authorName: "Marcus Webb",
+      authorName: user?.displayName ?? "Tenant",
       authorRole: "tenant",
       content: noteText.trim(),
       createdAt: new Date().toISOString(),
@@ -221,5 +194,16 @@ export function useTenantServiceRequestDetailLogic({
     handleBack: () => router.push(backUrl),
     handleEditRequest: () =>
       router.push(`/tenants/${cuid}/${uid}/service-requests/${mruid}/edit`),
+    // Payment
+    linkedPayment,
+    paymentMethod,
+    confirmPayment,
+    setConfirmPayment,
+    isPayingCharge,
+    isRedirecting,
+    handlePayNow,
+    handleConfirmPay,
+    handlePayWithCard,
+    showPayNow,
   };
 }
