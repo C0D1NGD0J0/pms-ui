@@ -23,6 +23,16 @@ export default function TenantLeaseDetailPage({
       unit={logic.unit}
       financialSummary={logic.financialSummary}
       leasePayments={logic.leasePayments}
+      currentRent={logic.currentRent}
+      canPayNow={logic.canPayNow}
+      paymentMethod={logic.paymentMethod}
+      confirmPayment={logic.confirmPayment}
+      setConfirmPayment={logic.setConfirmPayment}
+      isPayingCharge={logic.isPayingCharge}
+      isRedirecting={logic.isRedirecting}
+      handlePayNow={logic.handlePayNow}
+      handleConfirmPay={logic.handleConfirmPay}
+      handlePayWithCard={logic.handlePayWithCard}
     />
   );
 }

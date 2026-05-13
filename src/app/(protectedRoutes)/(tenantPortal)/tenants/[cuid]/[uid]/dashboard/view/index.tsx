@@ -13,7 +13,6 @@ import { bankSetupFlag } from "@utils/bankSetupFlag";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { PageHeader } from "@components/PageElements/Header";
-import { PaymentListItem } from "@interfaces/payment.interface";
 import { LEASE_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PanelsWrapper,
@@ -26,6 +25,11 @@ import {
   PaymentMethodEnum,
   LeaseListItem,
 } from "@interfaces/lease.interface";
+import {
+  PaymentRecordStatus,
+  PaymentRecordType,
+  PaymentListItem,
+} from "@interfaces/payment.interface";
 
 import { PayConfirmModal } from "../../payments/components/PayConfirmModal";
 
@@ -45,13 +49,16 @@ interface TenantDashboardViewProps {
   activeLease: LeaseListItem | undefined;
   totalMonthlyRent: number;
   financialSummary: LeaseFinancialSummary | null;
-  firstPendingPayment: PaymentListItem | null | undefined;
+  firstActionablePayment: PaymentListItem | null | undefined;
   paymentMethod: PaymentMethodData | null;
   confirmPayment: PaymentListItem | null;
   setConfirmPayment: (p: PaymentListItem | null) => void;
   isPayingFirst: boolean;
+  isDashboardRedirecting: boolean;
   handleDashboardPayNow: () => void;
   handleDashboardConfirmPay: () => void;
+  handleDashboardPayWithCard: () => void;
+  actionablePaymentBannerType: "error" | "warning";
   showUpcomingBanner: boolean;
   nextDueDate: Date | null;
   metrics:
@@ -72,13 +79,16 @@ export function TenantDashboardView({
   activeLease,
   totalMonthlyRent,
   financialSummary,
-  firstPendingPayment,
+  firstActionablePayment,
   paymentMethod,
   confirmPayment,
   setConfirmPayment,
   isPayingFirst,
+  isDashboardRedirecting,
   handleDashboardPayNow,
   handleDashboardConfirmPay,
+  handleDashboardPayWithCard,
+  actionablePaymentBannerType,
   showUpcomingBanner,
   nextDueDate,
   metrics,
@@ -264,31 +274,43 @@ export function TenantDashboardView({
           />
         )}
 
-        {firstPendingPayment && (
+        {firstActionablePayment && (
           <Banner
-            type="warning"
+            type={actionablePaymentBannerType}
             icon="bx-credit-card"
-            title="Payment Due"
+            title={
+              firstActionablePayment.status === PaymentRecordStatus.OVERDUE
+                ? firstActionablePayment.paymentType === PaymentRecordType.MAINTENANCE
+                  ? "Service Charge Overdue"
+                  : "Rent Overdue"
+                : firstActionablePayment.paymentType === PaymentRecordType.MAINTENANCE
+                  ? "Service Charge Due"
+                  : "Payment Due"
+            }
             description={
               <>
-                You have a payment of{" "}
+                {"You have a payment of "}
                 <strong>
                   {formatCurrency(
-                    firstPendingPayment.baseAmount,
+                    firstActionablePayment.baseAmount,
                     activeLease?.currency
                   )}
                 </strong>{" "}
-                due on{" "}
-                {formatDate(firstPendingPayment.dueDate, {
+                {firstActionablePayment.status === PaymentRecordStatus.OVERDUE
+                  ? "that was due on "
+                  : "due on "}
+                {formatDate(firstActionablePayment.dueDate, {
                   displayFormat: "shortMonth",
                 })}
-                .
-                {firstPendingPayment.lineItems &&
-                  firstPendingPayment.lineItems.length > 0 && (
+                {firstActionablePayment.status === PaymentRecordStatus.OVERDUE
+                  ? " and has not been paid."
+                  : "."}
+                {firstActionablePayment.lineItems &&
+                  firstActionablePayment.lineItems.length > 0 && (
                     <>
                       {" "}
                       Includes:{" "}
-                      {firstPendingPayment.lineItems
+                      {firstActionablePayment.lineItems
                         .map((item) => item.description)
                         .join(", ")}
                       .
@@ -479,7 +501,9 @@ export function TenantDashboardView({
         isOpen={!!confirmPayment}
         onClose={() => setConfirmPayment(null)}
         onConfirm={handleDashboardConfirmPay}
+        onPayWithCard={handleDashboardPayWithCard}
         isProcessing={isPayingFirst}
+        isRedirecting={isDashboardRedirecting}
       />
     </div>
   );

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { ListItem } from "@components/ListItem";
+import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { formatCurrency } from "@utils/currencyMapper";
@@ -22,10 +23,19 @@ import type {
   LeaseDetailData,
 } from "@interfaces/lease.interface";
 
+import { PayConfirmModal } from "../../../payments/components/PayConfirmModal";
 import {
   STATUS_BADGE_MAP,
   formatLeaseType,
 } from "../hooks/useTenantLeaseDetailLogic";
+
+interface PaymentMethodData {
+  hasPaymentMethod: boolean;
+  bankName?: string;
+  last4?: string;
+  accountType?: string;
+  type?: string;
+}
 
 interface TenantLeaseDetailViewProps {
   cuid: string;
@@ -37,6 +47,16 @@ interface TenantLeaseDetailViewProps {
   unit: LeaseUnitDetails | undefined;
   financialSummary: LeaseFinancialSummary | null;
   leasePayments: PaymentListItem[];
+  currentRent: PaymentListItem | null;
+  canPayNow: boolean;
+  paymentMethod: PaymentMethodData | null;
+  confirmPayment: PaymentListItem | null;
+  setConfirmPayment: (p: PaymentListItem | null) => void;
+  isPayingCharge: boolean;
+  isRedirecting: boolean;
+  handlePayNow: () => void;
+  handleConfirmPay: () => void;
+  handlePayWithCard: (pytuid: string) => void;
 }
 
 export function TenantLeaseDetailView({
@@ -48,7 +68,16 @@ export function TenantLeaseDetailView({
   property,
   unit,
   financialSummary,
-  leasePayments,
+  currentRent,
+  canPayNow,
+  paymentMethod,
+  confirmPayment,
+  setConfirmPayment,
+  isPayingCharge,
+  isRedirecting,
+  handlePayNow,
+  handleConfirmPay,
+  handlePayWithCard,
 }: TenantLeaseDetailViewProps) {
   const backHref = `/tenants/${cuid}/${uid}/lease`;
   const newRequestHref = `/tenants/${cuid}/${uid}/service-requests/new`;
@@ -318,130 +347,129 @@ export function TenantLeaseDetailView({
           ))}
         </CardGrid>
 
-        {leasePayments.length > 0 && (
-          <PanelsWrapper>
-            <Panel>
-              <PanelHeader header={{ title: "Payment Status" }} />
-              <PanelContent>
-                <div className="info-list">
-                  {(() => {
-                    const now = new Date();
-                    const currentMonth = now.getMonth() + 1;
-                    const currentYear = now.getFullYear();
+        <PanelsWrapper>
+          <Panel>
+            <PanelHeader header={{ title: "Payment Status" }} />
+            <PanelContent>
+              <div className="info-list">
+                {(() => {
+                  const now = new Date();
+                  const isFirstMonth =
+                    lease.duration.startDate &&
+                    new Date(
+                      lease.duration.startDate as string
+                    ).getMonth() === now.getMonth() &&
+                    new Date(
+                      lease.duration.startDate as string
+                    ).getFullYear() === now.getFullYear();
 
-                    const currentRent = leasePayments.find(
-                      (p) =>
-                        p.paymentType === "rent" &&
-                        p.period?.month === currentMonth &&
-                        p.period?.year === currentYear
-                    );
-
-                    const isFirstMonth =
-                      lease.duration.startDate &&
-                      new Date(
-                        lease.duration.startDate as string
-                      ).getMonth() === now.getMonth() &&
-                      new Date(
-                        lease.duration.startDate as string
-                      ).getFullYear() === now.getFullYear();
-
-                    return (
-                      <>
-                        {isFirstMonth && (
-                          <ListItem
-                            variant="info"
-                            icon="bx-door-open"
-                            title="Move-in Payment"
-                            subtitle={
-                              currentRent?.status === "paid" ? (
-                                <StatusBadge status="completed">
-                                  Paid
-                                  {currentRent.paidAt
-                                    ? ` — ${formatDate(currentRent.paidAt, { displayFormat: "shortMonth" })}`
-                                    : ""}
-                                </StatusBadge>
-                              ) : currentRent?.status === "overdue" ? (
-                                <StatusBadge status="error">
-                                  Overdue
-                                </StatusBadge>
-                              ) : currentRent ? (
-                                <StatusBadge status="warning">
-                                  Pending
-                                </StatusBadge>
-                              ) : (
-                                <StatusBadge status="warning">
-                                  Not Yet Created
-                                </StatusBadge>
-                              )
-                            }
-                          />
-                        )}
-                        {!isFirstMonth && (
-                          <ListItem
-                            variant="info"
-                            icon="bx-calendar-check"
-                            title={`${now.toLocaleDateString("en-US", { month: "long", year: "numeric" })} Rent`}
-                            subtitle={
-                              currentRent?.status === "paid" ? (
-                                <StatusBadge status="completed">
-                                  Paid
-                                  {currentRent.paidAt
-                                    ? ` — ${formatDate(currentRent.paidAt, { displayFormat: "shortMonth" })}`
-                                    : ""}
-                                </StatusBadge>
-                              ) : currentRent?.status === "overdue" ? (
-                                <StatusBadge status="error">
-                                  Overdue
-                                </StatusBadge>
-                              ) : currentRent ? (
-                                <StatusBadge status="warning">
-                                  Pending — due{" "}
-                                  {formatDate(currentRent.dueDate, {
-                                    displayFormat: "shortMonth",
-                                  })}
-                                </StatusBadge>
-                              ) : (
-                                <span className="muted">
-                                  No charge this period
-                                </span>
-                              )
-                            }
-                          />
-                        )}
+                  return (
+                    <>
+                      {isFirstMonth ? (
                         <ListItem
                           variant="info"
-                          icon="bx-money"
-                          title="Total Paid"
-                          subtitle={formatCurrency(
-                            financialSummary?.totalPaid ?? 0,
-                            lease.fees.currency
-                          )}
+                          icon="bx-door-open"
+                          title="Move-in Payment"
+                          subtitle={
+                            currentRent?.status === "paid" ? (
+                              <StatusBadge status="completed">
+                                Paid
+                                {currentRent.paidAt
+                                  ? ` — ${formatDate(currentRent.paidAt, { displayFormat: "shortMonth" })}`
+                                  : ""}
+                              </StatusBadge>
+                            ) : currentRent?.status === "overdue" ? (
+                              <StatusBadge status="error">Overdue</StatusBadge>
+                            ) : currentRent ? (
+                              <StatusBadge status="warning">Pending</StatusBadge>
+                            ) : (
+                              <StatusBadge status="warning">
+                                Not Yet Created
+                              </StatusBadge>
+                            )
+                          }
                         />
+                      ) : (
                         <ListItem
                           variant="info"
-                          icon="bx-wallet"
-                          title="Outstanding"
-                          subtitle={formatCurrency(
-                            financialSummary?.totalOwed ?? 0,
-                            lease.fees.currency
-                          )}
+                          icon="bx-calendar-check"
+                          title={`${now.toLocaleDateString("en-US", { month: "long", year: "numeric" })} Rent`}
+                          subtitle={
+                            currentRent?.status === "paid" ? (
+                              <StatusBadge status="completed">
+                                Paid
+                                {currentRent.paidAt
+                                  ? ` — ${formatDate(currentRent.paidAt, { displayFormat: "shortMonth" })}`
+                                  : ""}
+                              </StatusBadge>
+                            ) : currentRent?.status === "overdue" ? (
+                              <StatusBadge status="error">
+                                Overdue — due{" "}
+                                {formatDate(currentRent.dueDate, {
+                                  displayFormat: "shortMonth",
+                                })}
+                              </StatusBadge>
+                            ) : currentRent?.status === "failed" ? (
+                              <StatusBadge status="error">
+                                Payment Failed — due{" "}
+                                {formatDate(currentRent.dueDate, {
+                                  displayFormat: "shortMonth",
+                                })}
+                              </StatusBadge>
+                            ) : currentRent ? (
+                              <StatusBadge status="warning">
+                                Pending — due{" "}
+                                {formatDate(currentRent.dueDate, {
+                                  displayFormat: "shortMonth",
+                                })}
+                              </StatusBadge>
+                            ) : (
+                              <span className="muted">No charge this period</span>
+                            )
+                          }
                         />
-                      </>
-                    );
-                  })()}
-                </div>
-                <div className="mr-panel-actions">
-                  <Link
-                    href={`/tenants/${cuid}/${uid}/payments`}
-                    className="btn btn-outline btn-sm"
-                  >
-                    <i className="bx bx-history" /> View Full Payment History
-                  </Link>
-                </div>
-              </PanelContent>
-            </Panel>
-          </PanelsWrapper>
-        )}
+                      )}
+                      <ListItem
+                        variant="info"
+                        icon="bx-money"
+                        title="Total Paid"
+                        subtitle={formatCurrency(
+                          financialSummary?.totalPaid ?? 0,
+                          lease.fees.currency
+                        )}
+                      />
+                      <ListItem
+                        variant="info"
+                        icon="bx-wallet"
+                        title="Outstanding"
+                        subtitle={formatCurrency(
+                          financialSummary?.totalOwed ?? 0,
+                          lease.fees.currency
+                        )}
+                      />
+                    </>
+                  );
+                })()}
+              </div>
+              <div className="mr-panel-actions">
+                {canPayNow && (
+                  <Button
+                    label="Pay Now"
+                    className="btn btn-primary btn-sm"
+                    icon={<i className="bx bx-credit-card" />}
+                    onClick={handlePayNow}
+                  />
+                )}
+                <Link
+                  href={`/tenants/${cuid}/${uid}/payments`}
+                  className="btn btn-outline btn-sm"
+                >
+                  <i className="bx bx-history" /> Payment History
+                </Link>
+              </div>
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
 
         <PanelsWrapper>
           <Panel>
@@ -516,6 +544,20 @@ export function TenantLeaseDetailView({
           )}
         </PanelsWrapper>
       </div>
+
+      <PayConfirmModal
+        payment={confirmPayment}
+        paymentMethod={paymentMethod}
+        currency={currentRent?.currency ?? lease.fees.currency ?? "usd"}
+        isOpen={!!confirmPayment}
+        onClose={() => setConfirmPayment(null)}
+        onConfirm={handleConfirmPay}
+        onPayWithCard={() =>
+          confirmPayment && handlePayWithCard(confirmPayment.pytuid)
+        }
+        isProcessing={isPayingCharge}
+        isRedirecting={isRedirecting}
+      />
     </div>
   );
 }

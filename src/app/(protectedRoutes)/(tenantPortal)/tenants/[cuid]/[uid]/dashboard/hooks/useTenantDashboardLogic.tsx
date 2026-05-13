@@ -2,14 +2,14 @@
 
 import { leaseService } from "@services/lease";
 import { useEvent } from "@hooks/event/useEvent";
+import { useCallback, useMemo, use } from "react";
 import { paymentService } from "@services/payment";
-import { useNotification } from "@hooks/useNotification";
+import { useCardPayment } from "@hooks/useCardPayment";
 import { useGetClientTenant } from "@users/tenants/hooks";
 import { EventTypes } from "@services/events/eventSystem";
-import { useCallback, useState, useMemo, use } from "react";
-import { PaymentListItem } from "@interfaces/payment.interface";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
-import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import { PaymentRecordStatus } from "@interfaces/payment.interface";
 import {
   PAYMENT_QUERY_KEYS,
   LEASE_QUERY_KEYS,
@@ -27,7 +27,6 @@ export function useTenantDashboardLogic({
 }: TenantDashboardLogicParams) {
   const { cuid, uid } = use(params);
   const queryClient = useQueryClient();
-  const { openNotification } = useNotification();
 
   const { tenant, isLoading: isLoadingTenant } = useGetClientTenant(cuid, uid);
 
@@ -58,26 +57,29 @@ export function useTenantDashboardLogic({
 
   const tenantMongoId = tenant?.profile?.id;
 
-  const { data: pendingPaymentsData } = useQuery({
+  const { data: actionablePaymentsData } = useQuery({
     enabled: !!cuid && !!activeLease && !!tenantMongoId,
     queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, {
-      status: "pending",
+      status: "pending,overdue",
       limit: 1,
       tenantId: tenantMongoId,
+      sortDirection: "asc",
     }),
     queryFn: () =>
       paymentService.listPayments(cuid, {
-        status: "pending",
+        status: "pending,overdue",
         limit: 1,
         tenantId: tenantMongoId!,
+        sortDirection: "asc",
       }),
   });
-  const firstPendingPayment = pendingPaymentsData?.data?.items?.[0] ?? null;
+  const firstActionablePayment =
+    actionablePaymentsData?.data?.items?.[0] ?? null;
 
   const { paymentMethod, isLoading: isLoadingMethod } =
     useTenantPaymentMethod(cuid);
 
-  const showUpcomingBanner = !!activeLease && !firstPendingPayment;
+  const showUpcomingBanner = !!activeLease && !firstActionablePayment;
 
   const nextDueDate = useMemo(() => {
     if (!activeLease?.rentDueDay) return null;
@@ -101,7 +103,7 @@ export function useTenantDashboardLogic({
     useCallback(() => {
       queryClient.invalidateQueries({
         queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, {
-          status: "pending",
+          status: "pending,overdue",
           limit: 1,
           tenantId: tenantMongoId,
         }),
@@ -129,45 +131,33 @@ export function useTenantDashboardLogic({
     }, [queryClient, cuid, uid, activeLease?.luid])
   );
 
-  const [confirmPayment, setConfirmPayment] = useState<PaymentListItem | null>(
-    null
-  );
-
-  const { mutate: payCharge, isPending: isPayingFirst } = useMutation({
-    mutationFn: (pytuid: string) => paymentService.payCharge(cuid, pytuid),
-    onSuccess: () => {
-      setConfirmPayment(null);
-      queryClient.invalidateQueries({
-        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, {
-          status: "pending",
-          limit: 1,
-          tenantId: tenantMongoId,
-        }),
-      });
-      openNotification(
-        "success",
-        "Payment Initiated",
-        "Your bank account will be debited shortly."
-      );
-    },
-    onError: (error: any) => {
-      openNotification(
-        "error",
-        "Payment Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Could not process payment."
-      );
-    },
-  });
+  const {
+    confirmPayment,
+    setConfirmPayment,
+    isRedirecting: isDashboardRedirecting,
+    isPaying: isPayingFirst,
+    handlePayNow: cardHandlePayNow,
+    handleConfirmPay: handleDashboardConfirmPay,
+    handlePayWithCard,
+  } = useCardPayment(cuid, uid);
 
   const handleDashboardPayNow = () => {
-    if (firstPendingPayment) setConfirmPayment(firstPendingPayment);
+    if (firstActionablePayment) cardHandlePayNow(firstActionablePayment);
   };
 
-  const handleDashboardConfirmPay = () => {
-    if (confirmPayment) payCharge(confirmPayment.pytuid);
+  const handleDashboardPayWithCard = () => {
+    if (confirmPayment) handlePayWithCard(confirmPayment.pytuid);
   };
+
+  const actionablePaymentBannerType =
+    firstActionablePayment !== null &&
+    (firstActionablePayment.status === PaymentRecordStatus.OVERDUE ||
+      firstActionablePayment.status === PaymentRecordStatus.FAILED ||
+      (firstActionablePayment.status === PaymentRecordStatus.PENDING &&
+        !!firstActionablePayment.dueDate &&
+        new Date(firstActionablePayment.dueDate) < new Date()))
+      ? ("error" as const)
+      : ("warning" as const);
 
   return {
     tenant,
@@ -177,7 +167,8 @@ export function useTenantDashboardLogic({
     financialSummary,
     metrics,
     firstName: tenant?.profile?.firstName || "Tenant",
-    firstPendingPayment,
+    firstActionablePayment,
+    actionablePaymentBannerType,
     showUpcomingBanner,
     nextDueDate,
     paymentMethod,
@@ -187,6 +178,8 @@ export function useTenantDashboardLogic({
     isPayingFirst,
     handleDashboardPayNow,
     handleDashboardConfirmPay,
+    handleDashboardPayWithCard,
+    isDashboardRedirecting,
     cuid,
     uid,
   };

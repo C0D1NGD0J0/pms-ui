@@ -22,13 +22,16 @@ export default function TenantDashboardPage({
       totalMonthlyRent={logic.totalMonthlyRent}
       financialSummary={logic.financialSummary}
       metrics={logic.metrics}
-      firstPendingPayment={logic.firstPendingPayment}
+      firstActionablePayment={logic.firstActionablePayment}
       paymentMethod={logic.paymentMethod}
       confirmPayment={logic.confirmPayment}
       setConfirmPayment={logic.setConfirmPayment}
       isPayingFirst={logic.isPayingFirst}
+      isDashboardRedirecting={logic.isDashboardRedirecting}
       handleDashboardPayNow={logic.handleDashboardPayNow}
       handleDashboardConfirmPay={logic.handleDashboardConfirmPay}
+      handleDashboardPayWithCard={logic.handleDashboardPayWithCard}
+      actionablePaymentBannerType={logic.actionablePaymentBannerType}
       showUpcomingBanner={logic.showUpcomingBanner}
       nextDueDate={logic.nextDueDate}
     />
