@@ -1,0 +1,104 @@
+import React, { useState } from "react";
+import { Modal } from "@components/FormElements";
+import { ImageGallery } from "@components/ImageGallery";
+import type { MediaItem } from "@components/ImageGallery";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
+
+const MAX_VISIBLE_THUMBS = 4;
+
+export interface SRAttachmentsPanelProps {
+  mediaItems: MediaItem[];
+  panelVariant?: "default" | "alt-2";
+}
+
+export function SRAttachmentsPanel({
+  mediaItems,
+  panelVariant = "alt-2",
+}: SRAttachmentsPanelProps) {
+  const [showGalleryModal, setShowGalleryModal] = useState(false);
+
+  if (mediaItems.length === 0) return null;
+
+  const visibleThumbs = mediaItems.slice(0, MAX_VISIBLE_THUMBS);
+  const extraCount = mediaItems.length - MAX_VISIBLE_THUMBS;
+
+  return (
+    <>
+      <PanelsWrapper>
+        <Panel variant={panelVariant}>
+          <PanelHeader
+            header={{
+              title: (
+                <>
+                  <i className="bx bx-images" /> Attachments (
+                  {mediaItems.length})
+                </>
+              ),
+            }}
+          />
+          <PanelContent>
+            <div className="mr-panel-body--compact">
+              <div className="tsr-media-grid">
+                {visibleThumbs.map((item, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className="tsr-media-thumb"
+                    onClick={() => setShowGalleryModal(true)}
+                    title={item.filename ?? `Photo ${i + 1}`}
+                  >
+                    {item.type === "video" ? (
+                      <div className="tsr-media-thumb__video">
+                        <i className="bx bx-play-circle" />
+                        <span>{item.filename ?? "Video"}</span>
+                      </div>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.url}
+                        alt={item.filename ?? `Photo ${i + 1}`}
+                      />
+                    )}
+                  </button>
+                ))}
+                {extraCount > 0 && (
+                  <button
+                    type="button"
+                    className="tsr-media-thumb tsr-media-thumb--more"
+                    onClick={() => setShowGalleryModal(true)}
+                    title={`View all ${mediaItems.length} attachments`}
+                  >
+                    +{extraCount} more
+                  </button>
+                )}
+              </div>
+            </div>
+          </PanelContent>
+        </Panel>
+      </PanelsWrapper>
+
+      <Modal
+        isOpen={showGalleryModal}
+        onClose={() => setShowGalleryModal(false)}
+        size="medium"
+      >
+        <Modal.Header
+          title={`Attachments (${mediaItems.length})`}
+          onClose={() => setShowGalleryModal(false)}
+        />
+        <Modal.Content>
+          <ImageGallery
+            mediaItems={mediaItems}
+            title="Attachments"
+            layout="grid"
+          />
+        </Modal.Content>
+      </Modal>
+    </>
+  );
+}
