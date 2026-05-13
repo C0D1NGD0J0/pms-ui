@@ -1,0 +1,91 @@
+import React from "react";
+import { formatCurrency } from "@src/utils";
+import { StatusBadge } from "@components/Badge";
+import { formatDate } from "@utils/dateFormatter";
+import { EmptyState } from "@components/EmptyState";
+import { TableColumn, Table } from "@components/Table";
+import type { PaymentListItem } from "@interfaces/payment.interface";
+
+interface PaymentsTabProps {
+  leasePayments?: PaymentListItem[];
+}
+
+export const PaymentsTab: React.FC<PaymentsTabProps> = ({
+  leasePayments = [],
+}) => {
+  const recentPaymentColumns: TableColumn<PaymentListItem>[] = [
+    {
+      title: "Date",
+      dataIndex: "dueDate",
+      key: "date",
+      render: (_: unknown, payment: PaymentListItem) => (
+        <div className="table-secondary-text">
+          {payment.paidAt
+            ? formatDate(payment.paidAt, { displayFormat: "shortMonth" })
+            : formatDate(payment.dueDate, { displayFormat: "shortMonth" })}
+        </div>
+      ),
+    },
+    {
+      title: "Type",
+      dataIndex: "paymentType",
+      key: "type",
+      render: (_: unknown, payment: PaymentListItem) => (
+        <div className="table-primary-text">
+          {payment.paymentType
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, (c) => c.toUpperCase())}
+        </div>
+      ),
+    },
+    {
+      title: "Amount",
+      dataIndex: "baseAmount",
+      key: "amount",
+      render: (_: unknown, payment: PaymentListItem) => (
+        <div className="table-primary-text">
+          {formatCurrency(payment.baseAmount, payment.currency)}
+        </div>
+      ),
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      render: (_: unknown, payment: PaymentListItem) => (
+        <StatusBadge
+          status={
+            payment.status === "paid"
+              ? "completed"
+              : payment.status === "overdue"
+                ? "error"
+                : "warning"
+          }
+        >
+          {payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
+        </StatusBadge>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <h3 className="section-title">Recent Payments</h3>
+      {leasePayments.length === 0 ? (
+        <EmptyState
+          icon={{ name: "bx-credit-card", variant: "boxicon" }}
+          title="No payments yet"
+          description="No payment history available yet."
+        />
+      ) : (
+        <Table
+          rowKey="pytuid"
+          tableVariant="alt-2"
+          dataSource={leasePayments}
+          pagination={{ pageSize: 5 }}
+          columns={recentPaymentColumns}
+        />
+      )}
+    </>
+  );
+};

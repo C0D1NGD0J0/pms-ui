@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { expenseService } from "@services/expense";
 import { EmptyState } from "@components/EmptyState";
+import { usePaymentsList } from "@hooks/usePaymentsList";
 import type { ExpenseItem } from "@interfaces/expense.interface";
 import { DEFAULT_COLOR_ARRAY, ChartContainer } from "@components/Charts";
 import {
@@ -16,8 +17,6 @@ import {
   formatCurrency,
   calcNetProfit,
 } from "@utils/index";
-
-import { usePayments } from "../hooks/usePayments";
 
 interface FinancialReportsTabProps {
   cuid: string;
@@ -48,7 +47,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
     []
   );
 
-  const { payments, isLoading: isLoadingPayments } = usePayments(cuid, {
+  const { payments, isLoading: isLoadingPayments } = usePaymentsList(cuid, {
     limit: 1000,
   });
 

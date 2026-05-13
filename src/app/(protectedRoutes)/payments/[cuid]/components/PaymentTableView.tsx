@@ -153,7 +153,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
       rowKey="pytuid"
       pagination={pagination}
       withHeader={true}
-      headerTitle="Tenant Payments"
+      headerTitle="Payments"
       emptyText={emptyState}
       searchOpts={{
         isVisible: true,

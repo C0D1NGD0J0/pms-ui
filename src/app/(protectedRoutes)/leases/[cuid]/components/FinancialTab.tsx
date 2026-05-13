@@ -121,8 +121,26 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
           financialSummary.lateFeeDays || 0
         } days`;
 
-  const nextPaymentDisplay = financialSummary.nextPaymentDate
-    ? new Date(financialSummary.nextPaymentDate).toLocaleDateString("en-US", {
+  const oldestUnpaidRent = leasePayments
+    .filter(
+      (p) =>
+        p.paymentType === "rent" &&
+        (p.status === "pending" || p.status === "overdue")
+    )
+    .sort(
+      (a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
+    )[0];
+
+  const effectiveNextPaymentDate =
+    oldestUnpaidRent &&
+    (!financialSummary.nextPaymentDate ||
+      new Date(oldestUnpaidRent.dueDate) <=
+        new Date(financialSummary.nextPaymentDate))
+      ? oldestUnpaidRent.dueDate
+      : financialSummary.nextPaymentDate;
+
+  const nextPaymentDisplay = effectiveNextPaymentDate
+    ? new Date(effectiveNextPaymentDate).toLocaleDateString("en-US", {
         month: "long",
         day: "numeric",
         year: "numeric",
@@ -236,31 +254,12 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
       key: "amount",
       render: (_: unknown, payment: PaymentListItem) => (
         <div className="table-primary-text">
-          {formatCurrency(payment.baseAmount, payment.currency)}
+          {formatCurrency(payment.baseAmount, payment.currency ?? currencyCode)}
         </div>
-      ),
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (_: unknown, payment: PaymentListItem) => (
-        <StatusBadge
-          status={
-            payment.status === "paid"
-              ? "completed"
-              : payment.status === "overdue"
-                ? "error"
-                : "warning"
-          }
-        >
-          {payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
-        </StatusBadge>
       ),
     },
   ];
 
-  // Find paid date for first payment
   const firstPaidPayment = leasePayments.find((p) => {
     if (!financialSummary.firstPaymentDate) return false;
     const moveIn = new Date(financialSummary.firstPaymentDate);
@@ -272,43 +271,42 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
   });
 
   return (
-    <div>
-      {/* ── First Payment ─────────────────────────────────────── */}
+    <>
       {showFirstPaymentBanner && firstPaymentStatus === "paid" && (
-        <div className="first-payment-banner first-payment-banner--compact">
-          <div className="first-payment-banner__header">
-            <h3 className="section-title">Move-In Payment</h3>
-            <PaymentStatusBadge status="paid" />
+          <div className="first-payment-banner first-payment-banner--compact">
+            <div className="first-payment-banner__header">
+              <h3 className="section-title">Move-In Payment</h3>
+              <PaymentStatusBadge status="paid" />
+            </div>
+            <InfoGrid
+              items={[
+                {
+                  label: "Amount",
+                  value: (
+                    <strong>
+                      {financialSummary.firstPaymentAmountFormatted}
+                    </strong>
+                  ),
+                  highlight: true,
+                },
+                {
+                  label: "Move-In Date",
+                  value: firstPaymentDateDisplay,
+                },
+                ...(firstPaidPayment?.paidAt
+                  ? [
+                      {
+                        label: "Paid On",
+                        value: formatDate(firstPaidPayment.paidAt, {
+                          displayFormat: "shortMonth",
+                        }),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </div>
-          <InfoGrid
-            items={[
-              {
-                label: "Amount",
-                value: (
-                  <strong>
-                    {financialSummary.firstPaymentAmountFormatted}
-                  </strong>
-                ),
-                highlight: true,
-              },
-              {
-                label: "Move-In Date",
-                value: firstPaymentDateDisplay,
-              },
-              ...(firstPaidPayment?.paidAt
-                ? [
-                    {
-                      label: "Paid On",
-                      value: formatDate(firstPaidPayment.paidAt, {
-                        displayFormat: "shortMonth",
-                      }),
-                    },
-                  ]
-                : []),
-            ]}
-          />
-        </div>
-      )}
+        )}
 
       {showFirstPaymentBanner && firstPaymentStatus !== "paid" && (
         <div className="first-payment-banner">
@@ -383,7 +381,6 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
         </div>
       )}
 
-      {/* ── Upcoming Rent ─────────────────────────────────────── */}
       {showUpcomingRent && (
         <div className="first-payment-banner">
           <div className="first-payment-banner__header">
@@ -416,7 +413,6 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
         </div>
       )}
 
-      {/* ── Rent Details ─────────────────────────────────────── */}
       <h3 className="section-title">Rent Details</h3>
       <ExpandableCard collapsedHeight={180}>
         <InfoGrid
@@ -486,6 +482,6 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
           tableVariant="alt-2"
         />
       )}
-    </div>
+    </>
   );
 };

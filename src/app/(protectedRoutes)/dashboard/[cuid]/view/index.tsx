@@ -1,16 +1,16 @@
 import Link from "next/link";
+import { useMemo } from "react";
+import { StatusBadge } from "@components/Badge";
 import { Skeleton } from "@components/Skeleton";
+import { formatDate } from "@utils/dateFormatter";
+import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
-import { AnalyticCard, CardGrid, Card } from "@components/Cards";
-import { HorizontalBarChart, DonutChart } from "@components/Charts";
-import { PanelContent, PanelHeader, Panel } from "@components/Panel";
+import { TableColumn, Table } from "@components/Table";
 import { IUserSubscription, ICurrentUser } from "@interfaces/auth.interface";
-
-interface ChartDataPoint {
-  name: string;
-  value: number;
-}
+import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
+import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interface";
+import { MR_STATUS_BADGE_MAP, MR_PRIORITY_LABEL, MR_STATUS_LABEL } from "@utils/statusMaps";
 
 interface DashboardCard {
   id: string;
@@ -29,6 +29,15 @@ interface DashboardCard {
     | "info";
 }
 
+interface StaticMessage {
+  id: string;
+  from: string;
+  subject: string;
+  preview: string;
+  date: string;
+  unread: boolean;
+}
+
 export interface DashboardViewProps {
   user: ICurrentUser | null | undefined;
   greeting: string;
@@ -40,8 +49,10 @@ export interface DashboardViewProps {
   paymentProcessor: ICurrentUser["paymentProcessor"] | null;
   keyMetricCards: DashboardCard[];
   leaseHealthCards: DashboardCard[];
-  priorityData: ChartDataPoint[];
-  categoryData: ChartDataPoint[];
+  cuid: string;
+  recentMRs: MaintenanceListItem[];
+  recentMRsLoading: boolean;
+  staticMessages: StaticMessage[];
 }
 
 function ViewAllLink({ href }: { href: string }) {
@@ -63,9 +74,92 @@ export function DashboardView({
   paymentProcessor,
   keyMetricCards,
   leaseHealthCards,
-  priorityData,
-  categoryData,
+  cuid,
+  recentMRs,
+  recentMRsLoading,
+  staticMessages,
 }: DashboardViewProps) {
+  const mrColumns = useMemo<TableColumn<MaintenanceListItem>[]>(
+    () => [
+      {
+        title: "Title",
+        dataIndex: "title",
+        key: "title",
+        render: (_val, row) => (
+          <Link
+            href={`/service_requests/${cuid}/${row.mruid}`}
+            className="table-link"
+          >
+            {row.title}
+          </Link>
+        ),
+      },
+      {
+        title: "Status",
+        dataIndex: "status",
+        key: "status",
+        render: (_val, row) =>
+          row.invoiceStatus === "approved" ? (
+            <StatusBadge status="completed">Invoice Approved</StatusBadge>
+          ) : (
+            <StatusBadge
+              status={MR_STATUS_BADGE_MAP[row.status as keyof typeof MR_STATUS_BADGE_MAP] ?? "pending"}
+            >
+              {MR_STATUS_LABEL[row.status as keyof typeof MR_STATUS_LABEL] ?? row.status}
+            </StatusBadge>
+          ),
+      },
+      {
+        title: "Priority",
+        dataIndex: "priority",
+        key: "priority",
+        render: (_val, row) =>
+          MR_PRIORITY_LABEL[row.priority as keyof typeof MR_PRIORITY_LABEL] ?? row.priority,
+      },
+      {
+        title: "Submitted",
+        dataIndex: "createdAt",
+        key: "createdAt",
+        render: (_val, row) =>
+          formatDate(row.createdAt, { displayFormat: "shortMonth" }),
+      },
+    ],
+    [cuid]
+  );
+
+  const messageColumns = useMemo<TableColumn<StaticMessage>[]>(
+    () => [
+      {
+        title: "From",
+        dataIndex: "from",
+        key: "from",
+        render: (_val, row) => (
+          <span style={{ fontWeight: row.unread ? 600 : undefined }}>
+            {row.from}
+          </span>
+        ),
+      },
+      {
+        title: "Subject",
+        dataIndex: "subject",
+        key: "subject",
+        render: (_val, row) => (
+          <span style={{ fontWeight: row.unread ? 600 : undefined }}>
+            {row.subject}
+          </span>
+        ),
+      },
+      {
+        title: "Date",
+        dataIndex: "date",
+        key: "date",
+        render: (_val, row) =>
+          formatDate(row.date, { displayFormat: "shortMonth" }),
+      },
+    ],
+    []
+  );
+
   return (
     <div className="page admin-dashboard">
       <PageHeader
@@ -161,7 +255,8 @@ export function DashboardView({
               color={
                 subscription?.plan.status === "active"
                   ? "success"
-                  : subscription?.plan.status === "past_due"
+                  : subscription?.plan.status === "inactive" ||
+                      subscription?.plan.status === "expired"
                     ? "danger"
                     : "warning"
               }
@@ -227,9 +322,11 @@ export function DashboardView({
                     : "No issues"
               }
               color={
-                subscription?.paymentFlow?.requiresPayment
-                  ? "danger"
-                  : "success"
+                !subscription?.paymentFlow?.requiresPayment
+                  ? "success"
+                  : subscription.paymentFlow.reason === "expired"
+                    ? "danger"
+                    : "warning"
               }
               description={
                 user?.client?.cuid ? (
@@ -246,27 +343,41 @@ export function DashboardView({
         </section>
       )}
 
-      {/* ── Row 4: Charts ─────────────────────────────────────────────── */}
-      <div className="dashboard-section dashboard-section--dual">
-        <Panel className="dashboard-panel">
-          <PanelHeader header={{ title: "Maintenance by Priority" }} />
-          <PanelContent>
-            <Skeleton type="default" active={isLoading} loading={isLoading}>
-              {priorityData.length > 0 ? (
-                <AnalyticCard
-                  data={priorityData}
-                  nameKey="name"
-                  valueKey="value"
-                  showLegend
+      {/* ── Row 4: Recent activity ─────────────────────────────────────── */}
+      <PanelsWrapper>
+        <Panel>
+          <PanelHeader
+            headerTitleComponent={
+              <div className="dashboard-panel__header">
+                <span>Recent Service Requests</span>
+                <Link
+                  href={`/service_requests/${cuid}`}
+                  className="dashboard-card__view-all"
                 >
-                  <DonutChart data={priorityData} className="priority-chart" />
-                </AnalyticCard>
+                  View all <i className="bx bx-right-arrow-alt" />
+                </Link>
+              </div>
+            }
+          />
+          <PanelContent>
+            <Skeleton
+              type="default"
+              active={recentMRsLoading}
+              loading={recentMRsLoading}
+            >
+              {recentMRs.length > 0 ? (
+                <Table
+                  columns={mrColumns}
+                  dataSource={recentMRs}
+                  rowKey="mruid"
+                  pagination={false}
+                />
               ) : (
-                !isLoading && (
+                !recentMRsLoading && (
                   <EmptyState
                     type="info"
-                    title="No data"
-                    description="No maintenance requests recorded yet."
+                    title="No requests"
+                    description="No service requests recorded yet."
                   />
                 )
               )}
@@ -274,30 +385,27 @@ export function DashboardView({
           </PanelContent>
         </Panel>
 
-        <Panel className="dashboard-panel">
-          <PanelHeader header={{ title: "Maintenance by Category" }} />
+        <Panel>
+          <PanelHeader
+            headerTitleComponent={
+              <div className="dashboard-panel__header">
+                <span>Recent Messages</span>
+                <span className="dashboard-card__view-all--muted">
+                  Coming soon
+                </span>
+              </div>
+            }
+          />
           <PanelContent>
-            <Skeleton type="default" active={isLoading} loading={isLoading}>
-              {categoryData.length > 0 ? (
-                <AnalyticCard data={categoryData}>
-                  <HorizontalBarChart
-                    data={categoryData}
-                    className="horizontal-bar-chart"
-                  />
-                </AnalyticCard>
-              ) : (
-                !isLoading && (
-                  <EmptyState
-                    type="info"
-                    title="No data"
-                    description="No maintenance requests recorded yet."
-                  />
-                )
-              )}
-            </Skeleton>
+            <Table
+              columns={messageColumns}
+              dataSource={staticMessages}
+              rowKey="id"
+              pagination={false}
+            />
           </PanelContent>
         </Panel>
-      </div>
+      </PanelsWrapper>
     </div>
   );
 }

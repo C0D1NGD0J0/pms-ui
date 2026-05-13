@@ -22,6 +22,8 @@ import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { PropertyTenantTab } from "@leases/components/PropertyTenantTab";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
+import { PaymentsTab } from "../../components/PaymentsTab";
+
 interface UseLeaseDetailLogicProps {
   params: Promise<{
     cuid: string;
@@ -329,6 +331,12 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
               leasePayments={leasePayments}
             />
           ),
+        },
+        {
+          id: "payments",
+          label: "Payments",
+          icon: <i className="bx bx-wallet"></i>,
+          content: <PaymentsTab leasePayments={leasePayments} />,
         },
         {
           id: "documents",

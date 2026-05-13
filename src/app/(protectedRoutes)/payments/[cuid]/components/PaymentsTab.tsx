@@ -2,6 +2,7 @@
 
 import React from "react";
 import { calcPercentage } from "@utils/index";
+import { usePaymentsList } from "@hooks/usePaymentsList";
 import { PaymentStats } from "@interfaces/payment.interface";
 import {
   PanelsWrapper,
@@ -10,7 +11,6 @@ import {
   Panel,
 } from "@components/Panel";
 
-import { usePayments } from "../hooks";
 import { PaymentTableView } from "./PaymentTableView";
 import { CollectionOverviewPanel } from "./CollectionOverviewPanel";
 
@@ -34,7 +34,7 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
     handleSearchChange,
     handleFilterChange,
     handleSortDirectionChange,
-  } = usePayments(cuid);
+  } = usePaymentsList(cuid);
 
   const collectionStats = React.useMemo(() => {
     if (!stats) return [];

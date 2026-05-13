@@ -82,22 +82,22 @@ export function LeaseDetailView({
   cuid,
   luid,
   lease,
-  responseData,
-  isLoading,
   error,
+  isLoading,
   permissions,
   previewHtml,
-  isLoadingPreview,
-  showSignatureModal,
-  setShowSignatureModal,
-  showPreviewModal,
-  setShowPreviewModal,
-  isSendingSignature,
-  isChangesModalOpen,
+  responseData,
   isDraftStatus,
-  isPendingSignatureStatus,
   isActiveStatus,
+  showPreviewModal,
+  isLoadingPreview,
   isReadOnlyStatus,
+  showSignatureModal,
+  isChangesModalOpen,
+  isSendingSignature,
+  setShowPreviewModal,
+  setShowSignatureModal,
+  isPendingSignatureStatus,
   showManualActivationModal,
   setShowManualActivationModal,
   showTerminateModal,
@@ -208,7 +208,7 @@ export function LeaseDetailView({
         )}
     </>
   );
-  console.log(responseData, "property address");
+
   return (
     <div className="page lease-show">
       <PageHeader

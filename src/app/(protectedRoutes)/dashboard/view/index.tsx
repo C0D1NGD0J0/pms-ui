@@ -92,7 +92,6 @@ export function DashboardView({
         />
       )}
 
-      {/* ── Row 1: Key metrics ─────────────────────────────────────────── */}
       <section className="dashboard-section">
         <Skeleton
           type="card"
@@ -116,7 +115,6 @@ export function DashboardView({
         </Skeleton>
       </section>
 
-      {/* ── Row 2: Lease health ────────────────────────────────────────── */}
       <section className="dashboard-section">
         <Skeleton
           type="card"
@@ -140,7 +138,6 @@ export function DashboardView({
         </Skeleton>
       </section>
 
-      {/* ── Row 3: Super-admin billing & account health ───────────────── */}
       {isSuperAdmin && (
         <section className="dashboard-section">
           <CardGrid className="dashboard-insights dashboard-insights--3col">
@@ -246,7 +243,6 @@ export function DashboardView({
         </section>
       )}
 
-      {/* ── Row 4: Charts ─────────────────────────────────────────────── */}
       <div className="dashboard-section dashboard-section--dual">
         <Panel className="dashboard-panel">
           <PanelHeader header={{ title: "Maintenance by Priority" }} />
