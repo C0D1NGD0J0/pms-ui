@@ -575,8 +575,19 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                   </div>
                 )}
 
-                {(selectedPlan !== currentPlanName ||
-                  subscription?.status === "pending_payment") && (
+                {subscription?.status === "inactive" && (
+                  <Button
+                    label="Reactivate Subscription"
+                    className="btn-primary btn-full"
+                    loading={isInitializingPayment}
+                    icon={<Icon name="bx-refresh" />}
+                    onClick={handlePaymentInit}
+                  />
+                )}
+
+                {subscription?.status !== "inactive" &&
+                  (selectedPlan !== currentPlanName ||
+                    subscription?.status === "pending_payment") && (
                   <Button
                     label={
                       subscription?.status === "pending_payment"

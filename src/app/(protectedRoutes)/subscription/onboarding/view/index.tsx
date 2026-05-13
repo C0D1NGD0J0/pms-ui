@@ -1,9 +1,9 @@
 "use client";
 import storage from "@utils/storage";
 import { Icon } from "@components/Icon";
-import React, { useEffect } from "react";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
+import React, { useEffect, useState } from "react";
 import { EmptyState } from "@components/EmptyState";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button, Modal } from "@components/FormElements";
@@ -13,6 +13,8 @@ import {
   useSSENotificationActions,
   useSSENotifications,
 } from "@store/sseNotification.store";
+
+const PAYMENT_PROCESSING_KEY = "pms_payment_processing";
 
 interface OnboardingViewProps {
   user: any;
@@ -62,6 +64,7 @@ export function OnboardingView({
   const { showPaymentModal, paymentStatus, paymentMessage } = subscriptionInfo;
   const returningFromPayment =
     searchParams.get("returning_from_payment") === "true";
+  const [pollingTimedOut, setPollingTimedOut] = useState(false);
 
   useEffect(() => {
     if (showPaymentModal && paymentStatus === "success") {
@@ -70,10 +73,13 @@ export function OnboardingView({
     }
   }, [showPaymentModal, paymentStatus, queryClient]);
 
-  // When returning from payment, immediately refetch user data.
-  // The SSE event may have fired while the user was on Stripe's page.
+  // When returning from Stripe, set a sessionStorage flag so the layout guard
+  // doesn't immediately redirect us back to onboarding while the webhook processes.
   useEffect(() => {
     if (!returningFromPayment) return;
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem(PAYMENT_PROCESSING_KEY, "true");
+    }
     queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     queryClient.invalidateQueries({ queryKey: ["clientInfo"] });
   }, [returningFromPayment, queryClient]);
@@ -81,10 +87,14 @@ export function OnboardingView({
   const cuid = user?.client?.cuid ?? "";
   const dashboardHref = cuid ? `/dashboard/${cuid}` : "/dashboard";
 
-  // Redirect when subscription is active — covers direct navigation, refresh, and post-payment
+  // Redirect when subscription is active — covers direct navigation, refresh, and post-payment.
+  // Clear the processing flag so the layout guard resumes normal behaviour.
   const subscriptionIsActive = user?.subscription?.plan?.status === "active";
   useEffect(() => {
     if (subscriptionIsActive) {
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem(PAYMENT_PROCESSING_KEY);
+      }
       const timer = setTimeout(() => {
         router.push(dashboardHref);
       }, 500);
@@ -112,15 +122,25 @@ export function OnboardingView({
     dashboardHref,
   ]);
 
-  // Fallback: if still on loading screen after 6s, hard-redirect to dashboard.
-  // Covers cases where SSE was missed and auth store didn't update in time.
+  // One-shot retry: if the webhook hasn't updated subscription status by the time
+  // the initial invalidation resolves, check again after 10 seconds. SSE handles
+  // subsequent updates; this just covers the window where SSE reconnects after
+  // returning from Stripe's page.
   useEffect(() => {
-    if (!returningFromPayment) return;
+    if (!returningFromPayment || subscriptionIsActive) return;
     const timer = setTimeout(() => {
-      window.location.href = dashboardHref;
-    }, 6000);
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+    }, 10000);
     return () => clearTimeout(timer);
-  }, [returningFromPayment, dashboardHref]);
+  }, [returningFromPayment, subscriptionIsActive, queryClient]);
+
+  // After 30 seconds offer an escape hatch — the user can continue to the dashboard
+  // while we wait for the webhook to arrive (Stripe retries over hours/days).
+  useEffect(() => {
+    if (!returningFromPayment || subscriptionIsActive) return;
+    const timer = setTimeout(() => setPollingTimedOut(true), 30000);
+    return () => clearTimeout(timer);
+  }, [returningFromPayment, subscriptionIsActive]);
 
   const handleSuccessAction = () => {
     closePaymentModal();
@@ -128,9 +148,32 @@ export function OnboardingView({
   };
 
   // Show loading state when subscription is active (redirect in progress) or returning from payment
-  if (subscriptionIsActive || (returningFromPayment && !showPaymentModal)) {
+  if (subscriptionIsActive && returningFromPayment && !showPaymentModal) {
+    const timedOutBtn = pollingTimedOut ? (
+      <button
+        className="btn btn-outline-ghost btn-sm btn-rounded"
+        style={{ marginTop: "1rem" }}
+        onClick={() => {
+          storage.set("onboarding_dismissed", true);
+          if (typeof window !== "undefined") {
+            sessionStorage.removeItem(PAYMENT_PROCESSING_KEY);
+          }
+          window.location.href = dashboardHref;
+        }}
+      >
+        Continue to Dashboard
+      </button>
+    ) : undefined;
+
     return (
-      <Loading description="Processing your payment... You'll be redirected shortly." />
+      <Loading
+        description={
+          pollingTimedOut
+            ? "Payment received — subscription access is still being confirmed. You can continue to the dashboard now."
+            : "Processing your payment... You'll be redirected shortly."
+        }
+        customBtn={timedOutBtn}
+      />
     );
   }
 

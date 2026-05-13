@@ -1,18 +1,13 @@
 import { useState } from "react";
 import { userService } from "@services/index";
-import { useNotification } from "@hooks/useNotification";
+import { useUserMutations } from "@hooks/useUserMutations";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { IFilteredTenantsParams } from "@interfaces/user.interface";
 import {
   COMMON_STATUS_OPTIONS,
   COMMON_SORT_OPTIONS,
   USER_QUERY_KEYS,
 } from "@src/utils";
-import {
-  keepPreviousData,
-  useQueryClient,
-  useMutation,
-  useQuery,
-} from "@tanstack/react-query";
 
 export const useGetClientTenant = (
   cuid: string,
@@ -50,72 +45,48 @@ export const useGetClientTenant = (
 };
 
 export const useUpdateTenant = (cuid: string, uid: string) => {
-  const queryClient = useQueryClient();
-  const { message } = useNotification();
-
-  return useMutation({
-    mutationFn: (data: any) => userService.updateTenant(cuid, uid, data),
-    onSuccess: () => {
-      message.success("Tenant updated successfully!");
-      queryClient.invalidateQueries({
-        queryKey: [`/users/${cuid}/filtered-tenants`],
-      });
-    },
-    onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update tenant"
-      );
-    },
+  const { updateUser, isUpdating } = useUserMutations({
+    entityLabel: "Tenant",
+    updateFn: (data: any) => userService.updateTenant(cuid, uid, data),
+    removeFn: () => userService.removeUser(cuid, uid),
+    invalidateOnUpdate: [[`/users/${cuid}/filtered-tenants`]],
+    invalidateOnRemove: [],
   });
+
+  return { ...updateUser, isPending: isUpdating };
 };
 
 export const useDeactivateTenant = (cuid: string, uid: string) => {
-  const queryClient = useQueryClient();
-  const { message } = useNotification();
-
-  return useMutation({
-    mutationFn: () => userService.removeUser(cuid, uid),
-    onSuccess: () => {
-      message.success("Tenant removed successfully!");
-      queryClient.invalidateQueries({
-        queryKey: [`/users/${cuid}/filtered-tenants`],
-      });
-      queryClient.invalidateQueries({
-        queryKey: USER_QUERY_KEYS.getClientTenant(cuid, uid),
-      });
-    },
-    onError: (error: any) => {
-      // Don't show automatic error toast - let component handle it
-      console.error("Failed to remove tenant:", error);
-    },
+  const { removeUser, isRemoving } = useUserMutations({
+    entityLabel: "Tenant",
+    updateFn: (data: any) => userService.updateTenant(cuid, uid, data),
+    removeFn: () => userService.removeUser(cuid, uid),
+    invalidateOnUpdate: [],
+    invalidateOnRemove: [
+      [`/users/${cuid}/filtered-tenants`],
+      USER_QUERY_KEYS.getClientTenant(cuid, uid),
+    ],
+    silenceRemoveError: true,
   });
+
+  return { ...removeUser, isPending: isRemoving };
 };
 
 export const useReconnectTenant = (cuid: string, uid: string) => {
-  const queryClient = useQueryClient();
-  const { message } = useNotification();
-
-  return useMutation({
-    mutationFn: () => userService.reconnectUser(cuid, uid),
-    onSuccess: () => {
-      message.success("Tenant reconnected successfully!");
-      queryClient.invalidateQueries({
-        queryKey: [`/users/${cuid}/filtered-tenants`],
-      });
-      queryClient.invalidateQueries({
-        queryKey: USER_QUERY_KEYS.getClientTenant(cuid, uid),
-      });
-    },
-    onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to reconnect tenant"
-      );
-    },
+  const { reconnectUser, isReconnecting } = useUserMutations({
+    entityLabel: "Tenant",
+    updateFn: (data: any) => userService.updateTenant(cuid, uid, data),
+    removeFn: () => userService.removeUser(cuid, uid),
+    reconnectFn: () => userService.reconnectUser(cuid, uid),
+    invalidateOnUpdate: [],
+    invalidateOnRemove: [],
+    invalidateOnReconnect: [
+      [`/users/${cuid}/filtered-tenants`],
+      USER_QUERY_KEYS.getClientTenant(cuid, uid),
+    ],
   });
+
+  return { ...reconnectUser!, isPending: isReconnecting };
 };
 
 export const useGetTenants = (

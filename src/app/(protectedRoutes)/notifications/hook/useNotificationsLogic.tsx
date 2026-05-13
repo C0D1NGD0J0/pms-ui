@@ -2,11 +2,15 @@
 
 import { useCallback, useState, useMemo } from "react";
 import { useCurrentUser } from "@hooks/useCurrentUser";
-import { groupNotificationsByDate } from "@utils/notificationUtils";
 import {
   useSSENotificationActions,
   useSSENotifications,
 } from "@store/sseNotification.store";
+import {
+  buildNotificationActionUrl,
+  groupNotificationsByDate,
+  getNotificationCategory,
+} from "@utils/notificationUtils";
 
 const filterOptions = [
   { value: "all", label: "All" },
@@ -22,15 +26,28 @@ export function useNotificationsLogic() {
   const cuid = user?.client?.cuid;
 
   const { notifications, announcements } = useSSENotifications();
-  const { markAsRead, reconnect } = useSSENotificationActions();
+  const { markAsRead, markAllAsRead, reconnect } = useSSENotificationActions();
   const [activeFilter, setActiveFilter] = useState("all");
 
+  const userContext = useMemo(
+    () => ({ uid: user?.uid, roles: user?.roles as number[] | undefined }),
+    [user]
+  );
+
   const allNotifications = useMemo(() => {
-    return [...notifications, ...announcements].sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-  }, [notifications, announcements]);
+    return [...notifications, ...announcements]
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )
+      .map((n) => ({
+        ...n,
+        actionUrl:
+          n.actionUrl ||
+          buildNotificationActionUrl(n, userContext) ||
+          undefined,
+      }));
+  }, [notifications, announcements, userContext]);
 
   const filteredNotifications = useMemo(() => {
     let filtered = [...allNotifications];
@@ -41,17 +58,23 @@ export function useNotificationsLogic() {
         break;
       case "maintenance":
         filtered = filtered.filter(
-          (n) => n.metadata?.category === "maintenance"
+          (n) => getNotificationCategory(n) === "maintenance"
         );
         break;
       case "payment":
-        filtered = filtered.filter((n) => n.metadata?.category === "payment");
+        filtered = filtered.filter(
+          (n) => getNotificationCategory(n) === "payment"
+        );
         break;
       case "alert":
-        filtered = filtered.filter((n) => n.metadata?.category === "alert");
+        filtered = filtered.filter(
+          (n) => getNotificationCategory(n) === "alert"
+        );
         break;
       case "message":
-        filtered = filtered.filter((n) => n.metadata?.category === "message");
+        filtered = filtered.filter(
+          (n) => getNotificationCategory(n) === "message"
+        );
         break;
       default:
         break;
@@ -82,11 +105,8 @@ export function useNotificationsLogic() {
   }, [cuid, reconnect]);
 
   const handleMarkAllAsRead = async () => {
-    const unreadNotifications = allNotifications.filter(
-      (n) => !n.isRead && !n.metadata?.isTransient
-    );
-    for (const notification of unreadNotifications) {
-      await handleMarkAsRead(notification.nuid, false);
+    if (cuid) {
+      await markAllAsRead(cuid);
     }
   };
 

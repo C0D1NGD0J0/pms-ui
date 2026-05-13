@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useEntitlements } from "@hooks/contexts";
 import { CardGrid, Card } from "@components/Cards";
 import { IAccountMetric } from "@interfaces/client.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -18,6 +19,22 @@ interface ComponentProps {
 export function AccountOverview(props: ComponentProps) {
   const { accountStats } = props;
   const { isSuperAdmin } = useUnifiedPermissions();
+  const { status: subStatus, getUsageInfo } = useEntitlements();
+
+  const propUsage = getUsageInfo("property");
+  const subColor =
+    subStatus === "active"
+      ? ("success" as const)
+      : subStatus === "inactive" || subStatus === "expired"
+        ? ("danger" as const)
+        : ("warning" as const);
+
+  const propColor =
+    subStatus === "inactive" || subStatus === "expired" || propUsage.remaining === 0
+      ? ("danger" as const)
+      : propUsage.isNearLimit
+        ? ("warning" as const)
+        : ("success" as const);
 
   const accountMetrics: IAccountMetric[] = [
     {
@@ -46,7 +63,7 @@ export function AccountOverview(props: ComponentProps) {
               : "N/A Plan",
             description: "Subscription type",
             icon: <i className="bx bx-calendar-check"></i>,
-            color: "revenue" as const,
+            color: subColor,
           },
         ]
       : []),
@@ -57,7 +74,7 @@ export function AccountOverview(props: ComponentProps) {
       }`,
       description: "Total number of properties",
       icon: <i className="bx bx-home"></i>,
-      color: "success",
+      color: propColor,
     },
   ];
 

@@ -46,7 +46,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
     queryFn: () =>
       userService.getFilteredUsers(cuid, {
         filter: { role: ["manager", "admin"] },
-        pagination: { page: 1, limit: 200 },
+        pagination: { page: 1, limit: 100 },
       }),
     enabled: !!cuid,
   });
