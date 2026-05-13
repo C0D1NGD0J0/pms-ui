@@ -53,8 +53,9 @@ export function useVendorPayoutSetupLogic(cuid: string, uid: string) {
       );
     },
     onSuccess: (linkRes) => {
-      if (linkRes.data?.url) {
-        window.location.href = linkRes.data.url;
+      const url = linkRes.data?.url;
+      if (url && url.startsWith("https://connect.stripe.com")) {
+        window.location.href = url;
       } else {
         setStatus("error");
         setMessage(
@@ -79,7 +80,6 @@ export function useVendorPayoutSetupLogic(cuid: string, uid: string) {
     } else {
       router.replace(`/vendors/${cuid}/${uid}/payments`);
     }
-     
   }, [returnParam]);
 
   const handleBackToPayments = () =>

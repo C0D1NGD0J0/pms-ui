@@ -1,4 +1,6 @@
+import Link from "next/link";
 import React, { useMemo } from "react";
+import { Panel } from "@components/Panel";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
@@ -6,20 +8,20 @@ import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
-import { INVOICE_STATUS_MAP } from "@utils/statusMaps";
-import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
 
-import type { InvoiceRow } from "../hooks/useVendorPaymentsLogic";
+import type { EarningRow } from "../hooks/useVendorPaymentsLogic";
+import { EARNING_STATUS_BADGE } from "../hooks/useVendorPaymentsLogic";
 import { PayoutSetupModal } from "../../dashboard/components/PayoutSetupModal";
 
 interface VendorPaymentsViewProps {
-  vendorLoading: boolean;
-  mrLoading: boolean;
-  invoiceItems: InvoiceRow[];
+  cuid: string;
+  uid: string;
+  earningsIsLoading: boolean;
+  earningItems: EarningRow[];
   totalPaidDisplay: string;
   pendingPayoutDisplay: string;
-  completedJobs: number;
+  expectedEarningsDisplay: string;
   showPayoutSetup: boolean;
   showSetupModal: boolean;
   setShowSetupModal: (open: boolean) => void;
@@ -28,19 +30,20 @@ interface VendorPaymentsViewProps {
 }
 
 export function VendorPaymentsView({
-  vendorLoading,
-  mrLoading,
-  invoiceItems,
+  cuid,
+  uid,
+  earningsIsLoading,
+  earningItems,
   totalPaidDisplay,
   pendingPayoutDisplay,
-  completedJobs,
+  expectedEarningsDisplay,
   showPayoutSetup,
   showSetupModal,
   setShowSetupModal,
   initiateOnboarding,
   isInitiating,
 }: VendorPaymentsViewProps) {
-  const columns: TableColumn<InvoiceRow>[] = useMemo(
+  const earningColumns: TableColumn<EarningRow>[] = useMemo(
     () => [
       {
         title: "Ref #",
@@ -50,45 +53,37 @@ export function VendorPaymentsView({
       {
         title: "Job",
         dataIndex: "title",
-      },
-      {
-        title: "Property",
-        dataIndex: "propertyAddress",
+        render: (value: string, record: EarningRow) => (
+          <Link href={`/vendors/${cuid}/${uid}/payments/${record.pytuid}`}>
+            {value}
+          </Link>
+        ),
       },
       {
         title: "Amount",
-        dataIndex: "totalAmountInCents",
+        dataIndex: "amountInCents",
         render: (value: number) => formatCurrency(value, "USD"),
       },
       {
-        title: "Invoice Status",
-        dataIndex: "invoiceStatus",
+        title: "Status",
+        dataIndex: "status",
         render: (value: string) => (
-          <StatusBadge status={INVOICE_STATUS_MAP[value] ?? "inactive"}>
+          <StatusBadge status={(EARNING_STATUS_BADGE[value] ?? "inactive") as any}>
             {value.charAt(0).toUpperCase() + value.slice(1)}
           </StatusBadge>
         ),
       },
       {
-        title: "Payout",
-        dataIndex: "vendorPayoutStatus",
-        render: (value: string) => (
-          <StatusBadge status={value === "paid" ? "completed" : "warning"}>
-            {value === "paid" ? "Paid" : "Pending"}
-          </StatusBadge>
-        ),
-      },
-      {
-        title: "Submitted",
-        dataIndex: "submittedAt",
+        title: "Paid On",
+        dataIndex: "paidAt",
         render: (value: string | undefined) =>
           value ? formatDate(value, { displayFormat: "numeric" }) : "—",
       },
     ],
-    []
+    [cuid, uid]
   );
 
-  if (vendorLoading) {
+  if (earningsIsLoading) {
     return <Loading description="Loading your earnings..." size="regular" />;
   }
 
@@ -127,33 +122,27 @@ export function VendorPaymentsView({
             trend={{ value: "Awaiting payment", direction: "neutral" }}
           />
           <Card
-            label="Completed Jobs"
-            value={completedJobs}
-            icon={<i className="bx bx-check-circle" />}
-            trend={{ value: "All time", direction: "neutral" }}
+            label="Expected Earnings"
+            value={expectedEarningsDisplay}
+            color="info"
+            icon={<i className="bx bx-receipt" />}
+            trend={{ value: "Pending & approved invoices", direction: "neutral" }}
           />
         </CardGrid>
 
-        <PanelsWrapper>
-          <Panel variant="alt-2">
-            <Table<InvoiceRow>
-              columns={columns}
-              dataSource={invoiceItems}
-              loading={mrLoading}
-              rowKey="mruid"
-              withHeader
-              headerTitle="Invoice History"
-              showRowNumbers
-              emptyText="No invoice records found"
-              pagination={{
-                pageSize: 10,
-                showSizeChanger: false,
-                showTotal: (total) =>
-                  `${total} invoice${total !== 1 ? "s" : ""}`,
-              }}
-            />
-          </Panel>
-        </PanelsWrapper>
+        <Panel variant="alt-2">
+          <Table<EarningRow>
+            columns={earningColumns}
+            dataSource={earningItems}
+            loading={earningsIsLoading}
+            rowKey="pytuid"
+            withHeader
+            headerTitle="Payment History"
+            showRowNumbers
+            emptyText="No payment records found"
+            pagination={{ pageSize: 10, showSizeChanger: false }}
+          />
+        </Panel>
       </div>
 
       <PayoutSetupModal

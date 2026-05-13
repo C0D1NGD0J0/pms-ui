@@ -5,7 +5,7 @@ import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 
-export function useVendorInvoices(cuid: string) {
+export function useVendorInvoices(cuid: string, vendorUid: string) {
   const queryClient = useQueryClient();
 
   useEvent(
@@ -18,12 +18,16 @@ export function useVendorInvoices(cuid: string) {
   );
 
   return useQuery({
-    enabled: !!cuid,
+    enabled: !!cuid && !!vendorUid,
     queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, {
       status: "completed",
-      vendorInvoices: true,
+      vendorUid,
     }),
     queryFn: () =>
-      maintenanceService.listRequests(cuid, { status: "completed", limit: 50 }),
+      maintenanceService.listRequests(cuid, {
+        status: "completed",
+        vendorUid,
+        limit: 100,
+      }),
   });
 }
