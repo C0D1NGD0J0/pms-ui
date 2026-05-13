@@ -12,7 +12,6 @@ import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import {
   PaymentRecordStatus,
   PaymentRecordType,
-  PaymentMethod,
 } from "@interfaces/payment.interface";
 import {
   defaultRecordManualPaymentValues,

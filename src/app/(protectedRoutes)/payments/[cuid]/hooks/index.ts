@@ -1,4 +1,4 @@
-export * from "./usePayments";
+export * from "@hooks/usePaymentsList";
 export * from "./usePayment";
 export * from "./useExpenses";
 export * from "./useLogExpenseForm";
