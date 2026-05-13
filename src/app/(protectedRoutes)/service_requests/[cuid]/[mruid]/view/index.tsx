@@ -5,6 +5,7 @@ import { Modal } from "@components/FormElements";
 import { PriorityBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { PageHeader } from "@components/PageElements";
+import { useTabsContext } from "@components/Tab/hook";
 import { formatCurrency } from "@utils/currencyMapper";
 import { ImageGallery } from "@components/ImageGallery";
 import { SidebarLayout } from "@components/SidebarLayout";
@@ -18,6 +19,7 @@ import {
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import { SubmitInvoiceModal } from "@maintenanceRequest/[mruid]/components/SubmitInvoiceModal";
 import {
   CustomDropdown,
   DatePicker,
@@ -47,7 +49,6 @@ import type {
   AssignVendorPayload,
   MRWorkOrderLineItem,
   MaintenanceRequest,
-  MRInvoiceLineItem,
   MRWorkOrder,
   MRPriority,
 } from "@interfaces/maintenanceRequest.interface";
@@ -67,9 +68,25 @@ function getScopeText(scope: string | { text: string; html?: string }): string {
   return typeof scope === "object" ? scope.text : scope;
 }
 
+function ViewInvoiceButton() {
+  const { setActiveTabId } = useTabsContext();
+  return (
+    <Button
+      label="View Invoice"
+      className="btn btn-outline btn-sm"
+      icon={<i className="bx bx-receipt" />}
+      onClick={() => setActiveTabId("invoice")}
+    />
+  );
+}
+
 interface ServiceRequestDetailViewProps {
   cuid: string;
   mruid: string;
+  acceptAISuggestion: () => void;
+  dismissAISuggestion: () => void;
+  isAcceptingAI: boolean;
+  isDismissingAI: boolean;
   request: MaintenanceRequest | null;
   isLoading: boolean;
   permissions: IUnifiedPermissions;
@@ -113,12 +130,17 @@ interface ServiceRequestDetailViewProps {
   setShowPayVendorModal: (v: boolean) => void;
   handlePayVendor: () => void;
   isPayingVendor: boolean;
+  showFinalizeModal: boolean;
+  setShowFinalizeModal: (v: boolean) => void;
+  handleConfirmFinalize: () => void;
+  isFinalizingCompletion: boolean;
 }
 
 // ── View ──────────────────────────────────────────────────────────────────────
 
 export function ServiceRequestDetailView({
   cuid,
+  mruid,
   request,
   isLoading,
   permissions,
@@ -161,6 +183,14 @@ export function ServiceRequestDetailView({
   setShowPayVendorModal,
   handlePayVendor,
   isPayingVendor,
+  showFinalizeModal,
+  setShowFinalizeModal,
+  handleConfirmFinalize,
+  isFinalizingCompletion,
+  acceptAISuggestion,
+  dismissAISuggestion,
+  isAcceptingAI,
+  isDismissingAI,
 }: ServiceRequestDetailViewProps) {
   if (isLoading) {
     return (
@@ -232,14 +262,28 @@ export function ServiceRequestDetailView({
         />
       )}
       {permissions.isManagerOrAbove &&
-        request.status === "awaiting_invoice" && (
+        request.status === "awaiting_invoice" &&
+        (request.invoice?.status === "pending" ? (
+          <div className="finalize-blocked">
+            <Button
+              label="Finalize & Complete"
+              className="btn btn-success"
+              icon={<i className="bx bx-check-circle" />}
+              disabled
+            />
+            <span className="finalize-blocked__hint">
+              <i className="bx bx-error-circle" /> Review the pending invoice
+              before finalizing.
+            </span>
+          </div>
+        ) : (
           <Button
             label="Finalize & Complete"
             className="btn btn-success"
             icon={<i className="bx bx-check-circle" />}
             onClick={handleFinalizeCompletion}
           />
-        )}
+        ))}
       {permissions.isManagerOrAbove &&
         request.invoice?.status === "pending" && (
           <>
@@ -454,9 +498,16 @@ export function ServiceRequestDetailView({
                   <div className="info-row">
                     <span className="info-label">Status</span>
                     <span className="info-value">
-                      <StatusBadge status={STATUS_BADGE_MAP[request.status]}>
-                        {STATUS_LABEL[request.status]}
-                      </StatusBadge>
+                      {request.status === "awaiting_invoice" &&
+                      request.invoice?.status === "approved" ? (
+                        <StatusBadge status="completed">
+                          Invoice Approved
+                        </StatusBadge>
+                      ) : (
+                        <StatusBadge status={STATUS_BADGE_MAP[request.status]}>
+                          {STATUS_LABEL[request.status]}
+                        </StatusBadge>
+                      )}
                     </span>
                   </div>
                   <div className="info-row">
@@ -518,6 +569,48 @@ export function ServiceRequestDetailView({
                 <PanelHeader header={{ title: "Assignment" }} />
                 <PanelContent>
                   <div className="mr-panel-body">
+                    {permissions.isManagerOrAbove &&
+                      !request.vendorId &&
+                      request.aiAnalysis?.suggestedVendorId && (
+                        <div className="mr-ai-triage">
+                          <i className="bx bx-brain mr-ai-triage__icon" />
+                          <div className="mr-ai-triage__body">
+                            <p className="mr-ai-triage__label">AI Suggestion</p>
+                            <p className="mr-ai-triage__vendor">
+                              {vendors.find(
+                                (v) =>
+                                  v.value === request.aiAnalysis!.suggestedVendorId
+                              )?.label ?? request.aiAnalysis.suggestedVendorId}
+                              {request.aiAnalysis.confidence != null && (
+                                <> &middot; {Math.round(request.aiAnalysis.confidence * 100)}% confident</>
+                              )}
+                            </p>
+                            {request.aiAnalysis.reasoning && (
+                              <p className="mr-ai-triage__reasoning">
+                                {request.aiAnalysis.reasoning}
+                              </p>
+                            )}
+                          </div>
+                          <div className="mr-ai-triage__actions">
+                            <Button
+                              label="Accept"
+                              className="btn btn-primary btn-sm"
+                              type="button"
+                              onClick={acceptAISuggestion}
+                              loading={isAcceptingAI}
+                              disabled={isAcceptingAI || isDismissingAI}
+                            />
+                            <Button
+                              label="Dismiss"
+                              className="btn btn-outline btn-sm"
+                              type="button"
+                              onClick={dismissAISuggestion}
+                              loading={isDismissingAI}
+                              disabled={isAcceptingAI || isDismissingAI}
+                            />
+                          </div>
+                        </div>
+                      )}
                     {request.vendorId ? (
                       <>
                         <div className="mr-person-card">
@@ -535,27 +628,13 @@ export function ServiceRequestDetailView({
                               })}
                             </p>
                           </div>
-                          <StatusBadge
-                            status={
-                              request.status === "assigned"
-                                ? "warning"
-                                : request.status === "in_progress"
-                                  ? "active"
-                                  : request.status === "completed"
-                                    ? "completed"
-                                    : "inactive"
-                            }
-                          >
-                            {request.status === "assigned"
-                              ? "Awaiting Response"
-                              : request.status === "in_progress"
-                                ? "Accepted"
-                                : request.status === "completed"
-                                  ? "Completed"
-                                  : request.status === "cancelled"
-                                    ? "Cancelled"
-                                    : request.status}
-                          </StatusBadge>
+                          {request.invoice?.status !== "approved" && (
+                            <StatusBadge
+                              status={STATUS_BADGE_MAP[request.status] ?? "inactive"}
+                            >
+                              {STATUS_LABEL[request.status] ?? request.status}
+                            </StatusBadge>
+                          )}
                         </div>
                         {request.assignedTechnician && (
                           <div className="mr-technician-card">
@@ -582,21 +661,33 @@ export function ServiceRequestDetailView({
                             </div>
                           </div>
                         )}
-                        {permissions.isTenant && request.workOrder && (
-                          <div className="mr-panel-actions">
-                            <Button
-                              label="View Work Order"
-                              className="btn btn-outline btn-sm"
-                              icon={<i className="bx bx-clipboard" />}
-                              onClick={() => setShowWorkOrderViewModal(true)}
-                            />
-                            <StatusBadge
-                              status={WO_STATUS_BADGE[request.workOrder.status]}
-                            >
-                              {WO_STATUS_LABEL[request.workOrder.status]}
-                            </StatusBadge>
-                          </div>
-                        )}
+                        {!permissions.isVendor &&
+                          request.status === "awaiting_invoice" &&
+                          request.invoice?.status === "approved" && (
+                            <div className="mr-panel-actions">
+                              <ViewInvoiceButton />
+                              <StatusBadge status="completed">
+                                Invoice Approved
+                              </StatusBadge>
+                            </div>
+                          )}
+                        {permissions.isTenant &&
+                          !request.invoice &&
+                          request.workOrder && (
+                            <div className="mr-panel-actions">
+                              <Button
+                                label="View Work Order"
+                                className="btn btn-outline btn-sm"
+                                icon={<i className="bx bx-clipboard" />}
+                                onClick={() => setShowWorkOrderViewModal(true)}
+                              />
+                              <StatusBadge
+                                status={WO_STATUS_BADGE[request.workOrder.status]}
+                              >
+                                {WO_STATUS_LABEL[request.workOrder.status]}
+                              </StatusBadge>
+                            </div>
+                          )}
                       </>
                     ) : (
                       <div className="mr-unassigned-prompt">
@@ -734,7 +825,10 @@ export function ServiceRequestDetailView({
         </div>
       )}
 
-      {!permissions.isTenant && !permissions.isVendor && request.workOrder && (
+      {!permissions.isTenant &&
+        !permissions.isVendor &&
+        request.workOrder &&
+        request.invoice?.status !== "approved" && (
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
@@ -1091,9 +1185,59 @@ export function ServiceRequestDetailView({
                       </span>
                     </div>
                   )}
+                {(request.invoice.lineItems?.length ?? 0) > 0 && (
+                  <div className="table-container">
+                    <table className="table">
+                      <thead>
+                        <tr>
+                          <th>Description</th>
+                          <th>Qty</th>
+                          <th>Unit Price</th>
+                          <th>Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {request.invoice.lineItems!.map((item, idx) => (
+                          <tr key={idx}>
+                            <td>{item.description}</td>
+                            <td>{item.quantity}</td>
+                            <td>
+                              {formatCurrency(
+                                item.unitPriceInCents,
+                                request.invoice!.currency
+                              )}
+                            </td>
+                            <td>
+                              {formatCurrency(
+                                item.amountInCents,
+                                request.invoice!.currency
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <td colSpan={3}>
+                            <strong>Total</strong>
+                          </td>
+                          <td>
+                            <strong>
+                              {formatCurrency(
+                                request.invoice.amountInCents,
+                                request.invoice.currency
+                              )}
+                            </strong>
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                )}
                 {permissions.isManagerOrAbove &&
                   request.invoice.status === "approved" &&
-                  request.invoice.vendorPayoutStatus !== "paid" && (
+                  request.invoice.vendorPayoutStatus !== "paid" &&
+                  request.invoice.tenantPaymentStatus === "paid" && (
                     <div className="mr-panel-actions">
                       <Button
                         label="Pay Vendor"
@@ -1103,74 +1247,20 @@ export function ServiceRequestDetailView({
                       />
                     </div>
                   )}
+                {permissions.isManagerOrAbove &&
+                  request.invoice.status === "approved" &&
+                  request.invoice.vendorPayoutStatus !== "paid" &&
+                  request.invoice.tenantPaymentStatus !== "paid" && (
+                    <div className="mr-invoice-note">
+                      <i className="bx bx-info-circle" /> Awaiting tenant
+                      payment before vendor can be paid.
+                    </div>
+                  )}
               </div>
             </PanelContent>
           </Panel>
         </PanelsWrapper>
       </div>
-
-      {(request.invoice.lineItems?.length ?? 0) > 0 && (
-        <div className="flex-row">
-          <PanelsWrapper>
-            <Panel variant="alt-2">
-              <PanelHeader
-                header={{
-                  title: `Line Items (${request.invoice.lineItems!.length})`,
-                }}
-              />
-              <PanelContent>
-                <div className="table-container">
-                  <table className="table">
-                    <thead>
-                      <tr>
-                        <th>Description</th>
-                        <th>Qty</th>
-                        <th>Unit Price</th>
-                        <th>Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {request.invoice.lineItems!.map((item, idx) => (
-                        <tr key={idx}>
-                          <td>{item.description}</td>
-                          <td>{item.quantity}</td>
-                          <td>
-                            {formatCurrency(
-                              item.unitPriceInCents,
-                              request.invoice!.currency
-                            )}
-                          </td>
-                          <td>
-                            {formatCurrency(
-                              item.amountInCents,
-                              request.invoice!.currency
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr>
-                        <td colSpan={3}>
-                          <strong>Total</strong>
-                        </td>
-                        <td>
-                          <strong>
-                            {formatCurrency(
-                              request.invoice.amountInCents,
-                              request.invoice.currency
-                            )}
-                          </strong>
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              </PanelContent>
-            </Panel>
-          </PanelsWrapper>
-        </div>
-      )}
     </>
   );
 
@@ -1252,6 +1342,9 @@ export function ServiceRequestDetailView({
         isOpen={showInvoiceModal}
         onClose={() => setShowInvoiceModal(false)}
         onSubmit={handleSubmitInvoice}
+        cuid={cuid}
+        mruid={mruid}
+        workOrder={request?.workOrder}
       />
       <CancelRequestModal
         isOpen={showCancelModal}
@@ -1291,6 +1384,13 @@ export function ServiceRequestDetailView({
         isLoading={isPayingVendor}
         onClose={() => setShowPayVendorModal(false)}
         onConfirm={handlePayVendor}
+      />
+      <FinalizeCompletionModal
+        isOpen={showFinalizeModal}
+        onClose={() => setShowFinalizeModal(false)}
+        onConfirm={handleConfirmFinalize}
+        isLoading={isFinalizingCompletion}
+        hasNoInvoice={!request?.invoice}
       />
     </div>
   );
@@ -1431,150 +1531,6 @@ function CompleteRequestModal({
             onSubmit({
               completionNotes: notes.trim(),
               actualCost: actualCost ? parseFloat(actualCost) : undefined,
-            });
-          }}
-        />
-      </Modal.Footer>
-    </Modal>
-  );
-}
-
-function SubmitInvoiceModal({
-  isOpen,
-  onClose,
-  onSubmit,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  onSubmit: (p: SubmitInvoicePayload) => void;
-}) {
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [lineItems, setLineItems] = useState<MRInvoiceLineItem[]>([
-    { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
-  ]);
-
-  const addLineItem = () =>
-    setLineItems((prev) => [
-      ...prev,
-      { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
-    ]);
-
-  const removeLineItem = (idx: number) =>
-    setLineItems((prev) => prev.filter((_, i) => i !== idx));
-
-  const updateLineItem = (
-    idx: number,
-    field: keyof MRInvoiceLineItem,
-    value: string
-  ) => {
-    setLineItems((prev) =>
-      prev.map((item, i) => {
-        if (i !== idx) return item;
-        const updated = {
-          ...item,
-          [field]: field === "description" ? value : parseFloat(value) || 0,
-        };
-        updated.amountInCents = Math.round(
-          updated.quantity * updated.unitPriceInCents
-        );
-        return updated;
-      })
-    );
-  };
-
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} size="large" destroyOnHidden>
-      <Modal.Header title="Submit Invoice" onClose={onClose} />
-      <Modal.Content>
-        <FormField>
-          <FormLabel htmlFor="si-desc" label="Invoice Description" required />
-          <FormInput
-            id="si-desc"
-            name="si-desc"
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Brief description of work performed"
-          />
-        </FormField>
-        <FormField>
-          <FormLabel htmlFor="si-amount" label="Total Amount ($)" required />
-          <FormInput
-            id="si-amount"
-            name="si-amount"
-            type="number"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="0.00"
-          />
-        </FormField>
-        <FormField>
-          <FormLabel htmlFor="si-lines" label="Line Items (optional)" />
-          {lineItems.map((item, idx) => (
-            <div key={idx} className="mr-line-item-row">
-              <FormInput
-                id={`si-line-desc-${idx}`}
-                name={`si-line-desc-${idx}`}
-                type="text"
-                value={item.description}
-                onChange={(e) =>
-                  updateLineItem(idx, "description", e.target.value)
-                }
-                placeholder="Description"
-              />
-              <FormInput
-                id={`si-line-qty-${idx}`}
-                name={`si-line-qty-${idx}`}
-                type="number"
-                value={String(item.quantity)}
-                onChange={(e) =>
-                  updateLineItem(idx, "quantity", e.target.value)
-                }
-                placeholder="Qty"
-              />
-              <FormInput
-                id={`si-line-price-${idx}`}
-                name={`si-line-price-${idx}`}
-                type="number"
-                value={String(item.unitPriceInCents / 100)}
-                onChange={(e) =>
-                  updateLineItem(
-                    idx,
-                    "unitPriceInCents",
-                    String(parseFloat(e.target.value) * 100)
-                  )
-                }
-                placeholder="Unit $"
-              />
-              <Button
-                label=""
-                className="btn-sm btn-rounded btn-outline-danger"
-                icon={<i className="bx bx-x" />}
-                onClick={() => removeLineItem(idx)}
-              />
-            </div>
-          ))}
-          <Button
-            label="Add Line Item"
-            className="btn btn-outline btn-sm"
-            icon={<i className="bx bx-plus" />}
-            onClick={addLineItem}
-          />
-        </FormField>
-      </Modal.Content>
-      <Modal.Footer>
-        <Button label="Cancel" className="btn btn-outline" onClick={onClose} />
-        <Button
-          label="Submit Invoice"
-          className="btn btn-primary"
-          disabled={!description || !amount}
-          onClick={() => {
-            if (!description || !amount) return;
-            onSubmit({
-              description,
-              amount: parseFloat(amount),
-              lineItems: lineItems.filter((l) => l.description),
             });
           }}
         />
@@ -2010,7 +1966,9 @@ function VendorWorkOrderPanel({
           <div className="mr-panel-body">
             <div className="mr-wo-scope">
               <p className="mr-wo-scope__label">Scope of Work</p>
-              <p className="mr-wo-scope__text">{getScopeText(workOrder.scope)}</p>
+              <p className="mr-wo-scope__text">
+                {getScopeText(workOrder.scope)}
+              </p>
             </div>
             <div className="info-grid">
               <div className="info-row">
@@ -2413,6 +2371,55 @@ function PayVendorModal({
           icon={<i className="bx bx-transfer" />}
           disabled={isLoading}
           onClick={onConfirm}
+        />
+      </Modal.Footer>
+    </Modal>
+  );
+}
+
+function FinalizeCompletionModal({
+  isOpen,
+  onClose,
+  onConfirm,
+  isLoading,
+  hasNoInvoice,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  isLoading: boolean;
+  hasNoInvoice: boolean;
+}) {
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} size="medium" destroyOnHidden>
+      <Modal.Header title="Finalize &amp; Complete Request" onClose={onClose} />
+      <Modal.Content>
+        <p>Completing this request will:</p>
+        <ul>
+          <li>Notify the tenant and assigned vendor by email</li>
+          <li>Mark this service request as officially closed</li>
+        </ul>
+        {hasNoInvoice && (
+          <div className="alert alert-warning" style={{ marginTop: "0.75rem" }}>
+            <i className="bx bx-info-circle" /> No invoice was submitted for
+            this request. The billing cycle will remain open until an invoice is
+            reviewed separately.
+          </div>
+        )}
+        <p style={{ marginTop: "0.75rem" }}>Are you sure you want to proceed?</p>
+      </Modal.Content>
+      <Modal.Footer>
+        <Button
+          label="Cancel"
+          className="btn btn-outline"
+          onClick={onClose}
+          disabled={isLoading}
+        />
+        <Button
+          label="Yes, Complete Request"
+          className="btn btn-success"
+          onClick={onConfirm}
+          loading={isLoading}
         />
       </Modal.Footer>
     </Modal>

@@ -61,6 +61,19 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     )
   );
 
+  // Refetch when a payment is confirmed so tenantPaymentStatus reflects immediately
+  useEvent(
+    EventTypes.PAYMENT_UPDATED,
+    useCallback(
+      (eventData: any) => {
+        if (eventData?.mruid === mruid || !eventData?.mruid) {
+          queryClient.invalidateQueries({ queryKey: requestKey });
+        }
+      },
+      [queryClient, mruid, requestKey]
+    )
+  );
+
   const mapVendorToOption = useCallback(
     (v: any) => ({
       value: v.vendorInfo?.vuid || v.uid,
@@ -389,6 +402,32 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     },
   });
 
+  // ── AI suggestions ───────────────────────────────────────────────────────────
+
+  const acceptAISuggestionMutation = useMutation({
+    mutationFn: () => maintenanceService.acceptAISuggestion(cuid, mruid),
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification("success", "Suggestion Accepted", "AI triage suggestion has been applied.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification("error", "Action Failed", err?.response?.data?.message || err?.message || "Failed to accept suggestion.");
+    },
+  });
+
+  const dismissAISuggestionMutation = useMutation({
+    mutationFn: () => maintenanceService.dismissAISuggestion(cuid, mruid),
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification("success", "Suggestion Dismissed", "AI triage suggestion has been dismissed.");
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      openNotification("error", "Action Failed", err?.response?.data?.message || err?.message || "Failed to dismiss suggestion.");
+    },
+  });
+
   // ── Pay vendor ───────────────────────────────────────────────────────────────
 
   const payVendorMutation = useMutation({
@@ -457,13 +496,19 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     declineAssignment: declineAssignmentMutation.mutateAsync,
     submitWorkOrder: submitWorkOrderMutation.mutateAsync,
     reviewWorkOrder: reviewWorkOrderMutation.mutateAsync,
+    isReviewingWorkOrder: reviewWorkOrderMutation.isPending,
     markWorkDone: markWorkDoneMutation.mutateAsync,
     finalizeCompletion: finalizeCompletionMutation.mutateAsync,
+    isFinalizingCompletion: finalizeCompletionMutation.isPending,
     submitInvoice: submitInvoiceMutation.mutateAsync,
     approveInvoice: approveInvoiceMutation.mutateAsync,
     rejectInvoice: rejectInvoiceMutation.mutateAsync,
     cancelRequest: cancelRequestMutation.mutateAsync,
     payVendor: payVendorMutation.mutateAsync,
     isPayingVendor: payVendorMutation.isPending,
+    acceptAISuggestion: acceptAISuggestionMutation.mutateAsync,
+    dismissAISuggestion: dismissAISuggestionMutation.mutateAsync,
+    isAcceptingAI: acceptAISuggestionMutation.isPending,
+    isDismissingAI: dismissAISuggestionMutation.isPending,
   };
 }

@@ -54,14 +54,20 @@ export function useServiceRequestDetailLogic({
     declineAssignment,
     submitWorkOrder,
     reviewWorkOrder,
+    isReviewingWorkOrder,
     markWorkDone,
     finalizeCompletion,
+    isFinalizingCompletion,
     submitInvoice,
     approveInvoice,
     rejectInvoice,
     cancelRequest,
     payVendor,
     isPayingVendor,
+    acceptAISuggestion,
+    dismissAISuggestion,
+    isAcceptingAI,
+    isDismissingAI,
     vendors,
   } = useMaintenanceRequest(cuid, mruid);
 
@@ -76,6 +82,7 @@ export function useServiceRequestDetailLogic({
   const [showWorkOrderReviewModal, setShowWorkOrderReviewModal] =
     useState(false);
   const [showPayVendorModal, setShowPayVendorModal] = useState(false);
+  const [showFinalizeModal, setShowFinalizeModal] = useState(false);
 
   const mediaItems = useMemo<MediaItem[]>(
     () => mrMediaToMediaItem(request?.media ?? []),
@@ -95,7 +102,12 @@ export function useServiceRequestDetailLogic({
   };
 
   const handleFinalizeCompletion = () => {
+    setShowFinalizeModal(true);
+  };
+
+  const handleConfirmFinalize = () => {
     finalizeCompletion();
+    setShowFinalizeModal(false);
   };
 
   const handleSubmitInvoice = (payload: SubmitInvoicePayload) => {
@@ -164,6 +176,7 @@ export function useServiceRequestDetailLogic({
     showWorkOrderViewModal,
     showWorkOrderReviewModal,
     showPayVendorModal,
+    showFinalizeModal,
     setShowAssignModal,
     setShowAcceptModal,
     setShowDeclineModal,
@@ -174,10 +187,12 @@ export function useServiceRequestDetailLogic({
     setShowWorkOrderViewModal,
     setShowWorkOrderReviewModal,
     setShowPayVendorModal,
+    setShowFinalizeModal,
     handleBack,
     handleAssignVendor,
     handleMarkWorkDone,
     handleFinalizeCompletion,
+    handleConfirmFinalize,
     handleSubmitInvoice,
     handleCancelRequest,
     handleRejectInvoice,
@@ -186,9 +201,15 @@ export function useServiceRequestDetailLogic({
     handleReviewWorkOrder,
     handlePayVendor,
     isPayingVendor,
+    isFinalizingCompletion,
+    isReviewingWorkOrder,
     approveInvoice,
     reviewWorkOrder,
     submitWorkOrder,
+    acceptAISuggestion: () => { acceptAISuggestion(); },
+    dismissAISuggestion: () => { dismissAISuggestion(); },
+    isAcceptingAI,
+    isDismissingAI,
   };
 }
 

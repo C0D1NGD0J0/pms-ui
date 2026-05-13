@@ -9,13 +9,13 @@ import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
+import type { MaintenanceRequest } from "@hooks/useMaintenanceRequests";
 import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
 import type {
+  MaintenanceListItem,
   MRPriority,
   MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
-
-import type { MaintenanceRequest } from "../hooks/useMaintenanceList";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -130,7 +130,10 @@ export function ServiceRequestsView({
     {
       title: "Status",
       dataIndex: "status",
-      render: (value: MRStatus) => {
+      render: (value: MRStatus, row: MaintenanceListItem) => {
+        if (row.invoiceStatus === "approved") {
+          return <StatusBadge status="completed">Invoice Approved</StatusBadge>;
+        }
         const status = MR_STATUS_BADGE_MAP[value] ?? "inactive";
         const label = MR_STATUS_LABEL[value] ?? value;
         return <StatusBadge status={status}>{label}</StatusBadge>;
