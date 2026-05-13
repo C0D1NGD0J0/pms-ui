@@ -26,12 +26,14 @@ export function useErrorHandler() {
       // Check if session expired and redirect
       if (APIErrorHandler.shouldReload(errorResponse)) {
         message.error("Session expired. Please log in again.");
-        const currentPath = typeof window !== "undefined"
-          ? window.location.pathname + window.location.search
-          : "";
-        const returnParam = currentPath && currentPath !== "/"
-          ? `?returnUrl=${encodeURIComponent(currentPath)}`
-          : "";
+        const currentPath =
+          typeof window !== "undefined"
+            ? window.location.pathname + window.location.search
+            : "";
+        const returnParam =
+          currentPath && currentPath !== "/"
+            ? `?returnUrl=${encodeURIComponent(currentPath)}`
+            : "";
         router.push(`/login${returnParam}`);
         return errorResponse;
       }

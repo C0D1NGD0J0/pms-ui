@@ -26,10 +26,12 @@ const handleAuthFailure = () => {
   if (typeof window !== "undefined") {
     setTimeout(() => {
       const currentPath = window.location.pathname + window.location.search;
-      const isAuthPage = currentPath.startsWith("/login") || currentPath.startsWith("/register");
-      const returnParam = !isAuthPage && currentPath !== "/"
-        ? `?returnUrl=${encodeURIComponent(currentPath)}`
-        : "";
+      const isAuthPage =
+        currentPath.startsWith("/login") || currentPath.startsWith("/register");
+      const returnParam =
+        !isAuthPage && currentPath !== "/"
+          ? `?returnUrl=${encodeURIComponent(currentPath)}`
+          : "";
       window.location.href = `/login${returnParam}`;
     }, 100);
   }
@@ -153,7 +155,7 @@ class AxiosService implements IAxiosService {
         // Handle 429 (rate limit) errors - never retry
         if (error.response?.status === 429) {
           const retryAfter = error.response.headers["retry-after"];
-          const waitTime = retryAfter ? parseInt(retryAfter) : 60;
+          const waitTime = retryAfter ? parseInt(retryAfter, 10) : 60;
 
           if (formId) setPending(formId, false);
 

@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import storage from "@utils/storage";
 import { useEvent } from "@hooks/event";
@@ -196,48 +197,51 @@ export const Sidebar = () => {
             </li>
           )}
 
-          {bottomMenuItems.map((item) => {
-            const resolvedPath = getResolvedPath(item.path);
-            return (
-              <li
-                key={typeof item.path === "string" ? item.path : item.label}
-                className={`sidebar__navbar-item ${
-                  isActive(item.path) ? "active" : ""
-                }`}
-              >
-                <span>
-                  <i className={`${item.icon} icon`}></i>
-                </span>
-                {item.onClick ? (
-                  <a href={resolvedPath} onClick={item.onClick}>
-                    {item.label}
-                  </a>
-                ) : (
-                  <Link href={resolvedPath}>{item.label}</Link>
-                )}
-              </li>
-            );
-          })}
-
-          <li className="sidebar__navbar-item theme-item">
-            <div className="theme">
-              <div className="theme__icons">
-                <i
-                  className={`bx ${theme === "dark" ? "bx-sun" : "bx-moon"}`}
-                ></i>
+          <div className="sidebar__bottoms">
+            {bottomMenuItems.map((item) => {
+              const resolvedPath = getResolvedPath(item.path);
+              return (
+                <li
+                  key={typeof item.path === "string" ? item.path : item.label}
+                  className={`sidebar__navbar-item ${
+                    isActive(item.path) ? "active" : ""
+                  }`}
+                >
+                  <span>
+                    <i className={`${item.icon} icon`}></i>
+                  </span>
+                  {item.onClick ? (
+                    <a href={resolvedPath} onClick={item.onClick}>
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link href={resolvedPath}>{item.label}</Link>
+                  )}
+                </li>
+              );
+            })}
+          </div>
+          <div className="sidebar__bottom">
+            <li className="sidebar__navbar-item theme-item">
+              <div className="theme">
+                <div className="theme__icons">
+                  <i
+                    className={`bx ${theme === "dark" ? "bx-sun" : "bx-moon"}`}
+                  ></i>
+                </div>
+                <label className="toggle-switch">
+                  <input
+                    type="checkbox"
+                    id="theme-toggle"
+                    className="toggle-checkbox"
+                    checked={theme === "dark"}
+                    onChange={toggleTheme}
+                  />
+                  <span className="switch"></span>
+                </label>
               </div>
-              <label className="toggle-switch">
-                <input
-                  type="checkbox"
-                  id="theme-toggle"
-                  className="toggle-checkbox"
-                  checked={theme === "dark"}
-                  onChange={toggleTheme}
-                />
-                <span className="switch"></span>
-              </label>
-            </div>
-          </li>
+            </li>
+          </div>
         </ul>
       </aside>
     </>

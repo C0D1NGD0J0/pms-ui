@@ -44,12 +44,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       // If user is not logged in but tries to access protected routes, redirect to login
       if (!isLoggedIn && isProtectedRoute) {
-        const currentPath = typeof window !== "undefined"
-          ? window.location.pathname + window.location.search
-          : "";
-        const returnParam = currentPath && currentPath !== "/"
-          ? `?returnUrl=${encodeURIComponent(currentPath)}`
-          : "";
+        const currentPath =
+          typeof window !== "undefined"
+            ? window.location.pathname + window.location.search
+            : "";
+        const returnParam =
+          currentPath && currentPath !== "/"
+            ? `?returnUrl=${encodeURIComponent(currentPath)}`
+            : "";
         router.replace(`/login${returnParam}`);
       }
     }
@@ -68,12 +70,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // If there's an error fetching user data and user is trying to access protected routes
   if (isError && isProtectedRoute) {
-    const errorReturnPath = typeof window !== "undefined"
-      ? window.location.pathname + window.location.search
-      : "";
-    const errorReturnParam = errorReturnPath && errorReturnPath !== "/"
-      ? `?returnUrl=${encodeURIComponent(errorReturnPath)}`
-      : "";
+    const errorReturnPath =
+      typeof window !== "undefined"
+        ? window.location.pathname + window.location.search
+        : "";
+    const errorReturnParam =
+      errorReturnPath && errorReturnPath !== "/"
+        ? `?returnUrl=${encodeURIComponent(errorReturnPath)}`
+        : "";
     router.replace(`/login${errorReturnParam}`);
     return (
       <Loading

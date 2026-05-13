@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { UserRole } from "@utils/permissions";
 import { INotification } from "@interfaces/notification.interface";
 
 /**
@@ -51,7 +52,6 @@ export const getNotificationIcon = (type: string) => {
 export const getNotificationCategory = (
   notification: INotification
 ): string => {
-  // You can customize this mapping based on your notification structure
   const { type, metadata } = notification;
 
   if (metadata?.category) {
@@ -71,30 +71,60 @@ export const getNotificationCategory = (
   }
 };
 
+interface UserContext {
+  uid?: string;
+  roles?: number[];
+}
+
 /**
- * Build action URL for notification based on resource info and context
+ * Build action URL for notification based on type, resource info, and current user context.
+ * Handles role-based portal routing (admin / tenant / vendor).
  */
 export const buildNotificationActionUrl = (
-  notification: INotification
+  notification: INotification,
+  userContext?: UserContext
 ): string | null => {
-  const { resourceInfo, title, metadata } = notification;
+  const { cuid, type, metadata, resourceInfo } = notification;
+  const roles = userContext?.roles ?? [];
+  const uid = userContext?.uid;
 
-  if (!resourceInfo) return null;
+  const isTenant = roles.includes(UserRole.TENANT);
+  const isVendor = roles.includes(UserRole.VENDOR);
 
-  const { resourceName, resourceUid } = resourceInfo;
-  switch (resourceName) {
-    case "property":
+  switch (type) {
+    case "payment": {
+      const pytuid = metadata?.pytuid;
+      if (!pytuid || !cuid) return null;
+      if (isTenant && uid) return `/tenants/${cuid}/${uid}/payments/${pytuid}`;
+      if (isVendor && uid) return `/vendors/${cuid}/${uid}/payments/${pytuid}`;
+      return `/payments/${cuid}/${pytuid}`;
+    }
+    case "maintenance": {
+      const mruid = metadata?.mruid ?? resourceInfo?.resourceUid;
+      if (!mruid || !cuid) return null;
+      if (isTenant && uid)
+        return `/tenants/${cuid}/${uid}/service-requests/${mruid}`;
+      if (isVendor && uid)
+        return `/vendors/${cuid}/${uid}/service-requests/${mruid}`;
+      return `/service_requests/${cuid}/${mruid}`;
+    }
+    case "lease": {
+      const luid = metadata?.leaseId;
+      if (!luid || !cuid) return null;
+      if (isTenant && uid) return `/tenants/${cuid}/${uid}/lease/${luid}`;
+      return `/leases/${cuid}/${luid}`;
+    }
+    case "property": {
+      if (!resourceInfo?.resourceUid || !cuid) return null;
       const isPendingApproval =
-        title.toLowerCase().includes("approval") ||
-        title.toLowerCase().includes("pending") ||
+        notification.title.toLowerCase().includes("approval") ||
+        notification.title.toLowerCase().includes("pending") ||
         metadata?.type === "pending_approval";
-
-      const baseUrl = `/properties/${resourceUid}/`;
-      return isPendingApproval ? `${baseUrl}?showChanges=true` : baseUrl;
-    case "maintenance":
-      return `/maintenance/${resourceUid}`;
+      const base = `/properties/${cuid}/${resourceInfo.resourceUid}`;
+      return isPendingApproval ? `${base}?showChanges=true` : base;
+    }
     default:
-      return null;
+      return notification.actionUrl || null;
   }
 };
 
@@ -102,12 +132,10 @@ export const buildNotificationActionUrl = (
  * Get computed action URL for notification (uses buildNotificationActionUrl or falls back to actionUrl)
  */
 export const getNotificationActionUrl = (
-  notification: INotification
+  notification: INotification,
+  userContext?: UserContext
 ): string | null => {
-  // First try to build URL from resourceInfo
-  const dynamicUrl = buildNotificationActionUrl(notification);
+  const dynamicUrl = buildNotificationActionUrl(notification, userContext);
   if (dynamicUrl) return dynamicUrl;
-
-  // Fall back to static actionUrl if provided
   return notification.actionUrl || null;
 };

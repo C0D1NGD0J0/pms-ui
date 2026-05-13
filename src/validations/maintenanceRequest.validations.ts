@@ -44,3 +44,32 @@ export const defaultMaintenanceCreateValues: MaintenanceCreateFormValues = {
   preferredDate: "",
   availability: [],
 };
+
+// ── Invoice submission ────────────────────────────────────────────────────────
+
+export const lineItemSchema = z.object({
+  description: z.string().min(1, "Description is required"),
+  quantity: z.number().min(1, "Quantity must be at least 1"),
+  unitPrice: z.string(),
+  amountInCents: z.number(),
+});
+
+export type LineItemFormValue = z.infer<typeof lineItemSchema>;
+
+export const invoiceSubmitSchema = z.object({
+  description: z.string().min(3, "Description is required"),
+  amount: z.string().min(1, "Amount is required"),
+  lineItems: z.array(lineItemSchema).default([]),
+  attachment: z
+    .object({ url: z.string(), key: z.string(), filename: z.string() })
+    .optional(),
+});
+
+export type InvoiceSubmitFormValues = z.infer<typeof invoiceSubmitSchema>;
+
+export const defaultInvoiceSubmitValues: InvoiceSubmitFormValues = {
+  description: "",
+  amount: "",
+  lineItems: [],
+  attachment: undefined,
+};

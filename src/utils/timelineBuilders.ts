@@ -63,7 +63,11 @@ export function buildServiceRequestTimeline(
   }
 
   if (["in_progress", "awaiting_invoice", "completed"].includes(r.status)) {
-    items.push({ date: "—", title: "Work In Progress", completed: true });
+    const inProgressDate =
+      r.workOrder?.status === "approved" && r.workOrder?.reviewedAt
+        ? fmt(r.workOrder.reviewedAt)
+        : "—";
+    items.push({ date: inProgressDate, title: "Work In Progress", completed: true });
   }
 
   if (["awaiting_invoice", "completed"].includes(r.status)) {

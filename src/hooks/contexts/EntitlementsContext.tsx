@@ -220,7 +220,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
   const handleViewPlans = () => {
     handleCloseModal();
     router.push(
-      `/client/${client?.cuid}/account_settings?activeTab=subscriptionTab`
+      `/client/${client?.cuid}/account_settings?activeTab=subscription`
     );
   };
 

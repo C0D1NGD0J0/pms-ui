@@ -89,7 +89,6 @@ const useSSENotificationStore = create<NotificationState>()(
             notificationService.createPersonalNotificationsStream(cuid, {
               page: 1,
               limit: 40,
-              isRead: false,
             });
           set({ personalSourceRef: newPersonalSource });
 
