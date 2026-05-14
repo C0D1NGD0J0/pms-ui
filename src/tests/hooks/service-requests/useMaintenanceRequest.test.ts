@@ -33,7 +33,8 @@ const mockRespondToAssignment =
 const mockSubmitWorkOrder = maintenanceService.submitWorkOrder as jest.Mock;
 const mockReviewWorkOrder = maintenanceService.reviewWorkOrder as jest.Mock;
 const mockMarkWorkDone = maintenanceService.markWorkDone as jest.Mock;
-const mockFinalizeCompletion = maintenanceService.finalizeCompletion as jest.Mock;
+const mockFinalizeCompletion =
+  maintenanceService.finalizeCompletion as jest.Mock;
 const mockSubmitInvoice = maintenanceService.submitInvoice as jest.Mock;
 const mockReviewInvoice = maintenanceService.reviewInvoice as jest.Mock;
 const mockCancelRequest = maintenanceService.cancelRequest as jest.Mock;

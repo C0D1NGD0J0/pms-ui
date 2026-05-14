@@ -42,10 +42,9 @@ describe("usePaymentsList (tenant) — PAYMENT_UPDATED SSE integration", () => {
   });
 
   it("refetches listPayments when PAYMENT_UPDATED event fires", async () => {
-    renderHook(
-      () => usePaymentsList(TEST_CUID, { tenantId: TEST_TENANT_ID }),
-      { wrapper: createWrapper() }
-    );
+    renderHook(() => usePaymentsList(TEST_CUID, { tenantId: TEST_TENANT_ID }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => {
       expect(mockPaymentService.listPayments).toHaveBeenCalledTimes(1);
@@ -61,10 +60,9 @@ describe("usePaymentsList (tenant) — PAYMENT_UPDATED SSE integration", () => {
   });
 
   it("refetches getPaymentStats when PAYMENT_UPDATED event fires", async () => {
-    renderHook(
-      () => usePaymentsList(TEST_CUID, { tenantId: TEST_TENANT_ID }),
-      { wrapper: createWrapper() }
-    );
+    renderHook(() => usePaymentsList(TEST_CUID, { tenantId: TEST_TENANT_ID }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => {
       expect(mockPaymentService.getPaymentStats).toHaveBeenCalledTimes(1);

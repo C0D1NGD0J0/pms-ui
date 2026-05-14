@@ -193,9 +193,7 @@ describe("Dashboard Page", () => {
   describe("Activity Tables", () => {
     it("renders Recent Service Requests panel", () => {
       renderDashboard();
-      expect(
-        screen.getByText("Recent Service Requests")
-      ).toBeInTheDocument();
+      expect(screen.getByText("Recent Service Requests")).toBeInTheDocument();
     });
 
     it("renders Recent Messages panel", () => {
