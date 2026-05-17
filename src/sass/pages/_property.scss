@@ -682,7 +682,7 @@
     border: 1px solid themeColor('light-grey', 0.6);
   }
 
-  // Contact Cards
+  // Contact Cards — property-scoped override (compiled: .property-show .contact-card)
   .contact-card {
     background: themeColor('off-white');
     border: 1px solid themeColor('light-grey', 0.6);

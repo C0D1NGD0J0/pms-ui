@@ -63,7 +63,7 @@
       align-items: center;
       position: relative;
       z-index: 2;
-      background: $white-color;
+      background: themeColor('white');
       padding: 0 1rem;
 
       @include breakpoint($bp-sm, max) {
@@ -75,7 +75,7 @@
         height: 32px;
         border-radius: 50%;
         background: themeColor('grey', 0.3);
-        color: $white-color;
+        color: themeColor('white');
         display: flex;
         align-items: center;
         justify-content: center;
@@ -85,11 +85,11 @@
         transition: all 0.3s ease;
 
         &.active {
-          background: $primary-color;
+          background: themeColor('primary');
         }
 
         &.completed {
-          background: $success-color;
+          background: themeColor('success');
         }
       }
 
@@ -99,12 +99,12 @@
         text-align: center;
 
         &.active {
-          color: $primary-color;
+          color: themeColor('primary');
           font-weight: $fw-normal;
         }
 
         &.completed {
-          color: $success-color;
+          color: themeColor('success');
         }
       }
     }
@@ -117,7 +117,7 @@
   margin-bottom: 1.5rem;
 
   h1 {
-    color: $primary-color;
+    color: themeColor('primary');
     margin-bottom: 0.5rem;
   }
 

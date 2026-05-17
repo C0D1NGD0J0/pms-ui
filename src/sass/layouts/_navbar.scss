@@ -163,7 +163,7 @@
     list-style: none;
     min-width: 16rem;
     position: absolute;
-    border-radius: 8px;
+    border-radius: $border-radius-lg;
     background: themeColor("white", 1);
     border: 1px solid themeColor("light-grey", 0.3);
     box-shadow:
@@ -200,7 +200,7 @@
     li {
       text-align: left;
       transition: all 0.15s ease;
-      border-radius: 4px;
+      border-radius: $border-radius-md;
       margin: 0.2rem 0.4rem;
 
       &:first-child {
@@ -222,7 +222,7 @@
         font-size: 1.3rem;
         font-weight: $fw-normal;
         text-decoration: none;
-        border-radius: 4px;
+        border-radius: $border-radius-md;
         align-items: center;
         transition: all 0.15s ease;
         color: themeColor("primary", 1) !important;
@@ -613,6 +613,47 @@
         background-color: themeColor("secondary", 1);
       }
     }
+  }
+
+  // Section group label — small caps divider above a group of nav items
+  &__section-label {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: themeColor("white", 0.35);
+    padding: 0 0.5rem;
+    margin-top: 1.2rem;
+    margin-bottom: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity 0.2s ease, max-height 0.2s ease;
+  }
+
+  // Notification badge on a nav item
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    background: themeColor("secondary");
+    color: themeColor("blue-ink");
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  // Hide section labels + badges when sidebar is collapsed
+  &.close &__section-label,
+  &.close &__badge {
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    pointer-events: none;
   }
 
   // Pinned bottom section: logout + theme toggle always stick to the bottom

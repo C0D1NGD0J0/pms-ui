@@ -99,13 +99,13 @@
     &__name {
       font-weight: 600;
       font-size: 1.4rem;
-      color: $primary-color;
+      color: themeColor('primary');
       margin-bottom: 0.3rem;
     }
 
     &__message {
-      font-size: 1.2rem;
-      color: $light-grey-color;
+      font-size: $fs-sm;
+      color: themeColor('light-grey');
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -113,7 +113,7 @@
 
     &__timestamp {
       font-size: 1.1rem;
-      color: $light-grey-color;
+      color: themeColor('light-grey');
       margin-left: auto;
       align-self: flex-start;
       flex-shrink: 0;

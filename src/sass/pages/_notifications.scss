@@ -34,12 +34,7 @@
   border-radius: 0.5rem;
   background-color: themeColor('white');
   box-shadow: 0 2px 5px themeColor('black', 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px themeColor('black', 0.1);
-  }
+  @include hover-lift(-2px, 0.1);
 
   &.unread {
     border-left: 4px solid themeColor('primary');
@@ -115,13 +110,13 @@
 }
 
 .notification-title {
-  font-size: 1.6rem;
+  font-size: $fs-md;
   font-weight: 600;
   color: themeColor('dark-grey');
 }
 
 .notification-time {
-  font-size: 1.2rem;
+  font-size: $fs-sm;
   color: themeColor('grey');
   white-space: nowrap;
 }
@@ -142,7 +137,7 @@
 .action-button {
   padding: 0.5rem 1rem;
   border-radius: 0.3rem;
-  font-size: 1.2rem;
+  font-size: $fs-sm;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
@@ -218,7 +213,7 @@
   color: themeColor('white');
   border-radius: 1rem;
   padding: 0.2rem 0.8rem;
-  font-size: 1.2rem;
+  font-size: $fs-sm;
   font-weight: 500;
   margin-left: 0.5rem;
 }
@@ -235,7 +230,7 @@
   }
 
   &-text {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: themeColor('grey');
     margin-bottom: 2rem;
   }

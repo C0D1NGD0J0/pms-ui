@@ -101,26 +101,12 @@
   }
 
   &__method-icon-wrap {
-    flex-shrink: 0;
-    width: 3.8rem;
-    height: 3.8rem;
-    border-radius: $border-radius-lg;
-    background: themeColor('primary', 0.09);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    i {
-      font-size: 1.8rem;
-      color: themeColor('primary');
-    }
+    @include icon-badge('primary', 3.8rem, rounded, 0.09);
+    i { font-size: $fs-lg; }
 
     &--warning {
       background: themeColor('warning', 0.12);
-
-      i {
-        color: themeColor('warning');
-      }
+      i { color: themeColor('warning'); }
     }
   }
 
@@ -254,7 +240,7 @@
     margin: 3rem 0 2rem;
 
     .section-title {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       font-weight: 600;
       margin-bottom: 1.5rem;
       color: themeColor('dark-grey');
@@ -318,12 +304,7 @@
 
     &--clickable {
       cursor: pointer;
-      transition: all 0.2s ease;
-
-      &:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 0.5rem 1rem themeColor('black', 0.1);
-      }
+      @include hover-lift(-3px, 0.1);
     }
 
     // Icon container variants
@@ -391,7 +372,7 @@
       }
 
       .insight-card__value {
-        font-size: 2.4rem;
+        font-size: $fs-xlg;
         font-weight: 700;
         line-height: 1;
         margin-bottom: 0.6rem;
@@ -400,7 +381,7 @@
 
       .insight-card__trend {
         display: flex;
-        font-size: 1.2rem;
+        font-size: $fs-sm;
         align-items: center;
         gap: 0.5rem;
 
@@ -562,7 +543,7 @@
     padding: 0.5rem 1.2rem;
     border-radius: $base-border-radius;
     background: themeColor('white', 0.2);
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     font-weight: 600;
     color: themeColor('white');
   }
@@ -616,7 +597,7 @@
     }
 
     i {
-      font-size: 1.6rem;
+      font-size: $fs-md;
       color: themeColor('white');
     }
   }
@@ -625,7 +606,7 @@
     display: flex;
     align-items: center;
     gap: 0.8rem;
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     color: themeColor('white', 0.75);
 
     i {
@@ -690,7 +671,7 @@
 
     &--mono {
       font-family: monospace;
-      font-size: 1.2rem;
+      font-size: $fs-sm;
       background: themeColor('grey', 0.08);
       padding: 0.3rem 0.8rem;
       border-radius: $base-border-radius;
@@ -698,7 +679,7 @@
     }
 
     &--total {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       font-weight: 700;
       color: themeColor('success');
     }
@@ -712,7 +693,7 @@
   .status {
     padding: 0.4rem 1.2rem;
     border-radius: 2rem;
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     font-weight: 600;
     text-transform: capitalize;
 
@@ -749,12 +730,12 @@
       flex-shrink: 0;
 
       .avatar-placeholder {
-        font-size: 1.8rem;
+        font-size: $fs-lg;
       }
     }
 
     .table-user-name {
-      font-size: 1.6rem;
+      font-size: $fs-md;
     }
 
     .table-user-email {
@@ -780,7 +761,7 @@
       padding: 0 2rem;
 
       i {
-        font-size: 1.6rem;
+        font-size: $fs-md;
       }
     }
   }
@@ -997,13 +978,8 @@
   border: 1px solid themeColor('grey', 0.15);
 
   &__icon {
+    @include icon-badge('primary', 3rem, circle);
     font-size: 1.75rem;
-    width: 3rem;
-    height: 3rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
   }
 
   &__body {
@@ -1251,17 +1227,13 @@
   }
 
   &__status {
-    display: inline-block;
-    padding: 0.3rem 0.9rem;
-    border-radius: 2rem;
-    font-size: $fs-sm;
-    font-weight: $fw-bold;
+    @include pill-badge("primary", 0.1, inline-block);
 
-    &--paid       { background: themeColor('success', 0.1);   color: themeColor('success'); }
-    &--pending    { background: themeColor('secondary', 0.12); color: themeColor('secondary'); }
-    &--in_transit { background: themeColor('primary', 0.1);   color: themeColor('primary'); }
-    &--canceled   { background: themeColor('grey', 0.12);     color: themeColor('grey'); }
-    &--failed     { background: themeColor('danger', 0.1);    color: themeColor('danger'); }
+    &--paid       { @include pill-badge("success"); }
+    &--pending    { @include pill-badge("secondary", 0.12); }
+    &--in_transit { @include pill-badge("primary"); }
+    &--canceled   { @include pill-badge("grey", 0.12); }
+    &--failed     { @include pill-badge("danger"); }
   }
 
   &__load-more {
@@ -1358,7 +1330,7 @@
   }
 
   &__status-icon {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
 
     &--ok      { color: themeColor('success'); }
     &--missing { color: themeColor('danger'); }
@@ -1483,7 +1455,7 @@
   }
 
   &__method-icon {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: themeColor('primary');
   }
 
@@ -1502,7 +1474,7 @@
   }
 
   &__method-check {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     color: themeColor('success');
   }
 

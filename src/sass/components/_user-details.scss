@@ -44,12 +44,10 @@
   border-radius: 0.5rem;
   text-align: center;
   border: 1px solid themeColor('grey', 0.1);
-  transition: all 0.3s ease;
+  @include hover-lift(-2px, 0.08);
 
   &:hover {
     background: themeColor('grey', 0.08);
-    transform: translateY(-2px);
-    box-shadow: 0 3px 10px themeColor('black', 0.08);
   }
 }
 
@@ -87,8 +85,11 @@
 .detail-info-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.5rem;
+  gap: 1px;
   margin-bottom: 2rem;
+  border: 1px solid themeColor('grey', 0.15);
+  border-radius: $border-radius-lg;
+  overflow: hidden;
 
   // 3 column variant
   &.cols-3 {
@@ -98,6 +99,21 @@
   // Single column variant
   &.cols-1 {
     grid-template-columns: 1fr;
+  }
+}
+
+// Info Item inside a bordered grid — no individual border, use grid gap
+.detail-info-grid .detail-info-item {
+  border: none;
+  border-radius: 0;
+  border-right: 1px solid themeColor('grey', 0.15);
+  border-bottom: 1px solid themeColor('grey', 0.15);
+
+  &:hover {
+    transform: none;
+    box-shadow: none;
+    background: themeColor('primary', 0.04);
+    border-color: themeColor('grey', 0.15);
   }
 }
 
@@ -120,7 +136,7 @@
   }
 
   i {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: themeColor('primary');
     margin-top: 0.2rem;
     flex-shrink: 0;
@@ -137,9 +153,9 @@
   font-size: 1rem;
   color: themeColor('grey');
   margin-bottom: 0.3rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-weight: $fw-bold;
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
 // Info Value (actual data/content)
@@ -167,13 +183,13 @@
   }
 
   h3 {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     margin-bottom: 0.5rem;
     color: themeColor('primary');
   }
 
   p {
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     margin-bottom: 0.5rem;
     color: themeColor('dark-grey', 0.6);
 
@@ -202,7 +218,7 @@
   border-radius: 0.6rem;
   border: 1px solid themeColor('grey', 0.15);
   text-align: center;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  @include hover-lift(-2px, 0.08);
 
   i {
     font-size: 2.2rem;
@@ -213,11 +229,6 @@
     font-weight: 600;
     color: themeColor('dark-grey');
     line-height: 1.3;
-  }
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px themeColor('black', 0.08);
   }
 
   &--amenity {
@@ -253,7 +264,7 @@
   margin-bottom: 1rem;
 
   .badge {
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     padding: 0.5rem 1rem;
 
     i {
@@ -267,7 +278,7 @@
   padding: 1rem;
   background: themeColor('background');
   border-radius: 0.5rem;
-  font-size: 1.2rem;
+  font-size: $fs-sm;
   color: themeColor('grey');
   margin-top: 2rem;
   border-left: 4px solid themeColor('primary');
@@ -332,7 +343,7 @@
   }
 
   .metric-value {
-    font-size: 1.6rem;
+    font-size: $fs-md;
   }
 
   .metric-label {
@@ -353,7 +364,7 @@
     padding: 1.2rem;
 
     i {
-      font-size: 1.6rem;
+      font-size: $fs-md;
     }
   }
 
@@ -362,7 +373,7 @@
   }
 
   .detail-info-value {
-    font-size: 1.2rem;
+    font-size: $fs-sm;
   }
 
   .detail-section-title {
