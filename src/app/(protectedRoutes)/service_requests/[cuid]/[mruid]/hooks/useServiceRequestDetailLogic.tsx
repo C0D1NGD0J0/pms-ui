@@ -79,7 +79,8 @@ export function useServiceRequestDetailLogic({
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [showPayVendorModal, setShowPayVendorModal] = useState(false);
-  const [showApproveInvoiceModal, setShowApproveInvoiceModal] = useState(false);
+  const [showWorkOrderViewModal, setShowWorkOrderViewModal] = useState(false);
+  const [showWorkOrderReviewModal, setShowWorkOrderReviewModal] = useState(false);
   const [showFinalizeModal, setShowFinalizeModal] = useState(false);
 
   const mediaItems = useMemo<MediaItem[]>(
@@ -138,6 +139,11 @@ export function useServiceRequestDetailLogic({
     setShowAcceptModal(false);
   };
 
+  const handleReviewWorkOrder = (payload: ReviewWorkOrderPayload) => {
+    reviewWorkOrder(payload);
+    setShowWorkOrderReviewModal(false);
+  };
+
   const isActive = request
     ? !["completed", "cancelled"].includes(request.status)
     : false;
@@ -167,7 +173,8 @@ export function useServiceRequestDetailLogic({
     showCancelModal,
     showRejectModal,
     showPayVendorModal,
-    showApproveInvoiceModal,
+    showWorkOrderViewModal,
+    showWorkOrderReviewModal,
     setShowAssignModal,
     setShowAcceptModal,
     setShowDeclineModal,
@@ -176,7 +183,8 @@ export function useServiceRequestDetailLogic({
     setShowCancelModal,
     setShowRejectModal,
     setShowPayVendorModal,
-    setShowApproveInvoiceModal,
+    setShowWorkOrderViewModal,
+    setShowWorkOrderReviewModal,
     showFinalizeModal,
     setShowFinalizeModal,
     handleBack,
@@ -189,6 +197,7 @@ export function useServiceRequestDetailLogic({
     handleRejectInvoice,
     handleDeclineAssignment,
     handleAcceptAssignment,
+    handleReviewWorkOrder,
     handlePayVendor,
     isPayingVendor,
     isFinalizingCompletion,
@@ -196,8 +205,12 @@ export function useServiceRequestDetailLogic({
     reviewWorkOrder,
     isReviewingWorkOrder,
     submitWorkOrder,
-    acceptAISuggestion: () => { acceptAISuggestion(); },
-    dismissAISuggestion: () => { dismissAISuggestion(); },
+    acceptAISuggestion: () => {
+      acceptAISuggestion();
+    },
+    dismissAISuggestion: () => {
+      dismissAISuggestion();
+    },
     isAcceptingAI,
     isDismissingAI,
   };

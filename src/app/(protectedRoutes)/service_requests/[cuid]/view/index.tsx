@@ -1,11 +1,11 @@
-import React from "react";
 import Link from "next/link";
-import { Select, Input } from "antd";
-import { Button } from "@components/FormElements";
+import React, { useMemo } from "react";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { Button, Select } from "@components/FormElements";
+import { renderTruncatedText } from "@src/components/Utils";
 import { PageHeader } from "@components/PageElements/Header";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
@@ -16,42 +16,11 @@ import type {
   MRPriority,
   MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
-
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-const STATUS_OPTIONS = [
-  { value: "pending", label: "Pending" },
-  { value: "open", label: "Open" },
-  { value: "assigned", label: "Assigned" },
-  { value: "in_progress", label: "In Progress" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
-];
-
-const PRIORITY_OPTIONS = [
-  { value: "urgent", label: "Urgent" },
-  { value: "high", label: "High" },
-  { value: "medium", label: "Medium" },
-  { value: "low", label: "Low" },
-];
-
-const CATEGORY_OPTIONS = [
-  { value: "plumbing", label: "Plumbing" },
-  { value: "electrical", label: "Electrical" },
-  { value: "hvac", label: "HVAC" },
-  { value: "appliance", label: "Appliance" },
-  { value: "structural", label: "Structural" },
-  { value: "cosmetic", label: "Cosmetic" },
-  { value: "pest_control", label: "Pest Control" },
-  { value: "landscaping", label: "Landscaping" },
-  { value: "general", label: "General" },
-  { value: "other", label: "Other" },
-];
-
-const formatCategory = (cat: string) =>
-  cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-
-// ── Props ─────────────────────────────────────────────────────────────────────
+import {
+  MAINTENANCE_CATEGORY_OPTIONS,
+  MAINTENANCE_PRIORITY_OPTIONS,
+  MAINTENANCE_STATUS_OPTIONS,
+} from "@utils/constants";
 
 interface ServiceRequestsViewProps {
   cuid: string;
@@ -78,8 +47,6 @@ interface ServiceRequestsViewProps {
   handleNewRequest: () => void;
 }
 
-// ── View ──────────────────────────────────────────────────────────────────────
-
 export function ServiceRequestsView({
   cuid,
   requests,
@@ -98,7 +65,7 @@ export function ServiceRequestsView({
   clearFilters,
   handleNewRequest,
 }: ServiceRequestsViewProps) {
-  const columns: TableColumn<MaintenanceRequest>[] = [
+  const columns = useMemo<TableColumn<MaintenanceRequest>[]>(() => [
     {
       title: "Ref #",
       dataIndex: "mruid",
@@ -114,24 +81,22 @@ export function ServiceRequestsView({
       ),
     },
     {
-      title: "Category",
-      dataIndex: "category",
-      render: (value: string) => formatCategory(value),
-    },
-    {
       title: "Priority",
       dataIndex: "priority",
-      render: (value: MRPriority) => (
-        <PriorityBadge priority={value}>
-          {value.charAt(0).toUpperCase() + value.slice(1)}
-        </PriorityBadge>
-      ),
+      render: (value: MRPriority) => {
+        const lower = value.toLowerCase() as MRPriority;
+        const label = lower.charAt(0).toUpperCase() + lower.slice(1);
+        return <PriorityBadge priority={lower}>{label}</PriorityBadge>;
+      },
     },
     {
       title: "Status",
       dataIndex: "status",
       render: (value: MRStatus, row: MaintenanceListItem) => {
-        if (row.invoiceStatus === "approved") {
+        if (row.invoice?.status === "paid") {
+          return <StatusBadge status="completed">Invoice Paid</StatusBadge>;
+        }
+        if (row.invoice?.status === "approved") {
           return <StatusBadge status="completed">Invoice Approved</StatusBadge>;
         }
         const status = MR_STATUS_BADGE_MAP[value] ?? "inactive";
@@ -142,6 +107,7 @@ export function ServiceRequestsView({
     {
       title: "Property",
       dataIndex: "propertyAddress",
+      render: (value: string) => renderTruncatedText(value, "200px"),
     },
     {
       title: "Assigned To",
@@ -170,7 +136,7 @@ export function ServiceRequestsView({
         </div>
       ),
     },
-  ];
+  ], [cuid]);
 
   const headerButton = !permissions.isVendor ? (
     <Button
@@ -183,46 +149,63 @@ export function ServiceRequestsView({
 
   const filters = (
     <>
-      <Select
-        placeholder="All Statuses"
-        className="sr-filter-select"
-        options={STATUS_OPTIONS}
-        value={statusFilter || undefined}
-        onChange={(v) => handleStatusFilter(v ?? "")}
-        allowClear
-      />
-      <Select
-        placeholder="All Priorities"
-        className="sr-filter-select"
-        options={PRIORITY_OPTIONS}
-        value={priorityFilter || undefined}
-        onChange={(v) => handlePriorityFilter(v ?? "")}
-        allowClear
-      />
-      <Select
-        placeholder="All Categories"
-        className="sr-filter-select"
-        options={CATEGORY_OPTIONS}
-        value={categoryFilter || undefined}
-        onChange={(v) => handleCategoryFilter(v ?? "")}
-        allowClear
-      />
-      <Input
-        placeholder="Search by title or ref #..."
-        className="sr-search-input"
-        prefix={<i className="bx bx-search" />}
-        value={searchQuery}
-        onChange={handleSearch}
-        allowClear
-      />
-      <button
-        className="sr-filters-clear"
-        onClick={clearFilters}
-        disabled={!hasActiveFilters}
-        type="button"
-      >
-        Clear filters
-      </button>
+      <div className="filter-options">
+        <Select
+          id="status-filter"
+          name="statusFilter"
+          placeholder="All Statuses"
+          className="filter-select"
+          options={MAINTENANCE_STATUS_OPTIONS}
+          value={statusFilter}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            handleStatusFilter(e.target.value)
+          }
+        />
+        <Select
+          id="priority-filter"
+          name="priorityFilter"
+          placeholder="All Priorities"
+          className="filter-select"
+          options={MAINTENANCE_PRIORITY_OPTIONS}
+          value={priorityFilter}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            handlePriorityFilter(e.target.value)
+          }
+        />
+        <Select
+          id="category-filter"
+          name="categoryFilter"
+          placeholder="All Categories"
+          className="filter-select"
+          options={MAINTENANCE_CATEGORY_OPTIONS}
+          value={categoryFilter}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            handleCategoryFilter(e.target.value)
+          }
+        />
+      </div>
+      <div className="search-bar">
+        <input
+          type="text"
+          className="search-input"
+          placeholder="Search by title or ref #..."
+          value={searchQuery}
+          onChange={handleSearch}
+        />
+        <button className="search-btn" type="button" tabIndex={-1}>
+          <i className="bx bx-search" />
+        </button>
+      </div>
+      {hasActiveFilters && (
+        <button
+          className="sr-clear-btn"
+          onClick={clearFilters}
+          type="button"
+          title="Clear filters"
+        >
+          <i className="bx bx-x" />
+        </button>
+      )}
     </>
   );
 
@@ -279,9 +262,9 @@ export function ServiceRequestsView({
                 dataSource={requests}
                 loading={isLoading}
                 rowKey="mruid"
-                withHeader
-                headerTitle="All Requests"
+                tableVariant="alt-2"
                 showRowNumbers
+                withHeader
                 customFilters={filters}
                 emptyText={
                   hasActiveFilters

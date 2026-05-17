@@ -273,40 +273,40 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
   return (
     <>
       {showFirstPaymentBanner && firstPaymentStatus === "paid" && (
-          <div className="first-payment-banner first-payment-banner--compact">
-            <div className="first-payment-banner__header">
-              <h3 className="section-title">Move-In Payment</h3>
-              <PaymentStatusBadge status="paid" />
-            </div>
-            <InfoGrid
-              items={[
-                {
-                  label: "Amount",
-                  value: (
-                    <strong>
-                      {financialSummary.firstPaymentAmountFormatted}
-                    </strong>
-                  ),
-                  highlight: true,
-                },
-                {
-                  label: "Move-In Date",
-                  value: firstPaymentDateDisplay,
-                },
-                ...(firstPaidPayment?.paidAt
-                  ? [
-                      {
-                        label: "Paid On",
-                        value: formatDate(firstPaidPayment.paidAt, {
-                          displayFormat: "shortMonth",
-                        }),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
+        <div className="first-payment-banner first-payment-banner--compact">
+          <div className="first-payment-banner__header">
+            <h3 className="section-title">Move-In Payment</h3>
+            <PaymentStatusBadge status="paid" />
           </div>
-        )}
+          <InfoGrid
+            items={[
+              {
+                label: "Amount",
+                value: (
+                  <strong>
+                    {financialSummary.firstPaymentAmountFormatted}
+                  </strong>
+                ),
+                highlight: true,
+              },
+              {
+                label: "Move-In Date",
+                value: firstPaymentDateDisplay,
+              },
+              ...(firstPaidPayment?.paidAt
+                ? [
+                    {
+                      label: "Paid On",
+                      value: formatDate(firstPaidPayment.paidAt, {
+                        displayFormat: "shortMonth",
+                      }),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        </div>
+      )}
 
       {showFirstPaymentBanner && firstPaymentStatus !== "paid" && (
         <div className="first-payment-banner">

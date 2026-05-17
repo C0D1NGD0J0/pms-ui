@@ -8,9 +8,18 @@ import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { IUserSubscription, ICurrentUser } from "@interfaces/auth.interface";
-import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
 import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interface";
-import { MR_STATUS_BADGE_MAP, MR_PRIORITY_LABEL, MR_STATUS_LABEL } from "@utils/statusMaps";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
+import {
+  MR_STATUS_BADGE_MAP,
+  MR_PRIORITY_LABEL,
+  MR_STATUS_LABEL,
+} from "@utils/statusMaps";
 
 interface DashboardCard {
   id: string;
@@ -99,13 +108,20 @@ export function DashboardView({
         dataIndex: "status",
         key: "status",
         render: (_val, row) =>
-          row.invoiceStatus === "approved" ? (
+          row.invoice?.status === "paid" ? (
+            <StatusBadge status="completed">Invoice Paid</StatusBadge>
+          ) : row.invoice?.status === "approved" ? (
             <StatusBadge status="completed">Invoice Approved</StatusBadge>
           ) : (
             <StatusBadge
-              status={MR_STATUS_BADGE_MAP[row.status as keyof typeof MR_STATUS_BADGE_MAP] ?? "pending"}
+              status={
+                MR_STATUS_BADGE_MAP[
+                  row.status as keyof typeof MR_STATUS_BADGE_MAP
+                ] ?? "pending"
+              }
             >
-              {MR_STATUS_LABEL[row.status as keyof typeof MR_STATUS_LABEL] ?? row.status}
+              {MR_STATUS_LABEL[row.status as keyof typeof MR_STATUS_LABEL] ??
+                row.status}
             </StatusBadge>
           ),
       },
@@ -114,7 +130,8 @@ export function DashboardView({
         dataIndex: "priority",
         key: "priority",
         render: (_val, row) =>
-          MR_PRIORITY_LABEL[row.priority as keyof typeof MR_PRIORITY_LABEL] ?? row.priority,
+          MR_PRIORITY_LABEL[row.priority as keyof typeof MR_PRIORITY_LABEL] ??
+          row.priority,
       },
       {
         title: "Submitted",

@@ -3,6 +3,7 @@ import { useEvent } from "@hooks/event/useEvent";
 import { vendorService } from "@services/vendors";
 import { paymentService } from "@services/payment";
 import { useNotification } from "@hooks/useNotification";
+import { useErrorHandler } from "@hooks/useErrorHandler";
 import { EventTypes } from "@services/events/eventSystem";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
@@ -26,6 +27,7 @@ import type {
 export function useMaintenanceRequest(cuid: string, mruid: string) {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
 
   const requestKey = useMemo(
     () => MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
@@ -129,19 +131,7 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "Vendor has been assigned to this request."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Assignment Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to assign vendor."
-      );
-    },
+    onError: (error) => handleMutationError(error, "Failed to assign vendor."),
   });
 
   // ── Accept / decline assignment ──────────────────────────────────────────────
@@ -160,19 +150,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "You have accepted this job."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Accept Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to accept assignment."
-      );
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to accept assignment."),
   });
 
   const declineAssignmentMutation = useMutation({
@@ -191,19 +170,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "The assignment has been declined."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Decline Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to decline assignment."
-      );
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to decline assignment."),
   });
 
   // ── Work order ───────────────────────────────────────────────────────────────
@@ -219,19 +187,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "Your work order is pending review."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Submission Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to submit work order."
-      );
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to submit work order."),
   });
 
   const reviewWorkOrderMutation = useMutation({
@@ -245,19 +202,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "The work order has been reviewed."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Review Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to review work order."
-      );
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to review work order."),
   });
 
   // ── Mark work done (vendor) ───────────────────────────────────────────────
@@ -275,19 +221,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "The vendor has 72 hours to submit their invoice."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Completion Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to complete request."
-      );
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to complete request."),
   });
 
   // ── Finalize completion (PM) ──────────────────────────────────────────────
@@ -304,19 +239,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "The service request has been marked as completed."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Finalization Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to finalize request."
-      );
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to finalize request."),
   });
 
   // ── Invoice ──────────────────────────────────────────────────────────────────
@@ -332,19 +256,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "Your invoice is pending approval."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Invoice Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to submit invoice."
-      );
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to submit invoice."),
   });
 
   const approveInvoiceMutation = useMutation({
@@ -358,19 +271,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "The invoice has been approved."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Approval Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to approve invoice."
-      );
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to approve invoice."),
   });
 
   const rejectInvoiceMutation = useMutation({
@@ -387,19 +289,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "The invoice has been rejected."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Rejection Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to reject invoice."
-      );
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to reject invoice."),
   });
 
   // ── AI suggestions ───────────────────────────────────────────────────────────
@@ -408,24 +299,28 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     mutationFn: () => maintenanceService.acceptAISuggestion(cuid, mruid),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Suggestion Accepted", "AI triage suggestion has been applied.");
+      openNotification(
+        "success",
+        "Suggestion Accepted",
+        "AI triage suggestion has been applied."
+      );
     },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
-      openNotification("error", "Action Failed", err?.response?.data?.message || err?.message || "Failed to accept suggestion.");
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to accept suggestion."),
   });
 
   const dismissAISuggestionMutation = useMutation({
     mutationFn: () => maintenanceService.dismissAISuggestion(cuid, mruid),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Suggestion Dismissed", "AI triage suggestion has been dismissed.");
+      openNotification(
+        "success",
+        "Suggestion Dismissed",
+        "AI triage suggestion has been dismissed."
+      );
     },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
-      openNotification("error", "Action Failed", err?.response?.data?.message || err?.message || "Failed to dismiss suggestion.");
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to dismiss suggestion."),
   });
 
   // ── Pay vendor ───────────────────────────────────────────────────────────────
@@ -440,17 +335,7 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "The vendor has been paid successfully."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Payment Failed",
-        err?.response?.data?.message || err?.message || "Failed to pay vendor."
-      );
-    },
+    onError: (error) => handleMutationError(error, "Failed to pay vendor."),
   });
 
   // ── Cancel ───────────────────────────────────────────────────────────────────
@@ -468,19 +353,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "The service request has been cancelled."
       );
     },
-    onError: (error: unknown) => {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Cancellation Failed",
-        err?.response?.data?.message ||
-          err?.message ||
-          "Failed to cancel request."
-      );
-    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to cancel request."),
   });
 
   return {

@@ -46,11 +46,12 @@ export function useDashboardLogic(cuid: string) {
         ? `${stats.properties.occupied} occupied · ${stats.properties.vacant} vacant`
         : undefined,
       href: `/properties/${cuid}`,
-      color: (subInactive || propUsage.remaining === 0
-        ? "danger"
-        : propUsage.isNearLimit
-          ? "warning"
-          : "primary") as const,
+      color:
+        subInactive || propUsage.remaining === 0
+          ? ("danger" as const)
+          : propUsage.isNearLimit
+            ? ("warning" as const)
+            : ("primary" as const),
     },
     {
       id: "tenants",
@@ -61,7 +62,10 @@ export function useDashboardLogic(cuid: string) {
         ? `${stats.users.tenants === 1 ? "1 active tenant" : `${stats.users.tenants} active tenants`}`
         : undefined,
       href: `/users/${cuid}/tenants`,
-      color: ((stats?.users.tenants ?? 0) === 0 ? "default" : "info") as const,
+      color:
+        (stats?.users.tenants ?? 0) === 0
+          ? ("default" as const)
+          : ("info" as const),
     },
     {
       id: "staff",
@@ -70,11 +74,12 @@ export function useDashboardLogic(cuid: string) {
       icon: <i className="bx bx-id-card" />,
       subText: stats ? "Employees & managers" : undefined,
       href: `/users/${cuid}/staff`,
-      color: (seatUsage.remaining === 0
-        ? "danger"
-        : seatUsage.isNearLimit
-          ? "warning"
-          : "success") as const,
+      color:
+        seatUsage.remaining === 0
+          ? ("danger" as const)
+          : seatUsage.isNearLimit
+            ? ("warning" as const)
+            : ("success" as const),
     },
     {
       id: "service-requests",
@@ -85,11 +90,11 @@ export function useDashboardLogic(cuid: string) {
         ? `${stats.maintenance.inProgress} in progress`
         : undefined,
       href: `/service_requests/${cuid}`,
-      color: (!hasFeature("RepairRequestService")
-        ? "danger"
+      color: !hasFeature("MaintenanceRequestService")
+        ? ("danger" as const)
         : (stats?.maintenance.open ?? 0) === 0
-          ? "success"
-          : "warning") as const,
+          ? ("success" as const)
+          : ("warning" as const),
     },
     {
       id: "monthly-revenue",
@@ -98,11 +103,12 @@ export function useDashboardLogic(cuid: string) {
       icon: <i className="bx bx-dollar-circle" />,
       subText: stats ? `${stats.payments.overdueCount} overdue` : undefined,
       href: `/payments/${cuid}`,
-      color: ((stats?.payments.overdueCount ?? 0) > 5
-        ? "danger"
-        : (stats?.payments.overdueCount ?? 0) > 0
-          ? "warning"
-          : "revenue") as const,
+      color:
+        (stats?.payments.overdueCount ?? 0) > 5
+          ? ("danger" as const)
+          : (stats?.payments.overdueCount ?? 0) > 0
+            ? ("warning" as const)
+            : ("revenue" as const),
     },
   ];
 
@@ -122,11 +128,12 @@ export function useDashboardLogic(cuid: string) {
         ? `${stats.leases.expiringIn30Days} expiring in 30 days`
         : undefined,
       href: `/leases/${cuid}`,
-      color: ((stats?.leases.expiringIn30Days ?? 0) > 0
-        ? "warning"
-        : (stats?.leases.leasesByStatus.active ?? 0) > 0
-          ? "info"
-          : "default") as const,
+      color:
+        (stats?.leases.expiringIn30Days ?? 0) > 0
+          ? ("warning" as const)
+          : (stats?.leases.leasesByStatus.active ?? 0) > 0
+            ? ("info" as const)
+            : ("default" as const),
     },
     {
       id: "occupancy-rate",
@@ -137,13 +144,14 @@ export function useDashboardLogic(cuid: string) {
         ? `${stats.leases.occupancyRate.toFixed(1)}% lease occupancy`
         : undefined,
       href: `/properties/${cuid}`,
-      color: (occupancyRate >= 90
-        ? "success"
-        : occupancyRate >= 50
-          ? "warning"
-          : occupancyRate > 0
-            ? "danger"
-            : "default") as const,
+      color:
+        occupancyRate >= 90
+          ? ("success" as const)
+          : occupancyRate >= 50
+            ? ("warning" as const)
+            : occupancyRate > 0
+              ? ("danger" as const)
+              : ("default" as const),
     },
     {
       id: "pending-payments",
@@ -154,11 +162,12 @@ export function useDashboardLogic(cuid: string) {
         ? `On-time rate: ${stats.payments.onTimeRate.toFixed(1)}%`
         : undefined,
       href: `/payments/${cuid}`,
-      color: (overdueCount > 0
-        ? "danger"
-        : pendingAmount > 0
-          ? "warning"
-          : "success") as const,
+      color:
+        overdueCount > 0
+          ? ("danger" as const)
+          : pendingAmount > 0
+            ? ("warning" as const)
+            : ("success" as const),
     },
   ];
 

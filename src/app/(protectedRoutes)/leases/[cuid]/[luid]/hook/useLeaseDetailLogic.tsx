@@ -5,7 +5,6 @@ import { leaseService } from "@services/lease";
 import { useEvent } from "@hooks/event/useEvent";
 import { paymentService } from "@services/payment";
 import { TabItem } from "@components/Tab/interface";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { DocumentsTab } from "@components/UserDetail";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useGetLeaseByLuid } from "@leases/hooks/index";
@@ -13,8 +12,8 @@ import { useNotification } from "@hooks/useNotification";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ActivityTab } from "@leases/components/ActivityTab";
-import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { FinancialTab } from "@leases/components/FinancialTab";
+import { LEASE_QUERY_KEYS, LEASE_STATUS } from "@utils/constants";
 import { useGetLeasePreview } from "@leases/hooks/useLeasePreview";
 import React, { useCallback, useEffect, useState, use } from "react";
 import { LeaseDetailsTab } from "@leases/components/LeaseDetailsTab";
@@ -87,7 +86,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (lease && lease.status === LeaseStatusEnum.DRAFT_RENEWAL) {
+    if (lease && lease.status === LEASE_STATUS.DRAFT_RENEWAL) {
       router.replace(`/leases/${cuid}/${luid}/renew`);
     }
   }, [lease, cuid, luid, router]);
@@ -289,12 +288,12 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     await cancelSignatureMutation.mutateAsync();
   }, [cancelSignatureMutation]);
 
-  const isDraftStatus = lease?.status === "draft";
-  const isPendingSignatureStatus = lease?.status === "pending_signature";
-  const isActiveStatus = lease?.status === "active";
-  const isTerminatedStatus = lease?.status === "terminated";
-  const isExpiredStatus = lease?.status === "expired";
-  const isCancelledStatus = lease?.status === "cancelled";
+  const isDraftStatus = lease?.status === LEASE_STATUS.DRAFT;
+  const isPendingSignatureStatus = lease?.status === LEASE_STATUS.PENDING_SIGNATURE;
+  const isActiveStatus = lease?.status === LEASE_STATUS.ACTIVE;
+  const isTerminatedStatus = lease?.status === LEASE_STATUS.TERMINATED;
+  const isExpiredStatus = lease?.status === LEASE_STATUS.EXPIRED;
+  const isCancelledStatus = lease?.status === LEASE_STATUS.CANCELLED;
   const isReadOnlyStatus =
     isTerminatedStatus || isExpiredStatus || isCancelledStatus;
 
