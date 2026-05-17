@@ -100,7 +100,7 @@
     z-index: 1;
 
     i {
-      font-size: 2.4rem;
+      font-size: $fs-xlg;
     }
 
     &:hover {
@@ -146,7 +146,7 @@
       height: 4rem;
 
       i {
-        font-size: 2.4rem;
+        font-size: $fs-xlg;
       }
     }
   }

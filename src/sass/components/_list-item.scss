@@ -4,13 +4,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem;
-  border-radius: $base-border-radius;
-  transition: $transition;
+  padding: 0.8rem 1rem;
+  border-radius: $border-radius-md;
+  transition: background 0.15s ease;
   cursor: pointer;
 
+  &:hover {
+    background: themeColor('primary', 0.04);
+
+    .list-item__action {
+      opacity: 1;
+    }
+  }
+
   &.dark {
-    background: themeColor('grey', 0.1);
+    background: themeColor('grey', 0.08);
   }
 
   &--disabled {
@@ -23,17 +31,20 @@
     display: flex;
     align-items: center;
     gap: 1rem;
+    flex: 1;
+    min-width: 0;
   }
 
   &__icon {
     width: 3rem;
     height: 3rem;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: themeColor('primary');
-    color: themeColor('white');
-    border-radius: $base-border-radius;
+    background: themeColor('primary', 0.1);
+    color: themeColor('primary');
+    border-radius: $border-radius-md;
 
     i {
       font-size: 1.5rem;
@@ -79,7 +90,7 @@
   }
 
   &__review-text {
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     color: themeColor('dark-grey');
     line-height: 1.6;
     margin: 0;
@@ -87,8 +98,10 @@
 
   &__action {
     color: themeColor('primary');
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease;
 
     &:disabled {
       cursor: default;

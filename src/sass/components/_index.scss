@@ -25,6 +25,7 @@
 @forward "../components/invitation-acceptance";
 @forward "../components/skeleton";
 @forward "../components/badge";
+@forward "../components/contact-card";
 @forward "../components/employee";
 @forward "../components/user-details";
 @forward "../components/dot-pulse";
@@ -36,7 +37,6 @@
 @forward "../components/preview-drawer";
 @forward "../components/timeline";
 @forward "../components/duplication-banner";
-@forward "../components/usage-indicator";
 @forward "../components/upgrade-required";
 @forward "../components/expandable-card";
 @forward "../components/rich-text-editor";
@@ -44,3 +44,4 @@
 @forward "../components/sidebar-layout";
 @forward "../components/image-gallery";
 @forward "../components/date-picker";
+@forward "../components/star-rating";
