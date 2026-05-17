@@ -3,7 +3,6 @@
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
-import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import type { MediaItem } from "@components/ImageGallery";
@@ -12,172 +11,24 @@ import { useGetVendorTeamMembers } from "@users/vendors/hooks";
 import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  CompleteMaintenancePayload,
+  DeclineAssignmentPayload,
   SubmitWorkOrderPayload,
   SubmitInvoicePayload,
-  MRWorkOrderLineItem,
   MaintenanceRequest,
-  MRInvoiceSource,
   MRMedia,
 } from "@interfaces/maintenanceRequest.interface";
 
 export const buildTimeline = (r: MaintenanceRequest) =>
   buildServiceRequestTimeline(r, "vendor");
 
-export { formatCurrency as centsToDisplay };
-
-export function useWorkOrderForm(
-  onSubmit: (payload: SubmitWorkOrderPayload) => void
-) {
-  const [scope, setScope] = useState("");
-  const [estimatedCost, setEstimatedCost] = useState("");
-  const [notes, setNotes] = useState("");
-  const [invoiceSource, setInvoiceSource] = useState<MRInvoiceSource>("manual");
-  const [externalInvoiceId, setExternalInvoiceId] = useState("");
-  const [externalInvoiceUrl, setExternalInvoiceUrl] = useState("");
-  const [lineItems, setLineItems] = useState<MRWorkOrderLineItem[]>([
-    { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
-  ]);
-  // Track raw dollar strings for unit price inputs to avoid cents↔dollars round-trip issues
-  const [priceDisplays, setPriceDisplays] = useState<Record<number, string>>(
-    {}
-  );
-
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
-
-  const scopeValid = scope.replace(/<[^>]*>/g, "").trim().length >= 10;
-  const isExternalSource = invoiceSource !== "manual";
-
-  // Active line items = rows with a description filled in
-  const activeLineItems = lineItems.filter((l) => l.description.trim());
-  const hasLineItems = activeLineItems.length > 0;
-
-  const lineItemsTotal = activeLineItems.reduce(
-    (sum, l) => sum + l.amountInCents,
-    0
-  );
-
-  // If line items exist, estimated cost is auto-calculated from them
-  const effectiveCostInCents = hasLineItems
-    ? lineItemsTotal
-    : Math.round(parseFloat(estimatedCost || "0") * 100);
-  const costValid = effectiveCostInCents > 0;
-
-  const lineItemErrors = lineItems.map((item) => ({
-    description: !item.description.trim() ? "Description is required" : "",
-    quantity: item.quantity <= 0 ? "Must be greater than 0" : "",
-    unitPrice: item.unitPriceInCents <= 0 ? "Must be greater than 0" : "",
-  }));
-
-  const lineItemsValid =
-    !hasLineItems ||
-    activeLineItems.every(
-      (l) => l.description.trim() && l.quantity > 0 && l.unitPriceInCents > 0
-    );
-
-  const formValid = scopeValid && costValid && lineItemsValid;
-
-  const addLineItem = () =>
-    setLineItems((prev) => [
-      ...prev,
-      { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
-    ]);
-
-  const removeLineItem = (idx: number) =>
-    setLineItems((prev) => prev.filter((_, i) => i !== idx));
-
-  const updateLineItem = (
-    idx: number,
-    field: keyof MRWorkOrderLineItem,
-    value: string
-  ) => {
-    // For unit price: store raw display string, convert dollars→cents for data
-    if (field === "unitPriceInCents") {
-      setPriceDisplays((prev) => ({ ...prev, [idx]: value }));
-      const dollars = parseFloat(value) || 0;
-      const cents = Math.round(dollars * 100);
-      setLineItems((prev) =>
-        prev.map((item, i) => {
-          if (i !== idx) return item;
-          return {
-            ...item,
-            unitPriceInCents: cents,
-            amountInCents: item.quantity * cents,
-          };
-        })
-      );
-      return;
-    }
-
-    setLineItems((prev) =>
-      prev.map((item, i) => {
-        if (i !== idx) return item;
-        const updated = {
-          ...item,
-          [field]: field === "description" ? value : parseFloat(value) || 0,
-        };
-        updated.amountInCents = updated.quantity * updated.unitPriceInCents;
-        return updated;
-      })
-    );
-  };
-
-  const handleSubmit = () => {
-    setTouched({ scope: true, estimatedCost: true, lineItems: true });
-    if (!formValid) return;
-    onSubmit({
-      scope: scope.trim(),
-      estimatedCostInCents: effectiveCostInCents,
-      notes: notes.trim() || undefined,
-      lineItems: lineItems.filter((l) => l.description),
-      invoiceSource,
-      externalInvoiceId: isExternalSource
-        ? externalInvoiceId.trim() || undefined
-        : undefined,
-      externalInvoiceUrl: isExternalSource
-        ? externalInvoiceUrl.trim() || undefined
-        : undefined,
-    });
-    setScope("");
-    setEstimatedCost("");
-    setNotes("");
-    setInvoiceSource("manual");
-    setExternalInvoiceId("");
-    setExternalInvoiceUrl("");
-    setLineItems([
-      { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
-    ]);
-    setPriceDisplays({});
-  };
-
-  return {
-    scope,
-    setScope,
-    estimatedCost,
-    setEstimatedCost,
-    notes,
-    setNotes,
-    invoiceSource,
-    setInvoiceSource,
-    externalInvoiceId,
-    setExternalInvoiceId,
-    externalInvoiceUrl,
-    setExternalInvoiceUrl,
-    isExternalSource,
-    lineItems,
-    scopeValid,
-    costValid,
-    formValid,
-    lineItemErrors,
-    lineItemsTotal,
-    hasLineItems,
-    priceDisplays,
-    touched,
-    setTouched,
-    addLineItem,
-    removeLineItem,
-    updateLineItem,
-    handleSubmit,
-  };
+interface VendorTeamMember {
+  uid: string;
+  firstName: string;
+  lastName: string;
+  isActive: boolean;
+  phoneNumber?: string;
+  email?: string;
 }
 
 export function useVendorServiceRequestDetailLogic(
@@ -224,8 +75,6 @@ export function useVendorServiceRequestDetailLogic(
     [request?.media]
   );
 
-  const [showGalleryModal, setShowGalleryModal] = useState(false);
-
   const invalidateSingle = () =>
     queryClient.invalidateQueries({ queryKey: requestKey });
   const invalidateList = () =>
@@ -242,9 +91,9 @@ export function useVendorServiceRequestDetailLogic(
 
   const teamMemberOptions = useMemo(
     () =>
-      (teamMembers ?? [])
-        .filter((m: any) => m.isActive)
-        .map((m: any) => ({
+      (teamMembers as VendorTeamMember[] ?? [])
+        .filter((m) => m.isActive)
+        .map((m) => ({
           label: `${m.firstName} ${m.lastName}`,
           value: m.uid,
         })),
@@ -259,7 +108,9 @@ export function useVendorServiceRequestDetailLogic(
   const selectedTechMember = useMemo(
     () =>
       selectedTechUid
-        ? (teamMembers ?? []).find((m: any) => m.uid === selectedTechUid)
+        ? (teamMembers as VendorTeamMember[] ?? []).find(
+            (m) => m.uid === selectedTechUid
+          )
         : null,
     [selectedTechUid, teamMembers]
   );
@@ -305,19 +156,17 @@ export function useVendorServiceRequestDetailLogic(
   // ── Decline assignment ──────────────────────────────────────────────────────
 
   const [showDeclineConfirm, setShowDeclineConfirm] = useState(false);
-  const [declineReason, setDeclineReason] = useState("");
 
   const declineMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (payload: DeclineAssignmentPayload) =>
       maintenanceService.respondToAssignment(cuid, mruid, {
         action: "decline",
-        reason: declineReason.trim() || undefined,
+        reason: payload.reason,
       }),
     onSuccess: () => {
       invalidateSingle();
       invalidateList();
       setShowDeclineConfirm(false);
-      setDeclineReason("");
       openNotification(
         "success",
         "Assignment Declined",
@@ -365,7 +214,7 @@ export function useVendorServiceRequestDetailLogic(
   const [showCompleteModal, setShowCompleteModal] = useState(false);
 
   const markWorkDoneMutation = useMutation({
-    mutationFn: (payload: { completionNotes?: string; actualCost?: number }) =>
+    mutationFn: (payload: CompleteMaintenancePayload) =>
       maintenanceService.markWorkDone(cuid, mruid, payload),
     onSuccess: () => {
       invalidateSingle();
@@ -417,6 +266,9 @@ export function useVendorServiceRequestDetailLogic(
   });
 
   const woStatus = request?.workOrder?.status;
+  const isActive = request
+    ? !["completed", "cancelled"].includes(request.status)
+    : false;
   const canAccept =
     request?.status === "assigned" &&
     (!request.workOrder || woStatus === "approved");
@@ -425,7 +277,8 @@ export function useVendorServiceRequestDetailLogic(
     request?.status === "in_progress" && woStatus === "approved";
   const hasInvoice = !!request?.invoice;
   const canSubmitInvoice =
-    (request?.status === "in_progress" || request?.status === "awaiting_invoice") &&
+    (request?.status === "in_progress" ||
+      request?.status === "awaiting_invoice") &&
     !hasInvoice;
 
   const handleBack = () => router.push(backUrl);
@@ -438,8 +291,7 @@ export function useVendorServiceRequestDetailLogic(
     request,
     isLoading,
     mediaItems,
-    showGalleryModal,
-    setShowGalleryModal,
+    isActive,
     canAccept,
     canDecline,
     canMarkWorkDone,
@@ -457,19 +309,16 @@ export function useVendorServiceRequestDetailLogic(
     // Decline
     showDeclineConfirm,
     setShowDeclineConfirm,
-    declineReason,
-    setDeclineReason,
-    handleDeclineConfirm: () => declineMutation.mutate(),
-    isDeclining: declineMutation.isPending,
+    handleDeclineConfirm: (payload: DeclineAssignmentPayload) =>
+      declineMutation.mutate(payload),
     // Work order
     submitWorkOrder: submitWorkOrderMutation.mutateAsync,
     isSubmittingWorkOrder: submitWorkOrderMutation.isPending,
     // Mark work done
     showCompleteModal,
     setShowCompleteModal,
-    handleMarkWorkDone: (payload: { completionNotes?: string; actualCost?: number }) =>
+    handleMarkWorkDone: (payload: CompleteMaintenancePayload) =>
       markWorkDoneMutation.mutate(payload),
-    isMarkingWorkDone: markWorkDoneMutation.isPending,
     // Submit invoice
     showInvoiceModal,
     setShowInvoiceModal,

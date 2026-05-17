@@ -57,7 +57,9 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
         title: "Status",
         dataIndex: "status",
         render: (value: string) => (
-          <StatusBadge status={MR_STATUS_BADGE_MAP[value as MRStatus] ?? "inactive"}>
+          <StatusBadge
+            status={MR_STATUS_BADGE_MAP[value as MRStatus] ?? "inactive"}
+          >
             {value}
           </StatusBadge>
         ),

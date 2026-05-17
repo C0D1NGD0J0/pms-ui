@@ -62,38 +62,58 @@ export function VendorDashboardView({
           <Card
             label="Completed Jobs"
             value={stats?.completedJobs ?? 0}
-            color="success"
+            color={(stats?.completedJobs ?? 0) > 0 ? "success" : "primary"}
             icon={<i className="bx bx-briefcase-alt" />}
             trend={{ value: "All time", direction: "up" }}
           />
           <Card
             label="Active Jobs"
             value={stats?.activeJobs ?? 0}
+            color={(stats?.activeJobs ?? 0) > 0 ? "info" : "primary"}
             icon={<i className="bx bx-loader-circle" />}
             trend={{ value: "In progress", direction: "neutral" }}
           />
           <Card
             label="Years in Business"
             value={info?.yearsInBusiness ?? 0}
+            color="info"
             icon={<i className="bx bx-history" />}
             trend={{ value: "Experience", direction: "neutral" }}
           />
           <Card
             label="Rating"
             value={stats?.rating ?? "N/A"}
+            color={
+              !stats?.rating
+                ? "primary"
+                : parseFloat(String(stats.rating)) >= 4
+                  ? "success"
+                  : parseFloat(String(stats.rating)) >= 3
+                    ? "warning"
+                    : "danger"
+            }
             icon={<i className="bx bx-star" />}
             trend={{ value: "Average score", direction: "neutral" }}
           />
           <Card
             label="On-Time Rate"
             value={stats?.onTimeRate ?? "N/A"}
-            color="success"
+            color={
+              !stats?.onTimeRate
+                ? "primary"
+                : parseFloat(String(stats.onTimeRate)) >= 90
+                  ? "success"
+                  : parseFloat(String(stats.onTimeRate)) >= 70
+                    ? "warning"
+                    : "danger"
+            }
             icon={<i className="bx bx-check-circle" />}
             trend={{ value: "Reliability", direction: "neutral" }}
           />
           <Card
             label="Response Time"
             value={stats?.responseTime ?? "N/A"}
+            color="info"
             icon={<i className="bx bx-time" />}
             trend={{ value: "Average", direction: "neutral" }}
           />

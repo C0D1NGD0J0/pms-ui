@@ -17,12 +17,31 @@ export function useVendorAccountEditLogic(cuid: string, uid: string) {
   const [initialized, setInitialized] = useState(false);
 
   if (vendor && !initialized) {
+    // baseLocation is stored as { address: string } in the DB; handle both
+    // the object form (after a save) and a bare string (legacy or first-time).
+    const rawBaseLocation = vendorInfo?.serviceAreas?.baseLocation as
+      | string
+      | { address?: string }
+      | undefined;
+    const baseLocationStr =
+      typeof rawBaseLocation === "string"
+        ? rawBaseLocation
+        : rawBaseLocation?.address || "";
+
     setFormData({
       companyName: vendorInfo?.companyName || "",
       businessType: vendorInfo?.businessType || "",
       yearsInBusiness: vendorInfo?.yearsInBusiness || "",
       registrationNumber: vendorInfo?.registrationNumber || "",
       taxId: vendorInfo?.taxId || "",
+      address: {
+        fullAddress: vendorInfo?.address?.fullAddress || "",
+        street: vendorInfo?.address?.street || "",
+        city: vendorInfo?.address?.city || "",
+        state: vendorInfo?.address?.state || "",
+        country: vendorInfo?.address?.country || "",
+        postCode: vendorInfo?.address?.postCode || "",
+      },
       contactPerson: {
         name: vendorInfo?.contactPerson?.name || "",
         jobTitle: vendorInfo?.contactPerson?.jobTitle || "",
@@ -35,7 +54,7 @@ export function useVendorAccountEditLogic(cuid: string, uid: string) {
         coverageAmount: vendorInfo?.insuranceInfo?.coverageAmount || "",
       },
       serviceAreas: {
-        baseLocation: vendorInfo?.serviceAreas?.baseLocation || "",
+        baseLocation: baseLocationStr,
         maxDistance: vendorInfo?.serviceAreas?.maxDistance || 25,
       },
     });

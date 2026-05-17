@@ -53,11 +53,14 @@ export function VendorPaymentsView({
       {
         title: "Job",
         dataIndex: "title",
-        render: (value: string, record: EarningRow) => (
-          <Link href={`/vendors/${cuid}/${uid}/payments/${record.pytuid}`}>
-            {value}
-          </Link>
-        ),
+        render: (value: string, record: EarningRow) =>
+          record.pytuid ? (
+            <Link href={`/vendors/${cuid}/${uid}/payments/${record.pytuid}`}>
+              {value}
+            </Link>
+          ) : (
+            <span>{value}</span>
+          ),
       },
       {
         title: "Amount",
@@ -68,7 +71,9 @@ export function VendorPaymentsView({
         title: "Status",
         dataIndex: "status",
         render: (value: string) => (
-          <StatusBadge status={(EARNING_STATUS_BADGE[value] ?? "inactive") as any}>
+          <StatusBadge
+            status={(EARNING_STATUS_BADGE[value] ?? "inactive") as any}
+          >
             {value.charAt(0).toUpperCase() + value.slice(1)}
           </StatusBadge>
         ),
@@ -126,7 +131,10 @@ export function VendorPaymentsView({
             value={expectedEarningsDisplay}
             color="info"
             icon={<i className="bx bx-receipt" />}
-            trend={{ value: "Pending & approved invoices", direction: "neutral" }}
+            trend={{
+              value: "Pending & approved invoices",
+              direction: "neutral",
+            }}
           />
         </CardGrid>
 
@@ -135,7 +143,7 @@ export function VendorPaymentsView({
             columns={earningColumns}
             dataSource={earningItems}
             loading={earningsIsLoading}
-            rowKey="pytuid"
+            rowKey="invuid"
             withHeader
             headerTitle="Payment History"
             showRowNumbers

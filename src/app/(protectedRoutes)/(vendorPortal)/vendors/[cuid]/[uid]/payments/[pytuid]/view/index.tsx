@@ -62,7 +62,9 @@ export function VendorPaymentDetailView({
     ? payment.lineItems.map((i) => i.description).join(", ")
     : payment.description?.replace(/^\[.*?\]\s*/, "") || null;
 
-  const hasPropertyInfo = !!(payment.property?.name || payment.property?.address);
+  const hasPropertyInfo = !!(
+    payment.property?.name || payment.property?.address
+  );
   const srPath = payment.maintenanceRequestUid
     ? `/vendors/${cuid}/${uid}/service-requests/${payment.maintenanceRequestUid}`
     : null;
@@ -105,7 +107,9 @@ export function VendorPaymentDetailView({
                 <div className="detail-row">
                   <span className="detail-label">Status</span>
                   <span className="detail-value">
-                    <StatusBadge status={badge.status}>{badge.label}</StatusBadge>
+                    <StatusBadge status={badge.status}>
+                      {badge.label}
+                    </StatusBadge>
                   </span>
                 </div>
                 <div className="detail-row">
@@ -124,7 +128,9 @@ export function VendorPaymentDetailView({
                   <div className="detail-row">
                     <span className="detail-label">Due Date</span>
                     <span className="detail-value">
-                      {formatDate(payment.dueDate, { displayFormat: "shortMonth" })}
+                      {formatDate(payment.dueDate, {
+                        displayFormat: "shortMonth",
+                      })}
                     </span>
                   </div>
                 )}
@@ -132,7 +138,9 @@ export function VendorPaymentDetailView({
                   <div className="detail-row">
                     <span className="detail-label">Paid On</span>
                     <span className="detail-value">
-                      {formatDate(payment.paidAt, { displayFormat: "shortMonth" })}
+                      {formatDate(payment.paidAt, {
+                        displayFormat: "shortMonth",
+                      })}
                     </span>
                   </div>
                 )}
@@ -205,13 +213,17 @@ export function VendorPaymentDetailView({
                   {payment.property.name && (
                     <div className="detail-row">
                       <span className="detail-label">Name</span>
-                      <span className="detail-value">{payment.property.name}</span>
+                      <span className="detail-value">
+                        {payment.property.name}
+                      </span>
                     </div>
                   )}
                   {payment.property.address && (
                     <div className="detail-row">
                       <span className="detail-label">Address</span>
-                      <span className="detail-value">{payment.property.address}</span>
+                      <span className="detail-value">
+                        {payment.property.address}
+                      </span>
                     </div>
                   )}
                 </div>

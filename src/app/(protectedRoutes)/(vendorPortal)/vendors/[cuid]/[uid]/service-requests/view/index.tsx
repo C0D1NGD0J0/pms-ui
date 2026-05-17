@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { Select, Input } from "antd";
 import React, { useMemo } from "react";
+import { Select } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
-import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
+import { VENDOR_MAINTENANCE_STATUS_OPTIONS } from "@utils/constants";
 import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
 import type {
   MRPriority,
@@ -15,14 +15,6 @@ import type {
 } from "@interfaces/maintenanceRequest.interface";
 
 import type { VendorListItem } from "../hooks";
-
-const STATUS_OPTIONS = [
-  { value: "assigned", label: "Assigned" },
-  { value: "in_progress", label: "In Progress" },
-  { value: "awaiting_invoice", label: "Invoice Submitted" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
-];
 
 // Vendor-perspective overrides for SR status labels
 const VENDOR_STATUS_LABEL: Partial<Record<MRStatus, string>> = {
@@ -37,7 +29,12 @@ interface VendorServiceRequestsViewProps {
   uid: string;
   isLoading: boolean;
   requests: VendorListItem[];
-  stats: { assigned: number; inProgress: number; invoicePending: number; completed: number };
+  stats: {
+    assigned: number;
+    inProgress: number;
+    invoicePending: number;
+    completed: number;
+  };
   statusFilter: string;
   searchQuery: string;
   hasActiveFilters: boolean;
@@ -83,18 +80,19 @@ export function VendorServiceRequestsView({
       {
         title: "Priority",
         dataIndex: "priority",
-        render: (value: MRPriority) => (
-          <PriorityBadge priority={value}>
-            {value.charAt(0).toUpperCase() + value.slice(1)}
-          </PriorityBadge>
-        ),
+        render: (value: MRPriority) => {
+          const lower = value.toLowerCase() as MRPriority;
+          const label = lower.charAt(0).toUpperCase() + lower.slice(1);
+          return <PriorityBadge priority={lower}>{label}</PriorityBadge>;
+        },
       },
       {
         title: "Status",
         dataIndex: "status",
         render: (value: MRStatus) => {
           const status = MR_STATUS_BADGE_MAP[value] ?? "inactive";
-          const label = VENDOR_STATUS_LABEL[value] ?? MR_STATUS_LABEL[value] ?? value;
+          const label =
+            VENDOR_STATUS_LABEL[value] ?? MR_STATUS_LABEL[value] ?? value;
           return <StatusBadge status={status}>{label}</StatusBadge>;
         },
       },
@@ -133,29 +131,39 @@ export function VendorServiceRequestsView({
 
   const filters = (
     <>
-      <Select
-        placeholder="All Statuses"
-        className="sr-filter-select"
-        options={STATUS_OPTIONS}
-        value={statusFilter || undefined}
-        onChange={(v) => setStatusFilter(v ?? "")}
-        allowClear
-      />
-      <Input
-        placeholder="Search by title or ref #..."
-        className="sr-search-input"
-        prefix={<i className="bx bx-search" />}
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        allowClear
-      />
-      <Button
-        label="Clear filters"
-        className="btn btn-sm btn-outline"
-        onClick={clearFilters}
-        disabled={!hasActiveFilters}
-        type="button"
-      />
+      <div className="filter-options">
+        <Select
+          id="sr-status-filter"
+          name="statusFilter"
+          placeholder="All Statuses"
+          className="filter-select"
+          options={VENDOR_MAINTENANCE_STATUS_OPTIONS}
+          value={statusFilter}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setStatusFilter(e.target.value)}
+        />
+      </div>
+      <div className="search-bar">
+        <input
+          type="text"
+          className="search-input"
+          placeholder="Search by title or ref #..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+        <button className="search-btn" type="button" tabIndex={-1}>
+          <i className="bx bx-search" />
+        </button>
+      </div>
+      {hasActiveFilters && (
+        <button
+          className="sr-clear-btn"
+          onClick={clearFilters}
+          type="button"
+          title="Clear filters"
+        >
+          <i className="bx bx-x" />
+        </button>
+      )}
     </>
   );
 

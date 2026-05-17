@@ -131,6 +131,115 @@ export function VendorAccountEditView({
         ),
       },
       {
+        id: "address",
+        label: "Business Address",
+        subtitle: "Physical location of your business",
+        icon: <i className="bx bx-map-pin" />,
+        content: (
+          <div className="resource-form">
+            <FormSection
+              title="Address Details"
+              description="Your business's physical address"
+            >
+              <div className="form-fields">
+                <FormField>
+                  <FormLabel htmlFor="fullAddress" label="Full Address" required />
+                  <FormInput
+                    id="fullAddress"
+                    name="fullAddress"
+                    type="text"
+                    placeholder="123 Main St, City, Province, Postal Code"
+                    value={
+                      ((formData.address as NestedRecord)
+                        ?.fullAddress as string) || ""
+                    }
+                    onChange={(e) =>
+                      handleNestedChange("address", "fullAddress", e.target.value)
+                    }
+                  />
+                </FormField>
+              </div>
+              <div className="form-fields">
+                <FormField>
+                  <FormLabel htmlFor="street" label="Street" />
+                  <FormInput
+                    id="street"
+                    name="street"
+                    type="text"
+                    value={
+                      ((formData.address as NestedRecord)?.street as string) || ""
+                    }
+                    onChange={(e) =>
+                      handleNestedChange("address", "street", e.target.value)
+                    }
+                  />
+                </FormField>
+                <FormField>
+                  <FormLabel htmlFor="city" label="City" />
+                  <FormInput
+                    id="city"
+                    name="city"
+                    type="text"
+                    value={
+                      ((formData.address as NestedRecord)?.city as string) || ""
+                    }
+                    onChange={(e) =>
+                      handleNestedChange("address", "city", e.target.value)
+                    }
+                  />
+                </FormField>
+              </div>
+              <div className="form-fields">
+                <FormField>
+                  <FormLabel htmlFor="state" label="Province / State" />
+                  <FormInput
+                    id="state"
+                    name="state"
+                    type="text"
+                    value={
+                      ((formData.address as NestedRecord)?.state as string) || ""
+                    }
+                    onChange={(e) =>
+                      handleNestedChange("address", "state", e.target.value)
+                    }
+                  />
+                </FormField>
+                <FormField>
+                  <FormLabel htmlFor="postCode" label="Postal Code" />
+                  <FormInput
+                    id="postCode"
+                    name="postCode"
+                    type="text"
+                    value={
+                      ((formData.address as NestedRecord)?.postCode as string) || ""
+                    }
+                    onChange={(e) =>
+                      handleNestedChange("address", "postCode", e.target.value)
+                    }
+                  />
+                </FormField>
+              </div>
+              <div className="form-fields">
+                <FormField>
+                  <FormLabel htmlFor="country" label="Country" />
+                  <FormInput
+                    id="country"
+                    name="country"
+                    type="text"
+                    value={
+                      ((formData.address as NestedRecord)?.country as string) || ""
+                    }
+                    onChange={(e) =>
+                      handleNestedChange("address", "country", e.target.value)
+                    }
+                  />
+                </FormField>
+              </div>
+            </FormSection>
+          </div>
+        ),
+      },
+      {
         id: "contact",
         label: "Contact Person",
         subtitle: "Primary point of contact for your business",
