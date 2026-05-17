@@ -2,30 +2,16 @@ import React from "react";
 import { IInvitationData } from "@src/interfaces";
 import { AccountSetupFormValues } from "@src/validations/invitation.validations";
 import {
+  PROFILE_TIMEZONE_OPTIONS,
+  PROFILE_LANGUAGE_OPTIONS,
+} from "@utils/constants";
+import {
   CustomDropdown,
   AuthIconInput,
   Checkbox,
   Button,
   Form,
 } from "@components/FormElements";
-
-const TIMEZONE_OPTIONS = [
-  { value: "UTC", label: "UTC" },
-  { value: "America/New_York", label: "Eastern Time (ET)" },
-  { value: "America/Chicago", label: "Central Time (CT)" },
-  { value: "America/Denver", label: "Mountain Time (MT)" },
-  { value: "America/Los_Angeles", label: "Pacific Time (PT)" },
-  { value: "Europe/London", label: "Greenwich Mean Time (GMT)" },
-  { value: "Europe/Paris", label: "Central European Time (CET)" },
-  { value: "Asia/Tokyo", label: "Japan Standard Time (JST)" },
-];
-
-const LANGUAGE_OPTIONS = [
-  { value: "en", label: "English" },
-  { value: "es", label: "Spanish" },
-  { value: "fr", label: "French" },
-  { value: "en-ng", label: "English (Pidgin)" },
-];
 
 interface AccountSetupProps {
   invitationData: IInvitationData;
@@ -131,7 +117,7 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
           placeholder="Time Zone"
           value={values.timeZone}
           onChange={(value) => handleDropdownChange(value, "timeZone")}
-          options={TIMEZONE_OPTIONS}
+          options={PROFILE_TIMEZONE_OPTIONS}
         />
 
         <CustomDropdown
@@ -139,7 +125,7 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
           placeholder="Language"
           value={values.lang}
           onChange={(value) => handleDropdownChange(value, "lang")}
-          options={LANGUAGE_OPTIONS}
+          options={PROFILE_LANGUAGE_OPTIONS}
         />
       </div>
 

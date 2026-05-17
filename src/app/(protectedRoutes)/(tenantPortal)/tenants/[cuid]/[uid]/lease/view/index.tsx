@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Select } from "antd";
 import React, { useMemo } from "react";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
+import { Select } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
@@ -118,12 +118,12 @@ export function TenantLeaseView({
   const filters = (
     <>
       <Select
+        id="status-filter"
+        name="statusFilter"
         placeholder="All Statuses"
         options={STATUS_OPTIONS}
-        value={statusFilter || undefined}
-        onChange={(v) => setStatusFilter(v ?? "")}
-        allowClear
-        style={{ minWidth: 180 }}
+        value={statusFilter}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setStatusFilter(e.target.value)}
       />
       {hasActiveFilter && (
         <button

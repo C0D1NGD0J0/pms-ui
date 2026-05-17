@@ -1,9 +1,9 @@
-import { Tooltip } from "antd";
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
+import { Tooltip } from "@components/FormElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { PageHeader } from "@components/PageElements/Header";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
@@ -136,7 +136,7 @@ export function TenantPaymentDetailView({
         headerBtn={
           <div className="header-actions">
             {isMaxedOut ? (
-              <Tooltip title="Maximum retry attempts reached — please contact your property manager">
+              <Tooltip content="Maximum retry attempts reached — please contact your property manager">
                 <span>
                   <Button
                     label="Max retries reached"
@@ -148,7 +148,7 @@ export function TenantPaymentDetailView({
               </Tooltip>
             ) : canPay || canRetry ? (
               <Tooltip
-                title={
+                content={
                   !onlinePaymentsEnabled
                     ? "Online payments have been disabled by your property manager"
                     : ""
@@ -424,7 +424,7 @@ export function TenantPaymentDetailView({
       )}
 
       <PayConfirmModal
-        payment={payment as any}
+        payment={payment}
         paymentMethod={paymentMethod}
         currency={payment.currency ?? "USD"}
         isOpen={showConfirm}

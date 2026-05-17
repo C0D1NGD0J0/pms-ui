@@ -88,7 +88,6 @@ export function useTenantPaymentDetailLogic({
       );
     }
     // Run once on mount — searchParams is stable on the initial render.
-     
   }, []);
 
   const { paymentMethod, isLoading: isLoadingMethod } =

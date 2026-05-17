@@ -8,6 +8,7 @@ import { formatCurrency } from "@utils/currencyMapper";
 import {
   type PaymentListItem,
   PaymentRecordStatus,
+  type PaymentRecord,
 } from "@interfaces/payment.interface";
 
 interface PaymentMethodData {
@@ -19,7 +20,7 @@ interface PaymentMethodData {
 }
 
 interface PayConfirmModalProps {
-  payment: PaymentListItem | null;
+  payment: PaymentListItem | PaymentRecord | null;
   paymentMethod: PaymentMethodData | null;
   currency: string;
   isOpen: boolean;
@@ -78,95 +79,104 @@ export function PayConfirmModal({
 
       <Modal.Content>
         <div className="pcm">
-        {/* ── Section 1: Payment Summary ── */}
-        <div className="pcm__section">
-          <span className="pcm__section-label">Payment Summary</span>
-          <div className="pcm__identity">
-            <span className="pcm__type-badge">
-              {formatType(payment.paymentType)}
-            </span>
-            <span className="pcm__due-label">Due {dueDate}</span>
-          </div>
+          {/* ── Section 1: Payment Summary ── */}
+          <div className="pcm__section">
+            <span className="pcm__section-label">Payment Summary</span>
+            <div className="pcm__identity">
+              <span className="pcm__type-badge">
+                {formatType(payment.paymentType)}
+              </span>
+              <span className="pcm__due-label">Due {dueDate}</span>
+            </div>
 
-          {hasLineItems ? (
-            <div className="pcm__breakdown">
-              {payment.lineItems!.map((item, idx) => (
-                <div key={idx} className="pcm__breakdown-row">
-                  <span className="pcm__breakdown-desc">{item.description}</span>
+            {hasLineItems ? (
+              <div className="pcm__breakdown">
+                {payment.lineItems!.map((item, idx) => (
+                  <div key={idx} className="pcm__breakdown-row">
+                    <span className="pcm__breakdown-desc">
+                      {item.description}
+                    </span>
+                    <span className="pcm__breakdown-amount">
+                      {formatCurrency(item.amountInCents, paymentCurrency)}
+                    </span>
+                  </div>
+                ))}
+                <div className="pcm__breakdown-row pcm__breakdown-row--total">
+                  <span className="pcm__breakdown-desc">Total due</span>
                   <span className="pcm__breakdown-amount">
-                    {formatCurrency(item.amountInCents, paymentCurrency)}
+                    {formatCurrency(totalAmount, paymentCurrency)}
                   </span>
                 </div>
-              ))}
-              <div className="pcm__breakdown-row pcm__breakdown-row--total">
-                <span className="pcm__breakdown-desc">Total due</span>
-                <span className="pcm__breakdown-amount">
-                  {formatCurrency(totalAmount, paymentCurrency)}
-                </span>
               </div>
-            </div>
-          ) : (
-            <div className="pcm__breakdown">
-              <div className="pcm__breakdown-row pcm__breakdown-row--total">
-                <span className="pcm__breakdown-desc">Total due</span>
-                <span className="pcm__breakdown-amount">
-                  {formatCurrency(totalAmount, paymentCurrency)}
-                </span>
+            ) : (
+              <div className="pcm__breakdown">
+                <div className="pcm__breakdown-row pcm__breakdown-row--total">
+                  <span className="pcm__breakdown-desc">Total due</span>
+                  <span className="pcm__breakdown-amount">
+                    {formatCurrency(totalAmount, paymentCurrency)}
+                  </span>
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        {/* ── Section 2: Payment Method ── */}
-        <div className="pcm__section">
-          <span className="pcm__section-label">Payment Method</span>
-          {hasBankAccount ? (
-            <div className="pcm__method">
-              <div className="pcm__method-icon-wrap">
-                <i className="bx bx-bank" />
+          {/* ── Section 2: Payment Method ── */}
+          <div className="pcm__section">
+            <span className="pcm__section-label">Payment Method</span>
+            {hasBankAccount ? (
+              <div className="pcm__method">
+                <div className="pcm__method-icon-wrap">
+                  <i className="bx bx-bank" />
+                </div>
+                <div className="pcm__method-details">
+                  <span className="pcm__method-name">
+                    {formatMethodShort(paymentMethod!)}
+                  </span>
+                  <span className="pcm__method-sub">
+                    Bank account · Verified
+                  </span>
+                </div>
+                <i className="bx bx-check-circle pcm__method-check" />
               </div>
-              <div className="pcm__method-details">
-                <span className="pcm__method-name">
-                  {formatMethodShort(paymentMethod!)}
-                </span>
-                <span className="pcm__method-sub">Bank account · Verified</span>
+            ) : (
+              <div className="pcm__method pcm__method--no-account">
+                <div className="pcm__method-icon-wrap pcm__method-icon-wrap--warning">
+                  <i className="bx bx-credit-card" />
+                </div>
+                <div className="pcm__method-details">
+                  <span className="pcm__method-name">
+                    No bank account linked
+                  </span>
+                  <span className="pcm__method-sub">
+                    You&apos;ll pay by card
+                  </span>
+                </div>
               </div>
-              <i className="bx bx-check-circle pcm__method-check" />
-            </div>
-          ) : (
-            <div className="pcm__method pcm__method--no-account">
-              <div className="pcm__method-icon-wrap pcm__method-icon-wrap--warning">
-                <i className="bx bx-credit-card" />
-              </div>
-              <div className="pcm__method-details">
-                <span className="pcm__method-name">No bank account linked</span>
-                <span className="pcm__method-sub">You&apos;ll pay by card</span>
-              </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        <p className="pcm__disclosure">
-          {!hasBankAccount ? (
-            <>
-              You&apos;ll be redirected to complete your payment securely via
-              card. Your card details will not be saved.
-            </>
-          ) : isRetry ? (
-            <>
-              By clicking <strong>Retry Payment</strong>, you are re-attempting
-              a previously failed charge.{" "}
-              {pmName ?? "Your property manager"} will debit the amount above
-              from your linked bank account.
-            </>
-          ) : (
-            <>
-              By clicking <strong>Confirm Payment</strong>, you authorize{" "}
-              {pmName ?? "your property manager"} to debit the amount above from
-              your linked bank account. This cannot be reversed once submitted.
-            </>
-          )}
-        </p>
+          <p className="pcm__disclosure">
+            {!hasBankAccount ? (
+              <>
+                You&apos;ll be redirected to complete your payment securely via
+                card. Your card details will not be saved.
+              </>
+            ) : isRetry ? (
+              <>
+                By clicking <strong>Retry Payment</strong>, you are
+                re-attempting a previously failed charge.{" "}
+                {pmName ?? "Your property manager"} will debit the amount above
+                from your linked bank account.
+              </>
+            ) : (
+              <>
+                By clicking <strong>Confirm Payment</strong>, you authorize{" "}
+                {pmName ?? "your property manager"} to debit the amount above
+                from your linked bank account. This cannot be reversed once
+                submitted.
+              </>
+            )}
+          </p>
         </div>
       </Modal.Content>
 

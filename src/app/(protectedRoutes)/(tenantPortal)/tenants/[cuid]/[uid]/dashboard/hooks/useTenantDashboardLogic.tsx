@@ -8,8 +8,8 @@ import { useCardPayment } from "@hooks/useCardPayment";
 import { useGetClientTenant } from "@users/tenants/hooks";
 import { EventTypes } from "@services/events/eventSystem";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
-import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
+import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 import {
   PAYMENT_QUERY_KEYS,
   LEASE_QUERY_KEYS,

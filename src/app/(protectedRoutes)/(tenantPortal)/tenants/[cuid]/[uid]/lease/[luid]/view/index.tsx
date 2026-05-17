@@ -356,9 +356,8 @@ export function TenantLeaseDetailView({
                   const now = new Date();
                   const isFirstMonth =
                     lease.duration.startDate &&
-                    new Date(
-                      lease.duration.startDate as string
-                    ).getMonth() === now.getMonth() &&
+                    new Date(lease.duration.startDate as string).getMonth() ===
+                      now.getMonth() &&
                     new Date(
                       lease.duration.startDate as string
                     ).getFullYear() === now.getFullYear();
@@ -381,7 +380,9 @@ export function TenantLeaseDetailView({
                             ) : currentRent?.status === "overdue" ? (
                               <StatusBadge status="error">Overdue</StatusBadge>
                             ) : currentRent ? (
-                              <StatusBadge status="warning">Pending</StatusBadge>
+                              <StatusBadge status="warning">
+                                Pending
+                              </StatusBadge>
                             ) : (
                               <StatusBadge status="warning">
                                 Not Yet Created
@@ -424,7 +425,9 @@ export function TenantLeaseDetailView({
                                 })}
                               </StatusBadge>
                             ) : (
-                              <span className="muted">No charge this period</span>
+                              <span className="muted">
+                                No charge this period
+                              </span>
                             )
                           }
                         />

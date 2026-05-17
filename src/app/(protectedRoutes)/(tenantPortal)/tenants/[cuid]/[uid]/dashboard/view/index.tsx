@@ -187,28 +187,52 @@ export function TenantDashboardView({
           <Card
             label="Total Rent Paid"
             value={formatCurrency(metrics?.totalRentPaid || 0)}
-            color="success"
+            color={(metrics?.totalRentPaid ?? 0) > 0 ? "success" : "primary"}
             icon={<i className="bx bx-dollar-circle" />}
             trend={{ value: "All time", direction: "up" }}
+            tooltip="Total amount paid across all rent payments on this tenancy."
           />
           <Card
             label="On-Time Rate"
             value={`${metrics?.onTimePaymentRate || 0}%`}
-            color="success"
+            color={
+              (metrics?.onTimePaymentRate ?? 0) >= 90
+                ? "success"
+                : (metrics?.onTimePaymentRate ?? 0) >= 60
+                  ? "warning"
+                  : "danger"
+            }
             icon={<i className="bx bx-check-circle" />}
             trend={{ value: "Payment reliability", direction: "neutral" }}
+            tooltip="Percentage of past payments made on or before the due date."
           />
           <Card
             label="Avg Payment Delay"
             value={`${metrics?.averagePaymentDelay || 0} days`}
+            color={
+              (metrics?.averagePaymentDelay ?? 0) === 0
+                ? "success"
+                : (metrics?.averagePaymentDelay ?? 0) <= 3
+                  ? "warning"
+                  : "danger"
+            }
             icon={<i className="bx bx-time" />}
             trend={{ value: "Average delay", direction: "neutral" }}
+            tooltip="Average number of days payments were made after their due date, including any currently overdue payments."
           />
           <Card
             label="Maintenance Requests"
             value={metrics?.totalMaintenanceRequests ?? 0}
+            color={
+              (metrics?.totalMaintenanceRequests ?? 0) === 0
+                ? "success"
+                : (metrics?.totalMaintenanceRequests ?? 0) <= 3
+                  ? "warning"
+                  : "danger"
+            }
             icon={<i className="bx bx-wrench" />}
             trend={{ value: "All time", direction: "neutral" }}
+            tooltip="Total number of maintenance and service requests submitted for this tenancy."
           />
         </CardGrid>
 
@@ -280,10 +304,12 @@ export function TenantDashboardView({
             icon="bx-credit-card"
             title={
               firstActionablePayment.status === PaymentRecordStatus.OVERDUE
-                ? firstActionablePayment.paymentType === PaymentRecordType.MAINTENANCE
+                ? firstActionablePayment.paymentType ===
+                  PaymentRecordType.MAINTENANCE
                   ? "Service Charge Overdue"
                   : "Rent Overdue"
-                : firstActionablePayment.paymentType === PaymentRecordType.MAINTENANCE
+                : firstActionablePayment.paymentType ===
+                    PaymentRecordType.MAINTENANCE
                   ? "Service Charge Due"
                   : "Payment Due"
             }
