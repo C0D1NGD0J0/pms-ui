@@ -134,6 +134,9 @@ export const Sidebar = () => {
           ></i>
         </div>
         <ul className="sidebar__navbar">
+          {mainMenuSection && mainMenuSection.items.length > 0 && (
+            <li className="sidebar__section-label">Management</li>
+          )}
           {mainMenuSection?.items.map((item) => {
             const resolvedPath = getResolvedPath(item.path);
             return (
@@ -198,6 +201,9 @@ export const Sidebar = () => {
           )}
 
           <div className="sidebar__bottoms">
+            {bottomMenuItems.length > 0 && (
+              <li className="sidebar__section-label">Account</li>
+            )}
             {bottomMenuItems.map((item) => {
               const resolvedPath = getResolvedPath(item.path);
               return (

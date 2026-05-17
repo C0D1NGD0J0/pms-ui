@@ -1,4 +1,5 @@
 import React from "react";
+import { StarRating } from "@components/FormElements";
 
 export interface ListItemProps {
   icon: string;
@@ -43,27 +44,12 @@ export const ListItem: React.FC<ListItemProps> = ({
     }
   };
 
-  // Render stars for review variant when rating is provided
-  const renderStars = (rating: number) => {
-    return (
-      <div className="list-item__stars">
-        {Array.from({ length: 5 }, (_, i) => (
-          <i
-            key={i}
-            className={`bx ${i < rating ? "bxs-star filled" : "bx-star empty"}`}
-          />
-        ))}
-      </div>
-    );
-  };
-
   // Determine what content to render in the review section
   const renderReviewContent = () => {
     if (variant === "review" && rating !== undefined && reviewText) {
-      // Self-enclosing review with rating and text
       return (
         <div className="list-item__review-content">
-          {renderStars(rating)}
+          <StarRating value={rating} readOnly size="sm" />
           <p className="list-item__review-text">{reviewText}</p>
         </div>
       );

@@ -39,8 +39,8 @@ export interface UserProfileHeaderProps {
     tags: UserTag[];
     statistics: Record<string, string | number>;
   };
-  primaryAction: UserAction;
-  secondaryAction: UserAction;
+  primaryAction: UserAction | null;
+  secondaryAction: UserAction | null;
   showRating?: UserRating;
 }
 
@@ -140,22 +140,22 @@ export const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           </div>
 
           <div className="employee-actions">
-            {primaryAction.isVisible && (
+            {primaryAction?.isVisible && (
               <Button
-                disabled={primaryAction.isDisabled || false}
+                disabled={primaryAction?.isDisabled || false}
                 className="btn-primary"
-                onClick={primaryAction.onClick}
-                icon={primaryAction.icon}
-                label={primaryAction.label}
+                onClick={primaryAction?.onClick}
+                icon={primaryAction?.icon}
+                label={primaryAction?.label}
               />
             )}
-            {secondaryAction.isVisible && (
+            {secondaryAction?.isVisible && (
               <Button
                 className="btn-outline"
-                onClick={secondaryAction.onClick}
-                icon={secondaryAction.icon}
-                label={secondaryAction.label}
-                disabled={secondaryAction.isDisabled || false}
+                onClick={secondaryAction?.onClick}
+                icon={secondaryAction?.icon}
+                label={secondaryAction?.label}
+                disabled={secondaryAction?.isDisabled || false}
               />
             )}
           </div>

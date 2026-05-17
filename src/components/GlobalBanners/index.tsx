@@ -73,7 +73,11 @@ export function GlobalBanners() {
   }
 
   // 3. Past-due for non-super-admin PM roles (staff/admin/manager see nothing today)
-  if (!isSuperAdmin && (isAdmin || isManager || isStaff) && status === "past_due") {
+  if (
+    !isSuperAdmin &&
+    (isAdmin || isManager || isStaff) &&
+    status === "past_due"
+  ) {
     return (
       <SubscriptionStatusBanner
         status="past_due"

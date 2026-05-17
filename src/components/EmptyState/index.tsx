@@ -44,7 +44,15 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div className="empty-state">
       <div className="empty-state__content">
-        <div className="empty-state__icon">{renderIcon()}</div>
+        <div className="empty-state__rings">
+          <div className="empty-state__ring empty-state__ring--outer">
+            <div className="empty-state__ring empty-state__ring--mid">
+              <div className="empty-state__ring empty-state__ring--inner">
+                <div className="empty-state__icon">{renderIcon()}</div>
+              </div>
+            </div>
+          </div>
+        </div>
         <h3
           className={`empty-state__title ${textVariant === "light" ? "text-light" : ""}`}
         >
