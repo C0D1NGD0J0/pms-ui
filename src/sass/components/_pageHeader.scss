@@ -44,6 +44,17 @@
         color: themeColor('primary');
       }
     }
+
+    // Active (last) breadcrumb item gets primary colour
+    li:last-child {
+      a,
+      span,
+      .ant-breadcrumb-link {
+        color: themeColor('primary');
+        font-weight: $fw-bold;
+      }
+    }
+
     .ant-breadcrumb-separator {
       margin-inline: 0.5rem;
     }

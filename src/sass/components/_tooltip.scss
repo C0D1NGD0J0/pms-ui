@@ -9,18 +9,27 @@
     position: absolute;
     z-index: 9999;
     width: fit-content;
-    padding: 0.3rem;
-    background-color: themeColor('dark-grey', 0.9);
-    color: themeColor('white');
-    border-radius: 4px;
-    font-size: 14px;
-    line-height: 1.4;
+    padding: 0.6rem 0.9rem;
+    background-color: themeColor('white');
+    color: themeColor('dark-grey');
+    border: 1px solid themeColor('grey', 0.18);
+    border-radius: $border-radius-lg;
+    font-size: 13px;
+    line-height: 1.5;
     white-space: nowrap;
-    text-align: center;
-    box-shadow: 0 2px 8px themeColor('black', 0.15);
+    text-align: left;
+    box-shadow: 0 4px 16px themeColor('black', 0.12);
     pointer-events: none;
     opacity: 1;
     transition: opacity 0.2s ease-in-out;
+
+    // Bold title if first child is a strong/b
+    strong {
+      display: block;
+      font-size: $fs-sm;
+      color: themeColor('primary');
+      margin-bottom: 0.2rem;
+    }
 
     &__top {
       bottom: 100%;
@@ -58,71 +67,70 @@
     word-wrap: break-word;
   }
 
+  // CSS-border arrow replaced by a rotated square for white-card look
   &__arrow {
     position: absolute;
-    width: 0;
-    height: 0;
+    width: 8px;
+    height: 8px;
+    background: themeColor('white');
+    border: 1px solid themeColor('grey', 0.18);
+    transform: rotate(45deg);
 
     &__top {
       top: 100%;
       left: 50%;
-      transform: translateX(-50%);
-      border-left: 6px solid transparent;
-      border-right: 6px solid transparent;
-      border-top: 6px solid themeColor('dark-grey');
+      margin-left: -4px;
+      margin-top: -4px;
+      border-top: none;
+      border-left: none;
     }
 
     &__bottom {
       bottom: 100%;
       left: 50%;
-      transform: translateX(-50%);
-      border-left: 6px solid transparent;
-      border-right: 6px solid transparent;
-      border-bottom: 6px solid themeColor('dark-grey');
+      margin-left: -4px;
+      margin-bottom: -4px;
+      border-bottom: none;
+      border-right: none;
     }
 
     &__left {
       left: 100%;
       top: 50%;
-      transform: translateY(-50%);
-      border-top: 6px solid transparent;
-      border-bottom: 6px solid transparent;
-      border-left: 6px solid themeColor('dark-grey');
+      margin-top: -4px;
+      margin-left: -4px;
+      border-left: none;
+      border-bottom: none;
     }
 
     &__right {
       right: 100%;
       top: 50%;
-      transform: translateY(-50%);
-      border-top: 6px solid transparent;
-      border-bottom: 6px solid transparent;
-      border-right: 6px solid themeColor('dark-grey');
+      margin-top: -4px;
+      margin-right: -4px;
+      border-right: none;
+      border-top: none;
     }
   }
 }
 
 // Dark theme support
-.dark-theme {
+[data-theme="dark"] {
   .custom-tooltip {
     &__content {
-      background-color: themeColor('white');
-      color: themeColor('dark-grey');
-      box-shadow: 0 2px 8px themeColor('white', 0.15);
+      background-color: hslaGen($dk-raised);
+      color: hslaGen($dk-text);
+      border-color: hslaGen($dk-border, 0.6);
+      box-shadow: 0 4px 16px hslaGen($dk-chrome, 0.5);
+
+      strong {
+        color: hslaGen($secondary-color);
+      }
     }
 
     &__arrow {
-      &__top {
-        border-top-color: themeColor('white');
-      }
-      &__bottom {
-        border-bottom-color: themeColor('white');
-      }
-      &__left {
-        border-left-color: themeColor('white');
-      }
-      &__right {
-        border-right-color: themeColor('white');
-      }
+      background: hslaGen($dk-raised);
+      border-color: hslaGen($dk-border, 0.6);
     }
   }
 }

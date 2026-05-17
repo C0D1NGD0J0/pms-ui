@@ -1,5 +1,15 @@
 @use "../abstract/index" as *;
 
+// Shimmer wave animation
+@keyframes shimmer {
+  0% {
+    background-position: -40rem 0;
+  }
+  100% {
+    background-position: 40rem 0;
+  }
+}
+
 .pms-skeleton {
   width: 100%;
   margin-bottom: 1rem;
@@ -38,5 +48,61 @@
     .ant-skeleton-avatar {
       background-color: themeColor('dark-grey', 0.5);
     }
+  }
+}
+
+// Shimmer block — standalone skeleton placeholder
+.skeleton-block {
+  border-radius: $border-radius-md;
+  background: linear-gradient(
+    90deg,
+    themeColor('grey', 0.08) 0%,
+    themeColor('primary', 0.06) 25%,
+    themeColor('grey', 0.08) 50%
+  );
+  background-size: 80rem 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+
+  &--text {
+    height: 1.4rem;
+    margin-bottom: 0.6rem;
+    border-radius: 999px;
+  }
+
+  &--title {
+    height: 2rem;
+    margin-bottom: 1rem;
+    border-radius: 999px;
+    width: 60%;
+  }
+
+  &--avatar {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &--card {
+    height: 12rem;
+    border-radius: $border-radius-lg;
+  }
+}
+
+// Override Ant Design skeleton with shimmer
+.ant-skeleton-active {
+  .ant-skeleton-title,
+  .ant-skeleton-paragraph > li,
+  .ant-skeleton-avatar,
+  .ant-skeleton-button,
+  .ant-skeleton-input {
+    background: linear-gradient(
+      90deg,
+      themeColor('grey', 0.08) 0%,
+      themeColor('primary', 0.06) 25%,
+      themeColor('grey', 0.08) 50%
+    ) !important;
+    background-size: 80rem 100% !important;
+    animation: shimmer 1.6s ease-in-out infinite !important;
   }
 }
