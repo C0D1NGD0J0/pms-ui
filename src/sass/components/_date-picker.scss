@@ -63,7 +63,7 @@
 
   &__icon {
     color: themeColor("grey", 0.6);
-    font-size: 1.6rem;
+    font-size: $fs-md;
     flex-shrink: 0;
   }
 
@@ -73,7 +73,7 @@
     cursor: pointer;
     color: themeColor("grey");
     padding: 0 $space-xs;
-    font-size: 1.6rem;
+    font-size: $fs-md;
     display: flex;
     align-items: center;
     flex-shrink: 0;
@@ -128,7 +128,7 @@
       padding: $space-xs;
       display: flex;
       align-items: center;
-      font-size: 1.8rem;
+      font-size: $fs-lg;
 
       &:hover {
         background: themeColor("background");

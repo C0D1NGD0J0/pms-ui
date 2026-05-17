@@ -7,16 +7,17 @@ a.btn {
   gap: 0.2rem;
   cursor: pointer;
   font-size: $fs-sm;
-  font-weight: bold;
+  font-weight: $fw-bold;
   text-align: center;
   display: inline-flex;
   justify-content: center;
   align-items: center;
   text-decoration: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: $border-radius-md;
+  padding: 0.75rem 1.8rem;
+  border-radius: 999px;
   transition: transform var(--motion-btn-duration) ease, box-shadow var(--motion-btn-duration) ease, background-color 0.2s ease;
-  text-transform: uppercase;
+  text-transform: none;
+  letter-spacing: 0.01em;
   color: themeColor('white');
 
   &:active {
@@ -49,12 +50,13 @@ a.btn {
   }
 
   &-primary {
-    background-color: themeColor('btn-bg');
-    border: 0.1rem solid themeColor('btn-bg');
+    background: linear-gradient(135deg, themeColor('primary') 0%, themeColor('blue-ink') 100%);
+    border: none;
     color: themeColor('btn-text');
 
     &:hover {
-      background-color: themeColor('btn-bg');
+      background: linear-gradient(135deg, themeColor('blue-ink') 0%, themeColor('primary') 100%);
+      box-shadow: 0 6px 16px themeColor('primary', 0.35);
     }
 
     i {
@@ -174,7 +176,7 @@ a.btn {
     align-items: center;
     padding: 0.5rem 1.5rem;
     justify-content: center;
-    border-radius: 3rem !important;
+    border-radius: 999px !important;
   }
 
   &-circle {

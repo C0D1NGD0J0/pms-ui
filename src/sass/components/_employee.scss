@@ -93,13 +93,13 @@
     gap: 0.3rem;
 
     i {
-      font-size: 1.2rem;
+      font-size: $fs-sm;
     }
   }
 }
 
 .employee-tenure {
-  font-size: 1.2rem;
+  font-size: $fs-sm;
   color: themeColor('dark-grey');
 }
 
@@ -121,7 +121,7 @@
 }
 
 .rating-text {
-  font-size: 1.2rem;
+  font-size: $fs-sm;
   color: themeColor('dark-grey');
 }
 
@@ -143,7 +143,7 @@
   padding: 0.8rem 1.5rem;
   border-radius: 0.3rem;
   border: none;
-  font-size: 1.2rem;
+  font-size: $fs-sm;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -191,7 +191,7 @@
 }
 
 .stat-number {
-  font-size: 1.8rem;
+  font-size: $fs-lg;
   font-weight: 700;
   color: themeColor('primary');
   display: block;
@@ -262,7 +262,7 @@
     gap: 1rem;
 
     i {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       color: themeColor('primary');
       margin-top: 0.2rem;
     }
@@ -360,12 +360,10 @@
     border-radius: 0.5rem;
     text-align: center;
     border: 1px solid themeColor('grey', 0.1);
-    transition: all 0.3s ease;
+    @include hover-lift(-2px, 0.08);
 
     &:hover {
       background: themeColor('grey', 0.08);
-      transform: translateY(-2px);
-      box-shadow: 0 3px 10px themeColor('black', 0.08);
     }
   }
 
@@ -446,7 +444,7 @@
 
   .document-action {
     color: themeColor('primary');
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     cursor: pointer;
     transition: opacity 0.3s ease;
 
@@ -512,7 +510,7 @@
     }
 
     i {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       color: themeColor('primary');
       margin-top: 0.2rem;
       flex-shrink: 0;
@@ -558,7 +556,7 @@
     }
 
     i {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       color: themeColor('primary');
       margin-top: 0.2rem;
       flex-shrink: 0;
@@ -648,7 +646,7 @@
     padding: 1rem;
     display: flex;
     align-items: center;
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     color: themeColor('dark-grey');
   }
 
@@ -658,7 +656,7 @@
     gap: 0.8rem;
 
     i {
-      font-size: 1.6rem;
+      font-size: $fs-md;
       color: themeColor('primary');
     }
   }
@@ -690,7 +688,7 @@
     border: 1px solid themeColor('grey', 0.1);
 
     i {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       color: themeColor('primary');
       margin-top: 0.2rem;
     }
@@ -767,7 +765,7 @@
     padding: 1rem;
     display: flex;
     align-items: center;
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     color: themeColor('dark-grey');
   }
 
@@ -803,7 +801,7 @@
     border: 1px solid themeColor('grey', 0.1);
 
     i {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       color: themeColor('primary');
       margin-top: 0.2rem;
     }
@@ -889,7 +887,7 @@
 
     i {
       color: themeColor('secondary');
-      font-size: 1.2rem;
+      font-size: $fs-sm;
 
       &.bx-star {
         color: themeColor('grey', 0.3);
@@ -907,7 +905,7 @@
   }
 
   .review-comment {
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     line-height: 1.6;
     color: themeColor('dark-grey');
     margin: 0;
@@ -931,7 +929,7 @@
     border: 1px solid themeColor('grey', 0.1);
 
     i {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       color: themeColor('primary');
       margin-top: 0.2rem;
     }
@@ -1013,7 +1011,7 @@
     border: 1px solid themeColor('grey', 0.1);
 
     i {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       color: themeColor('primary');
       margin-top: 0.2rem;
     }
@@ -1109,7 +1107,7 @@
       margin-bottom: 1.2rem;
 
       i {
-        font-size: 1.6rem;
+        font-size: $fs-md;
       }
     }
 
@@ -1117,7 +1115,7 @@
       padding: 1.2rem;
 
       i {
-        font-size: 1.6rem;
+        font-size: $fs-md;
       }
     }
 
@@ -1129,7 +1127,7 @@
 
     .contact-value,
     .info-value {
-      font-size: 1.2rem;
+      font-size: $fs-sm;
     }
 
     .info-section {
@@ -1208,7 +1206,7 @@
     }
 
     .performance-value {
-      font-size: 1.6rem;
+      font-size: $fs-md;
     }
   }
 
@@ -1255,7 +1253,7 @@
     }
 
     i {
-      font-size: 1.2rem;
+      font-size: $fs-sm;
     }
   }
 }
@@ -1368,7 +1366,7 @@
     gap: 1rem;
 
     i {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       color: themeColor('primary');
       margin-top: 0.2rem;
     }
@@ -1412,27 +1410,22 @@
 }
 
 
+// Priority badge — chained class variants used by TasksTab (legacy pattern).
+// Base shape/layout is defined in _badge.scss; only color overrides here.
 .priority-badge {
-  display: inline-block;
-  padding: 0.3rem 0.8rem;
-  border-radius: 0.3rem;
-  font-size: 1rem;
-  font-weight: 500;
-  text-transform: uppercase;
-
   &.high {
     background: themeColor('danger', 0.1);
     color: themeColor('danger');
   }
 
   &.medium {
-    background: themeColor('secondary', 0.1);
+    background: themeColor('warning', 0.15);
     color: themeColor('secondary');
   }
 
   &.low {
-    background: themeColor('success', 0.1);
-    color: themeColor('success');
+    background: themeColor('primary', 0.08);
+    color: themeColor('primary');
   }
 }
 
@@ -1500,7 +1493,7 @@
     }
 
     p {
-      font-size: 1.2rem;
+      font-size: $fs-sm;
       margin: 0;
       font-weight: 500;
     }

@@ -386,6 +386,90 @@
   }
 }
 
+// SHADOW SCALE
+// Usage: @include shadow('md')  or  box-shadow: shadow-value('lg')
+@function shadow-value($level: "md") {
+  $shadows: (
+    "xs": (0 1px 3px themeColor("black", 0.05)),
+    "sm": (0 2px 8px themeColor("black", 0.05)),
+    "md": (0 4px 12px themeColor("black", 0.09)),
+    "lg": (0 8px 20px themeColor("black", 0.13)),
+    "xl": (0 12px 24px themeColor("black", 0.2)),
+  );
+  @return map.get($shadows, $level);
+}
+
+@mixin shadow($level: "md") {
+  box-shadow: shadow-value($level);
+}
+
+// HOVER LIFT
+// Applies a translateY + shadow on hover. Includes the transition on the element itself.
+// Usage: @include hover-lift() or @include hover-lift(-3px, 0.12)
+@mixin hover-lift($y: -2px, $shadow-alpha: 0.09, $apply-shadow: true) {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(#{$y});
+    @if $apply-shadow {
+      box-shadow: 0 4px 12px themeColor("black", $shadow-alpha);
+    }
+  }
+}
+
+// ICON BADGE
+// Circular or rounded container with a themed background and icon color.
+// Usage: @include icon-badge('primary') or @include icon-badge('success', 3.6rem, 'rounded', 0.12)
+@mixin icon-badge($color, $size: 4rem, $shape: circle, $alpha: 0.1) {
+  width: $size;
+  height: $size;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background: themeColor($color, $alpha);
+
+  @if $shape == circle {
+    border-radius: 50%;
+  } @else {
+    border-radius: $border-radius-md;
+  }
+
+  i {
+    color: themeColor($color);
+  }
+}
+
+// ALERT BOX (info/warning/success callout with optional border-left accent)
+// Usage: @include alert-box('warning') or @include alert-box('primary', 0.05, 0.3, 0, $border-radius-lg)
+// Pass $border-accent: 0 to suppress the border-left accent line.
+@mixin alert-box($color, $alpha-bg: 0.06, $alpha-border: 0.2, $border-accent: 4px, $radius: $border-radius-md) {
+  display: flex;
+  gap: $space-md;
+  padding: $space-md $space-lg;
+  background: themeColor($color, $alpha-bg);
+  border: 1px solid themeColor($color, $alpha-border);
+  border-radius: $radius;
+
+  @if $border-accent != 0 {
+    border-left: $border-accent solid themeColor($color);
+  }
+}
+
+// PILL BADGE
+// Inline pill label with themed background + text.
+// Usage: @include pill-badge('success') or @include pill-badge('warning', 0.12)
+@mixin pill-badge($color, $bg-alpha: 0.1, $display: inline-flex) {
+  display: $display;
+  align-items: center;
+  padding: 0.3rem 0.8rem;
+  border-radius: 2rem;
+  font-size: $fs-xsm;
+  font-weight: $fw-bold;
+  background: themeColor($color, $bg-alpha);
+  color: themeColor($color);
+}
+
 // AUTH GRADIENT MIXINS
 @mixin auth-brand-gradient {
   background: linear-gradient(

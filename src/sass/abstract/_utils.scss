@@ -42,6 +42,38 @@
   mix-blend-mode: difference;
 }
 
+// SHADOW UTILITIES
+.shadow-xs { @include shadow("xs"); }
+.shadow-sm { @include shadow("sm"); }
+.shadow-md { @include shadow("md"); }
+.shadow-lg { @include shadow("lg"); }
+.shadow-xl { @include shadow("xl"); }
+.shadow-none { box-shadow: none; }
+
+// FLEX DIRECTION + ALIGNMENT HELPERS
+.flex-col { display: flex; flex-direction: column; }
+
+.items-start   { align-items: flex-start; }
+.items-center  { align-items: center; }
+.items-end     { align-items: flex-end; }
+
+.justify-start   { justify-content: flex-start; }
+.justify-center  { justify-content: center; }
+.justify-end     { justify-content: flex-end; }
+.justify-between { justify-content: space-between; }
+
+// STACK SPACING (> * + * pattern, replaces space-y-N usage in TSX)
+// space-y-1 = 0.4rem, space-y-2 = 0.8rem, space-y-3 = 1rem, space-y-4 = 1.6rem
+.space-y-1 > * + * { margin-top: $base-margin; }
+.space-y-2 > * + * { margin-top: $base-margin * 2; }
+.space-y-3 > * + * { margin-top: $space-md; }
+.space-y-4 > * + * { margin-top: $space-lg; }
+
+// GRID COLUMN HELPERS
+.cols-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: $space-md; }
+.cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: $space-md; }
+.cols-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: $space-md; }
+
 $utils: (
   "padding": (
     "prefix": "p",
