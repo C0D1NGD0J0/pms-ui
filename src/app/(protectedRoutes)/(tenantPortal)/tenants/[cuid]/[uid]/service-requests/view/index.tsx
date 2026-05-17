@@ -1,13 +1,13 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
-import { Tooltip, Select, Input } from "antd";
-import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements/Header";
+import { MAINTENANCE_STATUS_OPTIONS } from "@utils/constants";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
+import { Tooltip, Select, Button } from "@components/FormElements";
 import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
 import type {
   MaintenanceListItem,
@@ -15,15 +15,6 @@ import type {
   MRPriority,
   MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
-
-const STATUS_OPTIONS = [
-  { value: "pending", label: "Pending" },
-  { value: "open", label: "Open" },
-  { value: "assigned", label: "Assigned" },
-  { value: "in_progress", label: "In Progress" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
-];
 
 const formatCategory = (cat: string) =>
   cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -91,11 +82,11 @@ export function TenantServiceRequestsView({
       {
         title: "Priority",
         dataIndex: "priority",
-        render: (value: MRPriority) => (
-          <PriorityBadge priority={value}>
-            {value.charAt(0).toUpperCase() + value.slice(1)}
-          </PriorityBadge>
-        ),
+        render: (value: MRPriority) => {
+          const lower = value.toLowerCase() as MRPriority;
+          const label = lower.charAt(0).toUpperCase() + lower.slice(1);
+          return <PriorityBadge priority={lower}>{label}</PriorityBadge>;
+        },
       },
       {
         title: "Status",
@@ -133,30 +124,39 @@ export function TenantServiceRequestsView({
 
   const filters = (
     <>
-      <Select
-        placeholder="All Statuses"
-        className="sr-filter-select"
-        options={STATUS_OPTIONS}
-        value={statusFilter || undefined}
-        onChange={(v) => handleStatusFilter(v ?? "")}
-        allowClear
-      />
-      <Input
-        placeholder="Search by title or ref #..."
-        className="sr-search-input"
-        prefix={<i className="bx bx-search" />}
-        value={searchQuery}
-        onChange={handleSearch}
-        allowClear
-      />
-      <button
-        className="sr-filters-clear"
-        onClick={handleClearFilters}
-        disabled={!hasActiveFilters}
-        type="button"
-      >
-        Clear filters
-      </button>
+      <div className="filter-options">
+        <Select
+          id="sr-status-filter"
+          name="statusFilter"
+          placeholder="All Statuses"
+          className="filter-select"
+          options={MAINTENANCE_STATUS_OPTIONS}
+          value={statusFilter}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleStatusFilter(e.target.value)}
+        />
+      </div>
+      <div className="search-bar">
+        <input
+          type="text"
+          className="search-input"
+          placeholder="Search by title or ref #..."
+          value={searchQuery}
+          onChange={handleSearch}
+        />
+        <button className="search-btn" type="button" tabIndex={-1}>
+          <i className="bx bx-search" />
+        </button>
+      </div>
+      {hasActiveFilters && (
+        <button
+          className="sr-clear-btn"
+          onClick={handleClearFilters}
+          type="button"
+          title="Clear filters"
+        >
+          <i className="bx bx-x" />
+        </button>
+      )}
     </>
   );
 
@@ -168,7 +168,7 @@ export function TenantServiceRequestsView({
         withBreadcrumb={false}
         headerBtn={
           <Tooltip
-            title={
+            content={
               isFormerTenant
                 ? "Your lease has ended. Contact your property manager to renew."
                 : !maintenanceEnabled
@@ -176,6 +176,12 @@ export function TenantServiceRequestsView({
                   : !isLeaseCheckLoading && !hasActiveLease
                     ? "You must have an active lease to submit a maintenance request"
                     : ""
+            }
+            disabled={
+              !isFormerTenant &&
+              maintenanceEnabled &&
+              !isLeaseCheckLoading &&
+              hasActiveLease
             }
           >
             <span>
@@ -224,6 +230,7 @@ export function TenantServiceRequestsView({
                 dataSource={requests}
                 loading={isLoading}
                 rowKey="mruid"
+                tableVariant="alt-2"
                 withHeader
                 headerTitle="My Requests"
                 showRowNumbers

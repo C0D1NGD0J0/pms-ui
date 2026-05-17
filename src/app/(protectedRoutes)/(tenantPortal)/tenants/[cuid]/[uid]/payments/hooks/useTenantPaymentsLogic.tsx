@@ -1,14 +1,15 @@
 "use client";
 
+import { useEffect, use } from "react";
 import { useAuth } from "@store/auth.store";
 import { leaseService } from "@services/lease";
-import { useEffect, useState, use } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { useCardPayment } from "@hooks/useCardPayment";
-import { useNotification } from "@hooks/useNotification";
+import { useErrorHandler } from "@hooks/useErrorHandler";
 import { usePaymentsList } from "@hooks/usePaymentsList";
+import { useNotification } from "@hooks/useNotification";
 import { useSearchParams, useRouter } from "next/navigation";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
 
 import { useTenantPaymentMethod } from "./useTenantPaymentMethod";
@@ -26,8 +27,7 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
   const onlinePaymentsEnabled =
     user?.client?.tenantFeatures?.onlinePayments ?? true;
   const { openNotification } = useNotification();
-
-  const [isUpdatingMethod, setIsUpdatingMethod] = useState(false);
+  const { handleMutationError } = useErrorHandler();
 
   // Fallback handler: Stripe may redirect here with payment_success if an older
   // session URL targets the list page. Show feedback and clean the param.
@@ -42,12 +42,10 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
       const clean = new URLSearchParams(searchParams.toString());
       clean.delete("payment_success");
       const qs = clean.toString();
-      router.replace(
-        `/tenants/${cuid}/${uid}/payments${qs ? `?${qs}` : ""}`,
-        { scroll: false }
-      );
+      router.replace(`/tenants/${cuid}/${uid}/payments${qs ? `?${qs}` : ""}`, {
+        scroll: false,
+      });
     }
-     
   }, []);
 
   const { data: leaseData } = useQuery({
@@ -57,6 +55,7 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     }),
     queryFn: () =>
       leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
+    throwOnError: false,
   });
   const gracePeriodDays =
     leaseData?.items?.find((l) => l.status === LeaseStatusEnum.ACTIVE)
@@ -95,26 +94,20 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     if (found) handlePayNow(found);
   };
 
-  const handleUpdateMethod = async () => {
-    setIsUpdatingMethod(true);
-    try {
+  const updateMethodMutation = useMutation({
+    mutationFn: () => {
       const successUrl = `${window.location.href}?payment_method_updated=true`;
       const cancelUrl = window.location.href;
-      const result = await updatePaymentMethod(successUrl, cancelUrl);
+      return updatePaymentMethod(successUrl, cancelUrl);
+    },
+    onSuccess: (result) => {
       if (result.requiresSetup && result.url) {
         window.location.href = result.url;
-      } else {
-        setIsUpdatingMethod(false);
       }
-    } catch {
-      setIsUpdatingMethod(false);
-      openNotification(
-        "error",
-        "Error",
-        "Could not initiate payment method update. Please try again."
-      );
-    }
-  };
+    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to update payment method."),
+  });
 
   const handleRemoveMethod = () => {
     removePaymentMethod(undefined, {
@@ -125,7 +118,9 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
         openNotification(
           "error",
           "Cannot remove",
-          err?.response?.data?.message ?? "Could not remove payment method."
+          err?.response?.data?.message ||
+            err?.message ||
+            "Could not remove payment method."
         );
       },
     });
@@ -148,16 +143,18 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     setConfirmPayment,
     handleConfirmPay,
     handlePayWithCard: () =>
-      confirmPayment ? handlePayWithCard(confirmPayment.pytuid) : Promise.resolve(),
+      confirmPayment
+        ? handlePayWithCard(confirmPayment.pytuid)
+        : Promise.resolve(),
     isRedirecting,
     isPaying,
     // payment method
     paymentMethod,
     isLoadingMethod,
-    handleUpdateMethod,
+    handleUpdateMethod: () => updateMethodMutation.mutate(),
     handleRemoveMethod,
     isRemoving,
-    isUpdatingMethod,
+    isUpdatingMethod: updateMethodMutation.isPending,
     pmName: user?.client?.clientDisplayName,
     gracePeriodDays,
   };

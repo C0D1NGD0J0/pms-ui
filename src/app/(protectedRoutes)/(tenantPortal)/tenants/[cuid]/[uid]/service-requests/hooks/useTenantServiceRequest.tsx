@@ -72,8 +72,7 @@ export function useTenantServiceRequest(
     throwOnError: false,
   });
 
-  const linkedPayment =
-    (paymentData as any)?.data?.items?.[0] ?? null;
+  const linkedPayment = (paymentData as any)?.data?.items?.[0] ?? null;
 
   // Clear stale payment data after tenant pays (webhook confirmation)
   useEvent(

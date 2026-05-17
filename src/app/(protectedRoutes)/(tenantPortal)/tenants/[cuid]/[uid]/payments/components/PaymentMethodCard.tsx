@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import { Tooltip } from "antd";
-import { Button } from "@components/FormElements";
+import { Tooltip, Button } from "@components/FormElements";
 
 interface PaymentMethodData {
   hasPaymentMethod: boolean;
@@ -75,7 +74,7 @@ export function PaymentMethodCard({
               loading={isUpdating}
               disabled={isUpdating}
             />
-            <Tooltip title="You must keep at least one payment method on file">
+            <Tooltip content="You must keep at least one payment method on file">
               <Button
                 label={isUpdating ? "Redirecting..." : "Remove"}
                 className="btn-secondary btn-sm"

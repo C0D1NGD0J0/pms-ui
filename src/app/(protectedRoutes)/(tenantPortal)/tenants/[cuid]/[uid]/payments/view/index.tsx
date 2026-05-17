@@ -1,16 +1,16 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
-import { Tooltip, Select } from "antd";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
-import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { PAYMENT_STATUS_OPTIONS } from "@utils/constants";
 import { PageHeader } from "@components/PageElements/Header";
+import { Tooltip, Button, Select } from "@components/FormElements";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import type {
   PaymentListItem,
@@ -28,15 +28,6 @@ import {
 
 import { PayConfirmModal } from "../components/PayConfirmModal";
 import { PaymentMethodCard } from "../components/PaymentMethodCard";
-
-const STATUS_OPTIONS = [
-  { value: "pending", label: "Pending" },
-  { value: "paid", label: "Paid" },
-  { value: "overdue", label: "Overdue" },
-  { value: "failed", label: "Failed" },
-  { value: "cancelled", label: "Cancelled" },
-  { value: "refunded", label: "Refunded" },
-];
 
 const formatType = (type: string) =>
   type.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -66,6 +57,7 @@ interface TenantPaymentsViewProps {
   setConfirmPayment: (p: PaymentListItem | null) => void;
   handleConfirmPay: () => void;
   handlePayWithCard: () => void;
+  isPaying: boolean;
   isRedirecting: boolean;
   // payment method
   paymentMethod: PaymentMethodData | null;
@@ -93,6 +85,7 @@ export function TenantPaymentsView({
   setConfirmPayment,
   handleConfirmPay,
   handlePayWithCard,
+  isPaying,
   isRedirecting,
   paymentMethod,
   isLoadingMethod,
@@ -144,7 +137,7 @@ export function TenantPaymentsView({
           };
           const badge = <StatusBadge status={status}>{label}</StatusBadge>;
           if (value === PaymentRecordStatus.FAILED && record.failure?.reason) {
-            return <Tooltip title={record.failure.reason}>{badge}</Tooltip>;
+            return <Tooltip content={record.failure.reason}>{badge}</Tooltip>;
           }
           return badge;
         },
@@ -211,7 +204,7 @@ export function TenantPaymentsView({
           if (isMaxedOut) {
             return (
               <div className="table-actions">
-                <Tooltip title="Maximum retry attempts reached — please contact your property manager">
+                <Tooltip content="Maximum retry attempts reached — please contact your property manager">
                   <span>
                     <Button
                       label="Max retries reached"
@@ -227,12 +220,13 @@ export function TenantPaymentsView({
           }
 
           const isRetry = canRetry && !canPay;
-          const isProcessing = payingPytuid === record.pytuid;
+          const isProcessing =
+            isPaying && confirmPayment?.pytuid === record.pytuid;
 
           return (
             <div className="table-actions">
               <Tooltip
-                title={
+                content={
                   !onlinePaymentsEnabled
                     ? "Online payments have been disabled by your property manager"
                     : ""
@@ -275,12 +269,13 @@ export function TenantPaymentsView({
 
   const filters = (
     <Select
+      id="payment-status-filter"
+      name="statusFilter"
       placeholder="All Statuses"
       className="sr-filter-select"
-      options={STATUS_OPTIONS}
-      value={statusFilter || undefined}
-      onChange={(v) => handleStatusFilter(v ?? "")}
-      allowClear
+      options={PAYMENT_STATUS_OPTIONS}
+      value={statusFilter}
+      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleStatusFilter(e.target.value)}
     />
   );
 
@@ -325,7 +320,13 @@ export function TenantPaymentsView({
             description={`${formatCurrency(firstOverdueRent.baseAmount, currency)} was due on ${new Date(firstOverdueRent.dueDate).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}. Pay now to avoid late fees.`}
             actions={
               onlinePaymentsEnabled
-                ? [{ label: "Pay Now", onClick: () => setConfirmPayment(firstOverdueRent), variant: "primary" }]
+                ? [
+                    {
+                      label: "Pay Now",
+                      onClick: () => setConfirmPayment(firstOverdueRent),
+                      variant: "primary",
+                    },
+                  ]
                 : []
             }
           />
@@ -371,7 +372,7 @@ export function TenantPaymentsView({
         onClose={() => setConfirmPayment(null)}
         onConfirm={handleConfirmPay}
         onPayWithCard={handlePayWithCard}
-        isProcessing={!!payingPytuid}
+        isProcessing={isPaying}
         isRedirecting={isRedirecting}
         pmName={pmName}
       />

@@ -14,6 +14,12 @@ import type {
   MRPriority,
 } from "@interfaces/maintenanceRequest.interface";
 import {
+  MAINTENANCE_AVAILABILITY_OPTIONS,
+  MAINTENANCE_PRIORITY_OPTIONS,
+  MAINTENANCE_CATEGORY_OPTIONS,
+  SERVICE_REQUEST_LIMITS,
+} from "@utils/constants";
+import {
   CustomDropdown,
   ToggleListItem,
   DatePicker,
@@ -25,45 +31,12 @@ import {
   Button,
 } from "@components/FormElements";
 
-const CATEGORY_OPTIONS = [
-  { value: "plumbing", label: "Plumbing" },
-  { value: "electrical", label: "Electrical" },
-  { value: "hvac", label: "HVAC" },
-  { value: "appliance", label: "Appliance" },
-  { value: "structural", label: "Structural" },
-  { value: "cosmetic", label: "Cosmetic" },
-  { value: "pest_control", label: "Pest Control" },
-  { value: "landscaping", label: "Landscaping" },
-  { value: "general", label: "General" },
-  { value: "other", label: "Other" },
-];
-
-const PRIORITY_OPTIONS = [
-  { value: "urgent", label: "Urgent" },
-  { value: "high", label: "High" },
-  { value: "medium", label: "Medium" },
-  { value: "low", label: "Low" },
-];
-
 const PRIORITY_HINTS: Record<string, string> = {
   urgent: "Safety hazard or complete loss of essential service",
   high: "Significant impact on habitability or daily life",
   medium: "Inconvenient but not an immediate health/safety issue",
   low: "Minor issue, cosmetic, or can be scheduled conveniently",
 };
-
-const AVAILABILITY_OPTIONS: { value: MRAvailabilityWindow; label: string }[] = [
-  { value: "morning", label: "Morning (8am–12pm)" },
-  { value: "afternoon", label: "Afternoon (12pm–5pm)" },
-  { value: "evening", label: "Evening (5pm–8pm)" },
-  { value: "all_day", label: "All Day" },
-  { value: "weekdays_only", label: "Weekdays Only" },
-  { value: "weekends_only", label: "Weekends Only" },
-];
-
-const MAX_IMAGES = 8;
-const MAX_IMAGE_SIZE_MB = 15;
-const MAX_VIDEO_SIZE_MB = 150;
 
 interface ActiveLeaseInfo {
   propertyAddress: string;
@@ -208,7 +181,7 @@ export function TenantServiceRequestNewView({
           <FormLabel htmlFor="category" label="Category" required />
           <CustomDropdown
             id="category"
-            options={CATEGORY_OPTIONS}
+            options={MAINTENANCE_CATEGORY_OPTIONS}
             value={form.values.category ?? ""}
             onChange={(val) =>
               form.setFieldValue("category", val as MRCategory)
@@ -221,7 +194,7 @@ export function TenantServiceRequestNewView({
           <FormLabel htmlFor="priority" label="Priority" required />
           <CustomDropdown
             id="priority"
-            options={PRIORITY_OPTIONS}
+            options={MAINTENANCE_PRIORITY_OPTIONS}
             value={form.values.priority}
             onChange={(val) =>
               form.setFieldValue("priority", val as MRPriority)
@@ -229,7 +202,7 @@ export function TenantServiceRequestNewView({
           />
           {form.values.priority && (
             <div className="sr-priority-hint">
-              {PRIORITY_OPTIONS.map((opt) => (
+              {MAINTENANCE_PRIORITY_OPTIONS.map((opt) => (
                 <div key={opt.value} className="sr-priority-hint-item">
                   <strong>{opt.label}</strong>
                   <span>{PRIORITY_HINTS[opt.value]}</span>
@@ -283,14 +256,14 @@ export function TenantServiceRequestNewView({
           required
         />
         <div className="availability-grid">
-          {AVAILABILITY_OPTIONS.map((opt) => {
-            const isSelected = form.values.availability.includes(opt.value);
+          {MAINTENANCE_AVAILABILITY_OPTIONS.map((opt) => {
+            const isSelected = form.values.availability.includes(opt.value as MRAvailabilityWindow);
             return (
               <button
                 key={opt.value}
                 type="button"
                 className={`availability-chip ${isSelected ? "selected" : ""}`}
-                onClick={() => toggleAvailability(opt.value)}
+                onClick={() => toggleAvailability(opt.value as MRAvailabilityWindow)}
                 aria-pressed={isSelected}
               >
                 {isSelected && <Icon name="bx-check" />}
@@ -313,15 +286,15 @@ export function TenantServiceRequestNewView({
           Photos
           <span className="sr-media-hint">
             {" "}
-            — up to {MAX_IMAGES}, max {MAX_IMAGE_SIZE_MB} MB each
+            — up to {SERVICE_REQUEST_LIMITS.MAX_IMAGES}, max {SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB} MB each
           </span>
         </FormLabel>
         <FileInput
           accept="image/jpeg,image/png,image/webp,image/heic"
           fileType="image"
           multiImage
-          maxFiles={MAX_IMAGES}
-          totalSizeAllowed={MAX_IMAGES * MAX_IMAGE_SIZE_MB}
+          maxFiles={SERVICE_REQUEST_LIMITS.MAX_IMAGES}
+          totalSizeAllowed={SERVICE_REQUEST_LIMITS.MAX_IMAGES * SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB}
           instructionText="Add photos to help describe the issue"
           onChange={handleImagesChange}
           onError={setImageError}
@@ -334,13 +307,13 @@ export function TenantServiceRequestNewView({
           Video
           <span className="sr-media-hint">
             {" "}
-            — 1 max, up to {MAX_VIDEO_SIZE_MB} MB
+            — 1 max, up to {SERVICE_REQUEST_LIMITS.MAX_VIDEO_SIZE_MB} MB
           </span>
         </FormLabel>
         <FileInput
           accept="video/mp4,video/quicktime,video/webm"
           fileType="video"
-          totalSizeAllowed={MAX_VIDEO_SIZE_MB}
+          totalSizeAllowed={SERVICE_REQUEST_LIMITS.MAX_VIDEO_SIZE_MB}
           instructionText="Add a short video to show the issue"
           onChange={handleVideoChange}
           onError={setVideoError}

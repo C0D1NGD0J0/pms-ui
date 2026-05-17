@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { TextArea, Button, Modal } from "@components/FormElements";
+import { StarRating, TextArea, Button, Modal } from "@components/FormElements";
 
 interface TenantFeedbackModalProps {
   isOpen: boolean;
@@ -14,14 +14,6 @@ interface TenantFeedbackModalProps {
   isSubmitting: boolean;
 }
 
-const RATING_LABELS: Record<number, string> = {
-  1: "Poor",
-  2: "Fair",
-  3: "Good",
-  4: "Great",
-  5: "Excellent",
-};
-
 export function TenantFeedbackModal({
   isOpen,
   onClose,
@@ -29,13 +21,11 @@ export function TenantFeedbackModal({
   isSubmitting,
 }: TenantFeedbackModalProps) {
   const [rating, setRating] = useState(0);
-  const [hoveredStar, setHoveredStar] = useState(0);
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
 
   const resetForm = () => {
     setRating(0);
-    setHoveredStar(0);
     setComment("");
     setError("");
   };
@@ -71,8 +61,6 @@ export function TenantFeedbackModal({
     });
   };
 
-  const activeStars = hoveredStar || rating;
-  const activeLabel = activeStars ? RATING_LABELS[activeStars] : null;
   const isLowRating = rating > 0 && rating <= 2;
 
   return (
@@ -92,34 +80,16 @@ export function TenantFeedbackModal({
 
         {/* Star rating */}
         <div className="tsr-feedback-rating">
-          <div
-            className="tsr-feedback-stars"
-            onMouseLeave={() => setHoveredStar(0)}
-          >
-            {[1, 2, 3, 4, 5].map((star) => (
-              <button
-                key={star}
-                type="button"
-                className={`tsr-feedback-star${star <= activeStars ? " tsr-feedback-star--active" : ""}`}
-                onClick={() => {
-                  setRating(star);
-                  setError("");
-                }}
-                onMouseEnter={() => setHoveredStar(star)}
-                disabled={isSubmitting}
-                aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
-              >
-                <i
-                  className={`bx ${star <= activeStars ? "bxs-star" : "bx-star"}`}
-                />
-              </button>
-            ))}
-          </div>
-          <div
-            className={`tsr-feedback-label${activeLabel ? " tsr-feedback-label--visible" : ""}`}
-          >
-            {activeLabel ?? "\u00a0"}
-          </div>
+          <StarRating
+            value={rating}
+            onChange={(star) => {
+              setRating(star);
+              setError("");
+            }}
+            showLabel
+            size="lg"
+            disabled={isSubmitting}
+          />
         </div>
 
         {/* Low-rating nudge */}
@@ -135,10 +105,16 @@ export function TenantFeedbackModal({
 
         {/* Comment */}
         <div className="tsr-feedback-comment">
-          <label className="tsr-feedback-comment__label" htmlFor="feedback-comment">
+          <label
+            className="tsr-feedback-comment__label"
+            htmlFor="feedback-comment"
+          >
             {isLowRating ? "Describe the issue" : "Additional comments"}
             {!isLowRating && (
-              <span className="tsr-feedback-comment__optional"> — optional</span>
+              <span className="tsr-feedback-comment__optional">
+                {" "}
+                — optional
+              </span>
             )}
           </label>
           <TextArea

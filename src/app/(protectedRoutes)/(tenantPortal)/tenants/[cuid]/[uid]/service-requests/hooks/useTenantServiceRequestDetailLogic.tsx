@@ -12,6 +12,7 @@ import { maintenanceService } from "@services/maintenance";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
 import type {
+  CancelMaintenancePayload,
   MaintenanceRequest,
   MRMedia,
 } from "@interfaces/maintenanceRequest.interface";
@@ -85,14 +86,11 @@ export function useTenantServiceRequestDetailLogic({
   } = useTenantServiceRequest(cuid, mruid, uid);
 
   const [showCancelModal, setShowCancelModal] = useState(false);
-  const [cancelReason, setCancelReason] = useState("");
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [showWorkOrderModal, setShowWorkOrderModal] = useState(false);
-  const [showGalleryModal, setShowGalleryModal] = useState(false);
   const [showAddNoteModal, setShowAddNoteModal] = useState(false);
   const [showViewNoteModal, setShowViewNoteModal] = useState(false);
   const [selectedNote, setSelectedNote] = useState<NoteEntry | null>(null);
-  const [noteText, setNoteText] = useState("");
   const [notes, setNotes] = useState<NoteEntry[]>([]);
 
   const mediaItems = useMemo<MediaItem[]>(
@@ -109,24 +107,21 @@ export function useTenantServiceRequestDetailLogic({
 
   const canEdit = request && ["pending", "open"].includes(request.status);
 
-  const handleAddNote = () => {
-    if (!noteText.trim()) return;
+  const handleAddNote = (text: string) => {
     const newNote: NoteEntry = {
       id: `n-${Date.now()}`,
       authorName: user?.displayName ?? "Tenant",
       authorRole: "tenant",
-      content: noteText.trim(),
+      content: text,
       createdAt: new Date().toISOString(),
     };
     setNotes((prev) => [...prev, newNote]);
-    setNoteText("");
     setShowAddNoteModal(false);
   };
 
-  const handleConfirmCancel = () => {
-    cancelRequest({ reason: cancelReason });
+  const handleConfirmCancel = (payload: CancelMaintenancePayload) => {
+    cancelRequest(payload);
     setShowCancelModal(false);
-    setCancelReason("");
   };
 
   const feedbackMutation = useMutation({
@@ -168,18 +163,12 @@ export function useTenantServiceRequestDetailLogic({
     canCancel,
     canEdit,
     notes,
-    noteText,
-    setNoteText,
     selectedNote,
     setSelectedNote,
     showCancelModal,
     setShowCancelModal,
-    cancelReason,
-    setCancelReason,
     showWorkOrderModal,
     setShowWorkOrderModal,
-    showGalleryModal,
-    setShowGalleryModal,
     showAddNoteModal,
     setShowAddNoteModal,
     showViewNoteModal,

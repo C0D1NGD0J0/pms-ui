@@ -1,17 +1,16 @@
 import React, { useMemo } from "react";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
-import { InfoGrid } from "@components/InfoGrid";
 import { Timeline } from "@components/Timeline";
+import { InfoGrid } from "@components/InfoGrid";
 import { formatDate } from "@utils/dateFormatter";
+import { Button } from "@components/FormElements";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
-import { ImageGallery } from "@components/ImageGallery";
 import type { TimelineItem } from "@components/Timeline";
 import type { MediaItem } from "@components/ImageGallery";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
-import { TextArea, Button, Modal } from "@components/FormElements";
 import type { PaymentListItem } from "@interfaces/payment.interface";
 import {
   PanelsWrapper,
@@ -23,6 +22,13 @@ import type {
   MaintenanceRequest,
   MRWorkOrderStatus,
 } from "@interfaces/maintenanceRequest.interface";
+import {
+  SRCancelRequestModal,
+  SRAttachmentsPanel,
+  SRWorkOrderModal,
+  SRViewNoteModal,
+  SRAddNoteModal,
+} from "@components/ServiceRequest";
 
 import { TenantFeedbackModal } from "../../components/TenantFeedbackModal";
 import { PayConfirmModal } from "../../../payments/components/PayConfirmModal";
@@ -42,8 +48,6 @@ import {
 const fmtDate = (d?: string | null) =>
   formatDate(d, { displayFormat: "shortMonth" });
 
-const MAX_VISIBLE_THUMBS = 4;
-
 interface TenantSRDetailViewProps {
   backUrl: string;
   request: MaintenanceRequest | null;
@@ -54,24 +58,18 @@ interface TenantSRDetailViewProps {
   canEdit: boolean | null;
   handleEditRequest: () => void;
   notes: NoteEntry[];
-  noteText: string;
-  setNoteText: (text: string) => void;
   selectedNote: NoteEntry | null;
   setSelectedNote: (note: NoteEntry | null) => void;
   showCancelModal: boolean;
   setShowCancelModal: (open: boolean) => void;
-  cancelReason: string;
-  setCancelReason: (reason: string) => void;
   showWorkOrderModal: boolean;
   setShowWorkOrderModal: (open: boolean) => void;
-  showGalleryModal: boolean;
-  setShowGalleryModal: (open: boolean) => void;
   showAddNoteModal: boolean;
   setShowAddNoteModal: (open: boolean) => void;
   showViewNoteModal: boolean;
   setShowViewNoteModal: (open: boolean) => void;
-  handleAddNote: () => void;
-  handleConfirmCancel: () => void;
+  handleAddNote: (text: string) => void;
+  handleConfirmCancel: (payload: { reason?: string }) => void;
   showFeedbackModal: boolean;
   setShowFeedbackModal: (open: boolean) => void;
   submitFeedback: (data: {
@@ -109,18 +107,12 @@ export function TenantSRDetailView({
   canEdit,
   handleEditRequest,
   notes,
-  noteText,
-  setNoteText,
   selectedNote,
   setSelectedNote,
   showCancelModal,
   setShowCancelModal,
-  cancelReason,
-  setCancelReason,
   showWorkOrderModal,
   setShowWorkOrderModal,
-  showGalleryModal,
-  setShowGalleryModal,
   showAddNoteModal,
   setShowAddNoteModal,
   showViewNoteModal,
@@ -219,9 +211,6 @@ export function TenantSRDetailView({
       />
     );
   }
-
-  const visibleThumbs = mediaItems.slice(0, MAX_VISIBLE_THUMBS);
-  const extraCount = mediaItems.length - MAX_VISIBLE_THUMBS;
 
   return (
     <div className="page-container">
@@ -347,7 +336,7 @@ export function TenantSRDetailView({
                               : "Must be present during visit"}
                           </span>
                         </div>
-                        {request.hasPets && (
+                        {request.hasPet && (
                           <div className="tsr-detail-block">
                             <span className="tsr-detail-label">
                               <i className="bx bx-dog" /> Pets
@@ -397,63 +386,10 @@ export function TenantSRDetailView({
               </Panel>
             </PanelsWrapper>
 
-            {mediaItems.length > 0 && (
-              <PanelsWrapper>
-                <Panel variant="default">
-                  <PanelHeader
-                    header={{
-                      title: (
-                        <>
-                          <i className="bx bx-images" /> Attachments (
-                          {mediaItems.length})
-                        </>
-                      ),
-                    }}
-                  />
-                  <PanelContent>
-                    <div className="mr-panel-body--compact">
-                      <p className="tsr-media-section-label">
-                        <i className="bx bx-images" /> Photos &amp; Videos
-                      </p>
-                      <div className="tsr-media-grid">
-                        {visibleThumbs.map((item, i) => (
-                          <button
-                            key={i}
-                            type="button"
-                            className="tsr-media-thumb"
-                            onClick={() => setShowGalleryModal(true)}
-                            title={item.filename ?? `Photo ${i + 1}`}
-                          >
-                            {item.type === "video" ? (
-                              <div className="tsr-media-thumb__video">
-                                <i className="bx bx-play-circle" />
-                                <span>{item.filename ?? "Video"}</span>
-                              </div>
-                            ) : (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={item.url}
-                                alt={item.filename ?? `Photo ${i + 1}`}
-                              />
-                            )}
-                          </button>
-                        ))}
-                        {extraCount > 0 && (
-                          <button
-                            type="button"
-                            className="tsr-media-thumb tsr-media-thumb--more"
-                            onClick={() => setShowGalleryModal(true)}
-                            title={`View all ${mediaItems.length} attachments`}
-                          >
-                            +{extraCount} more
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </PanelContent>
-                </Panel>
-              </PanelsWrapper>
-            )}
+            <SRAttachmentsPanel
+              mediaItems={mediaItems}
+              panelVariant="default"
+            />
 
             {(request.completionNotes ?? []).length > 0 && (
               <PanelsWrapper>
@@ -497,7 +433,7 @@ export function TenantSRDetailView({
                     {
                       label: "Leave Feedback",
                       onClick: () => setShowFeedbackModal(true),
-                      variant: "primary",
+                      variant: "secondary",
                     },
                   ]}
                 />
@@ -749,9 +685,9 @@ export function TenantSRDetailView({
                                   ? "Work Complete"
                                   : request.status === "completed"
                                     ? "Completed"
-                                    : STATUS_LABEL[
-                                          request.status as keyof typeof STATUS_LABEL
-                                        ] ?? request.status}
+                                    : (STATUS_LABEL[
+                                        request.status as keyof typeof STATUS_LABEL
+                                      ] ?? request.status)}
                           </StatusBadge>
                           {request.scheduledDate && (
                             <span className="tsr-vendor-date">
@@ -908,317 +844,41 @@ export function TenantSRDetailView({
           </div>
         </div>
 
-        {/* Gallery Modal */}
-        <Modal
-          isOpen={showGalleryModal}
-          onClose={() => setShowGalleryModal(false)}
-          size="medium"
-        >
-          <Modal.Header
-            title={`Attachments (${mediaItems.length})`}
-            onClose={() => setShowGalleryModal(false)}
-          />
-          <Modal.Content>
-            <ImageGallery
-              mediaItems={mediaItems}
-              title="Attachments"
-              layout="grid"
-            />
-          </Modal.Content>
-        </Modal>
-
-        {/* Add Note Modal */}
-        <Modal
+        <SRAddNoteModal
           isOpen={showAddNoteModal}
-          onClose={() => {
-            setShowAddNoteModal(false);
-            setNoteText("");
-          }}
-          size="small"
-        >
-          <Modal.Header
-            title="Add Note"
-            onClose={() => {
-              setShowAddNoteModal(false);
-              setNoteText("");
-            }}
-          />
-          <Modal.Content>
-            <p className="modal-body-text">
-              Notes are visible to your property manager and the assigned
-              vendor.
-            </p>
-            <TextArea
-              id="noteText"
-              name="noteText"
-              value={noteText}
-              onChange={(e) => setNoteText(e.target.value)}
-              placeholder="Enter your note or question…"
-              rows={4}
-            />
-          </Modal.Content>
-          <Modal.Footer>
-            <div className="mr-panel-actions">
-              <Button
-                label="Cancel"
-                className="btn btn-outline"
-                onClick={() => {
-                  setShowAddNoteModal(false);
-                  setNoteText("");
-                }}
-              />
-              <Button
-                label="Post Note"
-                className="btn btn-primary"
-                onClick={handleAddNote}
-                disabled={!noteText.trim()}
-              />
-            </div>
-          </Modal.Footer>
-        </Modal>
+          onClose={() => setShowAddNoteModal(false)}
+          onSubmit={handleAddNote}
+        />
 
-        {/* View Note Modal */}
-        <Modal
+        <SRViewNoteModal
           isOpen={showViewNoteModal}
           onClose={() => {
             setShowViewNoteModal(false);
             setSelectedNote(null);
           }}
-          size="small"
-        >
-          <Modal.Header
-            title="Note"
-            onClose={() => {
-              setShowViewNoteModal(false);
-              setSelectedNote(null);
-            }}
-          />
-          <Modal.Content>
-            {selectedNote && (
-              <div className="tsr-view-note">
-                <div className="tsr-view-note__header">
-                  <div className="tsr-view-note__from">
-                    <span className="tsr-view-note__author">
-                      {selectedNote.authorName}
-                    </span>
-                    <span
-                      className={`tsr-note-role tsr-note-role--${selectedNote.authorRole}`}
-                    >
-                      {ROLE_LABEL[selectedNote.authorRole]}
-                    </span>
-                  </div>
-                  <time className="tsr-view-note__date">
-                    {fmtDate(selectedNote.createdAt)}
-                  </time>
-                </div>
-                <p className="tsr-view-note__body">{selectedNote.content}</p>
-              </div>
-            )}
-          </Modal.Content>
-          <Modal.Footer>
-            <Button
-              label="Close"
-              className="btn btn-outline"
-              onClick={() => {
-                setShowViewNoteModal(false);
-                setSelectedNote(null);
-              }}
-            />
-          </Modal.Footer>
-        </Modal>
+          note={
+            selectedNote
+              ? {
+                  authorName: selectedNote.authorName,
+                  roleLabel: ROLE_LABEL[selectedNote.authorRole],
+                  content: selectedNote.content,
+                  createdAt: selectedNote.createdAt,
+                }
+              : null
+          }
+        />
 
-        {/* Work Order Modal */}
-        {request.workOrder && (
-          <Modal
-            isOpen={showWorkOrderModal}
-            onClose={() => setShowWorkOrderModal(false)}
-            size="medium"
-          >
-            <Modal.Header
-              title="Work Order Details"
-              onClose={() => setShowWorkOrderModal(false)}
-            />
-            <Modal.Content>
-              <div className="tenant-sr-detail-page mr-panel-body">
-                <div className="tsr-panel-section">
-                  <h4 className="tsr-panel-section__title">Status</h4>
-                  <StatusBadge
-                    status={
-                      WO_STATUS_BADGE[
-                        request.workOrder.status as MRWorkOrderStatus
-                      ]
-                    }
-                  >
-                    {
-                      WO_STATUS_LABEL[
-                        request.workOrder.status as MRWorkOrderStatus
-                      ]
-                    }
-                  </StatusBadge>
-                </div>
+        <SRWorkOrderModal
+          isOpen={showWorkOrderModal}
+          onClose={() => setShowWorkOrderModal(false)}
+          workOrder={request.workOrder}
+        />
 
-                <div className="tsr-panel-section">
-                  <h4 className="tsr-panel-section__title">Scope of Work</h4>
-                  <p className="tsr-description-text">
-                    {typeof request.workOrder.scope === "object"
-                      ? request.workOrder.scope.text
-                      : request.workOrder.scope}
-                  </p>
-                </div>
-
-                <div className="tsr-panel-section">
-                  <h4 className="tsr-panel-section__title">Details</h4>
-                  <div className="tsr-detail-grid">
-                    <div className="tsr-detail-block">
-                      <span className="tsr-detail-label">
-                        <i className="bx bx-dollar" /> Estimated Cost
-                      </span>
-                      <span className="tsr-detail-value">
-                        {centsToDisplay(request.workOrder.estimatedCostInCents)}
-                      </span>
-                    </div>
-                    <div className="tsr-detail-block">
-                      <span className="tsr-detail-label">
-                        <i className="bx bx-calendar" /> Submitted
-                      </span>
-                      <span className="tsr-detail-value">
-                        {fmtDate(request.workOrder.submittedAt)}
-                      </span>
-                    </div>
-                    {request.workOrder.reviewedAt && (
-                      <div className="tsr-detail-block">
-                        <span className="tsr-detail-label">
-                          <i className="bx bx-check-circle" /> Reviewed
-                        </span>
-                        <span className="tsr-detail-value">
-                          {fmtDate(request.workOrder.reviewedAt)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {request.workOrder.notes && (
-                  <div className="tsr-panel-section">
-                    <h4 className="tsr-panel-section__title">Vendor Notes</h4>
-                    <p className="tsr-description-text">
-                      {request.workOrder.notes}
-                    </p>
-                  </div>
-                )}
-
-                {request.workOrder.rejectionReason && (
-                  <div className="tsr-invoice-rejection">
-                    <i className="bx bx-info-circle" />
-                    <span>
-                      <strong>Rejection reason:</strong>{" "}
-                      {request.workOrder.rejectionReason}
-                    </span>
-                  </div>
-                )}
-
-                {(request.workOrder.lineItems?.length ?? 0) > 0 && (
-                  <div className="tsr-panel-section">
-                    <h4 className="tsr-panel-section__title">Line Items</h4>
-                    <table className="table">
-                      <thead>
-                        <tr>
-                          <th>Description</th>
-                          <th>Qty</th>
-                          <th>Unit Price</th>
-                          <th>Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {request.workOrder.lineItems!.map((item, idx) => (
-                          <tr key={idx}>
-                            <td>{item.description}</td>
-                            <td>{item.quantity}</td>
-                            <td>{centsToDisplay(item.unitPriceInCents)}</td>
-                            <td>{centsToDisplay(item.amountInCents)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                      <tfoot>
-                        <tr>
-                          <td colSpan={3}>
-                            <strong>Estimated Total</strong>
-                          </td>
-                          <td>
-                            <strong>
-                              {centsToDisplay(
-                                request.workOrder.estimatedCostInCents
-                              )}
-                            </strong>
-                          </td>
-                        </tr>
-                      </tfoot>
-                    </table>
-                  </div>
-                )}
-              </div>
-            </Modal.Content>
-            <Modal.Footer>
-              <Button
-                label="Close"
-                className="btn btn-outline"
-                onClick={() => setShowWorkOrderModal(false)}
-              />
-            </Modal.Footer>
-          </Modal>
-        )}
-
-        {/* Cancel Modal */}
-        <Modal
+        <SRCancelRequestModal
           isOpen={showCancelModal}
-          onClose={() => {
-            setShowCancelModal(false);
-            setCancelReason("");
-          }}
-          size="small"
-        >
-          <Modal.Header
-            title="Cancel Service Request"
-            onClose={() => {
-              setShowCancelModal(false);
-              setCancelReason("");
-            }}
-          />
-          <Modal.Content>
-            <p className="modal-body-text">
-              Are you sure you want to cancel this service request? This cannot
-              be undone.
-            </p>
-            <div className="tsr-cancel-reason">
-              <label className="form-label">Reason (optional)</label>
-              <TextArea
-                id="cancelReason"
-                name="cancelReason"
-                value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
-                placeholder="Let us know why you're cancelling…"
-                rows={3}
-              />
-            </div>
-          </Modal.Content>
-          <Modal.Footer>
-            <div className="mr-panel-actions">
-              <Button
-                label="Keep Request"
-                className="btn btn-outline"
-                onClick={() => {
-                  setShowCancelModal(false);
-                  setCancelReason("");
-                }}
-              />
-              <Button
-                label="Cancel Request"
-                className="btn btn-danger"
-                onClick={handleConfirmCancel}
-              />
-            </div>
-          </Modal.Footer>
-        </Modal>
+          onClose={() => setShowCancelModal(false)}
+          onSubmit={handleConfirmCancel}
+        />
         {/* Pay Now Modal */}
         <PayConfirmModal
           payment={confirmPayment}
