@@ -28,6 +28,11 @@
   .dashboard-section {
     display: grid;
     gap: 1.5rem;
+    padding: $space-xl;
+    background: themeColor('card-bg');
+    border-radius: $border-radius-lg;
+    border: 1px solid themeColor('grey', 0.1);
+    box-shadow: 0 2px 8px themeColor('black', 0.04);
 
     &--dual {
       grid-template-columns: repeat(2, 1fr);

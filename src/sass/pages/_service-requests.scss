@@ -41,6 +41,29 @@
 // Page 1 — List
 // ══════════════════════════════════════════════════════════════════════════════
 
+// Clear-all filters button — shared across PM and tenant SR pages
+.sr-clear-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: none;
+  border-radius: 50%;
+  background: themeColor("grey", 0.12);
+  color: themeColor("grey");
+  cursor: pointer;
+  flex-shrink: 0;
+  @include transition(all, 0.2s, ease);
+
+  i { font-size: $fs-lg; }
+
+  &:hover {
+    background: themeColor("danger", 0.1);
+    color: themeColor("danger");
+  }
+}
+
 .service-requests-page {
   .sr-title-cell {
     display: block;
@@ -52,8 +75,6 @@
     color: themeColor("primary");
   }
 }
-
-// ── Filter row ───────────────────────────────────────────────────────────────
 
 .service-requests-page,
 .tenant-portal-service-requests,
@@ -71,13 +92,47 @@
       min-width: 14rem;
     }
 
-    .sr-search-input {
+    .sr-search-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
       flex: 1;
       min-width: 18rem;
 
-      .ant-input-affix-wrapper {
-        border-radius: $border-radius-md;
+      .sr-search-icon {
+        position: absolute;
+        left: 0.9rem;
+        font-size: 1.5rem;
+        color: themeColor("grey");
+        pointer-events: none;
       }
+
+      .sr-search-input {
+        width: 100%;
+        padding: 0.5rem 1rem 0.5rem 2.8rem;
+        font-size: $fs-sm;
+        border-radius: 999px;
+        border: 1px solid themeColor("grey", 0.4);
+        background: themeColor("white");
+        color: themeColor("dark-grey");
+        @include transition(all, 0.3s, ease);
+
+        &:focus {
+          outline: none;
+          border-color: themeColor("primary", 0.6);
+          box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+        }
+
+        &::placeholder {
+          color: themeColor("grey");
+        }
+      }
+    }
+
+    // Legacy class kept for backwards compat (admin SR page)
+    .sr-search-input {
+      flex: 1;
+      min-width: 18rem;
     }
 
     .sr-filters-clear {
@@ -103,8 +158,6 @@
     }
   }
 }
-
-// ── Responsive ───────────────────────────────────────────────────────────────
 
 @include breakpoint($bp-sm, max) {
   .service-requests-page,
@@ -157,7 +210,7 @@
   border-radius: $border-radius-md;
 
   &__icon {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     color: themeColor("primary");
     margin-top: 0.2rem;
     flex-shrink: 0;
@@ -274,8 +327,6 @@
   }
 }
 
-// ── Availability pill grid ────────────────────────────────────────────────────
-
 .availability-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -318,8 +369,6 @@
     transform: scale(0.95);
   }
 }
-
-// ── Media section ─────────────────────────────────────────────────────────────
 
 .sr-media-section {
   display: flex;
@@ -399,7 +448,8 @@
 .sr-gallery-video {
   display: block;
   width: 100%;
-  max-height: 36rem;
+  max-width: 40rem;
+  max-height: 28rem;
   border-radius: $base-border-radius;
   background: themeColor("black");
 }
@@ -414,14 +464,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.4rem;
+    font-size: $fs-xlg;
     color: themeColor("white");
     text-shadow: 0 0 8px themeColor("black", 0.6);
     pointer-events: none;
   }
 }
-
-// ── Responsive ─────────────────────────────────────────────────────────────
 
 @include breakpoint($bp-sm, max) {
   .availability-grid {
@@ -438,8 +486,6 @@
 // ══════════════════════════════════════════════════════════════════════════════
 
 .mr-detail-page {
-  // ── Hero header (dark bg, like lease-header) ────────────────────────────────
-
   .mr-request-header {
     background: themeColor("blue-ink");
     color: themeColor("white");
@@ -537,8 +583,6 @@
     }
   }
 
-  // ── Ref chip (white-on-dark variant) ───────────────────────────────────────
-
   .mr-ref-chip-dark {
     display: inline-block;
     padding: 0.2rem 0.8rem;
@@ -560,8 +604,6 @@
     background: themeColor("white", 0.4);
     flex-shrink: 0;
   }
-
-  // ── Sidebar ─────────────────────────────────────────────────────────────────
 
   .mr-sidebar {
     display: flex;
@@ -588,13 +630,22 @@
       gap: $space-sm;
 
       i {
-        font-size: 1.8rem;
+        font-size: $fs-lg;
         color: themeColor("secondary");
       }
     }
+
+    &.sidebar-timeline {
+      max-height: 40rem;
+      overflow-y: auto;
+      @include custom-scrollbar(
+        5px,
+        themeColor("secondary", 0.2),
+        themeColor("primary", 0.3)
+      );
+    }
   }
 
-  // ── Stacked label-above-value list (sidebar panels) ───────────────────────
   // Better than info-grid in narrow sidebar — no column wrapping
 
   .mr-sidebar-info {
@@ -630,8 +681,6 @@
       word-break: break-word;
     }
   }
-
-  // ── Person card (vendor / tenant) ──────────────────────────────────────────
 
   .mr-person-card {
     display: flex;
@@ -679,8 +728,6 @@
     }
   }
 
-  // ── Access row in sidebar ──────────────────────────────────────────────────
-
   .mr-access-row {
     display: flex;
     align-items: center;
@@ -703,16 +750,12 @@
     }
   }
 
-  // ── Availability chips in sidebar ──────────────────────────────────────────
-
   .mr-availability-chips {
     display: flex;
     flex-wrap: wrap;
     gap: $space-xs;
     margin-top: $space-md;
   }
-
-  // ── Tab content wrapper ────────────────────────────────────────────────────
 
   .mr-tab-content {
     display: flex;
@@ -721,16 +764,12 @@
     padding: $space-sm 0 $space-md;
   }
 
-  // ── Readable description block ─────────────────────────────────────────────
-
   .mr-description {
     font-size: $fs-base;
     color: themeColor("dark-grey");
     line-height: 1.8;
     margin: 0;
   }
-
-  // ── Count badge for section titles ─────────────────────────────────────────
 
   .mr-count-badge {
     display: inline-flex;
@@ -748,15 +787,11 @@
     vertical-align: middle;
   }
 
-  // ── info-value highlight (amounts / key values) ────────────────────────────
-
   .info-value--highlight {
     font-size: $fs-md;
     font-weight: $fw-bold;
     color: themeColor("success");
   }
-
-  // ── Unassigned vendor prompt ───────────────────────────────────────────────
 
   .mr-unassigned-prompt {
     display: flex;
@@ -768,16 +803,8 @@
     border-radius: $border-radius-lg;
 
     &__icon {
-      width: 4rem;
-      height: 4rem;
-      border-radius: 50%;
-      background: themeColor("warning", 0.15);
-      color: themeColor("warning");
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      @include icon-badge("warning", 4rem, circle, 0.15);
       font-size: $fs-lg;
-      flex-shrink: 0;
     }
 
     &__content {
@@ -797,8 +824,6 @@
       margin: 0;
     }
   }
-
-  // ── Completion / rejection notes ───────────────────────────────────────────
 
   .mr-completion-note {
     padding: $space-sm $space-md;
@@ -831,8 +856,6 @@
     }
   }
 
-  // ── Invoice description note ───────────────────────────────────────────────
-
   .mr-invoice-note {
     font-size: $fs-sm;
     color: themeColor("grey");
@@ -842,8 +865,6 @@
     background: themeColor("off-white");
     border-radius: $border-radius-sm;
   }
-
-  // ── Panel body padding (non-table panel content) ───────────────────────────
 
   .mr-panel-body {
     display: flex;
@@ -856,8 +877,6 @@
     }
   }
 
-  // ── Panel action row (approve / reject buttons inside panel) ───────────────
-
   .mr-panel-actions {
     display: flex;
     gap: $space-sm;
@@ -865,16 +884,12 @@
     justify-content: flex-end;
   }
 
-  // ── Modal warning paragraph ────────────────────────────────────────────────
-
   .mr-modal-warning {
     font-size: $fs-sm;
     color: themeColor("dark-grey");
     margin-bottom: $space-md;
     line-height: 1.6;
   }
-
-  // ── Invoice line-item form row ─────────────────────────────────────────────
 
   .mr-line-item-row {
     display: grid;
@@ -897,8 +912,6 @@
   }
 }
 
-// ── Global: access / pet indicators (used inside .mr-detail-page and modals) ───
-
 .mr-access-yes {
   font-size: $fs-sm;
   font-weight: $fw-bold;
@@ -916,13 +929,9 @@
   color: themeColor("warning");
 }
 
-// ── Utility ────────────────────────────────────────────────────────────────────
-
 .mr-capitalize {
   text-transform: capitalize;
 }
-
-// ── Tab wrapper (matches payments-tabs-wrapper pattern) ────────────────────────
 
 .mr-tabs-wrapper {
   margin-top: $space-md;
@@ -931,8 +940,6 @@
     width: 100%;
   }
 }
-
-// ── Display-only availability chips (no hover, no cursor) ─────────────────────
 .availability-chip.display-only {
   cursor: default;
   pointer-events: none;
@@ -943,21 +950,17 @@
 // ══════════════════════════════════════════════════════════════════════════════
 
 .tenant-sr-detail-page {
-  // ── Panel header icons (scoped — only on this page) ─────────────────────────
-
   .panel-header__title h4 {
     display: flex;
     align-items: center;
     gap: $space-xs;
 
     i {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       color: themeColor("secondary");
       flex-shrink: 0;
     }
   }
-
-  // ── Header action row ───────────────────────────────────────────────────────
 
   .tsr-header-actions {
     display: flex;
@@ -965,8 +968,6 @@
     gap: $space-sm;
     flex-wrap: wrap;
   }
-
-  // ── Meta strip (status / priority / category / ref / date) ──────────────────
 
   .tsr-meta-strip {
     display: flex;
@@ -1000,9 +1001,6 @@
     color: themeColor("primary");
     font-weight: $fw-bold;
   }
-
-  // ── Two-column body ─────────────────────────────────────────────────────────
-
   .tsr-body {
     display: grid;
     grid-template-columns: 1fr 30rem;
@@ -1028,8 +1026,6 @@
     }
   }
 
-  // ── Panel body (matches .mr-panel-body pattern) ─────────────────────────────
-
   .mr-panel-body {
     display: flex;
     flex-direction: column;
@@ -1046,8 +1042,6 @@
     gap: $space-sm;
     justify-content: flex-end;
   }
-
-  // ── Detail blocks ───────────────────────────────────────────────────────────
 
   .tsr-detail-row {
     display: flex;
@@ -1090,7 +1084,7 @@
     gap: $space-xs;
 
     i {
-      font-size: 1.6rem;
+      font-size: $fs-md;
       color: themeColor("secondary");
     }
   }
@@ -1127,8 +1121,6 @@
     border-radius: $border-radius-lg;
     white-space: nowrap;
   }
-
-  // ── Completion note card ─────────────────────────────────────────────────────
 
   .tsr-note-card {
     display: flex;
@@ -1168,8 +1160,6 @@
     color: themeColor("grey");
   }
 
-  // ── Invoice summary ─────────────────────────────────────────────────────────
-
   .tsr-invoice-icon {
     width: 4.8rem;
     height: 4.8rem;
@@ -1179,7 +1169,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.4rem;
+    font-size: $fs-xlg;
     flex-shrink: 0;
   }
 
@@ -1223,8 +1213,6 @@
       margin-top: 0.2rem;
     }
   }
-
-  // ── Compact media thumbnail grid ────────────────────────────────────────────
 
   .tsr-media-section-label {
     display: flex;
@@ -1318,8 +1306,6 @@
     }
   }
 
-  // ── Notes table section ──────────────────────────────────────────────────────
-
   .tsr-notes-section {
     margin-top: $space-lg;
   }
@@ -1345,11 +1331,9 @@
     }
 
     i {
-      font-size: 1.6rem;
+      font-size: $fs-md;
     }
   }
-
-  // ── Note author cell ──────────────────────────────────────────────────────────
 
   .tsr-note-author {
     display: flex;
@@ -1396,8 +1380,6 @@
     line-height: 1.5;
   }
 
-  // ── Panel sub-sections (Description / Location / Scheduling) ────────────────
-
   .tsr-panel-section {
     display: flex;
     flex-direction: column;
@@ -1420,7 +1402,7 @@
       gap: $space-xs;
 
       i {
-        font-size: 1.8rem;
+        font-size: $fs-lg;
         color: themeColor("secondary");
         flex-shrink: 0;
       }
@@ -1441,8 +1423,6 @@
     line-height: 1.9;
     margin: 0;
   }
-
-  // ── View note modal ──────────────────────────────────────────────────────────
 
   .tsr-view-note {
     display: flex;
@@ -1492,16 +1472,12 @@
     margin-left: auto;
   }
 
-  // ── Cancel reason spacing ────────────────────────────────────────────────────
-
   .tsr-cancel-reason {
     margin-top: $space-md;
     display: flex;
     flex-direction: column;
     gap: $space-xs;
   }
-
-  // ── Mobile / small-screen overrides ─────────────────────────────────────────
 
   @include breakpoint($bp-sm, max) {
     .tsr-meta-strip {
@@ -1537,7 +1513,7 @@
       font-size: $fs-sm;
 
       i {
-        font-size: 1.6rem;
+        font-size: $fs-md;
       }
     }
   }
@@ -1558,8 +1534,6 @@
     }
   }
 
-  // ── Vendor card ─────────────────────────────────────────────────────────────
-
   .tsr-vendor-card {
     display: flex;
     align-items: center;
@@ -1571,16 +1545,8 @@
   }
 
   .tsr-vendor-avatar {
-    width: 4.4rem;
-    height: 4.4rem;
-    border-radius: 50%;
-    background: themeColor("primary", 0.1);
-    color: themeColor("primary");
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    @include icon-badge("primary", 4.4rem, circle);
     font-size: 2rem;
-    flex-shrink: 0;
   }
 
   .tsr-vendor-info {
@@ -1614,26 +1580,13 @@
 
 // Intro banner
 .tsr-feedback-intro {
-  display: flex;
+  @include alert-box("primary", 0.05, 0, 3px);
   align-items: flex-start;
-  gap: $space-md;
-  padding: $space-md $space-lg;
-  background: themeColor("primary", 0.05);
-  border-left: 3px solid themeColor("primary", 0.5);
-  border-radius: $border-radius-md;
   margin-bottom: $space-lg;
 
   &__icon {
-    width: 3.6rem;
-    height: 3.6rem;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: themeColor("primary", 0.12);
-    color: themeColor("primary");
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.8rem;
+    @include icon-badge("primary", 3.6rem, circle);
+    font-size: $fs-lg;
   }
 
   &__text {
@@ -1740,7 +1693,7 @@
 
   i {
     flex-shrink: 0;
-    font-size: 1.6rem;
+    font-size: $fs-md;
     color: themeColor("warning");
     margin-top: 0.1rem;
   }
@@ -1796,8 +1749,6 @@
     flex-shrink: 0;
   }
 }
-
-// ── Work Order & Technician — shared styles ──────────────────────────────────
 
 .mr-technician-card {
   margin-top: $space-sm;
@@ -1935,8 +1886,6 @@
   line-height: 1.6;
 }
 
-// ── Work order revision history ───────────────────────────────────────────────
-
 .mr-wo-history-item {
   border: 1px solid themeColor("light-grey");
   border-radius: $border-radius-sm;
@@ -2006,8 +1955,6 @@
   }
 }
 
-// ── AI Invoice scan ────────────────────────────────────────────────────────────
-
 .mr-invoice-upload-zone {
   border: 2px dashed hslaGen($primary-color, 0.35);
   border-radius: var(--radius-md);
@@ -2015,7 +1962,9 @@
   text-align: center;
   background: hslaGen($primary-color, 0.03);
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
   margin-bottom: $space-md;
 
   &:hover {
@@ -2068,7 +2017,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .mr-invoice-scanned {
@@ -2082,7 +2033,7 @@
   margin-bottom: $space-md;
 
   &__icon {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: hslaGen($success-color);
     flex-shrink: 0;
   }
@@ -2145,8 +2096,6 @@
   }
 }
 
-// ── AI Triage banner ───────────────────────────────────────────────────────────
-
 .mr-ai-triage {
   border: 1px solid hslaGen($primary-color, 0.25);
   border-radius: var(--radius-md);
@@ -2158,7 +2107,7 @@
   gap: $space-sm;
 
   &__icon {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: hslaGen($primary-color);
     flex-shrink: 0;
     margin-top: 0.2rem;

@@ -47,7 +47,7 @@
   }
 
   i {
-    font-size: 2.4rem;
+    font-size: $fs-xlg;
     color: themeColor('grey');
     @include transition(color);
   }
@@ -65,7 +65,7 @@
   font-size: 1.4rem;
 
   i {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
   }
 }
 
@@ -260,7 +260,7 @@
     color: themeColor('primary');
     padding: 0.5rem 1.3rem;
     @include border-radius(2rem);
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     font-weight: 600;
     margin-bottom: 1.2rem;
   }
@@ -280,7 +280,7 @@
   }
 
   &__period {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     color: themeColor('grey');
     font-weight: 500;
   }
@@ -395,7 +395,7 @@
     font-size: 1.3rem;
 
     i {
-      font-size: 1.6rem;
+      font-size: $fs-md;
     }
   }
 
@@ -420,7 +420,7 @@
     margin-bottom: 2.4rem;
 
     &-title {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
       font-weight: 700;
       color: themeColor('dark-grey');
       margin-bottom: 1rem;
@@ -480,7 +480,7 @@
   }
 
   .onboarding-card__title {
-    font-size: 1.6rem;
+    font-size: $fs-md;
   }
 
   .onboarding-payment-card__plan {
