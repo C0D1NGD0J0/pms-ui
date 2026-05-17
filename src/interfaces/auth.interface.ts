@@ -22,7 +22,7 @@ export interface IUserSubscription {
   };
   entitlements: {
     eSignature: boolean;
-    RepairRequestService: boolean;
+    MaintenanceRequestService: boolean;
     VisitorPassService: boolean;
     reportingAnalytics: boolean;
     prioritySupport?: boolean;

@@ -31,12 +31,13 @@ export interface RawMRListItem {
     lastName?: string;
   } | null;
   invoice?: {
+    invuid?: string | null;
     status?: "pending" | "approved" | "rejected" | "paid";
-    totalAmountInCents?: number;
-    submittedAt?: string;
-    vendorPayoutStatus?: "pending" | "paid";
-  };
-  workOrder?: { status?: string };
+    amountInCents?: number | null;
+    submittedAt?: string | null;
+    vendorPayoutStatus?: "pending" | "paid" | null;
+  } | null;
+  workOrder?: { status?: string; estimatedCostInCents?: number };
   assignedTechnician?: {
     userId?: string;
     name: string;
@@ -129,7 +130,7 @@ class MaintenanceService {
       priority?: string;
       locationDescription?: string;
       permissionToEnter: boolean;
-      hasPets?: boolean;
+      hasPet?: boolean;
       availabilityInfo?: { preferredDate?: string; options: string[] };
       media?: File[];
     }
@@ -147,8 +148,8 @@ class MaintenanceService {
       if (payload.locationDescription)
         formData.append("locationDescription", payload.locationDescription);
       formData.append("permissionToEnter", String(payload.permissionToEnter));
-      if (payload.hasPets !== undefined)
-        formData.append("hasPets", String(payload.hasPets));
+      if (payload.hasPet !== undefined)
+        formData.append("hasPet", String(payload.hasPet));
       if (payload.availabilityInfo) {
         if (payload.availabilityInfo.preferredDate)
           formData.append(
@@ -163,13 +164,12 @@ class MaintenanceService {
         formData.append(`media[${i}][file]`, file)
       );
       return axios.post(`${this.baseUrl}/${cuid}`, formData, {
-        formId: "create-maintenance-request",
-        headers: { "Content-Type": "multipart/form-data" },
+        formId: `create-maintenance-request-${cuid}`,
       });
     }
 
     return axios.post(`${this.baseUrl}/${cuid}`, payload, {
-      formId: "create-maintenance-request",
+      formId: `create-maintenance-request-${cuid}`,
     });
   }
 
@@ -181,7 +181,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/vendor_assignment`,
       payload,
-      { formId: "assign-vendor" }
+      { formId: `assign-vendor-${mruid}` }
     );
   }
 
@@ -195,7 +195,7 @@ class MaintenanceService {
     }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/assignment`, payload, {
-      formId: "respond-to-assignment",
+      formId: `respond-to-assignment-${mruid}`,
     });
   }
 
@@ -207,7 +207,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/mark_work_done`,
       payload,
-      { formId: "mark-work-done" }
+      { formId: `mark-work-done-${mruid}` }
     );
   }
 
@@ -218,7 +218,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/finalize`,
       {},
-      { formId: "finalize-completion" }
+      { formId: `finalize-completion-${mruid}` }
     );
   }
 
@@ -234,7 +234,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/tenant_feedback`,
       payload,
-      { formId: "submit-tenant-feedback" }
+      { formId: `submit-tenant-feedback-${mruid}` }
     );
   }
 
@@ -246,7 +246,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/cancel_request`,
       payload,
-      { formId: "cancel-maintenance-request" }
+      { formId: `cancel-maintenance-request-${mruid}` }
     );
   }
 
@@ -262,12 +262,49 @@ class MaintenanceService {
       permissionToEnter?: boolean;
       hasPet?: boolean;
       availabilityInfo?: { preferredDate?: string; options: string[] };
-    }
+    },
+    mediaFiles?: File[]
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    if (mediaFiles && mediaFiles.length > 0) {
+      const formData = new FormData();
+      if (payload.title) formData.append("title", payload.title);
+      if (payload.description) {
+        formData.append("description[text]", payload.description.text);
+        if (payload.description.html)
+          formData.append("description[html]", payload.description.html);
+      }
+      if (payload.category) formData.append("category", payload.category);
+      if (payload.priority) formData.append("priority", payload.priority);
+      if (payload.locationDescription)
+        formData.append("locationDescription", payload.locationDescription);
+      if (payload.permissionToEnter !== undefined)
+        formData.append("permissionToEnter", String(payload.permissionToEnter));
+      if (payload.hasPet !== undefined)
+        formData.append("hasPet", String(payload.hasPet));
+      if (payload.availabilityInfo) {
+        if (payload.availabilityInfo.preferredDate)
+          formData.append(
+            "availabilityInfo[preferredDate]",
+            payload.availabilityInfo.preferredDate
+          );
+        payload.availabilityInfo.options.forEach((opt) =>
+          formData.append("availabilityInfo[options][]", opt)
+        );
+      }
+      mediaFiles.forEach((file, i) =>
+        formData.append(`media[${i}][file]`, file)
+      );
+      return axios.patch(
+        `${this.baseUrl}/${cuid}/${mruid}/update_request`,
+        formData,
+        { formId: `update-maintenance-request-${mruid}` }
+      );
+    }
+
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/update_request`,
       payload,
-      { formId: "update-maintenance-request" }
+      { formId: `update-maintenance-request-${mruid}` }
     );
   }
 
@@ -277,7 +314,7 @@ class MaintenanceService {
     payload: SubmitWorkOrderPayload
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.post(`${this.baseUrl}/${cuid}/${mruid}/work_order`, payload, {
-      formId: "submit-work-order",
+      formId: `submit-work-order-${mruid}`,
     });
   }
 
@@ -289,7 +326,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/work_order_review`,
       payload,
-      { formId: "review-work-order" }
+      { formId: `review-work-order-${mruid}` }
     );
   }
 
@@ -301,7 +338,7 @@ class MaintenanceService {
     return axios.post(
       `${this.baseUrl}/${cuid}/${mruid}/create_invoice`,
       { ...payload, amount: Math.round(payload.amount * 100) },
-      { formId: "submit-maintenance-invoice" }
+      { formId: `submit-maintenance-invoice-${mruid}` }
     );
   }
 
@@ -313,7 +350,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/invoice_review`,
       payload,
-      { formId: "review-maintenance-invoice" }
+      { formId: `review-maintenance-invoice-${mruid}` }
     );
   }
 
@@ -340,9 +377,13 @@ class MaintenanceService {
   }> {
     const formData = new FormData();
     formData.append("invoice", file);
-    return axios.post(`${this.baseUrl}/${cuid}/${mruid}/scan_invoice`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    return axios.post(
+      `${this.baseUrl}/${cuid}/${mruid}/scan_invoice`,
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
   }
 
   async acceptAISuggestion(
@@ -352,7 +393,7 @@ class MaintenanceService {
     return axios.post(
       `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/accept`,
       {},
-      { formId: "accept-ai-suggestion" }
+      { formId: `accept-ai-suggestion-${mruid}` }
     );
   }
 
@@ -363,7 +404,7 @@ class MaintenanceService {
     return axios.post(
       `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/dismiss`,
       {},
-      { formId: "dismiss-ai-suggestion" }
+      { formId: `dismiss-ai-suggestion-${mruid}` }
     );
   }
 }

@@ -99,8 +99,7 @@ export function useMaintenanceRequests(
       isTenantMode
         ? {
             queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, statsFilters),
-            queryFn: () =>
-              maintenanceService.listRequests(cuid, statsFilters),
+            queryFn: () => maintenanceService.listRequests(cuid, statsFilters),
             enabled: !!cuid && !!tenantId,
             throwOnError: false,
           }
@@ -114,7 +113,7 @@ export function useMaintenanceRequests(
         queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, {
           tenantId: tenantId,
         }),
-         
+
         queryFn: () =>
           leaseService.getFilteredLeases(cuid, { tenantId } as any),
         enabled: isTenantMode && !!cuid && !!tenantId,
@@ -162,9 +161,8 @@ export function useMaintenanceRequests(
         completed: allItems.filter((r) => r.status === "completed").length,
         cancelled: allItems.filter((r) => r.status === "cancelled").length,
         pending: allItems.filter((r) => r.status === "pending").length,
-        pendingInvoices: allItems.filter(
-          (r) => r.status === "awaiting_invoice"
-        ).length,
+        pendingInvoices: allItems.filter((r) => r.status === "awaiting_invoice")
+          .length,
         byCategory: {},
         byPriority: {},
       };
@@ -177,9 +175,7 @@ export function useMaintenanceRequests(
 
   const hasActiveLease = useMemo(() => {
     if (!isTenantMode) return false;
-    const raw = leaseQuery.data as
-      | { items?: { status: string }[] }
-      | undefined;
+    const raw = leaseQuery.data as { items?: { status: string }[] } | undefined;
     return (raw?.items ?? []).some((l) => l.status === LeaseStatusEnum.ACTIVE);
   }, [isTenantMode, leaseQuery.data]);
 

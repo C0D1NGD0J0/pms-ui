@@ -5,8 +5,10 @@ import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useCallback, useState, useMemo } from "react";
 import { useTableFilter } from "@hooks/useTableFilter";
+import { useErrorHandler } from "@hooks/useErrorHandler";
+import { useNotification } from "@hooks/useNotification";
 import { EventTypes } from "@services/events/eventSystem";
-import { useQueryClient, useQueries } from "@tanstack/react-query";
+import { useQueryClient, useMutation, useQueries } from "@tanstack/react-query";
 import {
   PaymentRecordStatus,
   PaymentListResponse,
@@ -41,6 +43,8 @@ export function usePaymentsList(
   const { tenantId, luid, limit: limitOpt } = options;
 
   const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
   const [limit] = useState(limitOpt ?? 10);
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<string>(
@@ -52,9 +56,8 @@ export function usePaymentsList(
   // ─── Query filters ───────────────────────────────────────────────────────
   const filters = useMemo(() => {
     const f: Record<string, string | number | undefined> = { page, limit };
-    const effectiveStatus = statusFilter && statusFilter !== "all"
-      ? statusFilter
-      : undefined;
+    const effectiveStatus =
+      statusFilter && statusFilter !== "all" ? statusFilter : undefined;
     if (effectiveStatus) f.status = effectiveStatus;
     if (tenantId) f.tenantId = tenantId;
     if (luid) f.luid = luid;
@@ -80,6 +83,11 @@ export function usePaymentsList(
         queryKey: listKey,
         queryFn: () => paymentService.listPayments(cuid, filters),
         enabled: !!cuid,
+        // Override global refetchOnMount:false — payment data changes frequently
+        // (PM creates payments, cron marks overdue, Stripe webhooks update status).
+        // Without this, the cached list stays stale after navigation until an SSE
+        // event triggers an explicit invalidation.
+        refetchOnMount: true,
         throwOnError: false,
         meta: {
           onError: (err: unknown) =>
@@ -88,9 +96,13 @@ export function usePaymentsList(
       },
       {
         queryKey: statsKey,
-        queryFn: () =>
-          paymentService.getPaymentStats(cuid, tenantId),
+        queryFn: () => paymentService.getPaymentStats(cuid, tenantId),
         enabled: !!cuid,
+        // Override global refetchOnMount:false — the stats summary (pending/overdue
+        // card values) must reflect new payments created by the PM since the last
+        // visit. No SSE event fires when a PM first creates a PENDING payment, so
+        // the only reliable way to get fresh values is to refetch on mount.
+        refetchOnMount: true,
         throwOnError: false,
         meta: {
           onError: (err: unknown) =>
@@ -131,8 +143,7 @@ export function usePaymentsList(
 
   // Show loading when: initial fetch OR background refetch with no cached data.
   const isLoadingPayments =
-    listQuery.isLoading ||
-    (listQuery.isFetching && allPayments.length === 0);
+    listQuery.isLoading || (listQuery.isFetching && allPayments.length === 0);
   const isLoadingStats = statsQuery.isLoading;
 
   // ─── Client-side search (PM usage) ───────────────────────────────────────
@@ -206,37 +217,50 @@ export function usePaymentsList(
   }, []);
 
   // ─── payCharge (tenant portal only) ──────────────────────────────────────
-  const payCharge = useCallback(
-    async (pytuid: string) => {
-      setPayingPytuid(pytuid);
-      try {
-        await paymentService.payCharge(cuid, pytuid);
-        if (tenantId) {
-          queryClient.invalidateQueries({
-            queryKey: ["tenant-payments", cuid],
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["tenant-payment-stats", cuid],
-          });
-        } else {
-          queryClient.invalidateQueries({
-            queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
-          });
-          queryClient.invalidateQueries({
-            queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
-          });
-        }
-        return { success: true, disabled: false };
-      } catch (err: any) {
-        const isDisabled = err?.response?.status === 403;
-        const errorMessage: string | undefined =
-          err?.response?.data?.message;
-        return { success: false, disabled: isDisabled, errorMessage };
-      } finally {
-        setPayingPytuid(null);
+  const payChargeMutation = useMutation({
+    mutationFn: (pytuid: string) => paymentService.payCharge(cuid, pytuid),
+    onSuccess: () => {
+      setPayingPytuid(null);
+      if (tenantId) {
+        queryClient.invalidateQueries({ queryKey: ["tenant-payments", cuid] });
+        queryClient.invalidateQueries({
+          queryKey: ["tenant-payment-stats", cuid],
+        });
+      } else {
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+        });
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+        });
       }
     },
-    [cuid, tenantId, queryClient]
+    onError: (error: unknown) => {
+      setPayingPytuid(null);
+      const err = error as {
+        response?: { status?: number; data?: { message?: string } };
+        message?: string;
+      };
+      const isDisabled = err?.response?.status === 403;
+      if (isDisabled) {
+        openNotification(
+          "error",
+          "Payment Disabled",
+          err?.response?.data?.message || "Payments are currently disabled."
+        );
+      } else {
+        handleMutationError(error, "Failed to process payment.");
+      }
+    },
+  });
+
+  const payCharge = useCallback(
+    (pytuid: string) => {
+      setPayingPytuid(pytuid);
+      payChargeMutation.mutate(pytuid);
+    },
+     
+    [cuid, tenantId]
   );
 
   return {

@@ -42,7 +42,7 @@ export const useMenuItems = () => {
         },
         {
           path: `/tenants/${cuid}/${uid}/lease`,
-          icon: "bx bx-file-blank",
+          icon: "bx bx-book-open",
           label: "Leases",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
@@ -54,7 +54,7 @@ export const useMenuItems = () => {
         },
         {
           path: `/tenants/${cuid}/${uid}/guest-requests`,
-          icon: "bx bx-id-card",
+          icon: "bx bx-user-check",
           label: "Guest Passes",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
@@ -83,7 +83,7 @@ export const useMenuItems = () => {
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/payments`,
-          icon: "bx bx-dollar-circle",
+          icon: "bx bx-wallet",
           label: "Earnings",
           visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
@@ -130,17 +130,23 @@ export const useMenuItems = () => {
         },
         {
           path: `/service_requests/${currentUser?.client.cuid}`,
-          icon: "bx bxs-briefcase-alt",
+          icon: "bx bx-wrench",
           label: "Service Requests",
           visible: () =>
             !isPortalUser && permissions.canAccess("service_requests"),
         },
         {
           path: `/visitor_requests/${currentUser?.client.cuid}`,
-          icon: "bx bx-shield-quarter",
+          icon: "bx bx-user-check",
           label: "Visitor Requests",
           visible: () =>
             !isPortalUser && permissions.canAccess("visitor_requests"),
+        },
+        {
+          path: "/viewings",
+          icon: "bx bx-street-view",
+          label: "Viewings",
+          visible: () => !isPortalUser && permissions.canAccess("viewings"),
         },
       ],
     },
@@ -189,15 +195,9 @@ export const useMenuItems = () => {
         },
         {
           path: `/payments/${currentUser?.client.cuid}`,
-          icon: "bx bx-dollar-circle",
+          icon: "bx bx-wallet",
           label: "Payments",
           visible: () => !isPortalUser && permissions.canAccess("wallet"),
-        },
-        {
-          path: "/viewings",
-          icon: "bx bx-street-view",
-          label: "Viewings",
-          visible: () => !isPortalUser && permissions.canAccess("viewings"),
         },
       ],
     },

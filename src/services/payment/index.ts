@@ -196,7 +196,7 @@ class PaymentService {
     }>(
       `${this.baseUrl}/${cuid}/${pytuid}/cancel`,
       {},
-      { formId: "cancel-payment" }
+      { formId: `cancel-payment-${pytuid}` }
     );
   }
 
@@ -212,7 +212,7 @@ class PaymentService {
       success: boolean;
       data: any;
     }>(`${this.baseUrl}/${cuid}/${pytuid}/refund`, data, {
-      formId: "refund-payment",
+      formId: `refund-payment-${pytuid}`,
     });
   }
 
@@ -292,7 +292,7 @@ class PaymentService {
     return axios.post<{ success: boolean; data: any }>(
       `${this.baseUrl}/${cuid}/${pytuid}/pay`,
       {},
-      { formId: "pay-charge" }
+      { formId: `pay-charge-${pytuid}` }
     );
   }
 
@@ -303,7 +303,7 @@ class PaymentService {
     return axios.post<{ success: boolean; data: any }>(
       `${this.baseUrl}/${cuid}/vendor-payout/${mruid}`,
       {},
-      { formId: "pay-vendor" }
+      { formId: `pay-vendor-${mruid}` }
     );
   }
 
@@ -329,7 +329,8 @@ class PaymentService {
     success: boolean;
     data: {
       items: {
-        pytuid: string;
+        invuid: string;
+        pytuid?: string | null;
         mruid: string;
         title: string;
         amountInCents: number;
@@ -350,7 +351,9 @@ class PaymentService {
     if (filters?.page) params.append("page", String(filters.page));
     if (filters?.limit) params.append("limit", String(filters.limit));
     const query = params.toString();
-    return axios.get(`${this.baseUrl}/${cuid}/vendor-earnings${query ? `?${query}` : ""}`);
+    return axios.get(
+      `${this.baseUrl}/${cuid}/vendor-earnings${query ? `?${query}` : ""}`
+    );
   }
 
   async createCardPaymentSession(
@@ -362,7 +365,7 @@ class PaymentService {
     return axios.post<{ success: boolean; data: { checkoutUrl: string } }>(
       `${this.baseUrl}/${cuid}/${pytuid}/card-checkout`,
       { successUrl, cancelUrl },
-      { formId: "card-checkout" }
+      { formId: `card-checkout-${pytuid}` }
     );
   }
 }

@@ -2,7 +2,10 @@ import type { QueryKey } from "@tanstack/react-query";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 
-export interface UserMutationsConfig<TUpdateData = unknown, TRemoveResponse = unknown> {
+export interface UserMutationsConfig<
+  TUpdateData = unknown,
+  TRemoveResponse = unknown,
+> {
   entityLabel: string;
   updateFn: (data: TUpdateData) => Promise<unknown>;
   removeFn: () => Promise<TRemoveResponse>;
@@ -16,9 +19,10 @@ export interface UserMutationsConfig<TUpdateData = unknown, TRemoveResponse = un
   silenceRemoveError?: boolean;
 }
 
-export function useUserMutations<TUpdateData = unknown, TRemoveResponse = unknown>(
-  config: UserMutationsConfig<TUpdateData, TRemoveResponse>
-) {
+export function useUserMutations<
+  TUpdateData = unknown,
+  TRemoveResponse = unknown,
+>(config: UserMutationsConfig<TUpdateData, TRemoveResponse>) {
   const queryClient = useQueryClient();
   const { message } = useNotification();
 

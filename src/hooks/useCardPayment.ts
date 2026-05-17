@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
+import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import type { PaymentListItem } from "@interfaces/payment.interface";
@@ -10,9 +11,11 @@ import type { PaymentListItem } from "@interfaces/payment.interface";
 export function useCardPayment(cuid: string, uid: string) {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
 
-  const [confirmPayment, setConfirmPayment] =
-    useState<PaymentListItem | null>(null);
+  const [confirmPayment, setConfirmPayment] = useState<PaymentListItem | null>(
+    null
+  );
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   // Ref so mutationFn always reads the latest pytuid even if state hasn't flushed
@@ -43,6 +46,21 @@ export function useCardPayment(cuid: string, uid: string) {
       );
     },
     onError: (error: any) => {
+      // Invalidate cache on failure too — the backend may have incremented
+      // retryCount, so the list and detail views need a fresh fetch to reflect
+      // the new state and correctly disable the retry button if maxed out.
+      const failedPytuid = confirmPaymentRef.current?.pytuid;
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+      });
+      if (failedPytuid) {
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, failedPytuid),
+        });
+      }
       setConfirmPaymentBoth(null);
       openNotification(
         "error",
@@ -63,31 +81,34 @@ export function useCardPayment(cuid: string, uid: string) {
     payChargeMutate();
   };
 
-  const handlePayWithCard = async (pytuid: string) => {
-    setIsRedirecting(true);
-    try {
+  const cardPaymentMutation = useMutation({
+    mutationFn: (pytuid: string) => {
       const successUrl = `${window.location.origin}/tenants/${cuid}/${uid}/payments/${pytuid}?payment_success=true`;
       const cancelUrl = window.location.href;
-      const result = await paymentService.createCardPaymentSession(
+      return paymentService.createCardPaymentSession(
         cuid,
         pytuid,
         successUrl,
         cancelUrl
       );
+    },
+    onSuccess: (result) => {
       if (result.data?.checkoutUrl) {
         window.location.href = result.data.checkoutUrl;
       } else {
         setIsRedirecting(false);
         openNotification("error", "Error", "Could not create checkout session.");
       }
-    } catch (err: any) {
+    },
+    onError: (error) => {
       setIsRedirecting(false);
-      openNotification(
-        "error",
-        "Error",
-        err?.response?.data?.message ?? "Could not initiate card payment."
-      );
-    }
+      handleMutationError(error, "Could not initiate card payment.");
+    },
+  });
+
+  const handlePayWithCard = (pytuid: string) => {
+    setIsRedirecting(true);
+    cardPaymentMutation.mutate(pytuid);
   };
 
   return {

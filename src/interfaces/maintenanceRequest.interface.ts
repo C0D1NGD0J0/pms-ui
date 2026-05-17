@@ -109,7 +109,6 @@ export interface MRInvoiceLineItem {
 export type MRVendorPayoutStatus = "pending" | "paid";
 
 export interface MRInvoice {
-  submittedBy: string; // User ID
   submittedAt: string; // ISO date string
   amountInCents: number;
   currency: string;
@@ -119,14 +118,13 @@ export interface MRInvoice {
   lineItems?: MRInvoiceLineItem[];
   attachmentUrl?: string;
   attachmentKey?: string;
-  reviewedBy?: string; // User ID
   reviewedAt?: string; // ISO date string
   rejectionReason?: string;
   externalInvoiceId?: string;
   externalInvoiceUrl?: string;
   vendorPayoutStatus?: MRVendorPayoutStatus;
   vendorPaidAt?: string; // ISO date string
-  tenantPaymentStatus?: "paid" | "pending";
+  tenantPaymentStatus?: "paid" | "unpaid" | "refunded";
 }
 
 export interface MRAIAnalysis {
@@ -150,14 +148,13 @@ export interface MaintenanceRequest {
   priority: MRPriority;
   status: MRStatus;
   permissionToEnter: boolean;
-  hasPets?: boolean;
+  hasPet?: boolean;
   isBillable: boolean;
   propertyId: string;
-  propertyUnitId?: string;
+  propertyUnit?: { unitNumber?: string | null; puid?: string | null } | null;
   tenantId?: string;
   vendorId?: string;
   managedBy?: string;
-  assignedBy?: string;
   locationDescription?: string;
   availabilityInfo?: MRAvailabilityInfo;
   invoice?: MRInvoice;
@@ -197,7 +194,13 @@ export interface MaintenanceListItem {
   category: MRCategory;
   priority: MRPriority;
   status: MRStatus;
-  invoiceStatus?: MRInvoiceStatus | null; // populated from invoiceId ref
+  invoice?: {
+    invuid?: string | null;
+    status?: MRInvoiceStatus | "paid" | null;
+    amountInCents?: number | null;
+    vendorPayoutStatus?: "pending" | "paid" | null;
+    submittedAt?: string | null;
+  } | null;
   propertyAddress: string; // populated from propertyId
   vendorName: string | null; // populated from vendorId
   createdAt: string;
@@ -271,7 +274,7 @@ export interface CreateMaintenanceRequestPayload {
   propertyId: string;
   unitId?: string;
   permissionToEnter: boolean;
-  hasPets?: boolean;
+  hasPet?: boolean;
   locationDescription?: string;
   preferredDate?: string; // ISO date — advisory, must be in the future
   availabilityInfo?: {
