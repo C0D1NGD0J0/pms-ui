@@ -108,15 +108,20 @@ const useSSENotificationStore = create<NotificationState>()(
                   reconnectAttempts: 0,
                 });
               } else {
-                set((state) => ({
-                  notifications: [
-                    ...data.notifications,
-                    ...state.notifications,
-                  ],
-                  connectionStatus: "connected",
-                  error: undefined,
-                  reconnectAttempts: 0,
-                }));
+                set((state) => {
+                  const existingNuids = new Set(
+                    state.notifications.map((n) => n.nuid)
+                  );
+                  const fresh = data.notifications.filter(
+                    (n: INotification) => !existingNuids.has(n.nuid)
+                  );
+                  return {
+                    notifications: [...fresh, ...state.notifications],
+                    connectionStatus: "connected",
+                    error: undefined,
+                    reconnectAttempts: 0,
+                  };
+                });
               }
             }
 
@@ -193,58 +198,52 @@ const useSSENotificationStore = create<NotificationState>()(
             }));
           });
 
-          newPersonalSource.addEventListener("subscription_update", (event) => {
-            const data = JSON.parse(event.data);
-
-            if (data.action === "REFETCH_CURRENT_USER") {
-              get().actions.handleSubscriptionUpdate(data);
-
-              // Trigger user data refetch for any REFETCH_CURRENT_USER action
-              events.publish(EventTypes.GET_CURRENT_USER, null);
-
-              const paymentEventTypes = new Set([
-                "subscription_activated",
-                "subscription_renewed",
-                "payment_failed",
-              ]);
-
-              if (paymentEventTypes.has(data.eventType)) {
-                const isSuccess =
-                  data.eventType === "subscription_activated" ||
-                  data.eventType === "subscription_renewed";
-                set({
-                  subscriptionInfo: {
-                    showPaymentModal: true,
-                    paymentStatus: isSuccess ? "success" : "failed",
-                    paymentMessage: data.message || "",
-                    eventType: data.eventType,
-                    subscription: data.subscription,
-                  },
-                });
-              }
-            }
-          });
-
-          newPersonalSource.addEventListener("lease-updated", (event) => {
+          newPersonalSource.addEventListener("resource-event", (event) => {
             try {
               const data = JSON.parse(event.data);
-              events.publish(EventTypes.LEASE_UPDATED, data);
+              switch (data.resource) {
+                case "maintenance":
+                  events.publish(EventTypes.MAINTENANCE_UPDATED, data);
+                  break;
+                case "lease":
+                  events.publish(EventTypes.LEASE_UPDATED, data);
+                  break;
+                case "invoice":
+                  events.publish(EventTypes.PAYMENT_UPDATED, data);
+                  break;
+                case "payment":
+                  events.publish(EventTypes.PAYMENT_METHOD_UPDATED, data);
+                  break;
+                case "subscription":
+                  if (data.action === "REFETCH_CURRENT_USER") {
+                    get().actions.handleSubscriptionUpdate(data);
+                    events.publish(EventTypes.GET_CURRENT_USER, null);
+                    const paymentEventTypes = new Set([
+                      "subscription_activated",
+                      "subscription_renewed",
+                      "payment_failed",
+                    ]);
+                    if (paymentEventTypes.has(data.eventType)) {
+                      const isSuccess =
+                        data.eventType === "subscription_activated" ||
+                        data.eventType === "subscription_renewed";
+                      set({
+                        subscriptionInfo: {
+                          showPaymentModal: true,
+                          paymentStatus: isSuccess ? "success" : "failed",
+                          paymentMessage: data.message || "",
+                          eventType: data.eventType,
+                          subscription: data.subscription,
+                        },
+                      });
+                    }
+                  }
+                  break;
+              }
             } catch {
               // Malformed payload — discard silently to keep the EventSource alive.
             }
           });
-
-          newPersonalSource.addEventListener(
-            "payment-method-updated",
-            (event) => {
-              try {
-                const data = JSON.parse(event.data);
-                events.publish(EventTypes.PAYMENT_METHOD_UPDATED, data);
-              } catch {
-                // Malformed payload — discard silently to keep the EventSource alive.
-              }
-            }
-          );
 
           newPersonalSource.onerror = () => {
             if (newPersonalSource.readyState === EventSource.CLOSED) {
@@ -275,12 +274,15 @@ const useSSENotificationStore = create<NotificationState>()(
             if (data.isInitial) {
               set({ announcements: data.notifications || [] });
             } else {
-              set((state) => ({
-                announcements: [
-                  ...(data.notifications || []),
-                  ...state.announcements,
-                ],
-              }));
+              set((state) => {
+                const existingNuids = new Set(
+                  state.announcements.map((n) => n.nuid)
+                );
+                const fresh = (data.notifications || []).filter(
+                  (n: INotification) => !existingNuids.has(n.nuid)
+                );
+                return { announcements: [...fresh, ...state.announcements] };
+              });
             }
 
             // Publish domain events so query hooks can invalidate stale data.
@@ -293,7 +295,11 @@ const useSSENotificationStore = create<NotificationState>()(
             }
           });
 
-          newAnnouncementsSource.onerror = () => {};
+          newAnnouncementsSource.onerror = () => {
+            if (newAnnouncementsSource.readyState === EventSource.CLOSED) {
+              get().actions.attemptReconnection("announcements", cuid, filters);
+            }
+          };
         },
 
         attemptReconnection: (
@@ -325,6 +331,11 @@ const useSSENotificationStore = create<NotificationState>()(
               personalSourceRef?.close();
               set({ personalSourceRef: null });
               get().actions.setupPersonalStream(cuid, filters);
+            } else {
+              const { announcementsSourceRef } = get();
+              announcementsSourceRef?.close();
+              set({ announcementsSourceRef: null });
+              get().actions.setupAnnouncementsStream(cuid, filters);
             }
           }, delay);
         },

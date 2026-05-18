@@ -128,11 +128,15 @@ export interface MRInvoice {
 }
 
 export interface MRAIAnalysis {
+  suggestedCategory?: MRCategory;
+  suggestedPriority?: MRPriority;
   suggestedVendorId?: string;
+  suggestedVendorName?: string;
   confidence?: number;
   reasoning?: string;
   processedAt?: string; // ISO date string
   modelUsed?: string;
+  accepted?: boolean;
 }
 
 // ── Core interface ────────────────────────────────────────────────────────────

@@ -297,6 +297,7 @@ export interface LeaseListItem {
   propertyAddress: string;
   propertyName?: string;
   unitNumber?: string;
+  unitPuid?: string | null;
   rentAmount: number;
   currency: string;
   startDate: string;
