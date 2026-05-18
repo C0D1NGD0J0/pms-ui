@@ -54,7 +54,7 @@ class ExpenseService {
     data: Partial<CreateExpensePayload>
   ): Promise<{ success: boolean; data: ExpenseItem }> {
     return axios.patch(`${this.baseUrl}/${cuid}/${expuid}`, data, {
-      formId: "update-expense",
+      formId: `update-expense-${expuid}`,
     } as any);
   }
 
@@ -63,7 +63,7 @@ class ExpenseService {
     expuid: string
   ): Promise<{ success: boolean }> {
     return axios.delete(`${this.baseUrl}/${cuid}/${expuid}`, {
-      formId: "delete-expense",
+      formId: `delete-expense-${expuid}`,
     } as any);
   }
 

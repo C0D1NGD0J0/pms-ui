@@ -125,7 +125,7 @@ class PropertyService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/properties/${pid}/approve`,
         { notes },
-        { ...this.axiosConfig, formId: "approve-property" }
+        { ...this.axiosConfig, formId: `approve-property-${pid}` }
       );
       return result;
     } catch (error) {
@@ -139,7 +139,7 @@ class PropertyService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/properties/${pid}/reject`,
         { reason },
-        { ...this.axiosConfig, formId: "reject-property" }
+        { ...this.axiosConfig, formId: `reject-property-${pid}` }
       );
       return result;
     } catch (error) {
@@ -243,7 +243,7 @@ class PropertyService {
 
       const config = {
         ...this.axiosConfig,
-        formId: "update-property",
+        formId: `update-property-${pid}`,
         headers: { ...headers },
       };
       const result = await axios.patch(

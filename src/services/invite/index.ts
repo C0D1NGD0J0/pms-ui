@@ -38,7 +38,7 @@ class InvitationService {
       const response = await axios.patch(
         `${this.baseUrl}/${cuid}/update_invite/${iuid}`,
         inviteData,
-        { ...this.axiosConfig, formId: "update_invitation" }
+        { ...this.axiosConfig, formId: `update-invitation-${iuid}` }
       );
       return response.data;
     }, "updateInvitation");
@@ -147,7 +147,7 @@ class InvitationService {
       const response = await axios.patch(
         `${this.baseUrl}/${cuid}/revoke/${iuid}`,
         revokeData,
-        { ...this.axiosConfig, formId: "revoke_invitation" }
+        { ...this.axiosConfig, formId: `revoke-invitation-${iuid}` }
       );
       return response.data;
     } catch (error) {
@@ -165,7 +165,7 @@ class InvitationService {
       const response = await axios.patch(
         `${this.baseUrl}/${cuid}/resend/${iuid}`,
         resendData,
-        { ...this.axiosConfig, formId: "resend_invitation" }
+        { ...this.axiosConfig, formId: `resend-invitation-${iuid}` }
       );
       return response.data;
     } catch (error) {

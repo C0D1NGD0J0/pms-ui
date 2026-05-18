@@ -140,9 +140,10 @@ class MaintenanceService {
       formData.append("pid", payload.pid);
       if (payload.puid) formData.append("puid", payload.puid);
       formData.append("title", payload.title);
-      formData.append("description[text]", payload.description.text);
-      if (payload.description.html)
-        formData.append("description[html]", payload.description.html);
+      // Serialize nested objects as JSON — Multer stores bracket-notation keys
+      // as flat strings (e.g. description[text]) which Zod cannot parse as nested
+      // objects. parseJsonFields on the server expands JSON-string values back to objects.
+      formData.append("description", JSON.stringify(payload.description));
       formData.append("category", payload.category);
       if (payload.priority) formData.append("priority", payload.priority);
       if (payload.locationDescription)
@@ -151,13 +152,9 @@ class MaintenanceService {
       if (payload.hasPet !== undefined)
         formData.append("hasPet", String(payload.hasPet));
       if (payload.availabilityInfo) {
-        if (payload.availabilityInfo.preferredDate)
-          formData.append(
-            "availabilityInfo[preferredDate]",
-            payload.availabilityInfo.preferredDate
-          );
-        payload.availabilityInfo.options.forEach((opt) =>
-          formData.append("availabilityInfo[options][]", opt)
+        formData.append(
+          "availabilityInfo",
+          JSON.stringify(payload.availabilityInfo)
         );
       }
       payload.media.forEach((file, i) =>
@@ -262,17 +259,18 @@ class MaintenanceService {
       permissionToEnter?: boolean;
       hasPet?: boolean;
       availabilityInfo?: { preferredDate?: string; options: string[] };
+      mediaToRemove?: string[];
     },
     mediaFiles?: File[]
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     if (mediaFiles && mediaFiles.length > 0) {
       const formData = new FormData();
       if (payload.title) formData.append("title", payload.title);
-      if (payload.description) {
-        formData.append("description[text]", payload.description.text);
-        if (payload.description.html)
-          formData.append("description[html]", payload.description.html);
-      }
+      // Serialize nested objects as JSON — Multer stores bracket-notation keys
+      // as flat strings which Zod cannot parse as nested objects.
+      // parseJsonFields on the server expands JSON-string values back to objects.
+      if (payload.description)
+        formData.append("description", JSON.stringify(payload.description));
       if (payload.category) formData.append("category", payload.category);
       if (payload.priority) formData.append("priority", payload.priority);
       if (payload.locationDescription)
@@ -282,14 +280,13 @@ class MaintenanceService {
       if (payload.hasPet !== undefined)
         formData.append("hasPet", String(payload.hasPet));
       if (payload.availabilityInfo) {
-        if (payload.availabilityInfo.preferredDate)
-          formData.append(
-            "availabilityInfo[preferredDate]",
-            payload.availabilityInfo.preferredDate
-          );
-        payload.availabilityInfo.options.forEach((opt) =>
-          formData.append("availabilityInfo[options][]", opt)
+        formData.append(
+          "availabilityInfo",
+          JSON.stringify(payload.availabilityInfo)
         );
+      }
+      if (payload.mediaToRemove?.length) {
+        formData.append("mediaToRemove", JSON.stringify(payload.mediaToRemove));
       }
       mediaFiles.forEach((file, i) =>
         formData.append(`media[${i}][file]`, file)
@@ -390,7 +387,7 @@ class MaintenanceService {
     cuid: string,
     mruid: string
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.post(
+    return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/accept`,
       {},
       { formId: `accept-ai-suggestion-${mruid}` }
@@ -401,7 +398,7 @@ class MaintenanceService {
     cuid: string,
     mruid: string
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.post(
+    return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/dismiss`,
       {},
       { formId: `dismiss-ai-suggestion-${mruid}` }

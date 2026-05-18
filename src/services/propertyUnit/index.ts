@@ -82,7 +82,7 @@ class PropertyUnitService {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/client_properties/${pid}/units/${puid}`,
         data,
-        { ...this.axiosConfig, formId: "update-unit" }
+        { ...this.axiosConfig, formId: `update-unit-${puid}` }
       );
       return result;
     } catch (error) {
@@ -109,7 +109,7 @@ class PropertyUnitService {
     try {
       const result = await axios.delete(
         `${this.baseUrl}/${cuid}/client_properties/${pid}/units/${unitId}`,
-        { ...this.axiosConfig, formId: "delete-unit" }
+        { ...this.axiosConfig, formId: `delete-unit-${unitId}` }
       );
       return result;
     } catch (error) {

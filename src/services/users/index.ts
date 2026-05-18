@@ -156,7 +156,7 @@ class UsersService {
 
       const config = {
         ...this.axiosConfig,
-        formId: "update-user-profile",
+        formId: `update-user-profile-${uid}`,
         headers: { ...headers },
       };
 
@@ -231,7 +231,7 @@ class UsersService {
         requestData,
         {
           ...this.axiosConfig,
-          formId: "update-tenant",
+          formId: `update-tenant-${uid}`,
           headers: { ...headers },
         }
       );
@@ -246,7 +246,7 @@ class UsersService {
     try {
       const result = await axios.delete(
         `${this.baseUrl}/${cuid}/tenant_details/${uid}`,
-        { ...this.axiosConfig, formId: "deactivate-tenant" }
+        { ...this.axiosConfig, formId: `deactivate-tenant-${uid}` }
       );
       return result.data;
     } catch (error) {
@@ -298,7 +298,7 @@ class UsersService {
     try {
       const result = await axios.delete(`${this.baseUrl}/${cuid}/${uid}`, {
         ...this.axiosConfig,
-        formId: "remove-user",
+        formId: `remove-user-${uid}`,
       });
       return result.data;
     } catch (error) {
@@ -312,7 +312,7 @@ class UsersService {
       const result = await axios.post(
         `/api/v1/clients/${cuid}/users/${uid}/reconnect`,
         {},
-        { ...this.axiosConfig, formId: "reconnect-user" }
+        { ...this.axiosConfig, formId: `reconnect-user-${uid}` }
       );
       return result.data;
     } catch (error) {
@@ -326,7 +326,7 @@ class UsersService {
       const result = await axios.post(
         `/api/v1/clients/${cuid}/users/${uid}/disconnect`,
         {},
-        { ...this.axiosConfig, formId: "disconnect-user" }
+        { ...this.axiosConfig, formId: `disconnect-user-${uid}` }
       );
       return result.data;
     } catch (error) {
@@ -340,7 +340,7 @@ class UsersService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/${uid}/roles`,
         { role },
-        { ...this.axiosConfig, formId: "assign-user-role" }
+        { ...this.axiosConfig, formId: `assign-user-role-${uid}` }
       );
       return result.data;
     } catch (error) {
