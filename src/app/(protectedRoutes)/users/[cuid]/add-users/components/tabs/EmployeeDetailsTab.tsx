@@ -3,6 +3,11 @@ import React from "react";
 import { FormSection } from "@components/FormLayout";
 import { Checkbox, Select } from "@components/FormElements";
 import { FormInput, FormLabel, FormField } from "@components/FormElements";
+import {
+  EMPLOYEE_FORM_ROLE_OPTIONS,
+  DEPARTMENT_FORM_OPTIONS,
+  PERMISSION_MODULES,
+} from "@utils/constants";
 
 import { EmployeeForm } from "./types";
 
@@ -15,13 +20,17 @@ export interface ManagerOption {
 // Priority: billing/reports → accounting, maintenance → maintenance,
 // users/properties/tenants → management (broadest), otherwise operations.
 function deriveDepartment(perms: string[]): string {
-  if (perms.includes("billing") || perms.includes("reports"))
-    return "accounting";
-  if (perms.includes("maintenance") && perms.length === 1) return "maintenance";
   if (
-    perms.includes("users") ||
-    perms.includes("properties") ||
-    perms.includes("tenants")
+    perms.includes(PERMISSION_MODULES.BILLING) ||
+    perms.includes(PERMISSION_MODULES.REPORTS)
+  )
+    return "accounting";
+  if (perms.includes(PERMISSION_MODULES.MAINTENANCE) && perms.length === 1)
+    return "maintenance";
+  if (
+    perms.includes(PERMISSION_MODULES.USERS) ||
+    perms.includes(PERMISSION_MODULES.PROPERTIES) ||
+    perms.includes(PERMISSION_MODULES.TENANTS)
   )
     return "management";
   if (perms.length > 0) return "operations";
@@ -163,15 +172,7 @@ export const EmployeeDetailsTab = ({
                 typeof value === "string" ? value : value.target.value
               )
             }
-            options={[
-              { value: "", label: "Select department" },
-              { value: "management", label: "Management" },
-              { value: "maintenance", label: "Maintenance" },
-              { value: "operations", label: "Operations" },
-              { value: "accounting", label: "Accounting" },
-              { value: "security", label: "Security" },
-              { value: "other", label: "Other" },
-            ]}
+            options={DEPARTMENT_FORM_OPTIONS}
           />
         </FormField>
         <FormField>
@@ -245,16 +246,9 @@ export const EmployeeDetailsTab = ({
                   typeof value === "string" ? value : value.target.value;
                 onRoleChange?.(v);
               }}
-              options={[
-                {
-                  value: "staff",
-                  label: "Staff — Read-only, department-scoped",
-                },
-                { value: "manager", label: "Manager — Full operations access" },
-                ...(allowAdminRole
-                  ? [{ value: "admin", label: "Admin — Full system access" }]
-                  : []),
-              ]}
+              options={EMPLOYEE_FORM_ROLE_OPTIONS.filter(
+                (opt) => allowAdminRole || opt.value !== "admin"
+              )}
             />
             <small className="form-field-hint">
               Role determines base access. Department refines it for staff
@@ -269,12 +263,12 @@ export const EmployeeDetailsTab = ({
           <FormLabel htmlFor="permissions" label="Permissions" />
           <div className="services-grid">
             {[
-              { id: "properties", label: "Properties" },
-              { id: "tenants", label: "Tenants" },
-              { id: "maintenance", label: "Maintenance" },
-              { id: "reports", label: "Reports" },
-              { id: "billing", label: "Billing" },
-              { id: "users", label: "User Management" },
+              { id: PERMISSION_MODULES.PROPERTIES, label: "Properties" },
+              { id: PERMISSION_MODULES.TENANTS, label: "Tenants" },
+              { id: PERMISSION_MODULES.MAINTENANCE, label: "Maintenance" },
+              { id: PERMISSION_MODULES.REPORTS, label: "Reports" },
+              { id: PERMISSION_MODULES.BILLING, label: "Billing" },
+              { id: PERMISSION_MODULES.USERS, label: "User Management" },
             ].map((permission) => (
               <div key={permission.id} className="service-item">
                 <Checkbox

@@ -83,7 +83,9 @@ export const useRemoveEmployee = (cuid: string, uid: string) => {
       );
 
       if (hasSeatAction) {
-        queryClient.invalidateQueries({ queryKey: ["subscriptionUsage", cuid] });
+        queryClient.invalidateQueries({
+          queryKey: ["subscriptionUsage", cuid],
+        });
         queryClient.invalidateQueries({ queryKey: ["currentUser"] });
         message.info("Seat count updated: 1 seat freed");
       }

@@ -2,6 +2,10 @@
 import React from "react";
 import { FormSection } from "@components/FormLayout";
 import {
+  VENDOR_PRIMARY_SERVICE_OPTIONS,
+  LEGAL_BUSINESS_TYPE_OPTIONS,
+} from "@utils/constants";
+import {
   FormInput,
   FormLabel,
   FormField,
@@ -105,14 +109,7 @@ export const VendorInvitationTab = ({
                   typeof value === "string" ? value : value.target.value
                 )
               }
-              options={[
-                { value: "", label: "Select business type" },
-                { value: "llc", label: "LLC" },
-                { value: "corporation", label: "Corporation" },
-                { value: "partnership", label: "Partnership" },
-                { value: "sole-proprietorship", label: "Sole Proprietorship" },
-                { value: "other", label: "Other" },
-              ]}
+              options={LEGAL_BUSINESS_TYPE_OPTIONS}
             />
           </FormField>
         </div>
@@ -138,22 +135,7 @@ export const VendorInvitationTab = ({
                   typeof value === "string" ? value : value.target.value
                 )
               }
-              options={[
-                { value: "", label: "Select primary service" },
-                { value: "applianceRepair", label: "Appliance Repair" },
-                { value: "carpentry", label: "Carpentry" },
-                { value: "cleaning", label: "Cleaning" },
-                { value: "electrical", label: "Electrical" },
-                { value: "hvac", label: "HVAC" },
-                { value: "landscaping", label: "Landscaping" },
-                { value: "maintenance", label: "General Maintenance" },
-                { value: "painting", label: "Painting" },
-                { value: "pestControl", label: "Pest Control" },
-                { value: "plumbing", label: "Plumbing" },
-                { value: "roofing", label: "Roofing" },
-                { value: "security", label: "Security" },
-                { value: "other", label: "Other" },
-              ]}
+              options={VENDOR_PRIMARY_SERVICE_OPTIONS}
             />
           </FormField>
         </div>

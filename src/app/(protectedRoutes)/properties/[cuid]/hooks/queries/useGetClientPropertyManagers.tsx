@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { userService } from "@src/services";
 import { useQuery } from "@tanstack/react-query";
+import {
+  PROPERTY_MANAGER_DEPARTMENT_OPTIONS,
+  PROPERTY_MANAGER_ROLE_OPTIONS,
+} from "@utils/constants";
 
 export interface PropertyManagerQueryParams {
   role?: "admin" | "staff" | "manager" | "all";
@@ -17,22 +21,6 @@ export const useGetClientPropertyManagers = (
   const [queryParams, setQueryParams] = useState<PropertyManagerQueryParams>(
     initialParams || {}
   );
-
-  // Define filter options
-  const roleOptions = [
-    { label: "All", value: "all" },
-    { label: "Admin", value: "admin" },
-    { label: "Manager", value: "manager" },
-    { label: "Staff", value: "staff" },
-  ];
-
-  const departmentOptions = [
-    { label: "All", value: "" },
-    { label: "Maintenance", value: "maintenance" },
-    { label: "Operations", value: "operations" },
-    { label: "Accounting", value: "accounting" },
-    { label: "Management", value: "management" },
-  ];
 
   const query = useQuery({
     queryKey: ["/property_managers", cuid, queryParams],
@@ -73,7 +61,7 @@ export const useGetClientPropertyManagers = (
     refetch: query.refetch,
     queryParams,
     updateQueryParams,
-    roleOptions,
-    departmentOptions,
+    roleOptions: PROPERTY_MANAGER_ROLE_OPTIONS,
+    departmentOptions: PROPERTY_MANAGER_DEPARTMENT_OPTIONS,
   };
 };
