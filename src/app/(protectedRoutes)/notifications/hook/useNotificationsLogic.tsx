@@ -2,6 +2,7 @@
 
 import { useCallback, useState, useMemo } from "react";
 import { useCurrentUser } from "@hooks/useCurrentUser";
+import { NOTIFICATION_FILTER_OPTIONS } from "@utils/constants";
 import {
   useSSENotificationActions,
   useSSENotifications,
@@ -12,15 +13,6 @@ import {
   getNotificationCategory,
 } from "@utils/notificationUtils";
 
-const filterOptions = [
-  { value: "all", label: "All" },
-  { value: "unread", label: "Unread" },
-  { value: "maintenance", label: "Maintenance" },
-  { value: "payment", label: "Payments" },
-  { value: "alert", label: "Alerts" },
-  { value: "message", label: "Messages" },
-];
-
 export function useNotificationsLogic() {
   const { user } = useCurrentUser();
   const cuid = user?.client?.cuid;
@@ -30,7 +22,7 @@ export function useNotificationsLogic() {
   const [activeFilter, setActiveFilter] = useState("all");
 
   const userContext = useMemo(
-    () => ({ uid: user?.uid, roles: user?.roles as number[] | undefined }),
+    () => ({ uid: user?.uid }),
     [user]
   );
 
@@ -116,7 +108,7 @@ export function useNotificationsLogic() {
 
   return {
     activeFilter,
-    filterOptions,
+    filterOptions: NOTIFICATION_FILTER_OPTIONS,
     unreadCount,
     groupedNotifications,
     setActiveFilter,

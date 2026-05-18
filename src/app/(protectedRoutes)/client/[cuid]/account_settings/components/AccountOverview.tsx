@@ -30,7 +30,9 @@ export function AccountOverview(props: ComponentProps) {
         : ("warning" as const);
 
   const propColor =
-    subStatus === "inactive" || subStatus === "expired" || propUsage.remaining === 0
+    subStatus === "inactive" ||
+    subStatus === "expired" ||
+    propUsage.remaining === 0
       ? ("danger" as const)
       : propUsage.isNearLimit
         ? ("warning" as const)

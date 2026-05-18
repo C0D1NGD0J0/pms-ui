@@ -30,7 +30,6 @@ interface VendorDetailViewProps {
   errorBreadcrumbItems: Array<{ title: string; href?: string }>;
   onBack: () => void;
   onEdit: () => void;
-  onCreateWorkOrder: () => void;
   onSendMessage: () => void;
   onTabChange: (tabId: string) => void;
 }
@@ -47,11 +46,13 @@ export function VendorDetailView({
   errorBreadcrumbItems,
   onBack,
   onEdit,
-  onCreateWorkOrder,
   onSendMessage,
   onTabChange,
 }: VendorDetailViewProps) {
-  const getVendorProperty = (path: string, fallback: any = "N/A"): any => {
+  const getVendorFieldProperties = (
+    path: string,
+    fallback: any = "N/A"
+  ): any => {
     return (
       path.split(".").reduce((obj: any, key) => obj?.[key], vendor) || fallback
     );
@@ -78,7 +79,13 @@ export function VendorDetailView({
         id: "projects",
         label: "Projects",
         icon: <i className="bx bx-briefcase"></i>,
-        content: <ProjectsTab cuid={cuid} uid={vuid} />,
+        content: (
+          <ProjectsTab
+            cuid={cuid}
+            uid={vuid}
+            vendorName={vendor.vendorInfo?.companyName}
+          />
+        ),
       },
       {
         id: "reviews",
@@ -101,27 +108,40 @@ export function VendorDetailView({
             userType="vendor"
             contactInfo={{
               primary: {
-                name: getVendorProperty("profile.fullName"),
-                phone: getVendorProperty("profile.phoneNumber"),
-                email: getVendorProperty("profile.email"),
+                name: getVendorFieldProperties("profile.fullName"),
+                phone: getVendorFieldProperties("profile.phoneNumber"),
+                email: getVendorFieldProperties("profile.email"),
               },
               emergency: vendor.vendorInfo?.contactPerson
                 ? {
-                    name: getVendorProperty("vendorInfo.contactPerson.name"),
-                    phone: getVendorProperty("vendorInfo.contactPerson.phone"),
-                    relationship: getVendorProperty(
+                    name: getVendorFieldProperties(
+                      "vendorInfo.contactPerson.name"
+                    ),
+                    phone: getVendorFieldProperties(
+                      "vendorInfo.contactPerson.phone"
+                    ),
+                    relationship: getVendorFieldProperties(
                       "vendorInfo.contactPerson.jobTitle"
                     ),
                   }
                 : undefined,
               manager: {
-                name: getVendorProperty("vendorInfo.contactPerson.name", ""),
-                title: getVendorProperty(
+                name: getVendorFieldProperties(
+                  "vendorInfo.contactPerson.name",
+                  ""
+                ),
+                title: getVendorFieldProperties(
                   "vendorInfo.contactPerson.jobTitle",
                   ""
                 ),
-                phone: getVendorProperty("vendorInfo.contactPerson.phone", ""),
-                email: getVendorProperty("vendorInfo.contactPerson.email", ""),
+                phone: getVendorFieldProperties(
+                  "vendorInfo.contactPerson.phone",
+                  ""
+                ),
+                email: getVendorFieldProperties(
+                  "vendorInfo.contactPerson.email",
+                  ""
+                ),
               },
             }}
           />
@@ -171,18 +191,24 @@ export function VendorDetailView({
 
   const statistics: Record<string, string | number> = vendor.vendorInfo
     ? {
-        "Completed Jobs": getVendorProperty(
+        "Completed Jobs": getVendorFieldProperties(
           "vendorInfo.stats.completedJobs",
           "0"
         ),
-        "Active Jobs": getVendorProperty("vendorInfo.stats.activeJobs", "0"),
-        Rating: `${getVendorProperty("vendorInfo.stats.rating", "0")} / 5`,
-        "On Time Rate": getVendorProperty("vendorInfo.stats.onTimeRate", "N/A"),
-        "Response Time": getVendorProperty(
+        "Active Jobs": getVendorFieldProperties(
+          "vendorInfo.stats.activeJobs",
+          "0"
+        ),
+        Rating: `${getVendorFieldProperties("vendorInfo.stats.rating", "0")} / 5`,
+        "On Time Rate": getVendorFieldProperties(
+          "vendorInfo.stats.onTimeRate",
+          "N/A"
+        ),
+        "Response Time": getVendorFieldProperties(
           "vendorInfo.stats.responseTime",
           "N/A"
         ),
-        "Years in Business": getVendorProperty(
+        "Years in Business": getVendorFieldProperties(
           "vendorInfo.yearsInBusiness",
           "0"
         ),
@@ -227,29 +253,34 @@ export function VendorDetailView({
         <UserProfileHeader
           user={{
             personalInfo: {
-              fullName: vendor.profile.fullName,
-              initials: `${vendor.profile.firstName?.[0] || ""}${
-                vendor.profile.lastName?.[0] || ""
+              fullName: getVendorFieldProperties("profile.fullName"),
+              initials: `${getVendorFieldProperties("profile.firstName")?.[0] || ""}${
+                getVendorFieldProperties("profile.lastName")?.[0] || ""
               }`,
-              avatar: vendor.profile.avatar?.url,
+              avatar: getVendorFieldProperties("profile.avatar.url"),
             },
-            status: vendor.profile.isActive ? "active" : "inactive",
+            status: getVendorFieldProperties("profile.isActive")
+              ? "active"
+              : "inactive",
             metaInfo: {
-              primary: getVendorProperty(
+              primary: getVendorFieldProperties(
                 "vendorInfo.companyName",
-                getVendorProperty("profile.fullName", "Vendor")
+                getVendorFieldProperties("profile.fullName", "Vendor")
               ),
               secondary:
-                getVendorProperty("vendorInfo.businessType", "service provider")
+                getVendorFieldProperties(
+                  "vendorInfo.businessType",
+                  "service provider"
+                )
                   .charAt(0)
                   .toUpperCase() +
-                getVendorProperty(
+                getVendorFieldProperties(
                   "vendorInfo.businessType",
                   "service provider"
                 ).slice(1),
-              tertiary: `Reg #: ${getVendorProperty(
+              tertiary: `Reg #: ${getVendorFieldProperties(
                 "vendorInfo.registrationNumber"
-              )} • ${getVendorProperty(
+              )} • ${getVendorFieldProperties(
                 "vendorInfo.yearsInBusiness",
                 "0"
               )} Years in Business`,
@@ -257,13 +288,7 @@ export function VendorDetailView({
             tags: vendorTags,
             statistics: statistics,
           }}
-          primaryAction={{
-            isVisible: true,
-            label: "Create Work Order",
-            isDisabled: true,
-            icon: <i className="bx bx-plus"></i>,
-            onClick: onCreateWorkOrder,
-          }}
+          primaryAction={null}
           secondaryAction={{
             isVisible: true,
             label: "Send Message",
@@ -273,7 +298,10 @@ export function VendorDetailView({
           }}
           showRating={{
             rating: parseFloat(
-              getVendorProperty("vendorInfo.stats.rating", "0").toString()
+              getVendorFieldProperties(
+                "vendorInfo.stats.rating",
+                "0"
+              ).toString()
             ),
             reviewCount: 0,
           }}

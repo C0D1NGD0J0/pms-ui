@@ -75,6 +75,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       label: "Years in Business",
       value: getVendorProperty("vendorInfo.yearsInBusiness"),
     },
+    {
+      icon: "bx-map-pin",
+      label: "Address",
+      value: getVendorProperty("vendorInfo.address.fullAddress"),
+    },
   ];
 
   const insuranceExpiry = vendorInfo?.insuranceInfo?.expirationDate
@@ -115,7 +120,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     {
       icon: "bx-map",
       label: "Base Location",
-      value: getVendorProperty("vendorInfo.serviceAreas.baseLocation"),
+      value:
+        getVendorProperty("vendorInfo.serviceAreas.baseLocation.address", "") ||
+        getVendorProperty("vendorInfo.serviceAreas.baseLocation"),
     },
     {
       icon: "bx-target-lock",

@@ -1,6 +1,5 @@
-import Link from "next/link";
-import React, { useMemo } from "react";
 import { StatusBadge } from "@components/Badge";
+import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { formatDate } from "@utils/dateFormatter";
 import { TableColumn, Table } from "@components/Table";
@@ -9,6 +8,8 @@ import { PanelsWrapper, Panel } from "@components/Panel";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
 import type { RawMRListItem } from "@services/maintenance";
+import { SRSnapshotModal } from "@components/ServiceRequest";
+import type { SRSnapshotData } from "@components/ServiceRequest";
 import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
 
 const STATUS_MAP: Record<
@@ -32,12 +33,14 @@ interface ProjectRow {
   status: string;
   amount: string;
   cuid: string;
-  uid: string;
+  category?: string;
+  priority?: string;
 }
 
 interface VendorProjectsTabProps {
   cuid: string;
   uid: string;
+  vendorName?: string;
   /** Pre-fetched jobs — when provided the hook query is skipped */
   jobs?: RawMRListItem[];
 }
@@ -45,8 +48,11 @@ interface VendorProjectsTabProps {
 export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({
   cuid,
   uid,
+  vendorName,
   jobs: jobsProp,
 }) => {
+  const [snapshot, setSnapshot] = useState<SRSnapshotData | null>(null);
+
   const { data } = useQuery({
     enabled: !!cuid && !!uid && !jobsProp,
     queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, { vendorUid: uid }),
@@ -55,7 +61,6 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({
   });
 
   const jobs = jobsProp ?? data?.data?.items ?? [];
-
   const rows = useMemo<ProjectRow[]>(
     () =>
       jobs.map((job) => ({
@@ -67,26 +72,36 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({
           ? formatDate(job.scheduledDate, { displayFormat: "shortMonth" })
           : formatDate(job.createdAt, { displayFormat: "shortMonth" }),
         status: job.status,
-        amount: job.invoice?.totalAmountInCents
-          ? formatCurrency(job.invoice.totalAmountInCents)
+        amount: job.invoice?.amountInCents
+          ? formatCurrency(job.invoice.amountInCents)
           : "—",
         cuid,
-        uid,
+        category: job.category,
+        priority: job.priority,
       })),
-    [jobs, cuid, uid]
+    [jobs, cuid]
   );
+
+  const openSnapshot = (row: ProjectRow) => {
+    setSnapshot({
+      mruid: row.mruid,
+      cuid: row.cuid,
+      title: row.title,
+      status: row.status,
+      category: row.category,
+      priority: row.priority,
+      property: row.property,
+      vendor: vendorName,
+      date: row.date,
+      amount: row.amount !== "—" ? row.amount : undefined,
+    });
+  };
 
   const columns: TableColumn<ProjectRow>[] = [
     {
       title: "Project",
       dataIndex: "title",
-      render: (title: string, row: ProjectRow) => (
-        <Link
-          href={`/vendors/${row.cuid}/${row.uid}/service-requests/${row.mruid}`}
-        >
-          <strong>{title}</strong>
-        </Link>
-      ),
+      render: (title: string) => <strong>{title}</strong>,
     },
     {
       title: "Property",
@@ -115,20 +130,34 @@ export const ProjectsTab: React.FC<VendorProjectsTabProps> = ({
   ];
 
   return (
-    <PanelsWrapper>
-      <Panel variant="alt-2">
-        <Table
-          columns={columns}
-          dataSource={rows}
-          rowKey="mruid"
-          withHeader
-          headerTitle="Project History"
-          tableVariant="alt-2"
-          emptyText="No projects have been assigned yet."
-          pagination={false}
-        />
-      </Panel>
-    </PanelsWrapper>
+    <>
+      <PanelsWrapper>
+        <Panel variant="alt-2">
+          <Table
+            columns={columns}
+            dataSource={rows}
+            rowKey="mruid"
+            withHeader
+            headerTitle="Project History"
+            tableVariant="alt-2"
+            emptyText="No projects have been assigned yet."
+            pagination={false}
+            antTableProps={{
+              onRow: (row) => ({
+                onClick: () => openSnapshot(row),
+                style: { cursor: "pointer" },
+              }),
+            }}
+          />
+        </Panel>
+      </PanelsWrapper>
+
+      <SRSnapshotModal
+        isOpen={!!snapshot}
+        onClose={() => setSnapshot(null)}
+        snapshot={snapshot}
+      />
+    </>
   );
 };
 

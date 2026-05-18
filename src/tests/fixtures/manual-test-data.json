@@ -1,0 +1,1231 @@
+{
+  "_notes": {
+    "purpose": "Static test data for manual browser testing — all new features on branch task/imrpo.",
+    "amounts": "All *InCents / baseAmount / processingFee fields are in cents. rentAmount / estimatedCost / actualCost are dollars (legacy lease schema).",
+    "serviceRequests": "SR fixtures live in serviceRequest.fixtures.ts — see SR_FIXTURES, WORK_ORDERS, INVOICES, AI_SCAN_RESULTS exports.",
+    "usage": "Copy individual sections into DevTools → Network → Override content, or feed into axios-mock-adapter in a local test branch."
+  },
+
+  "sharedIds": {
+    "cuid": "CLIENT-001",
+    "uid": "user-tenant-001",
+    "luid": "LEASE-2025-001",
+    "pytuid_pending": "PYT-2025-0401",
+    "pytuid_paid": "PYT-2025-0301",
+    "pytuid_failed": "PYT-2025-0302",
+    "pytuid_overdue": "PYT-2025-0201",
+    "pytuid_cancelled": "PYT-2025-0101",
+    "vuid": "VND-001",
+    "mruid": "MR-PLB-2026-001"
+  },
+
+  "tenantDashboard": {
+    "_endpoint": "GET /api/:cuid/users/tenant/:uid",
+    "tenant": {
+      "profile": {
+        "id": "mongo-tenant-001",
+        "uid": "user-tenant-001",
+        "firstName": "Marcus",
+        "lastName": "Webb",
+        "email": "marcus.webb@example.com",
+        "phoneNumber": "+1 (555) 321-9876"
+      },
+      "tenantMetrics": {
+        "totalRentPaid": 18000,
+        "onTimePaymentRate": 92,
+        "averagePaymentDelay": 1,
+        "totalMaintenanceRequests": 4
+      }
+    },
+
+    "activeLease": {
+      "_endpoint": "GET /api/:cuid/leases/filtered?tenantId=:uid",
+      "luid": "LEASE-2025-001",
+      "leaseNumber": "L2025-001",
+      "status": "active",
+      "rentAmount": 1500,
+      "currency": "USD",
+      "rentDueDay": 1,
+      "gracePeriodDays": 5,
+      "startDate": "2025-01-01",
+      "endDate": "2026-01-01"
+    },
+
+    "actionablePayment_pending": {
+      "_endpoint": "GET /api/:cuid/payments?status=pending,overdue&limit=1&tenantId=:uid",
+      "pytuid": "PYT-2025-0401",
+      "baseAmount": 150000,
+      "status": "pending",
+      "paymentType": "rent",
+      "dueDate": "2025-05-01",
+      "currency": "USD",
+      "period": { "month": 5, "year": 2025 }
+    },
+
+    "actionablePayment_overdue": {
+      "pytuid": "PYT-2025-0201",
+      "baseAmount": 150000,
+      "status": "overdue",
+      "paymentType": "rent",
+      "dueDate": "2025-02-01",
+      "currency": "USD",
+      "period": { "month": 2, "year": 2025 }
+    },
+
+    "paymentMethod_withBank": {
+      "_endpoint": "GET /api/:cuid/payments/method",
+      "hasPaymentMethod": true,
+      "bankName": "Chase",
+      "last4": "4242",
+      "accountType": "checking",
+      "type": "us_bank_account"
+    },
+
+    "paymentMethod_none": {
+      "hasPaymentMethod": false
+    },
+
+    "tenantFeatures": {
+      "_note": "Comes from auth store — client.tenantFeatures",
+      "onlinePayments": true,
+      "maintenanceRequests": true,
+      "visitorPass": false,
+      "smsNotifications": true,
+      "tenantPortalActive": true
+    }
+  },
+
+  "tenantLeaseDetail": {
+    "_endpoint": "GET /api/:cuid/leases/:luid?meta[includeFormattedData]=true",
+
+    "lease": {
+      "_id": "doc-lease-001",
+      "luid": "LEASE-2025-001",
+      "leaseNumber": "L2025-001",
+      "status": "active",
+      "type": "fixed_term",
+      "duration": {
+        "startDate": "2025-01-01T00:00:00Z",
+        "endDate": "2026-01-01T00:00:00Z",
+        "moveInDate": "2025-01-01T00:00:00Z"
+      },
+      "fees": {
+        "rentAmount": 1500,
+        "rentDueDay": 1,
+        "securityDeposit": 3000,
+        "currency": "USD",
+        "lateFeeAmount": 75,
+        "lateFeeDays": 5
+      },
+      "signingMethod": "electronic",
+      "createdAt": "2024-12-15T10:00:00Z",
+      "updatedAt": "2025-01-01T00:00:00Z"
+    },
+
+    "property": {
+      "_id": "doc-prop-001",
+      "pid": "PROP-001",
+      "name": "Elm Street Apartments",
+      "propertyType": "apartment",
+      "address": {
+        "streetNumber": "1247",
+        "street": "Elm Street",
+        "city": "Springfield",
+        "state": "IL",
+        "country": "US",
+        "postCode": "62704",
+        "fullAddress": "1247 Elm Street, Springfield, IL 62704"
+      },
+      "specifications": {
+        "bedrooms": 2,
+        "bathrooms": 1,
+        "totalArea": 950
+      }
+    },
+
+    "unit": {
+      "unitId": "unit-3b",
+      "unitNumber": "3B",
+      "floor": 3,
+      "status": "occupied",
+      "specifications": {
+        "bedrooms": 2,
+        "bathrooms": 1,
+        "totalArea": 950,
+        "maxOccupants": 4
+      }
+    },
+
+    "financialSummary": {
+      "_note": "Derived from lease + payments — shown in lease detail financial card",
+      "rentAmountRaw": 150000,
+      "currency": "USD",
+      "securityDepositRaw": 300000,
+      "totalExpected": 600000,
+      "totalPaid": 450000,
+      "totalOwed": 150000,
+      "lastPaymentDate": "2025-04-01T00:00:00Z",
+      "nextPaymentDate": "2025-05-01T00:00:00Z",
+      "rentDueDay": 1
+    },
+
+    "leasePayments": [
+      {
+        "pytuid": "PYT-2025-0401",
+        "baseAmount": 150000,
+        "status": "pending",
+        "paymentType": "rent",
+        "period": { "month": 5, "year": 2025 },
+        "dueDate": "2025-05-01",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-2025-0301",
+        "baseAmount": 150000,
+        "status": "paid",
+        "paymentType": "rent",
+        "period": { "month": 4, "year": 2025 },
+        "dueDate": "2025-04-01",
+        "paidAt": "2025-04-01T09:00:00Z",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-2025-0302",
+        "baseAmount": 150000,
+        "status": "failed",
+        "paymentType": "rent",
+        "period": { "month": 3, "year": 2025 },
+        "dueDate": "2025-03-01",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-2025-0201",
+        "baseAmount": 150000,
+        "status": "overdue",
+        "paymentType": "rent",
+        "period": { "month": 2, "year": 2025 },
+        "dueDate": "2025-02-01",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-2025-0101",
+        "baseAmount": 150000,
+        "status": "paid",
+        "paymentType": "rent",
+        "period": { "month": 1, "year": 2025 },
+        "dueDate": "2025-01-01",
+        "paidAt": "2025-01-01T08:30:00Z",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-2024-1201",
+        "baseAmount": 300000,
+        "status": "paid",
+        "paymentType": "security_deposit",
+        "dueDate": "2025-01-01",
+        "paidAt": "2024-12-28T10:00:00Z",
+        "currency": "USD"
+      }
+    ]
+  },
+
+  "tenantPaymentsList": {
+    "_endpoint": "GET /api/:cuid/payments?tenantId=:uid",
+
+    "stats": {
+      "expectedRevenue": 900000,
+      "collected": 600000,
+      "pending": 150000,
+      "overdue": 150000,
+      "refunded": 0,
+      "collectionRate": 67,
+      "currency": "USD"
+    },
+
+    "payments": [
+      {
+        "pytuid": "PYT-2025-0401",
+        "baseAmount": 150000,
+        "status": "pending",
+        "paymentType": "rent",
+        "dueDate": "2025-05-01",
+        "currency": "USD",
+        "period": { "month": 5, "year": 2025 }
+      },
+      {
+        "pytuid": "PYT-2025-0402",
+        "baseAmount": 7500,
+        "status": "pending",
+        "paymentType": "late_fee",
+        "dueDate": "2025-05-06",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-2025-0301",
+        "baseAmount": 150000,
+        "status": "paid",
+        "paymentType": "rent",
+        "dueDate": "2025-04-01",
+        "paidAt": "2025-04-01T09:00:00Z",
+        "currency": "USD",
+        "period": { "month": 4, "year": 2025 }
+      },
+      {
+        "pytuid": "PYT-2025-0302",
+        "baseAmount": 150000,
+        "status": "failed",
+        "paymentType": "rent",
+        "dueDate": "2025-03-01",
+        "currency": "USD",
+        "period": { "month": 3, "year": 2025 }
+      },
+      {
+        "pytuid": "PYT-2025-0201",
+        "baseAmount": 150000,
+        "status": "overdue",
+        "paymentType": "rent",
+        "dueDate": "2025-02-01",
+        "currency": "USD",
+        "period": { "month": 2, "year": 2025 }
+      },
+      {
+        "pytuid": "PYT-2024-1201",
+        "baseAmount": 300000,
+        "status": "cancelled",
+        "paymentType": "security_deposit",
+        "dueDate": "2025-01-01",
+        "currency": "USD"
+      }
+    ]
+  },
+
+  "tenantPaymentDetail": {
+    "_endpoint": "GET /api/:cuid/payments/:pytuid",
+
+    "pending": {
+      "pytuid": "PYT-2025-0401",
+      "cuid": "CLIENT-001",
+      "luid": "LEASE-2025-001",
+      "baseAmount": 150000,
+      "processingFee": 2925,
+      "applicationFee": 0,
+      "currency": "USD",
+      "status": "pending",
+      "paymentType": "rent",
+      "paymentMethod": "online",
+      "dueDate": "2025-05-01",
+      "invoiceNumber": "INV-2025-0401",
+      "period": { "month": 5, "year": 2025 },
+      "lineItems": [
+        { "description": "May 2025 Rent", "amountInCents": 150000 }
+      ],
+      "tenant": {
+        "uid": "user-tenant-001",
+        "fullName": "Marcus Webb",
+        "email": "marcus.webb@example.com",
+        "phoneNumber": "+1 (555) 321-9876"
+      },
+      "property": {
+        "pid": "PROP-001",
+        "name": "Elm Street Apartments",
+        "address": "1247 Elm Street, Unit 3B, Springfield, IL 62704"
+      },
+      "leaseInfo": {
+        "leaseUid": "LEASE-2025-001",
+        "leaseNumber": "L2025-001",
+        "unitNumber": "3B",
+        "bedrooms": 2,
+        "bathrooms": 1
+      }
+    },
+
+    "paid": {
+      "pytuid": "PYT-2025-0301",
+      "cuid": "CLIENT-001",
+      "luid": "LEASE-2025-001",
+      "baseAmount": 150000,
+      "processingFee": 2925,
+      "applicationFee": 0,
+      "platformRevenue": 2925,
+      "currency": "USD",
+      "status": "paid",
+      "paymentType": "rent",
+      "paymentMethod": "online",
+      "dueDate": "2025-04-01",
+      "paidAt": "2025-04-01T09:12:00Z",
+      "invoiceNumber": "INV-2025-0301",
+      "gatewayPaymentId": "in_3OAbcXYZ123",
+      "gatewayChargeId": "ch_3OAbcXYZ456",
+      "period": { "month": 4, "year": 2025 },
+      "lineItems": [
+        { "description": "April 2025 Rent", "amountInCents": 150000 }
+      ],
+      "invoiceDocument": {
+        "url": "https://cdn.example.com/invoices/INV-2025-0301.pdf",
+        "key": "invoices/INV-2025-0301.pdf",
+        "generatedAt": "2025-04-01T09:13:00Z"
+      },
+      "receipt": {
+        "url": "https://cdn.example.com/receipts/RCT-2025-0301.pdf",
+        "filename": "receipt-april-2025.pdf",
+        "key": "receipts/RCT-2025-0301.pdf",
+        "uploadedAt": "2025-04-01T09:13:00Z"
+      },
+      "tenant": {
+        "uid": "user-tenant-001",
+        "fullName": "Marcus Webb",
+        "email": "marcus.webb@example.com"
+      },
+      "property": {
+        "pid": "PROP-001",
+        "name": "Elm Street Apartments",
+        "address": "1247 Elm Street, Unit 3B, Springfield, IL 62704"
+      },
+      "leaseInfo": {
+        "leaseUid": "LEASE-2025-001",
+        "leaseNumber": "L2025-001",
+        "unitNumber": "3B"
+      }
+    },
+
+    "failed_retryable": {
+      "_note": "retryCount < 3 → retry button should show",
+      "pytuid": "PYT-2025-0302",
+      "cuid": "CLIENT-001",
+      "luid": "LEASE-2025-001",
+      "baseAmount": 150000,
+      "processingFee": 2925,
+      "currency": "USD",
+      "status": "failed",
+      "paymentType": "rent",
+      "paymentMethod": "online",
+      "dueDate": "2025-03-01",
+      "invoiceNumber": "INV-2025-0302",
+      "period": { "month": 3, "year": 2025 },
+      "failure": {
+        "retryCount": 1,
+        "reason": "insufficient_funds",
+        "lastFailedAt": "2025-03-01T08:45:00Z"
+      },
+      "lineItems": [
+        { "description": "March 2025 Rent", "amountInCents": 150000 }
+      ],
+      "tenant": {
+        "uid": "user-tenant-001",
+        "fullName": "Marcus Webb",
+        "email": "marcus.webb@example.com"
+      },
+      "property": {
+        "pid": "PROP-001",
+        "name": "Elm Street Apartments",
+        "address": "1247 Elm Street, Unit 3B, Springfield, IL 62704"
+      },
+      "leaseInfo": {
+        "leaseUid": "LEASE-2025-001",
+        "leaseNumber": "L2025-001",
+        "unitNumber": "3B"
+      }
+    },
+
+    "failed_maxed": {
+      "_note": "retryCount >= 3 → retry button must NOT show (maxed out)",
+      "pytuid": "PYT-2025-0303",
+      "cuid": "CLIENT-001",
+      "luid": "LEASE-2025-001",
+      "baseAmount": 150000,
+      "processingFee": 2925,
+      "currency": "USD",
+      "status": "failed",
+      "paymentType": "rent",
+      "paymentMethod": "online",
+      "dueDate": "2025-02-01",
+      "invoiceNumber": "INV-2025-0303",
+      "period": { "month": 2, "year": 2025 },
+      "failure": {
+        "retryCount": 3,
+        "reason": "card_declined",
+        "lastFailedAt": "2025-02-05T10:30:00Z"
+      },
+      "lineItems": [
+        { "description": "February 2025 Rent", "amountInCents": 150000 }
+      ],
+      "tenant": {
+        "uid": "user-tenant-001",
+        "fullName": "Marcus Webb",
+        "email": "marcus.webb@example.com"
+      },
+      "property": {
+        "pid": "PROP-001",
+        "name": "Elm Street Apartments",
+        "address": "1247 Elm Street, Unit 3B, Springfield, IL 62704"
+      },
+      "leaseInfo": {
+        "leaseUid": "LEASE-2025-001",
+        "leaseNumber": "L2025-001",
+        "unitNumber": "3B"
+      }
+    },
+
+    "overdue_withLateFee": {
+      "_note": "Overdue rent + late fee line item — pay button should show",
+      "pytuid": "PYT-2025-0201",
+      "cuid": "CLIENT-001",
+      "luid": "LEASE-2025-001",
+      "baseAmount": 157500,
+      "processingFee": 3023,
+      "currency": "USD",
+      "status": "overdue",
+      "paymentType": "rent",
+      "paymentMethod": "online",
+      "dueDate": "2025-02-01",
+      "invoiceNumber": "INV-2025-0201",
+      "period": { "month": 2, "year": 2025 },
+      "lineItems": [
+        { "description": "February 2025 Rent", "amountInCents": 150000 },
+        { "description": "Late fee (6 days past due)", "amountInCents": 7500 }
+      ],
+      "tenant": {
+        "uid": "user-tenant-001",
+        "fullName": "Marcus Webb",
+        "email": "marcus.webb@example.com"
+      },
+      "property": {
+        "pid": "PROP-001",
+        "name": "Elm Street Apartments",
+        "address": "1247 Elm Street, Unit 3B, Springfield, IL 62704"
+      },
+      "leaseInfo": {
+        "leaseUid": "LEASE-2025-001",
+        "leaseNumber": "L2025-001",
+        "unitNumber": "3B"
+      }
+    }
+  },
+
+  "tenantServiceRequests": {
+    "_note": "Full SR fixtures are in serviceRequest.fixtures.ts. This section covers list-level data.",
+    "_endpoint": "GET /api/:cuid/maintenance?tenantId=:uid",
+
+    "stats": {
+      "total": 4,
+      "pending": 0,
+      "open": 1,
+      "assigned": 0,
+      "inProgress": 1,
+      "completed": 1,
+      "cancelled": 1,
+      "pendingInvoices": 1,
+      "byCategory": {
+        "plumbing": 2,
+        "hvac": 1,
+        "general": 1
+      },
+      "byPriority": {
+        "urgent": 1,
+        "high": 2,
+        "medium": 1,
+        "low": 0
+      }
+    },
+
+    "list": [
+      {
+        "mruid": "MR-PLB-2026-001",
+        "cuid": "CLIENT-001",
+        "title": "Kitchen sink leaking",
+        "category": "plumbing",
+        "priority": "high",
+        "status": "in_progress",
+        "createdAt": "2026-04-20T09:15:00Z",
+        "vendorName": "Joe's Plumbing & Heating",
+        "propertyAddress": "1247 Elm Street, Unit 3B, Springfield, IL 62704"
+      },
+      {
+        "mruid": "MR-HVC-2026-005",
+        "cuid": "CLIENT-001",
+        "title": "AC unit not cooling — 95°F inside",
+        "category": "hvac",
+        "priority": "urgent",
+        "status": "open",
+        "createdAt": "2026-04-20T11:00:00Z",
+        "propertyAddress": "1247 Elm Street, Unit 3B, Springfield, IL 62704"
+      },
+      {
+        "mruid": "MR-PLB-2025-088",
+        "cuid": "CLIENT-001",
+        "title": "Bathroom toilet running constantly",
+        "category": "plumbing",
+        "priority": "medium",
+        "status": "completed",
+        "completedAt": "2026-03-15T14:00:00Z",
+        "createdAt": "2026-03-01T08:00:00Z",
+        "vendorName": "Joe's Plumbing & Heating",
+        "propertyAddress": "1247 Elm Street, Unit 3B, Springfield, IL 62704"
+      },
+      {
+        "mruid": "MR-GEN-2025-099",
+        "cuid": "CLIENT-001",
+        "title": "Squeaky door hinge",
+        "category": "general",
+        "priority": "low",
+        "status": "cancelled",
+        "createdAt": "2025-12-01T09:00:00Z",
+        "propertyAddress": "1247 Elm Street, Unit 3B, Springfield, IL 62704"
+      }
+    ]
+  },
+
+  "vendorJobs": {
+    "_endpoint": "GET /api/:cuid/vendors/:vuid/assignments",
+
+    "stats": {
+      "totalJobs": 8,
+      "completedJobs": 5,
+      "activeJobs": 2,
+      "pendingJobs": 1
+    },
+
+    "list": [
+      {
+        "mruid": "MR-PLB-2026-001",
+        "cuid": "CLIENT-001",
+        "title": "Kitchen sink leaking",
+        "status": "in_progress",
+        "propertyAddress": "1247 Elm Street, Unit 3B, Springfield, IL 62704",
+        "technicianName": "Mike Rivera",
+        "technicianEmail": "mike@joesplumbing.com",
+        "scheduledDate": "2026-04-25T09:00:00Z",
+        "estimatedCost": 250
+      },
+      {
+        "mruid": "MR-ELC-2026-003",
+        "cuid": "CLIENT-001",
+        "title": "Outlet sparking in living room",
+        "status": "awaiting_invoice",
+        "propertyAddress": "456 Pine St, Unit 7A, Springfield, IL 62704",
+        "technicianName": "Tom Harris",
+        "technicianEmail": "tom@joesplumbing.com",
+        "actualCost": 185,
+        "invoiceDeadline": "2026-05-01T16:30:00Z"
+      },
+      {
+        "mruid": "MR-HVC-2026-002",
+        "cuid": "CLIENT-001",
+        "title": "AC unit not cooling",
+        "status": "open",
+        "propertyAddress": "789 Oak Ave, Unit 2C, Springfield, IL 62704",
+        "technicianName": null,
+        "technicianEmail": null
+      },
+      {
+        "mruid": "MR-PLB-2025-088",
+        "cuid": "CLIENT-001",
+        "title": "Bathroom toilet running constantly",
+        "status": "completed",
+        "propertyAddress": "1247 Elm Street, Unit 3B, Springfield, IL 62704",
+        "technicianName": "Mike Rivera",
+        "technicianEmail": "mike@joesplumbing.com",
+        "actualCost": 120,
+        "completedAt": "2026-03-15T14:00:00Z"
+      }
+    ]
+  },
+
+  "vendorPayments": {
+    "_endpoint": "GET /api/:cuid/vendors/:vuid/earnings",
+
+    "stats": {
+      "totalPaidInCents": 71400,
+      "pendingPayoutInCents": 18500,
+      "completedJobs": 5,
+      "expectedEarningsInCents": 89900
+    },
+
+    "items": [
+      {
+        "pytuid": "PYT-VND-2026-003",
+        "mruid": "MR-PLB-2025-088",
+        "invuid": "INV-2026-0041",
+        "title": "Bathroom toilet running constantly",
+        "amountInCents": 12000,
+        "status": "paid",
+        "paidAt": "2026-03-20T10:00:00Z",
+        "createdAt": "2026-03-16T09:00:00Z"
+      },
+      {
+        "pytuid": "PYT-VND-2026-004",
+        "mruid": "MR-PLB-2026-001",
+        "invuid": "INV-2026-0042",
+        "title": "Kitchen sink leaking",
+        "amountInCents": 18500,
+        "status": "pending",
+        "paidAt": null,
+        "createdAt": "2026-04-30T09:00:00Z"
+      },
+      {
+        "pytuid": "PYT-VND-2026-005",
+        "mruid": "MR-GEN-2025-099",
+        "invuid": "INV-2026-0043",
+        "title": "Squeaky door hinge (cancelled)",
+        "amountInCents": 5000,
+        "status": "cancelled",
+        "paidAt": null,
+        "createdAt": "2026-02-01T11:00:00Z"
+      }
+    ]
+  },
+
+  "vendorServiceRequestDetail": {
+    "_note": "Vendor view of an in-progress request — workOrder pending PM review, no invoice yet.",
+    "_endpoint": "GET /api/:cuid/maintenance/:mruid",
+
+    "mruid": "MR-ELC-2026-003",
+    "cuid": "CLIENT-001",
+    "title": "Outlet sparking in living room",
+    "description": {
+      "text": "The outlet on the east wall of the living room is sparking when plugging in devices. It also feels warm to the touch. We have stopped using it.",
+      "html": "<p>The outlet on the east wall of the living room is sparking when plugging in devices. It also feels warm to the touch. We have stopped using it.</p>"
+    },
+    "category": "electrical",
+    "priority": "high",
+    "status": "in_progress",
+    "permissionToEnter": true,
+    "hasPets": false,
+    "isBillable": true,
+    "propertyId": "prop-6820a1b2c3d4e5f6",
+    "propertyAddress": "456 Pine St, Unit 7A, Springfield, IL 62704",
+    "tenantName": "Sarah Johnson",
+    "vendorId": "user-vendor-001",
+    "vendorName": "Joe's Plumbing & Heating",
+    "assignedTechnician": {
+      "userId": "user-tech-002",
+      "name": "Tom Harris",
+      "phone": "+1 (555) 876-5432",
+      "email": "tom@joesplumbing.com"
+    },
+    "workOrder": {
+      "status": "pending_review",
+      "submittedBy": "user-vendor-001",
+      "scope": {
+        "text": "Replace faulty GFCI outlet on east wall of living room. Will test all circuits on the same breaker for safety.",
+        "html": "<p>Replace faulty GFCI outlet on east wall of living room. Will test all circuits on the same breaker for safety.</p>"
+      },
+      "estimatedCostInCents": 18500,
+      "lineItems": [
+        {
+          "description": "GFCI outlet (15A, tamper-resistant)",
+          "quantity": 1,
+          "unitPriceInCents": 2500,
+          "amountInCents": 2500
+        },
+        {
+          "description": "Labor — outlet replacement (2 hrs)",
+          "quantity": 2,
+          "unitPriceInCents": 8000,
+          "amountInCents": 16000
+        }
+      ],
+      "notes": "Breaker panel accessible in utility closet — will need key.",
+      "submittedAt": "2026-05-01T10:00:00Z"
+    },
+    "invoice": null,
+    "media": [
+      {
+        "_id": "media-elc-001",
+        "url": "https://cdn.example.com/sr/sparking-outlet.jpg",
+        "key": "maintenance/MR-ELC-2026-003/sparking-outlet.jpg",
+        "status": "active",
+        "uploadedBy": "user-tenant-002",
+        "uploadedAt": "2026-04-30T16:00:00Z",
+        "filename": "sparking-outlet.jpg",
+        "description": "Outlet on east wall — visible scorch marks around edges"
+      }
+    ],
+    "completionNotes": [],
+    "createdAt": "2026-04-30T15:45:00Z",
+    "updatedAt": "2026-05-01T10:00:00Z"
+  },
+
+  "adminServiceRequestDetail": {
+    "_note": "Full admin view — AI suggestion pending, approved work order, approved invoice, media + notes. See serviceRequest.fixtures.ts for TypeScript version.",
+    "_endpoint": "GET /api/:cuid/maintenance/:mruid",
+
+    "mruid": "MR-PLB-2026-001",
+    "cuid": "CLIENT-001",
+    "title": "Kitchen sink leaking",
+    "description": {
+      "text": "Water is leaking from under the kitchen sink, pooling on the floor.",
+      "html": "<p>Water is leaking from under the kitchen sink, pooling on the floor.</p>"
+    },
+    "category": "plumbing",
+    "priority": "high",
+    "status": "awaiting_invoice",
+    "permissionToEnter": true,
+    "hasPets": false,
+    "isBillable": true,
+    "propertyId": "prop-6820a1b2c3d4e5f6",
+    "propertyUnitId": "unit-7930b2c3d4e5f6a7",
+    "propertyAddress": "1247 Elm Street, Unit 3B, Springfield, IL 62704",
+    "tenantId": "user-tenant-001",
+    "tenantName": "Marcus Webb",
+    "vendorId": "user-vendor-001",
+    "vendorName": "Joe's Plumbing & Heating",
+    "estimatedCost": 250,
+    "actualCost": 289,
+    "invoiceDeadline": "2026-05-01T16:30:00Z",
+    "scheduledDate": "2026-04-25T09:00:00Z",
+    "assignedAt": "2026-04-21T10:00:00Z",
+
+    "aiAnalysis": {
+      "_note": "accepted: null → shows AI suggestion banner in admin view",
+      "suggestedCategory": "plumbing",
+      "suggestedPriority": "high",
+      "confidence": 0.94,
+      "reasoning": "Active water leak from plumbing fixture with potential for floor damage — classified as high-priority plumbing.",
+      "processedAt": "2026-04-20T09:15:30Z",
+      "modelUsed": "claude-haiku-4-5",
+      "accepted": null,
+      "suggestedVendorId": "user-vendor-001"
+    },
+
+    "suggestedVendor": {
+      "_note": "Returned by vendor suggestion endpoint — shown alongside AI banner",
+      "_endpoint": "GET /api/:cuid/vendors/:vuid/suggestion-score/:mruid",
+      "vendorId": "user-vendor-001",
+      "vuid": "VND-001",
+      "companyName": "Joe's Plumbing & Heating",
+      "score": 78,
+      "reasons": [
+        "85% completion rate",
+        "4.2 avg rating",
+        "12d avg completion",
+        "3 active jobs"
+      ]
+    },
+
+    "workOrder": {
+      "status": "approved",
+      "submittedBy": "user-vendor-001",
+      "reviewedBy": "user-pm-001",
+      "scope": {
+        "text": "Replace corroded faucet cartridge and supply lines under kitchen sink.",
+        "html": "<p>Replace corroded faucet cartridge and supply lines under kitchen sink.</p>"
+      },
+      "estimatedCostInCents": 23900,
+      "lineItems": [
+        {
+          "description": "Faucet cartridge (Moen 1225)",
+          "quantity": 1,
+          "unitPriceInCents": 4500,
+          "amountInCents": 4500
+        },
+        {
+          "description": "Braided supply line",
+          "quantity": 2,
+          "unitPriceInCents": 1200,
+          "amountInCents": 2400
+        },
+        {
+          "description": "Labor — plumbing repair (2 hrs)",
+          "quantity": 2,
+          "unitPriceInCents": 8500,
+          "amountInCents": 17000
+        }
+      ],
+      "submittedAt": "2026-04-23T10:00:00Z",
+      "reviewedAt": "2026-04-23T14:30:00Z"
+    },
+
+    "invoice": {
+      "invuid": "INV-2026-0042",
+      "submittedBy": "user-vendor-001",
+      "submittedAt": "2026-04-29T09:00:00Z",
+      "amountInCents": 28900,
+      "currency": "USD",
+      "description": "Kitchen sink faucet repair — replaced cartridge and supply lines",
+      "status": "approved",
+      "source": "manual",
+      "lineItems": [
+        {
+          "description": "Faucet cartridge (Moen 1225)",
+          "quantity": 1,
+          "unitPriceInCents": 4500,
+          "amountInCents": 4500
+        },
+        {
+          "description": "Braided supply line 3/8\" x 16\"",
+          "quantity": 2,
+          "unitPriceInCents": 1200,
+          "amountInCents": 2400
+        },
+        {
+          "description": "Labor — plumbing repair",
+          "quantity": 2,
+          "unitPriceInCents": 8500,
+          "amountInCents": 17000
+        },
+        {
+          "description": "Service call fee",
+          "quantity": 1,
+          "unitPriceInCents": 5000,
+          "amountInCents": 5000
+        }
+      ],
+      "attachmentUrl": "https://cdn.example.com/invoices/scan-receipt-001.pdf",
+      "attachmentKey": "invoices/scan-receipt-001.pdf",
+      "reviewedBy": "user-pm-001",
+      "reviewedAt": "2026-04-30T11:00:00Z",
+      "vendorPayoutStatus": "pending"
+    },
+
+    "media": [
+      {
+        "_id": "media-001",
+        "url": "https://cdn.example.com/sr/leak-photo-1.jpg",
+        "key": "maintenance/MR-PLB-2026-001/leak-photo-1.jpg",
+        "status": "active",
+        "uploadedBy": "user-tenant-001",
+        "uploadedAt": "2026-04-20T09:15:00Z",
+        "filename": "leak-photo-1.jpg",
+        "description": "Water pooling under kitchen sink"
+      },
+      {
+        "_id": "media-002",
+        "url": "https://cdn.example.com/sr/leak-photo-2.jpg",
+        "key": "maintenance/MR-PLB-2026-001/leak-photo-2.jpg",
+        "status": "active",
+        "uploadedBy": "user-tenant-001",
+        "uploadedAt": "2026-04-20T09:16:00Z",
+        "filename": "leak-photo-2.jpg",
+        "description": "Close-up of corroded pipe joint"
+      },
+      {
+        "_id": "media-003",
+        "url": "https://cdn.example.com/sr/repair-video.mp4",
+        "key": "maintenance/MR-PLB-2026-001/repair-video.mp4",
+        "status": "active",
+        "uploadedBy": "user-vendor-001",
+        "uploadedAt": "2026-04-28T15:00:00Z",
+        "filename": "repair-video.mp4",
+        "description": "Post-repair leak test video"
+      }
+    ],
+
+    "completionNotes": [
+      {
+        "_id": "note-001",
+        "author": "user-vendor-001",
+        "note": "Replaced corroded faucet cartridge and both supply lines. Tested for leaks — all clear. Cleaned up work area.",
+        "createdAt": "2026-04-28T16:30:00Z"
+      },
+      {
+        "_id": "note-002",
+        "author": "user-pm-001",
+        "note": "Confirmed with tenant — no more leaking. Work looks good.",
+        "createdAt": "2026-04-29T10:00:00Z"
+      }
+    ],
+
+    "createdAt": "2026-04-20T09:15:00Z",
+    "updatedAt": "2026-04-30T11:00:00Z"
+  },
+
+  "aiInvoiceScan": {
+    "_note": "Response shape for POST /:cuid/:mruid/scan_invoice — mirrors AI_SCAN_RESULTS in serviceRequest.fixtures.ts",
+    "_endpoint": "POST /api/:cuid/maintenance/:mruid/scan_invoice",
+
+    "highConfidence": {
+      "extracted": {
+        "description": "Kitchen sink faucet repair — replaced cartridge and supply lines",
+        "amountInCents": 28900,
+        "currency": "USD",
+        "confidence": 0.95,
+        "lineItems": [
+          {
+            "description": "Faucet cartridge (Moen 1225)",
+            "quantity": 1,
+            "unitPriceInCents": 4500,
+            "amountInCents": 4500
+          },
+          {
+            "description": "Braided supply line",
+            "quantity": 2,
+            "unitPriceInCents": 1200,
+            "amountInCents": 2400
+          },
+          {
+            "description": "Labor — plumbing repair (2 hrs)",
+            "quantity": 2,
+            "unitPriceInCents": 8500,
+            "amountInCents": 17000
+          },
+          {
+            "description": "Service call fee",
+            "quantity": 1,
+            "unitPriceInCents": 5000,
+            "amountInCents": 5000
+          }
+        ],
+        "vendorName": "Joe's Plumbing & Heating",
+        "invoiceNumber": "JP-2026-0142",
+        "invoiceDate": "2026-04-28"
+      },
+      "attachment": {
+        "url": "https://cdn.example.com/invoices/scan-receipt-001.pdf",
+        "key": "invoices/scan-receipt-001.pdf",
+        "filename": "invoice-jp-0142.pdf"
+      }
+    },
+
+    "lowConfidence": {
+      "_note": "Confidence < 0.5 → UI should show warning badge and not auto-submit",
+      "extracted": {
+        "description": "Repair work",
+        "amountInCents": 29000,
+        "currency": "USD",
+        "confidence": 0.38,
+        "lineItems": []
+      },
+      "attachment": {
+        "url": "https://cdn.example.com/invoices/handwritten-001.jpg",
+        "key": "invoices/handwritten-001.jpg",
+        "filename": "handwritten-receipt.jpg"
+      }
+    },
+
+    "noLineItems": {
+      "_note": "No lineItems → form shows single total amount field only",
+      "extracted": {
+        "description": "Plumbing repair service",
+        "amountInCents": 28900,
+        "currency": "USD",
+        "confidence": 0.72,
+        "lineItems": [],
+        "vendorName": "Joe's Plumbing",
+        "invoiceDate": "2026-04-28"
+      },
+      "attachment": null
+    }
+  },
+
+  "aiMaintenanceTriage": {
+    "_note": "AI suggestion states for the admin service request detail banner",
+
+    "pending": {
+      "_note": "accepted: null → suggestion banner visible with Accept / Dismiss buttons",
+      "suggestedCategory": "plumbing",
+      "suggestedPriority": "high",
+      "confidence": 0.94,
+      "reasoning": "Active water leak from plumbing fixture with potential for floor damage — classified as high-priority plumbing.",
+      "processedAt": "2026-04-20T09:15:30Z",
+      "modelUsed": "claude-haiku-4-5",
+      "accepted": null,
+      "suggestedVendorId": "user-vendor-001"
+    },
+
+    "accepted": {
+      "_note": "accepted: true → banner hidden, category/priority updated to suggested values",
+      "suggestedCategory": "plumbing",
+      "suggestedPriority": "high",
+      "confidence": 0.94,
+      "reasoning": "Active water leak from plumbing fixture with potential for floor damage.",
+      "processedAt": "2026-04-20T09:15:30Z",
+      "modelUsed": "claude-haiku-4-5",
+      "accepted": true,
+      "suggestedVendorId": "user-vendor-001"
+    },
+
+    "dismissed": {
+      "_note": "accepted: false → banner hidden, original category/priority kept",
+      "suggestedCategory": "plumbing",
+      "suggestedPriority": "high",
+      "confidence": 0.94,
+      "reasoning": "Active water leak from plumbing fixture with potential for floor damage.",
+      "processedAt": "2026-04-20T09:15:30Z",
+      "modelUsed": "claude-haiku-4-5",
+      "accepted": false,
+      "suggestedVendorId": "user-vendor-001"
+    },
+
+    "urgentHVAC": {
+      "_note": "High-confidence urgent suggestion — HVAC with elderly occupants",
+      "suggestedCategory": "hvac",
+      "suggestedPriority": "urgent",
+      "confidence": 0.98,
+      "reasoning": "Complete AC failure in extreme heat with elderly occupants — immediate safety concern requiring urgent response.",
+      "processedAt": "2026-04-20T11:00:30Z",
+      "modelUsed": "claude-haiku-4-5",
+      "accepted": null,
+      "suggestedVendorId": null
+    }
+  },
+
+  "vendorSuggestionScoring": {
+    "_note": "Returned by vendor suggestion endpoint — shown inside the AI suggestion banner",
+    "_endpoint": "GET /api/:cuid/vendors/suggested?mruid=:mruid",
+
+    "topVendor": {
+      "vendorId": "user-vendor-001",
+      "vuid": "VND-001",
+      "companyName": "Joe's Plumbing & Heating",
+      "score": 78,
+      "reasons": [
+        "85% completion rate",
+        "4.2 avg rating",
+        "12d avg completion",
+        "3 active jobs"
+      ]
+    },
+
+    "newVendor": {
+      "_note": "New vendor with no history → baseline score of 50",
+      "vendorId": "user-vendor-002",
+      "vuid": "VND-002",
+      "companyName": "Sunrise Repairs LLC",
+      "score": 50,
+      "reasons": ["New vendor — no job history yet"]
+    }
+  },
+
+  "adminFinancialReports": {
+    "_endpoint": "GET /api/:cuid/payments",
+    "_note": "10 payments spread over 3 months — feeds the revenue/expense chart in FinancialReportsTab",
+
+    "payments": [
+      {
+        "pytuid": "PYT-ADM-001",
+        "status": "paid",
+        "paymentType": "rent",
+        "baseAmount": 150000,
+        "processingFee": 2925,
+        "paidAt": "2025-03-01T09:00:00Z",
+        "dueDate": "2025-03-01",
+        "property": "PROP-001",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-ADM-002",
+        "status": "paid",
+        "paymentType": "rent",
+        "baseAmount": 120000,
+        "processingFee": 2340,
+        "paidAt": "2025-03-03T10:00:00Z",
+        "dueDate": "2025-03-01",
+        "property": "PROP-001",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-ADM-003",
+        "status": "failed",
+        "paymentType": "rent",
+        "baseAmount": 95000,
+        "processingFee": 0,
+        "dueDate": "2025-03-01",
+        "property": "PROP-001",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-ADM-004",
+        "status": "paid",
+        "paymentType": "maintenance",
+        "baseAmount": 28900,
+        "processingFee": 563,
+        "paidAt": "2025-03-20T11:00:00Z",
+        "dueDate": "2025-03-20",
+        "property": "PROP-001",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-ADM-005",
+        "status": "paid",
+        "paymentType": "rent",
+        "baseAmount": 150000,
+        "processingFee": 2925,
+        "paidAt": "2025-04-01T08:30:00Z",
+        "dueDate": "2025-04-01",
+        "property": "PROP-001",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-ADM-006",
+        "status": "paid",
+        "paymentType": "rent",
+        "baseAmount": 120000,
+        "processingFee": 2340,
+        "paidAt": "2025-04-02T09:15:00Z",
+        "dueDate": "2025-04-01",
+        "property": "PROP-001",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-ADM-007",
+        "status": "pending",
+        "paymentType": "rent",
+        "baseAmount": 95000,
+        "processingFee": 0,
+        "dueDate": "2025-04-01",
+        "property": "PROP-001",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-ADM-008",
+        "status": "paid",
+        "paymentType": "late_fee",
+        "baseAmount": 7500,
+        "processingFee": 146,
+        "paidAt": "2025-04-08T14:00:00Z",
+        "dueDate": "2025-04-06",
+        "property": "PROP-001",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-ADM-009",
+        "status": "paid",
+        "paymentType": "rent",
+        "baseAmount": 150000,
+        "processingFee": 2925,
+        "paidAt": "2025-05-01T09:00:00Z",
+        "dueDate": "2025-05-01",
+        "property": "PROP-001",
+        "currency": "USD"
+      },
+      {
+        "pytuid": "PYT-ADM-010",
+        "status": "overdue",
+        "paymentType": "rent",
+        "baseAmount": 120000,
+        "processingFee": 0,
+        "dueDate": "2025-05-01",
+        "property": "PROP-001",
+        "currency": "USD"
+      }
+    ],
+
+    "expenses": [
+      {
+        "date": "2025-03-10",
+        "category": "repairs",
+        "amount": 85000,
+        "description": "Emergency roof repair — Unit 4C"
+      },
+      {
+        "date": "2025-04-05",
+        "category": "landscaping",
+        "amount": 22000,
+        "description": "Spring lawn service + mulch beds"
+      },
+      {
+        "date": "2025-04-15",
+        "category": "insurance",
+        "amount": 120000,
+        "description": "Q2 property insurance premium"
+      },
+      {
+        "date": "2025-05-02",
+        "category": "admin",
+        "amount": 15000,
+        "description": "Accounting software subscription"
+      }
+    ]
+  }
+}

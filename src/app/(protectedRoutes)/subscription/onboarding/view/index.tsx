@@ -271,7 +271,7 @@ export function OnboardingView({
 
   const handleClose = () => {
     storage.set("onboarding_dismissed", true);
-    router.push("/dashboard");
+    router.push(dashboardHref);
   };
 
   return (
