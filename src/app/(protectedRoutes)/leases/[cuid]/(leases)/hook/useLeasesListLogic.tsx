@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@src/store";
 import React, { useMemo } from "react";
+import { LEASE_STATUS } from "@utils/constants";
 import { formatCurrency } from "@utils/currencyMapper";
 import { renderTruncatedText } from "@src/components/Utils";
 import { LeaseListItem } from "@src/interfaces/lease.interface";
@@ -150,18 +151,18 @@ export function useLeasesListLogic() {
           let statusClass = "muted";
 
           switch (status) {
-            case "active":
+            case LEASE_STATUS.ACTIVE:
               statusClass = "success";
               break;
-            case "pending_signature":
+            case LEASE_STATUS.PENDING_SIGNATURE:
               statusClass = "warning";
               break;
-            case "draft":
+            case LEASE_STATUS.DRAFT:
               statusClass = "primary";
               break;
-            case "expired":
-            case "terminated":
-            case "cancelled":
+            case LEASE_STATUS.EXPIRED:
+            case LEASE_STATUS.TERMINATED:
+            case LEASE_STATUS.CANCELLED:
               statusClass = "danger";
               break;
           }
@@ -177,7 +178,7 @@ export function useLeasesListLogic() {
         dataIndex: "luid",
         render: (luid: string, record: LeaseListItem) => (
           <div className="action-icons">
-            {record.status !== "draft_renewal" && (
+            {record.status !== LEASE_STATUS.DRAFT_RENEWAL && (
               <Link
                 href={`/leases/${cuid}/${luid}`}
                 className="action-icon view-icon"
@@ -195,7 +196,7 @@ export function useLeasesListLogic() {
                 >
                   <i className="bx bx-edit"></i>
                 </Link>
-                {record.status === "active" && (
+                {record.status === LEASE_STATUS.ACTIVE && (
                   <Link
                     href={`/leases/${cuid}/new?duplicate=${luid}`}
                     className="action-icon duplicate-icon"

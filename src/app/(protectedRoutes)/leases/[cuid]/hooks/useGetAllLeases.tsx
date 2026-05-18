@@ -2,11 +2,13 @@ import { useCallback } from "react";
 import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
 import { useEvent } from "@hooks/event/useEvent";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { useTableData } from "@components/Table/hook";
-import { FilterOption } from "@interfaces/common.interface";
-import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
+import {
+  LEASE_FILTER_OPTIONS,
+  LEASE_SORT_OPTIONS,
+  LEASE_QUERY_KEYS,
+} from "@utils/constants";
 
 export const useGetLeaseStats = (cuid: string) => {
   return useQuery({
@@ -35,21 +37,8 @@ export const useGetAllLeases = (cuid: string) => {
     }, [queryClient, cuid])
   );
 
-  const filterOptions: FilterOption[] = [
-    { label: "All Leases", value: "" },
-    { label: "Active", value: LeaseStatusEnum.ACTIVE },
-    { label: "Draft", value: LeaseStatusEnum.DRAFT },
-    { label: "Pending Signature", value: LeaseStatusEnum.PENDING_SIGNATURE },
-    { label: "Expired", value: LeaseStatusEnum.EXPIRED },
-    { label: "Terminated", value: LeaseStatusEnum.TERMINATED },
-  ];
-
-  const sortOptions: FilterOption[] = [
-    { label: "All", value: "" },
-    { label: "Status", value: "status" },
-    { label: "Monthly Rent", value: "fees.rentAmount" },
-    { label: "Date Created", value: "createdAt" },
-  ];
+  const filterOptions = LEASE_FILTER_OPTIONS;
+  const sortOptions = LEASE_SORT_OPTIONS;
 
   const fetchLeases = async (flatParams: any): Promise<any> => {
     const queryParams = {

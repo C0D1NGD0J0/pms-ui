@@ -1,6 +1,7 @@
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { useEntitlements } from "@src/hooks/contexts";
+import { LEASE_TYPE_OPTIONS } from "@utils/constants";
 import { useLeaseTemplates } from "@leases/hooks/useLeaseTemplates";
 import { LeaseFormValues, LeaseTypeEnum } from "@interfaces/lease.interface";
 import {
@@ -36,12 +37,6 @@ export const LeaseTermsTab = ({
   const { hasFeature } = useEntitlements();
   const hasTemplates = hasFeature("leaseTemplates");
   const { data: templates, isLoading } = useLeaseTemplates(cuid);
-
-  const leaseTypeOptions = [
-    { value: "", label: "Select lease type" },
-    { value: LeaseTypeEnum.FIXED_TERM, label: "Fixed Term" },
-    { value: LeaseTypeEnum.MONTH_TO_MONTH, label: "Month to Month" },
-  ];
 
   const templateOptions = [
     { value: "", label: "Select lease template" },
@@ -114,7 +109,7 @@ export const LeaseTermsTab = ({
             onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
               handleOnChange(value, "type")
             }
-            options={leaseTypeOptions}
+            options={LEASE_TYPE_OPTIONS}
             placeholder="Select lease type"
             value={leaseForm.values.type}
             disabled={isLimitedEdit}

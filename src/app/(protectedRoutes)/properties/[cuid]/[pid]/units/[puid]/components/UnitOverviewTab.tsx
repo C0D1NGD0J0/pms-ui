@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { formatCurrency } from "@utils/index";
 import { IUnit } from "@interfaces/unit.interface";
 import { Tooltip } from "@components/FormElements";
+import { LEASE_STATUS, UNIT_STATUS } from "@utils/constants";
 
 interface UnitOverviewTabProps {
   unit: IUnit;
@@ -13,15 +14,15 @@ interface UnitOverviewTabProps {
 
 const getStatusBadgeClass = (status: string) => {
   switch (status) {
-    case "occupied":
+    case UNIT_STATUS.OCCUPIED:
       return "success";
-    case "available":
+    case UNIT_STATUS.AVAILABLE:
       return "info";
-    case "maintenance":
+    case UNIT_STATUS.MAINTENANCE:
       return "warning";
-    case "reserved":
+    case UNIT_STATUS.RESERVED:
       return "primary";
-    case "inactive":
+    case UNIT_STATUS.INACTIVE:
       return "default";
     default:
       return "default";
@@ -47,7 +48,8 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
 
   // Derive status from the current lease — unit.status can lag behind the lease lifecycle
   const leaseStatus = (lease as any)?.status;
-  const effectiveStatus = leaseStatus === "active" ? "occupied" : unit.status;
+  const effectiveStatus =
+    leaseStatus === LEASE_STATUS.ACTIVE ? UNIT_STATUS.OCCUPIED : unit.status;
 
   return (
     <div className="user-detail-tab">
@@ -169,8 +171,8 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
       )}
 
       {!activeTenant &&
-        effectiveStatus === "occupied" &&
-        leaseStatus !== "active" && (
+        effectiveStatus === UNIT_STATUS.OCCUPIED &&
+        leaseStatus !== LEASE_STATUS.ACTIVE && (
           <div className="unit-detail-modal__warning-card">
             <i className="bx bx-info-circle"></i> Unit is occupied but no active
             lease found.

@@ -9,6 +9,12 @@ import {
   Select,
   Toggle,
 } from "@components/FormElements";
+import {
+  PAYMENT_METHOD_OPTIONS,
+  LATE_FEE_TYPE_OPTIONS,
+  CURRENCY_INPUT_REGEX,
+  CURRENCY_OPTIONS,
+} from "@utils/constants";
 
 interface Props {
   leaseForm: UseFormReturnType<
@@ -47,7 +53,8 @@ export const FinancialDetailsTab = ({
       leaseForm.setFieldValue("fees.rentAmount", dollars),
     formatForDisplay: (val: number | undefined | null) => (val ?? 0).toFixed(2),
     parseFromInput: (str: string) => parseFloat(str) || 0,
-    validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
+    validateInput: (str: string) =>
+      str === "" || CURRENCY_INPUT_REGEX.test(str),
   });
 
   const securityDepositInput = useFormattedInput({
@@ -56,7 +63,8 @@ export const FinancialDetailsTab = ({
       leaseForm.setFieldValue("fees.securityDeposit", dollars),
     formatForDisplay: (val: number | undefined | null) => (val ?? 0).toFixed(2),
     parseFromInput: (str: string) => parseFloat(str) || 0,
-    validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
+    validateInput: (str: string) =>
+      str === "" || CURRENCY_INPUT_REGEX.test(str),
   });
 
   const lateFeeAmountInput = useFormattedInput({
@@ -65,37 +73,9 @@ export const FinancialDetailsTab = ({
       leaseForm.setFieldValue("fees.lateFeeAmount", dollars),
     formatForDisplay: (val: number | undefined | null) => (val ?? 0).toFixed(2),
     parseFromInput: (str: string) => parseFloat(str) || 0,
-    validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
+    validateInput: (str: string) =>
+      str === "" || CURRENCY_INPUT_REGEX.test(str),
   });
-
-  const currencyOptions = [
-    { value: "USD", label: "USD - US Dollar" },
-    { value: "CAD", label: "CAD - Canadian Dollar" },
-    { value: "EUR", label: "EUR - Euro" },
-    { value: "GBP", label: "GBP - British Pound" },
-    { value: "NGN", label: "NGN - Nigerian Naira" },
-    { value: "KES", label: "KES - Kenyan Shilling" },
-    { value: "ZAR", label: "ZAR - South African Rand" },
-    { value: "GHS", label: "GHS - Ghanaian Cedi" },
-    { value: "AUD", label: "AUD - Australian Dollar" },
-    { value: "JPY", label: "JPY - Japanese Yen" },
-    { value: "INR", label: "INR - Indian Rupee" },
-    { value: "AED", label: "AED - UAE Dirham" },
-  ];
-
-  const paymentMethodOptions = [
-    { value: "", label: "Select payment method" },
-    { value: "auto-debit", label: "Auto-Debit" },
-    { value: "cash", label: "Cash" },
-    { value: "e-transfer", label: "E-Transfer" },
-    { value: "check", label: "Check" },
-  ];
-
-  const lateFeeTypeOptions = [
-    { value: "", label: "Select late fee type" },
-    { value: "fixed", label: "Fixed Amount" },
-    { value: "percentage", label: "Percentage" },
-  ];
 
   return (
     <>
@@ -179,7 +159,7 @@ export const FinancialDetailsTab = ({
             onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
               handleOnChange(value, "fees.currency")
             }
-            options={currencyOptions}
+            options={CURRENCY_OPTIONS}
             value={leaseForm.values.fees.currency || "USD"}
             disabled={isLimitedEdit || !!leaseForm.values.property?.id}
           />
@@ -206,7 +186,7 @@ export const FinancialDetailsTab = ({
             onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
               handleOnChange(value, "fees.acceptedPaymentMethod")
             }
-            options={paymentMethodOptions}
+            options={PAYMENT_METHOD_OPTIONS}
             placeholder="Select payment method"
             value={leaseForm.values.fees.acceptedPaymentMethod || ""}
           />
@@ -269,7 +249,7 @@ export const FinancialDetailsTab = ({
             id="lateFeeType"
             name="fees.lateFeeType"
             onChange={handleLateFeeTypeChange}
-            options={lateFeeTypeOptions}
+            options={LATE_FEE_TYPE_OPTIONS}
             placeholder="Select late fee type"
             value={leaseForm.values.fees.lateFeeType || ""}
           />
