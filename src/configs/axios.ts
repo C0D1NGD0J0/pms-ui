@@ -93,6 +93,13 @@ class AxiosService implements IAxiosService {
         config.headers ??= new AxiosHeaders();
         config.headers["x-request-id"] = requestId;
 
+        // When the payload is FormData, the default Content-Type: application/json
+        // causes axios to JSON-stringify the FormData (stripping files).
+        // Clear it so axios sends the correct multipart/form-data with boundary.
+        if (config.data instanceof FormData) {
+          config.headers.delete("Content-Type");
+        }
+
         // Breadcrumb scoped to this request — does not mutate the global Sentry scope.
         Sentry.addBreadcrumb({
           category: "http",
@@ -103,7 +110,7 @@ class AxiosService implements IAxiosService {
         });
 
         const { formId, method } = config;
-        const isMutation = ["post", "put", "patch", "delete"].includes(
+        const isMutation = ["post", "patch", "delete"].includes(
           method?.toLowerCase() ?? ""
         );
 
