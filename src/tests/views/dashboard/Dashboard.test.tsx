@@ -19,7 +19,7 @@ function makeBaseProps(
       email: "john@example.com",
       role: "admin",
       client: { cuid: TEST_CUID },
-    } as DashboardViewProps["user"],
+    } as unknown as DashboardViewProps["user"],
     greeting: "Good morning",
     formattedDate: "Monday, January 1, 2025",
     isLoading: false,

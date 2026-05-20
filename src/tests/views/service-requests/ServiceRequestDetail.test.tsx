@@ -44,6 +44,18 @@ jest.mock("react-dom", () => ({
   createPortal: (node: React.ReactNode) => node,
 }));
 
+jest.mock("@hooks/useNotification", () => ({
+  useNotification: () => ({ openNotification: jest.fn() }),
+}));
+
+// Mock modals that require QueryClient / NotificationProvider context
+jest.mock(
+  "@app/(protectedRoutes)/service_requests/[cuid]/[mruid]/components/SubmitInvoiceModal",
+  () => ({
+    SubmitInvoiceModal: () => <div data-testid="submit-invoice-modal" />,
+  })
+);
+
 import MRDetailPage from "@app/(protectedRoutes)/service_requests/[cuid]/[mruid]/page";
 import { useMaintenanceRequest } from "@app/(protectedRoutes)/service_requests/[cuid]/hooks";
 
@@ -123,7 +135,7 @@ const openRequest = {
   priority: "high" as const,
   status: "open" as const,
   permissionToEnter: true,
-  hasPets: false,
+  hasPet: false,
   isBillable: true,
   propertyId: "prop-1",
   tenantName: "Marcus Webb",
@@ -353,14 +365,14 @@ describe("ServiceRequestDetail page", () => {
       });
     });
 
-    it("shows 'Mark Complete' and 'Submit Invoice' when vendor views in_progress request", async () => {
+    it("shows 'Mark Work Done' and 'Submit Invoice' when vendor views in_progress request", async () => {
       mockUseMaintenanceRequest.mockReturnValue({
         ...noOpActions,
         request: inProgressRequest,
       });
       renderPage();
       await waitFor(() => {
-        expect(screen.getByText("Mark Complete")).toBeInTheDocument();
+        expect(screen.getByText("Mark Work Done")).toBeInTheDocument();
         expect(screen.getByText("Submit Invoice")).toBeInTheDocument();
       });
     });

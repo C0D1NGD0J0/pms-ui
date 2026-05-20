@@ -54,7 +54,7 @@ describe("AccountActivationView Component", () => {
   });
 
   it("should show loading when no token is provided", () => {
-    render(<AccountActivationViewWrapper token={null} />);
+    render(<AccountActivationViewWrapper token={null as any} />);
 
     expect(screen.getByText("Broken url...")).toBeInTheDocument();
   });
