@@ -296,9 +296,10 @@ export function TenantSRDetailView({
                       <h4 className="tsr-panel-section__title">
                         <i className="bx bx-file-blank" /> Description
                       </h4>
-                      <p className="tsr-description-text">
-                        {request.description.text}
-                      </p>
+                      <div
+                        className="tsr-description-text"
+                        dangerouslySetInnerHTML={{ __html: request.description.text }}
+                      />
                     </div>
 
                     <div className="tsr-panel-section">
@@ -313,16 +314,6 @@ export function TenantSRDetailView({
                             </span>
                             <span className="tsr-detail-value">
                               {request.locationDescription}
-                            </span>
-                          </div>
-                        )}
-                        {request.propertyAddress && (
-                          <div className="tsr-detail-block">
-                            <span className="tsr-detail-label">
-                              <i className="bx bx-building-house" /> Property
-                            </span>
-                            <span className="tsr-detail-value">
-                              {request.propertyAddress}
                             </span>
                           </div>
                         )}

@@ -1,15 +1,23 @@
-import Link from "next/link";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { TableColumn, Table } from "@components/Table";
 import { MR_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { Select } from "@components/FormElements";
 import { PageHeader } from "@components/PageElements/Header";
+import { SRSnapshotModal } from "@components/ServiceRequest";
+import { formatDate } from "@utils/dateFormatter";
+import { VENDOR_MAINTENANCE_STATUS_OPTIONS } from "@utils/constants";
 import type { MRStatus } from "@interfaces/maintenanceRequest.interface";
 
 import type { AssignmentRow } from "../hooks/useVendorJobsLogic";
 import { useVendorJobsLogic } from "../hooks/useVendorJobsLogic";
+
+const STATUS_OPTS = [
+  { value: "", label: "All Statuses" },
+  ...VENDOR_MAINTENANCE_STATUS_OPTIONS,
+];
 
 interface VendorJobsViewProps {
   cuid: string;
@@ -17,7 +25,10 @@ interface VendorJobsViewProps {
 }
 
 export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
-  const { rows, isLoading } = useVendorJobsLogic(cuid, uid);
+  const { rows, isLoading, statusFilter, setStatusFilter } =
+    useVendorJobsLogic(cuid, uid);
+
+  const [selectedRow, setSelectedRow] = useState<AssignmentRow | null>(null);
 
   const columns: TableColumn<AssignmentRow>[] = useMemo(
     () => [
@@ -26,12 +37,12 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
         dataIndex: "technicianName",
         render: (_: string, row: AssignmentRow) =>
           row.technicianName ? (
-            <div>
-              <div>{row.technicianName}</div>
+            <div className="sr-assigned-cell">
+              <span className="sr-assigned-vendor">{row.technicianName}</span>
               {row.technicianEmail && (
-                <div className="text-muted" style={{ fontSize: "1.2rem" }}>
+                <span className="sr-assigned-technician">
                   {row.technicianEmail}
-                </div>
+                </span>
               )}
             </div>
           ) : (
@@ -46,11 +57,12 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
         title: "Job",
         dataIndex: "title",
         render: (value: string, row: AssignmentRow) => (
-          <Link
-            href={`/vendors/${row.cuid}/${uid}/service-requests/${row.mruid}`}
+          <span
+            className="sr-title-cell sr-title-clickable"
+            onClick={() => setSelectedRow(row)}
           >
             {value}
-          </Link>
+          </span>
         ),
       },
       {
@@ -64,8 +76,42 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
           </StatusBadge>
         ),
       },
+      {
+        title: "Filed",
+        dataIndex: "createdAt",
+        render: (value: string) =>
+          formatDate(value, { displayFormat: "relative" }),
+      },
     ],
-    [uid]
+    []
+  );
+
+  const snapshot = selectedRow
+    ? {
+        mruid: selectedRow.mruid,
+        cuid: selectedRow.cuid,
+        title: selectedRow.title,
+        status: selectedRow.status,
+        category: selectedRow.category,
+        priority: selectedRow.priority,
+        property: selectedRow.propertyAddress,
+        vendor: selectedRow.technicianName || undefined,
+        date: formatDate(selectedRow.createdAt, { displayFormat: "shortMonth" }),
+      }
+    : null;
+
+  const filters = (
+    <Select
+      id="jobs-status-filter"
+      name="statusFilter"
+      placeholder="All Statuses"
+      className="filter-select"
+      options={STATUS_OPTS}
+      value={statusFilter}
+      onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+        setStatusFilter(e.target.value)
+      }
+    />
   );
 
   if (isLoading) {
@@ -91,11 +137,27 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
               withHeader
               headerTitle="Active Jobs"
               showRowNumbers
-              emptyText="No jobs assigned"
+              customFilters={filters}
+              emptyText={
+                statusFilter
+                  ? "No jobs match the selected status"
+                  : "No jobs assigned"
+              }
             />
           </Panel>
         </PanelsWrapper>
       </div>
+
+      <SRSnapshotModal
+        isOpen={!!selectedRow}
+        onClose={() => setSelectedRow(null)}
+        snapshot={snapshot}
+        detailHref={
+          selectedRow
+            ? `/vendors/${selectedRow.cuid}/${uid}/service-requests/${selectedRow.mruid}`
+            : undefined
+        }
+      />
     </div>
   );
 }

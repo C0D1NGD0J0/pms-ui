@@ -22,6 +22,14 @@ import {
   MAINTENANCE_STATUS_OPTIONS,
 } from "@utils/constants";
 
+interface PropertyGroup {
+  key: string;
+  propertyAddress: string;
+  requests: MaintenanceRequest[];
+  counts: Partial<Record<MRStatus, number>>;
+  total: number;
+}
+
 interface ServiceRequestsViewProps {
   cuid: string;
   requests: MaintenanceRequest[];
@@ -65,6 +73,54 @@ export function ServiceRequestsView({
   clearFilters,
   handleNewRequest,
 }: ServiceRequestsViewProps) {
+  const grouped = useMemo<PropertyGroup[]>(() => {
+    const map = new Map<string, PropertyGroup>();
+    for (const r of requests) {
+      const key = r.propertyAddress || "Unknown Property";
+      if (!map.has(key)) {
+        map.set(key, { key, propertyAddress: key, requests: [], counts: {}, total: 0 });
+      }
+      const group = map.get(key)!;
+      group.requests.push(r);
+      group.counts[r.status] = (group.counts[r.status] ?? 0) + 1;
+      group.total++;
+    }
+    return Array.from(map.values());
+  }, [requests]);
+
+  const groupColumns = useMemo<TableColumn<PropertyGroup>[]>(() => [
+    {
+      title: "Property",
+      dataIndex: "propertyAddress",
+      render: (value: string) => (
+        <span className="sr-property-group-name">{value}</span>
+      ),
+    },
+    {
+      title: "Requests",
+      dataIndex: "total",
+      width: 100,
+      render: (value: number) => (
+        <span className="sr-group-count">
+          {value} {value === 1 ? "request" : "requests"}
+        </span>
+      ),
+    },
+    {
+      title: "Status Summary",
+      dataIndex: "counts",
+      render: (counts: Partial<Record<MRStatus, number>>) => (
+        <div className="sr-group-status-pills">
+          {(Object.entries(counts) as [MRStatus, number][]).map(([status, count]) => (
+            <StatusBadge key={status} status={MR_STATUS_BADGE_MAP[status] ?? "inactive"}>
+              {count} {MR_STATUS_LABEL[status] ?? status}
+            </StatusBadge>
+          ))}
+        </div>
+      ),
+    },
+  ], []);
+
   const columns = useMemo<TableColumn<MaintenanceRequest>[]>(() => [
     {
       title: "Ref #",
@@ -112,8 +168,19 @@ export function ServiceRequestsView({
     {
       title: "Assigned To",
       dataIndex: "vendorName",
-      render: (value: string | null) =>
-        value ?? <span className="sr-unassigned">Unassigned</span>,
+      render: (value: string | null, record: MaintenanceRequest) => {
+        if (!value) return <span className="sr-unassigned">Unassigned</span>;
+        return (
+          <div className="sr-assigned-cell">
+            <span className="sr-assigned-vendor">{value}</span>
+            {record.assignedTechnician?.name && (
+              <span className="sr-assigned-technician">
+                {record.assignedTechnician.name}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       title: "Submitted",
@@ -137,6 +204,12 @@ export function ServiceRequestsView({
       ),
     },
   ], [cuid]);
+
+  // Sub-table columns — same as above minus the Property column (it's the group header)
+  const subColumns = useMemo(
+    () => columns.filter((c) => c.dataIndex !== "propertyAddress"),
+    [columns]
+  );
 
   const headerButton = !permissions.isVendor ? (
     <Button
@@ -257,13 +330,12 @@ export function ServiceRequestsView({
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
-              <Table<MaintenanceRequest>
-                columns={columns}
-                dataSource={requests}
+              <Table<PropertyGroup>
+                columns={groupColumns}
+                dataSource={grouped}
                 loading={isLoading}
-                rowKey="mruid"
+                rowKey="key"
                 tableVariant="alt-2"
-                showRowNumbers
                 withHeader
                 customFilters={filters}
                 emptyText={
@@ -275,7 +347,20 @@ export function ServiceRequestsView({
                   pageSize: 10,
                   showSizeChanger: false,
                   showTotal: (total) =>
-                    `${total} request${total !== 1 ? "s" : ""}`,
+                    `${total} propert${total !== 1 ? "ies" : "y"}`,
+                }}
+                expandable={{
+                  expandedRowRender: (group) => (
+                    <Table<MaintenanceRequest>
+                      columns={subColumns}
+                      dataSource={group.requests}
+                      rowKey="mruid"
+                      tableVariant="alt-2"
+                      pagination={false}
+                    />
+                  ),
+                  defaultExpandAllRows: grouped.length === 1,
+                  rowExpandable: (group) => group.requests.length > 0,
                 }}
               />
             </Panel>

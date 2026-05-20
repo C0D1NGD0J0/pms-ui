@@ -38,12 +38,18 @@ export function useTenantServiceRequest(
   const request =
     (data as { data?: MaintenanceRequest } | undefined)?.data ?? null;
 
-  // Refetch when SSE notifies of changes (e.g. vendor accepts, work order submitted)
+  // Refetch when SSE notifies of changes (e.g. vendor accepts, work order submitted).
+  // eventData is null when triggered by a my-notifications push (no mruid available),
+  // so also invalidate on null to handle those blanket maintenance refresh signals.
   useEvent(
     EventTypes.MAINTENANCE_UPDATED,
     useCallback(
       (eventData: any) => {
-        if (eventData?.mruid === mruid || eventData?.resourceUId === mruid) {
+        if (
+          eventData === null ||
+          eventData?.mruid === mruid ||
+          eventData?.resourceUId === mruid
+        ) {
           queryClient.invalidateQueries({ queryKey });
         }
       },

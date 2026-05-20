@@ -22,6 +22,7 @@ export const TabContainer: React.FC<TabsProps> = ({
   children,
   tabItems,
   defaultTab,
+  requestedTab,
   onChange,
   className = "",
   mode = "new",
@@ -55,6 +56,13 @@ export const TabContainer: React.FC<TabsProps> = ({
     }
     return defaultTab || currentValidTabs[0] || "";
   });
+
+  useEffect(() => {
+    if (requestedTab && requestedTab !== activeTabId) {
+      setActiveTabId(requestedTab);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestedTab]);
 
   useEffect(() => {
     if (!activeTabId && Object.keys(availableTabs).length > 0) {

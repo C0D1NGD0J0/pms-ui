@@ -22,12 +22,14 @@ interface SRSnapshotModalProps {
   isOpen: boolean;
   onClose: () => void;
   snapshot: SRSnapshotData | null;
+  detailHref?: string; // override the default /service_requests/... link
 }
 
 export function SRSnapshotModal({
   isOpen,
   onClose,
   snapshot,
+  detailHref,
 }: SRSnapshotModalProps) {
   if (!snapshot) return null;
 
@@ -39,7 +41,7 @@ export function SRSnapshotModal({
     ? (MR_CATEGORY_LABEL[snapshot.category as MRCategory] ?? snapshot.category)
     : "—";
 
-  const detailUrl = `/service_requests/${snapshot.cuid}/${snapshot.mruid}`;
+  const detailUrl = detailHref ?? `/service_requests/${snapshot.cuid}/${snapshot.mruid}`;
 
   const infoItems = [
     {
