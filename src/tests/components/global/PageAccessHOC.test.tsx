@@ -1,5 +1,6 @@
 import React from "react";
 import "@testing-library/jest-dom";
+import { UserRole } from "@utils/permissions";
 import { usePathname, useRouter } from "next/navigation";
 import { waitFor, render, screen } from "@testing-library/react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -28,7 +29,7 @@ describe("PageAccessHOC", () => {
   const defaultPermissions: Partial<IUnifiedPermissions> = {
     canAccessPage: jest.fn(() => true),
     isAuthenticated: jest.fn(() => true),
-    currentRole: "admin",
+    currentRole: "admin" as unknown as UserRole,
     isAdmin: true,
     isStaffOrAbove: true,
   };

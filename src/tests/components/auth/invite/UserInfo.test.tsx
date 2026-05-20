@@ -78,6 +78,8 @@ function UserInfoWrapper() {
         planId: "",
         isEnterpriseAccount: false,
         billingInterval: "monthly" as const,
+        category: "business" as const,
+        planName: "essential" as const,
       },
       phoneNumber: "",
       displayName: "",

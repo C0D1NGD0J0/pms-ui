@@ -264,9 +264,9 @@ describe("PermissionGate", () => {
 
       render(
         <PermissionField fieldName="status" resource="ticket" mode="disable">
-          {({ disabled }: { disabled: boolean }) => (
+          {(({ disabled }: { disabled: boolean }) => (
             <button disabled={disabled}>Update Status</button>
-          )}
+          )) as any}
         </PermissionField>
       );
 
@@ -284,9 +284,9 @@ describe("PermissionGate", () => {
 
       render(
         <PermissionField fieldName="title" resource="ticket" mode="disable">
-          {({ disabled }: { disabled: boolean }) => (
+          {(({ disabled }: { disabled: boolean }) => (
             <input type="text" disabled={disabled} placeholder="Title" />
-          )}
+          )) as any}
         </PermissionField>
       );
 

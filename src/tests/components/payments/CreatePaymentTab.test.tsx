@@ -51,7 +51,6 @@ const makeReturn = (overrides: Record<string, any> = {}) => {
   const mockForm = makeMockForm(errors, touched);
 
   return {
-    form: mockForm,
     selectedValue: "",
     template: "monthly_rent" as PaymentTemplate,
     paymentType: PaymentRecordType.RENT,

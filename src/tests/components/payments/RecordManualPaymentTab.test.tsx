@@ -47,7 +47,8 @@ describe("RecordManualPaymentTab", () => {
     });
 
     mockLeaseService.getFilteredLeases.mockResolvedValue({
-      data: mockLeases,
+      items: mockLeases,
+      pagination: { currentPage: 1, totalPages: 1, total: 2 },
     } as any);
   });
 
@@ -89,7 +90,7 @@ describe("RecordManualPaymentTab", () => {
         "test-cuid",
         {
           filter: { status: "active" },
-          pagination: { page: 1, limit: 100 },
+          pagination: { page: 1, limit: 25 },
         }
       );
     });
