@@ -207,6 +207,7 @@ export interface MaintenanceListItem {
   } | null;
   propertyAddress: string; // populated from propertyId
   vendorName: string | null; // populated from vendorId
+  assignedTechnician?: MRTechnician;
   createdAt: string;
 }
 

@@ -66,10 +66,11 @@ export function buildServiceRequestTimeline(
     const inProgressDate =
       r.workOrder?.status === "approved" && r.workOrder?.reviewedAt
         ? fmt(r.workOrder.reviewedAt)
-        : "—";
+        : fmt(r.assignedAt);
     items.push({
       date: inProgressDate,
       title: "Work In Progress",
+      desc: r.assignedTechnician?.name ?? undefined,
       completed: true,
     });
   }

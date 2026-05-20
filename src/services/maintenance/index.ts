@@ -29,7 +29,8 @@ export interface RawMRListItem {
     email?: string;
     firstName?: string;
     lastName?: string;
-  } | null;
+  } | string | null;
+  vendorName?: string | null;
   invoice?: {
     invuid?: string | null;
     status?: "pending" | "approved" | "rejected" | "paid";
@@ -412,10 +413,14 @@ export function rawToListItem(item: RawMRListItem): MaintenanceListItem {
   const propertyAddress =
     item.propertyId?.address?.fullAddress ?? item.propertyId?.title ?? "";
 
-  const vendorName = item.vendorId
-    ? `${item.vendorId.firstName ?? ""} ${item.vendorId.lastName ?? ""}`.trim() ||
-      null
-    : null;
+  let vendorName: string | null = null;
+  if (item.vendorName) {
+    vendorName = item.vendorName;
+  } else if (item.vendorId && typeof item.vendorId === "object") {
+    vendorName =
+      `${item.vendorId.firstName ?? ""} ${item.vendorId.lastName ?? ""}`.trim() ||
+      null;
+  }
 
   return {
     mruid: item.mruid,
@@ -426,6 +431,8 @@ export function rawToListItem(item: RawMRListItem): MaintenanceListItem {
     status: item.status as MaintenanceListItem["status"],
     propertyAddress,
     vendorName,
+    assignedTechnician: item.assignedTechnician,
+    invoice: item.invoice,
     createdAt: item.createdAt,
   };
 }

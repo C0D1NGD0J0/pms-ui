@@ -40,7 +40,7 @@ export const useCurrentUser = () => {
         throw err;
       }
     },
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     enabled: !!client?.cuid,
     staleTime: TWO_MINUTES_IN_MS, // data is fresh for 2 minutes
     retry: (

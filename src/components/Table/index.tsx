@@ -40,6 +40,7 @@ export interface TableProps<T> {
     onChange?: (selectedRowKeys: React.Key[], selectedRows: T[]) => void;
     getCheckboxProps?: (record: T) => { disabled?: boolean; name?: string };
   };
+  expandable?: AntTableProps<T>["expandable"];
 }
 
 export function Table<T extends object>({
@@ -56,6 +57,7 @@ export function Table<T extends object>({
   filterOpts,
   customFilters,
   rowSelection,
+  expandable,
   tableVariant = "default",
   showRowNumbers = false,
   maxHeight,
@@ -241,6 +243,7 @@ export function Table<T extends object>({
       pagination={paginationConfig}
       locale={{ emptyText }}
       rowSelection={rowSelection}
+      expandable={expandable}
       scroll={scrollConfig}
       className="panel-content-table custom-table-wrapper"
       {...antTableProps}

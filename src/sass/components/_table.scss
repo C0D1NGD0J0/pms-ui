@@ -28,6 +28,11 @@
   all: unset !important;
 }
 
+// Prevent layout shift when row count changes between filter states
+.panel-content-table {
+  min-height: 20rem;
+}
+
 // Allow select dropdowns in panel headers to escape the panel's overflow clip.
 // Scoped to panels that contain a table so other panel uses are unaffected.
 .panel:has(.panel-content-table) {
@@ -82,7 +87,7 @@ table,
   table-layout: auto !important;
   border-radius: $border-radius-lg !important;
   border-collapse: collapse !important;
-  transition: all 0.4s ease-in-out !important;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease !important;
   background-color: themeColor('card-bg') !important;
   box-shadow: 0 2px 12px themeColor('black', 0.06) !important;
   border: 1px solid themeColor('grey', 0.12) !important;
@@ -146,7 +151,7 @@ table tbody tr:hover,
 .panel-content-table table tbody tr:hover,
 .custom-tbody .custom-tr:hover {
   background-color: themeColor('primary', 0.04) !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease !important;
 }
 
 /* Row Selection Styles */
@@ -243,7 +248,7 @@ tfoot {
       text-decoration: none;
       border-radius: $border-radius-lg;
       font-weight: 500;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, color 0.2s ease;
       background-color: themeColor('white');
       box-shadow: 0 2px 5px themeColor('black', 0.05);
       position: relative;
@@ -322,7 +327,7 @@ tfoot {
 
   tbody tr:hover {
     background-color: themeColor('off-white') !important;
-    transition: all 0.2s ease !important;
+    transition: background-color 0.2s ease !important;
   }
 
   tbody tr:last-child td {
@@ -439,4 +444,60 @@ tfoot {
 
     // .status colors now use themeColor() in the light block and auto-adapt to dark mode
   }
+}
+
+// ── Expandable rows ────────────────────────────────────────────────────────────
+
+.ant-table-row-expand-icon-cell {
+  width: 36px;
+  padding-right: 0 !important;
+}
+
+.ant-table-row-expand-icon {
+  border: 1.5px solid themeColor('grey', 0.35) !important;
+  border-radius: 4px !important;
+  color: themeColor('grey') !important;
+  background: transparent !important;
+
+  &:hover {
+    border-color: themeColor('primary', 0.6) !important;
+    color: themeColor('primary') !important;
+  }
+}
+
+.ant-table-expanded-row > .ant-table-cell {
+  background: themeColor('off-white') !important;
+  padding: 0 0 12px 36px !important;
+}
+
+// ── SR grouped table ───────────────────────────────────────────────────────────
+
+.sr-property-group-name {
+  font-weight: 600;
+}
+
+.sr-group-count {
+  color: themeColor('grey');
+  white-space: nowrap;
+}
+
+.sr-group-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sr-assigned-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sr-assigned-vendor {
+  font-weight: 500;
+}
+
+.sr-assigned-technician {
+  font-size: 0.85rem;
+  color: themeColor('primary', 0.65);
 }
