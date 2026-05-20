@@ -1,5 +1,6 @@
-import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import React, { useState, useMemo } from "react";
+import { Modal } from "@components/FormElements";
 import { MediaItem } from "@components/ImageGallery";
 import { AccordionItem } from "@components/Accordion";
 import { PageHeader } from "@components/PageElements";
@@ -17,7 +18,7 @@ import {
   FormInput,
   FormLabel,
   FormField,
-  TextArea,
+  RichTextArea,
   Button,
   Select,
 } from "@components/FormElements";
@@ -59,13 +60,17 @@ interface NewServiceRequestViewProps {
   attachmentsComplete: boolean;
   handleImagesChange: (files: File | File[] | null) => void;
   handleVideoChange: (file: File | File[] | null) => void;
+  handleMediaChange: (files: File | File[] | null) => void;
   toggleAvailability: (window: MRAvailabilityWindow) => void;
   handleBack: () => void;
   handleFormSubmit: () => void;
   setImageError: (err: string | null) => void;
   setVideoError: (err: string | null) => void;
   mode?: "create" | "edit";
+  isLimitedEdit?: boolean;
   propertyAddress?: string;
+  existingMedia?: MediaItem[];
+  removeMediaItem?: (key: string) => void;
 }
 
 export function NewServiceRequestView({
@@ -86,15 +91,21 @@ export function NewServiceRequestView({
   attachmentsComplete,
   handleImagesChange,
   handleVideoChange,
+  handleMediaChange,
   toggleAvailability,
   handleBack,
   handleFormSubmit,
   setImageError,
   setVideoError,
   mode = "create",
+  isLimitedEdit = false,
   propertyAddress,
+  existingMedia = [],
+  removeMediaItem,
 }: NewServiceRequestViewProps) {
   const isEdit = mode === "edit";
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [pendingDeleteKey, setPendingDeleteKey] = useState<string | null>(null);
 
   const locationSection = useMemo(
     () => (
@@ -175,6 +186,7 @@ export function NewServiceRequestView({
             }
             placeholder="e.g. Master bathroom, kitchen sink"
             hasError={!!form.errors.locationDescription}
+            disabled={isLimitedEdit}
           />
           <small className="form-help-text">
             Describe the specific location within the property
@@ -194,6 +206,7 @@ export function NewServiceRequestView({
       showUnitField,
       isLoadingProperties,
       isEdit,
+      isLimitedEdit,
       propertyAddress,
     ]
   );
@@ -212,6 +225,7 @@ export function NewServiceRequestView({
             onBlur={() => form.validateField("title")}
             placeholder="Brief summary of the issue"
             hasError={!!form.errors.title}
+            disabled={isLimitedEdit}
           />
           {form.errors.title && (
             <span className="sr-field-error">{form.errors.title}</span>
@@ -220,7 +234,7 @@ export function NewServiceRequestView({
 
         <FormField>
           <FormLabel htmlFor="description" label="Description" required />
-          <TextArea
+          <RichTextArea
             id="description"
             name="description"
             value={form.values.description}
@@ -228,7 +242,7 @@ export function NewServiceRequestView({
             onBlur={() => form.validateField("description")}
             placeholder="Describe the issue in detail — what happened, when it started, how severe it is"
             className={form.errors.description ? "input-error" : ""}
-            rows={5}
+            disabled={isLimitedEdit}
           />
           {form.errors.description && (
             <span className="sr-field-error">{form.errors.description}</span>
@@ -250,6 +264,7 @@ export function NewServiceRequestView({
                 form.setFieldValue("category", v as MRCategory);
               }}
               placeholder="Select category"
+              disabled={isLimitedEdit}
             />
             {form.errors.category && (
               <span className="sr-field-error">{form.errors.category}</span>
@@ -268,6 +283,7 @@ export function NewServiceRequestView({
                 const v = typeof val === "string" ? val : val.target.value;
                 form.setFieldValue("priority", v as MRPriority);
               }}
+              disabled={isLimitedEdit}
             />
             {form.values.priority && (
               <div className="sr-priority-hint">
@@ -292,6 +308,7 @@ export function NewServiceRequestView({
       form.errors.title,
       form.errors.description,
       form.errors.category,
+      isLimitedEdit,
     ]
   );
 
@@ -304,6 +321,7 @@ export function NewServiceRequestView({
           description="Allow maintenance staff to enter your unit without you present"
           initialState={form.values.permissionToEnter}
           onChange={(val) => form.setFieldValue("permissionToEnter", val)}
+          disabled={isLimitedEdit}
         />
 
         <ToggleListItem
@@ -367,51 +385,82 @@ export function NewServiceRequestView({
       form.values.availability,
       form.errors.preferredDate,
       form.errors.availability,
+      isLimitedEdit,
     ]
   );
 
   const attachmentsSection = useMemo(
     () => (
       <div className="sr-media-section">
-        <div className="sr-media-block">
-          <FormLabel htmlFor="photos" label="">
-            Photos
-            <span className="sr-media-hint">
-              {" "}
-              — up to {SERVICE_REQUEST_LIMITS.MAX_IMAGES}, max {SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB} MB each
-            </span>
-          </FormLabel>
-          <FileInput
-            accept="image/jpeg,image/png,image/webp,image/heic"
-            fileType="image"
-            multiImage
-            maxFiles={SERVICE_REQUEST_LIMITS.MAX_IMAGES}
-            totalSizeAllowed={SERVICE_REQUEST_LIMITS.MAX_IMAGES * SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB}
-            instructionText="Add photos to help describe the issue"
-            onChange={handleImagesChange}
-            onError={setImageError}
-          />
-          {imageError && <span className="sr-media-error">{imageError}</span>}
-        </div>
-
-        <div className="sr-media-block">
-          <FormLabel htmlFor="video" label="">
-            Video
-            <span className="sr-media-hint">
-              {" "}
-              — 1 max, up to {SERVICE_REQUEST_LIMITS.MAX_VIDEO_SIZE_MB} MB
-            </span>
-          </FormLabel>
-          <FileInput
-            accept="video/mp4,video/quicktime,video/webm"
-            fileType="video"
-            totalSizeAllowed={SERVICE_REQUEST_LIMITS.MAX_VIDEO_SIZE_MB}
-            instructionText="Add a short video to show the issue"
-            onChange={handleVideoChange}
-            onError={setVideoError}
-          />
-          {videoError && <span className="sr-media-error">{videoError}</span>}
-        </div>
+        {isEdit && existingMedia.length > 0 && (
+          <div className="sr-media-block">
+            <p className="sr-media-label">Previously uploaded</p>
+            <div className="sr-existing-media-grid">
+              {existingMedia.map((item, i) => (
+                <div
+                  key={(item as any).key ?? item.url}
+                  className="sr-existing-media-item"
+                >
+                  <button
+                    type="button"
+                    className="sr-existing-media-item__preview"
+                    onClick={() => setLightboxIdx(i)}
+                    title="View"
+                  >
+                    {item.type === "video" ? (
+                      <div className="sr-existing-media-item__video">
+                        <Icon name="bx-play-circle" />
+                        <span>{item.filename ?? "Video"}</span>
+                      </div>
+                    ) : (
+                      <img
+                        src={item.url}
+                        alt={item.filename ?? `Photo ${i + 1}`}
+                        className="sr-existing-media-item__img"
+                      />
+                    )}
+                  </button>
+                  {!isLimitedEdit && removeMediaItem && (item as any).key && (
+                    <button
+                      type="button"
+                      className="sr-existing-media-item__delete"
+                      onClick={() => setPendingDeleteKey((item as any).key)}
+                      title="Remove"
+                    >
+                      <Icon name="bx-x" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {!isLimitedEdit && (
+          <div className="sr-media-block">
+            <FormLabel htmlFor="media" label="">
+              Photos & Video
+              <span className="sr-media-hint">
+                {" "}
+                — up to {SERVICE_REQUEST_LIMITS.MAX_IMAGES} photos ({SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB} MB each) + 1 video (up to {SERVICE_REQUEST_LIMITS.MAX_VIDEO_SIZE_MB} MB)
+              </span>
+            </FormLabel>
+            <FileInput
+              accept="image/jpeg,image/png,image/webp,image/heic,video/mp4,video/quicktime,video/webm"
+              multiImage
+              maxFiles={SERVICE_REQUEST_LIMITS.MAX_IMAGES + 1}
+              totalSizeAllowed={
+                SERVICE_REQUEST_LIMITS.MAX_IMAGES * SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB +
+                SERVICE_REQUEST_LIMITS.MAX_VIDEO_SIZE_MB
+              }
+              instructionText="Add photos or a video to help describe the issue"
+              onChange={handleMediaChange}
+              onError={setImageError}
+            />
+            {(imageError || videoError) && (
+              <span className="sr-media-error">{imageError || videoError}</span>
+            )}
+          </div>
+        )}
 
         {previewItems.length > 0 && (
           <div className="sr-gallery-preview">
@@ -421,7 +470,7 @@ export function NewServiceRequestView({
       </div>
     ),
 
-    [imageFiles, videoFile, imageError, videoError, previewItems]
+    [imageFiles, videoFile, imageError, videoError, previewItems, existingMedia, isEdit, isLimitedEdit, removeMediaItem, handleMediaChange, setLightboxIdx, setPendingDeleteKey]
   );
 
   const accordionItems: AccordionItem[] = useMemo(
@@ -494,6 +543,14 @@ export function NewServiceRequestView({
         />
 
         <div className="resource-form">
+          {isLimitedEdit && isEdit && (
+            <div className="sr-edit-restriction-banner">
+              <i className="bx bx-lock-alt" />
+              <span>
+                This request is in progress. Only scheduling preferences and pet information can be updated.
+              </span>
+            </div>
+          )}
           <AccordionContainer
             items={accordionItems}
             showSidebar={true}
@@ -524,6 +581,115 @@ export function NewServiceRequestView({
           </div>
         </div>
       </div>
+
+      {/* Lightbox for previously uploaded media */}
+      {lightboxIdx !== null && existingMedia[lightboxIdx] && (
+        <div
+          className="media-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Media viewer"
+          onClick={() => setLightboxIdx(null)}
+        >
+          <button
+            className="media-lightbox__close"
+            onClick={() => setLightboxIdx(null)}
+            aria-label="Close"
+          >
+            <i className="bx bx-x" />
+          </button>
+          {existingMedia.length > 1 && (
+            <button
+              className="media-lightbox__nav media-lightbox__nav--prev"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIdx((i) => (i! > 0 ? i! - 1 : existingMedia.length - 1));
+              }}
+              aria-label="Previous"
+            >
+              <i className="bx bx-chevron-left" />
+            </button>
+          )}
+          <div
+            className="media-lightbox__content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {existingMedia[lightboxIdx].type === "video" ? (
+              <video
+                key={existingMedia[lightboxIdx].url}
+                className="media-lightbox__video"
+                controls
+                autoPlay
+                preload="metadata"
+              >
+                <source src={existingMedia[lightboxIdx].url} />
+              </video>
+            ) : (
+              <div className="media-lightbox__img-wrapper">
+                <img
+                  src={existingMedia[lightboxIdx].url}
+                  alt={existingMedia[lightboxIdx].filename ?? "media"}
+                  style={{ maxWidth: "100%", maxHeight: "80vh", objectFit: "contain" }}
+                />
+              </div>
+            )}
+            <p className="media-lightbox__caption">
+              {existingMedia[lightboxIdx].filename && (
+                <span className="media-lightbox__filename">
+                  {existingMedia[lightboxIdx].filename}
+                </span>
+              )}
+              <span className="media-lightbox__counter">
+                {lightboxIdx + 1} / {existingMedia.length}
+              </span>
+            </p>
+          </div>
+          {existingMedia.length > 1 && (
+            <button
+              className="media-lightbox__nav media-lightbox__nav--next"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIdx((i) => (i! < existingMedia.length - 1 ? i! + 1 : 0));
+              }}
+              aria-label="Next"
+            >
+              <i className="bx bx-chevron-right" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Confirm remove modal */}
+      <Modal
+        isOpen={pendingDeleteKey !== null}
+        onClose={() => setPendingDeleteKey(null)}
+        size="small"
+      >
+        <Modal.Header
+          title="Remove Attachment"
+          onClose={() => setPendingDeleteKey(null)}
+        />
+        <Modal.Content>
+          <p>This attachment will be removed when you save changes. You can cancel without saving to keep it.</p>
+        </Modal.Content>
+        <Modal.Footer>
+          <Button
+            className="btn btn-outline"
+            label="Cancel"
+            onClick={() => setPendingDeleteKey(null)}
+          />
+          <Button
+            className="btn btn-danger"
+            label="Remove"
+            onClick={() => {
+              if (pendingDeleteKey && removeMediaItem) {
+                removeMediaItem(pendingDeleteKey);
+              }
+              setPendingDeleteKey(null);
+            }}
+          />
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 }

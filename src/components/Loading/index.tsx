@@ -3,7 +3,7 @@ import Image from "next/image";
 
 interface LoadingProps {
   description?: string;
-  size?: "regular" | "fullscreen";
+  size?: "regular" | "fullscreen" | "bar";
   onClose?: () => void;
   isCloseable?: boolean;
   showLogo?: boolean;
@@ -20,6 +20,10 @@ export const Loading: React.FC<LoadingProps> = ({
   showLogo = false,
   customBtn,
 }) => {
+  if (size === "bar") {
+    return <div className="loading_bar" aria-hidden="true" />;
+  }
+
   const containerClasses = [
     "loading_container",
     size === "fullscreen" ? "loading_fullscreen" : "",

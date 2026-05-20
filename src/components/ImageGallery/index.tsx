@@ -88,6 +88,7 @@ export function ImageGallery({
                 className="sr-gallery-video"
                 controls
                 preload="metadata"
+                playsInline
               />
             ) : (
               <Image

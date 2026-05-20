@@ -382,14 +382,6 @@ export function ServiceRequestDetailView({
           <i className="bx bx-buildings" /> Property
         </h4>
         <div className="mr-sidebar-info">
-          {request.propertyAddress && (
-            <div className="mr-sidebar-info__item">
-              <span className="mr-sidebar-info__label">Address</span>
-              <span className="mr-sidebar-info__value">
-                {request.propertyAddress}
-              </span>
-            </div>
-          )}
           {request.propertyUnit?.unitNumber && (
             <div className="mr-sidebar-info__item">
               <span className="mr-sidebar-info__label">Unit</span>
@@ -482,7 +474,10 @@ export function ServiceRequestDetailView({
             <PanelHeader header={{ title: "Request Details" }} />
             <PanelContent>
               <div className="mr-panel-body">
-                <p className="mr-description">{request.description.text}</p>
+                <div
+                  className="mr-description"
+                  dangerouslySetInnerHTML={{ __html: request.description.text }}
+                />
                 <div className="info-grid">
                   <div className="info-row">
                     <span className="info-label">Category</span>
@@ -572,56 +567,6 @@ export function ServiceRequestDetailView({
                 <PanelHeader header={{ title: "Assignment" }} />
                 <PanelContent>
                   <div className="mr-panel-body">
-                    {permissions.isManagerOrAbove &&
-                      !request.vendorId &&
-                      request.aiAnalysis?.suggestedVendorId && (
-                        <div className="mr-ai-triage">
-                          <i className="bx bx-brain mr-ai-triage__icon" />
-                          <div className="mr-ai-triage__body">
-                            <p className="mr-ai-triage__label">AI Suggestion</p>
-                            <p className="mr-ai-triage__vendor">
-                              {vendors.find(
-                                (v) =>
-                                  v.value ===
-                                  request.aiAnalysis!.suggestedVendorId
-                              )?.label ?? request.aiAnalysis.suggestedVendorId}
-                              {request.aiAnalysis.confidence != null && (
-                                <>
-                                  {" "}
-                                  &middot;{" "}
-                                  {Math.round(
-                                    request.aiAnalysis.confidence * 100
-                                  )}
-                                  % confident
-                                </>
-                              )}
-                            </p>
-                            {request.aiAnalysis.reasoning && (
-                              <p className="mr-ai-triage__reasoning">
-                                {request.aiAnalysis.reasoning}
-                              </p>
-                            )}
-                          </div>
-                          <div className="mr-ai-triage__actions">
-                            <Button
-                              label="Accept"
-                              className="btn btn-primary btn-sm"
-                              type="button"
-                              onClick={acceptAISuggestion}
-                              loading={isAcceptingAI}
-                              disabled={isAcceptingAI || isDismissingAI}
-                            />
-                            <Button
-                              label="Dismiss"
-                              className="btn btn-outline btn-sm"
-                              type="button"
-                              onClick={dismissAISuggestion}
-                              loading={isDismissingAI}
-                              disabled={isAcceptingAI || isDismissingAI}
-                            />
-                          </div>
-                        </div>
-                      )}
                     {request.vendorId ? (
                       <>
                         <div className="mr-person-card">
@@ -1216,6 +1161,61 @@ export function ServiceRequestDetailView({
           {headerActions}
         </div>
 
+        {permissions.isManagerOrAbove &&
+          request.aiAnalysis?.suggestedCategory &&
+          (request.aiAnalysis.confidence ?? 0) > 0 &&
+          request.aiAnalysis.accepted !== true && (
+            <div className="mr-ai-banner">
+              <i className="bx bx-brain mr-ai-banner__icon" />
+              <div className="mr-ai-banner__body">
+                <span className="mr-ai-banner__label">
+                  AI Suggestion
+                  {request.aiAnalysis.confidence != null && (
+                    <> &middot; {Math.round(request.aiAnalysis.confidence * 100)}% confident</>
+                  )}
+                </span>
+                {request.aiAnalysis.suggestedCategory && (
+                  <span className="mr-ai-chip mr-ai-chip--category">
+                    {request.aiAnalysis.suggestedCategory}
+                  </span>
+                )}
+                {request.aiAnalysis.suggestedPriority && (
+                  <span className={`mr-ai-chip mr-ai-chip--priority mr-ai-chip--${request.aiAnalysis.suggestedPriority}`}>
+                    {request.aiAnalysis.suggestedPriority}
+                  </span>
+                )}
+                {request.aiAnalysis.suggestedVendorName && (
+                  <span className="mr-ai-banner__vendor">
+                    &middot; Suggested vendor: {request.aiAnalysis.suggestedVendorName}
+                  </span>
+                )}
+                {request.aiAnalysis.reasoning && (
+                  <p className="mr-ai-banner__reasoning">
+                    {request.aiAnalysis.reasoning}
+                  </p>
+                )}
+              </div>
+              <div className="mr-ai-banner__actions">
+                <Button
+                  label="Accept"
+                  className="btn btn-primary btn-sm"
+                  type="button"
+                  onClick={acceptAISuggestion}
+                  loading={isAcceptingAI}
+                  disabled={isAcceptingAI || isDismissingAI}
+                />
+                <Button
+                  label="Dismiss"
+                  className="btn btn-outline btn-sm"
+                  type="button"
+                  onClick={dismissAISuggestion}
+                  loading={isDismissingAI}
+                  disabled={isAcceptingAI || isDismissingAI}
+                />
+              </div>
+            </div>
+          )}
+
         <SidebarLayout sidebar={sidebar}>
           <div className="mr-tabs-wrapper">
             <TabContainer
@@ -1247,6 +1247,11 @@ export function ServiceRequestDetailView({
         cuid={cuid}
         mruid={mruid}
         workOrder={request?.workOrder}
+        existingAttachment={
+          request?.invoice?.attachmentUrl
+            ? { url: request.invoice.attachmentUrl }
+            : null
+        }
       />
       <CancelRequestModal
         isOpen={showCancelModal}

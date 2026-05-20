@@ -1,13 +1,15 @@
 "use client";
 
 import { useForm } from "@mantine/form";
-import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
+import type { MediaItem } from "@components/ImageGallery";
 import { maintenanceService } from "@services/maintenance";
+import { useCallback, useEffect, useState, useMemo } from "react";
+import type { MRMedia } from "@interfaces/maintenanceRequest.interface";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
   defaultMaintenanceCreateValues,
@@ -16,6 +18,8 @@ import {
 } from "@validations/maintenanceRequest.validations";
 
 export type { MaintenanceCreateFormValues };
+
+const VIDEO_EXT_RE = /\.(mp4|webm|mov|avi|mkv|ogv)(\?.*)?$/i;
 
 export function useMaintenanceEditForm(cuid: string, mruid: string) {
   const router = useRouter();
@@ -35,6 +39,26 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
     return res?.data ?? null;
   }, [requestData]);
 
+  const [removedMediaKeys, setRemovedMediaKeys] = useState<string[]>([]);
+
+  const removeMediaItem = useCallback((key: string) => {
+    setRemovedMediaKeys((prev) => [...prev, key]);
+  }, []);
+
+  const existingMedia = useMemo<MediaItem[]>(() => {
+    const media = (request as { media?: MRMedia[] } | null)?.media;
+    if (!media?.length) return [];
+    return media
+      .filter((m) => !removedMediaKeys.includes(m.key ?? ""))
+      .map((m) => ({
+        url: m.url,
+        type: VIDEO_EXT_RE.test(m.url) ? ("video" as const) : ("image" as const),
+        filename: m.filename ?? m.url.split("/").pop(),
+        uploadedAt: m.uploadedAt,
+        key: m.key,
+      }));
+  }, [request, removedMediaKeys]);
+
   const propertyAddress = useMemo(() => {
     const r = request as { propertyAddress?: string } | null;
     return r?.propertyAddress ?? "";
@@ -47,21 +71,38 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
     validate: zodResolver(maintenanceCreateSchema),
   });
 
+  // Redirect away if the request is fully locked (awaiting_invoice, completed, cancelled)
+  useEffect(() => {
+    const r = request as { status?: string } | null;
+    if (!r?.status) return;
+    if (["awaiting_invoice", "completed", "cancelled"].includes(r.status)) {
+      router.replace(`/service_requests/${cuid}/${mruid}`);
+    }
+  }, [request, cuid, mruid, router]);
+
+  // Limited edit: assigned / in_progress allow only hasPets + scheduling fields
+  const isLimitedEdit = useMemo(() => {
+    const r = request as { status?: string } | null;
+    return !!r?.status && ["assigned", "in_progress"].includes(r.status);
+  }, [request]);
+
   useEffect(() => {
     if (!request) return;
     const r = request as {
       propertyId?: string;
+      propertyUnit?: { unitNumber?: string | null; puid?: string | null } | null;
       title?: string;
       description?: { text?: string };
       category?: string;
       priority?: string;
       locationDescription?: string;
       permissionToEnter?: boolean;
-      hasPets?: boolean;
+      hasPet?: boolean;
       availabilityInfo?: { preferredDate?: string; options?: string[] };
     };
     form.setValues({
       propertyId: r.propertyId ?? "",
+      unitId: r.propertyUnit?.puid ?? "",
       title: r.title ?? "",
       description: r.description?.text ?? "",
       category: (r.category ?? "") as MaintenanceCreateFormValues["category"],
@@ -69,7 +110,7 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
         "medium") as MaintenanceCreateFormValues["priority"],
       locationDescription: r.locationDescription ?? "",
       permissionToEnter: r.permissionToEnter ?? false,
-      hasPets: r.hasPets ?? false,
+      hasPets: r.hasPet ?? false,
       preferredDate: r.availabilityInfo?.preferredDate?.split("T")[0] ?? "",
       availability: (r.availabilityInfo?.options ??
         []) as MaintenanceCreateFormValues["availability"],
@@ -77,20 +118,40 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
   }, [requestData]);
 
   const mutation = useMutation({
-    mutationFn: (values: MaintenanceCreateFormValues) =>
-      maintenanceService.updateRequest(cuid, mruid, {
-        title: values.title,
-        description: { text: values.description },
-        category: values.category,
-        priority: values.priority,
-        locationDescription: values.locationDescription || undefined,
-        permissionToEnter: values.permissionToEnter,
-        hasPet: values.hasPets,
-        availabilityInfo: {
-          preferredDate: values.preferredDate || undefined,
-          options: values.availability,
-        },
-      }),
+    mutationFn: (args: {
+      values: MaintenanceCreateFormValues;
+      mediaFiles?: File[];
+      limitedEdit: boolean;
+    }) => {
+      const payload = args.limitedEdit
+        ? {
+            hasPet: args.values.hasPets,
+            availabilityInfo: {
+              preferredDate: args.values.preferredDate || undefined,
+              options: args.values.availability,
+            },
+          }
+        : {
+            title: args.values.title,
+            description: { text: args.values.description },
+            category: args.values.category,
+            priority: args.values.priority,
+            locationDescription: args.values.locationDescription || undefined,
+            permissionToEnter: args.values.permissionToEnter,
+            hasPet: args.values.hasPets,
+            availabilityInfo: {
+              preferredDate: args.values.preferredDate || undefined,
+              options: args.values.availability,
+            },
+            mediaToRemove: removedMediaKeys.length ? removedMediaKeys : undefined,
+          };
+      return maintenanceService.updateRequest(
+        cuid,
+        mruid,
+        payload,
+        args.limitedEdit ? undefined : args.mediaFiles
+      );
+    },
     onSuccess: () => {
       openNotification(
         "success",
@@ -106,10 +167,10 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
       handleMutationError(error, "Failed to update the request."),
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = (mediaFiles?: File[]) => {
     const { hasErrors } = form.validate();
     if (!hasErrors) {
-      mutation.mutate(form.values);
+      mutation.mutate({ values: form.values, mediaFiles, limitedEdit: isLimitedEdit });
     }
   };
 
@@ -118,6 +179,9 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
     handleSubmit,
     isSubmitting: mutation.isPending,
     isLoading,
+    isLimitedEdit,
     propertyAddress,
+    existingMedia,
+    removeMediaItem,
   };
 }

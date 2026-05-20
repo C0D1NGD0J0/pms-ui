@@ -16,6 +16,8 @@ import { AccordionContainer, AccordionItem } from "@components/Accordion";
 import { useUserProfileEditForm } from "@app/(protectedRoutes)/users/shared-hooks";
 import type { ManagerOption } from "@users/add-users/components/tabs/EmployeeDetailsTab";
 import {
+  GooglePlacesAutocomplete,
+  getComponentValue,
   FormField,
   FormInput,
   FormLabel,
@@ -647,16 +649,43 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
           >
             <div className="form-fields">
               <FormField>
-                <FormLabel htmlFor="fullAddress" label="Full Address" />
-                <FormInput
+                <FormLabel htmlFor="fullAddress" label="Street Address" />
+                <div
+                  style={{
+                    fontSize: "0.75rem",
+                    color: "#6c757d",
+                    marginBottom: "0.25rem",
+                  }}
+                >
+                  Please select an address from the dropdown after typing
+                </div>
+                <GooglePlacesAutocomplete
                   id="fullAddress"
-                  type="text"
-                  name="fullAddress"
-                  placeholder="Enter full address"
+                  name="address.fullAddress"
+                  placeholder="Enter street address"
                   value={form.values.address?.fullAddress || ""}
                   onChange={(e) =>
-                    form.setFieldValue("address.fullAddress", e.target.value)
+                    form.setFieldValue("address.fullAddress", (e.target as HTMLInputElement).value)
                   }
+                  onPlaceSelected={(place) => {
+                    if (!place || !place.address_components) return;
+                    const c = place.address_components;
+                    form.setValues({
+                      ...form.values,
+                      address: {
+                        ...form.values.address,
+                        fullAddress: place.formatted_address,
+                        streetNumber: c[0]?.long_name?.toString() ?? "",
+                        street: getComponentValue(c, "route"),
+                        city:
+                          getComponentValue(c, "locality") ||
+                          getComponentValue(c, "postal_town"),
+                        state: getComponentValue(c, "administrative_area_level_1"),
+                        postCode: getComponentValue(c, "postal_code")?.toString() ?? "",
+                        country: getComponentValue(c, "country"),
+                      },
+                    });
+                  }}
                 />
               </FormField>
             </div>
@@ -667,11 +696,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="streetNumber"
                   type="text"
                   name="streetNumber"
-                  placeholder="Street number"
+                  readOnly
                   value={form.values.address?.streetNumber || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.streetNumber", e.target.value)
-                  }
                 />
               </FormField>
               <FormField>
@@ -680,11 +706,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="street"
                   type="text"
                   name="street"
-                  placeholder="Enter street"
+                  readOnly
                   value={form.values.address?.street || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.street", e.target.value)
-                  }
                 />
               </FormField>
             </div>
@@ -695,11 +718,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="unitNumber"
                   type="text"
                   name="unitNumber"
-                  placeholder="Unit/Suite number"
+                  readOnly
                   value={form.values.address?.unitNumber || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.unitNumber", e.target.value)
-                  }
                 />
               </FormField>
               <FormField>
@@ -708,11 +728,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="city"
                   type="text"
                   name="city"
-                  placeholder="Enter city"
+                  readOnly
                   value={form.values.address?.city || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.city", e.target.value)
-                  }
                 />
               </FormField>
             </div>
@@ -723,11 +740,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="state"
                   type="text"
                   name="state"
-                  placeholder="Enter state/province"
+                  readOnly
                   value={form.values.address?.state || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.state", e.target.value)
-                  }
                 />
               </FormField>
               <FormField>
@@ -736,11 +750,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="postCode"
                   type="text"
                   name="postCode"
-                  placeholder="Enter postal code"
+                  readOnly
                   value={form.values.address?.postCode || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.postCode", e.target.value)
-                  }
                 />
               </FormField>
             </div>
@@ -751,11 +762,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="country"
                   type="text"
                   name="country"
-                  placeholder="Enter country"
+                  readOnly
                   value={form.values.address?.country || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.country", e.target.value)
-                  }
                 />
               </FormField>
             </div>
