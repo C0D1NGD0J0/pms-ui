@@ -16,6 +16,7 @@ import { useCallback, ChangeEvent, useEffect, useState, useMemo } from "react";
 import {
   defaultLeaseFormValues,
   LeaseableProperty,
+  LeaseDocumentItem,
   LeaseFormValues,
   UtilityEnum,
 } from "@interfaces/lease.interface";
@@ -673,7 +674,15 @@ export function useLeaseFormManagement({
         hasError: hasTabErrors("documents"),
         isCompleted: isTabCompleted("documents"),
         content: (
-          <DocumentsTab leaseForm={leaseForm} handleOnChange={handleOnChange} />
+          <DocumentsTab
+            leaseForm={leaseForm}
+            handleOnChange={handleOnChange}
+            existingDocuments={
+              mode === FORM_MODE.EDIT
+                ? ((leaseDataResponse as any)?.documents ?? []) as LeaseDocumentItem[]
+                : []
+            }
+          />
         ),
       },
       {
@@ -731,6 +740,9 @@ export function useLeaseFormManagement({
     originalValues: mode === FORM_MODE.EDIT ? originalValues : null,
     leaseStatus: mode === FORM_MODE.EDIT ? leaseDataResponse?.lease?.status : null,
     leaseData: mode === FORM_MODE.EDIT ? leaseDataResponse?.lease : null,
+    existingDocuments: mode === FORM_MODE.EDIT
+      ? ((leaseDataResponse as any)?.documents ?? []) as LeaseDocumentItem[]
+      : [] as LeaseDocumentItem[],
     isLimitedEdit,
     html: mode === FORM_MODE.EDIT && showPreview ? previewHtml : "",
     isLoadingPreview: mode === FORM_MODE.EDIT ? isLoadingPreview : false,

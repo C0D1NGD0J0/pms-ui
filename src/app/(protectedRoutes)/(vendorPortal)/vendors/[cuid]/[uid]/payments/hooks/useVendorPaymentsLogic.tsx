@@ -12,7 +12,8 @@ import { useVendorEarnings } from "./useVendorEarnings";
 import { useVendorPayoutActions } from "../../dashboard/hooks/useVendorPayoutActions";
 
 export interface EarningRow {
-  pytuid: string;
+  invuid: string;
+  pytuid?: string | null;
   mruid: string;
   title: string;
   amountInCents: number;

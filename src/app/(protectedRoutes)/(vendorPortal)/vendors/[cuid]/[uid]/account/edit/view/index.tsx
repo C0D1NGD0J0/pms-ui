@@ -5,6 +5,8 @@ import { PageHeader } from "@components/PageElements/Header";
 import { AccordionItem } from "@components/Accordion/interface";
 import { FormSection } from "@components/FormLayout/formSection";
 import {
+  GooglePlacesAutocomplete,
+  getComponentValue,
   FormField,
   FormInput,
   FormLabel,
@@ -143,19 +145,42 @@ export function VendorAccountEditView({
             >
               <div className="form-fields">
                 <FormField>
-                  <FormLabel htmlFor="fullAddress" label="Full Address" required />
-                  <FormInput
+                  <FormLabel htmlFor="fullAddress" label="Street Address" required />
+                  <div
+                    style={{
+                      fontSize: "0.75rem",
+                      color: "#6c757d",
+                      marginBottom: "0.25rem",
+                    }}
+                  >
+                    Please select an address from the dropdown after typing
+                  </div>
+                  <GooglePlacesAutocomplete
                     id="fullAddress"
-                    name="fullAddress"
-                    type="text"
-                    placeholder="123 Main St, City, Province, Postal Code"
+                    name="address.fullAddress"
+                    placeholder="Enter street address"
                     value={
-                      ((formData.address as NestedRecord)
-                        ?.fullAddress as string) || ""
+                      ((formData.address as NestedRecord)?.fullAddress as string) || ""
                     }
                     onChange={(e) =>
-                      handleNestedChange("address", "fullAddress", e.target.value)
+                      handleNestedChange("address", "fullAddress", (e.target as HTMLInputElement).value)
                     }
+                    onPlaceSelected={(place) => {
+                      if (!place || !place.address_components) return;
+                      const c = place.address_components;
+                      handleChange("address", {
+                        ...(formData.address as NestedRecord),
+                        fullAddress: place.formatted_address,
+                        street: getComponentValue(c, "route"),
+                        streetNumber: c[0]?.long_name?.toString() ?? "",
+                        city:
+                          getComponentValue(c, "locality") ||
+                          getComponentValue(c, "postal_town"),
+                        state: getComponentValue(c, "administrative_area_level_1"),
+                        postCode: getComponentValue(c, "postal_code")?.toString() ?? "",
+                        country: getComponentValue(c, "country"),
+                      });
+                    }}
                   />
                 </FormField>
               </div>
@@ -166,11 +191,9 @@ export function VendorAccountEditView({
                     id="street"
                     name="street"
                     type="text"
+                    readOnly
                     value={
                       ((formData.address as NestedRecord)?.street as string) || ""
-                    }
-                    onChange={(e) =>
-                      handleNestedChange("address", "street", e.target.value)
                     }
                   />
                 </FormField>
@@ -180,11 +203,9 @@ export function VendorAccountEditView({
                     id="city"
                     name="city"
                     type="text"
+                    readOnly
                     value={
                       ((formData.address as NestedRecord)?.city as string) || ""
-                    }
-                    onChange={(e) =>
-                      handleNestedChange("address", "city", e.target.value)
                     }
                   />
                 </FormField>
@@ -196,11 +217,9 @@ export function VendorAccountEditView({
                     id="state"
                     name="state"
                     type="text"
+                    readOnly
                     value={
                       ((formData.address as NestedRecord)?.state as string) || ""
-                    }
-                    onChange={(e) =>
-                      handleNestedChange("address", "state", e.target.value)
                     }
                   />
                 </FormField>
@@ -210,11 +229,9 @@ export function VendorAccountEditView({
                     id="postCode"
                     name="postCode"
                     type="text"
+                    readOnly
                     value={
                       ((formData.address as NestedRecord)?.postCode as string) || ""
-                    }
-                    onChange={(e) =>
-                      handleNestedChange("address", "postCode", e.target.value)
                     }
                   />
                 </FormField>
@@ -226,11 +243,9 @@ export function VendorAccountEditView({
                     id="country"
                     name="country"
                     type="text"
+                    readOnly
                     value={
                       ((formData.address as NestedRecord)?.country as string) || ""
-                    }
-                    onChange={(e) =>
-                      handleNestedChange("address", "country", e.target.value)
                     }
                   />
                 </FormField>

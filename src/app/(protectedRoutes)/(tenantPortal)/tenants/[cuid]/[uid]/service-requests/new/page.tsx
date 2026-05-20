@@ -36,6 +36,7 @@ export default function TenantNewServiceRequestPage({
       toggleAvailability={logic.toggleAvailability}
       handleImagesChange={logic.handleImagesChange}
       handleVideoChange={logic.handleVideoChange}
+      handleMediaChange={logic.handleMediaChange}
       handleFormSubmit={logic.handleFormSubmit}
       setImageError={logic.setImageError}
       setVideoError={logic.setVideoError}

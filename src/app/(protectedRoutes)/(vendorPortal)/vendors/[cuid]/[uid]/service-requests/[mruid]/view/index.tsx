@@ -3,12 +3,22 @@ import { Loading } from "@components/Loading";
 import { Timeline } from "@components/Timeline";
 import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
-import React, { ChangeEvent, useMemo } from "react";
 import { PageHeader } from "@components/PageElements";
-import type { TimelineItem } from "@components/Timeline";
+import { useTabsContext } from "@components/Tab/hook";
+import { ImageGallery } from "@components/ImageGallery";
 import type { MediaItem } from "@components/ImageGallery";
+import { SidebarLayout } from "@components/SidebarLayout";
+import type { InvoiceRow } from "@components/ServiceRequest";
+import React, { ChangeEvent, useState, useMemo } from "react";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
-import { FormField, FormLabel, Select, Button, Modal } from "@components/FormElements";
+import { TabContainer } from "@components/Tab/components/TabContainer";
+import {
+  FormField,
+  FormLabel,
+  Select,
+  Button,
+  Modal,
+} from "@components/FormElements";
 import {
   PanelsWrapper,
   PanelContent,
@@ -20,10 +30,12 @@ import { buildTimeline } from "@vendorsPortal/service-requests/hooks/useVendorSe
 import {
   SRDeclineAssignmentModal,
   SRCompleteRequestModal,
-  SRAttachmentsPanel,
+  SRInvoiceReadOnly,
   SRWorkOrderPanel,
+  SRInvoiceTable,
 } from "@components/ServiceRequest";
 import {
+  MR_AVAILABILITY_LABEL as AVAILABILITY_LABEL,
   MR_STATUS_BADGE_MAP as STATUS_BADGE_MAP,
   MR_CATEGORY_LABEL as CATEGORY_LABEL,
   MR_STATUS_LABEL as STATUS_LABEL,
@@ -83,6 +95,19 @@ interface VendorSRDetailViewProps {
   handleBack: () => void;
 }
 
+function ViewInvoiceButton() {
+  const { setActiveTabId } = useTabsContext();
+  return (
+    <Button
+      label="View Invoice"
+      className="btn btn-outline btn-sm"
+      icon={<i className="bx bx-receipt" />}
+      onClick={() => setActiveTabId("invoice")}
+    />
+  );
+}
+
+
 export function VendorSRDetailView({
   cuid,
   uid,
@@ -118,7 +143,14 @@ export function VendorSRDetailView({
   handleSubmitInvoice,
   handleBack,
 }: VendorSRDetailViewProps) {
-  const timeline = useMemo<TimelineItem[]>(
+  const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRow | null>(
+    null
+  );
+  const [requestedTab, setRequestedTab] = useState<string | undefined>(
+    undefined
+  );
+
+  const timeline = useMemo(
     () => (request ? buildTimeline(request) : []),
     [request]
   );
@@ -144,6 +176,342 @@ export function VendorSRDetailView({
     );
   }
 
+  const sidebar = (
+    <div className="mr-sidebar">
+      <div className="sidebar-panel">
+        <h4 className="sidebar-panel__header">
+          <i className="bx bx-buildings" /> Property
+        </h4>
+        <div className="mr-sidebar-info">
+          {request.propertyUnit?.unitNumber && (
+            <div className="mr-sidebar-info__item">
+              <span className="mr-sidebar-info__label">Unit</span>
+              <span className="mr-sidebar-info__value">
+                {request.propertyUnit.unitNumber}
+                {request.propertyUnit.puid && (
+                  <span className="mr-sidebar-info__sub">
+                    {" "}
+                    · {request.propertyUnit.puid}
+                  </span>
+                )}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="sidebar-panel">
+        <h4 className="sidebar-panel__header">
+          <i className="bx bx-lock-alt" /> Access
+        </h4>
+        <div className="mr-access-row">
+          <span className="mr-access-row__label">Permission to Enter</span>
+          <span
+            className={`mr-access-row__value ${request.permissionToEnter ? "mr-access-yes" : "mr-access-no"}`}
+          >
+            {request.permissionToEnter ? "✓ Granted" : "✗ Not granted"}
+          </span>
+        </div>
+        <div className="mr-access-row">
+          <span className="mr-access-row__label">Pets on Premises</span>
+          <span
+            className={`mr-access-row__value ${request.hasPet ? "mr-pets-yes" : "mr-access-no"}`}
+          >
+            {request.hasPet ? "Yes" : "No"}
+          </span>
+        </div>
+        {(request.availabilityInfo?.options?.length ?? 0) > 0 && (
+          <div className="mr-availability-chips">
+            {request.availabilityInfo!.options.map((w) => (
+              <span key={w} className="availability-chip selected display-only">
+                {AVAILABILITY_LABEL[w as keyof typeof AVAILABILITY_LABEL] ?? w}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="sidebar-panel sidebar-timeline">
+        <h4 className="sidebar-panel__header">
+          <i className="bx bx-time-five" /> Timeline
+        </h4>
+        <Timeline items={timeline} ariaLabel="Request status history" />
+      </div>
+    </div>
+  );
+
+  const overviewTab = (
+    <>
+      <div className="flex-row">
+        <PanelsWrapper>
+          <Panel variant="alt-2">
+            <PanelHeader header={{ title: "Request Details" }} />
+            <PanelContent>
+              <div className="mr-panel-body">
+                <div
+                  className="mr-description"
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      typeof request.description === "object"
+                        ? request.description.text
+                        : request.description,
+                  }}
+                />
+                <div className="info-grid">
+                  <div className="info-row">
+                    <span className="info-label">Category</span>
+                    <span className="info-value">
+                      {CATEGORY_LABEL[request.category]}
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">Priority</span>
+                    <span className="info-value">
+                      <PriorityBadge
+                        priority={request.priority.toLowerCase() as MRPriority}
+                      />
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">Status</span>
+                    <span className="info-value">
+                      <StatusBadge status={STATUS_BADGE_MAP[request.status]}>
+                        {STATUS_LABEL[request.status]}
+                      </StatusBadge>
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">Submitted</span>
+                    <span className="info-value">
+                      {fmtDate(request.createdAt)}
+                    </span>
+                  </div>
+                  {request.locationDescription && (
+                    <div className="info-row">
+                      <span className="info-label">Location in Unit</span>
+                      <span className="info-value">
+                        {request.locationDescription}
+                      </span>
+                    </div>
+                  )}
+                  {request.availabilityInfo?.preferredDate && (
+                    <div className="info-row">
+                      <span className="info-label">Preferred Date</span>
+                      <span className="info-value">
+                        {fmtDate(request.availabilityInfo.preferredDate)}
+                      </span>
+                    </div>
+                  )}
+                  {request.scheduledDate && (
+                    <div className="info-row">
+                      <span className="info-label">Scheduled Date</span>
+                      <span className="info-value">
+                        {fmtDate(request.scheduledDate)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
+      </div>
+
+      <div className="flex-row">
+        <PanelsWrapper>
+          <Panel variant="alt-2">
+            <PanelHeader header={{ title: "Your Assignment" }} />
+            <PanelContent>
+              <div className="mr-panel-body">
+                <div className="info-grid">
+                  <div className="info-row">
+                    <span className="info-label">Assigned On</span>
+                    <span className="info-value">
+                      {fmtDate(request.assignedAt)}
+                    </span>
+                  </div>
+                  {request.scheduledDate && (
+                    <div className="info-row">
+                      <span className="info-label">Scheduled Date</span>
+                      <span className="info-value">
+                        {fmtDate(request.scheduledDate)}
+                      </span>
+                    </div>
+                  )}
+                  {request.estimatedCost !== undefined && (
+                    <div className="info-row">
+                      <span className="info-label">Estimated Budget</span>
+                      <span className="info-value info-value--highlight">
+                        {request.estimatedCost}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                {request.assignedTechnician && (
+                  <div className="mr-technician-card">
+                    <div className="mr-technician-card__header">
+                      <i className="bx bx-hard-hat" />
+                      <span>Assigned Technician</span>
+                    </div>
+                    <div className="mr-technician-card__body">
+                      <p className="mr-technician-card__name">
+                        {request.assignedTechnician.name}
+                      </p>
+                      {request.assignedTechnician.phone && (
+                        <p className="mr-technician-card__detail">
+                          <i className="bx bx-phone" />{" "}
+                          {request.assignedTechnician.phone}
+                        </p>
+                      )}
+                      {request.assignedTechnician.email && (
+                        <p className="mr-technician-card__detail">
+                          <i className="bx bx-envelope" />{" "}
+                          {request.assignedTechnician.email}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {request.status === "awaiting_invoice" && hasInvoice && (
+                  <div className="mr-panel-actions">
+                    <ViewInvoiceButton />
+                    <StatusBadge status={STATUS_BADGE_MAP[request.status]}>
+                      {STATUS_LABEL[request.status]}
+                    </StatusBadge>
+                  </div>
+                )}
+              </div>
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
+      </div>
+    </>
+  );
+
+  const workOrderTab = (
+    <div className="flex-row">
+      <PanelsWrapper>
+        {request.status === "assigned" && !request.workOrder ? (
+          <Panel variant="alt-2">
+            <PanelContent>
+              <div className="mr-panel-body">
+                <div className="empty-state">
+                  <i className="bx bx-clipboard empty-state__icon" />
+                  <p className="empty-state__title">
+                    Assignment not yet accepted
+                  </p>
+                  <p className="empty-state__description">
+                    Accept this assignment before submitting a work order.
+                  </p>
+                </div>
+              </div>
+            </PanelContent>
+          </Panel>
+        ) : (
+          <SRWorkOrderPanel
+            workOrder={request.workOrder}
+            isActive={request.status === "in_progress"}
+            onSubmit={submitWorkOrder}
+            isSubmitting={isSubmittingWorkOrder}
+          />
+        )}
+      </PanelsWrapper>
+    </div>
+  );
+
+  const mediaTab = (
+    <div className="flex-row">
+      <PanelsWrapper>
+        <Panel variant="alt-2">
+          <PanelHeader
+            header={{
+              title:
+                mediaItems.length > 0
+                  ? `Attachments (${mediaItems.length})`
+                  : "Attachments",
+            }}
+          />
+          <PanelContent>
+            {mediaItems.length > 0 ? (
+              <div className="mr-panel-body--compact">
+                <ImageGallery mediaItems={mediaItems} layout="grid" />
+              </div>
+            ) : (
+              <div className="mr-panel-body">
+                <div className="empty-state">
+                  <i className="bx bx-image empty-state__icon" />
+                  <p className="empty-state__title">No attachments</p>
+                  <p className="empty-state__description">
+                    No photos or videos were submitted with this request.
+                  </p>
+                </div>
+              </div>
+            )}
+          </PanelContent>
+        </Panel>
+      </PanelsWrapper>
+    </div>
+  );
+
+  const invoiceCount = request.invoice ? 1 : 0;
+
+  const invoiceTab = !request.invoice ? (
+    <div className="flex-row">
+      <PanelsWrapper>
+        <Panel variant="alt-2">
+          <PanelContent>
+            <div className="mr-panel-body">
+              <div className="empty-state">
+                <i className="bx bx-receipt empty-state__icon" />
+                <p className="empty-state__title">No invoice yet</p>
+                <p className="empty-state__description">
+                  Submit an invoice once you have completed the work.
+                </p>
+                {canSubmitInvoice && (
+                  <Button
+                    label="Submit Invoice"
+                    className="btn btn-primary"
+                    icon={<i className="bx bx-receipt" />}
+                    onClick={() => setShowInvoiceModal(true)}
+                  />
+                )}
+              </div>
+            </div>
+          </PanelContent>
+        </Panel>
+      </PanelsWrapper>
+    </div>
+  ) : selectedInvoice ? (
+    <div className="flex-row">
+      <SRInvoiceReadOnly
+        invoice={selectedInvoice}
+        onClose={() => setSelectedInvoice(null)}
+      />
+    </div>
+  ) : (
+    <div className="flex-row">
+      <SRInvoiceTable
+        invoices={[request.invoice]}
+        onView={setSelectedInvoice}
+      />
+    </div>
+  );
+
+  const tabItems = [
+    { id: "overview", label: "Overview", content: overviewTab },
+    { id: "work-order", label: "Work Order", content: workOrderTab },
+    {
+      id: "media",
+      label: `Media${mediaItems.length > 0 ? ` (${mediaItems.length})` : ""}`,
+      content: mediaTab,
+    },
+    {
+      id: "invoice",
+      label: `Invoice${invoiceCount > 0 ? ` (${invoiceCount})` : ""}`,
+      content: invoiceTab,
+    },
+  ];
+
   return (
     <div className="page-container">
       <div className="page mr-detail-page">
@@ -163,8 +531,11 @@ export function VendorSRDetailView({
               <StatusBadge status={STATUS_BADGE_MAP[request.status]}>
                 {STATUS_LABEL[request.status]}
               </StatusBadge>
-              <PriorityBadge priority={request.priority.toLowerCase() as MRPriority}>
-                {request.priority.charAt(0).toUpperCase() + request.priority.slice(1).toLowerCase()}
+              <PriorityBadge
+                priority={request.priority.toLowerCase() as MRPriority}
+              >
+                {request.priority.charAt(0).toUpperCase() +
+                  request.priority.slice(1).toLowerCase()}
               </PriorityBadge>
             </h1>
             <div className="mr-request-header__meta">
@@ -202,6 +573,14 @@ export function VendorSRDetailView({
                 className="btn btn-primary"
                 icon={<i className="bx bx-check" />}
                 onClick={() => setShowAcceptConfirm(true)}
+              />
+            )}
+            {request?.status === "in_progress" && !request?.workOrder && (
+              <Button
+                label="Add Work Order"
+                className="btn btn-primary"
+                icon={<i className="bx bx-file-plus" />}
+                onClick={() => setRequestedTab("work-order")}
               />
             )}
             {canSubmitInvoice && (
@@ -268,133 +647,17 @@ export function VendorSRDetailView({
           />
         )}
 
-        <div className="tsr-body">
-          <div className="tsr-main">
-            <div className="flex-row">
-              <PanelsWrapper>
-                <Panel variant="alt-2">
-                  <PanelHeader header={{ title: "Request Details" }} />
-                  <PanelContent>
-                    <div className="mr-panel-body">
-                      <p className="mr-description">
-                        {typeof request.description === "object"
-                          ? request.description.text
-                          : request.description}
-                      </p>
-                      <div className="tsr-detail-grid">
-                        <div className="tsr-detail-block">
-                          <span className="tsr-detail-label">
-                            <i className="bx bx-category" /> Category
-                          </span>
-                          <span className="tsr-detail-value">
-                            {CATEGORY_LABEL[request.category]}
-                          </span>
-                        </div>
-                        {request.locationDescription && (
-                          <div className="tsr-detail-block">
-                            <span className="tsr-detail-label">
-                              <i className="bx bx-map-pin" /> Location
-                            </span>
-                            <span className="tsr-detail-value">
-                              {request.locationDescription}
-                            </span>
-                          </div>
-                        )}
-                        <div className="tsr-detail-block">
-                          <span className="tsr-detail-label">
-                            <i className="bx bx-door-open" /> Entry Permission
-                          </span>
-                          <span
-                            className={
-                              request.permissionToEnter
-                                ? "mr-access-yes"
-                                : "mr-access-no"
-                            }
-                          >
-                            {request.permissionToEnter
-                              ? "✓ Granted"
-                              : "✗ Not granted"}
-                          </span>
-                        </div>
-                        <div className="tsr-detail-block">
-                          <span className="tsr-detail-label">
-                            <i className="bx bx-dog" /> Pets
-                          </span>
-                          <span
-                            className={
-                              request.hasPet ? "mr-pets-yes" : "mr-access-no"
-                            }
-                          >
-                            {request.hasPet ? "Yes — please be aware" : "No"}
-                          </span>
-                        </div>
-                        {request.scheduledDate && (
-                          <div className="tsr-detail-block">
-                            <span className="tsr-detail-label">
-                              <i className="bx bx-calendar-check" /> Scheduled
-                            </span>
-                            <span className="tsr-detail-value">
-                              {fmtDate(request.scheduledDate)}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                      {request.assignedTechnician && (
-                        <div className="mr-technician-card">
-                          <div className="mr-technician-card__header">
-                            <i className="bx bx-hard-hat" />
-                            <span>Assigned Technician</span>
-                          </div>
-                          <div className="mr-technician-card__body">
-                            <p className="mr-technician-card__name">
-                              {request.assignedTechnician.name}
-                            </p>
-                            {request.assignedTechnician.phone && (
-                              <p className="mr-technician-card__detail">
-                                <i className="bx bx-phone" />{" "}
-                                {request.assignedTechnician.phone}
-                              </p>
-                            )}
-                            {request.assignedTechnician.email && (
-                              <p className="mr-technician-card__detail">
-                                <i className="bx bx-envelope" />{" "}
-                                {request.assignedTechnician.email}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </PanelContent>
-                </Panel>
-              </PanelsWrapper>
-            </div>
-
-            <SRAttachmentsPanel mediaItems={mediaItems} panelVariant="alt-2" />
-
-            <div className="flex-row">
-              <SRWorkOrderPanel
-                workOrder={request.workOrder}
-                isActive={isActive}
-                onSubmit={submitWorkOrder}
-                isSubmitting={isSubmittingWorkOrder}
-              />
-            </div>
+        <SidebarLayout sidebar={sidebar}>
+          <div className="mr-tabs-wrapper">
+            <TabContainer
+              tabItems={tabItems}
+              defaultTab="overview"
+              requestedTab={requestedTab}
+              ariaLabel="Service request detail"
+              scrollOnChange={false}
+            />
           </div>
-
-          <div className="tsr-sidebar">
-            <PanelsWrapper>
-              <Panel variant="default">
-                <PanelHeader header={{ title: "Progress" }} />
-                <PanelContent>
-                  <div className="mr-panel-body--compact">
-                    <Timeline items={timeline} />
-                  </div>
-                </PanelContent>
-              </Panel>
-            </PanelsWrapper>
-          </div>
-        </div>
+        </SidebarLayout>
 
         {/* Accept Assignment Modal */}
         <Modal
@@ -475,6 +738,11 @@ export function VendorSRDetailView({
           cuid={cuid}
           mruid={mruid}
           workOrder={request?.workOrder}
+          existingAttachment={
+            request?.invoice?.attachmentUrl
+              ? { url: request.invoice.attachmentUrl }
+              : null
+          }
         />
       </div>
     </div>

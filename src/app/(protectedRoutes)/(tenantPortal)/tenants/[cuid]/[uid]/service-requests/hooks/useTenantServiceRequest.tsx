@@ -43,7 +43,7 @@ export function useTenantServiceRequest(
     EventTypes.MAINTENANCE_UPDATED,
     useCallback(
       (eventData: any) => {
-        if (eventData?.mruid === mruid) {
+        if (eventData?.mruid === mruid || eventData?.resourceUId === mruid) {
           queryClient.invalidateQueries({ queryKey });
         }
       },

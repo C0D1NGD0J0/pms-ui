@@ -263,6 +263,7 @@ export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
     handlePreviewClick: formManagement.handlePreviewClick,
     handleCancel,
     clearPreview: formManagement.clearPreview,
+    existingDocuments: formManagement.existingDocuments,
 
     requestSignatures: handleSignatureRequest,
     signatureRequestError: signatureRequestMutation.error,

@@ -41,7 +41,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     EventTypes.LEASE_UPDATED,
     useCallback(
       (data: any) => {
-        if (data?.luid === luid) {
+        if (data?.luid === luid || data?.resourceUId === luid) {
           queryClient.invalidateQueries({
             queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
           });

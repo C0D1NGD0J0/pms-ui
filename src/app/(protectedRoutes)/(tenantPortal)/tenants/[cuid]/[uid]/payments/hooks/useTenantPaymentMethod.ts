@@ -22,6 +22,7 @@ export function useTenantPaymentMethod(cuid: string) {
     queryKey: PAYMENT_METHOD_QUERY_KEY(cuid),
     queryFn: () => authService.getPaymentMethod(cuid),
     staleTime: 5 * 60 * 1000,
+    throwOnError: false,
   });
 
   const paymentMethod = data ?? null;

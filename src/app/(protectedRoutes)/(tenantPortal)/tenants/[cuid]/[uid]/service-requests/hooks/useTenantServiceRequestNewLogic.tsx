@@ -1,9 +1,9 @@
 "use client";
 
+import { useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
-import { MediaItem } from "@components/ImageGallery";
-import { useEffect, useState, useMemo, use } from "react";
+import { useMediaUpload } from "@hooks/useMediaUpload";
 import type { MRAvailabilityWindow } from "@interfaces/maintenanceRequest.interface";
 
 import { useTenantMaintenanceForm } from "./useTenantMaintenanceForm";
@@ -24,50 +24,26 @@ export function useTenantServiceRequestNewLogic({
   const { form, handleSubmit, isSubmitting, activeLease, isLeaseLoading } =
     useTenantMaintenanceForm(cuid, uid);
 
+  const {
+    imageFiles,
+    videoFile,
+    imageError,
+    videoError,
+    previewItems,
+    mediaFiles,
+    attachmentsComplete,
+    handleImagesChange,
+    handleVideoChange,
+    handleMediaChange,
+    setImageError,
+    setVideoError,
+  } = useMediaUpload();
+
   useEffect(() => {
     if (isFormerTenant) {
       router.replace(backUrl);
     }
   }, [isFormerTenant, router, backUrl]);
-
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
-  const [videoFile, setVideoFile] = useState<File | null>(null);
-  const [imageError, setImageError] = useState<string | null>(null);
-  const [videoError, setVideoError] = useState<string | null>(null);
-
-  const previewItems = useMemo<MediaItem[]>(() => {
-    const imageUrls = imageFiles.map((f) => URL.createObjectURL(f));
-    const videoUrl = videoFile ? URL.createObjectURL(videoFile) : null;
-
-    const images = imageFiles.map((f, i) => ({
-      url: imageUrls[i],
-      type: "image" as const,
-      filename: f.name,
-    }));
-    const video =
-      videoFile && videoUrl
-        ? [{ url: videoUrl, type: "video" as const, filename: videoFile.name }]
-        : [];
-
-    return [...images, ...video];
-  }, [imageFiles, videoFile]);
-
-  useEffect(() => {
-    const urls = previewItems.map((item) => item.url);
-    return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [previewItems]);
-
-  const handleImagesChange = (files: File | File[] | null) => {
-    setImageError(null);
-    setImageFiles(Array.isArray(files) ? files : files ? [files] : []);
-  };
-
-  const handleVideoChange = (file: File | File[] | null) => {
-    setVideoError(null);
-    setVideoFile(file instanceof File ? file : null);
-  };
 
   const toggleAvailability = (window: MRAvailabilityWindow) => {
     const current = form.values.availability;
@@ -84,9 +60,6 @@ export function useTenantServiceRequestNewLogic({
     !!form.values.category;
   const schedulingComplete =
     form.values.preferredDate !== "" && form.values.availability.length > 0;
-  const attachmentsComplete = imageFiles.length > 0 || videoFile !== null;
-
-  const mediaFiles = [...imageFiles, ...(videoFile ? [videoFile] : [])];
 
   const handleFormSubmit = () =>
     handleSubmit(mediaFiles.length ? mediaFiles : undefined);
@@ -106,6 +79,7 @@ export function useTenantServiceRequestNewLogic({
     previewItems,
     handleImagesChange,
     handleVideoChange,
+    handleMediaChange,
     toggleAvailability,
     locationComplete,
     detailsComplete,

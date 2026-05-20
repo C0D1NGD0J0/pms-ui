@@ -29,6 +29,7 @@ export default function TenantPaymentsPage({
       setConfirmPayment={logic.setConfirmPayment}
       handleConfirmPay={logic.handleConfirmPay}
       handlePayWithCard={logic.handlePayWithCard}
+      isPaying={logic.isPaying}
       isRedirecting={logic.isRedirecting}
       paymentMethod={logic.paymentMethod}
       isLoadingMethod={logic.isLoadingMethod}

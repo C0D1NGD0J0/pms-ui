@@ -14,7 +14,6 @@ export default function TenantEditServiceRequestPage({
 }: TenantEditServiceRequestPageProps) {
   const router = useRouter();
   const logic = useTenantServiceRequestEditLogic({ params });
-
   return (
     <TenantServiceRequestNewView
       form={logic.form}
@@ -31,11 +30,15 @@ export default function TenantEditServiceRequestPage({
       toggleAvailability={logic.toggleAvailability}
       handleImagesChange={logic.handleImagesChange}
       handleVideoChange={logic.handleVideoChange}
+      handleMediaChange={logic.handleMediaChange}
       handleFormSubmit={logic.handleFormSubmit}
       setImageError={logic.setImageError}
       setVideoError={logic.setVideoError}
       handleBack={() => router.push(logic.backUrl)}
       mode="edit"
+      isLimitedEdit={logic.isLimitedEdit}
+      existingMedia={logic.existingMedia}
+      removeMediaItem={logic.removeMediaItem}
     />
   );
 }

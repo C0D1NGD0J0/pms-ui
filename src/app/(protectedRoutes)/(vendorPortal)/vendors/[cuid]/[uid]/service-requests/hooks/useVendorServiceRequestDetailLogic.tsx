@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
+import { useEvent } from "@hooks/event/useEvent";
+import { useCallback, useState, useMemo } from "react";
 import { useNotification } from "@hooks/useNotification";
+import { EventTypes } from "@services/events/eventSystem";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import type { MediaItem } from "@components/ImageGallery";
 import { maintenanceService } from "@services/maintenance";
@@ -57,6 +59,25 @@ export function useVendorServiceRequestDetailLogic(
   });
 
   const request: MaintenanceRequest | null = data ?? null;
+
+  // Refetch when SSE notifies of changes (media upload, status change, etc.).
+  // eventData is null when triggered by a my-notifications push (no mruid available),
+  // so also invalidate on null to handle those blanket maintenance refresh signals.
+  useEvent(
+    EventTypes.MAINTENANCE_UPDATED,
+    useCallback(
+      (eventData: any) => {
+        if (
+          eventData === null ||
+          eventData?.mruid === mruid ||
+          eventData?.resourceUId === mruid
+        ) {
+          queryClient.invalidateQueries({ queryKey: requestKey });
+        }
+      },
+      [queryClient, mruid, requestKey]
+    )
+  );
 
   // ── Media ─────────────────────────────────────────────────────────────────
 
@@ -279,7 +300,8 @@ export function useVendorServiceRequestDetailLogic(
   const canSubmitInvoice =
     (request?.status === "in_progress" ||
       request?.status === "awaiting_invoice") &&
-    !hasInvoice;
+    !hasInvoice &&
+    woStatus === "approved";
 
   const handleBack = () => router.push(backUrl);
 
