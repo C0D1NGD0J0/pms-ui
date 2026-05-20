@@ -73,6 +73,17 @@
     white-space: nowrap;
     font-size: $fs-base;
     color: themeColor("primary");
+
+    &.sr-title-clickable {
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: themeColor("primary", 0.3);
+      text-underline-offset: 3px;
+
+      &:hover {
+        text-decoration-color: themeColor("primary");
+      }
+    }
   }
 }
 
@@ -248,6 +259,26 @@
   }
 }
 
+// Banner shown when SR is assigned/in_progress — limits editable fields
+.sr-edit-restriction-banner {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  background: themeColor("primary", 0.07);
+  border-left: 4px solid $primary-color;
+  border-radius: $border-radius-md;
+  margin-bottom: $space-md;
+  color: $dark-grey-color;
+  font-size: $fs-sm;
+
+  i {
+    font-size: $fs-md;
+    color: $primary-color;
+    flex-shrink: 0;
+  }
+}
+
 // Two-column field rows (Property+Unit, Category+Priority)
 .sr-form-row {
   display: grid;
@@ -402,6 +433,104 @@
   font-size: $fs-sm;
   color: themeColor("danger");
   animation: fadeIn 0.15s ease-out;
+}
+
+// Inline existing-media grid (edit form — thumbnails with delete button)
+.sr-media-label {
+  font-size: $fs-sm;
+  font-weight: $fw-normal;
+  color: themeColor("grey");
+  margin-bottom: $space-xs;
+}
+
+.sr-existing-media-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+}
+
+.sr-existing-media-item {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: $border-radius-md;
+  overflow: hidden;
+  border: 1px solid themeColor("light-grey");
+  background: themeColor("off-white");
+  flex-shrink: 0;
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__video {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    gap: 4px;
+    padding: $space-xs;
+
+    i {
+      font-size: 1.5rem;
+      color: themeColor("grey");
+    }
+
+    span {
+      font-size: 0.65rem;
+      color: themeColor("grey");
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+  }
+
+  &__preview {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+
+    &:focus-visible {
+      outline: 2px solid themeColor("primary");
+      outline-offset: 2px;
+    }
+  }
+
+  &__delete {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: themeColor("black", 0.6);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: themeColor("white");
+    font-size: 0.8rem;
+    padding: 0;
+    line-height: 1;
+    transition: background 0.15s;
+
+    &:hover {
+      background: themeColor("danger");
+    }
+  }
 }
 
 // Inline file chips (image/video names with remove button)
@@ -580,6 +709,31 @@
           border-color: themeColor("warning");
         }
       }
+    }
+  }
+
+  // Badges that appear inside the dark header need inverted/light treatment
+  .mr-request-header {
+    .status-badge {
+      background: themeColor("white", 0.15);
+      color: themeColor("white");
+
+      &::before { background: themeColor("white"); }
+
+      // Per-status tints on dark bg
+      &-active    { background: themeColor("primary", 0.5); color: themeColor("white"); }
+      &-completed,
+      &-success   { background: themeColor("success", 0.4); color: themeColor("white"); }
+      &-pending,
+      &-in-progress,
+      &-warning   { background: themeColor("warning", 0.35); color: themeColor("white"); }
+      &-error     { background: themeColor("danger", 0.4); color: themeColor("white"); }
+      &-inactive  { background: themeColor("white", 0.12); color: themeColor("white", 0.7); }
+    }
+
+    .priority-badge {
+      background: themeColor("white", 0.15);
+      color: themeColor("white");
     }
   }
 
@@ -949,7 +1103,8 @@
 // Page 4 — Tenant SR Detail
 // ══════════════════════════════════════════════════════════════════════════════
 
-.tenant-sr-detail-page {
+.tenant-sr-detail-page,
+.mr-detail-page {
   .panel-header__title h4 {
     display: flex;
     align-items: center;
@@ -1956,39 +2111,25 @@
 }
 
 .mr-invoice-upload-zone {
-  border: 2px dashed hslaGen($primary-color, 0.35);
-  border-radius: var(--radius-md);
-  padding: $space-xl;
-  text-align: center;
-  background: hslaGen($primary-color, 0.03);
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
   margin-bottom: $space-md;
 
-  &:hover {
-    border-color: hslaGen($primary-color, 0.65);
-    background: hslaGen($primary-color, 0.06);
-  }
-
   &__icon {
-    font-size: 3.2rem;
-    color: hslaGen($primary-color, 0.6);
-    display: block;
-    margin-bottom: $space-sm;
+    display: none; // FileInput renders its own icon
   }
 
   &__title {
     font-size: $fs-sm;
     font-weight: $fw-bold;
     color: hslaGen($primary-color);
-    margin-bottom: $space-xs;
   }
 
   &__sub {
-    font-size: $fs-sm;
+    font-size: $fs-xsm;
     color: hslaGen($grey-color);
+    margin-bottom: $space-xs;
   }
 }
 
@@ -2096,26 +2237,43 @@
   }
 }
 
+// Chips shared between banner and any future inline usage
 .mr-ai-triage {
-  border: 1px solid hslaGen($primary-color, 0.25);
-  border-radius: var(--radius-md);
-  background: hslaGen($primary-color, 0.04);
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs;
+    margin-bottom: $space-xs;
+  }
+}
+
+// Full-width AI banner — sits above the tab area, spans full content width
+.mr-ai-banner {
+  display: flex;
+  align-items: center;
+  gap: $space-md;
   padding: $space-sm $space-md;
   margin-bottom: $space-md;
-  display: flex;
-  align-items: flex-start;
-  gap: $space-sm;
+  border-radius: var(--radius-md);
+  border-left: 4px solid hslaGen($secondary-color);
+  border-top: 1px solid hslaGen($secondary-color, 0.35);
+  border-right: 1px solid hslaGen($secondary-color, 0.35);
+  border-bottom: 1px solid hslaGen($secondary-color, 0.35);
+  background: hslaGen($secondary-color, 0.08);
 
   &__icon {
-    font-size: $fs-lg;
-    color: hslaGen($primary-color);
+    font-size: 1.3rem;
+    color: hslaGen($secondary-color);
     flex-shrink: 0;
-    margin-top: 0.2rem;
   }
 
   &__body {
     flex: 1;
     min-width: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $space-xs $space-sm;
   }
 
   &__label {
@@ -2123,20 +2281,20 @@
     font-weight: $fw-bold;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: hslaGen($grey-color);
-    margin-bottom: 0.2rem;
+    color: hslaGen($secondary-color);
+    white-space: nowrap;
   }
 
   &__vendor {
     font-size: $fs-sm;
     font-weight: $fw-bold;
-    color: hslaGen($primary-color);
+    color: hslaGen($dark-grey-color);
   }
 
   &__reasoning {
     font-size: $fs-sm;
-    color: hslaGen($grey-color);
-    margin-top: 0.2rem;
+    color: hslaGen($dark-grey-color);
+    width: 100%;
   }
 
   &__actions {
@@ -2144,5 +2302,29 @@
     align-items: center;
     gap: $space-sm;
     flex-shrink: 0;
+    margin-left: auto;
+  }
+}
+
+.mr-ai-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: $fs-xsm;
+  font-weight: $fw-bold;
+  text-transform: capitalize;
+  letter-spacing: 0.03em;
+
+  &--category {
+    background: hslaGen($primary-color, 0.12);
+    color: hslaGen($primary-color);
+  }
+
+  &--priority {
+    &.mr-ai-chip--urgent { background: hslaGen($danger-color, 0.12); color: hslaGen($danger-color); }
+    &.mr-ai-chip--high   { background: hslaGen($warning-color, 0.15); color: hslaGen($warning-color); }
+    &.mr-ai-chip--medium { background: hslaGen($primary-color, 0.12); color: hslaGen($primary-color); }
+    &.mr-ai-chip--low    { background: hslaGen($grey-color, 0.12); color: hslaGen($grey-color); }
   }
 }

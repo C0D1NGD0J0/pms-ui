@@ -45,4 +45,5 @@ export interface NotificationFilters {
   isRead?: boolean;
   last7days?: boolean;
   last30days?: boolean;
+  since?: string; // ISO timestamp for missed-message recovery on SSE reconnect
 }

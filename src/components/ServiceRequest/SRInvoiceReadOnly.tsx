@@ -20,7 +20,13 @@ const INVOICE_STATUS_LABEL: Record<string, string> = {
 
 const PAYOUT_STATUS_LABEL: Record<string, string> = {
   paid: "Paid",
-  pending: "Awaiting Payment",
+  pending: "Awaiting Payout",
+};
+
+const TENANT_PAYMENT_LABEL: Record<string, string> = {
+  paid: "Paid",
+  unpaid: "Unpaid",
+  refunded: "Refunded",
 };
 
 const fmtDate = (d?: string | null) =>
@@ -91,21 +97,42 @@ export function SRInvoiceReadOnly({
                   : []),
                 ...(invoice.status === "approved"
                   ? [
+                      ...(invoice.tenantPaymentStatus
+                        ? [
+                            {
+                              label: "Tenant Payment",
+                              value: (
+                                <StatusBadge
+                                  status={
+                                    invoice.tenantPaymentStatus === "paid"
+                                      ? "completed"
+                                      : invoice.tenantPaymentStatus ===
+                                          "refunded"
+                                        ? "inactive"
+                                        : "warning"
+                                  }
+                                >
+                                  {TENANT_PAYMENT_LABEL[
+                                    invoice.tenantPaymentStatus
+                                  ] ?? invoice.tenantPaymentStatus}
+                                </StatusBadge>
+                              ),
+                            },
+                          ]
+                        : []),
                       {
-                        label: "Payment Status",
+                        label: "Vendor Payout",
                         value: (
                           <StatusBadge
                             status={
                               invoice.vendorPayoutStatus === "paid"
                                 ? "completed"
-                                : "warning"
+                                : "inactive"
                             }
                           >
-                            {
-                              PAYOUT_STATUS_LABEL[
-                                invoice.vendorPayoutStatus ?? "pending"
-                              ]
-                            }
+                            {PAYOUT_STATUS_LABEL[
+                              invoice.vendorPayoutStatus ?? "pending"
+                            ]}
                           </StatusBadge>
                         ),
                       },

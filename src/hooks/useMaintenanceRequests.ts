@@ -6,7 +6,7 @@ import { useCallback, useState, useMemo } from "react";
 import { useTableFilter } from "@hooks/useTableFilter";
 import { EventTypes } from "@services/events/eventSystem";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
-import { useQueryClient, useQueries } from "@tanstack/react-query";
+import { useQueryClient, useQueries, keepPreviousData } from "@tanstack/react-query";
 import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import {
   MaintenanceListResponse,
@@ -74,16 +74,24 @@ export function useMaintenanceRequests(
 
   useEvent(
     EventTypes.MAINTENANCE_UPDATED,
-    useCallback(() => {
-      queryClient.invalidateQueries({
-        queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
-      });
-      if (!isTenantMode) {
+    useCallback(
+      (payload: any) => {
         queryClient.invalidateQueries({
-          queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
+          queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
         });
-      }
-    }, [queryClient, cuid, isTenantMode])
+        if (payload?.resourceUId) {
+          queryClient.invalidateQueries({
+            queryKey: MAINTENANCE_QUERY_KEYS.getRequest(cuid, payload.resourceUId),
+          });
+        }
+        if (!isTenantMode) {
+          queryClient.invalidateQueries({
+            queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
+          });
+        }
+      },
+      [queryClient, cuid, isTenantMode]
+    )
   );
 
   const [listQuery, statsQuery, leaseQuery] = useQueries({
@@ -93,6 +101,7 @@ export function useMaintenanceRequests(
         queryFn: () => maintenanceService.listRequests(cuid, filters),
         enabled: !!cuid && (!isTenantMode || !!tenantId),
         throwOnError: false,
+        placeholderData: keepPreviousData,
       },
       // Staff mode: use dedicated stats endpoint.
       // Tenant mode: fetch unfiltered list for client-side stats aggregation.
@@ -102,6 +111,7 @@ export function useMaintenanceRequests(
             queryFn: () => maintenanceService.listRequests(cuid, statsFilters),
             enabled: !!cuid && !!tenantId,
             throwOnError: false,
+            placeholderData: keepPreviousData,
           }
         : {
             queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),

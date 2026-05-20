@@ -30,6 +30,8 @@ interface NotificationState {
   announcementsSourceRef: EventSource | null;
   reconnectAttempts: number;
   maxReconnectAttempts: number;
+  lastPersonalEventId: string | null;
+  lastAnnouncementEventId: string | null;
   subscriptionInfo: SubscriptionInfo;
   actions: {
     initializeConnection: (cuid: string, filters?: NotificationFilters) => void;
@@ -64,6 +66,8 @@ const useSSENotificationStore = create<NotificationState>()(
       announcementsSourceRef: null,
       reconnectAttempts: 0,
       maxReconnectAttempts: 5,
+      lastPersonalEventId: null,
+      lastAnnouncementEventId: null,
       subscriptionInfo: {
         showPaymentModal: false,
         paymentStatus: null,
@@ -81,19 +85,26 @@ const useSSENotificationStore = create<NotificationState>()(
         },
 
         setupPersonalStream: (cuid: string, filters?: NotificationFilters) => {
-          const { personalSourceRef } = get();
+          const { personalSourceRef, lastPersonalEventId } = get();
           if (!cuid || personalSourceRef) return;
 
           set({ connectionStatus: "connecting" });
+          const streamFilters: NotificationFilters = {
+            page: 1,
+            limit: 40,
+            ...filters,
+            ...(lastPersonalEventId ? { since: lastPersonalEventId } : {}),
+          };
           const newPersonalSource =
-            notificationService.createPersonalNotificationsStream(cuid, {
-              page: 1,
-              limit: 40,
-            });
+            notificationService.createPersonalNotificationsStream(cuid, streamFilters);
           set({ personalSourceRef: newPersonalSource });
 
           newPersonalSource.addEventListener("my-notifications", (event) => {
             const data = JSON.parse(event.data);
+
+            if (event.lastEventId) {
+              set({ lastPersonalEventId: event.lastEventId });
+            }
 
             // `shouldDisplay` controls badge/list/toast — defaults true for
             // backwards compatibility with server responses that lack the field.
@@ -261,15 +272,23 @@ const useSSENotificationStore = create<NotificationState>()(
           cuid: string,
           filters?: NotificationFilters
         ) => {
-          const { announcementsSourceRef } = get();
+          const { announcementsSourceRef, lastAnnouncementEventId } = get();
           if (!cuid || announcementsSourceRef) return;
 
+          const streamFilters: NotificationFilters = {
+            ...filters,
+            ...(lastAnnouncementEventId ? { since: lastAnnouncementEventId } : {}),
+          };
           const newAnnouncementsSource =
-            notificationService.createAnnouncementsStream(cuid, filters);
+            notificationService.createAnnouncementsStream(cuid, streamFilters);
           set({ announcementsSourceRef: newAnnouncementsSource });
 
           newAnnouncementsSource.addEventListener("announcements", (event) => {
             const data = JSON.parse(event.data);
+
+            if (event.lastEventId) {
+              set({ lastAnnouncementEventId: event.lastEventId });
+            }
 
             if (data.isInitial) {
               set({ announcements: data.notifications || [] });
@@ -415,6 +434,8 @@ const useSSENotificationStore = create<NotificationState>()(
             notifications: [],
             announcements: [],
             reconnectAttempts: 0,
+            lastPersonalEventId: null,
+            lastAnnouncementEventId: null,
             error: undefined,
           });
         },

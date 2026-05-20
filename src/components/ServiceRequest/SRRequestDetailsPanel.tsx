@@ -44,8 +44,8 @@ export function SRRequestDetailsPanel({
     {
       label: "Pets on Premises",
       value: (
-        <span className={request.hasPets ? "mr-pets-yes" : "mr-access-no"}>
-          {request.hasPets ? "Yes — please be aware" : "No"}
+        <span className={request.hasPet ? "mr-pets-yes" : "mr-access-no"}>
+          {request.hasPet ? "Yes — please be aware" : "No"}
         </span>
       ),
     },

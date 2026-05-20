@@ -29,7 +29,13 @@ const INVOICE_STATUS_LABEL: Record<MRInvoiceStatus, string> = {
 
 const PAYOUT_STATUS_LABEL: Record<MRVendorPayoutStatus, string> = {
   paid: "Paid",
-  pending: "Awaiting Payment",
+  pending: "Awaiting Payout",
+};
+
+const TENANT_PAYMENT_LABEL: Record<"paid" | "unpaid" | "refunded", string> = {
+  paid: "Paid",
+  unpaid: "Unpaid",
+  refunded: "Refunded",
 };
 
 export function SRInvoiceTable({ invoices, onView }: SRInvoiceTableProps) {
@@ -70,11 +76,34 @@ export function SRInvoiceTable({ invoices, onView }: SRInvoiceTableProps) {
       ),
     },
     {
-      title: "Payment",
+      title: "Tenant Payment",
+      dataIndex: "tenantPaymentStatus",
+      render: (
+        value: "paid" | "unpaid" | "refunded" | undefined,
+        record: InvoiceRow
+      ) =>
+        record.status === "approved" ? (
+          <StatusBadge
+            status={
+              value === "paid"
+                ? "completed"
+                : value === "refunded"
+                  ? "inactive"
+                  : "warning"
+            }
+          >
+            {TENANT_PAYMENT_LABEL[value ?? "unpaid"]}
+          </StatusBadge>
+        ) : (
+          <span className="text-muted">—</span>
+        ),
+    },
+    {
+      title: "Vendor Payout",
       dataIndex: "vendorPayoutStatus",
       render: (value: MRVendorPayoutStatus | undefined, record: InvoiceRow) =>
         record.status === "approved" ? (
-          <StatusBadge status={value === "paid" ? "completed" : "warning"}>
+          <StatusBadge status={value === "paid" ? "completed" : "inactive"}>
             {PAYOUT_STATUS_LABEL[value ?? "pending"]}
           </StatusBadge>
         ) : (

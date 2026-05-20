@@ -433,6 +433,16 @@
         font-size: 2rem;
       }
     }
+
+    &.sidebar-timeline {
+      max-height: 40rem;
+      overflow-y: auto;
+      @include custom-scrollbar(
+        5px,
+        themeColor("secondary", 0.2),
+        themeColor("primary", 0.3)
+      );
+    }
   }
 
   .quick-actions {
