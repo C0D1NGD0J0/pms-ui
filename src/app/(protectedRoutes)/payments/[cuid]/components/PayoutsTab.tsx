@@ -113,7 +113,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
             <PanelHeader header={{ title: "Payout Schedule" }} />
             <PanelContent>
               {scheduleLoading ? (
-                <Loading size="small" description="Loading schedule..." />
+                <Loading size="regular" description="Loading schedule..." />
               ) : (
                 <div className="payouts-tab__schedule-form">
                   <div className="payouts-tab__schedule-row">
@@ -126,7 +126,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
                         name="payout-interval"
                         value={interval}
                         options={INTERVAL_OPTIONS}
-                        onChange={(e) =>
+                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                           setInterval(
                             e.target.value as "daily" | "weekly" | "monthly"
                           )
@@ -145,7 +145,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
                           name="payout-anchor"
                           value={weeklyAnchor}
                           options={WEEKLY_ANCHOR_OPTIONS}
-                          onChange={(e) => setWeeklyAnchor(e.target.value)}
+                          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setWeeklyAnchor(e.target.value)}
                           disabled={isSaving}
                         />
                       </div>

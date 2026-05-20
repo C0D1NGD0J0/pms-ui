@@ -2,8 +2,7 @@
 
 import { use } from "react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useMemo } from "react";
-import type { MediaItem } from "@components/ImageGallery";
+import { useMediaUpload } from "@hooks/useMediaUpload";
 import type { MRAvailabilityWindow } from "@interfaces/maintenanceRequest.interface";
 
 import { useMaintenanceEditForm } from "../../../hooks/useMaintenanceEditForm";
@@ -19,49 +18,31 @@ export function useServiceRequestEditLogic({
   const router = useRouter();
   const backUrl = `/service_requests/${cuid}/${mruid}`;
 
-  const { form, handleSubmit, isSubmitting, isLoading, propertyAddress } =
-    useMaintenanceEditForm(cuid, mruid);
+  const {
+    form,
+    handleSubmit,
+    isSubmitting,
+    isLoading,
+    isLimitedEdit,
+    propertyAddress,
+    existingMedia,
+    removeMediaItem,
+  } = useMaintenanceEditForm(cuid, mruid);
 
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
-  const [videoFile, setVideoFile] = useState<File | null>(null);
-  const [imageError, setImageError] = useState<string | null>(null);
-  const [videoError, setVideoError] = useState<string | null>(null);
-
-  const previewItems = useMemo<MediaItem[]>(() => {
-    const images = imageFiles.map((f) => ({
-      url: URL.createObjectURL(f),
-      type: "image" as const,
-      filename: f.name,
-    }));
-    const video = videoFile
-      ? [
-          {
-            url: URL.createObjectURL(videoFile),
-            type: "video" as const,
-            filename: videoFile.name,
-          },
-        ]
-      : [];
-    return [...images, ...video];
-  }, [imageFiles, videoFile]);
-
-  // Revoke object URLs when the file selection changes or the component unmounts
-  // to prevent memory leaks.
-  useEffect(() => {
-    return () => {
-      previewItems.forEach((item) => URL.revokeObjectURL(item.url));
-    };
-  }, [previewItems]);
-
-  const handleImagesChange = (files: File | File[] | null) => {
-    setImageError(null);
-    setImageFiles(Array.isArray(files) ? files : files ? [files] : []);
-  };
-
-  const handleVideoChange = (file: File | File[] | null) => {
-    setVideoError(null);
-    setVideoFile(file instanceof File ? file : null);
-  };
+  const {
+    imageFiles,
+    videoFile,
+    imageError,
+    videoError,
+    previewItems,
+    mediaFiles,
+    attachmentsComplete,
+    handleImagesChange,
+    handleVideoChange,
+    handleMediaChange,
+    setImageError,
+    setVideoError,
+  } = useMediaUpload();
 
   const toggleAvailability = (window: MRAvailabilityWindow) => {
     const current = form.values.availability;
@@ -78,7 +59,8 @@ export function useServiceRequestEditLogic({
     !!form.values.category;
   const schedulingComplete =
     form.values.preferredDate !== "" && form.values.availability.length > 0;
-  const attachmentsComplete = imageFiles.length > 0 || videoFile !== null;
+  const attachmentsCompleteWithExisting =
+    attachmentsComplete || existingMedia.length > 0;
 
   return {
     cuid,
@@ -87,7 +69,10 @@ export function useServiceRequestEditLogic({
     form,
     isSubmitting,
     isLoading,
+    isLimitedEdit,
     propertyAddress,
+    existingMedia,
+    removeMediaItem,
     imageFiles,
     videoFile,
     imageError,
@@ -95,12 +80,14 @@ export function useServiceRequestEditLogic({
     previewItems,
     handleImagesChange,
     handleVideoChange,
+    handleMediaChange,
     toggleAvailability,
     locationComplete,
     detailsComplete,
     schedulingComplete,
-    attachmentsComplete,
-    handleFormSubmit: handleSubmit,
+    attachmentsComplete: attachmentsCompleteWithExisting,
+    handleFormSubmit: () =>
+      handleSubmit(mediaFiles.length ? mediaFiles : undefined),
     setImageError,
     setVideoError,
     handleBack: () => router.push(backUrl),

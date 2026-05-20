@@ -6,8 +6,8 @@ import { zodResolver } from "mantine-form-zod-resolver";
 import { calculateDaysLate } from "@utils/leaseHelpers";
 import { useNotification } from "@hooks/useNotification";
 import { SelectOptionGroup } from "@components/FormElements";
-import React, { useCallback, useEffect, useMemo } from "react";
 import { PaymentRecordType } from "@interfaces/payment.interface";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { PAYMENT_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
@@ -162,29 +162,73 @@ export const useCreatePaymentTab = (
     staleTime: 2 * 60 * 1000,
   });
 
-  // Auto-select "first_month" template when this is the first payment on the lease
-  useEffect(() => {
-    if (!leaseDetail) return;
-    const financialSummary = leaseDetail.financialSummary;
-    if (financialSummary && financialSummary.totalPaid === 0) {
-      form.setFieldValue("template", "first_month");
-    }
-  }, [leaseDetail]);
+  // Stable ref for lease fields used by template-change effects below.
+  // Updated whenever leaseDetail loads — lets the effects depend only on
+  // [template] so user edits are never silently overwritten on query refetch.
+  const leaseFeesRef = useRef<{
+    rentDueDay: number;
+    startDate: string;
+    endDate: string;
+  } | null>(null);
 
-  // Auto-fill due date based on template + lease dates
+  // Pattern A + initial due-date seed: runs once when leaseDetail first loads.
+  // Sets template to "first_month" if no payments have been made, and seeds
+  // dueDate from the computed default for the resolved template.
   useEffect(() => {
     if (!leaseDetail) return;
+
     const fees = leaseDetail.lease?.fees;
     const duration = leaseDetail.lease?.duration;
     if (!fees || !duration) return;
+
+    // Keep the ref current so template-change effects below have stable data.
+    leaseFeesRef.current = {
+      rentDueDay: fees.rentDueDay,
+      startDate: String(duration.startDate),
+      endDate: String(duration.endDate),
+    };
+
+    const financialSummary = leaseDetail.financialSummary;
+    const resolvedTemplate =
+      financialSummary && financialSummary.totalPaid === 0
+        ? "first_month"
+        : (form.values.template as PaymentTemplate);
+
+    const updates: Partial<CreatePaymentFormValues> = {};
+
+    // Pattern A — auto-select template for first payment
+    if (financialSummary && financialSummary.totalPaid === 0) {
+      updates.template = "first_month";
+    }
+
+    // Seed dueDate once from the resolved template
     const auto = defaultDueDateForTemplate(
-      template,
+      resolvedTemplate,
       fees.rentDueDay,
       String(duration.startDate),
       String(duration.endDate)
     );
+    if (auto) updates.dueDate = auto;
+
+    if (Object.keys(updates).length > 0) {
+      form.setValues(updates);
+    }
+  }, [leaseDetail]);
+
+  // Pattern B — recompute dueDate when the user changes the template dropdown.
+  // Scoped to [template] only; leaseDetail changes do NOT re-run this so
+  // user edits to dueDate survive query refetches.
+  useEffect(() => {
+    const ref = leaseFeesRef.current;
+    if (!ref) return;
+    const auto = defaultDueDateForTemplate(
+      template,
+      ref.rentDueDay,
+      ref.startDate,
+      ref.endDate
+    );
     if (auto) form.setFieldValue("dueDate", auto);
-  }, [template, leaseDetail]);
+  }, [template]);
 
   // ── Fee preview ──────────────────────────────────────────────────────────
 
@@ -427,17 +471,19 @@ export const useCreatePaymentTab = (
     [form, leases, paymentType, createPayment]
   );
 
-  // Auto-calculate daysLate when switching to late_fee, clear otherwise
+  // Pattern C — clear or auto-fill daysLate when the user changes the template.
+  // Scoped to [template] only; reads rentDueDay from the stable ref so
+  // leaseDetail refetches do not clobber user edits to this field.
   useEffect(() => {
     if (template !== "late_fee") {
       form.setFieldValue("daysLate", "");
       return;
     }
-    const rentDueDay = leaseDetail?.lease?.fees?.rentDueDay;
+    const rentDueDay = leaseFeesRef.current?.rentDueDay;
     if (rentDueDay) {
       form.setFieldValue("daysLate", String(calculateDaysLate(rentDueDay)));
     }
-  }, [template, leaseDetail]);
+  }, [template]);
 
   const isFirstPayment =
     !!leaseDetail?.financialSummary &&

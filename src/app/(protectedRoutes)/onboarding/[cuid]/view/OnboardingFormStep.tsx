@@ -65,6 +65,7 @@ export function OnboardingFormStep({
     newPassword: "",
     confirmPassword: "",
     location: "",
+    vendorAddress: { fullAddress: "" },
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -85,6 +86,10 @@ export function OnboardingFormStep({
       newPassword: values.newPassword || undefined,
       confirmPassword: values.confirmPassword || undefined,
       location: values.location || undefined,
+      vendorAddress:
+        role === "vendor" && values.vendorAddress.fullAddress
+          ? { fullAddress: values.vendorAddress.fullAddress }
+          : undefined,
     };
 
     const result = onboardingSchema.safeParse(payload);
@@ -289,6 +294,45 @@ export function OnboardingFormStep({
                 />
               </FormField>
             </div>
+
+            {role === "vendor" && (
+              <div className="onboarding-form-panel__section">
+                <h3 className="onboarding-form-panel__section-title">
+                  Business Address{" "}
+                  <span className="onboarding-form-panel__section-optional">
+                    (optional)
+                  </span>
+                </h3>
+                <p className="onboarding-form-panel__section-hint">
+                  Used to match you with nearby job requests.
+                </p>
+                <FormField
+                  error={
+                    errors["vendorAddress.fullAddress"]
+                      ? {
+                          msg: errors["vendorAddress.fullAddress"],
+                          touched: true,
+                        }
+                      : undefined
+                  }
+                >
+                  <FormLabel htmlFor="vendorFullAddress" label="Full Address" />
+                  <FormInput
+                    id="vendorFullAddress"
+                    name="vendorFullAddress"
+                    type="text"
+                    placeholder="123 Main St, City, Province, Postal Code"
+                    value={values.vendorAddress.fullAddress}
+                    onChange={(e) =>
+                      setValues((v) => ({
+                        ...v,
+                        vendorAddress: { fullAddress: e.target.value },
+                      }))
+                    }
+                  />
+                </FormField>
+              </div>
+            )}
 
             {isError && (
               <p className="form-error" role="alert">

@@ -4,7 +4,7 @@ import React from "react";
 import { withClientAccess } from "@hooks/permissionHOCs";
 
 import { ServiceRequestDetailView } from "./view";
-import { useServiceRequestDetailLogic } from "./hook";
+import { useServiceRequestDetailLogic } from "./hooks";
 
 interface MRDetailPageProps {
   params: Promise<{ cuid: string; mruid: string }>;

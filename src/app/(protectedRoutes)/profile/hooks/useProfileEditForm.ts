@@ -166,6 +166,11 @@ export function useProfileEditForm({
       }
     } catch (error) {
       console.error("Error updating profile:", error);
+      if (client?.cuid) {
+        queryClient.invalidateQueries({
+          queryKey: USER_QUERY_KEYS.getUserProfile(client.cuid, targetUid),
+        });
+      }
     }
   };
 

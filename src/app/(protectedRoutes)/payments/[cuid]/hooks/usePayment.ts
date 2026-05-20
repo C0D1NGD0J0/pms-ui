@@ -83,6 +83,17 @@ export const usePayment = (cuid: string, pytuid: string) => {
       );
     },
     onError: (error: any) => {
+      // Invalidate in case the refund partially succeeded on the Stripe side
+      // before the error was returned — keeps the UI in sync with reality.
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+      });
       const message =
         error?.response?.data?.message ||
         error?.message ||

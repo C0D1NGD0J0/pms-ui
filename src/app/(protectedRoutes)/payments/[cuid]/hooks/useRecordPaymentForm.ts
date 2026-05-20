@@ -98,6 +98,12 @@ export const useRecordPaymentForm = (
       onSuccessCallback?.();
     },
     onError: (error: any) => {
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+      });
       openNotification(
         "error",
         "Payment Failed",

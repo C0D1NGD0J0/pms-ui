@@ -24,6 +24,7 @@ interface SubmitInvoiceModalProps {
   cuid: string;
   mruid: string;
   workOrder?: MRWorkOrder;
+  existingAttachment?: { url: string; filename?: string } | null;
 }
 
 function ConfidencePill({ confidence }: { confidence: number }) {
@@ -44,6 +45,7 @@ export function SubmitInvoiceModal({
   cuid,
   mruid,
   workOrder,
+  existingAttachment,
 }: SubmitInvoiceModalProps) {
   const {
     form,
@@ -111,6 +113,21 @@ export function SubmitInvoiceModal({
             />
           )}
 
+          {/* ── Existing attachment (from prior AI scan) ──────────────── */}
+          {existingAttachment && (
+            <div className="mr-invoice-existing-attachment">
+              <i className="bx bx-file mr-invoice-existing-attachment__icon" />
+              <a
+                href={existingAttachment.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mr-invoice-existing-attachment__link"
+              >
+                {existingAttachment.filename ?? "Previously uploaded invoice"}
+              </a>
+            </div>
+          )}
+
           {/* ── Upload zone (Option B) ─────────────────────────────────── */}
           {isScanning ? (
             <div className="mr-invoice-scanning">
@@ -142,7 +159,6 @@ export function SubmitInvoiceModal({
               <p className="mr-invoice-upload-zone__sub">
                 Drop a photo or PDF — fields will be auto-filled
               </p>
-              <br />
               <FileInput
                 accept="image/jpeg,image/png,image/webp,.pdf"
                 fileType="document"
