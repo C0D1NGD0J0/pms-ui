@@ -240,8 +240,8 @@ describe("Payment Service", () => {
       mockedAxios.post.mockResolvedValue(mockResponse);
 
       const paymentData = {
-        luid: "lease_123",
-        tenant: "tenant_123",
+        leaseId: "lease_123",
+        tenantId: "tenant_123",
         paymentType: "rent",
         dueDate: "2024-02-01T00:00:00.000Z",
       };
@@ -273,8 +273,8 @@ describe("Payment Service", () => {
       mockedAxios.post.mockResolvedValue(mockResponse);
 
       const paymentData = {
-        luid: "lease_123",
-        tenant: "tenant_123",
+        leaseId: "lease_123",
+        tenantId: "tenant_123",
         paymentType: "rent",
         dueDate: "2024-02-01T00:00:00.000Z",
         notes: "On-time payment",
@@ -303,8 +303,8 @@ describe("Payment Service", () => {
 
       await expect(
         paymentService.createRentPayment("test-cuid", {
-          luid: "invalid_lease",
-          tenant: "tenant_123",
+          leaseId: "invalid_lease",
+          tenantId: "tenant_123",
           paymentType: "rent",
         })
       ).rejects.toEqual(mockError);

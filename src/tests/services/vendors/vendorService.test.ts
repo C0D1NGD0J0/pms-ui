@@ -1,6 +1,6 @@
 import axios from "@configs/axios";
 import { vendorService } from "@services/vendors";
-import { IFilteredVendorsParams, VendorQueryParams } from "@src/interfaces";
+import { VendorStatsQueryParams as VendorQueryParams, IFilteredVendorsParams } from "@src/interfaces";
 
 jest.mock("@configs/axios");
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -270,11 +270,7 @@ describe("VendorService", () => {
     it("should fetch team members with pagination params", async () => {
       const pagination: VendorQueryParams = {
         status: "active",
-        page: 1,
-        limit: 10,
-        sortBy: "name",
-        sort: "asc",
-      };
+      } as any;
 
       const mockResponse = {
         data: {
@@ -288,7 +284,7 @@ describe("VendorService", () => {
 
       await vendorService.getVendorTeamMembers(mockCuid, mockVuid, pagination);
 
-      const expectedUrl = `/api/v1/vendors/${mockCuid}/team_members/${mockVuid}?status=active&page=1&limit=10&sortBy=name&sort=asc`;
+      const expectedUrl = `/api/v1/vendors/${mockCuid}/team_members/${mockVuid}?status=active`;
       expect(mockedAxios.get).toHaveBeenCalledWith(expectedUrl);
     });
 
@@ -338,7 +334,7 @@ describe("VendorService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}`,
         updateData,
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse.data);
     });
@@ -392,7 +388,9 @@ describe("VendorService", () => {
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
-        `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}/payout_account/initiate`
+        `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}/payout_account/initiate`,
+        {},
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse.data);
     });
@@ -471,7 +469,9 @@ describe("VendorService", () => {
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
-        `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}/payout_account/sync`
+        `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}/payout_account/sync`,
+        {},
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse);
     });

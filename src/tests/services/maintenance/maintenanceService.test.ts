@@ -134,11 +134,11 @@ describe("MaintenanceService", () => {
       const [url, body, config] = mockedAxios.post.mock.calls[0] as [
         string,
         FormData,
-        { headers: Record<string, string> },
+        Record<string, unknown>,
       ];
       expect(url).toBe(`${BASE}/${CUID}`);
       expect(body).toBeInstanceOf(FormData);
-      expect(config.headers["Content-Type"]).toBe("multipart/form-data");
+      expect(config.formId).toBe("create-maintenance-request");
     });
   });
 

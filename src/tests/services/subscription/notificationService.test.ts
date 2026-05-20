@@ -59,7 +59,7 @@ describe("NotificationService", () => {
           "/api/v1/notifications/client-123/mark-read/notif-123"
         ),
         {},
-        { withCredentials: true }
+        expect.objectContaining({ withCredentials: true })
       );
       expect(result.success).toBe(true);
       expect(result.data.isRead).toBe(true);
@@ -78,7 +78,7 @@ describe("NotificationService", () => {
           "/api/v1/notifications/client-123/mark-read/notif-123"
         ),
         {},
-        { withCredentials: true }
+        expect.objectContaining({ withCredentials: true })
       );
     });
 
@@ -96,7 +96,7 @@ describe("NotificationService", () => {
           "/api/v1/notifications/client-456/mark-read/notif-789"
         ),
         {},
-        { withCredentials: true }
+        expect.objectContaining({ withCredentials: true })
       );
     });
 
