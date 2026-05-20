@@ -88,7 +88,7 @@ describe("useScrollToTop", () => {
   });
 
   it("should fallback to window scroll when ref.current is null", () => {
-    const mockRef: RefObject<HTMLDivElement> = { current: null };
+    const mockRef: RefObject<HTMLDivElement> = { current: null as unknown as HTMLDivElement };
 
     const { result } = renderHook(() => useScrollToTop());
 
@@ -157,7 +157,7 @@ describe("useScrollToTop", () => {
 
     act(() => {
       result.current.scrollToTop(divRef);
-      result.current.scrollToTop(sectionRef);
+      result.current.scrollToTop(sectionRef as any);
     });
 
     expect(mockDiv.scrollTo).toHaveBeenCalled();

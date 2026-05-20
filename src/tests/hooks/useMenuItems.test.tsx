@@ -80,9 +80,9 @@ describe("useMenuItems", () => {
         .flatMap((s) => s.items)
         .map((i) => i.label);
 
-      expect(labels).toContain("My Dashboard");
-      expect(labels).toContain("My Lease");
-      expect(labels).toContain("My Payments");
+      expect(labels).toContain("Dashboard");
+      expect(labels).toContain("Leases");
+      expect(labels).toContain("Payments");
       expect(labels).toContain("Service Requests");
     });
 
@@ -162,11 +162,11 @@ describe("useMenuItems", () => {
         .flatMap((s) => s.items)
         .map((i) => i.label);
 
-      expect(labels).toContain("My Dashboard");
-      expect(labels).toContain("My Jobs");
-      expect(labels).toContain("My Earnings");
+      expect(labels).toContain("Dashboard");
+      expect(labels).toContain("Jobs");
+      expect(labels).toContain("Earnings");
       expect(labels).toContain("Service Requests");
-      expect(labels).toContain("My Account");
+      expect(labels).toContain("Account");
     });
 
     it("hides vendor items when cuid is missing", () => {

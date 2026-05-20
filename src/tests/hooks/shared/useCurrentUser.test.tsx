@@ -173,7 +173,7 @@ describe("useCurrentUser", () => {
 
     // Trigger AUTH_FAILURE event
     if (mockEventHandlers[EventTypes.AUTH_FAILURE]) {
-      mockEventHandlers[EventTypes.AUTH_FAILURE]({ reason: "session_expired" });
+      mockEventHandlers[EventTypes.AUTH_FAILURE]();
     }
 
     // Verify user data is cleared

@@ -74,7 +74,7 @@ describe("useManageSeats", () => {
 
     // Check the returned data from the real API call
     expect(result.current.data).toBeDefined();
-    expect(result.current.data?.data.additionalSeatsCount).toBe(5);
+    expect((result.current.data as any)?.data.additionalSeatsCount).toBe(5);
   });
 
   it("should successfully remove seats", async () => {
@@ -104,7 +104,7 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect(result.current.data?.data.additionalSeatsCount).toBe(1);
+    expect((result.current.data as any)?.data.additionalSeatsCount).toBe(1);
   });
 
   it("should invalidate relevant queries on success", async () => {
@@ -233,7 +233,7 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect(result.current.data?.data.additionalSeatsCount).toBe(2);
+    expect((result.current.data as any)?.data.additionalSeatsCount).toBe(2);
   });
 
   it("should show success notification when seats are added", async () => {
@@ -386,8 +386,8 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect(result.current.data?.data.additionalSeatsCost).toBe(5 * 799);
-    expect(result.current.data?.data.totalMonthlyPrice).toBe(799 + 5 * 799);
+    expect((result.current.data as any)?.data.additionalSeatsCost).toBe(5 * 799);
+    expect((result.current.data as any)?.data.totalMonthlyPrice).toBe(799 + 5 * 799);
   });
 
   it("should prevent exceeding maximum additional seats", async () => {
@@ -435,8 +435,8 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect(result.current.data?.data.paymentGateway.seatItemId).toBeDefined();
-    expect(result.current.data?.data.paymentGateway.seatItemId).toContain(
+    expect((result.current.data as any)?.data.paymentGateway.seatItemId).toBeDefined();
+    expect((result.current.data as any)?.data.paymentGateway.seatItemId).toContain(
       "si_"
     );
   });

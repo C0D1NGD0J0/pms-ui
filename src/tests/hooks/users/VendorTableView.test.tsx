@@ -82,8 +82,9 @@ describe("VendorTableView", () => {
       isActive: true,
       isConnected: true,
       vendorInfo: {
+        vuid: "vendor-1",
         companyName: "ACME Plumbing",
-        serviceTypes: ["plumbing"],
+        serviceType: "plumbing",
         rating: 4.5,
       },
     },
@@ -96,8 +97,9 @@ describe("VendorTableView", () => {
       isActive: true,
       isConnected: false, // Disconnected vendor
       vendorInfo: {
+        vuid: "vendor-2",
         companyName: "Elite HVAC",
-        serviceTypes: ["hvac"],
+        serviceType: "hvac",
         rating: 4.8,
       },
     },
@@ -110,8 +112,9 @@ describe("VendorTableView", () => {
       isActive: true,
       isConnected: true,
       vendorInfo: {
+        vuid: "vendor-3",
         companyName: "Best Electrical",
-        serviceTypes: ["electrical"],
+        serviceType: "electrical",
         rating: 4.2,
         linkedVendorUid: "vendor-1",
       },

@@ -82,7 +82,6 @@ describe("EmployeeTableView", () => {
       isActive: true,
       isConnected: true,
       employeeInfo: {
-        position: "Property Manager",
         department: "Operations",
         jobTitle: "Property Manager",
       },
@@ -96,7 +95,6 @@ describe("EmployeeTableView", () => {
       isActive: true,
       isConnected: false, // Disconnected employee
       employeeInfo: {
-        position: "Maintenance",
         department: "Maintenance",
         jobTitle: "Maintenance",
       },
@@ -183,6 +181,7 @@ describe("EmployeeTableView", () => {
     handlePageChange: jest.fn(),
     handleSortByChange: jest.fn(),
     handleSortDirectionChange: jest.fn(),
+    handleSearch: jest.fn(),
     isLoading: false,
     onEdit: jest.fn(),
     onDeactivate: jest.fn(),

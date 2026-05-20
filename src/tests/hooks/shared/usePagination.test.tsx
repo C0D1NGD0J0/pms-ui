@@ -49,7 +49,7 @@ describe("useTablePagination", () => {
     });
 
     expect(result.current.pagination.limit).toBe(25);
-    expect(result.current.pagination.skip).toBe(50); // (3-1) * 25
+    expect((result.current.pagination as any).skip).toBe(50); // (3-1) * 25
   });
 
   it("should handle sort direction changes when sortBy is set", () => {
@@ -184,7 +184,7 @@ describe("useTablePagination", () => {
         result.current.handleLimitChange(limit);
       });
 
-      expect(result.current.pagination.skip).toBe(expectedSkip);
+      expect((result.current.pagination as any).skip).toBe(expectedSkip);
     });
   });
 
