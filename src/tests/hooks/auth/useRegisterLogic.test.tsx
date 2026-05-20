@@ -170,6 +170,8 @@ describe("useRegisterLogic Hook", () => {
         planId: "price_essential",
         isEnterpriseAccount: false,
         billingInterval: "monthly" as const,
+        category: "business" as const,
+        planName: "essential" as const,
       },
       phoneNumber: "+1234567890",
       displayName: "John Doe",

@@ -28,16 +28,19 @@ const makeRaw = (
   status: string,
   overrides: Partial<RawMRListItem> = {}
 ): RawMRListItem => ({
+  _id: `id-${mruid}`,
   mruid,
+  cuid: "client-abc",
   title: `Request ${mruid}`,
   category: "plumbing",
   priority: "medium",
   status,
   vendorId: null,
   propertyId: {
+    _id: `prop-${mruid}`,
     address: { fullAddress: "123 Main St" },
     title: "Main House",
-  } as RawMRListItem["propertyId"],
+  },
   scheduledDate: undefined,
   createdAt: "2026-01-01T00:00:00Z",
   ...overrides,
@@ -323,7 +326,7 @@ describe("toListItem", () => {
       propertyId: {
         address: null,
         title: "Blue House",
-      } as RawMRListItem["propertyId"],
+      } as unknown as RawMRListItem["propertyId"],
     });
     const item = toListItem(raw);
     expect(item.propertyAddress).toBe("Blue House");
@@ -331,7 +334,7 @@ describe("toListItem", () => {
 
   it("uses — when both address and title are absent", () => {
     const raw = makeRaw("MR-1", "open", {
-      propertyId: null,
+      propertyId: undefined,
     });
     const item = toListItem(raw);
     expect(item.propertyAddress).toBe("—");

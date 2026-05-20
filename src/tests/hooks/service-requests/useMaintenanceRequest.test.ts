@@ -9,6 +9,10 @@ jest.mock("@hooks/useNotification", () => ({
   useNotification: () => ({ openNotification: jest.fn() }),
 }));
 
+jest.mock("@hooks/useErrorHandler", () => ({
+  useErrorHandler: () => ({ handleMutationError: jest.fn() }),
+}));
+
 jest.mock("@services/maintenance", () => ({
   maintenanceService: {
     getRequest: jest.fn(),

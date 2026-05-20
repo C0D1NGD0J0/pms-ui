@@ -7,6 +7,13 @@ import { EventTypes, events } from "@services/events/eventSystem";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 
 jest.mock("@services/payment");
+jest.mock("@hooks/useErrorHandler", () => ({
+  useErrorHandler: () => ({ handleMutationError: jest.fn() }),
+}));
+jest.mock("@hooks/useNotification", () => ({
+  useNotification: () => ({ openNotification: jest.fn() }),
+}));
+
 const mockPaymentService = paymentService as jest.Mocked<typeof paymentService>;
 
 const createWrapper = () => {

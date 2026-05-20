@@ -3,7 +3,7 @@ import { invitationService } from "@src/services/invite";
 import * as useErrorHandlerModule from "@hooks/useErrorHandler";
 import * as useNotificationModule from "@hooks/useNotification";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { useAccountSetupForm } from "@app/(auth)/invite/[cuid]/hooks/useAccountSetupForm";
+import { useAccountSetupForm } from "@app/(auth)/invite/[cuid]/hook/useAccountSetupForm";
 
 // Mock dependencies
 jest.mock("next/navigation", () => ({

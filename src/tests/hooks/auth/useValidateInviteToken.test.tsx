@@ -2,7 +2,7 @@ import { invitationService } from "@services/index";
 import * as helpersModule from "@src/utils/helpers";
 import { renderHook, act } from "@testing-library/react";
 import * as useNotificationModule from "@hooks/useNotification";
-import { useValidateInviteToken } from "@app/(auth)/invite/[cuid]/hooks/useValidateInviteToken";
+import { useValidateInviteToken } from "@app/(auth)/invite/[cuid]/hook/useValidateInviteToken";
 
 // Mock dependencies
 jest.mock("@services/index", () => ({
