@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import React, { ChangeEvent } from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { IClient } from "@interfaces/client.interface";
@@ -214,7 +215,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             <span
               className={`verification-card__status verification-card__status--${cardConfig.statusMod}`}
             >
-              <i className="bx bx-radio-circle-marked"></i>
+              <Icon name="bx-radio-circle-marked" />
               {cardConfig.statusLabel}
             </span>
             <div className="verification-card__body">
@@ -241,7 +242,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   onClick={() => verifyMutation.mutate()}
                   className="btn-primary"
                   disabled={verifyMutation.isPending}
-                  icon={<i className="bx bx-id-card"></i>}
+                  icon={<Icon name="bx-id-card" />}
                 />
               </div>
             )}

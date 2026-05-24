@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { useEntitlements } from "@hooks/contexts";
 import { CardGrid, Card } from "@components/Cards";
 import { IAccountMetric } from "@interfaces/client.interface";
@@ -43,7 +44,7 @@ export function AccountOverview(props: ComponentProps) {
       label: "Account Status",
       value: accountStats.isVerified ? "Verified" : "Unverified",
       description: "Account verification status",
-      icon: <i className="bx bx-user-circle"></i>,
+      icon: <Icon name="bx-user-circle" />,
       color: accountStats.isVerified ? "success" : "danger",
     },
     {
@@ -52,7 +53,7 @@ export function AccountOverview(props: ComponentProps) {
         accountStats.totalUsers !== 1 ? "s" : ""
       }`,
       description: "Total number of users",
-      icon: <i className="bx bx-group"></i>,
+      icon: <Icon name="bx-group" />,
     },
     ...(isSuperAdmin
       ? [
@@ -64,7 +65,7 @@ export function AccountOverview(props: ComponentProps) {
                 " Plan"
               : "N/A Plan",
             description: "Subscription type",
-            icon: <i className="bx bx-calendar-check"></i>,
+            icon: <Icon name="bx-calendar-check" />,
             color: subColor,
           },
         ]
@@ -75,7 +76,7 @@ export function AccountOverview(props: ComponentProps) {
         accountStats.totalProperties !== 1 ? "ies" : "y"
       }`,
       description: "Total number of properties",
-      icon: <i className="bx bx-home"></i>,
+      icon: <Icon name="bx-home" />,
       color: propColor,
     },
   ];

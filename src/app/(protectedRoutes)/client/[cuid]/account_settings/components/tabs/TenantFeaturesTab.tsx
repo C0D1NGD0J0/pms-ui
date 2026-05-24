@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import { clientService } from "@services/client";
 import { Toggle } from "@components/FormElements";
 import { Button } from "@components/FormElements";
@@ -137,7 +138,7 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
     <div className="resource-form">
       {isDirty && (
         <div className="tenant-features-unsaved-banner">
-          <i className="bx bx-info-circle"></i>
+          <Icon name="bx-info-circle" />
           <span>
             You have unsaved changes — save to apply them to your tenants.
           </span>
@@ -169,7 +170,7 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
           label="Cancel"
           onClick={handleCancel}
           className="btn-outline"
-          icon={<i className="bx bx-x"></i>}
+          icon={<Icon name="bx-x" />}
           disabled={isPending || !isDirty}
         />
         <Button
@@ -178,9 +179,9 @@ export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({
           className="btn-primary"
           icon={
             isPending ? (
-              <i className="bx bx-loader-alt bx-spin"></i>
+              <Icon name="bx-loader-alt" spin />
             ) : (
-              <i className="bx bx-save"></i>
+              <Icon name="bx-save" />
             )
           }
           disabled={isPending || !isDirty}

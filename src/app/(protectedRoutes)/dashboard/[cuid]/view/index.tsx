@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { StatusBadge } from "@components/Badge";
 import { Skeleton } from "@components/Skeleton";
 import { formatDate } from "@utils/dateFormatter";
@@ -67,7 +68,7 @@ export interface DashboardViewProps {
 function ViewAllLink({ href }: { href: string }) {
   return (
     <Link href={href} className="dashboard-card__view-all">
-      View all <i className="bx bx-right-arrow-alt" />
+      View all <Icon name="bx-right-arrow-alt" />
     </Link>
   );
 }
@@ -188,7 +189,7 @@ export function DashboardView({
               className="btn btn-primary"
               href={`/properties/${user.client.cuid}/new`}
             >
-              <i className="bx bx-plus-circle" />
+              <Icon name="bx-plus-circle" />
               Add Property
             </Link>
           ) : null
@@ -263,7 +264,7 @@ export function DashboardView({
                     subscription.plan.name.slice(1)
                   : "—"
               }
-              icon={<i className="bx bx-badge-check" />}
+              icon={<Icon name="bx-badge-check" />}
               subText={
                 subscription
                   ? `${subscription.plan.status} · ${subscription.plan.billingInterval}`
@@ -283,7 +284,7 @@ export function DashboardView({
                     href={`/client/${user.client.cuid}/account_settings`}
                     className="dashboard-card__view-all"
                   >
-                    Manage <i className="bx bx-right-arrow-alt" />
+                    Manage <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
@@ -297,7 +298,7 @@ export function DashboardView({
                     : "Pending setup"
                   : "Not connected"
               }
-              icon={<i className="bx bx-transfer" />}
+              icon={<Icon name="bx-transfer" />}
               subText={
                 paymentProcessor?.isSetup
                   ? paymentProcessor.payoutsEnabled
@@ -318,7 +319,7 @@ export function DashboardView({
                     href={`/payments/${user.client.cuid}`}
                     className="dashboard-card__view-all"
                   >
-                    View payouts <i className="bx bx-right-arrow-alt" />
+                    View payouts <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
@@ -330,7 +331,7 @@ export function DashboardView({
                   ? "Action required"
                   : "Up to date"
               }
-              icon={<i className="bx bx-credit-card" />}
+              icon={<Icon name="bx-credit-card" />}
               subText={
                 subscription?.paymentFlow?.daysUntilDowngrade != null
                   ? `${subscription.paymentFlow.daysUntilDowngrade}d until downgrade`
@@ -351,7 +352,7 @@ export function DashboardView({
                     href={`/client/${user.client.cuid}/account_settings`}
                     className="dashboard-card__view-all"
                   >
-                    Billing <i className="bx bx-right-arrow-alt" />
+                    Billing <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
@@ -371,7 +372,7 @@ export function DashboardView({
                   href={`/service_requests/${cuid}`}
                   className="dashboard-card__view-all"
                 >
-                  View all <i className="bx bx-right-arrow-alt" />
+                  View all <Icon name="bx-right-arrow-alt" />
                 </Link>
               </div>
             }

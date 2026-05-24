@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import { useQuery } from "@tanstack/react-query";
 import { useEntitlements } from "@hooks/contexts";
 import { useCurrentUser } from "@hooks/useCurrentUser";
@@ -41,7 +42,7 @@ export function useDashboardLogic(cuid: string) {
       id: "properties",
       label: "Properties",
       value: stats?.properties.propertyCount ?? stats?.properties.total ?? 0,
-      icon: <i className="bx bx-building-house" />,
+      icon: <Icon name="bx-building-house" />,
       subText: stats
         ? `${stats.properties.occupied} occupied · ${stats.properties.vacant} vacant`
         : undefined,
@@ -57,7 +58,7 @@ export function useDashboardLogic(cuid: string) {
       id: "tenants",
       label: "Tenants",
       value: stats?.users.tenants ?? 0,
-      icon: <i className="bx bx-group" />,
+      icon: <Icon name="bx-group" />,
       subText: stats
         ? `${stats.users.tenants === 1 ? "1 active tenant" : `${stats.users.tenants} active tenants`}`
         : undefined,
@@ -71,7 +72,7 @@ export function useDashboardLogic(cuid: string) {
       id: "staff",
       label: "Staff Members",
       value: stats?.users.staff ?? 0,
-      icon: <i className="bx bx-id-card" />,
+      icon: <Icon name="bx-id-card" />,
       subText: stats ? "Employees & managers" : undefined,
       href: `/users/${cuid}/staff`,
       color:
@@ -85,7 +86,7 @@ export function useDashboardLogic(cuid: string) {
       id: "service-requests",
       label: "Service Requests",
       value: stats?.maintenance.open ?? 0,
-      icon: <i className="bx bxs-briefcase-alt" />,
+      icon: <Icon name="bxs-briefcase-alt" />,
       subText: stats
         ? `${stats.maintenance.inProgress} in progress`
         : undefined,
@@ -100,7 +101,7 @@ export function useDashboardLogic(cuid: string) {
       id: "monthly-revenue",
       label: "Monthly Revenue",
       value: stats ? formatCurrency(stats.payments.monthRevenue) : "—",
-      icon: <i className="bx bx-dollar-circle" />,
+      icon: <Icon name="bx-dollar-circle" />,
       subText: stats ? `${stats.payments.overdueCount} overdue` : undefined,
       href: `/payments/${cuid}`,
       color:
@@ -123,7 +124,7 @@ export function useDashboardLogic(cuid: string) {
       id: "active-leases",
       label: "Active Leases",
       value: stats?.leases.leasesByStatus.active ?? 0,
-      icon: <i className="bx bx-file-blank" />,
+      icon: <Icon name="bx-file-blank" />,
       subText: stats
         ? `${stats.leases.expiringIn30Days} expiring in 30 days`
         : undefined,
@@ -139,7 +140,7 @@ export function useDashboardLogic(cuid: string) {
       id: "occupancy-rate",
       label: "Occupancy Rate",
       value: stats ? `${occupancyRate.toFixed(1)}%` : "—",
-      icon: <i className="bx bx-home-circle" />,
+      icon: <Icon name="bx-home-circle" />,
       subText: stats
         ? `${stats.leases.occupancyRate.toFixed(1)}% lease occupancy`
         : undefined,
@@ -157,7 +158,7 @@ export function useDashboardLogic(cuid: string) {
       id: "pending-payments",
       label: "Pending Payments",
       value: stats ? formatCurrency(pendingAmount) : "—",
-      icon: <i className="bx bx-time-five" />,
+      icon: <Icon name="bx-time-five" />,
       subText: stats
         ? `On-time rate: ${stats.payments.onTimeRate.toFixed(1)}%`
         : undefined,

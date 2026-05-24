@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@src/store";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { LEASE_STATUS } from "@utils/constants";
 import { formatCurrency } from "@utils/currencyMapper";
 import { renderTruncatedText } from "@src/components/Utils";
@@ -39,14 +40,14 @@ export function useLeasesListLogic() {
           id: "active-leases",
           title: "Active Leases",
           value: 0,
-          icon: <i className="bx bx-file-blank"></i>,
+          icon: <Icon name="bx-file-blank" />,
           color: "success" as const,
         },
         {
           id: "expiring-soon",
           title: "Expiring Soon",
           value: 0,
-          icon: <i className="bx bx-calendar-x"></i>,
+          icon: <Icon name="bx-calendar-x" />,
           description: <span>Next 30 days</span>,
           color: "warning" as const,
         },
@@ -54,14 +55,14 @@ export function useLeasesListLogic() {
           id: "total-monthly-rent",
           title: "Total Monthly Rent",
           value: "$0",
-          icon: <i className="bx bx-dollar-circle"></i>,
+          icon: <Icon name="bx-dollar-circle" />,
           color: "revenue" as const,
         },
         {
           id: "occupancy-rate",
           title: "Occupancy Rate",
           value: "0%",
-          icon: <i className="bx bx-home-circle"></i>,
+          icon: <Icon name="bx-home-circle" />,
           color: "revenue" as const,
         },
       ];
@@ -72,14 +73,14 @@ export function useLeasesListLogic() {
         id: "active-leases",
         title: "Active Leases",
         value: statsData.data?.leasesByStatus?.active || 0,
-        icon: <i className="bx bx-file-blank"></i>,
+        icon: <Icon name="bx-file-blank" />,
         color: "success" as const,
       },
       {
         id: "expiring-soon",
         title: "Expiring Soon",
         value: statsData.data?.expiringIn30Days || 0,
-        icon: <i className="bx bx-calendar-x"></i>,
+        icon: <Icon name="bx-calendar-x" />,
         description: <span>Next 30 days</span>,
         color: "warning" as const,
       },
@@ -87,14 +88,14 @@ export function useLeasesListLogic() {
         id: "total-monthly-rent",
         title: "Total Monthly Rent",
         value: formatCurrency(statsData.data?.totalMonthlyRent || 0, currency),
-        icon: <i className="bx bx-dollar-circle"></i>,
+        icon: <Icon name="bx-dollar-circle" />,
         color: "revenue" as const,
       },
       {
         id: "occupancy-rate",
         title: "Occupancy Rate",
         value: `${statsData.data?.occupancyRate?.toFixed(1) || 0}%`,
-        icon: <i className="bx bx-home-circle"></i>,
+        icon: <Icon name="bx-home-circle" />,
         color: "revenue" as const,
       },
     ];
@@ -184,7 +185,7 @@ export function useLeasesListLogic() {
                 className="action-icon view-icon"
                 title="View Lease"
               >
-                <i className="bx bx-show"></i>
+                <Icon name="bx-show" />
               </Link>
             )}
             {permissions.isManagerOrAbove && (
@@ -194,7 +195,7 @@ export function useLeasesListLogic() {
                   className="action-icon edit-icon"
                   title="Edit Lease"
                 >
-                  <i className="bx bx-edit"></i>
+                  <Icon name="bx-edit" />
                 </Link>
                 {record.status === LEASE_STATUS.ACTIVE && (
                   <Link
@@ -202,7 +203,7 @@ export function useLeasesListLogic() {
                     className="action-icon duplicate-icon"
                     title="Duplicate Lease"
                   >
-                    <i className="bx bx-copy"></i>
+                    <Icon name="bx-copy" />
                   </Link>
                 )}
               </>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { Select } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
@@ -126,7 +127,7 @@ export function VendorServiceRequestsView({
               className="action-icon view-icon"
               title="View request"
             >
-              <i className="bx bx-show" />
+              <Icon name="bx-show" />
             </Link>
           </div>
         ),
@@ -159,7 +160,7 @@ export function VendorServiceRequestsView({
           onChange={(e) => setSearchQuery(e.target.value)}
         />
         <button className="search-btn" type="button" tabIndex={-1}>
-          <i className="bx bx-search" />
+          <Icon name="bx-search" />
         </button>
       </div>
       {hasActiveFilters && (
@@ -169,7 +170,7 @@ export function VendorServiceRequestsView({
           type="button"
           title="Clear filters"
         >
-          <i className="bx bx-x" />
+          <Icon name="bx-x" />
         </button>
       )}
     </>
@@ -189,27 +190,27 @@ export function VendorServiceRequestsView({
             label="Assigned"
             value={stats.assigned}
             color="warning"
-            icon={<i className="bx bx-user-check" />}
+            icon={<Icon name="bx-user-check" />}
             trend={{ value: "New jobs", direction: "neutral" }}
           />
           <Card
             label="In Progress"
             value={stats.inProgress}
-            icon={<i className="bx bx-time-five" />}
+            icon={<Icon name="bx-time-five" />}
             trend={{ value: "Active work", direction: "neutral" }}
           />
           <Card
             label="Invoice Submitted"
             value={stats.invoicePending}
             color="warning"
-            icon={<i className="bx bx-receipt" />}
+            icon={<Icon name="bx-receipt" />}
             trend={{ value: "Awaiting payment", direction: "neutral" }}
           />
           <Card
             label="Completed"
             value={stats.completed}
             color="success"
-            icon={<i className="bx bx-check-circle" />}
+            icon={<Icon name="bx-check-circle" />}
             trend={{ value: "All time", direction: "up" }}
           />
         </CardGrid>
