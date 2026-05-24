@@ -1,5 +1,6 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
@@ -113,7 +114,7 @@ export function TenantServiceRequestsView({
               className="action-icon view-icon"
               title="View request"
             >
-              <i className="bx bx-show" />
+              <Icon name="bx-show" />
             </Link>
           </div>
         ),
@@ -144,7 +145,7 @@ export function TenantServiceRequestsView({
           onChange={handleSearch}
         />
         <button className="search-btn" type="button" tabIndex={-1}>
-          <i className="bx bx-search" />
+          <Icon name="bx-search" />
         </button>
       </div>
       {hasActiveFilters && (
@@ -154,7 +155,7 @@ export function TenantServiceRequestsView({
           type="button"
           title="Clear filters"
         >
-          <i className="bx bx-x" />
+          <Icon name="bx-x" />
         </button>
       )}
     </>
@@ -189,7 +190,7 @@ export function TenantServiceRequestsView({
                 label="New Request"
                 className="btn btn-primary"
                 onClick={handleNewRequest}
-                icon={<i className="bx bx-plus" />}
+                icon={<Icon name="bx-plus" />}
                 disabled={
                   isFormerTenant ||
                   !maintenanceEnabled ||
@@ -207,7 +208,7 @@ export function TenantServiceRequestsView({
           <Card
             label="Active"
             value={stats?.open ?? 0}
-            icon={<i className="bx bx-loader-alt" />}
+            icon={<Icon name="bx-loader-alt" />}
             trend={{
               value: `${stats?.total ?? 0} total`,
               direction: "neutral",
@@ -217,7 +218,7 @@ export function TenantServiceRequestsView({
             label="Completed"
             value={stats?.completed ?? 0}
             color="success"
-            icon={<i className="bx bx-check-circle" />}
+            icon={<Icon name="bx-check-circle" />}
             trend={{ value: "All time", direction: "up" }}
           />
         </CardGrid>

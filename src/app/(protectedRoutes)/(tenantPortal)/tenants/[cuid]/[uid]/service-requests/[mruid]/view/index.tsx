@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { Timeline } from "@components/Timeline";
@@ -182,7 +183,7 @@ export function TenantSRDetailView({
                 setShowViewNoteModal(true);
               }}
             >
-              <i className="bx bx-show" />
+              <Icon name="bx-show" />
             </button>
           </div>
         ),
@@ -224,7 +225,7 @@ export function TenantSRDetailView({
                 <Button
                   label="Edit Request"
                   className="btn btn-outline"
-                  icon={<i className="bx bx-edit" />}
+                  icon={<Icon name="bx-edit" />}
                   onClick={handleEditRequest}
                 />
               )}
@@ -232,14 +233,14 @@ export function TenantSRDetailView({
                 <Button
                   label="Cancel Request"
                   className="btn btn-outline-danger"
-                  icon={<i className="bx bx-x-circle" />}
+                  icon={<Icon name="bx-x-circle" />}
                   onClick={() => setShowCancelModal(true)}
                 />
               )}
               <Button
                 label="Back"
                 className="btn btn-outline"
-                icon={<i className="bx bx-arrow-back" />}
+                icon={<Icon name="bx-arrow-back" />}
                 onClick={handleBack}
               />
             </div>
@@ -285,7 +286,7 @@ export function TenantSRDetailView({
                   header={{
                     title: (
                       <>
-                        <i className="bx bx-tool" /> Request Details
+                        <Icon name="bx-tool" /> Request Details
                       </>
                     ),
                   }}
@@ -294,7 +295,7 @@ export function TenantSRDetailView({
                   <div className="mr-panel-body">
                     <div className="tsr-panel-section">
                       <h4 className="tsr-panel-section__title">
-                        <i className="bx bx-file-blank" /> Description
+                        <Icon name="bx-file-blank" /> Description
                       </h4>
                       <div
                         className="tsr-description-text"
@@ -304,13 +305,13 @@ export function TenantSRDetailView({
 
                     <div className="tsr-panel-section">
                       <h4 className="tsr-panel-section__title">
-                        <i className="bx bx-map" /> Location & Property
+                        <Icon name="bx-map" /> Location & Property
                       </h4>
                       <div className="tsr-detail-grid">
                         {request.locationDescription && (
                           <div className="tsr-detail-block">
                             <span className="tsr-detail-label">
-                              <i className="bx bx-map-pin" /> Room / Location
+                              <Icon name="bx-map-pin" /> Room / Location
                             </span>
                             <span className="tsr-detail-value">
                               {request.locationDescription}
@@ -319,7 +320,7 @@ export function TenantSRDetailView({
                         )}
                         <div className="tsr-detail-block">
                           <span className="tsr-detail-label">
-                            <i className="bx bx-door-open" /> Entry Permission
+                            <Icon name="bx-door-open" /> Entry Permission
                           </span>
                           <span className="tsr-detail-value">
                             {request.permissionToEnter
@@ -330,7 +331,7 @@ export function TenantSRDetailView({
                         {request.hasPet && (
                           <div className="tsr-detail-block">
                             <span className="tsr-detail-label">
-                              <i className="bx bx-dog" /> Pets
+                              <Icon name="bx-dog" /> Pets
                             </span>
                             <span className="tsr-detail-value">
                               Pets on premises
@@ -342,12 +343,12 @@ export function TenantSRDetailView({
 
                     <div className="tsr-panel-section">
                       <h4 className="tsr-panel-section__title">
-                        <i className="bx bx-calendar-check" /> Scheduling
+                        <Icon name="bx-calendar-check" /> Scheduling
                       </h4>
                       <div className="tsr-detail-grid">
                         <div className="tsr-detail-block">
                           <span className="tsr-detail-label">
-                            <i className="bx bx-calendar" /> Preferred Date
+                            <Icon name="bx-calendar" /> Preferred Date
                           </span>
                           <span className="tsr-detail-value">
                             {fmtDate(request.availabilityInfo?.preferredDate)}
@@ -357,7 +358,7 @@ export function TenantSRDetailView({
                           0 && (
                           <div className="tsr-detail-block">
                             <span className="tsr-detail-label">
-                              <i className="bx bx-time" /> Availability Windows
+                              <Icon name="bx-time" /> Availability Windows
                             </span>
                             <div className="tsr-chip-row">
                               {(request.availabilityInfo?.options ?? []).map(
@@ -389,7 +390,7 @@ export function TenantSRDetailView({
                     header={{
                       title: (
                         <>
-                          <i className="bx bx-check-double" /> Completion Notes
+                          <Icon name="bx-check-double" /> Completion Notes
                         </>
                       ),
                     }}
@@ -398,7 +399,7 @@ export function TenantSRDetailView({
                     <div className="mr-panel-body">
                       {(request.completionNotes ?? []).map((note, i) => (
                         <div key={note._id ?? i} className="tsr-note-card">
-                          <i className="bx bx-check-circle tsr-note-card__icon" />
+                          <Icon name="bx-check-circle" className="tsr-note-card__icon" />
                           <div className="tsr-note-card__body">
                             <p className="tsr-note-text">{note.note}</p>
                             <span className="tsr-note-meta">
@@ -437,7 +438,7 @@ export function TenantSRDetailView({
                     header={{
                       title: (
                         <>
-                          <i className="bx bx-message-check" /> Your Feedback
+                          <Icon name="bx-message-check" /> Your Feedback
                         </>
                       ),
                     }}
@@ -490,7 +491,7 @@ export function TenantSRDetailView({
                     header={{
                       title: (
                         <>
-                          <i className="bx bx-receipt" /> Invoice
+                          <Icon name="bx-receipt" /> Invoice
                         </>
                       ),
                     }}
@@ -499,7 +500,7 @@ export function TenantSRDetailView({
                     <div className="mr-panel-body">
                       <div className="tsr-invoice-summary">
                         <div className="tsr-invoice-icon">
-                          <i className="bx bx-money" />
+                          <Icon name="bx-money" />
                         </div>
                         <div className="tsr-invoice-amount">
                           {centsToDisplay(
@@ -556,7 +557,7 @@ export function TenantSRDetailView({
                             <Button
                               label="Download Invoice"
                               className="btn btn-outline btn-sm"
-                              icon={<i className="bx bx-download" />}
+                              icon={<Icon name="bx-download" />}
                               onClick={() => {
                                 const url =
                                   request.invoice!.attachmentUrl ||
@@ -569,7 +570,7 @@ export function TenantSRDetailView({
                             <Button
                               label="Pay Now"
                               className="btn btn-primary btn-sm"
-                              icon={<i className="bx bx-credit-card" />}
+                              icon={<Icon name="bx-credit-card" />}
                               onClick={handlePayNow}
                             />
                           )}
@@ -578,7 +579,7 @@ export function TenantSRDetailView({
                       {request.invoice.status === "rejected" &&
                         request.invoice.rejectionReason && (
                           <div className="tsr-invoice-rejection">
-                            <i className="bx bx-info-circle" />
+                            <Icon name="bx-info-circle" />
                             <span>{request.invoice.rejectionReason}</span>
                           </div>
                         )}
@@ -603,7 +604,7 @@ export function TenantSRDetailView({
                       className="btn btn-primary btn-sm tsr-add-note-btn"
                       onClick={() => setShowAddNoteModal(true)}
                     >
-                      <i className="bx bx-plus" />
+                      <Icon name="bx-plus" />
                       Add Note
                     </button>
                   }
@@ -621,7 +622,7 @@ export function TenantSRDetailView({
                   header={{
                     title: (
                       <>
-                        <i className="bx bx-list-ol" /> Progress
+                        <Icon name="bx-list-ol" /> Progress
                       </>
                     ),
                   }}
@@ -641,7 +642,7 @@ export function TenantSRDetailView({
                     header={{
                       title: (
                         <>
-                          <i className="bx bx-user-check" /> Assigned Vendor
+                          <Icon name="bx-user-check" /> Assigned Vendor
                         </>
                       ),
                     }}
@@ -650,7 +651,7 @@ export function TenantSRDetailView({
                     <div className="mr-panel-body--compact">
                       <div className="tsr-vendor-card">
                         <div className="tsr-vendor-avatar">
-                          <i className="bx bx-wrench" />
+                          <Icon name="bx-wrench" />
                         </div>
                         <div className="tsr-vendor-info">
                           <span className="tsr-vendor-name">
@@ -682,7 +683,7 @@ export function TenantSRDetailView({
                           </StatusBadge>
                           {request.scheduledDate && (
                             <span className="tsr-vendor-date">
-                              <i className="bx bx-calendar-check" />
+                              <Icon name="bx-calendar-check" />
                               Scheduled: {fmtDate(request.scheduledDate)}
                             </span>
                           )}
@@ -691,7 +692,7 @@ export function TenantSRDetailView({
                       {request.assignedTechnician && (
                         <div className="mr-technician-card">
                           <div className="mr-technician-card__header">
-                            <i className="bx bx-hard-hat" />
+                            <Icon name="bx-hard-hat" />
                             <span>Technician on Site</span>
                           </div>
                           <p className="mr-technician-card__name">
@@ -699,13 +700,13 @@ export function TenantSRDetailView({
                           </p>
                           {request.assignedTechnician.phone && (
                             <p className="mr-technician-card__detail">
-                              <i className="bx bx-phone" />{" "}
+                              <Icon name="bx-phone" />{" "}
                               {request.assignedTechnician.phone}
                             </p>
                           )}
                           {request.assignedTechnician.email && (
                             <p className="mr-technician-card__detail">
-                              <i className="bx bx-envelope" />{" "}
+                              <Icon name="bx-envelope" />{" "}
                               {request.assignedTechnician.email}
                             </p>
                           )}
@@ -724,7 +725,7 @@ export function TenantSRDetailView({
                     header={{
                       title: (
                         <>
-                          <i className="bx bx-receipt" /> Invoice
+                          <Icon name="bx-receipt" /> Invoice
                         </>
                       ),
                     }}
@@ -765,7 +766,7 @@ export function TenantSRDetailView({
                           <Button
                             label="Pay Now"
                             className="btn btn-primary btn-sm"
-                            icon={<i className="bx bx-credit-card" />}
+                            icon={<Icon name="bx-credit-card" />}
                             onClick={handlePayNow}
                           />
                         )}
@@ -782,7 +783,7 @@ export function TenantSRDetailView({
                       header={{
                         title: (
                           <>
-                            <i className="bx bx-clipboard" /> Work Order
+                            <Icon name="bx-clipboard" /> Work Order
                           </>
                         ),
                       }}
@@ -812,7 +813,7 @@ export function TenantSRDetailView({
                           {request.workOrder.status === "rejected" &&
                             request.workOrder.rejectionReason && (
                               <div className="tsr-invoice-rejection">
-                                <i className="bx bx-info-circle" />
+                                <Icon name="bx-info-circle" />
                                 <span>
                                   <strong>Rejected:</strong>{" "}
                                   {request.workOrder.rejectionReason}
@@ -822,7 +823,7 @@ export function TenantSRDetailView({
                           <Button
                             label="View Work Order"
                             className="btn btn-outline btn-sm"
-                            icon={<i className="bx bx-clipboard" />}
+                            icon={<Icon name="bx-clipboard" />}
                             onClick={() => setShowWorkOrderModal(true)}
                           />
                         </div>

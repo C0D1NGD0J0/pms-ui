@@ -1,5 +1,6 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
@@ -293,21 +294,21 @@ export function TenantPaymentsView({
             label="Total Paid"
             value={formatCurrency(stats?.collected ?? 0, currency)}
             color="success"
-            icon={<i className="bx bx-dollar-circle" />}
+            icon={<Icon name="bx-dollar-circle" />}
             trend={{ value: "All time", direction: "up" }}
           />
           <Card
             label="Pending"
             value={formatCurrency(stats?.pending ?? 0, currency)}
             color="warning"
-            icon={<i className="bx bx-time-five" />}
+            icon={<Icon name="bx-time-five" />}
             trend={{ value: "Awaiting payment", direction: "neutral" }}
           />
           <Card
             label="Overdue"
             value={formatCurrency(stats?.overdue ?? 0, currency)}
             color="danger"
-            icon={<i className="bx bx-error-circle" />}
+            icon={<Icon name="bx-error-circle" />}
             trend={{ value: "Past due", direction: "neutral" }}
           />
         </CardGrid>

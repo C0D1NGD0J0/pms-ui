@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { EmptyState } from "@components/EmptyState";
@@ -45,7 +46,7 @@ export function TenantProfileView({
       {
         id: "overview",
         label: "Overview",
-        icon: <i className="bx bx-user" />,
+        icon: <Icon name="bx-user" />,
         content: (
           <OverviewTab
             profile={p}
@@ -57,13 +58,13 @@ export function TenantProfileView({
       {
         id: "settings",
         label: "Settings",
-        icon: <i className="bx bx-cog" />,
+        icon: <Icon name="bx-cog" />,
         content: <SettingsTab settings={settings} policies={policies} />,
       },
       {
         id: "emergency",
         label: "Emergency Contact",
-        icon: <i className="bx bx-phone" />,
+        icon: <Icon name="bx-phone" />,
         content: (
           <EmergencyContactTab emergencyContact={tenantInfo.emergencyContact} />
         ),
@@ -71,7 +72,7 @@ export function TenantProfileView({
       {
         id: "pets",
         label: "Pets",
-        icon: <i className="bx bx-bone" />,
+        icon: <Icon name="bx-bone" />,
         content: <PetsTab pets={tenantInfo.pets ?? []} />,
       },
     ];
@@ -146,13 +147,13 @@ export function TenantProfileView({
           primaryAction={{
             label: "Edit Profile",
             isVisible: true,
-            icon: <i className="bx bx-edit" />,
+            icon: <Icon name="bx-edit" />,
             onClick: handleEditProfile,
           }}
           secondaryAction={{
             label: "Back",
             isVisible: false,
-            icon: <i className="bx bx-arrow-back" />,
+            icon: <Icon name="bx-arrow-back" />,
             onClick: handleBack,
           }}
         />

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
@@ -47,7 +48,7 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
             <PanelContent>
               <div className="empty-state">
                 <div className="empty-state__icon">
-                  <i className="bx bx-credit-card" />
+                  <Icon name="bx-credit-card" />
                 </div>
                 <p className="empty-state__title">Payouts Not Set Up</p>
                 <p className="empty-state__description">
@@ -59,7 +60,7 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
                   <Button
                     label="Set Up Payouts"
                     className="btn btn-primary"
-                    icon={<i className="bx bx-credit-card" />}
+                    icon={<Icon name="bx-credit-card" />}
                     onClick={() => setShowSetupModal(true)}
                   />
                 </div>
@@ -100,13 +101,13 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
           label="Payouts Enabled"
           value={payoutsEnabled ? "Yes" : "Pending"}
           color={payoutsEnabled ? "success" : "warning"}
-          icon={<i className="bx bx-transfer" />}
+          icon={<Icon name="bx-transfer" />}
         />
         <Card
           label="Charges Enabled"
           value={chargesEnabled ? "Yes" : "Pending"}
           color={chargesEnabled ? "success" : "warning"}
-          icon={<i className="bx bx-credit-card-front" />}
+          icon={<Icon name="bx-credit-card-front" />}
         />
       </CardGrid>
 
@@ -115,7 +116,7 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
           <Panel>
             <PanelContent>
               <div className="info-banner info-banner--warning">
-                <i className="bx bx-info-circle" />
+                <Icon name="bx-info-circle" />
                 <p>
                   Your account details have been submitted and are under review
                   by Stripe. Payouts will be enabled once verification is
@@ -136,7 +137,7 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
                 <Button
                   label={isDashboardLoading ? "Opening..." : "Manage in Stripe"}
                   className="btn btn-primary btn-sm"
-                  icon={<i className="bx bx-link-external" />}
+                  icon={<Icon name="bx-link-external" />}
                   onClick={() => openDashboard()}
                   disabled={isDashboardLoading || !isFullyActive}
                   loading={isDashboardLoading}

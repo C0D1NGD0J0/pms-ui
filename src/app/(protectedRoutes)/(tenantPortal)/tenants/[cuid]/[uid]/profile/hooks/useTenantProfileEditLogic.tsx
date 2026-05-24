@@ -1,6 +1,7 @@
 "use client";
 
 import React, { use } from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { AccordionItem } from "@components/Accordion/interface";
 import { useTenantFormBase, useTenantEditForm } from "@users/tenants/hooks";
@@ -58,7 +59,7 @@ export function useTenantProfileEditLogic({
         id: "photo",
         label: "Profile Photo",
         subtitle: "Upload or change your profile picture",
-        icon: <i className="bx bx-image" />,
+        icon: <Icon name="bx-image" />,
         hasError: false,
         content: (
           <TenantProfilePhotoTab
@@ -70,7 +71,7 @@ export function useTenantProfileEditLogic({
       {
         id: "personal",
         label: "Personal Info",
-        icon: <i className="bx bx-user" />,
+        icon: <Icon name="bx-user" />,
         hasError: hasTabErrors("personal"),
         isCompleted: !!(pi.firstName && pi.lastName && pi.email),
         content: <PersonalInfoTab tenantForm={tenantForm} hideHeader />,
@@ -78,7 +79,7 @@ export function useTenantProfileEditLogic({
       {
         id: "pets",
         label: "Pets",
-        icon: <i className="bx bx-bone" />,
+        icon: <Icon name="bx-bone" />,
         hasError: hasTabErrors("pets"),
         isCompleted: pets.length > 0,
         content: (
@@ -93,7 +94,7 @@ export function useTenantProfileEditLogic({
       {
         id: "emergency",
         label: "Emergency Contact",
-        icon: <i className="bx bx-phone" />,
+        icon: <Icon name="bx-phone" />,
         hasError: hasTabErrors("emergency"),
         isCompleted: !!ec?.name,
         content: <EmergencyContactTab tenantForm={tenantForm} hideHeader />,
@@ -101,7 +102,7 @@ export function useTenantProfileEditLogic({
       {
         id: "employment",
         label: "Employment",
-        icon: <i className="bx bx-briefcase" />,
+        icon: <Icon name="bx-briefcase" />,
         hasError: hasTabErrors("employment"),
         isCompleted: employers.length > 0,
         content: (
@@ -115,7 +116,7 @@ export function useTenantProfileEditLogic({
       {
         id: "rentalReferences",
         label: "Rental References",
-        icon: <i className="bx bx-building-house" />,
+        icon: <Icon name="bx-building-house" />,
         hasError: hasTabErrors("rentalReferences"),
         isCompleted: rentalRefs.length > 0,
         content: (
@@ -129,7 +130,7 @@ export function useTenantProfileEditLogic({
       {
         id: "notifications",
         label: "Notification Preferences",
-        icon: <i className="bx bx-bell" />,
+        icon: <Icon name="bx-bell" />,
         hasError: hasTabErrors("notifications"),
         content: <NotificationsTab tenantForm={tenantForm} />,
       },

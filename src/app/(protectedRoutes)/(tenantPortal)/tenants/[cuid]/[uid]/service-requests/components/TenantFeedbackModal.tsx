@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { StarRating, TextArea, Button, Modal } from "@components/FormElements";
 
 interface TenantFeedbackModalProps {
@@ -70,7 +71,7 @@ export function TenantFeedbackModal({
         {/* Intro */}
         <div className="tsr-feedback-intro">
           <div className="tsr-feedback-intro__icon">
-            <i className="bx bxs-wrench" />
+            <Icon name="bxs-wrench" />
           </div>
           <p className="tsr-feedback-intro__text">
             How did we do? Your feedback helps us improve service quality for
@@ -95,7 +96,7 @@ export function TenantFeedbackModal({
         {/* Low-rating nudge */}
         {isLowRating && (
           <div className="tsr-feedback-nudge">
-            <i className="bx bx-info-circle" />
+            <Icon name="bx-info-circle" />
             <span>
               Sounds like there was an issue. Tell us what went wrong below —
               you can also submit a dispute.
@@ -143,7 +144,7 @@ export function TenantFeedbackModal({
         {/* Error */}
         {error && (
           <div className="tsr-feedback-error">
-            <i className="bx bx-error-circle" />
+            <Icon name="bx-error-circle" />
             {error}
           </div>
         )}
@@ -153,14 +154,14 @@ export function TenantFeedbackModal({
         <Button
           label="Dispute Work"
           className="btn btn-outline-danger"
-          icon={<i className="bx bx-flag" />}
+          icon={<Icon name="bx-flag" />}
           onClick={handleDispute}
           disabled={isSubmitting}
         />
         <Button
           label="Confirm Satisfactory"
           className="btn btn-success"
-          icon={<i className="bx bx-check-shield" />}
+          icon={<Icon name="bx-check-shield" />}
           onClick={handleConfirm}
           loading={isSubmitting}
           disabled={isSubmitting}

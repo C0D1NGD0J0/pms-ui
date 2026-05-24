@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
@@ -39,7 +40,7 @@ export function TenantProfileEditView({
               label="Cancel"
               className="btn btn-outline"
               onClick={handleBack}
-              icon={<i className="bx bx-x" />}
+              icon={<Icon name="bx-x" />}
             />
             <Button
               type="submit"
@@ -47,7 +48,7 @@ export function TenantProfileEditView({
               label={isSubmitting ? "Saving..." : "Save Changes"}
               onClick={handleUpdate}
               className="btn btn-primary"
-              icon={<i className="bx bx-save" />}
+              icon={<Icon name="bx-save" />}
               disabled={isSubmitting}
             />
           </div>
@@ -72,14 +73,14 @@ export function TenantProfileEditView({
               label="Cancel"
               className="btn btn-outline"
               onClick={handleBack}
-              icon={<i className="bx bx-x" />}
+              icon={<Icon name="bx-x" />}
             />
             <Button
               type="submit"
               className="btn btn-primary"
               label={isSubmitting ? "Saving..." : "Save Changes"}
               disabled={isSubmitting}
-              icon={<i className="bx bx-save" />}
+              icon={<Icon name="bx-save" />}
             />
           </div>
         </Form>

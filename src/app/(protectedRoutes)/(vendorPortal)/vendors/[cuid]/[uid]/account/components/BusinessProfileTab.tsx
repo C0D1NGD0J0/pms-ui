@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Button } from "@components/FormElements";
 import { ListItem } from "@components/ListItem/ListItem";
@@ -149,7 +150,7 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
                 <Button
                   label="Edit Profile"
                   className="btn btn-primary btn-sm"
-                  icon={<i className="bx bx-edit" />}
+                  icon={<Icon name="bx-edit" />}
                   onClick={() =>
                     router.push(`/vendors/${cuid}/${uid}/account/edit`)
                   }

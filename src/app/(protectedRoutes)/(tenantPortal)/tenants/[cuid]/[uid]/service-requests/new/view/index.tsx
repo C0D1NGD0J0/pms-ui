@@ -23,12 +23,12 @@ import {
 import {
   CustomDropdown,
   ToggleListItem,
+  RichTextArea,
   DatePicker,
   FileInput,
   FormField,
   FormInput,
   FormLabel,
-  RichTextArea,
   Button,
 } from "@components/FormElements";
 
@@ -83,12 +83,9 @@ export function TenantServiceRequestNewView({
   schedulingComplete,
   attachmentsComplete,
   toggleAvailability,
-  handleImagesChange,
-  handleVideoChange,
   handleMediaChange,
   handleFormSubmit,
   setImageError,
-  setVideoError,
   handleBack,
   mode = "create",
   isLimitedEdit = false,
@@ -454,7 +451,7 @@ export function TenantServiceRequestNewView({
         <div className="resource-form">
           {isLimitedEdit && isEdit && (
             <div className="sr-edit-restriction-banner">
-              <i className="bx bx-lock-alt" />
+              <Icon name="bx-lock-alt" />
               <span>
                 This request is in progress. Only scheduling preferences and pet information can be updated.
               </span>
@@ -505,7 +502,7 @@ export function TenantServiceRequestNewView({
             onClick={() => setLightboxIdx(null)}
             aria-label="Close"
           >
-            <i className="bx bx-x" />
+            <Icon name="bx-x" />
           </button>
           {existingMedia.length > 1 && (
             <button
@@ -516,7 +513,7 @@ export function TenantServiceRequestNewView({
               }}
               aria-label="Previous"
             >
-              <i className="bx bx-chevron-left" />
+              <Icon name="bx-chevron-left" />
             </button>
           )}
           <div
@@ -562,7 +559,7 @@ export function TenantServiceRequestNewView({
               }}
               aria-label="Next"
             >
-              <i className="bx bx-chevron-right" />
+              <Icon name="bx-chevron-right" />
             </button>
           )}
         </div>
