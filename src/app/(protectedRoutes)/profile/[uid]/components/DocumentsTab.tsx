@@ -96,15 +96,9 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
         status: "pending",
       };
 
-      console.log("Adding new document:", newDocument);
-      console.log("Current documents:", documents);
-      console.log("Form is dirty before update:", profileForm.isDirty());
-
       // Add document to form values
       const currentDocuments = documents;
       const updatedDocuments = [...currentDocuments, newDocument];
-
-      console.log("Updated documents:", updatedDocuments);
 
       // Update the entire form values to ensure change detection
       const currentFormValues = profileForm.values;
@@ -125,23 +119,11 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
       // Force the form to recognize it's dirty
       profileForm.setFieldValue("documents.items", updatedDocuments);
 
-      console.log("Form is dirty after update:", profileForm.isDirty());
-      console.log(
-        "Form values after update:",
-        profileForm.values.documents?.items
-      );
-
       // Reset form
       setUploadForm({
         documentName: "",
         documentType: "other",
         file: null,
-      });
-    } else {
-      console.log("Form validation failed:", {
-        file: !!uploadForm.file,
-        documentName: !!uploadForm.documentName,
-        documentType: !!uploadForm.documentType,
       });
     }
   };

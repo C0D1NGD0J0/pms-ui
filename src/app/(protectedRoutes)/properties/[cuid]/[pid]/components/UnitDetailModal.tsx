@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatCurrency } from "@utils/index";
 import { IUnit } from "@interfaces/unit.interface";
 import { Tooltip, Modal } from "@components/FormElements";
 
@@ -16,13 +17,6 @@ export function UnitDetailModal({
   cuid,
 }: UnitDetailModalProps) {
   if (!unit) return null;
-
-  const formatCurrency = (amountInCents: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format((amountInCents || 0) / 100);
-  };
 
   const getStatusBadgeClass = (status: string) => {
     switch (status) {

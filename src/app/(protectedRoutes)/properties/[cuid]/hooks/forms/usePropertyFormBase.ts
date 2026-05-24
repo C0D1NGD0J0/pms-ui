@@ -374,7 +374,6 @@ export function usePropertyFormBase({
         ...address,
         postCode: (address.postCode || currentAddress.postCode).toString(),
       };
-      console.log("Saving address:", mergedAddress);
       propertyForm.setFieldValue("address", mergedAddress);
     },
     [propertyForm]

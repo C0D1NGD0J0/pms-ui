@@ -2,6 +2,7 @@
 import React from "react";
 import Image from "next/image";
 import { Table } from "@components/Table";
+import { formatDate } from "@utils/index";
 import { IUnit } from "@interfaces/unit.interface";
 
 interface UnitInspectionsTabProps {
@@ -21,14 +22,6 @@ const inspectionStatusBadge = (status: string) => {
   }
 };
 
-const formatDate = (date: string | Date | undefined) => {
-  if (!date) return "N/A";
-  return new Date(date).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-};
 
 export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
   const inspections: any[] = (unit as any).inspections || [];
@@ -41,7 +34,7 @@ export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
       key: "date",
       render: (_: unknown, r: any) => (
         <div className="table-secondary-text">
-          {formatDate(r.inspectionDate)}
+          {formatDate(r.inspectionDate, { displayFormat: "shortMonth" })}
         </div>
       ),
     },

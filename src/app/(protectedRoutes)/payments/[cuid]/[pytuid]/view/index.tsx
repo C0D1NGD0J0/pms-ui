@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import { PageHeader } from "@components/PageElements";
 import { formatCurrency, formatDate } from "@utils/index";
-import { PageHeader } from "@components/PageElements/Header";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import {

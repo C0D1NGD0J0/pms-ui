@@ -2,11 +2,11 @@
 import React from "react";
 import Link from "next/link";
 import { Table } from "@components/Table";
-import { formatCurrency } from "@utils/index";
 import { leaseService } from "@services/index";
 import { Skeleton } from "@components/Skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { IUnit } from "@interfaces/unit.interface";
+import { formatCurrency, formatDate } from "@utils/index";
 
 interface UnitLeaseTabProps {
   unit: IUnit;
@@ -30,14 +30,6 @@ const leaseStatusBadge = (status: string) => {
   }
 };
 
-const formatDate = (date: string | Date | undefined) => {
-  if (!date) return "N/A";
-  return new Date(date).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-};
 
 export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
   const { data: leasesData, isLoading } = useQuery({
@@ -87,7 +79,7 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
       dataIndex: "startDate",
       key: "startDate",
       render: (value: string) => (
-        <div className="table-secondary-text">{formatDate(value)}</div>
+        <div className="table-secondary-text">{formatDate(value, { displayFormat: "shortMonth" })}</div>
       ),
     },
     {
@@ -95,7 +87,7 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
       dataIndex: "endDate",
       key: "endDate",
       render: (value: string) => (
-        <div className="table-secondary-text">{formatDate(value)}</div>
+        <div className="table-secondary-text">{formatDate(value, { displayFormat: "shortMonth" })}</div>
       ),
     },
     {
@@ -155,13 +147,13 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
               </div>
               <div className="metric-card">
                 <span className="metric-value">
-                  {formatDate(activeLease.duration?.startDate)}
+                  {formatDate(activeLease.duration?.startDate, { displayFormat: "shortMonth" })}
                 </span>
                 <span className="metric-label">Start Date</span>
               </div>
               <div className="metric-card">
                 <span className="metric-value">
-                  {formatDate(activeLease.duration?.endDate)}
+                  {formatDate(activeLease.duration?.endDate, { displayFormat: "shortMonth" })}
                 </span>
                 <span className="metric-label">End Date</span>
               </div>

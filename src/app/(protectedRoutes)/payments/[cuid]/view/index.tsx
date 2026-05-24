@@ -3,8 +3,8 @@ import { Loading } from "@components/Loading";
 import { formatCurrency } from "@utils/index";
 import { TabContainer } from "@components/Tab";
 import { CardGrid, Card } from "@components/Cards";
+import { PageHeader } from "@components/PageElements";
 import { PaymentStats } from "@interfaces/payment.interface";
-import { PageHeader } from "@components/PageElements/Header";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 
 import { PayoutsTab } from "../components/PayoutsTab";

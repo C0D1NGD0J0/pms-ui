@@ -278,7 +278,6 @@ export function useBaseUnitForm({
     (puid: string) => {
       const unitToRemove = findUnitByPuid(puid);
       if (!unitToRemove) return;
-      console.log("Removing unit:", unitToRemove);
       if (!unitToRemove.propertyId) {
         const newUnits = unitForm.values.units.filter(
           (unit) => unit.puid !== puid
@@ -340,21 +339,12 @@ export function useBaseUnitForm({
         const newFormUnits = [...unitForm.values.units, updatedUnit];
         unitForm.setFieldValue("units", newFormUnits);
         setCurrentUnit(updatedUnit);
-        console.log(
-          unitForm.values.units,
-          "first time editing saved unit, added to form:",
-          updatedUnit
-        );
       } else {
         // Update existing unit in form
         const index = findNewUnitIndexByPuid((updatedUnit as any).puid);
         if (index !== -1) {
           unitForm.setFieldValue(`units.${index}`, updatedUnit);
           setCurrentUnit(updatedUnit);
-          console.log(
-            "second time editing saved unit, added to form:",
-            updatedUnit
-          );
         }
       }
       validateCurrentUnitAndSetErrors();
@@ -364,10 +354,6 @@ export function useBaseUnitForm({
         unitForm.setFieldValue(`units.${index}`, updatedUnit);
         setCurrentUnit(updatedUnit);
         validateCurrentUnitAndSetErrors();
-        console.log(
-          "third time editing saved unit, added to form:",
-          updatedUnit
-        );
       }
     }
 
