@@ -25,6 +25,7 @@ import type {
 
 import { PayConfirmModal } from "../../../payments/components/PayConfirmModal";
 import {
+import { Icon } from "@components/Icon";
   STATUS_BADGE_MAP,
   formatLeaseType,
 } from "../hooks/useTenantLeaseDetailLogic";
@@ -95,17 +96,17 @@ export function TenantLeaseDetailView({
           headerBtn={
             <div className="tld-header-actions">
               <Link href={newRequestHref} className="btn btn-primary">
-                <i className="bx bx-plus" /> Service Request
+                <Icon name="bx-plus" /> Service Request
               </Link>
               <Link href={backHref} className="btn btn-outline">
-                <i className="bx bx-arrow-back" /> Back to Leases
+                <Icon name="bx-arrow-back" /> Back to Leases
               </Link>
             </div>
           }
         />
         <div className="page-content">
           <div className="detail-empty-state">
-            <i className="bx bx-error-circle" />
+            <Icon name="bx-error-circle" />
             <h3>Lease not found</h3>
             <p>This lease could not be loaded. Please try again.</p>
           </div>
@@ -233,7 +234,7 @@ export function TenantLeaseDetailView({
       label: "Base Rent",
       value: formatCurrency(lease.fees.rentAmount, lease.fees.currency),
       color: "primary",
-      icon: <i className="bx bx-dollar-circle" />,
+      icon: <Icon name="bx-dollar-circle" />,
       trend:
         financialSummary &&
         financialSummary.rentAmountRaw > lease.fees.rentAmount
@@ -252,7 +253,7 @@ export function TenantLeaseDetailView({
               financialSummary.managementFeeRaw!,
               lease.fees.currency
             ),
-            icon: <i className="bx bx-building" />,
+            icon: <Icon name="bx-building" />,
           },
         ] as SummaryCard[])
       : []),
@@ -265,7 +266,7 @@ export function TenantLeaseDetailView({
               financialSummary.petFeeRaw!,
               lease.fees.currency
             ),
-            icon: <i className="bx bx-cat" />,
+            icon: <Icon name="bx-cat" />,
           },
         ] as SummaryCard[])
       : []),
@@ -273,7 +274,7 @@ export function TenantLeaseDetailView({
       key: "security-deposit",
       label: "Security Deposit",
       value: formatCurrency(lease.fees.securityDeposit, lease.fees.currency),
-      icon: <i className="bx bx-shield" />,
+      icon: <Icon name="bx-shield" />,
     },
     ...(financialSummary && (financialSummary.petDepositRaw ?? 0) > 0
       ? ([
@@ -284,7 +285,7 @@ export function TenantLeaseDetailView({
               financialSummary.petDepositRaw!,
               lease.fees.currency
             ),
-            icon: <i className="bx bx-paw" />,
+            icon: <Icon name="bx-paw" />,
           },
         ] as SummaryCard[])
       : []),
@@ -296,7 +297,7 @@ export function TenantLeaseDetailView({
             displayFormat: "shortMonth",
           })
         : "—",
-      icon: <i className="bx bx-calendar-check" />,
+      icon: <Icon name="bx-calendar-check" />,
     },
     {
       key: "lease-end",
@@ -306,7 +307,7 @@ export function TenantLeaseDetailView({
             displayFormat: "shortMonth",
           })
         : "Month-to-month",
-      icon: <i className="bx bx-calendar-x" />,
+      icon: <Icon name="bx-calendar-x" />,
     },
   ];
 
@@ -324,10 +325,10 @@ export function TenantLeaseDetailView({
         headerBtn={
           <div className="tld-header-actions">
             <Link href={newRequestHref} className="btn btn-primary">
-              <i className="bx bx-plus" /> Service Request
+              <Icon name="bx-plus" /> Service Request
             </Link>
             <Link href={backHref} className="btn btn-outline">
-              <i className="bx bx-arrow-back" /> Back to Leases
+              <Icon name="bx-arrow-back" /> Back to Leases
             </Link>
           </div>
         }
@@ -459,7 +460,7 @@ export function TenantLeaseDetailView({
                   <Button
                     label="Pay Now"
                     className="btn btn-primary btn-sm"
-                    icon={<i className="bx bx-credit-card" />}
+                    icon={<Icon name="bx-credit-card" />}
                     onClick={handlePayNow}
                   />
                 )}
@@ -467,7 +468,7 @@ export function TenantLeaseDetailView({
                   href={`/tenants/${cuid}/${uid}/payments`}
                   className="btn btn-outline btn-sm"
                 >
-                  <i className="bx bx-history" /> Payment History
+                  <Icon name="bx-history" /> Payment History
                 </Link>
               </div>
             </PanelContent>
@@ -535,7 +536,7 @@ export function TenantLeaseDetailView({
                 <div className="property-amenity-grid">
                   {lease.utilitiesIncluded.map((u) => (
                     <span key={u} className="property-amenity-tag">
-                      <i className="bx bx-check" />
+                      <Icon name="bx-check" />
                       {u
                         .replace(/_/g, " ")
                         .replace(/\b\w/g, (c) => c.toUpperCase())}

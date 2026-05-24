@@ -15,6 +15,7 @@ import type {
 } from "@interfaces/lease.interface";
 
 import {
+import { Icon } from "@components/Icon";
   STATUS_BADGE_MAP,
   formatLeaseType,
   STATUS_OPTIONS,
@@ -106,7 +107,7 @@ export function TenantLeaseView({
               className="action-icon view-icon"
               title="View lease"
             >
-              <i className="bx bx-show" />
+              <Icon name="bx-show" />
             </Link>
           </div>
         ),
@@ -150,7 +151,7 @@ export function TenantLeaseView({
           <Card
             label="Active Lease"
             value={stats.active}
-            icon={<i className="bx bx-file" />}
+            icon={<Icon name="bx-file" />}
             color={stats.active > 0 ? "success" : undefined}
           />
           {activeLease && (
@@ -160,7 +161,7 @@ export function TenantLeaseView({
                 activeLease.rentAmount,
                 activeLease.currency
               )}
-              icon={<i className="bx bx-money" />}
+              icon={<Icon name="bx-money" />}
             />
           )}
           {activeLease && (
@@ -169,13 +170,13 @@ export function TenantLeaseView({
               value={formatDate(activeLease.endDate, {
                 displayFormat: "numeric",
               })}
-              icon={<i className="bx bx-calendar" />}
+              icon={<Icon name="bx-calendar" />}
             />
           )}
           <Card
             label="Previous Leases"
             value={stats.history}
-            icon={<i className="bx bx-archive" />}
+            icon={<Icon name="bx-archive" />}
           />
         </CardGrid>
 

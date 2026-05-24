@@ -6,6 +6,7 @@ import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
 import {
+import { Icon } from "@components/Icon";
   type PaymentListItem,
   PaymentRecordStatus,
   type PaymentRecord,
@@ -126,7 +127,7 @@ export function PayConfirmModal({
             {hasBankAccount ? (
               <div className="pcm__method">
                 <div className="pcm__method-icon-wrap">
-                  <i className="bx bx-bank" />
+                  <Icon name="bx-bank" />
                 </div>
                 <div className="pcm__method-details">
                   <span className="pcm__method-name">
@@ -136,12 +137,12 @@ export function PayConfirmModal({
                     Bank account · Verified
                   </span>
                 </div>
-                <i className="bx bx-check-circle pcm__method-check" />
+                <Icon name="bx-check-circle" className="pcm__method-check" />
               </div>
             ) : (
               <div className="pcm__method pcm__method--no-account">
                 <div className="pcm__method-icon-wrap pcm__method-icon-wrap--warning">
-                  <i className="bx bx-credit-card" />
+                  <Icon name="bx-credit-card" />
                 </div>
                 <div className="pcm__method-details">
                   <span className="pcm__method-name">

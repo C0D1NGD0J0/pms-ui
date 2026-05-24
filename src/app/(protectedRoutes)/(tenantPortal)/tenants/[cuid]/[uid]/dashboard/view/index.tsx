@@ -32,6 +32,7 @@ import {
 } from "@interfaces/payment.interface";
 
 import { PayConfirmModal } from "../../payments/components/PayConfirmModal";
+import { Icon } from "@components/Icon";
 
 interface PaymentMethodData {
   hasPaymentMethod: boolean;
@@ -154,7 +155,7 @@ export function TenantDashboardView({
         {showBankBanner && (
           <div className="bank-setup-banner">
             <div className="bank-setup-banner__left">
-              <i className="bx bx-bank bank-setup-banner__icon" />
+              <Icon name="bx-bank" className="bank-setup-banner__icon" />
               <span className="bank-setup-banner__text">
                 Link your bank account to enable rent autopay and pay your first
                 month&apos;s rent.
@@ -177,7 +178,7 @@ export function TenantDashboardView({
                   setBankBannerVisible(false);
                 }}
               >
-                <i className="bx bx-x" />
+                <Icon name="bx-x" />
               </button>
             </div>
           </div>
@@ -188,7 +189,7 @@ export function TenantDashboardView({
             label="Total Rent Paid"
             value={formatCurrency(metrics?.totalRentPaid || 0)}
             color={(metrics?.totalRentPaid ?? 0) > 0 ? "success" : "primary"}
-            icon={<i className="bx bx-dollar-circle" />}
+            icon={<Icon name="bx-dollar-circle" />}
             trend={{ value: "All time", direction: "up" }}
             tooltip="Total amount paid across all rent payments on this tenancy."
           />
@@ -202,7 +203,7 @@ export function TenantDashboardView({
                   ? "warning"
                   : "danger"
             }
-            icon={<i className="bx bx-check-circle" />}
+            icon={<Icon name="bx-check-circle" />}
             trend={{ value: "Payment reliability", direction: "neutral" }}
             tooltip="Percentage of past payments made on or before the due date."
           />
@@ -216,7 +217,7 @@ export function TenantDashboardView({
                   ? "warning"
                   : "danger"
             }
-            icon={<i className="bx bx-time" />}
+            icon={<Icon name="bx-time" />}
             trend={{ value: "Average delay", direction: "neutral" }}
             tooltip="Average number of days payments were made after their due date, including any currently overdue payments."
           />
@@ -230,7 +231,7 @@ export function TenantDashboardView({
                   ? "warning"
                   : "danger"
             }
-            icon={<i className="bx bx-wrench" />}
+            icon={<Icon name="bx-wrench" />}
             trend={{ value: "All time", direction: "neutral" }}
             tooltip="Total number of maintenance and service requests submitted for this tenancy."
           />
@@ -239,7 +240,7 @@ export function TenantDashboardView({
         <div className="btn-group gap-sm" style={{ margin: "2rem 0" }}>
           <Button
             label="New Service Request"
-            icon={<i className="bx bx-wrench" />}
+            icon={<Icon name="bx-wrench" />}
             className="btn-success"
             onClick={() =>
               router.push(`/tenants/${cuid}/${uid}/service-requests/new`)
@@ -247,13 +248,13 @@ export function TenantDashboardView({
           />
           <Button
             label="Contact Manager"
-            icon={<i className="bx bx-message-dots" />}
+            icon={<Icon name="bx-message-dots" />}
             className="btn-primary"
             disabled
           />
           <Button
             label="Schedule Inspection"
-            icon={<i className="bx bx-calendar-event" />}
+            icon={<Icon name="bx-calendar-event" />}
             className="btn-warning"
             disabled
           />
@@ -374,7 +375,7 @@ export function TenantDashboardView({
                       href={`/tenants/${cuid}/${uid}/lease/${activeLease.luid}`}
                       className="tenant-lease-summary__panel-link"
                     >
-                      View details <i className="bx bx-right-arrow-alt" />
+                      View details <Icon name="bx-right-arrow-alt" />
                     </Link>
                   )}
                 </div>
@@ -453,7 +454,7 @@ export function TenantDashboardView({
                   <div className="tenant-lease-summary__grid">
                     <div className="tenant-lease-summary__field tenant-lease-summary__field--full">
                       <span className="tenant-lease-summary__field-label">
-                        <i className="bx bx-map-pin" /> Property
+                        <Icon name="bx-map-pin" /> Property
                       </span>
                       <span className="tenant-lease-summary__field-value">
                         {activeLease.propertyAddress || "—"}
@@ -463,7 +464,7 @@ export function TenantDashboardView({
                     {activeLease.unitNumber && (
                       <div className="tenant-lease-summary__field">
                         <span className="tenant-lease-summary__field-label">
-                          <i className="bx bx-door-open" /> Unit
+                          <Icon name="bx-door-open" /> Unit
                         </span>
                         <span className="tenant-lease-summary__field-value">
                           {activeLease.unitNumber}
@@ -473,7 +474,7 @@ export function TenantDashboardView({
 
                     <div className="tenant-lease-summary__field">
                       <span className="tenant-lease-summary__field-label">
-                        <i className="bx bx-calendar-check" /> Lease Start
+                        <Icon name="bx-calendar-check" /> Lease Start
                       </span>
                       <span className="tenant-lease-summary__field-value">
                         {activeLease.startDate
@@ -486,7 +487,7 @@ export function TenantDashboardView({
 
                     <div className="tenant-lease-summary__field">
                       <span className="tenant-lease-summary__field-label">
-                        <i className="bx bx-calendar-x" /> Lease End
+                        <Icon name="bx-calendar-x" /> Lease End
                       </span>
                       <span className="tenant-lease-summary__field-value">
                         {activeLease.endDate
@@ -500,7 +501,7 @@ export function TenantDashboardView({
                     {activeLease.isExpiringSoon && (
                       <div className="tenant-lease-summary__field tenant-lease-summary__field--full">
                         <span className="tenant-lease-summary__expiry-warning">
-                          <i className="bx bx-error" />
+                          <Icon name="bx-error" />
                           Lease expires in {activeLease.daysUntilExpiry} days —
                           contact your property manager
                         </span>
@@ -510,7 +511,7 @@ export function TenantDashboardView({
                 </div>
               ) : (
                 <div className="detail-empty-state">
-                  <i className="bx bx-file-blank" />
+                  <Icon name="bx-file-blank" />
                   <h3>No Active Lease</h3>
                   <p>You do not have an active lease at this time.</p>
                 </div>

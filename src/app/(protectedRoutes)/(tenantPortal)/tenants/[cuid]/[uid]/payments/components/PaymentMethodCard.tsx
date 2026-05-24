@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Tooltip, Button } from "@components/FormElements";
+import { Icon } from "@components/Icon";
 
 interface PaymentMethodData {
   hasPaymentMethod: boolean;
@@ -58,7 +59,7 @@ export function PaymentMethodCard({
     <div className="tenant-payment-method-card">
       <div className="tenant-payment-method-card__header">
         <div className="tenant-payment-method-card__title-row">
-          <i className="bx bx-wallet tenant-payment-method-card__icon" />
+          <Icon name="bx-wallet" className="tenant-payment-method-card__icon" />
           <span className="tenant-payment-method-card__title">
             Payment Method
           </span>
@@ -95,7 +96,7 @@ export function PaymentMethodCard({
           </span>
         ) : paymentMethod?.hasPaymentMethod ? (
           <div className="tenant-payment-method-card__method">
-            <i className="bx bx-check-circle tenant-payment-method-card__status-icon tenant-payment-method-card__status-icon--ok" />
+            <Icon name="bx-check-circle" className="tenant-payment-method-card__status-icon tenant-payment-method-card__status-icon--ok" />
             <span className="tenant-payment-method-card__method-label">
               {formatPaymentMethodLabel(paymentMethod)}
             </span>
@@ -103,7 +104,7 @@ export function PaymentMethodCard({
           </div>
         ) : (
           <div className="tenant-payment-method-card__method">
-            <i className="bx bx-error-circle tenant-payment-method-card__status-icon tenant-payment-method-card__status-icon--missing" />
+            <Icon name="bx-error-circle" className="tenant-payment-method-card__status-icon tenant-payment-method-card__status-icon--missing" />
             <span className="tenant-payment-method-card__method-label">
               No payment method on file
             </span>

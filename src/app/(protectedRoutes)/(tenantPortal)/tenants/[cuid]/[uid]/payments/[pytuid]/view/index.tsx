@@ -168,7 +168,7 @@ export function TenantPaymentDetailView({
                     onClick={handlePay}
                     disabled={!onlinePaymentsEnabled || isPaying}
                     loading={isPaying}
-                    icon={<i className="bx bx-credit-card" />}
+                    icon={<Icon name="bx-credit-card" />}
                   />
                 </span>
               </Tooltip>

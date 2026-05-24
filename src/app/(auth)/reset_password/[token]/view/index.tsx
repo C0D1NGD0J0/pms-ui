@@ -8,6 +8,7 @@ import {
   Form,
 } from "@components/FormElements/";
 import {
+import { Icon } from "@components/Icon";
   ModernAuthLayout,
   AuthBrandPanel,
   AuthFormPanel,
@@ -35,22 +36,22 @@ export function ResetPasswordView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <i className="bx bx-shield-alt-2 auth-brand-panel__icon"></i>
+            <Icon name="bx-shield-alt-2" className="auth-brand-panel__icon" />
             <h1 className="auth-brand-panel__title">Create New Password</h1>
             <p className="auth-brand-panel__subtitle">
               Secure your account with a strong password
             </p>
             <ul className="auth-brand-panel__features">
               <li className="auth-brand-panel__feature">
-                <i className="bx bx-check-circle"></i>
+                <Icon name="bx-check-circle" />
                 <span>At least 8 characters long</span>
               </li>
               <li className="auth-brand-panel__feature">
-                <i className="bx bx-check-circle"></i>
+                <Icon name="bx-check-circle" />
                 <span>Include uppercase and lowercase letters</span>
               </li>
               <li className="auth-brand-panel__feature">
-                <i className="bx bx-check-circle"></i>
+                <Icon name="bx-check-circle" />
                 <span>Add numbers for extra security</span>
               </li>
             </ul>
