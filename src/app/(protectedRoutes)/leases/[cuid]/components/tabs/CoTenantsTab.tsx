@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { LeaseFormValues, CoTenant } from "@interfaces/lease.interface";
 import {
@@ -39,7 +40,7 @@ export const CoTenantsTab = ({
         <Button
           className="btn btn-outline btn-sm"
           label="Add Co-Tenant"
-          icon={<i className="bx bx-plus"></i>}
+          icon={<Icon name="bx-plus" />}
           onClick={addCoTenant}
           disabled={isLimitedEdit}
         />
@@ -53,7 +54,7 @@ export const CoTenantsTab = ({
               <Button
                 className="btn btn-outline btn-sm"
                 label="Remove"
-                icon={<i className="bx bx-trash"></i>}
+                icon={<Icon name="bx-trash" />}
                 onClick={() => removeCoTenant(index)}
                 disabled={isLimitedEdit}
               />

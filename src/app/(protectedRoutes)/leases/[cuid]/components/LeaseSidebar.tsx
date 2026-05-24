@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { TimelineItem, Timeline } from "@components/Timeline";
 import { LeaseTimeline } from "@src/interfaces/lease.interface";
 
@@ -118,7 +119,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
       {/* Timeline */}
       <div className="sidebar-panel">
         <h4 className="sidebar-panel__header">
-          <i className="bx bx-time-five"></i> Lease Timeline
+          <Icon name="bx-time-five" /> Lease Timeline
         </h4>
         <Timeline items={timelineItems} ariaLabel="Lease timeline" />
       </div>
@@ -126,7 +127,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
       {/* Quick Actions */}
       <div className="sidebar-panel">
         <h4 className="sidebar-panel__header">
-          <i className="bx bx-rocket"></i> Quick Actions
+          <Icon name="bx-rocket" /> Quick Actions
         </h4>
         <div className="quick-actions">
           {quickActions.map((action, idx) => (
@@ -134,7 +135,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
               <span>
                 <i className={`bx ${action.icon}`}></i> {action.label}
               </span>
-              <i className="bx bx-chevron-right"></i>
+              <Icon name="bx-chevron-right" />
             </button>
           ))}
         </div>

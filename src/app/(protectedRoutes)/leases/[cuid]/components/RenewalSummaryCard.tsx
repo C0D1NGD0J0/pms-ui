@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
 import { LeaseDetailData } from "@interfaces/lease.interface";
@@ -33,7 +34,7 @@ export const RenewalSummaryCard = React.memo(
       <div className="banner banner-warning">
         <div className="banner-content">
           <div className="banner-content__icon">
-            <i className="bx bx-info-circle"></i>
+            <Icon name="bx-info-circle" />
           </div>
           <div className="banner-content__info">
             <h3 className="title" style={{ marginBottom: "1.5rem" }}>
@@ -41,18 +42,18 @@ export const RenewalSummaryCard = React.memo(
             </h3>
             <div className="summary-row">
               <span className="summary-item">
-                <i className="bx bx-user"></i>
+                <Icon name="bx-user" />
                 <strong>Tenant:</strong>{" "}
                 {renewalLease.tenant?.fullname || "N/A"}
               </span>
               <span className="summary-item">
-                <i className="bx bx-home"></i>
+                <Icon name="bx-home" />
                 <strong>Property:</strong> {propertyAddress}
               </span>
             </div>
             <div className="summary-row">
               <span className="summary-item">
-                <i className="bx bx-calendar"></i>
+                <Icon name="bx-calendar" />
                 <strong>Current Term:</strong>{" "}
                 {formatDate(renewalLease.duration.startDate as string, {
                   displayFormat: "shortMonth",
@@ -64,7 +65,7 @@ export const RenewalSummaryCard = React.memo(
               </span>
               {newStartDate && newEndDate && (
                 <span className="summary-item summary-item--highlight">
-                  <i className="bx bx-calendar-check"></i>
+                  <Icon name="bx-calendar-check" />
                   <strong>New Term:</strong>{" "}
                   {formatDate(newStartDate, { displayFormat: "shortMonth" })} -{" "}
                   {formatDate(newEndDate, { displayFormat: "shortMonth" })}
@@ -73,7 +74,7 @@ export const RenewalSummaryCard = React.memo(
             </div>
             <div className="summary-row">
               <span className="summary-item">
-                <i className="bx bx-dollar"></i>
+                <Icon name="bx-dollar" />
                 <strong>Monthly Rent:</strong>{" "}
                 {formatCurrency(renewalLease.fees.rentAmount, currency)}
               </span>
@@ -85,7 +86,7 @@ export const RenewalSummaryCard = React.memo(
                       : "summary-item--decrease"
                   }`}
                 >
-                  <i className="bx bx-dollar-circle"></i>
+                  <Icon name="bx-dollar-circle" />
                   <strong>New Rent:</strong> {formatCurrency(newRent, currency)}
                   {rentChange > 0 ? (
                     <span>
@@ -105,12 +106,12 @@ export const RenewalSummaryCard = React.memo(
             </div>
             <div className="summary-row">
               <span className="summary-item">
-                <i className="bx bx-shield"></i>
+                <Icon name="bx-shield" />
                 <strong>Security Deposit:</strong>{" "}
                 {formatCurrency(renewalLease.fees.securityDeposit, currency)}
               </span>
               <span className="summary-item">
-                <i className="bx bx-file"></i>
+                <Icon name="bx-file" />
                 <strong>Lease Type:</strong>{" "}
                 {renewalLease.type.replace("_", " ").toUpperCase()}
               </span>

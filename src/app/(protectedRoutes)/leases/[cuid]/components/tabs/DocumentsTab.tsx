@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { FormField, FormLabel, FileInput } from "@components/FormElements";
 import { LeaseDocumentItem, LeaseFormValues } from "@interfaces/lease.interface";
@@ -30,7 +31,7 @@ export const DocumentsTab = ({ leaseForm, handleOnChange, existingDocuments = []
                     rel="noopener noreferrer"
                     className="lease-doc-list__link"
                   >
-                    <i className="bx bx-file" />
+                    <Icon name="bx-file" />
                     {doc.filename}
                   </a>
                   {doc.uploadedAt && (

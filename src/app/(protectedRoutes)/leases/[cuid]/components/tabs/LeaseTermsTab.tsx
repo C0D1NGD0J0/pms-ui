@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { useEntitlements } from "@src/hooks/contexts";
 import { LEASE_TYPE_OPTIONS } from "@utils/constants";
@@ -129,7 +130,7 @@ export const LeaseTermsTab = ({
                 content="Available on Growth and Portfolio plans. Upgrade to choose from the full template library."
                 placement="right"
               >
-                <i className="bx bx-lock-alt lease-term-lock-icon" />
+                <Icon name="bx-lock-alt" className="lease-term-lock-icon" />
               </Tooltip>
             )}
           </div>
@@ -159,7 +160,7 @@ export const LeaseTermsTab = ({
           <div className="lease-term-label-row">
             <FormLabel htmlFor="startDate" label="Start Date" required />
             <Tooltip content="Must be today or a future date" placement="right">
-              <i className="bx bx-info-circle lease-term-lock-icon" />
+              <Icon name="bx-info-circle" className="lease-term-lock-icon" />
             </Tooltip>
           </div>
           <DatePicker
@@ -196,7 +197,7 @@ export const LeaseTermsTab = ({
               }
               placement="right"
             >
-              <i className="bx bx-info-circle lease-term-lock-icon" />
+              <Icon name="bx-info-circle" className="lease-term-lock-icon" />
             </Tooltip>
           </div>
           <DatePicker
@@ -250,7 +251,7 @@ export const LeaseTermsTab = ({
 
       {isFixedTerm && duration && (
         <div className="info-banner">
-          <i className="bx bx-time-five"></i>
+          <Icon name="bx-time-five" />
           <div>
             <strong>Lease Duration:</strong> {duration}
           </div>
