@@ -186,7 +186,13 @@ export function useVendorServiceRequestDetailLogic(
       }),
     onSuccess: () => {
       invalidateSingle();
-      invalidateList();
+      // Remove rather than invalidate — the list page is unmounted so
+      // invalidation only marks stale; the list would show the old row
+      // until the background refetch completes. Removing forces a fresh
+      // fetch the moment the list page mounts.
+      queryClient.removeQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      });
       setShowDeclineConfirm(false);
       openNotification(
         "success",
@@ -202,6 +208,36 @@ export function useVendorServiceRequestDetailLogic(
         error?.response?.data?.message ||
           error?.message ||
           "Failed to decline assignment."
+      );
+    },
+  });
+
+  // ── Abandon assignment (after WO rejection) ────────────────────────────────
+
+  const abandonMutation = useMutation({
+    mutationFn: () =>
+      maintenanceService.respondToAssignment(cuid, mruid, {
+        action: "abandon",
+      }),
+    onSuccess: () => {
+      invalidateSingle();
+      queryClient.removeQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      });
+      openNotification(
+        "success",
+        "Assignment Released",
+        "The assignment has been returned to the property manager for reassignment."
+      );
+      router.push(backUrl);
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Release Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to release assignment."
       );
     },
   });
@@ -294,6 +330,8 @@ export function useVendorServiceRequestDetailLogic(
     request?.status === "assigned" &&
     (!request.workOrder || woStatus === "approved");
   const canDecline = request?.status === "assigned";
+  const canAbandon =
+    request?.status === "in_progress" && woStatus === "rejected";
   const canMarkWorkDone =
     request?.status === "in_progress" && woStatus === "approved";
   const hasInvoice = !!request?.invoice;
@@ -316,6 +354,7 @@ export function useVendorServiceRequestDetailLogic(
     isActive,
     canAccept,
     canDecline,
+    canAbandon,
     canMarkWorkDone,
     canSubmitInvoice,
     hasInvoice,
@@ -333,6 +372,9 @@ export function useVendorServiceRequestDetailLogic(
     setShowDeclineConfirm,
     handleDeclineConfirm: (payload: DeclineAssignmentPayload) =>
       declineMutation.mutate(payload),
+    // Abandon (after WO rejection)
+    handleAbandon: () => abandonMutation.mutate(),
+    isAbandoning: abandonMutation.isPending,
     // Work order
     submitWorkOrder: submitWorkOrderMutation.mutateAsync,
     isSubmittingWorkOrder: submitWorkOrderMutation.isPending,

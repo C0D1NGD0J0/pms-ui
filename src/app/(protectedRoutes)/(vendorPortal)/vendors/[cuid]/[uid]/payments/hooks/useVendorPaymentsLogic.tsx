@@ -91,6 +91,7 @@ export function useVendorPaymentsLogic(cuid: string, uid: string) {
   return {
     cuid,
     uid,
+    isPrimaryVendor,
     earningsIsLoading,
     earningItems,
     totalPaidDisplay: formatCurrency(stats.totalPaidInCents),

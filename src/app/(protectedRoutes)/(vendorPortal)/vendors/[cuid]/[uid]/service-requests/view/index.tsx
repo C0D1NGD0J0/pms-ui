@@ -5,6 +5,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { renderTruncatedText } from "@src/components/Utils";
 import { PageHeader } from "@components/PageElements/Header";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { VENDOR_MAINTENANCE_STATUS_OPTIONS } from "@utils/constants";
@@ -22,7 +23,7 @@ const VENDOR_STATUS_LABEL: Partial<Record<MRStatus, string>> = {
 };
 
 const formatCategory = (cat: string) =>
-  cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toLowerCase());
 
 interface VendorServiceRequestsViewProps {
   cuid: string;
@@ -67,8 +68,8 @@ export function VendorServiceRequestsView({
         title: "Title",
         dataIndex: "title",
         render: (value: string) => (
-          <span className="sr-title-cell" title={value}>
-            {value}
+          <span className="sr-title-cell">
+            {renderTruncatedText(value, "150px")}
           </span>
         ),
       },
@@ -99,6 +100,11 @@ export function VendorServiceRequestsView({
       {
         title: "Property",
         dataIndex: "propertyAddress",
+        render: (value: string) => (
+          <span className="sr-property-cell">
+            {renderTruncatedText(value, "150px")}
+          </span>
+        ),
       },
       {
         title: "Scheduled",
@@ -139,7 +145,9 @@ export function VendorServiceRequestsView({
           className="filter-select"
           options={VENDOR_MAINTENANCE_STATUS_OPTIONS}
           value={statusFilter}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setStatusFilter(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            setStatusFilter(e.target.value)
+          }
         />
       </div>
       <div className="search-bar">

@@ -32,6 +32,9 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
 
   const payoutAccount = user?.vendorInfo?.payoutAccount;
   const isSetup = payoutAccount?.isSetup ?? false;
+  const payoutsEnabled = payoutAccount?.payoutsEnabled ?? false;
+  const chargesEnabled = payoutAccount?.chargesEnabled ?? false;
+  const isFullyActive = payoutsEnabled && chargesEnabled;
 
   const [showSetupModal, setShowSetupModal] = useState(false);
 
@@ -80,24 +83,49 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
       <CardGrid cols={3}>
         <Card
           label="Account Status"
-          value="Verified"
-          color="success"
-          icon={<i className="bx bx-check-circle" />}
-          trend={{ value: "Active", direction: "up" }}
+          value={isFullyActive ? "Active" : "Pending Activation"}
+          color={isFullyActive ? "success" : "warning"}
+          icon={
+            <i
+              className={`bx ${isFullyActive ? "bx-check-circle" : "bx-time-five"}`}
+            />
+          }
+          trend={
+            isFullyActive
+              ? { value: "Verified", direction: "up" }
+              : { value: "Under review", direction: "neutral" }
+          }
         />
         <Card
           label="Payouts Enabled"
-          value={payoutAccount?.payoutsEnabled ? "Yes" : "No"}
-          color={payoutAccount?.payoutsEnabled ? "success" : "warning"}
+          value={payoutsEnabled ? "Yes" : "Pending"}
+          color={payoutsEnabled ? "success" : "warning"}
           icon={<i className="bx bx-transfer" />}
         />
         <Card
           label="Charges Enabled"
-          value={payoutAccount?.chargesEnabled ? "Yes" : "No"}
-          color={payoutAccount?.chargesEnabled ? "success" : "warning"}
+          value={chargesEnabled ? "Yes" : "Pending"}
+          color={chargesEnabled ? "success" : "warning"}
           icon={<i className="bx bx-credit-card-front" />}
         />
       </CardGrid>
+
+      {!isFullyActive && (
+        <PanelsWrapper>
+          <Panel>
+            <PanelContent>
+              <div className="info-banner info-banner--warning">
+                <i className="bx bx-info-circle" />
+                <p>
+                  Your account details have been submitted and are under review
+                  by Stripe. Payouts will be enabled once verification is
+                  complete. This typically takes a few minutes to a few hours.
+                </p>
+              </div>
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
+      )}
 
       <PanelsWrapper>
         <Panel>
@@ -110,7 +138,7 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
                   className="btn btn-primary btn-sm"
                   icon={<i className="bx bx-link-external" />}
                   onClick={() => openDashboard()}
-                  disabled={isDashboardLoading}
+                  disabled={isDashboardLoading || !isFullyActive}
                   loading={isDashboardLoading}
                 />
               </div>

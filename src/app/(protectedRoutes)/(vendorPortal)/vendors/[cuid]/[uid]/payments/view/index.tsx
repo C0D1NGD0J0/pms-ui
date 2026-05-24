@@ -1,5 +1,6 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { Panel } from "@components/Panel";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
@@ -17,6 +18,7 @@ import { PayoutSetupModal } from "../../dashboard/components/PayoutSetupModal";
 interface VendorPaymentsViewProps {
   cuid: string;
   uid: string;
+  isPrimaryVendor: boolean;
   earningsIsLoading: boolean;
   earningItems: EarningRow[];
   totalPaidDisplay: string;
@@ -32,6 +34,7 @@ interface VendorPaymentsViewProps {
 export function VendorPaymentsView({
   cuid,
   uid,
+  isPrimaryVendor,
   earningsIsLoading,
   earningItems,
   totalPaidDisplay,
@@ -103,9 +106,17 @@ export function VendorPaymentsView({
             <Button
               label="Set up payouts"
               className="btn btn-sm btn-primary"
-              icon={<i className="bx bx-credit-card" />}
+              icon={<Icon name="bx-credit-card" />}
               onClick={() => setShowSetupModal(true)}
             />
+          ) : isPrimaryVendor ? (
+            <Link href={`/vendors/${cuid}/${uid}/account?tab=payout`}>
+              <Button
+                label="Payout"
+                className="btn btn-sm btn-primary"
+                icon={<Icon name="bx-credit-card" />}
+              />
+            </Link>
           ) : undefined
         }
       />
@@ -116,21 +127,21 @@ export function VendorPaymentsView({
             label="Total Paid"
             value={totalPaidDisplay}
             color="success"
-            icon={<i className="bx bx-dollar-circle" />}
+            icon={<Icon name="bx-dollar-circle" />}
             trend={{ value: "All time", direction: "up" }}
           />
           <Card
             label="Pending Payout"
             value={pendingPayoutDisplay}
             color="warning"
-            icon={<i className="bx bx-time-five" />}
+            icon={<Icon name="bx-time-five" />}
             trend={{ value: "Awaiting payment", direction: "neutral" }}
           />
           <Card
             label="Expected Earnings"
             value={expectedEarningsDisplay}
             color="info"
-            icon={<i className="bx bx-receipt" />}
+            icon={<Icon name="bx-receipt" />}
             trend={{
               value: "Pending & approved invoices",
               direction: "neutral",

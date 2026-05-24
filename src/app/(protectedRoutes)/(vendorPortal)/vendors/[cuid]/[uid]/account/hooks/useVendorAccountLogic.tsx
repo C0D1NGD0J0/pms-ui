@@ -4,16 +4,19 @@ import { useState } from "react";
 import { useAuth } from "@store/auth.store";
 import { useGetVendor } from "@users/vendors/hooks";
 import { useCurrentUser } from "@hooks/useCurrentUser";
+import { useSearchParams } from "next/navigation";
 
 export function useVendorAccountLogic(cuid: string, uid: string) {
   const { user } = useAuth();
   useCurrentUser();
+  const searchParams = useSearchParams();
   const vuid = user?.vendorInfo?.vuid ?? uid;
   const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor === true;
 
-  const [activeTab, setActiveTab] = useState(
-    isPrimaryVendor ? "business-profile" : "preferences"
-  );
+  const tabParam = searchParams.get("tab");
+  const defaultTab = tabParam ?? (isPrimaryVendor ? "business-profile" : "preferences");
+
+  const [activeTab, setActiveTab] = useState(defaultTab);
 
   const { vendor, isLoading } = useGetVendor(cuid, uid);
 
