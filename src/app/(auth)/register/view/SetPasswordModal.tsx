@@ -2,6 +2,7 @@
 import { UseFormReturnType } from "@mantine/form";
 import { ISignupForm } from "@interfaces/auth.interface";
 import {
+import { Icon } from "@components/Icon";
   PasswordStrengthIndicator,
   AuthIconInput,
   Button,
@@ -74,7 +75,7 @@ export default function SetPasswordModal({
           label="Back"
           onClick={onClose}
           className="btn-outline btn-full"
-          icon={<i className="bx bx-arrow-back" />}
+          icon={<Icon name="bx-arrow-back" />}
         />
         <Button
           label={isPending ? "Creating account..." : "Create Account"}

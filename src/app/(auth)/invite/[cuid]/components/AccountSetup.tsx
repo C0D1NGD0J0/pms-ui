@@ -6,6 +6,7 @@ import {
   PROFILE_LANGUAGE_OPTIONS,
 } from "@utils/constants";
 import {
+import { Icon } from "@components/Icon";
   CustomDropdown,
   AuthIconInput,
   Checkbox,
@@ -161,14 +162,14 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
           label="Back"
           className="btn btn-outline"
           onClick={onBack}
-          icon={<i className="bx bx-arrow-back"></i>}
+          icon={<Icon name="bx-arrow-back" />}
           disabled={isSubmitting}
         />
         <Button
           label={isSubmitting ? "Creating Account..." : "Create Account"}
           className="btn btn-primary"
           type="submit"
-          icon={<i className="bx bx-user-plus"></i>}
+          icon={<Icon name="bx-user-plus" />}
           disabled={!isValid || isSubmitting}
           loading={isSubmitting}
         />

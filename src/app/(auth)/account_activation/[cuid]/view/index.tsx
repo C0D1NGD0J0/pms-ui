@@ -6,6 +6,7 @@ import { ConsentForm } from "@components/ConsentForm";
 import { AuthIconInput, Button } from "@components/FormElements/";
 import { IAccountActivationForm } from "@interfaces/auth.interface";
 import {
+import { Icon } from "@components/Icon";
   ModernAuthLayout,
   AuthBrandPanel,
   AuthFormPanel,
@@ -104,7 +105,7 @@ export function AccountActivationView({
     <ModernAuthLayout
       brandContent={
         <AuthBrandPanel>
-          <i className="bx bx-shield-check auth-brand-panel__icon"></i>
+          <Icon name="bx-shield-check" className="auth-brand-panel__icon" />
           <h1 className="auth-brand-panel__title">Consent &amp; Activate</h1>
           <p className="auth-brand-panel__subtitle">
             Review and confirm your consent to complete account setup
@@ -118,7 +119,7 @@ export function AccountActivationView({
       >
         {isSuccess ? (
           <div className="auth-success-panel">
-            <i className="bx bx-check-circle success-icon"></i>
+            <Icon name="bx-check-circle" className="success-icon" />
             <h2>Account Activated!</h2>
             <p>
               Your consent has been recorded and your account is now active.

@@ -4,6 +4,7 @@ import { useForm } from "@mantine/form";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { AuthIconInput, Button, Form } from "@components/FormElements";
 import {
+import { Icon } from "@components/Icon";
   invitationConsentSchema,
   InvitationConsentValues,
 } from "@src/validations/invitation.validations";
@@ -40,7 +41,7 @@ export const InvitationConsentStep: React.FC<InvitationConsentStepProps> = ({
     <div className="consent-form">
       <div className="consent-form__notice">
         <h3 className="consent-form__notice-title">
-          <i className="bx bx-info-circle" /> Terms of Use &amp; Data Privacy
+          <Icon name="bx-info-circle" /> Terms of Use &amp; Data Privacy
         </h3>
         <p className="consent-form__notice-body">
           By creating your account you acknowledge that you have read and agree
@@ -131,7 +132,7 @@ export const InvitationConsentStep: React.FC<InvitationConsentStepProps> = ({
             label="Back"
             className="btn btn-outline"
             onClick={onBack}
-            icon={<i className="bx bx-arrow-back"></i>}
+            icon={<Icon name="bx-arrow-back" />}
             disabled={isPending}
           />
           <Button

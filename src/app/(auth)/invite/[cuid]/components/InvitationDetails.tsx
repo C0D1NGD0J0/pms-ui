@@ -1,6 +1,7 @@
 import React from "react";
 import { Button } from "@components/FormElements";
 import { IInvitationDocument } from "@src/interfaces";
+import { Icon } from "@components/Icon";
 
 interface InvitationDetailsProps {
   invitation: IInvitationDocument;
@@ -70,13 +71,13 @@ export const InvitationDetails: React.FC<InvitationDetailsProps> = ({
           label="Decline"
           className="btn btn-outline"
           onClick={onDecline}
-          icon={<i className="bx bx-x"></i>}
+          icon={<Icon name="bx-x" />}
         />
         <Button
           label="Accept Invitation"
           className="btn btn-primary"
           onClick={onAccept}
-          icon={<i className="bx bx-check"></i>}
+          icon={<Icon name="bx-check" />}
         />
       </div>
     </>
