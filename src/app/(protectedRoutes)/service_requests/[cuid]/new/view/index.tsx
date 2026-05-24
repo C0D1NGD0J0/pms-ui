@@ -12,22 +12,22 @@ import {
   MRCategory,
 } from "@interfaces/maintenanceRequest.interface";
 import {
-  ToggleListItem,
-  DatePicker,
-  FileInput,
-  FormInput,
-  FormLabel,
-  FormField,
-  RichTextArea,
-  Button,
-  Select,
-} from "@components/FormElements";
-import {
   MAINTENANCE_AVAILABILITY_OPTIONS,
   MAINTENANCE_PRIORITY_OPTIONS,
   MAINTENANCE_CATEGORY_OPTIONS,
   SERVICE_REQUEST_LIMITS,
 } from "@utils/constants";
+import {
+  ToggleListItem,
+  RichTextArea,
+  DatePicker,
+  FileInput,
+  FormInput,
+  FormLabel,
+  FormField,
+  Button,
+  Select,
+} from "@components/FormElements";
 
 import { useServiceRequestNewLogic } from "../../hooks";
 
@@ -89,14 +89,11 @@ export function NewServiceRequestView({
   detailsComplete,
   schedulingComplete,
   attachmentsComplete,
-  handleImagesChange,
-  handleVideoChange,
   handleMediaChange,
   toggleAvailability,
   handleBack,
   handleFormSubmit,
   setImageError,
-  setVideoError,
   mode = "create",
   isLimitedEdit = false,
   propertyAddress,
@@ -545,7 +542,7 @@ export function NewServiceRequestView({
         <div className="resource-form">
           {isLimitedEdit && isEdit && (
             <div className="sr-edit-restriction-banner">
-              <i className="bx bx-lock-alt" />
+              <Icon name="bx-lock-alt" />
               <span>
                 This request is in progress. Only scheduling preferences and pet information can be updated.
               </span>
@@ -596,7 +593,7 @@ export function NewServiceRequestView({
             onClick={() => setLightboxIdx(null)}
             aria-label="Close"
           >
-            <i className="bx bx-x" />
+            <Icon name="bx-x" />
           </button>
           {existingMedia.length > 1 && (
             <button
@@ -607,7 +604,7 @@ export function NewServiceRequestView({
               }}
               aria-label="Previous"
             >
-              <i className="bx bx-chevron-left" />
+              <Icon name="bx-chevron-left" />
             </button>
           )}
           <div
@@ -653,7 +650,7 @@ export function NewServiceRequestView({
               }}
               aria-label="Next"
             >
-              <i className="bx bx-chevron-right" />
+              <Icon name="bx-chevron-right" />
             </button>
           )}
         </div>

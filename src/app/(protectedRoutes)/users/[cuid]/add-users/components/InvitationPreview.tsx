@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { formatDate } from "@utils/index";
 import { TableColumn, Table } from "@components/Table";
 
 interface InvitationPreviewProps {
@@ -19,19 +20,6 @@ interface InvitationPreviewProps {
 type InvitationData = InvitationPreviewProps["data"][0];
 
 export function InvitationPreview({ data }: InvitationPreviewProps) {
-  const formatDate = (dateStr?: string) => {
-    if (!dateStr) return "Not specified";
-    try {
-      return new Date(dateStr).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      });
-    } catch {
-      return dateStr;
-    }
-  };
-
   if (!data || data.length === 0) {
     return null;
   }
@@ -85,7 +73,7 @@ export function InvitationPreview({ data }: InvitationPreviewProps) {
     {
       title: "Start Date",
       dataIndex: "expectedStartDate",
-      render: (value) => <div className="start-date">{formatDate(value)}</div>,
+      render: (value) => <div className="start-date">{formatDate(value, { displayFormat: "shortMonth" })}</div>,
     },
     {
       title: "Message",

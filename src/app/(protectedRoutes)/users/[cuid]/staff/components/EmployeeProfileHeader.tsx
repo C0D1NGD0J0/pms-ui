@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { EmployeeDetailResponse } from "@interfaces/user.interface";
 import { DepartmentTag, EmployeeTag, StatusBadge } from "@components/Badge";
@@ -37,7 +38,7 @@ export const EmployeeProfileHeader: React.FC<EmployeeProfileHeaderProps> = ({
               <span className="employee-role">{employeeInfo.position}</span>
               <div className="employee-department">
                 <DepartmentTag
-                  icon={<i className="bx bx-buildings"></i>}
+                  icon={<Icon name="bx-buildings" />}
                   size="default"
                 >
                   {employeeInfo.department}
@@ -51,7 +52,7 @@ export const EmployeeProfileHeader: React.FC<EmployeeProfileHeaderProps> = ({
                 <EmployeeTag
                   key={index}
                   variant="achievement"
-                  icon={<i className="bx bx-award"></i>}
+                  icon={<Icon name="bx-award" />}
                 >
                   {tag}
                 </EmployeeTag>
@@ -63,13 +64,13 @@ export const EmployeeProfileHeader: React.FC<EmployeeProfileHeaderProps> = ({
             <Button
               className="btn-primary"
               onClick={onSendMessage}
-              icon={<i className="bx bx-message"></i>}
+              icon={<Icon name="bx-message" />}
               label="Send Message"
             />
             <Button
               className="btn-outline"
               onClick={onViewSchedule}
-              icon={<i className="bx bx-calendar"></i>}
+              icon={<Icon name="bx-calendar" />}
               label="View Schedule"
             />
           </div>

@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { Skeleton } from "@components/Skeleton";
 import { Button } from "@components/FormElements";
@@ -58,13 +59,13 @@ export function StaffDetailView({
       {
         id: "overview",
         label: "Overview",
-        icon: <i className="bx bx-user"></i>,
+        icon: <Icon name="bx-user" />,
         content: <OverviewTab employee={employee} />,
       },
       {
         id: "contact",
         label: "Contact",
-        icon: <i className="bx bx-phone"></i>,
+        icon: <Icon name="bx-phone" />,
         content: (
           <ContactTab
             userType="employee"
@@ -99,7 +100,7 @@ export function StaffDetailView({
       {
         id: "performance",
         label: "Performance",
-        icon: <i className="bx bx-trending-up"></i>,
+        icon: <Icon name="bx-trending-up" />,
         content: (
           <PerformanceTab
             userType="employee"
@@ -119,13 +120,13 @@ export function StaffDetailView({
       {
         id: "tasks",
         label: "Tasks",
-        icon: <i className="bx bx-task"></i>,
+        icon: <Icon name="bx-task" />,
         content: <TasksTab userType="employee" tasks={employee.tasks || []} />,
       },
       {
         id: "properties",
         label: "Properties",
-        icon: <i className="bx bx-buildings"></i>,
+        icon: <Icon name="bx-buildings" />,
         content: (
           <PropertiesTab
             userType="employee"
@@ -145,7 +146,7 @@ export function StaffDetailView({
       {
         id: "maintenance",
         label: "Maintenance",
-        icon: <i className="bx bx-wrench"></i>,
+        icon: <Icon name="bx-wrench" />,
         content: (
           <MaintenanceTab
             cuid={cuid}
@@ -157,7 +158,7 @@ export function StaffDetailView({
       {
         id: "documents",
         label: "Documents",
-        icon: <i className="bx bx-file"></i>,
+        icon: <Icon name="bx-file" />,
         content: (
           <DocumentsTab
             userType="employee"
@@ -185,7 +186,7 @@ export function StaffDetailView({
             <Button
               className="btn btn-default"
               label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={onBack}
             />
           }
@@ -228,7 +229,7 @@ export function StaffDetailView({
           <Button
             className="btn btn-default"
             label="Back"
-            icon={<i className="bx bx-arrow-back"></i>}
+            icon={<Icon name="bx-arrow-back" />}
             onClick={onBack}
           />
         }
@@ -258,13 +259,13 @@ export function StaffDetailView({
           primaryAction={{
             isVisible: true,
             label: "Send Message",
-            icon: <i className="bx bx-message"></i>,
+            icon: <Icon name="bx-message" />,
             onClick: onSendMessage,
           }}
           secondaryAction={{
             isVisible: true,
             label: "View Schedule",
-            icon: <i className="bx bx-calendar"></i>,
+            icon: <Icon name="bx-calendar" />,
             onClick: onViewSchedule,
           }}
         />

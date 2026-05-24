@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { Button } from "@components/FormElements";
 import { FormSection } from "@components/FormLayout";
@@ -260,7 +261,7 @@ export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
               type="button"
               label="Add Rental Reference"
               className="btn-outline"
-              icon={<i className="bx bx-plus"></i>}
+              icon={<Icon name="bx-plus" />}
               onClick={addRentalReference}
             />
           </div>
@@ -292,7 +293,7 @@ export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
                     type="button"
                     label="Remove"
                     className="btn-outline-ghost"
-                    icon={<i className="bx bx-trash"></i>}
+                    icon={<Icon name="bx-trash" />}
                     onClick={() => removeRentalReference(index)}
                   />
                 </div>
@@ -436,7 +437,7 @@ export const TenantDetailsTab: React.FC<TenantDetailsTabProps> = ({
               type="button"
               label="Add Another Reference"
               className="btn-outline"
-              icon={<i className="bx bx-plus"></i>}
+              icon={<Icon name="bx-plus" />}
               onClick={addRentalReference}
             />
           </>

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { PriorityBadge } from "@components/Badge";
@@ -83,7 +84,7 @@ function ViewInvoiceButton() {
     <Button
       label="View Invoice"
       className="btn btn-outline btn-sm"
-      icon={<i className="bx bx-receipt" />}
+      icon={<Icon name="bx-receipt" />}
       onClick={() => setActiveTabId("invoice")}
     />
   );
@@ -240,7 +241,7 @@ export function ServiceRequestDetailView({
         <Button
           label="Edit Request"
           className="btn btn-outline"
-          icon={<i className="bx bx-edit" />}
+          icon={<Icon name="bx-edit" />}
           onClick={handleEditRequest}
         />
       )}
@@ -248,7 +249,7 @@ export function ServiceRequestDetailView({
         <Button
           label="Assign Vendor"
           className="btn btn-primary"
-          icon={<i className="bx bx-user-plus" />}
+          icon={<Icon name="bx-user-plus" />}
           onClick={() => setShowAssignModal(true)}
         />
       )}
@@ -256,7 +257,7 @@ export function ServiceRequestDetailView({
         <Button
           label="Reassign"
           className="btn btn-outline"
-          icon={<i className="bx bx-transfer" />}
+          icon={<Icon name="bx-transfer" />}
           onClick={() => setShowAssignModal(true)}
         />
       )}
@@ -264,7 +265,7 @@ export function ServiceRequestDetailView({
         <Button
           label="Mark Work Done"
           className="btn btn-primary"
-          icon={<i className="bx bx-check-double" />}
+          icon={<Icon name="bx-check-double" />}
           onClick={() => setShowCompleteModal(true)}
         />
       )}
@@ -275,11 +276,11 @@ export function ServiceRequestDetailView({
             <Button
               label="Finalize & Complete"
               className="btn btn-success"
-              icon={<i className="bx bx-check-circle" />}
+              icon={<Icon name="bx-check-circle" />}
               disabled
             />
             <span className="finalize-blocked__hint">
-              <i className="bx bx-error-circle" /> Review the pending invoice
+              <Icon name="bx-error-circle" /> Review the pending invoice
               before finalizing.
             </span>
           </div>
@@ -287,7 +288,7 @@ export function ServiceRequestDetailView({
           <Button
             label="Finalize & Complete"
             className="btn btn-success"
-            icon={<i className="bx bx-check-circle" />}
+            icon={<Icon name="bx-check-circle" />}
             onClick={handleFinalizeCompletion}
           />
         ))}
@@ -297,13 +298,13 @@ export function ServiceRequestDetailView({
             <Button
               label="Approve Invoice"
               className="btn btn-primary"
-              icon={<i className="bx bx-check" />}
+              icon={<Icon name="bx-check" />}
               onClick={approveInvoice}
             />
             <Button
               label="Reject Invoice"
               className="btn btn-outline"
-              icon={<i className="bx bx-x" />}
+              icon={<Icon name="bx-x" />}
               onClick={() => setShowRejectModal(true)}
             />
           </>
@@ -312,13 +313,13 @@ export function ServiceRequestDetailView({
         <>
           {request.workOrder?.status === "pending_review" && (
             <span className="mr-wo-pending-chip">
-              <i className="bx bx-time-five" /> Work Order Under Review
+              <Icon name="bx-time-five" /> Work Order Under Review
             </span>
           )}
           <Button
             label="Accept"
             className="btn btn-primary"
-            icon={<i className="bx bx-check" />}
+            icon={<Icon name="bx-check" />}
             disabled={
               request.workOrder?.status === "pending_review" ||
               request.workOrder?.status === "rejected"
@@ -328,7 +329,7 @@ export function ServiceRequestDetailView({
           <Button
             label="Decline"
             className="btn btn-outline-danger"
-            icon={<i className="bx bx-x" />}
+            icon={<Icon name="bx-x" />}
             onClick={() => setShowDeclineModal(true)}
           />
         </>
@@ -338,13 +339,13 @@ export function ServiceRequestDetailView({
           <Button
             label="Mark Work Done"
             className="btn btn-primary"
-            icon={<i className="bx bx-check-double" />}
+            icon={<Icon name="bx-check-double" />}
             onClick={() => setShowCompleteModal(true)}
           />
           <Button
             label="Submit Invoice"
             className="btn btn-outline"
-            icon={<i className="bx bx-receipt" />}
+            icon={<Icon name="bx-receipt" />}
             onClick={() => setShowInvoiceModal(true)}
           />
         </>
@@ -356,7 +357,7 @@ export function ServiceRequestDetailView({
           <Button
             label="Cancel"
             className="btn btn-outline-danger"
-            icon={<i className="bx bx-x-circle" />}
+            icon={<Icon name="bx-x-circle" />}
             onClick={() => setShowCancelModal(true)}
           />
         )}
@@ -373,7 +374,7 @@ export function ServiceRequestDetailView({
       {permissions.isManagerOrAbove && request.tenantName && (
         <div className="sidebar-panel">
           <h4 className="sidebar-panel__header">
-            <i className="bx bx-user" /> Tenant
+            <Icon name="bx-user" /> Tenant
           </h4>
           <div className="mr-person-card">
             <div className="mr-person-card__avatar">
@@ -431,7 +432,7 @@ export function ServiceRequestDetailView({
                       <>
                         <div className="mr-person-card">
                           <div className="mr-person-card__avatar">
-                            <i className="bx bx-wrench" />
+                            <Icon name="bx-wrench" />
                           </div>
                           <div className="mr-person-card__info">
                             <p className="mr-person-card__name">
@@ -477,7 +478,7 @@ export function ServiceRequestDetailView({
                               <Button
                                 label="View Work Order"
                                 className="btn btn-outline btn-sm"
-                                icon={<i className="bx bx-clipboard" />}
+                                icon={<Icon name="bx-clipboard" />}
                                 onClick={() => setShowWorkOrderViewModal(true)}
                               />
                               <StatusBadge
@@ -493,7 +494,7 @@ export function ServiceRequestDetailView({
                     ) : (
                       <div className="mr-unassigned-prompt">
                         <div className="mr-unassigned-prompt__icon">
-                          <i className="bx bx-user-x" />
+                          <Icon name="bx-user-x" />
                         </div>
                         <div className="mr-unassigned-prompt__content">
                           <p className="mr-unassigned-prompt__title">
@@ -507,7 +508,7 @@ export function ServiceRequestDetailView({
                           <Button
                             label="Assign Vendor"
                             className="btn btn-primary btn-sm"
-                            icon={<i className="bx bx-user-plus" />}
+                            icon={<Icon name="bx-user-plus" />}
                             onClick={() => setShowAssignModal(true)}
                           />
                         )}
@@ -649,7 +650,7 @@ export function ServiceRequestDetailView({
     </>
   ) : !hasAnyWorkOrder ? (
     <EmptyState
-      icon={<i className="bx bx-clipboard" />}
+      icon={<Icon name="bx-clipboard" />}
       title="No work order yet"
       description={
         permissions.isVendor
@@ -688,7 +689,7 @@ export function ServiceRequestDetailView({
 
   const invoiceTab = !request.invoice ? (
     <EmptyState
-      icon={<i className="bx bx-receipt" />}
+      icon={<Icon name="bx-receipt" />}
       title="No invoice yet"
       description={
         permissions.isVendor
@@ -700,7 +701,7 @@ export function ServiceRequestDetailView({
           <Button
             label="Submit Invoice"
             className="btn btn-primary"
-            icon={<i className="bx bx-receipt" />}
+            icon={<Icon name="bx-receipt" />}
             onClick={() => setShowInvoiceModal(true)}
           />
         ) : undefined
@@ -718,13 +719,13 @@ export function ServiceRequestDetailView({
               <Button
                 label="Approve Invoice"
                 className="btn btn-primary"
-                icon={<i className="bx bx-check" />}
+                icon={<Icon name="bx-check" />}
                 onClick={approveInvoice}
               />
               <Button
                 label="Reject Invoice"
                 className="btn btn-outline-danger"
-                icon={<i className="bx bx-x" />}
+                icon={<Icon name="bx-x" />}
                 onClick={() => setShowRejectModal(true)}
               />
             </div>
@@ -737,7 +738,7 @@ export function ServiceRequestDetailView({
               <Button
                 label="Pay Vendor"
                 className="btn btn-primary"
-                icon={<i className="bx bx-transfer" />}
+                icon={<Icon name="bx-transfer" />}
                 onClick={() => setShowPayVendorModal(true)}
               />
             </div>
@@ -747,7 +748,7 @@ export function ServiceRequestDetailView({
           selectedInvoice.vendorPayoutStatus !== "paid" &&
           selectedInvoice.tenantPaymentStatus !== "paid" && (
             <p className="mr-invoice-note">
-              <i className="bx bx-info-circle" /> Awaiting tenant payment before
+              <Icon name="bx-info-circle" /> Awaiting tenant payment before
               vendor can be paid.
             </p>
           )}
@@ -809,12 +810,12 @@ export function ServiceRequestDetailView({
             <div className="mr-request-header__meta">
               <span className="mr-ref-chip-dark">{request.mruid}</span>
               <span className="mr-dot-sep" />
-              <i className="bx bx-category" />
+              <Icon name="bx-category" />
               {CATEGORY_LABEL[request.category]}
               {request.propertyAddress && (
                 <>
                   <span className="mr-dot-sep" />
-                  <i className="bx bx-map" />
+                  <Icon name="bx-map" />
                   {request.propertyAddress}
                 </>
               )}
@@ -828,7 +829,7 @@ export function ServiceRequestDetailView({
           (request.aiAnalysis.confidence ?? 0) > 0 &&
           request.aiAnalysis.accepted !== true && (
             <div className="mr-ai-banner">
-              <i className="bx bx-brain mr-ai-banner__icon" />
+              <Icon name="bx-brain" className="mr-ai-banner__icon" />
               <div className="mr-ai-banner__body">
                 <span className="mr-ai-banner__label">
                   AI Suggestion
