@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import React, { useEffect, useState } from "react";
 
 import { AccordionContext } from "../hook";
@@ -121,7 +122,7 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
                         ></span>
                       )}
                       {isCompleted && !item.hasError && (
-                        <i className="bx bx-check-circle accordion-nav-check"></i>
+                        <Icon name="bx-check-circle" className="accordion-nav-check" />
                       )}
                     </button>
                   );
@@ -146,7 +147,7 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
                   onClick={handleDrawerToggle}
                   aria-label="Toggle preview drawer"
                 >
-                  <i className="bx bx-show"></i>
+                  <Icon name="bx-show" />
                   <span>Preview</span>
                 </button>
               </div>
@@ -170,7 +171,7 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
           ) : (
             <div className="accordion-empty-state">
               <div className="accordion-empty-icon">
-                <i className="bx bx-folder-open"></i>
+                <Icon name="bx-folder-open" />
               </div>
               <h3>Select a section to begin</h3>
               <p>

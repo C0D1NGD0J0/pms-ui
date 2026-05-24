@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
+import { Icon } from "@components/Icon";
 import "@styles/main.scss";
+import * as Sentry from "@sentry/nextjs";
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
@@ -24,7 +25,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
       </head>
       <body className="global-error-body">
         <div className="error-page__card">
-          <i className="bx bx-error-circle error-page__icon"></i>
+          <Icon name="bx-error-circle" className="error-page__icon" />
           <span className="error-page__badge">Critical Error</span>
           <h1 className="error-page__heading">Something went terribly wrong</h1>
           <p className="error-page__message">
@@ -40,7 +41,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           )}
           <div className="error-page__actions">
             <button className="btn btn-primary" onClick={reset}>
-              <i className="bx bx-refresh"></i>
+              <Icon name="bx-refresh" />
               Try again
             </button>
           </div>

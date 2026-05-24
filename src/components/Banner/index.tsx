@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import React, { useEffect, useRef } from "react";
 import { Button } from "@components/FormElements";
 
@@ -94,7 +95,7 @@ export const Banner: React.FC<BannerProps> = ({
               onClick={handleManualDismiss}
               aria-label="Dismiss banner"
             >
-              <i className="bx bx-x"></i>
+              <Icon name="bx-x" />
             </button>
           )}
         </div>

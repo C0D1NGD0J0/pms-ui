@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Tooltip } from "@components/FormElements";
 
 export interface CardTrend {
@@ -63,7 +64,7 @@ export const Card: React.FC<CardProps> = ({
       {tooltip && (
         <Tooltip content={tooltip} placement="bottom">
           <span className="card__tooltip-trigger">
-            <i className="bx bx-info-circle" />
+            <Icon name="bx-info-circle" />
           </span>
         </Tooltip>
       )}
