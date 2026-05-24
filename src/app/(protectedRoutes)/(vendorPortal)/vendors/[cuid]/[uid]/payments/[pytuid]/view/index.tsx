@@ -4,8 +4,8 @@ import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
+import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
-import { PageHeader } from "@components/PageElements/Header";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {

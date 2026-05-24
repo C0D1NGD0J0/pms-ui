@@ -7,9 +7,9 @@ import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
-import { PageHeader } from "@components/PageElements/Header";
 
 import type { EarningRow } from "../hooks/useVendorPaymentsLogic";
 import { EARNING_STATUS_BADGE } from "../hooks/useVendorPaymentsLogic";

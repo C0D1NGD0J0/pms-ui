@@ -1,8 +1,8 @@
 import React from "react";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
+import { PageHeader } from "@components/PageElements";
 import { TabContainer } from "@components/Tab/components";
-import { PageHeader } from "@components/PageElements/Header";
 import type { VendorDetailResponse } from "@interfaces/user.interface";
 
 import { BusinessProfileTab, PreferencesTab, PayoutTab } from "../components";

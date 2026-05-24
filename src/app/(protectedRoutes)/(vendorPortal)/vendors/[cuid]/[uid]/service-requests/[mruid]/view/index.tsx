@@ -265,7 +265,7 @@ export function VendorSRDetailView({
   const vendorCanSubmitWO =
     request.status === "in_progress" &&
     (!request.workOrder || request.workOrder.status === "rejected");
-  console.log("vendorCanSubmitWO", { request });
+
   const workOrderTab = selectedWorkOrder ? (
     <div className="flex-row">
       <SRWorkOrderReadOnly

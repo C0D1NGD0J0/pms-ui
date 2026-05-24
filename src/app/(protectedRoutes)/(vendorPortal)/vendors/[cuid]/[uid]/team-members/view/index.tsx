@@ -3,9 +3,9 @@ import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
+import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
-import { PageHeader } from "@components/PageElements/Header";
 import { EditTeamMemberModal } from "@users/vendors/components/EditTeamMemberModal";
 import { ToggleTeamMemberStatusModal } from "@users/vendors/components/ToggleTeamMemberStatusModal";
 

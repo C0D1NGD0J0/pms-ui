@@ -2,9 +2,9 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
+import { PageHeader } from "@components/PageElements";
 import { IClient } from "@interfaces/client.interface";
 import { Button, Modal } from "@src/components/FormElements";
-import { PageHeader } from "@components/PageElements/Header";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
 
 import { AccountTabs } from "../components/AccountTabs";

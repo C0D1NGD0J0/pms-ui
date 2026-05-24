@@ -2,8 +2,8 @@ import React from "react";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { CardGrid, Card } from "@components/Cards";
+import { PageHeader } from "@components/PageElements";
 import { ListItem } from "@components/ListItem/ListItem";
-import { PageHeader } from "@components/PageElements/Header";
 import {
   PanelsWrapper,
   PanelContent,
