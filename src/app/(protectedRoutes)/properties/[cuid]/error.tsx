@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import React, { useEffect } from "react";
 
 export default function Error({
@@ -17,7 +18,7 @@ export default function Error({
   return (
     <div className="error-page">
       <div className="error-page__card">
-        <i className="bx bx-error-circle error-page__icon"></i>
+        <Icon name="bx-error-circle" className="error-page__icon" />
         <span className="error-page__badge">Error</span>
         <h2 className="error-page__heading">Something went wrong</h2>
         <p className="error-page__message">
@@ -27,11 +28,11 @@ export default function Error({
         </p>
         <div className="error-page__actions">
           <button className="btn btn-primary" onClick={reset}>
-            <i className="bx bx-refresh"></i>
+            <Icon name="bx-refresh" />
             Try again
           </button>
           <Link href="/dashboard" className="btn btn-outline">
-            <i className="bx bx-home-alt"></i>
+            <Icon name="bx-home-alt" />
             Back to Dashboard
           </Link>
         </div>

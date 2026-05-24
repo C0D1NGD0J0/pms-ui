@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { Button } from "@src/components/FormElements";
@@ -102,7 +103,7 @@ export function PropertyDetailView({
       {
         id: "tenant",
         label: "Property Info",
-        icon: <i className="bx bx-info-circle"></i>,
+        icon: <Icon name="bx-info-circle" />,
         content: (
           <ActiveLeaseTab
             cuid={cuid}
@@ -121,7 +122,7 @@ export function PropertyDetailView({
             {
               id: "tenants",
               label: isMultiUnit ? "Active Leases" : "Active Lease",
-              icon: <i className="bx bx-file"></i>,
+              icon: <Icon name="bx-file" />,
               content: isMultiUnit ? (
                 <ActiveLeasesTab
                   units={savedUnits}
@@ -147,7 +148,7 @@ export function PropertyDetailView({
       {
         id: "maintenance",
         label: "Maintenance Log",
-        icon: <i className="bx bx-wrench"></i>,
+        icon: <Icon name="bx-wrench" />,
         content: (
           <MaintenanceLogTab
             cuid={cuid}
@@ -158,7 +159,7 @@ export function PropertyDetailView({
       {
         id: "payments",
         label: "Payment History",
-        icon: <i className="bx bx-credit-card"></i>,
+        icon: <Icon name="bx-credit-card" />,
         content: (
           <PaymentHistoryTab
             payments={data?.paymentHistory}
@@ -169,7 +170,7 @@ export function PropertyDetailView({
       {
         id: "documents",
         label: "Documents",
-        icon: <i className="bx bx-folder"></i>,
+        icon: <Icon name="bx-folder" />,
         content: (
           <DocumentsTab propertyDocuments={data.property.documents ?? []} />
         ),
@@ -218,7 +219,7 @@ export function PropertyDetailView({
             <Button
               label="Back"
               className="btn-md btn-outline"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={() => {
                 router.back();
               }}
@@ -232,7 +233,7 @@ export function PropertyDetailView({
                 }}
                 className="btn btn-outline"
               >
-                <i className="bx bx-edit btn-icon"></i>
+                <Icon name="bx-edit" className="btn-icon" />
                 <strong>Edit Property</strong>
               </Link>
             ) : hasPendingChanges ? (
@@ -240,7 +241,7 @@ export function PropertyDetailView({
                 label="Pending Review..."
                 disabled
                 className="btn-md btn-outline-danger"
-                icon={<i className="bx bx-edit"></i>}
+                icon={<Icon name="bx-edit" />}
               />
             ) : null}
             {data?.unitInfo?.canAddUnit && permission.isStaffOrAbove && (
@@ -251,7 +252,7 @@ export function PropertyDetailView({
                 }}
                 className="btn btn-primary"
               >
-                <i className="bx bx-edit btn-plus"></i>
+                <Icon name="bx-edit" className="btn-plus" />
                 <strong>Add Unit</strong>
               </Link>
             )}
@@ -344,7 +345,7 @@ export function PropertyDetailView({
                       href={leaseHref}
                       className="btn btn-sm btn-outline sidebar-lease-btn"
                     >
-                      <i className="bx bx-file"></i>
+                      <Icon name="bx-file" />
                       View Lease Details
                     </Link>
                   </div>
@@ -409,7 +410,7 @@ export function PropertyDetailView({
             <PanelHeader header={{ title: "Property Notes" }} />
             <PanelContent>
               <div className="detail-empty-state">
-                <i className="bx bx-note"></i>
+                <Icon name="bx-note" />
                 <p>No property notes yet.</p>
                 <p>
                   Add notes to document incidents, observations, maintenance

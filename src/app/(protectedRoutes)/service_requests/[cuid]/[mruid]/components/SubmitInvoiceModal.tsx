@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { SRLineItemsEditor } from "@components/ServiceRequest";
 import { useInvoiceForm } from "@maintenanceRequest/[mruid]/hooks";
@@ -32,7 +33,7 @@ function ConfidencePill({ confidence }: { confidence: number }) {
   const tier = pct >= 80 ? "high" : pct >= 50 ? "med" : "low";
   return (
     <span className={`mr-confidence-pill mr-confidence-pill--${tier}`}>
-      <i className="bx bx-check-circle" />
+      <Icon name="bx-check-circle" />
       {pct}% confidence
     </span>
   );
@@ -116,7 +117,7 @@ export function SubmitInvoiceModal({
           {/* ── Existing attachment (from prior AI scan) ──────────────── */}
           {existingAttachment && (
             <div className="mr-invoice-existing-attachment">
-              <i className="bx bx-file mr-invoice-existing-attachment__icon" />
+              <Icon name="bx-file" className="mr-invoice-existing-attachment__icon" />
               <a
                 href={existingAttachment.url}
                 target="_blank"
@@ -131,14 +132,14 @@ export function SubmitInvoiceModal({
           {/* ── Upload zone (Option B) ─────────────────────────────────── */}
           {isScanning ? (
             <div className="mr-invoice-scanning">
-              <i className="bx bx-loader-alt mr-invoice-scanning__spinner" />
+              <Icon name="bx-loader-alt" className="mr-invoice-scanning__spinner" />
               <span className="mr-invoice-scanning__label">
                 Scanning invoice — AI is extracting details…
               </span>
             </div>
           ) : scanConfidence !== null && scannedFileName ? (
             <div className="mr-invoice-scanned">
-              <i className="bx bx-file mr-invoice-scanned__icon" />
+              <Icon name="bx-file" className="mr-invoice-scanned__icon" />
               <span className="mr-invoice-scanned__filename">
                 {scannedFileName}
               </span>
@@ -152,7 +153,7 @@ export function SubmitInvoiceModal({
             </div>
           ) : (
             <div className="mr-invoice-upload-zone">
-              <i className="bx bx-cloud-upload mr-invoice-upload-zone__icon" />
+              <Icon name="bx-cloud-upload" className="mr-invoice-upload-zone__icon" />
               <p className="mr-invoice-upload-zone__title">
                 Upload invoice for AI scanning
               </p>

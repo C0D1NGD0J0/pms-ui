@@ -1,4 +1,5 @@
 import { Link } from "@components/Link";
+import { Icon } from "@components/Icon";
 import { Table } from "@components/Table";
 import { ChangeEvent, useState } from "react";
 import { Button } from "@components/FormElements";
@@ -82,7 +83,7 @@ export function PropertiesView({
               <Button
                 label="Import Properties via CSV"
                 onClick={openCsvModal}
-                icon={<i className="bx bx-upload"></i>}
+                icon={<Icon name="bx-upload" />}
                 className="btn btn-secondary mr-2"
               />
             )}
@@ -97,7 +98,7 @@ export function PropertiesView({
                 label: "properties_list_page",
               }}
             >
-              <i className="bx bx-plus-circle"></i>
+              <Icon name="bx-plus-circle" />
               Add New Property
             </Link>
           </>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Icon } from "@components/Icon";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
@@ -178,7 +179,7 @@ export function VendorWorkOrderPanel({
             )}
             {workOrder.status === "pending_review" && (
               <p className="mr-modal-info">
-                <i className="bx bx-info-circle" /> Your work order is awaiting
+                <Icon name="bx-info-circle" /> Your work order is awaiting
                 PM review. You will be able to accept the assignment once it is
                 approved.
               </p>
@@ -287,7 +288,7 @@ export function VendorWorkOrderPanel({
                 <Button
                   label=""
                   className="btn-sm btn-rounded btn-outline-danger"
-                  icon={<i className="bx bx-x" />}
+                  icon={<Icon name="bx-x" />}
                   onClick={() => removeLineItem(idx)}
                 />
               </div>
@@ -295,7 +296,7 @@ export function VendorWorkOrderPanel({
             <Button
               label="Add Line Item"
               className="btn btn-outline btn-sm"
-              icon={<i className="bx bx-plus" />}
+              icon={<Icon name="bx-plus" />}
               onClick={addLineItem}
             />
           </FormField>
@@ -303,7 +304,7 @@ export function VendorWorkOrderPanel({
             <Button
               label={isResubmit ? "Resubmit Work Order" : "Submit Work Order"}
               className="btn btn-primary"
-              icon={<i className="bx bx-send" />}
+              icon={<Icon name="bx-send" />}
               disabled={!scopeValid || !costValid}
               onClick={handleSubmit}
             />

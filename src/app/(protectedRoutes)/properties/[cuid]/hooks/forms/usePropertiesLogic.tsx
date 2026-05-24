@@ -1,16 +1,17 @@
 "use client";
 import { Link } from "@components/Link";
+import { Icon } from "@components/Icon";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@src/interfaces";
+import { StatusBadge } from "@src/components/Badge";
 import { useEntitlements } from "@src/hooks/contexts";
 import { renderTruncatedText } from "@src/components/Utils";
 import { OCCUPANCY_STATUS_LABEL } from "@src/utils/statusMaps";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { useGetAllProperties, useGetPropertyUnits } from "@properties/hooks";
-import { StatusBadge } from "@src/components/Badge";
 
 export function usePropertiesLogic() {
   const { client } = useAuth();
@@ -140,10 +141,11 @@ export function usePropertiesLogic() {
                 return "N/A";
               return (
                 <div className="flex items-center gap-2">
-                  <i
-                    className="bx bx-search-alt primary"
+                  <Icon
+                    name="bx-search-alt"
+                    className="primary"
                     onClick={() => openChangesModal(record)}
-                  ></i>
+                  />
                 </div>
               );
             },
@@ -166,7 +168,7 @@ export function usePropertiesLogic() {
             }}
           >
             <span className="property-specs__item">
-              <i className="bx bx-buildings" />
+              <Icon name="bx-buildings" />
               {count} {count === 1 ? "unit" : "units"}
             </span>
           </div>
@@ -187,7 +189,7 @@ export function usePropertiesLogic() {
               className="action-icon view-icon success"
               title="View Property"
             >
-              <i className="bx bx-show"></i>
+              <Icon name="bx-show" />
             </Link>
             {show && client?.cuid && (
               <Link
@@ -195,7 +197,7 @@ export function usePropertiesLogic() {
                 className="action-icon edit-icon primary"
                 title="Edit Property"
               >
-                <i className="bx bx-edit"></i>
+                <Icon name="bx-edit" />
               </Link>
             )}
           </div>
