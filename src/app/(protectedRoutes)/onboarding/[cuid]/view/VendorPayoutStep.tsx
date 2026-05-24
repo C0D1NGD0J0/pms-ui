@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
 import { useVendorPayoutActions } from "@vendorsPortal/dashboard/hooks/useVendorPayoutActions";
 
@@ -26,7 +27,7 @@ export function VendorPayoutStep({ onDashboard }: VendorPayoutStepProps) {
       <div className="onboarding-content__visual">
         <div className="onboarding-visual-card">
           <div className="onboarding-visual-card__icon">
-            <i className="bx bx-dollar-circle" />
+            <Icon name="bx-dollar-circle" />
           </div>
           <h3 className="onboarding-visual-card__title">
             Get paid for your work
@@ -37,15 +38,15 @@ export function VendorPayoutStep({ onDashboard }: VendorPayoutStepProps) {
           </p>
           <div className="onboarding-features-preview">
             <div className="onboarding-features-preview__item">
-              <i className="bx bx-check-circle" />
+              <Icon name="bx-check-circle" />
               <span>Fast, secure payouts</span>
             </div>
             <div className="onboarding-features-preview__item">
-              <i className="bx bx-check-circle" />
+              <Icon name="bx-check-circle" />
               <span>Automatic transfers on approval</span>
             </div>
             <div className="onboarding-features-preview__item">
-              <i className="bx bx-check-circle" />
+              <Icon name="bx-check-circle" />
               <span>Full payment history in your portal</span>
             </div>
           </div>

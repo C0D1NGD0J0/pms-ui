@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import { formatCurrency } from "@utils/index";
 import { Loading } from "@components/Loading";
 import React, { useState, useMemo } from "react";
@@ -139,7 +140,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
               label="Log Expense"
               className="btn btn-primary"
               onClick={() => setShowModal(true)}
-              icon={<i className="bx bx-plus" />}
+              icon={<Icon name="bx-plus" />}
             />
           }
         />
@@ -150,7 +151,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
               label="Log Expense"
               className="btn btn-primary"
               onClick={() => setShowModal(true)}
-              icon={<i className="bx bx-plus" />}
+              icon={<Icon name="bx-plus" />}
             />
           </div>
 

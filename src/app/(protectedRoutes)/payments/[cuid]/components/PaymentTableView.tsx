@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { StatusBadge } from "@components/Badge";
 import { EmptyState } from "@components/EmptyState";
@@ -121,7 +122,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
               handleView(record);
             }}
           >
-            <i className="bx bx-show" />
+            <Icon name="bx-show" />
           </button>
           {record.status === PaymentRecordStatus.PENDING && (
             <button
@@ -129,7 +130,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
               title="Send payment reminder"
               onClick={(e) => e.stopPropagation()}
             >
-              <i className="bx bx-envelope" />
+              <Icon name="bx-envelope" />
             </button>
           )}
         </div>

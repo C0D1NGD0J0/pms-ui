@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import React, { useEffect } from "react";
 import { useAuth } from "@store/auth.store";
 import { authService } from "@services/auth";
@@ -89,7 +90,7 @@ export function TenantPaymentStep({
         <div className="onboarding-content__visual">
           <div className="onboarding-visual-card">
             <div className="onboarding-visual-card__icon">
-              <i className="bx bx-check-circle" />
+              <Icon name="bx-check-circle" />
             </div>
             <h3 className="onboarding-visual-card__title">
               Bank account linked!
@@ -103,7 +104,7 @@ export function TenantPaymentStep({
                 {activeLease.propertyName && (
                   <div className="onboarding-lease-card__row">
                     <span className="onboarding-lease-card__label">
-                      <i className="bx bx-building-house" /> Property
+                      <Icon name="bx-building-house" /> Property
                     </span>
                     <span className="onboarding-lease-card__value">
                       {activeLease.propertyName}
@@ -113,7 +114,7 @@ export function TenantPaymentStep({
                 {activeLease.unitNumber && (
                   <div className="onboarding-lease-card__row">
                     <span className="onboarding-lease-card__label">
-                      <i className="bx bx-door-open" /> Unit
+                      <Icon name="bx-door-open" /> Unit
                     </span>
                     <span className="onboarding-lease-card__value">
                       Unit {activeLease.unitNumber}
@@ -184,7 +185,7 @@ export function TenantPaymentStep({
         <div className="onboarding-content__visual">
           <div className="onboarding-visual-card">
             <div className="onboarding-visual-card__icon">
-              <i className="bx bx-check-shield" />
+              <Icon name="bx-check-shield" />
             </div>
             <h3 className="onboarding-visual-card__title">
               You&apos;re all set!
@@ -195,15 +196,15 @@ export function TenantPaymentStep({
             </p>
             <div className="onboarding-check-list">
               <div className="onboarding-check-list__item">
-                <i className="bx bx-check-circle" />
+                <Icon name="bx-check-circle" />
                 <span>Bank account linked</span>
               </div>
               <div className="onboarding-check-list__item">
-                <i className="bx bx-check-circle" />
+                <Icon name="bx-check-circle" />
                 <span>First payment initiated</span>
               </div>
               <div className="onboarding-check-list__item">
-                <i className="bx bx-check-circle" />
+                <Icon name="bx-check-circle" />
                 <span>Autopay enabled</span>
               </div>
             </div>
@@ -251,7 +252,7 @@ export function TenantPaymentStep({
         <div className="onboarding-content__visual">
           <div className="onboarding-visual-card">
             <div className="onboarding-visual-card__icon">
-              <i className="bx bx-error-circle" />
+              <Icon name="bx-error-circle" />
             </div>
             <h3 className="onboarding-visual-card__title">Payment issue</h3>
             <p className="onboarding-visual-card__description">
@@ -314,7 +315,7 @@ export function TenantPaymentStep({
         <div className="onboarding-content__visual">
           <div className="onboarding-visual-card">
             <div className="onboarding-visual-card__icon">
-              <i className="bx bx-time-five" />
+              <Icon name="bx-time-five" />
             </div>
             <h3 className="onboarding-visual-card__title">
               Online payments coming soon
@@ -367,7 +368,7 @@ export function TenantPaymentStep({
         <div className="onboarding-content__visual">
           <div className="onboarding-visual-card">
             <div className="onboarding-visual-card__icon">
-              <i className="bx bx-credit-card" />
+              <Icon name="bx-credit-card" />
             </div>
             <h3 className="onboarding-visual-card__title">
               How you&apos;ll pay rent
@@ -379,13 +380,13 @@ export function TenantPaymentStep({
               <div className="onboarding-features-preview">
                 {activeLease.propertyName && (
                   <div className="onboarding-features-preview__item">
-                    <i className="bx bx-building-house" />
+                    <Icon name="bx-building-house" />
                     <span>{activeLease.propertyName}</span>
                   </div>
                 )}
                 {activeLease.rentAmount > 0 && (
                   <div className="onboarding-features-preview__item">
-                    <i className="bx bx-dollar-circle" />
+                    <Icon name="bx-dollar-circle" />
                     <span>
                       {formatCurrency(
                         activeLease.rentAmount,
@@ -434,7 +435,7 @@ export function TenantPaymentStep({
       <div className="onboarding-content__visual">
         <div className="onboarding-visual-card">
           <div className="onboarding-visual-card__icon">
-            <i className="bx bx-bank" />
+            <Icon name="bx-bank" />
           </div>
           <h3 className="onboarding-visual-card__title">First Payment</h3>
           <p className="onboarding-visual-card__description">
@@ -448,7 +449,7 @@ export function TenantPaymentStep({
               {activeLease.propertyName && (
                 <div className="onboarding-lease-card__row">
                   <span className="onboarding-lease-card__label">
-                    <i className="bx bx-building-house" /> Property
+                    <Icon name="bx-building-house" /> Property
                   </span>
                   <span className="onboarding-lease-card__value">
                     {activeLease.propertyName}
@@ -458,7 +459,7 @@ export function TenantPaymentStep({
               {activeLease.unitNumber && (
                 <div className="onboarding-lease-card__row">
                   <span className="onboarding-lease-card__label">
-                    <i className="bx bx-door-open" /> Unit
+                    <Icon name="bx-door-open" /> Unit
                   </span>
                   <span className="onboarding-lease-card__value">
                     Unit {activeLease.unitNumber}
@@ -468,7 +469,7 @@ export function TenantPaymentStep({
               {activeLease.startDate && (
                 <div className="onboarding-lease-card__row">
                   <span className="onboarding-lease-card__label">
-                    <i className="bx bx-calendar-check" /> Move-in
+                    <Icon name="bx-calendar-check" /> Move-in
                   </span>
                   <span className="onboarding-lease-card__value">
                     {formatDate(activeLease.startDate, {

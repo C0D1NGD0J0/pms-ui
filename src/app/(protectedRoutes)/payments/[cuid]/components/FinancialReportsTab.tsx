@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { useQuery } from "@tanstack/react-query";
 import { expenseService } from "@services/expense";
 import { EmptyState } from "@components/EmptyState";
@@ -234,7 +235,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
   if (isLoading) {
     return (
       <div className="loading-container">
-        <i className="bx bx-loader-alt bx-spin"></i>
+        <Icon name="bx-loader-alt" spin />
         <p>Loading financial reports...</p>
       </div>
     );

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
@@ -123,19 +124,19 @@ export function OnboardingFormStep({
             <div className="onboarding-features-preview">
               {activeLease.propertyName && (
                 <div className="onboarding-features-preview__item">
-                  <i className="bx bx-building-house" />
+                  <Icon name="bx-building-house" />
                   <span>{activeLease.propertyName}</span>
                 </div>
               )}
               {activeLease.unitNumber && (
                 <div className="onboarding-features-preview__item">
-                  <i className="bx bx-door-open" />
+                  <Icon name="bx-door-open" />
                   <span>Unit {activeLease.unitNumber}</span>
                 </div>
               )}
               {activeLease.startDate && (
                 <div className="onboarding-features-preview__item">
-                  <i className="bx bx-calendar-check" />
+                  <Icon name="bx-calendar-check" />
                   <span>
                     Move-in:{" "}
                     {formatDate(activeLease.startDate, {
@@ -146,7 +147,7 @@ export function OnboardingFormStep({
               )}
               {activeLease.rentAmount > 0 && (
                 <div className="onboarding-features-preview__item">
-                  <i className="bx bx-dollar-circle" />
+                  <Icon name="bx-dollar-circle" />
                   <span>
                     {formatCurrency(
                       activeLease.rentAmount,

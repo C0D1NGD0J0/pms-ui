@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import DaySeparator from "@components/DaySeparator";
 import { NotificationItem } from "@components/Notifications";
@@ -73,7 +74,7 @@ export function NotificationsView({
             label="Mark All as Read"
             onClick={handleMarkAllAsRead}
             disabled={unreadCount === 0}
-            icon={<i className="bx success bx-check-double"></i>}
+            icon={<Icon name="bx-check-double" className="success" />}
           />
         </div>
       </div>
@@ -81,14 +82,14 @@ export function NotificationsView({
       {groupedNotifications.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state-icon">
-            <i className="bx bx-bell-off"></i>
+            <Icon name="bx-bell-off" />
           </div>
           <div className="empty-state-text">No notifications to display</div>
           <Button
             className="btn-outline"
             label="Refresh"
             onClick={handleReconnect}
-            icon={<i className="bx bx-refresh"></i>}
+            icon={<Icon name="bx-refresh" />}
           />
         </div>
       ) : (
@@ -116,7 +117,7 @@ export function NotificationsView({
                 className="btn-outline"
                 label="Load More"
                 onClick={loadMore}
-                icon={<i className="bx bx-chevron-down"></i>}
+                icon={<Icon name="bx-chevron-down" />}
               />
             </div>
           )}

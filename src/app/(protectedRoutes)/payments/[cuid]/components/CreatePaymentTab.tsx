@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import { Badge } from "@components/Badge";
 import React, { ChangeEvent } from "react";
 import { parseISO, format } from "date-fns";
@@ -33,7 +34,7 @@ const LeaseFeePreview = ({ preview }: { preview: FeePreview }) => {
   return (
     <div className="lease-fee-preview">
       <div className="lease-fee-preview__header">
-        <i className="bx bx-receipt" />
+        <Icon name="bx-receipt" />
         <span>Estimated Invoice</span>
         {preview.isProrated && <Badge variant="warning" text="Pro-rated" />}
       </div>
@@ -60,13 +61,13 @@ const LeaseFeePreview = ({ preview }: { preview: FeePreview }) => {
 
       {preview.note && (
         <p className="lease-fee-preview__note">
-          <i className="bx bx-info-circle" /> {preview.note}
+          <Icon name="bx-info-circle" /> {preview.note}
         </p>
       )}
 
       {preview.isLastMonth && (
         <div className="lease-fee-preview__manual-callout">
-          <i className="bx bx-edit" />
+          <Icon name="bx-edit" />
           <span>
             The online payment system always charges the standard monthly rent.
             To collect the exact prorated amount, use the{" "}
@@ -109,7 +110,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
   return (
     <div className="create-payment-tab">
       <div className="modal-notice">
-        <i className="bx bx-info-circle" />
+        <Icon name="bx-info-circle" />
         <p>
           Request payment from your tenant. Select a template to pre-fill the
           form based on the selected lease.
@@ -149,7 +150,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
           (template === "first_month" || template === "monthly_rent") && (
             <div className="form-fields">
               <div className="modal-notice modal-notice--success">
-                <i className="bx bx-star" />
+                <Icon name="bx-star" />
                 <p>
                   <strong>First invoice detected.</strong> The{" "}
                   <strong>First Month Bundle</strong> template has been
@@ -251,7 +252,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
         {showRentPeriodHint && (
           <div className="form-fields">
             <div className="modal-notice">
-              <i className="bx bx-calendar" />
+              <Icon name="bx-calendar" />
               <span>
                 Billing period:{" "}
                 <strong>{format(parseISO(dueDate), "MMMM yyyy")}</strong>
@@ -278,7 +279,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
 
         <div className="send-signature-info">
           <div className="info-icon">
-            <i className="bx bx-bell" />
+            <Icon name="bx-bell" />
           </div>
           <p className="info-text">
             <strong>What happens next:</strong> An invoice will be created and
@@ -308,7 +309,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
               label="Reset"
               className="btn-default"
               onClick={() => form.reset()}
-              icon={<i className="bx bx-refresh" />}
+              icon={<Icon name="bx-refresh" />}
               disabled={isCreating}
             />
             <Button
