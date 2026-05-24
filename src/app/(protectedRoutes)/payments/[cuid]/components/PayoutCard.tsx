@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { formatCurrency, formatDate } from "@utils/index";
 
@@ -57,11 +58,11 @@ export const PayoutCard: React.FC<PayoutCardProps> = ({
         label="Request Payout"
         className="btn payout-card-dark__button"
         onClick={onRequestPayout}
-        icon={<i className="bx bx-right-arrow-alt"></i>}
+        icon={<Icon name="bx-right-arrow-alt" />}
       />
 
       <div className="payout-card-dark__footer">
-        <i className="bx bx-calendar"></i>
+        <Icon name="bx-calendar" />
         <span>
           Next scheduled: {formatDate(date, { displayFormat: "shortMonth" })}
         </span>

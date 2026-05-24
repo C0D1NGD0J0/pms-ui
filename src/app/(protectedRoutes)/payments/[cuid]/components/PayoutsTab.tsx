@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import React, { useEffect, useState } from "react";
 import { Button, Select } from "@components/FormElements";
@@ -159,7 +160,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
                     onClick={handleSaveSchedule}
                     disabled={isSaving}
                     loading={isSaving}
-                    icon={<i className="bx bx-save" />}
+                    icon={<Icon name="bx-save" />}
                   />
                 </div>
               )}
@@ -177,7 +178,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
           <p className="payouts-tab__error">Could not load payout history</p>
         ) : history.payouts.length === 0 ? (
           <div className="payments-empty-state">
-            <i className="bx bx-transfer-alt"></i>
+            <Icon name="bx-transfer-alt" />
             <h4>No payouts yet</h4>
             <p>
               Payouts are sent automatically each week. Once your first payout

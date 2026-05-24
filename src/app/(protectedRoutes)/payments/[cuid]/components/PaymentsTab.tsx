@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { calcPercentage } from "@utils/index";
 import { usePaymentsList } from "@hooks/usePaymentsList";
 import { PaymentStats } from "@interfaces/payment.interface";
@@ -75,7 +76,7 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
                 />
               ) : (
                 <div className="empty-state">
-                  <i className="bx bx-chart"></i>
+                  <Icon name="bx-chart" />
                   <p>No collection data available</p>
                 </div>
               )}

@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout/formSection";
 import { ProfileFormValues } from "@validations/profile.validations";
@@ -211,7 +212,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             type="button"
             label="Update Security Settings"
             className="btn btn-primary"
-            icon={<i className="bx bx-shield-check"></i>}
+            icon={<Icon name="bx-shield-check" />}
             onClick={handleUpdateSecurity}
             disabled={!isFormValid()}
           />
@@ -227,7 +228,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
             type="button"
             label="Delete Account"
             className="btn btn-danger"
-            icon={<i className="bx bx-trash"></i>}
+            icon={<Icon name="bx-trash" />}
           />
         </div>
       </FormSection>

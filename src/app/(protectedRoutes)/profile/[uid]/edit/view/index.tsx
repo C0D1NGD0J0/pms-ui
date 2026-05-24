@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
@@ -49,7 +50,7 @@ export function ProfileEditView({
         id: "photo",
         label: "Profile Photo",
         subtitle: "Upload or change your profile picture",
-        icon: <i className="bx bx-image"></i>,
+        icon: <Icon name="bx-image" />,
         hasError: false,
         content: (
           <ProfilePhotoTab
@@ -63,7 +64,7 @@ export function ProfileEditView({
         id: "personal",
         label: "Personal Info",
         subtitle: "Update your personal details",
-        icon: <i className="bx bx-user"></i>,
+        icon: <Icon name="bx-user" />,
         hasError: hasTabErrors("personal"),
         content: (
           <PersonalInfoTab
@@ -76,7 +77,7 @@ export function ProfileEditView({
         id: "settings",
         label: "Settings",
         subtitle: "Configure your account preferences",
-        icon: <i className="bx bx-cog"></i>,
+        icon: <Icon name="bx-cog" />,
         hasError: hasTabErrors("settings"),
         content: (
           <SettingsTab
@@ -89,7 +90,7 @@ export function ProfileEditView({
         id: "documents",
         label: "Documents",
         subtitle: "View and manage your documents",
-        icon: <i className="bx bx-file"></i>,
+        icon: <Icon name="bx-file" />,
         hasError: hasTabErrors("documents"),
         content: (
           <DocumentsTab
@@ -102,7 +103,7 @@ export function ProfileEditView({
         id: "security",
         label: "Security",
         subtitle: "Update security settings and password",
-        icon: <i className="bx bx-shield"></i>,
+        icon: <Icon name="bx-shield" />,
         hasError: hasTabErrors("security"),
         content: (
           <SecurityTab
@@ -135,7 +136,7 @@ export function ProfileEditView({
             <Button
               className="btn btn-default"
               label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={handleBack}
             />
             <Button
@@ -144,7 +145,7 @@ export function ProfileEditView({
               label="Save Changes"
               onClick={handleUpdate}
               className="btn-primary"
-              icon={<i className="bx bx-save"></i>}
+              icon={<Icon name="bx-save" />}
               disabled={!profileForm.isValid() || isSubmitting}
             />
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import React, { ChangeEvent } from "react";
 import { useTabsContext } from "@components/Tab";
 import {
@@ -75,7 +76,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
   return (
     <div className="record-manual-payment-tab">
       <div className="modal-notice">
-        <i className="bx bx-info-circle" />
+        <Icon name="bx-info-circle" />
         <p>
           Record a payment that was received outside the system (cash, check,
           bank transfer). This will be marked as paid immediately.
@@ -282,7 +283,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
         {values.paymentType === PaymentRecordType.RENT && values.paidAt && (
           <div className="form-fields">
             <div className="modal-notice">
-              <i className="bx bx-info-circle" />
+              <Icon name="bx-info-circle" />
               <span>
                 Billing period will be set to{" "}
                 {new Date(values.paidAt).toLocaleDateString("en-US", {
@@ -325,7 +326,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
                 className="file-input-hidden"
               />
               <label htmlFor="receipt" className="file-upload-label">
-                <i className="bx bx-cloud-upload" />
+                <Icon name="bx-cloud-upload" />
                 <span>
                   {receiptFile ? receiptFile.name : "Click to upload receipt"}
                 </span>
@@ -337,7 +338,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
                   className="file-clear-btn"
                   disabled={isRecording}
                 >
-                  <i className="bx bx-x" />
+                  <Icon name="bx-x" />
                 </button>
               )}
             </div>
@@ -354,7 +355,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               label="Reset"
               className="btn-default"
               onClick={handleReset}
-              icon={<i className="bx bx-refresh" />}
+              icon={<Icon name="bx-refresh" />}
               disabled={isRecording}
             />
             <Button

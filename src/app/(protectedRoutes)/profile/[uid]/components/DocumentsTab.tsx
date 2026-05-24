@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { TableColumn, Table } from "@components/Table";
 import { ListItem } from "@src/components/ListItem/ListItem";
@@ -214,14 +215,14 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
             <Button
               className="btn btn-sm btn-outline-primary"
               label="Download"
-              icon={<i className="bx bx-download"></i>}
+              icon={<Icon name="bx-download" />}
               onClick={() => handleDownload(record)}
             />
           )}
           <Button
             className="btn btn-sm btn-outline-danger"
             label="Remove"
-            icon={<i className="bx bx-trash"></i>}
+            icon={<Icon name="bx-trash" />}
             onClick={() => handleRemove(id || "")}
           />
         </div>
@@ -274,7 +275,7 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
           <Button
             className="btn btn-primary"
             label="Add Document"
-            icon={<i className="bx bx-plus"></i>}
+            icon={<Icon name="bx-plus" />}
             onClick={handleAddDocument}
             disabled={
               !uploadForm.file ||

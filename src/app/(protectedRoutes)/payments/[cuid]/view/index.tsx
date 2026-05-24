@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { formatCurrency } from "@utils/index";
 import { TabContainer } from "@components/Tab";
@@ -43,7 +44,7 @@ export function PaymentsView({
         <div className="page payments-page">
           <PageHeader title="Payment Management" />
           <div className="access-denied">
-            <i className="bx bx-lock-alt"></i>
+            <Icon name="bx-lock-alt" />
             <h3>Access Restricted</h3>
             <p>
               You don&apos;t have permission to view financial payment data.
@@ -100,14 +101,14 @@ export function PaymentsView({
           <Card
             label="Expected Revenue"
             value={formatCurrency(stats?.expectedRevenue || 0, currency)}
-            icon={<i className="bx bx-dollar-circle"></i>}
+            icon={<Icon name="bx-dollar-circle" />}
             color="revenue"
             description="All time expected revenue"
           />
           <Card
             label="Collected"
             value={formatCurrency(stats?.collected || 0, currency)}
-            icon={<i className="bx bx-check-circle"></i>}
+            icon={<Icon name="bx-check-circle" />}
             color="success"
             trend={{
               value: `${Math.round(stats?.collectionRate || 0)}%`,
@@ -118,14 +119,14 @@ export function PaymentsView({
           <Card
             label="Pending"
             value={formatCurrency(stats?.pending || 0, currency)}
-            icon={<i className="bx bx-time-five"></i>}
+            icon={<Icon name="bx-time-five" />}
             color="warning"
             description="Awaiting payment"
           />
           <Card
             label="Overdue"
             value={formatCurrency(stats?.overdue || 0, currency)}
-            icon={<i className="bx bx-error-circle"></i>}
+            icon={<Icon name="bx-error-circle" />}
             color="danger"
             description="Requires attention"
           />

@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { InfoGrid } from "@components/InfoGrid";
 import { Tooltip } from "@components/FormElements";
 import { ILease } from "@interfaces/unit.interface";
@@ -82,7 +83,7 @@ export function ActiveLeaseTab({
             {leaseHref && (
               <div className="form-actions" style={{ marginTop: "1.5rem" }}>
                 <Link href={leaseHref} className="btn btn-outline">
-                  <i className="bx bx-file btn-icon"></i>
+                  <Icon name="bx-file" className="btn-icon" />
                   View Full Lease
                 </Link>
               </div>
@@ -90,7 +91,7 @@ export function ActiveLeaseTab({
           </>
         ) : (
           <div className="detail-empty-state">
-            <i className="bx bx-file"></i>
+            <Icon name="bx-file" />
             <h3>Lease Details Unavailable</h3>
             <p>
               This property is marked as occupied but lease details could not be
@@ -283,7 +284,7 @@ export function ActiveLeaseTab({
               label: detail.tooltip ? (
                 <Tooltip content={detail.tooltip} placement="top">
                   <span>
-                    {detail.label}: <i className="bx bx-info-circle" />
+                    {detail.label}: <Icon name="bx-info-circle" />
                   </span>
                 </Tooltip>
               ) : (
@@ -341,7 +342,7 @@ export function ActiveLeaseTab({
   return (
     <div className="user-detail-tab">
       <div className="detail-empty-state">
-        <i className="bx bx-home"></i>
+        <Icon name="bx-home" />
         <h3>Property Currently Vacant</h3>
         <p>No tenant or lease information available.</p>
       </div>
