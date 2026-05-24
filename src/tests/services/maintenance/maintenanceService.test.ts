@@ -115,7 +115,7 @@ describe("MaintenanceService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         `${BASE}/${CUID}`,
         basePayload,
-        { formId: "create-maintenance-request" }
+        { formId: `create-maintenance-request-${CUID}` }
       );
     });
 
@@ -138,7 +138,7 @@ describe("MaintenanceService", () => {
       ];
       expect(url).toBe(`${BASE}/${CUID}`);
       expect(body).toBeInstanceOf(FormData);
-      expect(config.formId).toBe("create-maintenance-request");
+      expect(config.formId).toBe(`create-maintenance-request-${CUID}`);
     });
   });
 
@@ -157,7 +157,7 @@ describe("MaintenanceService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/vendor_assignment`,
         { vuid: "ven-001", scheduledDate: "2026-04-15", estimatedCost: 15000 },
-        { formId: "assign-vendor" }
+        { formId: `assign-vendor-${MRUID}` }
       );
     });
   });
@@ -175,7 +175,7 @@ describe("MaintenanceService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/assignment`,
         { action: "accept" },
-        { formId: "respond-to-assignment" }
+        { formId: `respond-to-assignment-${MRUID}` }
       );
     });
 
@@ -190,7 +190,21 @@ describe("MaintenanceService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/assignment`,
         { action: "decline", reason: "Not available" },
-        { formId: "respond-to-assignment" }
+        { formId: `respond-to-assignment-${MRUID}` }
+      );
+    });
+
+    it("should PATCH assignment with action:abandon", async () => {
+      mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
+
+      await maintenanceService.respondToAssignment(CUID, MRUID, {
+        action: "abandon",
+      });
+
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/${MRUID}/assignment`,
+        { action: "abandon" },
+        { formId: `respond-to-assignment-${MRUID}` }
       );
     });
   });
@@ -209,7 +223,7 @@ describe("MaintenanceService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/mark_work_done`,
         { completionNotes: "Fixed the faucet", actualCost: 32000 },
-        { formId: "mark-work-done" }
+        { formId: `mark-work-done-${MRUID}` }
       );
     });
   });
@@ -227,7 +241,7 @@ describe("MaintenanceService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/cancel_request`,
         { reason: "Resolved" },
-        { formId: "cancel-maintenance-request" }
+        { formId: `cancel-maintenance-request-${MRUID}` }
       );
     });
   });
@@ -257,7 +271,7 @@ describe("MaintenanceService", () => {
           permissionToEnter: false,
           hasPet: true,
         },
-        { formId: "update-maintenance-request" }
+        { formId: `update-maintenance-request-${MRUID}` }
       );
     });
 

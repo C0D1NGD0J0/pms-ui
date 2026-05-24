@@ -5,11 +5,11 @@ import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
+import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { PAYMENT_STATUS_OPTIONS } from "@utils/constants";
-import { PageHeader } from "@components/PageElements/Header";
 import { Tooltip, Button, Select } from "@components/FormElements";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import type {

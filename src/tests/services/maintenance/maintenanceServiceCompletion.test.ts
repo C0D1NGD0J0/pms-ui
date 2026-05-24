@@ -23,7 +23,7 @@ describe("Maintenance Service — Completion Flow", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/mark_work_done`,
         { completionNotes: "All done", actualCost: 15000 },
-        { formId: "mark-work-done" }
+        { formId: `mark-work-done-${MRUID}` }
       );
     });
   });
@@ -37,7 +37,7 @@ describe("Maintenance Service — Completion Flow", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/finalize`,
         {},
-        { formId: "finalize-completion" }
+        { formId: `finalize-completion-${MRUID}` }
       );
     });
   });
@@ -55,7 +55,7 @@ describe("Maintenance Service — Completion Flow", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/tenant_feedback`,
         { status: "confirmed", rating: 4, comment: "Great work!" },
-        { formId: "submit-tenant-feedback" }
+        { formId: `submit-tenant-feedback-${MRUID}` }
       );
     });
 
@@ -70,7 +70,7 @@ describe("Maintenance Service — Completion Flow", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${MRUID}/tenant_feedback`,
         { status: "disputed", comment: "Work was not done properly" },
-        { formId: "submit-tenant-feedback" }
+        { formId: `submit-tenant-feedback-${MRUID}` }
       );
     });
   });

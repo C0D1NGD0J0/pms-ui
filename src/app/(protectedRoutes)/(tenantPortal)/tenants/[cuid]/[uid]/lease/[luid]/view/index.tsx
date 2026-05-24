@@ -6,8 +6,8 @@ import { ListItem } from "@components/ListItem";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
+import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
-import { PageHeader } from "@components/PageElements/Header";
 import type { PaymentListItem } from "@interfaces/payment.interface";
 import {
   PanelsWrapper,

@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Loading } from "@components/Loading";
+import { PageHeader } from "@components/PageElements";
 import { AccordionContainer } from "@components/Accordion";
-import { PageHeader } from "@components/PageElements/Header";
 import { AccordionItem } from "@components/Accordion/interface";
 import { FormSection } from "@components/FormLayout/formSection";
 import {

@@ -4,10 +4,10 @@ import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Select } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
-import { PageHeader } from "@components/PageElements/Header";
 import type {
   LeaseStatusEnum,
   LeaseListItem,

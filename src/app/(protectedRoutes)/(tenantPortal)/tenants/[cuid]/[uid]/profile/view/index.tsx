@@ -2,8 +2,8 @@ import React, { useMemo } from "react";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { EmptyState } from "@components/EmptyState";
+import { PageHeader } from "@components/PageElements";
 import { TabContainer } from "@components/Tab/components";
-import { PageHeader } from "@components/PageElements/Header";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
 

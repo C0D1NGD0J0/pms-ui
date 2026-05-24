@@ -1,5 +1,5 @@
 import React from "react";
-import { waitFor, render, screen } from "@testing-library/react";
+import { waitFor, render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
@@ -56,6 +56,19 @@ jest.mock(
   })
 );
 
+// SRWorkOrderPanel uses useWorkOrderForm (React Query) — stub it in unit tests
+jest.mock("@components/ServiceRequest/SRWorkOrderPanel", () => ({
+  SRWorkOrderPanel: () => <div data-testid="sr-work-order-panel" />,
+}));
+
+jest.mock("@components/ServiceRequest/SRWorkOrderTable", () => ({
+  SRWorkOrderTable: () => <div data-testid="sr-work-order-table" />,
+}));
+
+jest.mock("@components/ServiceRequest/SRWorkOrderReadOnly", () => ({
+  SRWorkOrderReadOnly: () => <div data-testid="sr-work-order-readonly" />,
+}));
+
 import MRDetailPage from "@app/(protectedRoutes)/service_requests/[cuid]/[mruid]/page";
 import { useMaintenanceRequest } from "@app/(protectedRoutes)/service_requests/[cuid]/hooks";
 
@@ -79,6 +92,7 @@ const noOpActions = {
   acceptAssignment: jest.fn(),
   declineAssignment: jest.fn(),
   submitWorkOrder: jest.fn(),
+  isSubmittingWorkOrder: false,
   reviewWorkOrder: jest.fn(),
   isReviewingWorkOrder: false,
   markWorkDone: jest.fn(),
@@ -172,6 +186,29 @@ const completedRequest = {
   completedAt: "2026-03-25T14:00:00Z",
 };
 
+const inProgressWithPendingWO = {
+  ...inProgressRequest,
+  mruid: "MR-TEST005",
+  workOrder: {
+    status: "pending_review" as const,
+    submittedAt: "2026-03-22T10:00:00Z",
+    scope: { text: "Replace valve", html: "<p>Replace valve</p>" },
+    estimatedCostInCents: 15000,
+  },
+};
+
+const inProgressWithRejectedWO = {
+  ...inProgressRequest,
+  mruid: "MR-TEST006",
+  workOrder: {
+    status: "rejected" as const,
+    submittedAt: "2026-03-22T10:00:00Z",
+    scope: { text: "Replace valve", html: "<p>Replace valve</p>" },
+    estimatedCostInCents: 15000,
+    rejectionReason: "Scope too vague",
+  },
+};
+
 const resolvedParams = Promise.resolve({
   cuid: "cuid-001",
   mruid: "MR-TEST001",
@@ -262,14 +299,14 @@ describe("ServiceRequestDetail page", () => {
       });
     });
 
-    it("renders property address in sidebar", async () => {
+    it("renders property address in the page header meta", async () => {
       mockUseMaintenanceRequest.mockReturnValue({
         ...noOpActions,
         request: openRequest,
       });
       renderPage();
       await waitFor(() => {
-        expect(screen.getByText("123 Main St")).toBeInTheDocument();
+        expect(screen.getByText(/123 Main St/)).toBeInTheDocument();
       });
     });
 
@@ -413,6 +450,138 @@ describe("ServiceRequestDetail page", () => {
       renderPage();
       await waitFor(() => {
         expect(screen.queryByText("Cancel")).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe("Work Order tab", () => {
+    it("Work Order tab is visible for PM role", async () => {
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
+      renderPage();
+      await waitFor(() => {
+        expect(
+          screen.getByRole("tab", { name: /Work Order/ })
+        ).toBeInTheDocument();
+      });
+    });
+
+    it("Work Order tab is NOT visible for tenant role", async () => {
+      mockUseUnifiedPermissions.mockReturnValue(tenantPermissions);
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: openRequest,
+      });
+      renderPage();
+      await waitFor(() => {
+        expect(screen.getByText("Leaking faucet")).toBeInTheDocument();
+      });
+      expect(
+        screen.queryByRole("tab", { name: /Work Order/ })
+      ).not.toBeInTheDocument();
+    });
+
+    it("Work Order tab label shows count when a WO exists", async () => {
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: inProgressWithPendingWO,
+      });
+      renderPage();
+      await waitFor(() => {
+        expect(
+          screen.getByRole("tab", { name: "Work Order (1)" })
+        ).toBeInTheDocument();
+      });
+    });
+
+    it("clicking Work Order tab shows empty state when no WO exists (PM view)", async () => {
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: inProgressRequest,
+      });
+      renderPage();
+      await waitFor(() =>
+        screen.getByRole("tab", { name: "Work Order" })
+      );
+      fireEvent.click(screen.getByRole("tab", { name: "Work Order" }));
+      await waitFor(() => {
+        expect(screen.getByText("No work order yet")).toBeInTheDocument();
+      });
+    });
+
+    it("shows SRWorkOrderTable when WO exists and PM clicks Work Order tab", async () => {
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: inProgressWithPendingWO,
+      });
+      renderPage();
+      await waitFor(() =>
+        screen.getByRole("tab", { name: "Work Order (1)" })
+      );
+      fireEvent.click(screen.getByRole("tab", { name: "Work Order (1)" }));
+      await waitFor(() => {
+        expect(
+          screen.getByTestId("sr-work-order-table")
+        ).toBeInTheDocument();
+      });
+    });
+
+    it("shows SRWorkOrderPanel for vendor in_progress with no WO", async () => {
+      mockUseUnifiedPermissions.mockReturnValue(vendorPermissions);
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: inProgressRequest,
+      });
+      renderPage();
+      await waitFor(() =>
+        screen.getByRole("tab", { name: "Work Order" })
+      );
+      fireEvent.click(screen.getByRole("tab", { name: "Work Order" }));
+      await waitFor(() => {
+        expect(
+          screen.getByTestId("sr-work-order-panel")
+        ).toBeInTheDocument();
+      });
+    });
+
+    it("shows SRWorkOrderPanel for vendor in_progress with rejected WO", async () => {
+      mockUseUnifiedPermissions.mockReturnValue(vendorPermissions);
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: inProgressWithRejectedWO,
+      });
+      renderPage();
+      await waitFor(() =>
+        screen.getByRole("tab", { name: "Work Order (1)" })
+      );
+      fireEvent.click(screen.getByRole("tab", { name: "Work Order (1)" }));
+      await waitFor(() => {
+        expect(
+          screen.getByTestId("sr-work-order-panel")
+        ).toBeInTheDocument();
+      });
+    });
+
+    it("shows SRWorkOrderTable (not panel) when WO is pending_review for vendor", async () => {
+      mockUseUnifiedPermissions.mockReturnValue(vendorPermissions);
+      mockUseMaintenanceRequest.mockReturnValue({
+        ...noOpActions,
+        request: inProgressWithPendingWO,
+      });
+      renderPage();
+      await waitFor(() =>
+        screen.getByRole("tab", { name: "Work Order (1)" })
+      );
+      fireEvent.click(screen.getByRole("tab", { name: "Work Order (1)" }));
+      await waitFor(() => {
+        expect(
+          screen.getByTestId("sr-work-order-table")
+        ).toBeInTheDocument();
+        expect(
+          screen.queryByTestId("sr-work-order-panel")
+        ).not.toBeInTheDocument();
       });
     });
   });

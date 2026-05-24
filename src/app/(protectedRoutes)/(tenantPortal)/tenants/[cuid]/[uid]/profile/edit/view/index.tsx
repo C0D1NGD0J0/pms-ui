@@ -1,7 +1,7 @@
 import { Loading } from "@components/Loading";
+import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { AccordionContainer } from "@components/Accordion";
-import { PageHeader } from "@components/PageElements/Header";
 import type { AccordionItem } from "@components/Accordion/interface";
 
 interface TenantProfileEditViewProps {
