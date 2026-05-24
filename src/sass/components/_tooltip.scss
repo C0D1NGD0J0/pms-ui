@@ -1,9 +1,9 @@
 @use "../abstract/index" as *;
 
 .custom-tooltip {
-  width: inherit;
   position: relative;
   display: inline-block;
+  vertical-align: middle;
 
   &__content {
     position: absolute;

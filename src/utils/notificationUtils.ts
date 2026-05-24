@@ -2,24 +2,75 @@ import { format } from "date-fns";
 import { UserRole } from "@utils/permissions";
 import { INotification } from "@interfaces/notification.interface";
 
+/** A notification that may represent several duplicates collapsed into one. */
+export interface GroupedNotification extends INotification {
+  /** Total number of notifications collapsed into this item (1 when not grouped). */
+  count: number;
+  /** nuid of every notification in the group — used for bulk mark-as-read / delete. */
+  allNuids: string[];
+}
+
 /**
- * Groups notifications by date
+ * Within a flat list of notifications, collapses duplicates that share the same
+ * type + resource (or title as fallback) into a single GroupedNotification.
+ * The lead item is the most-recent one; isRead is true only when all are read.
  */
-export const groupNotificationsByDate = (notifications: INotification[]) => {
+export const groupDuplicateNotifications = (
+  notifications: INotification[]
+): GroupedNotification[] => {
+  const buckets = new Map<string, INotification[]>();
+
+  notifications.forEach((n) => {
+    const resourceKey = n.resourceInfo?.resourceUid ?? n.title;
+    const key = `${n.type}::${resourceKey}`;
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key)!.push(n);
+  });
+
+  const result: GroupedNotification[] = [];
+
+  buckets.forEach((group) => {
+    const sorted = [...group].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    const lead = sorted[0];
+    result.push({
+      ...lead,
+      // Group is unread if any individual notification is unread
+      isRead: sorted.every((n) => n.isRead),
+      count: sorted.length,
+      allNuids: sorted.map((n) => n.nuid),
+    });
+  });
+
+  // Restore chronological order within the day bucket
+  return result.sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+};
+
+/**
+ * Groups notifications by date, then collapses duplicates within each day bucket.
+ */
+export const groupNotificationsByDate = (
+  notifications: INotification[]
+): [string, GroupedNotification[]][] => {
   const groups = new Map<string, INotification[]>();
 
   notifications.forEach((notification) => {
     const dateKey = format(new Date(notification.createdAt), "yyyy-MM-dd");
-    if (!groups.has(dateKey)) {
-      groups.set(dateKey, []);
-    }
+    if (!groups.has(dateKey)) groups.set(dateKey, []);
     groups.get(dateKey)!.push(notification);
   });
 
-  // Sort groups by date (most recent first)
-  return Array.from(groups.entries()).sort(
-    ([dateA], [dateB]) => new Date(dateB).getTime() - new Date(dateA).getTime()
-  );
+  return Array.from(groups.entries())
+    .sort(
+      ([dateA], [dateB]) => new Date(dateB).getTime() - new Date(dateA).getTime()
+    )
+    .map(([dateKey, dayNotifications]) => [
+      dateKey,
+      groupDuplicateNotifications(dayNotifications),
+    ]);
 };
 
 /**

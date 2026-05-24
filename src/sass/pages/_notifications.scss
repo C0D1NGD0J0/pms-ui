@@ -8,6 +8,12 @@
   margin-bottom: 2rem;
 }
 
+.notifications-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 1.6rem 0 2.4rem;
+}
+
 .day-separator {
   display: flex;
   align-items: center;
@@ -106,13 +112,30 @@
 .notification-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
   margin-bottom: 0.5rem;
 }
 
 .notification-title {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex: 1;
   font-size: $fs-md;
   font-weight: 600;
   color: themeColor('dark-grey');
+}
+
+.notification-group-count {
+  font-size: $fs-sm;
+  font-weight: 600;
+  color: themeColor('white');
+  background-color: themeColor('primary');
+  border-radius: 999px;
+  padding: 0.1rem 0.7rem;
+  line-height: 1.6;
+  flex-shrink: 0;
 }
 
 .notification-time {

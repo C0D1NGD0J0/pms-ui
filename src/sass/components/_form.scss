@@ -686,6 +686,62 @@
   }
 }
 
+// Override browser-native light-blue highlight on time/date edit fields
+.form-input[type="time"],
+.form-input[type="date"] {
+  &::-webkit-datetime-edit-fields-wrapper {
+    color: themeColor("primary");
+  }
+
+  &::-webkit-datetime-edit-text {
+    color: themeColor("grey");
+    padding: 0 0.1rem;
+  }
+
+  &::-webkit-datetime-edit-hour-field,
+  &::-webkit-datetime-edit-minute-field,
+  &::-webkit-datetime-edit-ampm-field,
+  &::-webkit-datetime-edit-day-field,
+  &::-webkit-datetime-edit-month-field,
+  &::-webkit-datetime-edit-year-field {
+    color: themeColor("primary");
+    border-radius: $border-radius-sm;
+
+    &:focus {
+      background-color: themeColor("primary", 0.1);
+      color: themeColor("primary");
+      outline: none;
+    }
+  }
+}
+
+[data-theme="dark"] {
+  .form-input[type="time"],
+  .form-input[type="date"] {
+    &::-webkit-datetime-edit-fields-wrapper {
+      color: hslaGen($dk-text);
+    }
+
+    &::-webkit-datetime-edit-text {
+      color: hslaGen($dk-muted);
+    }
+
+    &::-webkit-datetime-edit-hour-field,
+    &::-webkit-datetime-edit-minute-field,
+    &::-webkit-datetime-edit-ampm-field,
+    &::-webkit-datetime-edit-day-field,
+    &::-webkit-datetime-edit-month-field,
+    &::-webkit-datetime-edit-year-field {
+      color: hslaGen($dk-text);
+
+      &:focus {
+        background-color: hslaGen($secondary-color, 0.15);
+        color: hslaGen($dk-text);
+      }
+    }
+  }
+}
+
 // Custom file upload field styling
 .file-upload-field {
   display: flex;

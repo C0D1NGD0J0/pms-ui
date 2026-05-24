@@ -187,7 +187,7 @@ class MaintenanceService {
     cuid: string,
     mruid: string,
     payload: {
-      action: "accept" | "decline";
+      action: "accept" | "decline" | "abandon";
       reason?: string;
       technician?: { name: string; phone?: string; email?: string };
     }

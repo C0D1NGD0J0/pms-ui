@@ -9,7 +9,6 @@ import type {
 } from "@interfaces/maintenanceRequest.interface";
 
 // ── Maintenance / Service Request ─────────────────────────────────────────────
-
 export const MR_STATUS_BADGE_MAP: Record<MRStatus, StatusBadgeProps["status"]> =
   {
     pending: "warning",
@@ -61,14 +60,13 @@ export const MR_AVAILABILITY_LABEL: Record<MRAvailabilityWindow, string> = {
 };
 
 // ── Work Order ────────────────────────────────────────────────────────────────
-
 export const WO_STATUS_BADGE: Record<
   MRWorkOrderStatus,
-  "warning" | "completed" | "inactive"
+  "warning" | "completed" | "error"
 > = {
   pending_review: "warning",
   approved: "completed",
-  rejected: "inactive",
+  rejected: "error",
 };
 
 export const WO_STATUS_LABEL: Record<MRWorkOrderStatus, string> = {
@@ -78,7 +76,6 @@ export const WO_STATUS_LABEL: Record<MRWorkOrderStatus, string> = {
 };
 
 // ── Invoice ───────────────────────────────────────────────────────────────────
-
 export const INVOICE_STATUS_MAP: Record<string, StatusBadgeProps["status"]> = {
   paid: "completed",
   approved: "active",
@@ -87,7 +84,6 @@ export const INVOICE_STATUS_MAP: Record<string, StatusBadgeProps["status"]> = {
 };
 
 // ── Lease ─────────────────────────────────────────────────────────────────────
-
 export const LEASE_STATUS_BADGE_MAP: Record<
   LeaseStatusEnum,
   { status: StatusBadgeProps["status"]; label: string }
@@ -103,8 +99,8 @@ export const LEASE_STATUS_BADGE_MAP: Record<
     label: "Draft Renewal",
   },
   [LeaseStatusEnum.EXPIRED]: { status: "completed", label: "Expired" },
-  [LeaseStatusEnum.TERMINATED]: { status: "error", label: "Terminated" },
   [LeaseStatusEnum.CANCELLED]: { status: "error", label: "Cancelled" },
+  [LeaseStatusEnum.TERMINATED]: { status: "error", label: "Terminated" },
 };
 
 // ── Payment ───────────────────────────────────────────────────────────────────
@@ -113,28 +109,44 @@ export const PAYMENT_STATUS_BADGE_MAP: Record<
   string,
   { status: StatusBadgeProps["status"]; label: string }
 > = {
-  pending: { status: "warning", label: "Pending" },
+  failed: { status: "error", label: "Failed" },
   paid: { status: "completed", label: "Paid" },
   overdue: { status: "error", label: "Overdue" },
-  failed: { status: "error", label: "Failed" },
-  cancelled: { status: "inactive", label: "Cancelled" },
+  pending: { status: "warning", label: "Pending" },
   refunded: { status: "active", label: "Refunded" },
+  cancelled: { status: "inactive", label: "Cancelled" },
 };
 
 // ── Payout ─────────────────────────────────────────────────────────────────────
-
 export const PAYOUT_STATUS_LABEL: Record<string, string> = {
   paid: "Paid",
-  pending: "Pending",
-  in_transit: "In Transit",
-  canceled: "Canceled",
   failed: "Failed",
+  pending: "Pending",
+  canceled: "Canceled",
+  in_transit: "In Transit",
 };
 
 // ── Communication Notes ───────────────────────────────────────────────────────
-
 export const NOTE_ROLE_LABEL: Record<string, string> = {
+  vendor: "Vendor",
   tenant: "Tenant",
   pm: "Property Manager",
-  vendor: "Vendor",
+};
+
+export const OCCUPANCY_STATUS_LABEL: Record<
+  string,
+  { label: string; status: StatusBadgeProps["status"] }
+> = {
+  vacant: {
+    label: "Vacant",
+    status: "inactive",
+  },
+  occupied: {
+    label: "Occupied",
+    status: "active",
+  },
+  partially_occupied: {
+    label: "Partially Occupied",
+    status: "warning",
+  },
 };

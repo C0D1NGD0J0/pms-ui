@@ -45,6 +45,36 @@ export const defaultMaintenanceCreateValues: MaintenanceCreateFormValues = {
   availability: [],
 };
 
+// ── Work order submission ─────────────────────────────────────────────────────
+
+export const workOrderSchema = z.object({
+  scope: z
+    .string()
+    .refine((v) => v.replace(/<[^>]*>/g, "").trim().length >= 10, {
+      message: "Scope must be at least 10 characters",
+    }),
+  estimatedCost: z.string(),
+  notes: z.string(),
+  scheduledDate: z.string(),
+  scheduledTime: z.string(),
+  invoiceSource: z.enum(["manual", "quickbooks", "freshbooks", "jobber"]),
+  externalInvoiceId: z.string(),
+  externalInvoiceUrl: z.string(),
+});
+
+export type WorkOrderFormValues = z.infer<typeof workOrderSchema>;
+
+export const defaultWorkOrderValues: WorkOrderFormValues = {
+  scope: "",
+  estimatedCost: "",
+  notes: "",
+  scheduledDate: "",
+  scheduledTime: "",
+  invoiceSource: "manual",
+  externalInvoiceId: "",
+  externalInvoiceUrl: "",
+};
+
 // ── Invoice submission ────────────────────────────────────────────────────────
 
 export const lineItemSchema = z.object({

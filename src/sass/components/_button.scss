@@ -32,7 +32,6 @@ a.btn {
   }
 
   &:hover {
-    transform: translateY(var(--motion-btn-lift));
     box-shadow: 0 4px 12px themeColor('grey', 0.4);
 
     &-icon {
@@ -50,13 +49,37 @@ a.btn {
   }
 
   &-primary {
+    position: relative;
+    overflow: hidden;
     background: linear-gradient(135deg, themeColor('primary') 0%, themeColor('blue-ink') 100%);
     border: none;
     color: themeColor('btn-text');
 
-    &:hover {
+    // Hover gradient overlay — fades in via opacity so the transition is smooth.
+    // Gradients cannot be transitioned directly; swapping them causes an instant flash.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
       background: linear-gradient(135deg, themeColor('blue-ink') 0%, themeColor('primary') 100%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    &:hover {
       box-shadow: 0 6px 16px themeColor('primary', 0.35);
+
+      &::after {
+        opacity: 1;
+      }
+    }
+
+    // Keep text/icons above the pseudo-element
+    > * {
+      position: relative;
+      z-index: 1;
     }
 
     i {
@@ -203,8 +226,6 @@ a.btn {
 
     &:hover {
       color: themeColor('blue-ink');
-      transform: translateY(-0.3rem);
-      transition: $transition;
     }
 
     &:active {

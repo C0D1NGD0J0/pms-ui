@@ -616,8 +616,14 @@
 
 .mr-detail-page {
   .mr-request-header {
-    background: themeColor("blue-ink");
-    color: themeColor("white");
+    // ─── Context tokens ───────────────────────────────────────────────────────
+    // Changing only these two vars automatically rethemes the header AND its
+    // buttons, badges, and text — no other rules need touching.
+    --hdr-bg:   #{themeColor("blue-ink")};
+    --hdr-text: #{themeColor("white")};
+
+    background: var(--hdr-bg);
+    color: var(--hdr-text);
     padding: 2.8rem 3.2rem;
     border-radius: $border-radius-lg;
     margin-bottom: $space-xl;
@@ -641,7 +647,7 @@
     &__title {
       font-size: 3rem;
       font-weight: $fw-bold;
-      color: themeColor("white");
+      color: var(--hdr-text);
       margin: 0 0 1.2rem;
       display: flex;
       align-items: center;
@@ -659,7 +665,8 @@
       align-items: center;
       gap: 1rem;
       flex-wrap: wrap;
-      color: themeColor("white", 0.8);
+      color: var(--hdr-text);
+      opacity: 0.8;
       font-size: $fs-base;
 
       i {
@@ -674,31 +681,39 @@
       flex-wrap: wrap;
       padding-top: 0.4rem;
 
-      // Primary action: white bg for max contrast on dark header
+      // Primary CTA: inverted pill — uses header text color as its bg so it
+      // always pops against whatever the header bg is.
       .btn-primary {
-        background: themeColor("white");
-        color: themeColor("blue-ink");
-        border-color: themeColor("white");
+        background: var(--hdr-text);
+        color: var(--hdr-bg);         // text auto-matches header bg
+        border: none;
+
+        // Suppress the global gradient ::after overlay — not appropriate here.
+        // Also suppress on :hover to beat the global .btn-primary:hover::after rule.
+        &::after,
+        &:hover::after { display: none !important; }
 
         &:hover {
-          background: themeColor("off-white");
-          border-color: themeColor("off-white");
+          filter: brightness(0.93);
+          // Override the global primary-colored glow with a header-context shadow.
+          box-shadow: 0 4px 14px color-mix(in srgb, var(--hdr-bg) 60%, transparent) !important;
         }
       }
 
-      // Secondary: semi-transparent white outline
+      // Ghost outline: inherits header text color for border + label.
       .btn-outline {
-        color: themeColor("white");
-        border-color: themeColor("white", 0.55);
-        background: themeColor("white", 0.08);
+        color: var(--hdr-text);
+        border-color: color-mix(in srgb, var(--hdr-text) 55%, transparent);
+        background: color-mix(in srgb, var(--hdr-text) 8%, transparent);
 
         &:hover {
-          border-color: themeColor("white");
-          background: themeColor("white", 0.18);
+          border-color: var(--hdr-text);
+          background: color-mix(in srgb, var(--hdr-text) 18%, transparent);
+          box-shadow: none;
         }
       }
 
-      // Destructive: warm amber so it reads on dark bg
+      // Destructive: warm amber so it reads on any dark bg.
       .btn-outline-danger {
         color: themeColor("warning");
         border-color: themeColor("warning", 0.6);
@@ -710,30 +725,27 @@
         }
       }
     }
-  }
 
-  // Badges that appear inside the dark header need inverted/light treatment
-  .mr-request-header {
+    // Badges inside the dark header — inverted/light treatment
     .status-badge {
-      background: themeColor("white", 0.15);
-      color: themeColor("white");
+      background: color-mix(in srgb, var(--hdr-text) 15%, transparent);
+      color: var(--hdr-text);
 
-      &::before { background: themeColor("white"); }
+      &::before { background: var(--hdr-text); }
 
-      // Per-status tints on dark bg
-      &-active    { background: themeColor("primary", 0.5); color: themeColor("white"); }
+      &-active    { background: themeColor("primary", 0.5); color: var(--hdr-text); }
       &-completed,
-      &-success   { background: themeColor("success", 0.4); color: themeColor("white"); }
+      &-success   { background: themeColor("success", 0.4); color: var(--hdr-text); }
       &-pending,
       &-in-progress,
-      &-warning   { background: themeColor("warning", 0.35); color: themeColor("white"); }
-      &-error     { background: themeColor("danger", 0.4); color: themeColor("white"); }
-      &-inactive  { background: themeColor("white", 0.12); color: themeColor("white", 0.7); }
+      &-warning   { background: themeColor("warning", 0.35); color: var(--hdr-text); }
+      &-error     { background: themeColor("danger", 0.4); color: var(--hdr-text); }
+      &-inactive  { background: color-mix(in srgb, var(--hdr-text) 12%, transparent); color: color-mix(in srgb, var(--hdr-text) 70%, transparent); }
     }
 
     .priority-badge {
-      background: themeColor("white", 0.15);
-      color: themeColor("white");
+      background: color-mix(in srgb, var(--hdr-text) 15%, transparent);
+      color: var(--hdr-text);
     }
   }
 
@@ -2131,6 +2143,77 @@
     color: hslaGen($grey-color);
     margin-bottom: $space-xs;
   }
+}
+
+.wo-notes-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-basis: 100%; // break to its own row inside .form-fields flex container
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor('primary');
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+  margin-bottom: $space-sm;
+
+  &:hover:not(:disabled) {
+    color: themeColor('blue-ink');
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+[data-theme="dark"] .wo-notes-toggle {
+  color: hslaGen($secondary-color);
+
+  &:hover:not(:disabled) {
+    color: hslaGen($secondary-color, 0.8);
+  }
+}
+
+.wo-line-item-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: none;
+  border: none;
+  padding: 0.4rem 0;
+  margin-top: $space-xs;
+  font-size: $fs-sm;
+  color: themeColor('primary');
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: themeColor('blue-ink');
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+[data-theme="dark"] .wo-line-item-add {
+  color: hslaGen($secondary-color);
+
+  &:hover:not(:disabled) {
+    color: hslaGen($secondary-color, 0.8);
+  }
+}
+
+.wo-availability-hint {
+  font-size: $fs-sm;
+  color: themeColor('grey');
+  margin-top: 0.4rem;
 }
 
 .mr-invoice-scanning {

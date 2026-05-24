@@ -70,6 +70,16 @@ function makeWrapper() {
   return Wrapper;
 }
 
+function makeWrapperWithClient() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const Wrapper = ({ children }: { children: React.ReactNode }) =>
+    React.createElement(QueryClientProvider, { client }, children);
+  Wrapper.displayName = "QueryWrapper";
+  return { client, Wrapper };
+}
+
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe("useMaintenanceRequest", () => {
@@ -236,6 +246,60 @@ describe("useMaintenanceRequest", () => {
       expect(mockReviewWorkOrder).toHaveBeenCalledWith(CUID, MRUID, {
         action: "approve",
       });
+    });
+
+    it("calls reviewWorkOrder service with reject action and rejectionReason", async () => {
+      mockReviewWorkOrder.mockResolvedValue({ success: true, data: {} });
+
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: makeWrapper(),
+      });
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        await result.current.reviewWorkOrder({
+          action: "reject",
+          rejectionReason: "Scope is too vague",
+        });
+      });
+
+      expect(mockReviewWorkOrder).toHaveBeenCalledWith(CUID, MRUID, {
+        action: "reject",
+        rejectionReason: "Scope is too vague",
+      });
+    });
+
+    it("updates query cache immediately from API response on success", async () => {
+      const updatedRequest = {
+        ...mockRequest,
+        workOrder: { status: "rejected", rejectionReason: "Too expensive" },
+      };
+      mockReviewWorkOrder.mockResolvedValue({
+        success: true,
+        data: updatedRequest,
+      });
+
+      const { client, Wrapper } = makeWrapperWithClient();
+      const setQueryDataSpy = jest.spyOn(client, "setQueryData");
+
+      const { result } = renderHook(() => useMaintenanceRequest(CUID, MRUID), {
+        wrapper: Wrapper,
+      });
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        await result.current.reviewWorkOrder({
+          action: "reject",
+          rejectionReason: "Too expensive",
+        });
+      });
+
+      expect(setQueryDataSpy).toHaveBeenCalledWith(
+        [`/maintenance_requests/${CUID}/${MRUID}`],
+        updatedRequest
+      );
     });
   });
 
