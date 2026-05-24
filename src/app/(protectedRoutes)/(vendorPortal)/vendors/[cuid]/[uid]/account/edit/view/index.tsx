@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { PageHeader } from "@components/PageElements";
 import { AccordionContainer } from "@components/Accordion";
@@ -48,7 +49,7 @@ export function VendorAccountEditView({
         id: "company",
         label: "Company Information",
         subtitle: "Business name, type, and registration details",
-        icon: <i className="bx bx-building" />,
+        icon: <Icon name="bx-building" />,
         content: (
           <div className="resource-form">
             <FormSection
@@ -136,7 +137,7 @@ export function VendorAccountEditView({
         id: "address",
         label: "Business Address",
         subtitle: "Physical location of your business",
-        icon: <i className="bx bx-map-pin" />,
+        icon: <Icon name="bx-map-pin" />,
         content: (
           <div className="resource-form">
             <FormSection
@@ -258,7 +259,7 @@ export function VendorAccountEditView({
         id: "contact",
         label: "Contact Person",
         subtitle: "Primary point of contact for your business",
-        icon: <i className="bx bx-user" />,
+        icon: <Icon name="bx-user" />,
         content: (
           <div className="resource-form">
             <FormSection
@@ -353,7 +354,7 @@ export function VendorAccountEditView({
         id: "insurance",
         label: "Insurance",
         subtitle: "Insurance coverage and policy information",
-        icon: <i className="bx bx-shield" />,
+        icon: <Icon name="bx-shield" />,
         content: (
           <div className="resource-form">
             <FormSection
@@ -429,7 +430,7 @@ export function VendorAccountEditView({
         id: "service-area",
         label: "Service Area",
         subtitle: "Where your business operates",
-        icon: <i className="bx bx-map" />,
+        icon: <Icon name="bx-map" />,
         content: (
           <div className="resource-form">
             <FormSection
@@ -497,7 +498,7 @@ export function VendorAccountEditView({
             <Button
               className="btn btn-default"
               label="Back"
-              icon={<i className="bx bx-arrow-back" />}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={handleBack}
             />
             <Button
@@ -506,7 +507,7 @@ export function VendorAccountEditView({
               label="Save Changes"
               onClick={handleSave}
               className="btn-primary"
-              icon={<i className="bx bx-save" />}
+              icon={<Icon name="bx-save" />}
               disabled={isSaving}
             />
           </div>

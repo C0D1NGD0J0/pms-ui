@@ -83,7 +83,7 @@ export function VendorPaymentDetailView({
                   label="View Service Request"
                   className="btn btn-outline"
                   type="button"
-                  icon={<i className="bx bx-link-external" />}
+                  icon={<Icon name="bx-link-external" />}
                 />
               </Link>
             )}
@@ -149,7 +149,7 @@ export function VendorPaymentDetailView({
                     <span className="detail-label">Service Request</span>
                     <span className="detail-value">
                       <Link href={srPath} className="detail-link">
-                        View request <i className="bx bx-right-arrow-alt" />
+                        View request <Icon name="bx-right-arrow-alt" />
                       </Link>
                     </span>
                   </div>

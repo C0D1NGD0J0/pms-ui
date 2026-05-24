@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button, Modal } from "@components/FormElements";
 
 interface PayoutSetupModalProps {
@@ -22,7 +23,7 @@ export const PayoutSetupModal: React.FC<PayoutSetupModalProps> = ({
       <Modal.Content>
         <div className="payout-setup-modal">
           <div className="payout-setup-modal__icon">
-            <i className="bx bx-credit-card" />
+            <Icon name="bx-credit-card" />
           </div>
           <p className="payout-setup-modal__description">
             To receive payments for completed jobs, you need to complete a quick
@@ -30,15 +31,15 @@ export const PayoutSetupModal: React.FC<PayoutSetupModalProps> = ({
           </p>
           <ul className="payout-setup-modal__checklist">
             <li>
-              <i className="bx bx-check-circle" />
+              <Icon name="bx-check-circle" />
               <span>Business or personal information</span>
             </li>
             <li>
-              <i className="bx bx-check-circle" />
+              <Icon name="bx-check-circle" />
               <span>Bank account details</span>
             </li>
             <li>
-              <i className="bx bx-check-circle" />
+              <Icon name="bx-check-circle" />
               <span>Identity verification</span>
             </li>
           </ul>
@@ -60,7 +61,7 @@ export const PayoutSetupModal: React.FC<PayoutSetupModalProps> = ({
           label="Complete Setup"
           loadingText="Connecting..."
           loading={isInitiating}
-          icon={<i className="bx bx-right-arrow-alt" />}
+          icon={<Icon name="bx-right-arrow-alt" />}
           iconPosition="right"
           onClick={onSetup}
         />

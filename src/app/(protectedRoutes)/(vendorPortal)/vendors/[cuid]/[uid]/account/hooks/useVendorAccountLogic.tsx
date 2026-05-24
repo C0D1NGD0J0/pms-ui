@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useAuth } from "@store/auth.store";
+import { useSearchParams } from "next/navigation";
 import { useGetVendor } from "@users/vendors/hooks";
 import { useCurrentUser } from "@hooks/useCurrentUser";
-import { useSearchParams } from "next/navigation";
 
 export function useVendorAccountLogic(cuid: string, uid: string) {
   const { user } = useAuth();

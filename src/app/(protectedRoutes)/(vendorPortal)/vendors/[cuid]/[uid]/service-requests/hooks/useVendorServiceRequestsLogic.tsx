@@ -19,10 +19,11 @@ export const toListItem = (r: RawMRListItem): VendorListItem => ({
   category: r.category as MRCategory,
   priority: r.priority as MRPriority,
   status: r.status as MRStatus,
-  vendorName: r.vendorId
-    ? `${r.vendorId.firstName ?? ""} ${r.vendorId.lastName ?? ""}`.trim() ||
-      null
-    : null,
+  vendorName:
+    r.vendorId && typeof r.vendorId === "object"
+      ? `${r.vendorId.firstName ?? ""} ${r.vendorId.lastName ?? ""}`.trim() ||
+        null
+      : null,
   propertyAddress:
     r.propertyId?.address?.fullAddress ?? r.propertyId?.title ?? "—",
   scheduledDate: r.scheduledDate,

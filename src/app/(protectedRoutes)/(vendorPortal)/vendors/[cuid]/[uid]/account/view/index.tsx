@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
@@ -36,7 +37,7 @@ export function VendorAccountView({
     {
       id: "business-profile",
       label: "Business Profile",
-      icon: <i className="bx bx-building" />,
+      icon: <Icon name="bx-building" />,
       isHidden: !isPrimaryVendor,
       content: vendor ? (
         <BusinessProfileTab cuid={cuid} vuid={vuid} uid={uid} vendor={vendor} />
@@ -45,14 +46,14 @@ export function VendorAccountView({
     {
       id: "payout",
       label: "Payout",
-      icon: <i className="bx bx-credit-card" />,
+      icon: <Icon name="bx-credit-card" />,
       isHidden: !isPrimaryVendor,
       content: <PayoutTab cuid={cuid} vuid={vuid} uid={uid} />,
     },
     {
       id: "preferences",
       label: "Preferences",
-      icon: <i className="bx bx-slider-alt" />,
+      icon: <Icon name="bx-slider-alt" />,
       content: <PreferencesTab />,
     },
   ];

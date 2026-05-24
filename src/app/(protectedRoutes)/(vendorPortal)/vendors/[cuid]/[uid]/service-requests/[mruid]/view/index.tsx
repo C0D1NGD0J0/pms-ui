@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { formatDate } from "@utils/dateFormatter";
@@ -110,7 +111,7 @@ function ViewInvoiceButton() {
     <Button
       label="View Invoice"
       className="btn btn-outline btn-sm"
-      icon={<i className="bx bx-receipt" />}
+      icon={<Icon name="bx-receipt" />}
       onClick={() => setActiveTabId("invoice")}
     />
   );
@@ -298,7 +299,7 @@ export function VendorSRDetailView({
     </>
   ) : request.status === "assigned" && !request.workOrder ? (
     <EmptyState
-      icon={<i className="bx bx-clipboard" />}
+      icon={<Icon name="bx-clipboard" />}
       title="Assignment not yet accepted"
       description="Accept this assignment before submitting a work order."
     />
@@ -314,7 +315,7 @@ export function VendorSRDetailView({
 
   const invoiceTab = !request.invoice ? (
     <EmptyState
-      icon={<i className="bx bx-receipt" />}
+      icon={<Icon name="bx-receipt" />}
       title="No invoice yet"
       description="Submit an invoice once you have completed the work."
       action={
@@ -322,7 +323,7 @@ export function VendorSRDetailView({
           <Button
             label="Submit Invoice"
             className="btn btn-primary"
-            icon={<i className="bx bx-receipt" />}
+            icon={<Icon name="bx-receipt" />}
             onClick={() => setShowInvoiceModal(true)}
           />
         ) : undefined
@@ -392,12 +393,12 @@ export function VendorSRDetailView({
             <div className="mr-request-header__meta">
               <span className="mr-ref-chip-dark">{request.mruid}</span>
               <span className="mr-dot-sep" />
-              <i className="bx bx-category" />
+              <Icon name="bx-category" />
               {CATEGORY_LABEL[request.category]}
               {request.propertyAddress && (
                 <>
                   <span className="mr-dot-sep" />
-                  <i className="bx bx-map" />
+                  <Icon name="bx-map" />
                   {request.propertyAddress}
                 </>
               )}
@@ -407,14 +408,14 @@ export function VendorSRDetailView({
           <div className="mr-request-header__actions">
             {woStatus === "pending_review" && (
               <span className="mr-wo-pending-chip">
-                <i className="bx bx-time-five" /> Work Order Under Review
+                <Icon name="bx-time-five" /> Work Order Under Review
               </span>
             )}
             {canDecline && (
               <Button
                 label="Decline"
                 className="btn btn-outline-danger"
-                icon={<i className="bx bx-x" />}
+                icon={<Icon name="bx-x" />}
                 onClick={() => setShowDeclineConfirm(true)}
               />
             )}
@@ -422,7 +423,7 @@ export function VendorSRDetailView({
               <Button
                 label="Accept Assignment"
                 className="btn btn-primary"
-                icon={<i className="bx bx-check" />}
+                icon={<Icon name="bx-check" />}
                 onClick={() => setShowAcceptConfirm(true)}
               />
             )}
@@ -430,7 +431,7 @@ export function VendorSRDetailView({
               <Button
                 label="Add Work Order"
                 className="btn btn-primary"
-                icon={<i className="bx bx-file-plus" />}
+                icon={<Icon name="bx-file-plus" />}
                 onClick={() => setRequestedTab("work-order")}
               />
             )}
@@ -438,7 +439,7 @@ export function VendorSRDetailView({
               <Button
                 label="Submit Invoice"
                 className="btn btn-outline"
-                icon={<i className="bx bx-receipt" />}
+                icon={<Icon name="bx-receipt" />}
                 onClick={() => setShowInvoiceModal(true)}
               />
             )}
@@ -446,7 +447,7 @@ export function VendorSRDetailView({
               <Button
                 label="Mark Work Done"
                 className="btn btn-primary"
-                icon={<i className="bx bx-check-circle" />}
+                icon={<Icon name="bx-check-circle" />}
                 onClick={() => setShowCompleteModal(true)}
               />
             )}
@@ -454,7 +455,7 @@ export function VendorSRDetailView({
               <Button
                 label="Release Assignment"
                 className="btn btn-outline-danger"
-                icon={<i className="bx bx-log-out" />}
+                icon={<Icon name="bx-log-out" />}
                 loading={isAbandoning}
                 disabled={isAbandoning}
                 onClick={handleAbandon}
@@ -463,7 +464,7 @@ export function VendorSRDetailView({
             <Button
               label="Back"
               className="btn btn-outline"
-              icon={<i className="bx bx-arrow-back" />}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={handleBack}
             />
           </div>
@@ -584,7 +585,7 @@ export function VendorSRDetailView({
             <Button
               label={isAccepting ? "Accepting..." : "Accept Assignment"}
               className="btn btn-primary"
-              icon={<i className="bx bx-check" />}
+              icon={<Icon name="bx-check" />}
               onClick={handleAcceptConfirm}
               loading={isAccepting}
               disabled={isAccepting}

@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { CardGrid, Card } from "@components/Cards";
@@ -63,21 +64,21 @@ export function VendorDashboardView({
             label="Completed Jobs"
             value={stats?.completedJobs ?? 0}
             color={(stats?.completedJobs ?? 0) > 0 ? "success" : "primary"}
-            icon={<i className="bx bx-briefcase-alt" />}
+            icon={<Icon name="bx-briefcase-alt" />}
             trend={{ value: "All time", direction: "up" }}
           />
           <Card
             label="Active Jobs"
             value={stats?.activeJobs ?? 0}
             color={(stats?.activeJobs ?? 0) > 0 ? "info" : "primary"}
-            icon={<i className="bx bx-loader-circle" />}
+            icon={<Icon name="bx-loader-circle" />}
             trend={{ value: "In progress", direction: "neutral" }}
           />
           <Card
             label="Years in Business"
             value={info?.yearsInBusiness ?? 0}
             color="info"
-            icon={<i className="bx bx-history" />}
+            icon={<Icon name="bx-history" />}
             trend={{ value: "Experience", direction: "neutral" }}
           />
           <Card
@@ -92,7 +93,7 @@ export function VendorDashboardView({
                     ? "warning"
                     : "danger"
             }
-            icon={<i className="bx bx-star" />}
+            icon={<Icon name="bx-star" />}
             trend={{ value: "Average score", direction: "neutral" }}
           />
           <Card
@@ -107,14 +108,14 @@ export function VendorDashboardView({
                     ? "warning"
                     : "danger"
             }
-            icon={<i className="bx bx-check-circle" />}
+            icon={<Icon name="bx-check-circle" />}
             trend={{ value: "Reliability", direction: "neutral" }}
           />
           <Card
             label="Response Time"
             value={stats?.responseTime ?? "N/A"}
             color="info"
-            icon={<i className="bx bx-time" />}
+            icon={<Icon name="bx-time" />}
             trend={{ value: "Average", direction: "neutral" }}
           />
         </CardGrid>

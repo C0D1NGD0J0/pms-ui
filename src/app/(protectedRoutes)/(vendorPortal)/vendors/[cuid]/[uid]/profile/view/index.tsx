@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { EmptyState } from "@components/EmptyState";
@@ -61,7 +62,7 @@ export function VendorProfileView({
     {
       id: "overview",
       label: "Overview",
-      icon: <i className="bx bx-user" />,
+      icon: <Icon name="bx-user" />,
       content: (
         <OverviewTab
           vendor={vendor}
@@ -73,7 +74,7 @@ export function VendorProfileView({
     {
       id: "services",
       label: "Services",
-      icon: <i className="bx bx-wrench" />,
+      icon: <Icon name="bx-wrench" />,
       content: <VendorServicesTab vendor={vendor} />,
     },
   ];
@@ -104,13 +105,13 @@ export function VendorProfileView({
           primaryAction={{
             label: "Edit Profile",
             isVisible: isPrimaryVendor,
-            icon: <i className="bx bx-edit" />,
+            icon: <Icon name="bx-edit" />,
             onClick: handleEditProfile,
           }}
           secondaryAction={{
             label: "Back",
             isVisible: false,
-            icon: <i className="bx bx-arrow-back" />,
+            icon: <Icon name="bx-arrow-back" />,
             onClick: () => {},
           }}
           showRating={showRating}
