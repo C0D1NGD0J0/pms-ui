@@ -1,31 +1,11 @@
 import React from "react";
+import { formatCurrency, formatDate } from "@utils/index";
 
 interface LeaseDetailsTabProps {
   tenant: any;
 }
 
 export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
-  const formatDate = (dateString: string | Date | null) => {
-    if (!dateString) return "N/A";
-    try {
-      return new Date(dateString).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-    } catch {
-      return "N/A";
-    }
-  };
-
-  const formatCurrency = (amountInCents: number) => {
-    // Convert cents to dollars before formatting
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format((amountInCents || 0) / 100);
-  };
-
   // Extract active leases from nested tenantInfo
   const activeLeases = tenant.tenantInfo?.activeLeases || [];
   const hasActiveLease = activeLeases.length > 0;
@@ -97,11 +77,11 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
     },
     {
       label: "Lease Start",
-      value: formatDate(activeLease?.startDate),
+      value: formatDate(activeLease?.startDate, { displayFormat: "full" }),
     },
     {
       label: "Lease End",
-      value: formatDate(activeLease?.endDate),
+      value: formatDate(activeLease?.endDate, { displayFormat: "full" }),
     },
   ];
 
@@ -166,8 +146,8 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
                         marginTop: "0.25rem",
                       }}
                     >
-                      {formatDate(lease.leaseStart)} -{" "}
-                      {formatDate(lease.leaseEnd)}
+                      {formatDate(lease.leaseStart, { displayFormat: "full" })} -{" "}
+                      {formatDate(lease.leaseEnd, { displayFormat: "full" })}
                       <span
                         className={`badge ${lease.status === "active" ? "success" : "default"}`}
                         style={{ marginLeft: "0.5rem" }}

@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDate } from "@utils/index";
 import { TableColumn, Table } from "@components/Table";
 
 interface MaintenanceRequest {
@@ -15,19 +16,6 @@ interface MaintenanceTabProps {
 }
 
 export const MaintenanceTab: React.FC<MaintenanceTabProps> = ({ tenant }) => {
-  const formatDate = (dateString: string | Date) => {
-    if (!dateString) return "N/A";
-    try {
-      return new Date(dateString).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      });
-    } catch {
-      return "N/A";
-    }
-  };
-
   // Access maintenance requests from nested tenantInfo
   const maintenanceRequests: MaintenanceRequest[] =
     tenant.tenantInfo?.maintenanceRequests || [];
@@ -100,7 +88,7 @@ export const MaintenanceTab: React.FC<MaintenanceTabProps> = ({ tenant }) => {
     {
       title: "Request Date",
       dataIndex: "date",
-      render: (date: Date) => formatDate(date),
+      render: (date: Date) => formatDate(date, { displayFormat: "shortMonth" }),
     },
     {
       title: "Request ID",

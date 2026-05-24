@@ -1,5 +1,6 @@
 import React from "react";
 import { TableColumn, Table } from "@components/Table";
+import { formatCurrency, formatDate } from "@utils/index";
 
 interface PaymentRecord {
   date: Date;
@@ -16,27 +17,6 @@ interface PaymentHistoryTabProps {
 export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
   tenant,
 }) => {
-  const formatDate = (dateString: string | Date) => {
-    if (!dateString) return "N/A";
-    try {
-      return new Date(dateString).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      });
-    } catch {
-      return "N/A";
-    }
-  };
-
-  const formatCurrency = (amountInCents: number) => {
-    // Convert cents to dollars before formatting
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format((amountInCents || 0) / 100);
-  };
-
   // Access payment history from nested tenantInfo
   const paymentHistory: PaymentRecord[] =
     tenant.tenantInfo?.paymentHistory || [];
@@ -50,7 +30,7 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
     {
       title: "Date",
       dataIndex: "date",
-      render: (date: Date) => <strong>{formatDate(date)}</strong>,
+      render: (date: Date) => <strong>{formatDate(date, { displayFormat: "shortMonth" })}</strong>,
     },
     {
       title: "Type",
@@ -69,7 +49,7 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
     {
       title: "Due Date",
       dataIndex: "dueDate",
-      render: (date: Date) => formatDate(date),
+      render: (date: Date) => formatDate(date, { displayFormat: "shortMonth" }),
     },
     {
       title: "Status",

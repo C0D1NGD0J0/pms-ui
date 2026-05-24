@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { formatDate } from "@utils/index";
 import { ListItem } from "@components/ListItem/ListItem";
 import {
   PanelsWrapper,
@@ -14,19 +15,6 @@ interface OverviewTabProps {
 }
 
 export const OverviewTab: React.FC<OverviewTabProps> = ({ tenant }) => {
-  const formatDate = (dateString: string | Date) => {
-    if (!dateString) return "N/A";
-    try {
-      return new Date(dateString).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-    } catch {
-      return "N/A";
-    }
-  };
-
   const activeLeases = tenant.tenantInfo?.activeLeases || [];
   const hasActiveLease = activeLeases.length > 0;
   const activeLease = activeLeases[0];
@@ -38,7 +26,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ tenant }) => {
     {
       icon: "bx-calendar",
       label: "Tenant Since",
-      value: formatDate(tenant.joinedDate),
+      value: formatDate(tenant.joinedDate, { displayFormat: "full" }),
     },
   ];
 

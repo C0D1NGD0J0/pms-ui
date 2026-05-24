@@ -2,7 +2,7 @@ import React from "react";
 import { Loading } from "@src/components/Loading";
 import { CardGrid, Card } from "@components/Cards";
 import { ChartContainer } from "@components/Charts";
-import { PageHeader } from "@components/PageElements/Header";
+import { PageHeader } from "@components/PageElements";
 import { DeactivateUserModal } from "@components/UserManagement";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
