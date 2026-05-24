@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { EmptyState } from "@components/EmptyState";
 import { FormSection } from "@components/FormLayout";
@@ -37,7 +38,7 @@ export const PetsTab: React.FC<PetsTabProps> = ({
       className="btn btn-outline"
       label="Add Pet"
       onClick={addPet}
-      icon={<i className="bx bx-plus" />}
+      icon={<Icon name="bx-plus" />}
     />
   );
 

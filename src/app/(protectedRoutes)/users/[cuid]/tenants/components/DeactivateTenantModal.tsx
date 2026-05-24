@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button, Modal } from "@components/FormElements";
 
 interface DeactivateTenantModalProps {
@@ -57,7 +58,7 @@ export const DeactivateTenantModal: React.FC<DeactivateTenantModalProps> = ({
           className="btn-danger"
           onClick={onConfirm}
           disabled={isSubmitting}
-          icon={<i className="bx bx-user-x"></i>}
+          icon={<Icon name="bx-user-x" />}
         />
       </Modal.Footer>
     </Modal>

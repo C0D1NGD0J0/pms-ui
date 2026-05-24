@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/index";
 import { TableColumn, Table } from "@components/Table";
 
@@ -129,7 +130,7 @@ export const MaintenanceTab: React.FC<MaintenanceTabProps> = ({ tenant }) => {
         />
       ) : (
         <div className="detail-empty-state">
-          <i className="bx bx-wrench"></i>
+          <Icon name="bx-wrench" />
           <p>No maintenance requests</p>
           <p>Maintenance requests will appear here once they are created.</p>
         </div>

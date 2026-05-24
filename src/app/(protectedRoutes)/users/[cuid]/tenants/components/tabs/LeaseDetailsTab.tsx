@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { formatCurrency, formatDate } from "@utils/index";
 
 interface LeaseDetailsTabProps {
@@ -15,7 +16,7 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
     return (
       <div className="user-detail-tab">
         <div className="detail-empty-state">
-          <i className="bx bx-info-circle"></i>
+          <Icon name="bx-info-circle" />
           <h3>No Active Lease</h3>
           <p>
             This tenant does not have any active lease information at this time.

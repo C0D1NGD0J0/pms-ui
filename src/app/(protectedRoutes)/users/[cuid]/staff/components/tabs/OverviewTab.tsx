@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { formatDate } from "@utils/index";
 import { ListItem } from "@components/ListItem/ListItem";
 import { EmployeeDetailResponse } from "@interfaces/user.interface";
 import {
@@ -15,18 +16,6 @@ interface OverviewTabProps {
 }
 
 export const OverviewTab: React.FC<OverviewTabProps> = ({ employee }) => {
-  const formatDate = (dateString: string) => {
-    try {
-      return new Date(dateString).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-    } catch {
-      return dateString;
-    }
-  };
-
   const personalInfoItems = [
     { icon: "bx-user", label: "Full Name", value: employee.profile.fullName },
     { icon: "bx-envelope", label: "Email", value: employee.profile.email },
@@ -52,7 +41,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ employee }) => {
     {
       icon: "bx-calendar",
       label: "Hire Date",
-      value: formatDate(employee.employeeInfo.hireDate),
+      value: formatDate(employee.employeeInfo.hireDate, { displayFormat: "full" }),
     },
     {
       icon: "bx-user-check",
