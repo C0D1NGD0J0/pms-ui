@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { IUnit } from "@interfaces/unit.interface";
 
 const amenityConfig: Record<string, { label: string; icon: string }> = {
@@ -36,7 +37,7 @@ export function UnitDetailsTab({ unit }: UnitDetailsTabProps) {
     return (
       <div className="user-detail-tab">
         <div className="detail-empty-state">
-          <i className="bx bx-info-circle"></i>
+          <Icon name="bx-info-circle" />
           <p>No additional details available for this unit.</p>
         </div>
       </div>
@@ -93,7 +94,7 @@ export function UnitDetailsTab({ unit }: UnitDetailsTabProps) {
         <>
           <h4 className="detail-section-title">Description</h4>
           <div className="detail-info-box">
-            <i className="bx bx-note"></i>
+            <Icon name="bx-note" />
             {unit.description}
           </div>
         </>

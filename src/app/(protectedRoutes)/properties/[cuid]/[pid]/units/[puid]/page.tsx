@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { formatCurrency } from "@utils/index";
@@ -37,31 +38,31 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
       {
         id: "overview",
         label: "Overview",
-        icon: <i className="bx bx-home-circle"></i>,
+        icon: <Icon name="bx-home-circle" />,
         content: <UnitOverviewTab unit={unit} cuid={cuid} />,
       },
       {
         id: "details",
         label: "Details",
-        icon: <i className="bx bx-list-ul"></i>,
+        icon: <Icon name="bx-list-ul" />,
         content: <UnitDetailsTab unit={unit} />,
       },
       {
         id: "lease",
         label: "Lease",
-        icon: <i className="bx bx-file-blank"></i>,
+        icon: <Icon name="bx-file-blank" />,
         content: <UnitLeaseTab unit={unit} cuid={cuid} puid={puid} />,
       },
       {
         id: "payments",
         label: "Payments",
-        icon: <i className="bx bx-dollar"></i>,
+        icon: <Icon name="bx-dollar" />,
         content: <UnitPaymentsTab unit={unit} cuid={cuid} puid={puid} />,
       },
       {
         id: "inspections",
         label: "Inspections & Media",
-        icon: <i className="bx bx-camera"></i>,
+        icon: <Icon name="bx-camera" />,
         content: <UnitInspectionsTab unit={unit} />,
       },
     ];
@@ -95,7 +96,7 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
             <Button
               className="btn btn-default"
               label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={() => router.back()}
             />
           }
@@ -185,7 +186,7 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
             <Button
               className="btn btn-default"
               label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={() => router.back()}
             />
           </div>
@@ -211,13 +212,13 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
           primaryAction={{
             isVisible: true,
             label: "View Property",
-            icon: <i className="bx bx-buildings"></i>,
+            icon: <Icon name="bx-buildings" />,
             onClick: () => router.push(`/properties/${cuid}/${pid}`),
           }}
           secondaryAction={{
             isVisible: true,
             label: "View Lease",
-            icon: <i className="bx bx-file-blank"></i>,
+            icon: <Icon name="bx-file-blank" />,
             onClick: () => setActiveTab("lease"),
           }}
         />

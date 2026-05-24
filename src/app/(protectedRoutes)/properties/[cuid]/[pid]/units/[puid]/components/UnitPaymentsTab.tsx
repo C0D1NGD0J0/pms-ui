@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Table } from "@components/Table";
 import { formatCurrency } from "@utils/index";
 import { Skeleton } from "@components/Skeleton";
@@ -61,7 +62,7 @@ export function UnitPaymentsTab({ unit, cuid, puid }: UnitPaymentsTabProps) {
     return (
       <div className="empty-state">
         <div className="empty-state__icon">
-          <i className="bx bx-dollar-circle"></i>
+          <Icon name="bx-dollar-circle" />
         </div>
         <p className="empty-state__description">
           No active lease found. Payments are linked to leases.
@@ -139,7 +140,7 @@ export function UnitPaymentsTab({ unit, cuid, puid }: UnitPaymentsTabProps) {
       {payments.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state__icon">
-            <i className="bx bx-credit-card"></i>
+            <Icon name="bx-credit-card" />
           </div>
           <p className="empty-state__description">
             No payments found for this unit.

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
+import { Icon } from "@components/Icon";
 import { Table } from "@components/Table";
 import { formatDate } from "@utils/index";
 import { IUnit } from "@interfaces/unit.interface";
@@ -72,7 +73,7 @@ export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
       {inspections.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state__icon">
-            <i className="bx bx-clipboard"></i>
+            <Icon name="bx-clipboard" />
           </div>
           <p className="empty-state__description">
             No inspections recorded for this unit.
@@ -92,7 +93,7 @@ export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
       {photos.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state__icon">
-            <i className="bx bx-image"></i>
+            <Icon name="bx-image" />
           </div>
           <p className="empty-state__description">
             No photos uploaded for this unit.

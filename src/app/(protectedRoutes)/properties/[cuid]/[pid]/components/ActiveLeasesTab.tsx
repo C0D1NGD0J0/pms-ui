@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { UNIT_STATUS } from "@utils/constants";
 import { TableColumn, Table } from "@components/Table";
@@ -42,7 +43,7 @@ export function ActiveLeasesTab({
     return (
       <div className="user-detail-tab">
         <div className="detail-empty-state">
-          <i className="bx bx-loader-alt bx-spin"></i>
+          <Icon name="bx-loader-alt" spin />
           <h3>Loading Units...</h3>
           <p>Please wait while we fetch the occupied units.</p>
         </div>
@@ -58,7 +59,7 @@ export function ActiveLeasesTab({
     return (
       <div className="user-detail-tab">
         <div className="detail-empty-state">
-          <i className="bx bx-home"></i>
+          <Icon name="bx-home" />
           <h3>No Occupied Units</h3>
           <p>This property currently has no occupied units.</p>
           <p>
@@ -123,8 +124,8 @@ export function ActiveLeasesTab({
                   record.fees.currency || "USD"
                 )
               : "N/A"}{" "}
-            <i
-              className="bx bx-info-circle"
+            <Icon
+              name="bx-info-circle"
               style={{ opacity: 0.5, fontSize: "1.2rem" }}
             />
           </div>

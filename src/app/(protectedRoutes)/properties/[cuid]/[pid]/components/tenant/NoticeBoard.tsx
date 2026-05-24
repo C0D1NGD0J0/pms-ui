@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 
 export interface NoticeBoardProps {
   title: string;
@@ -14,7 +15,7 @@ export function NoticeBoard({
   return (
     <div className={`notice-board ${variant}`}>
       <h5>
-        <i className="bx bx-info-circle"></i>
+        <Icon name="bx-info-circle" />
         {title}
       </h5>
       <ul>

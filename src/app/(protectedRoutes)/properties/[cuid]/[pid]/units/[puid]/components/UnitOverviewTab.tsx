@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Card } from "@components/Cards";
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@utils/index";
@@ -82,7 +83,7 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
               {unit.specifications.totalArea} sq ft
             </span>
             <span className="metric-label">
-              <i className="bx bx-area"></i> Area
+              <Icon name="bx-area" /> Area
             </span>
           </div>
         )}
@@ -93,7 +94,7 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
                 {unit.specifications.bedrooms}
               </span>
               <span className="metric-label">
-                <i className="bx bx-bed"></i> Bedrooms
+                <Icon name="bx-bed" /> Bedrooms
               </span>
             </div>
           )}
@@ -104,7 +105,7 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
                 {unit.specifications.bathrooms}
               </span>
               <span className="metric-label">
-                <i className="bx bx-bath"></i> Bathrooms
+                <Icon name="bx-bath" /> Bathrooms
               </span>
             </div>
           )}
@@ -115,7 +116,7 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
                 {unit.specifications.maxOccupants}
               </span>
               <span className="metric-label">
-                <i className="bx bx-group"></i> Max Occupants
+                <Icon name="bx-group" /> Max Occupants
               </span>
             </div>
           )}
@@ -135,8 +136,8 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
             placement="top"
           >
             <span className="metric-label">
-              <i className="bx bx-dollar-circle"></i> Monthly Rent{" "}
-              <i className="bx bx-info-circle" />
+              <Icon name="bx-dollar-circle" /> Monthly Rent{" "}
+              <Icon name="bx-info-circle" />
             </span>
           </Tooltip>
         </div>
@@ -150,7 +151,7 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
                 )}
               </span>
               <span className="metric-label">
-                <i className="bx bx-lock-alt"></i> Security Deposit
+                <Icon name="bx-lock-alt" /> Security Deposit
               </span>
             </div>
           )}
@@ -162,7 +163,7 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
           <Card
             label={tenantName}
             value="View Tenant"
-            icon={<i className="bx bx-user" />}
+            icon={<Icon name="bx-user" />}
             onClick={() =>
               router.push(`/users/${cuid}/tenants/${activeTenant.uid}`)
             }
@@ -174,7 +175,7 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
         effectiveStatus === UNIT_STATUS.OCCUPIED &&
         leaseStatus !== LEASE_STATUS.ACTIVE && (
           <div className="unit-detail-modal__warning-card">
-            <i className="bx bx-info-circle"></i> Unit is occupied but no active
+            <Icon name="bx-info-circle" /> Unit is occupied but no active
             lease found.
           </div>
         )}

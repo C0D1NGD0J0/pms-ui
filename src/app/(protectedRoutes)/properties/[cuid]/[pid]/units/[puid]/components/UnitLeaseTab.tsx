@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { Table } from "@components/Table";
 import { leaseService } from "@services/index";
 import { Skeleton } from "@components/Skeleton";
@@ -163,7 +164,7 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
                 href={`/leases/${cuid}/${activeLease.luid}`}
                 className="btn btn-primary btn-sm"
               >
-                <i className="bx bx-file"></i> View Lease Details
+                <Icon name="bx-file" /> View Lease Details
               </Link>
             )}
           </div>
@@ -174,7 +175,7 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
       {leases.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state__icon">
-            <i className="bx bx-file-blank"></i>
+            <Icon name="bx-file-blank" />
           </div>
           <p className="empty-state__description">
             No lease history found for this unit.

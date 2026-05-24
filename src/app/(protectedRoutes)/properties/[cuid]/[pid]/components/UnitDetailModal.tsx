@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { formatCurrency } from "@utils/index";
 import { IUnit } from "@interfaces/unit.interface";
 import { Tooltip, Modal } from "@components/FormElements";
@@ -101,7 +102,7 @@ export function UnitDetailModal({
                   placement="top"
                 >
                   <div className="table-secondary-text">
-                    Monthly Rent <i className="bx bx-info-circle" />
+                    Monthly Rent <Icon name="bx-info-circle" />
                   </div>
                 </Tooltip>
                 <div className="table-primary-text unit-detail-modal__rent-value">
@@ -129,7 +130,7 @@ export function UnitDetailModal({
                 ([key, value]) =>
                   value && (
                     <div key={key} className="unit-detail-modal__amenity-item">
-                      <i className="bx bx-check-circle unit-detail-modal__amenity-icon"></i>
+                      <Icon name="bx-check-circle" className="unit-detail-modal__amenity-icon" />
                       <span className="unit-detail-modal__amenity-label">
                         {key
                           .replace(/([A-Z])/g, " $1")
@@ -158,7 +159,7 @@ export function UnitDetailModal({
               href={`/leases/${cuid}/${typeof unit.currentLease === "string" ? unit.currentLease : unit.currentLease.luid}`}
               className="btn btn-primary btn-sm"
             >
-              <i className="bx bx-file"></i>
+              <Icon name="bx-file" />
               View Lease Details
             </Link>
           </div>
@@ -166,7 +167,7 @@ export function UnitDetailModal({
 
         {!unit.currentLease && unit.status === "occupied" && (
           <div className="unit-detail-modal__warning-card">
-            <i className="bx bx-info-circle"></i> No active lease found for this
+            <Icon name="bx-info-circle" /> No active lease found for this
             occupied unit.
           </div>
         )}
