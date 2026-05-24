@@ -2,7 +2,7 @@ import React from "react";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { ChartContainer } from "@components/Charts";
-import { PageHeader } from "@components/PageElements/Header";
+import { PageHeader } from "@components/PageElements";
 import { StatsDistribution } from "@interfaces/common.interface";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";

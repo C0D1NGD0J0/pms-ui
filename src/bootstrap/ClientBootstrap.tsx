@@ -9,12 +9,10 @@ import { AppBootstrap } from "./AppBootstrap";
 
 interface ClientBootstrapProps {
   children: React.ReactNode;
-  enableDebug?: boolean;
 }
 
 export const ClientBootstrap: React.FC<ClientBootstrapProps> = ({
   children,
-  enableDebug = false,
 }) => {
   const { client } = useAuth();
   const loadTenantBrand = useTenantBrand();
@@ -29,9 +27,7 @@ export const ClientBootstrap: React.FC<ClientBootstrapProps> = ({
   return (
     <>
       {isBusy && <Loading size="bar" />}
-      <AppBootstrap initializerStates={[]} enableDebug={enableDebug}>
-        {children}
-      </AppBootstrap>
+      <AppBootstrap initializerStates={[]}>{children}</AppBootstrap>
     </>
   );
 };

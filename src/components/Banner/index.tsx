@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useRef } from "react";
-import { Button } from "@components/FormElements/Button";
+import { Button } from "@components/FormElements";
 
 interface BannerAction {
   label: string;

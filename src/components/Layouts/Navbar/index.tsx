@@ -326,7 +326,6 @@ export const Navbar: React.FC = () => {
                   className="user-avatar__logout"
                   onClick={async () => {
                     await logout();
-                    console.log("User logged out");
                     sessionStorage.removeItem("static-data-storage");
                     sessionStorage.removeItem("auth-storage");
                   }}

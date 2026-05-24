@@ -1,9 +1,9 @@
 "use client";
 import React, { useState } from "react";
 import { formatDistanceToNow } from "date-fns";
+import { Button } from "@components/FormElements";
 import { IUnifiedPermissions } from "@src/interfaces";
 import { Modal } from "@components/FormElements/Modal";
-import { Button } from "@components/FormElements/Button";
 import { TextArea } from "@components/FormElements/TextArea";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
