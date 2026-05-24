@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { Skeleton } from "@components/Skeleton";
 import { Button } from "@components/FormElements";
@@ -64,13 +65,13 @@ export function VendorDetailView({
       {
         id: "overview",
         label: "Overview",
-        icon: <i className="bx bx-user"></i>,
+        icon: <Icon name="bx-user" />,
         content: <OverviewTab vendor={vendor} />,
       },
       {
         id: "users",
         label: "Team Members",
-        icon: <i className="bx bx-users"></i>,
+        icon: <Icon name="bx-users" />,
         isHidden:
           vendor.userType === "vendor" && vendor.vendorInfo?.isLinkedAccount,
         content: <VendorUsersTab cuid={cuid} vuid={vuid} />,
@@ -78,7 +79,7 @@ export function VendorDetailView({
       {
         id: "projects",
         label: "Projects",
-        icon: <i className="bx bx-briefcase"></i>,
+        icon: <Icon name="bx-briefcase" />,
         content: (
           <ProjectsTab
             cuid={cuid}
@@ -90,19 +91,19 @@ export function VendorDetailView({
       {
         id: "reviews",
         label: "Reviews",
-        icon: <i className="bx bx-star"></i>,
+        icon: <Icon name="bx-star" />,
         content: <ReviewsTab reviews={[]} />,
       },
       {
         id: "documents",
         label: "Documents",
-        icon: <i className="bx bx-file"></i>,
+        icon: <Icon name="bx-file" />,
         content: <DocumentsTab userType="vendor" />,
       },
       {
         id: "contact",
         label: "Contact",
-        icon: <i className="bx bx-phone"></i>,
+        icon: <Icon name="bx-phone" />,
         content: (
           <ContactTab
             userType="vendor"
@@ -166,7 +167,7 @@ export function VendorDetailView({
             <Button
               className="btn btn-default"
               label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={onBack}
             />
           }
@@ -235,14 +236,14 @@ export function VendorDetailView({
               <Button
                 className="btn btn-outline"
                 label="Edit"
-                icon={<i className="bx bx-edit-alt"></i>}
+                icon={<Icon name="bx-edit-alt" />}
                 onClick={onEdit}
               />
             )}
             <Button
               className="btn btn-default"
               label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={onBack}
             />
           </div>
@@ -292,7 +293,7 @@ export function VendorDetailView({
           secondaryAction={{
             isVisible: true,
             label: "Send Message",
-            icon: <i className="bx bx-message"></i>,
+            icon: <Icon name="bx-message" />,
             isDisabled: true,
             onClick: onSendMessage,
           }}

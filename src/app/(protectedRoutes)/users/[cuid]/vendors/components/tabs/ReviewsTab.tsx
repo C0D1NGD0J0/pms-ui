@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { ListItem } from "@components/ListItem";
 
 export interface VendorReview {
@@ -20,7 +21,7 @@ export const ReviewsTab: React.FC<ReviewsTabProps> = ({ reviews = [] }) => {
       <h3 className="tab-section-title">Customer Reviews</h3>
       {reviews.length === 0 ? (
         <div className="detail-empty-state">
-          <i className="bx bx-star"></i>
+          <Icon name="bx-star" />
           <h4>No reviews yet</h4>
           <p>Reviews will appear here once the vendor has completed jobs.</p>
         </div>

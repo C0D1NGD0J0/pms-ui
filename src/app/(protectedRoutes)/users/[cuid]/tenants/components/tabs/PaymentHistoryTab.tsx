@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency, formatDate } from "@utils/index";
 
@@ -106,7 +107,7 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
         />
       ) : (
         <div className="detail-empty-state">
-          <i className="bx bx-dollar"></i>
+          <Icon name="bx-dollar" />
           <p>No payment history available</p>
           <p>
             Payment records will appear here once the payment system is

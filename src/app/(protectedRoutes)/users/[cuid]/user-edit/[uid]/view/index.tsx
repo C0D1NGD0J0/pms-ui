@@ -1,5 +1,6 @@
 "use client";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { userService } from "@services/users";
@@ -111,7 +112,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
               label="Back"
               className="btn btn-outline"
               onClick={() => router.back()}
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
             />
           }
         />
@@ -288,7 +289,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "personal",
         label: "Personal Information",
         subtitle: "Primary contact person details",
-        icon: <i className="bx bx-user"></i>,
+        icon: <Icon name="bx-user" />,
         hasError: hasFieldErrors([
           "personalInfo.firstName",
           "personalInfo.lastName",
@@ -398,7 +399,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "company",
         label: "Company Information",
         subtitle: "Business details and registration",
-        icon: <i className="bx bx-buildings"></i>,
+        icon: <Icon name="bx-buildings" />,
         hasError: hasFieldErrors(["companyName"]),
         isCompleted: !!form.values.companyName,
         content: (
@@ -507,7 +508,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "services",
         label: "Services Offered",
         subtitle: "Select all services this vendor provides",
-        icon: <i className="bx bx-wrench"></i>,
+        icon: <Icon name="bx-wrench" />,
         hasError: false,
         isCompleted: Object.values(form.values.servicesOffered || {}).some(
           Boolean
@@ -550,7 +551,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "contact",
         label: "Contact Person",
         subtitle: "Primary contact for this vendor",
-        icon: <i className="bx bx-id-card"></i>,
+        icon: <Icon name="bx-id-card" />,
         hasError: hasFieldErrors(["contactPerson.name", "contactPerson.email"]),
         isCompleted: !!form.values.contactPerson?.name,
         content: (
@@ -639,7 +640,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "address",
         label: "Business Address",
         subtitle: "Vendor business location",
-        icon: <i className="bx bx-map"></i>,
+        icon: <Icon name="bx-map" />,
         hasError: false,
         isCompleted: !!form.values.address?.fullAddress,
         content: (
@@ -774,7 +775,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "serviceAreas",
         label: "Service Areas",
         subtitle: "Coverage area and travel distance",
-        icon: <i className="bx bx-target-lock"></i>,
+        icon: <Icon name="bx-target-lock" />,
         hasError: false,
         isCompleted: !!form.values.serviceAreas?.maxDistance,
         content: (
@@ -835,7 +836,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "insurance",
         label: "Insurance Information",
         subtitle: "Insurance coverage details",
-        icon: <i className="bx bx-shield-quarter"></i>,
+        icon: <Icon name="bx-shield-quarter" />,
         hasError: false,
         isCompleted: !!form.values.insuranceInfo?.provider,
         content: (
@@ -965,13 +966,13 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                 className="btn btn-outline mr-2"
                 label="Back"
                 onClick={() => router.back()}
-                icon={<i className="bx bx-arrow-back"></i>}
+                icon={<Icon name="bx-arrow-back" />}
               />
               <Button
                 label="Save Changes"
                 onClick={handleSubmit}
                 className="btn-primary"
-                icon={<i className="bx bx-save"></i>}
+                icon={<Icon name="bx-save" />}
                 disabled={isSubmitting}
               />
             </div>
@@ -992,7 +993,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
             <Button
               className="btn btn-outline"
               label="Cancel"
-              icon={<i className="bx bx-x"></i>}
+              icon={<Icon name="bx-x" />}
               onClick={() => router.back()}
             />
             <Button
