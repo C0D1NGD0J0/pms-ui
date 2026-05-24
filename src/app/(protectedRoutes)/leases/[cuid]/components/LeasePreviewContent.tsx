@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 
 interface LeasePreviewContentProps {
   data: any;
@@ -12,7 +13,7 @@ export const LeasePreviewContent: React.FC<LeasePreviewContentProps> = ({
   <div className="lease-preview">
     <section className="preview-section">
       <header className="section-header">
-        <i className="bx bx-building"></i>
+        <Icon name="bx-building" />
         <h3>Property Information</h3>
       </header>
       <dl className="info-list">
@@ -30,7 +31,7 @@ export const LeasePreviewContent: React.FC<LeasePreviewContentProps> = ({
     {/* Tenant Information */}
     <section className="preview-section">
       <header className="section-header">
-        <i className="bx bx-user"></i>
+        <Icon name="bx-user" />
         <h3>Tenant Details</h3>
       </header>
       <dl className="info-list">
@@ -47,7 +48,7 @@ export const LeasePreviewContent: React.FC<LeasePreviewContentProps> = ({
 
     <section className="preview-section">
       <header className="section-header">
-        <i className="bx bx-dollar-circle"></i>
+        <Icon name="bx-dollar-circle" />
         <h3>Financial Summary</h3>
       </header>
       <dl className="info-list">
@@ -74,7 +75,7 @@ export const LeasePreviewContent: React.FC<LeasePreviewContentProps> = ({
 
     <section className="preview-section">
       <header className="section-header">
-        <i className="bx bx-check-circle"></i>
+        <Icon name="bx-check-circle" />
         <h3>Progress</h3>
       </header>
       <div className="progress-info">

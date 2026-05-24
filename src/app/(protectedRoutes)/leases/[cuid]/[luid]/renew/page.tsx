@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
 import { withClientAccess } from "@hooks/permissionHOCs";
@@ -36,7 +37,7 @@ function LeaseRenewalPage({ params }: LeaseRenewalPageProps) {
       <div className="page-container">
         <div className="error-state">
           <div className="error-icon">
-            <i className="bx bx-error-circle"></i>
+            <Icon name="bx-error-circle" />
           </div>
           <h3>Error Loading Lease</h3>
           <div className="error-message">
@@ -74,7 +75,7 @@ function LeaseRenewalPage({ params }: LeaseRenewalPageProps) {
               onClick={handleCancel}
               className="btn btn-primary"
               label="Back to Lease Details"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
             />
           </div>
         </div>
@@ -87,7 +88,7 @@ function LeaseRenewalPage({ params }: LeaseRenewalPageProps) {
       <div className="page-container">
         <div className="error-state">
           <div className="error-icon">
-            <i className="bx bx-error-circle"></i>
+            <Icon name="bx-error-circle" />
           </div>
           <h3>Unable to Prepare Renewal</h3>
           <div className="error-message">

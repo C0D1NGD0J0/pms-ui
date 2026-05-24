@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { CardGrid, Card } from "@components/Cards";
 import {
   DateDisplayFormat,
@@ -42,13 +43,13 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
       <Card
         label="LEASE START"
         value={formatDate(startDate, { displayFormat: dateFormat })}
-        icon={<i className="bx bx-calendar"></i>}
+        icon={<Icon name="bx-calendar" />}
         description="Commencement date"
       />
       <Card
         label="LEASE END"
         value={formatDate(endDate, { displayFormat: dateFormat })}
-        icon={<i className="bx bx-calendar-x"></i>}
+        icon={<Icon name="bx-calendar-x" />}
         color="warning"
         description="Expiration date"
       />
@@ -62,7 +63,7 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
       <Card
         label="SECURITY DEPOSIT"
         value={formatCurrency(securityDeposit, currency)}
-        icon={<i className="bx bx-shield"></i>}
+        icon={<Icon name="bx-shield" />}
         color="success"
         description={`${depositRatio}x monthly rent`}
       />

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { zodResolver } from "mantine-form-zod-resolver";
@@ -162,7 +163,7 @@ export function LeaseRenewalView({
               className="btn btn-outline"
               onClick={handleCancel}
               disabled={isSubmitting}
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
             />
           }
         />
@@ -188,7 +189,7 @@ export function LeaseRenewalView({
               <Button
                 className="btn btn-outline"
                 label="Cancel"
-                icon={<i className="bx bx-x"></i>}
+                icon={<Icon name="bx-x" />}
                 onClick={handleCancel}
                 disabled={isSubmitting}
               />

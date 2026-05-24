@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
 import { useEvent } from "@hooks/event/useEvent";
@@ -304,13 +305,13 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
         {
           id: "details",
           label: "Lease Details",
-          icon: <i className="bx bx-info-circle"></i>,
+          icon: <Icon name="bx-info-circle" />,
           content: <LeaseDetailsTab leaseData={lease} />,
         },
         {
           id: "property",
           label: "Property & Tenant",
-          icon: <i className="bx bx-building"></i>,
+          icon: <Icon name="bx-building" />,
           content: (
             <PropertyTenantTab
               tenantInfo={lease.tenant}
@@ -323,7 +324,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
         {
           id: "financial",
           label: "Financial",
-          icon: <i className="bx bx-dollar"></i>,
+          icon: <Icon name="bx-dollar" />,
           content: (
             <FinancialTab
               financialSummary={responseData.financialSummary}
@@ -334,13 +335,13 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
         {
           id: "payments",
           label: "Payments",
-          icon: <i className="bx bx-wallet"></i>,
+          icon: <Icon name="bx-wallet" />,
           content: <PaymentsTab leasePayments={leasePayments} />,
         },
         {
           id: "documents",
           label: "Documents",
-          icon: <i className="bx bx-file"></i>,
+          icon: <Icon name="bx-file" />,
           content: (
             <DocumentsTab
               userType="tenant"
@@ -365,7 +366,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
         {
           id: "activity",
           label: "Activity",
-          icon: <i className="bx bx-time"></i>,
+          icon: <Icon name="bx-time" />,
           content: <ActivityTab activities={responseData.activity} />,
         },
       ]
