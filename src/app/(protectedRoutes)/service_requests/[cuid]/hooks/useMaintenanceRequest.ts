@@ -103,8 +103,6 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     enabled: !!cuid,
   });
 
-  // ── Helper: invalidate relevant caches ──────────────────────────────────────
-
   const invalidateSingle = () =>
     queryClient.invalidateQueries({ queryKey: requestKey });
 
@@ -117,8 +115,6 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     queryClient.invalidateQueries({
       queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
     });
-
-  // ── Assign vendor ────────────────────────────────────────────────────────────
 
   const assignVendorMutation = useMutation({
     mutationFn: (payload: AssignVendorPayload) =>
@@ -200,7 +196,11 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
   const reviewWorkOrderMutation = useMutation({
     mutationFn: (payload: ReviewWorkOrderPayload) =>
       maintenanceService.reviewWorkOrder(cuid, mruid, payload),
-    onSuccess: () => {
+    onSuccess: (response) => {
+      // Update cache immediately from API response so the UI reflects the
+      // new WO status synchronously, without waiting for a background refetch.
+      const updated = (response as { data: MaintenanceRequest }).data;
+      queryClient.setQueryData(requestKey, updated);
       invalidateSingle();
       openNotification(
         "success",
@@ -262,8 +262,7 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "Your invoice is pending approval."
       );
     },
-    onError: (error) =>
-      handleMutationError(error, "Failed to submit invoice."),
+    onError: (error) => handleMutationError(error, "Failed to submit invoice."),
   });
 
   const approveInvoiceMutation = useMutation({
@@ -295,8 +294,7 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "The invoice has been rejected."
       );
     },
-    onError: (error) =>
-      handleMutationError(error, "Failed to reject invoice."),
+    onError: (error) => handleMutationError(error, "Failed to reject invoice."),
   });
 
   // ── AI suggestions ───────────────────────────────────────────────────────────
@@ -359,8 +357,7 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "The service request has been cancelled."
       );
     },
-    onError: (error) =>
-      handleMutationError(error, "Failed to cancel request."),
+    onError: (error) => handleMutationError(error, "Failed to cancel request."),
   });
 
   return {
@@ -375,6 +372,7 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     acceptAssignment: acceptAssignmentMutation.mutateAsync,
     declineAssignment: declineAssignmentMutation.mutateAsync,
     submitWorkOrder: submitWorkOrderMutation.mutateAsync,
+    isSubmittingWorkOrder: submitWorkOrderMutation.isPending,
     reviewWorkOrder: reviewWorkOrderMutation.mutateAsync,
     isReviewingWorkOrder: reviewWorkOrderMutation.isPending,
     markWorkDone: markWorkDoneMutation.mutateAsync,

@@ -2,7 +2,7 @@ import React from "react";
 import { Button } from "@components/FormElements";
 import DaySeparator from "@components/DaySeparator";
 import { NotificationItem } from "@components/Notifications";
-import { INotification } from "@interfaces/notification.interface";
+import { GroupedNotification } from "@utils/notificationUtils";
 
 interface FilterOption {
   value: string;
@@ -13,12 +13,14 @@ export interface NotificationsViewProps {
   activeFilter: string;
   filterOptions: FilterOption[];
   unreadCount: number;
-  groupedNotifications: [string, INotification[]][];
+  groupedNotifications: [string, GroupedNotification[]][];
+  hasMore: boolean;
+  loadMore: () => void;
   setActiveFilter: (filter: string) => void;
-  handleMarkAsRead: (nuid: string, isTransient?: boolean) => Promise<void>;
+  handleMarkAsRead: (nuids: string[], isTransient?: boolean) => Promise<void>;
   handleReconnect: () => void;
   handleMarkAllAsRead: () => Promise<void>;
-  handleDeleteNotification: (nuid: string) => void;
+  handleDeleteNotification: (nuids: string[]) => void;
 }
 
 export function NotificationsView({
@@ -26,6 +28,8 @@ export function NotificationsView({
   filterOptions,
   unreadCount,
   groupedNotifications,
+  hasMore,
+  loadMore,
   setActiveFilter,
   handleMarkAsRead,
   handleReconnect,
@@ -88,8 +92,8 @@ export function NotificationsView({
           />
         </div>
       ) : (
-        groupedNotifications.map(([dateKey, dayNotifications]) => {
-          return (
+        <>
+          {groupedNotifications.map(([dateKey, dayNotifications]) => (
             <React.Fragment key={dateKey}>
               <DaySeparator date={new Date(dateKey)} />
 
@@ -104,8 +108,19 @@ export function NotificationsView({
                 ))}
               </div>
             </React.Fragment>
-          );
-        })
+          ))}
+
+          {hasMore && (
+            <div className="notifications-load-more">
+              <Button
+                className="btn-outline"
+                label="Load More"
+                onClick={loadMore}
+                icon={<i className="bx bx-chevron-down"></i>}
+              />
+            </div>
+          )}
+        </>
       )}
     </div>
   );

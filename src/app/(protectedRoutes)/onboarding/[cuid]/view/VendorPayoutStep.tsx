@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { useAuth } from "@store/auth.store";
+import { useVendorPayoutActions } from "@vendorsPortal/dashboard/hooks/useVendorPayoutActions";
 
 interface VendorPayoutStepProps {
   onDashboard: () => void;
@@ -11,6 +11,14 @@ interface VendorPayoutStepProps {
 export function VendorPayoutStep({ onDashboard }: VendorPayoutStepProps) {
   const { user } = useAuth();
   const vuid = user?.vendorInfo?.vuid ?? "";
+  const uid = user?.uid ?? "";
+  const cuid = user?.client?.cuid ?? "";
+
+  const { initiateOnboarding, isInitiating } = useVendorPayoutActions({
+    cuid,
+    vuid,
+    uid,
+  });
 
   return (
     <div className="onboarding-content">
@@ -59,16 +67,19 @@ export function VendorPayoutStep({ onDashboard }: VendorPayoutStepProps) {
           </div>
 
           <div className="btn-group">
-            <Link
-              href={`/vendors/${vuid}/payout-setup`}
+            <button
+              type="button"
               className="btn btn-primary btn-full"
+              onClick={() => initiateOnboarding()}
+              disabled={isInitiating}
             >
-              Set Up Payout Account
-            </Link>
+              {isInitiating ? "Redirecting..." : "Set Up Payout Account"}
+            </button>
             <button
               type="button"
               className="btn btn-ghost btn-full"
               onClick={onDashboard}
+              disabled={isInitiating}
             >
               Skip for now
             </button>

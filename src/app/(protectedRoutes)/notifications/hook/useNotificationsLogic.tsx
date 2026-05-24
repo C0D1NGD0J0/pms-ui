@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState, useMemo } from "react";
+import { subDays } from "date-fns";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { NOTIFICATION_FILTER_OPTIONS } from "@utils/constants";
 import {
@@ -13,6 +14,9 @@ import {
   getNotificationCategory,
 } from "@utils/notificationUtils";
 
+const PAGE_SIZE = 25;
+const WINDOW_DAYS = 45;
+
 export function useNotificationsLogic() {
   const { user } = useCurrentUser();
   const cuid = user?.client?.cuid;
@@ -20,14 +24,18 @@ export function useNotificationsLogic() {
   const { notifications, announcements } = useSSENotifications();
   const { markAsRead, markAllAsRead, reconnect } = useSSENotificationActions();
   const [activeFilter, setActiveFilter] = useState("all");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const userContext = useMemo(
     () => ({ uid: user?.uid }),
     [user]
   );
 
+  const cutoff = useMemo(() => subDays(new Date(), WINDOW_DAYS), []);
+
   const allNotifications = useMemo(() => {
     return [...notifications, ...announcements]
+      .filter((n) => new Date(n.createdAt) >= cutoff)
       .sort(
         (a, b) =>
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -39,7 +47,7 @@ export function useNotificationsLogic() {
           buildNotificationActionUrl(n, userContext) ||
           undefined,
       }));
-  }, [notifications, announcements, userContext]);
+  }, [notifications, announcements, userContext, cutoff]);
 
   const filteredNotifications = useMemo(() => {
     let filtered = [...allNotifications];
@@ -75,16 +83,35 @@ export function useNotificationsLogic() {
     return filtered;
   }, [allNotifications, activeFilter]);
 
+  const pagedNotifications = useMemo(
+    () => filteredNotifications.slice(0, visibleCount),
+    [filteredNotifications, visibleCount]
+  );
+
+  const hasMore = filteredNotifications.length > visibleCount;
+
+  const loadMore = useCallback(() => {
+    setVisibleCount((c) => c + PAGE_SIZE);
+  }, []);
+
+  // Reset page when filter changes
+  const handleSetActiveFilter = useCallback((filter: string) => {
+    setVisibleCount(PAGE_SIZE);
+    setActiveFilter(filter);
+  }, []);
+
   const groupedNotifications = useMemo(() => {
-    return groupNotificationsByDate(filteredNotifications);
-  }, [filteredNotifications]);
+    return groupNotificationsByDate(pagedNotifications);
+  }, [pagedNotifications]);
 
   const unreadCount = allNotifications.filter((n) => !n.isRead).length;
 
   const handleMarkAsRead = useCallback(
-    async (nuid: string, isTransient: boolean = false) => {
+    async (nuids: string[], isTransient: boolean = false) => {
       if (cuid && !isTransient) {
-        await markAsRead(cuid, nuid);
+        for (const nuid of nuids) {
+          await markAsRead(cuid, nuid);
+        }
       }
     },
     [cuid, markAsRead]
@@ -102,8 +129,8 @@ export function useNotificationsLogic() {
     }
   };
 
-  const handleDeleteNotification = (nuid: string) => {
-    handleMarkAsRead(nuid);
+  const handleDeleteNotification = (nuids: string[]) => {
+    handleMarkAsRead(nuids);
   };
 
   return {
@@ -111,7 +138,9 @@ export function useNotificationsLogic() {
     filterOptions: NOTIFICATION_FILTER_OPTIONS,
     unreadCount,
     groupedNotifications,
-    setActiveFilter,
+    hasMore,
+    loadMore,
+    setActiveFilter: handleSetActiveFilter,
     handleMarkAsRead,
     handleReconnect,
     handleMarkAllAsRead,

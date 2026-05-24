@@ -78,7 +78,13 @@ export function ServiceRequestsView({
     for (const r of requests) {
       const key = r.propertyAddress || "Unknown Property";
       if (!map.has(key)) {
-        map.set(key, { key, propertyAddress: key, requests: [], counts: {}, total: 0 });
+        map.set(key, {
+          key,
+          propertyAddress: key,
+          requests: [],
+          counts: {},
+          total: 0,
+        });
       }
       const group = map.get(key)!;
       group.requests.push(r);
@@ -88,122 +94,135 @@ export function ServiceRequestsView({
     return Array.from(map.values());
   }, [requests]);
 
-  const groupColumns = useMemo<TableColumn<PropertyGroup>[]>(() => [
-    {
-      title: "Property",
-      dataIndex: "propertyAddress",
-      render: (value: string) => (
-        <span className="sr-property-group-name">{value}</span>
-      ),
-    },
-    {
-      title: "Requests",
-      dataIndex: "total",
-      width: 100,
-      render: (value: number) => (
-        <span className="sr-group-count">
-          {value} {value === 1 ? "request" : "requests"}
-        </span>
-      ),
-    },
-    {
-      title: "Status Summary",
-      dataIndex: "counts",
-      render: (counts: Partial<Record<MRStatus, number>>) => (
-        <div className="sr-group-status-pills">
-          {(Object.entries(counts) as [MRStatus, number][]).map(([status, count]) => (
-            <StatusBadge key={status} status={MR_STATUS_BADGE_MAP[status] ?? "inactive"}>
-              {count} {MR_STATUS_LABEL[status] ?? status}
-            </StatusBadge>
-          ))}
-        </div>
-      ),
-    },
-  ], []);
-
-  const columns = useMemo<TableColumn<MaintenanceRequest>[]>(() => [
-    {
-      title: "Ref #",
-      dataIndex: "mruid",
-      render: (value: string) => <span className="sr-ref-chip">{value}</span>,
-    },
-    {
-      title: "Title",
-      dataIndex: "title",
-      render: (value: string) => (
-        <span className="sr-title-cell" title={value}>
-          {value}
-        </span>
-      ),
-    },
-    {
-      title: "Priority",
-      dataIndex: "priority",
-      render: (value: MRPriority) => {
-        const lower = value.toLowerCase() as MRPriority;
-        const label = lower.charAt(0).toUpperCase() + lower.slice(1);
-        return <PriorityBadge priority={lower}>{label}</PriorityBadge>;
+  const groupColumns = useMemo<TableColumn<PropertyGroup>[]>(
+    () => [
+      {
+        title: "Property",
+        dataIndex: "propertyAddress",
+        render: (value: string) => (
+          <span className="sr-property-group-name">{value}</span>
+        ),
       },
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      render: (value: MRStatus, row: MaintenanceListItem) => {
-        if (row.invoice?.status === "paid") {
-          return <StatusBadge status="completed">Invoice Paid</StatusBadge>;
-        }
-        if (row.invoice?.status === "approved") {
-          return <StatusBadge status="completed">Invoice Approved</StatusBadge>;
-        }
-        const status = MR_STATUS_BADGE_MAP[value] ?? "inactive";
-        const label = MR_STATUS_LABEL[value] ?? value;
-        return <StatusBadge status={status}>{label}</StatusBadge>;
+      {
+        title: "Requests",
+        dataIndex: "total",
+        width: 100,
+        render: (value: number) => (
+          <span className="sr-group-count">
+            {value} {value === 1 ? "request" : "requests"}
+          </span>
+        ),
       },
-    },
-    {
-      title: "Property",
-      dataIndex: "propertyAddress",
-      render: (value: string) => renderTruncatedText(value, "200px"),
-    },
-    {
-      title: "Assigned To",
-      dataIndex: "vendorName",
-      render: (value: string | null, record: MaintenanceRequest) => {
-        if (!value) return <span className="sr-unassigned">Unassigned</span>;
-        return (
-          <div className="sr-assigned-cell">
-            <span className="sr-assigned-vendor">{value}</span>
-            {record.assignedTechnician?.name && (
-              <span className="sr-assigned-technician">
-                {record.assignedTechnician.name}
-              </span>
+      {
+        title: "Status Summary",
+        dataIndex: "counts",
+        render: (counts: Partial<Record<MRStatus, number>>) => (
+          <div className="sr-group-status-pills">
+            {(Object.entries(counts) as [MRStatus, number][]).map(
+              ([status, count]) => (
+                <StatusBadge
+                  key={status}
+                  status={MR_STATUS_BADGE_MAP[status] ?? "inactive"}
+                >
+                  {count} {MR_STATUS_LABEL[status] ?? status}
+                </StatusBadge>
+              )
             )}
           </div>
-        );
+        ),
       },
-    },
-    {
-      title: "Submitted",
-      dataIndex: "createdAt",
-      render: (value: string) =>
-        formatDate(value, { displayFormat: "relative" }),
-    },
-    {
-      title: "Actions",
-      dataIndex: "mruid",
-      render: (_: string, record: MaintenanceRequest) => (
-        <div className="action-icons">
-          <Link
-            href={`/service_requests/${cuid}/${record.mruid}`}
-            className="action-icon view-icon"
-            title="View request"
-          >
-            <i className="bx bx-show" />
-          </Link>
-        </div>
-      ),
-    },
-  ], [cuid]);
+    ],
+    []
+  );
+
+  const columns = useMemo<TableColumn<MaintenanceRequest>[]>(
+    () => [
+      {
+        title: "Ref #",
+        dataIndex: "mruid",
+        render: (value: string) => <span className="sr-ref-chip">{value}</span>,
+      },
+      {
+        title: "Title",
+        dataIndex: "title",
+        render: (value: string) => (
+          <span className="sr-title-cell">
+            {renderTruncatedText(value, "120px")}
+          </span>
+        ),
+      },
+      {
+        title: "Priority",
+        dataIndex: "priority",
+        render: (value: MRPriority) => {
+          const lower = value.toLowerCase() as MRPriority;
+          const label = lower.charAt(0).toUpperCase() + lower.slice(1);
+          return <PriorityBadge priority={lower}>{label}</PriorityBadge>;
+        },
+      },
+      {
+        title: "Status",
+        dataIndex: "status",
+        render: (value: MRStatus, row: MaintenanceListItem) => {
+          if (row.invoice?.status === "paid") {
+            return <StatusBadge status="completed">Invoice Paid</StatusBadge>;
+          }
+          if (row.invoice?.status === "approved") {
+            return (
+              <StatusBadge status="completed">Invoice Approved</StatusBadge>
+            );
+          }
+          const status = MR_STATUS_BADGE_MAP[value] ?? "inactive";
+          const label = MR_STATUS_LABEL[value] ?? value;
+          return <StatusBadge status={status}>{label}</StatusBadge>;
+        },
+      },
+      {
+        title: "Property",
+        dataIndex: "propertyAddress",
+        render: (value: string) => renderTruncatedText(value, "200px"),
+      },
+      {
+        title: "Assigned To",
+        dataIndex: "vendorName",
+        render: (value: string | null, record: MaintenanceRequest) => {
+          if (!value) return <span className="sr-unassigned">Unassigned</span>;
+          return (
+            <div className="sr-assigned-cell">
+              <span className="sr-assigned-vendor">{value}</span>
+              {record.assignedTechnician?.name && (
+                <span className="sr-assigned-technician">
+                  {record.assignedTechnician.name}
+                </span>
+              )}
+            </div>
+          );
+        },
+      },
+      {
+        title: "Submitted",
+        dataIndex: "createdAt",
+        render: (value: string) =>
+          formatDate(value, { displayFormat: "relative" }),
+      },
+      {
+        title: "Actions",
+        dataIndex: "mruid",
+        render: (_: string, record: MaintenanceRequest) => (
+          <div className="action-icons">
+            <Link
+              href={`/service_requests/${cuid}/${record.mruid}`}
+              className="action-icon view-icon"
+              title="View request"
+            >
+              <i className="bx bx-show" />
+            </Link>
+          </div>
+        ),
+      },
+    ],
+    [cuid]
+  );
 
   // Sub-table columns — same as above minus the Property column (it's the group header)
   const subColumns = useMemo(

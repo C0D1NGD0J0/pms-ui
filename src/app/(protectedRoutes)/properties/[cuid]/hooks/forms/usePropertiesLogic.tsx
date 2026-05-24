@@ -4,9 +4,13 @@ import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { IUnit } from "@interfaces/unit.interface";
+import { IPropertyDocument } from "@src/interfaces";
 import { useEntitlements } from "@src/hooks/contexts";
+import { renderTruncatedText } from "@src/components/Utils";
+import { OCCUPANCY_STATUS_LABEL } from "@src/utils/statusMaps";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { useGetAllProperties, useGetPropertyUnits } from "@properties/hooks";
+import { StatusBadge } from "@src/components/Badge";
 
 export function usePropertiesLogic() {
   const { client } = useAuth();
@@ -95,6 +99,13 @@ export function usePropertiesLogic() {
     {
       title: "Name",
       dataIndex: "name",
+      render: (name: string, record: IPropertyDocument) => {
+        return (
+          <Link href={`/properties/${client?.cuid}/${record.pid}`}>
+            {renderTruncatedText(name, "120px")}
+          </Link>
+        );
+      },
     },
     {
       title: "Property Type",
@@ -105,45 +116,26 @@ export function usePropertiesLogic() {
       title: "Address",
       dataIndex: "address",
       render: (address: any) => {
-        if (address.state !== address.city) {
-          return `${address.street}, ${address.city}, ${address.state}, ${address.country}`;
-        }
-        return `${address.street}, ${address.city}, ${address.country}`;
+        return renderTruncatedText(address.fullAddress, "150px");
       },
     },
     {
-      title: "Details",
-      dataIndex: "specifications",
-      render: (specs: any, record: any) => {
-        const isNonResidential =
-          record.propertyType === "commercial" ||
-          record.propertyType === "industrial";
+      title: "Occupancy",
+      dataIndex: "occupancyStatus",
+      render: (status: keyof typeof OCCUPANCY_STATUS_LABEL) => {
         return (
-          <div className="property-specs">
-            {!isNonResidential && (
-              <span className="property-specs__item">
-                <i className="bx bx-bed success" /> {specs?.bedrooms || 0}
-              </span>
-            )}
-            {!isNonResidential && (
-              <span className="property-specs__item">
-                <i className="bx bx-bath warning" /> {specs?.bathrooms || 0}
-              </span>
-            )}
-            <span className="property-specs__item">
-              <i className="bx bx-area primary" /> {specs?.totalArea || 0} sq ft
-            </span>
-          </div>
+          <StatusBadge status={OCCUPANCY_STATUS_LABEL[status].status}>
+            {renderTruncatedText(OCCUPANCY_STATUS_LABEL[status].label, "80px")}
+          </StatusBadge>
         );
       },
     },
-    { title: "Status", dataIndex: "status", isStatus: true },
     ...(permissions.isManagerOrAbove
       ? [
           {
             title: "Review",
             dataIndex: "pendingChangesPreview",
-            render: (pendingChanges: any, record: any) => {
+            render: (pendingChanges: any, record: IPropertyDocument) => {
               if (!pendingChanges || !permissions.isManagerOrAbove)
                 return "N/A";
               return (
@@ -161,7 +153,7 @@ export function usePropertiesLogic() {
     {
       title: "Units",
       dataIndex: "unitInfo",
-      render: (_: any, record: any) => {
+      render: (_: any, record: IPropertyDocument) => {
         const count: number = record.unitInfo?.currentUnits ?? 0;
         if (count === 0) return <span className="text-muted">—</span>;
         return (
@@ -184,10 +176,10 @@ export function usePropertiesLogic() {
     {
       title: "Action",
       dataIndex: "pid",
-      render: (pid: string, record: any) => {
+      render: (pid: string, record: IPropertyDocument) => {
         const show =
           permissions.isManagerOrAbove ||
-          permissions.isOwner("sub", record.createdBy);
+          permissions.isOwner("sub", record.createdBy as any);
         return (
           <div className="table-actions">
             <Link
