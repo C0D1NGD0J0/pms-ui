@@ -21,8 +21,7 @@ export const TokenRefreshStatus: React.FC<TokenRefreshStatusProps> = ({
   const clearTokenRefreshError = () => setRefreshTokenError(null);
 
   const handleManualRefresh = async () => {
-    const success = await refreshToken();
-    console.log("Manual refresh result:", success);
+    await refreshToken();
   };
 
   const isRefreshing =

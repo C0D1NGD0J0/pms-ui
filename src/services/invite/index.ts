@@ -143,7 +143,6 @@ class InvitationService {
     revokeData: { reason?: string }
   ) {
     try {
-      console.log("Revoking invitation:", { cuid, iuid, revokeData });
       const response = await axios.patch(
         `${this.baseUrl}/${cuid}/revoke/${iuid}`,
         revokeData,

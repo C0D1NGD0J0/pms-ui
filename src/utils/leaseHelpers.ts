@@ -142,10 +142,6 @@ export function canRenewLease(
   lease: LeaseDetailData,
   userRole: UserRole | null
 ): LeaseValidationResult {
-  console.log("Validating lease renewal with:", {
-    lease,
-    userRole,
-  });
   if (!userRole) {
     return {
       canProceed: false,

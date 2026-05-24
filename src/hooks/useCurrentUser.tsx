@@ -27,7 +27,6 @@ export const useCurrentUser = () => {
     queryKey: CURRENT_USER_QUERY_KEY,
     queryFn: async () => {
       try {
-        console.log("Current user start fetchin...");
         const response = await authService.currentuser(client?.cuid ?? "");
         return response?.data;
       } catch (err: any) {
@@ -50,9 +49,6 @@ export const useCurrentUser = () => {
       const status = error.statusCode;
       // DO NOT retry if the error is 401 (Unauthorized) or 403 (Forbidden)
       if (status === 401 || status === 403) {
-        console.log(
-          "Retry aborted: Unauthorized (401) or Forbidden (403) error encountered while fetching current user."
-        );
         return false;
       }
 
@@ -69,7 +65,6 @@ export const useCurrentUser = () => {
 
   // Listen for token refresh events to refetch user data
   useEvent(EventTypes.TOKEN_REFRESHED, () => {
-    console.log("Token refreshed, refetching user data...");
     if (client?.cuid) {
       refetch().catch((err) => {
         console.error("Failed to refetch user data after token refresh:", err);
@@ -82,8 +77,7 @@ export const useCurrentUser = () => {
   });
 
   // CRITICAL: Handle auth failures by immediately clearing user data
-  useEvent(EventTypes.AUTH_FAILURE, (data) => {
-    console.log("Auth failure detected, clearing user data:", data);
+  useEvent(EventTypes.AUTH_FAILURE, () => {
     setUser(null);
     publish(EventTypes.CURRENT_USER_UPDATED, null);
     queryClient.setQueryData(CURRENT_USER_QUERY_KEY, null);
@@ -98,13 +92,8 @@ export const useCurrentUser = () => {
       // request failed
       const status = error.statusCode;
       if (status === 401 || status === 403) {
-        console.log(
-          `Sync: Clearing user in Zustand due to auth error (${status})`
-        );
         publish(EventTypes.CURRENT_USER_UPDATED, null);
         queryClient.setQueryData(CURRENT_USER_QUERY_KEY, null);
-      } else {
-        console.log("Sync: Non-auth error fetching user:", error);
       }
     }
   }, [isSuccess, isError, userData, error, queryClient, publish]);

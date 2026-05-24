@@ -102,12 +102,12 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
     {
       title: "Actions",
       dataIndex: "id",
-      render: (_: string, record: DocumentData) => (
+      render: () => (
         <Button
           className="btn btn-sm btn-outline-primary"
           label="Download"
           icon={<i className="bx bx-download"></i>}
-          onClick={() => console.log(`Download ${record.title}`)}
+          onClick={() => {}}
         />
       ),
     },
