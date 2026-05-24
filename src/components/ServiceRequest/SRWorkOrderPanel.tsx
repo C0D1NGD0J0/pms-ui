@@ -1,13 +1,10 @@
-import { StatusBadge } from "@components/Badge";
-import { InfoGrid } from "@components/InfoGrid";
-import { Icon } from "@src/components/Icon/Icon";
-import { formatDate } from "@utils/dateFormatter";
-import React, { ChangeEvent, useState } from "react";
+import { Icon } from "@components/Icon";
 import { formatCurrency } from "@utils/currencyMapper";
-import {
-  WO_STATUS_BADGE,
-  WO_STATUS_LABEL,
-} from "@utils/statusMaps";
+import { MR_AVAILABILITY_LABEL } from "@utils/statusMaps";
+import React, { ChangeEvent, useEffect, useState } from "react";
+import { useWorkOrderForm } from "@components/ServiceRequest/useWorkOrderForm";
+import { SRLineItemsEditor } from "@components/ServiceRequest/SRLineItemsEditor";
+import { SRWorkOrderReadOnly } from "@components/ServiceRequest/SRWorkOrderReadOnly";
 import {
   PanelsWrapper,
   PanelContent,
@@ -16,22 +13,20 @@ import {
 } from "@components/Panel";
 import {
   RichTextArea,
+  DatePicker,
   FormField,
   FormInput,
   FormLabel,
-  TextArea,
+  FileInput,
   Select,
   Button,
 } from "@components/FormElements";
 import type {
   SubmitWorkOrderPayload,
-  MRWorkOrderLineItem,
+  MRAvailabilityInfo,
   MaintenanceRequest,
   MRInvoiceSource,
 } from "@interfaces/maintenanceRequest.interface";
-
-const fmtDate = (d?: string | null) =>
-  formatDate(d, { displayFormat: "shortMonth" });
 
 const invoiceSourceOptions: { label: string; value: MRInvoiceSource }[] = [
   { label: "Manual", value: "manual" },
@@ -40,206 +35,70 @@ const invoiceSourceOptions: { label: string; value: MRInvoiceSource }[] = [
   { label: "Jobber", value: "jobber" },
 ];
 
-// ── useWorkOrderForm ────────────────────────────────────────────────────────
-
-export function useWorkOrderForm(
-  onSubmit: (payload: SubmitWorkOrderPayload) => void
-) {
-  const [scope, setScope] = useState("");
-  const [estimatedCost, setEstimatedCost] = useState("");
-  const [notes, setNotes] = useState("");
-  const [invoiceSource, setInvoiceSource] =
-    useState<MRInvoiceSource>("manual");
-  const [externalInvoiceId, setExternalInvoiceId] = useState("");
-  const [externalInvoiceUrl, setExternalInvoiceUrl] = useState("");
-  const [lineItems, setLineItems] = useState<MRWorkOrderLineItem[]>([
-    { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
-  ]);
-  const [priceDisplays, setPriceDisplays] = useState<Record<number, string>>(
-    {}
-  );
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
-
-  const scopeValid = scope.replace(/<[^>]*>/g, "").trim().length >= 10;
-  const isExternalSource = invoiceSource !== "manual";
-
-  const activeLineItems = lineItems.filter((l) => l.description.trim());
-  const hasLineItems = activeLineItems.length > 0;
-
-  const lineItemsTotal = activeLineItems.reduce(
-    (sum, l) => sum + l.amountInCents,
-    0
-  );
-
-  const effectiveCostInCents = hasLineItems
-    ? lineItemsTotal
-    : Math.round(parseFloat(estimatedCost || "0") * 100);
-  const costValid = effectiveCostInCents > 0;
-
-  const lineItemErrors = lineItems.map((item) => ({
-    description: !item.description.trim() ? "Description is required" : "",
-    quantity: item.quantity <= 0 ? "Must be greater than 0" : "",
-    unitPrice: item.unitPriceInCents <= 0 ? "Must be greater than 0" : "",
-  }));
-
-  const lineItemsValid =
-    !hasLineItems ||
-    activeLineItems.every(
-      (l) => l.description.trim() && l.quantity > 0 && l.unitPriceInCents > 0
-    );
-
-  const formValid = scopeValid && costValid && lineItemsValid;
-
-  const addLineItem = () =>
-    setLineItems((prev) => [
-      ...prev,
-      { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
-    ]);
-
-  const removeLineItem = (idx: number) =>
-    setLineItems((prev) => prev.filter((_, i) => i !== idx));
-
-  const updateLineItem = (
-    idx: number,
-    field: keyof MRWorkOrderLineItem,
-    value: string
-  ) => {
-    if (field === "unitPriceInCents") {
-      setPriceDisplays((prev) => ({ ...prev, [idx]: value }));
-      const dollars = parseFloat(value) || 0;
-      const cents = Math.round(dollars * 100);
-      setLineItems((prev) =>
-        prev.map((item, i) => {
-          if (i !== idx) return item;
-          return {
-            ...item,
-            unitPriceInCents: cents,
-            amountInCents: item.quantity * cents,
-          };
-        })
-      );
-      return;
-    }
-
-    setLineItems((prev) =>
-      prev.map((item, i) => {
-        if (i !== idx) return item;
-        const updated = {
-          ...item,
-          [field]: field === "description" ? value : parseFloat(value) || 0,
-        };
-        updated.amountInCents = updated.quantity * updated.unitPriceInCents;
-        return updated;
-      })
-    );
-  };
-
-  const handleSubmit = () => {
-    setTouched({ scope: true, estimatedCost: true, lineItems: true });
-    if (!formValid) return;
-    onSubmit({
-      scope: scope.trim(),
-      estimatedCostInCents: effectiveCostInCents,
-      notes: notes.trim() || undefined,
-      lineItems: lineItems.filter((l) => l.description),
-      invoiceSource,
-      externalInvoiceId: isExternalSource
-        ? externalInvoiceId.trim() || undefined
-        : undefined,
-      externalInvoiceUrl: isExternalSource
-        ? externalInvoiceUrl.trim() || undefined
-        : undefined,
-    });
-    setScope("");
-    setEstimatedCost("");
-    setNotes("");
-    setInvoiceSource("manual");
-    setExternalInvoiceId("");
-    setExternalInvoiceUrl("");
-    setLineItems([
-      { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
-    ]);
-    setPriceDisplays({});
-  };
-
-  return {
-    scope,
-    setScope,
-    estimatedCost,
-    setEstimatedCost,
-    notes,
-    setNotes,
-    invoiceSource,
-    setInvoiceSource,
-    externalInvoiceId,
-    setExternalInvoiceId,
-    externalInvoiceUrl,
-    setExternalInvoiceUrl,
-    isExternalSource,
-    lineItems,
-    scopeValid,
-    costValid,
-    formValid,
-    lineItemErrors,
-    lineItemsTotal,
-    hasLineItems,
-    priceDisplays,
-    touched,
-    setTouched,
-    addLineItem,
-    removeLineItem,
-    updateLineItem,
-    handleSubmit,
-  };
-}
-
 // ── SRWorkOrderPanel ─────────────────────────────────────────────────────────
 
 export interface SRWorkOrderPanelProps {
+  cuid: string;
+  mruid: string;
   workOrder: MaintenanceRequest["workOrder"];
   isActive: boolean;
-  onSubmit: (p: SubmitWorkOrderPayload) => void;
+  onSubmit: (p: SubmitWorkOrderPayload) => Promise<unknown> | void;
   isSubmitting: boolean;
+  availabilityInfo?: MRAvailabilityInfo;
+  leaseEndDate?: string; // YYYY-MM-DD — caps the scheduled date picker
+  scheduledDate?: string; // pre-fill on resubmit (from request.scheduledDate)
 }
 
 export function SRWorkOrderPanel({
+  cuid,
+  mruid,
   workOrder,
   isActive,
   onSubmit,
   isSubmitting,
+  availabilityInfo,
+  leaseEndDate,
+  scheduledDate,
 }: SRWorkOrderPanelProps) {
   const {
-    scope,
-    setScope,
-    estimatedCost,
-    setEstimatedCost,
-    notes,
-    setNotes,
-    invoiceSource,
-    setInvoiceSource,
-    externalInvoiceId,
-    setExternalInvoiceId,
-    externalInvoiceUrl,
-    setExternalInvoiceUrl,
-    isExternalSource,
+    form,
     lineItems,
-    scopeValid,
-    costValid,
-    formValid,
-    lineItemErrors,
+    isExternalSource,
     lineItemsTotal,
     hasLineItems,
-    priceDisplays,
-    touched,
-    setTouched,
+    effectiveCostInCents,
+    lineItemsValid,
     addLineItem,
     removeLineItem,
     updateLineItem,
     handleSubmit,
-  } = useWorkOrderForm(onSubmit);
+    isScanning,
+    scanConfidence,
+    scannedFileName,
+    handleScanDocument,
+    resetScan,
+  } = useWorkOrderForm(
+    cuid,
+    mruid,
+    onSubmit,
+    isActive && workOrder?.status === "rejected" ? workOrder : undefined,
+    scheduledDate
+  );
+
+  const today = new Date().toISOString().split("T")[0];
 
   const isResubmit = workOrder?.status === "rejected" && isActive;
   const [showForm, setShowForm] = useState(isResubmit);
+  const [showNotes, setShowNotes] = useState(isResubmit && !!workOrder?.notes);
+  const [showLineItems, setShowLineItems] = useState(false);
+
+  // Auto-open line items when AI scan populates them
+  useEffect(() => {
+    if (lineItems.length > 0) setShowLineItems(true);
+  }, [lineItems.length]);
+
+  const isSubmittable =
+    form.isValid() && effectiveCostInCents > 0 && lineItemsValid;
 
   // Request is closed/cancelled — nothing to show if no work order was submitted
   if (!isActive && !workOrder) return null;
@@ -247,74 +106,15 @@ export function SRWorkOrderPanel({
   // When closed, always show read-only (never the submission form)
   if (workOrder && (workOrder.status !== "rejected" || !isActive)) {
     return (
-      <PanelsWrapper>
-        <Panel variant="alt-2">
-          <PanelHeader
-            headerTitleComponent={
-              <div className="mr-panel-header-row">
-                <h4>Work Order</h4>
-                <StatusBadge status={WO_STATUS_BADGE[workOrder.status]}>
-                  {WO_STATUS_LABEL[workOrder.status]}
-                </StatusBadge>
-              </div>
-            }
-          />
-          <PanelContent>
-            <div className="mr-panel-body">
-              <div className="mr-wo-scope">
-                <p className="mr-wo-scope__label">Scope of Work</p>
-                <p className="mr-wo-scope__text">
-                  {typeof workOrder.scope === "object"
-                    ? workOrder.scope.text
-                    : workOrder.scope}
-                </p>
-              </div>
-              <InfoGrid
-                items={[
-                  {
-                    label: "Estimated Cost",
-                    value: formatCurrency(workOrder.estimatedCostInCents),
-                    highlight: true,
-                  },
-                  {
-                    label: "Submitted",
-                    value: fmtDate(workOrder.submittedAt),
-                  },
-                  ...(workOrder.reviewedAt
-                    ? [
-                        {
-                          label: "Reviewed",
-                          value: fmtDate(workOrder.reviewedAt),
-                        },
-                      ]
-                    : []),
-                ]}
-              />
-              {workOrder.notes && (
-                <p className="mr-invoice-note">{workOrder.notes}</p>
-              )}
-              {(workOrder.lineItems?.length ?? 0) > 0 && (
-                <>
-                  <h4 className="section-title">Line Items</h4>
-                  <InfoGrid
-                    items={workOrder.lineItems!.map((item) => ({
-                      label: `${item.description} (x${item.quantity})`,
-                      value: formatCurrency(item.amountInCents),
-                    }))}
-                  />
-                </>
-              )}
-              {workOrder.status === "pending_review" && (
-                <p className="mr-description muted">
-                  <i className="bx bx-info-circle" /> Your work order is
-                  awaiting PM review. You will be able to accept the assignment
-                  once it is approved.
-                </p>
-              )}
-            </div>
-          </PanelContent>
-        </Panel>
-      </PanelsWrapper>
+      <SRWorkOrderReadOnly workOrder={workOrder}>
+        {workOrder.status === "pending_review" && (
+          <p className="mr-description muted">
+            <Icon name="bx-info-circle" /> Your work order is awaiting PM
+            review. You will be able to accept the assignment once it is
+            approved.
+          </p>
+        )}
+      </SRWorkOrderReadOnly>
     );
   }
 
@@ -334,7 +134,7 @@ export function SRWorkOrderPanel({
                 <Button
                   label="Add Work Order"
                   className="btn btn-primary"
-                  icon={<i className="bx bx-plus" />}
+                  icon={<Icon name="bx-plus" />}
                   onClick={() => setShowForm(true)}
                 />
               </div>
@@ -362,24 +162,80 @@ export function SRWorkOrderPanel({
                 </p>
               </div>
             )}
+
+            {/* ── AI document scan ───────────────────────────────────────── */}
+            {isScanning ? (
+              <div className="mr-invoice-scanning">
+                <Icon
+                  name="bx-loader-alt"
+                  className="mr-invoice-scanning__spinner"
+                  spin
+                />
+                <span className="mr-invoice-scanning__label">
+                  Scanning document — AI is extracting details…
+                </span>
+              </div>
+            ) : scanConfidence !== null && scannedFileName ? (
+              <div className="mr-invoice-scanned">
+                <Icon name="bx-file" className="mr-invoice-scanned__icon" />
+                <span className="mr-invoice-scanned__filename">
+                  {scannedFileName}
+                </span>
+                <span
+                  className={`mr-confidence-pill mr-confidence-pill--${Math.round(scanConfidence * 100) >= 80 ? "high" : Math.round(scanConfidence * 100) >= 50 ? "med" : "low"}`}
+                >
+                  <Icon name="bx-check-circle" />
+                  {Math.round(scanConfidence * 100)}% confidence
+                </span>
+                <Button
+                  label="Re-scan"
+                  className="btn btn-outline btn-sm"
+                  type="button"
+                  onClick={resetScan}
+                />
+              </div>
+            ) : (
+              <div className="mr-invoice-upload-zone">
+                <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+                  <Icon
+                    name="bx-cloud-upload"
+                    className="mr-invoice-upload-zone__icon"
+                  />
+                  <p className="mr-invoice-upload-zone__title">
+                    Upload a quote or estimate for AI scanning
+                  </p>
+                </div>
+                <p className="mr-invoice-upload-zone__sub">
+                  Drop a photo or PDF — scope and cost will be auto-filled
+                </p>
+                <FileInput
+                  accept="image/jpeg,image/png,image/webp,.pdf"
+                  fileType="document"
+                  onChange={handleScanDocument}
+                  instructionText="JPG, PNG, WEBP or PDF"
+                />
+              </div>
+            )}
+
+            <div className="mr-invoice-divider">
+              <span>or fill in manually</span>
+            </div>
+
             <div className="form-fields">
               <FormField>
                 <FormLabel htmlFor="wo-scope" label="Scope of Work" required />
                 <RichTextArea
                   name="wo-scope"
-                  value={scope}
-                  onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                    setScope(e.target.value)
-                  }
+                  value={form.values.scope}
+                  onChange={(e) => form.setFieldValue("scope", e.target.value)}
+                  onBlur={() => form.validateField("scope")}
                   placeholder="Describe the work to be performed, materials needed, and estimated time…"
                   rows={5}
                   disabled={isSubmitting}
                 />
               </FormField>
-              {touched.scope && !scopeValid && (
-                <span className="sr-field-error">
-                  Scope must be at least 10 characters
-                </span>
+              {form.errors.scope && (
+                <span className="sr-field-error">{form.errors.scope}</span>
               )}
             </div>
 
@@ -387,8 +243,8 @@ export function SRWorkOrderPanel({
               {!hasLineItems && (
                 <FormField
                   error={{
-                    msg: !costValid ? "Estimated cost is required" : "",
-                    touched: !!touched.estimatedCost,
+                    msg: (form.errors.estimatedCost as string) ?? "",
+                    touched: !!form.errors.estimatedCost,
                   }}
                 >
                   <FormLabel
@@ -400,33 +256,27 @@ export function SRWorkOrderPanel({
                     id="wo-cost"
                     name="wo-cost"
                     type="text"
-                    value={estimatedCost}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                      setEstimatedCost(e.target.value)
-                    }
-                    onBlur={() =>
-                      setTouched((prev) => ({ ...prev, estimatedCost: true }))
-                    }
                     placeholder="0.00"
                     disabled={isSubmitting}
-                    hasError={!!touched.estimatedCost && !costValid}
+                    hasError={!!form.errors.estimatedCost}
+                    {...form.getInputProps("estimatedCost")}
                   />
                 </FormField>
               )}
               <FormField>
-                <FormLabel
-                  htmlFor="wo-invoice-source"
-                  label="Invoice Source"
-                />
+                <FormLabel htmlFor="wo-invoice-source" label="Invoice Source" />
                 <Select
                   id="wo-invoice-source"
                   name="wo-invoice-source"
-                  value={invoiceSource}
                   options={invoiceSourceOptions}
-                  onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                    setInvoiceSource(e.target.value as MRInvoiceSource)
-                  }
                   disabled={isSubmitting}
+                  value={form.values.invoiceSource}
+                  onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                    form.setFieldValue(
+                      "invoiceSource",
+                      e.target.value as MRInvoiceSource
+                    )
+                  }
                 />
               </FormField>
             </div>
@@ -442,12 +292,9 @@ export function SRWorkOrderPanel({
                     id="wo-ext-invoice-id"
                     name="wo-ext-invoice-id"
                     type="text"
-                    value={externalInvoiceId}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                      setExternalInvoiceId(e.target.value)
-                    }
                     placeholder="e.g. INV-00123"
                     disabled={isSubmitting}
+                    {...form.getInputProps("externalInvoiceId")}
                   />
                 </FormField>
                 <FormField>
@@ -459,159 +306,110 @@ export function SRWorkOrderPanel({
                     id="wo-ext-invoice-url"
                     name="wo-ext-invoice-url"
                     type="url"
-                    value={externalInvoiceUrl}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                      setExternalInvoiceUrl(e.target.value)
-                    }
                     placeholder="https://..."
                     disabled={isSubmitting}
+                    {...form.getInputProps("externalInvoiceUrl")}
                   />
                 </FormField>
               </div>
             )}
 
-            <div className="form-fields">
+            <div className="form-row-2">
+              <FormField
+                error={{
+                  msg: (form.errors.scheduledDate as string) ?? "",
+                  touched: !!form.errors.scheduledDate,
+                }}
+              >
+                <FormLabel
+                  htmlFor="wo-scheduled-date"
+                  label="Scheduled Visit Date (optional)"
+                />
+                <DatePicker
+                  id="wo-scheduled-date"
+                  name="wo-scheduled-date"
+                  value={form.values.scheduledDate}
+                  onChange={(val) => form.setFieldValue("scheduledDate", val)}
+                  placeholder="Select date"
+                  disablePastDates
+                  minDate={today}
+                  maxDate={leaseEndDate ?? undefined}
+                  disabled={isSubmitting}
+                />
+                {(availabilityInfo?.options?.length ?? 0) > 0 && (
+                  <p className="wo-availability-hint">
+                    {availabilityInfo!.options
+                      .map(
+                        (w) =>
+                          MR_AVAILABILITY_LABEL[
+                            w as keyof typeof MR_AVAILABILITY_LABEL
+                          ] ?? w
+                      )
+                      .join(", ")}
+                  </p>
+                )}
+              </FormField>
               <FormField>
                 <FormLabel
-                  htmlFor="wo-notes"
-                  label="Additional Notes (optional)"
+                  htmlFor="wo-scheduled-time"
+                  label="Scheduled Visit Time (optional)"
                 />
-                <TextArea
-                  id="wo-notes"
-                  name="wo-notes"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Any scheduling notes, access requirements, etc."
-                  rows={3}
-                  disabled={isSubmitting}
+                <FormInput
+                  id="wo-scheduled-time"
+                  name="wo-scheduled-time"
+                  type="time"
+                  disabled={isSubmitting || !form.values.scheduledDate}
+                  {...form.getInputProps("scheduledTime")}
                 />
               </FormField>
             </div>
 
             <div className="form-fields">
-              <FormField>
-                <FormLabel
-                  htmlFor="wo-lines"
-                  label="Line Items (optional)"
-                  className="mb-4"
+              <button
+                type="button"
+                className="wo-notes-toggle"
+                onClick={() => setShowNotes((v) => !v)}
+                disabled={isSubmitting}
+              >
+                <Icon name={showNotes ? "bx-minus" : "bx-plus"} />
+                Additional Notes (optional)
+              </button>
+              {showNotes && (
+                <RichTextArea
+                  name="wo-notes"
+                  value={form.values.notes}
+                  onChange={(e) => form.setFieldValue("notes", e.target.value)}
+                  placeholder="Any scheduling notes, access requirements, etc."
+                  rows={3}
+                  disabled={isSubmitting}
                 />
-                {lineItems.map((item: MRWorkOrderLineItem, idx: number) => (
-                  <div
-                    key={idx}
-                    className="mr-line-item-row resource-form mb-4"
-                  >
-                    <FormField
-                      error={{
-                        msg: lineItemErrors[idx]?.description || "",
-                        touched:
-                          !!touched.lineItems && !!item.description.trim(),
-                      }}
-                    >
-                      {idx === 0 && (
-                        <FormLabel
-                          htmlFor={`wo-line-desc-${idx}`}
-                          label="Description"
-                        />
-                      )}
-                      <FormInput
-                        id={`wo-line-desc-${idx}`}
-                        name={`wo-line-desc-${idx}`}
-                        type="text"
-                        value={item.description}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                          updateLineItem(idx, "description", e.target.value)
-                        }
-                        placeholder="e.g. Cartridge replacement"
-                        disabled={isSubmitting}
-                        hasError={
-                          !!touched.lineItems &&
-                          !!lineItemErrors[idx]?.description
-                        }
-                      />
-                    </FormField>
-                    <FormField
-                      error={{
-                        msg: lineItemErrors[idx]?.quantity || "",
-                        touched:
-                          !!touched.lineItems && !!item.description.trim(),
-                      }}
-                    >
-                      {idx === 0 && (
-                        <FormLabel
-                          htmlFor={`wo-line-qty-${idx}`}
-                          label="Qty"
-                        />
-                      )}
-                      <FormInput
-                        id={`wo-line-qty-${idx}`}
-                        name={`wo-line-qty-${idx}`}
-                        type="text"
-                        value={String(item.quantity)}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                          updateLineItem(idx, "quantity", e.target.value)
-                        }
-                        placeholder="1"
-                        disabled={isSubmitting}
-                        hasError={
-                          !!touched.lineItems &&
-                          !!lineItemErrors[idx]?.quantity
-                        }
-                      />
-                    </FormField>
-                    <FormField
-                      error={{
-                        msg: lineItemErrors[idx]?.unitPrice || "",
-                        touched:
-                          !!touched.lineItems && !!item.description.trim(),
-                      }}
-                    >
-                      {idx === 0 && (
-                        <FormLabel
-                          htmlFor={`wo-line-price-${idx}`}
-                          label="Unit Price"
-                        />
-                      )}
-                      <FormInput
-                        id={`wo-line-price-${idx}`}
-                        name={`wo-line-price-${idx}`}
-                        type="text"
-                        value={
-                          priceDisplays[idx] ??
-                          String(item.unitPriceInCents / 100)
-                        }
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                          updateLineItem(
-                            idx,
-                            "unitPriceInCents",
-                            e.target.value
-                          )
-                        }
-                        placeholder="0.00"
-                        disabled={isSubmitting}
-                        hasError={
-                          !!touched.lineItems &&
-                          !!lineItemErrors[idx]?.unitPrice
-                        }
-                      />
-                    </FormField>
-                    <div className="mr-line-item-actions">
-                      <Icon
-                        className="btn-ghost danger btn-outline"
-                        name="bx-trash"
-                        size="2rem"
-                        onClick={() => removeLineItem(idx)}
-                      />
-                      <Icon
-                        className="btn-ghost primary btn-outline"
-                        name="bx-plus"
-                        size="2rem"
-                        disabled={isSubmitting}
-                        onClick={() => addLineItem()}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </FormField>
+              )}
+            </div>
+
+            <div className="form-fields">
+              <button
+                type="button"
+                className="wo-notes-toggle"
+                onClick={() => {
+                  if (!showLineItems && lineItems.length === 0) addLineItem();
+                  setShowLineItems((v) => !v);
+                }}
+                disabled={isSubmitting}
+              >
+                <Icon name={showLineItems ? "bx-minus" : "bx-plus"} />
+                Line Items (optional)
+              </button>
+              {showLineItems && (
+                <SRLineItemsEditor
+                  lineItems={lineItems}
+                  onAdd={addLineItem}
+                  onRemove={removeLineItem}
+                  onUpdate={updateLineItem}
+                  disabled={isSubmitting}
+                  showHeader={false}
+                  idPrefix="wo"
+                />
+              )}
             </div>
 
             {lineItemsTotal > 0 && (
@@ -620,7 +418,7 @@ export function SRWorkOrderPanel({
                   <strong>Estimated Total</strong>
                 </span>
                 <span className="highlight-value">
-                  <strong>{(lineItemsTotal / 100).toFixed(2)}</strong>
+                  <strong>{formatCurrency(lineItemsTotal)}</strong>
                 </span>
               </div>
             )}
@@ -635,12 +433,10 @@ export function SRWorkOrderPanel({
                 />
               )}
               <Button
-                label={
-                  isResubmit ? "Resubmit Work Order" : "Submit Work Order"
-                }
+                label={isResubmit ? "Resubmit Work Order" : "Submit Work Order"}
                 className="btn btn-primary"
-                icon={<i className="bx bx-check" />}
-                disabled={!formValid || isSubmitting}
+                icon={<Icon name="bx-check" />}
+                disabled={!isSubmittable || isSubmitting}
                 loading={isSubmitting}
                 onClick={handleSubmit}
               />

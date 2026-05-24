@@ -1,73 +1,115 @@
 import React from "react";
-import { InfoGrid } from "@components/InfoGrid";
+import { StatusBadge } from "@components/Badge";
+import { PriorityBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
-import { MR_CATEGORY_LABEL as CATEGORY_LABEL } from "@utils/statusMaps";
-import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
+import { formatCurrency } from "@utils/currencyMapper";
 import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import type {
+  MaintenanceRequest,
+  MRPriority,
+} from "@interfaces/maintenanceRequest.interface";
+import {
+  MR_STATUS_BADGE_MAP as STATUS_BADGE_MAP,
+  MR_CATEGORY_LABEL as CATEGORY_LABEL,
+  MR_STATUS_LABEL as STATUS_LABEL,
+} from "@utils/statusMaps";
 
 const fmtDate = (d?: string | null) =>
   formatDate(d, { displayFormat: "shortMonth" });
 
 export interface SRRequestDetailsPanelProps {
   request: MaintenanceRequest;
-  extraItems?: { label: React.ReactNode; value: React.ReactNode }[];
-  children?: React.ReactNode;
+  panelVariant?: "default" | "alt-2";
 }
 
 export function SRRequestDetailsPanel({
   request,
-  extraItems,
-  children,
+  panelVariant = "alt-2",
 }: SRRequestDetailsPanelProps) {
-  const items: { label: React.ReactNode; value: React.ReactNode }[] = [
-    { label: "Category", value: CATEGORY_LABEL[request.category] },
-    ...(request.locationDescription
-      ? [{ label: "Location", value: request.locationDescription }]
-      : []),
-    {
-      label: "Permission to Enter",
-      value: (
-        <span
-          className={
-            request.permissionToEnter ? "mr-access-yes" : "mr-access-no"
-          }
-        >
-          {request.permissionToEnter ? "✓ Granted" : "✗ Not granted"}
-        </span>
-      ),
-    },
-    {
-      label: "Pets on Premises",
-      value: (
-        <span className={request.hasPet ? "mr-pets-yes" : "mr-access-no"}>
-          {request.hasPet ? "Yes — please be aware" : "No"}
-        </span>
-      ),
-    },
-    ...(request.scheduledDate
-      ? [{ label: "Scheduled Date", value: fmtDate(request.scheduledDate) }]
-      : []),
-    ...(extraItems ?? []),
-  ];
+  const description =
+    typeof request.description === "object"
+      ? request.description.text
+      : request.description;
+
+  const statusBadge =
+    request.status === "awaiting_invoice" &&
+    request.invoice?.status === "approved" ? (
+      <StatusBadge status="completed">Invoice Approved</StatusBadge>
+    ) : (
+      <StatusBadge status={STATUS_BADGE_MAP[request.status]}>
+        {STATUS_LABEL[request.status]}
+      </StatusBadge>
+    );
 
   return (
     <PanelsWrapper>
-      <Panel variant="alt-2">
+      <Panel variant={panelVariant}>
         <PanelHeader header={{ title: "Request Details" }} />
         <PanelContent>
           <div className="mr-panel-body">
-            <p className="mr-description">
-              {typeof request.description === "object"
-                ? request.description.text
-                : request.description}
-            </p>
-            <InfoGrid items={items} />
-            {children}
+            <div
+              className="mr-description"
+              dangerouslySetInnerHTML={{ __html: description }}
+            />
+            <div className="info-grid">
+              <div className="info-row">
+                <span className="info-label">Category</span>
+                <span className="info-value">
+                  {CATEGORY_LABEL[request.category]}
+                </span>
+              </div>
+              <div className="info-row">
+                <span className="info-label">Priority</span>
+                <span className="info-value">
+                  <PriorityBadge priority={request.priority as MRPriority} />
+                </span>
+              </div>
+              <div className="info-row">
+                <span className="info-label">Status</span>
+                <span className="info-value">{statusBadge}</span>
+              </div>
+              <div className="info-row">
+                <span className="info-label">Submitted</span>
+                <span className="info-value">{fmtDate(request.createdAt)}</span>
+              </div>
+              {request.locationDescription && (
+                <div className="info-row">
+                  <span className="info-label">Location in Unit</span>
+                  <span className="info-value">
+                    {request.locationDescription}
+                  </span>
+                </div>
+              )}
+              {request.availabilityInfo?.preferredDate && (
+                <div className="info-row">
+                  <span className="info-label">Preferred Date</span>
+                  <span className="info-value">
+                    {fmtDate(request.availabilityInfo.preferredDate)}
+                  </span>
+                </div>
+              )}
+              {request.scheduledDate && (
+                <div className="info-row">
+                  <span className="info-label">Scheduled Date</span>
+                  <span className="info-value">
+                    {fmtDate(request.scheduledDate)}
+                  </span>
+                </div>
+              )}
+              {request.estimatedCost !== undefined && (
+                <div className="info-row">
+                  <span className="info-label">Estimated Cost</span>
+                  <span className="info-value info-value--highlight">
+                    {formatCurrency(request.estimatedCost)}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         </PanelContent>
       </Panel>

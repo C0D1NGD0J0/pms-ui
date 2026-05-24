@@ -14,7 +14,7 @@
 
   // Dot indicator
   &::before {
-    content: '';
+    content: "";
     display: inline-block;
     width: 0.6rem;
     height: 0.6rem;
@@ -40,8 +40,8 @@
   }
 
   &-active {
-    background: themeColor("primary", 0.1);
-    color: themeColor("primary");
+    background: themeColor("primary");
+    color: themeColor("white");
   }
 
   &-completed,
@@ -201,7 +201,7 @@
   white-space: nowrap;
 
   &::before {
-    content: '';
+    content: "";
     display: inline-block;
     width: 0.6rem;
     height: 0.6rem;
@@ -255,10 +255,18 @@
 .badge {
   @include pill-badge("primary");
 
-  &.success  { @include pill-badge("success"); }
-  &.warning  { @include pill-badge("warning"); }
-  &.danger   { @include pill-badge("danger"); }
-  &.pending  { @include pill-badge("grey"); }
+  &.success {
+    @include pill-badge("success");
+  }
+  &.warning {
+    @include pill-badge("warning");
+  }
+  &.danger {
+    @include pill-badge("danger");
+  }
+  &.pending {
+    @include pill-badge("grey");
+  }
 }
 
 // Ant Design Badge overrides

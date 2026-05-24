@@ -35,8 +35,8 @@ export interface SRWorkOrderReadOnlyProps {
   onClose?: () => void;
   /** PM only: show approve / reject actions */
   canReview?: boolean;
-  onApprove?: () => void;
-  onReject?: (reason: string) => void;
+  onApprove?: () => Promise<unknown> | void;
+  onReject?: (reason: string) => Promise<unknown> | void;
   isReviewing?: boolean;
 }
 
@@ -52,9 +52,9 @@ export function SRWorkOrderReadOnly({
   const [showRejectForm, setShowRejectForm] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
 
-  const handleReject = () => {
+  const handleReject = async () => {
     if (rejectReason.trim() && onReject) {
-      onReject(rejectReason.trim());
+      await onReject(rejectReason.trim());
       setRejectReason("");
       setShowRejectForm(false);
     }

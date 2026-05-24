@@ -1,15 +1,14 @@
 import { format } from "date-fns";
 import React, { useState } from "react";
-import { getNotificationIcon } from "@utils/notificationUtils";
-import { INotification } from "@interfaces/notification.interface";
+import { GroupedNotification, getNotificationIcon } from "@utils/notificationUtils";
 
 import NotificationActions from "./NotificationActions";
 import NotificationErrorList from "./NotificationErrorList";
 
 interface NotificationItemProps {
-  notification: INotification;
-  onMarkAsRead: (nuid: string, isTransient: boolean) => void;
-  onDelete: (nuid: string) => void;
+  notification: GroupedNotification;
+  onMarkAsRead: (nuids: string[], isTransient: boolean) => void;
+  onDelete: (nuids: string[]) => void;
 }
 
 const NotificationItem: React.FC<NotificationItemProps> = ({
@@ -65,6 +64,11 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
         <div className="notification-header">
           <div className={`notification-title ${isJobError ? "danger" : ""}`}>
             {notification.title}
+            {notification.count > 1 && (
+              <span className="notification-group-count">
+                ({notification.count})
+              </span>
+            )}
           </div>
           <div className="notification-time">
             {formatTime(notification.createdAt)}

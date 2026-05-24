@@ -1,18 +1,17 @@
 import React from "react";
 import Link from "next/link";
 import { Button } from "@components/FormElements";
-import { INotification } from "@interfaces/notification.interface";
-import { getNotificationActionUrl } from "@utils/notificationUtils";
+import { getNotificationActionUrl, GroupedNotification } from "@utils/notificationUtils";
 
 interface NotificationActionsProps {
-  notification: INotification;
+  notification: GroupedNotification;
   isTransient: boolean;
   hasErrors: boolean;
   errorCount: number;
   isExpanded: boolean;
   onToggleErrors: () => void;
-  onMarkAsRead: (nuid: string, isTransient: boolean) => void;
-  onDelete: (nuid: string) => void;
+  onMarkAsRead: (nuids: string[], isTransient: boolean) => void;
+  onDelete: (nuids: string[]) => void;
 }
 
 const NotificationActions: React.FC<NotificationActionsProps> = ({
@@ -58,7 +57,7 @@ const NotificationActions: React.FC<NotificationActionsProps> = ({
         <Button
           className="action-button secondary"
           label="Mark as Read"
-          onClick={() => onMarkAsRead(notification.nuid, isTransient)}
+          onClick={() => onMarkAsRead(notification.allNuids, isTransient)}
           icon={<i className="bx bx-check"></i>}
         />
       )}
@@ -68,7 +67,7 @@ const NotificationActions: React.FC<NotificationActionsProps> = ({
         <Button
           className="btn btn-outline"
           label="Delete"
-          onClick={() => onDelete(notification.nuid)}
+          onClick={() => onDelete(notification.allNuids)}
           icon={<i className="bx bx-trash danger"></i>}
         />
       )}

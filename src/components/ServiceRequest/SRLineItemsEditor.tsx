@@ -1,4 +1,4 @@
-import { Icon } from "@src/components/Icon/Icon";
+import { Icon } from "@components/Icon";
 import { FormField, FormInput, FormLabel } from "@components/FormElements";
 import type { LineItemFormValue } from "@validations/maintenanceRequest.validations";
 
@@ -8,6 +8,8 @@ interface SRLineItemsEditorProps {
   onRemove: (idx: number) => void;
   onUpdate: (idx: number, field: string, value: string) => void;
   disabled?: boolean;
+  /** Set false when the parent renders its own section header/toggle */
+  showHeader?: boolean;
   label?: string;
   idPrefix?: string;
 }
@@ -18,20 +20,23 @@ export function SRLineItemsEditor({
   onRemove,
   onUpdate,
   disabled = false,
+  showHeader = true,
   label = "Line Items (optional)",
   idPrefix = "li",
 }: SRLineItemsEditorProps) {
   return (
     <FormField>
-      <div className="mr-line-items-header">
-        <FormLabel htmlFor={`${idPrefix}-lines`} label={label} />
-        <Icon
-          name="bx-plus"
-          size="2rem"
-          onClick={onAdd}
-          className="btn-sm primary"
-        />
-      </div>
+      {showHeader && (
+        <div className="mr-line-items-header">
+          <FormLabel htmlFor={`${idPrefix}-lines`} label={label} />
+          <Icon
+            name="bx-plus"
+            size="2rem"
+            onClick={onAdd}
+            className="btn-sm primary"
+          />
+        </div>
+      )}
       {lineItems.map((item, idx) => (
         <div key={idx} className="mr-line-item-row">
           <FormInput
@@ -69,6 +74,17 @@ export function SRLineItemsEditor({
           />
         </div>
       ))}
+      {!showHeader && (
+        <button
+          type="button"
+          className="wo-line-item-add"
+          onClick={onAdd}
+          disabled={disabled}
+        >
+          <Icon name="bx-plus" />
+          Add item
+        </button>
+      )}
     </FormField>
   );
 }

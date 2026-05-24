@@ -168,6 +168,7 @@ export interface MaintenanceRequest {
   estimatedCost?: number;
   actualCost?: number;
   scheduledDate?: string; // ISO date string
+  leaseEndDate?: string; // YYYY-MM-DD — end date of the active lease on this property/unit
   assignedAt?: string; // ISO date string
   completedAt?: string; // ISO date string
   invoiceDeadline?: string; // ISO date string — 72hr window for invoice submission
@@ -265,6 +266,7 @@ export interface MRWorkOrder {
   lineItems?: MRWorkOrderLineItem[];
   rejectionReason?: string;
   notes?: string;
+  scheduledDate?: string; // ISO datetime string — vendor-confirmed visit time
   submittedAt: string;
   reviewedAt?: string;
 }
@@ -340,6 +342,7 @@ export interface SubmitWorkOrderPayload {
   estimatedCostInCents: number;
   lineItems?: MRWorkOrderLineItem[];
   notes?: string;
+  scheduledDate?: string; // ISO datetime string — vendor-confirmed visit time
   invoiceSource?: MRInvoiceSource;
   externalInvoiceId?: string;
   externalInvoiceUrl?: string;
