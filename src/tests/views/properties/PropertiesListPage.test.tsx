@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from "@tests/utils/test-utils";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import PropertiesPageBase from "@app/(protectedRoutes)/properties/[cuid]/page";
 const PropertiesPage = PropertiesPageBase as React.ComponentType<any>;
+import { Icon } from "@components/Icon";
 import {
   useGetAllProperties,
   usePropertiesLogic,
@@ -202,7 +203,7 @@ describe("PropertiesListPage", () => {
               className="action-icon view-icon success"
               title="View Property"
             >
-              <i className="bx bx-show"></i>
+              <Icon name="bx-show" />
             </a>
             {show && (
               <a
@@ -210,7 +211,7 @@ describe("PropertiesListPage", () => {
                 className="action-icon edit-icon primary"
                 title="Edit Property"
               >
-                <i className="bx bx-edit"></i>
+                <Icon name="bx-edit" />
               </a>
             )}
           </div>

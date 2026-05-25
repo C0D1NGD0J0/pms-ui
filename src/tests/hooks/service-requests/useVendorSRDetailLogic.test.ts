@@ -1,0 +1,287 @@
+import React from "react";
+import { renderHook, waitFor, act } from "@testing-library/react";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+
+// ── Mocks ──────────────────────────────────────────────────────────────────────
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ push: jest.fn() }),
+}));
+
+jest.mock("@store/auth.store", () => ({
+  useAuth: () => ({
+    user: { vendorInfo: { vuid: "vuid-1" } },
+  }),
+}));
+
+jest.mock("@hooks/useNotification", () => ({
+  useNotification: () => ({ openNotification: jest.fn() }),
+}));
+
+jest.mock("@hooks/event/useEvent", () => ({
+  useEvent: jest.fn(),
+}));
+
+jest.mock("@users/vendors/hooks", () => ({
+  useGetVendorTeamMembers: () => ({ teamMembers: [] }),
+}));
+
+jest.mock("@services/maintenance", () => ({
+  maintenanceService: {
+    getRequest: jest.fn(),
+    respondToAssignment: jest.fn(),
+    submitWorkOrder: jest.fn(),
+    markWorkDone: jest.fn(),
+    submitInvoice: jest.fn(),
+  },
+}));
+
+import { maintenanceService } from "@services/maintenance";
+import { useVendorServiceRequestDetailLogic } from "@app/(protectedRoutes)/(vendorPortal)/vendors/[cuid]/[uid]/service-requests/hooks/useVendorServiceRequestDetailLogic";
+
+const mockGetRequest = maintenanceService.getRequest as jest.Mock;
+const mockRespondToAssignment =
+  maintenanceService.respondToAssignment as jest.Mock;
+
+// ── Fixtures ──────────────────────────────────────────────────────────────────
+
+const CUID = "cuid-1";
+const UID = "uid-1";
+const MRUID = "MR-VENDOR01";
+
+const makeRequest = (
+  status: string,
+  workOrderStatus?: string
+): Record<string, unknown> => ({
+  mruid: MRUID,
+  cuid: CUID,
+  title: "Sparking electrical outlet",
+  category: "electrical",
+  priority: "urgent",
+  status,
+  workOrder: workOrderStatus ? { status: workOrderStatus } : undefined,
+  media: [],
+  createdAt: "2026-05-01T09:00:00Z",
+});
+
+// ── Wrapper ───────────────────────────────────────────────────────────────────
+
+function makeWrapper() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const Wrapper = ({ children }: { children: React.ReactNode }) =>
+    React.createElement(QueryClientProvider, { client }, children);
+  Wrapper.displayName = "QueryWrapper";
+  return Wrapper;
+}
+
+function makeWrapperWithClient() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const Wrapper = ({ children }: { children: React.ReactNode }) =>
+    React.createElement(QueryClientProvider, { client }, children);
+  Wrapper.displayName = "QueryWrapper";
+  return { client, Wrapper };
+}
+
+// ── Tests ─────────────────────────────────────────────────────────────────────
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
+describe("useVendorServiceRequestDetailLogic — canAbandon gate", () => {
+  it("is true when SR is in_progress and WO is rejected", async () => {
+    mockGetRequest.mockResolvedValue({
+      data: makeRequest("in_progress", "rejected"),
+    });
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: makeWrapper() }
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.canAbandon).toBe(true);
+  });
+
+  it("is false when SR is in_progress and WO is approved", async () => {
+    mockGetRequest.mockResolvedValue({
+      data: makeRequest("in_progress", "approved"),
+    });
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: makeWrapper() }
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.canAbandon).toBe(false);
+  });
+
+  it("is false when SR is in_progress and WO is pending_review", async () => {
+    mockGetRequest.mockResolvedValue({
+      data: makeRequest("in_progress", "pending_review"),
+    });
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: makeWrapper() }
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.canAbandon).toBe(false);
+  });
+
+  it("is false when SR is assigned (not yet in_progress)", async () => {
+    mockGetRequest.mockResolvedValue({
+      data: makeRequest("assigned", "rejected"),
+    });
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: makeWrapper() }
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.canAbandon).toBe(false);
+  });
+});
+
+describe("useVendorServiceRequestDetailLogic — handleAbandon mutation", () => {
+  it("calls respondToAssignment with action:abandon", async () => {
+    mockGetRequest.mockResolvedValue({
+      data: makeRequest("in_progress", "rejected"),
+    });
+    mockRespondToAssignment.mockResolvedValue({ success: true, data: {} });
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: makeWrapper() }
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await act(async () => {
+      result.current.handleAbandon();
+    });
+
+    await waitFor(() =>
+      expect(mockRespondToAssignment).toHaveBeenCalledWith(CUID, MRUID, {
+        action: "abandon",
+      })
+    );
+  });
+
+  it("does not reset SR state when API call fails", async () => {
+    mockGetRequest.mockResolvedValue({
+      data: makeRequest("in_progress", "rejected"),
+    });
+    mockRespondToAssignment.mockRejectedValue(
+      new Error("Server error")
+    );
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: makeWrapper() }
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await act(async () => {
+      result.current.handleAbandon();
+    });
+
+    // canAbandon should still be true — request was not reset
+    await waitFor(() => expect(result.current.isAbandoning).toBe(false));
+    expect(result.current.canAbandon).toBe(true);
+  });
+});
+
+// ── Cache invalidation on navigate-away mutations ─────────────────────────────
+
+describe("useVendorServiceRequestDetailLogic — cache cleanup on navigation", () => {
+  it("removes list query from cache after successful abandon", async () => {
+    mockGetRequest.mockResolvedValue({
+      data: makeRequest("in_progress", "rejected"),
+    });
+    mockRespondToAssignment.mockResolvedValue({ success: true, data: {} });
+
+    const { client, Wrapper } = makeWrapperWithClient();
+    const removeQueriesSpy = jest.spyOn(client, "removeQueries");
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: Wrapper }
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await act(async () => {
+      result.current.handleAbandon();
+    });
+
+    await waitFor(() =>
+      expect(removeQueriesSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          queryKey: [`/maintenance_requests/${CUID}`],
+        })
+      )
+    );
+  });
+
+  it("removes list query from cache after successful decline", async () => {
+    mockGetRequest.mockResolvedValue({
+      data: makeRequest("assigned"),
+    });
+    mockRespondToAssignment.mockResolvedValue({ success: true, data: {} });
+
+    const { client, Wrapper } = makeWrapperWithClient();
+    const removeQueriesSpy = jest.spyOn(client, "removeQueries");
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: Wrapper }
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await act(async () => {
+      result.current.handleDeclineConfirm({ reason: "Not available" });
+    });
+
+    await waitFor(() =>
+      expect(removeQueriesSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          queryKey: [`/maintenance_requests/${CUID}`],
+        })
+      )
+    );
+  });
+
+  it("does not remove list query when abandon fails", async () => {
+    mockGetRequest.mockResolvedValue({
+      data: makeRequest("in_progress", "rejected"),
+    });
+    mockRespondToAssignment.mockRejectedValue(new Error("Server error"));
+
+    const { client, Wrapper } = makeWrapperWithClient();
+    const removeQueriesSpy = jest.spyOn(client, "removeQueries");
+
+    const { result } = renderHook(
+      () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
+      { wrapper: Wrapper }
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await act(async () => {
+      result.current.handleAbandon();
+    });
+
+    await waitFor(() => expect(result.current.isAbandoning).toBe(false));
+    expect(removeQueriesSpy).not.toHaveBeenCalled();
+  });
+});

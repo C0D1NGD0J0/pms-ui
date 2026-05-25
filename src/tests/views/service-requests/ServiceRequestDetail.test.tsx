@@ -1,7 +1,7 @@
 import React from "react";
-import { waitFor, render, screen, fireEvent } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import "@testing-library/jest-dom";
+import { fireEvent, waitFor, render, screen } from "@testing-library/react";
 
 // Mock React.use to synchronously resolve Promise params (Next.js 15 async params pattern)
 jest.mock("react", () => {
