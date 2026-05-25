@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { InfoGrid } from "@components/InfoGrid";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
@@ -87,7 +88,7 @@ export function SRWorkOrderReadOnly({
                   title="Close"
                   type="button"
                 >
-                  <i className="bx bx-x" />
+                  <Icon name="bx-x" />
                 </button>
               )}
             </div>
@@ -196,14 +197,14 @@ export function SRWorkOrderReadOnly({
                     <Button
                       label="Reject"
                       className="btn btn-outline-danger"
-                      icon={<i className="bx bx-x" />}
+                      icon={<Icon name="bx-x" />}
                       onClick={() => setShowRejectForm(true)}
                       disabled={isReviewing}
                     />
                     <Button
                       label={isReviewing ? "Approving…" : "Approve"}
                       className="btn btn-primary"
-                      icon={<i className="bx bx-check" />}
+                      icon={<Icon name="bx-check" />}
                       onClick={onApprove}
                       loading={isReviewing}
                       disabled={isReviewing}
@@ -224,7 +225,7 @@ export function SRWorkOrderReadOnly({
                     <Button
                       label={isReviewing ? "Rejecting…" : "Confirm Rejection"}
                       className="btn btn-danger"
-                      icon={<i className="bx bx-x" />}
+                      icon={<Icon name="bx-x" />}
                       onClick={handleReject}
                       loading={isReviewing}
                       disabled={!rejectReason.trim() || isReviewing}

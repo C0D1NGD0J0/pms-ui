@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
@@ -43,7 +44,7 @@ export function SRVendorCard({ request }: SRVendorCardProps) {
   return (
     <div className="sidebar-panel">
       <h4 className="sidebar-panel__header">
-        <i className="bx bx-user-check" /> Assigned Vendor
+        <Icon name="bx-user-check" /> Assigned Vendor
       </h4>
 
       <div className="mr-person-card">
@@ -61,7 +62,7 @@ export function SRVendorCard({ request }: SRVendorCardProps) {
           <div className="mr-sidebar-info__item">
             <span className="mr-sidebar-info__label">Scheduled</span>
             <span className="mr-sidebar-info__value">
-              <i className="bx bx-calendar-check" />{" "}
+              <Icon name="bx-calendar-check" />{" "}
               {fmtDate(request.scheduledDate)}
             </span>
           </div>

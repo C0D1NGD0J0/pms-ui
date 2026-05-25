@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import { formatCurrency } from "@utils/currencyMapper";
 import { Button, Modal } from "@components/FormElements";
 
@@ -48,7 +49,7 @@ export function SRPayVendorModal({
         <Button
           label={isLoading ? "Processing…" : "Confirm & Pay"}
           className="btn btn-primary"
-          icon={<i className="bx bx-transfer" />}
+          icon={<Icon name="bx-transfer" />}
           disabled={isLoading}
           onClick={onConfirm}
         />

@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { InfoGrid } from "@components/InfoGrid";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
@@ -60,7 +61,7 @@ export function SRInvoiceReadOnly({
                   title="Close"
                   type="button"
                 >
-                  <i className="bx bx-x" />
+                  <Icon name="bx-x" />
                 </button>
               )}
             </div>
@@ -208,7 +209,7 @@ export function SRInvoiceReadOnly({
                   rel="noopener noreferrer"
                   className="btn btn-outline btn-sm"
                 >
-                  <i className="bx bx-download" /> Download Invoice
+                  <Icon name="bx-download" /> Download Invoice
                 </a>
               </div>
             )}

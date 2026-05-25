@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { TableColumn, Table } from "@components/Table";
 
 interface Property {
@@ -65,7 +66,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                   title="View property"
                   style={{ color: "hsl(194, 66%, 24%)" }}
                 >
-                  <i className="bx bx-show" style={{ fontSize: "1.25rem" }} />
+                  <Icon name="bx-show" style={{ fontSize: "1.25rem" }} />
                 </Link>
               );
             },

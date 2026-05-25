@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import { Button, Modal } from "@components/FormElements";
 
 interface SRFinalizeCompletionModalProps {
@@ -26,7 +27,7 @@ export function SRFinalizeCompletionModal({
         </ul>
         {hasNoInvoice && (
           <div className="alert alert-warning mt-3">
-            <i className="bx bx-info-circle" /> No invoice was submitted for
+            <Icon name="bx-info-circle" /> No invoice was submitted for
             this request. The billing cycle will remain open until an invoice is
             reviewed separately.
           </div>
