@@ -260,7 +260,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           title="Subscription Overview"
           description="Your current subscription plan"
         >
-          <div style={{ padding: "2rem", textAlign: "center" }}>
+          <div className="plan-card__empty">
             <Icon
               name="bx-lock-alt"
               size="3rem"
@@ -283,7 +283,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           title="Subscription Overview"
           description="Your current subscription plan"
         >
-          <div style={{ padding: "2rem", textAlign: "center" }}>
+          <div className="plan-card__empty">
             <Icon
               name="bx-credit-card"
               size="3rem"
@@ -314,7 +314,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           title="Subscription & Billing"
           description="Unable to load subscription details"
         >
-          <div style={{ padding: "2rem", textAlign: "center" }}>
+          <div className="plan-card__empty">
             <Icon
               name="bx-error"
               size="3rem"
@@ -621,7 +621,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         {!seatDetails ? (
           <Loading description="Loading seat information..." />
         ) : subscription.planName === "essential" ? (
-          <div style={{ padding: "2rem", textAlign: "center" }}>
+          <div className="plan-card__empty">
             <Icon
               name="bx-lock-alt"
               size="3rem"
@@ -903,13 +903,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                         </div>
                       )}
 
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "0.5rem",
-                          marginTop: "1rem",
-                        }}
-                      >
+                      <div className="seat-actions">
                         <Button
                           label="Purchase Seats"
                           className="btn-primary"
@@ -1017,7 +1011,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                 </div>
               </>
             ) : (
-              <div style={{ padding: "2rem", textAlign: "center" }}>
+              <div className="plan-card__empty">
                 <Icon
                   name="bx-credit-card-alt"
                   size="3rem"
@@ -1039,7 +1033,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                 rowKey="invoiceId"
               />
             ) : (
-              <div style={{ padding: "2rem", textAlign: "center" }}>
+              <div className="plan-card__empty">
                 <Icon
                   name="bx-receipt"
                   size="3rem"
@@ -1080,8 +1074,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         onClose={() => setShowCancelModal(false)}
         title="Cancel Subscription"
       >
-        <div style={{ padding: "1rem" }}>
-          <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+        <div className="cancel-modal-body">
+          <div className="cancel-modal-body__header">
             <Icon
               name="bx-error-circle"
               size="4rem"
@@ -1098,25 +1092,16 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             </p>
           </div>
 
-          <div
-            style={{
-              backgroundColor: "var(--color-warning-light)",
-              padding: "1rem",
-              borderRadius: "8px",
-              marginBottom: "2rem",
-            }}
-          >
-            <div
-              style={{ display: "flex", gap: "0.5rem", alignItems: "start" }}
-            >
+          <div className="cancel-modal-warning">
+            <div className="cancel-modal-warning__inner">
               <Icon
                 name="bx-info-circle"
                 color="var(--color-warning)"
                 size="1.25rem"
               />
-              <div style={{ flex: 1 }}>
+              <div className="cancel-modal-warning__content">
                 <strong>What happens next:</strong>
-                <ul style={{ margin: "0.5rem 0 0 0", paddingLeft: "1.25rem" }}>
+                <ul className="cancel-modal-warning__list">
                   <li>Your subscription will be canceled immediately</li>
                   <li>
                     You can continue using premium features until{" "}

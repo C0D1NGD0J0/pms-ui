@@ -75,7 +75,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
           title="Payment Processing"
           description="Setup online rent collection for your properties"
         >
-          <div style={{ padding: "2rem", textAlign: "center" }}>
+          <div className="plan-card__empty">
             <Icon
               name="bx-lock-alt"
               size="3rem"

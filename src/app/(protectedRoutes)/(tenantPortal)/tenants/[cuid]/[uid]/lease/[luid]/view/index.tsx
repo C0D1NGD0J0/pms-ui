@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { ListItem } from "@components/ListItem";
@@ -25,7 +26,6 @@ import type {
 
 import { PayConfirmModal } from "../../../payments/components/PayConfirmModal";
 import {
-import { Icon } from "@components/Icon";
   STATUS_BADGE_MAP,
   formatLeaseType,
 } from "../hooks/useTenantLeaseDetailLogic";

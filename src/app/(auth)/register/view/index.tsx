@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { ChangeEvent, useState } from "react";
 import { ISignupForm } from "@interfaces/index";
 import { UseFormReturnType } from "@mantine/form";
@@ -14,7 +15,6 @@ import CompanyInfo from "./CompanyInfo";
 import SetPasswordModal from "./SetPasswordModal";
 import SubscriptionPlans from "./SubscriptionPlans";
 import AccountTypeSelection from "./AccountTypeSelection";
-import { Icon } from "@components/Icon";
 
 interface RegisterViewProps {
   form: UseFormReturnType<ISignupForm, (values: ISignupForm) => ISignupForm>;
@@ -124,7 +124,7 @@ export function RegisterView({
             loading={isPending}
             loadingText="Creating account..."
             className="btn-primary btn-full"
-            icon={<i className="bx bxs-user-account"></i>}
+            icon={<Icon name="bxs-user-account" />}
             label="Create Account"
           />
         </div>
@@ -138,7 +138,7 @@ export function RegisterView({
             loading={isPending}
             loadingText="Creating account..."
             className="btn-primary btn-block"
-            icon={<i className="bx bxs-user-account"></i>}
+            icon={<Icon name="bxs-user-account" />}
             label="Create Account"
           />
         </div>

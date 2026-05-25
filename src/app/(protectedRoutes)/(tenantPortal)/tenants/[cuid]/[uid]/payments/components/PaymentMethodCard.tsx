@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { Tooltip, Button } from "@components/FormElements";
 import { Icon } from "@components/Icon";
+import { Tooltip, Button } from "@components/FormElements";
 
 interface PaymentMethodData {
   hasPaymentMethod: boolean;

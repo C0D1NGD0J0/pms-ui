@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { IResetPasswordForm } from "@interfaces/auth.interface";
@@ -8,7 +9,6 @@ import {
   Form,
 } from "@components/FormElements/";
 import {
-import { Icon } from "@components/Icon";
   ModernAuthLayout,
   AuthBrandPanel,
   AuthFormPanel,

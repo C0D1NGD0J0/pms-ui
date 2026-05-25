@@ -1,5 +1,6 @@
 import Link from "next/link";
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { Banner } from "@components/Banner";
@@ -32,7 +33,6 @@ import {
 } from "@interfaces/payment.interface";
 
 import { PayConfirmModal } from "../../payments/components/PayConfirmModal";
-import { Icon } from "@components/Icon";
 
 interface PaymentMethodData {
   hasPaymentMethod: boolean;

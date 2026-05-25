@@ -1,5 +1,6 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Select } from "@components/FormElements";
@@ -15,7 +16,6 @@ import type {
 } from "@interfaces/lease.interface";
 
 import {
-import { Icon } from "@components/Icon";
   STATUS_BADGE_MAP,
   formatLeaseType,
   STATUS_OPTIONS,

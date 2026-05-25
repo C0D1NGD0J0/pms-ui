@@ -1,12 +1,12 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Modal } from "@components/FormElements";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
 import {
-import { Icon } from "@components/Icon";
   type PaymentListItem,
   PaymentRecordStatus,
   type PaymentRecord,
