@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import React, { useEffect, useState, useRef } from "react";
 
 const MONTH_NAMES = [
@@ -316,10 +317,10 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             aria-label="Clear date"
             tabIndex={-1}
           >
-            <i className="bx bx-x" />
+            <Icon name="bx-x" />
           </button>
         ) : (
-          <i className="bx bx-calendar date-picker__icon" aria-hidden />
+          <Icon name="bx-calendar" className="date-picker__icon" aria-hidden />
         )}
       </div>
 
@@ -333,7 +334,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           {/* Header — prev/label/next; label click drills into year/month selection */}
           <div className="date-picker-panel__header">
             <button type="button" onClick={prevNav} aria-label="Previous">
-              <i className="bx bx-chevron-left" />
+              <Icon name="bx-chevron-left" />
             </button>
             <button
               type="button"
@@ -347,7 +348,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               />
             </button>
             <button type="button" onClick={nextNav} aria-label="Next">
-              <i className="bx bx-chevron-right" />
+              <Icon name="bx-chevron-right" />
             </button>
           </div>
 

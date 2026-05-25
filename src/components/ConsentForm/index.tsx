@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { IAccountActivationForm } from "@interfaces/auth.interface";
 import { AuthIconInput, Button, Form } from "@components/FormElements/";
@@ -20,7 +21,7 @@ export const ConsentForm: React.FC<ConsentFormProps> = ({
     <div className="consent-form">
       <div className="consent-form__notice">
         <h3 className="consent-form__notice-title">
-          <i className="bx bx-info-circle" /> Terms of Use &amp; Data Privacy
+          <Icon name="bx-info-circle" /> Terms of Use &amp; Data Privacy
         </h3>
         <p className="consent-form__notice-body">
           By activating your account you acknowledge that you have read and

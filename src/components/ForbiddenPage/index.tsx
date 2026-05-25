@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 
 export const ForbiddenPage: React.FC = () => {
@@ -13,7 +14,7 @@ export const ForbiddenPage: React.FC = () => {
     <div className="forbidden-page">
       <div className="forbidden-page__content">
         <div className="forbidden-page__icon">
-          <i className="bx bx-lock-alt" />
+          <Icon name="bx-lock-alt" />
         </div>
         <h2 className="forbidden-page__title">Access Restricted</h2>
         <p className="forbidden-page__description">

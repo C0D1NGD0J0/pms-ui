@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import React, { useState, useRef } from "react";
 import { Button } from "@components/FormElements";
 
@@ -162,7 +163,7 @@ export function FileInput({
               {selectedFiles.map((file, index) => (
                 <div key={`${file.name}-${index}`} className="file-item">
                   <div className="file-icon">
-                    <i className="bx bx-file"></i>
+                    <Icon name="bx-file" />
                   </div>
                   <div className="file-info">
                     <span className="file-name" title={file.name}>
@@ -178,7 +179,7 @@ export function FileInput({
                     label=""
                     onClick={() => handleRemoveFile(index)}
                     className="btn-sm btn-rounded btn-primary"
-                    icon={<i className="bx bx-x"></i>}
+                    icon={<Icon name="bx-x" />}
                   />
                 </div>
               ))}
@@ -195,7 +196,7 @@ export function FileInput({
             // Single file display
             <div className="selected-file">
               <div className="file-icon">
-                <i className="bx bx-file"></i>
+                <Icon name="bx-file" />
               </div>
               <div className="file-info">
                 <span className="file-name">{selectedFiles[0].name}</span>
@@ -207,7 +208,7 @@ export function FileInput({
                 label=""
                 onClick={() => handleRemoveFile()}
                 className="btn-sm btn-rounded btn-primary"
-                icon={<i className="bx bx-x"></i>}
+                icon={<Icon name="bx-x" />}
               />
             </div>
           )}
