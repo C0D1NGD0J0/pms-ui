@@ -1,10 +1,10 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
 import { useForm } from "@mantine/form";
+import { Icon } from "@components/Icon";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { AuthIconInput, Button, Form } from "@components/FormElements";
 import {
-import { Icon } from "@components/Icon";
   invitationConsentSchema,
   InvitationConsentValues,
 } from "@src/validations/invitation.validations";

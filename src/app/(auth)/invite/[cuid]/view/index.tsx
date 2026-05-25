@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "@components/Skeleton";
 import React, { useEffect, useState } from "react";
@@ -19,7 +20,6 @@ import { useAccountSetupForm } from "../hook/useAccountSetupForm";
 import { InvitationDetails } from "../components/InvitationDetails";
 import { InvitationConsentStep } from "../components/InvitationConsentStep";
 import { DeclineInvitationModal } from "../components/DeclineInvitationModal";
-import { Icon } from "@components/Icon";
 
 export type InvitationStep =
   | "loading"

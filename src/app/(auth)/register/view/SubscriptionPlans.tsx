@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { EmptyState } from "@components/EmptyState";
 import { IServerSubscriptionPlan } from "@interfaces/subscription.interface";
-import { Icon } from "@components/Icon";
 
 interface PlanSelectionProps {
   onSelectPlan: (

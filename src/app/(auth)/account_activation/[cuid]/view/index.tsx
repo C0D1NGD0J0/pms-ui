@@ -1,12 +1,12 @@
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { ConsentForm } from "@components/ConsentForm";
 import { AuthIconInput, Button } from "@components/FormElements/";
 import { IAccountActivationForm } from "@interfaces/auth.interface";
 import {
-import { Icon } from "@components/Icon";
   ModernAuthLayout,
   AuthBrandPanel,
   AuthFormPanel,

@@ -1,8 +1,8 @@
 "use client";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { ISignupForm } from "@interfaces/auth.interface";
 import {
-import { Icon } from "@components/Icon";
   PasswordStrengthIndicator,
   AuthIconInput,
   Button,
@@ -83,7 +83,7 @@ export default function SetPasswordModal({
           disabled={isPending}
           className="btn-primary btn-full"
           iconPosition="right"
-          icon={<i className="bx bxs-user-account" />}
+          icon={<Icon name="bxs-user-account" />}
         />
       </Modal.Footer>
     </Modal>

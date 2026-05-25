@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { AuthIconInput, Form } from "@components/FormElements/";
 import {
@@ -8,7 +9,6 @@ import {
 } from "@components/AuthLayout";
 
 import { ForgotPasswordForm } from "../hook/useForgotPasswordLogic";
-import { Icon } from "@components/Icon";
 
 interface ForgotPasswordViewProps {
   form: UseFormReturnType<ForgotPasswordForm>;

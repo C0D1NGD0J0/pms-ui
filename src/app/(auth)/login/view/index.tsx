@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { ILoginForm } from "@interfaces/auth.interface";
 import { SelectClientAccountModal } from "@components/SelectClientAccountModal";
@@ -8,7 +9,6 @@ import {
   AuthFormPanel,
 } from "@components/AuthLayout";
 import {
-import { Icon } from "@components/Icon";
   SocialLoginButtons,
   AuthIconInput,
   Checkbox,

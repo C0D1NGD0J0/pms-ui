@@ -1,7 +1,7 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Button } from "@components/FormElements";
-import { Icon } from "@components/Icon";
 
 interface InvalidInvitationErrorProps {
   errorType?: "missing-token" | "expired" | "invalid" | "accepted";

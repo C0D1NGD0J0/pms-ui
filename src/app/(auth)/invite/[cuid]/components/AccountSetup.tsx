@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { IInvitationData } from "@src/interfaces";
 import { AccountSetupFormValues } from "@src/validations/invitation.validations";
 import {
@@ -6,7 +7,6 @@ import {
   PROFILE_LANGUAGE_OPTIONS,
 } from "@utils/constants";
 import {
-import { Icon } from "@components/Icon";
   CustomDropdown,
   AuthIconInput,
   Checkbox,

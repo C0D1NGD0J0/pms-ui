@@ -1,7 +1,7 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { IInvitationDocument } from "@src/interfaces";
-import { Icon } from "@components/Icon";
 
 interface InvitationDetailsProps {
   invitation: IInvitationDocument;
