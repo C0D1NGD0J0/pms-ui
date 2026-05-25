@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useAuth } from "@src/store";
+import { Icon } from "@components/Icon";
 import {
   useProfileCompletion,
   ICompletionSection,
@@ -99,7 +100,7 @@ export const ProfileCompletionBar: React.FC<ProfileCompletionBarProps> = ({
             <ul className="profile-completion__missing-list">
               {missingFields.map((f) => (
                 <li key={f}>
-                  <i className="bx bx-x-circle" /> {f}
+                  <Icon name="bx-x-circle" /> {f}
                 </li>
               ))}
             </ul>

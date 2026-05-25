@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import type {
   MRCategory,
@@ -43,12 +44,12 @@ export function SRDetailHeader({
         <div className="mr-request-header__meta">
           <span className="mr-ref-chip-dark">{mruid}</span>
           <span className="mr-dot-sep" />
-          <i className="bx bx-category" />
+          <Icon name="bx-category" />
           {CATEGORY_LABEL[category as MRCategory]}
           {propertyAddress && (
             <>
               <span className="mr-dot-sep" />
-              <i className="bx bx-map" />
+              <Icon name="bx-map" />
               {propertyAddress}
             </>
           )}

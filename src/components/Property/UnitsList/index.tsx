@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { UnitStatus, IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@interfaces/property.interface";
@@ -106,7 +107,7 @@ export function UnitsList({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
-            <i className="bx bx-search units-search__icon"></i>
+            <Icon name="bx-search" className="units-search__icon" />
           </div>
         )}
       </div>

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { Modal } from "@components/FormElements";
 import { ImageGallery } from "@components/ImageGallery";
 import type { MediaItem } from "@components/ImageGallery";
@@ -35,7 +36,7 @@ export function SRAttachmentsPanel({
             header={{
               title: (
                 <>
-                  <i className="bx bx-images" /> Attachments (
+                  <Icon name="bx-images" /> Attachments (
                   {mediaItems.length})
                 </>
               ),
@@ -54,7 +55,7 @@ export function SRAttachmentsPanel({
                   >
                     {item.type === "video" ? (
                       <div className="tsr-media-thumb__video">
-                        <i className="bx bx-play-circle" />
+                        <Icon name="bx-play-circle" />
                         <span>{item.filename ?? "Video"}</span>
                       </div>
                     ) : (

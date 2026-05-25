@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Icon } from "@components/Icon";
 import type { AcceptAssignmentPayload } from "@interfaces/maintenanceRequest.interface";
 import {
   FormField,
@@ -33,7 +34,7 @@ export function SRAcceptAssignmentModal({
         </p>
         <fieldset className="mr-fieldset">
           <legend className="mr-fieldset__legend">
-            <i className="bx bx-hard-hat" /> Technician (optional)
+            <Icon name="bx-hard-hat" /> Technician (optional)
           </legend>
           <FormField>
             <FormLabel htmlFor="tech-name" label="Full Name" />

@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
 
@@ -65,7 +66,7 @@ export function PaymentTable({
               key={`receipt-${record.id}`}
               className="btn btn-sm btn-outline"
               label="Download"
-              icon={<i className="bx bx-download"></i>}
+              icon={<Icon name="bx-download" />}
               onClick={() => onDownloadReceipt?.(record.id)}
             />
           ) : (
@@ -83,7 +84,7 @@ export function PaymentTable({
         <Button
           className="btn btn-primary"
           label="Record Payment"
-          icon={<i className="bx bx-plus"></i>}
+          icon={<Icon name="bx-plus" />}
           onClick={onRecordPayment}
         />
       );
@@ -92,7 +93,7 @@ export function PaymentTable({
         <Button
           className="btn btn-primary"
           label="Make Payment"
-          icon={<i className="bx bx-credit-card"></i>}
+          icon={<Icon name="bx-credit-card" />}
           onClick={onMakePayment}
         />
       );

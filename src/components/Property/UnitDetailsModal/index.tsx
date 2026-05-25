@@ -2,6 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { useAuth } from "@store/index";
+import { Icon } from "@components/Icon";
 import { Card } from "@components/Cards";
 import { useRouter } from "next/navigation";
 import { IUnit } from "@interfaces/unit.interface";
@@ -134,7 +135,7 @@ export function UnitDetailsModal({
               <Card
                 label={tenantName}
                 value="View Lease Details"
-                icon={<i className="bx bx-file" />}
+                icon={<Icon name="bx-file" />}
                 onClick={() => {
                   router.push(
                     `/users/${client?.cuid}/tenants/${activeLease.uid}`
@@ -152,7 +153,7 @@ export function UnitDetailsModal({
                 className="btn btn-outline btn-sm"
                 onClick={onClose}
               >
-                <i className="bx bx-expand-alt"></i> View Full Details
+                <Icon name="bx-expand-alt" /> View Full Details
               </Link>
             </div>
           )}

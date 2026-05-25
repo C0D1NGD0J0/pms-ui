@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Icon } from "@components/Icon";
 import { Button, Modal } from "@components/FormElements";
 import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
 
@@ -59,7 +60,7 @@ export function SRApproveInvoiceModal({
         <Button
           label="Approve Invoice"
           className="btn btn-primary"
-          icon={<i className="bx bx-check" />}
+          icon={<Icon name="bx-check" />}
           onClick={() => onSubmit(isBillable)}
         />
       </Modal.Footer>

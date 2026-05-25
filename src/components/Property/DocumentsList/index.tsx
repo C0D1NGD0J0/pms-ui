@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
 import { ListItem } from "@components/ListItem/ListItem";
@@ -135,14 +136,14 @@ export function DocumentsList({
                 <Button
                   className="btn btn-sm btn-outline-primary"
                   label="Download"
-                  icon={<i className="bx bx-download"></i>}
+                  icon={<Icon name="bx-download" />}
                   onClick={() => handleDownload(record)}
                 />
                 {canRemove && (
                   <Button
                     className="btn btn-sm btn-outline-danger"
                     label="Remove"
-                    icon={<i className="bx bx-trash"></i>}
+                    icon={<Icon name="bx-trash" />}
                     onClick={() => handleRemove(id)}
                   />
                 )}
@@ -158,10 +159,10 @@ export function DocumentsList({
       <div className={`documents-tab ${className}`}>
         <FormSection title={title} description={description}>
           <div className="empty-state">
-            <i
-              className="bx bx-file"
+            <Icon
+              name="bx-file"
               style={{ fontSize: "3rem", opacity: 0.5 }}
-            ></i>
+            />
             <p>No documents available</p>
           </div>
         </FormSection>
@@ -184,7 +185,7 @@ export function DocumentsList({
             <Button
               className="btn btn-primary"
               label="Upload Document"
-              icon={<i className="bx bx-plus"></i>}
+              icon={<Icon name="bx-plus" />}
               onClick={onUpload}
             />
           </div>
