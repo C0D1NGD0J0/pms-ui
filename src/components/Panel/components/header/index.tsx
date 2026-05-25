@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import { Select } from "@components/FormElements";
 import React, { ChangeEvent, useCallback, ReactNode } from "react";
 
@@ -62,7 +63,7 @@ const PanelHeaderComponent = ({
                 onChange={searchOpts?.onChange}
               />
               <button className="search-btn">
-                <i className="bx bx-search"></i>
+                <Icon name="bx-search" />
               </button>
             </div>
           )}

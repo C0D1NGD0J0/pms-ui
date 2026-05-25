@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Icon } from "@components/Icon";
 import React, { useCallback, useEffect, useState } from "react";
 import { IPropertyDocument } from "@interfaces/property.interface";
 
@@ -122,7 +123,7 @@ export function ImageGallery({
                           objectFit: "cover",
                         }}
                       />
-                      <i className="bx bx-play-circle"></i>
+                      <Icon name="bx-play-circle" />
                     </>
                   ) : (
                     <Image
@@ -172,7 +173,7 @@ export function ImageGallery({
                 <div className="media-gallery__video-thumb">
                   <video src={item.url} preload="metadata" tabIndex={-1} />
                   <div className="media-gallery__play-icon">
-                    <i className="bx bx-play-circle" />
+                    <Icon name="bx-play-circle" />
                   </div>
                 </div>
               ) : (
@@ -204,7 +205,7 @@ export function ImageGallery({
             onClick={closeLightbox}
             aria-label="Close"
           >
-            <i className="bx bx-x" />
+            <Icon name="bx-x" />
           </button>
 
           {items.length > 1 && (
@@ -213,7 +214,7 @@ export function ImageGallery({
               onClick={prevItem}
               aria-label="Previous"
             >
-              <i className="bx bx-chevron-left" />
+              <Icon name="bx-chevron-left" />
             </button>
           )}
 
@@ -261,7 +262,7 @@ export function ImageGallery({
               onClick={nextItem}
               aria-label="Next"
             >
-              <i className="bx bx-chevron-right" />
+              <Icon name="bx-chevron-right" />
             </button>
           )}
         </div>

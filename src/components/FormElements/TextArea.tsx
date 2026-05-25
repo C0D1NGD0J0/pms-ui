@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import React, { ChangeEvent, forwardRef, FocusEvent, useState } from "react";
 
 interface FormTextAreaProps {
@@ -76,7 +77,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, FormTextAreaProps>(
           aria-required={required}
           aria-invalid={isTouched && required && !value}
         />
-        <i className="bx bx-lock-alt form-textarea-lock" aria-hidden="true"></i>
+        <Icon name="bx-lock-alt" className="form-textarea-lock" aria-hidden="true" />
       </div>
     );
   }

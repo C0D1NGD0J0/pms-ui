@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import { Icon } from "@components/Icon";
 import { usePublish } from "@hooks/event";
 import { EventTypes } from "@services/events";
 import { useAuthActions, useAuth } from "@store/auth.store";
@@ -218,7 +219,7 @@ export const Navbar: React.FC = () => {
             onMouseLeave={handleNotificationMouseLeave}
           >
             <span className="item-icon">
-              <i className="bx bx-bell"></i>
+              <Icon name="bx-bell" />
               {unreadCount > 0 && (
                 <span
                   className="notification-badge"
@@ -316,7 +317,7 @@ export const Navbar: React.FC = () => {
                         : `/profile/${user?.uid}`
                   }
                 >
-                  <i className="bx bx-user"></i>
+                  <Icon name="bx-user" />
                   Profile
                 </Link>
               </li>
@@ -330,7 +331,7 @@ export const Navbar: React.FC = () => {
                     sessionStorage.removeItem("auth-storage");
                   }}
                 >
-                  <i className="bx bx-log-out"></i>
+                  <Icon name="bx-log-out" />
                   Logout
                 </Link>
               </li>
@@ -341,7 +342,7 @@ export const Navbar: React.FC = () => {
 
       <div className="menuToggle" onClick={toggleMobileMenu}>
         <span className="mobile-menu__icon">
-          <i className="bx bx-menu"></i>
+          <Icon name="bx-menu" />
         </span>
       </div>
     </nav>

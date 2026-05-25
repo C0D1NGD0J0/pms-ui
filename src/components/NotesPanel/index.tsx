@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { RichTextArea, Button, Modal } from "@components/FormElements";
 import {
   ModalContent,
@@ -113,14 +114,14 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
                 className="btn btn-primary"
                 onClick={handleSaveEdit}
                 disabled={!noteText.trim() || isLoading}
-                icon={<i className="bx bx-check" />}
+                icon={<Icon name="bx-check" />}
               />
               <Button
                 label="Cancel"
                 className="btn btn-outline"
                 onClick={handleCancelEdit}
                 disabled={isLoading}
-                icon={<i className="bx bx-x" />}
+                icon={<Icon name="bx-x" />}
               />
             </>
           ) : (
@@ -129,7 +130,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
               className="btn btn-primary"
               onClick={handleAddNote}
               disabled={!noteText.trim() || isLoading}
-              icon={<i className="bx bx-plus" />}
+              icon={<Icon name="bx-plus" />}
             />
           )}
         </div>
@@ -162,14 +163,14 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
                         handleStartEdit(index, note.html || note.content)
                       }
                       disabled={isLoading}
-                      icon={<i className="bx bx-edit" />}
+                      icon={<Icon name="bx-edit" />}
                     />
                     <Button
                       label="Delete"
                       className="btn-sm btn-outline-danger"
                       onClick={() => handleDeleteClick(index)}
                       disabled={isLoading}
-                      icon={<i className="bx bx-trash" />}
+                      icon={<Icon name="bx-trash" />}
                     />
                   </div>
                 </div>
@@ -185,7 +186,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
         </div>
       ) : (
         <div className="notes-empty-state">
-          <i className="bx bx-note" />
+          <Icon name="bx-note" />
           <p>No notes yet. Add your first note above.</p>
         </div>
       )}
@@ -210,13 +211,13 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
             label="Cancel"
             className="btn btn-outline"
             onClick={() => setDeleteConfirmIndex(null)}
-            icon={<i className="bx bx-x" />}
+            icon={<Icon name="bx-x" />}
           />
           <Button
             label="Delete"
             className="btn btn-danger"
             onClick={handleConfirmDelete}
-            icon={<i className="bx bx-trash" />}
+            icon={<Icon name="bx-trash" />}
           />
         </ModalFooter>
       </Modal>

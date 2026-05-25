@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import React, { KeyboardEvent, useState } from "react";
 
 type ToggleProps = {
@@ -55,7 +56,7 @@ export const Toggle: React.FC<ToggleProps> = ({
       >
         <div className="toggle-handle"></div>
       </div>
-      <i className="bx bx-lock-alt toggle-lock-icon" aria-hidden="true"></i>
+      <Icon name="bx-lock-alt" className="toggle-lock-icon" aria-hidden="true" />
     </div>
   );
 };

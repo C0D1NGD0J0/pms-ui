@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { getNotificationActionUrl, GroupedNotification } from "@utils/notificationUtils";
 
@@ -48,7 +49,7 @@ const NotificationActions: React.FC<NotificationActionsProps> = ({
           href={getNotificationActionUrl(notification)!}
           className="action-button primary"
         >
-          <i className="bx bx-glasses"></i> View Details
+          <Icon name="bx-glasses" /> View Details
         </Link>
       )}
 
@@ -58,7 +59,7 @@ const NotificationActions: React.FC<NotificationActionsProps> = ({
           className="action-button secondary"
           label="Mark as Read"
           onClick={() => onMarkAsRead(notification.allNuids, isTransient)}
-          icon={<i className="bx bx-check"></i>}
+          icon={<Icon name="bx-check" />}
         />
       )}
 
@@ -68,7 +69,7 @@ const NotificationActions: React.FC<NotificationActionsProps> = ({
           className="btn btn-outline"
           label="Delete"
           onClick={() => onDelete(notification.allNuids)}
-          icon={<i className="bx bx-trash danger"></i>}
+          icon={<Icon name="bx-trash" className="danger" />}
         />
       )}
     </div>

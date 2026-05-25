@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import React, {
   KeyboardEvent,
   ChangeEvent,
@@ -294,7 +295,7 @@ const SelectComponent = forwardRef<
         <span className="select-value">{selectedLabel}</span>
         <span className="select-arrow" aria-hidden="true">
           {disabled ? (
-            <i className="bx bx-lock-alt"></i>
+            <Icon name="bx-lock-alt" />
           ) : (
             <i
               className={`bx ${isOpen ? "bx-chevron-up" : "bx-chevron-down"}`}

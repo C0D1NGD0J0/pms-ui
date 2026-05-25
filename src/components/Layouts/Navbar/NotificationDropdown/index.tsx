@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import React, { useCallback, useMemo } from "react";
@@ -105,12 +106,12 @@ const NotificationDropdown = ({
         <div className="notif-header-right">
           {isConnecting && (
             <span className="connection-status connecting" title="Connecting…">
-              <i className="bx bx-loader-alt bx-spin" />
+              <Icon name="bx-loader-alt" spin />
             </span>
           )}
           {isConnected && (
             <span className="connection-status connected" title="Live">
-              <i className="bx bxs-circle" />
+              <Icon name="bxs-circle" />
             </span>
           )}
           {hasError && (
@@ -119,7 +120,7 @@ const NotificationDropdown = ({
               title="Click to retry"
               onClick={reconnect}
             >
-              <i className="bx bx-wifi-off" />
+              <Icon name="bx-wifi-off" />
             </span>
           )}
         </div>
@@ -127,7 +128,7 @@ const NotificationDropdown = ({
 
       {hasError && (
         <div className="navbar-notification-dropdown__error">
-          <i className="bx bx-error-circle" />
+          <Icon name="bx-error-circle" />
           <span>Connection lost.</span>
           <button onClick={reconnect}>Retry</button>
         </div>
@@ -178,7 +179,7 @@ const NotificationDropdown = ({
                       className="notif-body__link"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      View <i className="bx bx-chevron-right" />
+                      View <Icon name="bx-chevron-right" />
                     </Link>
                   )}
                 </div>
@@ -189,7 +190,7 @@ const NotificationDropdown = ({
 
         {allNotifications.length === 0 && (
           <div className="navbar-notification-dropdown__empty">
-            <i className="bx bx-bell-off" />
+            <Icon name="bx-bell-off" />
             <p>No notifications</p>
           </div>
         )}

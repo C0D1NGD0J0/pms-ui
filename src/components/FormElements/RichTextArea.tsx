@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { Icon } from "@components/Icon";
 import React, { ChangeEvent, FocusEvent, useState } from "react";
 
 const Editor = dynamic(() => import("react-simple-wysiwyg"), {
@@ -219,7 +220,7 @@ export const RichTextArea: React.FC<RichTextAreaProps> = ({
         </p>
       )}
       {disabled && (
-        <i className="bx bx-lock-alt form-textarea-lock" aria-hidden="true"></i>
+        <Icon name="bx-lock-alt" className="form-textarea-lock" aria-hidden="true" />
       )}
     </div>
   );
