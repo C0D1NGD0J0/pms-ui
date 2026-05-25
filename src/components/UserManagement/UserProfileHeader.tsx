@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { DepartmentTag, EmployeeTag, StatusBadge } from "@components/Badge";
 
@@ -63,9 +64,9 @@ export const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
       <div className="vendor-rating">
         <div className="stars">
           {Array.from({ length: fullStars }, (_, i) => (
-            <i key={i} className="bx bxs-star"></i>
+            <Icon key={i} name="bxs-star" />
           ))}
-          {hasHalfStar && <i className="bx bxs-star-half"></i>}
+          {hasHalfStar && <Icon name="bxs-star-half" />}
         </div>
         <span className="rating-text">
           {rating} ({reviewCount} review{reviewCount !== 1 ? "s" : ""})
@@ -81,7 +82,7 @@ export const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
       {metaInfo.secondary && !showRating && (
         <div className="employee-department">
           <DepartmentTag
-            icon={<i className="bx bx-buildings"></i>}
+            icon={<Icon name="bx-buildings" />}
             size="default"
           >
             {metaInfo.secondary}

@@ -61,7 +61,7 @@ export const TabContainer: React.FC<TabsProps> = ({
     if (requestedTab && requestedTab !== activeTabId) {
       setActiveTabId(requestedTab);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [requestedTab]);
 
   useEffect(() => {

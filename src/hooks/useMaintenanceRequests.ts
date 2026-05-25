@@ -6,8 +6,8 @@ import { useCallback, useState, useMemo } from "react";
 import { useTableFilter } from "@hooks/useTableFilter";
 import { EventTypes } from "@services/events/eventSystem";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
-import { useQueryClient, useQueries, keepPreviousData } from "@tanstack/react-query";
 import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
+import { keepPreviousData, useQueryClient, useQueries } from "@tanstack/react-query";
 import {
   MaintenanceListResponse,
   maintenanceService,

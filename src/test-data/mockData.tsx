@@ -9,6 +9,7 @@
  */
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { MRMedia } from "@interfaces/maintenanceRequest.interface";
 import { InsightCardData } from "@app/(protectedRoutes)/dashboard/interfaces";
 import {
@@ -128,24 +129,24 @@ const insightCards: InsightCardData[] = [
     id: "properties",
     label: "Properties",
     value: 12,
-    icon: <i className="bx bx-building-house"></i>,
+    icon: <Icon name="bx-building-house" />,
     trend: { value: "8%", direction: "up", period: "vs last month" },
   },
   {
     id: "tenants",
     label: "Tenants",
     value: 32,
-    icon: <i className="bx bx-building-house"></i>,
+    icon: <Icon name="bx-building-house" />,
     trend: { value: "12%", direction: "up", period: "vs last month" },
   },
   {
     id: "service-requests",
     label: "Service Requests",
     value: 12,
-    icon: <i className="bx bx-help-circle"></i>,
+    icon: <Icon name="bx-help-circle" />,
     description: (
       <>
-        <i className="bx bx-time"></i> 2 mins ago
+        <Icon name="bx-time" /> 2 mins ago
       </>
     ),
   },
@@ -153,10 +154,10 @@ const insightCards: InsightCardData[] = [
     id: "recent-payment",
     label: "Recent Payment",
     value: "$2,800.00",
-    icon: <i className="bx bx-money"></i>,
+    icon: <Icon name="bx-money" />,
     description: (
       <>
-        <i className="bx bx-time"></i> 45mins ago
+        <Icon name="bx-time" /> 45mins ago
       </>
     ),
   },

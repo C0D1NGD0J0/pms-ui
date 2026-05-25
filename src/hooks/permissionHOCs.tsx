@@ -4,6 +4,7 @@
  * 2. withClientAccess - Client isolation for multi-tenant security
  */
 
+import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
 import { UserRole } from "@utils/permissions";
 import { Skeleton } from "@components/Skeleton";
@@ -442,7 +443,7 @@ export function VendorPortalGuard({
     <>
       {isDisconnected && (
         <div className="banner banner--warning">
-          <i className="bx bx-info-circle" />
+          <Icon name="bx-info-circle" />
           <span>
             Your account has been disconnected from{" "}
             <strong>{client?.displayName ?? "this organisation"}</strong>. You
