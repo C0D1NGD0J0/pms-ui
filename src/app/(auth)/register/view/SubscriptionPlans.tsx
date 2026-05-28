@@ -236,8 +236,8 @@ export default function SubscriptionPlans({
             </li>
           ))}
           <li>
-            <Icon name="bx-check" /> {plan.transactionFeePercent}%
-            transaction fee
+            <Icon name="bx-check" /> {plan.transactionFeePercent}% transaction
+            fee
           </li>
         </ul>
         <button

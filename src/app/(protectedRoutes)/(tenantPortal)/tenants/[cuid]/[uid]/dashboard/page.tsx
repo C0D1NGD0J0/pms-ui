@@ -1,5 +1,7 @@
 "use client";
 
+import { withTenantAccess } from "@hooks/permissionHOCs";
+
 import { TenantDashboardView } from "./view";
 import { useTenantDashboardLogic } from "./hooks";
 
@@ -7,9 +9,7 @@ interface TenantDashboardPageProps {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-export default function TenantDashboardPage({
-  params,
-}: TenantDashboardPageProps) {
+function TenantDashboardPage({ params }: TenantDashboardPageProps) {
   const logic = useTenantDashboardLogic({ params });
 
   return (
@@ -37,3 +37,5 @@ export default function TenantDashboardPage({
     />
   );
 }
+
+export default withTenantAccess(TenantDashboardPage);

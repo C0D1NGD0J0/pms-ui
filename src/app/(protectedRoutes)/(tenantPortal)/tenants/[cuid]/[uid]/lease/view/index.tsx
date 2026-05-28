@@ -124,7 +124,9 @@ export function TenantLeaseView({
         placeholder="All Statuses"
         options={STATUS_OPTIONS}
         value={statusFilter}
-        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setStatusFilter(e.target.value)}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+          setStatusFilter(e.target.value)
+        }
       />
       {hasActiveFilter && (
         <button

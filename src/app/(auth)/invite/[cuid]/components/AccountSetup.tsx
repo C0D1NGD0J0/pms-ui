@@ -43,6 +43,9 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
   values,
   errors,
 }) => {
+  const isVendorTeamMember =
+    invitationData.role === "vendor" && !!invitationData.linkedVendorUid;
+
   return (
     <Form onSubmit={handleSubmit} id="account-setup-form" autoComplete="off">
       <AuthIconInput
@@ -93,17 +96,19 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
         autoComplete="tel"
       />
 
-      <AuthIconInput
-        label="Location"
-        type="text"
-        icon="bx-map"
-        placeholder="Enter your location"
-        name="location"
-        value={values.location || ""}
-        onChange={handleFieldChange("location")}
-        error={(errors.location as string) || ""}
-        autoComplete="address-level2"
-      />
+      {!isVendorTeamMember && (
+        <AuthIconInput
+          label="Location"
+          type="text"
+          icon="bx-map"
+          placeholder="Enter your location"
+          name="location"
+          value={values.location || ""}
+          onChange={handleFieldChange("location")}
+          error={(errors.location as string) || ""}
+          autoComplete="address-level2"
+        />
+      )}
 
       <div
         style={{

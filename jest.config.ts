@@ -25,8 +25,7 @@ const config: Config = {
     "^@properties/(.*)$":
       "<rootDir>/src/app/(protectedRoutes)/properties/[cuid]/$1",
     "^@leases/(.*)$": "<rootDir>/src/app/(protectedRoutes)/leases/[cuid]/$1",
-    "^@users/(.*)$":
-      "<rootDir>/src/app/(protectedRoutes)/users/[cuid]/$1",
+    "^@users/(.*)$": "<rootDir>/src/app/(protectedRoutes)/users/[cuid]/$1",
     "^@app/(.*)$": "<rootDir>/src/app/$1",
     "^@configs/(.*)$": "<rootDir>/src/configs/$1",
     "^@styles/(.*)$": "<rootDir>/src/styles/$1",

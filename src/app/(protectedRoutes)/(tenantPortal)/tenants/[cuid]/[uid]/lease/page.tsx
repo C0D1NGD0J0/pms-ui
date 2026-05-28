@@ -1,5 +1,7 @@
 "use client";
 
+import { withTenantAccess } from "@hooks/permissionHOCs";
+
 import { TenantLeaseView } from "./view";
 import { useTenantLeaseLogic } from "./hooks";
 
@@ -7,7 +9,7 @@ interface TenantLeasePageProps {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-export default function TenantLeasePage({ params }: TenantLeasePageProps) {
+function TenantLeasePage({ params }: TenantLeasePageProps) {
   const logic = useTenantLeaseLogic({ params });
 
   return (
@@ -24,3 +26,5 @@ export default function TenantLeasePage({ params }: TenantLeasePageProps) {
     />
   );
 }
+
+export default withTenantAccess(TenantLeasePage);
