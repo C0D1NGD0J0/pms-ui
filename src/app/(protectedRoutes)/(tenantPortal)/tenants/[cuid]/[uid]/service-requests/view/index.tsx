@@ -133,7 +133,9 @@ export function TenantServiceRequestsView({
           className="filter-select"
           options={MAINTENANCE_STATUS_OPTIONS}
           value={statusFilter}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleStatusFilter(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            handleStatusFilter(e.target.value)
+          }
         />
       </div>
       <div className="search-bar">

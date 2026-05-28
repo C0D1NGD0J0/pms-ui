@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { withTenantAccess } from "@hooks/permissionHOCs";
 
 import { TenantServiceRequestNewView } from "./view";
 import { useTenantServiceRequestNewLogic } from "../hooks";
@@ -9,7 +10,7 @@ interface TenantNewServiceRequestPageProps {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-export default function TenantNewServiceRequestPage({
+function TenantNewServiceRequestPage({
   params,
 }: TenantNewServiceRequestPageProps) {
   const router = useRouter();
@@ -34,13 +35,12 @@ export default function TenantNewServiceRequestPage({
       schedulingComplete={logic.schedulingComplete}
       attachmentsComplete={logic.attachmentsComplete}
       toggleAvailability={logic.toggleAvailability}
-      handleImagesChange={logic.handleImagesChange}
-      handleVideoChange={logic.handleVideoChange}
       handleMediaChange={logic.handleMediaChange}
       handleFormSubmit={logic.handleFormSubmit}
       setImageError={logic.setImageError}
-      setVideoError={logic.setVideoError}
       handleBack={() => router.push(logic.backUrl)}
     />
   );
 }
+
+export default withTenantAccess(TenantNewServiceRequestPage);

@@ -14,7 +14,8 @@ export function useVendorAccountLogic(cuid: string, uid: string) {
   const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor === true;
 
   const tabParam = searchParams.get("tab");
-  const defaultTab = tabParam ?? (isPrimaryVendor ? "business-profile" : "preferences");
+  const defaultTab =
+    tabParam ?? (isPrimaryVendor ? "business-profile" : "payout");
 
   const [activeTab, setActiveTab] = useState(defaultTab);
 

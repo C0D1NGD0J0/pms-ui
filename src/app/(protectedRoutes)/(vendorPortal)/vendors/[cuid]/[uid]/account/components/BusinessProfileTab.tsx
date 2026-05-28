@@ -5,6 +5,7 @@ import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Button } from "@components/FormElements";
 import { ListItem } from "@components/ListItem/ListItem";
+import { renderTruncatedText } from "@src/components/Utils";
 import { VendorDetailResponse } from "@interfaces/user.interface";
 import {
   PanelsWrapper,
@@ -121,7 +122,7 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
     {
       icon: "bx-map",
       label: "Base Location",
-      value: getVendorProperty("vendorInfo.serviceAreas.baseLocation"),
+      value: getVendorProperty("vendorInfo.address.fullAddress"),
     },
     {
       icon: "bx-target-lock",
@@ -166,7 +167,7 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
                   variant="info"
                   icon={item.icon}
                   title={item.label}
-                  subtitle={item.value}
+                  subtitle={renderTruncatedText(item.value, "180px")}
                 />
               ))}
             </div>
@@ -219,7 +220,7 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
                   variant="info"
                   icon={item.icon}
                   title={item.label}
-                  subtitle={item.value}
+                  subtitle={renderTruncatedText(item.value, "180px")}
                 />
               ))}
             </div>

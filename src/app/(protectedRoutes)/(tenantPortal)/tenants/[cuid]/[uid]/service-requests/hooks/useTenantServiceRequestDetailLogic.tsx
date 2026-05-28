@@ -10,7 +10,7 @@ import type { MediaItem } from "@components/ImageGallery";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
+import { buildServiceRequestTimeline, SR_PORTAL_ROLE } from "@utils/timelineBuilders";
 import type {
   CancelMaintenancePayload,
   MaintenanceRequest,
@@ -42,7 +42,7 @@ export {
 export { formatCurrency as centsToDisplay };
 
 const buildTimeline = (r: MaintenanceRequest) =>
-  buildServiceRequestTimeline(r, "tenant");
+  buildServiceRequestTimeline(r, SR_PORTAL_ROLE.TENANT);
 
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|avi|mkv|ogv)(\?.*)?$/i;
 
