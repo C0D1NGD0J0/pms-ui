@@ -50,9 +50,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
             <span
               className={`metric-card__trend-value metric-card__trend-value__${trend.direction}`}
             >
-              {trend.direction === "positive" && (
-                <Icon name="bx-trending-up" />
-              )}
+              {trend.direction === "positive" && <Icon name="bx-trending-up" />}
               {trend.direction === "negative" && (
                 <Icon name="bx-trending-down" />
               )}

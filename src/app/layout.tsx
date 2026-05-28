@@ -37,9 +37,7 @@ export default function RootLayout({
               <AntdConfigProvider>
                 <RectQueryProvider>
                   <EventProvider>
-                    <ClientBootstrap>
-                      {children}
-                    </ClientBootstrap>
+                    <ClientBootstrap>{children}</ClientBootstrap>
                   </EventProvider>
                 </RectQueryProvider>
               </AntdConfigProvider>

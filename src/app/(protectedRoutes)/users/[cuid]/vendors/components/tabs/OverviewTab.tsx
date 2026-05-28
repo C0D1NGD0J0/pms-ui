@@ -195,7 +195,6 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         .map(([k]) => formatServiceName(k))
     : [];
 
-  const hasThirdRow = performanceItems.length > 0 || servicesOffered.length > 0;
   const showCompletion =
     completionData && completionData.missingFields.length > 0;
 
@@ -241,67 +240,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </PanelsWrapper>
       )}
 
-      <PanelsWrapper>
-        <Panel>
-          <PanelHeader header={{ title: "Personal Information" }} />
-          <PanelContent>
-            <div className="info-list">
-              {personalInfoItems.map((item, i) => (
-                <ListItem
-                  key={i}
-                  variant="info"
-                  icon={item.icon}
-                  title={item.label}
-                  subtitle={item.value}
-                />
-              ))}
-            </div>
-          </PanelContent>
-        </Panel>
-
-        <Panel>
-          <PanelHeader header={{ title: "Business Details" }} />
-          <PanelContent>
-            <div className="info-list">
-              {businessItems.map((item, i) => (
-                <ListItem
-                  key={i}
-                  variant="info"
-                  icon={item.icon}
-                  title={item.label}
-                  subtitle={item.value}
-                />
-              ))}
-            </div>
-          </PanelContent>
-        </Panel>
-      </PanelsWrapper>
-
-      <PanelsWrapper>
-        <Panel>
-          <PanelHeader header={{ title: "Insurance Information" }} />
-          <PanelContent>
-            <div className="info-list">
-              {insuranceItems.map((item, i) => (
-                <ListItem
-                  key={i}
-                  variant="info"
-                  icon={item.icon}
-                  title={item.label}
-                  subtitle={item.value}
-                />
-              ))}
-            </div>
-          </PanelContent>
-        </Panel>
-
-        <Panel>
-          <PanelHeader header={{ title: "Service Area & Contact" }} />
-          <PanelContent>
-            <div className="vendor-overview__section">
-              <p className="vendor-overview__section-label">Service Area</p>
+      <div className="vendor-overview__grid">
+        <div className="vendor-overview__col">
+          <Panel>
+            <PanelHeader header={{ title: "Personal Information" }} />
+            <PanelContent>
               <div className="info-list">
-                {serviceAreaItems.map((item, i) => (
+                {personalInfoItems.map((item, i) => (
                   <ListItem
                     key={i}
                     variant="info"
@@ -311,14 +256,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   />
                 ))}
               </div>
-            </div>
+            </PanelContent>
+          </Panel>
 
-            <div className="vendor-overview__divider" />
-
-            <div className="vendor-overview__section">
-              <p className="vendor-overview__section-label">Contact Person</p>
+          <Panel>
+            <PanelHeader header={{ title: "Insurance Information" }} />
+            <PanelContent>
               <div className="info-list">
-                {contactItems.map((item, i) => (
+                {insuranceItems.map((item, i) => (
                   <ListItem
                     key={i}
                     variant="info"
@@ -328,13 +273,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   />
                 ))}
               </div>
-            </div>
-          </PanelContent>
-        </Panel>
-      </PanelsWrapper>
+            </PanelContent>
+          </Panel>
 
-      {hasThirdRow && (
-        <PanelsWrapper>
           {performanceItems.length > 0 && (
             <Panel>
               <PanelHeader header={{ title: "Performance" }} />
@@ -353,6 +294,62 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               </PanelContent>
             </Panel>
           )}
+        </div>
+
+        <div className="vendor-overview__col">
+          <Panel>
+            <PanelHeader header={{ title: "Business Details" }} />
+            <PanelContent>
+              <div className="info-list">
+                {businessItems.map((item, i) => (
+                  <ListItem
+                    key={i}
+                    variant="info"
+                    icon={item.icon}
+                    title={item.label}
+                    subtitle={item.value}
+                  />
+                ))}
+              </div>
+            </PanelContent>
+          </Panel>
+
+          <Panel>
+            <PanelHeader header={{ title: "Service Area & Contact" }} />
+            <PanelContent>
+              <div className="vendor-overview__section">
+                <p className="vendor-overview__section-label">Service Area</p>
+                <div className="info-list">
+                  {serviceAreaItems.map((item, i) => (
+                    <ListItem
+                      key={i}
+                      variant="info"
+                      icon={item.icon}
+                      title={item.label}
+                      subtitle={item.value}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="vendor-overview__divider" />
+
+              <div className="vendor-overview__section">
+                <p className="vendor-overview__section-label">Contact Person</p>
+                <div className="info-list">
+                  {contactItems.map((item, i) => (
+                    <ListItem
+                      key={i}
+                      variant="info"
+                      icon={item.icon}
+                      title={item.label}
+                      subtitle={item.value}
+                    />
+                  ))}
+                </div>
+              </div>
+            </PanelContent>
+          </Panel>
 
           {servicesOffered.length > 0 && (
             <Panel>
@@ -372,8 +369,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               </PanelContent>
             </Panel>
           )}
-        </PanelsWrapper>
-      )}
+        </div>
+      </div>
     </div>
   );
 };

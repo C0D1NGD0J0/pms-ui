@@ -147,8 +147,8 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
                         marginTop: "0.25rem",
                       }}
                     >
-                      {formatDate(lease.leaseStart, { displayFormat: "full" })} -{" "}
-                      {formatDate(lease.leaseEnd, { displayFormat: "full" })}
+                      {formatDate(lease.leaseStart, { displayFormat: "full" })}{" "}
+                      - {formatDate(lease.leaseEnd, { displayFormat: "full" })}
                       <span
                         className={`badge ${lease.status === "active" ? "success" : "default"}`}
                         style={{ marginLeft: "0.5rem" }}

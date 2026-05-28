@@ -24,7 +24,6 @@ export const AppBootstrap: React.FC<AppBootstrapProps> = ({
   const isAppReady = sortedStates.every((state) => state.isReady);
   const isAnyLoading = sortedStates.some((state) => state.isLoading);
 
-
   if (!isAppReady || isAnyLoading) {
     return fallback;
   }

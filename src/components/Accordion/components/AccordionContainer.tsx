@@ -36,6 +36,19 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
     }
   }, [defaultActiveId]);
 
+  // Keep completedIds in sync: remove any id where item.isCompleted has become false
+  useEffect(() => {
+    setCompletedIds((prev) => {
+      const toRemove = items.filter(
+        (item) => !item.isCompleted && prev.has(item.id)
+      );
+      if (toRemove.length === 0) return prev;
+      const next = new Set(prev);
+      toRemove.forEach((item) => next.delete(item.id));
+      return next;
+    });
+  }, [items]);
+
   useEffect(() => {
     if (activeId && onChange) {
       onChange(activeId);
@@ -122,7 +135,10 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
                         ></span>
                       )}
                       {isCompleted && !item.hasError && (
-                        <Icon name="bx-check-circle" className="accordion-nav-check" />
+                        <Icon
+                          name="bx-check-circle"
+                          className="accordion-nav-check"
+                        />
                       )}
                     </button>
                   );

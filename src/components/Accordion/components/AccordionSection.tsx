@@ -40,7 +40,7 @@ export const AccordionSection: React.FC<AccordionSectionProps> = ({
           </div>
         </div>
         <div className="accordion-toggle">
-          {isCompleted ? (
+          {isCompleted && !item.hasError ? (
             <Icon name="bx-check-circle" />
           ) : (
             <Icon name="bx-chevron-down" />

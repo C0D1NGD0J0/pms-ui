@@ -666,7 +666,10 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   placeholder="Enter street address"
                   value={form.values.address?.fullAddress || ""}
                   onChange={(e) =>
-                    form.setFieldValue("address.fullAddress", (e.target as HTMLInputElement).value)
+                    form.setFieldValue(
+                      "address.fullAddress",
+                      (e.target as HTMLInputElement).value
+                    )
                   }
                   onPlaceSelected={(place) => {
                     if (!place || !place.address_components) return;
@@ -681,8 +684,12 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                         city:
                           getComponentValue(c, "locality") ||
                           getComponentValue(c, "postal_town"),
-                        state: getComponentValue(c, "administrative_area_level_1"),
-                        postCode: getComponentValue(c, "postal_code")?.toString() ?? "",
+                        state: getComponentValue(
+                          c,
+                          "administrative_area_level_1"
+                        ),
+                        postCode:
+                          getComponentValue(c, "postal_code")?.toString() ?? "",
                         country: getComponentValue(c, "country"),
                       },
                     });

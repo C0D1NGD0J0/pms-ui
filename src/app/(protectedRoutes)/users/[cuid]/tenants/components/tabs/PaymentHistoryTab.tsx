@@ -31,7 +31,9 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
     {
       title: "Date",
       dataIndex: "date",
-      render: (date: Date) => <strong>{formatDate(date, { displayFormat: "shortMonth" })}</strong>,
+      render: (date: Date) => (
+        <strong>{formatDate(date, { displayFormat: "shortMonth" })}</strong>
+      ),
     },
     {
       title: "Type",

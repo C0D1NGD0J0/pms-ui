@@ -32,10 +32,7 @@ export const VendorProfileHeader: React.FC<VendorProfileHeaderProps> = ({
             />
           ))}
           {hasHalfStar && (
-            <Icon
-              name="bxs-star-half"
-              style={{ color: "hsl(39, 73%, 49%)" }}
-            />
+            <Icon name="bxs-star-half" style={{ color: "hsl(39, 73%, 49%)" }} />
           )}
           {Array.from(
             { length: 5 - fullStars - (hasHalfStar ? 1 : 0) },
