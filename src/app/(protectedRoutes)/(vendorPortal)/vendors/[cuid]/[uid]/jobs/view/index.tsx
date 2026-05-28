@@ -7,6 +7,7 @@ import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { MR_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { renderTruncatedText } from "@src/components/Utils";
 import { SRSnapshotModal } from "@components/ServiceRequest";
 import { VENDOR_MAINTENANCE_STATUS_OPTIONS } from "@utils/constants";
 import type { MRStatus } from "@interfaces/maintenanceRequest.interface";
@@ -25,8 +26,10 @@ interface VendorJobsViewProps {
 }
 
 export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
-  const { rows, isLoading, statusFilter, setStatusFilter } =
-    useVendorJobsLogic(cuid, uid);
+  const { rows, isLoading, statusFilter, setStatusFilter } = useVendorJobsLogic(
+    cuid,
+    uid
+  );
 
   const [selectedRow, setSelectedRow] = useState<AssignmentRow | null>(null);
 
@@ -52,18 +55,13 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
       {
         title: "Property",
         dataIndex: "propertyAddress",
+        render: (value: string) => renderTruncatedText(value, "200px"),
       },
       {
         title: "Job",
         dataIndex: "title",
-        render: (value: string, row: AssignmentRow) => (
-          <span
-            className="sr-title-cell sr-title-clickable"
-            onClick={() => setSelectedRow(row)}
-          >
-            {value}
-          </span>
-        ),
+        render: (value: string, row: AssignmentRow) =>
+          renderTruncatedText(value, "200px", () => setSelectedRow(row), true),
       },
       {
         title: "Status",
@@ -96,7 +94,9 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
         priority: selectedRow.priority,
         property: selectedRow.propertyAddress,
         vendor: selectedRow.technicianName || undefined,
-        date: formatDate(selectedRow.createdAt, { displayFormat: "shortMonth" }),
+        date: formatDate(selectedRow.createdAt, {
+          displayFormat: "shortMonth",
+        }),
       }
     : null;
 

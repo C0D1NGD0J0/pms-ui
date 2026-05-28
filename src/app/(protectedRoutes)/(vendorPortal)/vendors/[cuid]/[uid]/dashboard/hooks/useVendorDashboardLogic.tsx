@@ -17,7 +17,7 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
 
   const [showSetupModal, setShowSetupModal] = useState(false);
 
-  const { vendor, isLoading } = useGetVendor(cuid, uid);
+  const { vendor, isLoading } = useGetVendor(cuid, vuid);
 
   const { initiateOnboarding, isInitiating } = useVendorPayoutActions({
     cuid,
@@ -65,12 +65,15 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
       ]
     : [];
 
+  const firstName = user?.profile?.firstName || "Vendor";
+
   return {
     vendor,
     isLoading,
     stats,
     info,
     companyName,
+    firstName,
     businessInfoItems,
     showPayoutBanner,
     showSetupModal,

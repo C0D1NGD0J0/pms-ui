@@ -48,9 +48,7 @@ export function useVendorJobsLogic(cuid: string, uid: string) {
 
   const rows = useMemo(
     () =>
-      statusFilter
-        ? allRows.filter((r) => r.status === statusFilter)
-        : allRows,
+      statusFilter ? allRows.filter((r) => r.status === statusFilter) : allRows,
     [allRows, statusFilter]
   );
 
