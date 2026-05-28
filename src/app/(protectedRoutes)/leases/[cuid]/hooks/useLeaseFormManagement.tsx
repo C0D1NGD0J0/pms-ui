@@ -679,7 +679,8 @@ export function useLeaseFormManagement({
             handleOnChange={handleOnChange}
             existingDocuments={
               mode === FORM_MODE.EDIT
-                ? ((leaseDataResponse as any)?.documents ?? []) as LeaseDocumentItem[]
+                ? (((leaseDataResponse as any)?.documents ??
+                    []) as LeaseDocumentItem[])
                 : []
             }
           />
@@ -735,14 +736,18 @@ export function useLeaseFormManagement({
     editLuid: mode === FORM_MODE.EDIT ? luid : null,
     isLoadingEdit: mode === FORM_MODE.EDIT ? isLoadingEdit : false,
     editError:
-      mode === FORM_MODE.EDIT && isEditError ? "Failed to load lease data" : null,
+      mode === FORM_MODE.EDIT && isEditError
+        ? "Failed to load lease data"
+        : null,
     hasUnsavedChanges: mode === FORM_MODE.EDIT ? leaseForm.isDirty() : false,
     originalValues: mode === FORM_MODE.EDIT ? originalValues : null,
-    leaseStatus: mode === FORM_MODE.EDIT ? leaseDataResponse?.lease?.status : null,
+    leaseStatus:
+      mode === FORM_MODE.EDIT ? leaseDataResponse?.lease?.status : null,
     leaseData: mode === FORM_MODE.EDIT ? leaseDataResponse?.lease : null,
-    existingDocuments: mode === FORM_MODE.EDIT
-      ? ((leaseDataResponse as any)?.documents ?? []) as LeaseDocumentItem[]
-      : [] as LeaseDocumentItem[],
+    existingDocuments:
+      mode === FORM_MODE.EDIT
+        ? (((leaseDataResponse as any)?.documents ?? []) as LeaseDocumentItem[])
+        : ([] as LeaseDocumentItem[]),
     isLimitedEdit,
     html: mode === FORM_MODE.EDIT && showPreview ? previewHtml : "",
     isLoadingPreview: mode === FORM_MODE.EDIT ? isLoadingPreview : false,

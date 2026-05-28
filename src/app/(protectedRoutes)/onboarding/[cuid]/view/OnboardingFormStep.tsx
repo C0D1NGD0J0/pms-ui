@@ -65,7 +65,6 @@ export function OnboardingFormStep({
     marketingAccepted: false,
     newPassword: "",
     confirmPassword: "",
-    location: "",
     vendorAddress: { fullAddress: "" },
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -86,7 +85,6 @@ export function OnboardingFormStep({
       },
       newPassword: values.newPassword || undefined,
       confirmPassword: values.confirmPassword || undefined,
-      location: values.location || undefined,
       vendorAddress:
         role === "vendor" && values.vendorAddress.fullAddress
           ? { fullAddress: values.vendorAddress.fullAddress }

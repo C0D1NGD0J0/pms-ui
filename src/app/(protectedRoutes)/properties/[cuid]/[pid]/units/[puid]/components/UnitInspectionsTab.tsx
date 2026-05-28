@@ -23,7 +23,6 @@ const inspectionStatusBadge = (status: string) => {
   }
 };
 
-
 export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
   const inspections: any[] = (unit as any).inspections || [];
   const photos: any[] = (unit as any).media?.photos || [];

@@ -31,7 +31,6 @@ const leaseStatusBadge = (status: string) => {
   }
 };
 
-
 export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
   const { data: leasesData, isLoading } = useQuery({
     enabled: !!cuid && !!puid,
@@ -80,7 +79,9 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
       dataIndex: "startDate",
       key: "startDate",
       render: (value: string) => (
-        <div className="table-secondary-text">{formatDate(value, { displayFormat: "shortMonth" })}</div>
+        <div className="table-secondary-text">
+          {formatDate(value, { displayFormat: "shortMonth" })}
+        </div>
       ),
     },
     {
@@ -88,7 +89,9 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
       dataIndex: "endDate",
       key: "endDate",
       render: (value: string) => (
-        <div className="table-secondary-text">{formatDate(value, { displayFormat: "shortMonth" })}</div>
+        <div className="table-secondary-text">
+          {formatDate(value, { displayFormat: "shortMonth" })}
+        </div>
       ),
     },
     {
@@ -148,13 +151,17 @@ export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
               </div>
               <div className="metric-card">
                 <span className="metric-value">
-                  {formatDate(activeLease.duration?.startDate, { displayFormat: "shortMonth" })}
+                  {formatDate(activeLease.duration?.startDate, {
+                    displayFormat: "shortMonth",
+                  })}
                 </span>
                 <span className="metric-label">Start Date</span>
               </div>
               <div className="metric-card">
                 <span className="metric-value">
-                  {formatDate(activeLease.duration?.endDate, { displayFormat: "shortMonth" })}
+                  {formatDate(activeLease.duration?.endDate, {
+                    displayFormat: "shortMonth",
+                  })}
                 </span>
                 <span className="metric-label">End Date</span>
               </div>

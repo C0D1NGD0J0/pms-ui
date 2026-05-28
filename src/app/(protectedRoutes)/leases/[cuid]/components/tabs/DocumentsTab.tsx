@@ -2,7 +2,10 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { FormField, FormLabel, FileInput } from "@components/FormElements";
-import { LeaseDocumentItem, LeaseFormValues } from "@interfaces/lease.interface";
+import {
+  LeaseDocumentItem,
+  LeaseFormValues,
+} from "@interfaces/lease.interface";
 
 interface Props {
   leaseForm: UseFormReturnType<
@@ -13,7 +16,11 @@ interface Props {
   existingDocuments?: LeaseDocumentItem[];
 }
 
-export const DocumentsTab = ({ leaseForm, handleOnChange, existingDocuments = [] }: Props) => {
+export const DocumentsTab = ({
+  leaseForm,
+  handleOnChange,
+  existingDocuments = [],
+}: Props) => {
   return (
     <>
       <div className="mb-4">

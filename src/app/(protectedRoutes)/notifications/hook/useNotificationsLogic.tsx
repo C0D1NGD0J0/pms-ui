@@ -26,10 +26,7 @@ export function useNotificationsLogic() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const userContext = useMemo(
-    () => ({ uid: user?.uid }),
-    [user]
-  );
+  const userContext = useMemo(() => ({ uid: user?.uid }), [user]);
 
   const cutoff = useMemo(() => subDays(new Date(), WINDOW_DAYS), []);
 

@@ -146,7 +146,9 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
                           name="payout-anchor"
                           value={weeklyAnchor}
                           options={WEEKLY_ANCHOR_OPTIONS}
-                          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setWeeklyAnchor(e.target.value)}
+                          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                            setWeeklyAnchor(e.target.value)
+                          }
                           disabled={isSaving}
                         />
                       </div>

@@ -175,8 +175,8 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
         effectiveStatus === UNIT_STATUS.OCCUPIED &&
         leaseStatus !== LEASE_STATUS.ACTIVE && (
           <div className="unit-detail-modal__warning-card">
-            <Icon name="bx-info-circle" /> Unit is occupied but no active
-            lease found.
+            <Icon name="bx-info-circle" /> Unit is occupied but no active lease
+            found.
           </div>
         )}
     </div>

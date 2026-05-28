@@ -130,7 +130,10 @@ export function UnitDetailModal({
                 ([key, value]) =>
                   value && (
                     <div key={key} className="unit-detail-modal__amenity-item">
-                      <Icon name="bx-check-circle" className="unit-detail-modal__amenity-icon" />
+                      <Icon
+                        name="bx-check-circle"
+                        className="unit-detail-modal__amenity-icon"
+                      />
                       <span className="unit-detail-modal__amenity-label">
                         {key
                           .replace(/([A-Z])/g, " $1")
