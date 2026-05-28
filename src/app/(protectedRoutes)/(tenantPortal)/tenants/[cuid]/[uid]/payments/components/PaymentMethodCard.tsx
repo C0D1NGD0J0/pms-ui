@@ -96,7 +96,10 @@ export function PaymentMethodCard({
           </span>
         ) : paymentMethod?.hasPaymentMethod ? (
           <div className="tenant-payment-method-card__method">
-            <Icon name="bx-check-circle" className="tenant-payment-method-card__status-icon tenant-payment-method-card__status-icon--ok" />
+            <Icon
+              name="bx-check-circle"
+              className="tenant-payment-method-card__status-icon tenant-payment-method-card__status-icon--ok"
+            />
             <span className="tenant-payment-method-card__method-label">
               {formatPaymentMethodLabel(paymentMethod)}
             </span>
@@ -104,7 +107,10 @@ export function PaymentMethodCard({
           </div>
         ) : (
           <div className="tenant-payment-method-card__method">
-            <Icon name="bx-error-circle" className="tenant-payment-method-card__status-icon tenant-payment-method-card__status-icon--missing" />
+            <Icon
+              name="bx-error-circle"
+              className="tenant-payment-method-card__status-icon tenant-payment-method-card__status-icon--missing"
+            />
             <span className="tenant-payment-method-card__method-label">
               No payment method on file
             </span>

@@ -1,9 +1,9 @@
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { ROLES } from "@utils/constants";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { Timeline } from "@components/Timeline";
-import { InfoGrid } from "@components/InfoGrid";
 import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import { EmptyState } from "@components/EmptyState";
@@ -26,6 +26,7 @@ import type {
 import {
   SRCancelRequestModal,
   SRAttachmentsPanel,
+  SRTechnicianCard,
   SRWorkOrderModal,
   SRViewNoteModal,
   SRAddNoteModal,
@@ -80,7 +81,6 @@ interface TenantSRDetailViewProps {
   }) => void;
   isSubmittingFeedback: boolean;
   handleBack: () => void;
-  // Payment
   showPayNow: boolean;
   linkedPayment: PaymentListItem | null;
   paymentMethod: {
@@ -299,7 +299,9 @@ export function TenantSRDetailView({
                       </h4>
                       <div
                         className="tsr-description-text"
-                        dangerouslySetInnerHTML={{ __html: request.description.text }}
+                        dangerouslySetInnerHTML={{
+                          __html: request.description.text,
+                        }}
                       />
                     </div>
 
@@ -399,7 +401,10 @@ export function TenantSRDetailView({
                     <div className="mr-panel-body">
                       {(request.completionNotes ?? []).map((note, i) => (
                         <div key={note._id ?? i} className="tsr-note-card">
-                          <Icon name="bx-check-circle" className="tsr-note-card__icon" />
+                          <Icon
+                            name="bx-check-circle"
+                            className="tsr-note-card__icon"
+                          />
                           <div className="tsr-note-card__body">
                             <p className="tsr-note-text">{note.note}</p>
                             <span className="tsr-note-meta">
@@ -536,17 +541,6 @@ export function TenantSRDetailView({
                         <p className="tsr-invoice-desc">
                           {request.invoice.description}
                         </p>
-                      )}
-                      {(request.invoice.lineItems?.length ?? 0) > 0 && (
-                        <InfoGrid
-                          items={request.invoice.lineItems!.map((item) => ({
-                            label: `${item.description}${item.quantity > 1 ? ` (x${item.quantity})` : ""}`,
-                            value: centsToDisplay(
-                              item.amountInCents,
-                              request.invoice!.currency
-                            ),
-                          }))}
-                        />
                       )}
                       {(request.invoice.attachmentUrl ||
                         request.invoice.externalInvoiceUrl ||
@@ -690,27 +684,11 @@ export function TenantSRDetailView({
                         </div>
                       </div>
                       {request.assignedTechnician && (
-                        <div className="mr-technician-card">
-                          <div className="mr-technician-card__header">
-                            <Icon name="bx-hard-hat" />
-                            <span>Technician on Site</span>
-                          </div>
-                          <p className="mr-technician-card__name">
-                            {request.assignedTechnician.name}
-                          </p>
-                          {request.assignedTechnician.phone && (
-                            <p className="mr-technician-card__detail">
-                              <Icon name="bx-phone" />{" "}
-                              {request.assignedTechnician.phone}
-                            </p>
-                          )}
-                          {request.assignedTechnician.email && (
-                            <p className="mr-technician-card__detail">
-                              <Icon name="bx-envelope" />{" "}
-                              {request.assignedTechnician.email}
-                            </p>
-                          )}
-                        </div>
+                        <SRTechnicianCard
+                          technician={request.assignedTechnician}
+                          headerLabel="Technician on Site"
+                          userRole={ROLES.TENANT}
+                        />
                       )}
                     </div>
                   </PanelContent>
@@ -804,12 +782,6 @@ export function TenantSRDetailView({
                               ]
                             }
                           </StatusBadge>
-                          <p className="tsr-wo-summary__cost">
-                            Est.{" "}
-                            {centsToDisplay(
-                              request.workOrder.estimatedCostInCents
-                            )}
-                          </p>
                           {request.workOrder.status === "rejected" &&
                             request.workOrder.rejectionReason && (
                               <div className="tsr-invoice-rejection">

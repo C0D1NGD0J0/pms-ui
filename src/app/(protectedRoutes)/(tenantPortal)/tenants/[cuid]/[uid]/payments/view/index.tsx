@@ -276,7 +276,9 @@ export function TenantPaymentsView({
       className="sr-filter-select"
       options={PAYMENT_STATUS_OPTIONS}
       value={statusFilter}
-      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleStatusFilter(e.target.value)}
+      onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+        handleStatusFilter(e.target.value)
+      }
     />
   );
 

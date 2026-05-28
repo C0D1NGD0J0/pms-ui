@@ -1,5 +1,7 @@
 "use client";
 
+import { withTenantAccess } from "@hooks/permissionHOCs";
+
 import { TenantPaymentsView } from "./view";
 import { useTenantPaymentsLogic } from "./hooks";
 
@@ -7,7 +9,7 @@ interface TenantPaymentsPageProps {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-export default function TenantPaymentsPage({
+function TenantPaymentsPage({
   params,
 }: TenantPaymentsPageProps) {
   const logic = useTenantPaymentsLogic({ params });
@@ -41,3 +43,5 @@ export default function TenantPaymentsPage({
     />
   );
 }
+
+export default withTenantAccess(TenantPaymentsPage);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { withTenantAccess } from "@hooks/permissionHOCs";
 
 import { TenantServiceRequestNewView } from "../../new/view";
 import { useTenantServiceRequestEditLogic } from "../../hooks";
@@ -9,7 +10,7 @@ interface TenantEditServiceRequestPageProps {
   params: Promise<{ cuid: string; uid: string; mruid: string }>;
 }
 
-export default function TenantEditServiceRequestPage({
+function TenantEditServiceRequestPage({
   params,
 }: TenantEditServiceRequestPageProps) {
   const router = useRouter();
@@ -28,12 +29,9 @@ export default function TenantEditServiceRequestPage({
       schedulingComplete={logic.schedulingComplete}
       attachmentsComplete={logic.attachmentsComplete}
       toggleAvailability={logic.toggleAvailability}
-      handleImagesChange={logic.handleImagesChange}
-      handleVideoChange={logic.handleVideoChange}
       handleMediaChange={logic.handleMediaChange}
       handleFormSubmit={logic.handleFormSubmit}
       setImageError={logic.setImageError}
-      setVideoError={logic.setVideoError}
       handleBack={() => router.push(logic.backUrl)}
       mode="edit"
       isLimitedEdit={logic.isLimitedEdit}
@@ -42,3 +40,5 @@ export default function TenantEditServiceRequestPage({
     />
   );
 }
+
+export default withTenantAccess(TenantEditServiceRequestPage);

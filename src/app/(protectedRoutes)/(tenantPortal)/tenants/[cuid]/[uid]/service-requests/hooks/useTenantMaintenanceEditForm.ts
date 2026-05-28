@@ -62,7 +62,9 @@ export function useTenantMaintenanceEditForm(
       .filter((m) => !removedMediaKeys.includes(m.key ?? ""))
       .map((m) => ({
         url: m.url,
-        type: VIDEO_EXT_RE.test(m.url) ? ("video" as const) : ("image" as const),
+        type: VIDEO_EXT_RE.test(m.url)
+          ? ("video" as const)
+          : ("image" as const),
         filename: m.filename ?? m.url.split("/").pop(),
         uploadedAt: m.uploadedAt,
         key: m.key,
@@ -109,7 +111,10 @@ export function useTenantMaintenanceEditForm(
     if (!request) return;
     const r = request as {
       propertyId?: string;
-      propertyUnit?: { unitNumber?: string | null; puid?: string | null } | null;
+      propertyUnit?: {
+        unitNumber?: string | null;
+        puid?: string | null;
+      } | null;
       title?: string;
       description?: { text?: string };
       category?: string;
@@ -137,7 +142,7 @@ export function useTenantMaintenanceEditForm(
   }, [requestData]);
 
   const mutation = useMutation({
-    mutationFn: (args: {
+    mutationFn: async (args: {
       values: MaintenanceCreateFormValues;
       mediaFiles?: File[];
       limitedEdit: boolean;
@@ -162,14 +167,17 @@ export function useTenantMaintenanceEditForm(
               preferredDate: args.values.preferredDate || undefined,
               options: args.values.availability,
             },
-            mediaToRemove: removedMediaKeys.length ? removedMediaKeys : undefined,
+            mediaToRemove: removedMediaKeys.length
+              ? removedMediaKeys
+              : undefined,
           };
-      return maintenanceService.updateRequest(
+      const result = await maintenanceService.updateRequest(
         cuid,
         mruid,
         payload,
         args.limitedEdit ? undefined : args.mediaFiles
       );
+      return result;
     },
     onSuccess: () => {
       openNotification(
@@ -182,14 +190,19 @@ export function useTenantMaintenanceEditForm(
       });
       router.push(`/tenants/${cuid}/${uid}/service-requests/${mruid}`);
     },
-    onError: (error) =>
-      handleMutationError(error, "Failed to update the request."),
+    onError: (error) => {
+      handleMutationError(error, "Failed to update the request.");
+    },
   });
 
   const handleSubmit = (mediaFiles?: File[]) => {
     const { hasErrors } = form.validate();
     if (!hasErrors) {
-      mutation.mutate({ values: form.values, mediaFiles, limitedEdit: isLimitedEdit });
+      mutation.mutate({
+        values: form.values,
+        mediaFiles,
+        limitedEdit: isLimitedEdit,
+      });
     }
   };
 

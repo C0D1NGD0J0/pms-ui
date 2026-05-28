@@ -1,4 +1,6 @@
 "use client";
+import { withTenantAccess } from "@hooks/permissionHOCs";
+
 import { TenantProfileView } from "./view";
 import { useTenantProfileLogic } from "./hooks";
 
@@ -6,7 +8,7 @@ interface TenantProfilePageProps {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-export default function TenantProfilePage({ params }: TenantProfilePageProps) {
+function TenantProfilePage({ params }: TenantProfilePageProps) {
   const logic = useTenantProfileLogic({ params });
 
   return (
@@ -21,3 +23,5 @@ export default function TenantProfilePage({ params }: TenantProfilePageProps) {
     />
   );
 }
+
+export default withTenantAccess(TenantProfilePage);

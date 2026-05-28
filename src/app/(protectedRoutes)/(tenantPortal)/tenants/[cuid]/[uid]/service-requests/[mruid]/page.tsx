@@ -1,5 +1,7 @@
 "use client";
 
+import { withTenantAccess } from "@hooks/permissionHOCs";
+
 import { TenantSRDetailView } from "./view";
 import { useTenantServiceRequestDetailLogic } from "../hooks";
 
@@ -7,7 +9,7 @@ interface TenantSRDetailPageProps {
   params: Promise<{ cuid: string; uid: string; mruid: string }>;
 }
 
-export default function TenantSRDetailPage({
+function TenantSRDetailPage({
   params,
 }: TenantSRDetailPageProps) {
   const logic = useTenantServiceRequestDetailLogic({ params });
@@ -53,3 +55,5 @@ export default function TenantSRDetailPage({
     />
   );
 }
+
+export default withTenantAccess(TenantSRDetailPage);

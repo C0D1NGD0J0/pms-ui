@@ -43,8 +43,6 @@ export function TenantProfileEditView({
               icon={<Icon name="bx-x" />}
             />
             <Button
-              type="submit"
-              form="tenant-profile-form"
               label={isSubmitting ? "Saving..." : "Save Changes"}
               onClick={handleUpdate}
               className="btn btn-primary"
@@ -58,7 +56,7 @@ export function TenantProfileEditView({
       <div className="resource-form">
         <Form
           id="tenant-profile-form"
-          onSubmit={handleUpdate}
+          onSubmit={(e) => { e?.preventDefault(); handleUpdate(); }}
           disabled={isSubmitting}
         >
           <AccordionContainer
