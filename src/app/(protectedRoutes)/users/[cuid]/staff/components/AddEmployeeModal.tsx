@@ -279,7 +279,10 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                   {[
                     { id: PERMISSION_MODULES.PROPERTIES, label: "Properties" },
                     { id: PERMISSION_MODULES.TENANTS, label: "Tenants" },
-                    { id: PERMISSION_MODULES.MAINTENANCE, label: "Maintenance" },
+                    {
+                      id: PERMISSION_MODULES.MAINTENANCE,
+                      label: "Maintenance",
+                    },
                     { id: PERMISSION_MODULES.REPORTS, label: "Reports" },
                     { id: PERMISSION_MODULES.BILLING, label: "Billing" },
                     { id: PERMISSION_MODULES.USERS, label: "User Management" },

@@ -73,7 +73,11 @@ export function InvitationPreview({ data }: InvitationPreviewProps) {
     {
       title: "Start Date",
       dataIndex: "expectedStartDate",
-      render: (value) => <div className="start-date">{formatDate(value, { displayFormat: "shortMonth" })}</div>,
+      render: (value) => (
+        <div className="start-date">
+          {formatDate(value, { displayFormat: "shortMonth" })}
+        </div>
+      ),
     },
     {
       title: "Message",

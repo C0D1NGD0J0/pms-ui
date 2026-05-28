@@ -41,7 +41,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ employee }) => {
     {
       icon: "bx-calendar",
       label: "Hire Date",
-      value: formatDate(employee.employeeInfo.hireDate, { displayFormat: "full" }),
+      value: formatDate(employee.employeeInfo.hireDate, {
+        displayFormat: "full",
+      }),
     },
     {
       icon: "bx-user-check",

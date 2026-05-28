@@ -35,12 +35,9 @@ function MREditPage({ params }: MREditPageProps) {
       schedulingComplete={logic.schedulingComplete}
       attachmentsComplete={logic.attachmentsComplete}
       toggleAvailability={logic.toggleAvailability}
-      handleImagesChange={logic.handleImagesChange}
-      handleVideoChange={logic.handleVideoChange}
       handleMediaChange={logic.handleMediaChange}
       handleFormSubmit={logic.handleFormSubmit}
       setImageError={logic.setImageError}
-      setVideoError={logic.setVideoError}
       handleBack={logic.handleBack}
       mode="edit"
       isLimitedEdit={logic.isLimitedEdit}

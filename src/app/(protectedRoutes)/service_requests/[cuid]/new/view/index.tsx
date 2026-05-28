@@ -5,6 +5,7 @@ import { MediaItem } from "@components/ImageGallery";
 import { AccordionItem } from "@components/Accordion";
 import { PageHeader } from "@components/PageElements";
 import { ImageGallery } from "@components/ImageGallery";
+import { MediaLightbox } from "@components/MediaLightbox";
 import { AccordionContainer } from "@components/Accordion";
 import {
   MRAvailabilityWindow,
@@ -58,14 +59,11 @@ interface NewServiceRequestViewProps {
   detailsComplete: boolean;
   schedulingComplete: boolean;
   attachmentsComplete: boolean;
-  handleImagesChange: (files: File | File[] | null) => void;
-  handleVideoChange: (file: File | File[] | null) => void;
   handleMediaChange: (files: File | File[] | null) => void;
   toggleAvailability: (window: MRAvailabilityWindow) => void;
   handleBack: () => void;
   handleFormSubmit: () => void;
   setImageError: (err: string | null) => void;
-  setVideoError: (err: string | null) => void;
   mode?: "create" | "edit";
   isLimitedEdit?: boolean;
   propertyAddress?: string;
@@ -353,13 +351,17 @@ export function NewServiceRequestView({
           />
           <div className="availability-grid">
             {MAINTENANCE_AVAILABILITY_OPTIONS.map((opt) => {
-              const isSelected = form.values.availability.includes(opt.value as MRAvailabilityWindow);
+              const isSelected = form.values.availability.includes(
+                opt.value as MRAvailabilityWindow
+              );
               return (
                 <button
                   key={opt.value}
                   type="button"
                   className={`availability-chip ${isSelected ? "selected" : ""}`}
-                  onClick={() => toggleAvailability(opt.value as MRAvailabilityWindow)}
+                  onClick={() =>
+                    toggleAvailability(opt.value as MRAvailabilityWindow)
+                  }
                   aria-pressed={isSelected}
                 >
                   {isSelected && <Icon name="bx-check" />}
@@ -438,7 +440,9 @@ export function NewServiceRequestView({
               Photos & Video
               <span className="sr-media-hint">
                 {" "}
-                — up to {SERVICE_REQUEST_LIMITS.MAX_IMAGES} photos ({SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB} MB each) + 1 video (up to {SERVICE_REQUEST_LIMITS.MAX_VIDEO_SIZE_MB} MB)
+                — up to {SERVICE_REQUEST_LIMITS.MAX_IMAGES} photos (
+                {SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB} MB each) + 1 video
+                (up to {SERVICE_REQUEST_LIMITS.MAX_VIDEO_SIZE_MB} MB)
               </span>
             </FormLabel>
             <FileInput
@@ -446,7 +450,8 @@ export function NewServiceRequestView({
               multiImage
               maxFiles={SERVICE_REQUEST_LIMITS.MAX_IMAGES + 1}
               totalSizeAllowed={
-                SERVICE_REQUEST_LIMITS.MAX_IMAGES * SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB +
+                SERVICE_REQUEST_LIMITS.MAX_IMAGES *
+                  SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB +
                 SERVICE_REQUEST_LIMITS.MAX_VIDEO_SIZE_MB
               }
               instructionText="Add photos or a video to help describe the issue"
@@ -461,13 +466,30 @@ export function NewServiceRequestView({
 
         {previewItems.length > 0 && (
           <div className="sr-gallery-preview">
-            <ImageGallery mediaItems={previewItems} title="Preview" />
+            <ImageGallery
+              mediaItems={previewItems}
+              title="Preview"
+              layout="grid"
+            />
           </div>
         )}
       </div>
     ),
 
-    [imageFiles, videoFile, imageError, videoError, previewItems, existingMedia, isEdit, isLimitedEdit, removeMediaItem, handleMediaChange, setLightboxIdx, setPendingDeleteKey]
+    [
+      imageFiles,
+      videoFile,
+      imageError,
+      videoError,
+      previewItems,
+      existingMedia,
+      isEdit,
+      isLimitedEdit,
+      removeMediaItem,
+      handleMediaChange,
+      setLightboxIdx,
+      setPendingDeleteKey,
+    ]
   );
 
   const accordionItems: AccordionItem[] = useMemo(
@@ -544,7 +566,8 @@ export function NewServiceRequestView({
             <div className="sr-edit-restriction-banner">
               <Icon name="bx-lock-alt" />
               <span>
-                This request is in progress. Only scheduling preferences and pet information can be updated.
+                This request is in progress. Only scheduling preferences and pet
+                information can be updated.
               </span>
             </div>
           )}
@@ -579,82 +602,12 @@ export function NewServiceRequestView({
         </div>
       </div>
 
-      {/* Lightbox for previously uploaded media */}
-      {lightboxIdx !== null && existingMedia[lightboxIdx] && (
-        <div
-          className="media-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Media viewer"
-          onClick={() => setLightboxIdx(null)}
-        >
-          <button
-            className="media-lightbox__close"
-            onClick={() => setLightboxIdx(null)}
-            aria-label="Close"
-          >
-            <Icon name="bx-x" />
-          </button>
-          {existingMedia.length > 1 && (
-            <button
-              className="media-lightbox__nav media-lightbox__nav--prev"
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIdx((i) => (i! > 0 ? i! - 1 : existingMedia.length - 1));
-              }}
-              aria-label="Previous"
-            >
-              <Icon name="bx-chevron-left" />
-            </button>
-          )}
-          <div
-            className="media-lightbox__content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {existingMedia[lightboxIdx].type === "video" ? (
-              <video
-                key={existingMedia[lightboxIdx].url}
-                className="media-lightbox__video"
-                controls
-                autoPlay
-                preload="metadata"
-              >
-                <source src={existingMedia[lightboxIdx].url} />
-              </video>
-            ) : (
-              <div className="media-lightbox__img-wrapper">
-                <img
-                  src={existingMedia[lightboxIdx].url}
-                  alt={existingMedia[lightboxIdx].filename ?? "media"}
-                  style={{ maxWidth: "100%", maxHeight: "80vh", objectFit: "contain" }}
-                />
-              </div>
-            )}
-            <p className="media-lightbox__caption">
-              {existingMedia[lightboxIdx].filename && (
-                <span className="media-lightbox__filename">
-                  {existingMedia[lightboxIdx].filename}
-                </span>
-              )}
-              <span className="media-lightbox__counter">
-                {lightboxIdx + 1} / {existingMedia.length}
-              </span>
-            </p>
-          </div>
-          {existingMedia.length > 1 && (
-            <button
-              className="media-lightbox__nav media-lightbox__nav--next"
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIdx((i) => (i! < existingMedia.length - 1 ? i! + 1 : 0));
-              }}
-              aria-label="Next"
-            >
-              <Icon name="bx-chevron-right" />
-            </button>
-          )}
-        </div>
-      )}
+      <MediaLightbox
+        items={existingMedia}
+        activeIndex={lightboxIdx}
+        onClose={() => setLightboxIdx(null)}
+        onChange={setLightboxIdx}
+      />
 
       {/* Confirm remove modal */}
       <Modal
@@ -667,7 +620,10 @@ export function NewServiceRequestView({
           onClose={() => setPendingDeleteKey(null)}
         />
         <Modal.Content>
-          <p>This attachment will be removed when you save changes. You can cancel without saving to keep it.</p>
+          <p>
+            This attachment will be removed when you save changes. You can
+            cancel without saving to keep it.
+          </p>
         </Modal.Content>
         <Modal.Footer>
           <Button

@@ -52,7 +52,9 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
       .filter((m) => !removedMediaKeys.includes(m.key ?? ""))
       .map((m) => ({
         url: m.url,
-        type: VIDEO_EXT_RE.test(m.url) ? ("video" as const) : ("image" as const),
+        type: VIDEO_EXT_RE.test(m.url)
+          ? ("video" as const)
+          : ("image" as const),
         filename: m.filename ?? m.url.split("/").pop(),
         uploadedAt: m.uploadedAt,
         key: m.key,
@@ -90,7 +92,10 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
     if (!request) return;
     const r = request as {
       propertyId?: string;
-      propertyUnit?: { unitNumber?: string | null; puid?: string | null } | null;
+      propertyUnit?: {
+        unitNumber?: string | null;
+        puid?: string | null;
+      } | null;
       title?: string;
       description?: { text?: string };
       category?: string;
@@ -143,7 +148,9 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
               preferredDate: args.values.preferredDate || undefined,
               options: args.values.availability,
             },
-            mediaToRemove: removedMediaKeys.length ? removedMediaKeys : undefined,
+            mediaToRemove: removedMediaKeys.length
+              ? removedMediaKeys
+              : undefined,
           };
       return maintenanceService.updateRequest(
         cuid,
@@ -170,7 +177,11 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
   const handleSubmit = (mediaFiles?: File[]) => {
     const { hasErrors } = form.validate();
     if (!hasErrors) {
-      mutation.mutate({ values: form.values, mediaFiles, limitedEdit: isLimitedEdit });
+      mutation.mutate({
+        values: form.values,
+        mediaFiles,
+        limitedEdit: isLimitedEdit,
+      });
     }
   };
 

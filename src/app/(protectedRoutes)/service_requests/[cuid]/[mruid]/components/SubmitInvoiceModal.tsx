@@ -4,6 +4,7 @@ import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { SRLineItemsEditor } from "@components/ServiceRequest";
 import { useInvoiceForm } from "@maintenanceRequest/[mruid]/hooks";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import type {
   SubmitInvoicePayload,
   MRWorkOrder,
@@ -48,6 +49,9 @@ export function SubmitInvoiceModal({
   workOrder,
   existingAttachment,
 }: SubmitInvoiceModalProps) {
+  const { hasFeature } = useEntitlements();
+  const canScanInvoice = hasFeature("aiInvoiceScanning");
+
   const {
     form,
     isScanning,
@@ -117,7 +121,10 @@ export function SubmitInvoiceModal({
           {/* ── Existing attachment (from prior AI scan) ──────────────── */}
           {existingAttachment && (
             <div className="mr-invoice-existing-attachment">
-              <Icon name="bx-file" className="mr-invoice-existing-attachment__icon" />
+              <Icon
+                name="bx-file"
+                className="mr-invoice-existing-attachment__icon"
+              />
               <a
                 href={existingAttachment.url}
                 target="_blank"
@@ -129,44 +136,59 @@ export function SubmitInvoiceModal({
             </div>
           )}
 
-          {/* ── Upload zone (Option B) ─────────────────────────────────── */}
-          {isScanning ? (
-            <div className="mr-invoice-scanning">
-              <Icon name="bx-loader-alt" className="mr-invoice-scanning__spinner" />
-              <span className="mr-invoice-scanning__label">
-                Scanning invoice — AI is extracting details…
-              </span>
-            </div>
-          ) : scanConfidence !== null && scannedFileName ? (
-            <div className="mr-invoice-scanned">
-              <Icon name="bx-file" className="mr-invoice-scanned__icon" />
-              <span className="mr-invoice-scanned__filename">
-                {scannedFileName}
-              </span>
-              <ConfidencePill confidence={scanConfidence} />
-              <Button
-                label="Re-scan"
-                className="btn btn-outline btn-sm"
-                type="button"
-                onClick={resetScan}
-              />
-            </div>
+          {/* ── Upload zone / AI scan ─────────────────────────────────── */}
+          {canScanInvoice ? (
+            isScanning ? (
+              <div className="mr-invoice-scanning">
+                <Icon
+                  name="bx-loader-alt"
+                  className="mr-invoice-scanning__spinner"
+                />
+                <span className="mr-invoice-scanning__label">
+                  Scanning invoice — AI is extracting details…
+                </span>
+              </div>
+            ) : scanConfidence !== null && scannedFileName ? (
+              <div className="mr-invoice-scanned">
+                <Icon name="bx-file" className="mr-invoice-scanned__icon" />
+                <span className="mr-invoice-scanned__filename">
+                  {scannedFileName}
+                </span>
+                <ConfidencePill confidence={scanConfidence} />
+                <Button
+                  label="Re-scan"
+                  className="btn btn-outline btn-sm"
+                  type="button"
+                  onClick={resetScan}
+                />
+              </div>
+            ) : (
+              <div className="mr-invoice-upload-zone">
+                <Icon
+                  name="bx-cloud-upload"
+                  className="mr-invoice-upload-zone__icon"
+                />
+                <p className="mr-invoice-upload-zone__title">
+                  Upload invoice for AI scanning
+                </p>
+                <p className="mr-invoice-upload-zone__sub">
+                  Drop a photo or PDF — fields will be auto-filled
+                </p>
+                <FileInput
+                  accept="image/jpeg,image/png,image/webp,.pdf"
+                  fileType="document"
+                  onChange={handleScanInvoice}
+                  instructionText="JPG, PNG, WEBP or PDF"
+                />
+              </div>
+            )
           ) : (
-            <div className="mr-invoice-upload-zone">
-              <Icon name="bx-cloud-upload" className="mr-invoice-upload-zone__icon" />
-              <p className="mr-invoice-upload-zone__title">
-                Upload invoice for AI scanning
-              </p>
-              <p className="mr-invoice-upload-zone__sub">
-                Drop a photo or PDF — fields will be auto-filled
-              </p>
-              <FileInput
-                accept="image/jpeg,image/png,image/webp,.pdf"
-                fileType="document"
-                onChange={handleScanInvoice}
-                instructionText="JPG, PNG, WEBP or PDF"
-              />
-            </div>
+            <Banner
+              type="info"
+              icon="bx-lock-alt"
+              title="AI invoice scanning — Growth plan and above"
+              description="Upgrade to Growth or Portfolio to auto-fill invoice fields by uploading a photo or PDF."
+            />
           )}
 
           <div className="mr-invoice-divider">

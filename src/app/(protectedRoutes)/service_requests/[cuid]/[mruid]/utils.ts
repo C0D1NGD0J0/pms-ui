@@ -1,5 +1,5 @@
-import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
 import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
+import { buildServiceRequestTimeline, SR_PORTAL_ROLE } from "@utils/timelineBuilders";
 
 export function initials(name: string): string {
   return name
@@ -10,7 +10,7 @@ export function initials(name: string): string {
 }
 
 export const buildTimeline = (r: MaintenanceRequest) =>
-  buildServiceRequestTimeline(r, "pm");
+  buildServiceRequestTimeline(r, SR_PORTAL_ROLE.PM);
 
 export function getScopeText(
   scope: string | { text: string; html?: string }

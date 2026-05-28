@@ -11,10 +11,10 @@ import { useTabsContext } from "@components/Tab/hook";
 import { formatCurrency } from "@utils/currencyMapper";
 import { SidebarLayout } from "@components/SidebarLayout";
 import type { MediaItem } from "@components/ImageGallery";
-import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { TabContainer } from "@components/Tab/components/TabContainer";
 import type { WorkOrderRow, InvoiceRow } from "@components/ServiceRequest";
+import { buildServiceRequestTimeline, SR_PORTAL_ROLE } from "@utils/timelineBuilders";
 import {
   PanelsWrapper,
   PanelContent,
@@ -75,8 +75,7 @@ function initials(name: string): string {
 }
 
 const buildTimeline = (r: MaintenanceRequest) =>
-  buildServiceRequestTimeline(r, "pm");
-
+  buildServiceRequestTimeline(r, SR_PORTAL_ROLE.PM);
 
 function ViewInvoiceButton() {
   const { setActiveTabId } = useTabsContext();
@@ -171,6 +170,7 @@ export function ServiceRequestDetailView({
   setShowRejectModal,
   setShowWorkOrderViewModal,
   canEdit,
+  handleBack,
   handleEditRequest,
   handleAssignVendor,
   handleMarkWorkDone,
@@ -237,6 +237,12 @@ export function ServiceRequestDetailView({
 
   const headerActions = (
     <div className="mr-request-header__actions">
+      <Button
+        label="Back"
+        className="btn btn-outline"
+        icon={<Icon name="bx-arrow-back" />}
+        onClick={handleBack}
+      />
       {canEdit && (
         <Button
           label="Edit Request"
@@ -280,8 +286,8 @@ export function ServiceRequestDetailView({
               disabled
             />
             <span className="finalize-blocked__hint">
-              <Icon name="bx-error-circle" /> Review the pending invoice
-              before finalizing.
+              <Icon name="bx-error-circle" /> Review the pending invoice before
+              finalizing.
             </span>
           </div>
         ) : (
@@ -597,7 +603,6 @@ export function ServiceRequestDetailView({
         </div>
       )}
 
-
       {(request.completionNotes?.length ?? 0) > 0 && (
         <div className="flex-row">
           <PanelsWrapper>
@@ -641,10 +646,7 @@ export function ServiceRequestDetailView({
       </div>
       {(request.workOrderHistory?.length ?? 0) > 0 && (
         <div className="flex-row">
-          <SRWorkOrderTable
-            request={request}
-            onView={setSelectedWorkOrder}
-          />
+          <SRWorkOrderTable request={request} onView={setSelectedWorkOrder} />
         </div>
       )}
     </>
@@ -828,46 +830,54 @@ export function ServiceRequestDetailView({
           request.aiAnalysis?.suggestedCategory &&
           (request.aiAnalysis.confidence ?? 0) > 0 &&
           request.aiAnalysis.accepted !== true && (
-            <div className="mr-ai-banner">
-              <Icon name="bx-brain" className="mr-ai-banner__icon" />
-              <div className="mr-ai-banner__body">
-                <span className="mr-ai-banner__label">
-                  AI Suggestion
-                  {request.aiAnalysis.confidence != null && (
-                    <>
-                      {" "}
-                      &middot; {Math.round(request.aiAnalysis.confidence * 100)}
-                      % confident
-                    </>
-                  )}
+            <div className="mr-ai-card">
+              <div className="mr-ai-card__header">
+                <Icon name="bx-brain" className="mr-ai-card__header-icon" />
+                <span className="mr-ai-card__header-title">
+                  AI Analysis Ready
                 </span>
-                {request.aiAnalysis.suggestedCategory && (
-                  <span className="mr-ai-chip mr-ai-chip--category">
-                    {request.aiAnalysis.suggestedCategory}
+                {request.aiAnalysis.confidence != null && (
+                  <span className="mr-ai-card__confidence">
+                    {Math.round(request.aiAnalysis.confidence * 100)}% confident
                   </span>
+                )}
+              </div>
+              <div className="mr-ai-card__body">
+                {request.aiAnalysis.suggestedCategory && (
+                  <div className="mr-ai-card__row">
+                    <span className="mr-ai-card__row-label">Category</span>
+                    <span className="mr-ai-chip mr-ai-chip--category">
+                      {request.aiAnalysis.suggestedCategory}
+                    </span>
+                  </div>
                 )}
                 {request.aiAnalysis.suggestedPriority && (
-                  <span
-                    className={`mr-ai-chip mr-ai-chip--priority mr-ai-chip--${request.aiAnalysis.suggestedPriority}`}
-                  >
-                    {request.aiAnalysis.suggestedPriority}
-                  </span>
+                  <div className="mr-ai-card__row">
+                    <span className="mr-ai-card__row-label">Priority</span>
+                    <span
+                      className={`mr-ai-chip mr-ai-chip--priority mr-ai-chip--${request.aiAnalysis.suggestedPriority}`}
+                    >
+                      {request.aiAnalysis.suggestedPriority}
+                    </span>
+                  </div>
                 )}
                 {request.aiAnalysis.suggestedVendorName && (
-                  <span className="mr-ai-banner__vendor">
-                    &middot; Suggested vendor:{" "}
-                    {request.aiAnalysis.suggestedVendorName}
-                  </span>
+                  <div className="mr-ai-card__row">
+                    <span className="mr-ai-card__row-label">Vendor</span>
+                    <span className="mr-ai-card__vendor-name">
+                      {request.aiAnalysis.suggestedVendorName}
+                    </span>
+                  </div>
                 )}
                 {request.aiAnalysis.reasoning && (
-                  <p className="mr-ai-banner__reasoning">
+                  <p className="mr-ai-card__reasoning">
                     {request.aiAnalysis.reasoning}
                   </p>
                 )}
               </div>
-              <div className="mr-ai-banner__actions">
+              <div className="mr-ai-card__footer">
                 <Button
-                  label="Accept"
+                  label="Accept Suggestions"
                   className="btn btn-primary btn-sm"
                   type="button"
                   onClick={acceptAISuggestion}

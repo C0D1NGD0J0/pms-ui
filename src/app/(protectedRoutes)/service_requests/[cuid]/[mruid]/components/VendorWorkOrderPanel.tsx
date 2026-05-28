@@ -179,8 +179,8 @@ export function VendorWorkOrderPanel({
             )}
             {workOrder.status === "pending_review" && (
               <p className="mr-modal-info">
-                <Icon name="bx-info-circle" /> Your work order is awaiting
-                PM review. You will be able to accept the assignment once it is
+                <Icon name="bx-info-circle" /> Your work order is awaiting PM
+                review. You will be able to accept the assignment once it is
                 approved.
               </p>
             )}
