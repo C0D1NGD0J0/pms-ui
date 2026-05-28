@@ -1,27 +1,19 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
-import { VendorServicesTab, OverviewTab } from "@users/vendors/components/tabs";
-import type {
-  VendorDetailResponse,
-  IProfileCompletion,
-} from "@interfaces/user.interface";
+import { useProfileCompletion } from "@hooks/useProfileCompletion";
+
+import { PersonalInfoTab, SettingsTab } from "../components";
 
 interface VendorProfileViewProps {
-  vendor: VendorDetailResponse | undefined;
+  vendor: Record<string, any> | undefined;
   isLoading: boolean;
-  fullName: string;
-  initials: string;
-  tags: Array<{ type: "employment"; label: string; icon: string }>;
-  statistics: Record<string, string | number>;
-  isPrimaryVendor: boolean;
-  showRating: { rating: number; reviewCount: number } | undefined;
-  completionData: IProfileCompletion | undefined;
   activeTab: string;
   setActiveTab: (tab: string) => void;
   handleEditProfile: () => void;
@@ -30,17 +22,43 @@ interface VendorProfileViewProps {
 export function VendorProfileView({
   vendor,
   isLoading,
-  fullName,
-  initials,
-  tags,
-  statistics,
-  isPrimaryVendor,
-  showRating,
-  completionData,
   activeTab,
   setActiveTab,
   handleEditProfile,
 }: VendorProfileViewProps) {
+  const { user } = useAuth();
+  const { data: completionData } = useProfileCompletion();
+
+  const preferences = user?.preferences ?? {};
+  const gdpr = (user as any)?.gdpr ?? {};
+
+  const tabItems: TabItem[] = useMemo(() => {
+    if (!vendor) return [];
+
+    const p = vendor.profile ?? {};
+
+    return [
+      {
+        id: "personal-info",
+        label: "Personal Info",
+        icon: <Icon name="bx-user" />,
+        content: (
+          <PersonalInfoTab
+            profile={p}
+            completionData={completionData}
+            onEditProfile={handleEditProfile}
+          />
+        ),
+      },
+      {
+        id: "settings",
+        label: "Settings",
+        icon: <Icon name="bx-cog" />,
+        content: <SettingsTab preferences={preferences} gdpr={gdpr} />,
+      },
+    ];
+  }, [vendor, completionData, handleEditProfile, preferences, gdpr]);
+
   if (isLoading) {
     return <Loading description="Loading your profile..." size="regular" />;
   }
@@ -55,29 +73,22 @@ export function VendorProfileView({
     );
   }
 
-  const profile = vendor.profile;
-  const vendorInfo = vendor.vendorInfo;
+  const p = vendor.profile ?? {};
 
-  const tabItems: TabItem[] = [
-    {
-      id: "overview",
-      label: "Overview",
-      icon: <Icon name="bx-user" />,
-      content: (
-        <OverviewTab
-          vendor={vendor}
-          completionData={completionData}
-          onEditProfile={isPrimaryVendor ? handleEditProfile : undefined}
-        />
-      ),
-    },
-    {
-      id: "services",
-      label: "Services",
-      icon: <Icon name="bx-wrench" />,
-      content: <VendorServicesTab vendor={vendor} />,
-    },
-  ];
+  const fullName =
+    p.displayName || `${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() || "N/A";
+
+  const initials =
+    `${p.firstName?.[0] ?? ""}${p.lastName?.[0] ?? ""}`.toUpperCase() || "?";
+
+  const statistics: Record<string, string | number> = {
+    "Login Type": (p as any).loginType ?? "N/A",
+    "Time Zone": preferences.timezone ?? "N/A",
+    Language: preferences.lang?.toUpperCase() ?? "N/A",
+    Theme: preferences.theme
+      ? preferences.theme.charAt(0).toUpperCase() + preferences.theme.slice(1)
+      : "N/A",
+  };
 
   return (
     <div className="page profile-view vendor-portal-profile">
@@ -89,22 +100,26 @@ export function VendorProfileView({
             personalInfo: {
               fullName,
               initials,
-              avatar: profile?.avatar?.url,
+              avatar: p.avatar?.url,
             },
-            status: profile?.isActive ? "active" : "inactive",
+            status: p.isActive ? "active" : "inactive",
             metaInfo: {
-              primary: vendorInfo?.companyName || "Vendor",
-              secondary: vendorInfo?.businessType || undefined,
-              tertiary: vendorInfo?.yearsInBusiness
-                ? `${vendorInfo.yearsInBusiness} years in business`
-                : undefined,
+              primary: "Vendor",
+              secondary: p.email || undefined,
+              tertiary: p.phoneNumber || undefined,
             },
-            tags,
+            tags: [
+              {
+                type: "employment" as const,
+                label: "Vendor",
+                icon: "bx bx-user-check",
+              },
+            ],
             statistics,
           }}
           primaryAction={{
             label: "Edit Profile",
-            isVisible: isPrimaryVendor,
+            isVisible: true,
             icon: <Icon name="bx-edit" />,
             onClick: handleEditProfile,
           }}
@@ -114,7 +129,6 @@ export function VendorProfileView({
             icon: <Icon name="bx-arrow-back" />,
             onClick: () => {},
           }}
-          showRating={showRating}
         />
 
         <div className="employee-tabs">

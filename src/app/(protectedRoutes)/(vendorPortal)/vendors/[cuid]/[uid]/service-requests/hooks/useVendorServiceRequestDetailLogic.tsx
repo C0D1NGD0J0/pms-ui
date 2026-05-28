@@ -10,8 +10,8 @@ import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import type { MediaItem } from "@components/ImageGallery";
 import { maintenanceService } from "@services/maintenance";
 import { useGetVendorTeamMembers } from "@users/vendors/hooks";
-import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import { buildServiceRequestTimeline, SR_PORTAL_ROLE } from "@utils/timelineBuilders";
 import type {
   CompleteMaintenancePayload,
   DeclineAssignmentPayload,
@@ -22,7 +22,7 @@ import type {
 } from "@interfaces/maintenanceRequest.interface";
 
 export const buildTimeline = (r: MaintenanceRequest) =>
-  buildServiceRequestTimeline(r, "vendor");
+  buildServiceRequestTimeline(r, SR_PORTAL_ROLE.VENDOR);
 
 interface VendorTeamMember {
   uid: string;
@@ -112,7 +112,7 @@ export function useVendorServiceRequestDetailLogic(
 
   const teamMemberOptions = useMemo(
     () =>
-      (teamMembers as VendorTeamMember[] ?? [])
+      ((teamMembers as VendorTeamMember[]) ?? [])
         .filter((m) => m.isActive)
         .map((m) => ({
           label: `${m.firstName} ${m.lastName}`,
@@ -129,7 +129,7 @@ export function useVendorServiceRequestDetailLogic(
   const selectedTechMember = useMemo(
     () =>
       selectedTechUid
-        ? (teamMembers as VendorTeamMember[] ?? []).find(
+        ? ((teamMembers as VendorTeamMember[]) ?? []).find(
             (m) => m.uid === selectedTechUid
           )
         : null,
@@ -149,6 +149,7 @@ export function useVendorServiceRequestDetailLogic(
               ...(selectedTechMember.email && {
                 email: selectedTechMember.email,
               }),
+              userId: selectedTechMember.uid,
             }
           : undefined,
       }),

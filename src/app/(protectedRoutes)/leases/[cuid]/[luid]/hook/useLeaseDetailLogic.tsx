@@ -290,7 +290,8 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   }, [cancelSignatureMutation]);
 
   const isDraftStatus = lease?.status === LEASE_STATUS.DRAFT;
-  const isPendingSignatureStatus = lease?.status === LEASE_STATUS.PENDING_SIGNATURE;
+  const isPendingSignatureStatus =
+    lease?.status === LEASE_STATUS.PENDING_SIGNATURE;
   const isActiveStatus = lease?.status === LEASE_STATUS.ACTIVE;
   const isTerminatedStatus = lease?.status === LEASE_STATUS.TERMINATED;
   const isExpiredStatus = lease?.status === LEASE_STATUS.EXPIRED;

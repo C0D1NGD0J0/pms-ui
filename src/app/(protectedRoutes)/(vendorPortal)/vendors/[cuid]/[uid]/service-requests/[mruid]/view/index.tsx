@@ -1,4 +1,5 @@
 import { Icon } from "@components/Icon";
+import { ROLES } from "@utils/constants";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { formatDate } from "@utils/dateFormatter";
@@ -204,7 +205,7 @@ export function VendorSRDetailView({
   const overviewTab = (
     <>
       <div className="flex-row">
-        <SRRequestDetailsPanel request={request} />
+        <SRRequestDetailsPanel request={request} userRole={ROLES.VENDOR} />
       </div>
 
       <div className="flex-row">
@@ -225,14 +226,6 @@ export function VendorSRDetailView({
                       <span className="info-label">Scheduled Date</span>
                       <span className="info-value">
                         {fmtDate(request.scheduledDate)}
-                      </span>
-                    </div>
-                  )}
-                  {request.estimatedCost !== undefined && (
-                    <div className="info-row">
-                      <span className="info-label">Estimated Budget</span>
-                      <span className="info-value info-value--highlight">
-                        {request.estimatedCost}
                       </span>
                     </div>
                   )}
