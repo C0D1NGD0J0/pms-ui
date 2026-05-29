@@ -2,8 +2,16 @@ import Link from "next/link";
 import { InfoGrid } from "@components/InfoGrid";
 import { Button, Modal } from "@components/FormElements";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
-import { MR_STATUS_BADGE_MAP, MR_CATEGORY_LABEL, MR_STATUS_LABEL } from "@utils/statusMaps";
-import type { MRCategory, MRPriority, MRStatus } from "@interfaces/maintenanceRequest.interface";
+import {
+  MR_STATUS_BADGE_MAP,
+  MR_CATEGORY_LABEL,
+  MR_STATUS_LABEL,
+} from "@utils/statusMaps";
+import type {
+  MRCategory,
+  MRPriority,
+  MRStatus,
+} from "@interfaces/maintenanceRequest.interface";
 
 export interface SRSnapshotData {
   mruid: string;
@@ -41,7 +49,8 @@ export function SRSnapshotModal({
     ? (MR_CATEGORY_LABEL[snapshot.category as MRCategory] ?? snapshot.category)
     : "—";
 
-  const detailUrl = detailHref ?? `/service_requests/${snapshot.cuid}/${snapshot.mruid}`;
+  const detailUrl =
+    detailHref ?? `/service_requests/${snapshot.cuid}/${snapshot.mruid}`;
 
   const infoItems = [
     {
@@ -58,9 +67,13 @@ export function SRSnapshotModal({
       ),
     },
     { label: "Property", value: snapshot.property },
-    ...(snapshot.vendor ? [{ label: "Assigned Vendor", value: snapshot.vendor }] : []),
+    ...(snapshot.vendor
+      ? [{ label: "Assigned Vendor", value: snapshot.vendor }]
+      : []),
     { label: "Date Filed", value: snapshot.date },
-    ...(snapshot.amount ? [{ label: "Invoice Amount", value: snapshot.amount }] : []),
+    ...(snapshot.amount
+      ? [{ label: "Invoice Amount", value: snapshot.amount }]
+      : []),
   ];
 
   return (
@@ -70,11 +83,7 @@ export function SRSnapshotModal({
         <InfoGrid items={infoItems} />
       </Modal.Content>
       <Modal.Footer>
-        <Button
-          label="Close"
-          className="btn btn-outline"
-          onClick={onClose}
-        />
+        <Button label="Close" className="btn btn-outline" onClick={onClose} />
         <Link href={detailUrl} onClick={onClose}>
           <Button label="View Full Details" className="btn btn-primary" />
         </Link>

@@ -81,10 +81,7 @@ export const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
 
       {metaInfo.secondary && !showRating && (
         <div className="employee-department">
-          <DepartmentTag
-            icon={<Icon name="bx-buildings" />}
-            size="default"
-          >
+          <DepartmentTag icon={<Icon name="bx-buildings" />} size="default">
             {metaInfo.secondary}
           </DepartmentTag>
         </div>

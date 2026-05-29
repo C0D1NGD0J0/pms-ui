@@ -62,8 +62,7 @@ export function SRVendorCard({ request }: SRVendorCardProps) {
           <div className="mr-sidebar-info__item">
             <span className="mr-sidebar-info__label">Scheduled</span>
             <span className="mr-sidebar-info__value">
-              <Icon name="bx-calendar-check" />{" "}
-              {fmtDate(request.scheduledDate)}
+              <Icon name="bx-calendar-check" /> {fmtDate(request.scheduledDate)}
             </span>
           </div>
         </div>

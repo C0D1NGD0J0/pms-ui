@@ -1,8 +1,10 @@
 import React from "react";
 import { StatusBadge } from "@components/Badge";
+import { PM_ROLES } from "@hooks/permissionHOCs";
 import { PriorityBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
+import type { UserRole } from "@interfaces/common.interface";
 import {
   PanelsWrapper,
   PanelContent,
@@ -25,12 +27,16 @@ const fmtDate = (d?: string | null) =>
 export interface SRRequestDetailsPanelProps {
   request: MaintenanceRequest;
   panelVariant?: "default" | "alt-2";
+  userRole?: UserRole;
 }
 
 export function SRRequestDetailsPanel({
   request,
   panelVariant = "alt-2",
+  userRole,
 }: SRRequestDetailsPanelProps) {
+  const isPMRole =
+    !userRole || PM_ROLES.includes(userRole as (typeof PM_ROLES)[number]);
   const description =
     typeof request.description === "object"
       ? request.description.text
@@ -101,7 +107,7 @@ export function SRRequestDetailsPanel({
                   </span>
                 </div>
               )}
-              {request.estimatedCost !== undefined && (
+              {isPMRole && request.estimatedCost !== undefined && (
                 <div className="info-row">
                   <span className="info-label">Estimated Cost</span>
                   <span className="info-value info-value--highlight">

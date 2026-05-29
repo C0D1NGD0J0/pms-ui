@@ -97,7 +97,11 @@ export function useCardPayment(cuid: string, uid: string) {
         window.location.href = result.data.checkoutUrl;
       } else {
         setIsRedirecting(false);
-        openNotification("error", "Error", "Could not create checkout session.");
+        openNotification(
+          "error",
+          "Error",
+          "Could not create checkout session."
+        );
       }
     },
     onError: (error) => {

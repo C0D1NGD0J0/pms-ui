@@ -33,7 +33,9 @@ export function SRPropertyPanel({
         {locationDescription && (
           <div className="mr-sidebar-info__item">
             <span className="mr-sidebar-info__label">Location</span>
-            <span className="mr-sidebar-info__value">{locationDescription}</span>
+            <span className="mr-sidebar-info__value">
+              {locationDescription}
+            </span>
           </div>
         )}
       </div>

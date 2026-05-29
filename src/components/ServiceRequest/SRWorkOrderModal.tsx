@@ -23,11 +23,7 @@ export function SRWorkOrderModal({
         <SRWorkOrderReadOnly workOrder={workOrder} onClose={onClose} />
       </Modal.Content>
       <Modal.Footer>
-        <Button
-          label="Close"
-          className="btn btn-outline"
-          onClick={onClose}
-        />
+        <Button label="Close" className="btn btn-outline" onClick={onClose} />
       </Modal.Footer>
     </Modal>
   );

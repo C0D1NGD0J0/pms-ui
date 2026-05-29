@@ -61,7 +61,6 @@ export const TabContainer: React.FC<TabsProps> = ({
     if (requestedTab && requestedTab !== activeTabId) {
       setActiveTabId(requestedTab);
     }
-   
   }, [requestedTab]);
 
   useEffect(() => {

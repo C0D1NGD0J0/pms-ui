@@ -131,9 +131,11 @@ export function SRInvoiceReadOnly({
                                 : "inactive"
                             }
                           >
-                            {PAYOUT_STATUS_LABEL[
-                              invoice.vendorPayoutStatus ?? "pending"
-                            ]}
+                            {
+                              PAYOUT_STATUS_LABEL[
+                                invoice.vendorPayoutStatus ?? "pending"
+                              ]
+                            }
                           </StatusBadge>
                         ),
                       },

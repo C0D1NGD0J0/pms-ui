@@ -27,8 +27,8 @@ export function SRFinalizeCompletionModal({
         </ul>
         {hasNoInvoice && (
           <div className="alert alert-warning mt-3">
-            <Icon name="bx-info-circle" /> No invoice was submitted for
-            this request. The billing cycle will remain open until an invoice is
+            <Icon name="bx-info-circle" /> No invoice was submitted for this
+            request. The billing cycle will remain open until an invoice is
             reviewed separately.
           </div>
         )}

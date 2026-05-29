@@ -314,7 +314,7 @@ export interface ClientAccessOptions {
   paramKey?: string;
 
   /**
-   * Where to redirect unauthorized users (default: '/dashboard')
+   * Where to redirect unauthorized users (default: '/not-found')
    */
   redirectTo?: string;
 
@@ -327,6 +327,12 @@ export interface ClientAccessOptions {
    * Custom error message
    */
   errorMessage?: string;
+
+  /**
+   * Restrict access to specific roles (e.g. staff-only PM pages).
+   * When provided, users whose role is not in this list are redirected.
+   */
+  allowedRoles?: string[];
 }
 
 /**
@@ -456,6 +462,99 @@ export function VendorPortalGuard({
   );
 }
 
+// ============================================================================
+// Constant: PM_ROLES — roles permitted on staff/PM routes
+// ============================================================================
+
+export const PM_ROLES = ["super-admin", "admin", "manager", "staff"] as const;
+
+// ============================================================================
+// HOC: withTenantAccess - Page-level guard for tenant portal pages
+// ============================================================================
+
+/**
+ * Defense-in-depth HOC for tenant portal pages.
+ * Mirrors TenantPortalGuard (layout-level) at the page level so that
+ * each page independently enforces: role === tenant, uid match, cuid match,
+ * and portal active. Redirects to /not-found on any mismatch.
+ *
+ * @example
+ * function TenantDashboardPage({ params }: Props) { ... }
+ * export default withTenantAccess(TenantDashboardPage);
+ */
+export const withTenantAccess = <
+  P extends { params: Promise<{ cuid: string; uid: string }> },
+>(
+  Component: ComponentType<P>
+) => {
+  const WrappedComponent = (props: P) => {
+    const { cuid: urlCuid, uid: urlUid } = use(props.params);
+    const { user } = useAuth();
+    const { isTenant } = useUnifiedPermissions();
+    const { isFetchingUser } = useCurrentUser();
+
+    if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
+
+    if (!isTenant || user?.uid !== urlUid || user?.client?.cuid !== urlCuid) {
+      redirect("/not-found");
+    }
+
+    const portalActive =
+      user?.client?.tenantFeatures?.tenantPortalActive ?? true;
+    if (!portalActive) {
+      redirect("/not-found");
+    }
+
+    return <Component {...props} />;
+  };
+
+  WrappedComponent.displayName = `withTenantAccess(${
+    Component.displayName || Component.name
+  })`;
+  return WrappedComponent;
+};
+
+// ============================================================================
+// HOC: withVendorAccess - Page-level guard for vendor portal pages
+// ============================================================================
+
+/**
+ * Defense-in-depth HOC for vendor portal pages.
+ * Mirrors VendorPortalGuard (layout-level) at the page level so that
+ * each page independently enforces: role === vendor, uid match, cuid match.
+ * Redirects to /not-found on any mismatch.
+ *
+ * @example
+ * function VendorDashboardPage({ params }: Props) { ... }
+ * export default withVendorAccess(VendorDashboardPage);
+ */
+export const withVendorAccess = <
+  P extends { params: Promise<{ cuid: string; uid: string }> },
+>(
+  Component: ComponentType<P>
+) => {
+  const WrappedComponent = (props: P) => {
+    const { cuid: urlCuid, uid: urlUid } = use(props.params);
+    const { user, client } = useAuth();
+    const { isVendor } = useUnifiedPermissions();
+    const { isFetchingUser } = useCurrentUser();
+
+    if (isFetchingUser) return null;
+
+    const vendorPortalId = user?.vendorInfo?.vuid ?? user?.uid;
+    if (!isVendor || vendorPortalId !== urlUid || client?.cuid !== urlCuid) {
+      redirect("/not-found");
+    }
+
+    return <Component {...props} />;
+  };
+
+  WrappedComponent.displayName = `withVendorAccess(${
+    Component.displayName || Component.name
+  })`;
+  return WrappedComponent;
+};
+
 export const withClientAccess = <
   P extends { params: Promise<{ cuid: string }> },
 >(
@@ -478,6 +577,13 @@ export const withClientAccess = <
         openNotification("error", "Access Denied", errorMessage);
       }
       redirect(redirectPath);
+    }
+
+    if (options?.allowedRoles && options.allowedRoles.length > 0) {
+      const userRole = client?.role;
+      if (!userRole || !options.allowedRoles.includes(userRole)) {
+        redirect(redirectPath);
+      }
     }
 
     return <Component {...props} />;

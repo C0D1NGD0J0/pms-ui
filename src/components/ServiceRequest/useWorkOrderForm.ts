@@ -62,7 +62,8 @@ export function useWorkOrderForm(
     : [];
 
   // UI-only / complex CRUD state — kept outside the form
-  const [lineItems, setLineItems] = useState<LineItemFormValue[]>(seedLineItems);
+  const [lineItems, setLineItems] =
+    useState<LineItemFormValue[]>(seedLineItems);
   const [scanConfidence, setScanConfidence] = useState<number | null>(null);
   const [scannedFileName, setScannedFileName] = useState<string | null>(null);
 
