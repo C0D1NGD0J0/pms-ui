@@ -112,8 +112,9 @@
 // TEXT TRUNCATE
 @mixin text-truncate {
   overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: $fs-sm;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 @mixin custom-dropdown($bg-color: $background-color, $isTable: false) {
@@ -289,7 +290,9 @@
     @if map.has-key($theme-colors, "input-bg") and
       map.has-key($theme-colors, "input-text")
     {
-      input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="reset"]):not([type="button"]):not([type="range"]):not([type="color"]),
+      input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not(
+          [type="reset"]
+        ):not([type="button"]):not([type="range"]):not([type="color"]),
       select,
       textarea {
         background-color: hslaGen(map.get($theme-colors, "input-bg"));
@@ -314,9 +317,7 @@
       }
       tbody tr:nth-child(even) {
         @if map.has-key($theme-colors, "table-row-alt-bg") {
-          background-color: hslaGen(
-            map.get($theme-colors, "table-row-alt-bg")
-          );
+          background-color: hslaGen(map.get($theme-colors, "table-row-alt-bg"));
         }
       }
     }
@@ -390,11 +391,21 @@
 // Usage: @include shadow('md')  or  box-shadow: shadow-value('lg')
 @function shadow-value($level: "md") {
   $shadows: (
-    "xs": (0 1px 3px themeColor("black", 0.05)),
-    "sm": (0 2px 8px themeColor("black", 0.05)),
-    "md": (0 4px 12px themeColor("black", 0.09)),
-    "lg": (0 8px 20px themeColor("black", 0.13)),
-    "xl": (0 12px 24px themeColor("black", 0.2)),
+    "xs": (
+      0 1px 3px themeColor("black", 0.05),
+    ),
+    "sm": (
+      0 2px 8px themeColor("black", 0.05),
+    ),
+    "md": (
+      0 4px 12px themeColor("black", 0.09),
+    ),
+    "lg": (
+      0 8px 20px themeColor("black", 0.13),
+    ),
+    "xl": (
+      0 12px 24px themeColor("black", 0.2),
+    ),
   );
   @return map.get($shadows, $level);
 }
@@ -407,7 +418,9 @@
 // Applies a translateY + shadow on hover. Includes the transition on the element itself.
 // Usage: @include hover-lift() or @include hover-lift(-3px, 0.12)
 @mixin hover-lift($y: -2px, $shadow-alpha: 0.09, $apply-shadow: true) {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:hover {
     transform: translateY(#{$y});
@@ -443,7 +456,13 @@
 // ALERT BOX (info/warning/success callout with optional border-left accent)
 // Usage: @include alert-box('warning') or @include alert-box('primary', 0.05, 0.3, 0, $border-radius-lg)
 // Pass $border-accent: 0 to suppress the border-left accent line.
-@mixin alert-box($color, $alpha-bg: 0.06, $alpha-border: 0.2, $border-accent: 4px, $radius: $border-radius-md) {
+@mixin alert-box(
+  $color,
+  $alpha-bg: 0.06,
+  $alpha-border: 0.2,
+  $border-accent: 4px,
+  $radius: $border-radius-md
+) {
   display: flex;
   gap: $space-md;
   padding: $space-md $space-lg;

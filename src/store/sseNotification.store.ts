@@ -96,7 +96,10 @@ const useSSENotificationStore = create<NotificationState>()(
             ...(lastPersonalEventId ? { since: lastPersonalEventId } : {}),
           };
           const newPersonalSource =
-            notificationService.createPersonalNotificationsStream(cuid, streamFilters);
+            notificationService.createPersonalNotificationsStream(
+              cuid,
+              streamFilters
+            );
           set({ personalSourceRef: newPersonalSource });
 
           newPersonalSource.addEventListener("my-notifications", (event) => {
@@ -277,7 +280,9 @@ const useSSENotificationStore = create<NotificationState>()(
 
           const streamFilters: NotificationFilters = {
             ...filters,
-            ...(lastAnnouncementEventId ? { since: lastAnnouncementEventId } : {}),
+            ...(lastAnnouncementEventId
+              ? { since: lastAnnouncementEventId }
+              : {}),
           };
           const newAnnouncementsSource =
             notificationService.createAnnouncementsStream(cuid, streamFilters);
@@ -311,6 +316,20 @@ const useSSENotificationStore = create<NotificationState>()(
             }
             if (incoming.some((n) => n.type === "maintenance")) {
               events.publish(EventTypes.MAINTENANCE_UPDATED, null);
+            }
+          });
+
+          // Handle resource-event broadcasts sent to PM roles (e.g. ai-analysis-ready).
+          // These use the same event-type as individual streams but arrive on the
+          // announcement channel, so we need a separate listener here.
+          newAnnouncementsSource.addEventListener("resource-event", (event) => {
+            try {
+              const data = JSON.parse(event.data);
+              if (data.resource === "maintenance") {
+                events.publish(EventTypes.MAINTENANCE_UPDATED, data);
+              }
+            } catch {
+              // malformed event — ignore
             }
           });
 

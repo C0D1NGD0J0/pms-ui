@@ -7,7 +7,11 @@ import { useTableFilter } from "@hooks/useTableFilter";
 import { EventTypes } from "@services/events/eventSystem";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
-import { keepPreviousData, useQueryClient, useQueries } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQueryClient,
+  useQueries,
+} from "@tanstack/react-query";
 import {
   MaintenanceListResponse,
   maintenanceService,
@@ -81,7 +85,10 @@ export function useMaintenanceRequests(
         });
         if (payload?.resourceUId) {
           queryClient.invalidateQueries({
-            queryKey: MAINTENANCE_QUERY_KEYS.getRequest(cuid, payload.resourceUId),
+            queryKey: MAINTENANCE_QUERY_KEYS.getRequest(
+              cuid,
+              payload.resourceUId
+            ),
           });
         }
         if (!isTenantMode) {

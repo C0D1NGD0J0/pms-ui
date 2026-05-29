@@ -56,7 +56,9 @@
   flex-shrink: 0;
   @include transition(all, 0.2s, ease);
 
-  i { font-size: $fs-lg; }
+  i {
+    font-size: $fs-lg;
+  }
 
   &:hover {
     background: themeColor("danger", 0.1);
@@ -619,7 +621,7 @@
     // ─── Context tokens ───────────────────────────────────────────────────────
     // Changing only these two vars automatically rethemes the header AND its
     // buttons, badges, and text — no other rules need touching.
-    --hdr-bg:   #{themeColor("blue-ink")};
+    --hdr-bg: #{themeColor("blue-ink")};
     --hdr-text: #{themeColor("white")};
 
     background: var(--hdr-bg);
@@ -685,18 +687,21 @@
       // always pops against whatever the header bg is.
       .btn-primary {
         background: var(--hdr-text);
-        color: var(--hdr-bg);         // text auto-matches header bg
+        color: var(--hdr-bg); // text auto-matches header bg
         border: none;
 
         // Suppress the global gradient ::after overlay — not appropriate here.
         // Also suppress on :hover to beat the global .btn-primary:hover::after rule.
         &::after,
-        &:hover::after { display: none !important; }
+        &:hover::after {
+          display: none !important;
+        }
 
         &:hover {
           filter: brightness(0.93);
           // Override the global primary-colored glow with a header-context shadow.
-          box-shadow: 0 4px 14px color-mix(in srgb, var(--hdr-bg) 60%, transparent) !important;
+          box-shadow: 0 4px 14px
+            color-mix(in srgb, var(--hdr-bg) 60%, transparent) !important;
         }
       }
 
@@ -731,16 +736,33 @@
       background: color-mix(in srgb, var(--hdr-text) 15%, transparent);
       color: var(--hdr-text);
 
-      &::before { background: var(--hdr-text); }
+      &::before {
+        background: var(--hdr-text);
+      }
 
-      &-active    { background: themeColor("primary", 0.5); color: var(--hdr-text); }
+      &-active {
+        background: themeColor("primary", 0.5);
+        color: var(--hdr-text);
+      }
       &-completed,
-      &-success   { background: themeColor("success", 0.4); color: var(--hdr-text); }
+      &-success {
+        background: themeColor("success", 0.4);
+        color: var(--hdr-text);
+      }
       &-pending,
       &-in-progress,
-      &-warning   { background: themeColor("warning", 0.35); color: var(--hdr-text); }
-      &-error     { background: themeColor("danger", 0.4); color: var(--hdr-text); }
-      &-inactive  { background: color-mix(in srgb, var(--hdr-text) 12%, transparent); color: color-mix(in srgb, var(--hdr-text) 70%, transparent); }
+      &-warning {
+        background: themeColor("warning", 0.35);
+        color: var(--hdr-text);
+      }
+      &-error {
+        background: themeColor("danger", 0.4);
+        color: var(--hdr-text);
+      }
+      &-inactive {
+        background: color-mix(in srgb, var(--hdr-text) 12%, transparent);
+        color: color-mix(in srgb, var(--hdr-text) 70%, transparent);
+      }
     }
 
     .priority-badge {
@@ -2155,14 +2177,14 @@
   padding: 0;
   font-size: $fs-sm;
   font-weight: $fw-bold;
-  color: themeColor('primary');
+  color: themeColor("primary");
   cursor: pointer;
   text-transform: uppercase;
   letter-spacing: 0.05rem;
   margin-bottom: $space-sm;
 
   &:hover:not(:disabled) {
-    color: themeColor('blue-ink');
+    color: themeColor("blue-ink");
   }
 
   &:disabled {
@@ -2188,11 +2210,11 @@
   padding: 0.4rem 0;
   margin-top: $space-xs;
   font-size: $fs-sm;
-  color: themeColor('primary');
+  color: themeColor("primary");
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    color: themeColor('blue-ink');
+    color: themeColor("blue-ink");
     text-decoration: underline;
   }
 
@@ -2212,7 +2234,7 @@
 
 .wo-availability-hint {
   font-size: $fs-sm;
-  color: themeColor('grey');
+  color: themeColor("grey");
   margin-top: 0.4rem;
 }
 
@@ -2330,62 +2352,91 @@
   }
 }
 
-// Full-width AI banner — sits above the tab area, spans full content width
-.mr-ai-banner {
-  display: flex;
-  align-items: center;
-  gap: $space-md;
-  padding: $space-sm $space-md;
+// AI suggestion card — sits above the tab area, spans full content width
+.mr-ai-card {
+  border-radius: var(--radius-lg);
+  box-shadow: $box-shadow-alt;
+  border: 1px solid hslaGen($primary-color, 0.25);
   margin-bottom: $space-md;
-  border-radius: var(--radius-md);
-  border-left: 4px solid hslaGen($secondary-color);
-  border-top: 1px solid hslaGen($secondary-color, 0.35);
-  border-right: 1px solid hslaGen($secondary-color, 0.35);
-  border-bottom: 1px solid hslaGen($secondary-color, 0.35);
-  background: hslaGen($secondary-color, 0.08);
+  overflow: hidden;
+  animation: slideDown 0.3s ease-out;
 
-  &__icon {
-    font-size: 1.3rem;
-    color: hslaGen($secondary-color);
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    background: hslaGen($primary-color);
+    color: hslaGen($white-color);
+  }
+
+  &__header-icon {
+    font-size: 1.6rem;
     flex-shrink: 0;
   }
 
-  &__body {
+  &__header-title {
     flex: 1;
-    min-width: 0;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  &__confidence {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    white-space: nowrap;
+  }
+
+  &__body {
+    padding: $space-md;
+    background: hslaGen($white-color);
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__row {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: $space-xs $space-sm;
   }
 
-  &__label {
+  &__row-label {
     font-size: $fs-xsm;
     font-weight: $fw-bold;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: hslaGen($secondary-color);
-    white-space: nowrap;
+    letter-spacing: 0.05em;
+    color: hslaGen($grey-color);
+    min-width: 5rem;
   }
 
-  &__vendor {
+  &__vendor-name {
     font-size: $fs-sm;
     font-weight: $fw-bold;
-    color: hslaGen($dark-grey-color);
+    color: hslaGen($primary-color);
   }
 
   &__reasoning {
     font-size: $fs-sm;
     color: hslaGen($dark-grey-color);
-    width: 100%;
+    font-style: italic;
+    line-height: 1.5;
+    padding-top: $space-xs;
+    border-top: 1px solid hslaGen($light-grey-color, 0.5);
+    margin: 0;
   }
 
-  &__actions {
+  &__footer {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: $space-sm;
-    flex-shrink: 0;
-    margin-left: auto;
+    padding: $space-sm $space-md;
+    background: hslaGen($white-color);
+    border-top: 1px solid hslaGen($light-grey-color, 0.5);
   }
 }
 
@@ -2405,9 +2456,21 @@
   }
 
   &--priority {
-    &.mr-ai-chip--urgent { background: hslaGen($danger-color, 0.12); color: hslaGen($danger-color); }
-    &.mr-ai-chip--high   { background: hslaGen($warning-color, 0.15); color: hslaGen($warning-color); }
-    &.mr-ai-chip--medium { background: hslaGen($primary-color, 0.12); color: hslaGen($primary-color); }
-    &.mr-ai-chip--low    { background: hslaGen($grey-color, 0.12); color: hslaGen($grey-color); }
+    &.mr-ai-chip--urgent {
+      background: hslaGen($danger-color, 0.12);
+      color: hslaGen($danger-color);
+    }
+    &.mr-ai-chip--high {
+      background: hslaGen($danger-color, 0.12);
+      color: hslaGen($danger-color);
+    }
+    &.mr-ai-chip--medium {
+      background: hslaGen($primary-color, 0.12);
+      color: hslaGen($primary-color);
+    }
+    &.mr-ai-chip--low {
+      background: hslaGen($grey-color, 0.12);
+      color: hslaGen($grey-color);
+    }
   }
 }

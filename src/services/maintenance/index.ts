@@ -24,12 +24,15 @@ export interface RawMRListItem {
     title?: string;
     address?: { fullAddress?: string };
   };
-  vendorId?: {
-    _id: string;
-    email?: string;
-    firstName?: string;
-    lastName?: string;
-  } | string | null;
+  vendorId?:
+    | {
+        _id: string;
+        email?: string;
+        firstName?: string;
+        lastName?: string;
+      }
+    | string
+    | null;
   vendorName?: string | null;
   invoice?: {
     invuid?: string | null;
@@ -79,6 +82,7 @@ export interface MaintenanceFilters {
   dateTo?: string;
   page?: number;
   limit?: number;
+  assignedTechnicianSub?: string; // MongoDB _id of technician; filters by assignedTechnician.userId
 }
 
 class MaintenanceService {
@@ -104,6 +108,8 @@ class MaintenanceService {
     if (filters?.dateTo) params.append("dateTo", filters.dateTo);
     if (filters?.page) params.append("page", filters.page.toString());
     if (filters?.limit) params.append("limit", filters.limit.toString());
+    if (filters?.assignedTechnicianSub)
+      params.append("assignedTechnicianSub", filters.assignedTechnicianSub);
 
     const url = `${this.baseUrl}/${cuid}${params.toString() ? `?${params.toString()}` : ""}`;
     return axios.get<MaintenanceListResponse>(url);

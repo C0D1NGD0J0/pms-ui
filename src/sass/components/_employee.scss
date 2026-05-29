@@ -303,13 +303,39 @@
   flex-direction: column;
   gap: 1.5rem;
 
-  .panels {
-    padding: 0;
+  // Two independent flex columns — each stacks its own panels so shorter
+  // panels don't leave empty space waiting for the opposite column (masonry).
+  &__grid {
+    display: flex;
+    gap: 1.5rem;
     align-items: flex-start;
+
+    @include breakpoint($bp-sm, max) {
+      flex-direction: column;
+    }
+  }
+
+  &__col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+
+    // Zero panel-content padding so info-list's own 1.5rem aligns with the
+    // panel header title (which also sits at 1.5rem from the left edge).
+    .panel-content {
+      padding: 0;
+    }
   }
 
   &__section {
     padding: 1.5rem;
+
+    // Section already provides side padding — don't double it.
+    .info-list {
+      padding: 0;
+    }
   }
 
   &__section-label {

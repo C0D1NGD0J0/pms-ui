@@ -76,6 +76,15 @@ export const useCurrentUser = () => {
     }
   });
 
+  // Clear stale cache whenever the user logs out (client becomes null).
+  // Without this, the next user to log in on the same machine sees the previous
+  // user's cached data until React Query's staleTime expires.
+  useEffect(() => {
+    if (!client?.cuid) {
+      queryClient.removeQueries({ queryKey: CURRENT_USER_QUERY_KEY });
+    }
+  }, [client?.cuid, queryClient]);
+
   // CRITICAL: Handle auth failures by immediately clearing user data
   useEvent(EventTypes.AUTH_FAILURE, () => {
     setUser(null);

@@ -29,6 +29,7 @@ export const useMenuItems = () => {
   const cuid = currentUser?.client?.cuid;
   const vendorUid = currentUser?.vendorInfo?.vuid ?? currentUser?.uid;
   const isPortalUser = permissions.isTenant || permissions.isVendor;
+  const isPrimaryVendor = currentUser?.vendorInfo?.isPrimaryVendor === true;
 
   const menuSections: MenuSection[] = [
     {
@@ -85,25 +86,35 @@ export const useMenuItems = () => {
           path: `/vendors/${cuid}/${vendorUid}/payments`,
           icon: "bx bx-wallet",
           label: "Earnings",
-          visible: () => permissions.isVendor && !!vendorUid && !!cuid,
+          visible: () =>
+            permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/service-requests`,
           icon: "bx bx-wrench",
           label: "Service Requests",
+          visible: () =>
+            permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
+        },
+        {
+          path: `/vendors/${cuid}/${vendorUid}/messages`,
+          icon: "bx bx-message-square-dots",
+          label: "Messages",
           visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/team-members`,
           icon: "bx bx-group",
           label: "Team",
-          visible: () => permissions.isVendor && !!vendorUid && !!cuid,
+          visible: () =>
+            permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/account`,
           icon: "bx bx-cog",
           label: "Account",
-          visible: () => permissions.isVendor && !!vendorUid && !!cuid,
+          visible: () =>
+            permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
         },
       ],
     },

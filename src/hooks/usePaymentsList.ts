@@ -259,7 +259,7 @@ export function usePaymentsList(
       setPayingPytuid(pytuid);
       payChargeMutation.mutate(pytuid);
     },
-     
+
     [cuid, tenantId]
   );
 

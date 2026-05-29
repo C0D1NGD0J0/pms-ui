@@ -2,15 +2,15 @@
 
 .list-item {
   display: flex;
+  cursor: pointer;
   align-items: center;
-  justify-content: space-between;
   padding: 0.8rem 1rem;
+  justify-content: space-between;
   border-radius: $border-radius-md;
   transition: background 0.15s ease;
-  cursor: pointer;
 
   &:hover {
-    background: themeColor('primary', 0.04);
+    background: themeColor("primary", 0.04);
 
     .list-item__action {
       opacity: 1;
@@ -18,7 +18,7 @@
   }
 
   &.dark {
-    background: themeColor('grey', 0.08);
+    background: themeColor("grey", 0.08);
   }
 
   &--disabled {
@@ -28,11 +28,11 @@
   }
 
   &__content {
+    flex: 1;
+    gap: 1rem;
+    min-width: 0;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    flex: 1;
-    min-width: 0;
   }
 
   &__icon {
@@ -42,8 +42,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: themeColor('primary', 0.1);
-    color: themeColor('primary');
+    background: themeColor("primary", 0.1);
+    color: themeColor("primary");
     border-radius: $border-radius-md;
 
     i {
@@ -55,15 +55,15 @@
     flex: 1;
 
     h5 {
-      font-size: 1.3rem;
-      color: themeColor('dark-grey');
-      margin: 0 0 0.2rem 0;
       font-weight: 500;
+      font-size: $fs-base;
+      margin: 0 0 0.2rem 0;
+      color: themeColor("dark-grey");
     }
 
     span {
-      font-size: 1.1rem;
-      color: themeColor('grey');
+      font-size: $fs-sm;
+      color: themeColor("grey");
     }
   }
 
@@ -80,24 +80,24 @@
       font-size: 1.3rem;
 
       &.filled {
-        color: themeColor('secondary');
+        color: themeColor("secondary");
       }
 
       &.empty {
-        color: themeColor('grey');
+        color: themeColor("grey");
       }
     }
   }
 
   &__review-text {
     font-size: $fs-sm;
-    color: themeColor('dark-grey');
+    color: themeColor("dark-grey");
     line-height: 1.6;
     margin: 0;
   }
 
   &__action {
-    color: themeColor('primary');
+    color: themeColor("primary");
     font-size: $fs-lg;
     cursor: pointer;
     opacity: 0;
@@ -110,16 +110,16 @@
 
   // Variants
   &--document {
-    border: 1px solid themeColor('grey', 0.1);
+    border: 1px solid themeColor("grey", 0.1);
   }
 
   &--review {
-    background: themeColor('grey', 0.05);
+    background: themeColor("grey", 0.05);
     padding: 1.5rem;
     margin-bottom: 1rem;
 
     .list-item__icon {
-      background: themeColor('secondary');
+      background: themeColor("secondary");
     }
 
     .list-item__details {
@@ -143,13 +143,13 @@
 
     .list-item__label {
       font-size: 1.3rem;
-      color: themeColor('dark-grey');
+      color: themeColor("dark-grey");
       font-weight: 500;
     }
 
     .list-item__value {
       font-size: 1.3rem;
-      color: themeColor('grey');
+      color: themeColor("grey");
     }
   }
 }

@@ -157,7 +157,10 @@ class VendorService {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/vendor/${vuid}/team_members/${uid}/status`,
         { isActive },
-        { ...this.axiosConfig, formId: `toggle-team-member-status-${vuid}-${uid}` }
+        {
+          ...this.axiosConfig,
+          formId: `toggle-team-member-status-${vuid}-${uid}`,
+        }
       );
       return result.data;
     } catch (error) {

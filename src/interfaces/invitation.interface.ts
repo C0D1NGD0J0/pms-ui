@@ -170,6 +170,7 @@ export interface IInvitationData {
     phoneNumber?: string;
   };
   status: "draft" | "pending" | "expired" | "accepted" | "revoked" | "sent";
+  linkedVendorUid?: string; // present when this is a vendor team member invitation
   inviteeEmail: string;
   role: IUserRole;
 }
