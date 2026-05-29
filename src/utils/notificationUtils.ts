@@ -31,7 +31,8 @@ export const groupDuplicateNotifications = (
 
   buckets.forEach((group) => {
     const sorted = [...group].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
     const lead = sorted[0];
     result.push({
@@ -65,7 +66,8 @@ export const groupNotificationsByDate = (
 
   return Array.from(groups.entries())
     .sort(
-      ([dateA], [dateB]) => new Date(dateB).getTime() - new Date(dateA).getTime()
+      ([dateA], [dateB]) =>
+        new Date(dateB).getTime() - new Date(dateA).getTime()
     )
     .map(([dateKey, dayNotifications]) => [
       dateKey,

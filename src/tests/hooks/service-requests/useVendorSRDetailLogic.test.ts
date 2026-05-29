@@ -37,7 +37,10 @@ jest.mock("@services/maintenance", () => ({
 }));
 
 import { maintenanceService } from "@services/maintenance";
-import { useVendorServiceRequestDetailLogic } from "@app/(protectedRoutes)/(vendorPortal)/vendors/[cuid]/[uid]/service-requests/hooks/useVendorServiceRequestDetailLogic";
+import {
+  useVendorServiceRequestDetailLogic,
+  buildTimeline,
+} from "@app/(protectedRoutes)/(vendorPortal)/vendors/[cuid]/[uid]/service-requests/hooks/useVendorServiceRequestDetailLogic";
 
 const mockGetRequest = maintenanceService.getRequest as jest.Mock;
 const mockRespondToAssignment =
@@ -179,9 +182,7 @@ describe("useVendorServiceRequestDetailLogic — handleAbandon mutation", () => 
     mockGetRequest.mockResolvedValue({
       data: makeRequest("in_progress", "rejected"),
     });
-    mockRespondToAssignment.mockRejectedValue(
-      new Error("Server error")
-    );
+    mockRespondToAssignment.mockRejectedValue(new Error("Server error"));
 
     const { result } = renderHook(
       () => useVendorServiceRequestDetailLogic(CUID, UID, MRUID),
@@ -283,5 +284,48 @@ describe("useVendorServiceRequestDetailLogic — cache cleanup on navigation", (
 
     await waitFor(() => expect(result.current.isAbandoning).toBe(false));
     expect(removeQueriesSpy).not.toHaveBeenCalled();
+  });
+});
+
+// ── buildTimeline — vendor role filtering ─────────────────────────────────────
+
+describe("buildTimeline (vendor hook) — timeline role filtering", () => {
+  const baseRequest = {
+    mruid: MRUID,
+    status: "open",
+    createdAt: "2024-01-01T00:00:00Z",
+    updatedAt: "2024-01-02T00:00:00Z",
+  };
+
+  it("excludes 'Request Submitted' from vendor timeline", () => {
+    const titles = buildTimeline(baseRequest as any).map((i) => i.title);
+    expect(titles).not.toContain("Request Submitted");
+  });
+
+  it("excludes 'Request Received' and 'Request Opened' from vendor timeline", () => {
+    const titles = buildTimeline({
+      ...baseRequest,
+      status: "open",
+    } as any).map((i) => i.title);
+    expect(titles).not.toContain("Request Received");
+    expect(titles).not.toContain("Request Opened");
+  });
+
+  it("does not expose WO estimated cost in timeline desc", () => {
+    const withWO = {
+      ...baseRequest,
+      status: "assigned",
+      assignedAt: "2024-01-03T00:00:00Z",
+      vendorId: "v-1",
+      workOrder: {
+        status: "pending_review",
+        submittedAt: "2024-01-04T00:00:00Z",
+        estimatedCostInCents: 9999,
+      },
+    };
+    const items = buildTimeline(withWO as any);
+    const wo = items.find((i) => i.title === "Work Order Submitted");
+    expect(wo).toBeDefined();
+    expect(wo?.desc).toBeUndefined();
   });
 });

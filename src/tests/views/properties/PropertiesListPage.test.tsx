@@ -184,7 +184,9 @@ describe("PropertiesListPage", () => {
           record.propertyType === "industrial";
         const parts: string[] = [];
         if (!isNonResidential) {
-          parts.push(`${specs?.bedrooms || 0} bed, ${specs?.bathrooms || 0} bath`);
+          parts.push(
+            `${specs?.bedrooms || 0} bed, ${specs?.bathrooms || 0} bath`
+          );
         }
         parts.push(`${specs?.totalArea || 0} sq ft`);
         return parts.join(", ");
@@ -221,8 +223,7 @@ describe("PropertiesListPage", () => {
   ];
 
   const buildMockLogic = (overrides: Record<string, any> = {}) => {
-    const isManagerOrAbove =
-      overrides.permissions?.isManagerOrAbove ?? true;
+    const isManagerOrAbove = overrides.permissions?.isManagerOrAbove ?? true;
     const mockPermissions = overrides.permissions ?? {
       isManagerOrAbove: true,
       isOwner: jest.fn().mockReturnValue(true),
@@ -420,9 +421,7 @@ describe("PropertiesListPage", () => {
     mockUseAuth.mockReturnValue({
       client: null,
     } as any);
-    mockUsePropertiesLogic.mockReturnValue(
-      buildMockLogic({ client: null })
-    );
+    mockUsePropertiesLogic.mockReturnValue(buildMockLogic({ client: null }));
 
     render(<PropertiesPage />);
 

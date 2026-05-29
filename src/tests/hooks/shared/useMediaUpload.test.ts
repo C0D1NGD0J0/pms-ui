@@ -200,7 +200,10 @@ describe("useMediaUpload", () => {
       const { result } = renderHook(() => useMediaUpload());
 
       act(() => {
-        result.current.handleImagesChange([makeFile("a.jpg"), makeFile("b.jpg")]);
+        result.current.handleImagesChange([
+          makeFile("a.jpg"),
+          makeFile("b.jpg"),
+        ]);
         result.current.handleVideoChange(makeFile("v.mp4", "video/mp4"));
       });
 

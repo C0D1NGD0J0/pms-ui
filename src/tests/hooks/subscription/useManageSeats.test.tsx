@@ -386,8 +386,12 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect((result.current.data as any)?.data.additionalSeatsCost).toBe(5 * 799);
-    expect((result.current.data as any)?.data.totalMonthlyPrice).toBe(799 + 5 * 799);
+    expect((result.current.data as any)?.data.additionalSeatsCost).toBe(
+      5 * 799
+    );
+    expect((result.current.data as any)?.data.totalMonthlyPrice).toBe(
+      799 + 5 * 799
+    );
   });
 
   it("should prevent exceeding maximum additional seats", async () => {
@@ -435,9 +439,11 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect((result.current.data as any)?.data.paymentGateway.seatItemId).toBeDefined();
-    expect((result.current.data as any)?.data.paymentGateway.seatItemId).toContain(
-      "si_"
-    );
+    expect(
+      (result.current.data as any)?.data.paymentGateway.seatItemId
+    ).toBeDefined();
+    expect(
+      (result.current.data as any)?.data.paymentGateway.seatItemId
+    ).toContain("si_");
   });
 });

@@ -156,9 +156,7 @@ describe("PaymentService", () => {
 
       const result = await paymentService.getPaymentByUid(CUID, PYTUID);
 
-      expect(mockedAxios.get).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${PYTUID}`
-      );
+      expect(mockedAxios.get).toHaveBeenCalledWith(`${BASE}/${CUID}/${PYTUID}`);
       expect(result.data.pytuid).toBe(PYTUID);
     });
   });

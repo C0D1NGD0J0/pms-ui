@@ -1,6 +1,9 @@
 import axios from "@configs/axios";
 import { vendorService } from "@services/vendors";
-import { VendorStatsQueryParams as VendorQueryParams, IFilteredVendorsParams } from "@src/interfaces";
+import {
+  VendorStatsQueryParams as VendorQueryParams,
+  IFilteredVendorsParams,
+} from "@src/interfaces";
 
 jest.mock("@configs/axios");
 const mockedAxios = axios as jest.Mocked<typeof axios>;

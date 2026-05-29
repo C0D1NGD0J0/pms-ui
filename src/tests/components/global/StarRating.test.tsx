@@ -30,7 +30,9 @@ describe("StarRating", () => {
 
     it("uses custom ariaLabel when provided", () => {
       render(<StarRating value={3} readOnly ariaLabel="Vendor rating" />);
-      expect(screen.getByRole("img", { name: "Vendor rating" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("img", { name: "Vendor rating" })
+      ).toBeInTheDocument();
     });
 
     it("renders no buttons", () => {
@@ -54,7 +56,9 @@ describe("StarRating", () => {
     });
 
     it("marks correct stars as active based on value", () => {
-      const { container } = render(<StarRating value={2} onChange={jest.fn()} />);
+      const { container } = render(
+        <StarRating value={2} onChange={jest.fn()} />
+      );
       const active = container.querySelectorAll(".star-rating__star--active");
       expect(active).toHaveLength(2);
     });
@@ -93,7 +97,9 @@ describe("StarRating", () => {
     });
 
     it("applies --interactive modifier class", () => {
-      const { container } = render(<StarRating value={0} onChange={jest.fn()} />);
+      const { container } = render(
+        <StarRating value={0} onChange={jest.fn()} />
+      );
       expect(container.firstChild).toHaveClass("star-rating--interactive");
     });
   });

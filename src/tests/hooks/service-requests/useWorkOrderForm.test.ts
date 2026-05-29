@@ -110,7 +110,12 @@ describe("useWorkOrderForm", () => {
     it("pre-populates scope from object (uses html when available)", () => {
       const { result } = renderHook(
         () =>
-          useWorkOrderForm(CUID, MRUID, mockOnSubmit, rejectedWOWithObjectScope),
+          useWorkOrderForm(
+            CUID,
+            MRUID,
+            mockOnSubmit,
+            rejectedWOWithObjectScope
+          ),
         { wrapper: makeWrapper() }
       );
 
@@ -171,7 +176,8 @@ describe("useWorkOrderForm", () => {
 
     it("leaves scheduledDate empty when initialScheduledDate is undefined", () => {
       const { result } = renderHook(
-        () => useWorkOrderForm(CUID, MRUID, mockOnSubmit, rejectedWO, undefined),
+        () =>
+          useWorkOrderForm(CUID, MRUID, mockOnSubmit, rejectedWO, undefined),
         { wrapper: makeWrapper() }
       );
 

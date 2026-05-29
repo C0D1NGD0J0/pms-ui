@@ -3,6 +3,21 @@ import { formatCurrency } from "@utils/currencyMapper";
 import type { TimelineItem } from "@components/Timeline";
 import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
 
+/**
+ * Semantic portal-role constants for service request timeline and layout.
+ * These are NOT auth-system role values — they map 3 portal groups:
+ *   PM: manager / admin / staff / super-admin
+ *   TENANT: tenant
+ *   VENDOR: vendor
+ */
+export const SR_PORTAL_ROLE = {
+  PM: "pm",
+  TENANT: "tenant",
+  VENDOR: "vendor",
+} as const;
+
+export type SRPortalRole = (typeof SR_PORTAL_ROLE)[keyof typeof SR_PORTAL_ROLE];
+
 const fmt = (d?: string | null) =>
   formatDate(d, { displayFormat: "shortMonth" });
 
@@ -13,18 +28,23 @@ const fmt = (d?: string | null) =>
  */
 export function buildServiceRequestTimeline(
   r: MaintenanceRequest,
-  role: "pm" | "tenant" | "vendor" = "pm"
+  role: SRPortalRole = SR_PORTAL_ROLE.PM
 ): TimelineItem[] {
-  const items: TimelineItem[] = [
-    { date: fmt(r.createdAt), title: "Request Submitted", completed: true },
-  ];
+  const items: TimelineItem[] = [];
 
-  if (r.status !== "pending") {
-    items.push({
-      date: fmt(r.updatedAt),
-      title: role === "pm" ? "Request Opened" : "Request Received",
-      completed: true,
-    });
+  // Internal submission/receipt events are not relevant to vendors —
+  // their story starts at assignment. These should also be excluded
+  // server-side on vendor-facing endpoints (data minimization).
+  if (role !== "vendor") {
+    items.push({ date: fmt(r.createdAt), title: "Request Submitted", completed: true });
+
+    if (r.status !== "pending") {
+      items.push({
+        date: fmt(r.updatedAt),
+        title: role === "pm" ? "Request Opened" : "Request Received",
+        completed: true,
+      });
+    }
   }
 
   if (r.assignedAt) {
@@ -40,9 +60,10 @@ export function buildServiceRequestTimeline(
     items.push({
       date: fmt(r.workOrder.submittedAt),
       title: "Work Order Submitted",
-      desc: r.workOrder.estimatedCostInCents
-        ? `Est. ${formatCurrency(r.workOrder.estimatedCostInCents)}`
-        : undefined,
+      desc:
+        role === SR_PORTAL_ROLE.PM && r.workOrder.estimatedCostInCents
+          ? `Est. ${formatCurrency(r.workOrder.estimatedCostInCents)}`
+          : undefined,
       completed: true,
     });
     if (r.workOrder.status === "approved") {

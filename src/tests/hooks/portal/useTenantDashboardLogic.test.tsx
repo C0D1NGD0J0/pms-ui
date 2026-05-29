@@ -43,7 +43,10 @@ jest.mock(
 
 // Silence useNotification
 jest.mock("@hooks/useNotification", () => ({
-  useNotification: () => ({ openNotification: jest.fn(), message: { error: jest.fn() } }),
+  useNotification: () => ({
+    openNotification: jest.fn(),
+    message: { error: jest.fn() },
+  }),
 }));
 
 jest.mock("@hooks/useErrorHandler", () => ({

@@ -80,7 +80,10 @@ import {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function makeNotification(nuid: string, overrides: Record<string, unknown> = {}) {
+function makeNotification(
+  nuid: string,
+  overrides: Record<string, unknown> = {}
+) {
   return {
     id: nuid,
     nuid,
@@ -138,7 +141,10 @@ describe("my-notifications deduplication", () => {
     });
 
     expect(state.current.notifications).toHaveLength(2);
-    expect(state.current.notifications.map((n) => n.nuid)).toEqual(["n-1", "n-2"]);
+    expect(state.current.notifications.map((n) => n.nuid)).toEqual([
+      "n-1",
+      "n-2",
+    ]);
   });
 
   it("isInitial=false prepends only notifications whose nuid is not already in state", () => {
@@ -160,7 +166,7 @@ describe("my-notifications deduplication", () => {
         isInitial: false,
         notifications: [
           makeNotification("existing-1"), // duplicate — must be filtered
-          makeNotification("new-1"),       // fresh — must be prepended
+          makeNotification("new-1"), // fresh — must be prepended
         ],
       });
     });
@@ -224,7 +230,7 @@ describe("announcements deduplication", () => {
         isInitial: false,
         notifications: [
           makeNotification("a-existing"), // duplicate
-          makeNotification("a-new"),       // fresh
+          makeNotification("a-new"), // fresh
         ],
       });
     });
