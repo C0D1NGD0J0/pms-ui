@@ -108,7 +108,11 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
           aria-required={required}
           aria-invalid={isTouched && required && !value}
         />
-        <Icon name="bx-lock-alt" className="form-input-lock" aria-hidden="true" />
+        <Icon
+          name="bx-lock-alt"
+          className="form-input-lock"
+          aria-hidden="true"
+        />
       </div>
     );
   }

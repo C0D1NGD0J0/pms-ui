@@ -61,7 +61,9 @@ export const Tooltip: React.FC<TooltipProps> = ({
 
   const showTooltip = () => {
     if (!disabled && content && containerRef.current) {
-      setCoords(getCoords(containerRef.current.getBoundingClientRect(), placement));
+      setCoords(
+        getCoords(containerRef.current.getBoundingClientRect(), placement)
+      );
     }
   };
 

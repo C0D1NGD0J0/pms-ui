@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { Icon } from "@components/Icon";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
+import { MediaLightbox } from "@components/MediaLightbox";
 import { IPropertyDocument } from "@interfaces/property.interface";
 
 export interface MediaItem {
@@ -52,25 +53,6 @@ export function ImageGallery({
 
   const items: MediaItem[] = mediaItems ?? toMediaItems(images);
 
-  const closeLightbox = useCallback(() => setLightboxIdx(null), []);
-
-  const handleKey = useCallback(
-    (e: KeyboardEvent) => {
-      if (lightboxIdx === null) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft")
-        setLightboxIdx((i) => (i! > 0 ? i! - 1 : items.length - 1));
-      if (e.key === "ArrowRight")
-        setLightboxIdx((i) => (i! < items.length - 1 ? i! + 1 : 0));
-    },
-    [lightboxIdx, items.length, closeLightbox]
-  );
-
-  useEffect(() => {
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [handleKey]);
-
   if (!items || items.length === 0) return null;
 
   // ── Sidebar layout (original behaviour) ──────────────────────────────────
@@ -95,9 +77,9 @@ export function ImageGallery({
               <Image
                 src={activeItem.url}
                 alt={activeItem.filename ?? "media"}
-                className="img-responsive"
-                width={500}
-                height={300}
+                fill
+                sizes="(max-width: 768px) 100vw, 500px"
+                style={{ objectFit: "cover" }}
                 priority
               />
             )}
@@ -144,17 +126,6 @@ export function ImageGallery({
   }
 
   // ── Grid layout — thumbnail grid + lightbox ───────────────────────────────
-  const lightboxItem = lightboxIdx !== null ? items[lightboxIdx] : null;
-
-  const prevItem = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setLightboxIdx((i) => (i! > 0 ? i! - 1 : items.length - 1));
-  };
-  const nextItem = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setLightboxIdx((i) => (i! < items.length - 1 ? i! + 1 : 0));
-  };
-
   return (
     <>
       <div className="media-gallery">
@@ -192,81 +163,12 @@ export function ImageGallery({
         </div>
       </div>
 
-      {lightboxIdx !== null && lightboxItem && (
-        <div
-          className="media-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Media viewer"
-          onClick={closeLightbox}
-        >
-          <button
-            className="media-lightbox__close"
-            onClick={closeLightbox}
-            aria-label="Close"
-          >
-            <Icon name="bx-x" />
-          </button>
-
-          {items.length > 1 && (
-            <button
-              className="media-lightbox__nav media-lightbox__nav--prev"
-              onClick={prevItem}
-              aria-label="Previous"
-            >
-              <Icon name="bx-chevron-left" />
-            </button>
-          )}
-
-          <div
-            className="media-lightbox__content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {lightboxItem.type === "video" ? (
-              <video
-                key={lightboxItem.url}
-                className="media-lightbox__video"
-                controls
-                autoPlay
-                preload="metadata"
-              >
-                <source src={lightboxItem.url} />
-              </video>
-            ) : (
-              <div className="media-lightbox__img-wrapper">
-                <Image
-                  src={lightboxItem.url}
-                  alt={lightboxItem.filename ?? "media"}
-                  fill
-                  sizes="100vw"
-                  style={{ objectFit: "contain" }}
-                  priority
-                />
-              </div>
-            )}
-            <p className="media-lightbox__caption">
-              {lightboxItem.filename && (
-                <span className="media-lightbox__filename">
-                  {lightboxItem.filename}
-                </span>
-              )}
-              <span className="media-lightbox__counter">
-                {lightboxIdx + 1} / {items.length}
-              </span>
-            </p>
-          </div>
-
-          {items.length > 1 && (
-            <button
-              className="media-lightbox__nav media-lightbox__nav--next"
-              onClick={nextItem}
-              aria-label="Next"
-            >
-              <Icon name="bx-chevron-right" />
-            </button>
-          )}
-        </div>
-      )}
+      <MediaLightbox
+        items={items}
+        activeIndex={lightboxIdx}
+        onClose={() => setLightboxIdx(null)}
+        onChange={setLightboxIdx}
+      />
     </>
   );
 }

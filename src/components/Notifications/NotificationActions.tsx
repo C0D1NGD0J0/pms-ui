@@ -2,7 +2,10 @@ import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
-import { getNotificationActionUrl, GroupedNotification } from "@utils/notificationUtils";
+import {
+  getNotificationActionUrl,
+  GroupedNotification,
+} from "@utils/notificationUtils";
 
 interface NotificationActionsProps {
   notification: GroupedNotification;

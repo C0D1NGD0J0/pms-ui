@@ -36,8 +36,7 @@ export function SRAttachmentsPanel({
             header={{
               title: (
                 <>
-                  <Icon name="bx-images" /> Attachments (
-                  {mediaItems.length})
+                  <Icon name="bx-images" /> Attachments ({mediaItems.length})
                 </>
               ),
             }}

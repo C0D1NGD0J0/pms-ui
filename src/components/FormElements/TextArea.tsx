@@ -77,7 +77,11 @@ export const TextArea = forwardRef<HTMLTextAreaElement, FormTextAreaProps>(
           aria-required={required}
           aria-invalid={isTouched && required && !value}
         />
-        <Icon name="bx-lock-alt" className="form-textarea-lock" aria-hidden="true" />
+        <Icon
+          name="bx-lock-alt"
+          className="form-textarea-lock"
+          aria-hidden="true"
+        />
       </div>
     );
   }

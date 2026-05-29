@@ -56,7 +56,11 @@ export const Toggle: React.FC<ToggleProps> = ({
       >
         <div className="toggle-handle"></div>
       </div>
-      <Icon name="bx-lock-alt" className="toggle-lock-icon" aria-hidden="true" />
+      <Icon
+        name="bx-lock-alt"
+        className="toggle-lock-icon"
+        aria-hidden="true"
+      />
     </div>
   );
 };

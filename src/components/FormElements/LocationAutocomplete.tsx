@@ -116,7 +116,10 @@ export function LocationAutocomplete({
               className="location-autocomplete__option"
               onMouseDown={() => handleSelect(suggestion)}
             >
-              <Icon name="bx-map-pin" className="location-autocomplete__option-icon" />
+              <Icon
+                name="bx-map-pin"
+                className="location-autocomplete__option-icon"
+              />
               {suggestion}
             </li>
           ))}

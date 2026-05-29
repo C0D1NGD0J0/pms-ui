@@ -1,6 +1,8 @@
 import React from "react";
+import { PM_ROLES } from "@hooks/permissionHOCs";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
+import type { UserRole } from "@interfaces/common.interface";
 import type { MRCompletionNote } from "@interfaces/maintenanceRequest.interface";
 import {
   PanelsWrapper,
@@ -15,12 +17,16 @@ const fmtDate = (d?: string | null) =>
 export interface SRCompletionNotesProps {
   notes: MRCompletionNote[];
   actualCost?: number;
+  userRole?: UserRole;
 }
 
 export function SRCompletionNotes({
   notes,
   actualCost,
+  userRole,
 }: SRCompletionNotesProps) {
+  const isPMRole =
+    !userRole || PM_ROLES.includes(userRole as (typeof PM_ROLES)[number]);
   if (notes.length === 0) return null;
 
   return (
@@ -40,7 +46,7 @@ export function SRCompletionNotes({
                 </small>
               </div>
             ))}
-            {actualCost !== undefined && (
+            {isPMRole && actualCost !== undefined && (
               <div className="info-grid">
                 <div className="info-row">
                   <span className="info-label">Actual Cost</span>

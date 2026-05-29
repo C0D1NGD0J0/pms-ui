@@ -21,9 +21,7 @@ interface INotificationDropdownProps {
 const formatTime = (createdAt: string) =>
   formatDistanceToNow(new Date(createdAt), { addSuffix: true });
 
-const getIconMeta = (
-  type: string
-): { icon: string; variant: string } => {
+const getIconMeta = (type: string): { icon: string; variant: string } => {
   switch (type) {
     case "payment":
       return { icon: "bx bx-credit-card", variant: "warning" };
@@ -90,9 +88,15 @@ const NotificationDropdown = ({
     [markAsRead]
   );
 
-  const handleMarkAllAsRead = useCallback(() => markAllAsRead(), [markAllAsRead]);
+  const handleMarkAllAsRead = useCallback(
+    () => markAllAsRead(),
+    [markAllAsRead]
+  );
 
-  const handleViewAll = useCallback(() => router.push("/notifications"), [router]);
+  const handleViewAll = useCallback(
+    () => router.push("/notifications"),
+    [router]
+  );
 
   return (
     <div className="navbar-notification-dropdown">

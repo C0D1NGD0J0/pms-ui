@@ -220,7 +220,11 @@ export const RichTextArea: React.FC<RichTextAreaProps> = ({
         </p>
       )}
       {disabled && (
-        <Icon name="bx-lock-alt" className="form-textarea-lock" aria-hidden="true" />
+        <Icon
+          name="bx-lock-alt"
+          className="form-textarea-lock"
+          aria-hidden="true"
+        />
       )}
     </div>
   );

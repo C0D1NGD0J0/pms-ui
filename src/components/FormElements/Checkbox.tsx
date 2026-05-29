@@ -55,7 +55,11 @@ export const Checkbox = forwardRef<HTMLInputElement, FormCheckboxProps>(
             aria-label={ariaLabel}
             aria-required={required}
           />
-          <Icon name="bx-lock-alt" className="checkbox-lock-icon" aria-hidden="true" />
+          <Icon
+            name="bx-lock-alt"
+            className="checkbox-lock-icon"
+            aria-hidden="true"
+          />
         </div>
         {label && (
           <div className="checkbox-label-wrapper">

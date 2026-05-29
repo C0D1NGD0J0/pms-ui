@@ -159,10 +159,7 @@ export function DocumentsList({
       <div className={`documents-tab ${className}`}>
         <FormSection title={title} description={description}>
           <div className="empty-state">
-            <Icon
-              name="bx-file"
-              style={{ fontSize: "3rem", opacity: 0.5 }}
-            />
+            <Icon name="bx-file" style={{ fontSize: "3rem", opacity: 0.5 }} />
             <p>No documents available</p>
           </div>
         </FormSection>

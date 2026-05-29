@@ -4,8 +4,11 @@ import { Button } from "@components/FormElements";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import type { TimelineItem } from "@components/Timeline";
-import { buildServiceRequestTimeline } from "@utils/timelineBuilders";
 import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
+import {
+  buildServiceRequestTimeline,
+  SRPortalRole,
+} from "@utils/timelineBuilders";
 
 import { SRDetailHeader } from "./SRDetailHeader";
 import { SRTimelinePanel } from "./SRTimelinePanel";
@@ -13,7 +16,7 @@ import { SRTimelinePanel } from "./SRTimelinePanel";
 export interface SRDetailLayoutProps {
   request: MaintenanceRequest | null;
   isLoading: boolean;
-  role: "pm" | "vendor" | "tenant";
+  role: SRPortalRole;
   breadcrumbItems?: { title: string; href?: string }[];
   headerActions?: React.ReactNode;
   sidebarPanels?: React.ReactNode;

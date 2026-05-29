@@ -1,6 +1,9 @@
 import { format } from "date-fns";
 import React, { useState } from "react";
-import { GroupedNotification, getNotificationIcon } from "@utils/notificationUtils";
+import {
+  GroupedNotification,
+  getNotificationIcon,
+} from "@utils/notificationUtils";
 
 import NotificationActions from "./NotificationActions";
 import NotificationErrorList from "./NotificationErrorList";
