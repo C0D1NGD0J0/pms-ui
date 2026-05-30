@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useAuth } from "@store/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { useGetVendor } from "@users/vendors/hooks";
@@ -59,58 +59,35 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
     uid,
   });
 
-  // Team member: fetch only jobs assigned to this technician
-  const { data: myJobsData, isLoading: myJobsLoading } = useQuery({
+  // Team member: single stats call — backend auto-scopes to this technician
+  const { data: myStatsData, isLoading: myStatsLoading } = useQuery({
+    enabled: !isPrimaryVendor && !!cuid,
+    queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
+    queryFn: () => maintenanceService.getStats(cuid),
+  });
+
+  // Team member: recent assignments for display only (5 items)
+  const { data: myJobsData } = useQuery({
     enabled: !isPrimaryVendor && !!cuid && !!techSub,
     queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, {
       assignedTechnicianSub: techSub,
+      limit: 5,
     }),
     queryFn: () =>
       maintenanceService.listRequests(cuid, {
         assignedTechnicianSub: techSub,
-        limit: 100,
+        limit: 5,
       }),
   });
 
-  // Team member: fetch completed jobs (invoices submitted by this technician)
-  const { data: myInvoicesData } = useQuery({
-    enabled: !isPrimaryVendor && !!cuid && !!techSub,
-    queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, {
-      assignedTechnicianSub: techSub,
-      status: "completed",
-    }),
-    queryFn: () =>
-      maintenanceService.listRequests(cuid, {
-        assignedTechnicianSub: techSub,
-        status: "completed",
-        limit: 20,
-      }),
-  });
-
-  const myInvoices = useMemo(
-    () => myInvoicesData?.data?.items ?? [],
-    [myInvoicesData]
-  );
-
-  const myJobs = useMemo(
-    () => myJobsData?.data?.items ?? [],
-    [myJobsData]
-  );
-
-  const myActiveJobs = useMemo(
-    () =>
-      myJobs.filter((j) =>
-        ["assigned", "in_progress", "awaiting_invoice"].includes(j.status)
-      ).length,
-    [myJobs]
-  );
-
-  const myCompletedJobs = useMemo(
-    () => myJobs.filter((j) => j.status === "completed").length,
-    [myJobs]
-  );
-
-  const recentAssignments = useMemo(() => myJobs.slice(0, 5), [myJobs]);
+  const myStats = myStatsData?.data;
+  const myActiveJobs =
+    (myStats?.assigned ?? 0) +
+    (myStats?.inProgress ?? 0) +
+    (myStats?.awaitingInvoice ?? 0);
+  const myCompletedJobs = myStats?.completed ?? 0;
+  const myInvoiceCount = myStats?.awaitingInvoice ?? 0;
+  const recentAssignments = myJobsData?.data?.items ?? [];
 
   const stats = vendor?.vendorInfo?.stats;
   const info = vendor?.vendorInfo;
@@ -156,7 +133,7 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
 
   return {
     vendor,
-    isLoading: isPrimaryVendor ? isLoading : myJobsLoading,
+    isLoading: isPrimaryVendor ? isLoading : myStatsLoading,
     stats,
     info,
     companyName,
@@ -171,7 +148,7 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
     myActiveJobs,
     myCompletedJobs,
     recentAssignments,
-    myInvoices,
+    myInvoiceCount,
     messages: STATIC_MESSAGES,
   };
 }

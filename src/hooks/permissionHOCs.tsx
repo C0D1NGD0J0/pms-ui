@@ -6,11 +6,12 @@
 
 import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
-import { UserRole } from "@utils/permissions";
 import { Skeleton } from "@components/Skeleton";
 import { EmptyState } from "@components/EmptyState";
+import { ForbiddenPage } from "@components/ForbiddenPage";
 import React, { ComponentType, useEffect, use } from "react";
 import { usePathname, useRouter, redirect } from "next/navigation";
+import { canStaffAccessNav, NavigationKey, UserRole } from "@utils/permissions";
 
 import { useCuidSync } from "./useCuidSync";
 import { useCurrentUser } from "./useCurrentUser";
@@ -333,6 +334,13 @@ export interface ClientAccessOptions {
    * When provided, users whose role is not in this list are redirected.
    */
   allowedRoles?: string[];
+
+  /**
+   * When set, staff users are checked against DEPARTMENT_NAV_ACCESS.
+   * If their department does not include this key, ForbiddenPage is shown.
+   * Manager-level and above bypass this check entirely.
+   */
+  navKey?: NavigationKey;
 }
 
 /**
@@ -524,14 +532,21 @@ export const withTenantAccess = <
  * each page independently enforces: role === vendor, uid match, cuid match.
  * Redirects to /not-found on any mismatch.
  *
+ * @param blockPrimaryVendor - When true, primary vendors see an access-restricted
+ *   screen (page is restricted to team members only).
+ *
  * @example
- * function VendorDashboardPage({ params }: Props) { ... }
+ * // All vendors
  * export default withVendorAccess(VendorDashboardPage);
+ *
+ * // Team members only — primary vendors see ForbiddenPage
+ * export default withVendorAccess(TeamMemberOnlyPage, true);
  */
 export const withVendorAccess = <
   P extends { params: Promise<{ cuid: string; uid: string }> },
 >(
-  Component: ComponentType<P>
+  Component: ComponentType<P>,
+  blockPrimaryVendor = false
 ) => {
   const WrappedComponent = (props: P) => {
     const { cuid: urlCuid, uid: urlUid } = use(props.params);
@@ -544,6 +559,10 @@ export const withVendorAccess = <
     const vendorPortalId = user?.vendorInfo?.vuid ?? user?.uid;
     if (!isVendor || vendorPortalId !== urlUid || client?.cuid !== urlCuid) {
       redirect("/not-found");
+    }
+
+    if (blockPrimaryVendor && user?.vendorInfo?.isLinkedAccount) {
+      return <ForbiddenPage />;
     }
 
     return <Component {...props} />;
@@ -565,6 +584,7 @@ export const withClientAccess = <
     const { params } = props;
     const { cuid: urlCuid } = use(params);
     const { client } = useAuth();
+    const { user } = useCurrentUser();
     const { openNotification } = useNotification();
 
     const redirectPath = options?.redirectTo || "/not-found";
@@ -580,9 +600,16 @@ export const withClientAccess = <
     }
 
     if (options?.allowedRoles && options.allowedRoles.length > 0) {
-      const userRole = client?.role;
+      const userRole = user?.client?.role;
       if (!userRole || !options.allowedRoles.includes(userRole)) {
         redirect(redirectPath);
+      }
+    }
+
+    if (options?.navKey && user?.client?.role === "staff") {
+      const dept = user?.employeeInfo?.department;
+      if (!canStaffAccessNav(dept, options.navKey)) {
+        return <ForbiddenPage />;
       }
     }
 

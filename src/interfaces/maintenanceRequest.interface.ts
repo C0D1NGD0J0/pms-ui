@@ -217,11 +217,14 @@ export interface MaintenanceListItem {
 export interface MaintenanceStats {
   total: number;
   open: number;
+  assigned: number;
   inProgress: number;
+  awaitingInvoice: number;
   completed: number;
   cancelled: number;
   pending: number;
   pendingInvoices: number;
+  avgResolutionDays: number;
   byCategory: Partial<Record<MRCategory, number>>;
   byPriority: Partial<Record<MRPriority, number>>;
 }
@@ -334,6 +337,7 @@ export interface AcceptAssignmentPayload {
     name: string;
     phone?: string;
     email?: string;
+    userId?: string; // MongoDB _id (sub) of the accepting team member
   };
 }
 

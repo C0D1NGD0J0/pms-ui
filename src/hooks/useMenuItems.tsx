@@ -154,6 +154,12 @@ export const useMenuItems = () => {
             !isPortalUser && permissions.canAccess("visitor_requests"),
         },
         {
+          path: `/messages/${currentUser?.client.cuid}`,
+          icon: "bx bx-message-square-dots",
+          label: "Messages",
+          visible: () => !isPortalUser && permissions.canAccess("messages"),
+        },
+        {
           path: "/viewings",
           icon: "bx bx-street-view",
           label: "Viewings",

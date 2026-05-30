@@ -174,12 +174,16 @@ export function useMaintenanceRequests(
         total: allItems.length,
         open: allItems.filter((r) => !TERMINAL_STATUSES.includes(r.status))
           .length,
+        assigned: allItems.filter((r) => r.status === "assigned").length,
         inProgress: allItems.filter((r) => r.status === "in_progress").length,
+        awaitingInvoice: allItems.filter((r) => r.status === "awaiting_invoice")
+          .length,
         completed: allItems.filter((r) => r.status === "completed").length,
         cancelled: allItems.filter((r) => r.status === "cancelled").length,
         pending: allItems.filter((r) => r.status === "pending").length,
         pendingInvoices: allItems.filter((r) => r.status === "awaiting_invoice")
           .length,
+        avgResolutionDays: 0,
         byCategory: {},
         byPriority: {},
       };

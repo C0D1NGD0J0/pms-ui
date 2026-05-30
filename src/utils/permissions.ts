@@ -47,6 +47,7 @@ export const NAVIGATION_PERMISSIONS = {
   service_requests: UserRole.VENDOR, // Vendors and above
   payments: UserRole.STAFF,
   visitor_requests: UserRole.STAFF, // Security department staff + above
+  messages: UserRole.STAFF, // Messaging — security, operations, management departments
 } as const;
 
 export const RESOURCE_PERMISSIONS = {
@@ -350,7 +351,7 @@ export type ProtectedRoute = keyof typeof PROTECTED_ROUTES;
  * Non-staff roles bypass this map entirely and use role-level checks.
  */
 export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
-  security: ["properties", "visitor_requests"],
+  security: ["properties", "visitor_requests", "messages"],
   maintenance: ["service_requests", "properties"],
   accounting: ["payments", "leases", "reports", "users.tenants"],
   operations: [
@@ -360,6 +361,7 @@ export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
     "payments",
     "reports",
     "users.tenants",
+    "messages",
   ],
   management: [
     "dashboard",
@@ -372,6 +374,7 @@ export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
     "users.vendors",
     "users.employees",
     "users.add",
+    "messages",
   ],
   other: ["dashboard", "properties"],
 };
