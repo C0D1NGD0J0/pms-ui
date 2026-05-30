@@ -42,5 +42,6 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
 export default withClientAccess(
   withPageAccess(TenantDetailPage, {
     requiredPermission: (p) => p.isStaffOrAbove,
-  })
+  }),
+  { navKey: "users.tenants" }
 );

@@ -167,5 +167,6 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
 export default withClientAccess(
   withPageAccess(TenantEditPage, {
     requiredPermission: (p) => p.isAdmin,
-  })
+  }),
+  { navKey: "users.tenants" }
 );

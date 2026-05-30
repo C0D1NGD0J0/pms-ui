@@ -8,6 +8,7 @@ import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { MR_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { ListItem } from "@components/ListItem/ListItem";
+import { DashboardHero } from "@components/DashboardHero";
 import { MRStatus } from "@interfaces/maintenanceRequest.interface";
 import {
   PanelsWrapper,
@@ -45,7 +46,7 @@ export function VendorDashboardView({
   myActiveJobs,
   myCompletedJobs,
   recentAssignments,
-  myInvoices,
+  myInvoiceCount,
   messages,
 }: VendorDashboardLogic) {
   if (isLoading) {
@@ -54,24 +55,11 @@ export function VendorDashboardView({
 
   // ── Team member view ──────────────────────────────────────────────────────
   if (!isPrimaryVendor) {
-    const myInvoiceCount = (myInvoices ?? []).filter(
-      (j) => j.status === "awaiting_invoice"
-    ).length;
-
     return (
       <div className="page">
         <div className="page-content tm-dashboard">
           {/* Hero */}
-          <div className="tm-dashboard__hero">
-            <div className="tm-dashboard__hero-left">
-              <span className="tm-dashboard__hero-greeting">Good day</span>
-              <span className="tm-dashboard__hero-name">{firstName}</span>
-              <span className="tm-dashboard__hero-sub">{companyName}</span>
-            </div>
-            <div className="tm-dashboard__hero-avatar">
-              {initials(firstName)}
-            </div>
-          </div>
+          <DashboardHero name={firstName} subtitle={companyName} />
 
           {/* Stats */}
           <div className="tm-dashboard__stats">
@@ -160,54 +148,6 @@ export function VendorDashboardView({
                           {formatDate(job.createdAt, {
                             displayFormat: "relative",
                           })}
-                        </span>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {/* Submitted Invoices */}
-            <div className="tm-dashboard__section">
-              <div className="tm-dashboard__section-header">
-                <span className="tm-dashboard__section-title">
-                  <Icon name="bx-receipt" />
-                  Submitted Invoices
-                </span>
-                {(myInvoices ?? []).length > 0 && (
-                  <span className="tm-dashboard__section-badge">
-                    {(myInvoices ?? []).length}
-                  </span>
-                )}
-              </div>
-              <div className="tm-dashboard__section-body">
-                {(myInvoices ?? []).length === 0 ? (
-                  <div className="tm-dashboard__empty">
-                    <Icon name="bx-receipt" />
-                    <p>No invoices submitted yet</p>
-                  </div>
-                ) : (
-                  (myInvoices ?? []).slice(0, 5).map((job) => (
-                    <div key={job.mruid} className="tm-dashboard__job">
-                      <div className="tm-dashboard__job-icon">
-                        <Icon name="bx-file-blank" />
-                      </div>
-                      <div className="tm-dashboard__job-body">
-                        <span className="tm-dashboard__job-title">
-                          {job.title}
-                        </span>
-                        <span className="tm-dashboard__job-meta">
-                          Invoice submitted
-                        </span>
-                      </div>
-                      <div className="tm-dashboard__job-right">
-                        <StatusBadge status="success">completed</StatusBadge>
-                        <span className="tm-dashboard__job-date">
-                          {formatDate(
-                            (job as any).updatedAt ?? job.createdAt,
-                            { displayFormat: "relative" }
-                          )}
                         </span>
                       </div>
                     </div>

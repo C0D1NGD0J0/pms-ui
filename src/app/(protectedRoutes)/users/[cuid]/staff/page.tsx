@@ -51,4 +51,4 @@ function StaffPage({ params }: StaffPageProps) {
   );
 }
 
-export default withClientAccess(StaffPage);
+export default withClientAccess(StaffPage, { navKey: "users.employees" });

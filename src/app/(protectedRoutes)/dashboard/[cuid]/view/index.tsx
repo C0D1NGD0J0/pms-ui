@@ -8,6 +8,7 @@ import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
+import { DashboardHero } from "@components/DashboardHero";
 import type { IDashboardStats } from "@interfaces/metrics.interface";
 import { IUserSubscription, ICurrentUser } from "@interfaces/auth.interface";
 import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interface";
@@ -203,16 +204,7 @@ export function DashboardView({
       <div className="page">
         <div className="page-content tm-dashboard">
           {/* Hero */}
-          <div className="tm-dashboard__hero">
-            <div className="tm-dashboard__hero-left">
-              <span className="tm-dashboard__hero-greeting">{greeting}</span>
-              <span className="tm-dashboard__hero-name">{firstName}</span>
-              <span className="tm-dashboard__hero-sub">{roleLabel}</span>
-            </div>
-            <div className="tm-dashboard__hero-avatar">
-              {initials(firstName)}
-            </div>
-          </div>
+          <DashboardHero name={firstName} subtitle={roleLabel} />
 
           {/* Stats */}
           <div className="tm-dashboard__stats">

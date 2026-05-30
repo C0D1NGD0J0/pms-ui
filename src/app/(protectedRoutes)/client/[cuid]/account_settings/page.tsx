@@ -11,4 +11,4 @@ function AccountPage({ params }: { params: Promise<{ cuid: string }> }) {
   return <AccountSettingsView {...logic} />;
 }
 
-export default withClientAccess(AccountPage);
+export default withClientAccess(AccountPage, { navKey: "settings.client" });

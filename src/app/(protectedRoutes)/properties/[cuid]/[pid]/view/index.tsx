@@ -186,6 +186,25 @@ export function PropertyDetailView({
     singleUnitLease,
   ]);
 
+  const visibleTabs = permission.isStaff
+    ? tabItems.filter((tab) => {
+        if (tab.id === "tenant") return true;
+        if (tab.id === "tenants")
+          return permission.inDepartment(["accounting", "operations", "management"]);
+        if (tab.id === "maintenance")
+          return permission.inDepartment(["maintenance", "operations", "management"]);
+        if (tab.id === "payments")
+          return permission.inDepartment(["accounting", "operations", "management"]);
+        if (tab.id === "documents")
+          return permission.inDepartment(["operations", "management"]);
+        return false;
+      })
+    : tabItems;
+
+  const effectiveTab = visibleTabs.some((t) => t.id === activeTab)
+    ? activeTab
+    : (visibleTabs[0]?.id ?? activeTab);
+
   if (isLoading) {
     return <Loading description="Fetching property details" />;
   }
@@ -399,8 +418,8 @@ export function PropertyDetailView({
 
         <TabContainer
           variant="profile"
-          tabItems={tabItems}
-          defaultTab={activeTab}
+          tabItems={visibleTabs}
+          defaultTab={effectiveTab}
           onChange={setActiveTab}
           scrollOnChange={false}
           ariaLabel="Property management tabs"

@@ -3,7 +3,7 @@
 import { use } from "react";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
-import { PM_ROLES, withClientAccess } from "@hooks/permissionHOCs";
+import { withClientAccess, PM_ROLES } from "@hooks/permissionHOCs";
 
 interface Props {
   params: Promise<{ cuid: string }>;

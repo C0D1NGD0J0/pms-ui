@@ -118,5 +118,6 @@ const InviteUsers: React.FC = () => {
 export default withClientAccess(
   withPageAccess(InviteUsers, {
     requiredPermission: (p) => p.isStaffOrAbove,
-  })
+  }),
+  { navKey: "users.add" }
 );
