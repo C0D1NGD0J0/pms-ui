@@ -1,5 +1,5 @@
 "use client";
-import { withClientAccess } from "@src/hooks/permissionHOCs";
+import { withClientAccess } from "@hooks/permissionHOCs";
 
 import { PropertiesView } from "./view";
 import { usePropertiesLogic } from "./hooks";
@@ -9,4 +9,4 @@ function Properties() {
   return <PropertiesView {...logic} />;
 }
 
-export default withClientAccess(Properties);
+export default withClientAccess(Properties, { navKey: "properties" });

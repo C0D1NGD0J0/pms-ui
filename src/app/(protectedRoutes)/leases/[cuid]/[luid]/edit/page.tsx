@@ -82,4 +82,4 @@ function LeaseEditPage({ params }: LeaseEditPageProps) {
   return <LeaseEditView {...logic} />;
 }
 
-export default withClientAccess(LeaseEditPage);
+export default withClientAccess(LeaseEditPage, { navKey: "leases.create" });

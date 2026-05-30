@@ -12,4 +12,5 @@ function CreateProperty() {
 
 export default withClientAccess(CreateProperty, {
   allowedRoles: [...PM_ROLES],
+  navKey: "properties.create",
 });

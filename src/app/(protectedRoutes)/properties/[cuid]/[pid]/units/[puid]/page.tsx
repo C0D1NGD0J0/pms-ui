@@ -238,4 +238,4 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
   );
 };
 
-export default withClientAccess(UnitDetailPage);
+export default withClientAccess(UnitDetailPage, { navKey: "properties" });

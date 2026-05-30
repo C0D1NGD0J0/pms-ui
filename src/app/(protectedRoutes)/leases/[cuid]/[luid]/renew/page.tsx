@@ -118,4 +118,4 @@ function LeaseRenewalPage({ params }: LeaseRenewalPageProps) {
   );
 }
 
-export default withClientAccess(LeaseRenewalPage);
+export default withClientAccess(LeaseRenewalPage, { navKey: "leases.create" });

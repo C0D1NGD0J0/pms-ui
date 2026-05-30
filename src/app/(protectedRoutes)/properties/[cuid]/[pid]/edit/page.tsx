@@ -13,4 +13,4 @@ function EditProperty({ params }: EditPropertyProps) {
   return <EditPropertyView {...logic} />;
 }
 
-export default withClientAccess(EditProperty);
+export default withClientAccess(EditProperty, { navKey: "properties.create" });

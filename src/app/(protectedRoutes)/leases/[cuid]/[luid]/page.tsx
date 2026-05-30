@@ -35,4 +35,4 @@ function LeaseDetailPage({ params }: LeaseDetailPageProps) {
   return <LeaseDetailView {...logicProps} />;
 }
 
-export default withClientAccess(LeaseDetailPage);
+export default withClientAccess(LeaseDetailPage, { navKey: "leases" });
