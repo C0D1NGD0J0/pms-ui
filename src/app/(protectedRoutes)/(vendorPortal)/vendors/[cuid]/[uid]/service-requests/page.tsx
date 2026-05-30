@@ -17,4 +17,4 @@ function VendorServiceRequestsPage({ params }: VendorServiceRequestsPageProps) {
   return <VendorServiceRequestsView {...logic} />;
 }
 
-export default withVendorAccess(VendorServiceRequestsPage);
+export default withVendorAccess(VendorServiceRequestsPage, true);

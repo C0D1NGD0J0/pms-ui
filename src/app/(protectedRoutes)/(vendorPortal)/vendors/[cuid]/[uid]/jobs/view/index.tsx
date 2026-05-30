@@ -26,32 +26,36 @@ interface VendorJobsViewProps {
 }
 
 export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
-  const { rows, isLoading, statusFilter, setStatusFilter } = useVendorJobsLogic(
-    cuid,
-    uid
-  );
+  const { rows, isLoading, statusFilter, setStatusFilter, isPrimaryVendor } =
+    useVendorJobsLogic(cuid, uid);
 
   const [selectedRow, setSelectedRow] = useState<AssignmentRow | null>(null);
 
   const columns: TableColumn<AssignmentRow>[] = useMemo(
     () => [
-      {
-        title: "Technician",
-        dataIndex: "technicianName",
-        render: (_: string, row: AssignmentRow) =>
-          row.technicianName ? (
-            <div className="sr-assigned-cell">
-              <span className="sr-assigned-vendor">{row.technicianName}</span>
-              {row.technicianEmail && (
-                <span className="sr-assigned-technician">
-                  {row.technicianEmail}
-                </span>
-              )}
-            </div>
-          ) : (
-            <StatusBadge status="inactive">Unassigned</StatusBadge>
-          ),
-      },
+      ...(isPrimaryVendor
+        ? [
+            {
+              title: "Technician",
+              dataIndex: "technicianName",
+              render: (_: string, row: AssignmentRow) =>
+                row.technicianName ? (
+                  <div className="sr-assigned-cell">
+                    <span className="sr-assigned-vendor">
+                      {row.technicianName}
+                    </span>
+                    {row.technicianEmail && (
+                      <span className="sr-assigned-technician">
+                        {row.technicianEmail}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <StatusBadge status="inactive">Unassigned</StatusBadge>
+                ),
+            },
+          ]
+        : []),
       {
         title: "Property",
         dataIndex: "propertyAddress",
@@ -81,7 +85,7 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
           formatDate(value, { displayFormat: "relative" }),
       },
     ],
-    []
+    [isPrimaryVendor]
   );
 
   const snapshot = selectedRow
@@ -121,8 +125,12 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
   return (
     <div className="page vendor-portal-jobs">
       <PageHeader
-        title="Team Assignments"
-        subtitle="Current job assignments by technician"
+        title={isPrimaryVendor ? "Team Assignments" : "My Jobs"}
+        subtitle={
+          isPrimaryVendor
+            ? "Current job assignments by technician"
+            : "Jobs assigned to you"
+        }
         withBreadcrumb={false}
       />
 
@@ -135,13 +143,15 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
               loading={isLoading}
               rowKey="mruid"
               withHeader
-              headerTitle="Active Jobs"
+              headerTitle={isPrimaryVendor ? "Active Jobs" : "My Active Jobs"}
               showRowNumbers
               customFilters={filters}
               emptyText={
                 statusFilter
                   ? "No jobs match the selected status"
-                  : "No jobs assigned"
+                  : isPrimaryVendor
+                    ? "No jobs assigned"
+                    : "No jobs assigned to you yet"
               }
             />
           </Panel>

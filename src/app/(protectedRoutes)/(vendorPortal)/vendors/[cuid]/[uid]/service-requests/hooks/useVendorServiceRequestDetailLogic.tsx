@@ -26,6 +26,7 @@ export const buildTimeline = (r: MaintenanceRequest) =>
 
 interface VendorTeamMember {
   uid: string;
+  sub?: string; // MongoDB _id — used to populate assignedTechnician.userId
   firstName: string;
   lastName: string;
   isActive: boolean;
@@ -149,7 +150,7 @@ export function useVendorServiceRequestDetailLogic(
               ...(selectedTechMember.email && {
                 email: selectedTechMember.email,
               }),
-              userId: selectedTechMember.uid,
+              ...(selectedTechMember.sub && { userId: selectedTechMember.sub }),
             }
           : undefined,
       }),
@@ -327,6 +328,21 @@ export function useVendorServiceRequestDetailLogic(
   const isActive = request
     ? !["completed", "cancelled"].includes(request.status)
     : false;
+
+  // ── Role-based WO / invoice permissions ───────────────────────────────────
+  // Primary vendor: the account owner — always has full write access.
+  // Team member: can only create/update WO and invoice when they are the
+  // specific technician assigned to this job.
+  const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor ?? true;
+  const isAssignedTechnician =
+    !!request?.assignedTechnician?.userId &&
+    request.assignedTechnician.userId === user?.sub;
+
+  /** Can create or resubmit a work order, and submit/update an invoice. */
+  const canManageWO = isPrimaryVendor || isAssignedTechnician;
+  /** Can submit an invoice for this job. */
+  const canManageInvoice = isPrimaryVendor || isAssignedTechnician;
+
   const canAccept =
     request?.status === "assigned" &&
     (!request.workOrder || woStatus === "approved");
@@ -358,6 +374,8 @@ export function useVendorServiceRequestDetailLogic(
     canAbandon,
     canMarkWorkDone,
     canSubmitInvoice,
+    canManageWO,
+    canManageInvoice,
     hasInvoice,
     woStatus,
     // Accept

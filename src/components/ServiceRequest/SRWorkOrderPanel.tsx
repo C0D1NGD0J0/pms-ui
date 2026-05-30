@@ -1,7 +1,9 @@
 import { Icon } from "@components/Icon";
+import { Banner } from "@components/Banner";
 import { formatCurrency } from "@utils/currencyMapper";
 import { MR_AVAILABILITY_LABEL } from "@utils/statusMaps";
 import React, { ChangeEvent, useEffect, useState } from "react";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { useWorkOrderForm } from "@components/ServiceRequest/useWorkOrderForm";
 import { SRLineItemsEditor } from "@components/ServiceRequest/SRLineItemsEditor";
 import { SRWorkOrderReadOnly } from "@components/ServiceRequest/SRWorkOrderReadOnly";
@@ -60,6 +62,9 @@ export function SRWorkOrderPanel({
   leaseEndDate,
   scheduledDate,
 }: SRWorkOrderPanelProps) {
+  const { hasFeature } = useEntitlements();
+  const canScanDocument = hasFeature("aiInvoiceScanning");
+
   const {
     form,
     lineItems,
@@ -164,57 +169,66 @@ export function SRWorkOrderPanel({
             )}
 
             {/* ── AI document scan ───────────────────────────────────────── */}
-            {isScanning ? (
-              <div className="mr-invoice-scanning">
-                <Icon
-                  name="bx-loader-alt"
-                  className="mr-invoice-scanning__spinner"
-                  spin
-                />
-                <span className="mr-invoice-scanning__label">
-                  Scanning document — AI is extracting details…
-                </span>
-              </div>
-            ) : scanConfidence !== null && scannedFileName ? (
-              <div className="mr-invoice-scanned">
-                <Icon name="bx-file" className="mr-invoice-scanned__icon" />
-                <span className="mr-invoice-scanned__filename">
-                  {scannedFileName}
-                </span>
-                <span
-                  className={`mr-confidence-pill mr-confidence-pill--${Math.round(scanConfidence * 100) >= 80 ? "high" : Math.round(scanConfidence * 100) >= 50 ? "med" : "low"}`}
-                >
-                  <Icon name="bx-check-circle" />
-                  {Math.round(scanConfidence * 100)}% confidence
-                </span>
-                <Button
-                  label="Re-scan"
-                  className="btn btn-outline btn-sm"
-                  type="button"
-                  onClick={resetScan}
-                />
-              </div>
-            ) : (
-              <div className="mr-invoice-upload-zone">
-                <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+            {canScanDocument ? (
+              isScanning ? (
+                <div className="mr-invoice-scanning">
                   <Icon
-                    name="bx-cloud-upload"
-                    className="mr-invoice-upload-zone__icon"
+                    name="bx-loader-alt"
+                    className="mr-invoice-scanning__spinner"
+                    spin
                   />
-                  <p className="mr-invoice-upload-zone__title">
-                    Upload a quote or estimate for AI scanning
-                  </p>
+                  <span className="mr-invoice-scanning__label">
+                    Scanning document — AI is extracting details…
+                  </span>
                 </div>
-                <p className="mr-invoice-upload-zone__sub">
-                  Drop a photo or PDF — scope and cost will be auto-filled
-                </p>
-                <FileInput
-                  accept="image/jpeg,image/png,image/webp,.pdf"
-                  fileType="document"
-                  onChange={handleScanDocument}
-                  instructionText="JPG, PNG, WEBP or PDF"
-                />
-              </div>
+              ) : scanConfidence !== null && scannedFileName ? (
+                <div className="mr-invoice-scanned">
+                  <Icon name="bx-file" className="mr-invoice-scanned__icon" />
+                  <span className="mr-invoice-scanned__filename">
+                    {scannedFileName}
+                  </span>
+                  <span
+                    className={`mr-confidence-pill mr-confidence-pill--${Math.round(scanConfidence * 100) >= 80 ? "high" : Math.round(scanConfidence * 100) >= 50 ? "med" : "low"}`}
+                  >
+                    <Icon name="bx-check-circle" />
+                    {Math.round(scanConfidence * 100)}% confidence
+                  </span>
+                  <Button
+                    label="Re-scan"
+                    className="btn btn-outline btn-sm"
+                    type="button"
+                    onClick={resetScan}
+                  />
+                </div>
+              ) : (
+                <div className="mr-invoice-upload-zone">
+                  <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+                    <Icon
+                      name="bx-cloud-upload"
+                      className="mr-invoice-upload-zone__icon"
+                    />
+                    <p className="mr-invoice-upload-zone__title">
+                      Upload a quote or estimate for AI scanning
+                    </p>
+                  </div>
+                  <p className="mr-invoice-upload-zone__sub">
+                    Drop a photo or PDF — scope and cost will be auto-filled
+                  </p>
+                  <FileInput
+                    accept="image/jpeg,image/png,image/webp,.pdf"
+                    fileType="document"
+                    onChange={handleScanDocument}
+                    instructionText="JPG, PNG, WEBP or PDF"
+                  />
+                </div>
+              )
+            ) : (
+              <Banner
+                type="info"
+                icon="bx-lock-alt"
+                title="AI document scanning — Growth plan and above"
+                description="Upgrade to Growth or Portfolio to auto-fill work order fields by uploading a quote or estimate."
+              />
             )}
 
             <div className="mr-invoice-divider">

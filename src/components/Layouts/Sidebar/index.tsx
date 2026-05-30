@@ -4,14 +4,15 @@ import Link from "next/link";
 import storage from "@utils/storage";
 import { useEvent } from "@hooks/event";
 import { useTheme } from "@theme/index";
+import { useAuth } from "@store/auth.store";
+import { useLogout } from "@hooks/useLogout";
 import { usePathname } from "next/navigation";
 import { EventTypes } from "@services/events";
 import React, { useEffect, useState } from "react";
 import { useMenuItems } from "@hooks/useMenuItems";
-import { useAuthActions, useAuth } from "@store/auth.store";
 
 export const Sidebar = () => {
-  const { logout } = useAuthActions();
+  const logout = useLogout();
   const { isLoggedIn } = useAuth();
   const [isUsersDropdownOpen, setIsUsersDropdownOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);

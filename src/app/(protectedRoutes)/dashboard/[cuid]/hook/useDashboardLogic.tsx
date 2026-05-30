@@ -14,7 +14,7 @@ import { useDashboardStats } from "./useDashboardStats";
 
 export function useDashboardLogic(cuid: string) {
   const { user } = useCurrentUser();
-  const { isSuperAdmin } = useUnifiedPermissions();
+  const { isSuperAdmin, isStaff } = useUnifiedPermissions();
   const { getUsageInfo, status: subStatus, hasFeature } = useEntitlements();
 
   const { data: stats, isLoading, isError } = useDashboardStats(cuid);
@@ -243,6 +243,8 @@ export function useDashboardLogic(cuid: string) {
     isLoading,
     isError,
     isSuperAdmin,
+    isStaff,
+    stats,
     subscription,
     paymentProcessor,
     keyMetricCards,

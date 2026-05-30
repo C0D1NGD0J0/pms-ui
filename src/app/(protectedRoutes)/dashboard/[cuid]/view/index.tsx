@@ -8,6 +8,7 @@ import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
+import type { IDashboardStats } from "@interfaces/metrics.interface";
 import { IUserSubscription, ICurrentUser } from "@interfaces/auth.interface";
 import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interface";
 import {
@@ -55,6 +56,8 @@ export interface DashboardViewProps {
   isLoading: boolean;
   isError: boolean;
   isSuperAdmin: boolean;
+  isStaff: boolean;
+  stats: IDashboardStats | undefined;
   subscription: IUserSubscription | null;
   paymentProcessor: ICurrentUser["paymentProcessor"] | null;
   keyMetricCards: DashboardCard[];
@@ -63,6 +66,14 @@ export interface DashboardViewProps {
   recentMRs: MaintenanceListItem[];
   recentMRsLoading: boolean;
   staticMessages: StaticMessage[];
+}
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
 }
 
 function ViewAllLink({ href }: { href: string }) {
@@ -80,6 +91,8 @@ export function DashboardView({
   isLoading,
   isError,
   isSuperAdmin,
+  isStaff,
+  stats,
   subscription,
   paymentProcessor,
   keyMetricCards,
@@ -177,6 +190,189 @@ export function DashboardView({
     ],
     []
   );
+
+  // ── Staff personal view ──────────────────────────────────────────────────
+  if (isStaff) {
+    const firstName = user?.displayName?.split(" ")[0] || "there";
+    const roleLabel =
+      user?.employeeInfo?.jobTitle ||
+      user?.employeeInfo?.department ||
+      "Staff";
+
+    return (
+      <div className="page">
+        <div className="page-content tm-dashboard">
+          {/* Hero */}
+          <div className="tm-dashboard__hero">
+            <div className="tm-dashboard__hero-left">
+              <span className="tm-dashboard__hero-greeting">{greeting}</span>
+              <span className="tm-dashboard__hero-name">{firstName}</span>
+              <span className="tm-dashboard__hero-sub">{roleLabel}</span>
+            </div>
+            <div className="tm-dashboard__hero-avatar">
+              {initials(firstName)}
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div className="tm-dashboard__stats">
+            <div className="tm-dashboard__stat tm-dashboard__stat--active">
+              <div className="tm-dashboard__stat-icon">
+                <Icon name="bx-wrench" />
+              </div>
+              <div className="tm-dashboard__stat-body">
+                <span className="tm-dashboard__stat-value">
+                  {stats?.maintenance.open ?? 0}
+                </span>
+                <span className="tm-dashboard__stat-label">Open Requests</span>
+              </div>
+            </div>
+            <div className="tm-dashboard__stat tm-dashboard__stat--invoice">
+              <div className="tm-dashboard__stat-icon">
+                <Icon name="bx-loader-circle" />
+              </div>
+              <div className="tm-dashboard__stat-body">
+                <span className="tm-dashboard__stat-value">
+                  {stats?.maintenance.inProgress ?? 0}
+                </span>
+                <span className="tm-dashboard__stat-label">In Progress</span>
+              </div>
+            </div>
+            <div className="tm-dashboard__stat tm-dashboard__stat--done">
+              <div className="tm-dashboard__stat-icon">
+                <Icon name="bx-check-circle" />
+              </div>
+              <div className="tm-dashboard__stat-body">
+                <span className="tm-dashboard__stat-value">
+                  {stats?.maintenance.completed ?? 0}
+                </span>
+                <span className="tm-dashboard__stat-label">Completed</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Two-column grid */}
+          <div className="tm-dashboard__grid">
+            {/* Recent Service Requests */}
+            <div className="tm-dashboard__section">
+              <div className="tm-dashboard__section-header">
+                <span className="tm-dashboard__section-title">
+                  <Icon name="bx-list-ul" />
+                  Recent Service Requests
+                </span>
+                {recentMRs.length > 0 && (
+                  <span className="tm-dashboard__section-badge">
+                    {recentMRs.length}
+                  </span>
+                )}
+              </div>
+              <div className="tm-dashboard__section-body">
+                {recentMRs.length === 0 && !recentMRsLoading ? (
+                  <div className="tm-dashboard__empty">
+                    <Icon name="bx-briefcase" />
+                    <p>No service requests yet</p>
+                  </div>
+                ) : (
+                  recentMRs.map((mr) => (
+                    <div key={mr.mruid} className="tm-dashboard__job">
+                      <div className="tm-dashboard__job-icon">
+                        <Icon name="bx-wrench" />
+                      </div>
+                      <div className="tm-dashboard__job-body">
+                        <span className="tm-dashboard__job-title">
+                          <Link
+                            href={`/service_requests/${cuid}/${mr.mruid}`}
+                            className="table-link"
+                          >
+                            {mr.title}
+                          </Link>
+                        </span>
+                        <span className="tm-dashboard__job-meta">
+                          {mr.propertyAddress ?? "—"}
+                        </span>
+                      </div>
+                      <div className="tm-dashboard__job-right">
+                        <StatusBadge
+                          status={
+                            MR_STATUS_BADGE_MAP[
+                              mr.status as keyof typeof MR_STATUS_BADGE_MAP
+                            ] ?? "pending"
+                          }
+                        >
+                          {MR_STATUS_LABEL[
+                            mr.status as keyof typeof MR_STATUS_LABEL
+                          ] ?? mr.status}
+                        </StatusBadge>
+                        <span className="tm-dashboard__job-date">
+                          {formatDate(mr.createdAt, {
+                            displayFormat: "relative",
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* Messages — full width */}
+            <div className="tm-dashboard__section tm-dashboard__section--full">
+              <div className="tm-dashboard__section-header">
+                <span className="tm-dashboard__section-title">
+                  <Icon name="bx-message-square-dots" />
+                  Messages
+                </span>
+                {staticMessages.filter((m) => m.unread).length > 0 && (
+                  <span className="tm-dashboard__section-badge">
+                    {staticMessages.filter((m) => m.unread).length} unread
+                  </span>
+                )}
+              </div>
+              <div className="tm-dashboard__section-body">
+                {staticMessages.length === 0 ? (
+                  <div className="tm-dashboard__empty">
+                    <Icon name="bx-message" />
+                    <p>No messages</p>
+                  </div>
+                ) : (
+                  staticMessages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`tm-dashboard__msg${msg.unread ? " tm-dashboard__msg--unread" : ""}`}
+                    >
+                      <div className="tm-dashboard__msg-avatar-wrap">
+                        <div className="tm-dashboard__msg-avatar">
+                          {initials(msg.from)}
+                        </div>
+                        {msg.unread && (
+                          <div className="tm-dashboard__msg-dot" />
+                        )}
+                      </div>
+                      <div className="tm-dashboard__msg-body">
+                        <div className="tm-dashboard__msg-top">
+                          <span className="tm-dashboard__msg-sender">
+                            {msg.from}
+                          </span>
+                          <span className="tm-dashboard__msg-time">
+                            {formatDate(msg.date, {
+                              displayFormat: "relative",
+                            })}
+                          </span>
+                        </div>
+                        <span className="tm-dashboard__msg-preview">
+                          {msg.preview}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="page admin-dashboard">

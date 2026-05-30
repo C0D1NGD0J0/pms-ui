@@ -73,6 +73,8 @@ interface VendorSRDetailViewProps {
   canAbandon: boolean;
   canMarkWorkDone: boolean;
   canSubmitInvoice: boolean;
+  canManageWO: boolean;
+  canManageInvoice: boolean;
   hasInvoice: boolean;
   woStatus: string | undefined;
   // Accept
@@ -131,6 +133,8 @@ export function VendorSRDetailView({
   canAbandon,
   canMarkWorkDone,
   canSubmitInvoice,
+  canManageWO,
+  canManageInvoice,
   hasInvoice,
   woStatus,
   showAcceptConfirm,
@@ -255,8 +259,10 @@ export function VendorSRDetailView({
   const woCount =
     (request.workOrder ? 1 : 0) + (request.workOrderHistory?.length ?? 0);
 
-  // Vendor can submit/resubmit when in_progress and no WO or WO is rejected
+  // Vendor can submit/resubmit when in_progress, no WO or WO rejected,
+  // AND they have write access (primary vendor or the assigned technician).
   const vendorCanSubmitWO =
+    canManageWO &&
     request.status === "in_progress" &&
     (!request.workOrder || request.workOrder.status === "rejected");
 
@@ -312,7 +318,7 @@ export function VendorSRDetailView({
       title="No invoice yet"
       description="Submit an invoice once you have completed the work."
       action={
-        canSubmitInvoice ? (
+        canManageInvoice && canSubmitInvoice ? (
           <Button
             label="Submit Invoice"
             className="btn btn-primary"
@@ -420,15 +426,17 @@ export function VendorSRDetailView({
                 onClick={() => setShowAcceptConfirm(true)}
               />
             )}
-            {request?.status === "in_progress" && !request?.workOrder && (
-              <Button
-                label="Add Work Order"
-                className="btn btn-primary"
-                icon={<Icon name="bx-file-plus" />}
-                onClick={() => setRequestedTab("work-order")}
-              />
-            )}
-            {canSubmitInvoice && (
+            {canManageWO &&
+              request?.status === "in_progress" &&
+              !request?.workOrder && (
+                <Button
+                  label="Add Work Order"
+                  className="btn btn-primary"
+                  icon={<Icon name="bx-file-plus" />}
+                  onClick={() => setRequestedTab("work-order")}
+                />
+              )}
+            {canManageInvoice && canSubmitInvoice && (
               <Button
                 label="Submit Invoice"
                 className="btn btn-outline"
@@ -492,13 +500,17 @@ export function VendorSRDetailView({
             type="warning"
             icon="bx-receipt"
             title="Work marked done — submit your invoice to get paid"
-            actions={[
-              {
-                label: "Submit Invoice",
-                onClick: () => setShowInvoiceModal(true),
-                variant: "primary",
-              },
-            ]}
+            actions={
+              canManageInvoice
+                ? [
+                    {
+                      label: "Submit Invoice",
+                      onClick: () => setShowInvoiceModal(true),
+                      variant: "primary",
+                    },
+                  ]
+                : undefined
+            }
           />
         )}
         {request.status === "awaiting_invoice" && hasInvoice && (

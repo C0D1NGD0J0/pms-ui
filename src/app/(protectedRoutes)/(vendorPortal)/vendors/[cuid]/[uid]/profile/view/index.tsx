@@ -12,7 +12,7 @@ import { useProfileCompletion } from "@hooks/useProfileCompletion";
 import { PersonalInfoTab, SettingsTab } from "../components";
 
 interface VendorProfileViewProps {
-  vendor: Record<string, any> | undefined;
+  vendor: Record<string, any> | null | undefined;
   isLoading: boolean;
   activeTab: string;
   setActiveTab: (tab: string) => void;

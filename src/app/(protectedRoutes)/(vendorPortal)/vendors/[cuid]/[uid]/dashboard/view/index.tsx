@@ -2,9 +2,13 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
+import { StatusBadge } from "@components/Badge";
+import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
+import { MR_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { ListItem } from "@components/ListItem/ListItem";
+import { MRStatus } from "@interfaces/maintenanceRequest.interface";
 import {
   PanelsWrapper,
   PanelContent,
@@ -17,27 +21,263 @@ import type { useVendorDashboardLogic } from "../hooks/useVendorDashboardLogic";
 
 type VendorDashboardLogic = ReturnType<typeof useVendorDashboardLogic>;
 
+function initials(name: string) {
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
 export function VendorDashboardView({
-  vendor,
   isLoading,
   stats,
   info,
   companyName,
+  firstName,
   businessInfoItems,
   showPayoutBanner,
   showSetupModal,
   setShowSetupModal,
   initiateOnboarding,
   isInitiating,
+  isPrimaryVendor,
+  myActiveJobs,
+  myCompletedJobs,
+  recentAssignments,
+  myInvoices,
+  messages,
 }: VendorDashboardLogic) {
   if (isLoading) {
     return <Loading description="Loading your dashboard..." size="regular" />;
   }
 
+  // ── Team member view ──────────────────────────────────────────────────────
+  if (!isPrimaryVendor) {
+    const myInvoiceCount = (myInvoices ?? []).filter(
+      (j) => j.status === "awaiting_invoice"
+    ).length;
+
+    return (
+      <div className="page">
+        <div className="page-content tm-dashboard">
+          {/* Hero */}
+          <div className="tm-dashboard__hero">
+            <div className="tm-dashboard__hero-left">
+              <span className="tm-dashboard__hero-greeting">Good day</span>
+              <span className="tm-dashboard__hero-name">{firstName}</span>
+              <span className="tm-dashboard__hero-sub">{companyName}</span>
+            </div>
+            <div className="tm-dashboard__hero-avatar">
+              {initials(firstName)}
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div className="tm-dashboard__stats">
+            <div className="tm-dashboard__stat tm-dashboard__stat--active">
+              <div className="tm-dashboard__stat-icon">
+                <Icon name="bx-wrench" />
+              </div>
+              <div className="tm-dashboard__stat-body">
+                <span className="tm-dashboard__stat-value">{myActiveJobs}</span>
+                <span className="tm-dashboard__stat-label">Active Jobs</span>
+              </div>
+            </div>
+            <div className="tm-dashboard__stat tm-dashboard__stat--done">
+              <div className="tm-dashboard__stat-icon">
+                <Icon name="bx-check-circle" />
+              </div>
+              <div className="tm-dashboard__stat-body">
+                <span className="tm-dashboard__stat-value">
+                  {myCompletedJobs}
+                </span>
+                <span className="tm-dashboard__stat-label">Completed</span>
+              </div>
+            </div>
+            <div className="tm-dashboard__stat tm-dashboard__stat--invoice">
+              <div className="tm-dashboard__stat-icon">
+                <Icon name="bx-receipt" />
+              </div>
+              <div className="tm-dashboard__stat-body">
+                <span className="tm-dashboard__stat-value">
+                  {myInvoiceCount}
+                </span>
+                <span className="tm-dashboard__stat-label">
+                  Awaiting Invoice
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Two-column grid */}
+          <div className="tm-dashboard__grid">
+            {/* Recent Assignments */}
+            <div className="tm-dashboard__section">
+              <div className="tm-dashboard__section-header">
+                <span className="tm-dashboard__section-title">
+                  <Icon name="bx-list-ul" />
+                  Recent Assignments
+                </span>
+                {recentAssignments.length > 0 && (
+                  <span className="tm-dashboard__section-badge">
+                    {recentAssignments.length}
+                  </span>
+                )}
+              </div>
+              <div className="tm-dashboard__section-body">
+                {recentAssignments.length === 0 ? (
+                  <div className="tm-dashboard__empty">
+                    <Icon name="bx-briefcase" />
+                    <p>No assignments yet</p>
+                  </div>
+                ) : (
+                  recentAssignments.map((job) => (
+                    <div key={job.mruid} className="tm-dashboard__job">
+                      <div className="tm-dashboard__job-icon">
+                        <Icon name="bx-wrench" />
+                      </div>
+                      <div className="tm-dashboard__job-body">
+                        <span className="tm-dashboard__job-title">
+                          {job.title}
+                        </span>
+                        <span className="tm-dashboard__job-meta">
+                          {(job.propertyId as any)?.address?.fullAddress ??
+                            (job.propertyId as any)?.title ??
+                            "—"}
+                        </span>
+                      </div>
+                      <div className="tm-dashboard__job-right">
+                        <StatusBadge
+                          status={
+                            MR_STATUS_BADGE_MAP[job.status as MRStatus] ??
+                            "inactive"
+                          }
+                        >
+                          {job.status.replace(/_/g, " ")}
+                        </StatusBadge>
+                        <span className="tm-dashboard__job-date">
+                          {formatDate(job.createdAt, {
+                            displayFormat: "relative",
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* Submitted Invoices */}
+            <div className="tm-dashboard__section">
+              <div className="tm-dashboard__section-header">
+                <span className="tm-dashboard__section-title">
+                  <Icon name="bx-receipt" />
+                  Submitted Invoices
+                </span>
+                {(myInvoices ?? []).length > 0 && (
+                  <span className="tm-dashboard__section-badge">
+                    {(myInvoices ?? []).length}
+                  </span>
+                )}
+              </div>
+              <div className="tm-dashboard__section-body">
+                {(myInvoices ?? []).length === 0 ? (
+                  <div className="tm-dashboard__empty">
+                    <Icon name="bx-receipt" />
+                    <p>No invoices submitted yet</p>
+                  </div>
+                ) : (
+                  (myInvoices ?? []).slice(0, 5).map((job) => (
+                    <div key={job.mruid} className="tm-dashboard__job">
+                      <div className="tm-dashboard__job-icon">
+                        <Icon name="bx-file-blank" />
+                      </div>
+                      <div className="tm-dashboard__job-body">
+                        <span className="tm-dashboard__job-title">
+                          {job.title}
+                        </span>
+                        <span className="tm-dashboard__job-meta">
+                          Invoice submitted
+                        </span>
+                      </div>
+                      <div className="tm-dashboard__job-right">
+                        <StatusBadge status="success">completed</StatusBadge>
+                        <span className="tm-dashboard__job-date">
+                          {formatDate(
+                            (job as any).updatedAt ?? job.createdAt,
+                            { displayFormat: "relative" }
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* Messages — full width */}
+            <div className="tm-dashboard__section tm-dashboard__section--full">
+              <div className="tm-dashboard__section-header">
+                <span className="tm-dashboard__section-title">
+                  <Icon name="bx-message-square-dots" />
+                  Messages
+                </span>
+                {(messages ?? []).filter((m) => m.unread).length > 0 && (
+                  <span className="tm-dashboard__section-badge">
+                    {(messages ?? []).filter((m) => m.unread).length} unread
+                  </span>
+                )}
+              </div>
+              <div className="tm-dashboard__section-body">
+                {(messages ?? []).length === 0 ? (
+                  <div className="tm-dashboard__empty">
+                    <Icon name="bx-message" />
+                    <p>No messages</p>
+                  </div>
+                ) : (
+                  (messages ?? []).map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`tm-dashboard__msg${msg.unread ? " tm-dashboard__msg--unread" : ""}`}
+                    >
+                      <div className="tm-dashboard__msg-avatar-wrap">
+                        <div className="tm-dashboard__msg-avatar">
+                          {initials(msg.sender)}
+                        </div>
+                        {msg.unread && (
+                          <div className="tm-dashboard__msg-dot" />
+                        )}
+                      </div>
+                      <div className="tm-dashboard__msg-body">
+                        <div className="tm-dashboard__msg-top">
+                          <span className="tm-dashboard__msg-sender">
+                            {msg.sender}
+                          </span>
+                          <span className="tm-dashboard__msg-time">
+                            {msg.timestamp}
+                          </span>
+                        </div>
+                        <span className="tm-dashboard__msg-preview">
+                          {msg.preview}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Primary vendor view (unchanged) ──────────────────────────────────────
   return (
     <div className="page vendor-portal-dashboard">
       <PageHeader
-        title={`Welcome back, ${vendor?.profile?.firstName || "Vendor"}`}
+        title={`Welcome back, ${firstName}`}
         subtitle={companyName}
         withBreadcrumb={false}
       />

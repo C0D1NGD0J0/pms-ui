@@ -3,8 +3,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@components/Icon";
 import { usePublish } from "@hooks/event";
+import { useAuth } from "@store/auth.store";
+import { useLogout } from "@hooks/useLogout";
 import { EventTypes } from "@services/events";
-import { useAuthActions, useAuth } from "@store/auth.store";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import React, { useCallback, useEffect, useState, useRef } from "react";
@@ -24,7 +25,7 @@ interface MenuItem {
 
 export const Navbar: React.FC = () => {
   const { isLoggedIn, user } = useAuth();
-  const { logout } = useAuthActions();
+  const logout = useLogout();
   const publish = usePublish();
   const { currentRole, getRoleTitle, isVendor, isTenant } =
     useUnifiedPermissions();
@@ -325,11 +326,7 @@ export const Navbar: React.FC = () => {
                 <Link
                   href="/#"
                   className="user-avatar__logout"
-                  onClick={async () => {
-                    await logout();
-                    sessionStorage.removeItem("static-data-storage");
-                    sessionStorage.removeItem("auth-storage");
-                  }}
+                  onClick={logout}
                 >
                   <Icon name="bx-log-out" />
                   Logout

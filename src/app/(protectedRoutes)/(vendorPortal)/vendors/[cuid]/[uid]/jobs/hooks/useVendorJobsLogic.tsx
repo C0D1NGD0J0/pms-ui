@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useAuth } from "@store/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
@@ -15,17 +16,36 @@ export interface AssignmentRow {
   propertyAddress: string;
   technicianName: string;
   technicianEmail?: string;
+  technicianUserId?: string; // MongoDB _id of the assigned technician
   createdAt: string;
 }
 
 export function useVendorJobsLogic(cuid: string, uid: string) {
+  const { user } = useAuth();
   const [statusFilter, setStatusFilter] = useState("");
 
+  const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor ?? true;
+  const techSub = user?.sub;
+
+  // Primary vendor: all org jobs; team member: only jobs assigned to them personally
+  const queryParams = isPrimaryVendor
+    ? { vendorUid: uid }
+    : { assignedTechnicianSub: techSub };
+
+  const queryFn = isPrimaryVendor
+    ? () => maintenanceService.listRequests(cuid, { vendorUid: uid, limit: 100 })
+    : () =>
+        maintenanceService.listRequests(cuid, {
+          assignedTechnicianSub: techSub,
+          limit: 100,
+        });
+
   const { data, isLoading } = useQuery({
-    enabled: !!cuid && !!uid,
-    queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, { vendorUid: uid }),
-    queryFn: () =>
-      maintenanceService.listRequests(cuid, { vendorUid: uid, limit: 100 }),
+    // For team members: delay until the auth store has resolved so techSub is defined
+    // and assignedTechnicianSub is actually sent in the request.
+    enabled: !!cuid && !!uid && (isPrimaryVendor || !!techSub),
+    queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, queryParams),
+    queryFn,
   });
 
   const allRows = useMemo<AssignmentRow[]>(
@@ -41,16 +61,24 @@ export function useVendorJobsLogic(cuid: string, uid: string) {
           r.propertyId?.address?.fullAddress ?? r.propertyId?.title ?? "—",
         technicianName: r.assignedTechnician?.name ?? "",
         technicianEmail: r.assignedTechnician?.email,
+        technicianUserId: r.assignedTechnician?.userId,
         createdAt: r.createdAt,
       })),
     [data]
   );
 
-  const rows = useMemo(
-    () =>
-      statusFilter ? allRows.filter((r) => r.status === statusFilter) : allRows,
-    [allRows, statusFilter]
-  );
+  const rows = useMemo(() => {
+    // For team members, always guard client-side: only show MRs where they are
+    // the assigned technician, regardless of what the backend returned.
+    const scopedRows =
+      !isPrimaryVendor && techSub
+        ? allRows.filter((r) => r.technicianUserId === techSub)
+        : allRows;
 
-  return { rows, isLoading, statusFilter, setStatusFilter };
+    return statusFilter
+      ? scopedRows.filter((r) => r.status === statusFilter)
+      : scopedRows;
+  }, [allRows, statusFilter, isPrimaryVendor, techSub]);
+
+  return { rows, isLoading, statusFilter, setStatusFilter, isPrimaryVendor };
 }
