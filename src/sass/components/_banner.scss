@@ -23,9 +23,8 @@
   }
 
   &-info {
-    background: themeColor("primary", 0.9);
-    border-color: themeColor("primary");
-    // color: themeColor("white");
+    background: themeColor("primary", 0.06);
+    border-color: themeColor("primary", 0.3);
   }
 
   &-content {
@@ -77,7 +76,7 @@
         gap: $space-sm;
         flex-wrap: wrap;
         font-size: 13px;
-        color: themeColor("primary", 0.9);
+        color: themeColor("muted");
       }
 
       strong {
