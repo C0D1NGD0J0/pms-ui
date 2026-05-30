@@ -16,4 +16,4 @@ function MRDetailPage({ params }: MRDetailPageProps) {
   return <ServiceRequestDetailView {...logic} />;
 }
 
-export default withClientAccess(MRDetailPage);
+export default withClientAccess(MRDetailPage, { navKey: "service_requests" });

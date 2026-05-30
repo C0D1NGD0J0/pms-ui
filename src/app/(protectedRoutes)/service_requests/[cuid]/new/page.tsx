@@ -16,4 +16,4 @@ function NewServiceRequestPage({ params }: NewServiceRequestPageProps) {
   return <NewServiceRequestView {...logic} />;
 }
 
-export default withClientAccess(NewServiceRequestPage);
+export default withClientAccess(NewServiceRequestPage, { navKey: "service_requests" });

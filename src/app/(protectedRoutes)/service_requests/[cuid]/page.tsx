@@ -16,4 +16,4 @@ function ServiceRequestsPage({ params }: ServiceRequestsPageProps) {
   return <ServiceRequestsView {...logic} />;
 }
 
-export default withClientAccess(ServiceRequestsPage);
+export default withClientAccess(ServiceRequestsPage, { navKey: "service_requests" });

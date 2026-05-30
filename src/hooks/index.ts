@@ -1,4 +1,5 @@
 export * from "./useActive";
+export * from "./useLogout";
 export * from "./event/index";
 export * from "./useDebounce";
 export * from "./useReactQuery";

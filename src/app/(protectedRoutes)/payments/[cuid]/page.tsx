@@ -16,4 +16,4 @@ function PaymentsPage({ params }: PaymentsPageProps) {
   return <PaymentsView {...logic} />;
 }
 
-export default withClientAccess(PaymentsPage);
+export default withClientAccess(PaymentsPage, { navKey: "payments" });
