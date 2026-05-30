@@ -502,9 +502,7 @@ describe("ServiceRequestDetail page", () => {
         request: inProgressRequest,
       });
       renderPage();
-      await waitFor(() =>
-        screen.getByRole("tab", { name: "Work Order" })
-      );
+      await waitFor(() => screen.getByRole("tab", { name: "Work Order" }));
       fireEvent.click(screen.getByRole("tab", { name: "Work Order" }));
       await waitFor(() => {
         expect(screen.getByText("No work order yet")).toBeInTheDocument();
@@ -517,14 +515,10 @@ describe("ServiceRequestDetail page", () => {
         request: inProgressWithPendingWO,
       });
       renderPage();
-      await waitFor(() =>
-        screen.getByRole("tab", { name: "Work Order (1)" })
-      );
+      await waitFor(() => screen.getByRole("tab", { name: "Work Order (1)" }));
       fireEvent.click(screen.getByRole("tab", { name: "Work Order (1)" }));
       await waitFor(() => {
-        expect(
-          screen.getByTestId("sr-work-order-table")
-        ).toBeInTheDocument();
+        expect(screen.getByTestId("sr-work-order-table")).toBeInTheDocument();
       });
     });
 
@@ -535,14 +529,10 @@ describe("ServiceRequestDetail page", () => {
         request: inProgressRequest,
       });
       renderPage();
-      await waitFor(() =>
-        screen.getByRole("tab", { name: "Work Order" })
-      );
+      await waitFor(() => screen.getByRole("tab", { name: "Work Order" }));
       fireEvent.click(screen.getByRole("tab", { name: "Work Order" }));
       await waitFor(() => {
-        expect(
-          screen.getByTestId("sr-work-order-panel")
-        ).toBeInTheDocument();
+        expect(screen.getByTestId("sr-work-order-panel")).toBeInTheDocument();
       });
     });
 
@@ -553,14 +543,10 @@ describe("ServiceRequestDetail page", () => {
         request: inProgressWithRejectedWO,
       });
       renderPage();
-      await waitFor(() =>
-        screen.getByRole("tab", { name: "Work Order (1)" })
-      );
+      await waitFor(() => screen.getByRole("tab", { name: "Work Order (1)" }));
       fireEvent.click(screen.getByRole("tab", { name: "Work Order (1)" }));
       await waitFor(() => {
-        expect(
-          screen.getByTestId("sr-work-order-panel")
-        ).toBeInTheDocument();
+        expect(screen.getByTestId("sr-work-order-panel")).toBeInTheDocument();
       });
     });
 
@@ -571,14 +557,10 @@ describe("ServiceRequestDetail page", () => {
         request: inProgressWithPendingWO,
       });
       renderPage();
-      await waitFor(() =>
-        screen.getByRole("tab", { name: "Work Order (1)" })
-      );
+      await waitFor(() => screen.getByRole("tab", { name: "Work Order (1)" }));
       fireEvent.click(screen.getByRole("tab", { name: "Work Order (1)" }));
       await waitFor(() => {
-        expect(
-          screen.getByTestId("sr-work-order-table")
-        ).toBeInTheDocument();
+        expect(screen.getByTestId("sr-work-order-table")).toBeInTheDocument();
         expect(
           screen.queryByTestId("sr-work-order-panel")
         ).not.toBeInTheDocument();
