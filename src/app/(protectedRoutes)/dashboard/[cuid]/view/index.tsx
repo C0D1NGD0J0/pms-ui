@@ -196,9 +196,7 @@ export function DashboardView({
   if (isStaff) {
     const firstName = user?.displayName?.split(" ")[0] || "there";
     const roleLabel =
-      user?.employeeInfo?.jobTitle ||
-      user?.employeeInfo?.department ||
-      "Staff";
+      user?.employeeInfo?.jobTitle || user?.employeeInfo?.department || "Staff";
 
     return (
       <div className="page">

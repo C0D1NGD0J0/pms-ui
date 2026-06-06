@@ -489,7 +489,7 @@ export function VendorSRDetailView({
         )}
         {request.status === "in_progress" && woStatus === "approved" && (
           <Banner
-            type="info"
+            type="success"
             icon="bx-hard-hat"
             title="Work is in progress"
             description="Mark work as done when complete, or submit an invoice directly."

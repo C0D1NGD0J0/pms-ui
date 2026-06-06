@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useAuth } from "@store/auth.store";
 import { useGetProfileInfo } from "@app/(protectedRoutes)/profile/hooks";
 
 export function useVendorProfileLogic(cuid: string, uid: string) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("personal-info");
 

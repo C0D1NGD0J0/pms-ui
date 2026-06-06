@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@store/index";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { leaseService } from "@services/lease";
 import { extractChanges } from "@utils/helpers";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
@@ -23,7 +23,7 @@ interface UseLeaseEditLogicProps {
 
 export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   const { cuid, luid } = React.use(params);
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const { client } = useAuth();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();

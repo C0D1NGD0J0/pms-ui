@@ -85,15 +85,26 @@ export function useDashboardLogic(cuid: string) {
     {
       id: "service-requests",
       label: "Service Requests",
-      value: stats?.maintenance.open ?? 0,
+      value: stats
+        ? (stats.maintenance.pending ?? 0) +
+          (stats.maintenance.open ?? 0) +
+          (stats.maintenance.assigned ?? 0) +
+          (stats.maintenance.inProgress ?? 0) +
+          (stats.maintenance.awaitingInvoice ?? 0)
+        : 0,
       icon: <Icon name="bxs-briefcase-alt" />,
       subText: stats
-        ? `${stats.maintenance.inProgress} in progress`
+        ? `${(stats.maintenance.inProgress ?? 0) + (stats.maintenance.awaitingInvoice ?? 0)} active`
         : undefined,
       href: `/service_requests/${cuid}`,
       color: !hasFeature("MaintenanceRequestService")
         ? ("danger" as const)
-        : (stats?.maintenance.open ?? 0) === 0
+        : (stats?.maintenance.pending ?? 0) +
+              (stats?.maintenance.open ?? 0) +
+              (stats?.maintenance.assigned ?? 0) +
+              (stats?.maintenance.inProgress ?? 0) +
+              (stats?.maintenance.awaitingInvoice ?? 0) ===
+            0
           ? ("success" as const)
           : ("warning" as const),
     },

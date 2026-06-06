@@ -56,7 +56,10 @@ export function VendorProfileEditView({
       <div className="resource-form">
         <Form
           id="vendor-profile-form"
-          onSubmit={(e) => { e?.preventDefault(); handleUpdate(); }}
+          onSubmit={(e) => {
+            e?.preventDefault();
+            handleUpdate();
+          }}
           disabled={isSubmitting}
         >
           <AccordionContainer

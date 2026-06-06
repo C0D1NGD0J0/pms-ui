@@ -17,4 +17,7 @@ function Dashboard({ params }: DashboardPageProps) {
   return <Component {...logic} />;
 }
 
-export default withClientAccess(Dashboard, { allowedRoles: [...PM_ROLES], navKey: "dashboard" });
+export default withClientAccess(Dashboard, {
+  allowedRoles: [...PM_ROLES],
+  navKey: "dashboard",
+});

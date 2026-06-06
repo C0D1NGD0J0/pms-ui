@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@store/index";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { leaseService } from "@services/lease";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import React, { useCallback, useState } from "react";
@@ -19,7 +19,7 @@ interface UseLeaseFormLogicProps {
 
 export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
   const { cuid } = React.use(params);
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const { client } = useAuth();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();

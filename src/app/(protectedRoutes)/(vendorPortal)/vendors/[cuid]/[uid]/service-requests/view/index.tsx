@@ -1,13 +1,13 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
-import { Select } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { renderTruncatedText } from "@src/components/Utils";
+import { FormInput, Select } from "@components/FormElements";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { VENDOR_MAINTENANCE_STATUS_OPTIONS } from "@utils/constants";
 import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
@@ -102,7 +102,7 @@ export function VendorServiceRequestsView({
         title: "Property",
         dataIndex: "propertyAddress",
         render: (value: string) => (
-          <span className="sr-property-cell">
+          <span className="sr-title-cell">
             {renderTruncatedText(value, "150px")}
           </span>
         ),
@@ -124,7 +124,7 @@ export function VendorServiceRequestsView({
           <div className="action-icons">
             <Link
               href={`/vendors/${cuid}/${uid}/service-requests/${record.mruid}`}
-              className="action-icon view-icon"
+              className="sr-view-link"
               title="View request"
             >
               <Icon name="bx-show" />
@@ -150,18 +150,13 @@ export function VendorServiceRequestsView({
             setStatusFilter(e.target.value)
           }
         />
-      </div>
-      <div className="search-bar">
-        <input
-          type="text"
-          className="search-input"
+        <FormInput
+          name="searchQuery"
+          type="search"
           placeholder="Search by title or ref #..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-        <button className="search-btn" type="button" tabIndex={-1}>
-          <Icon name="bx-search" />
-        </button>
       </div>
       {hasActiveFilters && (
         <button
@@ -223,6 +218,7 @@ export function VendorServiceRequestsView({
                 dataSource={requests}
                 loading={isLoading}
                 rowKey="mruid"
+                tableVariant="alt-2"
                 withHeader
                 headerTitle="Assigned to Me"
                 showRowNumbers

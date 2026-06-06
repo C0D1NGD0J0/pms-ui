@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useAuth } from "@store/auth.store";
 import { useEvent } from "@hooks/event/useEvent";
 import { useCallback, useState, useMemo } from "react";
@@ -11,7 +11,10 @@ import type { MediaItem } from "@components/ImageGallery";
 import { maintenanceService } from "@services/maintenance";
 import { useGetVendorTeamMembers } from "@users/vendors/hooks";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
-import { buildServiceRequestTimeline, SR_PORTAL_ROLE } from "@utils/timelineBuilders";
+import {
+  buildServiceRequestTimeline,
+  SR_PORTAL_ROLE,
+} from "@utils/timelineBuilders";
 import type {
   CompleteMaintenancePayload,
   DeclineAssignmentPayload,
@@ -39,7 +42,7 @@ export function useVendorServiceRequestDetailLogic(
   uid: string,
   mruid: string
 ) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const backUrl = `/vendors/${cuid}/${uid}/service-requests`;
@@ -358,7 +361,12 @@ export function useVendorServiceRequestDetailLogic(
     !hasInvoice &&
     woStatus === "approved";
 
-  const handleBack = () => router.push(backUrl);
+  const handleBack = () => {
+    const backurl = isAssignedTechnician
+      ? `/vendors/${cuid}/${uid}/jobs`
+      : backUrl;
+    router.push(backurl);
+  };
 
   return {
     cuid,
