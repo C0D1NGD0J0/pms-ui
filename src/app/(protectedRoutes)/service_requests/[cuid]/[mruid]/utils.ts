@@ -1,5 +1,8 @@
 import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
-import { buildServiceRequestTimeline, SR_PORTAL_ROLE } from "@utils/timelineBuilders";
+import {
+  buildServiceRequestTimeline,
+  SR_PORTAL_ROLE,
+} from "@utils/timelineBuilders";
 
 export function initials(name: string): string {
   return name

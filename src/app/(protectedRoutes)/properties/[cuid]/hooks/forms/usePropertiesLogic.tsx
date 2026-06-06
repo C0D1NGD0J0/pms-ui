@@ -2,7 +2,7 @@
 import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useAuth } from "@store/auth.store";
 import { IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@src/interfaces";
@@ -15,7 +15,7 @@ import { useGetAllProperties, useGetPropertyUnits } from "@properties/hooks";
 
 export function usePropertiesLogic() {
   const { client } = useAuth();
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const permissions = useUnifiedPermissions();
   const { canCreate, showUpgradeModal } = useEntitlements();
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);

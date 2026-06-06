@@ -270,6 +270,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       maintenanceService.reviewInvoice(cuid, mruid, { action: "approve" }),
     onSuccess: () => {
       invalidateSingle();
+      invalidateList();
+      invalidateStats();
       openNotification(
         "success",
         "Invoice Approved",
@@ -288,6 +290,8 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       }),
     onSuccess: () => {
       invalidateSingle();
+      invalidateList();
+      invalidateStats();
       openNotification(
         "success",
         "Invoice Rejected",
@@ -380,6 +384,7 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     isFinalizingCompletion: finalizeCompletionMutation.isPending,
     submitInvoice: submitInvoiceMutation.mutateAsync,
     approveInvoice: approveInvoiceMutation.mutateAsync,
+    isApprovingInvoice: approveInvoiceMutation.isPending,
     rejectInvoice: rejectInvoiceMutation.mutateAsync,
     cancelRequest: cancelRequestMutation.mutateAsync,
     payVendor: payVendorMutation.mutateAsync,

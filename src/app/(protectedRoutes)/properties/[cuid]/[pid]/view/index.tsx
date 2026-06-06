@@ -190,11 +190,23 @@ export function PropertyDetailView({
     ? tabItems.filter((tab) => {
         if (tab.id === "tenant") return true;
         if (tab.id === "tenants")
-          return permission.inDepartment(["accounting", "operations", "management"]);
+          return permission.inDepartment([
+            "accounting",
+            "operations",
+            "management",
+          ]);
         if (tab.id === "maintenance")
-          return permission.inDepartment(["maintenance", "operations", "management"]);
+          return permission.inDepartment([
+            "maintenance",
+            "operations",
+            "management",
+          ]);
         if (tab.id === "payments")
-          return permission.inDepartment(["accounting", "operations", "management"]);
+          return permission.inDepartment([
+            "accounting",
+            "operations",
+            "management",
+          ]);
         if (tab.id === "documents")
           return permission.inDepartment(["operations", "management"]);
         return false;

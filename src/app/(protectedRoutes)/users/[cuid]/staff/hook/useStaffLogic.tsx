@@ -1,6 +1,6 @@
 "use client";
 import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { invitationService } from "@services/invite";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNotification } from "@hooks/useNotification";
@@ -17,7 +17,7 @@ import {
 } from "../hooks";
 
 export function useStaffLogic(cuid: string) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const queryClient = useQueryClient();
   const { message } = useNotification();
 

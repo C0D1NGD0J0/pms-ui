@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useMaintenanceRequests } from "@hooks/useMaintenanceRequests";
 
@@ -13,7 +13,7 @@ export function useServiceRequestsLogic({
   params,
 }: ServiceRequestsLogicParams) {
   const { cuid } = React.use(params);
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const permissions = useUnifiedPermissions();
 
   const {

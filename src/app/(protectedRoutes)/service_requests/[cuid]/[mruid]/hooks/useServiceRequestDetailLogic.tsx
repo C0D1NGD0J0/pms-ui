@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useState, useMemo, use } from "react";
 import type { MediaItem } from "@components/ImageGallery";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -42,7 +42,7 @@ export function useServiceRequestDetailLogic({
   params,
 }: ServiceRequestDetailLogicParams) {
   const { cuid, mruid } = use(params);
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const permissions = useUnifiedPermissions();
 
   const {
@@ -78,6 +78,7 @@ export function useServiceRequestDetailLogic({
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
+  const [showApproveModal, setShowApproveModal] = useState(false);
   const [showPayVendorModal, setShowPayVendorModal] = useState(false);
   const [showWorkOrderViewModal, setShowWorkOrderViewModal] = useState(false);
   const [showFinalizeModal, setShowFinalizeModal] = useState(false);
@@ -166,6 +167,7 @@ export function useServiceRequestDetailLogic({
     showInvoiceModal,
     showCancelModal,
     showRejectModal,
+    showApproveModal,
     showPayVendorModal,
     showWorkOrderViewModal,
     setShowAssignModal,
@@ -175,6 +177,7 @@ export function useServiceRequestDetailLogic({
     setShowInvoiceModal,
     setShowCancelModal,
     setShowRejectModal,
+    setShowApproveModal,
     setShowPayVendorModal,
     setShowWorkOrderViewModal,
     showFinalizeModal,

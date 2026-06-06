@@ -1,6 +1,6 @@
 import { useAuth } from "@store/index";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { extractChanges } from "@utils/helpers";
 import { UseFormReturnType } from "@mantine/form";
 import { propertyService } from "@services/property";
@@ -22,7 +22,7 @@ export function usePropertyEditForm({
   propertyForm: UseFormReturnType<PropertyFormValues>;
   pid: string;
 }) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const { client } = useAuth();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();

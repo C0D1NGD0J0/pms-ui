@@ -14,7 +14,10 @@ import type { MediaItem } from "@components/ImageGallery";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { TabContainer } from "@components/Tab/components/TabContainer";
 import type { WorkOrderRow, InvoiceRow } from "@components/ServiceRequest";
-import { buildServiceRequestTimeline, SR_PORTAL_ROLE } from "@utils/timelineBuilders";
+import {
+  buildServiceRequestTimeline,
+  SR_PORTAL_ROLE,
+} from "@utils/timelineBuilders";
 import {
   PanelsWrapper,
   PanelContent,
@@ -46,6 +49,7 @@ import {
   SRFinalizeCompletionModal,
   SRDeclineAssignmentModal,
   SRAcceptAssignmentModal,
+  SRApproveInvoiceModal,
   SRCompleteRequestModal,
   SRRequestDetailsPanel,
   SRCancelRequestModal,
@@ -109,6 +113,7 @@ interface ServiceRequestDetailViewProps {
   showInvoiceModal: boolean;
   showCancelModal: boolean;
   showRejectModal: boolean;
+  showApproveModal: boolean;
   showWorkOrderViewModal: boolean;
   setShowAssignModal: (v: boolean) => void;
   setShowAcceptModal: (v: boolean) => void;
@@ -117,6 +122,7 @@ interface ServiceRequestDetailViewProps {
   setShowInvoiceModal: (v: boolean) => void;
   setShowCancelModal: (v: boolean) => void;
   setShowRejectModal: (v: boolean) => void;
+  setShowApproveModal: (v: boolean) => void;
   setShowWorkOrderViewModal: (v: boolean) => void;
   canEdit: boolean;
   handleEditRequest: () => void;
@@ -132,6 +138,7 @@ interface ServiceRequestDetailViewProps {
   reviewWorkOrder: (p: ReviewWorkOrderPayload) => Promise<unknown>;
   isReviewingWorkOrder: boolean;
   approveInvoice: () => void;
+  isApprovingInvoice: boolean;
   submitWorkOrder: (p: SubmitWorkOrderPayload) => void;
   isSubmittingWorkOrder: boolean;
   showPayVendorModal: boolean;
@@ -160,6 +167,7 @@ export function ServiceRequestDetailView({
   showInvoiceModal,
   showCancelModal,
   showRejectModal,
+  showApproveModal,
   showWorkOrderViewModal,
   setShowAssignModal,
   setShowAcceptModal,
@@ -168,6 +176,7 @@ export function ServiceRequestDetailView({
   setShowInvoiceModal,
   setShowCancelModal,
   setShowRejectModal,
+  setShowApproveModal,
   setShowWorkOrderViewModal,
   canEdit,
   handleBack,
@@ -183,6 +192,7 @@ export function ServiceRequestDetailView({
   reviewWorkOrder,
   isReviewingWorkOrder,
   approveInvoice,
+  isApprovingInvoice,
   submitWorkOrder,
   isSubmittingWorkOrder,
   showPayVendorModal,
@@ -267,37 +277,26 @@ export function ServiceRequestDetailView({
           onClick={() => setShowAssignModal(true)}
         />
       )}
-      {permissions.isManagerOrAbove && request.status === "in_progress" && (
-        <Button
-          label="Mark Work Done"
-          className="btn btn-primary"
-          icon={<Icon name="bx-check-double" />}
-          onClick={() => setShowCompleteModal(true)}
-        />
-      )}
+      {permissions.isManagerOrAbove &&
+        request.status === "in_progress" &&
+        request.workOrder?.status !== "pending_review" && (
+          <Button
+            label="Mark Work Done"
+            className="btn btn-primary"
+            icon={<Icon name="bx-check-double" />}
+            onClick={() => setShowCompleteModal(true)}
+          />
+        )}
       {permissions.isManagerOrAbove &&
         request.status === "awaiting_invoice" &&
-        (request.invoice?.status === "pending" ? (
-          <div className="finalize-blocked">
-            <Button
-              label="Finalize & Complete"
-              className="btn btn-success"
-              icon={<Icon name="bx-check-circle" />}
-              disabled
-            />
-            <span className="finalize-blocked__hint">
-              <Icon name="bx-error-circle" /> Review the pending invoice before
-              finalizing.
-            </span>
-          </div>
-        ) : (
+        request.invoice?.status !== "pending" && (
           <Button
             label="Finalize & Complete"
             className="btn btn-success"
             icon={<Icon name="bx-check-circle" />}
             onClick={handleFinalizeCompletion}
           />
-        ))}
+        )}
       {permissions.isManagerOrAbove &&
         request.invoice?.status === "pending" && (
           <>
@@ -305,7 +304,7 @@ export function ServiceRequestDetailView({
               label="Approve Invoice"
               className="btn btn-primary"
               icon={<Icon name="bx-check" />}
-              onClick={approveInvoice}
+              onClick={() => setShowApproveModal(true)}
             />
             <Button
               label="Reject Invoice"
@@ -357,7 +356,8 @@ export function ServiceRequestDetailView({
         </>
       )}
       {isActive &&
-        (permissions.isManagerOrAbove ||
+        ((permissions.isManagerOrAbove &&
+          request.workOrder?.status !== "pending_review") ||
           (permissions.isTenant &&
             ["pending", "open"].includes(request.status))) && (
           <Button
@@ -722,7 +722,7 @@ export function ServiceRequestDetailView({
                 label="Approve Invoice"
                 className="btn btn-primary"
                 icon={<Icon name="bx-check" />}
-                onClick={approveInvoice}
+                onClick={() => setShowApproveModal(true)}
               />
               <Button
                 label="Reject Invoice"
@@ -775,14 +775,28 @@ export function ServiceRequestDetailView({
     ...(!permissions.isTenant
       ? [
           {
-            id: "work-order",
-            label: `Work Order${woCount > 0 ? ` (${woCount})` : ""}`,
-            content: workOrderTab,
-          },
-          {
-            id: "invoice",
-            label: `Invoice${invoiceCount > 0 ? ` (${invoiceCount})` : ""}`,
-            content: invoiceTab,
+            id: "work-invoice",
+            label: `Work Order & Invoice${woCount + invoiceCount > 0 ? ` (${woCount + invoiceCount})` : ""}`,
+            content: (() => {
+              const invoiceFirst = request.invoice?.status === "pending";
+              return (
+                <div className="flex-col gap-lg">
+                  {invoiceFirst ? (
+                    <>
+                      {invoiceTab}
+                      <hr className="mr-tab-divider" />
+                      {workOrderTab}
+                    </>
+                  ) : (
+                    <>
+                      {workOrderTab}
+                      <hr className="mr-tab-divider" />
+                      {invoiceTab}
+                    </>
+                  )}
+                </div>
+              );
+            })(),
           },
         ]
       : []),
@@ -805,7 +819,11 @@ export function ServiceRequestDetailView({
             <h1 className="mr-request-header__title">
               {request.title}
               <StatusBadge status={STATUS_BADGE_MAP[request.status]}>
-                {STATUS_LABEL[request.status]}
+                {request.status === "awaiting_invoice" && request.invoice
+                  ? request.invoice.status === "approved"
+                    ? "Invoice Approved"
+                    : "Invoice Under Review"
+                  : STATUS_LABEL[request.status]}
               </StatusBadge>
               <PriorityBadge priority={request.priority as MRPriority} />
             </h1>
@@ -938,6 +956,22 @@ export function ServiceRequestDetailView({
         onClose={() => setShowCancelModal(false)}
         onSubmit={handleCancelRequest}
       />
+      {request && (
+        <SRApproveInvoiceModal
+          isOpen={showApproveModal}
+          request={request}
+          loading={isApprovingInvoice}
+          onClose={() => setShowApproveModal(false)}
+          onConfirm={async () => {
+            try {
+              await approveInvoice();
+              setShowApproveModal(false);
+            } catch {
+              // onError in mutation handles the toast
+            }
+          }}
+        />
+      )}
       <SRRejectInvoiceModal
         isOpen={showRejectModal}
         onClose={() => setShowRejectModal(false)}
