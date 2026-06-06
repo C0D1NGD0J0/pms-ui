@@ -125,6 +125,7 @@ export interface MRInvoice {
   vendorPayoutStatus?: MRVendorPayoutStatus;
   vendorPaidAt?: string; // ISO date string
   tenantPaymentStatus?: "paid" | "unpaid" | "refunded";
+  stripeReceiptUrl?: string;
 }
 
 export interface MRAIAnalysis {
