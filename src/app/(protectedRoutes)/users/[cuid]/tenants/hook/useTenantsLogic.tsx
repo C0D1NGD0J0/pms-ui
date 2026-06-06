@@ -1,6 +1,6 @@
 "use client";
 import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { calcPercentage } from "@utils/index";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -16,7 +16,7 @@ import {
 } from "../hooks";
 
 export function useTenantsLogic(cuid: string) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const [showDeactivateModal, setShowDeactivateModal] = useState(false);
   const [modalErrorMessage, setModalErrorMessage] = useState<string>("");
   const [selectedTenant, setSelectedTenant] = useState<{

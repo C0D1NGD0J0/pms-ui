@@ -1,7 +1,7 @@
 "use client";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { Loading } from "@components/Loading";
 import { userService } from "@services/users";
 import { useQuery } from "@tanstack/react-query";
@@ -30,7 +30,7 @@ import {
 import { useVendorEditForm } from "../hooks";
 
 function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const { isAdmin, isSuperAdmin } = useUnifiedPermissions();
 
   const { employee, isLoading, isError } = useGetEmployeeInfo(cuid, uid, true);
@@ -269,7 +269,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
 }
 
 function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const { isAdmin: canEditVendor } = useUnifiedPermissions();
   const {
     form,

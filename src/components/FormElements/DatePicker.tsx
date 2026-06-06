@@ -73,6 +73,7 @@ interface DatePickerProps {
   disablePastDates?: boolean;
   minDate?: string | null;
   maxDate?: string | null;
+  disabledDays?: (date: Date) => boolean;
 }
 
 const PANEL_H = 320;
@@ -91,6 +92,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   disablePastDates = false,
   minDate,
   maxDate,
+  disabledDays,
 }) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -166,6 +168,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       max.setHours(0, 0, 0, 0);
       if (date > max) return true;
     }
+    if (disabledDays?.(date)) return true;
     return false;
   };
 
@@ -261,7 +264,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   };
 
   const triggerClasses = [
-    "form-input",
     "date-picker__trigger",
     hasError ? "touched-invalid" : "",
     disabled ? "is-disabled" : "",

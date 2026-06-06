@@ -1,9 +1,8 @@
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
-import { formatCurrency } from "@utils/currencyMapper";
 import { MR_AVAILABILITY_LABEL } from "@utils/statusMaps";
-import React, { ChangeEvent, useEffect, useState } from "react";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
+import React, { ChangeEvent, useEffect, useState, useMemo } from "react";
 import { useWorkOrderForm } from "@components/ServiceRequest/useWorkOrderForm";
 import { SRLineItemsEditor } from "@components/ServiceRequest/SRLineItemsEditor";
 import { SRWorkOrderReadOnly } from "@components/ServiceRequest/SRWorkOrderReadOnly";
@@ -69,7 +68,6 @@ export function SRWorkOrderPanel({
     form,
     lineItems,
     isExternalSource,
-    lineItemsTotal,
     hasLineItems,
     effectiveCostInCents,
     lineItemsValid,
@@ -91,6 +89,28 @@ export function SRWorkOrderPanel({
   );
 
   const today = new Date().toISOString().split("T")[0];
+
+  const availabilityOptions = availabilityInfo?.options ?? [];
+
+  // Disable days that don't match the availability window
+  const disabledDays = useMemo<((d: Date) => boolean) | undefined>(() => {
+    if (availabilityOptions.includes("weekends_only"))
+      return (d: Date) => d.getDay() !== 0 && d.getDay() !== 6;
+    if (availabilityOptions.includes("weekdays_only"))
+      return (d: Date) => d.getDay() === 0 || d.getDay() === 6;
+    return undefined;
+  }, [availabilityOptions]);
+
+  // Time bounds derived from time-window options (first match wins)
+  const timeBounds = useMemo(() => {
+    if (availabilityOptions.includes("morning"))
+      return { min: "08:00", max: "12:00" };
+    if (availabilityOptions.includes("afternoon"))
+      return { min: "12:00", max: "17:00" };
+    if (availabilityOptions.includes("evening"))
+      return { min: "17:00", max: "20:00" };
+    return { min: undefined, max: undefined };
+  }, [availabilityOptions]);
 
   const isResubmit = workOrder?.status === "rejected" && isActive;
   const [showForm, setShowForm] = useState(isResubmit);
@@ -202,7 +222,9 @@ export function SRWorkOrderPanel({
                 </div>
               ) : (
                 <div className="mr-invoice-upload-zone">
-                  <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+                  <div
+                    style={{ display: "flex", alignItems: "center", gap: 2 }}
+                  >
                     <Icon
                       name="bx-cloud-upload"
                       className="mr-invoice-upload-zone__icon"
@@ -254,29 +276,6 @@ export function SRWorkOrderPanel({
             </div>
 
             <div className="form-row-2">
-              {!hasLineItems && (
-                <FormField
-                  error={{
-                    msg: (form.errors.estimatedCost as string) ?? "",
-                    touched: !!form.errors.estimatedCost,
-                  }}
-                >
-                  <FormLabel
-                    htmlFor="wo-cost"
-                    label="Estimated Cost"
-                    required
-                  />
-                  <FormInput
-                    id="wo-cost"
-                    name="wo-cost"
-                    type="text"
-                    placeholder="0.00"
-                    disabled={isSubmitting}
-                    hasError={!!form.errors.estimatedCost}
-                    {...form.getInputProps("estimatedCost")}
-                  />
-                </FormField>
-              )}
               <FormField>
                 <FormLabel htmlFor="wo-invoice-source" label="Invoice Source" />
                 <Select
@@ -343,11 +342,24 @@ export function SRWorkOrderPanel({
                   id="wo-scheduled-date"
                   name="wo-scheduled-date"
                   value={form.values.scheduledDate}
-                  onChange={(val) => form.setFieldValue("scheduledDate", val)}
+                  onChange={(val) => {
+                    form.setFieldValue("scheduledDate", val);
+                    if (val && disabledDays?.(new Date(val + "T00:00:00"))) {
+                      form.setFieldError(
+                        "scheduledDate",
+                        availabilityOptions.includes("weekends_only")
+                          ? "This request requires a weekend date"
+                          : "This request requires a weekday date"
+                      );
+                    } else {
+                      form.clearFieldError("scheduledDate");
+                    }
+                  }}
                   placeholder="Select date"
                   disablePastDates
                   minDate={today}
                   maxDate={leaseEndDate ?? undefined}
+                  disabledDays={disabledDays}
                   disabled={isSubmitting}
                 />
                 {(availabilityInfo?.options?.length ?? 0) > 0 && (
@@ -372,6 +384,8 @@ export function SRWorkOrderPanel({
                   id="wo-scheduled-time"
                   name="wo-scheduled-time"
                   type="time"
+                  min={timeBounds.min}
+                  max={timeBounds.max}
                   disabled={isSubmitting || !form.values.scheduledDate}
                   {...form.getInputProps("scheduledTime")}
                 />
@@ -426,16 +440,33 @@ export function SRWorkOrderPanel({
               )}
             </div>
 
-            {lineItemsTotal > 0 && (
-              <div className="mr-line-items-total">
-                <span className="info-label">
-                  <strong>Estimated Total</strong>
-                </span>
-                <span className="highlight-value">
-                  <strong>{formatCurrency(lineItemsTotal)}</strong>
-                </span>
-              </div>
-            )}
+            <FormField
+              error={{
+                msg: (form.errors.estimatedCost as string) ?? "",
+                touched: !!form.errors.estimatedCost,
+              }}
+            >
+              <FormLabel htmlFor="wo-cost" label="Estimated Cost" required />
+              <FormInput
+                id="wo-cost"
+                name="wo-cost"
+                type="text"
+                placeholder="0.00"
+                readOnly={hasLineItems}
+                disabled={isSubmitting}
+                hasError={!!form.errors.estimatedCost}
+                value={
+                  hasLineItems
+                    ? (effectiveCostInCents / 100).toFixed(2)
+                    : form.values.estimatedCost
+                }
+                onChange={
+                  hasLineItems
+                    ? undefined
+                    : (e) => form.setFieldValue("estimatedCost", e.target.value)
+                }
+              />
+            </FormField>
 
             <div className="mr-panel-actions">
               {!isResubmit && (

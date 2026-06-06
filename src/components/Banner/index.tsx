@@ -7,6 +7,8 @@ interface BannerAction {
   label: string;
   onClick: () => void;
   variant?: "primary" | "secondary" | "outline";
+  loading?: boolean;
+  disabled?: boolean;
 }
 
 interface BannerProps {
@@ -85,6 +87,8 @@ export const Banner: React.FC<BannerProps> = ({
               label={action.label}
               onClick={action.onClick}
               className={`btn-${action.variant || "secondary"}`}
+              loading={action.loading}
+              disabled={action.disabled || action.loading}
             />
           ))}
 

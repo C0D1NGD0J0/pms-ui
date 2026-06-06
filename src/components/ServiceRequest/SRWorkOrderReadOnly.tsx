@@ -104,11 +104,15 @@ export function SRWorkOrderReadOnly({
             </div>
             <InfoGrid
               items={[
-                {
-                  label: "Estimated Cost",
-                  value: formatCurrency(workOrder.estimatedCostInCents),
-                  highlight: true,
-                },
+                ...(workOrder.estimatedCostInCents != null
+                  ? [
+                      {
+                        label: "Estimated Cost",
+                        value: formatCurrency(workOrder.estimatedCostInCents),
+                        highlight: true,
+                      },
+                    ]
+                  : []),
                 {
                   label: "Submitted",
                   value: fmtDate(workOrder.submittedAt),

@@ -14,4 +14,6 @@ function VisitorRequestDetailPage() {
   );
 }
 
-export default withClientAccess(VisitorRequestDetailPage, { navKey: "visitor_requests" });
+export default withClientAccess(VisitorRequestDetailPage, {
+  navKey: "visitor_requests",
+});

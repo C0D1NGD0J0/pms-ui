@@ -2,7 +2,7 @@
 
 import { useForm } from "@mantine/form";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { userService } from "@services/users";
 import { extractChanges } from "@utils/helpers";
 import { USER_QUERY_KEYS } from "@utils/constants";
@@ -64,7 +64,7 @@ const MAX_DISTANCE_OPTIONS = [
 ] as const;
 
 export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const [originalValues, setOriginalValues] =

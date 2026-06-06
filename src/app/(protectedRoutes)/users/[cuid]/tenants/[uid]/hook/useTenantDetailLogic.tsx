@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useDeactivateTenant, useGetClientTenant } from "@users/tenants/hooks";
 
@@ -24,7 +24,7 @@ const getIncludeParamsForTab = (tabId: string): string[] => {
 };
 
 export function useTenantDetailLogic(cuid: string, uid: string) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const [activeTab, setActiveTab] = useState("overview");
   const [showDeactivateModal, setShowDeactivateModal] = useState(false);
   const permission = useUnifiedPermissions();

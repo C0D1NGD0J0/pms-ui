@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
 import { useGetVendor } from "../../hooks";
 
 export function useVendorDetailLogic(cuid: string, vuid: string) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState("overview");
   const isTeamMember = searchParams.get("isTeamMember") === "true";
