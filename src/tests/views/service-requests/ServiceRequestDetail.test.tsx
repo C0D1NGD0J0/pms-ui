@@ -463,7 +463,7 @@ describe("ServiceRequestDetail page", () => {
       renderPage();
       await waitFor(() => {
         expect(
-          screen.getByRole("tab", { name: /Work Order/ })
+          screen.getByRole("tab", { name: /Work Order & Invoice/ })
         ).toBeInTheDocument();
       });
     });
@@ -479,7 +479,7 @@ describe("ServiceRequestDetail page", () => {
         expect(screen.getByText("Leaking faucet")).toBeInTheDocument();
       });
       expect(
-        screen.queryByRole("tab", { name: /Work Order/ })
+        screen.queryByRole("tab", { name: /Work Order & Invoice/ })
       ).not.toBeInTheDocument();
     });
 
@@ -491,7 +491,7 @@ describe("ServiceRequestDetail page", () => {
       renderPage();
       await waitFor(() => {
         expect(
-          screen.getByRole("tab", { name: "Work Order (1)" })
+          screen.getByRole("tab", { name: /Work Order & Invoice \(1\)/ })
         ).toBeInTheDocument();
       });
     });
@@ -502,8 +502,12 @@ describe("ServiceRequestDetail page", () => {
         request: inProgressRequest,
       });
       renderPage();
-      await waitFor(() => screen.getByRole("tab", { name: "Work Order" }));
-      fireEvent.click(screen.getByRole("tab", { name: "Work Order" }));
+      await waitFor(() =>
+        screen.getByRole("tab", { name: /Work Order & Invoice/ })
+      );
+      fireEvent.click(
+        screen.getByRole("tab", { name: /Work Order & Invoice/ })
+      );
       await waitFor(() => {
         expect(screen.getByText("No work order yet")).toBeInTheDocument();
       });
@@ -515,8 +519,12 @@ describe("ServiceRequestDetail page", () => {
         request: inProgressWithPendingWO,
       });
       renderPage();
-      await waitFor(() => screen.getByRole("tab", { name: "Work Order (1)" }));
-      fireEvent.click(screen.getByRole("tab", { name: "Work Order (1)" }));
+      await waitFor(() =>
+        screen.getByRole("tab", { name: /Work Order & Invoice \(1\)/ })
+      );
+      fireEvent.click(
+        screen.getByRole("tab", { name: /Work Order & Invoice \(1\)/ })
+      );
       await waitFor(() => {
         expect(screen.getByTestId("sr-work-order-table")).toBeInTheDocument();
       });
@@ -529,8 +537,12 @@ describe("ServiceRequestDetail page", () => {
         request: inProgressRequest,
       });
       renderPage();
-      await waitFor(() => screen.getByRole("tab", { name: "Work Order" }));
-      fireEvent.click(screen.getByRole("tab", { name: "Work Order" }));
+      await waitFor(() =>
+        screen.getByRole("tab", { name: /Work Order & Invoice/ })
+      );
+      fireEvent.click(
+        screen.getByRole("tab", { name: /Work Order & Invoice/ })
+      );
       await waitFor(() => {
         expect(screen.getByTestId("sr-work-order-panel")).toBeInTheDocument();
       });
@@ -543,8 +555,12 @@ describe("ServiceRequestDetail page", () => {
         request: inProgressWithRejectedWO,
       });
       renderPage();
-      await waitFor(() => screen.getByRole("tab", { name: "Work Order (1)" }));
-      fireEvent.click(screen.getByRole("tab", { name: "Work Order (1)" }));
+      await waitFor(() =>
+        screen.getByRole("tab", { name: /Work Order & Invoice \(1\)/ })
+      );
+      fireEvent.click(
+        screen.getByRole("tab", { name: /Work Order & Invoice \(1\)/ })
+      );
       await waitFor(() => {
         expect(screen.getByTestId("sr-work-order-panel")).toBeInTheDocument();
       });
@@ -557,8 +573,12 @@ describe("ServiceRequestDetail page", () => {
         request: inProgressWithPendingWO,
       });
       renderPage();
-      await waitFor(() => screen.getByRole("tab", { name: "Work Order (1)" }));
-      fireEvent.click(screen.getByRole("tab", { name: "Work Order (1)" }));
+      await waitFor(() =>
+        screen.getByRole("tab", { name: /Work Order & Invoice \(1\)/ })
+      );
+      fireEvent.click(
+        screen.getByRole("tab", { name: /Work Order & Invoice \(1\)/ })
+      );
       await waitFor(() => {
         expect(screen.getByTestId("sr-work-order-table")).toBeInTheDocument();
         expect(

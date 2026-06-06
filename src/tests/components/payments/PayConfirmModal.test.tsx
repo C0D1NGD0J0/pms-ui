@@ -146,7 +146,7 @@ describe("PayConfirmModal", () => {
       // Disclosure explains the card flow
       const disclosure = document.body.querySelector(".pcm__disclosure");
       expect(disclosure?.textContent).toMatch(
-        /Your card details will not be saved/i
+        /Your card will be saved for future payments/i
       );
     });
 

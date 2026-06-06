@@ -349,7 +349,11 @@ class MaintenanceService {
   async reviewInvoice(
     cuid: string,
     mruid: string,
-    payload: { action: "approve" | "reject"; rejectionReason?: string }
+    payload: {
+      action: "approve" | "reject";
+      rejectionReason?: string;
+      isBillable?: boolean;
+    }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/invoice_review`,

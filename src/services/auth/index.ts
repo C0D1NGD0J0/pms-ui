@@ -199,6 +199,12 @@ class AuthService {
           bankName?: string;
           last4?: string;
           accountType?: string;
+          card?: {
+            hasCard: boolean;
+            paymentMethodId?: string;
+            brand?: string;
+            last4?: string;
+          };
         };
       }>(`${this.baseUrl}/${cuid}/payment_method`);
       return res.data;
@@ -221,7 +227,8 @@ class AuthService {
   setupPaymentIntent = async (
     cuid: string,
     returnUrl: string,
-    cancelUrl: string
+    cancelUrl: string,
+    paymentMethodType: "bank" | "card" = "bank"
   ) => {
     try {
       const res = await axios.post<{
@@ -234,7 +241,7 @@ class AuthService {
         };
       }>(
         `${this.baseUrl}/${cuid}/setup_payment_intent`,
-        { returnUrl, cancelUrl },
+        { returnUrl, cancelUrl, paymentMethodType },
         { ...this.axiosConfig, formId: "setup-payment-intent" }
       );
       return res.data;

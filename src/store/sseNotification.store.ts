@@ -333,6 +333,17 @@ const useSSENotificationStore = create<NotificationState>()(
             }
           });
 
+          // Dashboard metrics invalidation — triggered by payment success, refunds,
+          // maintenance status changes, etc.
+          newAnnouncementsSource.addEventListener("metrics:update", (event) => {
+            try {
+              const data = JSON.parse(event.data);
+              events.publish(EventTypes.METRICS_UPDATED, data);
+            } catch {
+              // malformed event — ignore
+            }
+          });
+
           newAnnouncementsSource.onerror = () => {
             if (newAnnouncementsSource.readyState === EventSource.CLOSED) {
               get().actions.attemptReconnection("announcements", cuid, filters);

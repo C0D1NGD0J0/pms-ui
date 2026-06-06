@@ -21,28 +21,65 @@ export type SRPortalRole = (typeof SR_PORTAL_ROLE)[keyof typeof SR_PORTAL_ROLE];
 const fmt = (d?: string | null) =>
   formatDate(d, { displayFormat: "shortMonth" });
 
+/** Raw ms timestamp for sorting; null/undefined dates sort to the end. */
+const ts = (d?: string | null): number =>
+  d ? new Date(d).getTime() : Infinity;
+
+type InternalItem = TimelineItem & { _ts: number };
+
+/**
+ * Sorts completed timeline items by date (oldest first), leaving items with
+ * no date at the end of the completed group. Incomplete/future items are
+ * kept in their original logical order after all completed items.
+ */
+function sortTimeline(items: InternalItem[]): TimelineItem[] {
+  const completed = items.filter((i) => i.completed);
+  const upcoming = items.filter((i) => !i.completed);
+  completed.sort((a, b) => {
+    if (a._ts === b._ts) return 0;
+    return a._ts - b._ts;
+  });
+  return [...completed, ...upcoming].map(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    ({ _ts, ...item }) => item
+  );
+}
+
 /**
  * Builds a timeline for a service/maintenance request.
  * Works for PM, tenant, and vendor views — the timeline structure is the same,
  * only the wording differs slightly by role.
+ *
+ * Items are sorted chronologically by their source date. Future/pending
+ * items are appended after all completed items in logical order.
  */
 export function buildServiceRequestTimeline(
   r: MaintenanceRequest,
   role: SRPortalRole = SR_PORTAL_ROLE.PM
 ): TimelineItem[] {
-  const items: TimelineItem[] = [];
+  const items: InternalItem[] = [];
 
   // Internal submission/receipt events are not relevant to vendors —
   // their story starts at assignment. These should also be excluded
   // server-side on vendor-facing endpoints (data minimization).
   if (role !== "vendor") {
-    items.push({ date: fmt(r.createdAt), title: "Request Submitted", completed: true });
+    items.push({
+      date: fmt(r.createdAt),
+      title: "Request Submitted",
+      completed: true,
+      _ts: ts(r.createdAt),
+    });
 
     if (r.status !== "pending") {
+      // No dedicated "openedAt" field — createdAt is the closest timestamp
+      // (the pending→open transition happens immediately or near-immediately).
+      // updatedAt is intentionally avoided here: it reflects the most recent
+      // mutation on the record, not when the status changed to open.
       items.push({
-        date: fmt(r.updatedAt),
+        date: fmt(r.createdAt),
         title: role === "pm" ? "Request Opened" : "Request Received",
         completed: true,
+        _ts: ts(r.createdAt),
       });
     }
   }
@@ -53,10 +90,14 @@ export function buildServiceRequestTimeline(
       title: role === "vendor" ? "Assigned to You" : "Vendor Assigned",
       desc: r.vendorName ?? undefined,
       completed: true,
+      _ts: ts(r.assignedAt),
     });
   }
 
-  if (r.workOrder) {
+  // Work order events are PM/staff and vendor views only.
+  // Tenants see the outcome (Work In Progress / Completed) but not the
+  // internal review process between vendor and property manager.
+  if (r.workOrder && role !== SR_PORTAL_ROLE.TENANT) {
     items.push({
       date: fmt(r.workOrder.submittedAt),
       title: "Work Order Submitted",
@@ -65,12 +106,14 @@ export function buildServiceRequestTimeline(
           ? `Est. ${formatCurrency(r.workOrder.estimatedCostInCents)}`
           : undefined,
       completed: true,
+      _ts: ts(r.workOrder.submittedAt),
     });
     if (r.workOrder.status === "approved") {
       items.push({
         date: fmt(r.workOrder.reviewedAt),
         title: "Work Order Approved",
         completed: true,
+        _ts: ts(r.workOrder.reviewedAt),
       });
     }
     if (r.workOrder.status === "rejected") {
@@ -79,20 +122,22 @@ export function buildServiceRequestTimeline(
         title: "Work Order Rejected",
         desc: r.workOrder.rejectionReason,
         completed: true,
+        _ts: ts(r.workOrder.reviewedAt),
       });
     }
   }
 
   if (["in_progress", "awaiting_invoice", "completed"].includes(r.status)) {
-    const inProgressDate =
+    const rawInProgressDate =
       r.workOrder?.status === "approved" && r.workOrder?.reviewedAt
-        ? fmt(r.workOrder.reviewedAt)
-        : fmt(r.assignedAt);
+        ? r.workOrder.reviewedAt
+        : r.assignedAt;
     items.push({
-      date: inProgressDate,
+      date: fmt(rawInProgressDate),
       title: "Work In Progress",
       desc: r.assignedTechnician?.name ?? undefined,
       completed: true,
+      _ts: ts(rawInProgressDate),
     });
   }
 
@@ -101,6 +146,7 @@ export function buildServiceRequestTimeline(
       date: fmt(r.updatedAt),
       title: "Work Done — Awaiting Invoice",
       completed: true,
+      _ts: ts(r.updatedAt),
     });
   }
 
@@ -109,6 +155,7 @@ export function buildServiceRequestTimeline(
       date: fmt(r.completedAt),
       title: role === "tenant" ? "Work Completed" : "Completed",
       completed: true,
+      _ts: ts(r.completedAt),
     });
   }
 
@@ -117,8 +164,9 @@ export function buildServiceRequestTimeline(
       date: fmt(r.updatedAt),
       title: role === "tenant" ? "Request Cancelled" : "Cancelled",
       completed: true,
+      _ts: ts(r.updatedAt),
     });
-    return items;
+    return sortTimeline(items);
   }
 
   // Future steps
@@ -128,6 +176,7 @@ export function buildServiceRequestTimeline(
         date: "—",
         title: "Awaiting Assignment",
         completed: false,
+        _ts: Infinity,
       });
     }
     if (!["in_progress", "awaiting_invoice", "completed"].includes(r.status)) {
@@ -135,10 +184,16 @@ export function buildServiceRequestTimeline(
         date: "—",
         title: role === "pm" ? "Awaiting Work Start" : "Work Scheduled",
         completed: false,
+        _ts: Infinity,
       });
     }
-    items.push({ date: "—", title: "Completion", completed: false });
+    items.push({
+      date: "—",
+      title: "Completion",
+      completed: false,
+      _ts: Infinity,
+    });
   }
 
-  return items;
+  return sortTimeline(items);
 }

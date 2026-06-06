@@ -15,6 +15,7 @@ export enum EventTypes {
   PAYMENT_METHOD_UPDATED = "PAYMENT_METHOD_UPDATED",
   PAYMENT_UPDATED = "PAYMENT_UPDATED",
   MAINTENANCE_UPDATED = "MAINTENANCE_UPDATED",
+  METRICS_UPDATED = "METRICS_UPDATED",
 }
 
 export type EventSystemHandler<T = any> = (data: T) => void;

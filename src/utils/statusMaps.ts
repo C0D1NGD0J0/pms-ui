@@ -25,7 +25,7 @@ export const MR_STATUS_LABEL: Record<MRStatus, string> = {
   open: "Open",
   assigned: "Assigned",
   in_progress: "In Progress",
-  awaiting_invoice: "Awaiting Invoice",
+  awaiting_invoice: "Pending Review",
   completed: "Completed",
   cancelled: "Cancelled",
 };

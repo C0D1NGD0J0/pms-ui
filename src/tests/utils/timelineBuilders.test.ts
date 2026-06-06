@@ -1,5 +1,8 @@
 import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
-import { buildServiceRequestTimeline, SR_PORTAL_ROLE } from "@utils/timelineBuilders";
+import {
+  buildServiceRequestTimeline,
+  SR_PORTAL_ROLE,
+} from "@utils/timelineBuilders";
 
 // Minimal request fixture — only the fields the timeline builder reads
 const base: Partial<MaintenanceRequest> = {
@@ -78,6 +81,25 @@ describe(`buildServiceRequestTimeline — ${SR_PORTAL_ROLE.VENDOR}`, () => {
     const wo = items.find((i) => i.title === "Work Order Submitted");
     expect(wo).toBeDefined();
     expect(wo?.desc).toBeUndefined();
+  });
+
+  it("DOES include Work Order Submitted and Approved events", () => {
+    const withApprovedWO: Partial<MaintenanceRequest> = {
+      ...withAssignment,
+      workOrder: {
+        status: "approved",
+        submittedAt: "2024-01-04T00:00:00Z",
+        reviewedAt: "2024-01-05T00:00:00Z",
+        estimatedCostInCents: 5000,
+      } as any,
+    };
+    const titles = buildServiceRequestTimeline(
+      withApprovedWO as MaintenanceRequest,
+      SR_PORTAL_ROLE.VENDOR
+    ).map((i) => i.title);
+
+    expect(titles).toContain("Work Order Submitted");
+    expect(titles).toContain("Work Order Approved");
   });
 });
 
@@ -170,15 +192,15 @@ describe(`buildServiceRequestTimeline — ${SR_PORTAL_ROLE.TENANT}`, () => {
     expect(titles).not.toContain("Request Opened");
   });
 
-  it("does NOT include WO estimated cost in timeline desc", () => {
-    const items = buildServiceRequestTimeline(
+  it("does NOT include Work Order Submitted/Approved events (PM-internal)", () => {
+    const titles = buildServiceRequestTimeline(
       withWorkOrder as MaintenanceRequest,
       SR_PORTAL_ROLE.TENANT
-    );
+    ).map((i) => i.title);
 
-    const wo = items.find((i) => i.title === "Work Order Submitted");
-    expect(wo).toBeDefined();
-    expect(wo?.desc).toBeUndefined();
+    expect(titles).not.toContain("Work Order Submitted");
+    expect(titles).not.toContain("Work Order Approved");
+    expect(titles).not.toContain("Work Order Rejected");
   });
 
   it("'Work Completed' label for completed status", () => {
