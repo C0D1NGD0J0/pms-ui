@@ -30,14 +30,17 @@ export function useCardPayment(cuid: string, uid: string) {
     mutationFn: () =>
       paymentService.payCharge(cuid, confirmPaymentRef.current!.pytuid),
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
-        }),
-      ]);
+      // Remove cached payment lists so banners disappear immediately —
+      // the Payment doc is still "pending" until the Stripe webhook fires,
+      // so a refetch would show the old state. removeQueries clears the
+      // cache; the SSE-driven refetch restores correct data once the
+      // webhook confirms.
+      queryClient.removeQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+      });
       setConfirmPaymentBoth(null);
       openNotification(
         "success",

@@ -44,6 +44,7 @@ export interface IDashboardMaintenanceStats {
   open: number;
   assigned: number;
   inProgress: number;
+  awaitingInvoice: number;
   completed: number;
   cancelled: number;
   pending: number;

@@ -18,7 +18,7 @@
     transition:
       border-color 0.3s ease,
       box-shadow 0.3s ease;
-    background: $form-input-bg;
+    background: themeColor("card-bg");
 
     &:focus {
       border-color: themeColor("primary", 0.5);
@@ -67,7 +67,7 @@
     margin-bottom: 0.5rem;
     padding: 0.5rem;
     border-radius: 0.4rem;
-    background: themeColor("light-grey", 0.1);
+    background: themeColor("off-white");
     border: 1px solid themeColor("grey", 0.2);
 
     button {
@@ -94,5 +94,35 @@
   &.editor-disabled {
     opacity: 0.6;
     pointer-events: none;
+  }
+}
+
+[data-theme="dark"] {
+  .rsw-toolbar {
+    background-color: hslaGen($dk-raised);
+    border-bottom-color: hslaGen($dk-border, 0.5);
+  }
+
+  .rsw-separator {
+    border-right-color: hslaGen($dk-border, 0.5);
+  }
+
+  .rsw-btn {
+    color: hslaGen($dk-text);
+
+    &:hover {
+      background: hslaGen($dk-surface);
+    }
+
+    &[data-active="true"] {
+      background: hslaGen($dk-border, 0.5);
+    }
+  }
+
+  .rsw-dd {
+    background: hslaGen($dk-raised);
+    color: hslaGen($dk-text);
+    border: 1px solid hslaGen($dk-border, 0.5);
+    border-radius: 0.3rem;
   }
 }

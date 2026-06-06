@@ -844,6 +844,28 @@
   color: themeColor('success');
 }
 
+// ── Property-grouped table (matches SR page pattern) ──────────────────────────
+
+.pmt-group-name {
+  font-weight: 600;
+}
+
+.pmt-group-count {
+  color: themeColor('grey');
+  white-space: nowrap;
+}
+
+.pmt-group-total {
+  font-weight: 600;
+  color: themeColor('primary');
+}
+
+.pmt-group-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .payment-type {
   text-transform: capitalize;
   font-weight: 500;

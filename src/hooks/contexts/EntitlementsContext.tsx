@@ -107,9 +107,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     // back to clientEntitlements — the feature-flag-only subset available to all
     // roles, derived from the same subscription on the backend.
     const entitlements =
-      user?.subscription?.entitlements ||
-      user?.clientEntitlements ||
-      {};
+      user?.subscription?.entitlements || user?.clientEntitlements || {};
     const limits = usageData?.limits || DEFAULT_LIMITS;
     const usage = usageData?.usage || DEFAULT_USAGE;
     const status = user?.subscription?.plan?.status || "inactive";

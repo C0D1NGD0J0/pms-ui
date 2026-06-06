@@ -78,7 +78,6 @@
   @include alert-box('warning', 0.07, 0.3, 0, $border-radius-lg);
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 1.6rem;
 
   @include breakpoint($bp-sm, max) {
     flex-direction: column;
@@ -135,7 +134,6 @@
   @include alert-box('primary', 0.06, 0.2, 0, $border-radius-lg);
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.6rem;
 
   @include breakpoint($bp-xs, max) {
     flex-direction: column;
@@ -457,3 +455,12 @@
 }
 
 // Contact card styles moved to components/_contact-card.scss
+
+// ── Tenant Portal Dashboard page layout ───────────────────────────────────────
+.tenant-portal-dashboard {
+  .page-content {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+  }
+}
