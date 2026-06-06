@@ -25,8 +25,13 @@ function VendorMessagesPage() {
             color: "var(--color-text-muted)",
           }}
         >
-          <Icon name="bx-message-square-dots" style={{ fontSize: 48, opacity: 0.4 }} />
-          <p style={{ fontSize: 16, margin: 0 }}>Messaging is not available yet.</p>
+          <Icon
+            name="bx-message-square-dots"
+            style={{ fontSize: 48, opacity: 0.4 }}
+          />
+          <p style={{ fontSize: 16, margin: 0 }}>
+            Messaging is not available yet.
+          </p>
           <p style={{ fontSize: 13, margin: 0, opacity: 0.7 }}>
             This feature is under development and will be available soon.
           </p>

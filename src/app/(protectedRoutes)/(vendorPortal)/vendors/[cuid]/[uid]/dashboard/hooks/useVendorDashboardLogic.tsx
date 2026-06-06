@@ -15,7 +15,8 @@ const STATIC_MESSAGES = [
     id: "1",
     sender: "Property Manager",
     avatar: "PM",
-    preview: "Hi, just checking in on the dishwasher repair — any update on parts arrival?",
+    preview:
+      "Hi, just checking in on the dishwasher repair — any update on parts arrival?",
     timestamp: "2 hours ago",
     unread: true,
   },
@@ -23,7 +24,8 @@ const STATIC_MESSAGES = [
     id: "2",
     sender: "ACME Admin",
     avatar: "AA",
-    preview: "Your invoice for job QZEVS5K8WYLK has been approved and payment is processing.",
+    preview:
+      "Your invoice for job QZEVS5K8WYLK has been approved and payment is processing.",
     timestamp: "1 day ago",
     unread: false,
   },
@@ -31,7 +33,8 @@ const STATIC_MESSAGES = [
     id: "3",
     sender: "Property Manager",
     avatar: "PM",
-    preview: "Great work on the 1st request! The tenant left positive feedback.",
+    preview:
+      "Great work on the 1st request! The tenant left positive feedback.",
     timestamp: "1 month ago",
     unread: false,
   },
@@ -129,7 +132,8 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
       ]
     : [];
 
-  const firstName = user?.fullname?.split(" ")[0] || user?.displayName || "Vendor";
+  const firstName =
+    user?.fullname?.split(" ")[0] || user?.displayName || "Vendor";
 
   return {
     vendor,

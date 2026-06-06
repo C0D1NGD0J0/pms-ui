@@ -1,6 +1,6 @@
 import { useForm } from "@mantine/form";
 import { useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { leaseService } from "@services/lease";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { zodResolver } from "mantine-form-zod-resolver";
@@ -33,7 +33,7 @@ interface ActiveLeaseInfo {
 }
 
 export function useTenantMaintenanceForm(cuid: string, uid: string) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const { openNotification } = useNotification();
   const { handleMutationError } = useErrorHandler();
 

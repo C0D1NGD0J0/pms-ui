@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useEffect, useState } from "react";
 import { vendorService } from "@src/services";
 import { useGetVendor } from "@users/vendors/hooks";
@@ -10,7 +10,7 @@ import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 export function useVendorAccountEditLogic(cuid: string, uid: string) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const queryClient = useQueryClient();
   const { message, openNotification } = useNotification();
 

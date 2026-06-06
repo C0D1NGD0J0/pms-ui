@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Icon } from "@components/Icon";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { Button } from "@components/FormElements";
 import { ListItem } from "@components/ListItem/ListItem";
 import { renderTruncatedText } from "@src/components/Utils";
@@ -26,7 +26,7 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
   uid,
   vendor,
 }) => {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const vendorInfo = vendor.vendorInfo;
 
   const getVendorProperty = (

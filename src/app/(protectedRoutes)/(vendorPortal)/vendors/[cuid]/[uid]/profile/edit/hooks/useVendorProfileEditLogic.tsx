@@ -2,7 +2,7 @@
 
 import { Icon } from "@components/Icon";
 import { useForm } from "@mantine/form";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useAuth } from "@store/auth.store";
 import { userService } from "@services/users";
 import { USER_QUERY_KEYS } from "@utils/constants";
@@ -36,7 +36,7 @@ const defaultValues: VendorPersonalInfoFormValues = {
 };
 
 export function useVendorProfileEditLogic(cuid: string, uid: string) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { openNotification } = useNotification();

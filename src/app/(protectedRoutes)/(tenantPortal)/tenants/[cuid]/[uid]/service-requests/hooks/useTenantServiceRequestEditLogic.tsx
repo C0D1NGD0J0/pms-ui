@@ -1,7 +1,7 @@
 "use client";
 
 import { use } from "react";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useMediaUpload } from "@hooks/useMediaUpload";
 import type { MRAvailabilityWindow } from "@interfaces/maintenanceRequest.interface";
 
@@ -15,7 +15,7 @@ export function useTenantServiceRequestEditLogic({
   params,
 }: TenantServiceRequestEditLogicParams) {
   const { cuid, uid, mruid } = use(params);
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const backUrl = `/tenants/${cuid}/${uid}/service-requests/${mruid}`;
 
   const {

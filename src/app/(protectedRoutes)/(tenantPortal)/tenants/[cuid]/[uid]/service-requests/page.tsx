@@ -9,9 +9,7 @@ interface TenantServiceRequestsPageProps {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-function TenantServiceRequestsPage({
-  params,
-}: TenantServiceRequestsPageProps) {
+function TenantServiceRequestsPage({ params }: TenantServiceRequestsPageProps) {
   const logic = useTenantServiceRequestsLogic({ params });
 
   return (

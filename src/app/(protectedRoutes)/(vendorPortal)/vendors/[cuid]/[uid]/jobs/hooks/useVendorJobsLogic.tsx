@@ -33,7 +33,8 @@ export function useVendorJobsLogic(cuid: string, uid: string) {
     : { assignedTechnicianSub: techSub };
 
   const queryFn = isPrimaryVendor
-    ? () => maintenanceService.listRequests(cuid, { vendorUid: uid, limit: 100 })
+    ? () =>
+        maintenanceService.listRequests(cuid, { vendorUid: uid, limit: 100 })
     : () =>
         maintenanceService.listRequests(cuid, {
           assignedTechnicianSub: techSub,

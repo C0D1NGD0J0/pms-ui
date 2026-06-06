@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useUpdateVendor, useGetVendor } from "@users/vendors/hooks";
 
 export function useVendorAccountEditLogic(cuid: string, uid: string) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
 
   const { vendor, isLoading } = useGetVendor(cuid, uid);
   const updateMutation = useUpdateVendor(cuid, uid);

@@ -251,7 +251,12 @@ export function TenantSRDetailView({
           <div className="tsr-meta-item">
             <span className="tsr-meta-label">Status</span>
             <StatusBadge status={STATUS_BADGE_MAP[request.status]}>
-              {STATUS_LABEL[request.status]}
+              {request.status === "awaiting_invoice" && request.invoice
+                ? request.isBillable &&
+                  request.invoice.tenantPaymentStatus !== "paid"
+                  ? "Payment Due"
+                  : "Invoice Approved"
+                : STATUS_LABEL[request.status]}
             </StatusBadge>
           </div>
           <div className="tsr-meta-item">
@@ -280,6 +285,94 @@ export function TenantSRDetailView({
 
         <div className="tsr-body">
           <div className="tsr-main">
+            {request.invoice && (
+              <div className="tsr-invoice-card">
+                <div className="tsr-invoice-card__icon">
+                  <Icon name="bx-receipt" />
+                </div>
+                <div className="tsr-invoice-card__info">
+                  <div className="tsr-invoice-card__title">
+                    {centsToDisplay(
+                      request.invoice.amountInCents,
+                      request.invoice.currency
+                    )}
+                    <StatusBadge
+                      status={
+                        request.invoice.status === "approved"
+                          ? request.isBillable
+                            ? request.invoice.tenantPaymentStatus === "paid"
+                              ? "completed"
+                              : "warning"
+                            : "completed"
+                          : request.invoice.status === "rejected"
+                            ? "error"
+                            : "pending"
+                      }
+                    >
+                      {request.invoice.status === "approved"
+                        ? request.isBillable
+                          ? request.invoice.tenantPaymentStatus === "paid"
+                            ? "Paid"
+                            : "Payment Due"
+                          : "No Charge"
+                        : request.invoice.status === "rejected"
+                          ? "Rejected"
+                          : "Under Review"}
+                    </StatusBadge>
+                  </div>
+                  {request.invoice.description && (
+                    <p className="tsr-invoice-card__desc">
+                      {request.invoice.description}
+                    </p>
+                  )}
+                </div>
+                <div className="tsr-invoice-card__actions">
+                  {(request.invoice.attachmentUrl ||
+                    request.invoice.externalInvoiceUrl) && (
+                    <Button
+                      label="View Invoice"
+                      className="btn btn-outline btn-sm"
+                      icon={<Icon name="bx-link-external" />}
+                      onClick={() => {
+                        const url =
+                          request.invoice!.attachmentUrl ||
+                          request.invoice!.externalInvoiceUrl;
+                        if (url) window.open(url, "_blank");
+                      }}
+                    />
+                  )}
+                  {showPayNow && (
+                    <Button
+                      label="Pay Now"
+                      className="btn btn-primary btn-sm"
+                      icon={<Icon name="bx-credit-card" />}
+                      onClick={handlePayNow}
+                    />
+                  )}
+                  {request.invoice.stripeReceiptUrl && (
+                    <Button
+                      label="View Receipt"
+                      className="btn btn-outline btn-sm"
+                      icon={<Icon name="bx-receipt" />}
+                      onClick={() =>
+                        window.open(
+                          request.invoice!.stripeReceiptUrl!,
+                          "_blank"
+                        )
+                      }
+                    />
+                  )}
+                </div>
+                {request.invoice.status === "rejected" &&
+                  request.invoice.rejectionReason && (
+                    <div className="tsr-invoice-card__rejection">
+                      <Icon name="bx-error-circle" />
+                      <span>{request.invoice.rejectionReason}</span>
+                    </div>
+                  )}
+              </div>
+            )}
+
             <PanelsWrapper>
               <Panel variant="default">
                 <PanelHeader
@@ -483,100 +576,6 @@ export function TenantSRDetailView({
                       <span className="tsr-feedback-display__date">
                         Submitted {fmtDate(request.tenantFeedback.submittedAt)}
                       </span>
-                    </div>
-                  </PanelContent>
-                </Panel>
-              </PanelsWrapper>
-            )}
-
-            {request.invoice && (
-              <PanelsWrapper>
-                <Panel variant="default">
-                  <PanelHeader
-                    header={{
-                      title: (
-                        <>
-                          <Icon name="bx-receipt" /> Invoice
-                        </>
-                      ),
-                    }}
-                  />
-                  <PanelContent>
-                    <div className="mr-panel-body">
-                      <div className="tsr-invoice-summary">
-                        <div className="tsr-invoice-icon">
-                          <Icon name="bx-money" />
-                        </div>
-                        <div className="tsr-invoice-amount">
-                          {centsToDisplay(
-                            request.invoice.amountInCents,
-                            request.invoice.currency
-                          )}
-                        </div>
-                        <StatusBadge
-                          status={
-                            request.invoice.status === "approved"
-                              ? request.isBillable
-                                ? request.invoice.tenantPaymentStatus === "paid"
-                                  ? "completed"
-                                  : "warning"
-                                : "completed"
-                              : request.invoice.status === "rejected"
-                                ? "error"
-                                : "warning"
-                          }
-                        >
-                          {request.invoice.status === "approved"
-                            ? request.isBillable
-                              ? request.invoice.tenantPaymentStatus === "paid"
-                                ? "Paid"
-                                : "Payment Due"
-                              : "No Charge"
-                            : request.invoice.status === "rejected"
-                              ? "Rejected"
-                              : "Under Review"}
-                        </StatusBadge>
-                      </div>
-                      {request.invoice.description && (
-                        <p className="tsr-invoice-desc">
-                          {request.invoice.description}
-                        </p>
-                      )}
-                      {(request.invoice.attachmentUrl ||
-                        request.invoice.externalInvoiceUrl ||
-                        showPayNow) && (
-                        <div className="mr-panel-actions">
-                          {(request.invoice.attachmentUrl ||
-                            request.invoice.externalInvoiceUrl) && (
-                            <Button
-                              label="Download Invoice"
-                              className="btn btn-outline btn-sm"
-                              icon={<Icon name="bx-download" />}
-                              onClick={() => {
-                                const url =
-                                  request.invoice!.attachmentUrl ||
-                                  request.invoice!.externalInvoiceUrl;
-                                if (url) window.open(url, "_blank");
-                              }}
-                            />
-                          )}
-                          {showPayNow && (
-                            <Button
-                              label="Pay Now"
-                              className="btn btn-primary btn-sm"
-                              icon={<Icon name="bx-credit-card" />}
-                              onClick={handlePayNow}
-                            />
-                          )}
-                        </div>
-                      )}
-                      {request.invoice.status === "rejected" &&
-                        request.invoice.rejectionReason && (
-                          <div className="tsr-invoice-rejection">
-                            <Icon name="bx-info-circle" />
-                            <span>{request.invoice.rejectionReason}</span>
-                          </div>
-                        )}
                     </div>
                   </PanelContent>
                 </Panel>

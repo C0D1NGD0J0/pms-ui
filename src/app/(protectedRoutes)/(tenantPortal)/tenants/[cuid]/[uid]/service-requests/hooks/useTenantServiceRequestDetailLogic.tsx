@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@store/auth.store";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useState, useMemo, use } from "react";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
@@ -10,7 +10,10 @@ import type { MediaItem } from "@components/ImageGallery";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { buildServiceRequestTimeline, SR_PORTAL_ROLE } from "@utils/timelineBuilders";
+import {
+  buildServiceRequestTimeline,
+  SR_PORTAL_ROLE,
+} from "@utils/timelineBuilders";
 import type {
   CancelMaintenancePayload,
   MaintenanceRequest,
@@ -63,7 +66,7 @@ export function useTenantServiceRequestDetailLogic({
   params,
 }: TenantServiceRequestDetailLogicParams) {
   const { cuid, uid, mruid } = use(params);
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const { user } = useAuth();

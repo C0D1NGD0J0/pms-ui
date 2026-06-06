@@ -2,7 +2,12 @@
 
 import React from "react";
 import { ListItem } from "@components/ListItem/ListItem";
-import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
 
 interface SettingsTabProps {
   preferences: {
