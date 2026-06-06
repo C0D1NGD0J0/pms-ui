@@ -1,7 +1,7 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useAuth } from "@store/auth.store";
 import { Banner } from "@components/Banner";
 import { authService } from "@services/auth";
@@ -11,9 +11,9 @@ import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { bankSetupFlag } from "@utils/bankSetupFlag";
-import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
+import { DashboardHero } from "@components/DashboardHero";
 import { LEASE_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PanelsWrapper,
@@ -94,7 +94,7 @@ export function TenantDashboardView({
   nextDueDate,
   metrics,
 }: TenantDashboardViewProps) {
-  const router = useRouter();
+  const router = useViewTransitionRouter();
   const { user } = useAuth();
   const { openNotification } = useNotification();
   const onlinePaymentsEnabled =
@@ -143,15 +143,15 @@ export function TenantDashboardView({
       })
     : null;
 
+  const heroSubtitle =
+    activeLease?.propertyAddress ||
+    activeLease?.propertyName ||
+    "Here's a summary of your tenancy";
+
   return (
     <div className="page tenant-portal-dashboard">
-      <PageHeader
-        title={`Welcome back, ${firstName}`}
-        subtitle="Here's a summary of your tenancy"
-        withBreadcrumb={false}
-      />
-
       <div className="page-content">
+        <DashboardHero name={firstName} subtitle={heroSubtitle} />
         {showBankBanner && (
           <div className="bank-setup-banner">
             <div className="bank-setup-banner__left">
@@ -237,7 +237,7 @@ export function TenantDashboardView({
           />
         </CardGrid>
 
-        <div className="btn-group gap-sm" style={{ margin: "2rem 0" }}>
+        <div className="btn-group gap-sm">
           <Button
             label="New Service Request"
             icon={<Icon name="bx-wrench" />}
@@ -343,17 +343,27 @@ export function TenantDashboardView({
                       .
                     </>
                   )}
-                {paymentMethod?.hasPaymentMethod
-                  ? " Click Pay Now to initiate payment from your linked bank account."
-                  : " Set up your bank account to enable online payments."}
+                {firstActionablePayment.failure?.reason && (
+                  <>
+                    {" "}
+                    <strong>Note:</strong>{" "}
+                    {firstActionablePayment.failure.reason}
+                  </>
+                )}
+                {!firstActionablePayment.failure?.reason &&
+                  (paymentMethod?.hasPaymentMethod
+                    ? " Click Pay Now to initiate payment from your linked bank account."
+                    : " Set up your bank account to enable online payments.")}
               </>
             }
             actions={[
               paymentMethod?.hasPaymentMethod
                 ? {
-                    label: "Pay Now",
+                    label: isPayingFirst ? "Processing..." : "Pay Now",
                     onClick: handleDashboardPayNow,
                     variant: "primary",
+                    loading: isPayingFirst,
+                    disabled: isPayingFirst,
                   }
                 : {
                     label: "Set Up Payment & Pay",

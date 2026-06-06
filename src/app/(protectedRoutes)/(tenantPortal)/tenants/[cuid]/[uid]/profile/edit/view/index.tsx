@@ -56,7 +56,10 @@ export function TenantProfileEditView({
       <div className="resource-form">
         <Form
           id="tenant-profile-form"
-          onSubmit={(e) => { e?.preventDefault(); handleUpdate(); }}
+          onSubmit={(e) => {
+            e?.preventDefault();
+            handleUpdate();
+          }}
           disabled={isSubmitting}
         >
           <AccordionContainer

@@ -2,7 +2,7 @@
 
 import React, { use } from "react";
 import { Icon } from "@components/Icon";
-import { useRouter } from "next/navigation";
+import { useViewTransitionRouter } from "@hooks/index";
 import { AccordionItem } from "@components/Accordion/interface";
 import { useTenantFormBase, useTenantEditForm } from "@users/tenants/hooks";
 import {
@@ -23,7 +23,7 @@ export function useTenantProfileEditLogic({
   params,
 }: TenantProfileEditLogicParams) {
   const { cuid, uid } = use(params);
-  const router = useRouter();
+  const router = useViewTransitionRouter();
 
   const backUrl = `/tenants/${cuid}/${uid}/profile`;
 

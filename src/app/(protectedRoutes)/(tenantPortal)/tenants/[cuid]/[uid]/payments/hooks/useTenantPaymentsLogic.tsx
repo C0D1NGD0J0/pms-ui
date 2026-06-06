@@ -29,18 +29,32 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
   const { openNotification } = useNotification();
   const { handleMutationError } = useErrorHandler();
 
-  // Fallback handler: Stripe may redirect here with payment_success if an older
-  // session URL targets the list page. Show feedback and clean the param.
+  // Fallback handler: Stripe may redirect here with payment_success or
+  // card_method_updated if a setup session URL targets the list page.
   useEffect(() => {
     const paymentSuccess = searchParams.get("payment_success");
+    const cardUpdated = searchParams.get("card_method_updated");
+
     if (paymentSuccess === "true") {
       openNotification(
         "success",
         "Payment submitted",
         "Your payment is being processed. The status will update shortly."
       );
+    }
+
+    if (cardUpdated === "true") {
+      openNotification(
+        "success",
+        "Card saved",
+        "Your backup card has been saved successfully."
+      );
+    }
+
+    if (paymentSuccess === "true" || cardUpdated === "true") {
       const clean = new URLSearchParams(searchParams.toString());
       clean.delete("payment_success");
+      clean.delete("card_method_updated");
       const qs = clean.toString();
       router.replace(`/tenants/${cuid}/${uid}/payments${qs ? `?${qs}` : ""}`, {
         scroll: false,
@@ -76,6 +90,7 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     removePaymentMethod,
     isRemoving,
     updatePaymentMethod,
+    setupCardPaymentMethod,
   } = useTenantPaymentMethod(cuid);
 
   const {
@@ -107,6 +122,21 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     },
     onError: (error) =>
       handleMutationError(error, "Failed to update payment method."),
+  });
+
+  const setupCardMutation = useMutation({
+    mutationFn: () => {
+      const successUrl = `${window.location.href}?card_method_updated=true`;
+      const cancelUrl = window.location.href;
+      return setupCardPaymentMethod(successUrl, cancelUrl);
+    },
+    onSuccess: (result) => {
+      if (result.requiresSetup && result.url) {
+        window.location.href = result.url;
+      }
+    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to set up card payment method."),
   });
 
   const handleRemoveMethod = () => {
@@ -152,9 +182,11 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     paymentMethod,
     isLoadingMethod,
     handleUpdateMethod: () => updateMethodMutation.mutate(),
+    handleAddCard: () => setupCardMutation.mutate(),
     handleRemoveMethod,
     isRemoving,
-    isUpdatingMethod: updateMethodMutation.isPending,
+    isUpdatingMethod:
+      updateMethodMutation.isPending || setupCardMutation.isPending,
     pmName: user?.client?.clientDisplayName,
     gracePeriodDays,
   };

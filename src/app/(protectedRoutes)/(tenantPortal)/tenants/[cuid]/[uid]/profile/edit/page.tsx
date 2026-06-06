@@ -9,9 +9,7 @@ interface TenantProfileEditPageProps {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-function TenantProfileEditPage({
-  params,
-}: TenantProfileEditPageProps) {
+function TenantProfileEditPage({ params }: TenantProfileEditPageProps) {
   const logic = useTenantProfileEditLogic({ params });
 
   return (

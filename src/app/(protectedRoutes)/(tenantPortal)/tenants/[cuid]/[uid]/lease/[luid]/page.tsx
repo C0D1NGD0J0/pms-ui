@@ -9,9 +9,7 @@ interface TenantLeaseDetailPageProps {
   params: Promise<{ cuid: string; uid: string; luid: string }>;
 }
 
-function TenantLeaseDetailPage({
-  params,
-}: TenantLeaseDetailPageProps) {
+function TenantLeaseDetailPage({ params }: TenantLeaseDetailPageProps) {
   const logic = useTenantLeaseDetailLogic({ params });
 
   return (

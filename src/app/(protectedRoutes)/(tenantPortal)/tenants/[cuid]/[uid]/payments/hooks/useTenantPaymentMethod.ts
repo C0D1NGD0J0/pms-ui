@@ -37,7 +37,10 @@ export function useTenantPaymentMethod(cuid: string) {
   });
 
   const updatePaymentMethod = (returnUrl: string, cancelUrl: string) =>
-    authService.setupPaymentIntent(cuid, returnUrl, cancelUrl);
+    authService.setupPaymentIntent(cuid, returnUrl, cancelUrl, "bank");
+
+  const setupCardPaymentMethod = (returnUrl: string, cancelUrl: string) =>
+    authService.setupPaymentIntent(cuid, returnUrl, cancelUrl, "card");
 
   return {
     paymentMethod,
@@ -45,5 +48,6 @@ export function useTenantPaymentMethod(cuid: string) {
     removePaymentMethod,
     isRemoving,
     updatePaymentMethod,
+    setupCardPaymentMethod,
   };
 }

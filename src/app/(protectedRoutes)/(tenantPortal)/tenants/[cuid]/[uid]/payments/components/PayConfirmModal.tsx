@@ -63,6 +63,11 @@ export function PayConfirmModal({
 
   const isRetry = payment.status === PaymentRecordStatus.FAILED;
   const hasBankAccount = !!paymentMethod?.hasPaymentMethod;
+  const failureReason = (payment.failure?.reason ?? "").toLowerCase();
+  const isBankLimitFailure =
+    failureReason.includes("limit") ||
+    failureReason.includes("bank debit failed") ||
+    failureReason.includes("acss");
   const paymentCurrency = payment.currency || currency;
   const dueDate = payment.dueDate
     ? formatDate(payment.dueDate, { displayFormat: "shortMonth" })
@@ -157,10 +162,13 @@ export function PayConfirmModal({
           </div>
 
           <p className="pcm__disclosure">
-            {!hasBankAccount ? (
+            {!hasBankAccount || isBankLimitFailure ? (
               <>
+                {isBankLimitFailure && (
+                  <>Your bank debit could not process this amount. </>
+                )}
                 You&apos;ll be redirected to complete your payment securely via
-                card. Your card details will not be saved.
+                card. Your card will be saved for future payments.
               </>
             ) : isRetry ? (
               <>
@@ -182,12 +190,12 @@ export function PayConfirmModal({
       </Modal.Content>
 
       <Modal.Footer>
-        {hasBankAccount ? (
+        {hasBankAccount && !isBankLimitFailure ? (
           <>
             <div className="pcm__actions-primary">
               <Button
                 label="Cancel"
-                className="btn btn-ghost"
+                className="btn btn-outline"
                 type="button"
                 onClick={onClose}
                 disabled={isDisabled}
@@ -220,7 +228,7 @@ export function PayConfirmModal({
           <div className="pcm__actions-primary">
             <Button
               label="Cancel"
-              className="btn btn-ghost"
+              className="btn btn-outline"
               type="button"
               onClick={onClose}
               disabled={isDisabled}

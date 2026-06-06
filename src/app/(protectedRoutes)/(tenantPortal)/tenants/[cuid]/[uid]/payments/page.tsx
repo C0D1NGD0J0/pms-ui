@@ -9,9 +9,7 @@ interface TenantPaymentsPageProps {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-function TenantPaymentsPage({
-  params,
-}: TenantPaymentsPageProps) {
+function TenantPaymentsPage({ params }: TenantPaymentsPageProps) {
   const logic = useTenantPaymentsLogic({ params });
 
   return (

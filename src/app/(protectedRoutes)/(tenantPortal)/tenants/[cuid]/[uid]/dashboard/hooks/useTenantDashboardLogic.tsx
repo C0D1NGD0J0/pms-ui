@@ -60,14 +60,14 @@ export function useTenantDashboardLogic({
   const { data: actionablePaymentsData } = useQuery({
     enabled: !!cuid && !!activeLease && !!tenantMongoId,
     queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, {
-      status: "pending,overdue",
+      status: "pending,overdue,failed",
       limit: 1,
       tenantId: tenantMongoId,
       sortDirection: "asc",
     }),
     queryFn: () =>
       paymentService.listPayments(cuid, {
-        status: "pending,overdue",
+        status: "pending,overdue,failed",
         limit: 1,
         tenantId: tenantMongoId!,
         sortDirection: "asc",
@@ -103,7 +103,7 @@ export function useTenantDashboardLogic({
     useCallback(() => {
       queryClient.invalidateQueries({
         queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, {
-          status: "pending,overdue",
+          status: "pending,overdue,failed",
           limit: 1,
           tenantId: tenantMongoId,
         }),
@@ -153,6 +153,7 @@ export function useTenantDashboardLogic({
     firstActionablePayment !== null &&
     (firstActionablePayment.status === PaymentRecordStatus.OVERDUE ||
       firstActionablePayment.status === PaymentRecordStatus.FAILED ||
+      !!firstActionablePayment.failure?.reason ||
       (firstActionablePayment.status === PaymentRecordStatus.PENDING &&
         !!firstActionablePayment.dueDate &&
         new Date(firstActionablePayment.dueDate) < new Date()))

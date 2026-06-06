@@ -39,6 +39,12 @@ interface PaymentMethodData {
   last4?: string;
   accountType?: string;
   type?: string;
+  card?: {
+    hasCard: boolean;
+    paymentMethodId?: string;
+    brand?: string;
+    last4?: string;
+  };
 }
 
 interface TenantPaymentsViewProps {
@@ -64,6 +70,7 @@ interface TenantPaymentsViewProps {
   paymentMethod: PaymentMethodData | null;
   isLoadingMethod: boolean;
   handleUpdateMethod: () => void;
+  handleAddCard: () => void;
   handleRemoveMethod: () => void;
   isUpdatingMethod: boolean;
   pmName?: string;
@@ -91,6 +98,7 @@ export function TenantPaymentsView({
   paymentMethod,
   isLoadingMethod,
   handleUpdateMethod,
+  handleAddCard,
   handleRemoveMethod,
   isUpdatingMethod,
   pmName,
@@ -339,6 +347,7 @@ export function TenantPaymentsView({
           paymentMethod={paymentMethod}
           isLoading={isLoadingMethod}
           onUpdate={handleUpdateMethod}
+          onAddCard={handleAddCard}
           onRemove={handleRemoveMethod}
           isUpdating={isUpdatingMethod}
           onlinePaymentsEnabled={onlinePaymentsEnabled}

@@ -9,9 +9,7 @@ interface TenantSRDetailPageProps {
   params: Promise<{ cuid: string; uid: string; mruid: string }>;
 }
 
-function TenantSRDetailPage({
-  params,
-}: TenantSRDetailPageProps) {
+function TenantSRDetailPage({ params }: TenantSRDetailPageProps) {
   const logic = useTenantServiceRequestDetailLogic({ params });
 
   return (
