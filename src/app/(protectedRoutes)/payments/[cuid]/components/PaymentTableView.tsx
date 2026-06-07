@@ -8,6 +8,7 @@ import { formatCurrency, formatDate } from "@utils/index";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PaymentRecordStatus,
+  PaymentRecordType,
   PaymentListItem,
 } from "@interfaces/payment.interface";
 
@@ -159,6 +160,30 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
                 <div className="table-secondary-text">{tenant.email}</div>
               )}
             </div>
+          );
+        },
+      },
+      {
+        title: "Type",
+        dataIndex: "paymentType",
+        key: "paymentType",
+        width: 120,
+        render: (type: PaymentRecordType) => {
+          const labelMap: Record<string, string> = {
+            [PaymentRecordType.RENT]: "Rent",
+            [PaymentRecordType.MAINTENANCE]: "Maintenance",
+            [PaymentRecordType.LATE_FEE]: "Late Fee",
+            [PaymentRecordType.SECURITY_DEPOSIT]: "Deposit",
+            [PaymentRecordType.DEPOSIT_REFUND]: "Refund",
+          };
+          return (
+            <StatusBadge
+              status={
+                type === PaymentRecordType.MAINTENANCE ? "warning" : "inactive"
+              }
+            >
+              {labelMap[type] || type || "Rent"}
+            </StatusBadge>
           );
         },
       },

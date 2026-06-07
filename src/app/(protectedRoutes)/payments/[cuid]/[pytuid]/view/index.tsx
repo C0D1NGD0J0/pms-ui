@@ -1,10 +1,12 @@
 import Image from "next/image";
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import { StatusBadge } from "@components/Badge";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency, formatDate } from "@utils/index";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
+import { SRPayVendorModal } from "@components/ServiceRequest/SRPayVendorModal";
 import {
   PanelsWrapper,
   PanelContent,
@@ -49,6 +51,11 @@ interface PaymentDetailViewProps {
   setShowRefundForm: (v: boolean) => void;
   setRefundAmount: (v: string) => void;
   setRefundReason: (v: string) => void;
+  canPayVendor: boolean;
+  isPayingVendor: boolean;
+  showPayVendorModal: boolean;
+  setShowPayVendorModal: (v: boolean) => void;
+  handlePayVendor: () => void;
 }
 
 export function PaymentDetailView({
@@ -75,6 +82,11 @@ export function PaymentDetailView({
   setShowRefundForm,
   setRefundAmount,
   setRefundReason,
+  canPayVendor,
+  isPayingVendor,
+  showPayVendorModal,
+  setShowPayVendorModal,
+  handlePayVendor,
 }: PaymentDetailViewProps) {
   if (!permission.canViewPayments()) {
     return (
@@ -443,83 +455,87 @@ export function PaymentDetailView({
 
         <div className="flex-row">
           <PanelsWrapper>
-            {/* Tenant Info */}
             <Panel variant="alt-2">
-              <PanelHeader header={{ title: "Tenant" }} />
+              <PanelHeader header={{ title: "Vendor Payout" }} />
               <PanelContent>
-                <div className="table-user-info">
-                  <div className="table-user-avatar">
-                    {payment.tenant.avatar ? (
-                      <Image
-                        src={payment.tenant.avatar}
-                        alt={payment.tenant.fullName}
-                        width={40}
-                        height={40}
+                <div className="detail-grid">
+                  <div className="detail-row">
+                    <span className="detail-label">Vendor</span>
+                    <span className="detail-value">
+                      {payment?.vendorPayout?.vendorName || "-"}
+                    </span>
+                  </div>
+                  <div className="detail-row">
+                    <span className="detail-label">Payout Status</span>
+                    <StatusBadge
+                      status={
+                        payment?.vendorPayout?.status === "paid"
+                          ? "active"
+                          : "warning"
+                      }
+                    >
+                      {payment?.vendorPayout?.status === "paid"
+                        ? "Paid"
+                        : "Pending"}
+                    </StatusBadge>
+                  </div>
+                  {payment?.vendorPayout?.invoiceAmount != null && (
+                    <div className="detail-row">
+                      <span className="detail-label">Invoice Amount</span>
+                      <span className="detail-value">
+                        {formatCurrency(
+                          payment.vendorPayout.invoiceAmount,
+                          payment.vendorPayout.invoiceCurrency ||
+                            payment.currency
+                        )}
+                      </span>
+                    </div>
+                  )}
+                  {payment?.vendorPayout?.paidAt && (
+                    <div className="detail-row">
+                      <span className="detail-label">Paid On</span>
+                      <span className="detail-value">
+                        {formatDate(payment.vendorPayout.paidAt, {
+                          displayFormat: "shortMonth",
+                        })}
+                      </span>
+                    </div>
+                  )}
+                  {payment?.vendorPayout?.transferId && (
+                    <div className="detail-row">
+                      <span className="detail-label">Transfer ID</span>
+                      <span className="detail-value detail-value--mono">
+                        {payment.vendorPayout.transferId}
+                      </span>
+                    </div>
+                  )}
+                  {payment.maintenanceRequestUid && (
+                    <div className="detail-row">
+                      <span className="detail-label">Service Request</span>
+                      <span className="detail-value">
+                        <a
+                          href={`/service_requests/${cuid}/${payment.maintenanceRequestUid}`}
+                          className="detail-link"
+                        >
+                          View Service Request
+                        </a>
+                      </span>
+                    </div>
+                  )}
+                  {canPayVendor && (
+                    <div className="detail-row" style={{ marginTop: "1rem" }}>
+                      <Button
+                        label="Pay Vendor"
+                        className="btn btn-primary"
+                        onClick={() => setShowPayVendorModal(true)}
+                        icon={<Icon name="bx-transfer" />}
+                        disabled={isPayingVendor}
                       />
-                    ) : (
-                      <div className="avatar-placeholder">
-                        {payment.tenant.fullName
-                          .split(" ")
-                          .map((n: string) => n[0])
-                          .join("")
-                          .toUpperCase()
-                          .slice(0, 2)}
-                      </div>
-                    )}
-                  </div>
-                  <div className="table-user-details">
-                    <div className="table-user-name">
-                      {payment.tenant.fullName}
-                    </div>
-                    <div className="table-user-email">
-                      {payment.tenant.email}
-                    </div>
-                  </div>
-                </div>
-                <div className="detail-grid detail-grid--bordered">
-                  {payment.tenant.phoneNumber && (
-                    <div className="detail-row">
-                      <span className="detail-label">Contact</span>
-                      <span className="detail-value">
-                        {payment.tenant.phoneNumber}
-                      </span>
-                    </div>
-                  )}
-                  {payment.leaseInfo?.leaseNumber && (
-                    <div className="detail-row">
-                      <span className="detail-label">Lease</span>
-                      <span className="detail-value">
-                        {payment.leaseInfo.leaseNumber}
-                      </span>
-                    </div>
-                  )}
-                  {payment.leaseInfo?.startDate &&
-                    payment.leaseInfo?.endDate && (
-                      <div className="detail-row">
-                        <span className="detail-label">Lease Period</span>
-                        <span className="detail-value">
-                          {formatDate(payment.leaseInfo.startDate, {
-                            displayFormat: "shortMonth",
-                          })}{" "}
-                          -{" "}
-                          {formatDate(payment.leaseInfo.endDate, {
-                            displayFormat: "shortMonth",
-                          })}
-                        </span>
-                      </div>
-                    )}
-                  {payment.leaseInfo?.status && (
-                    <div className="detail-row">
-                      <span className="detail-label">Lease Status</span>
-                      <span className="detail-value text-capitalize">
-                        {payment.leaseInfo.status}
-                      </span>
                     </div>
                   )}
                 </div>
               </PanelContent>
             </Panel>
-
             {/* Property Info */}
             <Panel variant="alt-2">
               <PanelHeader header={{ title: "Property" }} />
@@ -596,6 +612,100 @@ export function PaymentDetailView({
             </Panel>
           </PanelsWrapper>
         </div>
+
+        {/* Vendor Payout — only for maintenance payments */}
+        {payment.vendorPayout && (
+          <div className="flex-row">
+            <PanelsWrapper>
+              {/* Tenant Info */}
+              <Panel variant="alt-2">
+                <PanelHeader header={{ title: "Tenant" }} />
+                <PanelContent>
+                  <div className="table-user-info">
+                    <div className="table-user-avatar">
+                      {payment.tenant.avatar ? (
+                        <Image
+                          src={payment.tenant.avatar}
+                          alt={payment.tenant.fullName}
+                          width={40}
+                          height={40}
+                        />
+                      ) : (
+                        <div className="avatar-placeholder">
+                          {payment.tenant.fullName
+                            .split(" ")
+                            .map((n: string) => n[0])
+                            .join("")
+                            .toUpperCase()
+                            .slice(0, 2)}
+                        </div>
+                      )}
+                    </div>
+                    <div className="table-user-details">
+                      <div className="table-user-name">
+                        {payment.tenant.fullName}
+                      </div>
+                      <div className="table-user-email">
+                        {payment.tenant.email}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="detail-grid detail-grid--bordered">
+                    {payment.tenant.phoneNumber && (
+                      <div className="detail-row">
+                        <span className="detail-label">Contact</span>
+                        <span className="detail-value">
+                          {payment.tenant.phoneNumber}
+                        </span>
+                      </div>
+                    )}
+                    {payment.leaseInfo?.leaseNumber && (
+                      <div className="detail-row">
+                        <span className="detail-label">Lease</span>
+                        <span className="detail-value">
+                          {payment.leaseInfo.leaseNumber}
+                        </span>
+                      </div>
+                    )}
+                    {payment.leaseInfo?.startDate &&
+                      payment.leaseInfo?.endDate && (
+                        <div className="detail-row">
+                          <span className="detail-label">Lease Period</span>
+                          <span className="detail-value">
+                            {formatDate(payment.leaseInfo.startDate, {
+                              displayFormat: "shortMonth",
+                            })}{" "}
+                            -{" "}
+                            {formatDate(payment.leaseInfo.endDate, {
+                              displayFormat: "shortMonth",
+                            })}
+                          </span>
+                        </div>
+                      )}
+                    {payment.leaseInfo?.status && (
+                      <div className="detail-row">
+                        <span className="detail-label">Lease Status</span>
+                        <span className="detail-value text-capitalize">
+                          {payment.leaseInfo.status}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </PanelContent>
+              </Panel>
+            </PanelsWrapper>
+          </div>
+        )}
+
+        <SRPayVendorModal
+          isOpen={showPayVendorModal}
+          amountInCents={payment?.vendorPayout?.invoiceAmount}
+          currency={payment?.vendorPayout?.invoiceCurrency || payment?.currency}
+          vendorName={payment?.vendorPayout?.vendorName}
+          isLoading={isPayingVendor}
+          onClose={() => setShowPayVendorModal(false)}
+          onConfirm={handlePayVendor}
+        />
 
         {/* Notes */}
         {payment.notes && payment.notes.length > 0 && (

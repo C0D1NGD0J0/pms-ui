@@ -1,9 +1,9 @@
 import { useAuth } from "@store/index";
 import { useEffect, useState } from "react";
-import { useViewTransitionRouter } from "@hooks/index";
 import { extractChanges } from "@utils/helpers";
 import { UseFormReturnType } from "@mantine/form";
 import { propertyService } from "@services/property";
+import { useRouter } from "next/navigation";
 import { PROPERTY_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -22,7 +22,7 @@ export function usePropertyEditForm({
   propertyForm: UseFormReturnType<PropertyFormValues>;
   pid: string;
 }) {
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const { client } = useAuth();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();

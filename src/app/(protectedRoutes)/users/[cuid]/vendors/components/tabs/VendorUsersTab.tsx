@@ -1,6 +1,6 @@
-import { useViewTransitionRouter } from "@hooks/index";
 import { Button } from "@components/FormElements";
 import React, { ChangeEvent, useState } from "react";
+import { useRouter } from "next/navigation";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@src/components/Panel";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
@@ -34,7 +34,7 @@ interface VendorUsersTabProps {
 }
 
 export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const [searchValue, setSearchValue] = useState("");
   const [editingMember, setEditingMember] = useState<VendorUserData | null>(
     null

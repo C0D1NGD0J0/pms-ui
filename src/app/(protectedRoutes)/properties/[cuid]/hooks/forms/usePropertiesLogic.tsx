@@ -2,12 +2,12 @@
 import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { useState, useMemo } from "react";
-import { useViewTransitionRouter } from "@hooks/index";
 import { useAuth } from "@store/auth.store";
 import { IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@src/interfaces";
 import { StatusBadge } from "@src/components/Badge";
 import { useEntitlements } from "@src/hooks/contexts";
+import { useRouter } from "next/navigation";
 import { renderTruncatedText } from "@src/components/Utils";
 import { OCCUPANCY_STATUS_LABEL } from "@src/utils/statusMaps";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
@@ -15,7 +15,7 @@ import { useGetAllProperties, useGetPropertyUnits } from "@properties/hooks";
 
 export function usePropertiesLogic() {
   const { client } = useAuth();
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const permissions = useUnifiedPermissions();
   const { canCreate, showUpgradeModal } = useEntitlements();
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);

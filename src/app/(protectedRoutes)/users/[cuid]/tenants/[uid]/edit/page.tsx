@@ -2,10 +2,10 @@
 
 import React, { use } from "react";
 import { Icon } from "@components/Icon";
-import { useViewTransitionRouter } from "@hooks/index";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
+import { useRouter } from "next/navigation";
 import { Button, Form } from "@components/FormElements";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
@@ -29,7 +29,7 @@ interface TenantEditPageProps {
 
 const TenantEditPage = ({ params }: TenantEditPageProps) => {
   const { cuid, uid } = use(params);
-  const router = useViewTransitionRouter();
+  const router = useRouter();
 
   const {
     tenantForm,

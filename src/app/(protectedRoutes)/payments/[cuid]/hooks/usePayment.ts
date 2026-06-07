@@ -102,6 +102,32 @@ export const usePayment = (cuid: string, pytuid: string) => {
     },
   });
 
+  const payVendorMutation = useMutation({
+    mutationFn: (mruid: string) => paymentService.payVendor(cuid, mruid),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+        }),
+      ]);
+      openNotification(
+        "success",
+        "Vendor Paid",
+        "The vendor payout has been initiated successfully."
+      );
+    },
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to pay vendor. Please try again.";
+      openNotification("error", "Vendor Payout Failed", message);
+    },
+  });
+
   return {
     payment: data ?? null,
     isLoading,
@@ -110,5 +136,7 @@ export const usePayment = (cuid: string, pytuid: string) => {
     isCancelling: cancelMutation.isPending,
     refundPayment: refundMutation.mutateAsync,
     isRefunding: refundMutation.isPending,
+    payVendor: payVendorMutation.mutateAsync,
+    isPayingVendor: payVendorMutation.isPending,
   };
 };

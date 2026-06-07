@@ -2,10 +2,10 @@
 
 import { useForm } from "@mantine/form";
 import { useEffect, useState } from "react";
-import { useViewTransitionRouter } from "@hooks/index";
 import { userService } from "@services/users";
 import { extractChanges } from "@utils/helpers";
 import { USER_QUERY_KEYS } from "@utils/constants";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -64,7 +64,7 @@ const MAX_DISTANCE_OPTIONS = [
 ] as const;
 
 export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const [originalValues, setOriginalValues] =

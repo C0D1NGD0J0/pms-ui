@@ -1,6 +1,6 @@
 import { useForm } from "@mantine/form";
-import { useViewTransitionRouter } from "@hooks/index";
 import { propertyService } from "@services/property";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { maintenanceService } from "@services/maintenance";
@@ -15,7 +15,7 @@ import {
 export type { MaintenanceCreateFormValues };
 
 export function useMaintenanceForm(cuid: string) {
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const { openNotification } = useNotification();
 
   const form = useForm<MaintenanceCreateFormValues>({
