@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, use } from "react";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { useGetClientTenant } from "@users/tenants/hooks";
 
 interface TenantProfileLogicParams {
@@ -10,7 +10,7 @@ interface TenantProfileLogicParams {
 
 export function useTenantProfileLogic({ params }: TenantProfileLogicParams) {
   const { cuid, uid } = use(params);
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("overview");
 
   const { tenant, isLoading } = useGetClientTenant(cuid, uid, ["all"]);

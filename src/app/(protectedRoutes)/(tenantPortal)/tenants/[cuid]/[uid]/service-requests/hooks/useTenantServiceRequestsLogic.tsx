@@ -2,7 +2,7 @@
 
 import React, { use } from "react";
 import { useAuth } from "@store/auth.store";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { useMaintenanceRequests } from "@hooks/useMaintenanceRequests";
 
 interface TenantServiceRequestsLogicParams {
@@ -13,7 +13,7 @@ export function useTenantServiceRequestsLogic({
   params,
 }: TenantServiceRequestsLogicParams) {
   const { cuid, uid } = use(params);
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const { user } = useAuth();
   const isFormerTenant = user?.client?.isFormerTenant ?? false;
   const maintenanceEnabled =

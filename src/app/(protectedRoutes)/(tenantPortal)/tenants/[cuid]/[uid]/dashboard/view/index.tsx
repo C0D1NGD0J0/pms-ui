@@ -10,7 +10,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { bankSetupFlag } from "@utils/bankSetupFlag";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { DashboardHero } from "@components/DashboardHero";
@@ -94,7 +94,7 @@ export function TenantDashboardView({
   nextDueDate,
   metrics,
 }: TenantDashboardViewProps) {
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const { user } = useAuth();
   const { openNotification } = useNotification();
   const onlinePaymentsEnabled =

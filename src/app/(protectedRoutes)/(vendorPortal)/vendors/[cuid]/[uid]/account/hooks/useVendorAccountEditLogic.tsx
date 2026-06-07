@@ -5,12 +5,12 @@ import { vendorService } from "@src/services";
 import { useGetVendor } from "@users/vendors/hooks";
 import { VENDOR_QUERY_KEYS } from "@utils/constants";
 import { APIErrorHandler } from "@utils/errorHandler";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 export function useVendorAccountEditLogic(cuid: string, uid: string) {
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { message, openNotification } = useNotification();
 

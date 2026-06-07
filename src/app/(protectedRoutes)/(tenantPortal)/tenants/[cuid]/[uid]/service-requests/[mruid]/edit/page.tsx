@@ -1,6 +1,6 @@
 "use client";
 
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { withTenantAccess } from "@hooks/permissionHOCs";
 
 import { TenantServiceRequestNewView } from "../../new/view";
@@ -13,7 +13,7 @@ interface TenantEditServiceRequestPageProps {
 function TenantEditServiceRequestPage({
   params,
 }: TenantEditServiceRequestPageProps) {
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const logic = useTenantServiceRequestEditLogic({ params });
   return (
     <TenantServiceRequestNewView

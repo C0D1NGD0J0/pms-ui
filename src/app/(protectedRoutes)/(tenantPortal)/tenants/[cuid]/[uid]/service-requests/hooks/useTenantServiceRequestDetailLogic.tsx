@@ -2,7 +2,7 @@
 
 import { useAuth } from "@store/auth.store";
 import { useState, useMemo, use } from "react";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import type { TimelineItem } from "@components/Timeline";
@@ -66,7 +66,7 @@ export function useTenantServiceRequestDetailLogic({
   params,
 }: TenantServiceRequestDetailLogicParams) {
   const { cuid, uid, mruid } = use(params);
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const { user } = useAuth();

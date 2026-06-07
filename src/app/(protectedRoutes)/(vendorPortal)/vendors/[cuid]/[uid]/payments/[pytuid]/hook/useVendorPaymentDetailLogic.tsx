@@ -4,7 +4,7 @@ import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { PaymentRecord } from "@interfaces/payment.interface";
 
 interface VendorPaymentDetailLogicParams {
@@ -15,7 +15,7 @@ export function useVendorPaymentDetailLogic({
   params,
 }: VendorPaymentDetailLogicParams) {
   const { cuid, uid, pytuid } = use(params);
-  const router = useViewTransitionRouter();
+  const router = useRouter();
 
   const { data: payment, isLoading } = useQuery({
     queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
