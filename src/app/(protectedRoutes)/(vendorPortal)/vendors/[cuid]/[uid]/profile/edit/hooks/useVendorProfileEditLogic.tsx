@@ -2,10 +2,10 @@
 
 import { Icon } from "@components/Icon";
 import { useForm } from "@mantine/form";
-import { useViewTransitionRouter } from "@hooks/index";
 import { useAuth } from "@store/auth.store";
 import { userService } from "@services/users";
 import { USER_QUERY_KEYS } from "@utils/constants";
+import { useViewTransitionRouter } from "@hooks/index";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { AccordionItem } from "@components/Accordion/interface";

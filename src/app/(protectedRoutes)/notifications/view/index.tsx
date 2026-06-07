@@ -14,6 +14,7 @@ export interface NotificationsViewProps {
   activeFilter: string;
   filterOptions: FilterOption[];
   unreadCount: number;
+  readCount: number;
   groupedNotifications: [string, GroupedNotification[]][];
   hasMore: boolean;
   loadMore: () => void;
@@ -21,13 +22,15 @@ export interface NotificationsViewProps {
   handleMarkAsRead: (nuids: string[], isTransient?: boolean) => Promise<void>;
   handleReconnect: () => void;
   handleMarkAllAsRead: () => Promise<void>;
-  handleDeleteNotification: (nuids: string[]) => void;
+  handleArchiveNotification: (nuids: string[]) => Promise<void>;
+  handleArchiveAllRead: () => Promise<void>;
 }
 
 export function NotificationsView({
   activeFilter,
   filterOptions,
   unreadCount,
+  readCount,
   groupedNotifications,
   hasMore,
   loadMore,
@@ -35,7 +38,8 @@ export function NotificationsView({
   handleMarkAsRead,
   handleReconnect,
   handleMarkAllAsRead,
-  handleDeleteNotification,
+  handleArchiveNotification,
+  handleArchiveAllRead,
 }: NotificationsViewProps) {
   return (
     <div className="page notifications">
@@ -76,6 +80,14 @@ export function NotificationsView({
             disabled={unreadCount === 0}
             icon={<Icon name="bx-check-double" className="success" />}
           />
+          <Button
+            type="button"
+            className="btn-outline"
+            label="Archive All Read"
+            onClick={handleArchiveAllRead}
+            disabled={readCount === 0}
+            icon={<Icon name="bx-archive-in" />}
+          />
         </div>
       </div>
 
@@ -104,7 +116,7 @@ export function NotificationsView({
                     key={notification.nuid}
                     notification={notification}
                     onMarkAsRead={handleMarkAsRead}
-                    onDelete={handleDeleteNotification}
+                    onArchive={handleArchiveNotification}
                   />
                 ))}
               </div>

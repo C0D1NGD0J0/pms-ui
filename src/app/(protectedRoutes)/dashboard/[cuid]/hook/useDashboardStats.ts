@@ -2,10 +2,10 @@
 
 import { useCallback } from "react";
 import { useEvent } from "@hooks/event/useEvent";
-import { EventTypes } from "@services/events/eventSystem";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { metricsService } from "@services/metrics";
+import { EventTypes } from "@services/events/eventSystem";
 import { IDashboardStats } from "@interfaces/metrics.interface";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 
 export const DASHBOARD_STATS_QUERY_KEY = (cuid: string) => [
   "dashboard-stats",

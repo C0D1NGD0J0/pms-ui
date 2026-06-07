@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useViewTransitionRouter } from "@hooks/index";
 import { useAuth } from "@store/auth.store";
+import { useViewTransitionRouter } from "@hooks/index";
 import { useGetProfileInfo } from "@app/(protectedRoutes)/profile/hooks";
 
 export function useVendorProfileLogic(cuid: string, uid: string) {

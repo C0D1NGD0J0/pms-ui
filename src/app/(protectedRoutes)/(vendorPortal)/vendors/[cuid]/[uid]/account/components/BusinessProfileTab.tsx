@@ -2,8 +2,8 @@
 
 import React from "react";
 import { Icon } from "@components/Icon";
-import { useViewTransitionRouter } from "@hooks/index";
 import { Button } from "@components/FormElements";
+import { useViewTransitionRouter } from "@hooks/index";
 import { ListItem } from "@components/ListItem/ListItem";
 import { renderTruncatedText } from "@src/components/Utils";
 import { VendorDetailResponse } from "@interfaces/user.interface";

@@ -22,7 +22,8 @@ export function useNotificationsLogic() {
   const cuid = user?.client?.cuid;
 
   const { notifications, announcements } = useSSENotifications();
-  const { markAsRead, markAllAsRead, reconnect } = useSSENotificationActions();
+  const { markAsRead, markAllAsRead, archiveNotification, archiveAllRead, reconnect } =
+    useSSENotificationActions();
   const [activeFilter, setActiveFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -102,6 +103,7 @@ export function useNotificationsLogic() {
   }, [pagedNotifications]);
 
   const unreadCount = allNotifications.filter((n) => !n.isRead).length;
+  const readCount = allNotifications.filter((n) => n.isRead).length;
 
   const handleMarkAsRead = useCallback(
     async (nuids: string[], isTransient: boolean = false) => {
@@ -126,14 +128,28 @@ export function useNotificationsLogic() {
     }
   };
 
-  const handleDeleteNotification = (nuids: string[]) => {
-    handleMarkAsRead(nuids);
-  };
+  const handleArchiveNotification = useCallback(
+    async (nuids: string[]) => {
+      if (cuid) {
+        for (const nuid of nuids) {
+          await archiveNotification(cuid, nuid);
+        }
+      }
+    },
+    [cuid, archiveNotification]
+  );
+
+  const handleArchiveAllRead = useCallback(async () => {
+    if (cuid) {
+      await archiveAllRead(cuid);
+    }
+  }, [cuid, archiveAllRead]);
 
   return {
     activeFilter,
     filterOptions: NOTIFICATION_FILTER_OPTIONS,
     unreadCount,
+    readCount,
     groupedNotifications,
     hasMore,
     loadMore,
@@ -141,6 +157,7 @@ export function useNotificationsLogic() {
     handleMarkAsRead,
     handleReconnect,
     handleMarkAllAsRead,
-    handleDeleteNotification,
+    handleArchiveNotification,
+    handleArchiveAllRead,
   };
 }

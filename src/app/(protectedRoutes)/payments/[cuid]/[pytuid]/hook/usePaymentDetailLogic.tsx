@@ -74,6 +74,8 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
   const [refundAmount, setRefundAmount] = useState("");
   const [refundReason, setRefundReason] = useState("");
 
+  const [showPayVendorModal, setShowPayVendorModal] = useState(false);
+
   const {
     payment,
     isLoading,
@@ -81,6 +83,8 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     isCancelling,
     refundPayment,
     isRefunding,
+    payVendor,
+    isPayingVendor,
   } = usePayment(cuid, pytuid);
 
   const handleBack = () => {
@@ -162,6 +166,24 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     payment?.receipt?.url || payment?.invoiceDocument?.url
   );
 
+  const canPayVendor =
+    !!payment &&
+    permission.canUpdatePayment() &&
+    payment.paymentType === PaymentRecordType.MAINTENANCE &&
+    payment.status === PaymentRecordStatus.PAID &&
+    !!payment.maintenanceRequestUid &&
+    payment.vendorPayout?.status !== "paid";
+
+  const handlePayVendor = async () => {
+    if (!payment?.maintenanceRequestUid) return;
+    try {
+      await payVendor(payment.maintenanceRequestUid);
+      setShowPayVendorModal(false);
+    } catch {
+      // error handled by mutation
+    }
+  };
+
   const totalAmount = payment ? payment.baseAmount + payment.processingFee : 0;
 
   return {
@@ -188,5 +210,10 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     setShowRefundForm,
     setRefundAmount,
     setRefundReason,
+    canPayVendor,
+    isPayingVendor,
+    showPayVendorModal,
+    setShowPayVendorModal,
+    handlePayVendor,
   };
 }

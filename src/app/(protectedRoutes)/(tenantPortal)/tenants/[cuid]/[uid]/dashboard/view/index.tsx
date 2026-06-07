@@ -1,7 +1,6 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
-import { useViewTransitionRouter } from "@hooks/index";
 import { useAuth } from "@store/auth.store";
 import { Banner } from "@components/Banner";
 import { authService } from "@services/auth";
@@ -11,6 +10,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { bankSetupFlag } from "@utils/bankSetupFlag";
+import { useViewTransitionRouter } from "@hooks/index";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { DashboardHero } from "@components/DashboardHero";
