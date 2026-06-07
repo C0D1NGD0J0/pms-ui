@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, use } from "react";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useGetRenewalFormData, useLeaseRenewal } from "@leases/hooks";
 import { LeaseValidationResult, canRenewLease } from "@utils/leaseHelpers";
@@ -14,7 +14,7 @@ interface UseLeaseRenewalLogicProps {
 }
 
 export function useLeaseRenewalLogic({ params }: UseLeaseRenewalLogicProps) {
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const { cuid, luid } = use(params);
   const { currentRole } = useUnifiedPermissions();
 

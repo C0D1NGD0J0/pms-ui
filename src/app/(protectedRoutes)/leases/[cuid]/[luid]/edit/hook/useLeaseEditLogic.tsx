@@ -5,7 +5,7 @@ import { leaseService } from "@services/lease";
 import { extractChanges } from "@utils/helpers";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import React, { useCallback, useState } from "react";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { useLeaseFormManagement } from "@leases/hooks";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
@@ -23,7 +23,7 @@ interface UseLeaseEditLogicProps {
 
 export function useLeaseEditLogic({ params }: UseLeaseEditLogicProps) {
   const { cuid, luid } = React.use(params);
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const { client } = useAuth();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();

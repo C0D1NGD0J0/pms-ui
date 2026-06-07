@@ -2,7 +2,7 @@
 
 import { useState, use } from "react";
 import { useAuth } from "@store/index";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
 
 import { useGetProfileInfo } from "../../hooks";
@@ -10,7 +10,7 @@ import { useGetProfileInfo } from "../../hooks";
 export function useProfileViewLogic(params: Promise<{ uid: string }>) {
   const { uid } = use(params);
   const { user } = useAuth();
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("overview");
   const isOwnProfile = uid === user?.uid;
   const { isLoading, data } = useGetProfileInfo(user?.client.cuid ?? "", uid);

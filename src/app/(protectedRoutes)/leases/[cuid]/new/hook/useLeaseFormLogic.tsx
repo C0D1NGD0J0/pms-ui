@@ -4,7 +4,7 @@ import { useAuth } from "@store/index";
 import { leaseService } from "@services/lease";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import React, { useCallback, useState } from "react";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { useNotification } from "@hooks/useNotification";
 import { LeaseFormValues } from "@interfaces/lease.interface";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -19,7 +19,7 @@ interface UseLeaseFormLogicProps {
 
 export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
   const { cuid } = React.use(params);
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const { client } = useAuth();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();

@@ -5,7 +5,7 @@ import { useForm } from "@mantine/form";
 import { useAuth } from "@store/auth.store";
 import { userService } from "@services/users";
 import { USER_QUERY_KEYS } from "@utils/constants";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { AccordionItem } from "@components/Accordion/interface";
@@ -36,7 +36,7 @@ const defaultValues: VendorPersonalInfoFormValues = {
 };
 
 export function useVendorProfileEditLogic(cuid: string, uid: string) {
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { openNotification } = useNotification();

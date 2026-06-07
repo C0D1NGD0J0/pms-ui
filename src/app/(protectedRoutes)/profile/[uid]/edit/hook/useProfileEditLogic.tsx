@@ -1,14 +1,14 @@
 "use client";
 
 import { use } from "react";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 
 import { useProfileEditForm } from "../../../hooks/useProfileEditForm";
 import { useProfileFormBase } from "../../../hooks/useProfileFormBase";
 
 export function useProfileEditLogic(params: Promise<{ uid: string }>) {
   const { uid } = use(params);
-  const router = useViewTransitionRouter();
+  const router = useRouter();
 
   const {
     activeTab,

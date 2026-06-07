@@ -2,7 +2,7 @@
 
 import { useAuth } from "@store/auth.store";
 import { useEvent } from "@hooks/event/useEvent";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { useCallback, useState, useMemo } from "react";
 import { useNotification } from "@hooks/useNotification";
 import { EventTypes } from "@services/events/eventSystem";
@@ -42,7 +42,7 @@ export function useVendorServiceRequestDetailLogic(
   uid: string,
   mruid: string
 ) {
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const backUrl = `/vendors/${cuid}/${uid}/service-requests`;

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useViewTransitionRouter } from "@hooks/index";
+import { useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
 import {
@@ -9,7 +9,7 @@ import {
 } from "../../hooks/employeeHooks";
 
 export function useStaffDetailLogic(cuid: string, uid: string) {
-  const router = useViewTransitionRouter();
+  const router = useRouter();
   const permission = useUnifiedPermissions();
   const [activeTab, setActiveTab] = useState("overview");
 
