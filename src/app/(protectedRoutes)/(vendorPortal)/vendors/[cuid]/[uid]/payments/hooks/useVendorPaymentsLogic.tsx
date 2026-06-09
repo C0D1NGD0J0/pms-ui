@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useNotification } from "@hooks/useNotification";
+import { useSearchParams, useRouter } from "next/navigation";
 
 import { useVendorEarnings } from "./useVendorEarnings";
 import { useVendorPayoutActions } from "../../dashboard/hooks/useVendorPayoutActions";

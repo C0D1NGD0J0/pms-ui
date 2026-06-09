@@ -1,8 +1,8 @@
 "use client";
 
 import { useAuth } from "@store/auth.store";
-import { useEvent } from "@hooks/event/useEvent";
 import { useRouter } from "next/navigation";
+import { useEvent } from "@hooks/event/useEvent";
 import { useCallback, useState, useMemo } from "react";
 import { useNotification } from "@hooks/useNotification";
 import { EventTypes } from "@services/events/eventSystem";

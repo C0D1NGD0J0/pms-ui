@@ -3,9 +3,9 @@
 import { Icon } from "@components/Icon";
 import { useForm } from "@mantine/form";
 import { useAuth } from "@store/auth.store";
+import { useRouter } from "next/navigation";
 import { userService } from "@services/users";
 import { USER_QUERY_KEYS } from "@utils/constants";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { AccordionItem } from "@components/Accordion/interface";

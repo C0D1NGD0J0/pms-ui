@@ -2,8 +2,8 @@
 
 import React from "react";
 import { Icon } from "@components/Icon";
-import { Button } from "@components/FormElements";
 import { useRouter } from "next/navigation";
+import { Button } from "@components/FormElements";
 import { ListItem } from "@components/ListItem/ListItem";
 import { renderTruncatedText } from "@src/components/Utils";
 import { VendorDetailResponse } from "@interfaces/user.interface";

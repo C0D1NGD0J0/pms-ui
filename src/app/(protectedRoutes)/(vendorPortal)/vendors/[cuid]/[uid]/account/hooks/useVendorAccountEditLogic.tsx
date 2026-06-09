@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { vendorService } from "@src/services";
 import { useGetVendor } from "@users/vendors/hooks";
 import { VENDOR_QUERY_KEYS } from "@utils/constants";
 import { APIErrorHandler } from "@utils/errorHandler";
-import { useRouter } from "next/navigation";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 
