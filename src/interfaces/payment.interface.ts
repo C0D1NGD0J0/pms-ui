@@ -178,6 +178,14 @@ export interface PaymentRecord {
     author: string;
     createdAt: string;
   }[];
+  vendorPayout?: {
+    status: string;
+    paidAt?: string;
+    transferId?: string;
+    vendorName?: string;
+    invoiceAmount?: number;
+    invoiceCurrency?: string;
+  };
   metadata?: Record<string, any>;
   createdAt: string;
   updatedAt: string;

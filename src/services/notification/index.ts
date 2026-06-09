@@ -31,6 +31,32 @@ export class NotificationService {
     }
   }
 
+  async archiveNotification(cuid: string, nuid: string) {
+    try {
+      const response = await axios.patch(
+        `${this.baseURL}/${cuid}/archive/${nuid}`,
+        {},
+        { withCredentials: true, formId: `archive-notification-${nuid}` }
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async archiveAllRead(cuid: string) {
+    try {
+      const response = await axios.patch(
+        `${this.baseURL}/${cuid}/archive-all-read`,
+        {},
+        { withCredentials: true, formId: "archive-all-read-notifications" }
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
   createPersonalNotificationsStream(
     cuid: string,
     filters?: NotificationFilters

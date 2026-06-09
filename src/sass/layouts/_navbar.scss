@@ -84,7 +84,6 @@
         background-color: themeColor("secondary", 1);
       }
     }
-
   }
 
   &-logo {
@@ -574,7 +573,7 @@
         transform-origin: left;
       }
 
-      span {
+      span:not(.sidebar__notif-dot) {
         min-width: 4rem;
         font-size: $fs-lg;
         transition: $transition;
@@ -612,7 +611,9 @@
     margin-bottom: 0.2rem;
     white-space: nowrap;
     overflow: hidden;
-    transition: opacity 0.2s ease, max-height 0.2s ease;
+    transition:
+      opacity 0.2s ease,
+      max-height 0.2s ease;
   }
 
   // Notification badge on a nav item
@@ -630,6 +631,19 @@
     color: themeColor("blue-ink");
     margin-left: auto;
     flex-shrink: 0;
+  }
+
+  // Pulsating notification dot on sidebar nav items
+  &__notif-dot {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    vertical-align: top;
+    pointer-events: none;
+    display: inline-block;
+    background: themeColor("secondary", 1);
+    animation: pulse-subtle 2s ease-in-out infinite;
   }
 
   // Hide section labels + badges when sidebar is collapsed

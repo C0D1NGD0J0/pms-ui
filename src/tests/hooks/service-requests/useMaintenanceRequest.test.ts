@@ -390,7 +390,7 @@ describe("useMaintenanceRequest", () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        await result.current.approveInvoice();
+        await result.current.approveInvoice({});
       });
 
       expect(mockReviewInvoice).toHaveBeenCalledWith(CUID, MRUID, {

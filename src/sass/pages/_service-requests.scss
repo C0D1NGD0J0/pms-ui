@@ -1082,7 +1082,6 @@
     margin-bottom: $space-md;
     line-height: 1.6;
   }
-
 }
 
 // ── Line item editor — used in both the WO panel and invoice modal ────────────
@@ -1461,11 +1460,10 @@
     }
 
     &__desc {
-      font-size: $fs-base;
-      color: themeColor("dark-grey");
       margin: 0;
-      white-space: nowrap;
       overflow: hidden;
+      white-space: nowrap;
+      font-size: $fs-base;
       text-overflow: ellipsis;
     }
 

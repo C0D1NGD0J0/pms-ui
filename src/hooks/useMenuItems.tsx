@@ -1,9 +1,19 @@
 "use client";
 
+import { useMemo } from "react";
 import { ICurrentUser } from "@interfaces/auth.interface";
+import { useSSENotifications } from "@store/sseNotification.store";
 
 import { useCurrentUser } from "./useCurrentUser";
 import { useUnifiedPermissions } from "./useUnifiedPermissions";
+
+const NOTIF_TYPE_TO_LABELS: Record<string, string[]> = {
+  maintenance: ["Service Requests", "Jobs"],
+  payment: ["Payments", "Earnings"],
+  lease: ["Leases"],
+  property: ["Properties"],
+  message: ["Messages"],
+};
 
 export interface MenuItem {
   path: string | ((user: ICurrentUser | null | undefined) => string);
@@ -24,6 +34,23 @@ export interface MenuSection {
 export const useMenuItems = () => {
   const { user: currentUser } = useCurrentUser();
   const permissions = useUnifiedPermissions();
+  const { notifications, announcements } = useSSENotifications();
+
+  const labelsWithUnread = useMemo(() => {
+    const set = new Set<string>();
+    const allNotifs = [...notifications, ...announcements];
+    for (const n of allNotifs) {
+      if (n.isRead) continue;
+      const category = n.metadata?.category || n.type;
+      const labels = NOTIF_TYPE_TO_LABELS[category];
+      if (labels) {
+        for (const label of labels) {
+          set.add(label);
+        }
+      }
+    }
+    return set;
+  }, [notifications, announcements]);
 
   const uid = currentUser?.uid;
   const cuid = currentUser?.client?.cuid;
@@ -257,6 +284,7 @@ export const useMenuItems = () => {
     menuSections: getVisibleMenuSections(),
     getResolvedPath,
     isItemVisible,
+    labelsWithUnread,
     currentUser,
   };
 };

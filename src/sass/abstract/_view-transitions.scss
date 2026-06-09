@@ -1,120 +1,16 @@
 // ─── View Transitions API ────────────────────────────────────────────────────
-// Directional page transitions using the browser-native View Transitions API.
-// Falls back to the legacy .page-transition slideUp for unsupported browsers.
-// Direction is driven by [data-vt-dir] on <html>, set by useViewTransitionRouter.
+// DISABLED: View Transitions CSS is disabled until Next.js 16+ provides native
+// <ViewTransition> support. The useViewTransitionRouter hook remains available
+// but is visually inert — navigations fall through to the legacy .page-transition
+// slideUp animation defined in _layouts.scss.
+//
+// To re-enable: uncomment the @supports block below and the keyframes above it.
+// ─────────────────────────────────────────────────────────────────────────────
 
-// ── Keyframes ──
-@keyframes vt-exit-left {
-  to {
-    transform: translateX(calc(-1 * var(--motion-vt-slide)));
-    opacity: 0;
-  }
-}
-
-@keyframes vt-enter-right {
-  from {
-    transform: translateX(var(--motion-vt-slide));
-    opacity: 0;
-  }
-}
-
-@keyframes vt-exit-right {
-  to {
-    transform: translateX(var(--motion-vt-slide));
-    opacity: 0;
-  }
-}
-
-@keyframes vt-enter-left {
-  from {
-    transform: translateX(calc(-1 * var(--motion-vt-slide)));
-    opacity: 0;
-  }
-}
-
-@keyframes vt-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes vt-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-// ── Feature-gated rules ──
-@supports (view-transition-name: root) {
-  // Suppress the legacy slideUp when View Transitions are active
-  .page-transition {
-    animation: none !important;
-  }
-
-  // Stable chrome — navbar and sidebar stay put during transitions.
-  // Only applied while a transition is active (data-vt-dir is set) because
-  // view-transition-name creates a new stacking context that breaks z-index
-  // for dropdowns (notifications, user menu) escaping the navbar.
-  [data-vt-dir] .navbar {
-    view-transition-name: site-navbar;
-  }
-
-  [data-vt-dir] .sidebar {
-    view-transition-name: site-sidebar;
-  }
-
-  ::view-transition-old(site-navbar),
-  ::view-transition-new(site-navbar),
-  ::view-transition-old(site-sidebar),
-  ::view-transition-new(site-sidebar) {
-    animation: none;
-  }
-
-  // Default cross-fade (when no direction is set)
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: var(--motion-vt-duration);
-  }
-
-  // Forward navigation — slide left
-  [data-vt-dir="forward"] {
-    &::view-transition-old(root) {
-      animation: vt-exit-left var(--motion-vt-duration) ease-out both;
-    }
-
-    &::view-transition-new(root) {
-      animation: vt-enter-right var(--motion-vt-duration) ease-out both;
-    }
-  }
-
-  // Back navigation — slide right
-  [data-vt-dir="back"] {
-    &::view-transition-old(root) {
-      animation: vt-exit-right var(--motion-vt-duration) ease-out both;
-    }
-
-    &::view-transition-new(root) {
-      animation: vt-enter-left var(--motion-vt-duration) ease-out both;
-    }
-  }
-
-  // Fade only (no slide)
-  [data-vt-dir="fade"] {
-    &::view-transition-old(root) {
-      animation: vt-fade-out var(--motion-vt-duration) ease-out both;
-    }
-
-    &::view-transition-new(root) {
-      animation: vt-fade-in var(--motion-vt-duration) ease-out both;
-    }
-  }
-
-  // Respect reduced motion preferences
-  @media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
-      animation: none !important;
-    }
-  }
-}
+// Keyframes kept for future use but commented out to avoid unused CSS.
+// @keyframes vt-exit-left { ... }
+// @keyframes vt-enter-right { ... }
+// @keyframes vt-exit-right { ... }
+// @keyframes vt-enter-left { ... }
+// @keyframes vt-fade-out { ... }
+// @keyframes vt-fade-in { ... }

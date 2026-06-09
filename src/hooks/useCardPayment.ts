@@ -8,7 +8,11 @@ import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import type { PaymentListItem } from "@interfaces/payment.interface";
 
-export function useCardPayment(cuid: string, uid: string) {
+export function useCardPayment(
+  cuid: string,
+  uid: string,
+  opts?: { cardSuccessUrl?: string }
+) {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const { handleMutationError } = useErrorHandler();
@@ -86,7 +90,9 @@ export function useCardPayment(cuid: string, uid: string) {
 
   const cardPaymentMutation = useMutation({
     mutationFn: (pytuid: string) => {
-      const successUrl = `${window.location.origin}/tenants/${cuid}/${uid}/payments/${pytuid}?payment_success=true`;
+      const successUrl =
+        opts?.cardSuccessUrl ??
+        `${window.location.origin}/tenants/${cuid}/${uid}/payments/${pytuid}?payment_success=true`;
       const cancelUrl = window.location.href;
       return paymentService.createCardPaymentSession(
         cuid,

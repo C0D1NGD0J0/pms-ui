@@ -38,6 +38,8 @@ interface NotificationState {
     disconnectStreams: () => void;
     markAsRead: (cuid: string, nuid: string) => Promise<void>;
     markAllAsRead: (cuid: string) => Promise<void>;
+    archiveNotification: (cuid: string, nuid: string) => Promise<void>;
+    archiveAllRead: (cuid: string) => Promise<void>;
     reconnect: (cuid: string, filters?: NotificationFilters) => void;
     setupPersonalStream: (cuid: string, filters?: NotificationFilters) => void;
     setupAnnouncementsStream: (
@@ -429,6 +431,44 @@ const useSSENotificationStore = create<NotificationState>()(
           }
         },
 
+        archiveNotification: async (cuid: string, nuid: string) => {
+          if (!cuid) return;
+
+          try {
+            await notificationService.archiveNotification(cuid, nuid);
+
+            set((state) => ({
+              notifications: state.notifications.filter(
+                (notif) => notif.nuid !== nuid
+              ),
+              announcements: state.announcements.filter(
+                (notif) => notif.nuid !== nuid
+              ),
+            }));
+          } catch (error) {
+            console.error("Failed to archive notification:", error);
+          }
+        },
+
+        archiveAllRead: async (cuid: string) => {
+          if (!cuid) return;
+
+          try {
+            await notificationService.archiveAllRead(cuid);
+
+            set((state) => ({
+              notifications: state.notifications.filter(
+                (notif) => !notif.isRead
+              ),
+              announcements: state.announcements.filter(
+                (notif) => !notif.isRead
+              ),
+            }));
+          } catch (error) {
+            console.error("Failed to archive read notifications:", error);
+          }
+        },
+
         reconnect: (cuid: string, filters?: NotificationFilters) => {
           const { personalSourceRef, announcementsSourceRef } = get();
 
@@ -589,6 +629,8 @@ export const useSSENotificationActions = () => {
     disconnectStreams: actions.disconnectStreams,
     markAsRead: actions.markAsRead,
     markAllAsRead: actions.markAllAsRead,
+    archiveNotification: actions.archiveNotification,
+    archiveAllRead: actions.archiveAllRead,
     reconnect: actions.reconnect,
     clearState: actions.clearState,
     closePaymentModal: actions.closePaymentModal,

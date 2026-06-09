@@ -28,6 +28,8 @@ export interface INotification {
   updatedAt?: string;
   expiresAt?: string;
   deletedAt?: string | null;
+  isArchived?: boolean;
+  archivedAt?: string | null;
   actionUrl?: string; // This will be computed dynamically
   resourceInfo?: {
     resourceName: string;
