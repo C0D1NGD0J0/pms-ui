@@ -31,6 +31,7 @@ interface PayConfirmModalProps {
   isProcessing: boolean;
   isRedirecting?: boolean;
   pmName?: string;
+  preferCard?: boolean;
 }
 
 function formatType(type: string) {
@@ -58,6 +59,7 @@ export function PayConfirmModal({
   isProcessing,
   isRedirecting = false,
   pmName,
+  preferCard = false,
 }: PayConfirmModalProps) {
   if (!payment) return null;
 
@@ -68,6 +70,8 @@ export function PayConfirmModal({
     failureReason.includes("limit") ||
     failureReason.includes("bank debit failed") ||
     failureReason.includes("acss");
+  const useCardDefault =
+    preferCard || !hasBankAccount || isBankLimitFailure;
   const paymentCurrency = payment.currency || currency;
   const dueDate = payment.dueDate
     ? formatDate(payment.dueDate, { displayFormat: "shortMonth" })
@@ -80,7 +84,7 @@ export function PayConfirmModal({
   const isDisabled = isProcessing || isRedirecting;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="small" destroyOnHidden>
+    <Modal isOpen={isOpen} onClose={onClose} size="medium" destroyOnHidden>
       <Modal.Header title={isRetry ? "Retry Payment" : "Confirm Payment"} />
 
       <Modal.Content>
@@ -129,7 +133,20 @@ export function PayConfirmModal({
           {/* ── Section 2: Payment Method ── */}
           <div className="pcm__section">
             <span className="pcm__section-label">Payment Method</span>
-            {hasBankAccount ? (
+            {useCardDefault ? (
+              <div className="pcm__method">
+                <div className="pcm__method-icon-wrap">
+                  <Icon name="bx-credit-card" />
+                </div>
+                <div className="pcm__method-details">
+                  <span className="pcm__method-name">Pay by card</span>
+                  <span className="pcm__method-sub">
+                    Secure checkout via Stripe
+                  </span>
+                </div>
+                <Icon name="bx-check-circle" className="pcm__method-check" />
+              </div>
+            ) : (
               <div className="pcm__method">
                 <div className="pcm__method-icon-wrap">
                   <Icon name="bx-bank" />
@@ -144,31 +161,17 @@ export function PayConfirmModal({
                 </div>
                 <Icon name="bx-check-circle" className="pcm__method-check" />
               </div>
-            ) : (
-              <div className="pcm__method pcm__method--no-account">
-                <div className="pcm__method-icon-wrap pcm__method-icon-wrap--warning">
-                  <Icon name="bx-credit-card" />
-                </div>
-                <div className="pcm__method-details">
-                  <span className="pcm__method-name">
-                    No bank account linked
-                  </span>
-                  <span className="pcm__method-sub">
-                    You&apos;ll pay by card
-                  </span>
-                </div>
-              </div>
             )}
           </div>
 
           <p className="pcm__disclosure">
-            {!hasBankAccount || isBankLimitFailure ? (
+            {useCardDefault ? (
               <>
                 {isBankLimitFailure && (
                   <>Your bank debit could not process this amount. </>
                 )}
                 You&apos;ll be redirected to complete your payment securely via
-                card. Your card will be saved for future payments.
+                card.
               </>
             ) : isRetry ? (
               <>
@@ -190,7 +193,37 @@ export function PayConfirmModal({
       </Modal.Content>
 
       <Modal.Footer>
-        {hasBankAccount && !isBankLimitFailure ? (
+        {useCardDefault ? (
+          <>
+            <div className="pcm__actions-primary">
+              <Button
+                label="Cancel"
+                className="btn btn-outline"
+                type="button"
+                onClick={onClose}
+                disabled={isDisabled}
+              />
+              <Button
+                label={isRedirecting ? "Redirecting..." : "Pay with Card"}
+                className="btn btn-primary"
+                type="button"
+                onClick={onPayWithCard}
+                loading={isRedirecting}
+                disabled={isDisabled}
+              />
+            </div>
+            {hasBankAccount && !isBankLimitFailure && (
+              <button
+                type="button"
+                className="pcm__card-fallback"
+                onClick={onConfirm}
+                disabled={isDisabled}
+              >
+                Pay with bank debit instead
+              </button>
+            )}
+          </>
+        ) : (
           <>
             <div className="pcm__actions-primary">
               <Button
@@ -224,24 +257,6 @@ export function PayConfirmModal({
               Pay with card instead
             </button>
           </>
-        ) : (
-          <div className="pcm__actions-primary">
-            <Button
-              label="Cancel"
-              className="btn btn-outline"
-              type="button"
-              onClick={onClose}
-              disabled={isDisabled}
-            />
-            <Button
-              label={isRedirecting ? "Redirecting..." : "Pay with Card"}
-              className="btn btn-primary"
-              type="button"
-              onClick={onPayWithCard}
-              loading={isRedirecting}
-              disabled={isDisabled}
-            />
-          </div>
         )}
       </Modal.Footer>
     </Modal>

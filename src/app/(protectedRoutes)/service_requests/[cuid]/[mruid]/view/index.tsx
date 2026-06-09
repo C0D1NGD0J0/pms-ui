@@ -88,7 +88,7 @@ function ViewInvoiceButton() {
       label="View Invoice"
       className="btn btn-outline btn-sm"
       icon={<Icon name="bx-receipt" />}
-      onClick={() => setActiveTabId("invoice")}
+      onClick={() => setActiveTabId("work-invoice")}
     />
   );
 }
@@ -137,7 +137,7 @@ interface ServiceRequestDetailViewProps {
   handleAcceptAssignment: (p: AcceptAssignmentPayload) => void;
   reviewWorkOrder: (p: ReviewWorkOrderPayload) => Promise<unknown>;
   isReviewingWorkOrder: boolean;
-  approveInvoice: () => void;
+  approveInvoice: (options?: { isBillable?: boolean }) => void;
   isApprovingInvoice: boolean;
   submitWorkOrder: (p: SubmitWorkOrderPayload) => void;
   isSubmittingWorkOrder: boolean;
@@ -305,12 +305,14 @@ export function ServiceRequestDetailView({
               className="btn btn-primary"
               icon={<Icon name="bx-check" />}
               onClick={() => setShowApproveModal(true)}
+              disabled={isApprovingInvoice}
             />
             <Button
               label="Reject Invoice"
               className="btn btn-outline"
               icon={<Icon name="bx-x" />}
               onClick={() => setShowRejectModal(true)}
+              disabled={isApprovingInvoice}
             />
           </>
         )}
@@ -723,12 +725,14 @@ export function ServiceRequestDetailView({
                 className="btn btn-primary"
                 icon={<Icon name="bx-check" />}
                 onClick={() => setShowApproveModal(true)}
+                disabled={isApprovingInvoice}
               />
               <Button
                 label="Reject Invoice"
                 className="btn btn-outline-danger"
                 icon={<Icon name="bx-x" />}
                 onClick={() => setShowRejectModal(true)}
+                disabled={isApprovingInvoice}
               />
             </div>
           )}
@@ -738,10 +742,11 @@ export function ServiceRequestDetailView({
           selectedInvoice.tenantPaymentStatus === "paid" && (
             <div className="mr-panel-actions">
               <Button
-                label="Pay Vendor"
+                label={isPayingVendor ? "Processing..." : "Pay Vendor"}
                 className="btn btn-primary"
-                icon={<Icon name="bx-transfer" />}
+                icon={<Icon name={isPayingVendor ? "bx-loader-alt bx-spin" : "bx-transfer"} />}
                 onClick={() => setShowPayVendorModal(true)}
+                disabled={isPayingVendor}
               />
             </div>
           )}
@@ -847,7 +852,7 @@ export function ServiceRequestDetailView({
         {permissions.isManagerOrAbove &&
           request.aiAnalysis?.suggestedCategory &&
           (request.aiAnalysis.confidence ?? 0) > 0 &&
-          request.aiAnalysis.accepted !== true && (
+          request.aiAnalysis.accepted == null && (
             <div className="mr-ai-card">
               <div className="mr-ai-card__header">
                 <Icon name="bx-brain" className="mr-ai-card__header-icon" />
@@ -962,9 +967,9 @@ export function ServiceRequestDetailView({
           request={request}
           loading={isApprovingInvoice}
           onClose={() => setShowApproveModal(false)}
-          onConfirm={async () => {
+          onConfirm={async ({ isBillable }) => {
             try {
-              await approveInvoice();
+              await approveInvoice({ isBillable });
               setShowApproveModal(false);
             } catch {
               // onError in mutation handles the toast

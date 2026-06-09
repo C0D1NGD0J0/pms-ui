@@ -2,6 +2,7 @@ import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { MR_AVAILABILITY_LABEL } from "@utils/statusMaps";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import React, { ChangeEvent, useEffect, useState, useMemo } from "react";
 import { useWorkOrderForm } from "@components/ServiceRequest/useWorkOrderForm";
 import { SRLineItemsEditor } from "@components/ServiceRequest/SRLineItemsEditor";
@@ -62,6 +63,8 @@ export function SRWorkOrderPanel({
   scheduledDate,
 }: SRWorkOrderPanelProps) {
   const { hasFeature } = useEntitlements();
+  const { isTenant, isVendor } = useUnifiedPermissions();
+  const isExternalUser = isTenant || isVendor;
   const canScanDocument = hasFeature("aiInvoiceScanning");
 
   const {
@@ -244,14 +247,14 @@ export function SRWorkOrderPanel({
                   />
                 </div>
               )
-            ) : (
+            ) : !isExternalUser ? (
               <Banner
                 type="info"
                 icon="bx-lock-alt"
                 title="AI document scanning — Growth plan and above"
                 description="Upgrade to Growth or Portfolio to auto-fill work order fields by uploading a quote or estimate."
               />
-            )}
+            ) : null}
 
             <div className="mr-invoice-divider">
               <span>or fill in manually</span>

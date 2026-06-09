@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Icon } from "@components/Icon";
-import { Button, Modal } from "@components/FormElements";
 import { formatCurrency } from "@utils/currencyMapper";
+import { Button, Modal } from "@components/FormElements";
+import { ToggleListItem } from "@components/FormElements/ToggleListItem";
 import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
 
 interface ApproveInvoiceModalProps {
@@ -8,7 +10,7 @@ interface ApproveInvoiceModalProps {
   request: MaintenanceRequest;
   loading?: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: (options: { isBillable: boolean }) => void;
 }
 
 export function SRApproveInvoiceModal({
@@ -18,6 +20,8 @@ export function SRApproveInvoiceModal({
   onClose,
   onConfirm,
 }: ApproveInvoiceModalProps) {
+  const [isBillable, setIsBillable] = useState(request.isBillable ?? false);
+
   const amount = request.invoice?.amountInCents
     ? formatCurrency(request.invoice.amountInCents, request.invoice.currency)
     : null;
@@ -36,14 +40,17 @@ export function SRApproveInvoiceModal({
             ? `Approve the ${amount} invoice for this service request. The vendor will be notified.`
             : "Approve this invoice. The vendor will be notified."}
         </p>
-        {request.isBillable && request.tenantId && (
-          <div className="mr-billable-notice">
-            <Icon name="bx-info-circle" />
-            <span>
-              This request is marked as <strong>billable to tenant</strong>. A
-              pending charge will be created on the tenant&apos;s account.
-            </span>
-          </div>
+
+        {request.tenantId && (
+          <ToggleListItem
+            name="isBillable"
+            title="Bill Tenant"
+            description="A pending charge will be created on the tenant's account."
+            icon="bx-receipt"
+            initialState={isBillable}
+            onChange={setIsBillable}
+            disabled={loading}
+          />
         )}
       </Modal.Content>
       <Modal.Footer>
@@ -57,7 +64,7 @@ export function SRApproveInvoiceModal({
           label={loading ? "Approving..." : "Approve Invoice"}
           className="btn btn-primary"
           icon={<Icon name={loading ? "bx-loader-alt bx-spin" : "bx-check"} />}
-          onClick={onConfirm}
+          onClick={() => onConfirm({ isBillable })}
           disabled={loading}
         />
       </Modal.Footer>

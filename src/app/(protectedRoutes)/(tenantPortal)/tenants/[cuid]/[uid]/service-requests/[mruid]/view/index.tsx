@@ -302,7 +302,7 @@ export function TenantSRDetailView({
                           ? request.isBillable
                             ? request.invoice.tenantPaymentStatus === "paid"
                               ? "completed"
-                              : "warning"
+                              : "error"
                             : "completed"
                           : request.invoice.status === "rejected"
                             ? "error"
@@ -344,8 +344,8 @@ export function TenantSRDetailView({
                   {showPayNow && (
                     <Button
                       label="Pay Now"
-                      className="btn btn-primary btn-sm"
-                      icon={<Icon name="bx-credit-card" />}
+                      className="btn-sm btn-danger"
+                      icon={<Icon name="bx-credit-card" color="white" />}
                       onClick={handlePayNow}
                     />
                   )}
@@ -855,6 +855,7 @@ export function TenantSRDetailView({
           }
           isProcessing={isPayingCharge}
           isRedirecting={isRedirecting}
+          preferCard
         />
 
         {/* Feedback Modal */}

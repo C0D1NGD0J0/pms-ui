@@ -266,8 +266,11 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
   });
 
   const approveInvoiceMutation = useMutation({
-    mutationFn: () =>
-      maintenanceService.reviewInvoice(cuid, mruid, { action: "approve" }),
+    mutationFn: (options?: { isBillable?: boolean }) =>
+      maintenanceService.reviewInvoice(cuid, mruid, {
+        action: "approve",
+        isBillable: options?.isBillable,
+      }),
     onSuccess: () => {
       invalidateSingle();
       invalidateList();
@@ -305,6 +308,16 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
 
   const acceptAISuggestionMutation = useMutation({
     mutationFn: () => maintenanceService.acceptAISuggestion(cuid, mruid),
+    onMutate: () => {
+      const prev = queryClient.getQueryData<MaintenanceRequest>(requestKey);
+      if (prev?.aiAnalysis) {
+        queryClient.setQueryData<MaintenanceRequest>(requestKey, {
+          ...prev,
+          aiAnalysis: { ...prev.aiAnalysis, accepted: true },
+        });
+      }
+      return { prev };
+    },
     onSuccess: () => {
       invalidateSingle();
       openNotification(
@@ -313,12 +326,24 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "AI triage suggestion has been applied."
       );
     },
-    onError: (error) =>
-      handleMutationError(error, "Failed to accept suggestion."),
+    onError: (error, _, context) => {
+      if (context?.prev) queryClient.setQueryData(requestKey, context.prev);
+      handleMutationError(error, "Failed to accept suggestion.");
+    },
   });
 
   const dismissAISuggestionMutation = useMutation({
     mutationFn: () => maintenanceService.dismissAISuggestion(cuid, mruid),
+    onMutate: () => {
+      const prev = queryClient.getQueryData<MaintenanceRequest>(requestKey);
+      if (prev?.aiAnalysis) {
+        queryClient.setQueryData<MaintenanceRequest>(requestKey, {
+          ...prev,
+          aiAnalysis: { ...prev.aiAnalysis, accepted: false },
+        });
+      }
+      return { prev };
+    },
     onSuccess: () => {
       invalidateSingle();
       openNotification(
@@ -327,14 +352,30 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "AI triage suggestion has been dismissed."
       );
     },
-    onError: (error) =>
-      handleMutationError(error, "Failed to dismiss suggestion."),
+    onError: (error, _, context) => {
+      if (context?.prev) queryClient.setQueryData(requestKey, context.prev);
+      handleMutationError(error, "Failed to dismiss suggestion.");
+    },
   });
 
   // ── Pay vendor ───────────────────────────────────────────────────────────────
 
   const payVendorMutation = useMutation({
     mutationFn: () => paymentService.payVendor(cuid, mruid),
+    onMutate: () => {
+      const prev = queryClient.getQueryData<MaintenanceRequest>(requestKey);
+      if (prev?.invoice) {
+        queryClient.setQueryData<MaintenanceRequest>(requestKey, {
+          ...prev,
+          invoice: {
+            ...prev.invoice,
+            vendorPayoutStatus: "paid",
+            vendorPaidAt: new Date().toISOString(),
+          },
+        });
+      }
+      return { prev };
+    },
     onSuccess: () => {
       invalidateSingle();
       openNotification(
@@ -343,7 +384,10 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
         "The vendor has been paid successfully."
       );
     },
-    onError: (error) => handleMutationError(error, "Failed to pay vendor."),
+    onError: (error, _, context) => {
+      if (context?.prev) queryClient.setQueryData(requestKey, context.prev);
+      handleMutationError(error, "Failed to pay vendor.");
+    },
   });
 
   // ── Cancel ───────────────────────────────────────────────────────────────────

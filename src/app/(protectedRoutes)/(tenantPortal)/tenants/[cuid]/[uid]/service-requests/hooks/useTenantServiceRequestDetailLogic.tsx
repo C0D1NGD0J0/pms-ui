@@ -1,8 +1,8 @@
 "use client";
 
 import { useAuth } from "@store/auth.store";
-import { useState, useMemo, use } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useMemo, useEffect, use } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import type { TimelineItem } from "@components/Timeline";
@@ -67,10 +67,33 @@ export function useTenantServiceRequestDetailLogic({
 }: TenantServiceRequestDetailLogicParams) {
   const { cuid, uid, mruid } = use(params);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const { user } = useAuth();
   const backUrl = `/tenants/${cuid}/${uid}/service-requests`;
+
+  // Handle redirect back from Stripe Checkout
+  useEffect(() => {
+    const paymentSuccess = searchParams.get("payment_success");
+    if (paymentSuccess === "true") {
+      openNotification(
+        "success",
+        "Payment submitted",
+        "Your payment is being processed. The status will update shortly."
+      );
+      queryClient.invalidateQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
+      });
+      const clean = new URLSearchParams(searchParams.toString());
+      clean.delete("payment_success");
+      const qs = clean.toString();
+      router.replace(
+        `/tenants/${cuid}/${uid}/service-requests/${mruid}${qs ? `?${qs}` : ""}`,
+        { scroll: false }
+      );
+    }
+  }, []);
 
   const {
     request,

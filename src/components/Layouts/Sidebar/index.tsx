@@ -18,7 +18,7 @@ export const Sidebar = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const { menuSections, getResolvedPath } = useMenuItems();
+  const { menuSections, getResolvedPath, labelsWithUnread } = useMenuItems();
   const sidebarRef = React.useRef<HTMLElement>(null);
   const pathname = usePathname();
 
@@ -150,7 +150,13 @@ export const Sidebar = () => {
                 <span>
                   <i className={`${item.icon} icon`}></i>
                 </span>
-                <Link href={resolvedPath}>{item.label}</Link>
+                <Link href={resolvedPath}>
+                  {item.label}
+                  {labelsWithUnread.has(item.label) &&
+                    !isActive(item.path) && (
+                      <span className="sidebar__notif-dot" />
+                    )}
+                </Link>
               </li>
             );
           })}
@@ -193,7 +199,13 @@ export const Sidebar = () => {
                       <span>
                         <i className={`${item.icon} icon`}></i>
                       </span>
-                      <Link href={resolvedPath}>{item.label}</Link>
+                      <Link href={resolvedPath}>
+                        {item.label}
+                        {labelsWithUnread.has(item.label) &&
+                          !isActive(item.path) && (
+                            <span className="sidebar__notif-dot" />
+                          )}
+                      </Link>
                     </li>
                   );
                 })}
@@ -220,9 +232,19 @@ export const Sidebar = () => {
                   {item.onClick ? (
                     <a href={resolvedPath} onClick={item.onClick}>
                       {item.label}
+                      {labelsWithUnread.has(item.label) &&
+                        !isActive(item.path) && (
+                          <span className="sidebar__notif-dot" />
+                        )}
                     </a>
                   ) : (
-                    <Link href={resolvedPath}>{item.label}</Link>
+                    <Link href={resolvedPath}>
+                      {item.label}
+                      {labelsWithUnread.has(item.label) &&
+                        !isActive(item.path) && (
+                          <span className="sidebar__notif-dot" />
+                        )}
+                    </Link>
                   )}
                 </li>
               );

@@ -15,7 +15,7 @@ interface NotificationActionsProps {
   isExpanded: boolean;
   onToggleErrors: () => void;
   onMarkAsRead: (nuids: string[], isTransient: boolean) => void;
-  onDelete: (nuids: string[]) => void;
+  onArchive: (nuids: string[]) => void;
 }
 
 const NotificationActions: React.FC<NotificationActionsProps> = ({
@@ -26,7 +26,7 @@ const NotificationActions: React.FC<NotificationActionsProps> = ({
   isExpanded,
   onToggleErrors,
   onMarkAsRead,
-  onDelete,
+  onArchive,
 }) => {
   return (
     <div className="notification-actions">
@@ -66,13 +66,13 @@ const NotificationActions: React.FC<NotificationActionsProps> = ({
         />
       )}
 
-      {/* Show Delete for read notifications */}
+      {/* Show Archive for read notifications */}
       {!isTransient && notification.isRead && (
         <Button
           className="btn btn-outline"
-          label="Delete"
-          onClick={() => onDelete(notification.allNuids)}
-          icon={<Icon name="bx-trash" className="danger" />}
+          label="Archive"
+          onClick={() => onArchive(notification.allNuids)}
+          icon={<Icon name="bx-archive-in" />}
         />
       )}
     </div>

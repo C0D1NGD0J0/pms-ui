@@ -5,6 +5,7 @@ import { Banner } from "@components/Banner";
 import { SRLineItemsEditor } from "@components/ServiceRequest";
 import { useInvoiceForm } from "@maintenanceRequest/[mruid]/hooks";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import type {
   SubmitInvoicePayload,
   MRWorkOrder,
@@ -50,6 +51,8 @@ export function SubmitInvoiceModal({
   existingAttachment,
 }: SubmitInvoiceModalProps) {
   const { hasFeature } = useEntitlements();
+  const { isTenant, isVendor } = useUnifiedPermissions();
+  const isExternalUser = isTenant || isVendor;
   const canScanInvoice = hasFeature("aiInvoiceScanning");
 
   const {
@@ -182,14 +185,14 @@ export function SubmitInvoiceModal({
                 />
               </div>
             )
-          ) : (
+          ) : !isExternalUser ? (
             <Banner
               type="info"
               icon="bx-lock-alt"
               title="AI invoice scanning — Growth plan and above"
               description="Upgrade to Growth or Portfolio to auto-fill invoice fields by uploading a photo or PDF."
             />
-          )}
+          ) : null}
 
           <div className="mr-invoice-divider">
             <span>or fill in manually</span>

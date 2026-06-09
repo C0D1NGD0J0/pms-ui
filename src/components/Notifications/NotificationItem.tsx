@@ -11,13 +11,13 @@ import NotificationErrorList from "./NotificationErrorList";
 interface NotificationItemProps {
   notification: GroupedNotification;
   onMarkAsRead: (nuids: string[], isTransient: boolean) => void;
-  onDelete: (nuids: string[]) => void;
+  onArchive: (nuids: string[]) => void;
 }
 
 const NotificationItem: React.FC<NotificationItemProps> = ({
   notification,
   onMarkAsRead,
-  onDelete,
+  onArchive,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -96,7 +96,7 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
           isExpanded={isExpanded}
           onToggleErrors={toggleErrorView}
           onMarkAsRead={onMarkAsRead}
-          onDelete={onDelete}
+          onArchive={onArchive}
         />
       </div>
     </div>
