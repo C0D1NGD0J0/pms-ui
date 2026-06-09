@@ -2,10 +2,10 @@
 
 import { useForm } from "@mantine/form";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { userService } from "@services/users";
 import { extractChanges } from "@utils/helpers";
 import { USER_QUERY_KEYS } from "@utils/constants";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";

@@ -4,8 +4,8 @@ import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { SRLineItemsEditor } from "@components/ServiceRequest";
 import { useInvoiceForm } from "@maintenanceRequest/[mruid]/hooks";
-import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import type {
   SubmitInvoicePayload,
   MRWorkOrder,

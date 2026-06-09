@@ -60,6 +60,7 @@ export function useServiceRequestDetailLogic({
     isFinalizingCompletion,
     submitInvoice,
     approveInvoice,
+    isApprovingInvoice,
     rejectInvoice,
     cancelRequest,
     payVendor,
@@ -208,6 +209,7 @@ export function useServiceRequestDetailLogic({
     },
     isAcceptingAI,
     isDismissingAI,
+    isApprovingInvoice,
   };
 }
 

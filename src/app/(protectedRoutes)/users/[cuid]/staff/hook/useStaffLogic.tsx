@@ -1,7 +1,7 @@
 "use client";
 import { useState, useMemo } from "react";
-import { invitationService } from "@services/invite";
 import { useRouter } from "next/navigation";
+import { invitationService } from "@services/invite";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNotification } from "@hooks/useNotification";
 import { generateLegendColors } from "@utils/employeeUtils";

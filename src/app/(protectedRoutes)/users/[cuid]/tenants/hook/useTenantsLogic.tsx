@@ -1,7 +1,7 @@
 "use client";
 import { useState, useMemo } from "react";
-import { calcPercentage } from "@utils/index";
 import { useRouter } from "next/navigation";
+import { calcPercentage } from "@utils/index";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {

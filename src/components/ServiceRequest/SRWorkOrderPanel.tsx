@@ -1,8 +1,8 @@
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { MR_AVAILABILITY_LABEL } from "@utils/statusMaps";
-import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import React, { ChangeEvent, useEffect, useState, useMemo } from "react";
 import { useWorkOrderForm } from "@components/ServiceRequest/useWorkOrderForm";
 import { SRLineItemsEditor } from "@components/ServiceRequest/SRLineItemsEditor";
