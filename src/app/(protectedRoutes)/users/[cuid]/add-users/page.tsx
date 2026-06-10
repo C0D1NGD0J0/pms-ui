@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { PageHeader } from "@components/PageElements";
 import { withClientAccess } from "@hooks/permissionHOCs";
@@ -37,7 +38,7 @@ const InviteUsers: React.FC = () => {
             <Button
               label="Upload users list"
               className="btn-outline"
-              icon={<i className="bx bx-upload"></i>}
+              icon={<Icon name="bx-upload" />}
               onClick={logic.handleOpenCSVModal}
             />
           </div>
@@ -117,5 +118,6 @@ const InviteUsers: React.FC = () => {
 export default withClientAccess(
   withPageAccess(InviteUsers, {
     requiredPermission: (p) => p.isStaffOrAbove,
-  })
+  }),
+  { navKey: "users.add" }
 );

@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Button } from "@components/FormElements";
 
@@ -130,7 +131,7 @@ export const InvalidInvitationError: React.FC<InvalidInvitationErrorProps> = ({
                   label="Contact Support"
                   className="btn btn-outline"
                   onClick={handleContactSupport}
-                  icon={<i className="bx bx-support"></i>}
+                  icon={<Icon name="bx-support" />}
                 />
               )}
               {errorContent.showLoginButton && (
@@ -138,7 +139,7 @@ export const InvalidInvitationError: React.FC<InvalidInvitationErrorProps> = ({
                   label="Go to Login"
                   className="btn btn-primary"
                   onClick={handleRedirectToLogin}
-                  icon={<i className="bx bx-log-in"></i>}
+                  icon={<Icon name="bx-log-in" />}
                 />
               )}
             </div>

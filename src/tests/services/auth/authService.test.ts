@@ -38,7 +38,8 @@ describe("AuthService", () => {
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/auth/login",
-        loginData
+        loginData,
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.msg).toBe("Login successful");
       expect(response.accounts).toHaveLength(1);
@@ -115,7 +116,7 @@ describe("AuthService", () => {
         "/api/v1/auth/client-123/me"
       );
       expect(response?.success).toBe(true);
-      expect(response?.data.user).toMatchObject({
+      expect((response?.data as any).user).toMatchObject({
         uid: "user-123",
         email: "single@example.com",
         role: "admin",
@@ -148,8 +149,8 @@ describe("AuthService", () => {
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/auth/client-456/me"
       );
-      expect(response?.data.user.role).toBe("manager");
-      expect(response?.data.client.companyName).toBe("Company B");
+      expect((response?.data as any).user.role).toBe("manager");
+      expect((response?.data as any).client.companyName).toBe("Company B");
     });
 
     it("should return undefined for missing cuid", async () => {
@@ -172,7 +173,8 @@ describe("AuthService", () => {
       const response = await authService.logout("client-123");
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
-        "/api/v1/auth/client-123/logout"
+        "/api/v1/auth/client-123/logout",
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response?.success).toBe(true);
       expect(response?.message).toBe("Logged out successfully");

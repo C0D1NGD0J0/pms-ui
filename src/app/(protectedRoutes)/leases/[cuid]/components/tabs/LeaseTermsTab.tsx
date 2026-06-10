@@ -1,6 +1,8 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { useEntitlements } from "@src/hooks/contexts";
+import { LEASE_TYPE_OPTIONS } from "@utils/constants";
 import { useLeaseTemplates } from "@leases/hooks/useLeaseTemplates";
 import { LeaseFormValues, LeaseTypeEnum } from "@interfaces/lease.interface";
 import {
@@ -27,16 +29,15 @@ interface Props {
   isLimitedEdit?: boolean;
 }
 
-export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid, isLimitedEdit = false }: Props) => {
+export const LeaseTermsTab = ({
+  leaseForm,
+  handleOnChange,
+  cuid,
+  isLimitedEdit = false,
+}: Props) => {
   const { hasFeature } = useEntitlements();
   const hasTemplates = hasFeature("leaseTemplates");
   const { data: templates, isLoading } = useLeaseTemplates(cuid);
-
-  const leaseTypeOptions = [
-    { value: "", label: "Select lease type" },
-    { value: LeaseTypeEnum.FIXED_TERM, label: "Fixed Term" },
-    { value: LeaseTypeEnum.MONTH_TO_MONTH, label: "Month to Month" },
-  ];
 
   const templateOptions = [
     { value: "", label: "Select lease template" },
@@ -109,7 +110,7 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid, isLimitedEdit =
             onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
               handleOnChange(value, "type")
             }
-            options={leaseTypeOptions}
+            options={LEASE_TYPE_OPTIONS}
             placeholder="Select lease type"
             value={leaseForm.values.type}
             disabled={isLimitedEdit}
@@ -129,7 +130,7 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid, isLimitedEdit =
                 content="Available on Growth and Portfolio plans. Upgrade to choose from the full template library."
                 placement="right"
               >
-                <i className="bx bx-lock-alt lease-term-lock-icon" />
+                <Icon name="bx-lock-alt" className="lease-term-lock-icon" />
               </Tooltip>
             )}
           </div>
@@ -159,7 +160,7 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid, isLimitedEdit =
           <div className="lease-term-label-row">
             <FormLabel htmlFor="startDate" label="Start Date" required />
             <Tooltip content="Must be today or a future date" placement="right">
-              <i className="bx bx-info-circle lease-term-lock-icon" />
+              <Icon name="bx-info-circle" className="lease-term-lock-icon" />
             </Tooltip>
           </div>
           <DatePicker
@@ -196,7 +197,7 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid, isLimitedEdit =
               }
               placement="right"
             >
-              <i className="bx bx-info-circle lease-term-lock-icon" />
+              <Icon name="bx-info-circle" className="lease-term-lock-icon" />
             </Tooltip>
           </div>
           <DatePicker
@@ -250,7 +251,7 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid, isLimitedEdit =
 
       {isFixedTerm && duration && (
         <div className="info-banner">
-          <i className="bx bx-time-five"></i>
+          <Icon name="bx-time-five" />
           <div>
             <strong>Lease Duration:</strong> {duration}
           </div>

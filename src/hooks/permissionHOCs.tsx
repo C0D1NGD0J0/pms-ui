@@ -4,12 +4,14 @@
  * 2. withClientAccess - Client isolation for multi-tenant security
  */
 
+import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
-import { UserRole } from "@utils/permissions";
 import { Skeleton } from "@components/Skeleton";
 import { EmptyState } from "@components/EmptyState";
+import { ForbiddenPage } from "@components/ForbiddenPage";
 import React, { ComponentType, useEffect, use } from "react";
 import { usePathname, useRouter, redirect } from "next/navigation";
+import { canStaffAccessNav, NavigationKey, UserRole } from "@utils/permissions";
 
 import { useCuidSync } from "./useCuidSync";
 import { useCurrentUser } from "./useCurrentUser";
@@ -271,7 +273,11 @@ export function OnboardingGuard({ children }: { children: React.ReactNode }) {
  * Redirects vendor and tenant users to their own portal home if they land on
  * a PM route (anything that is not /vendors/… or /tenants/…).
  */
-export function PortalUserRedirect({ children }: { children: React.ReactNode }) {
+export function PortalUserRedirect({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, isFetchingUser } = useCurrentUser();
@@ -309,7 +315,7 @@ export interface ClientAccessOptions {
   paramKey?: string;
 
   /**
-   * Where to redirect unauthorized users (default: '/dashboard')
+   * Where to redirect unauthorized users (default: '/not-found')
    */
   redirectTo?: string;
 
@@ -322,6 +328,19 @@ export interface ClientAccessOptions {
    * Custom error message
    */
   errorMessage?: string;
+
+  /**
+   * Restrict access to specific roles (e.g. staff-only PM pages).
+   * When provided, users whose role is not in this list are redirected.
+   */
+  allowedRoles?: string[];
+
+  /**
+   * When set, staff users are checked against DEPARTMENT_NAV_ACCESS.
+   * If their department does not include this key, ForbiddenPage is shown.
+   * Manager-level and above bypass this check entirely.
+   */
+  navKey?: NavigationKey;
 }
 
 /**
@@ -360,7 +379,8 @@ export function TenantPortalGuard({
   const { isTenant } = useUnifiedPermissions();
   const { isSwitching, switchFailed } = useCuidSync(isTenant ? cuid : "");
 
-  if (isFetchingUser || isSwitching) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
+  if (isFetchingUser || isSwitching)
+    return <Skeleton type="form" paragraph={{ rows: 6 }} />;
 
   if (!isTenant || user?.uid !== uid) {
     redirect("/not-found");
@@ -418,10 +438,15 @@ export function VendorPortalGuard({
     redirect("/not-found");
   }
 
-  const activeClientConnection = user?.clients?.find((c) => c.cuid === client?.cuid);
+  const activeClientConnection = user?.clients?.find(
+    (c) => c.cuid === client?.cuid
+  );
   const isDisconnected = activeClientConnection?.isConnected === false;
 
-  const payoutPaths = [`/vendors/${cuid}/${uid}/payments`, `/vendors/${cuid}/${uid}/payout-setup`];
+  const payoutPaths = [
+    `/vendors/${cuid}/${uid}/payments`,
+    `/vendors/${cuid}/${uid}/payout-setup`,
+  ];
   const isOnPayoutPage = payoutPaths.some((p) => pathname?.startsWith(p));
 
   if (isDisconnected && !isOnPayoutPage) {
@@ -432,11 +457,11 @@ export function VendorPortalGuard({
     <>
       {isDisconnected && (
         <div className="banner banner--warning">
-          <i className="bx bx-info-circle" />
+          <Icon name="bx-info-circle" />
           <span>
             Your account has been disconnected from{" "}
-            <strong>{client?.displayName ?? "this organisation"}</strong>. You can still
-            access your payouts.
+            <strong>{client?.displayName ?? "this organisation"}</strong>. You
+            can still access your payouts.
           </span>
         </div>
       )}
@@ -444,6 +469,110 @@ export function VendorPortalGuard({
     </>
   );
 }
+
+// ============================================================================
+// Constant: PM_ROLES — roles permitted on staff/PM routes
+// ============================================================================
+
+export const PM_ROLES = ["super-admin", "admin", "manager", "staff"] as const;
+
+// ============================================================================
+// HOC: withTenantAccess - Page-level guard for tenant portal pages
+// ============================================================================
+
+/**
+ * Defense-in-depth HOC for tenant portal pages.
+ * Mirrors TenantPortalGuard (layout-level) at the page level so that
+ * each page independently enforces: role === tenant, uid match, cuid match,
+ * and portal active. Redirects to /not-found on any mismatch.
+ *
+ * @example
+ * function TenantDashboardPage({ params }: Props) { ... }
+ * export default withTenantAccess(TenantDashboardPage);
+ */
+export const withTenantAccess = <
+  P extends { params: Promise<{ cuid: string; uid: string }> },
+>(
+  Component: ComponentType<P>
+) => {
+  const WrappedComponent = (props: P) => {
+    const { cuid: urlCuid, uid: urlUid } = use(props.params);
+    const { user } = useAuth();
+    const { isTenant } = useUnifiedPermissions();
+    const { isFetchingUser } = useCurrentUser();
+
+    if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
+
+    if (!isTenant || user?.uid !== urlUid || user?.client?.cuid !== urlCuid) {
+      redirect("/not-found");
+    }
+
+    const portalActive =
+      user?.client?.tenantFeatures?.tenantPortalActive ?? true;
+    if (!portalActive) {
+      redirect("/not-found");
+    }
+
+    return <Component {...props} />;
+  };
+
+  WrappedComponent.displayName = `withTenantAccess(${
+    Component.displayName || Component.name
+  })`;
+  return WrappedComponent;
+};
+
+// ============================================================================
+// HOC: withVendorAccess - Page-level guard for vendor portal pages
+// ============================================================================
+
+/**
+ * Defense-in-depth HOC for vendor portal pages.
+ * Mirrors VendorPortalGuard (layout-level) at the page level so that
+ * each page independently enforces: role === vendor, uid match, cuid match.
+ * Redirects to /not-found on any mismatch.
+ *
+ * @param blockPrimaryVendor - When true, primary vendors see an access-restricted
+ *   screen (page is restricted to team members only).
+ *
+ * @example
+ * // All vendors
+ * export default withVendorAccess(VendorDashboardPage);
+ *
+ * // Team members only — primary vendors see ForbiddenPage
+ * export default withVendorAccess(TeamMemberOnlyPage, true);
+ */
+export const withVendorAccess = <
+  P extends { params: Promise<{ cuid: string; uid: string }> },
+>(
+  Component: ComponentType<P>,
+  blockPrimaryVendor = false
+) => {
+  const WrappedComponent = (props: P) => {
+    const { cuid: urlCuid, uid: urlUid } = use(props.params);
+    const { user, client } = useAuth();
+    const { isVendor } = useUnifiedPermissions();
+    const { isFetchingUser } = useCurrentUser();
+
+    if (isFetchingUser) return null;
+
+    const vendorPortalId = user?.vendorInfo?.vuid ?? user?.uid;
+    if (!isVendor || vendorPortalId !== urlUid || client?.cuid !== urlCuid) {
+      redirect("/not-found");
+    }
+
+    if (blockPrimaryVendor && user?.vendorInfo?.isLinkedAccount) {
+      return <ForbiddenPage />;
+    }
+
+    return <Component {...props} />;
+  };
+
+  WrappedComponent.displayName = `withVendorAccess(${
+    Component.displayName || Component.name
+  })`;
+  return WrappedComponent;
+};
 
 export const withClientAccess = <
   P extends { params: Promise<{ cuid: string }> },
@@ -455,6 +584,7 @@ export const withClientAccess = <
     const { params } = props;
     const { cuid: urlCuid } = use(params);
     const { client } = useAuth();
+    const { user } = useCurrentUser();
     const { openNotification } = useNotification();
 
     const redirectPath = options?.redirectTo || "/not-found";
@@ -467,6 +597,20 @@ export const withClientAccess = <
         openNotification("error", "Access Denied", errorMessage);
       }
       redirect(redirectPath);
+    }
+
+    if (options?.allowedRoles && options.allowedRoles.length > 0) {
+      const userRole = user?.client?.role;
+      if (!userRole || !options.allowedRoles.includes(userRole)) {
+        redirect(redirectPath);
+      }
+    }
+
+    if (options?.navKey && user?.client?.role === "staff") {
+      const dept = user?.employeeInfo?.department;
+      if (!canStaffAccessNav(dept, options.navKey)) {
+        return <ForbiddenPage />;
+      }
     }
 
     return <Component {...props} />;

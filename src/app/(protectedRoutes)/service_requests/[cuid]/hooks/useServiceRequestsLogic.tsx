@@ -3,8 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-
-import { useMaintenanceList } from "./";
+import { useMaintenanceRequests } from "@hooks/useMaintenanceRequests";
 
 interface ServiceRequestsLogicParams {
   params: Promise<{ cuid: string }>;
@@ -30,7 +29,7 @@ export function useServiceRequestsLogic({
     handleCategoryFilter,
     handleSearch,
     resetSearch,
-  } = useMaintenanceList(cuid);
+  } = useMaintenanceRequests(cuid);
 
   const hasActiveFilters =
     !!statusFilter || !!priorityFilter || !!categoryFilter || !!searchQuery;

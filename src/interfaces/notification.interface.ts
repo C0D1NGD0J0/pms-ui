@@ -3,7 +3,20 @@ export interface INotification {
   nuid: string;
   title: string;
   message: string;
-  type: "system" | "property" | "user";
+  type:
+    | "system"
+    | "property"
+    | "user"
+    | "payment"
+    | "maintenance"
+    | "lease"
+    | "announcement"
+    | "message"
+    | "comment"
+    | "success"
+    | "error"
+    | "task"
+    | "info";
   priority: "high" | "medium" | "low";
   recipientType: "individual" | "announcement";
   recipient?: string;
@@ -15,6 +28,8 @@ export interface INotification {
   updatedAt?: string;
   expiresAt?: string;
   deletedAt?: string | null;
+  isArchived?: boolean;
+  archivedAt?: string | null;
   actionUrl?: string; // This will be computed dynamically
   resourceInfo?: {
     resourceName: string;
@@ -32,4 +47,5 @@ export interface NotificationFilters {
   isRead?: boolean;
   last7days?: boolean;
   last30days?: boolean;
+  since?: string; // ISO timestamp for missed-message recovery on SSE reconnect
 }

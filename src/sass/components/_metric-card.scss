@@ -2,9 +2,9 @@
 
 .metric-card {
   background: themeColor('white');
-  border: 1px solid themeColor('light-grey', 0.6);
+  border: 1px solid themeColor('grey', 0.15);
   @include border-radius($border-radius-lg);
-  box-shadow: 0 2px 8px themeColor('black', 0.05);
+  box-shadow: 0 2px 8px themeColor('black', 0.04);
   padding: $space-lg;
   @include transition();
   text-align: center;
@@ -15,11 +15,7 @@
 
   &__clickable {
     cursor: pointer;
-
-    &:hover {
-      @include box-shadow(0 6px 20px themeColor('black', 0.12));
-      transform: translateY(-2px);
-    }
+    @include hover-lift(-2px, 0.12);
   }
 
   &__basic {
@@ -35,14 +31,10 @@
     text-align: center;
 
     .metric-card__icon {
-      font-size: $fs-xlg;
-      color: themeColor('primary');
+      @include icon-badge('primary', 4.4rem, rounded);
       margin-bottom: $space-xs;
-
-      i {
-        font-size: inherit;
-        color: inherit;
-      }
+      align-self: center;
+      i { font-size: $fs-xlg; }
     }
 
     .metric-card__content {
@@ -56,14 +48,8 @@
     padding: $space-lg;
 
     .metric-card__icon {
-      font-size: $fs-xlg;
-      color: themeColor('primary');
-      min-width: 3rem;
-
-      i {
-        font-size: inherit;
-        color: inherit;
-      }
+      @include icon-badge('primary', 4.8rem, rounded);
+      i { font-size: $fs-xlg; }
     }
 
     .metric-card__content {
@@ -89,8 +75,8 @@
   &__label {
     font-size: $fs-sm;
     color: themeColor('grey');
-    text-transform: uppercase;
-    letter-spacing: $base-letter-spacing;
+    text-transform: none;
+    letter-spacing: 0.02em;
     font-weight: $fw-normal;
     margin-bottom: $space-xs;
 

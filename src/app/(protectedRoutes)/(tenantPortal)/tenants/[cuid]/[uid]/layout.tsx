@@ -14,5 +14,9 @@ export default function TenantPortalLayout({
   params,
 }: TenantPortalLayoutProps) {
   const { cuid, uid } = use(params);
-  return <TenantPortalGuard cuid={cuid} uid={uid}>{children}</TenantPortalGuard>;
+  return (
+    <TenantPortalGuard cuid={cuid} uid={uid}>
+      {children}
+    </TenantPortalGuard>
+  );
 }

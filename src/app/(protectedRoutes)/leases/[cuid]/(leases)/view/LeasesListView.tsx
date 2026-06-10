@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Link } from "@components/Link";
+import { Icon } from "@components/Icon";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
@@ -68,7 +69,7 @@ export function LeasesListView({
               label: "leases_list_page",
             }}
           >
-            <i className="bx bx-plus"></i>
+            <Icon name="bx-plus" />
             New Lease
           </Link>
         }

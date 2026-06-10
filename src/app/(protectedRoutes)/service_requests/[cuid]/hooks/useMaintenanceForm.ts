@@ -84,7 +84,7 @@ export function useMaintenanceForm(cuid: string) {
         priority: values.priority,
         locationDescription: values.locationDescription || undefined,
         permissionToEnter: values.permissionToEnter,
-        hasPets: values.hasPets,
+        hasPet: values.hasPets,
         availabilityInfo: {
           preferredDate: values.preferredDate || undefined,
           options: values.availability,

@@ -88,7 +88,8 @@ export function useProfileViewLogic(params: Promise<{ uid: string }>) {
     isActive: p?.isActive,
     location: p?.location,
     primaryLabel: getPrimaryLabel(userType, roles),
-    rolesFormatted: roles.length > 0 ? roles.map(formatRoleLabel).join(" · ") : undefined,
+    rolesFormatted:
+      roles.length > 0 ? roles.map(formatRoleLabel).join(" · ") : undefined,
     handlePrimaryAction,
     handleBack,
   };

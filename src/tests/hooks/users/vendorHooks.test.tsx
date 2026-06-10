@@ -187,10 +187,7 @@ describe("Vendor Hooks", () => {
 
       mockedUserService.removeUser.mockResolvedValue(mockResponse);
 
-      const invalidateQueriesSpy = jest.spyOn(
-        queryClient,
-        "invalidateQueries"
-      );
+      const invalidateQueriesSpy = jest.spyOn(queryClient, "invalidateQueries");
 
       const { result } = renderHook(() => useRemoveVendor(mockCuid, mockUid), {
         wrapper,
@@ -284,10 +281,7 @@ describe("Vendor Hooks", () => {
 
       mockedUserService.reconnectUser.mockResolvedValue(mockResponse);
 
-      const invalidateQueriesSpy = jest.spyOn(
-        queryClient,
-        "invalidateQueries"
-      );
+      const invalidateQueriesSpy = jest.spyOn(queryClient, "invalidateQueries");
 
       const { result } = renderHook(
         () => useReconnectVendor(mockCuid, mockUid),

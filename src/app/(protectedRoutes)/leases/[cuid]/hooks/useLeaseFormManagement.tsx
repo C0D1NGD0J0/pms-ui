@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AccordionItem } from "@components/Accordion";
 import { useEntitlements } from "@src/hooks/contexts";
 import { zodResolver } from "mantine-form-zod-resolver";
+import { TENANT_SELECTION_TYPE, FORM_MODE } from "@utils/constants";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { transformLeaseForEdit, canEditLease } from "@utils/leaseHelpers";
 import { leaseTabFields, leaseSchema } from "@validations/lease.validations";
@@ -15,6 +16,7 @@ import { useCallback, ChangeEvent, useEffect, useState, useMemo } from "react";
 import {
   defaultLeaseFormValues,
   LeaseableProperty,
+  LeaseDocumentItem,
   LeaseFormValues,
   UtilityEnum,
 } from "@interfaces/lease.interface";
@@ -60,7 +62,7 @@ export function useLeaseFormManagement({
 
   const [tenantSelectionType, setTenantSelectionType] = useState<
     "existing" | "invite"
-  >("existing");
+  >(TENANT_SELECTION_TYPE.EXISTING);
 
   const [showPreview, setShowPreview] = useState(false);
   const [originalValues, setOriginalValues] = useState<LeaseFormValues | null>(
@@ -79,26 +81,29 @@ export function useLeaseFormManagement({
     duplicateSource,
     duplicateData,
     error: duplicateError,
-  } = useLeaseDuplication(mode === "create" ? cuid : "");
+  } = useLeaseDuplication(mode === FORM_MODE.CREATE ? cuid : "");
 
   const {
     data: leaseDataResponse,
     isLoading: isLoadingEdit,
     isError: isEditError,
   } = useGetLeaseByLuid(
-    mode === "edit" && luid ? cuid : "",
-    mode === "edit" && luid ? luid : "",
+    mode === FORM_MODE.EDIT && luid ? cuid : "",
+    mode === FORM_MODE.EDIT && luid ? luid : "",
     false
   );
 
   const isLimitedEdit = useMemo(() => {
-    if (mode !== "edit" || !leaseDataResponse?.lease || isLoadingEdit) return false;
-    return canEditLease(leaseDataResponse.lease, currentRole).limitedEdit ?? false;
+    if (mode !== FORM_MODE.EDIT || !leaseDataResponse?.lease || isLoadingEdit)
+      return false;
+    return (
+      canEditLease(leaseDataResponse.lease, currentRole).limitedEdit ?? false
+    );
   }, [mode, leaseDataResponse?.lease, isLoadingEdit, currentRole]);
 
   const { previewHtml, isLoadingPreview, fetchPreview } = useGetLeasePreview(
-    mode === "edit" && luid ? cuid : "",
-    mode === "edit" && luid ? luid : ""
+    mode === FORM_MODE.EDIT && luid ? cuid : "",
+    mode === FORM_MODE.EDIT && luid ? luid : ""
   );
 
   const { data: propertiesResult, isLoading: isLoadingProperties } =
@@ -161,7 +166,7 @@ export function useLeaseFormManagement({
     (type: "existing" | "invite") => {
       setTenantSelectionType(type);
 
-      if (type === "existing") {
+      if (type === TENANT_SELECTION_TYPE.EXISTING) {
         leaseForm.setFieldValue("tenantInfo", {
           id: "",
           email: undefined,
@@ -228,16 +233,17 @@ export function useLeaseFormManagement({
               commercial: "commercial-office",
               industrial: "commercial-office",
             };
-            templateType = typeMapping[propertyType] || "residential-single-family";
+            templateType =
+              typeMapping[propertyType] || "residential-single-family";
           }
 
           leaseForm.setFieldValue("templateType", templateType);
 
           if (property.financialInfo) {
-            if (property.financialInfo.monthlyRent) {
+            if (property.financialInfo.rentAmount) {
               leaseForm.setFieldValue(
-                "fees.monthlyRent",
-                property.financialInfo.monthlyRent / 100
+                "fees.rentAmount",
+                property.financialInfo.rentAmount / 100
               );
             }
             if (property.financialInfo.securityDeposit) {
@@ -246,12 +252,14 @@ export function useLeaseFormManagement({
                 property.financialInfo.securityDeposit / 100
               );
             }
-            if (property.financialInfo.currency) {
-              leaseForm.setFieldValue(
-                "fees.currency",
-                property.financialInfo.currency
-              );
-            }
+          }
+
+          // Currency from property (auto-derived from country on the backend)
+          if (property.financialInfo?.currency) {
+            leaseForm.setFieldValue(
+              "fees.currency",
+              property.financialInfo.currency
+            );
           }
         }
       } else if (
@@ -281,10 +289,10 @@ export function useLeaseFormManagement({
       ) {
         const unit = selectedProperty?.units?.find((u) => u.id === actualValue);
         if (unit?.financialInfo) {
-          if (unit.financialInfo.monthlyRent) {
+          if (unit.financialInfo.rentAmount) {
             leaseForm.setFieldValue(
-              "fees.monthlyRent",
-              unit.financialInfo.monthlyRent / 100
+              "fees.rentAmount",
+              unit.financialInfo.rentAmount / 100
             );
           }
           if (unit.financialInfo.securityDeposit) {
@@ -354,7 +362,7 @@ export function useLeaseFormManagement({
   );
 
   const handlePreviewClick = useCallback(() => {
-    if (mode === "edit") {
+    if (mode === FORM_MODE.EDIT) {
       fetchPreview();
       setShowPreview(true);
     }
@@ -424,7 +432,7 @@ export function useLeaseFormManagement({
 
         case "financial":
           return !!(
-            values.fees.monthlyRent > 0 &&
+            values.fees.rentAmount > 0 &&
             values.fees.securityDeposit >= 0 &&
             values.fees.rentDueDay >= 1 &&
             values.fees.rentDueDay <= 31 &&
@@ -454,7 +462,7 @@ export function useLeaseFormManagement({
   );
 
   useEffect(() => {
-    if (mode === "create" && duplicateData && !isDuplicating) {
+    if (mode === FORM_MODE.CREATE && duplicateData && !isDuplicating) {
       leaseForm.setValues({
         ...defaultLeaseFormValues,
         ...duplicateData,
@@ -471,7 +479,7 @@ export function useLeaseFormManagement({
 
   useEffect(() => {
     if (
-      mode === "edit" &&
+      mode === FORM_MODE.EDIT &&
       leaseDataResponse?.lease &&
       !isLoadingEdit &&
       properties.length > 0
@@ -512,7 +520,7 @@ export function useLeaseFormManagement({
   useEffect(() => {
     leaseForm.validate();
 
-    if (mode === "edit" && leaseForm.isDirty()) {
+    if (mode === FORM_MODE.EDIT && leaseForm.isDirty()) {
       setShowPreview(false);
     }
   }, [mode, leaseForm.values]);
@@ -558,7 +566,7 @@ export function useLeaseFormManagement({
             tenantSelectionType={tenantSelectionType}
             isLoadingTenants={isLoadingTenants}
             onTenantSelectionTypeChange={handleTenantSelectionTypeChange}
-            disableFields={mode === "edit"}
+            disableFields={mode === FORM_MODE.EDIT}
           />
         ),
       },
@@ -666,7 +674,16 @@ export function useLeaseFormManagement({
         hasError: hasTabErrors("documents"),
         isCompleted: isTabCompleted("documents"),
         content: (
-          <DocumentsTab leaseForm={leaseForm} handleOnChange={handleOnChange} />
+          <DocumentsTab
+            leaseForm={leaseForm}
+            handleOnChange={handleOnChange}
+            existingDocuments={
+              mode === FORM_MODE.EDIT
+                ? (((leaseDataResponse as any)?.documents ??
+                    []) as LeaseDocumentItem[])
+                : []
+            }
+          />
         ),
       },
       {
@@ -676,9 +693,7 @@ export function useLeaseFormManagement({
         icon: <Icon name="bx-note" />,
         hasError: false,
         isCompleted: true,
-        content: (
-          <LeaseNotesTab leaseForm={leaseForm} />
-        ),
+        content: <LeaseNotesTab leaseForm={leaseForm} />,
       },
     ],
     [
@@ -714,21 +729,28 @@ export function useLeaseFormManagement({
     accordionItems,
     isLoadingProperties,
     isLoadingTenants,
-    isDuplicating: mode === "create" ? isDuplicating : false,
-    duplicateSource: mode === "create" ? duplicateSource : null,
-    duplicateError: mode === "create" ? duplicateError : null,
-    isEditing: mode === "edit",
-    editLuid: mode === "edit" ? luid : null,
-    isLoadingEdit: mode === "edit" ? isLoadingEdit : false,
+    isDuplicating: mode === FORM_MODE.CREATE ? isDuplicating : false,
+    duplicateSource: mode === FORM_MODE.CREATE ? duplicateSource : null,
+    duplicateError: mode === FORM_MODE.CREATE ? duplicateError : null,
+    isEditing: mode === FORM_MODE.EDIT,
+    editLuid: mode === FORM_MODE.EDIT ? luid : null,
+    isLoadingEdit: mode === FORM_MODE.EDIT ? isLoadingEdit : false,
     editError:
-      mode === "edit" && isEditError ? "Failed to load lease data" : null,
-    hasUnsavedChanges: mode === "edit" ? leaseForm.isDirty() : false,
-    originalValues: mode === "edit" ? originalValues : null,
-    leaseStatus: mode === "edit" ? leaseDataResponse?.lease?.status : null,
-    leaseData: mode === "edit" ? leaseDataResponse?.lease : null,
+      mode === FORM_MODE.EDIT && isEditError
+        ? "Failed to load lease data"
+        : null,
+    hasUnsavedChanges: mode === FORM_MODE.EDIT ? leaseForm.isDirty() : false,
+    originalValues: mode === FORM_MODE.EDIT ? originalValues : null,
+    leaseStatus:
+      mode === FORM_MODE.EDIT ? leaseDataResponse?.lease?.status : null,
+    leaseData: mode === FORM_MODE.EDIT ? leaseDataResponse?.lease : null,
+    existingDocuments:
+      mode === FORM_MODE.EDIT
+        ? (((leaseDataResponse as any)?.documents ?? []) as LeaseDocumentItem[])
+        : ([] as LeaseDocumentItem[]),
     isLimitedEdit,
-    html: mode === "edit" && showPreview ? previewHtml : "",
-    isLoadingPreview: mode === "edit" ? isLoadingPreview : false,
+    html: mode === FORM_MODE.EDIT && showPreview ? previewHtml : "",
+    isLoadingPreview: mode === FORM_MODE.EDIT ? isLoadingPreview : false,
     handlePreviewClick,
     clearPreview,
     properties,

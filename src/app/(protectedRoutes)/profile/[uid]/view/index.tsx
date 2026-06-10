@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
@@ -101,7 +102,7 @@ export function ProfileView({
     {
       id: "overview",
       label: "Overview",
-      icon: <i className="bx bx-user" />,
+      icon: <Icon name="bx-user" />,
       content: (
         <OverviewTab
           profileData={profileData ?? {}}
@@ -114,7 +115,7 @@ export function ProfileView({
     {
       id: "settings",
       label: "Settings",
-      icon: <i className="bx bx-cog" />,
+      icon: <Icon name="bx-cog" />,
       content: <ProfileSettingsTab settings={settings} policies={policies} />,
     },
   ];
@@ -151,7 +152,7 @@ export function ProfileView({
           secondaryAction={{
             label: "Back",
             isVisible: true,
-            icon: <i className="bx bx-arrow-back" />,
+            icon: <Icon name="bx-arrow-back" />,
             onClick: handleBack,
           }}
         />

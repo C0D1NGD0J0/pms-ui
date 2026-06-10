@@ -3,8 +3,8 @@
 // Lease Detail Page Styles
 .lease-show {
   .lease-header {
-    background: themeColor('blue-ink');
-    color: themeColor('white');
+    background: themeColor("blue-ink");
+    color: themeColor("white");
     padding: 2rem;
     @include border-radius($border-radius-lg);
     margin-bottom: $fs-xlg;
@@ -68,14 +68,14 @@
     @include border-radius(5rem);
     font-size: 1.3rem;
     font-weight: $fw-bold;
-    background: themeColor('white', 0.2);
+    background: themeColor("white", 0.2);
     backdrop-filter: blur(10px);
-    border: 1px solid themeColor('white', 0.3);
+    border: 1px solid themeColor("white", 0.3);
 
     &.active {
       background: linear-gradient(
         135deg,
-        themeColor('success') 0%,
+        themeColor("success") 0%,
         #00a018 100%
       );
     }
@@ -83,7 +83,7 @@
     &.pending_signature {
       background: linear-gradient(
         135deg,
-        themeColor('blue-ink') 0%,
+        themeColor("blue-ink") 0%,
         #0066cc 100%
       );
     }
@@ -91,39 +91,27 @@
     &.expiring {
       background: linear-gradient(
         135deg,
-        themeColor('danger') 0%,
+        themeColor("danger") 0%,
         #ff0000 100%
       );
     }
 
     &.expired {
-      background: linear-gradient(
-        135deg,
-        #ff8c00 0%,
-        #ff6600 100%
-      );
+      background: linear-gradient(135deg, #ff8c00 0%, #ff6600 100%);
     }
 
     &.terminated {
-      background: linear-gradient(
-        135deg,
-        #6c757d 0%,
-        #495057 100%
-      );
+      background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
     }
 
     &.cancelled {
-      background: linear-gradient(
-        135deg,
-        #343a40 0%,
-        #212529 100%
-      );
+      background: linear-gradient(135deg, #343a40 0%, #212529 100%);
     }
 
     &.draft {
       background: linear-gradient(
         135deg,
-        themeColor('warning') 0%,
+        themeColor("warning") 0%,
         #ff9900 100%
       );
     }
@@ -133,7 +121,7 @@
   .section-title {
     font-size: $fs-lg;
     font-weight: $fw-bold;
-    color: themeColor('primary');
+    color: themeColor("primary");
     margin: 3rem 0 $space-xl;
 
     &:first-child {
@@ -146,17 +134,63 @@
 .section-title {
   font-size: $fs-lg;
   font-weight: $fw-bold;
-  color: themeColor('primary');
+  color: themeColor("primary");
   margin: 0 0 $space-xl;
 }
 
-.first-payment-banner__date {
+.first-payment-banner {
   margin-bottom: $space-xl;
+  padding: $space-lg;
+  border: 1px solid themeColor("grey", 0.15);
+  @include border-radius($border-radius-lg);
+  background: themeColor("card-bg");
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    margin-bottom: $space-md;
+
+    .section-title {
+      margin: 0;
+    }
+  }
+
+  &__date {
+    margin-bottom: $space-xl;
+  }
+
+  &--compact {
+    padding: $space-md $space-lg;
+
+    .info-grid {
+      gap: $space-sm;
+    }
+  }
 }
 
 .info-grid {
   display: grid;
   gap: 2rem;
+
+  &--two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+    row-gap: 1.2rem;
+
+    .info-row {
+      padding-bottom: 1rem;
+
+      &--full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @include breakpoint($bp-sm, max) {
+      grid-template-columns: 1fr;
+    }
+  }
 }
 
 .info-row {
@@ -164,11 +198,15 @@
   grid-template-columns: 220px 1fr;
   gap: 2rem;
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid themeColor('grey', 0.15);
+  border-bottom: 1px solid themeColor("grey", 0.15);
 
   &:last-child {
     border-bottom: none;
     padding-bottom: 0;
+  }
+
+  &--full {
+    grid-column: 1 / -1;
   }
 
   @include breakpoint($bp-sm, max) {
@@ -179,22 +217,22 @@
 
 .info-label {
   font-weight: 600;
-  color: themeColor('grey');
+  color: themeColor("grey");
   font-size: 1.3rem;
 }
 
 .info-value {
-  color: themeColor('dark-grey');
+  color: themeColor("dark-grey");
   font-size: 1.3rem;
 
   &.highlight-value {
     font-size: 2rem;
-    color: themeColor('success');
+    color: themeColor("success");
     font-weight: $fw-bold;
   }
 
   a {
-    color: themeColor('primary');
+    color: themeColor("primary");
     text-decoration: none;
 
     &:hover {
@@ -207,9 +245,9 @@
   .tenant-card {
     @include flex(row, flex-start, center, 1.6rem);
     padding: $space-xl;
-    background: themeColor('off-white', 0.5);
+    background: themeColor("off-white", 0.5);
     @include border-radius($border-radius-xl);
-    border: 1px solid themeColor('grey', 0.2);
+    border: 1px solid themeColor("grey", 0.2);
     margin-bottom: 3rem;
 
     @include breakpoint($bp-sm, max) {
@@ -223,10 +261,10 @@
       @include border-radius(50%);
       background: linear-gradient(
         135deg,
-        themeColor('primary') 0%,
+        themeColor("primary") 0%,
         #0d3a4d 100%
       );
-      color: themeColor('white');
+      color: themeColor("white");
       @include flex-center;
       font-size: $fs-xlg;
       font-weight: $fw-bold;
@@ -240,13 +278,13 @@
     &__name {
       font-size: $fs-md;
       font-weight: $fw-bold;
-      color: themeColor('primary');
+      color: themeColor("primary");
       margin-bottom: $base-margin;
     }
 
     &__contact {
       font-size: 1.3rem;
-      color: themeColor('grey');
+      color: themeColor("grey");
       @include flex(row, flex-start, center, 0.6rem);
       margin-bottom: $space-xs;
 
@@ -260,62 +298,6 @@
     }
   }
 
-  .payment-history {
-    @include flex(column, flex-start, stretch, 1.2rem);
-  }
-
-  .payment-row {
-    @include flex(row, space-between, center);
-    padding: $base-font-size;
-    @include border-radius($border-radius-xl);
-    background: themeColor('off-white', 0.5);
-    border: 1px solid themeColor('grey', 0.2);
-
-    @include breakpoint($bp-sm, max) {
-      @include flex(column, flex-start, stretch, $space-sm);
-    }
-
-    &__info {
-      @include flex(row, flex-start, center, 1.2rem);
-
-      @include breakpoint($bp-sm, max) {
-        @include flex(column, flex-start, center, $space-sm);
-        text-align: center;
-      }
-    }
-
-    &__icon {
-      width: 4rem;
-      height: 4rem;
-      @include border-radius($border-radius-lg);
-      background: linear-gradient(135deg, #e6ffe9 0%, #d1ffd6 100%);
-      color: themeColor('success');
-      @include flex-center;
-      font-size: $fs-lg;
-    }
-
-    &__details {
-      @include flex(column, flex-start, stretch);
-    }
-
-    &__date {
-      font-size: $base-font-size;
-      font-weight: $fw-bold;
-      color: themeColor('primary');
-    }
-
-    &__method {
-      font-size: $fs-sm;
-      color: themeColor('grey');
-    }
-
-    &__amount {
-      font-size: $fs-md;
-      font-weight: $fw-bold;
-      color: themeColor('success');
-    }
-  }
-
   .document-list {
     @include flex(column, flex-start, stretch, 1.2rem);
   }
@@ -324,13 +306,13 @@
     @include flex(row, flex-start, center, $base-font-size);
     padding: $base-font-size;
     @include border-radius($border-radius-xl);
-    background: themeColor('off-white', 0.5);
-    border: 1px solid themeColor('grey', 0.2);
+    background: themeColor("off-white", 0.5);
+    border: 1px solid themeColor("grey", 0.2);
     @include transition();
 
     &:hover {
-      background: themeColor('alice-blue');
-      border-color: themeColor('primary');
+      background: themeColor("alice-blue");
+      border-color: themeColor("primary");
     }
 
     &__icon {
@@ -339,10 +321,10 @@
       @include border-radius($border-radius-lg);
       background: linear-gradient(
         135deg,
-        themeColor('primary') 0%,
+        themeColor("primary") 0%,
         #0d3a4d 100%
       );
-      color: themeColor('white');
+      color: themeColor("white");
       @include flex-center;
       font-size: 2rem;
       flex-shrink: 0;
@@ -355,13 +337,13 @@
     &__name {
       font-size: $base-font-size;
       font-weight: $fw-bold;
-      color: themeColor('primary');
+      color: themeColor("primary");
       margin-bottom: $space-xs;
     }
 
     &__meta {
       font-size: $fs-sm;
-      color: themeColor('grey');
+      color: themeColor("grey");
     }
 
     &__actions {
@@ -374,16 +356,16 @@
     height: 3.2rem;
     @include border-radius(0.6rem);
     @include flex-center;
-    border: 1px solid themeColor('grey', 0.3);
-    background: themeColor('off-white');
-    color: themeColor('primary');
+    border: 1px solid themeColor("grey", 0.3);
+    background: themeColor("off-white");
+    color: themeColor("primary");
     cursor: pointer;
     @include transition();
     font-size: $fs-md;
 
     &:hover {
-      background: themeColor('primary');
-      color: themeColor('white');
+      background: themeColor("primary");
+      color: themeColor("white");
       transform: scale(1.1);
     }
   }
@@ -395,7 +377,7 @@
   .activity-item {
     @include flex(row, flex-start, flex-start, $base-font-size);
     padding-bottom: 1.6rem;
-    border-bottom: 1px solid themeColor('alice-blue');
+    border-bottom: 1px solid themeColor("alice-blue");
 
     &:last-child {
       border-bottom: none;
@@ -406,8 +388,8 @@
       width: 4rem;
       height: 4rem;
       @include border-radius(50%);
-      background: themeColor('alice-blue');
-      color: themeColor('primary');
+      background: themeColor("alice-blue");
+      color: themeColor("primary");
       @include flex-center;
       font-size: $fs-md;
       flex-shrink: 0;
@@ -419,13 +401,13 @@
 
     &__text {
       font-size: $base-font-size;
-      color: themeColor('primary');
+      color: themeColor("primary");
       margin-bottom: $base-margin;
     }
 
     &__time {
       font-size: $fs-sm;
-      color: themeColor('grey');
+      color: themeColor("grey");
     }
   }
 
@@ -436,22 +418,30 @@
 
   .sidebar-panel {
     padding: $fs-xlg;
-    max-height: 45rem;
-    overflow-y: auto;
     @include border-radius(1.6rem);
-    background: themeColor('card-bg');
-    @include box-shadow(0 4px 16px themeColor('black', 0.06));
+    background: themeColor("card-bg");
+    @include box-shadow(0 4px 16px themeColor("black", 0.06));
 
     &__header {
       font-size: $fs-lg;
       font-weight: $fw-bold;
-      color: themeColor('primary');
+      color: themeColor("primary");
       margin-bottom: $space-xl;
       @include flex(row, flex-start, center, $space-md);
 
       i {
         font-size: 2rem;
       }
+    }
+
+    &.sidebar-timeline {
+      max-height: 40rem;
+      overflow-y: auto;
+      @include custom-scrollbar(
+        5px,
+        themeColor("secondary", 0.2),
+        themeColor("primary", 0.3)
+      );
     }
   }
 
@@ -467,20 +457,20 @@
     font-weight: $fw-normal;
     cursor: pointer;
     @include transition();
-    border: 2px solid themeColor('grey', 0.3);
-    background: themeColor('off-white');
-    color: themeColor('primary');
+    border: 2px solid themeColor("grey", 0.3);
+    background: themeColor("off-white");
+    color: themeColor("primary");
 
     &:hover {
-      background: themeColor('alice-blue');
-      border-color: themeColor('primary');
+      background: themeColor("alice-blue");
+      border-color: themeColor("primary");
       transform: translateX(4px);
     }
 
     span {
       i {
         font-size: $fs-lg;
-        color: themeColor('warning');
+        color: themeColor("warning");
       }
       flex: 1;
       gap: 0.7rem;

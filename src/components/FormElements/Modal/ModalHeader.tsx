@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 
 import { Button } from "../Button";
 import { ModalHeaderProps } from "./interface";
@@ -19,7 +20,7 @@ export function ModalHeader({
           onClick={onClose}
           aria-label="Close"
           className="modal-close"
-          icon={<i className="bx bx-x"></i>}
+          icon={<Icon name="bx-x" />}
         />
       )}
     </div>

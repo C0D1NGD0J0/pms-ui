@@ -26,8 +26,13 @@ export function useOnboarding() {
 
   const accountCategory = clientDetails?.accountType?.category;
   const plansData = (plansResponse || []).filter((p: ISubscriptionPlan) => {
-    if (accountCategory === "business" && (p.planName === "essential" || p.pricing.monthly.priceInCents === 0)) return false;
-    if (accountCategory === "individual" && p.planName === "portfolio") return false;
+    if (
+      accountCategory === "business" &&
+      (p.planName === "essential" || p.pricing.monthly.priceInCents === 0)
+    )
+      return false;
+    if (accountCategory === "individual" && p.planName === "portfolio")
+      return false;
     return true;
   });
 

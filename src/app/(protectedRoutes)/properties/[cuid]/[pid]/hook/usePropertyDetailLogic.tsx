@@ -25,7 +25,9 @@ interface UsePropertyDetailLogicProps {
   params: Promise<{ cuid: string; pid: string }>;
 }
 
-export function usePropertyDetailLogic({ params }: UsePropertyDetailLogicProps) {
+export function usePropertyDetailLogic({
+  params,
+}: UsePropertyDetailLogicProps) {
   const { cuid, pid } = use(params);
   const router = useRouter();
   const permission = useUnifiedPermissions();
@@ -60,8 +62,7 @@ export function usePropertyDetailLogic({ params }: UsePropertyDetailLogicProps) 
       enabled:
         !!data?.property?.cuid &&
         !!pid &&
-        (isMultiUnit ||
-          data?.property?.occupancyStatus === "occupied"),
+        (isMultiUnit || data?.property?.occupancyStatus === "occupied"),
     }
   );
 

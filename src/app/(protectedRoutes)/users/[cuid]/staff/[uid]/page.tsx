@@ -34,4 +34,6 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
   );
 }
 
-export default withClientAccess(EmployeeDetailPage);
+export default withClientAccess(EmployeeDetailPage, {
+  navKey: "users.employees",
+});

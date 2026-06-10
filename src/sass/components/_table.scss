@@ -28,6 +28,17 @@
   all: unset !important;
 }
 
+// Prevent layout shift when row count changes between filter states
+.panel-content-table {
+  min-height: 20rem;
+}
+
+// Allow select dropdowns in panel headers to escape the panel's overflow clip.
+// Scoped to panels that contain a table so other panel uses are unaffected.
+.panel:has(.panel-content-table) {
+  overflow: visible !important;
+}
+
 .table-container {
   width: 100% !important;
   overflow-x: auto;
@@ -74,34 +85,32 @@ table,
   position: relative !important;
   color: themeColor('primary') !important;
   table-layout: auto !important;
-  border-radius: 0.6rem !important;
+  border-radius: $border-radius-lg !important;
   border-collapse: collapse !important;
-  transition: all 0.4s ease-in-out !important;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease !important;
   background-color: themeColor('card-bg') !important;
-  box-shadow: 0px 7px 29px -5px themeColor('black', 0.3) !important;
-  -webkit-border-radius: 0.6rem !important;
-  -moz-border-radius: 0.6rem !important;
-  -ms-border-radius: 0.6rem !important;
-  -o-border-radius: 0.6rem !important;
+  box-shadow: 0 2px 12px themeColor('black', 0.06) !important;
+  border: 1px solid themeColor('grey', 0.12) !important;
 }
 
 table thead,
 .panel-content-table table thead,
 .custom-thead {
-  font-weight: 500 !important;
+  font-weight: $fw-bold !important;
   background-color: themeColor('card-bg') !important;
-  box-shadow: 0px 5px 10px -5px themeColor('black', 0.3) !important;
+  border-bottom: 1px solid themeColor('grey', 0.15) !important;
 }
 
 table th,
 .panel-content-table table th,
 .custom-th {
   padding: 1rem 0.7rem !important;
-  font-size: 1rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.1rem !important;
-  text-overflow: ellipsis !important;
-  text-transform: uppercase !important;
+  font-size: $fs-sm !important;
+  font-weight: $fw-bold !important;
+  letter-spacing: 0.03rem !important;
+  white-space: nowrap !important;
+  text-transform: none !important;
+  color: themeColor('grey') !important;
 }
 
 table tbody tr,
@@ -109,8 +118,6 @@ table tbody tr,
 .custom-tbody .custom-tr {
   height: 4rem !important;
   padding: 2rem 0 !important;
-  word-wrap: break-word !important;
-  text-overflow: ellipsis !important;
   border-bottom: 1px solid themeColor('light-grey') !important;
 }
 
@@ -123,11 +130,8 @@ table tbody tr:last-child,
 tbody tr td,
 .panel-content-table tbody tr td,
 .custom-tbody .custom-tr .custom-td {
-  max-width: fit-content !important;
   font-weight: 300 !important;
   padding: 1.5rem 0.7rem !important;
-  overflow-wrap: break-word !important;
-  text-wrap: balance !important;
   font-size: clamp(1.2rem, 1rem, 1.4rem) !important;
 }
 
@@ -146,12 +150,8 @@ tbody td i,
 table tbody tr:hover,
 .panel-content-table table tbody tr:hover,
 .custom-tbody .custom-tr:hover {
-  background-color: themeColor('background') !important;
-  transition: all 0.3s ease !important;
-  -webkit-transition: all 0.3s ease !important;
-  -moz-transition: all 0.3s ease !important;
-  -ms-transition: all 0.3s ease !important;
-  -o-transition: all 0.3s ease !important;
+  background-color: themeColor('primary', 0.04) !important;
+  transition: background-color 0.2s ease !important;
 }
 
 /* Row Selection Styles */
@@ -178,7 +178,7 @@ table tbody tr:hover,
   top: 0 !important;
   margin-right: 8px !important;
   border: 1.5px solid themeColor('primary') !important;
-  border-radius: 4px !important;
+  border-radius: $border-radius-md !important;
   width: 16px !important;
   height: 16px !important;
   background-color: themeColor('white') !important;
@@ -246,9 +246,9 @@ tfoot {
       height: 2.5rem;
       color: themeColor('primary');
       text-decoration: none;
-      border-radius: 8px;
+      border-radius: $border-radius-lg;
       font-weight: 500;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, color 0.2s ease;
       background-color: themeColor('white');
       box-shadow: 0 2px 5px themeColor('black', 0.05);
       position: relative;
@@ -283,7 +283,7 @@ tfoot {
       // Navigation arrows
       &:first-child,
       &:last-child {
-        font-size: 1.2rem;
+        font-size: $fs-sm;
         background-color: transparent;
         box-shadow: none;
 
@@ -301,8 +301,8 @@ tfoot {
   width: 100% !important;
   border-collapse: collapse !important;
   background: themeColor('white') !important;
-  border: 1px solid #e5e7eb !important;
-  border-radius: 12px !important;
+  border: 1px solid themeColor('grey', 0.2) !important;
+  border-radius: $border-radius-xl !important;
   overflow: hidden !important;
   box-shadow: 0 4px 6px themeColor('black', 0.05) !important;
 
@@ -310,9 +310,9 @@ tfoot {
     padding: 1rem 1.5rem !important;
     text-align: left !important;
     font-weight: 600 !important;
-    color: #374151 !important;
-    background-color: #f9fafb !important;
-    border-bottom: 1px solid #e5e7eb !important;
+    color: themeColor('dark-grey') !important;
+    background-color: themeColor('off-white') !important;
+    border-bottom: 1px solid themeColor('grey', 0.2) !important;
     font-size: 0.875rem !important;
     text-transform: uppercase !important;
     letter-spacing: 0.05em !important;
@@ -320,21 +320,21 @@ tfoot {
 
   td {
     padding: 1rem 1.5rem !important;
-    border-bottom: 1px solid #f3f4f6 !important;
+    border-bottom: 1px solid themeColor('grey', 0.1) !important;
     font-size: 0.9rem !important;
-    color: #374151 !important;
+    color: themeColor('dark-grey') !important;
   }
 
   tbody tr:hover {
-    background-color: #f9fafb !important;
-    transition: all 0.2s ease !important;
+    background-color: themeColor('off-white') !important;
+    transition: background-color 0.2s ease !important;
   }
 
   tbody tr:last-child td {
     border-bottom: none !important;
   }
 
-  // Status badge styles for table-alt-2
+  // Status badge styles — use established color classes
   .status {
     padding: 0.375rem 0.75rem !important;
     border-radius: 9999px !important;
@@ -344,28 +344,28 @@ tfoot {
     letter-spacing: 0.05em !important;
 
     &.success {
-      background-color: #d1fae5 !important;
-      color: #065f46 !important;
+      background: themeColor('success', 0.12) !important;
+      color: themeColor('success') !important;
     }
 
     &.warning {
-      background-color: #fef3c7 !important;
-      color: #92400e !important;
+      background: themeColor('warning', 0.15) !important;
+      color: themeColor('secondary') !important;
     }
 
     &.primary {
-      background-color: #dbeafe !important;
-      color: #1e40af !important;
+      background: themeColor('primary', 0.1) !important;
+      color: themeColor('primary') !important;
     }
 
     &.muted {
-      background-color: #f3f4f6 !important;
-      color: #6b7280 !important;
+      background: themeColor('grey', 0.12) !important;
+      color: themeColor('grey') !important;
     }
 
     &.danger {
-      background-color: #fee2e2 !important;
-      color: #dc2626 !important;
+      background: themeColor('danger', 0.1) !important;
+      color: themeColor('danger') !important;
     }
   }
 
@@ -374,34 +374,6 @@ tfoot {
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-  }
-}
-
-// Status Badges
-.badge {
-  padding: 0.3rem 0.8rem;
-  border-radius: 2rem;
-  font-size: 1.2rem;
-  font-weight: 500;
-
-  &.success {
-    background-color: themeColor('success', 0.1);
-    color: themeColor('success');
-  }
-
-  &.warning {
-    background-color: themeColor('warning', 0.1);
-    color: themeColor('warning');
-  }
-
-  &.danger {
-    background-color: themeColor('danger', 0.1);
-    color: themeColor('danger');
-  }
-
-  &.pending {
-    background-color: themeColor('grey', 0.1);
-    color: themeColor('grey');
   }
 }
 
@@ -470,31 +442,62 @@ tfoot {
       background-color: hslaGen($dk-raised) !important;
     }
 
-    .status {
-      &.success {
-        background-color: hslaGen($success-color, 0.15) !important;
-        color: hslaGen($success-color) !important;
-      }
-
-      &.warning {
-        background-color: hslaGen($warning-color, 0.15) !important;
-        color: hslaGen($warning-color) !important;
-      }
-
-      &.primary {
-        background-color: hslaGen($primary-color, 0.2) !important;
-        color: hslaGen($dk-text) !important;
-      }
-
-      &.muted {
-        background-color: hslaGen($dk-border, 0.35) !important;
-        color: hslaGen($dk-muted) !important;
-      }
-
-      &.danger {
-        background-color: hslaGen($danger-color, 0.15) !important;
-        color: hslaGen($danger-color) !important;
-      }
-    }
+    // .status colors now use themeColor() in the light block and auto-adapt to dark mode
   }
+}
+
+// ── Expandable rows ────────────────────────────────────────────────────────────
+
+.ant-table-row-expand-icon-cell {
+  width: 36px;
+  padding-right: 0 !important;
+}
+
+.ant-table-row-expand-icon {
+  border: 1.5px solid themeColor('grey', 0.35) !important;
+  border-radius: 4px !important;
+  color: themeColor('grey') !important;
+  background: transparent !important;
+
+  &:hover {
+    border-color: themeColor('primary', 0.6) !important;
+    color: themeColor('primary') !important;
+  }
+}
+
+.ant-table-expanded-row > .ant-table-cell {
+  background: themeColor('off-white') !important;
+  padding: 0 0 12px 36px !important;
+}
+
+// ── SR grouped table ───────────────────────────────────────────────────────────
+
+.sr-property-group-name {
+  font-weight: 600;
+}
+
+.sr-group-count {
+  color: themeColor('grey');
+  white-space: nowrap;
+}
+
+.sr-group-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sr-assigned-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sr-assigned-vendor {
+  font-weight: 500;
+}
+
+.sr-assigned-technician {
+  font-size: 0.85rem;
+  color: themeColor('primary', 0.65);
 }

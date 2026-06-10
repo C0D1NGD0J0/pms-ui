@@ -1,8 +1,8 @@
 "use client";
 
+import { use } from "react";
 import { useRouter } from "next/navigation";
-import { MediaItem } from "@components/ImageGallery";
-import { useEffect, useState, useMemo, use } from "react";
+import { useMediaUpload } from "@hooks/useMediaUpload";
 import type { MRAvailabilityWindow } from "@interfaces/maintenanceRequest.interface";
 
 import { useTenantMaintenanceEditForm } from "./useTenantMaintenanceEditForm";
@@ -18,47 +18,31 @@ export function useTenantServiceRequestEditLogic({
   const router = useRouter();
   const backUrl = `/tenants/${cuid}/${uid}/service-requests/${mruid}`;
 
-  const { form, handleSubmit, isSubmitting, activeLease, isLeaseLoading } =
-    useTenantMaintenanceEditForm(cuid, uid, mruid);
+  const {
+    form,
+    handleSubmit,
+    isSubmitting,
+    isLimitedEdit,
+    activeLease,
+    isLeaseLoading,
+    existingMedia,
+    removeMediaItem,
+  } = useTenantMaintenanceEditForm(cuid, uid, mruid);
 
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
-  const [videoFile, setVideoFile] = useState<File | null>(null);
-  const [imageError, setImageError] = useState<string | null>(null);
-  const [videoError, setVideoError] = useState<string | null>(null);
-
-  const previewItems = useMemo<MediaItem[]>(() => {
-    const imageUrls = imageFiles.map((f) => URL.createObjectURL(f));
-    const videoUrl = videoFile ? URL.createObjectURL(videoFile) : null;
-
-    const images = imageFiles.map((f, i) => ({
-      url: imageUrls[i],
-      type: "image" as const,
-      filename: f.name,
-    }));
-    const video =
-      videoFile && videoUrl
-        ? [{ url: videoUrl, type: "video" as const, filename: videoFile.name }]
-        : [];
-
-    return [...images, ...video];
-  }, [imageFiles, videoFile]);
-
-  useEffect(() => {
-    const urls = previewItems.map((item) => item.url);
-    return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [previewItems]);
-
-  const handleImagesChange = (files: File | File[] | null) => {
-    setImageError(null);
-    setImageFiles(Array.isArray(files) ? files : files ? [files] : []);
-  };
-
-  const handleVideoChange = (file: File | File[] | null) => {
-    setVideoError(null);
-    setVideoFile(file instanceof File ? file : null);
-  };
+  const {
+    imageFiles,
+    videoFile,
+    imageError,
+    videoError,
+    previewItems,
+    mediaFiles,
+    attachmentsComplete,
+    handleImagesChange,
+    handleVideoChange,
+    handleMediaChange,
+    setImageError,
+    setVideoError,
+  } = useMediaUpload();
 
   const toggleAvailability = (window: MRAvailabilityWindow) => {
     const current = form.values.availability;
@@ -75,9 +59,11 @@ export function useTenantServiceRequestEditLogic({
     !!form.values.category;
   const schedulingComplete =
     form.values.preferredDate !== "" && form.values.availability.length > 0;
-  const attachmentsComplete = imageFiles.length > 0 || videoFile !== null;
+  const attachmentsCompleteWithExisting =
+    attachmentsComplete || existingMedia.length > 0;
 
-  const handleFormSubmit = () => handleSubmit();
+  const handleFormSubmit = () =>
+    handleSubmit(mediaFiles.length ? mediaFiles : undefined);
 
   return {
     uid,
@@ -85,8 +71,11 @@ export function useTenantServiceRequestEditLogic({
     backUrl,
     form,
     isSubmitting,
+    isLimitedEdit,
     activeLease,
     isLeaseLoading,
+    existingMedia,
+    removeMediaItem,
     imageFiles,
     videoFile,
     imageError,
@@ -94,11 +83,12 @@ export function useTenantServiceRequestEditLogic({
     previewItems,
     handleImagesChange,
     handleVideoChange,
+    handleMediaChange,
     toggleAvailability,
     locationComplete,
     detailsComplete,
     schedulingComplete,
-    attachmentsComplete,
+    attachmentsComplete: attachmentsCompleteWithExisting,
     handleFormSubmit,
     setImageError,
     setVideoError,

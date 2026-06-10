@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "@components/Skeleton";
 import React, { useEffect, useState } from "react";
@@ -85,8 +86,7 @@ export function InvitationAcceptanceView({
       setSavedAccountValues(formValues);
       setCurrentStep("consent");
     },
-    onError: () => {
-    },
+    onError: () => {},
   });
 
   useEffect(() => {
@@ -111,7 +111,9 @@ export function InvitationAcceptanceView({
     setCurrentStep("account-setup");
   };
 
-  const handleConsentConfirm = async (consentValues: InvitationConsentValues) => {
+  const handleConsentConfirm = async (
+    consentValues: InvitationConsentValues
+  ) => {
     if (!savedAccountValues) return;
     await submitWithConsent(savedAccountValues, consentValues);
   };
@@ -156,22 +158,22 @@ export function InvitationAcceptanceView({
   const getBrandContent = () => {
     return (
       <AuthBrandPanel>
-        <i className="bx bx-user-plus auth-brand-panel__icon"></i>
+        <Icon name="bx-user-plus" className="auth-brand-panel__icon" />
         <h1 className="auth-brand-panel__title">Join PropertyFlow</h1>
         <p className="auth-brand-panel__subtitle">
           Accept your invitation to start managing properties
         </p>
         <ul className="auth-brand-panel__features">
           <li>
-            <i className="bx bx-check-circle"></i>
+            <Icon name="bx-check-circle" />
             <span>Collaborate with your team</span>
           </li>
           <li>
-            <i className="bx bx-check-circle"></i>
+            <Icon name="bx-check-circle" />
             <span>Access property management tools</span>
           </li>
           <li>
-            <i className="bx bx-check-circle"></i>
+            <Icon name="bx-check-circle" />
             <span>Get started in minutes</span>
           </li>
         </ul>

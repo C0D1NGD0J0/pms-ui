@@ -103,6 +103,7 @@ describe("PropertyDetailPage", () => {
       cuid: "client-123",
       name: "Test Property",
       propertyType: "residential",
+      occupancyStatus: "occupied",
       address: {
         fullAddress: "123 Main St, New York, NY",
       },
@@ -138,7 +139,19 @@ describe("PropertyDetailPage", () => {
     } as any);
 
     mockUseGetPropertyUnits.mockReturnValue({
-      data: null,
+      data: {
+        pages: [
+          {
+            items: [
+              {
+                puid: "unit-1",
+                currentLease: { luid: "lease-1", status: "active" },
+              },
+            ],
+            pagination: { currentPage: 1, totalPages: 1, total: 1 },
+          },
+        ],
+      },
       isLoading: false,
       error: null,
       fetchNextPage: jest.fn(),
@@ -197,7 +210,9 @@ describe("PropertyDetailPage", () => {
 
       await waitFor(() => {
         expect(screen.getByText("Property Info")).toBeInTheDocument();
-        expect(screen.getByText("Active Lease")).toBeInTheDocument();
+        // "Active Lease" appears both as a tab label and in the sidebar section heading
+        const activeLeaseElements = screen.getAllByText("Active Lease");
+        expect(activeLeaseElements.length).toBeGreaterThan(0);
         expect(screen.getByText("Maintenance Log")).toBeInTheDocument();
         expect(screen.getByText("Payment History")).toBeInTheDocument();
         expect(screen.getByText("Documents")).toBeInTheDocument();

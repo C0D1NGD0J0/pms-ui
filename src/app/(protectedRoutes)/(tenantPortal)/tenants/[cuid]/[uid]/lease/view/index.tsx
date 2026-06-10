@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { Select } from "antd";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
+import { Select } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
-import { PageHeader } from "@components/PageElements/Header";
 import type {
   LeaseStatusEnum,
   LeaseListItem,
@@ -69,7 +70,7 @@ export function TenantLeaseView({
       },
       {
         title: "Monthly Rent",
-        dataIndex: "monthlyRent",
+        dataIndex: "rentAmount",
         render: (value: number, record: LeaseListItem) =>
           formatCurrency(value, record.currency),
       },
@@ -106,7 +107,7 @@ export function TenantLeaseView({
               className="action-icon view-icon"
               title="View lease"
             >
-              <i className="bx bx-show" />
+              <Icon name="bx-show" />
             </Link>
           </div>
         ),
@@ -118,12 +119,14 @@ export function TenantLeaseView({
   const filters = (
     <>
       <Select
+        id="status-filter"
+        name="statusFilter"
         placeholder="All Statuses"
         options={STATUS_OPTIONS}
-        value={statusFilter || undefined}
-        onChange={(v) => setStatusFilter(v ?? "")}
-        allowClear
-        style={{ minWidth: 180 }}
+        value={statusFilter}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+          setStatusFilter(e.target.value)
+        }
       />
       {hasActiveFilter && (
         <button
@@ -150,17 +153,17 @@ export function TenantLeaseView({
           <Card
             label="Active Lease"
             value={stats.active}
-            icon={<i className="bx bx-file" />}
+            icon={<Icon name="bx-file" />}
             color={stats.active > 0 ? "success" : undefined}
           />
           {activeLease && (
             <Card
               label="Monthly Rent"
               value={formatCurrency(
-                activeLease.monthlyRent,
+                activeLease.rentAmount,
                 activeLease.currency
               )}
-              icon={<i className="bx bx-money" />}
+              icon={<Icon name="bx-money" />}
             />
           )}
           {activeLease && (
@@ -169,13 +172,13 @@ export function TenantLeaseView({
               value={formatDate(activeLease.endDate, {
                 displayFormat: "numeric",
               })}
-              icon={<i className="bx bx-calendar" />}
+              icon={<Icon name="bx-calendar" />}
             />
           )}
           <Card
             label="Previous Leases"
             value={stats.history}
-            icon={<i className="bx bx-archive" />}
+            icon={<Icon name="bx-archive" />}
           />
         </CardGrid>
 

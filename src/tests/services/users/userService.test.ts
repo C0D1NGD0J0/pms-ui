@@ -156,7 +156,7 @@ describe("UserService", () => {
           page: 2,
           limit: 20,
           sortBy: "firstName",
-          order: "asc",
+          order: "asc" as const,
         },
       };
 
@@ -341,9 +341,10 @@ describe("UserService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `/api/v1/users/${mockCuid}/update_profile/?uid=${mockUid}`,
         updateData,
-        {
+        expect.objectContaining({
+          formId: expect.any(String),
           headers: { "Content-Type": "application/json" },
-        }
+        })
       );
       expect(result).toEqual(mockResponse.data.data);
     });
@@ -442,7 +443,7 @@ describe("UserService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `/api/v1/users/${mockCuid}/tenant_details/${mockUid}`,
         updateData,
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse.data);
     });
@@ -476,7 +477,7 @@ describe("UserService", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         `/api/v1/users/${mockCuid}/tenant_details/${mockUid}`,
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse.data);
     });
@@ -502,10 +503,8 @@ describe("UserService", () => {
           success: true,
           message: "User removed successfully",
           data: {
-            actions: [
-              { action: "user_disconnected", uid: mockUid }
-            ]
-          }
+            actions: [{ action: "user_disconnected", uid: mockUid }],
+          },
         },
       };
 
@@ -515,7 +514,7 @@ describe("UserService", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         `/api/v1/users/${mockCuid}/${mockUid}`,
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse.data);
     });
@@ -524,9 +523,9 @@ describe("UserService", () => {
       const mockError = new Error("Cannot remove user");
       mockedAxios.delete.mockRejectedValue(mockError);
 
-      await expect(
-        userService.removeUser(mockCuid, mockUid)
-      ).rejects.toThrow("Cannot remove user");
+      await expect(userService.removeUser(mockCuid, mockUid)).rejects.toThrow(
+        "Cannot remove user"
+      );
       expect(console.error).toHaveBeenCalledWith(
         "Error removing user:",
         mockError
@@ -542,8 +541,8 @@ describe("UserService", () => {
           message: "User reconnected successfully",
           data: {
             uid: mockUid,
-            isConnected: true
-          }
+            isConnected: true,
+          },
         },
       };
 
@@ -554,7 +553,7 @@ describe("UserService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         `/api/v1/clients/${mockCuid}/users/${mockUid}/reconnect`,
         {},
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse.data);
     });
@@ -581,8 +580,8 @@ describe("UserService", () => {
           message: "User disconnected successfully",
           data: {
             uid: mockUid,
-            isConnected: false
-          }
+            isConnected: false,
+          },
         },
       };
 
@@ -593,7 +592,7 @@ describe("UserService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         `/api/v1/clients/${mockCuid}/users/${mockUid}/disconnect`,
         {},
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse.data);
     });

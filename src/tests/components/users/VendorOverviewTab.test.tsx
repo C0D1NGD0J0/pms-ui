@@ -41,7 +41,12 @@ const mockVendor = {
     servicesOffered: { plumbing: true, hvac: false },
     contactPerson: { name: "", jobTitle: "", email: "", phone: "" },
     serviceAreas: { baseLocation: "", maxDistance: 25 },
-    insuranceInfo: { provider: "", policyNumber: "", expirationDate: null, coverageAmount: 0 },
+    insuranceInfo: {
+      provider: "",
+      policyNumber: "",
+      expirationDate: null,
+      coverageAmount: 0,
+    },
   },
 };
 
@@ -180,7 +185,11 @@ describe("Vendor OverviewTab", () => {
     it("should not render Performance panel when stats are null", () => {
       const vendorNoStats = {
         ...mockVendor,
-        vendorInfo: { ...mockVendor.vendorInfo, stats: null, servicesOffered: {} },
+        vendorInfo: {
+          ...mockVendor.vendorInfo,
+          stats: null,
+          servicesOffered: {},
+        },
       };
       render(<OverviewTab vendor={vendorNoStats as any} />);
 

@@ -62,7 +62,9 @@ export function useAuthEventStore() {
   });
 
   useEvent(EventTypes.LOGOUT, () => {
-    queryClient.setQueryData(CURRENT_USER_QUERY_KEY, null);
+    queryClient.clear();
+    sessionStorage.removeItem("static-data-storage");
+    sessionStorage.removeItem("auth-storage");
     logout();
   });
 

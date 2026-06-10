@@ -1,12 +1,13 @@
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { Skeleton } from "@components/Skeleton";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { TabItem } from "@components/Tab/interface";
+import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TabContainer } from "@components/Tab/components";
-import { PageHeader } from "@components/PageElements/Header";
 import { UserProfileHeader } from "@components/UserManagement";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { DeactivateTenantModal } from "@users/tenants/components/DeactivateTenantModal";
@@ -77,19 +78,19 @@ export function TenantDetailView({
       {
         id: "overview",
         label: "Overview",
-        icon: <i className="bx bx-user"></i>,
+        icon: <Icon name="bx-user" />,
         content: isFetching ? tabSkeleton : <OverviewTab tenant={tenant} />,
       },
       {
         id: "lease",
         label: "Lease Details",
-        icon: <i className="bx bx-file-blank"></i>,
+        icon: <Icon name="bx-file-blank" />,
         content: isFetching ? tabSkeleton : <LeaseDetailsTab tenant={tenant} />,
       },
       {
         id: "payments",
         label: "Payment History",
-        icon: <i className="bx bx-dollar"></i>,
+        icon: <Icon name="bx-dollar" />,
         content: isFetching ? (
           tabSkeleton
         ) : (
@@ -100,19 +101,23 @@ export function TenantDetailView({
       {
         id: "maintenance",
         label: "Maintenance",
-        icon: <i className="bx bx-wrench"></i>,
+        icon: <Icon name="bx-wrench" />,
         content: isFetching ? tabSkeleton : <MaintenanceTab tenant={tenant} />,
       },
       {
         id: "contact",
         label: "Contact",
-        icon: <i className="bx bx-phone"></i>,
-        content: isFetching ? tabSkeleton : <TenantContactTab tenant={tenant} />,
+        icon: <Icon name="bx-phone" />,
+        content: isFetching ? (
+          tabSkeleton
+        ) : (
+          <TenantContactTab tenant={tenant} />
+        ),
       },
       {
         id: "documents",
         label: "Documents",
-        icon: <i className="bx bx-file"></i>,
+        icon: <Icon name="bx-file" />,
         content: isFetching ? (
           tabSkeleton
         ) : (
@@ -139,7 +144,7 @@ export function TenantDetailView({
             <Button
               className="btn btn-default"
               label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={onBack}
             />
           }
@@ -162,9 +167,7 @@ export function TenantDetailView({
             type: "achievement" as const,
             label:
               tenant.tenantMetrics.currentRentStatus.charAt(0).toUpperCase() +
-              tenant.tenantMetrics.currentRentStatus
-                .slice(1)
-                .replace("_", " "),
+              tenant.tenantMetrics.currentRentStatus.slice(1).replace("_", " "),
             icon:
               tenant.tenantMetrics.currentRentStatus === "current"
                 ? "bx bx-check-circle"
@@ -198,8 +201,7 @@ export function TenantDetailView({
     "Avg Payment Delay": `${
       tenant.tenantMetrics?.averagePaymentDelay || 0
     } days`,
-    "Maintenance Requests":
-      tenant.tenantMetrics?.totalMaintenanceRequests || 0,
+    "Maintenance Requests": tenant.tenantMetrics?.totalMaintenanceRequests || 0,
     "Active Leases": activeLeases.length,
   };
 
@@ -216,7 +218,7 @@ export function TenantDetailView({
               <Button
                 className="btn btn-danger"
                 label="Deactivate"
-                icon={<i className="bx bx-user-x"></i>}
+                icon={<Icon name="bx-user-x" />}
                 onClick={onDeactivateClick}
                 disabled={deactivateTenantMutation.isPending}
               />
@@ -225,14 +227,14 @@ export function TenantDetailView({
               <Button
                 className="btn btn-primary"
                 label="Send Invite"
-                icon={<i className="bx bx-user-plus"></i>}
+                icon={<Icon name="bx-user-plus" />}
                 onClick={onSendInvite}
               />
             )}
             <Button
               className="btn btn-default"
               label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={onBack}
             />
           </div>
@@ -269,7 +271,7 @@ export function TenantDetailView({
           }}
           primaryAction={{
             label: "Send Message",
-            icon: <i className="bx bx-message"></i>,
+            icon: <Icon name="bx-message" />,
             isVisible: isActive,
             onClick: onSendMessage,
           }}
@@ -277,7 +279,7 @@ export function TenantDetailView({
             isVisible: isActive,
             label: "View Payments",
             onClick: onViewPayments,
-            icon: <i className="bx bx-dollar"></i>,
+            icon: <Icon name="bx-dollar" />,
           }}
         />
 

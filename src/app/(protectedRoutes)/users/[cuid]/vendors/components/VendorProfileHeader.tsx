@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { EmployeeTag, StatusBadge } from "@components/Badge";
 import { VendorDetailResponse } from "@interfaces/user.interface";
@@ -24,26 +25,23 @@ export const VendorProfileHeader: React.FC<VendorProfileHeaderProps> = ({
       <div className="vendor-rating">
         <div className="stars">
           {Array.from({ length: fullStars }, (_, i) => (
-            <i
+            <Icon
               key={i}
-              className="bx bxs-star"
+              name="bxs-star"
               style={{ color: "hsl(39, 73%, 49%)" }}
-            ></i>
+            />
           ))}
           {hasHalfStar && (
-            <i
-              className="bx bxs-star-half"
-              style={{ color: "hsl(39, 73%, 49%)" }}
-            ></i>
+            <Icon name="bxs-star-half" style={{ color: "hsl(39, 73%, 49%)" }} />
           )}
           {Array.from(
             { length: 5 - fullStars - (hasHalfStar ? 1 : 0) },
             (_, i) => (
-              <i
+              <Icon
                 key={`empty-${i}`}
-                className="bx bx-star"
+                name="bx-star"
                 style={{ color: "hsl(213, 14%, 56%)" }}
-              ></i>
+              />
             )
           )}
         </div>
@@ -85,7 +83,7 @@ export const VendorProfileHeader: React.FC<VendorProfileHeaderProps> = ({
               {vendorInfo?.tags?.map((tag, index) => (
                 <EmployeeTag
                   key={index}
-                  icon={<i className="bx bx-check-circle"></i>}
+                  icon={<Icon name="bx-check-circle" />}
                   variant="achievement"
                   size="default"
                 >
@@ -100,13 +98,13 @@ export const VendorProfileHeader: React.FC<VendorProfileHeaderProps> = ({
               label="Send Message"
               className="btn btn-primary"
               onClick={onSendMessage}
-              icon={<i className="bx bx-message-dots"></i>}
+              icon={<Icon name="bx-message-dots" />}
             />
             <Button
               label="View Contract"
               className="btn btn-outline"
               onClick={onViewContract}
-              icon={<i className="bx bx-file-doc"></i>}
+              icon={<Icon name="bx-file-doc" />}
             />
           </div>
         </div>
@@ -114,27 +112,39 @@ export const VendorProfileHeader: React.FC<VendorProfileHeaderProps> = ({
 
       <div className="employee-stats">
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.stats?.completedJobs ?? 0}</span>
+          <span className="stat-number">
+            {vendorInfo?.stats?.completedJobs ?? 0}
+          </span>
           <span className="stat-label">Completed Jobs</span>
         </div>
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.stats?.activeJobs ?? 0}</span>
+          <span className="stat-number">
+            {vendorInfo?.stats?.activeJobs ?? 0}
+          </span>
           <span className="stat-label">Active Jobs</span>
         </div>
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.stats?.rating ?? "0"}</span>
+          <span className="stat-number">
+            {vendorInfo?.stats?.rating ?? "0"}
+          </span>
           <span className="stat-label">Rating</span>
         </div>
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.stats?.onTimeRate ?? "N/A"}</span>
+          <span className="stat-number">
+            {vendorInfo?.stats?.onTimeRate ?? "N/A"}
+          </span>
           <span className="stat-label">On-Time Rate</span>
         </div>
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.stats?.responseTime ?? "N/A"}</span>
+          <span className="stat-number">
+            {vendorInfo?.stats?.responseTime ?? "N/A"}
+          </span>
           <span className="stat-label">Response Time</span>
         </div>
         <div className="stat-item">
-          <span className="stat-number">{vendorInfo?.yearsInBusiness ?? 0}</span>
+          <span className="stat-number">
+            {vendorInfo?.yearsInBusiness ?? 0}
+          </span>
           <span className="stat-label">Years in Business</span>
         </div>
       </div>

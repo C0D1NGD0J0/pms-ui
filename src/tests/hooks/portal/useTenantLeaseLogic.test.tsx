@@ -1,10 +1,7 @@
 import React from "react";
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import {
-  LeaseStatusEnum,
-  LeaseTypeEnum,
-} from "@interfaces/lease.interface";
+import { LeaseStatusEnum, LeaseTypeEnum } from "@interfaces/lease.interface";
 import {
   useTenantLeaseLogic,
   STATUS_BADGE_MAP,
@@ -38,7 +35,7 @@ const makeLease = (luid: string, status: LeaseStatusEnum) => ({
   status,
   startDate: "2025-01-01",
   endDate: "2026-01-01",
-  monthlyRent: 1200,
+  rentAmount: 1200,
 });
 
 const activeLease = makeLease("lease-1", LeaseStatusEnum.ACTIVE);
@@ -48,7 +45,9 @@ const pendingLease = makeLease("lease-3", LeaseStatusEnum.PENDING_SIGNATURE);
 // ── Wrapper ───────────────────────────────────────────────────────────────────
 
 function makeWrapper() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const Wrapper = ({ children }: { children: React.ReactNode }) =>
     React.createElement(QueryClientProvider, { client }, children);
   Wrapper.displayName = "QueryWrapper";
@@ -75,7 +74,9 @@ describe("useTenantLeaseLogic", () => {
   });
 
   it("fetches leases with cuid scoped to tenant", async () => {
-    renderHook(() => useTenantLeaseLogic({ params }), { wrapper: makeWrapper() });
+    renderHook(() => useTenantLeaseLogic({ params }), {
+      wrapper: makeWrapper(),
+    });
     await waitFor(() => expect(mockGetFilteredLeases).toHaveBeenCalled());
     expect(mockGetFilteredLeases).toHaveBeenCalledWith(
       CUID,
@@ -212,7 +213,9 @@ describe("useTenantLeaseLogic", () => {
 
   describe("formatLeaseType", () => {
     it("formats MONTH_TO_MONTH correctly", () => {
-      expect(formatLeaseType(LeaseTypeEnum.MONTH_TO_MONTH)).toBe("Month-to-Month");
+      expect(formatLeaseType(LeaseTypeEnum.MONTH_TO_MONTH)).toBe(
+        "Month-to-Month"
+      );
     });
 
     it("formats FIXED_TERM correctly", () => {

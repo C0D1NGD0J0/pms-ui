@@ -1,5 +1,7 @@
 "use client";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
+import { UNIT_STATUS } from "@utils/constants";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
 import { Tooltip, Button } from "@components/FormElements";
@@ -26,11 +28,11 @@ export function ActiveLeasesTab({
 
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
-      case "occupied":
+      case UNIT_STATUS.OCCUPIED:
         return "success";
-      case "available":
+      case UNIT_STATUS.AVAILABLE:
         return "info";
-      case "maintenance":
+      case UNIT_STATUS.MAINTENANCE:
         return "warning";
       default:
         return "default";
@@ -41,7 +43,7 @@ export function ActiveLeasesTab({
     return (
       <div className="user-detail-tab">
         <div className="detail-empty-state">
-          <i className="bx bx-loader-alt bx-spin"></i>
+          <Icon name="bx-loader-alt" spin />
           <h3>Loading Units...</h3>
           <p>Please wait while we fetch the occupied units.</p>
         </div>
@@ -51,13 +53,13 @@ export function ActiveLeasesTab({
 
   // Filter for occupied units only
   const occupiedUnits =
-    units?.filter((unit) => unit.status === "occupied") || [];
+    units?.filter((unit) => unit.status === UNIT_STATUS.OCCUPIED) || [];
 
   if (occupiedUnits.length === 0) {
     return (
       <div className="user-detail-tab">
         <div className="detail-empty-state">
-          <i className="bx bx-home"></i>
+          <Icon name="bx-home" />
           <h3>No Occupied Units</h3>
           <p>This property currently has no occupied units.</p>
           <p>
@@ -111,7 +113,10 @@ export function ActiveLeasesTab({
       title: "Rent",
       dataIndex: "rent",
       render: (_, record) => (
-        <Tooltip content="Base price — actual rent may differ per lease." placement="top">
+        <Tooltip
+          content="Base price — actual rent may differ per lease."
+          placement="top"
+        >
           <div className="table-primary-text" style={{ fontWeight: 600 }}>
             {record.fees?.rentAmount
               ? formatCurrency(
@@ -119,7 +124,10 @@ export function ActiveLeasesTab({
                   record.fees.currency || "USD"
                 )
               : "N/A"}{" "}
-            <i className="bx bx-info-circle" style={{ opacity: 0.5, fontSize: "1.2rem" }} />
+            <Icon
+              name="bx-info-circle"
+              style={{ opacity: 0.5, fontSize: "1.2rem" }}
+            />
           </div>
         </Tooltip>
       ),

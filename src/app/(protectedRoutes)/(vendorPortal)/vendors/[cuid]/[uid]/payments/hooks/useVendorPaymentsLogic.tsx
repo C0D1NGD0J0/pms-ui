@@ -1,69 +1,72 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
-import { useSearchParams } from "next/navigation";
-import { useGetVendor } from "@users/vendors/hooks";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useNotification } from "@hooks/useNotification";
-import type { RawMRListItem } from "@services/maintenance";
+import { useSearchParams, useRouter } from "next/navigation";
 
-import { useVendorInvoices } from "../hooks/useVendorInvoices";
+import { useVendorEarnings } from "./useVendorEarnings";
 import { useVendorPayoutActions } from "../../dashboard/hooks/useVendorPayoutActions";
 
-export interface InvoiceRow {
+export interface EarningRow {
+  invuid: string;
+  pytuid?: string | null;
   mruid: string;
   title: string;
-  propertyAddress: string;
-  invoiceStatus: string;
-  totalAmountInCents: number;
-  submittedAt?: string;
+  amountInCents: number;
+  status: string;
+  paidAt?: string;
+  createdAt: string;
 }
 
-export const INVOICE_STATUS_BADGE: Record<string, string> = {
+export const EARNING_STATUS_BADGE: Record<string, string> = {
   paid: "success",
-  approved: "primary",
   pending: "warning",
-  rejected: "danger",
+  failed: "danger",
+  cancelled: "inactive",
 };
-
-export const toInvoiceRow = (r: RawMRListItem): InvoiceRow => ({
-  mruid: r.mruid,
-  title: r.title,
-  propertyAddress:
-    r.propertyId?.address?.fullAddress ?? r.propertyId?.title ?? "—",
-  invoiceStatus: r.invoice?.status ?? "pending",
-  totalAmountInCents: r.invoice?.totalAmountInCents ?? 0,
-  submittedAt: r.invoice?.submittedAt,
-});
 
 export function useVendorPaymentsLogic(cuid: string, uid: string) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { user } = useAuth();
+  const searchParams = useSearchParams();
   const { refreshUser } = useCurrentUser();
   const { openNotification } = useNotification();
 
-  const showPayoutSetup =
-    user?.vendorInfo?.isPrimaryVendor === true &&
-    !user?.vendorInfo?.payoutAccount?.isSetup;
+  const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor === true;
   const vuid = user?.vendorInfo?.vuid ?? uid;
+  const payoutConfiguredParam = searchParams.get("payoutConfigured") === "1";
+
+  const [justConfigured, setJustConfigured] = useState(false);
+  const showPayoutSetup =
+    isPrimaryVendor &&
+    !user?.vendorInfo?.payoutAccount?.isSetup &&
+    !justConfigured;
 
   const [showSetupModal, setShowSetupModal] = useState(false);
 
-  const { vendor, isLoading: vendorLoading } = useGetVendor(cuid, uid);
-  const { data: mrData, isLoading: mrLoading } = useVendorInvoices(cuid);
+  const {
+    data: earningsData,
+    isLoading: earningsLoading,
+    isFetching: earningsFetching,
+  } = useVendorEarnings(cuid);
+
   const { initiateOnboarding, isInitiating } = useVendorPayoutActions({
     cuid,
     vuid,
     uid,
   });
 
+  // Runs once on mount: refresh auth state and handle the post-onboarding
+  // redirect back from Stripe. Empty deps is intentional — payoutConfiguredParam
+  // is read from the URL at mount time only; router.replace immediately strips
+  // the param so a subsequent render won't re-fire.
   useEffect(() => {
     refreshUser();
-    if (searchParams.get("payoutConfigured") === "1") {
+    if (payoutConfiguredParam) {
+      setJustConfigured(true);
       openNotification(
         "success",
         "Payout account ready",
@@ -73,27 +76,26 @@ export function useVendorPaymentsLogic(cuid: string, uid: string) {
     }
   }, []);
 
-  const invoiceItems = (mrData?.data?.items ?? [])
-    .filter((r) => !!r.invoice)
-    .map(toInvoiceRow);
+  const earningItems: EarningRow[] = earningsData?.data?.items ?? [];
+  const earningsIsLoading =
+    earningsLoading || (earningsFetching && earningItems.length === 0);
 
-  const totalPaid = invoiceItems
-    .filter((r) => r.invoiceStatus === "paid")
-    .reduce((sum, r) => sum + r.totalAmountInCents, 0);
-
-  const pendingPayout = invoiceItems
-    .filter((r) => r.invoiceStatus === "approved")
-    .reduce((sum, r) => sum + r.totalAmountInCents, 0);
-
-  const completedJobs = vendor?.vendorInfo?.stats?.completedJobs ?? 0;
+  const stats = earningsData?.data?.stats ?? {
+    totalPaidInCents: 0,
+    pendingPayoutInCents: 0,
+    completedJobs: 0,
+    expectedEarningsInCents: 0,
+  };
 
   return {
-    vendorLoading,
-    mrLoading,
-    invoiceItems,
-    totalPaidDisplay: formatCurrency(totalPaid),
-    pendingPayoutDisplay: formatCurrency(pendingPayout),
-    completedJobs,
+    cuid,
+    uid,
+    isPrimaryVendor,
+    earningsIsLoading,
+    earningItems,
+    totalPaidDisplay: formatCurrency(stats.totalPaidInCents),
+    pendingPayoutDisplay: formatCurrency(stats.pendingPayoutInCents),
+    expectedEarningsDisplay: formatCurrency(stats.expectedEarningsInCents),
     showPayoutSetup,
     showSetupModal,
     setShowSetupModal,

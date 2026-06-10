@@ -1,10 +1,13 @@
-import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import React, { useState, useMemo } from "react";
+import { Modal } from "@components/FormElements";
 import { MediaItem } from "@components/ImageGallery";
 import { AccordionItem } from "@components/Accordion";
 import { PageHeader } from "@components/PageElements";
 import type { UseFormReturnType } from "@mantine/form";
 import { ImageGallery } from "@components/ImageGallery";
+import { MediaLightbox } from "@components/MediaLightbox";
 import { AccordionContainer } from "@components/Accordion";
 import type { MaintenanceCreateFormValues } from "@validations/maintenanceRequest.validations";
 import type {
@@ -13,36 +16,22 @@ import type {
   MRPriority,
 } from "@interfaces/maintenanceRequest.interface";
 import {
+  MAINTENANCE_AVAILABILITY_OPTIONS,
+  MAINTENANCE_PRIORITY_OPTIONS,
+  MAINTENANCE_CATEGORY_OPTIONS,
+  SERVICE_REQUEST_LIMITS,
+} from "@utils/constants";
+import {
   CustomDropdown,
+  ToggleListItem,
+  RichTextArea,
   DatePicker,
   FileInput,
   FormField,
   FormInput,
   FormLabel,
-  TextArea,
   Button,
-  Toggle,
 } from "@components/FormElements";
-
-const CATEGORY_OPTIONS = [
-  { value: "plumbing", label: "Plumbing" },
-  { value: "electrical", label: "Electrical" },
-  { value: "hvac", label: "HVAC" },
-  { value: "appliance", label: "Appliance" },
-  { value: "structural", label: "Structural" },
-  { value: "cosmetic", label: "Cosmetic" },
-  { value: "pest_control", label: "Pest Control" },
-  { value: "landscaping", label: "Landscaping" },
-  { value: "general", label: "General" },
-  { value: "other", label: "Other" },
-];
-
-const PRIORITY_OPTIONS = [
-  { value: "urgent", label: "Urgent" },
-  { value: "high", label: "High" },
-  { value: "medium", label: "Medium" },
-  { value: "low", label: "Low" },
-];
 
 const PRIORITY_HINTS: Record<string, string> = {
   urgent: "Safety hazard or complete loss of essential service",
@@ -50,19 +39,6 @@ const PRIORITY_HINTS: Record<string, string> = {
   medium: "Inconvenient but not an immediate health/safety issue",
   low: "Minor issue, cosmetic, or can be scheduled conveniently",
 };
-
-const AVAILABILITY_OPTIONS: { value: MRAvailabilityWindow; label: string }[] = [
-  { value: "morning", label: "Morning (8am–12pm)" },
-  { value: "afternoon", label: "Afternoon (12pm–5pm)" },
-  { value: "evening", label: "Evening (5pm–8pm)" },
-  { value: "all_day", label: "All Day" },
-  { value: "weekdays_only", label: "Weekdays Only" },
-  { value: "weekends_only", label: "Weekends Only" },
-];
-
-const MAX_IMAGES = 8;
-const MAX_IMAGE_SIZE_MB = 15;
-const MAX_VIDEO_SIZE_MB = 150;
 
 interface ActiveLeaseInfo {
   propertyAddress: string;
@@ -82,13 +58,14 @@ interface TenantServiceRequestNewViewProps {
   schedulingComplete: boolean;
   attachmentsComplete: boolean;
   toggleAvailability: (window: MRAvailabilityWindow) => void;
-  handleImagesChange: (files: File | File[] | null) => void;
-  handleVideoChange: (file: File | File[] | null) => void;
+  handleMediaChange: (files: File | File[] | null) => void;
   handleFormSubmit: () => void;
   setImageError: (err: string | null) => void;
-  setVideoError: (err: string | null) => void;
   handleBack: () => void;
   mode?: "create" | "edit";
+  isLimitedEdit?: boolean;
+  existingMedia?: MediaItem[];
+  removeMediaItem?: (key: string) => void;
 }
 
 export function TenantServiceRequestNewView({
@@ -104,22 +81,26 @@ export function TenantServiceRequestNewView({
   schedulingComplete,
   attachmentsComplete,
   toggleAvailability,
-  handleImagesChange,
-  handleVideoChange,
+  handleMediaChange,
   handleFormSubmit,
   setImageError,
-  setVideoError,
   handleBack,
   mode = "create",
+  isLimitedEdit = false,
+  existingMedia = [],
+  removeMediaItem,
 }: TenantServiceRequestNewViewProps) {
   const isEdit = mode === "edit";
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [pendingDeleteKey, setPendingDeleteKey] = useState<string | null>(null);
+
   const locationSection = (
     <div className="accordion-content-inner">
       {isLeaseLoading ? (
         <Loading description="Loading lease info…" />
       ) : activeLease ? (
         <div className="sr-lease-readonly">
-          <i className="bx bx-lock-alt sr-lease-readonly__icon" />
+          <Icon name="bx-lock-alt" className="sr-lease-readonly__icon" />
           <div className="sr-lease-readonly__info">
             <span className="sr-lease-readonly__label">Property</span>
             <span className="sr-lease-readonly__value">
@@ -158,6 +139,7 @@ export function TenantServiceRequestNewView({
           }
           placeholder="e.g. Master bathroom, kitchen sink"
           hasError={!!form.errors.locationDescription}
+          disabled={isLimitedEdit}
         />
         <small className="form-help-text">
           Describe the specific location within the unit
@@ -179,6 +161,7 @@ export function TenantServiceRequestNewView({
           onBlur={() => form.validateField("title")}
           placeholder="Brief summary of the issue"
           hasError={!!form.errors.title}
+          disabled={isLimitedEdit}
         />
         {form.errors.title && (
           <span className="sr-field-error">{form.errors.title}</span>
@@ -187,7 +170,7 @@ export function TenantServiceRequestNewView({
 
       <FormField>
         <FormLabel htmlFor="description" label="Description" required />
-        <TextArea
+        <RichTextArea
           id="description"
           name="description"
           value={form.values.description}
@@ -195,7 +178,7 @@ export function TenantServiceRequestNewView({
           onBlur={() => form.validateField("description")}
           placeholder="Describe the issue in detail — what happened, when it started, how severe it is"
           className={form.errors.description ? "input-error" : ""}
-          rows={5}
+          disabled={isLimitedEdit}
         />
         {form.errors.description && (
           <span className="sr-field-error">{form.errors.description}</span>
@@ -207,28 +190,30 @@ export function TenantServiceRequestNewView({
           <FormLabel htmlFor="category" label="Category" required />
           <CustomDropdown
             id="category"
-            options={CATEGORY_OPTIONS}
+            options={MAINTENANCE_CATEGORY_OPTIONS}
             value={form.values.category ?? ""}
             onChange={(val) =>
               form.setFieldValue("category", val as MRCategory)
             }
             placeholder="Select category"
             errorMsg={form.errors.category}
+            disabled={isLimitedEdit}
           />
         </div>
         <div className="sr-field">
           <FormLabel htmlFor="priority" label="Priority" required />
           <CustomDropdown
             id="priority"
-            options={PRIORITY_OPTIONS}
+            options={MAINTENANCE_PRIORITY_OPTIONS}
             value={form.values.priority}
             onChange={(val) =>
               form.setFieldValue("priority", val as MRPriority)
             }
+            disabled={isLimitedEdit}
           />
           {form.values.priority && (
             <div className="sr-priority-hint">
-              {PRIORITY_OPTIONS.map((opt) => (
+              {MAINTENANCE_PRIORITY_OPTIONS.map((opt) => (
                 <div key={opt.value} className="sr-priority-hint-item">
                   <strong>{opt.label}</strong>
                   <span>{PRIORITY_HINTS[opt.value]}</span>
@@ -243,39 +228,22 @@ export function TenantServiceRequestNewView({
 
   const schedulingSection = (
     <div className="accordion-content-inner">
-      <div className="sr-toggle-row">
-        <div>
-          <p className="sr-toggle-label">Permission to Enter</p>
-          <p className="sr-toggle-desc">
-            Allow maintenance staff to enter your unit without you present
-          </p>
-        </div>
-        <div className="toggle-container">
-          <Toggle
-            id="permissionToEnter"
-            name="permissionToEnter"
-            initialState={form.values.permissionToEnter}
-            onChange={(val) => form.setFieldValue("permissionToEnter", val)}
-          />
-        </div>
-      </div>
+      <ToggleListItem
+        name="permissionToEnter"
+        title="Permission to Enter"
+        description="Allow maintenance staff to enter your unit without you present"
+        initialState={form.values.permissionToEnter}
+        onChange={(val) => form.setFieldValue("permissionToEnter", val)}
+        disabled={isLimitedEdit}
+      />
 
-      <div className="sr-toggle-row">
-        <div>
-          <p className="sr-toggle-label">Pets on Premises</p>
-          <p className="sr-toggle-desc">
-            Let the maintenance team know if there are pets in the unit
-          </p>
-        </div>
-        <div className="toggle-container">
-          <Toggle
-            id="hasPets"
-            name="hasPets"
-            initialState={form.values.hasPets}
-            onChange={(val) => form.setFieldValue("hasPets", val)}
-          />
-        </div>
-      </div>
+      <ToggleListItem
+        name="hasPets"
+        title="Pets on Premises"
+        description="Let the maintenance team know if there are pets in the unit"
+        initialState={form.values.hasPets}
+        onChange={(val) => form.setFieldValue("hasPets", val)}
+      />
 
       <div className="sr-field">
         <FormLabel htmlFor="preferredDate" label="Preferred Date" required />
@@ -300,18 +268,23 @@ export function TenantServiceRequestNewView({
           required
         />
         <div className="availability-grid">
-          {AVAILABILITY_OPTIONS.map((opt) => {
-            const isSelected = form.values.availability.includes(opt.value);
+          {MAINTENANCE_AVAILABILITY_OPTIONS.map((opt) => {
+            const isSelected = form.values.availability.includes(
+              opt.value as MRAvailabilityWindow
+            );
             return (
-              <label
+              <button
                 key={opt.value}
+                type="button"
                 className={`availability-chip ${isSelected ? "selected" : ""}`}
-                onClick={() => toggleAvailability(opt.value)}
+                onClick={() =>
+                  toggleAvailability(opt.value as MRAvailabilityWindow)
+                }
+                aria-pressed={isSelected}
               >
-                <input type="checkbox" readOnly checked={isSelected} />
-                {isSelected && <i className="bx bx-check" />}
+                {isSelected && <Icon name="bx-check" />}
                 {opt.label}
-              </label>
+              </button>
             );
           })}
         </div>
@@ -324,49 +297,86 @@ export function TenantServiceRequestNewView({
 
   const attachmentsSection = (
     <div className="sr-media-section">
-      <div className="sr-media-block">
-        <label>
-          Photos
-          <span className="sr-media-hint">
-            {" "}
-            — up to {MAX_IMAGES}, max {MAX_IMAGE_SIZE_MB} MB each
-          </span>
-        </label>
-        <FileInput
-          accept="image/jpeg,image/png,image/webp,image/heic"
-          fileType="image"
-          multiImage
-          maxFiles={MAX_IMAGES}
-          totalSizeAllowed={MAX_IMAGES * MAX_IMAGE_SIZE_MB}
-          instructionText="Add photos to help describe the issue"
-          onChange={handleImagesChange}
-          onError={setImageError}
-        />
-        {imageError && <span className="sr-media-error">{imageError}</span>}
-      </div>
-
-      <div className="sr-media-block">
-        <label>
-          Video
-          <span className="sr-media-hint">
-            {" "}
-            — 1 max, up to {MAX_VIDEO_SIZE_MB} MB
-          </span>
-        </label>
-        <FileInput
-          accept="video/mp4,video/quicktime,video/webm"
-          fileType="video"
-          totalSizeAllowed={MAX_VIDEO_SIZE_MB}
-          instructionText="Add a short video to show the issue"
-          onChange={handleVideoChange}
-          onError={setVideoError}
-        />
-        {videoError && <span className="sr-media-error">{videoError}</span>}
-      </div>
+      {isEdit && existingMedia.length > 0 && (
+        <div className="sr-media-block">
+          <p className="sr-media-label">Previously uploaded</p>
+          <div className="sr-existing-media-grid">
+            {existingMedia.map((item, i) => (
+              <div
+                key={(item as any).key ?? item.url}
+                className="sr-existing-media-item"
+              >
+                <button
+                  type="button"
+                  className="sr-existing-media-item__preview"
+                  onClick={() => setLightboxIdx(i)}
+                  title="View"
+                >
+                  {item.type === "video" ? (
+                    <div className="sr-existing-media-item__video">
+                      <Icon name="bx-play-circle" />
+                      <span>{item.filename ?? "Video"}</span>
+                    </div>
+                  ) : (
+                    <img
+                      src={item.url}
+                      alt={item.filename ?? `Photo ${i + 1}`}
+                      className="sr-existing-media-item__img"
+                    />
+                  )}
+                </button>
+                {!isLimitedEdit && removeMediaItem && (item as any).key && (
+                  <button
+                    type="button"
+                    className="sr-existing-media-item__delete"
+                    onClick={() => setPendingDeleteKey((item as any).key)}
+                    title="Remove"
+                  >
+                    <Icon name="bx-x" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {!isLimitedEdit && (
+        <div className="sr-media-block">
+          <FormLabel htmlFor="media" label="">
+            Photos & Video
+            <span className="sr-media-hint">
+              {" "}
+              — up to {SERVICE_REQUEST_LIMITS.MAX_IMAGES} photos (
+              {SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB} MB each) + 1 video (up
+              to {SERVICE_REQUEST_LIMITS.MAX_VIDEO_SIZE_MB} MB)
+            </span>
+          </FormLabel>
+          <FileInput
+            accept="image/jpeg,image/png,image/webp,image/heic,video/mp4,video/quicktime,video/webm"
+            multiImage
+            maxFiles={SERVICE_REQUEST_LIMITS.MAX_IMAGES + 1}
+            totalSizeAllowed={
+              SERVICE_REQUEST_LIMITS.MAX_IMAGES *
+                SERVICE_REQUEST_LIMITS.MAX_IMAGE_SIZE_MB +
+              SERVICE_REQUEST_LIMITS.MAX_VIDEO_SIZE_MB
+            }
+            instructionText="Add photos or a video to help describe the issue"
+            onChange={handleMediaChange}
+            onError={setImageError}
+          />
+          {(imageError || videoError) && (
+            <span className="sr-media-error">{imageError || videoError}</span>
+          )}
+        </div>
+      )}
 
       {previewItems.length > 0 && (
         <div className="sr-gallery-preview">
-          <ImageGallery mediaItems={previewItems} title="Preview" />
+          <ImageGallery
+            mediaItems={previewItems}
+            title="Previews"
+            layout="grid"
+          />
         </div>
       )}
     </div>
@@ -420,6 +430,9 @@ export function TenantServiceRequestNewView({
       attachmentsComplete,
       imageError,
       videoError,
+      existingMedia,
+      isEdit,
+      isLimitedEdit,
     ]
   );
 
@@ -439,17 +452,28 @@ export function TenantServiceRequestNewView({
               label="Back"
               className="btn btn-outline"
               onClick={handleBack}
-              icon={<i className="bx bx-arrow-back" />}
+              icon={<Icon name="bx-arrow-back" />}
             />
           }
         />
 
         <div className="resource-form">
+          {isLimitedEdit && isEdit && (
+            <div className="sr-edit-restriction-banner">
+              <Icon name="bx-lock-alt" />
+              <span>
+                This request is in progress. Only scheduling preferences and pet
+                information can be updated.
+              </span>
+            </div>
+          )}
           <AccordionContainer
             items={accordionItems}
             showSidebar={true}
             defaultActiveId="details"
-            ariaLabel={isEdit ? "Edit service request form" : "New service request form"}
+            ariaLabel={
+              isEdit ? "Edit service request form" : "New service request form"
+            }
             onChange={() => {}}
             showPreviewDrawer={false}
           />
@@ -458,25 +482,63 @@ export function TenantServiceRequestNewView({
             <Button
               className="btn btn-outline"
               label="Cancel"
-              icon={<i className="bx bx-x" />}
+              icon={<Icon name="bx-x" />}
               onClick={handleBack}
             />
             <Button
               className="btn btn-primary"
-              label={isSubmitting ? (isEdit ? "Saving..." : "Submitting...") : (isEdit ? "Save Changes" : "Submit Request")}
-              icon={
-                <i
-                  className={
-                    isSubmitting ? "bx bx-loader-alt bx-spin" : (isEdit ? "bx bx-save" : "bx bx-send")
-                  }
-                />
-              }
+              label={isEdit ? "Save Changes" : "Submit Request"}
+              icon={<Icon name={isEdit ? "bx-save" : "bx-send"} />}
               onClick={handleFormSubmit}
               disabled={isSubmitting || isLeaseLoading || !activeLease}
+              loading={isSubmitting}
+              loadingText={isEdit ? "Saving..." : "Submitting..."}
             />
           </div>
         </div>
       </div>
+
+      <MediaLightbox
+        items={existingMedia}
+        activeIndex={lightboxIdx}
+        onClose={() => setLightboxIdx(null)}
+        onChange={setLightboxIdx}
+      />
+
+      {/* Confirm remove modal */}
+      <Modal
+        isOpen={pendingDeleteKey !== null}
+        onClose={() => setPendingDeleteKey(null)}
+        size="small"
+      >
+        <Modal.Header
+          title="Remove Attachment"
+          onClose={() => setPendingDeleteKey(null)}
+        />
+        <Modal.Content>
+          <p>
+            This attachment will be removed when you save changes. You can
+            cancel without saving to keep it.
+          </p>
+        </Modal.Content>
+        <Modal.Footer>
+          <Button
+            className="btn btn-outline"
+            label="Cancel"
+            onClick={() => setPendingDeleteKey(null)}
+          />
+          <Button
+            className="btn btn-danger"
+            label="Remove"
+            onClick={() => {
+              if (pendingDeleteKey && removeMediaItem) {
+                removeMediaItem(pendingDeleteKey);
+              }
+              setPendingDeleteKey(null);
+            }}
+          />
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 }

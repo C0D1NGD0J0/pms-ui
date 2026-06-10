@@ -28,6 +28,14 @@ const tenantTabFields: Record<string, string[]> = {
   ],
   employment: ["tenantInfo.employerInfo"],
   rentalReferences: ["tenantInfo.rentalReferences"],
+  notifications: [
+    "notifications.emailNotifications",
+    "notifications.inAppNotifications",
+    "notifications.maintenance",
+    "notifications.payments",
+    "notifications.system",
+    "notifications.announcements",
+  ],
 };
 
 export function useTenantFormBase({
@@ -47,7 +55,9 @@ export function useTenantFormBase({
   const hasTabErrors = useCallback(
     (tabId: string): boolean => {
       const fields = tenantTabFields[tabId] ?? [];
-      return fields.some((field) => !!tenantForm.errors[field as keyof typeof tenantForm.errors]);
+      return fields.some(
+        (field) => !!tenantForm.errors[field as keyof typeof tenantForm.errors]
+      );
     },
     [tenantForm.errors]
   );
@@ -136,12 +146,38 @@ export function useTenantFormBase({
     [tenantForm]
   );
 
+  const handleProfilePhotoChange = useCallback(
+    (file: File | null) => {
+      if (file) {
+        const currentAvatar = tenantForm.values.personalInfo.avatar || {
+          url: "",
+          filename: "",
+          key: "",
+        };
+        tenantForm.setFieldValue("personalInfo.avatar", {
+          ...currentAvatar,
+          filename: file.name,
+          file,
+        });
+      } else {
+        tenantForm.setFieldValue("personalInfo.avatar", {
+          url: "",
+          filename: "",
+          key: "",
+          file: undefined,
+        });
+      }
+    },
+    [tenantForm]
+  );
+
   return {
     tenantForm,
     activeTab,
     setActiveTab,
     hasTabErrors,
     handleNestedChange,
+    handleProfilePhotoChange,
     addEmployerInfo,
     removeEmployerInfo,
     addRentalReference,

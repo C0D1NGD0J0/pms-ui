@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { EmptyState } from "@components/EmptyState";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 
 export const ForbiddenPage: React.FC = () => {
@@ -10,18 +11,19 @@ export const ForbiddenPage: React.FC = () => {
   const dashboardHref = cuid ? `/dashboard` : "/";
 
   return (
-    <div className="forbidden-page">
-      <div className="forbidden-page__content">
-        <div className="forbidden-page__icon">
-          <i className="bx bx-lock-alt" />
-        </div>
-        <h2 className="forbidden-page__title">Access Restricted</h2>
-        <p className="forbidden-page__description">
-          Your department doesn&apos;t have access to this section.
-        </p>
-        <Link href={dashboardHref} className="btn btn--primary">
-          Go to Dashboard
-        </Link>
+    <div className="page">
+      <div className="page-content">
+        <EmptyState
+          type="error"
+          icon={{ name: "bx-lock-alt", variant: "boxicon" }}
+          title="Access Restricted"
+          description="You don't have permission to view this page."
+          action={
+            <Link href={dashboardHref} className="btn btn-outline">
+              Go to Dashboard
+            </Link>
+          }
+        />
       </div>
     </div>
   );

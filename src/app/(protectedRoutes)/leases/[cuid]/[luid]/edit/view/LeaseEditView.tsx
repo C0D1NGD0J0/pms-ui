@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
@@ -92,13 +93,13 @@ export function LeaseEditView({
                 label="Back"
                 className="btn btn-outline"
                 onClick={handleCancel}
-                icon={<i className="bx bx-arrow-back"></i>}
+                icon={<Icon name="bx-arrow-back" />}
               />
             }
           />
           <div className="empty-state">
             <div className="empty-state__icon error">
-              <i className="bx bx-error-circle"></i>
+              <Icon name="bx-error-circle" />
             </div>
             <h3>Failed to Load Lease</h3>
             <p className="muted">{editError}</p>
@@ -106,7 +107,7 @@ export function LeaseEditView({
               label="Go Back"
               className="btn btn-outline"
               onClick={handleCancel}
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
             />
           </div>
         </div>
@@ -124,14 +125,14 @@ export function LeaseEditView({
               label="Back"
               className="btn btn-outline"
               onClick={handleCancel}
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
             />
           }
         />
 
         {isEditing && editLuid && (
           <div className="duplication-banner">
-            <i className="bx bx-edit"></i>
+            <Icon name="bx-edit" />
             <div className="duplication-banner__content">
               <strong>Editing lease</strong>
               <span>Lease ID: {editLuid}</span>
@@ -153,17 +154,17 @@ export function LeaseEditView({
             >
               <div className="banner-content">
                 <div className="banner-content__icon">
-                  <i className="bx bx-edit-alt"></i>
+                  <Icon name="bx-edit-alt" />
                 </div>
                 <div className="banner-content__info">
                   <p>
                     <strong>Limited Administrative Edit</strong>
                   </p>
                   <p className="mb-0">
-                    Core lease terms (dates, rent, property, co-tenants,
-                    signing method) are locked. You can update administrative
-                    fields: late fees, payment method, renewal options,
-                    documents, and internal notes.
+                    Core lease terms (dates, rent, property, co-tenants, signing
+                    method) are locked. You can update administrative fields:
+                    late fees, payment method, renewal options, documents, and
+                    internal notes.
                   </p>
                 </div>
               </div>
@@ -175,7 +176,7 @@ export function LeaseEditView({
             >
               <div className="banner-content">
                 <div className="banner-content__icon">
-                  <i className="bx bx-lock-alt"></i>
+                  <Icon name="bx-lock-alt" />
                 </div>
                 <div className="banner-content__info">
                   <p>
@@ -217,7 +218,7 @@ export function LeaseEditView({
                     <Button
                       className="btn btn-primary"
                       label="Generate Preview"
-                      icon={<i className="bx bx-file-blank"></i>}
+                      icon={<Icon name="bx-file-blank" />}
                       onClick={handlePreviewClick}
                       disabled={!isFormValid}
                     />
@@ -228,7 +229,7 @@ export function LeaseEditView({
               if (isLoadingPreview) {
                 return (
                   <div className="loading-overlay">
-                    <i className="bx bx-loader-alt bx-spin"></i>
+                    <Icon name="bx-loader-alt" spin />
                     <p>Loading preview...</p>
                   </div>
                 );
@@ -241,7 +242,7 @@ export function LeaseEditView({
                       <Button
                         className="btn btn-outline btn-sm"
                         label="Refresh Preview"
-                        icon={<i className="bx bx-refresh"></i>}
+                        icon={<Icon name="bx-refresh" />}
                         onClick={handlePreviewClick}
                       />
                     </div>
@@ -262,7 +263,7 @@ export function LeaseEditView({
                 <Button
                   className="btn btn-primary btn-block"
                   label="Update Lease"
-                  icon={<i className="bx bx-check"></i>}
+                  icon={<Icon name="bx-check" />}
                   onClick={handleUpdateLease}
                   disabled={isSubmitting || !isFormValid}
                 />
@@ -279,7 +280,7 @@ export function LeaseEditView({
             <Button
               className="btn btn-outline"
               label="Cancel"
-              icon={<i className="bx bx-x"></i>}
+              icon={<Icon name="bx-x" />}
               onClick={handleCancel}
             />
             <Button
@@ -325,7 +326,7 @@ export function LeaseEditView({
             <div className="banner banner-warning">
               <div className="banner-content">
                 <div className="banner-content__icon">
-                  <i className="bx bx-info-circle"></i>
+                  <Icon name="bx-info-circle" />
                 </div>
                 <div className="banner-content__info">
                   <p className="mb-2">
@@ -365,7 +366,7 @@ export function LeaseEditView({
             <div className="banner banner-warning">
               <div className="banner-content">
                 <div className="banner-content__icon">
-                  <i className="bx bx-info-circle"></i>
+                  <Icon name="bx-info-circle" />
                 </div>
                 <div className="banner-content__info">
                   <p className="mb-2">

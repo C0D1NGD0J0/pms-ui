@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import React, { useCallback, useMemo } from "react";
@@ -10,27 +11,34 @@ interface INotificationDropdownProps {
   notifications: INotification[];
   announcements: INotification[];
   markAsRead: (id: string) => void;
+  markAllAsRead: () => void;
   isConnected: boolean;
   isConnecting: boolean;
   hasError: boolean;
   reconnect: () => void;
 }
 
-// Helper functions moved outside component to avoid recreation
-const formatTime = (createdAt: string) => {
-  return formatDistanceToNow(new Date(createdAt), { addSuffix: true });
-};
+const formatTime = (createdAt: string) =>
+  formatDistanceToNow(new Date(createdAt), { addSuffix: true });
 
-const getNotificationIcon = (type: string) => {
+const getIconMeta = (type: string): { icon: string; variant: string } => {
   switch (type) {
-    case "system":
-      return "⚙️";
+    case "payment":
+      return { icon: "bx bx-credit-card", variant: "warning" };
     case "property":
-      return "🏠";
+      return { icon: "bx bx-home", variant: "primary" };
+    case "maintenance":
+      return { icon: "bx bx-wrench", variant: "danger" };
+    case "lease":
+      return { icon: "bx bx-file", variant: "success" };
+    case "system":
+      return { icon: "bx bx-cog", variant: "muted" };
     case "user":
-      return "👤";
+      return { icon: "bx bx-user", variant: "primary" };
+    case "announcement":
+      return { icon: "bx bx-megaphone", variant: "warning" };
     default:
-      return "📧";
+      return { icon: "bx bx-bell", variant: "primary" };
   }
 };
 
@@ -51,6 +59,7 @@ const NotificationDropdown = ({
   notifications,
   announcements,
   markAsRead,
+  markAllAsRead,
   isConnected,
   isConnecting,
   hasError,
@@ -58,7 +67,6 @@ const NotificationDropdown = ({
 }: INotificationDropdownProps) => {
   const router = useRouter();
 
-  // Memoize sorted notifications to avoid re-sorting on every render
   const allNotifications = useMemo(
     () =>
       [...notifications, ...announcements].sort(
@@ -68,106 +76,129 @@ const NotificationDropdown = ({
     [notifications, announcements]
   );
 
-  // Memoize unread count calculation
   const unreadCount = useMemo(
     () => allNotifications.filter((n) => !n.isRead).length,
     [allNotifications]
   );
 
-  // Memoize callbacks to prevent re-creating functions
   const handleMarkAsRead = useCallback(
     (nuid: string, isTransient: boolean) => {
-      // Don't mark transient notifications as read (they're not in DB)
-      if (!isTransient) {
-        markAsRead(nuid);
-      }
+      if (!isTransient) markAsRead(nuid);
     },
     [markAsRead]
   );
 
-  const handleMarkAllAsRead = useCallback(() => {
-    const unreadNotifications = allNotifications.filter(
-      (n) => !n.isRead && !n.metadata?.isTransient
-    );
-    unreadNotifications.forEach((notification) => {
-      markAsRead(notification.nuid);
-    });
-  }, [allNotifications, markAsRead]);
+  const handleMarkAllAsRead = useCallback(
+    () => markAllAsRead(),
+    [markAllAsRead]
+  );
 
-  const handleViewAll = useCallback(() => {
-    router.push("/notifications");
-  }, [router]);
+  const handleViewAll = useCallback(
+    () => router.push("/notifications"),
+    [router]
+  );
 
   return (
     <div className="navbar-notification-dropdown">
       <div className="navbar-notification-dropdown__header">
-        <h4>
-          Notifications ({unreadCount} unread)
+        <div className="notif-header-left">
+          <h4>Notifications</h4>
+          {unreadCount > 0 && (
+            <span className="notif-unread-pill">{unreadCount}</span>
+          )}
+        </div>
+        <div className="notif-header-right">
           {isConnecting && (
-            <span className="connection-status connecting">⏳</span>
-          )}
-          {isConnected && (
-            <span className="connection-status connected">🟢</span>
-          )}
-          {hasError && (
-            <span className="connection-status error" onClick={reconnect}>
-              🔴 Click to retry
+            <span className="connection-status connecting" title="Connecting…">
+              <Icon name="bx-loader-alt" spin />
             </span>
           )}
-        </h4>
+          {isConnected && (
+            <span className="connection-status connected" title="Live">
+              <Icon name="bxs-circle" />
+            </span>
+          )}
+          {hasError && (
+            <span
+              className="connection-status error"
+              title="Click to retry"
+              onClick={reconnect}
+            >
+              <Icon name="bx-wifi-off" />
+            </span>
+          )}
+        </div>
       </div>
 
       {hasError && (
         <div className="navbar-notification-dropdown__error">
-          <p>
-            Connection lost. <button onClick={reconnect}>Reconnect</button>
-          </p>
+          <Icon name="bx-error-circle" />
+          <span>Connection lost.</span>
+          <button onClick={reconnect}>Retry</button>
         </div>
       )}
 
-      {allNotifications.slice(0, 5).map((notification) => {
-        const isTransient = notification.metadata?.isTransient === true;
+      <div className="navbar-notification-dropdown__list">
+        {allNotifications.slice(0, 5).map((notification) => {
+          const isTransient = notification.metadata?.isTransient === true;
+          const { icon, variant } = getIconMeta(notification.type);
 
-        return (
-          <div
-            key={notification.nuid}
-            className={`navbar-notification-dropdown__item ${
-              !notification.isRead ? "unread" : ""
-            } ${getPriorityClass(notification.priority)} ${
-              isTransient ? "transient" : ""
-            }`}
-            onClick={() =>
-              !notification.isRead &&
-              handleMarkAsRead(notification.nuid, isTransient)
-            }
-          >
-            <div className="notification-header">
-              <span className="notification-icon">
-                {getNotificationIcon(notification.type)}
-              </span>
-              <h5>{notification.title}</h5>
-              <span className="notification-type">
-                {notification.recipientType === "announcement" ? "📢" : ""}
-              </span>
+          return (
+            <div
+              key={notification.nuid}
+              className={`navbar-notification-dropdown__item ${
+                !notification.isRead ? "unread" : ""
+              } ${getPriorityClass(notification.priority)} ${
+                isTransient ? "transient" : ""
+              }`}
+              onClick={() =>
+                !notification.isRead &&
+                handleMarkAsRead(notification.nuid, isTransient)
+              }
+            >
+              <div className={`notif-icon notif-icon--${variant}`}>
+                <i className={icon} />
+              </div>
+
+              <div className="notif-body">
+                <div className="notif-body__title-row">
+                  <h5>{notification.title}</h5>
+                  {notification.recipientType === "announcement" && (
+                    <span className="notif-badge notif-badge--announcement">
+                      Broadcast
+                    </span>
+                  )}
+                  {!notification.isRead && (
+                    <span className="notif-unread-dot" aria-label="Unread" />
+                  )}
+                </div>
+                <p className="notif-body__message">{notification.message}</p>
+                <div className="notif-body__meta">
+                  <span className="notif-body__time">
+                    {formatTime(notification.createdAt)}
+                  </span>
+                  {!isTransient && notification.actionUrl && (
+                    <Link
+                      href={notification.actionUrl}
+                      className="notif-body__link"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      View <Icon name="bx-chevron-right" />
+                    </Link>
+                  )}
+                </div>
+              </div>
             </div>
-            <p className="notification-message">
-              {notification.message}
-              <span>{formatTime(notification.createdAt)}</span>
-            </p>
+          );
+        })}
 
-            {/* show actionUrl for non-transient notifications */}
-            {!isTransient && notification.actionUrl && (
-              <Link href={notification.actionUrl}>View →</Link>
-            )}
+        {allNotifications.length === 0 && (
+          <div className="navbar-notification-dropdown__empty">
+            <Icon name="bx-bell-off" />
+            <p>No notifications</p>
           </div>
-        );
-      })}
-
-      {allNotifications.length === 0 && (
-        <div className="navbar-notification-dropdown__empty">
-          <p>No notifications</p>
-        </div>
-      )}
+        )}
+      </div>
 
       <div className="navbar-notification-dropdown__footer">
         {unreadCount >= 1 && (
@@ -175,7 +206,6 @@ const NotificationDropdown = ({
             label="Mark All Read"
             onClick={handleMarkAllAsRead}
             className="btn-outline btn-grow"
-            disabled={allNotifications.length === 0}
           />
         )}
         <Button

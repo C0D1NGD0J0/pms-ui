@@ -1,8 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { useEvent } from "@hooks/event/useEvent";
 import { metricsService } from "@services/metrics";
+import { EventTypes } from "@services/events/eventSystem";
 import { IDashboardStats } from "@interfaces/metrics.interface";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 
 export const DASHBOARD_STATS_QUERY_KEY = (cuid: string) => [
   "dashboard-stats",
@@ -10,12 +13,23 @@ export const DASHBOARD_STATS_QUERY_KEY = (cuid: string) => [
 ];
 
 export function useDashboardStats(cuid: string) {
+  const queryClient = useQueryClient();
+  const queryKey = DASHBOARD_STATS_QUERY_KEY(cuid);
+
+  // Invalidate on SSE metrics:update events (payment success, refund, etc.)
+  useEvent(
+    EventTypes.METRICS_UPDATED,
+    useCallback(() => {
+      queryClient.invalidateQueries({ queryKey });
+    }, [queryClient, queryKey])
+  );
+
   return useQuery<IDashboardStats>({
-    queryKey: DASHBOARD_STATS_QUERY_KEY(cuid),
+    queryKey,
     queryFn: () => metricsService.getDashboardStats(cuid),
     enabled: !!cuid,
     staleTime: 60_000,
-    refetchInterval: 5 * 60 * 1000, // poll every 5 min (no dedicated SSE stream yet)
+    refetchInterval: 5 * 60 * 1000, // fallback poll if SSE disconnects
     throwOnError: false,
   });
 }

@@ -1,13 +1,16 @@
 import Link from "next/link";
-import { Select, Input } from "antd";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
+import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
-import { PageHeader } from "@components/PageElements/Header";
+import { renderTruncatedText } from "@src/components/Utils";
+import { FormInput, Select } from "@components/FormElements";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
-import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
+import { VENDOR_MAINTENANCE_STATUS_OPTIONS } from "@utils/constants";
+import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
 import type {
   MRPriority,
   MRStatus,
@@ -15,34 +18,25 @@ import type {
 
 import type { VendorListItem } from "../hooks";
 
-const STATUS_OPTIONS = [
-  { value: "assigned", label: "Assigned" },
-  { value: "in_progress", label: "In Progress" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
-];
-
-const STATUS_BADGE_MAP: Record<
-  MRStatus,
-  { status: StatusBadgeProps["status"]; label: string }
-> = {
-  pending: { status: "inactive", label: "Pending" },
-  open: { status: "active", label: "Open" },
-  assigned: { status: "warning", label: "Assigned" },
-  in_progress: { status: "in-progress", label: "In Progress" },
-  completed: { status: "completed", label: "Completed" },
-  cancelled: { status: "error", label: "Cancelled" },
+// Vendor-perspective overrides for SR status labels
+const VENDOR_STATUS_LABEL: Partial<Record<MRStatus, string>> = {
+  awaiting_invoice: "Invoice Submitted",
 };
 
 const formatCategory = (cat: string) =>
-  cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toLowerCase());
 
 interface VendorServiceRequestsViewProps {
   cuid: string;
   uid: string;
   isLoading: boolean;
   requests: VendorListItem[];
-  stats: { assigned: number; inProgress: number; completed: number };
+  stats: {
+    assigned: number;
+    inProgress: number;
+    invoicePending: number;
+    completed: number;
+  };
   statusFilter: string;
   searchQuery: string;
   hasActiveFilters: boolean;
@@ -75,8 +69,8 @@ export function VendorServiceRequestsView({
         title: "Title",
         dataIndex: "title",
         render: (value: string) => (
-          <span className="sr-title-cell" title={value}>
-            {value}
+          <span className="sr-title-cell">
+            {renderTruncatedText(value, "150px")}
           </span>
         ),
       },
@@ -88,26 +82,30 @@ export function VendorServiceRequestsView({
       {
         title: "Priority",
         dataIndex: "priority",
-        render: (value: MRPriority) => (
-          <PriorityBadge priority={value}>
-            {value.charAt(0).toUpperCase() + value.slice(1)}
-          </PriorityBadge>
-        ),
+        render: (value: MRPriority) => {
+          const lower = value.toLowerCase() as MRPriority;
+          const label = lower.charAt(0).toUpperCase() + lower.slice(1);
+          return <PriorityBadge priority={lower}>{label}</PriorityBadge>;
+        },
       },
       {
         title: "Status",
         dataIndex: "status",
         render: (value: MRStatus) => {
-          const { status, label } = STATUS_BADGE_MAP[value] ?? {
-            status: "inactive" as const,
-            label: value,
-          };
+          const status = MR_STATUS_BADGE_MAP[value] ?? "inactive";
+          const label =
+            VENDOR_STATUS_LABEL[value] ?? MR_STATUS_LABEL[value] ?? value;
           return <StatusBadge status={status}>{label}</StatusBadge>;
         },
       },
       {
         title: "Property",
         dataIndex: "propertyAddress",
+        render: (value: string) => (
+          <span className="sr-title-cell">
+            {renderTruncatedText(value, "150px")}
+          </span>
+        ),
       },
       {
         title: "Scheduled",
@@ -126,10 +124,10 @@ export function VendorServiceRequestsView({
           <div className="action-icons">
             <Link
               href={`/vendors/${cuid}/${uid}/service-requests/${record.mruid}`}
-              className="action-icon view-icon"
+              className="sr-view-link"
               title="View request"
             >
-              <i className="bx bx-show" />
+              <Icon name="bx-show" />
             </Link>
           </div>
         ),
@@ -140,30 +138,36 @@ export function VendorServiceRequestsView({
 
   const filters = (
     <>
-      <Select
-        placeholder="All Statuses"
-        className="sr-filter-select"
-        options={STATUS_OPTIONS}
-        value={statusFilter || undefined}
-        onChange={(v) => setStatusFilter(v ?? "")}
-        allowClear
-      />
-      <Input
-        placeholder="Search by title or ref #..."
-        className="sr-search-input"
-        prefix={<i className="bx bx-search" />}
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        allowClear
-      />
-      <button
-        className="sr-filters-clear"
-        onClick={clearFilters}
-        disabled={!hasActiveFilters}
-        type="button"
-      >
-        Clear filters
-      </button>
+      <div className="filter-options">
+        <Select
+          id="sr-status-filter"
+          name="statusFilter"
+          placeholder="All Statuses"
+          className="filter-select"
+          options={VENDOR_MAINTENANCE_STATUS_OPTIONS}
+          value={statusFilter}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            setStatusFilter(e.target.value)
+          }
+        />
+        <FormInput
+          name="searchQuery"
+          type="search"
+          placeholder="Search by title or ref #..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+      {hasActiveFilters && (
+        <button
+          className="sr-clear-btn"
+          onClick={clearFilters}
+          type="button"
+          title="Clear filters"
+        >
+          <Icon name="bx-x" />
+        </button>
+      )}
     </>
   );
 
@@ -176,25 +180,32 @@ export function VendorServiceRequestsView({
       />
 
       <div className="page-content">
-        <CardGrid>
+        <CardGrid cols={4}>
           <Card
             label="Assigned"
             value={stats.assigned}
             color="warning"
-            icon={<i className="bx bx-user-check" />}
-            trend={{ value: "Awaiting action", direction: "neutral" }}
+            icon={<Icon name="bx-user-check" />}
+            trend={{ value: "New jobs", direction: "neutral" }}
           />
           <Card
             label="In Progress"
             value={stats.inProgress}
-            icon={<i className="bx bx-time-five" />}
+            icon={<Icon name="bx-time-five" />}
             trend={{ value: "Active work", direction: "neutral" }}
+          />
+          <Card
+            label="Invoice Submitted"
+            value={stats.invoicePending}
+            color="warning"
+            icon={<Icon name="bx-receipt" />}
+            trend={{ value: "Awaiting payment", direction: "neutral" }}
           />
           <Card
             label="Completed"
             value={stats.completed}
             color="success"
-            icon={<i className="bx bx-check-circle" />}
+            icon={<Icon name="bx-check-circle" />}
             trend={{ value: "All time", direction: "up" }}
           />
         </CardGrid>
@@ -207,6 +218,7 @@ export function VendorServiceRequestsView({
                 dataSource={requests}
                 loading={isLoading}
                 rowKey="mruid"
+                tableVariant="alt-2"
                 withHeader
                 headerTitle="Assigned to Me"
                 showRowNumbers

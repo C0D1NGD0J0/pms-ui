@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import { Icon } from "@components/Icon";
 import { usePublish } from "@hooks/event";
+import { useAuth } from "@store/auth.store";
+import { useLogout } from "@hooks/useLogout";
 import { EventTypes } from "@services/events";
-import { useAuthActions, useAuth } from "@store/auth.store";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import React, { useCallback, useEffect, useState, useRef } from "react";
@@ -23,9 +25,10 @@ interface MenuItem {
 
 export const Navbar: React.FC = () => {
   const { isLoggedIn, user } = useAuth();
-  const { logout } = useAuthActions();
+  const logout = useLogout();
   const publish = usePublish();
-  const { currentRole, getRoleTitle, isVendor, isTenant } = useUnifiedPermissions();
+  const { currentRole, getRoleTitle, isVendor, isTenant } =
+    useUnifiedPermissions();
 
   // Map UserRole enum value → CSS modifier string
   const ROLE_CSS: Record<number, string> = {
@@ -36,7 +39,8 @@ export const Navbar: React.FC = () => {
     2: "tenant",
     1: "vendor",
   };
-  const roleKey = currentRole != null ? (ROLE_CSS[currentRole] ?? "staff") : null;
+  const roleKey =
+    currentRole != null ? (ROLE_CSS[currentRole] ?? "staff") : null;
   const roleLabel = currentRole != null ? getRoleTitle() : null;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
@@ -47,8 +51,13 @@ export const Navbar: React.FC = () => {
   const { notifications, announcements, isConnected, isConnecting, hasError } =
     useSSENotifications();
 
-  const { initializeConnection, markAsRead, reconnect, disconnectStreams } =
-    useSSENotificationActions();
+  const {
+    initializeConnection,
+    markAsRead,
+    markAllAsRead,
+    reconnect,
+    disconnectStreams,
+  } = useSSENotificationActions();
 
   const { data: completionData } = useProfileCompletion();
   const notificationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -72,6 +81,12 @@ export const Navbar: React.FC = () => {
     },
     [cuid, markAsRead]
   );
+
+  const handleMarkAllAsRead = useCallback(() => {
+    if (cuid) {
+      markAllAsRead(cuid);
+    }
+  }, [cuid, markAllAsRead]);
 
   const handleReconnect = useCallback(() => {
     if (cuid) {
@@ -118,7 +133,10 @@ export const Navbar: React.FC = () => {
 
   // Detect new notifications and trigger shake animation
   useEffect(() => {
-    if (allNotifications.length > prevNotificationCountRef.current && prevNotificationCountRef.current > 0) {
+    if (
+      allNotifications.length > prevNotificationCountRef.current &&
+      prevNotificationCountRef.current > 0
+    ) {
       setHasNewNotification(true);
 
       // Remove shake class after 2 seconds
@@ -202,7 +220,7 @@ export const Navbar: React.FC = () => {
             onMouseLeave={handleNotificationMouseLeave}
           >
             <span className="item-icon">
-              <i className="bx bx-bell"></i>
+              <Icon name="bx-bell" />
               {unreadCount > 0 && (
                 <span
                   className="notification-badge"
@@ -224,6 +242,7 @@ export const Navbar: React.FC = () => {
                 notifications={notifications}
                 announcements={announcements}
                 markAsRead={handleMarkAsRead}
+                markAllAsRead={handleMarkAllAsRead}
                 isConnected={isConnected}
                 isConnecting={isConnecting}
                 hasError={hasError}
@@ -263,7 +282,9 @@ export const Navbar: React.FC = () => {
             </span>
 
             {roleKey && roleLabel && (
-              <span className={`navbar-role-badge navbar-role-badge--${roleKey}`}>
+              <span
+                className={`navbar-role-badge navbar-role-badge--${roleKey}`}
+              >
                 {roleLabel}
               </span>
             )}
@@ -280,7 +301,9 @@ export const Navbar: React.FC = () => {
                   <span className="navbar__dropdown-user-email">
                     {user?.email}
                   </span>
-                  <span className={`navbar-role-badge navbar-role-badge--${roleKey}`}>
+                  <span
+                    className={`navbar-role-badge navbar-role-badge--${roleKey}`}
+                  >
                     {roleLabel}
                   </span>
                 </li>
@@ -295,7 +318,7 @@ export const Navbar: React.FC = () => {
                         : `/profile/${user?.uid}`
                   }
                 >
-                  <i className="bx bx-user"></i>
+                  <Icon name="bx-user" />
                   Profile
                 </Link>
               </li>
@@ -303,14 +326,9 @@ export const Navbar: React.FC = () => {
                 <Link
                   href="/#"
                   className="user-avatar__logout"
-                  onClick={async () => {
-                    await logout();
-                    console.log("User logged out");
-                    sessionStorage.removeItem("static-data-storage");
-                    sessionStorage.removeItem("auth-storage");
-                  }}
+                  onClick={logout}
                 >
-                  <i className="bx bx-log-out"></i>
+                  <Icon name="bx-log-out" />
                   Logout
                 </Link>
               </li>
@@ -321,7 +339,7 @@ export const Navbar: React.FC = () => {
 
       <div className="menuToggle" onClick={toggleMobileMenu}>
         <span className="mobile-menu__icon">
-          <i className="bx bx-menu"></i>
+          <Icon name="bx-menu" />
         </span>
       </div>
     </nav>

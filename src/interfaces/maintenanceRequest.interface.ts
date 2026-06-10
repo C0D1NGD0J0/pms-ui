@@ -31,6 +31,7 @@ export type MRStatus =
   | "open"
   | "assigned"
   | "in_progress"
+  | "awaiting_invoice"
   | "completed"
   | "cancelled";
 
@@ -52,7 +53,12 @@ export type MRInvoiceStatus = "pending" | "approved" | "rejected";
 
 export type MRInvoiceSource = "manual" | "quickbooks" | "freshbooks" | "jobber";
 
-export type MRMediaStatus = "pending" | "processing" | "active" | "inactive" | "deleted";
+export type MRMediaStatus =
+  | "pending"
+  | "processing"
+  | "active"
+  | "inactive"
+  | "deleted";
 
 export type MRAvailabilityWindow =
   | "morning"
@@ -100,8 +106,9 @@ export interface MRInvoiceLineItem {
   amountInCents: number;
 }
 
+export type MRVendorPayoutStatus = "pending" | "paid";
+
 export interface MRInvoice {
-  submittedBy: string; // User ID
   submittedAt: string; // ISO date string
   amountInCents: number;
   currency: string;
@@ -111,19 +118,26 @@ export interface MRInvoice {
   lineItems?: MRInvoiceLineItem[];
   attachmentUrl?: string;
   attachmentKey?: string;
-  reviewedBy?: string; // User ID
   reviewedAt?: string; // ISO date string
   rejectionReason?: string;
   externalInvoiceId?: string;
   externalInvoiceUrl?: string;
+  vendorPayoutStatus?: MRVendorPayoutStatus;
+  vendorPaidAt?: string; // ISO date string
+  tenantPaymentStatus?: "paid" | "unpaid" | "refunded";
+  stripeReceiptUrl?: string;
 }
 
 export interface MRAIAnalysis {
+  suggestedCategory?: MRCategory;
+  suggestedPriority?: MRPriority;
   suggestedVendorId?: string;
+  suggestedVendorName?: string;
   confidence?: number;
   reasoning?: string;
   processedAt?: string; // ISO date string
   modelUsed?: string;
+  accepted?: boolean;
 }
 
 // ── Core interface ────────────────────────────────────────────────────────────
@@ -139,14 +153,13 @@ export interface MaintenanceRequest {
   priority: MRPriority;
   status: MRStatus;
   permissionToEnter: boolean;
-  hasPets?: boolean;
+  hasPet?: boolean;
   isBillable: boolean;
   propertyId: string;
-  propertyUnitId?: string;
+  propertyUnit?: { unitNumber?: string | null; puid?: string | null } | null;
   tenantId?: string;
   vendorId?: string;
   managedBy?: string;
-  assignedBy?: string;
   locationDescription?: string;
   availabilityInfo?: MRAvailabilityInfo;
   invoice?: MRInvoice;
@@ -156,8 +169,16 @@ export interface MaintenanceRequest {
   estimatedCost?: number;
   actualCost?: number;
   scheduledDate?: string; // ISO date string
+  leaseEndDate?: string; // YYYY-MM-DD — end date of the active lease on this property/unit
   assignedAt?: string; // ISO date string
   completedAt?: string; // ISO date string
+  invoiceDeadline?: string; // ISO date string — 72hr window for invoice submission
+  tenantFeedback?: {
+    status: "pending" | "confirmed" | "disputed";
+    rating?: number;
+    comment?: string;
+    submittedAt?: string;
+  };
   deletedAt?: string; // ISO date string
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
@@ -179,8 +200,16 @@ export interface MaintenanceListItem {
   category: MRCategory;
   priority: MRPriority;
   status: MRStatus;
-  propertyAddress: string;  // populated from propertyId
+  invoice?: {
+    invuid?: string | null;
+    status?: MRInvoiceStatus | "paid" | null;
+    amountInCents?: number | null;
+    vendorPayoutStatus?: "pending" | "paid" | null;
+    submittedAt?: string | null;
+  } | null;
+  propertyAddress: string; // populated from propertyId
   vendorName: string | null; // populated from vendorId
+  assignedTechnician?: MRTechnician;
   createdAt: string;
 }
 
@@ -189,11 +218,14 @@ export interface MaintenanceListItem {
 export interface MaintenanceStats {
   total: number;
   open: number;
+  assigned: number;
   inProgress: number;
+  awaitingInvoice: number;
   completed: number;
   cancelled: number;
   pending: number;
   pendingInvoices: number;
+  avgResolutionDays: number;
   byCategory: Partial<Record<MRCategory, number>>;
   byPriority: Partial<Record<MRPriority, number>>;
 }
@@ -233,11 +265,12 @@ export interface MRWorkOrder {
   status: MRWorkOrderStatus;
   submittedBy: string;
   reviewedBy?: string;
-  scope: string;
+  scope: string | { text: string; html?: string };
   estimatedCostInCents: number;
   lineItems?: MRWorkOrderLineItem[];
   rejectionReason?: string;
   notes?: string;
+  scheduledDate?: string; // ISO datetime string — vendor-confirmed visit time
   submittedAt: string;
   reviewedAt?: string;
 }
@@ -252,7 +285,7 @@ export interface CreateMaintenanceRequestPayload {
   propertyId: string;
   unitId?: string;
   permissionToEnter: boolean;
-  hasPets?: boolean;
+  hasPet?: boolean;
   locationDescription?: string;
   preferredDate?: string; // ISO date — advisory, must be in the future
   availabilityInfo?: {
@@ -288,6 +321,7 @@ export interface SubmitInvoicePayload {
   lineItems?: MRInvoiceLineItem[];
   externalInvoiceId?: string;
   externalInvoiceUrl?: string;
+  attachment?: { url: string; key: string; filename: string };
 }
 
 export interface RejectInvoicePayload {
@@ -304,6 +338,7 @@ export interface AcceptAssignmentPayload {
     name: string;
     phone?: string;
     email?: string;
+    userId?: string; // MongoDB _id (sub) of the accepting team member
   };
 }
 
@@ -312,9 +347,24 @@ export interface SubmitWorkOrderPayload {
   estimatedCostInCents: number;
   lineItems?: MRWorkOrderLineItem[];
   notes?: string;
+  scheduledDate?: string; // ISO datetime string — vendor-confirmed visit time
+  invoiceSource?: MRInvoiceSource;
+  externalInvoiceId?: string;
+  externalInvoiceUrl?: string;
 }
 
 export interface ReviewWorkOrderPayload {
   action: "approve" | "reject";
   rejectionReason?: string;
+}
+
+export interface InvoiceExtractionResult {
+  description: string;
+  amountInCents: number;
+  currency?: string;
+  confidence: number;
+  lineItems?: MRInvoiceLineItem[];
+  vendorName?: string;
+  invoiceNumber?: string;
+  invoiceDate?: string;
 }

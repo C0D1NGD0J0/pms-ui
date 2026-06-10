@@ -8,8 +8,6 @@ import type {
   MaintenanceStats,
 } from "@interfaces/maintenanceRequest.interface";
 
-// ── Response shapes ───────────────────────────────────────────────────────────
-
 export interface RawMRListItem {
   _id: string;
   mruid: string;
@@ -26,18 +24,30 @@ export interface RawMRListItem {
     title?: string;
     address?: { fullAddress?: string };
   };
-  vendorId?: {
-    _id: string;
-    email?: string;
-    firstName?: string;
-    lastName?: string;
-  } | null;
+  vendorId?:
+    | {
+        _id: string;
+        email?: string;
+        firstName?: string;
+        lastName?: string;
+      }
+    | string
+    | null;
+  vendorName?: string | null;
   invoice?: {
+    invuid?: string | null;
     status?: "pending" | "approved" | "rejected" | "paid";
-    totalAmountInCents?: number;
-    submittedAt?: string;
+    amountInCents?: number | null;
+    submittedAt?: string | null;
+    vendorPayoutStatus?: "pending" | "paid" | null;
+  } | null;
+  workOrder?: { status?: string; estimatedCostInCents?: number };
+  assignedTechnician?: {
+    userId?: string;
+    name: string;
+    phone?: string;
+    email?: string;
   };
-  workOrder?: { status?: string };
 }
 
 export interface MaintenanceListResponse {
@@ -66,14 +76,14 @@ export interface MaintenanceFilters {
   puid?: string;
   vendorUid?: string;
   tenantUid?: string;
+  managedByUid?: string;
   isBillable?: boolean;
   dateFrom?: string;
   dateTo?: string;
   page?: number;
   limit?: number;
+  assignedTechnicianSub?: string; // MongoDB _id of technician; filters by assignedTechnician.userId
 }
-
-// ── Service class ─────────────────────────────────────────────────────────────
 
 class MaintenanceService {
   private readonly baseUrl = `/api/v1/maintenance_requests`;
@@ -90,12 +100,16 @@ class MaintenanceService {
     if (filters?.puid) params.append("puid", filters.puid);
     if (filters?.vendorUid) params.append("vendorUid", filters.vendorUid);
     if (filters?.tenantUid) params.append("tenantUid", filters.tenantUid);
+    if (filters?.managedByUid)
+      params.append("managedByUid", filters.managedByUid);
     if (filters?.isBillable !== undefined)
       params.append("isBillable", String(filters.isBillable));
     if (filters?.dateFrom) params.append("dateFrom", filters.dateFrom);
     if (filters?.dateTo) params.append("dateTo", filters.dateTo);
     if (filters?.page) params.append("page", filters.page.toString());
     if (filters?.limit) params.append("limit", filters.limit.toString());
+    if (filters?.assignedTechnicianSub)
+      params.append("assignedTechnicianSub", filters.assignedTechnicianSub);
 
     const url = `${this.baseUrl}/${cuid}${params.toString() ? `?${params.toString()}` : ""}`;
     return axios.get<MaintenanceListResponse>(url);
@@ -123,7 +137,7 @@ class MaintenanceService {
       priority?: string;
       locationDescription?: string;
       permissionToEnter: boolean;
-      hasPets?: boolean;
+      hasPet?: boolean;
       availabilityInfo?: { preferredDate?: string; options: string[] };
       media?: File[];
     }
@@ -133,36 +147,34 @@ class MaintenanceService {
       formData.append("pid", payload.pid);
       if (payload.puid) formData.append("puid", payload.puid);
       formData.append("title", payload.title);
-      formData.append("description[text]", payload.description.text);
-      if (payload.description.html)
-        formData.append("description[html]", payload.description.html);
+      // Serialize nested objects as JSON — Multer stores bracket-notation keys
+      // as flat strings (e.g. description[text]) which Zod cannot parse as nested
+      // objects. parseJsonFields on the server expands JSON-string values back to objects.
+      formData.append("description", JSON.stringify(payload.description));
       formData.append("category", payload.category);
       if (payload.priority) formData.append("priority", payload.priority);
       if (payload.locationDescription)
         formData.append("locationDescription", payload.locationDescription);
       formData.append("permissionToEnter", String(payload.permissionToEnter));
-      if (payload.hasPets !== undefined)
-        formData.append("hasPets", String(payload.hasPets));
+      if (payload.hasPet !== undefined)
+        formData.append("hasPet", String(payload.hasPet));
       if (payload.availabilityInfo) {
-        if (payload.availabilityInfo.preferredDate)
-          formData.append(
-            "availabilityInfo[preferredDate]",
-            payload.availabilityInfo.preferredDate
-          );
-        payload.availabilityInfo.options.forEach((opt) =>
-          formData.append("availabilityInfo[options][]", opt)
+        formData.append(
+          "availabilityInfo",
+          JSON.stringify(payload.availabilityInfo)
         );
       }
       payload.media.forEach((file, i) =>
         formData.append(`media[${i}][file]`, file)
       );
       return axios.post(`${this.baseUrl}/${cuid}`, formData, {
-        formId: "create-maintenance-request",
-        headers: { "Content-Type": "multipart/form-data" },
+        formId: `create-maintenance-request-${cuid}`,
       });
     }
 
-    return axios.post(`${this.baseUrl}/${cuid}`, payload, { formId: "create-maintenance-request" });
+    return axios.post(`${this.baseUrl}/${cuid}`, payload, {
+      formId: `create-maintenance-request-${cuid}`,
+    });
   }
 
   async assignVendor(
@@ -173,7 +185,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/vendor_assignment`,
       payload,
-      { formId: "assign-vendor" }
+      { formId: `assign-vendor-${mruid}` }
     );
   }
 
@@ -181,27 +193,52 @@ class MaintenanceService {
     cuid: string,
     mruid: string,
     payload: {
-      action: "accept" | "decline";
+      action: "accept" | "decline" | "abandon";
       reason?: string;
       technician?: { name: string; phone?: string; email?: string };
     }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/assignment`,
-      payload,
-      { formId: "respond-to-assignment" }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/assignment`, payload, {
+      formId: `respond-to-assignment-${mruid}`,
+    });
   }
 
-  async completeRequest(
+  async markWorkDone(
     cuid: string,
     mruid: string,
     payload: { completionNotes?: string; actualCost?: number }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/complete_request`,
+      `${this.baseUrl}/${cuid}/${mruid}/mark_work_done`,
       payload,
-      { formId: "complete-maintenance-request" }
+      { formId: `mark-work-done-${mruid}` }
+    );
+  }
+
+  async finalizeCompletion(
+    cuid: string,
+    mruid: string
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/finalize`,
+      {},
+      { formId: `finalize-completion-${mruid}` }
+    );
+  }
+
+  async submitTenantFeedback(
+    cuid: string,
+    mruid: string,
+    payload: {
+      status: "confirmed" | "disputed";
+      rating?: number;
+      comment?: string;
+    }
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/tenant_feedback`,
+      payload,
+      { formId: `submit-tenant-feedback-${mruid}` }
     );
   }
 
@@ -213,7 +250,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/cancel_request`,
       payload,
-      { formId: "cancel-maintenance-request" }
+      { formId: `cancel-maintenance-request-${mruid}` }
     );
   }
 
@@ -229,12 +266,49 @@ class MaintenanceService {
       permissionToEnter?: boolean;
       hasPet?: boolean;
       availabilityInfo?: { preferredDate?: string; options: string[] };
-    }
+      mediaToRemove?: string[];
+    },
+    mediaFiles?: File[]
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    if (mediaFiles && mediaFiles.length > 0) {
+      const formData = new FormData();
+      if (payload.title) formData.append("title", payload.title);
+      // Serialize nested objects as JSON — Multer stores bracket-notation keys
+      // as flat strings which Zod cannot parse as nested objects.
+      // parseJsonFields on the server expands JSON-string values back to objects.
+      if (payload.description)
+        formData.append("description", JSON.stringify(payload.description));
+      if (payload.category) formData.append("category", payload.category);
+      if (payload.priority) formData.append("priority", payload.priority);
+      if (payload.locationDescription)
+        formData.append("locationDescription", payload.locationDescription);
+      if (payload.permissionToEnter !== undefined)
+        formData.append("permissionToEnter", String(payload.permissionToEnter));
+      if (payload.hasPet !== undefined)
+        formData.append("hasPet", String(payload.hasPet));
+      if (payload.availabilityInfo) {
+        formData.append(
+          "availabilityInfo",
+          JSON.stringify(payload.availabilityInfo)
+        );
+      }
+      if (payload.mediaToRemove?.length) {
+        formData.append("mediaToRemove", JSON.stringify(payload.mediaToRemove));
+      }
+      mediaFiles.forEach((file, i) =>
+        formData.append(`media[${i}][file]`, file)
+      );
+      return axios.patch(
+        `${this.baseUrl}/${cuid}/${mruid}/update_request`,
+        formData,
+        { formId: `update-maintenance-request-${mruid}` }
+      );
+    }
+
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/update_request`,
       payload,
-      { formId: "update-maintenance-request" }
+      { formId: `update-maintenance-request-${mruid}` }
     );
   }
 
@@ -243,11 +317,9 @@ class MaintenanceService {
     mruid: string,
     payload: SubmitWorkOrderPayload
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.post(
-      `${this.baseUrl}/${cuid}/${mruid}/work_order`,
-      payload,
-      { formId: "submit-work-order" }
-    );
+    return axios.post(`${this.baseUrl}/${cuid}/${mruid}/work_order`, payload, {
+      formId: `submit-work-order-${mruid}`,
+    });
   }
 
   async reviewWorkOrder(
@@ -258,7 +330,7 @@ class MaintenanceService {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/work_order_review`,
       payload,
-      { formId: "review-work-order" }
+      { formId: `review-work-order-${mruid}` }
     );
   }
 
@@ -270,35 +342,95 @@ class MaintenanceService {
     return axios.post(
       `${this.baseUrl}/${cuid}/${mruid}/create_invoice`,
       { ...payload, amount: Math.round(payload.amount * 100) },
-      { formId: "submit-maintenance-invoice" }
+      { formId: `submit-maintenance-invoice-${mruid}` }
     );
   }
 
   async reviewInvoice(
     cuid: string,
     mruid: string,
-    payload: { action: "approve" | "reject"; rejectionReason?: string }
+    payload: {
+      action: "approve" | "reject";
+      rejectionReason?: string;
+      isBillable?: boolean;
+    }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
       `${this.baseUrl}/${cuid}/${mruid}/invoice_review`,
       payload,
-      { formId: "review-maintenance-invoice" }
+      { formId: `review-maintenance-invoice-${mruid}` }
+    );
+  }
+
+  async scanInvoice(
+    cuid: string,
+    mruid: string,
+    file: File
+  ): Promise<{
+    success: boolean;
+    data: {
+      extracted: {
+        description: string;
+        amountInCents: number;
+        confidence: number;
+        lineItems?: {
+          description: string;
+          quantity: number;
+          unitPriceInCents: number;
+          amountInCents: number;
+        }[];
+      };
+      attachment?: { url: string; key: string; filename: string };
+    };
+  }> {
+    const formData = new FormData();
+    formData.append("invoice", file);
+    return axios.post(
+      `${this.baseUrl}/${cuid}/${mruid}/scan_invoice`,
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+  }
+
+  async acceptAISuggestion(
+    cuid: string,
+    mruid: string
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/accept`,
+      {},
+      { formId: `accept-ai-suggestion-${mruid}` }
+    );
+  }
+
+  async dismissAISuggestion(
+    cuid: string,
+    mruid: string
+  ): Promise<{ success: boolean; data: MaintenanceRequest }> {
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/dismiss`,
+      {},
+      { formId: `dismiss-ai-suggestion-${mruid}` }
     );
   }
 }
 
 export const maintenanceService = new MaintenanceService();
 
-// ── Response transform helper ─────────────────────────────────────────────────
-
 export function rawToListItem(item: RawMRListItem): MaintenanceListItem {
   const propertyAddress =
     item.propertyId?.address?.fullAddress ?? item.propertyId?.title ?? "";
 
-  const vendorName = item.vendorId
-    ? `${item.vendorId.firstName ?? ""} ${item.vendorId.lastName ?? ""}`.trim() ||
-      null
-    : null;
+  let vendorName: string | null = null;
+  if (item.vendorName) {
+    vendorName = item.vendorName;
+  } else if (item.vendorId && typeof item.vendorId === "object") {
+    vendorName =
+      `${item.vendorId.firstName ?? ""} ${item.vendorId.lastName ?? ""}`.trim() ||
+      null;
+  }
 
   return {
     mruid: item.mruid,
@@ -309,6 +441,8 @@ export function rawToListItem(item: RawMRListItem): MaintenanceListItem {
     status: item.status as MaintenanceListItem["status"],
     propertyAddress,
     vendorName,
+    assignedTechnician: item.assignedTechnician,
+    invoice: item.invoice,
     createdAt: item.createdAt,
   };
 }

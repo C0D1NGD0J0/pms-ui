@@ -1,11 +1,14 @@
 "use client";
+import { Icon } from "@components/Icon";
 import React, { useEffect, useRef } from "react";
-import { Button } from "@components/FormElements/Button";
+import { Button } from "@components/FormElements";
 
 interface BannerAction {
   label: string;
   onClick: () => void;
   variant?: "primary" | "secondary" | "outline";
+  loading?: boolean;
+  disabled?: boolean;
 }
 
 interface BannerProps {
@@ -84,6 +87,8 @@ export const Banner: React.FC<BannerProps> = ({
               label={action.label}
               onClick={action.onClick}
               className={`btn-${action.variant || "secondary"}`}
+              loading={action.loading}
+              disabled={action.disabled || action.loading}
             />
           ))}
 
@@ -94,7 +99,7 @@ export const Banner: React.FC<BannerProps> = ({
               onClick={handleManualDismiss}
               aria-label="Dismiss banner"
             >
-              <i className="bx bx-x"></i>
+              <Icon name="bx-x" />
             </button>
           )}
         </div>

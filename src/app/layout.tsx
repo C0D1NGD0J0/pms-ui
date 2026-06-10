@@ -37,11 +37,7 @@ export default function RootLayout({
               <AntdConfigProvider>
                 <RectQueryProvider>
                   <EventProvider>
-                    <ClientBootstrap
-                      enableDebug={process.env.NODE_ENV === "development"}
-                    >
-                      {children}
-                    </ClientBootstrap>
+                    <ClientBootstrap>{children}</ClientBootstrap>
                   </EventProvider>
                 </RectQueryProvider>
               </AntdConfigProvider>

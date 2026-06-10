@@ -20,10 +20,16 @@ export function useVendorPayoutActions({
   const initiateOnboardingMutation = useMutation({
     mutationFn: async () => {
       await vendorService.initiatePayoutOnboarding(cuid, vuid);
-      const origin = typeof window !== "undefined" ? window.location.origin : "";
-      const returnUrl = `${origin}/vendors/${cuid}/${uid}/payout-setup?status=return`;
+      const origin =
+        typeof window !== "undefined" ? window.location.origin : "";
+      const returnUrl = `${origin}/vendors/${cuid}/${uid}/payout-setup?status=onboarding_complete`;
       const refreshUrl = `${origin}/vendors/${cuid}/${uid}/payout-setup?status=refresh`;
-      return vendorService.getPayoutOnboardingLink(cuid, vuid, returnUrl, refreshUrl);
+      return vendorService.getPayoutOnboardingLink(
+        cuid,
+        vuid,
+        returnUrl,
+        refreshUrl
+      );
     },
     onSuccess: (linkRes) => {
       if (linkRes.data?.url) {

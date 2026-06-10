@@ -1,6 +1,5 @@
 import axios from "@configs/axios";
 import { subscriptionService } from "@services/subscription";
-import { ISubscriptionPlan } from "@interfaces/subscription.interface";
 
 jest.mock("@configs/axios");
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -17,9 +16,9 @@ describe("SubscriptionService", () => {
 
   describe("getSubscriptionPlans", () => {
     it("should fetch subscription plans successfully", async () => {
-      const mockPlansData: ISubscriptionPlan[] = [
+      const mockPlansData = [
         {
-          planName: "personal",
+          planName: "personal" as any,
           name: "Personal",
           description: "Perfect for individual landlords",
           displayOrder: 1,
@@ -42,7 +41,7 @@ describe("SubscriptionService", () => {
           },
           entitlements: {
             tenantScreening: true,
-            RepairRequestService: false,
+            MaintenanceRequestService: false,
           },
           pricing: {
             monthly: {
@@ -55,8 +54,7 @@ describe("SubscriptionService", () => {
               priceId: null,
               priceInCents: 0,
               displayPrice: "$0",
-              savingsPercent: 0,
-              savingsDisplay: "Save 0%",
+              savings: 0,
               lookUpKey: null,
             },
           },
@@ -68,7 +66,11 @@ describe("SubscriptionService", () => {
           displayOrder: 2,
           isFeatured: false,
           ctaText: "Get Started",
-          featureList: ["Up to 5 properties", "2 team members", "Basic reporting"],
+          featureList: [
+            "Up to 5 properties",
+            "2 team members",
+            "Basic reporting",
+          ],
           trialDays: 0,
           priceInCents: 799,
           transactionFeePercent: 0,
@@ -85,7 +87,7 @@ describe("SubscriptionService", () => {
           },
           entitlements: {
             tenantScreening: true,
-            RepairRequestService: false,
+            MaintenanceRequestService: false,
           },
           pricing: {
             monthly: {
@@ -98,8 +100,7 @@ describe("SubscriptionService", () => {
               priceId: "price_growth_annual",
               priceInCents: 7680,
               displayPrice: "$7.68",
-              savingsPercent: 20,
-              savingsDisplay: "Save 20%",
+              savings: 20,
               lookUpKey: "growth_annual",
             },
           },
@@ -135,7 +136,7 @@ describe("SubscriptionService", () => {
           },
           entitlements: {
             tenantScreening: true,
-            RepairRequestService: true,
+            MaintenanceRequestService: true,
           },
           pricing: {
             monthly: {
@@ -148,8 +149,7 @@ describe("SubscriptionService", () => {
               priceId: "price_portfolio_annual",
               priceInCents: 14400,
               displayPrice: "$14.40",
-              savingsPercent: 20,
-              savingsDisplay: "Save 20%",
+              savings: 20,
               lookUpKey: "portfolio_annual",
             },
           },
@@ -207,9 +207,9 @@ describe("SubscriptionService", () => {
       const mockError = new Error("Network error");
       mockedAxios.get.mockRejectedValue(mockError);
 
-      await expect(
-        subscriptionService.getSubscriptionPlans()
-      ).rejects.toThrow("Network error");
+      await expect(subscriptionService.getSubscriptionPlans()).rejects.toThrow(
+        "Network error"
+      );
 
       expect(console.error).toHaveBeenCalledWith(
         "Error fetching subscription plans:",

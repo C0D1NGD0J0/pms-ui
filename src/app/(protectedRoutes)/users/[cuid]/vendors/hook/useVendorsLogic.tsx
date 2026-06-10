@@ -64,10 +64,7 @@ export function useVendorsLogic(cuid: string) {
     return generateLegendColors(servicesData.length);
   }, [servicesData.length]);
 
-  const removeVendorMutation = useRemoveVendor(
-    cuid,
-    selectedVendor?.uid || ""
-  );
+  const removeVendorMutation = useRemoveVendor(cuid, selectedVendor?.uid || "");
   const reconnectVendorMutation = useReconnectVendor(
     cuid,
     selectedVendor?.uid || ""
@@ -84,8 +81,7 @@ export function useVendorsLogic(cuid: string) {
   };
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleMessageVendor = (_vendor: FilteredUserTableData) => {
-  };
+  const handleMessageVendor = (_vendor: FilteredUserTableData) => {};
 
   const handleDeactivateVendor = (vendor: FilteredUserTableData) => {
     const isPrimaryVendor = vendor.vendorInfo?.isPrimaryVendor || false;
@@ -123,8 +119,7 @@ export function useVendorsLogic(cuid: string) {
     try {
       await reconnectVendorMutation.mutateAsync();
       setSelectedVendor(null);
-    } catch {
-    }
+    } catch {}
   };
 
   const handleConfirmDeactivate = async () => {

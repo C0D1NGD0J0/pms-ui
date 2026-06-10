@@ -13,15 +13,49 @@
     max-width: 40rem;
   }
 
-  &__icon {
+  // Concentric rings wrapper
+  &__rings {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     margin-bottom: 2rem;
-    font-size: 8rem;
-    color: themeColor('grey', 0.4);
+  }
+
+  &__ring {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+
+    &--outer {
+      width: 16rem;
+      height: 16rem;
+      background: themeColor('primary', 0.05);
+    }
+
+    &--mid {
+      width: 12rem;
+      height: 12rem;
+      background: themeColor('primary', 0.08);
+    }
+
+    &--inner {
+      width: 8.4rem;
+      height: 8.4rem;
+      background: themeColor('primary', 0.12);
+    }
+  }
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: themeColor('primary', 0.7);
     transition: color 0.3s ease;
 
     i {
-      font-size: 8rem;
-      color: themeColor('grey', 0.4);
+      font-size: 4rem;
+      color: themeColor('primary', 0.7);
       transition: color 0.3s ease;
     }
   }

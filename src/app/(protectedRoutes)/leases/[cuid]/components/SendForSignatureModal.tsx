@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button, Modal } from "@components/FormElements";
 
 interface SendForSignatureModalProps {
@@ -26,7 +27,7 @@ export const SendForSignatureModal: React.FC<SendForSignatureModalProps> = ({
       <Modal.Content>
         <div className="send-signature-info">
           <div className="info-icon">
-            <i className="bx bx-envelope"></i>
+            <Icon name="bx-envelope" />
           </div>
           <p className="info-text">
             This lease will be sent to the following{" "}
@@ -37,7 +38,7 @@ export const SendForSignatureModal: React.FC<SendForSignatureModalProps> = ({
 
         <div className="recipients-list">
           <div className="recipient-item">
-            <i className="bx bx-user-circle"></i>
+            <Icon name="bx-user-circle" />
             <div className="recipient-details">
               <strong>{tenantName}</strong>
               <span className="recipient-label">Primary Tenant</span>
@@ -46,7 +47,7 @@ export const SendForSignatureModal: React.FC<SendForSignatureModalProps> = ({
 
           {coTenants.map((coTenant, idx) => (
             <div key={idx} className="recipient-item">
-              <i className="bx bx-user"></i>
+              <Icon name="bx-user" />
               <div className="recipient-details">
                 <strong>{coTenant.name}</strong>
                 <span className="recipient-label">
@@ -58,7 +59,7 @@ export const SendForSignatureModal: React.FC<SendForSignatureModalProps> = ({
         </div>
 
         <div className="modal-notice">
-          <i className="bx bx-info-circle"></i>
+          <Icon name="bx-info-circle" />
           <p>
             Each recipient will receive an email with a secure link to review
             and sign the lease agreement. You&apos;ll be notified once all
@@ -72,7 +73,7 @@ export const SendForSignatureModal: React.FC<SendForSignatureModalProps> = ({
           label="Cancel"
           className="btn-default"
           onClick={onClose}
-          icon={<i className="bx bx-stop-circle danger"></i>}
+          icon={<Icon name="bx-stop-circle" className="danger" />}
           disabled={isLoading}
         />
         <Button

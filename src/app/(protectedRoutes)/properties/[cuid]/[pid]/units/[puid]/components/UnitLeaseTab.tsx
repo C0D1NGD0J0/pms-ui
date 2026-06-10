@@ -1,16 +1,18 @@
 "use client";
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { Table } from "@components/Table";
-import { formatCurrency } from "@utils/index";
 import { leaseService } from "@services/index";
 import { Skeleton } from "@components/Skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { IUnit } from "@interfaces/unit.interface";
+import { formatCurrency, formatDate } from "@utils/index";
 
 interface UnitLeaseTabProps {
   unit: IUnit;
   cuid: string;
+  puid: string;
 }
 
 const leaseStatusBadge = (status: string) => {
@@ -29,24 +31,13 @@ const leaseStatusBadge = (status: string) => {
   }
 };
 
-const formatDate = (date: string | Date | undefined) => {
-  if (!date) return "N/A";
-  return new Date(date).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-};
-
-export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
-  const unitMongoId = (unit as any)._id || (unit as any).id;
-
+export function UnitLeaseTab({ unit, cuid, puid }: UnitLeaseTabProps) {
   const { data: leasesData, isLoading } = useQuery({
-    enabled: !!cuid && !!unitMongoId,
-    queryKey: [`/leases/${cuid}/unit/${unitMongoId}`],
+    enabled: !!cuid && !!puid,
+    queryKey: [`/leases/${cuid}/unit/${puid}`],
     queryFn: async () => {
       const response = await leaseService.getFilteredLeases(cuid, {
-        filter: { unitId: unitMongoId },
+        filter: { unitPuid: puid },
         pagination: { limit: 20, page: 1 },
       });
       return response;
@@ -55,8 +46,12 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
 
   const leases: any[] =
     (leasesData as any)?.data?.items || (leasesData as any)?.items || [];
+
+  // Guard against stale unit data: if the unit prop hasn't updated yet for
+  // this puid (still showing the previous unit), don't show its currentLease.
+  const unitIsStale = unit.puid !== puid;
   const activeLease =
-    unit.currentLease && typeof unit.currentLease === "object"
+    !unitIsStale && unit.currentLease && typeof unit.currentLease === "object"
       ? (unit.currentLease as any)
       : null;
 
@@ -81,27 +76,34 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
     },
     {
       title: "Start Date",
-      dataIndex: "duration",
+      dataIndex: "startDate",
       key: "startDate",
-      render: (_: unknown, r: any) => (
-        <div className="table-secondary-text">{formatDate(r.duration?.startDate)}</div>
+      render: (value: string) => (
+        <div className="table-secondary-text">
+          {formatDate(value, { displayFormat: "shortMonth" })}
+        </div>
       ),
     },
     {
       title: "End Date",
-      dataIndex: "duration",
+      dataIndex: "endDate",
       key: "endDate",
-      render: (_: unknown, r: any) => (
-        <div className="table-secondary-text">{formatDate(r.duration?.endDate)}</div>
+      render: (value: string) => (
+        <div className="table-secondary-text">
+          {formatDate(value, { displayFormat: "shortMonth" })}
+        </div>
       ),
     },
     {
       title: "Rent",
-      dataIndex: "fees",
+      dataIndex: "rentAmount",
       key: "rent",
       render: (_: unknown, r: any) => (
         <div className="table-primary-text">
-          {formatCurrency(r.fees?.monthlyRent || 0, r.fees?.currency ?? unit.fees?.currency ?? "USD")}
+          {formatCurrency(
+            r.rentAmount || 0,
+            r.currency ?? unit.fees?.currency ?? "USD"
+          )}
         </div>
       ),
     },
@@ -111,7 +113,10 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
       key: "action",
       render: (_: unknown, r: any) =>
         r.luid ? (
-          <Link href={`/leases/${cuid}/${r.luid}`} className="btn btn-outline btn-sm">
+          <Link
+            href={`/leases/${cuid}/${r.luid}`}
+            className="btn btn-outline btn-sm"
+          >
             View
           </Link>
         ) : null,
@@ -127,7 +132,9 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
             <div className="metrics-grid cols-2">
               <div className="metric-card">
                 <span className="metric-value">
-                  <span className={`badge ${leaseStatusBadge(activeLease.status)}`}>
+                  <span
+                    className={`badge ${leaseStatusBadge(activeLease.status)}`}
+                  >
                     {activeLease.status?.toUpperCase()}
                   </span>
                 </span>
@@ -135,19 +142,26 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
               </div>
               <div className="metric-card">
                 <span className="metric-value">
-                  {formatCurrency(activeLease.fees?.monthlyRent || 0, activeLease.fees?.currency ?? unit.fees?.currency ?? "USD")}
+                  {formatCurrency(
+                    activeLease.fees?.rentAmount || 0,
+                    activeLease.fees?.currency ?? unit.fees?.currency ?? "USD"
+                  )}
                 </span>
                 <span className="metric-label">Monthly Rent</span>
               </div>
               <div className="metric-card">
                 <span className="metric-value">
-                  {formatDate(activeLease.duration?.startDate)}
+                  {formatDate(activeLease.duration?.startDate, {
+                    displayFormat: "shortMonth",
+                  })}
                 </span>
                 <span className="metric-label">Start Date</span>
               </div>
               <div className="metric-card">
                 <span className="metric-value">
-                  {formatDate(activeLease.duration?.endDate)}
+                  {formatDate(activeLease.duration?.endDate, {
+                    displayFormat: "shortMonth",
+                  })}
                 </span>
                 <span className="metric-label">End Date</span>
               </div>
@@ -157,7 +171,7 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
                 href={`/leases/${cuid}/${activeLease.luid}`}
                 className="btn btn-primary btn-sm"
               >
-                <i className="bx bx-file"></i> View Lease Details
+                <Icon name="bx-file" /> View Lease Details
               </Link>
             )}
           </div>
@@ -168,9 +182,11 @@ export function UnitLeaseTab({ unit, cuid }: UnitLeaseTabProps) {
       {leases.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state__icon">
-            <i className="bx bx-file-blank"></i>
+            <Icon name="bx-file-blank" />
           </div>
-          <p className="empty-state__description">No lease history found for this unit.</p>
+          <p className="empty-state__description">
+            No lease history found for this unit.
+          </p>
         </div>
       ) : (
         <Table

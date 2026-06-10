@@ -1,22 +1,29 @@
+import Link from "next/link";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
+import { Panel } from "@components/Panel";
 import { Loading } from "@components/Loading";
+import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
+import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
-import { PanelsWrapper, Panel } from "@components/Panel";
-import { PageHeader } from "@components/PageElements/Header";
+import { formatCurrency } from "@utils/currencyMapper";
 
-import type { InvoiceRow } from "../hooks/useVendorPaymentsLogic";
-import { INVOICE_STATUS_BADGE } from "../hooks/useVendorPaymentsLogic";
+import type { EarningRow } from "../hooks/useVendorPaymentsLogic";
+import { EARNING_STATUS_BADGE } from "../hooks/useVendorPaymentsLogic";
 import { PayoutSetupModal } from "../../dashboard/components/PayoutSetupModal";
 
 interface VendorPaymentsViewProps {
-  vendorLoading: boolean;
-  mrLoading: boolean;
-  invoiceItems: InvoiceRow[];
+  cuid: string;
+  uid: string;
+  isPrimaryVendor: boolean;
+  earningsIsLoading: boolean;
+  earningItems: EarningRow[];
   totalPaidDisplay: string;
   pendingPayoutDisplay: string;
-  completedJobs: number;
+  expectedEarningsDisplay: string;
   showPayoutSetup: boolean;
   showSetupModal: boolean;
   setShowSetupModal: (open: boolean) => void;
@@ -25,19 +32,21 @@ interface VendorPaymentsViewProps {
 }
 
 export function VendorPaymentsView({
-  vendorLoading,
-  mrLoading,
-  invoiceItems,
+  cuid,
+  uid,
+  isPrimaryVendor,
+  earningsIsLoading,
+  earningItems,
   totalPaidDisplay,
   pendingPayoutDisplay,
-  completedJobs,
+  expectedEarningsDisplay,
   showPayoutSetup,
   showSetupModal,
   setShowSetupModal,
   initiateOnboarding,
   isInitiating,
 }: VendorPaymentsViewProps) {
-  const columns: TableColumn<InvoiceRow>[] = useMemo(
+  const earningColumns: TableColumn<EarningRow>[] = useMemo(
     () => [
       {
         title: "Ref #",
@@ -47,42 +56,42 @@ export function VendorPaymentsView({
       {
         title: "Job",
         dataIndex: "title",
-      },
-      {
-        title: "Property",
-        dataIndex: "propertyAddress",
+        render: (value: string, record: EarningRow) =>
+          record.pytuid ? (
+            <Link href={`/vendors/${cuid}/${uid}/payments/${record.pytuid}`}>
+              {value}
+            </Link>
+          ) : (
+            <span>{value}</span>
+          ),
       },
       {
         title: "Amount",
-        dataIndex: "totalAmountInCents",
-        render: (value: number) =>
-          new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: "USD",
-          }).format(value / 100),
+        dataIndex: "amountInCents",
+        render: (value: number) => formatCurrency(value, "USD"),
       },
       {
-        title: "Invoice Status",
-        dataIndex: "invoiceStatus",
+        title: "Status",
+        dataIndex: "status",
         render: (value: string) => (
-          <span
-            className={`badge ${INVOICE_STATUS_BADGE[value] ?? "secondary"}`}
+          <StatusBadge
+            status={(EARNING_STATUS_BADGE[value] ?? "inactive") as any}
           >
             {value.charAt(0).toUpperCase() + value.slice(1)}
-          </span>
+          </StatusBadge>
         ),
       },
       {
-        title: "Submitted",
-        dataIndex: "submittedAt",
+        title: "Paid On",
+        dataIndex: "paidAt",
         render: (value: string | undefined) =>
           value ? formatDate(value, { displayFormat: "numeric" }) : "—",
       },
     ],
-    []
+    [cuid, uid]
   );
 
-  if (vendorLoading) {
+  if (earningsIsLoading) {
     return <Loading description="Loading your earnings..." size="regular" />;
   }
 
@@ -94,13 +103,20 @@ export function VendorPaymentsView({
         withBreadcrumb={false}
         headerBtn={
           showPayoutSetup ? (
-            <button
+            <Button
+              label="Set up payouts"
               className="btn btn-sm btn-primary"
+              icon={<Icon name="bx-credit-card" />}
               onClick={() => setShowSetupModal(true)}
-            >
-              <i className="bx bx-credit-card" />
-              Set up payouts
-            </button>
+            />
+          ) : isPrimaryVendor ? (
+            <Link href={`/vendors/${cuid}/${uid}/account?tab=payout`}>
+              <Button
+                label="Payout"
+                className="btn btn-sm btn-primary"
+                icon={<Icon name="bx-credit-card" />}
+              />
+            </Link>
           ) : undefined
         }
       />
@@ -111,44 +127,41 @@ export function VendorPaymentsView({
             label="Total Paid"
             value={totalPaidDisplay}
             color="success"
-            icon={<i className="bx bx-dollar-circle" />}
+            icon={<Icon name="bx-dollar-circle" />}
             trend={{ value: "All time", direction: "up" }}
           />
           <Card
             label="Pending Payout"
             value={pendingPayoutDisplay}
             color="warning"
-            icon={<i className="bx bx-time-five" />}
+            icon={<Icon name="bx-time-five" />}
             trend={{ value: "Awaiting payment", direction: "neutral" }}
           />
           <Card
-            label="Completed Jobs"
-            value={completedJobs}
-            icon={<i className="bx bx-check-circle" />}
-            trend={{ value: "All time", direction: "neutral" }}
+            label="Expected Earnings"
+            value={expectedEarningsDisplay}
+            color="info"
+            icon={<Icon name="bx-receipt" />}
+            trend={{
+              value: "Pending & approved invoices",
+              direction: "neutral",
+            }}
           />
         </CardGrid>
 
-        <PanelsWrapper>
-          <Panel variant="alt-2">
-            <Table<InvoiceRow>
-              columns={columns}
-              dataSource={invoiceItems}
-              loading={mrLoading}
-              rowKey="mruid"
-              withHeader
-              headerTitle="Invoice History"
-              showRowNumbers
-              emptyText="No invoice records found"
-              pagination={{
-                pageSize: 10,
-                showSizeChanger: false,
-                showTotal: (total) =>
-                  `${total} invoice${total !== 1 ? "s" : ""}`,
-              }}
-            />
-          </Panel>
-        </PanelsWrapper>
+        <Panel variant="alt-2">
+          <Table<EarningRow>
+            columns={earningColumns}
+            dataSource={earningItems}
+            loading={earningsIsLoading}
+            rowKey="invuid"
+            withHeader
+            headerTitle="Payment History"
+            showRowNumbers
+            emptyText="No payment records found"
+            pagination={{ pageSize: 10, showSizeChanger: false }}
+          />
+        </Panel>
       </div>
 
       <PayoutSetupModal

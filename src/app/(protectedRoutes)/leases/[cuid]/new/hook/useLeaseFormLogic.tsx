@@ -122,8 +122,7 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
   }, [formManagement.leaseForm.values.coTenants, handleCreateSubmit]);
 
   const handleCreateLease = useCallback(() => {
-    const autoRenew =
-      formManagement.leaseForm.values.renewalOptions?.autoRenew;
+    const autoRenew = formManagement.leaseForm.values.renewalOptions?.autoRenew;
 
     if (!autoRenew) {
       setShowAutoRenewalWarning(true);
@@ -131,7 +130,10 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
     }
 
     proceedToCoTenantCheck();
-  }, [formManagement.leaseForm.values.renewalOptions?.autoRenew, proceedToCoTenantCheck]);
+  }, [
+    formManagement.leaseForm.values.renewalOptions?.autoRenew,
+    proceedToCoTenantCheck,
+  ]);
 
   const handleConfirmAutoRenewalWarning = useCallback(() => {
     setShowAutoRenewalWarning(false);

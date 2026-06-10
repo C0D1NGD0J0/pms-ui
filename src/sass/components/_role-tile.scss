@@ -10,49 +10,61 @@
 
 .role-tile {
   background: themeColor('white');
-  border: 1px solid themeColor('grey', 0.3);
-  border-radius: $border-radius-md;
+  border: 1px solid themeColor('grey', 0.25);
+  border-radius: $border-radius-lg;
   padding: 1.5rem;
   text-align: center;
   cursor: pointer;
-  transition: $transition;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   position: relative;
   min-height: 140px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  overflow: hidden;
 
   &:hover {
-    border-color: themeColor('primary');
-    box-shadow: $box-shadow;
+    border-color: themeColor('primary', 0.5);
+    box-shadow: 0 4px 14px themeColor('primary', 0.12);
+    transform: translateY(-1px);
   }
 
   &.selected {
     border-color: themeColor('primary');
-    background-color: themeColor('off-white');
-    box-shadow: $box-shadow;
+    background-color: themeColor('primary', 0.04);
+    box-shadow: 0 0 0 2px themeColor('primary', 0.25);
 
-    &::before {
-      content: "";
+    // Checkmark overlay badge — top-right corner
+    &::after {
+      content: "\2713";
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
+      top: 0.6rem;
+      right: 0.7rem;
+      width: 1.8rem;
+      height: 1.8rem;
+      border-radius: 50%;
       background: themeColor('primary');
-      border-radius: $border-radius-md $border-radius-md 0 0;
+      color: themeColor('white');
+      font-size: 1.1rem;
+      font-weight: $fw-bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.8rem;
     }
   }
 
   &-icon {
-    font-size: 2rem;
-    color: themeColor('grey');
+    font-size: 2.2rem;
+    color: themeColor('grey', 0.6);
     margin-bottom: 0.75rem;
+    transition: color 0.2s ease, transform 0.2s ease;
   }
 
   &.selected &-icon {
     color: themeColor('primary');
+    transform: scale(1.15);
   }
 
   &-title {
@@ -65,8 +77,7 @@
   &-subtitle {
     font-size: $fs-sm;
     color: themeColor('grey');
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    font-weight: $fw-bold;
+    text-transform: none;
+    font-weight: $fw-normal;
   }
 }

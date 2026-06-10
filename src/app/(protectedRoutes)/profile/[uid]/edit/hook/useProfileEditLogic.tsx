@@ -19,10 +19,11 @@ export function useProfileEditLogic(params: Promise<{ uid: string }>) {
     hasTabErrors,
   } = useProfileFormBase();
 
-  const { isDataLoading, isSubmitting, handleUpdate } = useProfileEditForm({
-    profileForm,
-    uid,
-  });
+  const { isDataLoading, profileData, isSubmitting, handleUpdate } =
+    useProfileEditForm({
+      profileForm,
+      uid,
+    });
 
   const handleBack = () => {
     router.back();
@@ -32,6 +33,7 @@ export function useProfileEditLogic(params: Promise<{ uid: string }>) {
     uid,
     activeTab,
     profileForm,
+    profileData,
     handleNestedChange,
     handleProfilePhotoChange,
     setActiveTab,

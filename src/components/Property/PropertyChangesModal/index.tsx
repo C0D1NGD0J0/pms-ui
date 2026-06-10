@@ -2,9 +2,9 @@
 import React, { useState } from "react";
 import { useAuth } from "@store/auth.store";
 import { formatDistanceToNow } from "date-fns";
+import { Button } from "@components/FormElements";
 import { useQueryClient } from "@tanstack/react-query";
 import { Modal } from "@components/FormElements/Modal";
-import { Button } from "@components/FormElements/Button";
 import { TextArea } from "@components/FormElements/TextArea";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { IUnifiedPermissions, IPropertyDocument } from "@src/interfaces";
@@ -179,15 +179,13 @@ export const PropertyChangesModal: React.FC<PropertyChangesModalProps> = ({
       floors: "Number of Floors",
       garageSpaces: "Garage Spaces",
       maxOccupants: "Maximum Occupants",
-      rooms: "Total Rooms",
     };
     return specLabels[field] || formatGenericField(field);
   };
 
   const formatFeeField = (field: string): string => {
     const feeLabels: Record<string, string> = {
-      rentalAmount: "Rental Amount",
-      taxAmount: "Tax Amount",
+      rentAmount: "Rental Amount",
       managementFees: "Management Fees",
       securityDeposit: "Security Deposit",
       currency: "Currency",

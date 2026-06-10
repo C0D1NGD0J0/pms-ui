@@ -30,11 +30,16 @@ interface NotificationState {
   announcementsSourceRef: EventSource | null;
   reconnectAttempts: number;
   maxReconnectAttempts: number;
+  lastPersonalEventId: string | null;
+  lastAnnouncementEventId: string | null;
   subscriptionInfo: SubscriptionInfo;
   actions: {
     initializeConnection: (cuid: string, filters?: NotificationFilters) => void;
     disconnectStreams: () => void;
     markAsRead: (cuid: string, nuid: string) => Promise<void>;
+    markAllAsRead: (cuid: string) => Promise<void>;
+    archiveNotification: (cuid: string, nuid: string) => Promise<void>;
+    archiveAllRead: (cuid: string) => Promise<void>;
     reconnect: (cuid: string, filters?: NotificationFilters) => void;
     setupPersonalStream: (cuid: string, filters?: NotificationFilters) => void;
     setupAnnouncementsStream: (
@@ -63,6 +68,8 @@ const useSSENotificationStore = create<NotificationState>()(
       announcementsSourceRef: null,
       reconnectAttempts: 0,
       maxReconnectAttempts: 5,
+      lastPersonalEventId: null,
+      lastAnnouncementEventId: null,
       subscriptionInfo: {
         showPaymentModal: false,
         paymentStatus: null,
@@ -80,35 +87,78 @@ const useSSENotificationStore = create<NotificationState>()(
         },
 
         setupPersonalStream: (cuid: string, filters?: NotificationFilters) => {
-          const { personalSourceRef } = get();
+          const { personalSourceRef, lastPersonalEventId } = get();
           if (!cuid || personalSourceRef) return;
 
           set({ connectionStatus: "connecting" });
+          const streamFilters: NotificationFilters = {
+            page: 1,
+            limit: 40,
+            ...filters,
+            ...(lastPersonalEventId ? { since: lastPersonalEventId } : {}),
+          };
           const newPersonalSource =
-            notificationService.createPersonalNotificationsStream(cuid, {
-              page: 1,
-              limit: 40,
-              isRead: false,
-            });
+            notificationService.createPersonalNotificationsStream(
+              cuid,
+              streamFilters
+            );
           set({ personalSourceRef: newPersonalSource });
 
           newPersonalSource.addEventListener("my-notifications", (event) => {
             const data = JSON.parse(event.data);
 
-            if (data.isInitial) {
-              set({
-                notifications: data.notifications,
-                connectionStatus: "connected",
-                error: undefined,
-                reconnectAttempts: 0,
-              });
-            } else {
-              set((state) => ({
-                notifications: [...data.notifications, ...state.notifications],
-                connectionStatus: "connected",
-                error: undefined,
-                reconnectAttempts: 0,
-              }));
+            if (event.lastEventId) {
+              set({ lastPersonalEventId: event.lastEventId });
+            }
+
+            // `shouldDisplay` controls badge/list/toast — defaults true for
+            // backwards compatibility with server responses that lack the field.
+            const shouldDisplay = data.shouldDisplay !== false;
+
+            if (shouldDisplay) {
+              if (data.isInitial) {
+                set({
+                  notifications: data.notifications,
+                  connectionStatus: "connected",
+                  error: undefined,
+                  reconnectAttempts: 0,
+                });
+              } else {
+                set((state) => {
+                  const existingNuids = new Set(
+                    state.notifications.map((n) => n.nuid)
+                  );
+                  const fresh = data.notifications.filter(
+                    (n: INotification) => !existingNuids.has(n.nuid)
+                  );
+                  return {
+                    notifications: [...fresh, ...state.notifications],
+                    connectionStatus: "connected",
+                    error: undefined,
+                    reconnectAttempts: 0,
+                  };
+                });
+              }
+            }
+
+            // Always publish domain events so query hooks invalidate stale data,
+            // even when the user has disabled in-app notification display.
+            // dataRefreshType is set when shouldDisplay=false and no notification
+            // document was created — it carries just the notification category.
+            const incoming: INotification[] = data.notifications ?? [];
+            const refreshType: string | undefined = data.dataRefreshType;
+
+            if (
+              incoming.some((n) => n.type === "payment") ||
+              refreshType === "payment"
+            ) {
+              events.publish(EventTypes.PAYMENT_UPDATED, null);
+            }
+            if (
+              incoming.some((n) => n.type === "maintenance") ||
+              refreshType === "maintenance"
+            ) {
+              events.publish(EventTypes.MAINTENANCE_UPDATED, null);
             }
           });
 
@@ -164,42 +214,48 @@ const useSSENotificationStore = create<NotificationState>()(
             }));
           });
 
-          newPersonalSource.addEventListener("subscription_update", (event) => {
-            const data = JSON.parse(event.data);
-
-            if (data.action === "REFETCH_CURRENT_USER") {
-              get().actions.handleSubscriptionUpdate(data);
-
-              // Trigger user data refetch for any REFETCH_CURRENT_USER action
-              events.publish(EventTypes.GET_CURRENT_USER, null);
-
-              const paymentEventTypes = new Set([
-                "subscription_activated",
-                "subscription_renewed",
-                "payment_failed",
-              ]);
-
-              if (paymentEventTypes.has(data.eventType)) {
-                const isSuccess =
-                  data.eventType === "subscription_activated" ||
-                  data.eventType === "subscription_renewed";
-                set({
-                  subscriptionInfo: {
-                    showPaymentModal: true,
-                    paymentStatus: isSuccess ? "success" : "failed",
-                    paymentMessage: data.message || "",
-                    eventType: data.eventType,
-                    subscription: data.subscription,
-                  },
-                });
-              }
-            }
-          });
-
-          newPersonalSource.addEventListener("lease-updated", (event) => {
+          newPersonalSource.addEventListener("resource-event", (event) => {
             try {
               const data = JSON.parse(event.data);
-              events.publish(EventTypes.LEASE_UPDATED, data);
+              switch (data.resource) {
+                case "maintenance":
+                  events.publish(EventTypes.MAINTENANCE_UPDATED, data);
+                  break;
+                case "lease":
+                  events.publish(EventTypes.LEASE_UPDATED, data);
+                  break;
+                case "invoice":
+                  events.publish(EventTypes.PAYMENT_UPDATED, data);
+                  break;
+                case "payment":
+                  events.publish(EventTypes.PAYMENT_METHOD_UPDATED, data);
+                  break;
+                case "subscription":
+                  if (data.action === "REFETCH_CURRENT_USER") {
+                    get().actions.handleSubscriptionUpdate(data);
+                    events.publish(EventTypes.GET_CURRENT_USER, null);
+                    const paymentEventTypes = new Set([
+                      "subscription_activated",
+                      "subscription_renewed",
+                      "payment_failed",
+                    ]);
+                    if (paymentEventTypes.has(data.eventType)) {
+                      const isSuccess =
+                        data.eventType === "subscription_activated" ||
+                        data.eventType === "subscription_renewed";
+                      set({
+                        subscriptionInfo: {
+                          showPaymentModal: true,
+                          paymentStatus: isSuccess ? "success" : "failed",
+                          paymentMessage: data.message || "",
+                          eventType: data.eventType,
+                          subscription: data.subscription,
+                        },
+                      });
+                    }
+                  }
+                  break;
+              }
             } catch {
               // Malformed payload — discard silently to keep the EventSource alive.
             }
@@ -221,29 +277,79 @@ const useSSENotificationStore = create<NotificationState>()(
           cuid: string,
           filters?: NotificationFilters
         ) => {
-          const { announcementsSourceRef } = get();
+          const { announcementsSourceRef, lastAnnouncementEventId } = get();
           if (!cuid || announcementsSourceRef) return;
 
+          const streamFilters: NotificationFilters = {
+            ...filters,
+            ...(lastAnnouncementEventId
+              ? { since: lastAnnouncementEventId }
+              : {}),
+          };
           const newAnnouncementsSource =
-            notificationService.createAnnouncementsStream(cuid, filters);
+            notificationService.createAnnouncementsStream(cuid, streamFilters);
           set({ announcementsSourceRef: newAnnouncementsSource });
 
           newAnnouncementsSource.addEventListener("announcements", (event) => {
             const data = JSON.parse(event.data);
 
+            if (event.lastEventId) {
+              set({ lastAnnouncementEventId: event.lastEventId });
+            }
+
             if (data.isInitial) {
               set({ announcements: data.notifications || [] });
             } else {
-              set((state) => ({
-                announcements: [
-                  ...(data.notifications || []),
-                  ...state.announcements,
-                ],
-              }));
+              set((state) => {
+                const existingNuids = new Set(
+                  state.announcements.map((n) => n.nuid)
+                );
+                const fresh = (data.notifications || []).filter(
+                  (n: INotification) => !existingNuids.has(n.nuid)
+                );
+                return { announcements: [...fresh, ...state.announcements] };
+              });
+            }
+
+            // Publish domain events so query hooks can invalidate stale data.
+            const incoming: INotification[] = data.notifications ?? [];
+            if (incoming.some((n) => n.type === "payment")) {
+              events.publish(EventTypes.PAYMENT_UPDATED, null);
+            }
+            if (incoming.some((n) => n.type === "maintenance")) {
+              events.publish(EventTypes.MAINTENANCE_UPDATED, null);
+            }
+          });
+
+          // Handle resource-event broadcasts sent to PM roles (e.g. ai-analysis-ready).
+          // These use the same event-type as individual streams but arrive on the
+          // announcement channel, so we need a separate listener here.
+          newAnnouncementsSource.addEventListener("resource-event", (event) => {
+            try {
+              const data = JSON.parse(event.data);
+              if (data.resource === "maintenance") {
+                events.publish(EventTypes.MAINTENANCE_UPDATED, data);
+              }
+            } catch {
+              // malformed event — ignore
+            }
+          });
+
+          // Dashboard metrics invalidation — triggered by payment success, refunds,
+          // maintenance status changes, etc.
+          newAnnouncementsSource.addEventListener("metrics:update", (event) => {
+            try {
+              const data = JSON.parse(event.data);
+              events.publish(EventTypes.METRICS_UPDATED, data);
+            } catch {
+              // malformed event — ignore
             }
           });
 
           newAnnouncementsSource.onerror = () => {
+            if (newAnnouncementsSource.readyState === EventSource.CLOSED) {
+              get().actions.attemptReconnection("announcements", cuid, filters);
+            }
           };
         },
 
@@ -276,6 +382,11 @@ const useSSENotificationStore = create<NotificationState>()(
               personalSourceRef?.close();
               set({ personalSourceRef: null });
               get().actions.setupPersonalStream(cuid, filters);
+            } else {
+              const { announcementsSourceRef } = get();
+              announcementsSourceRef?.close();
+              set({ announcementsSourceRef: null });
+              get().actions.setupAnnouncementsStream(cuid, filters);
             }
           }, delay);
         },
@@ -296,6 +407,65 @@ const useSSENotificationStore = create<NotificationState>()(
             }));
           } catch (error) {
             console.error("Failed to mark notification as read:", error);
+          }
+        },
+
+        markAllAsRead: async (cuid: string) => {
+          if (!cuid) return;
+
+          try {
+            await notificationService.markAllAsRead(cuid);
+
+            set((state) => ({
+              notifications: state.notifications.map((notif) => ({
+                ...notif,
+                isRead: true,
+              })),
+              announcements: state.announcements.map((notif) => ({
+                ...notif,
+                isRead: true,
+              })),
+            }));
+          } catch (error) {
+            console.error("Failed to mark all notifications as read:", error);
+          }
+        },
+
+        archiveNotification: async (cuid: string, nuid: string) => {
+          if (!cuid) return;
+
+          try {
+            await notificationService.archiveNotification(cuid, nuid);
+
+            set((state) => ({
+              notifications: state.notifications.filter(
+                (notif) => notif.nuid !== nuid
+              ),
+              announcements: state.announcements.filter(
+                (notif) => notif.nuid !== nuid
+              ),
+            }));
+          } catch (error) {
+            console.error("Failed to archive notification:", error);
+          }
+        },
+
+        archiveAllRead: async (cuid: string) => {
+          if (!cuid) return;
+
+          try {
+            await notificationService.archiveAllRead(cuid);
+
+            set((state) => ({
+              notifications: state.notifications.filter(
+                (notif) => !notif.isRead
+              ),
+              announcements: state.announcements.filter(
+                (notif) => !notif.isRead
+              ),
+            }));
+          } catch (error) {
+            console.error("Failed to archive read notifications:", error);
           }
         },
 
@@ -334,6 +504,8 @@ const useSSENotificationStore = create<NotificationState>()(
             notifications: [],
             announcements: [],
             reconnectAttempts: 0,
+            lastPersonalEventId: null,
+            lastAnnouncementEventId: null,
             error: undefined,
           });
         },
@@ -456,6 +628,9 @@ export const useSSENotificationActions = () => {
     initializeConnection: actions.initializeConnection,
     disconnectStreams: actions.disconnectStreams,
     markAsRead: actions.markAsRead,
+    markAllAsRead: actions.markAllAsRead,
+    archiveNotification: actions.archiveNotification,
+    archiveAllRead: actions.archiveAllRead,
     reconnect: actions.reconnect,
     clearState: actions.clearState,
     closePaymentModal: actions.closePaymentModal,

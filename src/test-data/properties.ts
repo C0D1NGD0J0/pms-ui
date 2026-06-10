@@ -998,8 +998,7 @@ export const defaultFormData = {
       },
       fees: {
         currency: "USD",
-        taxAmount: "8500.00",
-        rentalAmount: "2500.00",
+        rentAmount: "2500.00",
         managementFees: "250.00",
         securityDeposit: "5000.00",
       },
@@ -1073,8 +1072,7 @@ export const defaultFormData = {
       },
       fees: {
         currency: "USD",
-        taxAmount: "28000.00",
-        rentalAmount: "8000.00",
+        rentAmount: "8000.00",
         managementFees: "800.00",
         securityDeposit: "16000.00",
       },
@@ -1136,7 +1134,7 @@ export const defaultFormData = {
       puid: "prop_123456789012345678901234567890",
       specifications: {
         totalArea: 850,
-        rooms: 2,
+        bedrooms: 2,
         bathrooms: 1,
         maxOccupants: 3,
       },
@@ -1174,7 +1172,7 @@ export const defaultFormData = {
       puid: "prop_123456789012345678901234567890",
       specifications: {
         totalArea: 1200,
-        rooms: 4,
+        bedrooms: 4,
         bathrooms: 2,
         maxOccupants: 20,
       },
@@ -1211,7 +1209,7 @@ export const defaultFormData = {
       puid: "prop_123456789012345678901234567890",
       specifications: {
         totalArea: 450,
-        rooms: 1,
+        bedrooms: 1,
         bathrooms: 1,
         maxOccupants: 2,
       },

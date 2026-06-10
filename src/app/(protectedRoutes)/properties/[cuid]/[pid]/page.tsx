@@ -13,4 +13,4 @@ function PropertyShow({ params }: PropertyShowProps) {
   return <PropertyDetailView {...logic} />;
 }
 
-export default withClientAccess(PropertyShow);
+export default withClientAccess(PropertyShow, { navKey: "properties" });

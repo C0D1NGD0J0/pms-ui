@@ -52,17 +52,17 @@ export function createUnitSchema(unitType: UnitType) {
       return true;
     }, `Total area is required for ${unitType} units`),
 
-    rooms: isRequired("specifications.rooms")
-      ? createNumericField(1, 20, "rooms", [
-          `Number of rooms is required for ${unitType} units`,
-          "Room cannot exceed 20",
+    bedrooms: isRequired("specifications.bedrooms")
+      ? createNumericField(1, 20, "bedrooms", [
+          `Number of bedrooms is required for ${unitType} units`,
+          "BedBedroom cannot exceed 20",
         ])
-      : createNumericField(0, 20, "rooms", [
-          `room cannot be negative`,
-          "Room cannot exceed 20",
+      : createNumericField(0, 20, "bedrooms", [
+          `Bedroom cannot be negative`,
+          "BedBedroom cannot exceed 20",
         ]).default(1),
 
-    bathrooms: isRequired("specifications.bathrooms")
+    bathbedrooms: isRequired("specifications.bathrooms")
       ? createNumericField(1, 20, "bathrooms", [
           `Number of bathrooms is required for ${unitType} units`,
           "Bathrooms cannot exceed 20",
@@ -84,7 +84,9 @@ export function createUnitSchema(unitType: UnitType) {
   });
 
   const feesSchema = z.object({
-    currency: z.enum(["USD", "EUR", "GBP", "CAD", "NGN", "AUD", "JPY"]).default("USD"),
+    currency: z
+      .enum(["USD", "EUR", "GBP", "CAD", "NGN", "AUD", "JPY"])
+      .default("USD"),
     rentAmount: createNumericField(0, 1000000, "rentAmount", [
       "Rent amount is required",
       "Rent amount cannot exceed 1000000",
@@ -177,10 +179,10 @@ export const unitSchema = z.object({
     totalArea: z
       .number()
       .min(1, "Total area is required and must be greater than 0"),
-    rooms: z
+    bedrooms: z
       .number()
-      .min(0, "Rooms cannot be negative")
-      .max(50, "Rooms cannot exceed 50")
+      .min(0, "Bedrooms cannot be negative")
+      .max(50, "Bedrooms cannot exceed 50")
       .optional(),
     bathrooms: z
       .number()
@@ -211,7 +213,9 @@ export const unitSchema = z.object({
     centralAC: z.boolean().default(false),
   }),
   fees: z.object({
-    currency: z.enum(["USD", "EUR", "GBP", "CAD", "NGN", "AUD", "JPY"]).default("USD"),
+    currency: z
+      .enum(["USD", "EUR", "GBP", "CAD", "NGN", "AUD", "JPY"])
+      .default("USD"),
     rentAmount: z
       .number()
       .min(0, "Rent amount cannot be negative")

@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
 import { ListItem } from "@src/components/ListItem/ListItem";
@@ -80,9 +81,7 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
     {
       title: "Type",
       dataIndex: "type",
-      render: (type: string) => (
-        <span className="text-capitalize">{type}</span>
-      ),
+      render: (type: string) => <span className="text-capitalize">{type}</span>,
     },
     {
       title: "Status",
@@ -104,12 +103,12 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
     {
       title: "Actions",
       dataIndex: "id",
-      render: (_: string, record: DocumentData) => (
+      render: () => (
         <Button
           className="btn btn-sm btn-outline-primary"
           label="Download"
-          icon={<i className="bx bx-download"></i>}
-          onClick={() => console.log(`Download ${record.title}`)}
+          icon={<Icon name="bx-download" />}
+          onClick={() => {}}
         />
       ),
     },
@@ -143,7 +142,7 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
         />
       ) : (
         <div className="detail-empty-state">
-          <i className="bx bx-file"></i>
+          <Icon name="bx-file" />
           <p>No documents available</p>
           <p>
             {userType === "tenant"

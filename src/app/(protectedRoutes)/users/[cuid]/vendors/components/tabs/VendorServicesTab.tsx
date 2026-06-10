@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { TableColumn, Table } from "@components/Table";
 import { VendorDetailResponse } from "@interfaces/user.interface";
 
@@ -47,7 +48,7 @@ export const VendorServicesTab: React.FC<VendorServicesTabProps> = ({
       dataIndex: "category",
       render: (category: string) => (
         <span className="service-badge">
-          <i className="bx bx-wrench"></i> {category}
+          <Icon name="bx-wrench" /> {category}
         </span>
       ),
     },
@@ -64,9 +65,7 @@ export const VendorServicesTab: React.FC<VendorServicesTabProps> = ({
 
   return (
     <div className="services-tab">
-      <h3 className="services-tab__title">
-        Services & Pricing
-      </h3>
+      <h3 className="services-tab__title">Services & Pricing</h3>
       <Table
         columns={serviceColumns}
         dataSource={serviceData}

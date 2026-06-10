@@ -1,8 +1,9 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { ChartContainer } from "@components/Charts";
-import { PageHeader } from "@components/PageElements/Header";
+import { PageHeader } from "@components/PageElements";
 import { StatsDistribution } from "@interfaces/common.interface";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -33,7 +34,11 @@ interface VendorsViewProps {
   isSubmittingInvite: boolean;
   showDeactivateModal: boolean;
   vendorWarnings: string[];
-  selectedVendor: { uid: string; name: string; isPrimaryVendor: boolean } | null;
+  selectedVendor: {
+    uid: string;
+    name: string;
+    isPrimaryVendor: boolean;
+  } | null;
   removeVendorMutation: { isPending: boolean };
   onEditVendor: (vendor: FilteredUserTableData) => void;
   onViewVendorDetails: (vendor: FilteredUserTableData) => void;
@@ -90,7 +95,7 @@ export function VendorsView({
         label="Add new vendor"
         className="btn btn-success"
         onClick={onAddNewVendor}
-        icon={<i className="bx bx-plus-circle"></i>}
+        icon={<Icon name="bx-plus-circle" />}
       />
     </div>
   );
@@ -104,13 +109,13 @@ export function VendorsView({
           <Card
             label="Total Vendors"
             value={stats?.totalVendors || totalCount}
-            icon={<i className="bx bx-building"></i>}
+            icon={<Icon name="bx-building" />}
             trend={{ value: "4", direction: "up", period: "this quarter" }}
           />
           <Card
             label="Business Types"
             value={businessTypeData.length}
-            icon={<i className="bx bx-category"></i>}
+            icon={<Icon name="bx-category" />}
             trend={{
               value: `${businessTypeData.length > 0 ? businessTypeData[0]?.name : "None"}`,
               direction: "neutral",
@@ -120,7 +125,7 @@ export function VendorsView({
           <Card
             label="Services Offered"
             value={servicesData.length}
-            icon={<i className="bx bx-wrench"></i>}
+            icon={<Icon name="bx-wrench" />}
             trend={{
               value: `${servicesData.length > 0 ? servicesData[0]?.name : "None"}`,
               direction: "neutral",
@@ -130,7 +135,7 @@ export function VendorsView({
           <Card
             label="Active Vendors"
             value={stats?.totalVendors || 0}
-            icon={<i className="bx bx-check-circle"></i>}
+            icon={<Icon name="bx-check-circle" />}
             color="success"
             trend={{ value: "100%", direction: "up", period: "connected" }}
           />
@@ -182,7 +187,7 @@ export function VendorsView({
                         percentage: type.percentage,
                       }))}
                       emptyStateMessage="No business type data available"
-                      emptyStateIcon={<i className="bx bx-category"></i>}
+                      emptyStateIcon={<Icon name="bx-category" />}
                     />
                   </div>
                 </div>
@@ -209,7 +214,7 @@ export function VendorsView({
                         percentage: service.percentage,
                       }))}
                       emptyStateMessage="No services data available"
-                      emptyStateIcon={<i className="bx bx-wrench"></i>}
+                      emptyStateIcon={<Icon name="bx-wrench" />}
                     />
                   </div>
                 </div>

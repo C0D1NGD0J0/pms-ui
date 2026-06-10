@@ -26,11 +26,11 @@ e2e/
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| `npm run test:e2e` | Run all tests against current snapshots. Fails if pixels differ. |
-| `npm run test:e2e:update` | Re-generate baseline PNGs from the current rendered state. |
-| `npm run test:e2e:report` | Open the HTML report in a browser to inspect diffs. |
+| Command                   | What it does                                                     |
+| ------------------------- | ---------------------------------------------------------------- |
+| `npm run test:e2e`        | Run all tests against current snapshots. Fails if pixels differ. |
+| `npm run test:e2e:update` | Re-generate baseline PNGs from the current rendered state.       |
+| `npm run test:e2e:report` | Open the HTML report in a browser to inspect diffs.              |
 
 ---
 
@@ -152,6 +152,7 @@ Masks are declared per-page in the `PAGES` array in `baseline.spec.ts`:
 ### When to add a new mask
 
 Add a mask when the HTML report shows a diff in a region that:
+
 - Contains time, dates, or live counts
 - Conditionally renders based on server state (badges, banners, alerts)
 - Depends on data that changes between test runs
@@ -164,7 +165,7 @@ purpose of the regression test.
 ## Pixel Tolerance
 
 ```typescript
-maxDiffPixels: 50
+maxDiffPixels: 50;
 ```
 
 Up to 50 individual pixels may differ before a test fails. This absorbs

@@ -195,7 +195,7 @@ describe("permissionHOCs", () => {
     const TestPage = () => <div data-testid="page-content">Page Content</div>;
 
     const mockAuth = useAuth as jest.Mock;
-    const mockRedirect = redirect as jest.Mock;
+    const mockRedirect = redirect as unknown as jest.Mock<any, any, any>;
     const mockReactUse = React.use as jest.Mock;
 
     // withClientAccess uses useNotification which requires NotificationProvider

@@ -6,8 +6,10 @@ export const calcPercentage = (value: number, total: number): number =>
 
 // ── Property / Unit metrics ───────────────────────────────────────────────────
 
-export const calcOccupancyRate = (occupied: number, totalUnits: number): number =>
-  calcPercentage(occupied, totalUnits);
+export const calcOccupancyRate = (
+  occupied: number,
+  totalUnits: number
+): number => calcPercentage(occupied, totalUnits);
 
 export const calcVacancyRate = (vacant: number, totalUnits: number): number =>
   calcPercentage(vacant, totalUnits);
@@ -18,7 +20,10 @@ export const calcNetProfit = (income: number, expenses: number): number =>
   income - expenses;
 
 /** Returns profit margin as a string formatted to 1 decimal place (e.g. "42.5"). */
-export const calcProfitMargin = (netProfit: number, totalIncome: number): string =>
+export const calcProfitMargin = (
+  netProfit: number,
+  totalIncome: number
+): string =>
   totalIncome > 0 ? ((netProfit / totalIncome) * 100).toFixed(1) : "0.0";
 
 /** Sum of base amount + processing fee, treating undefined as 0. */
@@ -27,8 +32,10 @@ export const calcPaymentAmount = (
   processingFee?: number
 ): number => (baseAmount || 0) + (processingFee || 0);
 
-export const calcCollectionRate = (collected: number, expected: number): number =>
-  calcPercentage(collected, expected);
+export const calcCollectionRate = (
+  collected: number,
+  expected: number
+): number => calcPercentage(collected, expected);
 
 // ── Date / Lease metrics ──────────────────────────────────────────────────────
 

@@ -267,7 +267,7 @@ export const buildNestedQuery = (params: NestedQueryParams): string => {
 
   if (params.filter) {
     Object.entries(params.filter).forEach(([key, value]) => {
-      if (value !== undefined && value !== "") {
+      if (value !== undefined && value !== null && value !== "") {
         queryString.append(`filter[${key}]`, value.toString());
       }
     });

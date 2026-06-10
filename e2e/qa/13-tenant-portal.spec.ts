@@ -28,7 +28,10 @@ function tenantUrl(path: string): string {
 test.describe("Tenant Portal — Profile (requires QA_TENANT_UID)", () => {
   test.beforeEach(async ({}, testInfo) => {
     if (!T.tenantUid) {
-      testInfo.skip(true, "Set QA_TENANT_UID env var to run tenant portal tests");
+      testInfo.skip(
+        true,
+        "Set QA_TENANT_UID env var to run tenant portal tests"
+      );
     }
   });
 
@@ -46,7 +49,10 @@ test.describe("Tenant Portal — Profile (requires QA_TENANT_UID)", () => {
     // ListItem with variant="generic" renders with class .list-item--generic (or similar)
     const petsSection = page.locator("[class*='list-item']").first();
     const hasGeneric = await petsSection
-      .evaluate((el) => el.className.includes("generic") || !el.className.includes("info"))
+      .evaluate(
+        (el) =>
+          el.className.includes("generic") || !el.className.includes("info")
+      )
       .catch(() => true); // If no pets, default to true (empty state)
     expect(hasGeneric).toBeTruthy();
   });
@@ -56,9 +62,14 @@ test.describe("Tenant Portal — Profile (requires QA_TENANT_UID)", () => {
   }) => {
     await gotoAndWait(page, tenantUrl("/profile"));
     // If there are no pets, EmptyState should render instead of blank space
-    const hasPets = await page.locator(".info-list .list-item").first().isVisible();
+    const hasPets = await page
+      .locator(".info-list .list-item")
+      .first()
+      .isVisible();
     if (!hasPets) {
-      await expect(page.locator(".empty-state")).toBeVisible({ timeout: 5_000 });
+      await expect(page.locator(".empty-state")).toBeVisible({
+        timeout: 5_000,
+      });
     }
   });
 
@@ -153,9 +164,9 @@ test.describe("Tenant Portal — Profile (requires QA_TENANT_UID)", () => {
       await page.waitForTimeout(400);
 
       // Add button should always be visible (below list or below EmptyState)
-      const addBtn = page.locator(
-        "button:has-text('Add Pet'), button:has-text('Add')"
-      ).first();
+      const addBtn = page
+        .locator("button:has-text('Add Pet'), button:has-text('Add')")
+        .first();
       await expect(addBtn).toBeVisible({ timeout: 5_000 });
     }
   });
@@ -168,7 +179,10 @@ test.describe("Tenant Portal — Profile (requires QA_TENANT_UID)", () => {
 test.describe("Tenant Portal — Dashboard (requires QA_TENANT_UID)", () => {
   test.beforeEach(async ({}, testInfo) => {
     if (!T.tenantUid) {
-      testInfo.skip(true, "Set QA_TENANT_UID env var to run tenant portal tests");
+      testInfo.skip(
+        true,
+        "Set QA_TENANT_UID env var to run tenant portal tests"
+      );
     }
   });
 
@@ -201,7 +215,10 @@ test.describe("Tenant Portal — Dashboard (requires QA_TENANT_UID)", () => {
 test.describe("Tenant Portal — Payments (requires QA_TENANT_UID)", () => {
   test.beforeEach(async ({}, testInfo) => {
     if (!T.tenantUid) {
-      testInfo.skip(true, "Set QA_TENANT_UID env var to run tenant portal tests");
+      testInfo.skip(
+        true,
+        "Set QA_TENANT_UID env var to run tenant portal tests"
+      );
     }
   });
 
@@ -218,7 +235,10 @@ test.describe("Tenant Portal — Payments (requires QA_TENANT_UID)", () => {
 test.describe("Tenant Portal — Service Requests (requires QA_TENANT_UID)", () => {
   test.beforeEach(async ({}, testInfo) => {
     if (!T.tenantUid) {
-      testInfo.skip(true, "Set QA_TENANT_UID env var to run tenant portal tests");
+      testInfo.skip(
+        true,
+        "Set QA_TENANT_UID env var to run tenant portal tests"
+      );
     }
   });
 

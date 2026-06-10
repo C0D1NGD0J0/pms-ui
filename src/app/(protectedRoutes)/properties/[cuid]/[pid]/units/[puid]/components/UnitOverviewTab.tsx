@@ -1,10 +1,12 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Card } from "@components/Cards";
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@utils/index";
 import { IUnit } from "@interfaces/unit.interface";
 import { Tooltip } from "@components/FormElements";
+import { LEASE_STATUS, UNIT_STATUS } from "@utils/constants";
 
 interface UnitOverviewTabProps {
   unit: IUnit;
@@ -13,15 +15,15 @@ interface UnitOverviewTabProps {
 
 const getStatusBadgeClass = (status: string) => {
   switch (status) {
-    case "occupied":
+    case UNIT_STATUS.OCCUPIED:
       return "success";
-    case "available":
+    case UNIT_STATUS.AVAILABLE:
       return "info";
-    case "maintenance":
+    case UNIT_STATUS.MAINTENANCE:
       return "warning";
-    case "reserved":
+    case UNIT_STATUS.RESERVED:
       return "primary";
-    case "inactive":
+    case UNIT_STATUS.INACTIVE:
       return "default";
     default:
       return "default";
@@ -45,13 +47,18 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
       activeTenant.userId
     : null;
 
+  // Derive status from the current lease — unit.status can lag behind the lease lifecycle
+  const leaseStatus = (lease as any)?.status;
+  const effectiveStatus =
+    leaseStatus === LEASE_STATUS.ACTIVE ? UNIT_STATUS.OCCUPIED : unit.status;
+
   return (
     <div className="user-detail-tab">
       <div className="metrics-grid cols-3">
         <div className="metric-card">
           <span className="metric-value">
-            <span className={`badge ${getStatusBadgeClass(unit.status)}`}>
-              {unit.status?.toUpperCase()}
+            <span className={`badge ${getStatusBadgeClass(effectiveStatus)}`}>
+              {effectiveStatus?.toUpperCase()}
             </span>
           </span>
           <span className="metric-label">Status</span>
@@ -72,35 +79,44 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
       <div className="metrics-grid cols-2">
         {unit.specifications?.totalArea > 0 && (
           <div className="metric-card">
-            <span className="metric-value">{unit.specifications.totalArea} sq ft</span>
+            <span className="metric-value">
+              {unit.specifications.totalArea} sq ft
+            </span>
             <span className="metric-label">
-              <i className="bx bx-area"></i> Area
+              <Icon name="bx-area" /> Area
             </span>
           </div>
         )}
-        {unit.specifications?.rooms !== undefined && unit.specifications.rooms > 0 && (
-          <div className="metric-card">
-            <span className="metric-value">{unit.specifications.rooms}</span>
-            <span className="metric-label">
-              <i className="bx bx-bed"></i> Bedrooms
-            </span>
-          </div>
-        )}
+        {unit.specifications?.bedrooms !== undefined &&
+          unit.specifications.bedrooms > 0 && (
+            <div className="metric-card">
+              <span className="metric-value">
+                {unit.specifications.bedrooms}
+              </span>
+              <span className="metric-label">
+                <Icon name="bx-bed" /> Bedrooms
+              </span>
+            </div>
+          )}
         {unit.specifications?.bathrooms !== undefined &&
           unit.specifications.bathrooms > 0 && (
             <div className="metric-card">
-              <span className="metric-value">{unit.specifications.bathrooms}</span>
+              <span className="metric-value">
+                {unit.specifications.bathrooms}
+              </span>
               <span className="metric-label">
-                <i className="bx bx-bath"></i> Bathrooms
+                <Icon name="bx-bath" /> Bathrooms
               </span>
             </div>
           )}
         {unit.specifications?.maxOccupants !== undefined &&
           unit.specifications.maxOccupants > 0 && (
             <div className="metric-card">
-              <span className="metric-value">{unit.specifications.maxOccupants}</span>
+              <span className="metric-value">
+                {unit.specifications.maxOccupants}
+              </span>
               <span className="metric-label">
-                <i className="bx bx-group"></i> Max Occupants
+                <Icon name="bx-group" /> Max Occupants
               </span>
             </div>
           )}
@@ -110,25 +126,35 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
       <div className="metrics-grid cols-2">
         <div className="metric-card">
           <span className="metric-value">
-            {formatCurrency(unit.fees?.rentAmount || 0, unit.fees?.currency || "USD")}
+            {formatCurrency(
+              unit.fees?.rentAmount || 0,
+              unit.fees?.currency || "USD"
+            )}
           </span>
-          <Tooltip content="Base price — actual rent may differ per lease." placement="top">
+          <Tooltip
+            content="Base price — actual rent may differ per lease."
+            placement="top"
+          >
             <span className="metric-label">
-              <i className="bx bx-dollar-circle"></i> Monthly Rent{" "}
-              <i className="bx bx-info-circle" />
+              <Icon name="bx-dollar-circle" /> Monthly Rent{" "}
+              <Icon name="bx-info-circle" />
             </span>
           </Tooltip>
         </div>
-        {unit.fees?.securityDeposit !== undefined && unit.fees.securityDeposit > 0 && (
-          <div className="metric-card">
-            <span className="metric-value">
-              {formatCurrency(unit.fees.securityDeposit, unit.fees?.currency || "USD")}
-            </span>
-            <span className="metric-label">
-              <i className="bx bx-lock-alt"></i> Security Deposit
-            </span>
-          </div>
-        )}
+        {unit.fees?.securityDeposit !== undefined &&
+          unit.fees.securityDeposit > 0 && (
+            <div className="metric-card">
+              <span className="metric-value">
+                {formatCurrency(
+                  unit.fees.securityDeposit,
+                  unit.fees?.currency || "USD"
+                )}
+              </span>
+              <span className="metric-label">
+                <Icon name="bx-lock-alt" /> Security Deposit
+              </span>
+            </div>
+          )}
       </div>
 
       {activeTenant && tenantName && (
@@ -137,18 +163,22 @@ export function UnitOverviewTab({ unit, cuid }: UnitOverviewTabProps) {
           <Card
             label={tenantName}
             value="View Tenant"
-            icon={<i className="bx bx-user" />}
-            onClick={() => router.push(`/users/${cuid}/tenants/${activeTenant.uid}`)}
+            icon={<Icon name="bx-user" />}
+            onClick={() =>
+              router.push(`/users/${cuid}/tenants/${activeTenant.uid}`)
+            }
           />
         </>
       )}
 
-      {!activeTenant && unit.status === "occupied" && (
-        <div className="unit-detail-modal__warning-card">
-          <i className="bx bx-info-circle"></i> Unit is occupied but no active tenant
-          found.
-        </div>
-      )}
+      {!activeTenant &&
+        effectiveStatus === UNIT_STATUS.OCCUPIED &&
+        leaseStatus !== LEASE_STATUS.ACTIVE && (
+          <div className="unit-detail-modal__warning-card">
+            <Icon name="bx-info-circle" /> Unit is occupied but no active lease
+            found.
+          </div>
+        )}
     </div>
   );
 }

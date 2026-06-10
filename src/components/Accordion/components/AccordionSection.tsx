@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 
 import { useAccordionContext } from "../hook";
 import { AccordionSectionProps } from "../interface";
@@ -39,10 +40,10 @@ export const AccordionSection: React.FC<AccordionSectionProps> = ({
           </div>
         </div>
         <div className="accordion-toggle">
-          {isCompleted ? (
-            <i className="bx bx-check-circle"></i>
+          {isCompleted && !item.hasError ? (
+            <Icon name="bx-check-circle" />
           ) : (
-            <i className="bx bx-chevron-down"></i>
+            <Icon name="bx-chevron-down" />
           )}
         </div>
       </div>

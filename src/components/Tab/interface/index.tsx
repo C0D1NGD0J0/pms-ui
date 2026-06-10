@@ -20,6 +20,7 @@ export interface TabsProps {
   children?: ReactNode; // Make optional when using tabItems
   tabItems?: TabItem[]; // New prop for self-contained tab system
   defaultTab?: string;
+  requestedTab?: string; // Imperatively jump to a tab from outside the provider
   onChange?: (tabId: string) => void;
   className?: string;
   ariaLabel?: string;

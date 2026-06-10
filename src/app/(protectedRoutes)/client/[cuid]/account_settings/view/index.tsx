@@ -2,9 +2,9 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
+import { PageHeader } from "@components/PageElements";
 import { IClient } from "@interfaces/client.interface";
 import { Button, Modal } from "@src/components/FormElements";
-import { PageHeader } from "@components/PageElements/Header";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
 
 import { AccountTabs } from "../components/AccountTabs";
@@ -82,19 +82,19 @@ export function AccountSettingsView({
       <div className="save-status-bar">
         {saveStatus.isAutoSaving && (
           <span className="save-status auto-saving">
-            <i className="bx bx-loader-alt bx-spin"></i>
+            <Icon name="bx-loader-alt" spin />
             Auto-saving...
           </span>
         )}
         {saveStatus.lastAutoSave && !saveStatus.isAutoSaving && (
           <span className="save-status auto-saved">
-            <i className="bx bx-check"></i>
+            <Icon name="bx-check" />
             Auto-saved at {saveStatus.lastAutoSave.toLocaleTimeString()}
           </span>
         )}
         {saveStatus.hasUnsavedChanges && (
           <span className="save-status pending">
-            <i className="bx bx-time"></i>
+            <Icon name="bx-time" />
             Unsaved changes
           </span>
         )}
@@ -114,7 +114,7 @@ export function AccountSettingsView({
             label="Save Changes"
             onClick={handleTenantFeaturesSave}
             className="btn-primary"
-            icon={<i className="bx bx-save"></i>}
+            icon={<Icon name="bx-save" />}
           />
         </div>
       )}
@@ -136,7 +136,7 @@ export function AccountSettingsView({
             label="Cancel"
             onClick={handleCancel}
             className="btn-outline"
-            icon={<i className="bx bx-x"></i>}
+            icon={<Icon name="bx-x" />}
             disabled={isManuallySaving || !hasUnsavedChanges}
           />
           <Button
@@ -151,9 +151,9 @@ export function AccountSettingsView({
             className="btn-primary"
             icon={
               isManuallySaving ? (
-                <i className="bx bx-loader-alt bx-spin"></i>
+                <Icon name="bx-loader-alt" spin />
               ) : (
-                <i className="bx bx-save"></i>
+                <Icon name="bx-save" />
               )
             }
             disabled={

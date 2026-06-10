@@ -1,5 +1,42 @@
 @use "../../abstract/index" as *;
 
+// ── Resend activation inline panel (replaces antd Popover) ───────────────────
+.resend-activation {
+  text-align: center;
+
+  &__trigger {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    margin-bottom: $space-md;
+    display: inline-block;
+  }
+
+  &__panel {
+    margin-top: $space-md;
+    padding: $space-xl;
+    background: themeColor('card-bg');
+    border: 1px solid themeColor('grey', 0.2);
+    border-radius: $border-radius-lg;
+    box-shadow: 0 4px 16px themeColor('black', 0.1);
+    text-align: left;
+  }
+
+  &__prompt {
+    margin-bottom: $space-md;
+    font-size: $fs-sm;
+    color: themeColor('dark-grey');
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-md;
+    margin-top: $space-md;
+  }
+}
+
 // Modern Auth Layout Styles
 .auth-wrapper {
   display: flex;
@@ -65,7 +102,7 @@
   }
 
   &__subtitle {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     opacity: 0.9;
     margin-bottom: 3rem;
     line-height: 1.5;
@@ -82,10 +119,10 @@
     display: flex;
     align-items: flex-start;
     margin-bottom: 2rem;
-    font-size: 1.6rem;
+    font-size: $fs-md;
 
     i {
-      font-size: 2.4rem;
+      font-size: $fs-xlg;
       margin-right: 1.5rem;
       color: themeColor('secondary');
       flex-shrink: 0;
@@ -150,7 +187,7 @@
   }
 
   &__subtitle {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     color: themeColor('grey');
   }
 
@@ -200,7 +237,7 @@
   }
 
   &__message {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     color: themeColor('grey');
     line-height: 1.7;
     width: 100%;
@@ -275,14 +312,14 @@
     }
 
     i {
-      font-size: 1.6rem;
+      font-size: $fs-md;
     }
   }
 
   &__icon {
     position: absolute;
     left: 1.2rem;
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: themeColor('grey');
     pointer-events: none;
     @include transition(color);
@@ -319,7 +356,7 @@
   &__right-icon {
     position: absolute;
     right: 1.2rem;
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: themeColor('grey');
     cursor: pointer;
     @include transition(color);
@@ -425,7 +462,7 @@
 
     i {
       margin-right: 0.8rem;
-      font-size: 1.6rem;
+      font-size: $fs-md;
     }
 
     &--valid {
@@ -517,7 +554,7 @@
 .auth-button {
   width: 100%;
   padding: 1.4rem;
-  font-size: 1.6rem;
+  font-size: $fs-md;
   font-weight: 600;
   color: themeColor('white');
   border: none;
@@ -581,14 +618,14 @@
   }
 
   &__title {
-    font-size: 2.4rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     color: themeColor('primary');
     margin-bottom: 1rem;
   }
 
   &__message {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     color: themeColor('grey');
     margin-bottom: 2rem;
     line-height: 1.5;
@@ -637,7 +674,7 @@
   }
 
   &__subtitle {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: themeColor('grey');
     max-width: 60rem;
     margin: 0 auto;
@@ -678,7 +715,7 @@
     color: themeColor('white');
     padding: 0.6rem 1.6rem;
     @include border-radius(2rem);
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05rem;
@@ -696,14 +733,14 @@
   }
 
   &__name {
-    font-size: 2.4rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     color: themeColor('primary');
     margin-bottom: 1.5rem;
   }
 
   &__description {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     color: themeColor('grey');
     margin-bottom: 3rem;
     line-height: 1.6;
@@ -733,7 +770,7 @@
   &__cta {
     width: 100%;
     padding: 1.4rem 2rem;
-    font-size: 1.6rem;
+    font-size: $fs-md;
     font-weight: 600;
     color: themeColor('primary');
     background: themeColor('white');
@@ -871,7 +908,7 @@
     padding: 2rem 1.5rem;
 
     &__title {
-      font-size: 2.4rem;
+      font-size: $fs-xlg;
     }
   }
 
@@ -901,7 +938,7 @@
     }
 
     &__subtitle {
-      font-size: 1.6rem;
+      font-size: $fs-md;
     }
   }
 

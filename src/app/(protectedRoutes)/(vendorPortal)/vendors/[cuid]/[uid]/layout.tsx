@@ -14,5 +14,9 @@ export default function VendorPortalLayout({
   params,
 }: VendorPortalLayoutProps) {
   const { cuid, uid } = use(params);
-  return <VendorPortalGuard cuid={cuid} uid={uid}>{children}</VendorPortalGuard>;
+  return (
+    <VendorPortalGuard cuid={cuid} uid={uid}>
+      {children}
+    </VendorPortalGuard>
+  );
 }

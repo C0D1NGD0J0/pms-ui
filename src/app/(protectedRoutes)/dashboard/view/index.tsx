@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { Skeleton } from "@components/Skeleton";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
@@ -19,7 +20,14 @@ interface DashboardCard {
   icon: React.ReactNode;
   subText?: string;
   href: string;
-  color?: "default" | "primary" | "success" | "warning" | "danger" | "revenue" | "info";
+  color?:
+    | "default"
+    | "primary"
+    | "success"
+    | "warning"
+    | "danger"
+    | "revenue"
+    | "info";
 }
 
 export interface DashboardViewProps {
@@ -40,7 +48,7 @@ export interface DashboardViewProps {
 function ViewAllLink({ href }: { href: string }) {
   return (
     <Link href={href} className="dashboard-card__view-all">
-      View all <i className="bx bx-right-arrow-alt" />
+      View all <Icon name="bx-right-arrow-alt" />
     </Link>
   );
 }
@@ -66,8 +74,11 @@ export function DashboardView({
         subtitle={formattedDate}
         headerBtn={
           user?.client?.cuid ? (
-            <Link className="btn btn-primary" href={`/properties/${user.client.cuid}/new`}>
-              <i className="bx bx-plus-circle" />
+            <Link
+              className="btn btn-primary"
+              href={`/properties/${user.client.cuid}/new`}
+            >
+              <Icon name="bx-plus-circle" />
               Add Property
             </Link>
           ) : null
@@ -82,9 +93,13 @@ export function DashboardView({
         />
       )}
 
-      {/* ── Row 1: Key metrics ─────────────────────────────────────────── */}
       <section className="dashboard-section">
-        <Skeleton type="card" active={isLoading} loading={isLoading} paragraph={{ rows: 1 }}>
+        <Skeleton
+          type="card"
+          active={isLoading}
+          loading={isLoading}
+          paragraph={{ rows: 1 }}
+        >
           <CardGrid className="dashboard-insights">
             {keyMetricCards.map((card) => (
               <Card
@@ -101,9 +116,13 @@ export function DashboardView({
         </Skeleton>
       </section>
 
-      {/* ── Row 2: Lease health ────────────────────────────────────────── */}
       <section className="dashboard-section">
-        <Skeleton type="card" active={isLoading} loading={isLoading} paragraph={{ rows: 1 }}>
+        <Skeleton
+          type="card"
+          active={isLoading}
+          loading={isLoading}
+          paragraph={{ rows: 1 }}
+        >
           <CardGrid className="dashboard-insights dashboard-insights--3col">
             {leaseHealthCards.map((card) => (
               <Card
@@ -120,7 +139,6 @@ export function DashboardView({
         </Skeleton>
       </section>
 
-      {/* ── Row 3: Super-admin billing & account health ───────────────── */}
       {isSuperAdmin && (
         <section className="dashboard-section">
           <CardGrid className="dashboard-insights dashboard-insights--3col">
@@ -132,7 +150,7 @@ export function DashboardView({
                     subscription.plan.name.slice(1)
                   : "—"
               }
-              icon={<i className="bx bx-badge-check" />}
+              icon={<Icon name="bx-badge-check" />}
               subText={
                 subscription
                   ? `${subscription.plan.status} · ${subscription.plan.billingInterval}`
@@ -151,7 +169,7 @@ export function DashboardView({
                     href={`/client/${user.client.cuid}/account_settings`}
                     className="dashboard-card__view-all"
                   >
-                    Manage <i className="bx bx-right-arrow-alt" />
+                    Manage <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
@@ -165,7 +183,7 @@ export function DashboardView({
                     : "Pending setup"
                   : "Not connected"
               }
-              icon={<i className="bx bx-transfer" />}
+              icon={<Icon name="bx-transfer" />}
               subText={
                 paymentProcessor?.isSetup
                   ? paymentProcessor.payoutsEnabled
@@ -186,7 +204,7 @@ export function DashboardView({
                     href={`/payments/${user.client.cuid}`}
                     className="dashboard-card__view-all"
                   >
-                    View payouts <i className="bx bx-right-arrow-alt" />
+                    View payouts <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
@@ -198,16 +216,18 @@ export function DashboardView({
                   ? "Action required"
                   : "Up to date"
               }
-              icon={<i className="bx bx-credit-card" />}
+              icon={<Icon name="bx-credit-card" />}
               subText={
                 subscription?.paymentFlow?.daysUntilDowngrade != null
                   ? `${subscription.paymentFlow.daysUntilDowngrade}d until downgrade`
                   : subscription?.paymentFlow?.requiresPayment
-                    ? subscription.paymentFlow.reason ?? "Payment needed"
+                    ? (subscription.paymentFlow.reason ?? "Payment needed")
                     : "No issues"
               }
               color={
-                subscription?.paymentFlow?.requiresPayment ? "danger" : "success"
+                subscription?.paymentFlow?.requiresPayment
+                  ? "danger"
+                  : "success"
               }
               description={
                 user?.client?.cuid ? (
@@ -215,7 +235,7 @@ export function DashboardView({
                     href={`/client/${user.client.cuid}/account_settings`}
                     className="dashboard-card__view-all"
                   >
-                    Billing <i className="bx bx-right-arrow-alt" />
+                    Billing <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
@@ -224,7 +244,6 @@ export function DashboardView({
         </section>
       )}
 
-      {/* ── Row 4: Charts ─────────────────────────────────────────────── */}
       <div className="dashboard-section dashboard-section--dual">
         <Panel className="dashboard-panel">
           <PanelHeader header={{ title: "Maintenance by Priority" }} />

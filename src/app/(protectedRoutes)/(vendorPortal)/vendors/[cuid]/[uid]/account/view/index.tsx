@@ -1,16 +1,13 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import { EmptyState } from "@components/EmptyState";
 import { TabItem } from "@components/Tab/interface";
+import { PageHeader } from "@components/PageElements";
 import { TabContainer } from "@components/Tab/components";
-import { PageHeader } from "@components/PageElements/Header";
 import type { VendorDetailResponse } from "@interfaces/user.interface";
 
-import {
-  BusinessProfileTab,
-  PreferencesTab,
-  PayoutTab,
-  TeamTab,
-} from "../components";
+import { BusinessProfileTab, PayoutTab } from "../components";
 
 interface VendorAccountViewProps {
   vendor: VendorDetailResponse | undefined;
@@ -37,35 +34,37 @@ export function VendorAccountView({
     return <Loading description="Loading account settings..." size="regular" />;
   }
 
+  if (!isPrimaryVendor) {
+    return (
+      <div className="page">
+        <PageHeader
+          title="Account Settings"
+          subtitle="Payout and business settings are managed by the primary account holder"
+          withBreadcrumb={false}
+        />
+        <EmptyState
+          type="info"
+          title="No Account Settings"
+          description="Business profile and payout settings are managed by the primary vendor on this account."
+        />
+      </div>
+    );
+  }
+
   const tabItems: TabItem[] = [
     {
       id: "business-profile",
       label: "Business Profile",
-      icon: <i className="bx bx-building" />,
-      isHidden: !isPrimaryVendor,
+      icon: <Icon name="bx-building" />,
       content: vendor ? (
         <BusinessProfileTab cuid={cuid} vuid={vuid} uid={uid} vendor={vendor} />
       ) : null,
     },
     {
-      id: "team",
-      label: "Team",
-      icon: <i className="bx bx-group" />,
-      isHidden: !isPrimaryVendor,
-      content: <TeamTab cuid={cuid} vuid={vuid} />,
-    },
-    {
       id: "payout",
       label: "Payout",
-      icon: <i className="bx bx-credit-card" />,
-      isHidden: !isPrimaryVendor,
+      icon: <Icon name="bx-credit-card" />,
       content: <PayoutTab cuid={cuid} vuid={vuid} uid={uid} />,
-    },
-    {
-      id: "preferences",
-      label: "Preferences",
-      icon: <i className="bx bx-slider-alt" />,
-      content: <PreferencesTab />,
     },
   ];
 
@@ -73,7 +72,7 @@ export function VendorAccountView({
     <div className="page">
       <PageHeader
         title="Account Settings"
-        subtitle="Manage your business profile, team, and preferences"
+        subtitle="Manage your business profile and payout settings"
         withBreadcrumb={false}
       />
 

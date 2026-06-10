@@ -1,7 +1,9 @@
 "use client";
 import React from "react";
 import Image from "next/image";
+import { Icon } from "@components/Icon";
 import { Table } from "@components/Table";
+import { formatDate } from "@utils/index";
 import { IUnit } from "@interfaces/unit.interface";
 
 interface UnitInspectionsTabProps {
@@ -21,15 +23,6 @@ const inspectionStatusBadge = (status: string) => {
   }
 };
 
-const formatDate = (date: string | Date | undefined) => {
-  if (!date) return "N/A";
-  return new Date(date).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-};
-
 export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
   const inspections: any[] = (unit as any).inspections || [];
   const photos: any[] = (unit as any).media?.photos || [];
@@ -40,7 +33,9 @@ export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
       dataIndex: "inspectionDate",
       key: "date",
       render: (_: unknown, r: any) => (
-        <div className="table-secondary-text">{formatDate(r.inspectionDate)}</div>
+        <div className="table-secondary-text">
+          {formatDate(r.inspectionDate, { displayFormat: "shortMonth" })}
+        </div>
       ),
     },
     {
@@ -77,7 +72,7 @@ export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
       {inspections.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state__icon">
-            <i className="bx bx-clipboard"></i>
+            <Icon name="bx-clipboard" />
           </div>
           <p className="empty-state__description">
             No inspections recorded for this unit.
@@ -97,9 +92,11 @@ export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
       {photos.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state__icon">
-            <i className="bx bx-image"></i>
+            <Icon name="bx-image" />
           </div>
-          <p className="empty-state__description">No photos uploaded for this unit.</p>
+          <p className="empty-state__description">
+            No photos uploaded for this unit.
+          </p>
         </div>
       ) : (
         <div className="unit-detail-modal__amenities-grid">
@@ -111,7 +108,9 @@ export function UnitInspectionsTab({ unit }: UnitInspectionsTabProps) {
                 width={300}
                 height={200}
               />
-              {photo.isPrimary && <span className="badge primary">Primary</span>}
+              {photo.isPrimary && (
+                <span className="badge primary">Primary</span>
+              )}
               {photo.caption && (
                 <p className="table-secondary-text">{photo.caption}</p>
               )}

@@ -49,8 +49,7 @@ export const propertySchema = z
 
     fees: z.object({
       currency: z.string().default("USD"),
-      taxAmount: z.string().default("0.00"),
-      rentalAmount: z.string().default("0.00"),
+      rentAmount: z.string().default("0.00"),
       managementFees: z.string().default("0.00"),
       securityDeposit: z.string().default("0.00"),
     }),
@@ -140,9 +139,16 @@ export const propertySchema = z
 
     owner: z
       .object({
-        type: z.enum(["company_owned", "external_owner", "self_owned"]).default("company_owned"),
+        type: z
+          .enum(["company_owned", "external_owner", "self_owned"])
+          .default("company_owned"),
         name: z.string().max(200).optional().default(""),
-        email: z.string().email("Invalid email").or(z.literal("")).optional().default(""),
+        email: z
+          .string()
+          .email("Invalid email")
+          .or(z.literal(""))
+          .optional()
+          .default(""),
         phone: z.string().max(20).optional().default(""),
         taxId: z.string().max(50).optional().default(""),
         notes: z.string().max(500).optional().default(""),

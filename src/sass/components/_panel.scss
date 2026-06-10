@@ -1,273 +1,322 @@
 @use "../abstract/index" as *;
 
+// ── Row wrapper — horizontal flex strip of panels ──────────────────────────
 .panels {
   gap: 1.5rem;
   width: 100%;
   display: flex;
   padding: 2rem 0;
   flex-wrap: wrap;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 48%), 1fr));
 
+  &:first-child {
+    padding-top: 0;
+  }
+
+  // Inside a flex row, panels share width equally and wrap on narrow viewports.
   .panel {
     flex: 1;
-    overflow: hidden;
-    border-radius: $border-radius-lg;
-    background: themeColor('card-bg');
-    box-shadow: 0 2px 12px themeColor('black', 0.06);
-    transition: box-shadow 0.2s ease;
+    min-width: min(100%, 28rem);
+  }
+}
 
-    &-header {
+// ── Panel card — visual styles that apply regardless of parent ──────────────
+// Kept separate from .panels so panels can be used in masonry/column layouts.
+.panel {
+  overflow: hidden;
+  border-radius: $border-radius-lg;
+  background: themeColor("card-bg");
+  box-shadow: 0 2px 12px themeColor("black", 0.06);
+  transition: box-shadow 0.2s ease;
+
+  &-header {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem 1.5rem;
+    justify-content: space-between;
+    background: themeColor("card-bg");
+    border-bottom: 1px solid themeColor("grey", 0.2);
+
+    &__title {
+      flex: 1;
+      min-width: 0;
+      h4 {
+        margin: 0;
+        font-weight: 700;
+      }
+    }
+
+    &__menu {
+      gap: 1rem;
       display: flex;
       align-items: center;
-      padding: 1.5rem 1.5rem;
-      justify-content: space-between;
-      background: themeColor('card-bg');
-      border-bottom: 1px solid themeColor('grey', 0.2);
-      &__title {
-        flex: 1;
-        min-width: 0;
-        h4 {
-          margin: 0;
-          font-weight: 700;
-        }
-      }
 
-      &__menu {
-        gap: 1rem;
+      .filter-options {
+        position: relative;
         display: flex;
-        align-items: center;
+        gap: 0.8rem;
 
-        .filter-options {
-          position: relative;
-          display: flex;
-          gap: 0.8rem;
+        .filter-select {
+          min-width: 100px;
 
-          .filter-select {
+          .select-trigger {
+            padding: 0.45rem 1rem;
             font-size: $fs-sm;
-            border-radius: 0.3rem;
-            text-transform: lowercase;
-          }
-
-          .select-wrapper .modern-select {
-            padding: 0.3rem;
-            min-width: 120px;
-            font-size: $fs-sm;
-            border-radius: 0.3rem;
-            text-transform: lowercase;
-            border: 1px solid themeColor('grey');
-          }
-
-          .sort-direction-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: transparent;
-            border: none;
-            border-radius: 50%;
-            width: 2.4rem;
-            height: 2.4rem;
+            border-radius: 999px;
+            border: 1px solid themeColor("grey", 0.3);
+            background: themeColor("card-bg");
+            color: themeColor("dark-grey");
             cursor: pointer;
-            color: themeColor('blue-ink');
-            @include transition(all, 0.3s, ease);
-
-            i {
-              font-size: 1.8rem;
-            }
 
             &:hover {
-              background-color: themeColor('grey', 0.1);
-              transform: translateY(-2px);
-              @include transition(all, 0.3s, ease);
-            }
-
-            &:active {
-              transform: translateY(0);
-              @include transition(all, 0.15s, ease);
+              border-color: themeColor("primary", 0.5);
             }
           }
         }
 
-        // Search bar styles
-        .search-bar {
+        .select-wrapper .modern-select {
+          padding: 0.3rem 0.8rem;
+          min-width: 120px;
+          font-size: $fs-sm;
+          border-radius: 999px;
+          text-transform: lowercase;
+          border: 1px solid themeColor("grey", 0.3);
+        }
+
+        .sort-direction-btn {
           display: flex;
-          overflow: hidden;
-          position: relative;
           align-items: center;
+          justify-content: center;
+          background: transparent;
+          border: none;
+          border-radius: 50%;
+          width: 2.4rem;
+          height: 2.4rem;
+          cursor: pointer;
+          color: themeColor("blue-ink");
+          @include transition(all, 0.3s, ease);
 
-          .search-input {
-            width: 0;
-            opacity: 0;
-            padding: 0.5rem;
-            font-size: $fs-md;
-            margin-right: 0.8rem;
-            border-radius: 0.3rem;
-            border: 1px solid themeColor('grey');
-            @include transition(all, 0.5s, ease-in-out);
-          }
-
-          .search-btn {
-            font-size: 2rem;
-            background: transparent;
-            border-radius: 50%;
-            color: themeColor('blue-ink');
-            cursor: pointer;
-            border: none;
-            -webkit-border-radius: 50%;
-            -moz-border-radius: 50%;
-            -ms-border-radius: 50%;
-            -o-border-radius: 50%;
+          i {
+            font-size: $fs-lg;
           }
 
           &:hover {
-            .search-input {
-              width: 200px;
-              opacity: 1;
-              @include transition(all, 0.5s, ease-in-out);
-
-              @include breakpoint($bp-sm, max) {
-                width: 120px;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    &-filters {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: $space-sm;
-      padding: $space-sm $space-md;
-      background: themeColor('off-white');
-      border-bottom: 1px solid themeColor('light-grey');
-    }
-
-    &-content {
-      container-type: inline-size;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    @include breakpoint($bp-sm, max) {
-      &-header {
-        padding: 1rem;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-      }
-    }
-
-    // Panel variant for dashboard-style tables (alt-2)
-    &.panel-alt-2 {
-      border: 1px solid themeColor('grey', 0.2);
-      background: themeColor('card-bg');
-      border-radius: $border-radius-lg;
-      overflow: hidden !important;
-      box-shadow: $box-shadow;
-
-      .panel-header {
-        border-bottom: 1px solid themeColor('off-white', 0.4);
-        background-color: themeColor('off-white');
-        padding: $space-md;
-        border-radius: 0;
-
-        &__title h4 {
-          color: themeColor('primary');
-          font-weight: $fw-bold;
-          font-size: $fs-sm;
-          margin: 0;
-        }
-      }
-
-      .panel-content {
-        padding: 0;
-      }
-
-      .panel-header__menu {
-        .filter-options {
-          .select-wrapper {
-            min-width: 120px;
-          }
-
-          .sort-direction-btn {
-            width: 2.5rem;
-            height: 2.5rem;
-            @include flex-center;
-            color: themeColor('grey');
-            background: themeColor('white');
-            @include transition(all, 0.2s, ease);
-            @include border-radius($border-radius-md);
-            border: 1px solid themeColor('grey', 0.5);
-
-            &:hover {
-              background-color: themeColor('off-white');
-              border-color: themeColor('primary');
-              color: themeColor('primary');
-              transform: translateY(0);
-            }
-
-            &:active {
-              transform: translateY(0);
-              background-color: themeColor('light-grey', 0.3);
-            }
-
-            i {
-              font-size: $fs-lg;
-            }
-          }
-        }
-
-        .search-bar {
-          .search-input {
-            border: 1px solid themeColor('grey', 0.5);
-            @include border-radius($border-radius-md);
-            background-color: themeColor('white');
+            background-color: themeColor("grey", 0.1);
+            transform: translateY(-2px);
             @include transition(all, 0.3s, ease);
-            color: themeColor('dark-grey');
-            padding: 0.5rem 0.75rem;
-            font-size: $fs-sm;
-
-            &:focus {
-              outline: none;
-              border-color: themeColor('primary');
-              box-shadow: 0 0 0 3px themeColor('primary', 0.1);
-            }
-
-            &::placeholder {
-              color: themeColor('grey');
-            }
           }
 
-          .search-btn {
-            width: 2.5rem;
-            height: 2.5rem;
-            font-size: $fs-lg;
-            @include flex-center;
-            color: themeColor('grey');
-            background: themeColor('white');
-            @include transition(all, 0.2s, ease);
-            @include border-radius($border-radius-md);
-            border: 1px solid themeColor('grey', 0.5);
-
-            &:hover {
-              background-color: themeColor('off-white');
-              border-color: themeColor('primary');
-              color: themeColor('primary');
-            }
-          }
-
-          &:hover .search-input {
-            width: 25rem;
-            border-color: themeColor('primary');
+          &:active {
+            transform: translateY(0);
+            @include transition(all, 0.15s, ease);
           }
         }
       }
 
-      .table-alt-2 {
-        border: none !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
+      // Search bar styles — always visible pill input
+      .search-bar {
+        display: flex;
+        position: relative;
+        align-items: center;
+        gap: 0.4rem;
+
+        .search-input {
+          width: 200px;
+          opacity: 1;
+          padding: 0.45rem 1rem 0.45rem 2.4rem;
+          font-size: $fs-sm;
+          border-radius: 999px;
+          border: 1px solid themeColor("grey", 0.3);
+          background: themeColor("card-bg");
+          transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+          color: themeColor("dark-grey");
+
+          &:focus {
+            outline: none;
+            border-color: themeColor("primary", 0.6);
+            box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+          }
+
+          &::placeholder {
+            color: themeColor("grey");
+          }
+
+          @include breakpoint($bp-sm, max) {
+            width: 120px;
+          }
+        }
+
+        .search-btn {
+          position: absolute;
+          left: 0.7rem;
+          font-size: 1.4rem;
+          background: transparent;
+          color: themeColor("grey");
+          cursor: pointer;
+          border: none;
+          display: flex;
+          align-items: center;
+          pointer-events: none;
+        }
       }
+    }
+  }
+
+  &-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    background: themeColor("card-bg");
+    border-bottom: 1px solid themeColor("grey", 0.12);
+
+    // Pill chip style for filter tags
+    .filter-chip,
+    .ant-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: $fs-xsm;
+      font-weight: $fw-bold;
+      background: themeColor("primary", 0.08);
+      color: themeColor("primary");
+      border: 1px solid themeColor("primary", 0.2);
+      cursor: default;
+
+      .chip-close,
+      .ant-tag-close-icon {
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+        color: themeColor("primary", 0.6);
+        font-size: 1.1rem;
+        margin-left: 0.1rem;
+
+        &:hover {
+          color: themeColor("primary");
+        }
+      }
+    }
+  }
+
+  &-content {
+    container-type: inline-size;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: $space-sm;
+  }
+
+  @include breakpoint($bp-sm, max) {
+    &-header {
+      padding: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  }
+
+  // Panel variant for dashboard-style tables (alt-2)
+  &.panel-alt-2 {
+    border: 1px solid themeColor("grey", 0.2);
+    background: themeColor("card-bg");
+    border-radius: $border-radius-lg;
+    overflow: hidden !important;
+    box-shadow: $box-shadow;
+
+    // Allow select dropdowns to overflow the panel clip when a table is present.
+    // Must live here (not _table.scss) to beat the !important above via cascade order.
+    &:has(.panel-content-table) {
+      overflow: visible !important;
+    }
+
+    .panel-header {
+      border-bottom: 1px solid themeColor("off-white", 0.4);
+      background-color: themeColor("off-white");
+      padding: $space-md;
+      border-radius: 0;
+
+      &__title h4 {
+        color: themeColor("primary");
+        font-weight: $fw-bold;
+        font-size: $fs-sm;
+        margin: 0;
+      }
+    }
+
+    .panel-content {
+      padding: 0;
+    }
+
+    .panel-header__menu {
+      .filter-options {
+        .select-wrapper {
+          min-width: 120px;
+        }
+
+        .sort-direction-btn {
+          width: 2.5rem;
+          height: 2.5rem;
+          @include flex-center;
+          color: themeColor("grey");
+          background: themeColor("white");
+          @include transition(all, 0.2s, ease);
+          @include border-radius($border-radius-md);
+          border: 1px solid themeColor("grey", 0.5);
+
+          &:hover {
+            background-color: themeColor("off-white");
+            border-color: themeColor("primary");
+            color: themeColor("primary");
+            transform: translateY(0);
+          }
+
+          &:active {
+            transform: translateY(0);
+            background-color: themeColor("light-grey", 0.3);
+          }
+
+          i {
+            font-size: $fs-lg;
+          }
+        }
+      }
+
+      .search-bar {
+        .search-input {
+          width: 20rem;
+          border: 1px solid themeColor("grey", 0.4);
+          border-radius: 999px;
+          background-color: themeColor("white");
+          @include transition(all, 0.3s, ease);
+          color: themeColor("dark-grey");
+          // preserve left clearance for the absolutely-positioned icon
+          padding: 0.45rem 1rem 0.45rem 2.4rem;
+          font-size: $fs-sm;
+
+          &:focus {
+            outline: none;
+            border-color: themeColor("primary", 0.6);
+            box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+          }
+
+          &::placeholder {
+            color: themeColor("grey");
+          }
+
+          @include breakpoint($bp-sm, max) {
+            width: 14rem;
+          }
+        }
+      }
+    }
+
+    .table-alt-2 {
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
     }
   }
 }

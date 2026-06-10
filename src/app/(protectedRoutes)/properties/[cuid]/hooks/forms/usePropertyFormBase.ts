@@ -145,8 +145,7 @@ export function usePropertyFormBase({
             return "financialDetails.marketValue";
           if (field.includes("propertyTax"))
             return "financialDetails.propertyTax";
-          if (field.includes("taxAmount")) return "fees.taxAmount";
-          if (field.includes("rentalAmount")) return "fees.rentalAmount";
+          if (field.includes("rentAmount")) return "fees.rentAmount";
           if (field.includes("managementFees")) return "fees.managementFees";
           if (field.includes("securityDeposit")) return "fees.securityDeposit";
           return field;
@@ -375,7 +374,6 @@ export function usePropertyFormBase({
         ...address,
         postCode: (address.postCode || currentAddress.postCode).toString(),
       };
-      console.log("Saving address:", mergedAddress);
       propertyForm.setFieldValue("address", mergedAddress);
     },
     [propertyForm]

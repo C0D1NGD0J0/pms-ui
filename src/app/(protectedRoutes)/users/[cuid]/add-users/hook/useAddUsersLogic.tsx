@@ -10,6 +10,7 @@ import { useSSENotifications } from "@store/sseNotification.store";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { IInvitationTableData } from "@interfaces/invitation.interface";
+import { SEAT_CONSUMING_ROLES, INVITATION_STATUS } from "@utils/constants";
 import { InvitationFormValues } from "@src/validations/invitation.validations";
 
 import {
@@ -19,8 +20,6 @@ import {
   useInvitationEdit,
   useGetInvitations,
 } from "../hooks";
-
-const SEAT_CONSUMING_ROLES = ["staff", "manager", "admin", "super_admin"];
 
 export function useAddUsersLogic() {
   const [isCSVModalOpen, setIsCSVModalOpen] = useState(false);
@@ -262,7 +261,7 @@ export function useAddUsersLogic() {
 
     const draftValues = {
       ...values,
-      status: "draft" as const,
+      status: INVITATION_STATUS.DRAFT,
     };
 
     if (isEditMode && editingInvitation) {

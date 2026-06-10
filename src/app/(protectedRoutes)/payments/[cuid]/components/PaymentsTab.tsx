@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { calcPercentage } from "@utils/index";
+import { usePaymentsList } from "@hooks/usePaymentsList";
 import { PaymentStats } from "@interfaces/payment.interface";
 import {
   PanelsWrapper,
@@ -10,7 +12,6 @@ import {
   Panel,
 } from "@components/Panel";
 
-import { usePayments } from "../hooks";
 import { PaymentTableView } from "./PaymentTableView";
 import { CollectionOverviewPanel } from "./CollectionOverviewPanel";
 
@@ -34,7 +35,7 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
     handleSearchChange,
     handleFilterChange,
     handleSortDirectionChange,
-  } = usePayments(cuid);
+  } = usePaymentsList(cuid);
 
   const collectionStats = React.useMemo(() => {
     if (!stats) return [];
@@ -75,7 +76,7 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
                 />
               ) : (
                 <div className="empty-state">
-                  <i className="bx bx-chart"></i>
+                  <Icon name="bx-chart" />
                   <p>No collection data available</p>
                 </div>
               )}

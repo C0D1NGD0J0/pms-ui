@@ -2,13 +2,50 @@
 
 import { useState } from "react";
 import { useAuth } from "@store/auth.store";
+import { useQuery } from "@tanstack/react-query";
 import { useGetVendor } from "@users/vendors/hooks";
+import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
+import { maintenanceService } from "@services/maintenance";
 
 import { useVendorPayoutActions } from "./useVendorPayoutActions";
+
+// Static placeholder messages until in-app messaging is implemented
+const STATIC_MESSAGES = [
+  {
+    id: "1",
+    sender: "Property Manager",
+    avatar: "PM",
+    preview:
+      "Hi, just checking in on the dishwasher repair — any update on parts arrival?",
+    timestamp: "2 hours ago",
+    unread: true,
+  },
+  {
+    id: "2",
+    sender: "ACME Admin",
+    avatar: "AA",
+    preview:
+      "Your invoice for job QZEVS5K8WYLK has been approved and payment is processing.",
+    timestamp: "1 day ago",
+    unread: false,
+  },
+  {
+    id: "3",
+    sender: "Property Manager",
+    avatar: "PM",
+    preview:
+      "Great work on the 1st request! The tenant left positive feedback.",
+    timestamp: "1 month ago",
+    unread: false,
+  },
+];
 
 export function useVendorDashboardLogic(cuid: string, uid: string) {
   const { user } = useAuth();
   const vuid = user?.vendorInfo?.vuid ?? uid;
+
+  const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor ?? true;
+  const techSub = user?.sub;
 
   const showPayoutBanner =
     user?.client?.vendorPayoutMode === "express" &&
@@ -17,13 +54,43 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
 
   const [showSetupModal, setShowSetupModal] = useState(false);
 
-  const { vendor, isLoading } = useGetVendor(cuid, uid);
+  const { vendor, isLoading } = useGetVendor(cuid, vuid);
 
   const { initiateOnboarding, isInitiating } = useVendorPayoutActions({
     cuid,
     vuid,
     uid,
   });
+
+  // Team member: single stats call — backend auto-scopes to this technician
+  const { data: myStatsData, isLoading: myStatsLoading } = useQuery({
+    enabled: !isPrimaryVendor && !!cuid,
+    queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
+    queryFn: () => maintenanceService.getStats(cuid),
+  });
+
+  // Team member: recent assignments for display only (5 items)
+  const { data: myJobsData } = useQuery({
+    enabled: !isPrimaryVendor && !!cuid && !!techSub,
+    queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid, {
+      assignedTechnicianSub: techSub,
+      limit: 5,
+    }),
+    queryFn: () =>
+      maintenanceService.listRequests(cuid, {
+        assignedTechnicianSub: techSub,
+        limit: 5,
+      }),
+  });
+
+  const myStats = myStatsData?.data;
+  const myActiveJobs =
+    (myStats?.assigned ?? 0) +
+    (myStats?.inProgress ?? 0) +
+    (myStats?.awaitingInvoice ?? 0);
+  const myCompletedJobs = myStats?.completed ?? 0;
+  const myInvoiceCount = myStats?.awaitingInvoice ?? 0;
+  const recentAssignments = myJobsData?.data?.items ?? [];
 
   const stats = vendor?.vendorInfo?.stats;
   const info = vendor?.vendorInfo;
@@ -65,17 +132,27 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
       ]
     : [];
 
+  const firstName =
+    user?.fullname?.split(" ")[0] || user?.displayName || "Vendor";
+
   return {
     vendor,
-    isLoading,
+    isLoading: isPrimaryVendor ? isLoading : myStatsLoading,
     stats,
     info,
     companyName,
+    firstName,
     businessInfoItems,
     showPayoutBanner,
     showSetupModal,
     setShowSetupModal,
     initiateOnboarding,
     isInitiating,
+    isPrimaryVendor,
+    myActiveJobs,
+    myCompletedJobs,
+    recentAssignments,
+    myInvoiceCount,
+    messages: STATIC_MESSAGES,
   };
 }

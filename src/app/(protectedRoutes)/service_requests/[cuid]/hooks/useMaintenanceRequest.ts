@@ -1,8 +1,13 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+import { useEvent } from "@hooks/event/useEvent";
 import { vendorService } from "@services/vendors";
+import { paymentService } from "@services/payment";
 import { useNotification } from "@hooks/useNotification";
+import { useErrorHandler } from "@hooks/useErrorHandler";
+import { EventTypes } from "@services/events/eventSystem";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { maintenanceService } from "@services/maintenance";
+import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import type {
   CompleteMaintenancePayload,
@@ -22,6 +27,7 @@ import type {
 export function useMaintenanceRequest(cuid: string, mruid: string) {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
 
   const requestKey = useMemo(
     () => MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
@@ -44,22 +50,58 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
 
   const request: MaintenanceRequest | null = data ?? null;
 
-  const { data: vendorsData } = useQuery({
+  // Refetch when SSE notifies of changes (e.g. vendor accepts/declines).
+  // eventData is null when triggered by a my-notifications push (no mruid available),
+  // so also invalidate on null to handle those blanket maintenance refresh signals.
+  useEvent(
+    EventTypes.MAINTENANCE_UPDATED,
+    useCallback(
+      (eventData: any) => {
+        if (
+          eventData === null ||
+          eventData?.mruid === mruid ||
+          eventData?.resourceUId === mruid
+        ) {
+          queryClient.invalidateQueries({ queryKey: requestKey });
+        }
+      },
+      [queryClient, mruid, requestKey]
+    )
+  );
+
+  // Refetch when a payment is confirmed so tenantPaymentStatus reflects immediately
+  useEvent(
+    EventTypes.PAYMENT_UPDATED,
+    useCallback(
+      (eventData: any) => {
+        if (eventData?.mruid === mruid || !eventData?.mruid) {
+          queryClient.invalidateQueries({ queryKey: requestKey });
+        }
+      },
+      [queryClient, mruid, requestKey]
+    )
+  );
+
+  const mapVendorToOption = useCallback(
+    (v: any) => ({
+      value: v.vendorInfo?.vuid || v.uid,
+      label: v.vendorInfo?.companyName || v.displayName,
+    }),
+    []
+  );
+
+  const {
+    options: vendors,
+    hasMore: hasMoreVendors,
+    isLoadingMore: isLoadingMoreVendors,
+    fetchNextPage: fetchNextVendors,
+  } = useInfiniteSelectOptions({
     queryKey: ["mr-vendors", cuid],
-    queryFn: async () => {
-      const res = await vendorService.getFilteredVendors(cuid, { limit: 100 });
-      return res?.items || [];
-    },
+    queryFn: (page) =>
+      vendorService.getFilteredVendors(cuid, { limit: 25, page }),
+    mapToOption: mapVendorToOption,
     enabled: !!cuid,
-    staleTime: 5 * 60 * 1000,
   });
-
-  const vendors = (vendorsData ?? []).map((v) => ({
-    value: v.vendorInfo?.vuid || v.uid,
-    label: v.vendorInfo?.companyName || v.displayName,
-  }));
-
-  // ── Helper: invalidate relevant caches ──────────────────────────────────────
 
   const invalidateSingle = () =>
     queryClient.invalidateQueries({ queryKey: requestKey });
@@ -74,8 +116,6 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       queryKey: MAINTENANCE_QUERY_KEYS.getStats(cuid),
     });
 
-  // ── Assign vendor ────────────────────────────────────────────────────────────
-
   const assignVendorMutation = useMutation({
     mutationFn: (payload: AssignVendorPayload) =>
       maintenanceService.assignVendor(cuid, mruid, {
@@ -87,16 +127,13 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       invalidateSingle();
       invalidateList();
       invalidateStats();
-      openNotification("success", "Vendor Assigned", "Vendor has been assigned to this request.");
-    },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
       openNotification(
-        "error",
-        "Assignment Failed",
-        err?.response?.data?.message || err?.message || "Failed to assign vendor."
+        "success",
+        "Vendor Assigned",
+        "Vendor has been assigned to this request."
       );
     },
+    onError: (error) => handleMutationError(error, "Failed to assign vendor."),
   });
 
   // ── Accept / decline assignment ──────────────────────────────────────────────
@@ -109,16 +146,14 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       }),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Assignment Accepted", "You have accepted this job.");
-    },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
       openNotification(
-        "error",
-        "Accept Failed",
-        err?.response?.data?.message || err?.message || "Failed to accept assignment."
+        "success",
+        "Assignment Accepted",
+        "You have accepted this job."
       );
     },
+    onError: (error) =>
+      handleMutationError(error, "Failed to accept assignment."),
   });
 
   const declineAssignmentMutation = useMutation({
@@ -131,16 +166,14 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       invalidateSingle();
       invalidateList();
       invalidateStats();
-      openNotification("success", "Assignment Declined", "The assignment has been declined.");
-    },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
       openNotification(
-        "error",
-        "Decline Failed",
-        err?.response?.data?.message || err?.message || "Failed to decline assignment."
+        "success",
+        "Assignment Declined",
+        "The assignment has been declined."
       );
     },
+    onError: (error) =>
+      handleMutationError(error, "Failed to decline assignment."),
   });
 
   // ── Work order ───────────────────────────────────────────────────────────────
@@ -150,54 +183,70 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       maintenanceService.submitWorkOrder(cuid, mruid, payload),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Work Order Submitted", "Your work order is pending review.");
-    },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
       openNotification(
-        "error",
-        "Submission Failed",
-        err?.response?.data?.message || err?.message || "Failed to submit work order."
+        "success",
+        "Work Order Submitted",
+        "Your work order is pending review."
       );
     },
+    onError: (error) =>
+      handleMutationError(error, "Failed to submit work order."),
   });
 
   const reviewWorkOrderMutation = useMutation({
     mutationFn: (payload: ReviewWorkOrderPayload) =>
       maintenanceService.reviewWorkOrder(cuid, mruid, payload),
-    onSuccess: () => {
+    onSuccess: (response) => {
+      // Update cache immediately from API response so the UI reflects the
+      // new WO status synchronously, without waiting for a background refetch.
+      const updated = (response as { data: MaintenanceRequest }).data;
+      queryClient.setQueryData(requestKey, updated);
       invalidateSingle();
-      openNotification("success", "Work Order Reviewed", "The work order has been reviewed.");
-    },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
       openNotification(
-        "error",
-        "Review Failed",
-        err?.response?.data?.message || err?.message || "Failed to review work order."
+        "success",
+        "Work Order Reviewed",
+        "The work order has been reviewed."
       );
     },
+    onError: (error) =>
+      handleMutationError(error, "Failed to review work order."),
   });
 
-  // ── Mark complete ────────────────────────────────────────────────────────────
+  // ── Mark work done (vendor) ───────────────────────────────────────────────
 
-  const markCompleteMutation = useMutation({
+  const markWorkDoneMutation = useMutation({
     mutationFn: (payload: CompleteMaintenancePayload) =>
-      maintenanceService.completeRequest(cuid, mruid, payload),
+      maintenanceService.markWorkDone(cuid, mruid, payload),
     onSuccess: () => {
       invalidateSingle();
       invalidateList();
       invalidateStats();
-      openNotification("success", "Request Completed", "The service request has been marked complete.");
-    },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
       openNotification(
-        "error",
-        "Completion Failed",
-        err?.response?.data?.message || err?.message || "Failed to complete request."
+        "success",
+        "Work Marked Done",
+        "The vendor has 72 hours to submit their invoice."
       );
     },
+    onError: (error) =>
+      handleMutationError(error, "Failed to complete request."),
+  });
+
+  // ── Finalize completion (PM) ──────────────────────────────────────────────
+
+  const finalizeCompletionMutation = useMutation({
+    mutationFn: () => maintenanceService.finalizeCompletion(cuid, mruid),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      invalidateStats();
+      openNotification(
+        "success",
+        "Request Finalized",
+        "The service request has been marked as completed."
+      );
+    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to finalize request."),
   });
 
   // ── Invoice ──────────────────────────────────────────────────────────────────
@@ -207,33 +256,33 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       maintenanceService.submitInvoice(cuid, mruid, payload),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Invoice Submitted", "Your invoice is pending approval.");
-    },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
       openNotification(
-        "error",
-        "Invoice Failed",
-        err?.response?.data?.message || err?.message || "Failed to submit invoice."
+        "success",
+        "Invoice Submitted",
+        "Your invoice is pending approval."
       );
     },
+    onError: (error) => handleMutationError(error, "Failed to submit invoice."),
   });
 
   const approveInvoiceMutation = useMutation({
-    mutationFn: () =>
-      maintenanceService.reviewInvoice(cuid, mruid, { action: "approve" }),
+    mutationFn: (options?: { isBillable?: boolean }) =>
+      maintenanceService.reviewInvoice(cuid, mruid, {
+        action: "approve",
+        isBillable: options?.isBillable,
+      }),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Invoice Approved", "The invoice has been approved.");
-    },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      invalidateList();
+      invalidateStats();
       openNotification(
-        "error",
-        "Approval Failed",
-        err?.response?.data?.message || err?.message || "Failed to approve invoice."
+        "success",
+        "Invoice Approved",
+        "The invoice has been approved."
       );
     },
+    onError: (error) =>
+      handleMutationError(error, "Failed to approve invoice."),
   });
 
   const rejectInvoiceMutation = useMutation({
@@ -244,15 +293,100 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       }),
     onSuccess: () => {
       invalidateSingle();
-      openNotification("success", "Invoice Rejected", "The invoice has been rejected.");
-    },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
+      invalidateList();
+      invalidateStats();
       openNotification(
-        "error",
-        "Rejection Failed",
-        err?.response?.data?.message || err?.message || "Failed to reject invoice."
+        "success",
+        "Invoice Rejected",
+        "The invoice has been rejected."
       );
+    },
+    onError: (error) => handleMutationError(error, "Failed to reject invoice."),
+  });
+
+  // ── AI suggestions ───────────────────────────────────────────────────────────
+
+  const acceptAISuggestionMutation = useMutation({
+    mutationFn: () => maintenanceService.acceptAISuggestion(cuid, mruid),
+    onMutate: () => {
+      const prev = queryClient.getQueryData<MaintenanceRequest>(requestKey);
+      if (prev?.aiAnalysis) {
+        queryClient.setQueryData<MaintenanceRequest>(requestKey, {
+          ...prev,
+          aiAnalysis: { ...prev.aiAnalysis, accepted: true },
+        });
+      }
+      return { prev };
+    },
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification(
+        "success",
+        "Suggestion Accepted",
+        "AI triage suggestion has been applied."
+      );
+    },
+    onError: (error, _, context) => {
+      if (context?.prev) queryClient.setQueryData(requestKey, context.prev);
+      handleMutationError(error, "Failed to accept suggestion.");
+    },
+  });
+
+  const dismissAISuggestionMutation = useMutation({
+    mutationFn: () => maintenanceService.dismissAISuggestion(cuid, mruid),
+    onMutate: () => {
+      const prev = queryClient.getQueryData<MaintenanceRequest>(requestKey);
+      if (prev?.aiAnalysis) {
+        queryClient.setQueryData<MaintenanceRequest>(requestKey, {
+          ...prev,
+          aiAnalysis: { ...prev.aiAnalysis, accepted: false },
+        });
+      }
+      return { prev };
+    },
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification(
+        "success",
+        "Suggestion Dismissed",
+        "AI triage suggestion has been dismissed."
+      );
+    },
+    onError: (error, _, context) => {
+      if (context?.prev) queryClient.setQueryData(requestKey, context.prev);
+      handleMutationError(error, "Failed to dismiss suggestion.");
+    },
+  });
+
+  // ── Pay vendor ───────────────────────────────────────────────────────────────
+
+  const payVendorMutation = useMutation({
+    mutationFn: () => paymentService.payVendor(cuid, mruid),
+    onMutate: () => {
+      const prev = queryClient.getQueryData<MaintenanceRequest>(requestKey);
+      if (prev?.invoice) {
+        queryClient.setQueryData<MaintenanceRequest>(requestKey, {
+          ...prev,
+          invoice: {
+            ...prev.invoice,
+            vendorPayoutStatus: "paid",
+            vendorPaidAt: new Date().toISOString(),
+          },
+        });
+      }
+      return { prev };
+    },
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification(
+        "success",
+        "Vendor Paid",
+        "The vendor has been paid successfully."
+      );
+    },
+    onError: (error, _, context) => {
+      if (context?.prev) queryClient.setQueryData(requestKey, context.prev);
+      handleMutationError(error, "Failed to pay vendor.");
     },
   });
 
@@ -265,16 +399,13 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
       invalidateSingle();
       invalidateList();
       invalidateStats();
-      openNotification("success", "Request Cancelled", "The service request has been cancelled.");
-    },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { message?: string } }; message?: string };
       openNotification(
-        "error",
-        "Cancellation Failed",
-        err?.response?.data?.message || err?.message || "Failed to cancel request."
+        "success",
+        "Request Cancelled",
+        "The service request has been cancelled."
       );
     },
+    onError: (error) => handleMutationError(error, "Failed to cancel request."),
   });
 
   return {
@@ -282,15 +413,29 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     isLoading,
     isFetching,
     vendors,
+    hasMoreVendors,
+    isLoadingMoreVendors,
+    fetchNextVendors,
     assignVendor: assignVendorMutation.mutateAsync,
     acceptAssignment: acceptAssignmentMutation.mutateAsync,
     declineAssignment: declineAssignmentMutation.mutateAsync,
     submitWorkOrder: submitWorkOrderMutation.mutateAsync,
+    isSubmittingWorkOrder: submitWorkOrderMutation.isPending,
     reviewWorkOrder: reviewWorkOrderMutation.mutateAsync,
-    markComplete: markCompleteMutation.mutateAsync,
+    isReviewingWorkOrder: reviewWorkOrderMutation.isPending,
+    markWorkDone: markWorkDoneMutation.mutateAsync,
+    finalizeCompletion: finalizeCompletionMutation.mutateAsync,
+    isFinalizingCompletion: finalizeCompletionMutation.isPending,
     submitInvoice: submitInvoiceMutation.mutateAsync,
     approveInvoice: approveInvoiceMutation.mutateAsync,
+    isApprovingInvoice: approveInvoiceMutation.isPending,
     rejectInvoice: rejectInvoiceMutation.mutateAsync,
     cancelRequest: cancelRequestMutation.mutateAsync,
+    payVendor: payVendorMutation.mutateAsync,
+    isPayingVendor: payVendorMutation.isPending,
+    acceptAISuggestion: acceptAISuggestionMutation.mutateAsync,
+    dismissAISuggestion: dismissAISuggestionMutation.mutateAsync,
+    isAcceptingAI: acceptAISuggestionMutation.isPending,
+    isDismissingAI: dismissAISuggestionMutation.isPending,
   };
 }

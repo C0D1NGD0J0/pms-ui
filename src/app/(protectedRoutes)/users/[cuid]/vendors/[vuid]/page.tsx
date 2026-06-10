@@ -26,11 +26,10 @@ function VendorDetailPage({ params }: VendorDetailPageProps) {
       errorBreadcrumbItems={logic.errorBreadcrumbItems}
       onBack={logic.handleBack}
       onEdit={logic.handleEdit}
-      onCreateWorkOrder={logic.handleCreateWorkOrder}
       onSendMessage={logic.handleSendMessage}
       onTabChange={logic.handleTabChange}
     />
   );
 }
 
-export default withClientAccess(VendorDetailPage);
+export default withClientAccess(VendorDetailPage, { navKey: "users.vendors" });

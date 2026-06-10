@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { Button } from "@src/components/FormElements";
@@ -102,7 +103,7 @@ export function PropertyDetailView({
       {
         id: "tenant",
         label: "Property Info",
-        icon: <i className="bx bx-info-circle"></i>,
+        icon: <Icon name="bx-info-circle" />,
         content: (
           <ActiveLeaseTab
             cuid={cuid}
@@ -121,7 +122,7 @@ export function PropertyDetailView({
             {
               id: "tenants",
               label: isMultiUnit ? "Active Leases" : "Active Lease",
-              icon: <i className="bx bx-file"></i>,
+              icon: <Icon name="bx-file" />,
               content: isMultiUnit ? (
                 <ActiveLeasesTab
                   units={savedUnits}
@@ -147,7 +148,7 @@ export function PropertyDetailView({
       {
         id: "maintenance",
         label: "Maintenance Log",
-        icon: <i className="bx bx-wrench"></i>,
+        icon: <Icon name="bx-wrench" />,
         content: (
           <MaintenanceLogTab
             cuid={cuid}
@@ -158,7 +159,7 @@ export function PropertyDetailView({
       {
         id: "payments",
         label: "Payment History",
-        icon: <i className="bx bx-credit-card"></i>,
+        icon: <Icon name="bx-credit-card" />,
         content: (
           <PaymentHistoryTab
             payments={data?.paymentHistory}
@@ -169,13 +170,52 @@ export function PropertyDetailView({
       {
         id: "documents",
         label: "Documents",
-        icon: <i className="bx bx-folder"></i>,
+        icon: <Icon name="bx-folder" />,
         content: (
           <DocumentsTab propertyDocuments={data.property.documents ?? []} />
         ),
       },
     ];
-  }, [data, isMultiUnit, savedUnits, isUnitsLoading, cuid, isLoading, singleUnitLease]);
+  }, [
+    data,
+    isMultiUnit,
+    savedUnits,
+    isUnitsLoading,
+    cuid,
+    isLoading,
+    singleUnitLease,
+  ]);
+
+  const visibleTabs = permission.isStaff
+    ? tabItems.filter((tab) => {
+        if (tab.id === "tenant") return true;
+        if (tab.id === "tenants")
+          return permission.inDepartment([
+            "accounting",
+            "operations",
+            "management",
+          ]);
+        if (tab.id === "maintenance")
+          return permission.inDepartment([
+            "maintenance",
+            "operations",
+            "management",
+          ]);
+        if (tab.id === "payments")
+          return permission.inDepartment([
+            "accounting",
+            "operations",
+            "management",
+          ]);
+        if (tab.id === "documents")
+          return permission.inDepartment(["operations", "management"]);
+        return false;
+      })
+    : tabItems;
+
+  const effectiveTab = visibleTabs.some((t) => t.id === activeTab)
+    ? activeTab
+    : (visibleTabs[0]?.id ?? activeTab);
 
   if (isLoading) {
     return <Loading description="Fetching property details" />;
@@ -210,7 +250,7 @@ export function PropertyDetailView({
             <Button
               label="Back"
               className="btn-md btn-outline"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={() => {
                 router.back();
               }}
@@ -224,7 +264,7 @@ export function PropertyDetailView({
                 }}
                 className="btn btn-outline"
               >
-                <i className="bx bx-edit btn-icon"></i>
+                <Icon name="bx-edit" className="btn-icon" />
                 <strong>Edit Property</strong>
               </Link>
             ) : hasPendingChanges ? (
@@ -232,7 +272,7 @@ export function PropertyDetailView({
                 label="Pending Review..."
                 disabled
                 className="btn-md btn-outline-danger"
-                icon={<i className="bx bx-edit"></i>}
+                icon={<Icon name="bx-edit" />}
               />
             ) : null}
             {data?.unitInfo?.canAddUnit && permission.isStaffOrAbove && (
@@ -243,7 +283,7 @@ export function PropertyDetailView({
                 }}
                 className="btn btn-primary"
               >
-                <i className="bx bx-edit btn-plus"></i>
+                <Icon name="bx-edit" className="btn-plus" />
                 <strong>Add Unit</strong>
               </Link>
             )}
@@ -308,7 +348,10 @@ export function PropertyDetailView({
                   <div className="sidebar-lease-card">
                     <div className="sidebar-lease-row">
                       <span className="sidebar-lease-label">Lease ID</span>
-                      <Link href={leaseHref} className="sidebar-lease-value link-primary">
+                      <Link
+                        href={leaseHref}
+                        className="sidebar-lease-value link-primary"
+                      >
                         {singleUnitLease!.luid}
                       </Link>
                     </div>
@@ -316,21 +359,24 @@ export function PropertyDetailView({
                       <span className="sidebar-lease-label">Status</span>
                       <span className="badge success">Active</span>
                     </div>
-                    {data.property.fees?.rentalAmount &&
-                      parseFloat(data.property.fees.rentalAmount) > 0 && (
+                    {data.property.fees?.rentAmount &&
+                      parseFloat(data.property.fees.rentAmount) > 0 && (
                         <div className="sidebar-lease-row">
                           <span className="sidebar-lease-label">Rent</span>
                           <span className="sidebar-lease-value">
                             {formatCurrency(
-                              dollarsToCents(data.property.fees.rentalAmount),
+                              dollarsToCents(data.property.fees.rentAmount),
                               data.property.fees.currency ?? "USD"
                             )}
                             /mo
                           </span>
                         </div>
                       )}
-                    <Link href={leaseHref} className="btn btn-sm btn-outline sidebar-lease-btn">
-                      <i className="bx bx-file"></i>
+                    <Link
+                      href={leaseHref}
+                      className="btn btn-sm btn-outline sidebar-lease-btn"
+                    >
+                      <Icon name="bx-file" />
                       View Lease Details
                     </Link>
                   </div>
@@ -347,10 +393,12 @@ export function PropertyDetailView({
             metrics={[
               {
                 value: formatCurrency(
-                  data.metrics.monthlyRent,
+                  data.metrics.rentAmount,
                   data.property?.fees?.currency || "USD"
                 ),
                 label: "Monthly Rent",
+                tooltip:
+                  "Total rent collected from all active leases, including any pet fees.",
               },
               {
                 value: formatCurrency(
@@ -358,10 +406,14 @@ export function PropertyDetailView({
                   data.property?.fees?.currency || "USD"
                 ),
                 label: "Annual Revenue",
+                tooltip:
+                  "Monthly rent × 12. Reflects gross income before management fees.",
               },
               {
                 value: `${data.metrics.occupancyRate}%`,
                 label: "Occupancy Rate",
+                tooltip:
+                  "Percentage of units currently occupied (active leases ÷ total units).",
               },
               {
                 value: formatCurrency(
@@ -369,6 +421,8 @@ export function PropertyDetailView({
                   data.property?.fees?.currency || "USD"
                 ),
                 label: "Monthly Net Income",
+                tooltip:
+                  "Monthly rent minus the management fee set on this property.",
               },
             ]}
           />
@@ -376,8 +430,8 @@ export function PropertyDetailView({
 
         <TabContainer
           variant="profile"
-          tabItems={tabItems}
-          defaultTab={activeTab}
+          tabItems={visibleTabs}
+          defaultTab={effectiveTab}
           onChange={setActiveTab}
           scrollOnChange={false}
           ariaLabel="Property management tabs"
@@ -387,7 +441,7 @@ export function PropertyDetailView({
             <PanelHeader header={{ title: "Property Notes" }} />
             <PanelContent>
               <div className="detail-empty-state">
-                <i className="bx bx-note"></i>
+                <Icon name="bx-note" />
                 <p>No property notes yet.</p>
                 <p>
                   Add notes to document incidents, observations, maintenance

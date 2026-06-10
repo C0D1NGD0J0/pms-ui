@@ -11,11 +11,10 @@ class AuthService {
 
   signup = async (data: ISignupForm) => {
     try {
-      const res = await axios.post(
-        `${this.baseUrl}/signup`,
-        data,
-        { ...this.axiosConfig, formId: "signup" }
-      );
+      const res = await axios.post(`${this.baseUrl}/signup`, data, {
+        ...this.axiosConfig,
+        formId: "signup",
+      });
       return res;
     } catch (error) {
       throw error;
@@ -33,7 +32,10 @@ class AuthService {
         accounts: Array<{ cuid: string; clientDisplayName: string }>;
         activeAccount: { cuid: string; clientDisplayName: string };
         msg: string;
-      }>(`${this.baseUrl}/login`, data, { ...this.axiosConfig, formId: "login" });
+      }>(`${this.baseUrl}/login`, data, {
+        ...this.axiosConfig,
+        formId: "login",
+      });
 
       return res;
     } catch (error) {
@@ -57,7 +59,10 @@ class AuthService {
   logout = async (cuid: string | undefined) => {
     try {
       if (!cuid) return;
-      const res = await axios.delete(`${this.baseUrl}/${cuid}/logout`, { ...this.axiosConfig, formId: "logout" });
+      const res = await axios.delete(`${this.baseUrl}/${cuid}/logout`, {
+        ...this.axiosConfig,
+        formId: "logout",
+      });
       return res;
     } catch (error) {
       throw error;
@@ -66,12 +71,21 @@ class AuthService {
 
   accountActivation = async (
     cuid: string,
-    data: { token: string; firstName: string; lastName: string; consentDate: string }
+    data: {
+      token: string;
+      firstName: string;
+      lastName: string;
+      consentDate: string;
+    }
   ) => {
     try {
       const res = await axios.patch(
         `${this.baseUrl}/${cuid}/account_activation?t=${data.token}`,
-        { firstName: data.firstName, lastName: data.lastName, consentDate: data.consentDate },
+        {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          consentDate: data.consentDate,
+        },
         { ...this.axiosConfig, formId: "account-activation" }
       );
       return res;
@@ -155,10 +169,66 @@ class AuthService {
     }
   };
 
+  chargeFirstPayment = async (cuid: string) => {
+    try {
+      const res = await axios.post<{
+        success: boolean;
+        data: {
+          skipped: boolean;
+          reason?: string;
+          pytuid?: string;
+          baseAmount?: number;
+          currency?: string;
+        };
+      }>(`${this.baseUrl}/${cuid}/charge_first_payment`);
+      return res.data;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  getPaymentMethod = async (cuid: string) => {
+    try {
+      const res = await axios.get<{
+        success: boolean;
+        data: {
+          hasPaymentMethod: boolean;
+          connectedAccountId?: string;
+          paymentMethodId?: string;
+          type?: string;
+          bankName?: string;
+          last4?: string;
+          accountType?: string;
+          card?: {
+            hasCard: boolean;
+            paymentMethodId?: string;
+            brand?: string;
+            last4?: string;
+          };
+        };
+      }>(`${this.baseUrl}/${cuid}/payment_method`);
+      return res.data;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  removePaymentMethod = async (cuid: string) => {
+    try {
+      const res = await axios.delete<{ success: boolean; data: null }>(
+        `${this.baseUrl}/${cuid}/payment_method`
+      );
+      return res.data;
+    } catch (error) {
+      throw error;
+    }
+  };
+
   setupPaymentIntent = async (
     cuid: string,
     returnUrl: string,
-    cancelUrl: string
+    cancelUrl: string,
+    paymentMethodType: "bank" | "card" = "bank"
   ) => {
     try {
       const res = await axios.post<{
@@ -171,7 +241,7 @@ class AuthService {
         };
       }>(
         `${this.baseUrl}/${cuid}/setup_payment_intent`,
-        { returnUrl, cancelUrl },
+        { returnUrl, cancelUrl, paymentMethodType },
         { ...this.axiosConfig, formId: "setup-payment-intent" }
       );
       return res.data;

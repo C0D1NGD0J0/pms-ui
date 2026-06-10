@@ -40,9 +40,15 @@ describe("useAccountActivationLogic Hook", () => {
 
   // Skip: React's use() API doesn't work properly in test environment
   it.skip("should initialize with correct default values", () => {
-    const { result } = renderHook(() => useAccountActivationLogic({ params: Promise.resolve({ cuid: "test-cuid" }) }), {
-      wrapper: TestWrapper,
-    });
+    const { result } = renderHook(
+      () =>
+        useAccountActivationLogic({
+          params: Promise.resolve({ cuid: "test-cuid" }),
+        }),
+      {
+        wrapper: TestWrapper,
+      }
+    );
 
     expect(result.current.form.values.cuid).toBe("test-cuid");
     expect(result.current.form.values.token).toBe("test-token");
@@ -57,9 +63,15 @@ describe("useAccountActivationLogic Hook", () => {
     const mockResponse = { msg: "Account activated successfully" };
     mockAuthService.accountActivation.mockResolvedValue(mockResponse);
 
-    const { result } = renderHook(() => useAccountActivationLogic({ params: Promise.resolve({ cuid: "test-cuid" }) }), {
-      wrapper: TestWrapper,
-    });
+    const { result } = renderHook(
+      () =>
+        useAccountActivationLogic({
+          params: Promise.resolve({ cuid: "test-cuid" }),
+        }),
+      {
+        wrapper: TestWrapper,
+      }
+    );
 
     const today = new Date().toISOString().split("T")[0];
 
@@ -95,9 +107,15 @@ describe("useAccountActivationLogic Hook", () => {
     const mockResponse = { msg: "Activation link sent" };
     mockAuthService.resendActivationLink.mockResolvedValue(mockResponse);
 
-    const { result } = renderHook(() => useAccountActivationLogic({ params: Promise.resolve({ cuid: "test-cuid" }) }), {
-      wrapper: TestWrapper,
-    });
+    const { result } = renderHook(
+      () =>
+        useAccountActivationLogic({
+          params: Promise.resolve({ cuid: "test-cuid" }),
+        }),
+      {
+        wrapper: TestWrapper,
+      }
+    );
 
     // Set email
     act(() => {

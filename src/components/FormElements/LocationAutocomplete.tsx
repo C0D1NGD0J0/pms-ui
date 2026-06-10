@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import { useDebounce } from "@hooks/useDebounce";
 import { Country, State, City } from "country-state-city";
 import React, { ChangeEvent, useEffect, useState, useRef } from "react";
@@ -77,7 +78,10 @@ export function LocationAutocomplete({
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     };
@@ -112,7 +116,10 @@ export function LocationAutocomplete({
               className="location-autocomplete__option"
               onMouseDown={() => handleSelect(suggestion)}
             >
-              <i className="bx bx-map-pin location-autocomplete__option-icon" />
+              <Icon
+                name="bx-map-pin"
+                className="location-autocomplete__option-icon"
+              />
               {suggestion}
             </li>
           ))}

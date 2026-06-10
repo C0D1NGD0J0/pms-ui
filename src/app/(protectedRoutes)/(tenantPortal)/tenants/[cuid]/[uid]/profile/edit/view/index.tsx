@@ -1,7 +1,8 @@
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { AccordionContainer } from "@components/Accordion";
-import { PageHeader } from "@components/PageElements/Header";
 import type { AccordionItem } from "@components/Accordion/interface";
 
 interface TenantProfileEditViewProps {
@@ -39,15 +40,13 @@ export function TenantProfileEditView({
               label="Cancel"
               className="btn btn-outline"
               onClick={handleBack}
-              icon={<i className="bx bx-x" />}
+              icon={<Icon name="bx-x" />}
             />
             <Button
-              type="submit"
-              form="tenant-profile-form"
               label={isSubmitting ? "Saving..." : "Save Changes"}
               onClick={handleUpdate}
               className="btn btn-primary"
-              icon={<i className="bx bx-save" />}
+              icon={<Icon name="bx-save" />}
               disabled={isSubmitting}
             />
           </div>
@@ -57,7 +56,10 @@ export function TenantProfileEditView({
       <div className="resource-form">
         <Form
           id="tenant-profile-form"
-          onSubmit={handleUpdate}
+          onSubmit={(e) => {
+            e?.preventDefault();
+            handleUpdate();
+          }}
           disabled={isSubmitting}
         >
           <AccordionContainer
@@ -72,14 +74,14 @@ export function TenantProfileEditView({
               label="Cancel"
               className="btn btn-outline"
               onClick={handleBack}
-              icon={<i className="bx bx-x" />}
+              icon={<Icon name="bx-x" />}
             />
             <Button
               type="submit"
               className="btn btn-primary"
               label={isSubmitting ? "Saving..." : "Save Changes"}
               disabled={isSubmitting}
-              icon={<i className="bx bx-save" />}
+              icon={<Icon name="bx-save" />}
             />
           </div>
         </Form>

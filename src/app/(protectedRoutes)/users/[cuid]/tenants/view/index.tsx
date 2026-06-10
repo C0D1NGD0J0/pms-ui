@@ -1,8 +1,9 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@src/components/Loading";
 import { CardGrid, Card } from "@components/Cards";
 import { ChartContainer } from "@components/Charts";
-import { PageHeader } from "@components/PageElements/Header";
+import { PageHeader } from "@components/PageElements";
 import { DeactivateUserModal } from "@components/UserManagement";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -81,12 +82,12 @@ export function TenantsView({
           <Card
             label="Total Tenants"
             value={tenantStats?.total ?? 0}
-            icon={<i className="bx bx-user-check"></i>}
+            icon={<Icon name="bx-user-check" />}
           />
           <Card
             label="Active Leases"
             value={tenantStats?.activeLeases ?? 0}
-            icon={<i className="bx bx-file-contract"></i>}
+            icon={<Icon name="bx-file-contract" />}
             color="success"
             trend={{
               value: String(tenantStats?.expiredLeases ?? 0),
@@ -97,13 +98,13 @@ export function TenantsView({
           <Card
             label="Occupancy Rate"
             value={`${tenantStats?.occupancyRate ?? 0}%`}
-            icon={<i className="bx bx-home-check"></i>}
+            icon={<Icon name="bx-home-check" />}
             color="revenue"
           />
           <Card
             label="Avg. Monthly Rent"
             value={`$${(tenantStats?.averageRent ?? 0).toLocaleString()}`}
-            icon={<i className="bx bx-dollar-circle"></i>}
+            icon={<Icon name="bx-dollar-circle" />}
             color="revenue"
           />
         </CardGrid>
@@ -157,7 +158,7 @@ export function TenantsView({
                           })
                         )}
                         emptyStateMessage="No tenant data available"
-                        emptyStateIcon={<i className="bx bx-user"></i>}
+                        emptyStateIcon={<Icon name="bx-user" />}
                       />
                     </div>
                   </div>
@@ -186,7 +187,7 @@ export function TenantsView({
                           },
                         }}
                         emptyStateMessage="No lease duration data available"
-                        emptyStateIcon={<i className="bx bx-calendar"></i>}
+                        emptyStateIcon={<Icon name="bx-calendar" />}
                       />
                     </div>
                   </div>

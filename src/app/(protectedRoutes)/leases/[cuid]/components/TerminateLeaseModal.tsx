@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
 import {
   FormField,
@@ -103,7 +104,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       <Modal.Header title="Terminate Lease" onClose={handleClose} />
       <Modal.Content>
         <div className="modal-notice">
-          <i className="bx bx-error-circle"></i>
+          <Icon name="bx-error-circle" />
           <p>
             Terminating a lease will change its status to &apos;terminated&apos;
             and trigger security deposit processing. This action cannot be
@@ -236,7 +237,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
           label="Cancel"
           className="btn-default"
           onClick={handleClose}
-          icon={<i className="bx bx-x"></i>}
+          icon={<Icon name="bx-x" />}
           disabled={isLoading}
         />
         <Button

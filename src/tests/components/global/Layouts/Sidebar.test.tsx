@@ -141,7 +141,9 @@ describe("Sidebar Component", () => {
     fireEvent.click(dropdownToggle);
 
     // Query fresh after click to get current state
-    expect(container.querySelector(".sidebar__dropdown")).toHaveClass("open-dd");
+    expect(container.querySelector(".sidebar__dropdown")).toHaveClass(
+      "open-dd"
+    );
 
     // Should show dropdown items
     expect(screen.getByText("Staff")).toBeInTheDocument();
@@ -199,11 +201,10 @@ describe("Sidebar Component", () => {
   it("shows correct theme icons based on current theme", () => {
     const { rerender, container } = render(<Sidebar />);
 
-    // Light theme - moon visible, sun hidden
-    let moonIcon = container.querySelector(".bx-moon");
-    let sunIcon = container.querySelector(".bx-sun");
-    expect(moonIcon).not.toHaveClass("hidden");
-    expect(sunIcon).toHaveClass("hidden");
+    // Light theme - renders moon icon (to switch to dark), no sun icon
+    let themeIcon = container.querySelector(".theme__icons i");
+    expect(themeIcon).toHaveClass("bx-moon");
+    expect(themeIcon).not.toHaveClass("bx-sun");
 
     // Switch to dark theme
     (themeHook.useTheme as jest.Mock).mockReturnValue({
@@ -213,10 +214,9 @@ describe("Sidebar Component", () => {
 
     rerender(<Sidebar />);
 
-    moonIcon = container.querySelector(".bx-moon");
-    sunIcon = container.querySelector(".bx-sun");
-    expect(moonIcon).toHaveClass("hidden");
-    expect(sunIcon).not.toHaveClass("hidden");
+    themeIcon = container.querySelector(".theme__icons i");
+    expect(themeIcon).toHaveClass("bx-sun");
+    expect(themeIcon).not.toHaveClass("bx-moon");
   });
 
   it("toggles users dropdown open and closed", () => {
@@ -225,7 +225,9 @@ describe("Sidebar Component", () => {
     // Open dropdown
     const dropdownToggle = screen.getByText("Users");
     fireEvent.click(dropdownToggle);
-    expect(container.querySelector(".sidebar__dropdown")).toHaveClass("open-dd");
+    expect(container.querySelector(".sidebar__dropdown")).toHaveClass(
+      "open-dd"
+    );
 
     // Close dropdown
     fireEvent.click(dropdownToggle);

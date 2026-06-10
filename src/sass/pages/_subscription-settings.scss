@@ -572,3 +572,49 @@
     }
   }
 }
+
+// Reusable empty / restricted state block inside a plan card
+.plan-card__empty {
+  padding: $space-xl;
+  text-align: center;
+}
+
+// Seat management action buttons row
+.seat-actions {
+  display: flex;
+  gap: $space-sm;
+  margin-top: $space-md;
+}
+
+// Cancel modal body padding
+.cancel-modal-body {
+  padding: $space-md;
+
+  &__header {
+    text-align: center;
+    margin-bottom: $space-xl;
+  }
+}
+
+// Warning info box inside cancel modal
+.cancel-modal-warning {
+  background: themeColor('light-gold');
+  padding: $space-md;
+  border-radius: $base-border-radius;
+  margin-bottom: $space-xl;
+
+  &__inner {
+    display: flex;
+    gap: $space-sm;
+    align-items: flex-start;
+  }
+
+  &__content {
+    flex: 1;
+  }
+
+  &__list {
+    margin: $space-sm 0 0 0;
+    padding-left: $space-lg;
+  }
+}

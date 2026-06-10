@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { ChangeEvent, useState } from "react";
 import { ISignupForm } from "@interfaces/index";
 import { UseFormReturnType } from "@mantine/form";
@@ -104,7 +105,7 @@ export function RegisterView({
             onClick={nextStep}
             iconPosition="right"
             className="btn-primary btn-block"
-            icon={<i className="bx bx-right-arrow-circle"></i>}
+            icon={<Icon name="bx-right-arrow-circle" />}
           />
         </div>
       );
@@ -115,7 +116,7 @@ export function RegisterView({
             label="Back"
             onClick={prevStep}
             className="btn-outline btn-full"
-            icon={<i className="bx bx-arrow-back"></i>}
+            icon={<Icon name="bx-arrow-back" />}
           />
           <Button
             onClick={handleOpenPasswordModal}
@@ -123,7 +124,7 @@ export function RegisterView({
             loading={isPending}
             loadingText="Creating account..."
             className="btn-primary btn-full"
-            icon={<i className="bx bxs-user-account"></i>}
+            icon={<Icon name="bxs-user-account" />}
             label="Create Account"
           />
         </div>
@@ -137,7 +138,7 @@ export function RegisterView({
             loading={isPending}
             loadingText="Creating account..."
             className="btn-primary btn-block"
-            icon={<i className="bx bxs-user-account"></i>}
+            icon={<Icon name="bxs-user-account" />}
             label="Create Account"
           />
         </div>
@@ -150,7 +151,7 @@ export function RegisterView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <i className="bx bx-buildings auth-brand-panel__icon"></i>
+            <Icon name="bx-buildings" className="auth-brand-panel__icon" />
             <h1 className="auth-brand-panel__title">Join PropertyFlow</h1>
             <p className="auth-brand-panel__subtitle">
               Start Managing Your Properties Today

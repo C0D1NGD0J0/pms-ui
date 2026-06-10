@@ -1,10 +1,10 @@
 "use client";
 
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { MediaItem } from "@components/ImageGallery";
-import React, { useEffect, useState, useMemo } from "react";
+import { useMediaUpload } from "@hooks/useMediaUpload";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { MRAvailabilityWindow } from "@interfaces/maintenanceRequest.interface";
+import type { MRAvailabilityWindow } from "@interfaces/maintenanceRequest.interface";
 
 import { useMaintenanceForm } from "../hooks";
 
@@ -33,51 +33,26 @@ export function useServiceRequestNewLogic({
     isLoadingProperties,
   } = useMaintenanceForm(cuid);
 
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
-  const [videoFile, setVideoFile] = useState<File | null>(null);
-  const [imageError, setImageError] = useState<string | null>(null);
-  const [videoError, setVideoError] = useState<string | null>(null);
+  const {
+    imageFiles,
+    videoFile,
+    imageError,
+    videoError,
+    previewItems,
+    mediaFiles,
+    attachmentsComplete,
+    handleImagesChange,
+    handleVideoChange,
+    handleMediaChange,
+    setImageError,
+    setVideoError,
+  } = useMediaUpload();
 
   useEffect(() => {
     if (permissions.isVendor) {
       router.replace(`/service_requests/${cuid}`);
     }
   }, [cuid, permissions.isVendor, router]);
-
-  useEffect(() => {
-    return () => {
-      imageFiles.forEach((f) => URL.revokeObjectURL(URL.createObjectURL(f)));
-      if (videoFile) URL.revokeObjectURL(URL.createObjectURL(videoFile));
-    };
-  }, []);
-
-  const previewItems = useMemo<MediaItem[]>(() => {
-    const images = imageFiles.map((f) => ({
-      url: URL.createObjectURL(f),
-      type: "image" as const,
-      filename: f.name,
-    }));
-    const video = videoFile
-      ? [
-          {
-            url: URL.createObjectURL(videoFile),
-            type: "video" as const,
-            filename: videoFile.name,
-          },
-        ]
-      : [];
-    return [...images, ...video];
-  }, [imageFiles, videoFile]);
-
-  const handleImagesChange = (files: File | File[] | null) => {
-    setImageError(null);
-    setImageFiles(Array.isArray(files) ? files : files ? [files] : []);
-  };
-
-  const handleVideoChange = (file: File | File[] | null) => {
-    setVideoError(null);
-    setVideoFile(file instanceof File ? file : null);
-  };
 
   const toggleAvailability = (window: MRAvailabilityWindow) => {
     const current = form.values.availability;
@@ -90,7 +65,7 @@ export function useServiceRequestNewLogic({
   const handleBack = () => router.back();
 
   const handleFormSubmit = () => {
-    handleSubmit([...imageFiles, ...(videoFile ? [videoFile] : [])]);
+    handleSubmit(mediaFiles.length ? mediaFiles : undefined);
   };
 
   const locationComplete = form.values.propertyId !== "";
@@ -100,7 +75,6 @@ export function useServiceRequestNewLogic({
     !!form.values.category;
   const schedulingComplete =
     form.values.preferredDate !== "" && form.values.availability.length > 0;
-  const attachmentsComplete = imageFiles.length > 0 || videoFile !== null;
 
   return {
     cuid,
@@ -121,6 +95,7 @@ export function useServiceRequestNewLogic({
     attachmentsComplete,
     handleImagesChange,
     handleVideoChange,
+    handleMediaChange,
     toggleAvailability,
     handleBack,
     handleFormSubmit,

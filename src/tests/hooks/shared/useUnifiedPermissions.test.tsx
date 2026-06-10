@@ -146,7 +146,7 @@ describe("useUnifiedPermissions", () => {
     });
 
     it("should return false for null role", () => {
-      mockUseCurrentUser.mockReturnValue({ user: null });
+      mockUseCurrentUser.mockReturnValue({ user: null as any });
       const { result } = renderHook(() => useUnifiedPermissions());
 
       expect(result.current.can("property.read")).toBe(false);

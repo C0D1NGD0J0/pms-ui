@@ -9,7 +9,11 @@ import {
   generateLegendColors,
 } from "@utils/tenantUtils";
 
-import { useDeactivateTenant, useGetTenantStats, useGetTenants } from "../hooks";
+import {
+  useDeactivateTenant,
+  useGetTenantStats,
+  useGetTenants,
+} from "../hooks";
 
 export function useTenantsLogic(cuid: string) {
   const router = useRouter();

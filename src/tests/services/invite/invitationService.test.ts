@@ -1,4 +1,5 @@
 import axios from "@configs/axios";
+import { UserRole } from "@utils/permissions";
 import { invitationService } from "@services/invite";
 
 jest.mock("@configs/axios");
@@ -16,10 +17,12 @@ describe("InvitationService", () => {
   describe("sendInvite", () => {
     it("should send an invitation", async () => {
       const inviteData = {
-        email: "newuser@example.com",
-        role: "staff",
-        firstName: "John",
-        lastName: "Doe",
+        inviteeEmail: "newuser@example.com",
+        role: "staff" as unknown as UserRole,
+        personalInfo: {
+          firstName: "John",
+          lastName: "Doe",
+        },
       };
 
       const mockResponse = {
@@ -34,7 +37,7 @@ describe("InvitationService", () => {
 
       const response = await invitationService.sendInvite(
         "client-123",
-        inviteData
+        inviteData as any
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
@@ -52,8 +55,13 @@ describe("InvitationService", () => {
         token: "valid-token",
         email: "user@example.com",
         password: "password123",
+        confirmPassword: "password123",
         firstName: "John",
         lastName: "Doe",
+        lang: "en",
+        timeZone: "UTC",
+        termsAccepted: true,
+        newsletterOptIn: false,
       };
 
       const mockResponse = {

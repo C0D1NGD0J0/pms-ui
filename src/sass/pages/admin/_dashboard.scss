@@ -19,15 +19,14 @@
     }
   }
 
-  .dashboard-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
   .dashboard-section {
     display: grid;
     gap: 1.5rem;
+    padding: $space-xl;
+    background: themeColor('card-bg');
+    border-radius: $border-radius-lg;
+    border: 1px solid themeColor('grey', 0.1);
+    box-shadow: 0 2px 8px themeColor('black', 0.04);
 
     &--dual {
       grid-template-columns: repeat(2, 1fr);
@@ -41,6 +40,33 @@
     &--full {
       grid-template-columns: 1fr;
     }
+  }
+}
+
+// ─── Dashboard panel header with inline action ────────────────────────────────
+
+.dashboard-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+
+  .dashboard-card__view-all {
+    font-size: $fs-sm;
+    color: themeColor('primary');
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .dashboard-card__view-all--muted {
+    font-size: $fs-sm;
+    color: themeColor('grey');
   }
 }
 
@@ -131,82 +157,3 @@
   }
 }
 
-// ─── Placeholder / legacy chart styles (kept for backward compat) ─────────────
-
-.placeholder-chart {
-  display: flex;
-  align-items: flex-end;
-  height: 250px;
-  border-bottom: 1px solid themeColor('light-grey', 0.5);
-  padding-bottom: 20px;
-  margin-bottom: 10px;
-}
-
-.chart-bar {
-  flex: 1;
-  background: themeColor('primary');
-  margin: 0 5px;
-  position: relative;
-  border-radius: 4px 4px 0 0;
-  min-height: 30px;
-
-  &.active {
-    background: themeColor('blue-ink');
-  }
-
-  span {
-    position: absolute;
-    bottom: -20px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-  }
-}
-
-.chart-x-labels,
-.chart-y-labels {
-  position: absolute;
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: themeColor('grey');
-}
-
-.chart-x-labels {
-  left: 0;
-  right: 0;
-  bottom: -25px;
-}
-
-.chart-y-labels {
-  flex-direction: column-reverse;
-  top: 0;
-  bottom: 0;
-  left: -50px;
-  width: 40px;
-  align-items: flex-end;
-}
-
-.donut-placeholder {
-  position: relative;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  margin: 0 auto;
-
-  .donut-center {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 60px;
-    height: 60px;
-    background: themeColor('white');
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 18px;
-  }
-}

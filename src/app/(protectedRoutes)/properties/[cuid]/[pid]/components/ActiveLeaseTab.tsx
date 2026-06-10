@@ -1,5 +1,7 @@
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
+import { InfoGrid } from "@components/InfoGrid";
 import { Tooltip } from "@components/FormElements";
 import { ILease } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@interfaces/property.interface";
@@ -34,7 +36,11 @@ export function ActiveLeaseTab({
   currentLease,
 }: ActiveLeaseTabProps) {
   // Single-unit occupied: show active lease info only when currentLease is explicitly provided
-  if (!isMultiUnit && property?.occupancyStatus === "occupied" && currentLease !== undefined) {
+  if (
+    !isMultiUnit &&
+    property?.occupancyStatus === "occupied" &&
+    currentLease !== undefined
+  ) {
     const lease =
       currentLease && typeof currentLease === "object" ? currentLease : null;
     const leaseHref =
@@ -45,42 +51,39 @@ export function ActiveLeaseTab({
         <h3 className="section-title">Active Lease</h3>
         {lease?.luid ? (
           <>
-            <div className="info-grid">
-              <div className="info-row">
-                <div className="info-label">Lease ID:</div>
-                <div className="info-value">
-                  {leaseHref ? (
+            <InfoGrid
+              items={[
+                {
+                  label: "Lease ID:",
+                  value: leaseHref ? (
                     <Link href={leaseHref} className="link-primary">
                       {lease.luid}
                     </Link>
                   ) : (
                     lease.luid
-                  )}
-                </div>
-              </div>
-              <div className="info-row">
-                <div className="info-label">Status:</div>
-                <div className="info-value">
-                  <span className="badge success">Active</span>
-                </div>
-              </div>
-              {lease.fees?.monthlyRent && lease.fees.monthlyRent > 0 && (
-                <div className="info-row">
-                  <div className="info-label">Rent:</div>
-                  <div className="info-value">
-                    {formatCurrency(
-                      lease.fees.monthlyRent,
-                      lease.fees.currency ?? "USD"
-                    )}
-                    /month
-                  </div>
-                </div>
-              )}
-            </div>
+                  ),
+                },
+                {
+                  label: "Status:",
+                  value: <span className="badge success">Active</span>,
+                },
+                ...(lease.fees?.rentAmount && lease.fees.rentAmount > 0
+                  ? [
+                      {
+                        label: "Rent:",
+                        value: `${formatCurrency(
+                          lease.fees.rentAmount,
+                          lease.fees.currency ?? "USD"
+                        )}/month`,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
             {leaseHref && (
               <div className="form-actions" style={{ marginTop: "1.5rem" }}>
                 <Link href={leaseHref} className="btn btn-outline">
-                  <i className="bx bx-file btn-icon"></i>
+                  <Icon name="bx-file" className="btn-icon" />
                   View Full Lease
                 </Link>
               </div>
@@ -88,7 +91,7 @@ export function ActiveLeaseTab({
           </>
         ) : (
           <div className="detail-empty-state">
-            <i className="bx bx-file"></i>
+            <Icon name="bx-file" />
             <h3>Lease Details Unavailable</h3>
             <p>
               This property is marked as occupied but lease details could not be
@@ -114,57 +117,114 @@ export function ActiveLeaseTab({
       tooltip?: string;
     }[] = [
       { label: "Occupancy Status", value: displayOccupancy, show: true },
-      { label: "Operational Status", value: property.operationalStatus?.replace(/_/g, " "), show: !!property.operationalStatus },
-      { label: "Property Type", value: property.propertyType?.replace(/_/g, " "), show: true },
-      { label: "Year Built", value: property.yearBuilt, show: (property.yearBuilt ?? 0) > 1800 },
+      {
+        label: "Operational Status",
+        value: property.operationalStatus?.replace(/_/g, " "),
+        show: !!property.operationalStatus,
+      },
+      {
+        label: "Property Type",
+        value: property.propertyType?.replace(/_/g, " "),
+        show: true,
+      },
+      {
+        label: "Year Built",
+        value: property.yearBuilt,
+        show: (property.yearBuilt ?? 0) > 1800,
+      },
       {
         label: "Units Occupied",
         value: `${unitsInfo?.occupied ?? 0} / ${unitsInfo?.totalUnits ?? 0}`,
         show: !!isMultiUnit && !!unitsInfo,
       },
-      { label: "Square Feet", value: property.specifications?.totalArea ? `${property.specifications.totalArea} sq ft` : null, show: (property.specifications?.totalArea ?? 0) > 0 },
-      { label: "Lot Size", value: property.specifications?.lotSize ? `${property.specifications.lotSize} sq ft` : null, show: (property.specifications?.lotSize ?? 0) > 0 },
-      { label: "Floors", value: property.specifications?.floors, show: (property.specifications?.floors ?? 0) > 0 },
-      { label: "Bedrooms", value: property.specifications?.bedrooms, show: !isMultiUnit && (property.specifications?.bedrooms ?? 0) > 0 },
-      { label: "Bathrooms", value: property.specifications?.bathrooms, show: !isMultiUnit && (property.specifications?.bathrooms ?? 0) > 0 },
-      { label: "Garage Spaces", value: property.specifications?.garageSpaces, show: (property.specifications?.garageSpaces ?? 0) > 0 },
-      { label: "Max Occupants", value: property.specifications?.maxOccupants, show: (property.specifications?.maxOccupants ?? 0) > 0 },
+      {
+        label: "Square Feet",
+        value: property.specifications?.totalArea
+          ? `${property.specifications.totalArea} sq ft`
+          : null,
+        show: (property.specifications?.totalArea ?? 0) > 0,
+      },
+      {
+        label: "Lot Size",
+        value: property.specifications?.lotSize
+          ? `${property.specifications.lotSize} sq ft`
+          : null,
+        show: (property.specifications?.lotSize ?? 0) > 0,
+      },
+      {
+        label: "Floors",
+        value: property.specifications?.floors,
+        show: (property.specifications?.floors ?? 0) > 0,
+      },
+      {
+        label: "Bedrooms",
+        value: property.specifications?.bedrooms,
+        show: !isMultiUnit && (property.specifications?.bedrooms ?? 0) > 0,
+      },
+      {
+        label: "Bathrooms",
+        value: property.specifications?.bathrooms,
+        show: !isMultiUnit && (property.specifications?.bathrooms ?? 0) > 0,
+      },
+      {
+        label: "Garage Spaces",
+        value: property.specifications?.garageSpaces,
+        show: (property.specifications?.garageSpaces ?? 0) > 0,
+      },
+      {
+        label: "Max Occupants",
+        value: property.specifications?.maxOccupants,
+        show: (property.specifications?.maxOccupants ?? 0) > 0,
+      },
       {
         label: "Target Rent",
         tooltip: "Base price — actual rent may differ per lease.",
         value:
-          property.fees?.rentalAmount && parseFloat(property.fees.rentalAmount) > 0
-            ? formatCurrency(dollarsToCents(property.fees.rentalAmount), currency) + "/month"
+          property.fees?.rentAmount && parseFloat(property.fees.rentAmount) > 0
+            ? formatCurrency(
+                dollarsToCents(property.fees.rentAmount),
+                currency
+              ) + "/month"
             : null,
-        show: !!property.fees?.rentalAmount && parseFloat(property.fees.rentalAmount) > 0,
+        show:
+          !!property.fees?.rentAmount &&
+          parseFloat(property.fees.rentAmount) > 0,
       },
       {
         label: "Security Deposit",
         value:
-          property.fees?.securityDeposit && parseFloat(property.fees.securityDeposit) > 0
-            ? formatCurrency(dollarsToCents(property.fees.securityDeposit), currency)
+          property.fees?.securityDeposit &&
+          parseFloat(property.fees.securityDeposit) > 0
+            ? formatCurrency(
+                dollarsToCents(property.fees.securityDeposit),
+                currency
+              )
             : null,
-        show: !!property.fees?.securityDeposit && parseFloat(property.fees.securityDeposit) > 0,
+        show:
+          !!property.fees?.securityDeposit &&
+          parseFloat(property.fees.securityDeposit) > 0,
       },
       {
         label: "Management Fee",
         value:
-          property.fees?.managementFees && parseFloat(property.fees.managementFees) > 0
-            ? formatCurrency(dollarsToCents(property.fees.managementFees), currency) + "/month"
+          property.fees?.managementFees &&
+          parseFloat(property.fees.managementFees) > 0
+            ? formatCurrency(
+                dollarsToCents(property.fees.managementFees),
+                currency
+              ) + "/month"
             : null,
-        show: !!property.fees?.managementFees && parseFloat(property.fees.managementFees) > 0,
-      },
-      {
-        label: "Tax",
-        value:
-          property.fees?.taxAmount && parseFloat(property.fees.taxAmount) > 0
-            ? formatCurrency(dollarsToCents(property.fees.taxAmount), currency) + "/month"
-            : null,
-        show: !!property.fees?.taxAmount && parseFloat(property.fees.taxAmount) > 0,
+        show:
+          !!property.fees?.managementFees &&
+          parseFloat(property.fees.managementFees) > 0,
       },
     ];
 
-    const utilityMap: { key: keyof typeof property.utilities; label: string; icon: string }[] = [
+    const utilityMap: {
+      key: keyof typeof property.utilities;
+      label: string;
+      icon: string;
+    }[] = [
       { key: "water", label: "Water", icon: "bx-water" },
       { key: "gas", label: "Gas", icon: "bx-flame" },
       { key: "electricity", label: "Electricity", icon: "bx-bolt-circle" },
@@ -173,7 +233,11 @@ export function ActiveLeaseTab({
       { key: "trash", label: "Trash", icon: "bx-trash" },
     ];
 
-    const interiorMap: { key: keyof typeof property.interiorAmenities; label: string; icon: string }[] = [
+    const interiorMap: {
+      key: keyof typeof property.interiorAmenities;
+      label: string;
+      icon: string;
+    }[] = [
       { key: "airConditioning", label: "Air Conditioning", icon: "bx-wind" },
       { key: "heating", label: "Heating", icon: "bx-sun" },
       { key: "washerDryer", label: "Washer / Dryer", icon: "bx-revision" },
@@ -183,7 +247,11 @@ export function ActiveLeaseTab({
       { key: "storageSpace", label: "Storage Space", icon: "bx-archive" },
     ];
 
-    const communityMap: { key: keyof typeof property.communityAmenities; label: string; icon: string }[] = [
+    const communityMap: {
+      key: keyof typeof property.communityAmenities;
+      label: string;
+      icon: string;
+    }[] = [
       { key: "swimmingPool", label: "Swimming Pool", icon: "bx-swim" },
       { key: "fitnessCenter", label: "Fitness Center", icon: "bx-dumbbell" },
       { key: "elevator", label: "Elevator", icon: "bx-up-arrow-circle" },
@@ -194,38 +262,44 @@ export function ActiveLeaseTab({
       { key: "doorman", label: "Doorman", icon: "bx-user-check" },
     ];
 
-    const activeUtilities = utilityMap.filter((u) => property.utilities?.[u.key]);
-    const activeInterior = interiorMap.filter((a) => property.interiorAmenities?.[a.key]);
-    const activeCommunity = communityMap.filter((a) => property.communityAmenities?.[a.key]);
+    const activeUtilities = utilityMap.filter(
+      (u) => property.utilities?.[u.key]
+    );
+    const activeInterior = interiorMap.filter(
+      (a) => property.interiorAmenities?.[a.key]
+    );
+    const activeCommunity = communityMap.filter(
+      (a) => property.communityAmenities?.[a.key]
+    );
 
     const hasDescription = !!property.description?.text?.trim();
 
     return (
       <div className="user-detail-tab">
         <h3 className="section-title">Property Information</h3>
-        <div className="info-grid">
-          {propertyDetails
+        <InfoGrid
+          items={propertyDetails
             .filter((d) => d.show)
-            .map((detail, index) => (
-              <div key={index} className="info-row">
-                {detail.tooltip ? (
-                  <Tooltip content={detail.tooltip} placement="top">
-                    <div className="info-label">
-                      {detail.label}: <i className="bx bx-info-circle" />
-                    </div>
-                  </Tooltip>
-                ) : (
-                  <div className="info-label">{detail.label}:</div>
-                )}
-                <div className="info-value">{detail.value}</div>
-              </div>
-            ))}
-        </div>
+            .map((detail) => ({
+              label: detail.tooltip ? (
+                <Tooltip content={detail.tooltip} placement="top">
+                  <span>
+                    {detail.label}: <Icon name="bx-info-circle" />
+                  </span>
+                </Tooltip>
+              ) : (
+                `${detail.label}:`
+              ),
+              value: detail.value,
+            }))}
+        />
 
         {hasDescription && (
           <>
             <h3 className="section-title">Description</h3>
-            <p className="property-info-description">{property.description.text}</p>
+            <p className="property-info-description">
+              {property.description.text}
+            </p>
           </>
         )}
 
@@ -268,7 +342,7 @@ export function ActiveLeaseTab({
   return (
     <div className="user-detail-tab">
       <div className="detail-empty-state">
-        <i className="bx bx-home"></i>
+        <Icon name="bx-home" />
         <h3>Property Currently Vacant</h3>
         <p>No tenant or lease information available.</p>
       </div>

@@ -61,7 +61,12 @@ export const MaintenanceTab: React.FC<MaintenanceTabProps> = ({
       title: "Priority",
       dataIndex: "priority",
       render: (value: string) => (
-        <span style={{ color: PRIORITY_COLORS[value] ?? "inherit", fontWeight: 600 }}>
+        <span
+          style={{
+            color: PRIORITY_COLORS[value] ?? "inherit",
+            fontWeight: 600,
+          }}
+        >
           {value ? value.charAt(0).toUpperCase() + value.slice(1) : "—"}
         </span>
       ),
@@ -70,7 +75,9 @@ export const MaintenanceTab: React.FC<MaintenanceTabProps> = ({
       title: "Status",
       dataIndex: "status",
       render: (value: string) => (
-        <span style={{ color: STATUS_COLORS[value] ?? "inherit", fontWeight: 600 }}>
+        <span
+          style={{ color: STATUS_COLORS[value] ?? "inherit", fontWeight: 600 }}
+        >
           {value
             ? value.charAt(0).toUpperCase() + value.slice(1).replace(/_/g, " ")
             : "—"}

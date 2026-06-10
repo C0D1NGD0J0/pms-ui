@@ -1,10 +1,8 @@
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
+import { SIGNING_METHOD_OPTIONS } from "@utils/constants";
+import { LeaseFormValues } from "@interfaces/lease.interface";
 import { FormField, FormLabel, Select } from "@components/FormElements";
-import {
-  SigningMethodEnum,
-  LeaseFormValues,
-} from "@interfaces/lease.interface";
 
 interface Props {
   leaseForm: UseFormReturnType<
@@ -15,23 +13,11 @@ interface Props {
   isLimitedEdit?: boolean;
 }
 
-export const SignatureTab = ({ leaseForm, handleOnChange, isLimitedEdit = false }: Props) => {
-  const signingMethodOptions = [
-    { value: "", label: "Select signing method" },
-    {
-      value: SigningMethodEnum.ELECTRONIC,
-      label: "Electronic Signature",
-    },
-    {
-      value: SigningMethodEnum.MANUAL,
-      label: "Manual Signature (Print & Sign)",
-    },
-    {
-      value: SigningMethodEnum.PENDING,
-      label: "Decide Later",
-    },
-  ];
-
+export const SignatureTab = ({
+  leaseForm,
+  handleOnChange,
+  isLimitedEdit = false,
+}: Props) => {
   return (
     <>
       {/* Info Banner */}
@@ -69,7 +55,7 @@ export const SignatureTab = ({ leaseForm, handleOnChange, isLimitedEdit = false 
             onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
               handleOnChange(value, "signingMethod")
             }
-            options={signingMethodOptions}
+            options={SIGNING_METHOD_OPTIONS}
             placeholder="Select how this lease will be signed"
             value={leaseForm.values.signingMethod || ""}
             disabled={isLimitedEdit}

@@ -42,7 +42,7 @@ const mockLeaseData = {
       address: "123 Main St",
     },
     fees: {
-      monthlyRent: 250000,
+      rentAmount: 250000,
       currency: "USD",
       rentDueDay: 1,
       securityDeposit: 250000,
@@ -121,7 +121,7 @@ describe("useLeaseDuplication", () => {
     });
 
     expect(result.current.duplicateSource).toBe("Lease #L-001");
-    expect(result.current.duplicateData?.fees?.monthlyRent).toBe(250000);
+    expect(result.current.duplicateData?.fees?.rentAmount).toBe(250000);
     expect(result.current.duplicateData?.fees?.currency).toBe("USD");
     expect(result.current.duplicateData?.property?.id).toBe("");
     expect(result.current.duplicateData?.property?.unitId).toBe("");

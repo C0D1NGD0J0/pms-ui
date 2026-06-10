@@ -1,8 +1,9 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import DaySeparator from "@components/DaySeparator";
 import { NotificationItem } from "@components/Notifications";
-import { INotification } from "@interfaces/notification.interface";
+import { GroupedNotification } from "@utils/notificationUtils";
 
 interface FilterOption {
   value: string;
@@ -13,24 +14,32 @@ export interface NotificationsViewProps {
   activeFilter: string;
   filterOptions: FilterOption[];
   unreadCount: number;
-  groupedNotifications: [string, INotification[]][];
+  readCount: number;
+  groupedNotifications: [string, GroupedNotification[]][];
+  hasMore: boolean;
+  loadMore: () => void;
   setActiveFilter: (filter: string) => void;
-  handleMarkAsRead: (nuid: string, isTransient?: boolean) => Promise<void>;
+  handleMarkAsRead: (nuids: string[], isTransient?: boolean) => Promise<void>;
   handleReconnect: () => void;
   handleMarkAllAsRead: () => Promise<void>;
-  handleDeleteNotification: (nuid: string) => void;
+  handleArchiveNotification: (nuids: string[]) => Promise<void>;
+  handleArchiveAllRead: () => Promise<void>;
 }
 
 export function NotificationsView({
   activeFilter,
   filterOptions,
   unreadCount,
+  readCount,
   groupedNotifications,
+  hasMore,
+  loadMore,
   setActiveFilter,
   handleMarkAsRead,
   handleReconnect,
   handleMarkAllAsRead,
-  handleDeleteNotification,
+  handleArchiveNotification,
+  handleArchiveAllRead,
 }: NotificationsViewProps) {
   return (
     <div className="page notifications">
@@ -69,7 +78,15 @@ export function NotificationsView({
             label="Mark All as Read"
             onClick={handleMarkAllAsRead}
             disabled={unreadCount === 0}
-            icon={<i className="bx success bx-check-double"></i>}
+            icon={<Icon name="bx-check-double" className="success" />}
+          />
+          <Button
+            type="button"
+            className="btn-outline"
+            label="Archive All Read"
+            onClick={handleArchiveAllRead}
+            disabled={readCount === 0}
+            icon={<Icon name="bx-archive-in" />}
           />
         </div>
       </div>
@@ -77,19 +94,19 @@ export function NotificationsView({
       {groupedNotifications.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state-icon">
-            <i className="bx bx-bell-off"></i>
+            <Icon name="bx-bell-off" />
           </div>
           <div className="empty-state-text">No notifications to display</div>
           <Button
             className="btn-outline"
             label="Refresh"
             onClick={handleReconnect}
-            icon={<i className="bx bx-refresh"></i>}
+            icon={<Icon name="bx-refresh" />}
           />
         </div>
       ) : (
-        groupedNotifications.map(([dateKey, dayNotifications]) => {
-          return (
+        <>
+          {groupedNotifications.map(([dateKey, dayNotifications]) => (
             <React.Fragment key={dateKey}>
               <DaySeparator date={new Date(dateKey)} />
 
@@ -99,13 +116,24 @@ export function NotificationsView({
                     key={notification.nuid}
                     notification={notification}
                     onMarkAsRead={handleMarkAsRead}
-                    onDelete={handleDeleteNotification}
+                    onArchive={handleArchiveNotification}
                   />
                 ))}
               </div>
             </React.Fragment>
-          );
-        })
+          ))}
+
+          {hasMore && (
+            <div className="notifications-load-more">
+              <Button
+                className="btn-outline"
+                label="Load More"
+                onClick={loadMore}
+                icon={<Icon name="bx-chevron-down" />}
+              />
+            </div>
+          )}
+        </>
       )}
     </div>
   );

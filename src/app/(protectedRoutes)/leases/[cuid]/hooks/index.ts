@@ -6,3 +6,5 @@ export { useLeaseableProperties } from "./useLeaseableProperties";
 export { useLeaseFormManagement } from "./useLeaseFormManagement";
 export { useLeaseDuplication } from "./useLeaseDuplication";
 export { useLeaseRenewal } from "./useLeaseRenewal";
+export { useLeaseTemplates } from "./useLeaseTemplates";
+export type { LeaseTemplate } from "./useLeaseTemplates";

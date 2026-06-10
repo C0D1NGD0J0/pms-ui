@@ -87,7 +87,9 @@ export function useInvitationFormBase({
 
   const customValidation = useCallback((values: InvitationFormValues) => {
     try {
-      const sanitizedData = sanitizeInvitationFormData(JSON.parse(JSON.stringify(values)));
+      const sanitizedData = sanitizeInvitationFormData(
+        JSON.parse(JSON.stringify(values))
+      );
       const result = invitationSchema.safeParse(sanitizedData);
 
       if (!result.success) {
@@ -201,7 +203,8 @@ export function useInvitationFormBase({
       return relevantFields.some((field) => {
         if (field.includes(".")) {
           const parts = field.split(".");
-          let current: Record<string, unknown> = invitationForm.errors as Record<string, unknown>;
+          let current: Record<string, unknown> =
+            invitationForm.errors as Record<string, unknown>;
           for (const part of parts) {
             if (current && typeof current === "object" && part in current) {
               current = current[part] as Record<string, unknown>;
@@ -231,7 +234,6 @@ export function useInvitationFormBase({
     if (json === prevValuesJsonRef.current) return;
     prevValuesJsonRef.current = json;
     invitationForm.validate();
-   
   }, [invitationForm.values]);
 
   const populateWithDefaultData = useCallback(

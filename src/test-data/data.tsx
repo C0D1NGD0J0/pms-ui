@@ -11,6 +11,8 @@ export {
   type MockVendorService,
 } from "./mockData";
 
+import { Icon } from "@components/Icon";
+
 // Convenience shorthands kept for backwards compatibility
 import { MOCK_DATA } from "./mockData";
 
@@ -36,7 +38,7 @@ export const serviceRequestColumns = [
     dataIndex: "id",
     render: () => (
       <div className="status primary">
-        <i className="bx bx-glasses"></i>
+        <Icon name="bx-glasses" />
       </div>
     ),
   },
@@ -56,7 +58,7 @@ export const paymentColumns = [
     dataIndex: "id",
     render: () => (
       <div className="status primary">
-        <i className="bx bx-glasses"></i>
+        <Icon name="bx-glasses" />
       </div>
     ),
   },
@@ -73,8 +75,8 @@ export const leaseStatusColumns = [
     dataIndex: "id",
     render: () => (
       <div className="status primary">
-        <i className="bx bx-glasses"></i>
-        <i className="bx bx-envelope"></i>
+        <Icon name="bx-glasses" />
+        <Icon name="bx-envelope" />
       </div>
     ),
   },

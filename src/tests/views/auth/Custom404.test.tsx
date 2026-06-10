@@ -33,14 +33,24 @@ jest.mock("next/link", () => {
 });
 
 jest.mock("@components/AuthLayout", () => ({
-  ModernAuthLayout: ({ children, brandContent }: { children: React.ReactNode; brandContent: React.ReactNode }) => (
+  ModernAuthLayout: ({
+    children,
+    brandContent,
+  }: {
+    children: React.ReactNode;
+    brandContent: React.ReactNode;
+  }) => (
     <div>
       <div data-testid="brand-panel">{brandContent}</div>
       <div data-testid="form-panel">{children}</div>
     </div>
   ),
-  AuthBrandPanel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  AuthFormPanel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  AuthBrandPanel: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  AuthFormPanel: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
 }));
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -49,13 +59,15 @@ const CUID = "client-abc";
 const UID = "user-xyz";
 const VUID = "vendor-vvv";
 
-function setupAuth(overrides: Partial<{
-  uid: string;
-  cuid: string;
-  vuid: string | null;
-  isTenant: boolean;
-  isVendor: boolean;
-}> = {}) {
+function setupAuth(
+  overrides: Partial<{
+    uid: string;
+    cuid: string;
+    vuid: string | null;
+    isTenant: boolean;
+    isVendor: boolean;
+  }> = {}
+) {
   const {
     uid = UID,
     cuid = CUID,
@@ -98,7 +110,9 @@ describe("Custom404", () => {
   it("renders a Back to Dashboard link", () => {
     setupAuth();
     render(<Custom404 />);
-    expect(screen.getByRole("link", { name: /back to dashboard/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /back to dashboard/i })
+    ).toBeInTheDocument();
   });
 
   // ── Dashboard href: staff/admin ────────────────────────────────────────────
@@ -107,15 +121,17 @@ describe("Custom404", () => {
     it("links to /dashboard", () => {
       setupAuth({ isTenant: false, isVendor: false });
       render(<Custom404 />);
-      expect(screen.getByRole("link", { name: /back to dashboard/i }))
-        .toHaveAttribute("href", "/dashboard");
+      expect(
+        screen.getByRole("link", { name: /back to dashboard/i })
+      ).toHaveAttribute("href", "/dashboard");
     });
 
     it("links to /dashboard even when cuid and uid are present", () => {
       setupAuth({ cuid: CUID, uid: UID, isTenant: false, isVendor: false });
       render(<Custom404 />);
-      expect(screen.getByRole("link", { name: /back to dashboard/i }))
-        .toHaveAttribute("href", "/dashboard");
+      expect(
+        screen.getByRole("link", { name: /back to dashboard/i })
+      ).toHaveAttribute("href", "/dashboard");
     });
   });
 
@@ -125,22 +141,25 @@ describe("Custom404", () => {
     it("links to /tenants/[cuid]/[uid]/dashboard", () => {
       setupAuth({ isTenant: true, cuid: CUID, uid: UID });
       render(<Custom404 />);
-      expect(screen.getByRole("link", { name: /back to dashboard/i }))
-        .toHaveAttribute("href", `/tenants/${CUID}/${UID}/dashboard`);
+      expect(
+        screen.getByRole("link", { name: /back to dashboard/i })
+      ).toHaveAttribute("href", `/tenants/${CUID}/${UID}/dashboard`);
     });
 
     it("falls back to /dashboard when cuid is missing", () => {
       setupAuth({ isTenant: true, cuid: "", uid: UID });
       render(<Custom404 />);
-      expect(screen.getByRole("link", { name: /back to dashboard/i }))
-        .toHaveAttribute("href", "/dashboard");
+      expect(
+        screen.getByRole("link", { name: /back to dashboard/i })
+      ).toHaveAttribute("href", "/dashboard");
     });
 
     it("falls back to /dashboard when uid is missing", () => {
       setupAuth({ isTenant: true, cuid: CUID, uid: "" });
       render(<Custom404 />);
-      expect(screen.getByRole("link", { name: /back to dashboard/i }))
-        .toHaveAttribute("href", "/dashboard");
+      expect(
+        screen.getByRole("link", { name: /back to dashboard/i })
+      ).toHaveAttribute("href", "/dashboard");
     });
   });
 
@@ -150,41 +169,55 @@ describe("Custom404", () => {
     it("links to /vendors/[cuid]/[vuid]/dashboard when vuid is present", () => {
       setupAuth({ isVendor: true, cuid: CUID, uid: UID, vuid: VUID });
       render(<Custom404 />);
-      expect(screen.getByRole("link", { name: /back to dashboard/i }))
-        .toHaveAttribute("href", `/vendors/${CUID}/${VUID}/dashboard`);
+      expect(
+        screen.getByRole("link", { name: /back to dashboard/i })
+      ).toHaveAttribute("href", `/vendors/${CUID}/${VUID}/dashboard`);
     });
 
     it("falls back to uid when vuid is absent", () => {
       setupAuth({ isVendor: true, cuid: CUID, uid: UID, vuid: null });
       render(<Custom404 />);
-      expect(screen.getByRole("link", { name: /back to dashboard/i }))
-        .toHaveAttribute("href", `/vendors/${CUID}/${UID}/dashboard`);
+      expect(
+        screen.getByRole("link", { name: /back to dashboard/i })
+      ).toHaveAttribute("href", `/vendors/${CUID}/${UID}/dashboard`);
     });
 
     it("falls back to /dashboard when cuid is missing", () => {
       setupAuth({ isVendor: true, cuid: "", uid: UID, vuid: VUID });
       render(<Custom404 />);
-      expect(screen.getByRole("link", { name: /back to dashboard/i }))
-        .toHaveAttribute("href", "/dashboard");
+      expect(
+        screen.getByRole("link", { name: /back to dashboard/i })
+      ).toHaveAttribute("href", "/dashboard");
     });
   });
 
   // ── Tenant takes priority over vendor ─────────────────────────────────────
 
   it("uses tenant portal href when both isTenant and isVendor are true", () => {
-    setupAuth({ isTenant: true, isVendor: true, cuid: CUID, uid: UID, vuid: VUID });
+    setupAuth({
+      isTenant: true,
+      isVendor: true,
+      cuid: CUID,
+      uid: UID,
+      vuid: VUID,
+    });
     render(<Custom404 />);
-    expect(screen.getByRole("link", { name: /back to dashboard/i }))
-      .toHaveAttribute("href", `/tenants/${CUID}/${UID}/dashboard`);
+    expect(
+      screen.getByRole("link", { name: /back to dashboard/i })
+    ).toHaveAttribute("href", `/tenants/${CUID}/${UID}/dashboard`);
   });
 
   // ── Null user ──────────────────────────────────────────────────────────────
 
   it("links to /dashboard when user is null", () => {
     mockUseAuth.mockReturnValue({ user: null });
-    mockUseUnifiedPermissions.mockReturnValue({ isTenant: false, isVendor: false });
+    mockUseUnifiedPermissions.mockReturnValue({
+      isTenant: false,
+      isVendor: false,
+    });
     render(<Custom404 />);
-    expect(screen.getByRole("link", { name: /back to dashboard/i }))
-      .toHaveAttribute("href", "/dashboard");
+    expect(
+      screen.getByRole("link", { name: /back to dashboard/i })
+    ).toHaveAttribute("href", "/dashboard");
   });
 });

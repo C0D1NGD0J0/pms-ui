@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { Modal } from "@components/FormElements/Modal";
 import { useNotification } from "@hooks/useNotification";
 import { CsvUploadConfig } from "@interfaces/csv.interface";
@@ -105,7 +106,7 @@ export function CsvUploadModal({
 
         <div className="csv-template">
           <p>
-            <i className="bx bx-download"></i>
+            <Icon name="bx-download" />
             <a href={config.templateUrl} download>
               {config.templateName}
             </a>

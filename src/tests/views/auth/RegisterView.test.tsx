@@ -6,7 +6,9 @@ import { fireEvent, screen } from "@testing-library/react";
 
 jest.mock("@hooks/useGeolocation", () => ({
   useGeolocation: () => ({
-    detectLocation: jest.fn().mockResolvedValue({ location: "", countryCode: "" }),
+    detectLocation: jest
+      .fn()
+      .mockResolvedValue({ location: "", countryCode: "" }),
     isDetecting: false,
     error: null,
   }),

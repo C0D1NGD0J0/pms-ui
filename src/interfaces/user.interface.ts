@@ -257,7 +257,7 @@ export interface FilteredUserTenantInfo {
   propertyName?: string;
   leaseStartDate?: string | Date;
   leaseEndDate?: string | Date;
-  monthlyRent?: number;
+  rentAmount?: number;
 }
 
 /**

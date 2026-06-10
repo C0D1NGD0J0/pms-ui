@@ -10,7 +10,46 @@ export class NotificationService {
       const response = await axios.patch(
         `${this.baseURL}/${cuid}/mark-read/${nuid}`,
         {},
-        { withCredentials: true, formId: "mark-notification-read" }
+        { withCredentials: true, formId: `mark-notification-read-${nuid}` }
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async markAllAsRead(cuid: string) {
+    try {
+      const response = await axios.patch(
+        `${this.baseURL}/${cuid}/mark-all-read`,
+        {},
+        { withCredentials: true, formId: "mark-all-notifications-read" }
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async archiveNotification(cuid: string, nuid: string) {
+    try {
+      const response = await axios.patch(
+        `${this.baseURL}/${cuid}/archive/${nuid}`,
+        {},
+        { withCredentials: true, formId: `archive-notification-${nuid}` }
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async archiveAllRead(cuid: string) {
+    try {
+      const response = await axios.patch(
+        `${this.baseURL}/${cuid}/archive-all-read`,
+        {},
+        { withCredentials: true, formId: "archive-all-read-notifications" }
       );
       return response.data;
     } catch (error) {

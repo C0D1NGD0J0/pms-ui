@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { UnitFormValues } from "@interfaces/unit.interface";
 
@@ -36,7 +37,7 @@ export function UnitActions({
           type="button"
           className="btn-text"
           title={"Numbering Scheme"}
-          icon={<i className="bx bx-cog"></i>}
+          icon={<Icon name="bx-cog" />}
           onClick={() => {
             setIsNumberingDropdownOpen(!isNumberingDropdownOpen);
           }}
@@ -103,14 +104,14 @@ export function UnitActions({
         className="btn-text"
         onClick={onCopyUnit}
         disabled={!canAddUnit || isFormSubmitting}
-        icon={<i className="bx bx-copy success"></i>}
+        icon={<Icon name="bx-copy" className="success" />}
       />
       <Button
         label=""
         title="Remove Unit"
         className="btn-text"
         disabled={isFormSubmitting}
-        icon={<i className="bx bx-trash danger"></i>}
+        icon={<Icon name="bx-trash" className="danger" />}
         onClick={() => onRemoveUnit(currentUnit)}
       />
     </div>

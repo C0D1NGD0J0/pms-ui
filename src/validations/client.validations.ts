@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-
 // Contact Info Schema
 const clientContactInfoSchema = z.object({
   email: z.string().email().optional(),

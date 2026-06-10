@@ -159,7 +159,7 @@ MODERN PREVIEW DRAWER COMPONENT
 
   &::-webkit-scrollbar-track {
     background: themeColor('background', 0.3);
-    border-radius: 4px;
+    border-radius: $border-radius-md;
     margin: $space-sm;
   }
 
@@ -169,7 +169,7 @@ MODERN PREVIEW DRAWER COMPONENT
       themeColor('primary', 0.4),
       themeColor('primary', 0.6)
     );
-    border-radius: 4px;
+    border-radius: $border-radius-md;
 
     &:hover {
       background: linear-gradient(

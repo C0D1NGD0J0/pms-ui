@@ -1,4 +1,4 @@
-export { useMaintenanceList } from "./useMaintenanceList";
+export * from "@hooks/useMaintenanceRequests";
 export { useMaintenanceRequest } from "./useMaintenanceRequest";
 export { useMaintenanceForm } from "./useMaintenanceForm";
 export { useMaintenanceEditForm } from "./useMaintenanceEditForm";

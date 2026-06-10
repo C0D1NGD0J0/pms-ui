@@ -2,6 +2,10 @@ import React from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { LeaseFormValues } from "@interfaces/lease.interface";
 import {
+  TENANT_SELECTION_OPTIONS,
+  TENANT_SELECTION_TYPE,
+} from "@utils/constants";
+import {
   FormField,
   FormLabel,
   FormInput,
@@ -55,17 +59,14 @@ export const TenantInfoTab = ({
             id="tenantType"
             name="tenantType"
             onChange={handleTypeChange}
-            options={[
-              { value: "existing", label: "Select Existing Tenant" },
-              { value: "invite", label: "Invite New Tenant" },
-            ]}
+            options={TENANT_SELECTION_OPTIONS}
             value={tenantSelectionType}
             disabled={disableFields}
           />
         </FormField>
       </div>
 
-      {tenantSelectionType === "existing" ? (
+      {tenantSelectionType === TENANT_SELECTION_TYPE.EXISTING ? (
         <div className="form-fields">
           <FormField
             error={{

@@ -1,5 +1,6 @@
 import React from "react";
 import { useAuth } from "@store/index";
+import { Icon } from "@components/Icon";
 import { stripHTML } from "@utils/helpers";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
@@ -85,7 +86,7 @@ export function EditPropertyView({
         id: "basic",
         label: "Basic Information",
         subtitle: "Property name, type, status, and address",
-        icon: <i className="bx bx-info-circle"></i>,
+        icon: <Icon name="bx-info-circle" />,
         hasError: hasTabErrors("basic"),
         isCompleted: !!propertyData,
         content: (
@@ -106,7 +107,7 @@ export function EditPropertyView({
         id: "financial",
         label: "Financial",
         subtitle: "Rent, fees, and financial details",
-        icon: <i className="bx bx-dollar-circle"></i>,
+        icon: <Icon name="bx-dollar-circle" />,
         hasError: hasTabErrors("financial"),
         isCompleted: !!propertyData,
         content: (
@@ -122,7 +123,7 @@ export function EditPropertyView({
         id: "owner",
         label: "Owner Information",
         subtitle: "Property ownership and management authorization",
-        icon: <i className="bx bx-user-pin"></i>,
+        icon: <Icon name="bx-user-pin" />,
         hasError: hasTabErrors("owner"),
         isCompleted: !!propertyData,
         content: (
@@ -137,7 +138,7 @@ export function EditPropertyView({
         id: "property",
         label: "Property Details",
         subtitle: "Specifications, utilities, and description",
-        icon: <i className="bx bx-building"></i>,
+        icon: <Icon name="bx-building" />,
         hasError: hasTabErrors("property"),
         isCompleted: !!propertyData,
         content: (
@@ -155,7 +156,7 @@ export function EditPropertyView({
         id: "amenities",
         label: "Amenities",
         subtitle: "Interior and community amenities",
-        icon: <i className="bx bx-star"></i>,
+        icon: <Icon name="bx-star" />,
         hasError: hasTabErrors("amenities"),
         isCompleted: !!propertyData,
         content: (
@@ -169,7 +170,7 @@ export function EditPropertyView({
         id: "documents",
         label: "Photos & Documents",
         subtitle: "Property images and documents",
-        icon: <i className="bx bx-image"></i>,
+        icon: <Icon name="bx-image" />,
         hasError: hasTabErrors("documents"),
         isCompleted: !!propertyData,
         content: (
@@ -195,7 +196,7 @@ export function EditPropertyView({
         id: "notes",
         label: "Notes",
         subtitle: "Internal notes and comments",
-        icon: <i className="bx bx-note"></i>,
+        icon: <Icon name="bx-note" />,
         hasError: false,
         isCompleted: !!propertyData,
         content: (
@@ -247,7 +248,7 @@ export function EditPropertyView({
         id: "units",
         label: "Units",
         subtitle: "Manage property units",
-        icon: <i className="bx bx-buildings"></i>,
+        icon: <Icon name="bx-buildings" />,
         hasError: false,
         isCompleted: !!propertyData,
         content: <UnitsTab property={propertyForm.values} />,
@@ -300,7 +301,7 @@ export function EditPropertyView({
               className="btn btn-default mr-2"
               label="Back"
               onClick={handleBack}
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
             />
             {activeTab !== "units" && (
               <Button
@@ -309,7 +310,7 @@ export function EditPropertyView({
                 label="Save Changes"
                 onClick={handleUpdate}
                 className="btn-primary"
-                icon={<i className="bx bx-save"></i>}
+                icon={<Icon name="bx-save" />}
                 disabled={!propertyForm.isValid() || !canEdit || isSubmitting}
               />
             )}
@@ -336,7 +337,7 @@ export function EditPropertyView({
             <Button
               className="btn btn-outline"
               label="Cancel"
-              icon={<i className="bx bx-x"></i>}
+              icon={<Icon name="bx-x" />}
               onClick={handleCancel}
             />
             <Button

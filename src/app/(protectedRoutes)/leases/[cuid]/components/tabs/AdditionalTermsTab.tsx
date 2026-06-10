@@ -1,5 +1,6 @@
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
+import { UTILITY_OPTIONS } from "@utils/constants";
 import { LeaseFormValues, UtilityEnum } from "@interfaces/lease.interface";
 import {
   FormField,
@@ -26,25 +27,13 @@ export const AdditionalTermsTab = ({
 }: Props) => {
   const petPolicyAllowed = leaseForm.values.petPolicy?.allowed || false;
 
-  const utilities = [
-    { value: UtilityEnum.WATER, label: "Water" },
-    { value: UtilityEnum.GAS, label: "Gas" },
-    { value: UtilityEnum.ELECTRICITY, label: "Electricity" },
-    { value: UtilityEnum.INTERNET, label: "Internet" },
-    { value: UtilityEnum.CABLE, label: "Cable" },
-    { value: UtilityEnum.TRASH, label: "Trash" },
-    { value: UtilityEnum.SEWER, label: "Sewer" },
-    { value: UtilityEnum.HEATING, label: "Heating" },
-    { value: UtilityEnum.COOLING, label: "Cooling" },
-  ];
-
   return (
     <>
       {/* Utilities Section */}
       <div className="mb-4">
         <h4 className="mb-2">Utilities Included</h4>
         <div className="utilities-grid">
-          {utilities.map((utility) => (
+          {UTILITY_OPTIONS.map((utility) => (
             <FormField
               key={utility.value}
               error={{

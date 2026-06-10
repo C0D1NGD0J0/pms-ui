@@ -1,403 +1,367 @@
-import React, { useMemo } from "react";
-import { Timeline } from "@components/Timeline";
-import { StatusBadge } from "@components/Badge";
-import { PriorityBadge } from "@components/Badge";
+import { Icon } from "@components/Icon";
+import { ROLES } from "@utils/constants";
+import { Banner } from "@components/Banner";
+import { Loading } from "@components/Loading";
 import { formatDate } from "@utils/dateFormatter";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
-import type { TimelineItem } from "@components/Timeline";
-import { ModalFooter, Modal } from "@components/FormElements";
-import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
+import { useTabsContext } from "@components/Tab/hook";
+import type { MediaItem } from "@components/ImageGallery";
+import { SidebarLayout } from "@components/SidebarLayout";
+import React, { ChangeEvent, useState, useMemo } from "react";
+import { PriorityBadge, StatusBadge } from "@components/Badge";
+import { TabContainer } from "@components/Tab/components/TabContainer";
+import type { WorkOrderRow, InvoiceRow } from "@components/ServiceRequest";
 import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import { SubmitInvoiceModal } from "@maintenanceRequest/[mruid]/components/SubmitInvoiceModal";
 import {
   FormField,
-  FormInput,
   FormLabel,
-  TextArea,
+  Select,
   Button,
+  Modal,
 } from "@components/FormElements";
-import type {
-  SubmitWorkOrderPayload,
-  MRWorkOrderLineItem,
-  MaintenanceRequest,
-  MRWorkOrderStatus,
-  MRCategory,
-  MRPriority,
-  MRStatus,
-} from "@interfaces/maintenanceRequest.interface";
-
+import { buildTimeline } from "@vendorsPortal/service-requests/hooks/useVendorServiceRequestDetailLogic";
 import {
-  useWorkOrderForm,
-  centsToDisplay,
-  buildTimeline,
-} from "../../hooks/useVendorServiceRequestDetailLogic";
+  MR_STATUS_BADGE_MAP as STATUS_BADGE_MAP,
+  MR_CATEGORY_LABEL as CATEGORY_LABEL,
+  MR_STATUS_LABEL as STATUS_LABEL,
+} from "@utils/statusMaps";
+import type {
+  CompleteMaintenancePayload,
+  DeclineAssignmentPayload,
+  SubmitWorkOrderPayload,
+  SubmitInvoicePayload,
+  MaintenanceRequest,
+  MRPriority,
+} from "@interfaces/maintenanceRequest.interface";
+import {
+  SRDeclineAssignmentModal,
+  SRCompleteRequestModal,
+  SRRequestDetailsPanel,
+  SRWorkOrderReadOnly,
+  SRAttachmentsPanel,
+  SRInvoiceReadOnly,
+  SRTechnicianCard,
+  SRWorkOrderTable,
+  SRWorkOrderPanel,
+  SRPropertyPanel,
+  SRTimelinePanel,
+  SRInvoiceTable,
+  SRAccessPanel,
+} from "@components/ServiceRequest";
 
-const fmtDate = (d?: string | null) => formatDate(d, { displayFormat: "shortMonth" });
-
-const STATUS_BADGE_MAP: Record<MRStatus, StatusBadgeProps["status"]> = {
-  pending: "warning",
-  open: "active",
-  assigned: "pending",
-  in_progress: "in-progress",
-  completed: "completed",
-  cancelled: "inactive",
-};
-
-const STATUS_LABEL: Record<MRStatus, string> = {
-  pending: "Pending",
-  open: "Open",
-  assigned: "Assigned",
-  in_progress: "In Progress",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
-
-const CATEGORY_LABEL: Record<MRCategory, string> = {
-  plumbing: "Plumbing",
-  electrical: "Electrical",
-  hvac: "HVAC",
-  appliance: "Appliance",
-  structural: "Structural",
-  cosmetic: "Cosmetic",
-  pest_control: "Pest Control",
-  landscaping: "Landscaping",
-  general: "General",
-  other: "Other",
-};
-
-const WO_STATUS_BADGE: Record<
-  MRWorkOrderStatus,
-  "warning" | "completed" | "inactive"
-> = {
-  pending_review: "warning",
-  approved: "completed",
-  rejected: "inactive",
-};
-
-const WO_STATUS_LABEL: Record<MRWorkOrderStatus, string> = {
-  pending_review: "Pending Review",
-  approved: "Approved",
-  rejected: "Rejected",
-};
-
-interface VendorWorkOrderPanelProps {
-  workOrder: MaintenanceRequest["workOrder"];
-  onSubmit: (p: SubmitWorkOrderPayload) => void;
-}
-
-function VendorWorkOrderPanel({
-  workOrder,
-  onSubmit,
-}: VendorWorkOrderPanelProps) {
-  const {
-    scope,
-    setScope,
-    estimatedCost,
-    setEstimatedCost,
-    notes,
-    setNotes,
-    lineItems,
-    scopeValid,
-    costValid,
-    addLineItem,
-    removeLineItem,
-    updateLineItem,
-    handleSubmit,
-  } = useWorkOrderForm(onSubmit);
-
-  if (workOrder && workOrder.status !== "rejected") {
-    return (
-      <Panel variant="alt-2">
-        <PanelHeader
-          headerTitleComponent={
-            <div className="mr-panel-header-row">
-              <h4>Work Order</h4>
-              <StatusBadge status={WO_STATUS_BADGE[workOrder.status]}>
-                {WO_STATUS_LABEL[workOrder.status]}
-              </StatusBadge>
-            </div>
-          }
-        />
-        <PanelContent>
-          <div className="mr-panel-body">
-            <div className="mr-wo-scope">
-              <p className="mr-wo-scope__label">Scope of Work</p>
-              <p className="mr-wo-scope__text">{workOrder.scope}</p>
-            </div>
-            <div className="info-grid">
-              <div className="info-row">
-                <span className="info-label">Estimated Cost</span>
-                <span className="info-value info-value--highlight">
-                  {centsToDisplay(workOrder.estimatedCostInCents)}
-                </span>
-              </div>
-              <div className="info-row">
-                <span className="info-label">Submitted</span>
-                <span className="info-value">
-                  {fmtDate(workOrder.submittedAt)}
-                </span>
-              </div>
-              {workOrder.reviewedAt && (
-                <div className="info-row">
-                  <span className="info-label">Reviewed</span>
-                  <span className="info-value">
-                    {fmtDate(workOrder.reviewedAt)}
-                  </span>
-                </div>
-              )}
-            </div>
-            {workOrder.notes && (
-              <p className="mr-invoice-note">{workOrder.notes}</p>
-            )}
-            {(workOrder.lineItems?.length ?? 0) > 0 && (
-              <div className="table-container">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th>Description</th>
-                      <th>Qty</th>
-                      <th>Unit Price</th>
-                      <th>Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {workOrder.lineItems!.map((item, idx) => (
-                      <tr key={idx}>
-                        <td>{item.description}</td>
-                        <td>{item.quantity}</td>
-                        <td>{centsToDisplay(item.unitPriceInCents)}</td>
-                        <td>{centsToDisplay(item.amountInCents)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td colSpan={3}>
-                        <strong>Estimated Total</strong>
-                      </td>
-                      <td>
-                        <strong>
-                          {centsToDisplay(workOrder.estimatedCostInCents)}
-                        </strong>
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            )}
-            {workOrder.status === "pending_review" && (
-              <p className="mr-modal-info">
-                <i className="bx bx-info-circle" /> Your work order is awaiting
-                PM review. You will be able to accept the assignment once it is
-                approved.
-              </p>
-            )}
-          </div>
-        </PanelContent>
-      </Panel>
-    );
-  }
-
-  const isResubmit = workOrder?.status === "rejected";
-
-  return (
-    <Panel variant="alt-2">
-      <PanelHeader
-        header={{ title: isResubmit ? "Resubmit Work Order" : "Work Order" }}
-      />
-      <PanelContent>
-        <div className="mr-panel-body">
-          {isResubmit && workOrder?.rejectionReason && (
-            <div className="mr-completion-note mr-completion-note--warning">
-              <p>
-                <strong>Rejection reason:</strong> {workOrder.rejectionReason}
-              </p>
-            </div>
-          )}
-          {!isResubmit && (
-            <p className="mr-modal-info">
-              Optionally submit a work order for PM approval before accepting
-              this assignment. Include scope, estimated cost, and any line
-              items.
-            </p>
-          )}
-          <FormField>
-            <FormLabel htmlFor="wo-scope" label="Scope of Work" required />
-            <TextArea
-              id="wo-scope"
-              name="wo-scope"
-              value={scope}
-              onChange={(e) => setScope(e.target.value)}
-              placeholder="Describe the work to be performed, materials needed, and estimated time…"
-              rows={5}
-              className={scope.length > 0 && !scopeValid ? "input-error" : ""}
-            />
-            {scope.length > 0 && !scopeValid && (
-              <span className="sr-field-error">
-                Scope must be at least 10 characters
-              </span>
-            )}
-          </FormField>
-          <FormField>
-            <FormLabel htmlFor="wo-cost" label="Estimated Cost ($)" required />
-            <FormInput
-              id="wo-cost"
-              name="wo-cost"
-              type="number"
-              value={estimatedCost}
-              onChange={(e) => setEstimatedCost(e.target.value)}
-              placeholder="0.00"
-            />
-          </FormField>
-          <FormField>
-            <FormLabel htmlFor="wo-notes" label="Additional Notes (optional)" />
-            <TextArea
-              id="wo-notes"
-              name="wo-notes"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Any scheduling notes, access requirements, etc."
-              rows={3}
-            />
-          </FormField>
-          <FormField>
-            <FormLabel htmlFor="wo-lines" label="Line Items (optional)" />
-            {lineItems.map((item: MRWorkOrderLineItem, idx: number) => (
-              <div key={idx} className="mr-line-item-row">
-                <FormInput
-                  id={`wo-line-desc-${idx}`}
-                  name={`wo-line-desc-${idx}`}
-                  type="text"
-                  value={item.description}
-                  onChange={(e) =>
-                    updateLineItem(idx, "description", e.target.value)
-                  }
-                  placeholder="Description"
-                />
-                <FormInput
-                  id={`wo-line-qty-${idx}`}
-                  name={`wo-line-qty-${idx}`}
-                  type="number"
-                  value={String(item.quantity)}
-                  onChange={(e) =>
-                    updateLineItem(idx, "quantity", e.target.value)
-                  }
-                  placeholder="Qty"
-                />
-                <FormInput
-                  id={`wo-line-price-${idx}`}
-                  name={`wo-line-price-${idx}`}
-                  type="number"
-                  value={String(item.unitPriceInCents / 100)}
-                  onChange={(e) =>
-                    updateLineItem(
-                      idx,
-                      "unitPriceInCents",
-                      String(parseFloat(e.target.value) * 100)
-                    )
-                  }
-                  placeholder="Unit $"
-                />
-                <Button
-                  label=""
-                  className="btn-sm btn-rounded btn-danger-outline"
-                  icon={<i className="bx bx-x" />}
-                  onClick={() => removeLineItem(idx)}
-                />
-              </div>
-            ))}
-            <Button
-              label="Add Line Item"
-              className="btn btn-outline btn-sm"
-              icon={<i className="bx bx-plus" />}
-              onClick={addLineItem}
-            />
-          </FormField>
-          <div className="mr-panel-actions">
-            <Button
-              label={isResubmit ? "Resubmit Work Order" : "Submit Work Order"}
-              className="btn btn-primary"
-              icon={<i className="bx bx-send" />}
-              disabled={!scopeValid || !costValid}
-              onClick={handleSubmit}
-            />
-          </div>
-        </div>
-      </PanelContent>
-    </Panel>
-  );
-}
+const fmtDate = (d?: string | null) =>
+  formatDate(d, { displayFormat: "shortMonth" });
 
 interface VendorSRDetailViewProps {
   cuid: string;
   uid: string;
+  mruid: string;
   backUrl: string;
   request: MaintenanceRequest | null;
   isLoading: boolean;
+  mediaItems: MediaItem[];
+  isActive: boolean;
   canAccept: boolean;
+  canDecline: boolean;
+  canAbandon: boolean;
+  canMarkWorkDone: boolean;
+  canSubmitInvoice: boolean;
+  canManageWO: boolean;
+  canManageInvoice: boolean;
+  hasInvoice: boolean;
   woStatus: string | undefined;
+  // Accept
   showAcceptConfirm: boolean;
   setShowAcceptConfirm: (open: boolean) => void;
-  submitWorkOrder: (p: SubmitWorkOrderPayload) => void;
-  handleBack: () => void;
+  teamMemberOptions: { label: string; value: string }[];
+  selectedTechUid: string;
+  setSelectedTechUid: (v: string) => void;
   handleAcceptConfirm: () => void;
+  isAccepting: boolean;
+  // Decline
+  showDeclineConfirm: boolean;
+  setShowDeclineConfirm: (open: boolean) => void;
+  handleDeclineConfirm: (payload: DeclineAssignmentPayload) => void;
+  // Abandon (after WO rejection)
+  handleAbandon: () => void;
+  isAbandoning: boolean;
+  // Work order
+  submitWorkOrder: (p: SubmitWorkOrderPayload) => void;
+  isSubmittingWorkOrder: boolean;
+  // Mark work done
+  showCompleteModal: boolean;
+  setShowCompleteModal: (open: boolean) => void;
+  handleMarkWorkDone: (payload: CompleteMaintenancePayload) => void;
+  // Submit invoice
+  showInvoiceModal: boolean;
+  setShowInvoiceModal: (open: boolean) => void;
+  handleSubmitInvoice: (payload: SubmitInvoicePayload) => void;
+  isSubmittingInvoice: boolean;
+  // Navigation
+  handleBack: () => void;
+}
+
+function ViewInvoiceButton() {
+  const { setActiveTabId } = useTabsContext();
+  return (
+    <Button
+      label="View Invoice"
+      className="btn btn-outline btn-sm"
+      icon={<Icon name="bx-receipt" />}
+      onClick={() => setActiveTabId("invoice")}
+    />
+  );
 }
 
 export function VendorSRDetailView({
   cuid,
   uid,
+  mruid,
   backUrl,
   request,
   isLoading,
+  mediaItems,
   canAccept,
+  canDecline,
+  canAbandon,
+  canMarkWorkDone,
+  canSubmitInvoice,
+  canManageWO,
+  canManageInvoice,
+  hasInvoice,
   woStatus,
   showAcceptConfirm,
   setShowAcceptConfirm,
-  submitWorkOrder,
-  handleBack,
+  teamMemberOptions,
+  selectedTechUid,
+  setSelectedTechUid,
   handleAcceptConfirm,
+  isAccepting,
+  showDeclineConfirm,
+  setShowDeclineConfirm,
+  handleDeclineConfirm,
+  handleAbandon,
+  isAbandoning,
+  submitWorkOrder,
+  isSubmittingWorkOrder,
+  showCompleteModal,
+  setShowCompleteModal,
+  handleMarkWorkDone,
+  showInvoiceModal,
+  setShowInvoiceModal,
+  handleSubmitInvoice,
+  handleBack,
 }: VendorSRDetailViewProps) {
-  const timeline = useMemo<TimelineItem[]>(
+  const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRow | null>(
+    null
+  );
+  const [selectedWorkOrder, setSelectedWorkOrder] =
+    useState<WorkOrderRow | null>(null);
+  const [requestedTab, setRequestedTab] = useState<string | undefined>(
+    undefined
+  );
+
+  const timeline = useMemo(
     () => (request ? buildTimeline(request) : []),
     [request]
   );
 
   if (isLoading) {
-    return (
-      <div className="page-container">
-        <div className="page">
-          <div className="empty-state">
-            <p className="empty-state__description">Loading request…</p>
-          </div>
-        </div>
-      </div>
-    );
+    return <Loading description="Loading request..." size="regular" />;
   }
 
   if (!request) {
     return (
-      <div className="page-container">
-        <div className="page">
-          <div className="empty-state">
-            <i className="bx bx-error-circle empty-state__icon" />
-            <p className="empty-state__title">Request not found</p>
-            <p className="empty-state__description">
-              This service request does not exist or you do not have access.
-            </p>
-            <Button
-              label="Back to My Jobs"
-              className="btn btn-primary"
-              onClick={handleBack}
-            />
-          </div>
-        </div>
-      </div>
+      <EmptyState
+        type="error"
+        title="Request not found"
+        description="This service request does not exist or you do not have access."
+        action={
+          <Button
+            label="Back to My Jobs"
+            className="btn btn-primary"
+            onClick={handleBack}
+          />
+        }
+      />
     );
   }
+
+  const sidebar = (
+    <div className="mr-sidebar">
+      <SRPropertyPanel propertyUnit={request.propertyUnit} />
+      <SRAccessPanel
+        permissionToEnter={request.permissionToEnter}
+        hasPet={request.hasPet ?? false}
+        availabilityInfo={request.availabilityInfo}
+      />
+      <SRTimelinePanel items={timeline} />
+    </div>
+  );
+
+  const overviewTab = (
+    <>
+      <div className="flex-row">
+        <SRRequestDetailsPanel request={request} userRole={ROLES.VENDOR} />
+      </div>
+
+      <div className="flex-row">
+        <PanelsWrapper>
+          <Panel variant="alt-2">
+            <PanelHeader header={{ title: "Your Assignment" }} />
+            <PanelContent>
+              <div className="mr-panel-body">
+                <div className="info-grid">
+                  <div className="info-row">
+                    <span className="info-label">Assigned On</span>
+                    <span className="info-value">
+                      {fmtDate(request.assignedAt)}
+                    </span>
+                  </div>
+                  {request.scheduledDate && (
+                    <div className="info-row">
+                      <span className="info-label">Scheduled Date</span>
+                      <span className="info-value">
+                        {fmtDate(request.scheduledDate)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                {request.assignedTechnician && (
+                  <SRTechnicianCard
+                    technician={request.assignedTechnician}
+                    headerLabel="Assigned Technician"
+                  />
+                )}
+                {request.status === "awaiting_invoice" && hasInvoice && (
+                  <div className="mr-panel-actions">
+                    <ViewInvoiceButton />
+                    <StatusBadge status={STATUS_BADGE_MAP[request.status]}>
+                      {STATUS_LABEL[request.status]}
+                    </StatusBadge>
+                  </div>
+                )}
+              </div>
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
+      </div>
+    </>
+  );
+
+  const woCount =
+    (request.workOrder ? 1 : 0) + (request.workOrderHistory?.length ?? 0);
+
+  // Vendor can submit/resubmit when in_progress, no WO or WO rejected,
+  // AND they have write access (primary vendor or the assigned technician).
+  const vendorCanSubmitWO =
+    canManageWO &&
+    request.status === "in_progress" &&
+    (!request.workOrder || request.workOrder.status === "rejected");
+
+  const workOrderTab = selectedWorkOrder ? (
+    <div className="flex-row">
+      <SRWorkOrderReadOnly
+        workOrder={selectedWorkOrder}
+        onClose={() => setSelectedWorkOrder(null)}
+      />
+    </div>
+  ) : vendorCanSubmitWO ? (
+    <>
+      <div className="flex-row">
+        <PanelsWrapper>
+          <SRWorkOrderPanel
+            cuid={cuid}
+            mruid={mruid}
+            workOrder={request.workOrder}
+            isActive={true}
+            onSubmit={submitWorkOrder}
+            isSubmitting={isSubmittingWorkOrder}
+            availabilityInfo={request.availabilityInfo}
+            leaseEndDate={request.leaseEndDate}
+            scheduledDate={request.scheduledDate}
+          />
+        </PanelsWrapper>
+      </div>
+      {(request.workOrderHistory?.length ?? 0) > 0 && (
+        <div className="flex-row">
+          <SRWorkOrderTable request={request} onView={setSelectedWorkOrder} />
+        </div>
+      )}
+    </>
+  ) : request.status === "assigned" && !request.workOrder ? (
+    <EmptyState
+      icon={<Icon name="bx-clipboard" />}
+      title="Assignment not yet accepted"
+      description="Accept this assignment before submitting a work order."
+    />
+  ) : (
+    <div className="flex-row">
+      <SRWorkOrderTable request={request} onView={setSelectedWorkOrder} />
+    </div>
+  );
+
+  const mediaTab = <SRAttachmentsPanel mediaItems={mediaItems} />;
+
+  const invoiceCount = request.invoice ? 1 : 0;
+
+  const invoiceTab = !request.invoice ? (
+    <EmptyState
+      icon={<Icon name="bx-receipt" />}
+      title="No invoice yet"
+      description="Submit an invoice once you have completed the work."
+      action={
+        canManageInvoice && canSubmitInvoice ? (
+          <Button
+            label="Submit Invoice"
+            className="btn btn-primary"
+            icon={<Icon name="bx-receipt" />}
+            onClick={() => setShowInvoiceModal(true)}
+          />
+        ) : undefined
+      }
+    />
+  ) : selectedInvoice ? (
+    <div className="flex-row">
+      <SRInvoiceReadOnly
+        invoice={selectedInvoice}
+        onClose={() => setSelectedInvoice(null)}
+      />
+    </div>
+  ) : (
+    <div className="flex-row">
+      <SRInvoiceTable
+        invoices={[request.invoice]}
+        onView={setSelectedInvoice}
+      />
+    </div>
+  );
+
+  const tabItems = [
+    { id: "overview", label: "Overview", content: overviewTab },
+    {
+      id: "work-order",
+      label: `Work Order${woCount > 0 ? ` (${woCount})` : ""}`,
+      content: workOrderTab,
+    },
+    {
+      id: "media",
+      label: `Media${mediaItems.length > 0 ? ` (${mediaItems.length})` : ""}`,
+      content: mediaTab,
+    },
+    {
+      id: "invoice",
+      label: `Invoice${invoiceCount > 0 ? ` (${invoiceCount})` : ""}`,
+      content: invoiceTab,
+    },
+  ];
 
   return (
     <div className="page-container">
@@ -418,17 +382,22 @@ export function VendorSRDetailView({
               <StatusBadge status={STATUS_BADGE_MAP[request.status]}>
                 {STATUS_LABEL[request.status]}
               </StatusBadge>
-              <PriorityBadge priority={request.priority as MRPriority} />
+              <PriorityBadge
+                priority={request.priority.toLowerCase() as MRPriority}
+              >
+                {request.priority.charAt(0).toUpperCase() +
+                  request.priority.slice(1).toLowerCase()}
+              </PriorityBadge>
             </h1>
             <div className="mr-request-header__meta">
               <span className="mr-ref-chip-dark">{request.mruid}</span>
               <span className="mr-dot-sep" />
-              <i className="bx bx-category" />
+              <Icon name="bx-category" />
               {CATEGORY_LABEL[request.category]}
               {request.propertyAddress && (
                 <>
                   <span className="mr-dot-sep" />
-                  <i className="bx bx-map" />
+                  <Icon name="bx-map" />
                   {request.propertyAddress}
                 </>
               )}
@@ -438,171 +407,225 @@ export function VendorSRDetailView({
           <div className="mr-request-header__actions">
             {woStatus === "pending_review" && (
               <span className="mr-wo-pending-chip">
-                <i className="bx bx-time-five" /> Work Order Under Review
+                <Icon name="bx-time-five" /> Work Order Under Review
               </span>
+            )}
+            {canDecline && (
+              <Button
+                label="Decline"
+                className="btn btn-outline-danger"
+                icon={<Icon name="bx-x" />}
+                onClick={() => setShowDeclineConfirm(true)}
+              />
             )}
             {canAccept && (
               <Button
                 label="Accept Assignment"
                 className="btn btn-primary"
-                icon={<i className="bx bx-check" />}
+                icon={<Icon name="bx-check" />}
                 onClick={() => setShowAcceptConfirm(true)}
+              />
+            )}
+            {canManageWO &&
+              request?.status === "in_progress" &&
+              !request?.workOrder && (
+                <Button
+                  label="Add Work Order"
+                  className="btn btn-primary"
+                  icon={<Icon name="bx-file-plus" />}
+                  onClick={() => setRequestedTab("work-order")}
+                />
+              )}
+            {canManageInvoice && canSubmitInvoice && (
+              <Button
+                label="Submit Invoice"
+                className="btn btn-outline"
+                icon={<Icon name="bx-receipt" />}
+                onClick={() => setShowInvoiceModal(true)}
+              />
+            )}
+            {canMarkWorkDone && (
+              <Button
+                label="Mark Work Done"
+                className="btn btn-primary"
+                icon={<Icon name="bx-check-circle" />}
+                onClick={() => setShowCompleteModal(true)}
+              />
+            )}
+            {canAbandon && (
+              <Button
+                label="Release Assignment"
+                className="btn btn-outline-danger"
+                icon={<Icon name="bx-log-out" />}
+                loading={isAbandoning}
+                disabled={isAbandoning}
+                onClick={handleAbandon}
               />
             )}
             <Button
               label="Back"
               className="btn btn-outline"
-              icon={<i className="bx bx-arrow-back" />}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={handleBack}
             />
           </div>
         </div>
 
-        <div className="tsr-body">
-          <div className="tsr-main">
-            <div className="flex-row">
-              <PanelsWrapper>
-                <Panel variant="alt-2">
-                  <PanelHeader header={{ title: "Request Details" }} />
-                  <PanelContent>
-                    <div className="mr-panel-body">
-                      <p className="mr-description">
-                        {request.description.text}
-                      </p>
-                      <div className="info-grid">
-                        <div className="info-row">
-                          <span className="info-label">Category</span>
-                          <span className="info-value">
-                            {CATEGORY_LABEL[request.category]}
-                          </span>
-                        </div>
-                        {request.locationDescription && (
-                          <div className="info-row">
-                            <span className="info-label">Location</span>
-                            <span className="info-value">
-                              {request.locationDescription}
-                            </span>
-                          </div>
-                        )}
-                        <div className="info-row">
-                          <span className="info-label">
-                            Permission to Enter
-                          </span>
-                          <span className="info-value">
-                            <span
-                              className={
-                                request.permissionToEnter
-                                  ? "mr-access-yes"
-                                  : "mr-access-no"
-                              }
-                            >
-                              {request.permissionToEnter
-                                ? "✓ Granted"
-                                : "✗ Not granted"}
-                            </span>
-                          </span>
-                        </div>
-                        <div className="info-row">
-                          <span className="info-label">Pets on Premises</span>
-                          <span className="info-value">
-                            <span
-                              className={
-                                request.hasPets ? "mr-pets-yes" : "mr-access-no"
-                              }
-                            >
-                              {request.hasPets ? "Yes — please be aware" : "No"}
-                            </span>
-                          </span>
-                        </div>
-                        {request.scheduledDate && (
-                          <div className="info-row">
-                            <span className="info-label">Scheduled Date</span>
-                            <span className="info-value">
-                              {fmtDate(request.scheduledDate)}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                      {request.assignedTechnician && (
-                        <div className="mr-technician-card">
-                          <div className="mr-technician-card__header">
-                            <i className="bx bx-hard-hat" />
-                            <span>Assigned Technician</span>
-                          </div>
-                          <div className="mr-technician-card__body">
-                            <p className="mr-technician-card__name">
-                              {request.assignedTechnician.name}
-                            </p>
-                            {request.assignedTechnician.phone && (
-                              <p className="mr-technician-card__detail">
-                                <i className="bx bx-phone" />{" "}
-                                {request.assignedTechnician.phone}
-                              </p>
-                            )}
-                            {request.assignedTechnician.email && (
-                              <p className="mr-technician-card__detail">
-                                <i className="bx bx-envelope" />{" "}
-                                {request.assignedTechnician.email}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </PanelContent>
-                </Panel>
-              </PanelsWrapper>
-            </div>
+        {/* Status-aware banners */}
+        {woStatus === "rejected" && (
+          <Banner
+            type="warning"
+            icon="bx-x-circle"
+            title="Work order rejected"
+            description="The property manager has rejected your work order. You can resubmit a revised work order below, or release this assignment back to the PM for reassignment."
+            actions={[
+              {
+                label: "Release Assignment",
+                onClick: handleAbandon,
+                variant: "secondary",
+              },
+            ]}
+          />
+        )}
+        {request.status === "in_progress" && woStatus === "approved" && (
+          <Banner
+            type="success"
+            icon="bx-hard-hat"
+            title="Work is in progress"
+            description="Mark work as done when complete, or submit an invoice directly."
+          />
+        )}
+        {request.status === "awaiting_invoice" && !hasInvoice && (
+          <Banner
+            type="warning"
+            icon="bx-receipt"
+            title="Work marked done — submit your invoice to get paid"
+            actions={
+              canManageInvoice
+                ? [
+                    {
+                      label: "Submit Invoice",
+                      onClick: () => setShowInvoiceModal(true),
+                      variant: "primary",
+                    },
+                  ]
+                : undefined
+            }
+          />
+        )}
+        {request.status === "awaiting_invoice" && hasInvoice && (
+          <Banner
+            type="info"
+            icon="bx-time-five"
+            title="Invoice submitted and under review"
+            description="The property manager will review your invoice shortly."
+          />
+        )}
+        {request.status === "completed" && (
+          <Banner
+            type="success"
+            icon="bx-check-circle"
+            title="This service request is complete"
+          />
+        )}
 
-            <div className="flex-row">
-              <PanelsWrapper>
-                <VendorWorkOrderPanel
-                  workOrder={request.workOrder}
-                  onSubmit={submitWorkOrder}
-                />
-              </PanelsWrapper>
-            </div>
+        <SidebarLayout sidebar={sidebar}>
+          <div className="mr-tabs-wrapper">
+            <TabContainer
+              tabItems={tabItems}
+              defaultTab="overview"
+              requestedTab={requestedTab}
+              ariaLabel="Service request detail"
+              scrollOnChange={false}
+            />
           </div>
+        </SidebarLayout>
 
-          <div className="tsr-sidebar">
-            <PanelsWrapper>
-              <Panel variant="default">
-                <PanelHeader header={{ title: "Progress" }} />
-                <PanelContent>
-                  <div className="mr-panel-body--compact">
-                    <Timeline items={timeline} />
-                  </div>
-                </PanelContent>
-              </Panel>
-            </PanelsWrapper>
-          </div>
-        </div>
-
+        {/* Accept Assignment Modal */}
         <Modal
           isOpen={showAcceptConfirm}
           onClose={() => setShowAcceptConfirm(false)}
-          title="Accept Assignment"
-          size="small"
+          size="medium"
+          destroyOnHidden
         >
-          <p className="modal-body-text">
-            Confirm you are accepting this assignment. Status will move to In
-            Progress.
-          </p>
-          <ModalFooter>
-            <div className="mr-panel-actions">
-              <Button
-                label="Cancel"
-                className="btn btn-outline"
-                onClick={() => setShowAcceptConfirm(false)}
-              />
-              <Button
-                label="Accept"
-                className="btn btn-primary"
-                onClick={handleAcceptConfirm}
-              />
+          <Modal.Header
+            title="Accept Assignment"
+            onClose={() => setShowAcceptConfirm(false)}
+          />
+          <Modal.Content className="resource-form">
+            <p className="modal-body-text">
+              Confirm you are accepting this assignment. The request status will
+              move to <strong>In Progress</strong>.
+            </p>
+
+            <div className="form-fields" style={{ minHeight: "12rem" }}>
+              <FormField error={{ msg: "", touched: false }}>
+                <FormLabel
+                  htmlFor="tech-select"
+                  label="Assign Team Member (optional)"
+                />
+                <Select
+                  id="tech-select"
+                  name="tech-select"
+                  value={selectedTechUid}
+                  placeholder="Select a team member..."
+                  options={teamMemberOptions}
+                  searchable
+                  searchPlaceholder="Search team members..."
+                  onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                    setSelectedTechUid(e.target.value)
+                  }
+                  disabled={isAccepting}
+                />
+              </FormField>
             </div>
-          </ModalFooter>
+          </Modal.Content>
+          <Modal.Footer>
+            <Button
+              label="Cancel"
+              className="btn btn-default"
+              onClick={() => setShowAcceptConfirm(false)}
+              disabled={isAccepting}
+            />
+            <Button
+              label={isAccepting ? "Accepting..." : "Accept Assignment"}
+              className="btn btn-primary"
+              icon={<Icon name="bx-check" />}
+              onClick={handleAcceptConfirm}
+              loading={isAccepting}
+              disabled={isAccepting}
+            />
+          </Modal.Footer>
         </Modal>
+
+        {/* Decline Assignment Modal */}
+        <SRDeclineAssignmentModal
+          isOpen={showDeclineConfirm}
+          onClose={() => setShowDeclineConfirm(false)}
+          onSubmit={handleDeclineConfirm}
+        />
+
+        {/* Mark Work Done Modal */}
+        <SRCompleteRequestModal
+          isOpen={showCompleteModal}
+          onClose={() => setShowCompleteModal(false)}
+          onSubmit={handleMarkWorkDone}
+          title="Mark Work as Done"
+        />
+
+        <SubmitInvoiceModal
+          isOpen={showInvoiceModal}
+          onClose={() => setShowInvoiceModal(false)}
+          onSubmit={handleSubmitInvoice}
+          cuid={cuid}
+          mruid={mruid}
+          workOrder={request?.workOrder}
+          existingAttachment={
+            request?.invoice?.attachmentUrl
+              ? { url: request.invoice.attachmentUrl }
+              : null
+          }
+        />
       </div>
     </div>
   );

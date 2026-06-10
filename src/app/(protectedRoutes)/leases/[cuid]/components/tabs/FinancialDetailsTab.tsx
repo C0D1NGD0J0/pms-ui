@@ -9,6 +9,12 @@ import {
   Select,
   Toggle,
 } from "@components/FormElements";
+import {
+  PAYMENT_METHOD_OPTIONS,
+  LATE_FEE_TYPE_OPTIONS,
+  CURRENCY_INPUT_REGEX,
+  CURRENCY_OPTIONS,
+} from "@utils/constants";
 
 interface Props {
   leaseForm: UseFormReturnType<
@@ -19,7 +25,11 @@ interface Props {
   isLimitedEdit?: boolean;
 }
 
-export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit = false }: Props) => {
+export const FinancialDetailsTab = ({
+  leaseForm,
+  handleOnChange,
+  isLimitedEdit = false,
+}: Props) => {
   const lateFeeType = leaseForm.values.fees.lateFeeType;
   const isFixed = lateFeeType === "fixed";
   const isPercentage = lateFeeType === "percentage";
@@ -37,77 +47,56 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit =
     }
   };
 
-  const monthlyRentInput = useFormattedInput({
-    value: leaseForm.values.fees.monthlyRent,
+  const rentAmountInput = useFormattedInput({
+    value: leaseForm.values.fees.rentAmount,
     onChange: (dollars: number) =>
-      leaseForm.setFieldValue("fees.monthlyRent", dollars),
-    formatForDisplay: (val: number | undefined | null) =>
-      (val ?? 0).toFixed(2),
+      leaseForm.setFieldValue("fees.rentAmount", dollars),
+    formatForDisplay: (val: number | undefined | null) => (val ?? 0).toFixed(2),
     parseFromInput: (str: string) => parseFloat(str) || 0,
-    validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
+    validateInput: (str: string) =>
+      str === "" || CURRENCY_INPUT_REGEX.test(str),
   });
 
   const securityDepositInput = useFormattedInput({
     value: leaseForm.values.fees.securityDeposit,
     onChange: (dollars: number) =>
       leaseForm.setFieldValue("fees.securityDeposit", dollars),
-    formatForDisplay: (val: number | undefined | null) =>
-      (val ?? 0).toFixed(2),
+    formatForDisplay: (val: number | undefined | null) => (val ?? 0).toFixed(2),
     parseFromInput: (str: string) => parseFloat(str) || 0,
-    validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
+    validateInput: (str: string) =>
+      str === "" || CURRENCY_INPUT_REGEX.test(str),
   });
 
   const lateFeeAmountInput = useFormattedInput({
     value: leaseForm.values.fees.lateFeeAmount ?? 0,
     onChange: (dollars: number) =>
       leaseForm.setFieldValue("fees.lateFeeAmount", dollars),
-    formatForDisplay: (val: number | undefined | null) =>
-      (val ?? 0).toFixed(2),
+    formatForDisplay: (val: number | undefined | null) => (val ?? 0).toFixed(2),
     parseFromInput: (str: string) => parseFloat(str) || 0,
-    validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
+    validateInput: (str: string) =>
+      str === "" || CURRENCY_INPUT_REGEX.test(str),
   });
-
-  const currencyOptions = [
-    { value: "USD", label: "USD - US Dollar" },
-    { value: "CAD", label: "CAD - Canadian Dollar" },
-    { value: "EUR", label: "EUR - Euro" },
-    { value: "GBP", label: "GBP - British Pound" },
-  ];
-
-  const paymentMethodOptions = [
-    { value: "", label: "Select payment method" },
-    { value: "auto-debit", label: "Auto-Debit" },
-    { value: "cash", label: "Cash" },
-    { value: "e-transfer", label: "E-Transfer" },
-    { value: "check", label: "Check" },
-  ];
-
-  const lateFeeTypeOptions = [
-    { value: "", label: "Select late fee type" },
-    { value: "fixed", label: "Fixed Amount" },
-    { value: "percentage", label: "Percentage" },
-  ];
 
   return (
     <>
       <div className="form-fields">
         <FormField
           error={{
-            msg: (leaseForm.errors["fees.monthlyRent"] as string) || "",
-            touched: leaseForm.isTouched("fees.monthlyRent"),
+            msg: (leaseForm.errors["fees.rentAmount"] as string) || "",
+            touched: leaseForm.isTouched("fees.rentAmount"),
           }}
         >
-          <FormLabel htmlFor="monthlyRent" label="Monthly Rent" required />
+          <FormLabel htmlFor="rentAmount" label="Monthly Rent" required />
           <FormInput
             type="text"
-            id="monthlyRent"
+            id="rentAmount"
             placeholder="0.00"
-            name="fees.monthlyRent"
-            onChange={monthlyRentInput.handleChange}
-            onFocus={monthlyRentInput.handleFocus}
-            onBlur={monthlyRentInput.handleBlur}
-            hasError={!!leaseForm.errors["fees.monthlyRent"]}
-            value={monthlyRentInput.displayValue}
+            name="fees.rentAmount"
+            onChange={rentAmountInput.handleChange}
+            onFocus={rentAmountInput.handleFocus}
+            onBlur={rentAmountInput.handleBlur}
+            hasError={!!leaseForm.errors["fees.rentAmount"]}
+            value={rentAmountInput.displayValue}
             disabled={isLimitedEdit}
           />
         </FormField>
@@ -170,10 +159,15 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit =
             onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
               handleOnChange(value, "fees.currency")
             }
-            options={currencyOptions}
+            options={CURRENCY_OPTIONS}
             value={leaseForm.values.fees.currency || "USD"}
-            disabled={isLimitedEdit}
+            disabled={isLimitedEdit || !!leaseForm.values.property?.id}
           />
+          {leaseForm.values.property?.id && (
+            <span className="muted" style={{ fontSize: "0.8rem" }}>
+              Currency is determined by the property&apos;s country
+            </span>
+          )}
         </FormField>
       </div>
 
@@ -192,7 +186,7 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit =
             onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
               handleOnChange(value, "fees.acceptedPaymentMethod")
             }
-            options={paymentMethodOptions}
+            options={PAYMENT_METHOD_OPTIONS}
             placeholder="Select payment method"
             value={leaseForm.values.fees.acceptedPaymentMethod || ""}
           />
@@ -255,7 +249,7 @@ export const FinancialDetailsTab = ({ leaseForm, handleOnChange, isLimitedEdit =
             id="lateFeeType"
             name="fees.lateFeeType"
             onChange={handleLateFeeTypeChange}
-            options={lateFeeTypeOptions}
+            options={LATE_FEE_TYPE_OPTIONS}
             placeholder="Select late fee type"
             value={leaseForm.values.fees.lateFeeType || ""}
           />

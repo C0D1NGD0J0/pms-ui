@@ -1,10 +1,11 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
 import { useEvent } from "@hooks/event/useEvent";
+import { paymentService } from "@services/payment";
 import { TabItem } from "@components/Tab/interface";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { DocumentsTab } from "@components/UserDetail";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useGetLeaseByLuid } from "@leases/hooks/index";
@@ -12,14 +13,16 @@ import { useNotification } from "@hooks/useNotification";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ActivityTab } from "@leases/components/ActivityTab";
-import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { FinancialTab } from "@leases/components/FinancialTab";
+import { LEASE_QUERY_KEYS, LEASE_STATUS } from "@utils/constants";
 import { useGetLeasePreview } from "@leases/hooks/useLeasePreview";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
 import React, { useCallback, useEffect, useState, use } from "react";
 import { LeaseDetailsTab } from "@leases/components/LeaseDetailsTab";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { PropertyTenantTab } from "@leases/components/PropertyTenantTab";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+
+import { PaymentsTab } from "../../components/PaymentsTab";
 
 interface UseLeaseDetailLogicProps {
   params: Promise<{
@@ -39,7 +42,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     EventTypes.LEASE_UPDATED,
     useCallback(
       (data: any) => {
-        if (data?.luid === luid) {
+        if (data?.luid === luid || data?.resourceUId === luid) {
           queryClient.invalidateQueries({
             queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
           });
@@ -57,6 +60,15 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     error,
   } = useGetLeaseByLuid(cuid, luid);
   const lease = responseData?.lease;
+
+  const { data: paymentsData } = useQuery({
+    queryKey: ["lease-payments", cuid, luid],
+    queryFn: () => paymentService.listPayments(cuid, { luid, limit: 50 }),
+    enabled: !!cuid && !!luid && !!lease,
+    throwOnError: false,
+  });
+  const leasePayments = paymentsData?.data?.items ?? [];
+
   const { previewHtml, isLoadingPreview, fetchPreview } = useGetLeasePreview(
     cuid,
     luid
@@ -75,7 +87,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (lease && lease.status === LeaseStatusEnum.DRAFT_RENEWAL) {
+    if (lease && lease.status === LEASE_STATUS.DRAFT_RENEWAL) {
       router.replace(`/leases/${cuid}/${luid}/renew`);
     }
   }, [lease, cuid, luid, router]);
@@ -115,7 +127,9 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
   const sendForSignatureMutation = useMutation({
     mutationFn: () => leaseService.signatureRequest(cuid, luid, "send"),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid) });
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+      });
       openNotification(
         "success",
         "Sent for Signature",
@@ -123,27 +137,44 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
       );
       setShowSignatureModal(false);
     },
-    onError: (error) => handleMutationError(error, "Failed to send lease for signature."),
+    onError: (error) =>
+      handleMutationError(error, "Failed to send lease for signature."),
   });
 
   const approveLeaseChangesMutation = useMutation({
-    mutationFn: (notes?: string) => leaseService.approveLease(cuid, luid, notes),
+    mutationFn: (notes?: string) =>
+      leaseService.approveLease(cuid, luid, notes),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid) });
-      openNotification("success", "Changes Approved", "Lease changes have been approved.");
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+      });
+      openNotification(
+        "success",
+        "Changes Approved",
+        "Lease changes have been approved."
+      );
       setIsChangesModalOpen(false);
     },
-    onError: (error) => handleMutationError(error, "Failed to approve lease changes."),
+    onError: (error) =>
+      handleMutationError(error, "Failed to approve lease changes."),
   });
 
   const rejectLeaseChangesMutation = useMutation({
-    mutationFn: (reason: string) => leaseService.rejectLease(cuid, luid, reason),
+    mutationFn: (reason: string) =>
+      leaseService.rejectLease(cuid, luid, reason),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid) });
-      openNotification("success", "Changes Rejected", "Lease changes have been rejected.");
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+      });
+      openNotification(
+        "success",
+        "Changes Rejected",
+        "Lease changes have been rejected."
+      );
       setIsChangesModalOpen(false);
     },
-    onError: (error) => handleMutationError(error, "Failed to reject lease changes."),
+    onError: (error) =>
+      handleMutationError(error, "Failed to reject lease changes."),
   });
 
   const handleApproveChanges = useCallback(
@@ -162,7 +193,9 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
 
   const handleModalSuccess = useCallback(() => {
     setIsChangesModalOpen(false);
-    queryClient.invalidateQueries({ queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid) });
+    queryClient.invalidateQueries({
+      queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+    });
   }, [queryClient, cuid, luid]);
 
   const handleSendForSignature = useCallback(async () => {
@@ -181,7 +214,9 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     mutationFn: (data: { notes?: string }) =>
       leaseService.manuallyActivateLease(cuid, luid, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid) });
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+      });
       openNotification(
         "success",
         "Lease Activated",
@@ -200,7 +235,9 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
       notes?: string;
     }) => leaseService.terminateLease(cuid, luid, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid) });
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+      });
       openNotification(
         "success",
         "Lease Terminated",
@@ -208,13 +245,16 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
       );
       setShowTerminateModal(false);
     },
-    onError: (error) => handleMutationError(error, "Failed to terminate lease."),
+    onError: (error) =>
+      handleMutationError(error, "Failed to terminate lease."),
   });
 
   const cancelSignatureMutation = useMutation({
     mutationFn: () => leaseService.signatureRequest(cuid, luid, "cancel"),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid) });
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+      });
       openNotification(
         "success",
         "Signature Request Cancelled",
@@ -222,7 +262,8 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
       );
       setShowCancelSignatureModal(false);
     },
-    onError: (error) => handleMutationError(error, "Failed to cancel signature request."),
+    onError: (error) =>
+      handleMutationError(error, "Failed to cancel signature request."),
   });
 
   const handleManualActivation = useCallback(
@@ -248,12 +289,13 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     await cancelSignatureMutation.mutateAsync();
   }, [cancelSignatureMutation]);
 
-  const isDraftStatus = lease?.status === "draft";
-  const isPendingSignatureStatus = lease?.status === "pending_signature";
-  const isActiveStatus = lease?.status === "active";
-  const isTerminatedStatus = lease?.status === "terminated";
-  const isExpiredStatus = lease?.status === "expired";
-  const isCancelledStatus = lease?.status === "cancelled";
+  const isDraftStatus = lease?.status === LEASE_STATUS.DRAFT;
+  const isPendingSignatureStatus =
+    lease?.status === LEASE_STATUS.PENDING_SIGNATURE;
+  const isActiveStatus = lease?.status === LEASE_STATUS.ACTIVE;
+  const isTerminatedStatus = lease?.status === LEASE_STATUS.TERMINATED;
+  const isExpiredStatus = lease?.status === LEASE_STATUS.EXPIRED;
+  const isCancelledStatus = lease?.status === LEASE_STATUS.CANCELLED;
   const isReadOnlyStatus =
     isTerminatedStatus || isExpiredStatus || isCancelledStatus;
 
@@ -264,13 +306,13 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
         {
           id: "details",
           label: "Lease Details",
-          icon: <i className="bx bx-info-circle"></i>,
+          icon: <Icon name="bx-info-circle" />,
           content: <LeaseDetailsTab leaseData={lease} />,
         },
         {
           id: "property",
           label: "Property & Tenant",
-          icon: <i className="bx bx-building"></i>,
+          icon: <Icon name="bx-building" />,
           content: (
             <PropertyTenantTab
               tenantInfo={lease.tenant}
@@ -283,15 +325,24 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
         {
           id: "financial",
           label: "Financial",
-          icon: <i className="bx bx-dollar"></i>,
+          icon: <Icon name="bx-dollar" />,
           content: (
-            <FinancialTab financialSummary={responseData.financialSummary} />
+            <FinancialTab
+              financialSummary={responseData.financialSummary}
+              leasePayments={leasePayments}
+            />
           ),
+        },
+        {
+          id: "payments",
+          label: "Payments",
+          icon: <Icon name="bx-wallet" />,
+          content: <PaymentsTab leasePayments={leasePayments} />,
         },
         {
           id: "documents",
           label: "Documents",
-          icon: <i className="bx bx-file"></i>,
+          icon: <Icon name="bx-file" />,
           content: (
             <DocumentsTab
               userType="tenant"
@@ -316,7 +367,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
         {
           id: "activity",
           label: "Activity",
-          icon: <i className="bx bx-time"></i>,
+          icon: <Icon name="bx-time" />,
           content: <ActivityTab activities={responseData.activity} />,
         },
       ]

@@ -1,5 +1,6 @@
 import React from "react";
 import "@testing-library/jest-dom";
+import { Icon } from "@components/Icon";
 import { useSearchParams } from "next/navigation";
 import { useScrollToTop } from "@hooks/useScrollToTop";
 import { TabContainer, TabList } from "@components/Tab";
@@ -219,7 +220,7 @@ describe("Tab Components", () => {
           id: "tab1",
           label: "Tab 1",
           content: <div>Content 1</div>,
-          icon: <i className="bx bx-home" />,
+          icon: <Icon name="bx-home" />,
         },
         { id: "tab2", label: "Tab 2", content: <div>Content 2</div> },
       ];

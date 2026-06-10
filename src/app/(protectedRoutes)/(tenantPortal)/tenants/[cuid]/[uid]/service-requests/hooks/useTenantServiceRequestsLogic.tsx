@@ -3,8 +3,7 @@
 import React, { use } from "react";
 import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
-
-import { useTenantMaintenanceList } from "../hooks";
+import { useMaintenanceRequests } from "@hooks/useMaintenanceRequests";
 
 interface TenantServiceRequestsLogicParams {
   params: Promise<{ cuid: string; uid: string }>;
@@ -30,7 +29,7 @@ export function useTenantServiceRequestsLogic({
     searchQuery,
     handleStatusFilter,
     handleSearch,
-  } = useTenantMaintenanceList(cuid, uid);
+  } = useMaintenanceRequests(cuid, { tenantId: uid });
 
   const hasActiveFilters = !!statusFilter || !!searchQuery;
 

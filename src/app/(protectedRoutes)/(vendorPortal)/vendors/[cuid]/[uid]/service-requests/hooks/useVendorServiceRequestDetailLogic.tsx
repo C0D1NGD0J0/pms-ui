@@ -1,382 +1,371 @@
 "use client";
 
-import { useState } from "react";
+import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
-import { formatDate } from "@utils/dateFormatter";
-import { formatCurrency } from "@utils/currencyMapper";
-import type { TimelineItem } from "@components/Timeline";
+import { useEvent } from "@hooks/event/useEvent";
+import { useCallback, useState, useMemo } from "react";
+import { useNotification } from "@hooks/useNotification";
+import { EventTypes } from "@services/events/eventSystem";
+import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
+import type { MediaItem } from "@components/ImageGallery";
+import { maintenanceService } from "@services/maintenance";
+import { useGetVendorTeamMembers } from "@users/vendors/hooks";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  buildServiceRequestTimeline,
+  SR_PORTAL_ROLE,
+} from "@utils/timelineBuilders";
 import type {
+  CompleteMaintenancePayload,
+  DeclineAssignmentPayload,
   SubmitWorkOrderPayload,
-  MRWorkOrderLineItem,
+  SubmitInvoicePayload,
   MaintenanceRequest,
-  MRWorkOrder,
-  MRStatus,
+  MRMedia,
 } from "@interfaces/maintenanceRequest.interface";
 
-const fmt = (d?: string | null) => formatDate(d, { displayFormat: "shortMonth" });
+export const buildTimeline = (r: MaintenanceRequest) =>
+  buildServiceRequestTimeline(r, SR_PORTAL_ROLE.VENDOR);
 
-export function buildTimeline(r: MaintenanceRequest): TimelineItem[] {
-  const items: TimelineItem[] = [
-    { date: fmt(r.createdAt), title: "Request Submitted", completed: true },
-  ];
-  if (r.assignedAt) {
-    items.push({
-      date: fmt(r.assignedAt),
-      title: "Assigned to You",
-      completed: true,
-    });
-  }
-  if (r.workOrder) {
-    items.push({
-      date: fmt(r.workOrder.submittedAt),
-      title: "Work Order Submitted",
-      completed: true,
-    });
-    if (r.workOrder.status === "approved") {
-      items.push({
-        date: fmt(r.workOrder.reviewedAt),
-        title: "Work Order Approved",
-        completed: true,
-      });
-    }
-    if (r.workOrder.status === "rejected") {
-      items.push({
-        date: fmt(r.workOrder.reviewedAt),
-        title: "Work Order Rejected",
-        completed: true,
-      });
-    }
-  }
-  if (["in_progress", "completed"].includes(r.status)) {
-    items.push({ date: "—", title: "Work In Progress", completed: true });
-  }
-  if (r.completedAt) {
-    items.push({
-      date: fmt(r.completedAt),
-      title: "Completed",
-      completed: true,
-    });
-  }
-  if (!["completed", "cancelled"].includes(r.status)) {
-    items.push({ date: "—", title: "Completion", completed: false });
-  }
-  return items;
-}
-
-export { formatCurrency as centsToDisplay };
-
-const VENDOR_MOCK_REQUESTS: Record<string, MaintenanceRequest> = {
-  "MR-PQR678GH": {
-    _id: "doc-pqr",
-    id: "doc-pqr",
-    mruid: "MR-PQR678GH",
-    cuid: "cuid-001",
-    title: "Broken garage door spring",
-    description: {
-      text: "The garage door spring snapped and the door will not open. Vehicle is trapped inside. Requires immediate attention.",
-    },
-    locationDescription: "Attached garage, Unit 7A",
-    category: "structural",
-    priority: "urgent",
-    status: "assigned",
-    permissionToEnter: true,
-    hasPets: false,
-    isBillable: true,
-    propertyId: "prop-3",
-    propertyAddress: "77 Birch Lane, Unit 7A",
-    vendorId: "ven-001",
-    vendorName: "Joe's Plumbing",
-    assignedTechnician: { name: "Theo Marsh", phone: "647-555-0341" },
-    media: [],
-    completionNotes: [],
-    assignedAt: "2026-04-01T08:00:00Z",
-    scheduledDate: "2026-04-03T09:00:00Z",
-    createdAt: "2026-03-31T14:00:00Z",
-    updatedAt: "2026-04-01T08:00:00Z",
-  },
-
-  "MR-ABC123XY": {
-    _id: "doc-abc",
-    id: "doc-abc",
-    mruid: "MR-ABC123XY",
-    cuid: "cuid-001",
-    title: "Leaking kitchen faucet",
-    description: {
-      text: "The kitchen faucet has been dripping constantly for over a week. Tried tightening the handle but it didn't help.",
-    },
-    locationDescription: "Kitchen, main sink",
-    category: "plumbing",
-    priority: "high",
-    status: "assigned",
-    permissionToEnter: true,
-    hasPets: false,
-    isBillable: true,
-    propertyId: "prop-1",
-    propertyAddress: "123 Main St, Unit 4B",
-    vendorId: "ven-001",
-    vendorName: "Joe's Plumbing",
-    workOrder: {
-      status: "pending_review",
-      submittedBy: "ven-001",
-      scope:
-        "Replace worn cartridge in kitchen faucet. Inspect supply lines and shut-off valves. Replace O-rings and reseal handle.",
-      estimatedCostInCents: 18500,
-      lineItems: [
-        {
-          description: "Cartridge replacement (Delta-compatible)",
-          quantity: 1,
-          unitPriceInCents: 8500,
-          amountInCents: 8500,
-        },
-        {
-          description: "Labour — 1.5 hrs",
-          quantity: 1,
-          unitPriceInCents: 10000,
-          amountInCents: 10000,
-        },
-      ],
-      notes:
-        "Parts sourced from local supplier. Work expected to take 1.5–2 hours.",
-      submittedAt: "2026-03-23T09:00:00Z",
-    },
-    media: [],
-    completionNotes: [],
-    assignedAt: "2026-03-22T08:00:00Z",
-    scheduledDate: "2026-04-10T09:00:00Z",
-    createdAt: "2026-03-20T09:00:00Z",
-    updatedAt: "2026-03-23T09:00:00Z",
-  },
-
-  "MR-DEF456ZZ": {
-    _id: "doc-def",
-    id: "doc-def",
-    mruid: "MR-DEF456ZZ",
-    cuid: "cuid-001",
-    title: "Broken HVAC unit — no heat",
-    description: {
-      text: "HVAC unit in the living area has stopped producing warm air. Fan is running but air output is room temperature.",
-    },
-    locationDescription: "Living room, wall unit",
-    category: "hvac",
-    priority: "urgent",
-    status: "in_progress",
-    permissionToEnter: true,
-    hasPets: true,
-    isBillable: true,
-    propertyId: "prop-2",
-    propertyAddress: "55 Oak Avenue, Suite 2",
-    vendorId: "ven-002",
-    vendorName: "Cool Air Services",
-    assignedTechnician: {
-      name: "Ray Hollis",
-      phone: "416-555-0182",
-      email: "ray@coolairservices.com",
-    },
-    workOrder: {
-      status: "approved",
-      submittedBy: "ven-002",
-      scope:
-        "Replace air filters (x3). Clean evaporator coil. Test heating cycle and verify thermostat calibration.",
-      estimatedCostInCents: 42000,
-      lineItems: [
-        {
-          description: "MERV-13 filters (3-pack)",
-          quantity: 1,
-          unitPriceInCents: 4500,
-          amountInCents: 4500,
-        },
-        {
-          description: "Coil cleaning service",
-          quantity: 1,
-          unitPriceInCents: 12500,
-          amountInCents: 12500,
-        },
-        {
-          description: "Labour — 2.5 hrs",
-          quantity: 1,
-          unitPriceInCents: 25000,
-          amountInCents: 25000,
-        },
-      ],
-      notes: "Dog in unit — please secure pet before arrival.",
-      submittedAt: "2026-03-24T10:00:00Z",
-      reviewedAt: "2026-03-24T15:30:00Z",
-      reviewedBy: "user-admin",
-    },
-    media: [],
-    completionNotes: [],
-    assignedAt: "2026-03-23T09:00:00Z",
-    scheduledDate: "2026-03-25T09:00:00Z",
-    createdAt: "2026-03-22T14:30:00Z",
-    updatedAt: "2026-03-24T15:30:00Z",
-  },
-
-  "MR-VEN789RJ": {
-    _id: "doc-ven789",
-    id: "doc-ven789",
-    mruid: "MR-VEN789RJ",
-    cuid: "cuid-001",
-    title: "Water stain on ceiling — possible roof leak",
-    description: {
-      text: "Large brown water stain appeared on the living room ceiling after last week's rain. Drywall feels soft.",
-    },
-    locationDescription: "Living room ceiling, centre panel",
-    category: "structural",
-    priority: "urgent",
-    status: "assigned",
-    permissionToEnter: true,
-    hasPets: false,
-    isBillable: true,
-    propertyId: "prop-1",
-    propertyAddress: "123 Main St, Unit 4B",
-    vendorId: "ven-004",
-    vendorName: "ProRoofing & Waterproofing",
-    workOrder: {
-      status: "rejected",
-      submittedBy: "ven-004",
-      scope:
-        "Remove and replace damaged drywall section. Inspect roof decking from attic and apply waterproofing membrane.",
-      estimatedCostInCents: 320000,
-      rejectionReason:
-        "Estimated cost is too high. Please revise the scope to address the water stain only — roof inspection should be a separate work order.",
-      submittedAt: "2026-03-29T08:00:00Z",
-      reviewedAt: "2026-03-29T14:30:00Z",
-      reviewedBy: "user-admin",
-    },
-    media: [],
-    completionNotes: [],
-    assignedAt: "2026-03-28T14:00:00Z",
-    createdAt: "2026-03-28T09:00:00Z",
-    updatedAt: "2026-03-29T14:30:00Z",
-  },
-};
-
-export function useWorkOrderForm(
-  onSubmit: (payload: SubmitWorkOrderPayload) => void,
-) {
-  const [scope, setScope] = useState("");
-  const [estimatedCost, setEstimatedCost] = useState("");
-  const [notes, setNotes] = useState("");
-  const [lineItems, setLineItems] = useState<MRWorkOrderLineItem[]>([
-    { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
-  ]);
-
-  const scopeValid = scope.trim().length >= 10;
-  const costValid = parseFloat(estimatedCost) > 0;
-
-  const addLineItem = () =>
-    setLineItems((prev) => [
-      ...prev,
-      { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
-    ]);
-
-  const removeLineItem = (idx: number) =>
-    setLineItems((prev) => prev.filter((_, i) => i !== idx));
-
-  const updateLineItem = (
-    idx: number,
-    field: keyof MRWorkOrderLineItem,
-    value: string,
-  ) => {
-    setLineItems((prev) =>
-      prev.map((item, i) => {
-        if (i !== idx) return item;
-        const updated = {
-          ...item,
-          [field]: field === "description" ? value : parseFloat(value) || 0,
-        };
-        updated.amountInCents = Math.round(
-          updated.quantity * updated.unitPriceInCents,
-        );
-        return updated;
-      }),
-    );
-  };
-
-  const handleSubmit = () => {
-    if (!scopeValid || !costValid) return;
-    onSubmit({
-      scope: scope.trim(),
-      estimatedCostInCents: Math.round(parseFloat(estimatedCost) * 100),
-      notes: notes.trim() || undefined,
-      lineItems: lineItems.filter((l) => l.description),
-    });
-    setScope("");
-    setEstimatedCost("");
-    setNotes("");
-    setLineItems([
-      { description: "", quantity: 1, unitPriceInCents: 0, amountInCents: 0 },
-    ]);
-  };
-
-  return {
-    scope,
-    setScope,
-    estimatedCost,
-    setEstimatedCost,
-    notes,
-    setNotes,
-    lineItems,
-    scopeValid,
-    costValid,
-    addLineItem,
-    removeLineItem,
-    updateLineItem,
-    handleSubmit,
-  };
+interface VendorTeamMember {
+  uid: string;
+  sub?: string; // MongoDB _id — used to populate assignedTechnician.userId
+  firstName: string;
+  lastName: string;
+  isActive: boolean;
+  phoneNumber?: string;
+  email?: string;
 }
 
 export function useVendorServiceRequestDetailLogic(
   cuid: string,
   uid: string,
-  mruid: string,
+  mruid: string
 ) {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
   const backUrl = `/vendors/${cuid}/${uid}/service-requests`;
 
-  const [request, setRequest] = useState<MaintenanceRequest | null>(
-    VENDOR_MOCK_REQUESTS[mruid] ?? null,
+  const requestKey = useMemo(
+    () => MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
+    [cuid, mruid]
   );
 
+  const { data, isLoading } = useQuery({
+    queryKey: requestKey,
+    queryFn: async () => {
+      const res = await maintenanceService.getRequest(cuid, mruid);
+      return (res as { data: MaintenanceRequest }).data;
+    },
+    enabled: !!cuid && !!mruid,
+    throwOnError: false,
+  });
+
+  const request: MaintenanceRequest | null = data ?? null;
+
+  // Refetch when SSE notifies of changes (media upload, status change, etc.).
+  // eventData is null when triggered by a my-notifications push (no mruid available),
+  // so also invalidate on null to handle those blanket maintenance refresh signals.
+  useEvent(
+    EventTypes.MAINTENANCE_UPDATED,
+    useCallback(
+      (eventData: any) => {
+        if (
+          eventData === null ||
+          eventData?.mruid === mruid ||
+          eventData?.resourceUId === mruid
+        ) {
+          queryClient.invalidateQueries({ queryKey: requestKey });
+        }
+      },
+      [queryClient, mruid, requestKey]
+    )
+  );
+
+  // ── Media ─────────────────────────────────────────────────────────────────
+
+  const VIDEO_EXT_RE = /\.(mp4|webm|mov|avi|mkv|ogv)(\?.*)?$/i;
+
+  const mediaItems = useMemo<MediaItem[]>(
+    () =>
+      (request?.media ?? []).map((m: MRMedia) => ({
+        url: m.url,
+        type: VIDEO_EXT_RE.test(m.url)
+          ? ("video" as const)
+          : ("image" as const),
+        filename: m.filename ?? m.url.split("/").pop(),
+        uploadedAt: m.uploadedAt,
+      })),
+    [request?.media]
+  );
+
+  const invalidateSingle = () =>
+    queryClient.invalidateQueries({ queryKey: requestKey });
+  const invalidateList = () =>
+    queryClient.invalidateQueries({
+      queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+    });
+
+  // ── Team members (for technician selection) ─────────────────────────────────
+
+  const { user } = useAuth();
+  const vuid = user?.vendorInfo?.vuid ?? uid;
+
+  const { teamMembers } = useGetVendorTeamMembers(cuid, vuid);
+
+  const teamMemberOptions = useMemo(
+    () =>
+      ((teamMembers as VendorTeamMember[]) ?? [])
+        .filter((m) => m.isActive)
+        .map((m) => ({
+          label: `${m.firstName} ${m.lastName}`,
+          value: m.uid,
+        })),
+    [teamMembers]
+  );
+
+  // ── Accept assignment ───────────────────────────────────────────────────────
+
   const [showAcceptConfirm, setShowAcceptConfirm] = useState(false);
+  const [selectedTechUid, setSelectedTechUid] = useState("");
 
-  const submitWorkOrder = (payload: SubmitWorkOrderPayload) => {
-    const now = new Date().toISOString();
-    setRequest((r) =>
-      r
-        ? {
-            ...r,
-            workOrder: {
-              status: "pending_review",
-              submittedBy: "current-vendor",
-              scope: payload.scope,
-              estimatedCostInCents: payload.estimatedCostInCents,
-              lineItems: payload.lineItems,
-              notes: payload.notes,
-              submittedAt: now,
-            } as MRWorkOrder,
-            updatedAt: now,
-          }
-        : r,
-    );
-  };
+  const selectedTechMember = useMemo(
+    () =>
+      selectedTechUid
+        ? ((teamMembers as VendorTeamMember[]) ?? []).find(
+            (m) => m.uid === selectedTechUid
+          )
+        : null,
+    [selectedTechUid, teamMembers]
+  );
 
-  const acceptAssignment = () => {
-    const now = new Date().toISOString();
-    setRequest((r) =>
-      r ? { ...r, status: "in_progress" as MRStatus, updatedAt: now } : r,
-    );
-  };
+  const acceptMutation = useMutation({
+    mutationFn: () =>
+      maintenanceService.respondToAssignment(cuid, mruid, {
+        action: "accept",
+        technician: selectedTechMember
+          ? {
+              name: `${selectedTechMember.firstName} ${selectedTechMember.lastName}`.trim(),
+              ...(selectedTechMember.phoneNumber && {
+                phone: selectedTechMember.phoneNumber,
+              }),
+              ...(selectedTechMember.email && {
+                email: selectedTechMember.email,
+              }),
+              ...(selectedTechMember.sub && { userId: selectedTechMember.sub }),
+            }
+          : undefined,
+      }),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      setShowAcceptConfirm(false);
+      setSelectedTechUid("");
+      openNotification(
+        "success",
+        "Assignment Accepted",
+        "You have accepted this job. Status is now In Progress."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Accept Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to accept assignment."
+      );
+    },
+  });
+
+  // ── Decline assignment ──────────────────────────────────────────────────────
+
+  const [showDeclineConfirm, setShowDeclineConfirm] = useState(false);
+
+  const declineMutation = useMutation({
+    mutationFn: (payload: DeclineAssignmentPayload) =>
+      maintenanceService.respondToAssignment(cuid, mruid, {
+        action: "decline",
+        reason: payload.reason,
+      }),
+    onSuccess: () => {
+      invalidateSingle();
+      // Remove rather than invalidate — the list page is unmounted so
+      // invalidation only marks stale; the list would show the old row
+      // until the background refetch completes. Removing forces a fresh
+      // fetch the moment the list page mounts.
+      queryClient.removeQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      });
+      setShowDeclineConfirm(false);
+      openNotification(
+        "success",
+        "Assignment Declined",
+        "The assignment has been declined and returned to the property manager."
+      );
+      router.push(backUrl);
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Decline Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to decline assignment."
+      );
+    },
+  });
+
+  // ── Abandon assignment (after WO rejection) ────────────────────────────────
+
+  const abandonMutation = useMutation({
+    mutationFn: () =>
+      maintenanceService.respondToAssignment(cuid, mruid, {
+        action: "abandon",
+      }),
+    onSuccess: () => {
+      invalidateSingle();
+      queryClient.removeQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      });
+      openNotification(
+        "success",
+        "Assignment Released",
+        "The assignment has been returned to the property manager for reassignment."
+      );
+      router.push(backUrl);
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Release Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to release assignment."
+      );
+    },
+  });
+
+  // ── Submit work order ───────────────────────────────────────────────────────
+
+  const submitWorkOrderMutation = useMutation({
+    mutationFn: (payload: SubmitWorkOrderPayload) =>
+      maintenanceService.submitWorkOrder(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification(
+        "success",
+        "Work Order Submitted",
+        "Your work order is pending PM review."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Submission Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to submit work order."
+      );
+    },
+  });
+
+  // ── Mark work done ──────────────────────────────────────────────────────────
+
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
+
+  const markWorkDoneMutation = useMutation({
+    mutationFn: (payload: CompleteMaintenancePayload) =>
+      maintenanceService.markWorkDone(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      setShowCompleteModal(false);
+      openNotification(
+        "success",
+        "Work Marked Done",
+        "The PM has been notified. Submit your invoice to get paid."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to mark work as done."
+      );
+    },
+  });
+
+  // ── Submit invoice ──────────────────────────────────────────────────────────
+
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+
+  const submitInvoiceMutation = useMutation({
+    mutationFn: (payload: SubmitInvoicePayload) =>
+      maintenanceService.submitInvoice(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      setShowInvoiceModal(false);
+      openNotification(
+        "success",
+        "Invoice Submitted",
+        "Your invoice is under PM review."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to submit invoice."
+      );
+    },
+  });
 
   const woStatus = request?.workOrder?.status;
+  const isActive = request
+    ? !["completed", "cancelled"].includes(request.status)
+    : false;
+
+  // ── Role-based WO / invoice permissions ───────────────────────────────────
+  // Primary vendor: the account owner — always has full write access.
+  // Team member: can only create/update WO and invoice when they are the
+  // specific technician assigned to this job.
+  const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor ?? true;
+  const isAssignedTechnician =
+    !!request?.assignedTechnician?.userId &&
+    request.assignedTechnician.userId === user?.sub;
+
+  /** Can create or resubmit a work order, and submit/update an invoice. */
+  const canManageWO = isPrimaryVendor || isAssignedTechnician;
+  /** Can submit an invoice for this job. */
+  const canManageInvoice = isPrimaryVendor || isAssignedTechnician;
+
   const canAccept =
     request?.status === "assigned" &&
     (!request.workOrder || woStatus === "approved");
+  const canDecline = request?.status === "assigned";
+  const canAbandon =
+    request?.status === "in_progress" && woStatus === "rejected";
+  const canMarkWorkDone =
+    request?.status === "in_progress" && woStatus === "approved";
+  const hasInvoice = !!request?.invoice;
+  const canSubmitInvoice =
+    (request?.status === "in_progress" ||
+      request?.status === "awaiting_invoice") &&
+    !hasInvoice &&
+    woStatus === "approved";
 
-  const handleBack = () => router.push(backUrl);
-  const handleAcceptConfirm = () => {
-    acceptAssignment();
-    setShowAcceptConfirm(false);
+  const handleBack = () => {
+    const backurl = isAssignedTechnician
+      ? `/vendors/${cuid}/${uid}/jobs`
+      : backUrl;
+    router.push(backurl);
   };
 
   return {
@@ -385,14 +374,49 @@ export function useVendorServiceRequestDetailLogic(
     mruid,
     backUrl,
     request,
-    isLoading: false,
+    isLoading,
+    mediaItems,
+    isActive,
     canAccept,
+    canDecline,
+    canAbandon,
+    canMarkWorkDone,
+    canSubmitInvoice,
+    canManageWO,
+    canManageInvoice,
+    hasInvoice,
     woStatus,
+    // Accept
     showAcceptConfirm,
     setShowAcceptConfirm,
-    submitWorkOrder,
-    acceptAssignment,
+    teamMemberOptions,
+    selectedTechUid,
+    setSelectedTechUid,
+    handleAcceptConfirm: () => acceptMutation.mutate(),
+    isAccepting: acceptMutation.isPending,
+    // Decline
+    showDeclineConfirm,
+    setShowDeclineConfirm,
+    handleDeclineConfirm: (payload: DeclineAssignmentPayload) =>
+      declineMutation.mutate(payload),
+    // Abandon (after WO rejection)
+    handleAbandon: () => abandonMutation.mutate(),
+    isAbandoning: abandonMutation.isPending,
+    // Work order
+    submitWorkOrder: submitWorkOrderMutation.mutateAsync,
+    isSubmittingWorkOrder: submitWorkOrderMutation.isPending,
+    // Mark work done
+    showCompleteModal,
+    setShowCompleteModal,
+    handleMarkWorkDone: (payload: CompleteMaintenancePayload) =>
+      markWorkDoneMutation.mutate(payload),
+    // Submit invoice
+    showInvoiceModal,
+    setShowInvoiceModal,
+    handleSubmitInvoice: (payload: SubmitInvoicePayload) =>
+      submitInvoiceMutation.mutate(payload),
+    isSubmittingInvoice: submitInvoiceMutation.isPending,
+    // Navigation
     handleBack,
-    handleAcceptConfirm,
   };
 }

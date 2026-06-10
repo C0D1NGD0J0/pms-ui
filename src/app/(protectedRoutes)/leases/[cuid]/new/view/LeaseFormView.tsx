@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
 import { Button, Modal } from "@components/FormElements";
@@ -55,14 +56,14 @@ export function LeaseFormView({
               label="Back"
               className="btn btn-outline"
               onClick={handleCancel}
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
             />
           }
         />
 
         {duplicateSource && !isDuplicating && (
           <div className="duplication-banner">
-            <i className="bx bx-copy"></i>
+            <Icon name="bx-copy" />
             <div className="duplication-banner__content">
               <strong>Duplicating lease</strong>
               <span>Based on: {duplicateSource}</span>
@@ -77,14 +78,14 @@ export function LeaseFormView({
 
         {isDuplicating && (
           <div className="loading-overlay">
-            <i className="bx bx-loader-alt bx-spin"></i>
+            <Icon name="bx-loader-alt" spin />
             <p>Loading lease data for duplication...</p>
           </div>
         )}
 
         {duplicateError && (
           <div className="error-banner">
-            <i className="bx bx-error"></i>
+            <Icon name="bx-error" />
             <span>Failed to load lease: {duplicateError}</span>
           </div>
         )}
@@ -103,7 +104,7 @@ export function LeaseFormView({
             <Button
               className="btn btn-outline"
               label="Cancel"
-              icon={<i className="bx bx-x"></i>}
+              icon={<Icon name="bx-x" />}
               onClick={handleCancel}
             />
             <Button
@@ -132,7 +133,7 @@ export function LeaseFormView({
             <div className="banner banner-warning">
               <div className="banner-content">
                 <div className="banner-content__icon">
-                  <i className="bx bx-info-circle"></i>
+                  <Icon name="bx-info-circle" />
                 </div>
                 <div className="banner-content__info">
                   <p className="mb-2">
@@ -172,7 +173,7 @@ export function LeaseFormView({
             <div className="banner banner-warning">
               <div className="banner-content">
                 <div className="banner-content__icon">
-                  <i className="bx bx-info-circle"></i>
+                  <Icon name="bx-info-circle" />
                 </div>
                 <div className="banner-content__info">
                   <p className="mb-2">

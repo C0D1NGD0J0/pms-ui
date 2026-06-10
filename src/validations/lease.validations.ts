@@ -15,7 +15,7 @@ const leasePropertySchema = z.object({
 });
 
 const leaseFeesSchema = z.object({
-  monthlyRent: z
+  rentAmount: z
     .union([z.string().transform((val) => Number(val)), z.number()])
     .refine((val) => !isNaN(val) && val > 0, {
       message: "Monthly rent must be a positive number",
@@ -342,8 +342,21 @@ export const leaseSchema = z
       return end >= min;
     },
     {
-      message: "Fixed-term leases require at least 90 days; month-to-month at least 1 month",
+      message:
+        "Fixed-term leases require at least 90 days; month-to-month at least 1 month",
       path: ["duration", "endDate"],
+    }
+  )
+  .refine(
+    (data) => {
+      if (!data.duration.moveInDate) return true;
+      const start = new Date(data.duration.startDate);
+      const moveIn = new Date(data.duration.moveInDate);
+      return moveIn >= start;
+    },
+    {
+      message: "Move-in date cannot be before the lease start date",
+      path: ["duration", "moveInDate"],
     }
   )
   .refine(
@@ -416,14 +429,17 @@ export const leaseRenewalSchema = z
     duration: leaseDurationSchema,
     fees: z
       .object({
-        monthlyRent: z
+        rentAmount: z
           .union([
             z.number().positive("Monthly rent must be a positive number"),
             z
               .string()
               .min(1, "Monthly rent is required")
               .transform(Number)
-              .refine((v) => !isNaN(v) && v > 0, "Monthly rent must be a positive number"),
+              .refine(
+                (v) => !isNaN(v) && v > 0,
+                "Monthly rent must be a positive number"
+              ),
           ])
           .optional(),
         lateFeeType: z.enum(["fixed", "percentage"]).optional(),
@@ -470,7 +486,8 @@ export const leaseRenewalSchema = z
       return true;
     },
     {
-      message: "Late fee percentage is required when late fee type is Percentage",
+      message:
+        "Late fee percentage is required when late fee type is Percentage",
       path: ["fees", "lateFeePercentage"],
     }
   )
@@ -482,7 +499,8 @@ export const leaseRenewalSchema = z
       return true;
     },
     {
-      message: "Late fee grace period (days) is required when late fee type is selected",
+      message:
+        "Late fee grace period (days) is required when late fee type is selected",
       path: ["fees", "lateFeeDays"],
     }
   );
@@ -503,7 +521,7 @@ export const leaseTabFields = {
     "duration.moveInDate",
   ],
   financial: [
-    "fees.monthlyRent",
+    "fees.rentAmount",
     "fees.securityDeposit",
     "fees.rentDueDay",
     "fees.currency",
@@ -522,7 +540,13 @@ export const leaseTabFields = {
     "renewalOptions.daysBeforeExpiryToAutoSendSignature",
     "renewalOptions.requireApproval",
   ],
-  additional: ["utilitiesIncluded", "petPolicy", "internalNotes", "includeManagementFee", "includeParkingInfo"],
+  additional: [
+    "utilitiesIncluded",
+    "petPolicy",
+    "internalNotes",
+    "includeManagementFee",
+    "includeParkingInfo",
+  ],
   cotenants: ["coTenants"],
   documents: ["leaseDocument"],
 };

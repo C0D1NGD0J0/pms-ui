@@ -12,9 +12,9 @@ const DaySeparator = ({ date }: DaySeparatorProps) => {
 
     if (isToday(targetDate)) return "Today";
     if (isYesterday(targetDate)) return "Yesterday";
-    if (isThisWeek(targetDate)) return "This Week";
+    // Show the day name (e.g. "Monday") for other days in the current week
+    if (isThisWeek(targetDate)) return format(targetDate, "EEEE");
 
-    // For older dates, show the formatted date
     return format(targetDate, "MMMM dd, yyyy");
   }, [date]);
 

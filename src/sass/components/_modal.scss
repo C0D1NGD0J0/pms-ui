@@ -22,7 +22,7 @@
 
 .modal {
   background-color: themeColor('modal-bg');
-  border-radius: 8px;
+  border-radius: $border-radius-lg;
   box-shadow: 0 12px 24px themeColor('black', 0.2);
   width: 100%;
   max-height: 90vh;
@@ -120,6 +120,10 @@
     padding: 1rem 1.5rem;
     border-top: 1px solid themeColor('light-grey', 0.6);
     flex-wrap: wrap;
+    position: sticky;
+    bottom: 0;
+    background: themeColor('modal-bg');
+    z-index: 1;
 
     @include breakpoint($bp-sm, max) {
       justify-content: stretch;
@@ -152,29 +156,13 @@
 
 // Send for signature modal styles
 .send-signature-info {
-  display: flex;
+  @include alert-box('primary', 0.05, 0, 4px);
   align-items: flex-start;
-  gap: $space-lg;
-  padding: $space-lg;
-  background-color: themeColor('primary', 0.05);
-  border-radius: $border-radius-md;
-  border-left: 4px solid themeColor('primary', 1);
   margin-bottom: $space-xl;
 
   .info-icon {
-    width: 4rem;
-    height: 4rem;
-    display: flex;
-    flex-shrink: 0;
-    border-radius: 50%;
-    align-items: center;
-    justify-content: center;
-    background-color: themeColor('primary', 0.1);
-
-    i {
-      font-size: $fs-xlg;
-      color: themeColor('primary', 1);
-    }
+    @include icon-badge('primary', 4rem, circle);
+    font-size: $fs-xlg;
   }
 
   .info-text {
@@ -259,6 +247,15 @@
     color: themeColor('dark-grey', 1);
     line-height: $base-line-height;
   }
+
+  &--success {
+    background-color: themeColor('success', 0.08);
+    border-color: themeColor('success', 0.3);
+
+    > i {
+      color: themeColor('success', 1);
+    }
+  }
 }
 
 @keyframes modal-fade-in {
@@ -330,7 +327,7 @@
       color: themeColor('primary');
 
       i {
-        font-size: 1.8rem;
+        font-size: $fs-lg;
         color: themeColor('success');
         flex-shrink: 0;
       }

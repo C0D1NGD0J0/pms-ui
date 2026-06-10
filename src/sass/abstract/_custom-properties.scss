@@ -153,7 +153,10 @@
   .accordion-empty-state,
   .modal-content,
   .list-item--info,
-  .list-item--document {
+  .list-item--document,
+  .sidebar-panel,
+  .tsr-meta-strip,
+  .mr-ai-card {
     border: 1px solid hslaGen($dk-border, 0.6);
   }
 
@@ -254,7 +257,7 @@
   }
 
   .date-picker-cell {
-    color: hslaGen($dk-text);
+    color: hslaGen($white-color);
 
     &:hover:not(:disabled):not(.is-selected) {
       background: hslaGen($dk-border, 0.4);
@@ -266,7 +269,24 @@
     }
 
     &.is-other-month {
-      color: hslaGen($dk-muted, 0.4);
+      color: hslaGen($dk-muted, 0.5);
+    }
+
+    &.is-selected {
+      background: hslaGen($primary-color);
+      color: hslaGen($white-color);
+    }
+
+    &:disabled {
+      color: hslaGen($dk-muted, 0.3);
+    }
+  }
+
+  .date-picker-sub-cell {
+    color: hslaGen($white-color);
+
+    &.is-current {
+      outline-color: hslaGen($secondary-color, 0.5);
     }
 
     &.is-selected {

@@ -1,11 +1,18 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Button } from "@components/FormElements";
 import { ListItem } from "@components/ListItem/ListItem";
+import { renderTruncatedText } from "@src/components/Utils";
 import { VendorDetailResponse } from "@interfaces/user.interface";
-import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
 
 interface BusinessProfileTabProps {
   cuid: string;
@@ -22,32 +29,79 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
   const router = useRouter();
   const vendorInfo = vendor.vendorInfo;
 
-  const getVendorProperty = (path: string, fallback: string = "N/A"): string => {
-    return path.split(".").reduce((obj: any, key) => obj?.[key], vendor) || fallback;
+  const getVendorProperty = (
+    path: string,
+    fallback: string = "N/A"
+  ): string => {
+    return (
+      path.split(".").reduce((obj: any, key) => obj?.[key], vendor) || fallback
+    );
   };
 
   const companyItems = [
-    { icon: "bx-building", label: "Company Name", value: getVendorProperty("vendorInfo.companyName") },
-    { icon: "bx-briefcase", label: "Business Type", value: getVendorProperty("vendorInfo.businessType") },
-    { icon: "bx-history", label: "Years in Business", value: getVendorProperty("vendorInfo.yearsInBusiness") },
-    { icon: "bx-id-card", label: "Registration #", value: getVendorProperty("vendorInfo.registrationNumber") },
+    {
+      icon: "bx-building",
+      label: "Company Name",
+      value: getVendorProperty("vendorInfo.companyName"),
+    },
+    {
+      icon: "bx-briefcase",
+      label: "Business Type",
+      value: getVendorProperty("vendorInfo.businessType"),
+    },
+    {
+      icon: "bx-history",
+      label: "Years in Business",
+      value: getVendorProperty("vendorInfo.yearsInBusiness"),
+    },
+    {
+      icon: "bx-id-card",
+      label: "Registration #",
+      value: getVendorProperty("vendorInfo.registrationNumber"),
+    },
   ];
 
   const contactItems = [
-    { icon: "bx-user", label: "Name", value: getVendorProperty("vendorInfo.contactPerson.name") },
-    { icon: "bx-briefcase", label: "Title", value: getVendorProperty("vendorInfo.contactPerson.jobTitle") },
-    { icon: "bx-envelope", label: "Email", value: getVendorProperty("vendorInfo.contactPerson.email") },
-    { icon: "bx-phone", label: "Phone", value: getVendorProperty("vendorInfo.contactPerson.phone") },
+    {
+      icon: "bx-user",
+      label: "Name",
+      value: getVendorProperty("vendorInfo.contactPerson.name"),
+    },
+    {
+      icon: "bx-briefcase",
+      label: "Title",
+      value: getVendorProperty("vendorInfo.contactPerson.jobTitle"),
+    },
+    {
+      icon: "bx-envelope",
+      label: "Email",
+      value: getVendorProperty("vendorInfo.contactPerson.email"),
+    },
+    {
+      icon: "bx-phone",
+      label: "Phone",
+      value: getVendorProperty("vendorInfo.contactPerson.phone"),
+    },
   ];
 
   const insuranceExpiry = vendorInfo?.insuranceInfo?.expirationDate
     ? new Date(vendorInfo.insuranceInfo.expirationDate)
     : null;
-  const isInsuranceExpired = insuranceExpiry ? insuranceExpiry < new Date() : false;
+  const isInsuranceExpired = insuranceExpiry
+    ? insuranceExpiry < new Date()
+    : false;
 
   const insuranceItems = [
-    { icon: "bx-shield", label: "Provider", value: getVendorProperty("vendorInfo.insuranceInfo.provider") },
-    { icon: "bx-file", label: "Policy #", value: getVendorProperty("vendorInfo.insuranceInfo.policyNumber") },
+    {
+      icon: "bx-shield",
+      label: "Provider",
+      value: getVendorProperty("vendorInfo.insuranceInfo.provider"),
+    },
+    {
+      icon: "bx-file",
+      label: "Policy #",
+      value: getVendorProperty("vendorInfo.insuranceInfo.policyNumber"),
+    },
     {
       icon: "bx-calendar",
       label: "Expiration",
@@ -65,7 +119,11 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
   ];
 
   const serviceAreaItems = [
-    { icon: "bx-map", label: "Base Location", value: getVendorProperty("vendorInfo.serviceAreas.baseLocation") },
+    {
+      icon: "bx-map",
+      label: "Base Location",
+      value: getVendorProperty("vendorInfo.address.fullAddress"),
+    },
     {
       icon: "bx-target-lock",
       label: "Max Distance",
@@ -84,22 +142,33 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
 
   return (
     <div className="vendor-overview">
-      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "1rem" }}>
-        <Button
-          label="Edit Profile"
-          className="btn btn-primary btn-sm"
-          icon={<i className="bx bx-edit" />}
-          onClick={() => router.push(`/vendors/${cuid}/${uid}/account/edit`)}
-        />
-      </div>
-
       <PanelsWrapper>
         <Panel>
-          <PanelHeader header={{ title: "Company Information" }} />
+          <PanelHeader
+            headerTitleComponent={
+              <div className="mr-panel-header-row">
+                <h4>Company Information</h4>
+                <Button
+                  label="Edit Profile"
+                  className="btn btn-primary btn-sm"
+                  icon={<Icon name="bx-edit" />}
+                  onClick={() =>
+                    router.push(`/vendors/${cuid}/${uid}/account/edit`)
+                  }
+                />
+              </div>
+            }
+          />
           <PanelContent>
             <div className="info-list">
               {companyItems.map((item, i) => (
-                <ListItem key={i} variant="info" icon={item.icon} title={item.label} subtitle={item.value} />
+                <ListItem
+                  key={i}
+                  variant="info"
+                  icon={item.icon}
+                  title={item.label}
+                  subtitle={renderTruncatedText(item.value, "180px")}
+                />
               ))}
             </div>
           </PanelContent>
@@ -110,7 +179,13 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
           <PanelContent>
             <div className="info-list">
               {contactItems.map((item, i) => (
-                <ListItem key={i} variant="info" icon={item.icon} title={item.label} subtitle={item.value} />
+                <ListItem
+                  key={i}
+                  variant="info"
+                  icon={item.icon}
+                  title={item.label}
+                  subtitle={item.value}
+                />
               ))}
             </div>
           </PanelContent>
@@ -123,7 +198,13 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
           <PanelContent>
             <div className="info-list">
               {insuranceItems.map((item, i) => (
-                <ListItem key={i} variant="info" icon={item.icon} title={item.label} subtitle={item.value} />
+                <ListItem
+                  key={i}
+                  variant="info"
+                  icon={item.icon}
+                  title={item.label}
+                  subtitle={item.value}
+                />
               ))}
             </div>
           </PanelContent>
@@ -134,7 +215,13 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
           <PanelContent>
             <div className="info-list">
               {serviceAreaItems.map((item, i) => (
-                <ListItem key={i} variant="info" icon={item.icon} title={item.label} subtitle={item.value} />
+                <ListItem
+                  key={i}
+                  variant="info"
+                  icon={item.icon}
+                  title={item.label}
+                  subtitle={renderTruncatedText(item.value, "180px")}
+                />
               ))}
             </div>
           </PanelContent>
@@ -148,7 +235,13 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
             <PanelContent>
               <div className="info-list">
                 {servicesOffered.map((service, i) => (
-                  <ListItem key={i} variant="info" icon="bx-check" title={service} subtitle="" />
+                  <ListItem
+                    key={i}
+                    variant="info"
+                    icon="bx-check"
+                    title={service}
+                    subtitle=""
+                  />
                 ))}
               </div>
             </PanelContent>

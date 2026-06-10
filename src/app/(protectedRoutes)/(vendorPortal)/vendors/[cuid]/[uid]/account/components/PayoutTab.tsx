@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
+import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { ListItem } from "@components/ListItem/ListItem";
 import {
   PanelsWrapper,
   PanelContent,
@@ -30,6 +33,9 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
 
   const payoutAccount = user?.vendorInfo?.payoutAccount;
   const isSetup = payoutAccount?.isSetup ?? false;
+  const payoutsEnabled = payoutAccount?.payoutsEnabled ?? false;
+  const chargesEnabled = payoutAccount?.chargesEnabled ?? false;
+  const isFullyActive = payoutsEnabled && chargesEnabled;
 
   const [showSetupModal, setShowSetupModal] = useState(false);
 
@@ -40,21 +46,24 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
           <Panel>
             <PanelHeader header={{ title: "Payout Account" }} />
             <PanelContent>
-              <div className="detail-empty-state">
-                <i className="bx bx-credit-card"></i>
-                <h3>Payouts Not Set Up</h3>
-                <p>
+              <div className="empty-state">
+                <div className="empty-state__icon">
+                  <Icon name="bx-credit-card" />
+                </div>
+                <p className="empty-state__title">Payouts Not Set Up</p>
+                <p className="empty-state__description">
                   Set up your payout account to receive payments for completed
                   jobs. You will be redirected to our payment provider to verify
                   your identity and banking details.
                 </p>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => setShowSetupModal(true)}
-                >
-                  <i className="bx bx-credit-card" />
-                  Set Up Payouts
-                </button>
+                <div className="empty-state__action">
+                  <Button
+                    label="Set Up Payouts"
+                    className="btn btn-primary"
+                    icon={<Icon name="bx-credit-card" />}
+                    onClick={() => setShowSetupModal(true)}
+                  />
+                </div>
               </div>
             </PanelContent>
           </Panel>
@@ -75,41 +84,88 @@ export const PayoutTab: React.FC<PayoutTabProps> = ({ cuid, vuid, uid }) => {
       <CardGrid cols={3}>
         <Card
           label="Account Status"
-          value="Verified"
-          color="success"
-          icon={<i className="bx bx-check-circle" />}
-          trend={{ value: "Active", direction: "up" }}
+          value={isFullyActive ? "Active" : "Pending Activation"}
+          color={isFullyActive ? "success" : "warning"}
+          icon={
+            <i
+              className={`bx ${isFullyActive ? "bx-check-circle" : "bx-time-five"}`}
+            />
+          }
+          trend={
+            isFullyActive
+              ? { value: "Verified", direction: "up" }
+              : { value: "Under review", direction: "neutral" }
+          }
         />
         <Card
           label="Payouts Enabled"
-          value={payoutAccount?.payoutsEnabled ? "Yes" : "No"}
-          color={payoutAccount?.payoutsEnabled ? "success" : "warning"}
-          icon={<i className="bx bx-transfer" />}
+          value={payoutsEnabled ? "Yes" : "Pending"}
+          color={payoutsEnabled ? "success" : "warning"}
+          icon={<Icon name="bx-transfer" />}
         />
         <Card
           label="Charges Enabled"
-          value={payoutAccount?.chargesEnabled ? "Yes" : "No"}
-          color={payoutAccount?.chargesEnabled ? "success" : "warning"}
-          icon={<i className="bx bx-credit-card-front" />}
+          value={chargesEnabled ? "Yes" : "Pending"}
+          color={chargesEnabled ? "success" : "warning"}
+          icon={<Icon name="bx-credit-card-front" />}
         />
       </CardGrid>
 
+      {!isFullyActive && (
+        <PanelsWrapper>
+          <Panel>
+            <PanelContent>
+              <div className="info-banner info-banner--warning">
+                <Icon name="bx-info-circle" />
+                <p>
+                  Your account details have been submitted and are under review
+                  by Stripe. Payouts will be enabled once verification is
+                  complete. This typically takes a few minutes to a few hours.
+                </p>
+              </div>
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
+      )}
+
       <PanelsWrapper>
         <Panel>
-          <PanelHeader header={{ title: "Manage Payouts" }} />
+          <PanelHeader
+            headerTitleComponent={
+              <div className="mr-panel-header-row">
+                <h4>Manage Payouts</h4>
+                <Button
+                  label={isDashboardLoading ? "Opening..." : "Manage in Stripe"}
+                  className="btn btn-primary btn-sm"
+                  icon={<Icon name="bx-link-external" />}
+                  onClick={() => openDashboard()}
+                  disabled={isDashboardLoading || !isFullyActive}
+                  loading={isDashboardLoading}
+                />
+              </div>
+            }
+          />
           <PanelContent>
-            <p style={{ marginBottom: "1rem", color: "var(--text-secondary)" }}>
-              View your payout history, update your banking details, and manage
-              your account settings directly in the Stripe dashboard.
-            </p>
-            <button
-              className="btn btn-primary"
-              onClick={() => openDashboard()}
-              disabled={isDashboardLoading}
-            >
-              <i className="bx bx-link-external" />
-              {isDashboardLoading ? "Opening..." : "Manage in Stripe"}
-            </button>
+            <div className="info-list">
+              <ListItem
+                variant="info"
+                icon="bx-history"
+                title="Payout History"
+                subtitle="View past payouts and upcoming transfers"
+              />
+              <ListItem
+                variant="info"
+                icon="bx-bank"
+                title="Banking Details"
+                subtitle="Update your bank account for receiving payments"
+              />
+              <ListItem
+                variant="info"
+                icon="bx-cog"
+                title="Account Settings"
+                subtitle="Manage tax information and account preferences"
+              />
+            </div>
           </PanelContent>
         </Panel>
       </PanelsWrapper>

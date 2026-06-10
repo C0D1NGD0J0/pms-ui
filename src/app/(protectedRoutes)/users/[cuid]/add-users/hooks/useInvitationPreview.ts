@@ -74,8 +74,7 @@ export function useInvitationPreview() {
             startDateFormatted =
               formData.employeeInfo.startDate.toLocaleDateString();
           }
-        } catch {
-        }
+        } catch {}
       }
 
       const baseVariables = {

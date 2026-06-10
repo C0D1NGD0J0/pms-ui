@@ -1,20 +1,26 @@
 @use "../abstract/variables" as *;
 @use "../abstract/mixins" as *;
 
+@use "sass:math";
+@use "sass:map";
+
 .primary {
-  color: themeColor('primary');
+  color: themeColor("primary");
 }
 .success {
-  color: themeColor('success');
+  color: themeColor("success");
 }
 .warning {
-  color: themeColor('warning');
+  color: themeColor("warning");
 }
 .danger {
-  color: themeColor('danger');
+  color: themeColor("danger");
+  &_bg {
+    background-color: themeColor("danger", "0.6") !important;
+  }
 }
 .muted {
-  color: themeColor('grey');
+  color: themeColor("grey");
 }
 
 .text-fade {
@@ -22,7 +28,7 @@
 }
 
 .text-light {
-  color: themeColor('white') !important;
+  color: themeColor("white") !important;
 }
 
 // Helper text styles
@@ -37,4 +43,265 @@
 .text-inverse {
   color: hslaGen($white-color);
   mix-blend-mode: difference;
+}
+
+// SHADOW UTILITIES
+.shadow-xs {
+  @include shadow("xs");
+}
+.shadow-sm {
+  @include shadow("sm");
+}
+.shadow-md {
+  @include shadow("md");
+}
+.shadow-lg {
+  @include shadow("lg");
+}
+.shadow-xl {
+  @include shadow("xl");
+}
+.shadow-none {
+  box-shadow: none;
+}
+
+// FLEX DIRECTION + ALIGNMENT HELPERS
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.items-start {
+  align-items: flex-start;
+}
+.items-center {
+  align-items: center;
+}
+.items-end {
+  align-items: flex-end;
+}
+
+.justify-start {
+  justify-content: flex-start;
+}
+.justify-center {
+  justify-content: center;
+}
+.justify-end {
+  justify-content: flex-end;
+}
+.justify-between {
+  justify-content: space-between;
+}
+
+// STACK SPACING (> * + * pattern, replaces space-y-N usage in TSX)
+// space-y-1 = 0.4rem, space-y-2 = 0.8rem, space-y-3 = 1rem, space-y-4 = 1.6rem
+.space-y-1 > * + * {
+  margin-top: $base-margin;
+}
+.space-y-2 > * + * {
+  margin-top: $base-margin * 2;
+}
+.space-y-3 > * + * {
+  margin-top: $space-md;
+}
+.space-y-4 > * + * {
+  margin-top: $space-lg;
+}
+
+// GRID COLUMN HELPERS
+.cols-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $space-md;
+}
+.cols-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-md;
+}
+.cols-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $space-md;
+}
+
+$utils: (
+  "padding": (
+    "prefix": "p",
+    "values": (
+      "0": 0,
+      "1": $base-padding,
+      "2": $base-padding * 2,
+      "3": $base-padding * 4,
+      "4": $base-padding * 6,
+    ),
+  ),
+
+  "padding-left": (
+    "prefix": "pl",
+    "values": (
+      "0": 0,
+      "1": $base-padding,
+      "2": $base-padding * 2,
+      "3": $base-padding * 4,
+      "4": $base-padding * 6,
+    ),
+  ),
+
+  "padding-right": (
+    "prefix": "pr",
+    "values": (
+      "0": 0,
+      "1": $base-padding,
+      "2": $base-padding * 2,
+      "3": $base-padding * 4,
+      "4": $base-padding * 6,
+    ),
+  ),
+
+  "padding-top": (
+    "prefix": "pt",
+    "values": (
+      "0": 0,
+      "1": $base-padding,
+      "2": $base-padding * 2,
+      "3": $base-padding * 4,
+      "4": $base-padding * 6,
+    ),
+  ),
+
+  "padding-bottom": (
+    "prefix": "pb",
+    "values": (
+      "0": 0,
+      "1": $base-padding,
+      "2": $base-padding * 2,
+      "3": $base-padding * 4,
+      "4": $base-padding * 6,
+    ),
+  ),
+
+  "margin": (
+    "prefix": "m",
+    "values": (
+      "0": 0,
+      "1": $base-margin,
+      "2": $base-margin * 2,
+      "3": $base-margin * 4,
+      "4": $base-margin * 6,
+    ),
+  ),
+
+  "margin-left": (
+    "prefix": "ml",
+    "values": (
+      "0": 0,
+      "1": $base-margin,
+      "2": $base-margin * 2,
+      "3": $base-margin * 4,
+      "4": $base-margin * 6,
+    ),
+  ),
+
+  "width": (
+    "prefix": "w",
+    "values": (
+      "full": 100%,
+      "half": 50%,
+      "screen": 100vw,
+      "fit": "fit-content",
+      "max": "max-content",
+      "auto": auto,
+    ),
+  ),
+
+  "margin-right": (
+    "prefix": "mr",
+    "values": (
+      "0": 0,
+      "1": $base-margin,
+      "2": $base-margin * 2,
+      "3": $base-margin * 4,
+      "4": $base-margin * 6,
+    ),
+  ),
+
+  "margin-top": (
+    "prefix": "mt",
+    "values": (
+      "0": 0,
+      "1": $base-margin,
+      "2": $base-margin * 2,
+      "3": $base-margin * 4,
+      "4": $base-margin * 6,
+    ),
+  ),
+
+  "margin-bottom": (
+    "prefix": "mb",
+    "values": (
+      "0": 0,
+      "1": $base-margin,
+      "2": $base-margin * 2,
+      "3": $base-margin * 4,
+      "4": $base-margin * 6,
+    ),
+  ),
+
+  "opacity": (
+    "prefix": "opcty",
+    "values": (
+      "10": 0.1,
+      "20": 0.2,
+      "30": 0.3,
+      "40": 0.4,
+      "50": 0.5,
+      "60": 0.6,
+      "70": 0.7,
+      "80": 0.8,
+      "90": 0.9,
+      "100": 1,
+    ),
+  ),
+
+  "border-radius": (
+    "prefix": "br",
+    "values": (
+      "default": var(--radius-base),
+      "none": 0,
+      "xs": var(--radius-sm),
+      "sm": var(--radius-md),
+      "lg": var(--radius-lg),
+      "full": 50%,
+    ),
+  ),
+
+  "display": (
+    "prefix": "display",
+    "values": (
+      "n": "none",
+      "blk": "block",
+      "flx": "flex",
+      "inl": "inline",
+      "inl-blk": "inline-block",
+    ),
+  ),
+);
+
+@each $property, $map in $utils {
+  $prefix: map.get($map, "prefix");
+  $values: map.get($map, "values");
+
+  @each $k, $v in $values {
+    @if ($k == "default") {
+      .#{$prefix} {
+        #{$property}: $v;
+      }
+    } @else {
+      .#{$prefix}-#{$k} {
+        #{$property}: $v;
+      }
+    }
+  }
 }

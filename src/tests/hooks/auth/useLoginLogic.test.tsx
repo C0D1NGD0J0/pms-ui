@@ -7,10 +7,14 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 
 // Mock dependencies
 jest.mock("@services/auth");
+const mockPush = jest.fn();
+const mockSearchParams = new URLSearchParams();
+
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
-    push: jest.fn(),
+    push: mockPush,
   }),
+  useSearchParams: () => mockSearchParams,
 }));
 
 const mockAuthService = authService as jest.Mocked<typeof authService>;
@@ -164,7 +168,9 @@ describe("useLoginLogic Hook", () => {
     };
 
     mockAuthService.login.mockResolvedValue(mockLoginResponse);
-    mockAuthService.switchClientAccount.mockRejectedValue(new Error("switch failed"));
+    mockAuthService.switchClientAccount.mockRejectedValue(
+      new Error("switch failed")
+    );
 
     const { result } = renderHook(() => useLoginLogic(), {
       wrapper: TestWrapper,
@@ -190,6 +196,98 @@ describe("useLoginLogic Hook", () => {
     await waitFor(() => {
       expect(mockAuthService.switchClientAccount).toHaveBeenCalledWith("c2");
       expect(result.current.isModalOpen).toBe(false);
+    });
+  });
+
+  describe("returnUrl handling", () => {
+    it("should redirect to returnUrl after login when present", async () => {
+      mockSearchParams.set(
+        "returnUrl",
+        encodeURIComponent("/tenants/CUID/UID/service-requests")
+      );
+      const mockResponse = {
+        msg: "Login successful",
+        accounts: [],
+        activeAccount: { cuid: "123", clientDisplayName: "Test" },
+      };
+      mockAuthService.login.mockResolvedValue(mockResponse);
+
+      const { result } = renderHook(() => useLoginLogic(), {
+        wrapper: TestWrapper,
+      });
+
+      await act(async () => {
+        await result.current.handleSubmit({
+          email: "test@example.com",
+          password: "password",
+          otpCode: "",
+          rememberMe: false,
+        });
+      });
+
+      await waitFor(() => {
+        expect(mockPush).toHaveBeenCalledWith(
+          "/tenants/CUID/UID/service-requests"
+        );
+      });
+
+      mockSearchParams.delete("returnUrl");
+    });
+
+    it("should redirect to dashboard when no returnUrl", async () => {
+      mockSearchParams.delete("returnUrl");
+      const mockResponse = {
+        msg: "Login successful",
+        accounts: [],
+        activeAccount: { cuid: "ABC", clientDisplayName: "Test" },
+      };
+      mockAuthService.login.mockResolvedValue(mockResponse);
+
+      const { result } = renderHook(() => useLoginLogic(), {
+        wrapper: TestWrapper,
+      });
+
+      await act(async () => {
+        await result.current.handleSubmit({
+          email: "test@example.com",
+          password: "password",
+          otpCode: "",
+          rememberMe: false,
+        });
+      });
+
+      await waitFor(() => {
+        expect(mockPush).toHaveBeenCalledWith("/dashboard/ABC");
+      });
+    });
+
+    it("should ignore absolute returnUrl (open redirect prevention)", async () => {
+      mockSearchParams.set("returnUrl", "https://evil.com/steal");
+      const mockResponse = {
+        msg: "Login successful",
+        accounts: [],
+        activeAccount: { cuid: "SAFE", clientDisplayName: "Test" },
+      };
+      mockAuthService.login.mockResolvedValue(mockResponse);
+
+      const { result } = renderHook(() => useLoginLogic(), {
+        wrapper: TestWrapper,
+      });
+
+      await act(async () => {
+        await result.current.handleSubmit({
+          email: "test@example.com",
+          password: "password",
+          otpCode: "",
+          rememberMe: false,
+        });
+      });
+
+      await waitFor(() => {
+        expect(mockPush).toHaveBeenCalledWith("/dashboard/SAFE");
+      });
+
+      mockSearchParams.delete("returnUrl");
     });
   });
 });

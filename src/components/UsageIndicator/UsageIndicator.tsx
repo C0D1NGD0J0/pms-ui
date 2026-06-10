@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Banner } from "@components/Banner";
 import { useEntitlements } from "@src/hooks/contexts";
 
 interface UsageIndicatorProps {
@@ -28,12 +29,6 @@ export const UsageIndicator: React.FC<UsageIndicatorProps> = ({
     user: "Team Members",
   };
 
-  const getStatusClass = () => {
-    if (isAtLimit) return "usage-indicator--danger";
-    if (isNearLimit) return "usage-indicator--warning";
-    return "usage-indicator--normal";
-  };
-
   const handleUpgradeClick = () => {
     const upgradeReasons = {
       property: "You've reached your property limit",
@@ -43,39 +38,36 @@ export const UsageIndicator: React.FC<UsageIndicatorProps> = ({
     showUpgradeModal(upgradeReasons[resource]);
   };
 
+  const label = resourceLabels[resource];
+  const actions = showUpgradePrompt
+    ? [
+        {
+          label: isAtLimit ? "Upgrade Required" : "Upgrade Plan",
+          onClick: handleUpgradeClick,
+          variant: "primary" as const,
+        },
+      ]
+    : [];
+
+  if (isAtLimit) {
+    return (
+      <Banner
+        type="error"
+        icon="bx-block"
+        title={`${label} limit reached`}
+        description={`You've used all ${limit} available slots (${current} / ${limit}). Upgrade your plan to add more.`}
+        actions={actions}
+      />
+    );
+  }
+
   return (
-    <div className={`usage-indicator ${getStatusClass()}`}>
-      <div className="usage-indicator__header">
-        <span className="usage-indicator__label">
-          {resourceLabels[resource]}
-        </span>
-        <span className="usage-indicator__count">
-          {current} / {limit}
-        </span>
-      </div>
-
-      <div className="usage-indicator__progress">
-        <div
-          className="usage-indicator__progress-bar"
-          style={{ width: `${percentage}%` }}
-          aria-label={`${percentage}% used`}
-        />
-      </div>
-
-      <div className="usage-indicator__footer">
-        <span className="usage-indicator__remaining">
-          {remaining} remaining
-        </span>
-
-        {showUpgradePrompt && (isAtLimit || isNearLimit) && (
-          <button
-            className="usage-indicator__upgrade-btn"
-            onClick={handleUpgradeClick}
-          >
-            {isAtLimit ? "Upgrade Required" : "Upgrade Plan"}
-          </button>
-        )}
-      </div>
-    </div>
+    <Banner
+      type="warning"
+      icon="bx-error"
+      title={`${label} nearing limit — ${remaining} remaining`}
+      description={`You've used ${current} of ${limit} available slots. Consider upgrading before reaching the limit.`}
+      actions={actions}
+    />
   );
 };

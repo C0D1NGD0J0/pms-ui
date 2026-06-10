@@ -53,14 +53,20 @@ describe("useMenuItems", () => {
     beforeEach(() => {
       mockUseCurrentUser.mockReturnValue({ user: makeUser() });
       mockUseUnifiedPermissions.mockReturnValue(
-        makePermissions({ isTenant: true, isAdmin: false, canAccess: jest.fn(() => false) })
+        makePermissions({
+          isTenant: true,
+          isAdmin: false,
+          canAccess: jest.fn(() => false),
+        })
       );
     });
 
     it("includes cuid and uid in all tenant paths", () => {
       const { result } = renderHook(() => useMenuItems());
       const allItems = result.current.menuSections.flatMap((s) => s.items);
-      const tenantItems = allItems.filter((i) => i.path.toString().startsWith(`/tenants/`));
+      const tenantItems = allItems.filter((i) =>
+        i.path.toString().startsWith(`/tenants/`)
+      );
 
       expect(tenantItems.length).toBeGreaterThan(0);
       tenantItems.forEach((item) => {
@@ -74,9 +80,9 @@ describe("useMenuItems", () => {
         .flatMap((s) => s.items)
         .map((i) => i.label);
 
-      expect(labels).toContain("My Dashboard");
-      expect(labels).toContain("My Lease");
-      expect(labels).toContain("My Payments");
+      expect(labels).toContain("Dashboard");
+      expect(labels).toContain("Leases");
+      expect(labels).toContain("Payments");
       expect(labels).toContain("Service Requests");
     });
 
@@ -94,7 +100,10 @@ describe("useMenuItems", () => {
 
     it("hides tenant items when uid is missing", () => {
       mockUseCurrentUser.mockReturnValue({
-        user: makeUser({ uid: undefined, client: { cuid: CUID, role: "tenant" } }),
+        user: makeUser({
+          uid: undefined,
+          client: { cuid: CUID, role: "tenant" },
+        }),
       });
       const { result } = renderHook(() => useMenuItems());
       const tenantItems = result.current.menuSections
@@ -113,7 +122,11 @@ describe("useMenuItems", () => {
         user: makeUser({ vendorInfo: { vuid: VUID } }),
       });
       mockUseUnifiedPermissions.mockReturnValue(
-        makePermissions({ isVendor: true, isAdmin: false, canAccess: jest.fn(() => false) })
+        makePermissions({
+          isVendor: true,
+          isAdmin: false,
+          canAccess: jest.fn(() => false),
+        })
       );
     });
 
@@ -149,16 +162,19 @@ describe("useMenuItems", () => {
         .flatMap((s) => s.items)
         .map((i) => i.label);
 
-      expect(labels).toContain("My Dashboard");
-      expect(labels).toContain("My Jobs");
-      expect(labels).toContain("My Earnings");
+      expect(labels).toContain("Dashboard");
+      expect(labels).toContain("Jobs");
+      expect(labels).toContain("Earnings");
       expect(labels).toContain("Service Requests");
-      expect(labels).toContain("My Account");
+      expect(labels).toContain("Account");
     });
 
     it("hides vendor items when cuid is missing", () => {
       mockUseCurrentUser.mockReturnValue({
-        user: makeUser({ client: { cuid: "", role: "vendor" }, vendorInfo: { vuid: VUID } }),
+        user: makeUser({
+          client: { cuid: "", role: "vendor" },
+          vendorInfo: { vuid: VUID },
+        }),
       });
       const { result } = renderHook(() => useMenuItems());
       const vendorItems = result.current.menuSections
@@ -255,7 +271,9 @@ describe("useMenuItems", () => {
       const { result } = renderHook(() => useMenuItems());
 
       expect(result.current.isItemVisible((u) => u?.uid === UID)).toBe(true);
-      expect(result.current.isItemVisible((u) => u?.uid === "other")).toBe(false);
+      expect(result.current.isItemVisible((u) => u?.uid === "other")).toBe(
+        false
+      );
     });
   });
 });

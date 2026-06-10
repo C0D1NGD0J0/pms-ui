@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
+import { OWNER_TYPE_OPTIONS } from "@utils/constants";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import {
   EditPropertyFormValues,
@@ -24,12 +25,6 @@ interface Props {
   ) => void;
 }
 
-const ownerTypeOptions = [
-  { value: "company_owned", label: "Company Owned" },
-  { value: "external_owner", label: "External Owner" },
-  { value: "self_owned", label: "Self Owned" },
-];
-
 export function OwnerTab({ form, handleOnChange }: Props) {
   const ownerType = form.values.owner?.type || "company_owned";
   const isExternalOwner = ownerType === "external_owner";
@@ -49,7 +44,7 @@ export function OwnerTab({ form, handleOnChange }: Props) {
               id="ownerType"
               name="owner.type"
               onChange={handleOnChange}
-              options={ownerTypeOptions}
+              options={OWNER_TYPE_OPTIONS}
               value={ownerType}
             />
           </FormField>

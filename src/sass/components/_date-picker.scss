@@ -14,18 +14,37 @@
     user-select: none;
     gap: $space-xs;
 
+    // Override form-input underline-only style to match Select component
+    padding: 1.1rem 1.2rem 0.8rem 1.2rem;
+    border: 0.15rem solid themeColor("grey", 0.3);
+    border-radius: 0.6rem;
+    background-color: themeColor("card-bg");
+    box-shadow: none;
+
+    &:hover:not(.is-disabled) {
+      border-color: themeColor("primary", 0.5);
+    }
+
     &.is-disabled {
       opacity: 0.6;
       cursor: not-allowed;
       pointer-events: none;
+      background-color: themeColor("off-white");
     }
 
     &.has-error {
-      border-bottom-color: themeColor("danger", 0.7);
+      border-color: themeColor("danger", 0.7);
     }
 
     &.is-open {
-      border-bottom-color: themeColor("primary");
+      border-color: themeColor("primary");
+      box-shadow: 0 0 0 0.3rem themeColor("primary", 0.1);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: themeColor("primary");
+      box-shadow: 0 0 0 0.3rem themeColor("primary", 0.1);
     }
   }
 
@@ -44,7 +63,7 @@
 
   &__icon {
     color: themeColor("grey", 0.6);
-    font-size: 1.6rem;
+    font-size: $fs-md;
     flex-shrink: 0;
   }
 
@@ -54,7 +73,7 @@
     cursor: pointer;
     color: themeColor("grey");
     padding: 0 $space-xs;
-    font-size: 1.6rem;
+    font-size: $fs-md;
     display: flex;
     align-items: center;
     flex-shrink: 0;
@@ -74,7 +93,7 @@
   z-index: 1000;
   width: 28rem;
   min-width: 26rem;
-  background: themeColor("white");
+  background: themeColor("card-bg");
   border: 1px solid themeColor("grey", 0.2);
   border-radius: $base-border-radius;
   box-shadow: $box-shadow;
@@ -109,7 +128,7 @@
       padding: $space-xs;
       display: flex;
       align-items: center;
-      font-size: 1.8rem;
+      font-size: $fs-lg;
 
       &:hover {
         background: themeColor("background");
@@ -118,10 +137,26 @@
     }
   }
 
+  // Clickable label — drills into year/month selection on click
   &__month-label {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
     font-weight: $fw-bold;
     color: themeColor("primary");
     font-size: $fs-base;
+    padding: $space-xs $space-sm;
+    border-radius: $border-radius-sm;
+    line-height: 1;
+
+    i {
+      font-size: 1.4rem;
+      color: themeColor("grey", 0.7);
+    }
+
+    &:hover {
+      background: themeColor("primary", 0.06);
+    }
   }
 
   &__weekdays {
@@ -145,6 +180,14 @@
     gap: 2px;
   }
 
+  // Month / year selection grid — 3 columns × 4 rows
+  &__sub-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: $space-sm;
+    gap: $space-xs;
+  }
+
   &__footer {
     border-top: 1px solid themeColor("grey", 0.12);
     padding: $space-xs $space-sm;
@@ -166,6 +209,41 @@
   }
 }
 
+// ─── Month / year picker cells ────────────────────────────────────────────────
+.date-picker-sub-cell {
+  padding: $space-sm $space-xs;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: $border-radius-md;
+  font-size: $fs-sm;
+  color: themeColor("primary");
+  text-align: center;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+
+  &:hover:not(.is-selected) {
+    background: themeColor("primary", 0.1);
+  }
+
+  &.is-current {
+    font-weight: $fw-bold;
+    outline: 1px solid themeColor("primary", 0.4);
+    outline-offset: -1px;
+  }
+
+  &.is-selected {
+    background: themeColor("primary");
+    color: themeColor("white");
+    font-weight: $fw-bold;
+
+    &.is-current {
+      outline: none;
+    }
+  }
+}
+
 // ─── Individual date cell ──────────────────────────────────────────────────────
 .date-picker-cell {
   aspect-ratio: 1;
@@ -178,7 +256,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
   color: themeColor("primary");
 
   &:hover:not(:disabled):not(.is-selected) {

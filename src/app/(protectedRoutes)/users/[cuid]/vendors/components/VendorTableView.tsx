@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import { Panel } from "@components/Panel";
 import { Button } from "@components/FormElements";
 import React, { ChangeEvent, useState } from "react";
@@ -59,13 +60,13 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
       <div className="vendor-rating">
         <div className="stars">
           {Array.from({ length: fullStars }, (_, i) => (
-            <i key={i} className="bx bxs-star"></i>
+            <Icon key={i} name="bxs-star" />
           ))}
-          {hasHalfStar && <i className="bx bxs-star-half"></i>}
+          {hasHalfStar && <Icon name="bxs-star-half" />}
           {Array.from(
             { length: 5 - fullStars - (hasHalfStar ? 1 : 0) },
             (_, i) => (
-              <i key={`empty-${i}`} className="bx bx-star"></i>
+              <Icon key={`empty-${i}`} name="bx-star" />
             )
           )}
         </div>
@@ -140,8 +141,8 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
               label="Message"
             />
           )}
-          {permissions.canRemoveUser() && (
-            record.isConnected ? (
+          {permissions.canRemoveUser() &&
+            (record.isConnected ? (
               <Button
                 label="Remove"
                 className="btn-sm btn-danger"
@@ -155,8 +156,7 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
                 onClick={() => onReconnect(record)}
                 title="Reconnect vendor"
               />
-            )
-          )}
+            ))}
         </div>
       ),
     },

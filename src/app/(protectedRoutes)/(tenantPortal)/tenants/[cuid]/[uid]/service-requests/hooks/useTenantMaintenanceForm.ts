@@ -21,6 +21,7 @@ interface LeaseListItemWithPid {
   status: string;
   propertyAddress: string;
   unitNumber?: string | null;
+  unitPuid?: string | null;
   property?: { pid?: string };
 }
 
@@ -28,6 +29,7 @@ interface ActiveLeaseInfo {
   propertyId: string;
   propertyAddress: string;
   unitNumber?: string | null;
+  unitPuid?: string | null;
 }
 
 export function useTenantMaintenanceForm(cuid: string, uid: string) {
@@ -39,7 +41,7 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
     queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { tenantId: uid }),
 
     queryFn: () =>
-      leaseService.getFilteredLeases(cuid, { tenantId: uid } as any),
+      leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
     enabled: !!cuid && !!uid,
     throwOnError: false,
   });
@@ -53,6 +55,7 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
       propertyId: found.property?.pid ?? "",
       propertyAddress: found.propertyAddress,
       unitNumber: found.unitNumber,
+      unitPuid: found.unitPuid,
     };
   }, [leaseData]);
 
@@ -66,8 +69,11 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
   useEffect(() => {
     if (activeLease?.propertyId) {
       form.setFieldValue("propertyId", activeLease.propertyId);
+      if (activeLease.unitPuid) {
+        form.setFieldValue("unitId", activeLease.unitPuid);
+      }
     }
-  }, [activeLease?.propertyId]);
+  }, [activeLease?.propertyId, activeLease?.unitPuid]);
 
   const mutation = useMutation({
     mutationFn: (args: {
@@ -84,7 +90,7 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
         priority: values.priority,
         locationDescription: values.locationDescription || undefined,
         permissionToEnter: values.permissionToEnter,
-        hasPets: values.hasPets,
+        hasPet: values.hasPets,
         availabilityInfo: {
           preferredDate: values.preferredDate || undefined,
           options: values.availability,

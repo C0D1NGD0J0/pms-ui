@@ -51,7 +51,6 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   };
 
   const combinedClassName = `${getStatusClass()} ${className}`.trim();
-
   if (variant === "dot") {
     return (
       <Badge

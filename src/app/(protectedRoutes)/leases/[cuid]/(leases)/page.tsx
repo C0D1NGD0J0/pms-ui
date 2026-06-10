@@ -11,4 +11,4 @@ function LeasesPage() {
   return <LeasesListView {...logicProps} />;
 }
 
-export default withClientAccess(LeasesPage);
+export default withClientAccess(LeasesPage, { navKey: "leases" });

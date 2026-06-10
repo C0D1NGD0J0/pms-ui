@@ -1,31 +1,12 @@
 import React from "react";
+import { Icon } from "@components/Icon";
+import { formatCurrency, formatDate } from "@utils/index";
 
 interface LeaseDetailsTabProps {
   tenant: any;
 }
 
 export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
-  const formatDate = (dateString: string | Date | null) => {
-    if (!dateString) return "N/A";
-    try {
-      return new Date(dateString).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-    } catch {
-      return "N/A";
-    }
-  };
-
-  const formatCurrency = (amountInCents: number) => {
-    // Convert cents to dollars before formatting
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format((amountInCents || 0) / 100);
-  };
-
   // Extract active leases from nested tenantInfo
   const activeLeases = tenant.tenantInfo?.activeLeases || [];
   const hasActiveLease = activeLeases.length > 0;
@@ -35,7 +16,7 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
     return (
       <div className="user-detail-tab">
         <div className="detail-empty-state">
-          <i className="bx bx-info-circle"></i>
+          <Icon name="bx-info-circle" />
           <h3>No Active Lease</h3>
           <p>
             This tenant does not have any active lease information at this time.
@@ -93,15 +74,15 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
       : []),
     {
       label: "Monthly Rent",
-      value: formatCurrency(activeLease?.monthlyRent || 0),
+      value: formatCurrency(activeLease?.rentAmount || 0),
     },
     {
       label: "Lease Start",
-      value: formatDate(activeLease?.startDate),
+      value: formatDate(activeLease?.startDate, { displayFormat: "full" }),
     },
     {
       label: "Lease End",
-      value: formatDate(activeLease?.endDate),
+      value: formatDate(activeLease?.endDate, { displayFormat: "full" }),
     },
   ];
 
@@ -156,7 +137,7 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
                       {lease.leaseNumber || lease.luid || "Lease"}
                     </span>
                     <span className="metric-label">
-                      {formatCurrency(lease.monthlyRent || 0)}/month
+                      {formatCurrency(lease.rentAmount || 0)}/month
                       {lease.unitNumber ? ` • Unit ${lease.unitNumber}` : ""}
                     </span>
                     <span
@@ -166,8 +147,8 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
                         marginTop: "0.25rem",
                       }}
                     >
-                      {formatDate(lease.leaseStart)} -{" "}
-                      {formatDate(lease.leaseEnd)}
+                      {formatDate(lease.leaseStart, { displayFormat: "full" })}{" "}
+                      - {formatDate(lease.leaseEnd, { displayFormat: "full" })}
                       <span
                         className={`badge ${lease.status === "active" ? "success" : "default"}`}
                         style={{ marginLeft: "0.5rem" }}

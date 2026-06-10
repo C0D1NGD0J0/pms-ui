@@ -30,7 +30,7 @@ export const FloatingLabelInput: React.FC<{
   const [isFocused, setIsFocused] = useState(false);
 
   return (
-    <div className="form-field">
+    <div className="form-field form-field--floating">
       <label
         htmlFor={id}
         className={`form-label ${label ? "" : "no-label"} ${

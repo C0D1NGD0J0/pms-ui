@@ -1,14 +1,20 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { EmptyState } from "@components/EmptyState";
 import { TenantFormValues } from "@validations/tenant.validations";
-import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
 import {
   FormField,
   FormInput,
   FormLabel,
   Button,
 } from "@components/FormElements";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
 
 interface RentalReferencesTabProps {
   tenantForm: UseFormReturnType<TenantFormValues>;
@@ -162,7 +168,7 @@ export const RentalReferencesTab: React.FC<RentalReferencesTabProps> = ({
           className="btn btn-outline"
           label="Add Reference"
           onClick={addRentalReference}
-          icon={<i className="bx bx-plus" />}
+          icon={<Icon name="bx-plus" />}
         />
       </div>
     </>

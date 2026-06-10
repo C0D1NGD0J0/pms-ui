@@ -63,11 +63,10 @@ describe("ResetPasswordView Component", () => {
   it("should render footer link to login", () => {
     render(<ResetPasswordViewWrapper />);
 
-    expect(
-      screen.getByText(/Remember your password\?/)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Sign in" })
-    ).toHaveAttribute("href", "/login");
+    expect(screen.getByText(/Remember your password\?/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      "/login"
+    );
   });
 });

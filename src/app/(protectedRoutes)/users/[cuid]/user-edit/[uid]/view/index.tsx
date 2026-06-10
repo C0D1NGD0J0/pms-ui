@@ -1,14 +1,15 @@
 "use client";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { userService } from "@services/users";
 import { useQuery } from "@tanstack/react-query";
 import { FormSection } from "@components/FormLayout";
+import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { ForbiddenPage } from "@components/ForbiddenPage";
-import { PageHeader } from "@components/PageElements/Header";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useGetEmployeeInfo } from "@users/staff/hooks/employeeHooks";
 import { EmployeeDetailsTab } from "@users/add-users/components/tabs";
@@ -16,6 +17,8 @@ import { AccordionContainer, AccordionItem } from "@components/Accordion";
 import { useUserProfileEditForm } from "@app/(protectedRoutes)/users/shared-hooks";
 import type { ManagerOption } from "@users/add-users/components/tabs/EmployeeDetailsTab";
 import {
+  GooglePlacesAutocomplete,
+  getComponentValue,
   FormField,
   FormInput,
   FormLabel,
@@ -46,7 +49,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
     queryFn: () =>
       userService.getFilteredUsers(cuid, {
         filter: { role: ["manager", "admin"] },
-        pagination: { page: 1, limit: 200 },
+        pagination: { page: 1, limit: 100 },
       }),
     enabled: !!cuid,
   });
@@ -109,7 +112,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
               label="Back"
               className="btn btn-outline"
               onClick={() => router.back()}
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
             />
           }
         />
@@ -286,7 +289,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "personal",
         label: "Personal Information",
         subtitle: "Primary contact person details",
-        icon: <i className="bx bx-user"></i>,
+        icon: <Icon name="bx-user" />,
         hasError: hasFieldErrors([
           "personalInfo.firstName",
           "personalInfo.lastName",
@@ -396,7 +399,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "company",
         label: "Company Information",
         subtitle: "Business details and registration",
-        icon: <i className="bx bx-buildings"></i>,
+        icon: <Icon name="bx-buildings" />,
         hasError: hasFieldErrors(["companyName"]),
         isCompleted: !!form.values.companyName,
         content: (
@@ -505,7 +508,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "services",
         label: "Services Offered",
         subtitle: "Select all services this vendor provides",
-        icon: <i className="bx bx-wrench"></i>,
+        icon: <Icon name="bx-wrench" />,
         hasError: false,
         isCompleted: Object.values(form.values.servicesOffered || {}).some(
           Boolean
@@ -548,7 +551,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "contact",
         label: "Contact Person",
         subtitle: "Primary contact for this vendor",
-        icon: <i className="bx bx-id-card"></i>,
+        icon: <Icon name="bx-id-card" />,
         hasError: hasFieldErrors(["contactPerson.name", "contactPerson.email"]),
         isCompleted: !!form.values.contactPerson?.name,
         content: (
@@ -637,7 +640,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "address",
         label: "Business Address",
         subtitle: "Vendor business location",
-        icon: <i className="bx bx-map"></i>,
+        icon: <Icon name="bx-map" />,
         hasError: false,
         isCompleted: !!form.values.address?.fullAddress,
         content: (
@@ -647,16 +650,50 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
           >
             <div className="form-fields">
               <FormField>
-                <FormLabel htmlFor="fullAddress" label="Full Address" />
-                <FormInput
+                <FormLabel htmlFor="fullAddress" label="Street Address" />
+                <div
+                  style={{
+                    fontSize: "0.75rem",
+                    color: "#6c757d",
+                    marginBottom: "0.25rem",
+                  }}
+                >
+                  Please select an address from the dropdown after typing
+                </div>
+                <GooglePlacesAutocomplete
                   id="fullAddress"
-                  type="text"
-                  name="fullAddress"
-                  placeholder="Enter full address"
+                  name="address.fullAddress"
+                  placeholder="Enter street address"
                   value={form.values.address?.fullAddress || ""}
                   onChange={(e) =>
-                    form.setFieldValue("address.fullAddress", e.target.value)
+                    form.setFieldValue(
+                      "address.fullAddress",
+                      (e.target as HTMLInputElement).value
+                    )
                   }
+                  onPlaceSelected={(place) => {
+                    if (!place || !place.address_components) return;
+                    const c = place.address_components;
+                    form.setValues({
+                      ...form.values,
+                      address: {
+                        ...form.values.address,
+                        fullAddress: place.formatted_address,
+                        streetNumber: c[0]?.long_name?.toString() ?? "",
+                        street: getComponentValue(c, "route"),
+                        city:
+                          getComponentValue(c, "locality") ||
+                          getComponentValue(c, "postal_town"),
+                        state: getComponentValue(
+                          c,
+                          "administrative_area_level_1"
+                        ),
+                        postCode:
+                          getComponentValue(c, "postal_code")?.toString() ?? "",
+                        country: getComponentValue(c, "country"),
+                      },
+                    });
+                  }}
                 />
               </FormField>
             </div>
@@ -667,11 +704,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="streetNumber"
                   type="text"
                   name="streetNumber"
-                  placeholder="Street number"
+                  readOnly
                   value={form.values.address?.streetNumber || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.streetNumber", e.target.value)
-                  }
                 />
               </FormField>
               <FormField>
@@ -680,11 +714,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="street"
                   type="text"
                   name="street"
-                  placeholder="Enter street"
+                  readOnly
                   value={form.values.address?.street || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.street", e.target.value)
-                  }
                 />
               </FormField>
             </div>
@@ -695,11 +726,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="unitNumber"
                   type="text"
                   name="unitNumber"
-                  placeholder="Unit/Suite number"
+                  readOnly
                   value={form.values.address?.unitNumber || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.unitNumber", e.target.value)
-                  }
                 />
               </FormField>
               <FormField>
@@ -708,11 +736,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="city"
                   type="text"
                   name="city"
-                  placeholder="Enter city"
+                  readOnly
                   value={form.values.address?.city || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.city", e.target.value)
-                  }
                 />
               </FormField>
             </div>
@@ -723,11 +748,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="state"
                   type="text"
                   name="state"
-                  placeholder="Enter state/province"
+                  readOnly
                   value={form.values.address?.state || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.state", e.target.value)
-                  }
                 />
               </FormField>
               <FormField>
@@ -736,11 +758,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="postCode"
                   type="text"
                   name="postCode"
-                  placeholder="Enter postal code"
+                  readOnly
                   value={form.values.address?.postCode || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.postCode", e.target.value)
-                  }
                 />
               </FormField>
             </div>
@@ -751,11 +770,8 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   id="country"
                   type="text"
                   name="country"
-                  placeholder="Enter country"
+                  readOnly
                   value={form.values.address?.country || ""}
-                  onChange={(e) =>
-                    form.setFieldValue("address.country", e.target.value)
-                  }
                 />
               </FormField>
             </div>
@@ -766,7 +782,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "serviceAreas",
         label: "Service Areas",
         subtitle: "Coverage area and travel distance",
-        icon: <i className="bx bx-target-lock"></i>,
+        icon: <Icon name="bx-target-lock" />,
         hasError: false,
         isCompleted: !!form.values.serviceAreas?.maxDistance,
         content: (
@@ -827,7 +843,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
         id: "insurance",
         label: "Insurance Information",
         subtitle: "Insurance coverage details",
-        icon: <i className="bx bx-shield-quarter"></i>,
+        icon: <Icon name="bx-shield-quarter" />,
         hasError: false,
         isCompleted: !!form.values.insuranceInfo?.provider,
         content: (
@@ -957,13 +973,13 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                 className="btn btn-outline mr-2"
                 label="Back"
                 onClick={() => router.back()}
-                icon={<i className="bx bx-arrow-back"></i>}
+                icon={<Icon name="bx-arrow-back" />}
               />
               <Button
                 label="Save Changes"
                 onClick={handleSubmit}
                 className="btn-primary"
-                icon={<i className="bx bx-save"></i>}
+                icon={<Icon name="bx-save" />}
                 disabled={isSubmitting}
               />
             </div>
@@ -984,7 +1000,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
             <Button
               className="btn btn-outline"
               label="Cancel"
-              icon={<i className="bx bx-x"></i>}
+              icon={<Icon name="bx-x" />}
               onClick={() => router.back()}
             />
             <Button

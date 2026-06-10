@@ -2,7 +2,12 @@ export interface ExpenseItem {
   expuid: string;
   clientId: string;
   propertyId:
-    | { _id: string; name: string; address?: string | Record<string, string>; pid?: string }
+    | {
+        _id: string;
+        name: string;
+        address?: string | Record<string, string>;
+        pid?: string;
+      }
     | string;
   unitId?: { _id: string; unitNumber: string; puid?: string } | string | null;
   amount: number;

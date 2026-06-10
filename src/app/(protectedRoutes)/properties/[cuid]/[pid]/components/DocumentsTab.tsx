@@ -8,7 +8,9 @@ export function DocumentsTab({
   propertyDocuments: IPropertyDocument["documents"];
 }) {
   const documents: Document[] = (propertyDocuments ?? []).map((d: any) => ({
-    id: d._id ?? d.id ??
+    id:
+      d._id ??
+      d.id ??
       `${d.url ?? d.fileUrl ?? ""}-${d.filename ?? "unknown-file"}-${d.title ?? "untitled-document"}-${d.documentType ?? d.type ?? "document"}`,
     title: d.title ?? d.filename ?? "Untitled Document",
     description: d.description ?? "",

@@ -45,62 +45,38 @@
   display: flex;
   align-items: flex-start;
   gap: 1.4rem;
-  padding: $space-lg $space-lg $space-md;
-  overflow: hidden;
+  padding: $space-xl $space-xl $space-lg;
+  overflow: visible;
   position: relative;
   background: themeColor('card-bg');
+  border: 1px solid themeColor('grey', 0.15);
   border-radius: $border-radius-lg;
-  box-shadow: 0 2px 12px themeColor('black', 0.07);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 8px themeColor('black', 0.04);
+  @include hover-lift();
 
-  // Top accent stripe
+  // ── Colour stripe (pseudo-element approach) ───────────────────────────────
+  // ::before is absolutely positioned at top: 0 and clipped by overflow:hidden
+  // against the card's border-radius. This bypasses all border specificity
+  // conflicts and is always visible regardless of hover/focus state.
+
   &::before {
-    content: "";
+    content: '';
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    height: 0.4rem;
-    background: themeColor('primary');
+    height: 4px;
+    background: transparent;
+    z-index: 1;
     border-radius: $border-radius-lg $border-radius-lg 0 0;
   }
 
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 0.8rem 1.8rem themeColor('black', 0.12);
-  }
-
-  // ── Color variants — tinted background + accent stripe ────────────────────
-
-  &--primary {
-    background: hsla(194, 66%, 24%, 0.06);
-    &::before { background: themeColor('primary'); }
-  }
-
-  &--success {
-    background: hsla(130, 100%, 37%, 0.06);
-    &::before { background: themeColor('success'); }
-  }
-
-  &--warning {
-    background: hsla(37, 100%, 67%, 0.08);
-    &::before { background: themeColor('warning'); }
-  }
-
-  &--danger {
-    background: hsla(0, 100%, 50%, 0.06);
-    &::before { background: themeColor('danger'); }
-  }
-
-  &--revenue {
-    background: hsla(39, 73%, 49%, 0.08);
-    &::before { background: themeColor('secondary'); }
-  }
-
-  &--info {
-    background: hsla(204, 88%, 17%, 0.06);
-    &::before { background: themeColor('blue-ink'); }
-  }
+  &--primary::before  { background: themeColor('primary'); }
+  &--success::before  { background: themeColor('success'); }
+  &--warning::before  { background: themeColor('warning'); }
+  &--danger::before   { background: themeColor('danger'); }
+  &--revenue::before  { background: themeColor('secondary'); }
+  &--info::before     { background: themeColor('blue-ink'); }
 
   // ── Variants ──────────────────────────────────────────────────────────────
 
@@ -120,6 +96,45 @@
     .card__value { font-size: $fs-xlg; }
   }
 
+  // ── Tooltip trigger — info icon in top-right corner ──────────────────────
+  // The Tooltip component renders a .custom-tooltip wrapper div as a direct
+  // child of .card — we position that wrapper, not the inner span.
+
+  > .custom-tooltip {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.8rem;
+    width: auto;
+    display: block;
+
+    // Align popup to right edge of icon so it extends leftward, not off-screen
+    .custom-tooltip__content__bottom {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    .custom-tooltip__arrow__bottom {
+      left: auto;
+      right: 0.6rem;
+      transform: none;
+    }
+
+    .card__tooltip-trigger {
+      color: themeColor('grey', 0.5);
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: default;
+      display: block;
+
+      i { display: block; }
+
+      &:hover {
+        color: themeColor('primary');
+      }
+    }
+  }
+
   // ── Clickable ─────────────────────────────────────────────────────────────
 
   &--clickable { cursor: pointer; }
@@ -127,50 +142,16 @@
   // ── Icon container — rounded badge ────────────────────────────────────────
 
   &__icon-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 5.2rem;
-    height: 5.2rem;
-    border-radius: $border-radius-lg;
-    background: themeColor('primary', 0.12);
+    @include icon-badge('primary', 5.2rem, rounded, 0.12);
     margin-top: 0.6rem;
+    i { font-size: $fs-xlg; }
 
-    i {
-      font-size: 2.4rem;
-      color: themeColor('primary');
-    }
-
-    &--primary {
-      background: themeColor('primary', 0.14);
-      i { color: themeColor('primary'); }
-    }
-
-    &--success {
-      background: themeColor('success', 0.12);
-      i { color: themeColor('success'); }
-    }
-
-    &--warning {
-      background: themeColor('warning', 0.18);
-      i { color: themeColor('warning'); }
-    }
-
-    &--danger {
-      background: themeColor('danger', 0.1);
-      i { color: themeColor('danger'); }
-    }
-
-    &--revenue {
-      background: themeColor('secondary', 0.16);
-      i { color: themeColor('secondary'); }
-    }
-
-    &--info {
-      background: themeColor('blue-ink', 0.1);
-      i { color: themeColor('blue-ink'); }
-    }
+    &--primary  { background: themeColor('primary', 0.1);    i { color: themeColor('primary'); } }
+    &--success  { background: themeColor('success', 0.12);   i { color: themeColor('success'); } }
+    &--warning  { background: themeColor('warning', 0.18);   i { color: themeColor('warning'); } }
+    &--danger   { background: themeColor('danger', 0.1);     i { color: themeColor('danger'); } }
+    &--revenue  { background: themeColor('secondary', 0.16); i { color: themeColor('secondary'); } }
+    &--info     { background: themeColor('blue-ink', 0.1);   i { color: themeColor('blue-ink'); } }
   }
 
   // ── Content ───────────────────────────────────────────────────────────────
@@ -193,7 +174,7 @@
   }
 
   &__value {
-    font-size: 2.4rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     line-height: 1.15;
     display: block;

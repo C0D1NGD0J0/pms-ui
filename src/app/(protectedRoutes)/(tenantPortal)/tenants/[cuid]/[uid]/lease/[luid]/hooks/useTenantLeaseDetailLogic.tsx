@@ -1,44 +1,24 @@
 "use client";
 
-import { use } from "react";
+import { useCallback, use } from "react";
 import { leaseService } from "@services/lease";
 import { useQuery } from "@tanstack/react-query";
+import { paymentService } from "@services/payment";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
+import { PAYMENT_QUERY_KEYS } from "@utils/constants";
+import { useCardPayment } from "@hooks/useCardPayment";
+import type { PaymentListItem } from "@interfaces/payment.interface";
 import {
+  LeaseFinancialSummary,
   LeasePropertyDetail,
   LeaseUnitDetails,
-  LeaseStatusEnum,
   LeaseDetailData,
   LeaseTypeEnum,
 } from "@interfaces/lease.interface";
 
-export const STATUS_BADGE_MAP: Record<
-  LeaseStatusEnum,
-  {
-    status:
-      | "active"
-      | "inactive"
-      | "warning"
-      | "in-progress"
-      | "completed"
-      | "error";
-    label: string;
-  }
-> = {
-  [LeaseStatusEnum.ACTIVE]: { status: "active", label: "Active" },
-  [LeaseStatusEnum.PENDING_SIGNATURE]: {
-    status: "warning",
-    label: "Pending Signature",
-  },
-  [LeaseStatusEnum.DRAFT]: { status: "inactive", label: "Draft" },
-  [LeaseStatusEnum.DRAFT_RENEWAL]: {
-    status: "in-progress",
-    label: "Draft Renewal",
-  },
-  [LeaseStatusEnum.EXPIRED]: { status: "completed", label: "Expired" },
-  [LeaseStatusEnum.TERMINATED]: { status: "error", label: "Terminated" },
-  [LeaseStatusEnum.CANCELLED]: { status: "error", label: "Cancelled" },
-};
+import { useTenantPaymentMethod } from "../../../payments/hooks/useTenantPaymentMethod";
+
+export { LEASE_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 
 export const formatLeaseType = (type: LeaseTypeEnum) =>
   type === LeaseTypeEnum.MONTH_TO_MONTH ? "Month-to-Month" : "Fixed Term";
@@ -61,11 +41,59 @@ export function useTenantLeaseDetailLogic({
       }),
   });
 
-  const lease = (data as { lease?: LeaseDetailData } | undefined)?.lease ?? null;
+  const lease =
+    (data as { lease?: LeaseDetailData } | undefined)?.lease ?? null;
   const property =
     (data as { property?: LeasePropertyDetail } | undefined)?.property ?? null;
   const unit =
     (data as { unit?: LeaseUnitDetails } | undefined)?.unit ?? undefined;
+  const financialSummary =
+    (data as { financialSummary?: LeaseFinancialSummary } | undefined)
+      ?.financialSummary ?? null;
+
+  const paymentsQueryKey = PAYMENT_QUERY_KEYS.getPayments(cuid, { luid });
+
+  const { data: paymentsData } = useQuery({
+    queryKey: paymentsQueryKey,
+    queryFn: () => paymentService.listPayments(cuid, { luid, limit: 50 }),
+    enabled: !!cuid && !!luid && !!lease,
+    throwOnError: false,
+  });
+  const leasePayments: PaymentListItem[] = paymentsData?.data?.items ?? [];
+
+  // Current month's rent payment
+  const now = new Date();
+  const currentMonth = now.getMonth() + 1;
+  const currentYear = now.getFullYear();
+  const currentRent =
+    leasePayments.find(
+      (p) =>
+        p.paymentType === "rent" &&
+        p.period?.month === currentMonth &&
+        p.period?.year === currentYear
+    ) ?? null;
+
+  const canPayNow =
+    !!currentRent &&
+    (currentRent.status === "pending" || currentRent.status === "failed");
+
+  // ── Payment method ────────────────────────────────────────────────────────────
+  const { paymentMethod } = useTenantPaymentMethod(cuid);
+
+  // ── Card payment ──────────────────────────────────────────────────────────────
+  const {
+    confirmPayment,
+    setConfirmPayment,
+    isRedirecting,
+    isPaying: isPayingCharge,
+    handlePayNow: cardHandlePayNow,
+    handleConfirmPay,
+    handlePayWithCard,
+  } = useCardPayment(cuid, uid);
+
+  const handlePayNow = useCallback(() => {
+    if (currentRent) cardHandlePayNow(currentRent);
+  }, [currentRent, cardHandlePayNow]);
 
   return {
     cuid,
@@ -76,5 +104,17 @@ export function useTenantLeaseDetailLogic({
     lease,
     property,
     unit,
+    financialSummary,
+    leasePayments,
+    currentRent,
+    canPayNow,
+    paymentMethod,
+    confirmPayment,
+    setConfirmPayment,
+    isPayingCharge,
+    isRedirecting,
+    handlePayNow,
+    handleConfirmPay,
+    handlePayWithCard,
   };
 }

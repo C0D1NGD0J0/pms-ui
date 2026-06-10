@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button, Modal } from "@components/FormElements";
 
 interface DeactivateEmployeeModalProps {
@@ -38,9 +39,7 @@ export const DeactivateEmployeeModal: React.FC<
             <li>Disconnect them from this client</li>
             <li>Mark their account as inactive (isConnected: false)</li>
             <li>Free up 1 seat in your subscription</li>
-            <li>
-              Preserve all their data for compliance and audit purposes
-            </li>
+            <li>Preserve all their data for compliance and audit purposes</li>
             <li>They will NOT be able to login to this account</li>
           </ul>
           <p
@@ -67,7 +66,7 @@ export const DeactivateEmployeeModal: React.FC<
           className="btn-danger"
           onClick={onConfirm}
           disabled={isSubmitting}
-          icon={<i className="bx bx-user-x"></i>}
+          icon={<Icon name="bx-user-x" />}
         />
       </Modal.Footer>
     </Modal>

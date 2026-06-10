@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 
 export interface Manager {
@@ -39,10 +40,10 @@ export function PropertyManager({
             <h5>{manager.name}</h5>
             <p>{manager.title}</p>
             <p className="manager-contact">
-              <i className="bx bx-phone"></i> {manager.contact.phone}
+              <Icon name="bx-phone" /> {manager.contact.phone}
             </p>
             <p className="manager-contact">
-              <i className="bx bx-envelope"></i> {manager.contact.email}
+              <Icon name="bx-envelope" /> {manager.contact.email}
             </p>
           </div>
         </div>
@@ -62,7 +63,7 @@ export function PropertyManager({
               <Button
                 className="btn btn-sm btn-outline"
                 label="Message"
-                icon={<i className="bx bx-message"></i>}
+                icon={<Icon name="bx-message" />}
                 onClick={onMessage}
               />
             )}
@@ -70,7 +71,7 @@ export function PropertyManager({
               <Button
                 className="btn btn-sm btn-outline"
                 label="Call"
-                icon={<i className="bx bx-phone"></i>}
+                icon={<Icon name="bx-phone" />}
                 onClick={onCall}
               />
             )}

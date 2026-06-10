@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 
 interface AccountTypeSelectionProps {
   onSelectAccountType: (type: "business" | "individual") => void;
@@ -32,7 +33,7 @@ export default function AccountTypeSelection({
           onClick={() => onSelectAccountType("individual")}
         >
           <div className="account-type-card__icon">
-            <i className="bx bx-user"></i>
+            <Icon name="bx-user" />
           </div>
           <h2 className="account-type-card__name">Individual</h2>
           <p className="account-type-card__description">
@@ -40,13 +41,13 @@ export default function AccountTypeSelection({
           </p>
           <ul className="account-type-card__features">
             <li>
-              <i className="bx bx-check"></i> Perfect for landlords
+              <Icon name="bx-check" /> Perfect for landlords
             </li>
             <li>
-              <i className="bx bx-check"></i> Simplified setup
+              <Icon name="bx-check" /> Simplified setup
             </li>
             <li>
-              <i className="bx bx-check"></i> Quick onboarding
+              <Icon name="bx-check" /> Quick onboarding
             </li>
           </ul>
           <button className="account-type-card__cta">
@@ -62,7 +63,7 @@ export default function AccountTypeSelection({
             Recommended for Teams
           </span>
           <div className="account-type-card__icon">
-            <i className="bx bx-buildings"></i>
+            <Icon name="bx-buildings" />
           </div>
           <h2 className="account-type-card__name">Business</h2>
           <p className="account-type-card__description">
@@ -70,13 +71,13 @@ export default function AccountTypeSelection({
           </p>
           <ul className="account-type-card__features">
             <li>
-              <i className="bx bx-check"></i> Team collaboration
+              <Icon name="bx-check" /> Team collaboration
             </li>
             <li>
-              <i className="bx bx-check"></i> Company branding
+              <Icon name="bx-check" /> Company branding
             </li>
             <li>
-              <i className="bx bx-check"></i> Advanced features
+              <Icon name="bx-check" /> Advanced features
             </li>
           </ul>
           <button className="account-type-card__cta account-type-card__cta--primary">

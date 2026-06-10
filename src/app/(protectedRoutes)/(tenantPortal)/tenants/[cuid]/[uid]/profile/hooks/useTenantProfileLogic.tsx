@@ -15,7 +15,8 @@ export function useTenantProfileLogic({ params }: TenantProfileLogicParams) {
 
   const { tenant, isLoading } = useGetClientTenant(cuid, uid, ["all"]);
 
-  const handleEditProfile = () => router.push(`/tenants/${cuid}/${uid}/profile/edit`);
+  const handleEditProfile = () =>
+    router.push(`/tenants/${cuid}/${uid}/profile/edit`);
   const handleBack = () => router.back();
 
   return {

@@ -1,7 +1,13 @@
 "use client";
 import storage from "@utils/storage";
 import { ThemeContextType, Theme } from "@interfaces/index";
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 import type { BrandConfig } from "./brand";
 import defaultBrand from "./brand.default.json";
@@ -58,7 +64,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme: applySelectedTheme, brand, applyBrand }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        toggleTheme,
+        setTheme: applySelectedTheme,
+        brand,
+        applyBrand,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

@@ -19,10 +19,11 @@ export const toListItem = (r: RawMRListItem): VendorListItem => ({
   category: r.category as MRCategory,
   priority: r.priority as MRPriority,
   status: r.status as MRStatus,
-  vendorName: r.vendorId
-    ? `${r.vendorId.firstName ?? ""} ${r.vendorId.lastName ?? ""}`.trim() ||
-      null
-    : null,
+  vendorName:
+    r.vendorId && typeof r.vendorId === "object"
+      ? `${r.vendorId.firstName ?? ""} ${r.vendorId.lastName ?? ""}`.trim() ||
+        null
+      : null,
   propertyAddress:
     r.propertyId?.address?.fullAddress ?? r.propertyId?.title ?? "—",
   scheduledDate: r.scheduledDate,
@@ -30,29 +31,31 @@ export const toListItem = (r: RawMRListItem): VendorListItem => ({
 });
 
 export function useVendorServiceRequestsLogic(cuid: string, uid: string) {
-
   const [statusFilter, setStatusFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data, isLoading } = useVendorServiceRequests(
-    cuid,
-    statusFilter || undefined,
-  );
+  const {
+    data,
+    isLoading: isLoadingRaw,
+    isFetching,
+  } = useVendorServiceRequests(cuid, statusFilter || undefined);
 
   const allItems = (data?.data?.items ?? []).map(toListItem);
 
   const requests = searchQuery
     ? allItems.filter((r) => {
         const q = searchQuery.toLowerCase();
-        return r.title.toLowerCase().includes(q) || r.mruid.toLowerCase().includes(q);
+        return (
+          r.title.toLowerCase().includes(q) || r.mruid.toLowerCase().includes(q)
+        );
       })
     : allItems;
 
   const stats = {
-    assigned: allItems.filter((r) =>
-      ["assigned", "in_progress"].includes(r.status),
-    ).length,
+    assigned: allItems.filter((r) => r.status === "assigned").length,
     inProgress: allItems.filter((r) => r.status === "in_progress").length,
+    invoicePending: allItems.filter((r) => r.status === "awaiting_invoice")
+      .length,
     completed: allItems.filter((r) => r.status === "completed").length,
   };
 
@@ -66,7 +69,7 @@ export function useVendorServiceRequestsLogic(cuid: string, uid: string) {
   return {
     cuid,
     uid,
-    isLoading,
+    isLoading: isLoadingRaw || (isFetching && allItems.length === 0),
     requests,
     stats,
     statusFilter,

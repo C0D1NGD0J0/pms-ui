@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
@@ -70,7 +71,7 @@ function LeaseEditPage({ params }: LeaseEditPageProps) {
               onClick={logic.handleCancel}
               className="btn btn-primary"
               label="Back to Lease Details"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
             />
           </div>
         </div>
@@ -81,4 +82,4 @@ function LeaseEditPage({ params }: LeaseEditPageProps) {
   return <LeaseEditView {...logic} />;
 }
 
-export default withClientAccess(LeaseEditPage);
+export default withClientAccess(LeaseEditPage, { navKey: "leases.create" });

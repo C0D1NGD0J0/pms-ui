@@ -156,7 +156,7 @@ class UsersService {
 
       const config = {
         ...this.axiosConfig,
-        formId: "update-user-profile",
+        formId: `update-user-profile-${uid}`,
         headers: { ...headers },
       };
 
@@ -225,10 +225,15 @@ class UsersService {
 
   async updateTenant(cuid: string, uid: string, data: any) {
     try {
+      const { data: requestData, headers } = prepareRequestData(data);
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/tenant_details/${uid}`,
-        data,
-        { ...this.axiosConfig, formId: "update-tenant" }
+        requestData,
+        {
+          ...this.axiosConfig,
+          formId: `update-tenant-${uid}`,
+          headers: { ...headers },
+        }
       );
       return result.data;
     } catch (error) {
@@ -241,7 +246,7 @@ class UsersService {
     try {
       const result = await axios.delete(
         `${this.baseUrl}/${cuid}/tenant_details/${uid}`,
-        { ...this.axiosConfig, formId: "deactivate-tenant" }
+        { ...this.axiosConfig, formId: `deactivate-tenant-${uid}` }
       );
       return result.data;
     } catch (error) {
@@ -291,10 +296,10 @@ class UsersService {
 
   async removeUser(cuid: string, uid: string) {
     try {
-      const result = await axios.delete(
-        `${this.baseUrl}/${cuid}/${uid}`,
-        { ...this.axiosConfig, formId: "remove-user" }
-      );
+      const result = await axios.delete(`${this.baseUrl}/${cuid}/${uid}`, {
+        ...this.axiosConfig,
+        formId: `remove-user-${uid}`,
+      });
       return result.data;
     } catch (error) {
       console.error("Error removing user:", error);
@@ -307,7 +312,7 @@ class UsersService {
       const result = await axios.post(
         `/api/v1/clients/${cuid}/users/${uid}/reconnect`,
         {},
-        { ...this.axiosConfig, formId: "reconnect-user" }
+        { ...this.axiosConfig, formId: `reconnect-user-${uid}` }
       );
       return result.data;
     } catch (error) {
@@ -321,7 +326,7 @@ class UsersService {
       const result = await axios.post(
         `/api/v1/clients/${cuid}/users/${uid}/disconnect`,
         {},
-        { ...this.axiosConfig, formId: "disconnect-user" }
+        { ...this.axiosConfig, formId: `disconnect-user-${uid}` }
       );
       return result.data;
     } catch (error) {
@@ -335,7 +340,7 @@ class UsersService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/${uid}/roles`,
         { role },
-        { ...this.axiosConfig, formId: "assign-user-role" }
+        { ...this.axiosConfig, formId: `assign-user-role-${uid}` }
       );
       return result.data;
     } catch (error) {

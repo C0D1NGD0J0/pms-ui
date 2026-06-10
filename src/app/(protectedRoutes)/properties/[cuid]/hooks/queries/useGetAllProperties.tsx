@@ -1,16 +1,8 @@
 import { propertyService } from "@services/property";
-import { CLIENT_QUERY_KEYS } from "@utils/constants";
 import { useTableData } from "@components/Table/hook";
-import { FilterOption } from "@interfaces/common.interface";
+import { PROPERTY_SORT_OPTIONS, CLIENT_QUERY_KEYS } from "@utils/constants";
 
 export const useGetAllProperties = (cuid: string) => {
-  const sortOptions: FilterOption[] = [
-    { label: "All", value: "" },
-    { label: "Status", value: "status" },
-    { label: "Property Name", value: "name" },
-    { label: "Date Added", value: "createdAt" },
-  ];
-
   const fetchProperties = async (params: any) => {
     const queryParams = {
       pagination: {
@@ -30,7 +22,7 @@ export const useGetAllProperties = (cuid: string) => {
     queryKeys: CLIENT_QUERY_KEYS.getClientProperties(cuid),
     fetchFn: fetchProperties,
     paginationConfig: {
-      initialLimit: 6,
+      initialLimit: 5,
     },
   });
 
@@ -40,7 +32,7 @@ export const useGetAllProperties = (cuid: string) => {
 
   return {
     ...tableData,
-    filterOptions: sortOptions,
+    filterOptions: PROPERTY_SORT_OPTIONS,
     properties: tableData.data?.items || [],
     totalCount: tableData.data?.pagination.total || 0,
     handleSearch,

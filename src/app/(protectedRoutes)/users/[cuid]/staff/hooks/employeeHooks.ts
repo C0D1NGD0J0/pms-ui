@@ -1,8 +1,9 @@
 import { userService } from "@services/users";
 import { propertyService } from "@services/property";
 import { useNotification } from "@hooks/useNotification";
+import { useUserMutations } from "@hooks/useUserMutations";
 import { maintenanceService } from "@services/maintenance";
-import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import {
   FilteredUsersQueryParams,
   useGetFilteredUsers,
@@ -45,50 +46,35 @@ export const useGetEmployeeInfo = (
 };
 
 export const useUpdateEmployee = (cuid: string, uid: string) => {
-  const queryClient = useQueryClient();
-  const { message } = useNotification();
-
-  return useMutation({
-    mutationFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
-    onSuccess: () => {
-      message.success("Employee updated successfully!");
-      queryClient.invalidateQueries({
-        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
-      });
-      queryClient.invalidateQueries({
-        queryKey: [USER_QUERY_KEYS.getClientUsers, cuid],
-      });
-    },
-    onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update employee"
-      );
-    },
+  const { updateUser, isUpdating } = useUserMutations({
+    entityLabel: "Employee",
+    updateFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
+    removeFn: () => userService.removeUser(cuid, uid),
+    invalidateOnUpdate: [
+      USER_QUERY_KEYS.getUserByUid(cuid, uid),
+      [USER_QUERY_KEYS.getClientUsers, cuid],
+    ],
+    invalidateOnRemove: [],
   });
+
+  return { ...updateUser, isPending: isUpdating };
 };
 
 export const useRemoveEmployee = (cuid: string, uid: string) => {
   const queryClient = useQueryClient();
   const { message } = useNotification();
 
-  return useMutation({
-    mutationFn: () => userService.removeUser(cuid, uid),
-    onSuccess: (response) => {
-      message.success("Employee removed successfully!");
-
-      queryClient.invalidateQueries({
-        queryKey: [USER_QUERY_KEYS.getClientUsers, cuid],
-      });
-      queryClient.invalidateQueries({
-        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["userStats", cuid],
-      });
-
+  const { removeUser, isRemoving } = useUserMutations({
+    entityLabel: "Employee",
+    updateFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
+    removeFn: () => userService.removeUser(cuid, uid),
+    invalidateOnRemove: [
+      [USER_QUERY_KEYS.getClientUsers, cuid],
+      USER_QUERY_KEYS.getUserByUid(cuid, uid),
+      ["userStats", cuid],
+    ],
+    invalidateOnUpdate: [],
+    onRemoveSuccess: (response: any) => {
       const actions = response?.data?.actions || [];
       const hasSeatAction = actions.some(
         (action: any) =>
@@ -100,59 +86,37 @@ export const useRemoveEmployee = (cuid: string, uid: string) => {
         queryClient.invalidateQueries({
           queryKey: ["subscriptionUsage", cuid],
         });
-        queryClient.invalidateQueries({
-          queryKey: ["currentUser"],
-        });
+        queryClient.invalidateQueries({ queryKey: ["currentUser"] });
         message.info("Seat count updated: 1 seat freed");
       }
     },
-    onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || error?.message;
-
-      if (errorMessage?.includes("Cannot archive yourself")) {
-        message.error("You cannot remove yourself");
-      } else {
-        message.error(errorMessage || "Failed to remove employee");
-      }
-    },
   });
+
+  return { ...removeUser, isPending: isRemoving };
 };
 
 export const useReconnectEmployee = (cuid: string, uid: string) => {
   const queryClient = useQueryClient();
-  const { message } = useNotification();
 
-  return useMutation({
-    mutationFn: () => userService.reconnectUser(cuid, uid),
-    onSuccess: () => {
-      message.success("Employee reconnected successfully!");
-
-      queryClient.invalidateQueries({
-        queryKey: [USER_QUERY_KEYS.getClientUsers, cuid],
-      });
-      queryClient.invalidateQueries({
-        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["userStats", cuid],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["subscriptionUsage", cuid],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["currentUser"],
-      });
-    },
-    onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to reconnect employee"
-      );
+  const { reconnectUser, isReconnecting } = useUserMutations({
+    entityLabel: "Employee",
+    updateFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
+    removeFn: () => userService.removeUser(cuid, uid),
+    reconnectFn: () => userService.reconnectUser(cuid, uid),
+    invalidateOnUpdate: [],
+    invalidateOnRemove: [],
+    invalidateOnReconnect: [
+      [USER_QUERY_KEYS.getClientUsers, cuid],
+      USER_QUERY_KEYS.getUserByUid(cuid, uid),
+      ["userStats", cuid],
+    ],
+    onReconnectSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["subscriptionUsage", cuid] });
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     },
   });
+
+  return { ...reconnectUser!, isPending: isReconnecting };
 };
 
 export const useGetEmployees = (
@@ -264,7 +228,8 @@ export const useGetManagedProperties = (cuid: string, uid: string) => {
 export const useGetStaffMaintenanceRequests = (cuid: string, uid: string) => {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["staffMaintenanceRequests", cuid, uid],
-    queryFn: () => maintenanceService.listRequests(cuid, { limit: 50 }),
+    queryFn: () =>
+      maintenanceService.listRequests(cuid, { managedByUid: uid, limit: 50 }),
     enabled: !!cuid && !!uid,
   });
 

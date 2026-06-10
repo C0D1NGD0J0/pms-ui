@@ -496,14 +496,6 @@
   }
 }
 
-// Tab Content Styling
-.tab-content {
-  display: none;
-
-  &.active {
-    display: block;
-  }
-}
 
 // Tenant View Specific Styles
 .tenant-view {
@@ -690,7 +682,7 @@
     border: 1px solid themeColor('light-grey', 0.6);
   }
 
-  // Contact Cards
+  // Contact Cards — property-scoped override (compiled: .property-show .contact-card)
   .contact-card {
     background: themeColor('off-white');
     border: 1px solid themeColor('light-grey', 0.6);
@@ -872,6 +864,14 @@
     i {
       font-size: $fs-base;
       color: themeColor('grey');
+    }
+  }
+
+  &--clickable {
+    cursor: pointer;
+
+    &:hover .property-specs__item {
+      opacity: 0.7;
     }
   }
 }

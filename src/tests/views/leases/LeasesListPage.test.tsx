@@ -1,7 +1,8 @@
 import React, { Suspense } from "react";
 import { render, screen } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import LeasesPage from "@app/(protectedRoutes)/leases/[cuid]/(leases)/page";
+import LeasesPageBase from "@app/(protectedRoutes)/leases/[cuid]/(leases)/page";
+const LeasesPage = LeasesPageBase as React.ComponentType<any>;
 import { useLeasesListLogic } from "@app/(protectedRoutes)/leases/[cuid]/(leases)/hook";
 
 // Mock matchMedia for Ant Design components (not available in jsdom)
@@ -150,7 +151,8 @@ describe("LeasesListPage", () => {
             id: "1",
             title: "Active Leases",
             value: 10,
-            icon: "bx-file",
+            icon: "bx-file" as any,
+            color: "success" as const,
           },
         ],
       });

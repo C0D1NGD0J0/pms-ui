@@ -31,7 +31,11 @@ jest.mock("@properties/hooks");
 jest.mock("@hooks/useUnifiedPermissions");
 jest.mock("@store/index", () => ({
   useAuth: jest.fn(() => ({
-    user: { uid: "user-123", displayName: "John Doe", email: "john@example.com" },
+    user: {
+      uid: "user-123",
+      displayName: "John Doe",
+      email: "john@example.com",
+    },
     client: { cuid: "client-123" },
   })),
   useAuthActions: jest.fn(() => ({
@@ -41,7 +45,11 @@ jest.mock("@store/index", () => ({
 }));
 jest.mock("@store/auth.store", () => ({
   useAuth: jest.fn(() => ({
-    user: { uid: "user-123", displayName: "John Doe", email: "john@example.com" },
+    user: {
+      uid: "user-123",
+      displayName: "John Doe",
+      email: "john@example.com",
+    },
     client: { cuid: "client-123" },
   })),
   useAuthActions: jest.fn(() => ({
@@ -218,11 +226,17 @@ describe("PropertyEditPage", () => {
 
       await waitFor(() => {
         // Each label appears at least once (may appear in sidebar + section header)
-        expect(screen.getAllByText("Basic Information").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Basic Information").length).toBeGreaterThan(
+          0
+        );
         expect(screen.getAllByText("Financial").length).toBeGreaterThan(0);
-        expect(screen.getAllByText("Property Details").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Property Details").length).toBeGreaterThan(
+          0
+        );
         expect(screen.getAllByText("Amenities").length).toBeGreaterThan(0);
-        expect(screen.getAllByText("Photos & Documents").length).toBeGreaterThan(0);
+        expect(
+          screen.getAllByText("Photos & Documents").length
+        ).toBeGreaterThan(0);
       });
     });
 
@@ -257,7 +271,9 @@ describe("PropertyEditPage", () => {
       render(<EditProperty params={params} />, { wrapper });
 
       await waitFor(() => {
-        const saveButton = screen.getByRole("button", { name: /save changes/i });
+        const saveButton = screen.getByRole("button", {
+          name: /save changes/i,
+        });
         expect(saveButton).not.toBeDisabled();
       });
     });
@@ -286,7 +302,9 @@ describe("PropertyEditPage", () => {
       render(<EditProperty params={params} />, { wrapper });
 
       await waitFor(() => {
-        const saveButton = screen.getByRole("button", { name: /save changes/i });
+        const saveButton = screen.getByRole("button", {
+          name: /save changes/i,
+        });
         expect(saveButton).toBeDisabled();
       });
     });
@@ -306,7 +324,9 @@ describe("PropertyEditPage", () => {
       render(<EditProperty params={params} />, { wrapper });
 
       await waitFor(() => {
-        expect(screen.getByText("Loading property data...")).toBeInTheDocument();
+        expect(
+          screen.getByText("Loading property data...")
+        ).toBeInTheDocument();
       });
     });
 
@@ -323,7 +343,9 @@ describe("PropertyEditPage", () => {
       render(<EditProperty params={params} />, { wrapper });
 
       await waitFor(() => {
-        expect(screen.getByText("Property data not found.")).toBeInTheDocument();
+        expect(
+          screen.getByText("Property data not found.")
+        ).toBeInTheDocument();
       });
     });
   });

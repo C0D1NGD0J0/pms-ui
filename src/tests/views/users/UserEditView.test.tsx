@@ -43,7 +43,8 @@ jest.mock("@hooks/useNotification", () => ({
   useNotification: jest.fn(() => ({ openNotification: jest.fn() })),
   // NotificationProvider is used by test-utils' AllTheProviders wrapper —
   // must be included so it doesn't resolve to undefined and crash the render.
-  NotificationProvider: ({ children }: { children: React.ReactNode }) => children,
+  NotificationProvider: ({ children }: { children: React.ReactNode }) =>
+    children,
 }));
 
 jest.mock(
@@ -52,23 +53,55 @@ jest.mock(
     useVendorEditForm: jest.fn(() => ({
       form: {
         values: {
-          personalInfo: { firstName: "", lastName: "", email: "", phoneNumber: "" },
-          companyName: "", businessType: "", yearsInBusiness: 0,
-          registrationNumber: "", taxId: "",
-          address: {
-            fullAddress: "", street: "", streetNumber: "", unitNumber: "",
-            city: "", state: "", country: "", postCode: "",
+          personalInfo: {
+            firstName: "",
+            lastName: "",
+            email: "",
+            phoneNumber: "",
           },
-          contactPerson: { name: "", jobTitle: "", email: "", phone: "", department: "" },
+          companyName: "",
+          businessType: "",
+          yearsInBusiness: 0,
+          registrationNumber: "",
+          taxId: "",
+          address: {
+            fullAddress: "",
+            street: "",
+            streetNumber: "",
+            unitNumber: "",
+            city: "",
+            state: "",
+            country: "",
+            postCode: "",
+          },
+          contactPerson: {
+            name: "",
+            jobTitle: "",
+            email: "",
+            phone: "",
+            department: "",
+          },
           servicesOffered: {
-            plumbing: false, electrical: false, hvac: false, carpentry: false,
-            painting: false, landscaping: false, cleaning: false, roofing: false,
-            security: false, pestControl: false, applianceRepair: false,
-            maintenance: false, other: false,
+            plumbing: false,
+            electrical: false,
+            hvac: false,
+            carpentry: false,
+            painting: false,
+            landscaping: false,
+            cleaning: false,
+            roofing: false,
+            security: false,
+            pestControl: false,
+            applianceRepair: false,
+            maintenance: false,
+            other: false,
           },
           serviceAreas: { baseLocation: "", maxDistance: 25 },
           insuranceInfo: {
-            provider: "", policyNumber: "", expirationDate: null, coverageAmount: 0,
+            provider: "",
+            policyNumber: "",
+            expirationDate: null,
+            coverageAmount: 0,
           },
         },
         errors: {},
@@ -116,54 +149,71 @@ jest.mock("@tanstack/react-query", () => {
 
 // Mock the shared edit form hook — keeps the view test focused on
 // access-control and rendering, not form initialisation internals.
-jest.mock("@app/(protectedRoutes)/users/shared-hooks/useUserProfileEditForm", () => ({
-  useUserProfileEditForm: jest.fn(() => ({
-    form: {
-      values: {
-        personalInfo: {
-          firstName: "Alice",
-          lastName: "Walker",
-          email: "alice@example.com",
-          phoneNumber: "555-010-1234",
-          displayName: "Alice Walker",
-          location: "",
-          dob: null,
-          avatar: { url: "" },
-          bio: "",
-          headline: "",
+jest.mock(
+  "@app/(protectedRoutes)/users/shared-hooks/useUserProfileEditForm",
+  () => ({
+    useUserProfileEditForm: jest.fn(() => ({
+      form: {
+        values: {
+          personalInfo: {
+            firstName: "Alice",
+            lastName: "Walker",
+            email: "alice@example.com",
+            phoneNumber: "555-010-1234",
+            displayName: "Alice Walker",
+            location: "",
+            dob: null,
+            avatar: { url: "" },
+            bio: "",
+            headline: "",
+          },
+          employeeInfo: {
+            jobTitle: "manager",
+            department: "operations",
+            reportsTo: "",
+            employeeId: "EMP-042",
+            startDate: null,
+            permissions: ["properties", "tenants"],
+          },
+          settings: {
+            theme: "light",
+            loginType: "password",
+            timeZone: "UTC",
+            lang: "en",
+            notifications: {
+              messages: false,
+              comments: false,
+              announcements: false,
+            },
+            gdprSettings: {
+              dataRetentionPolicy: "standard",
+              dataProcessingConsent: false,
+            },
+          },
+          documents: { items: [] },
+          vendorInfo: {
+            vendorId: "",
+            linkedVendorUid: "",
+            isLinkedAccount: false,
+          },
+          policies: {
+            tos: { accepted: false },
+            marketing: { accepted: false },
+          },
         },
-        employeeInfo: {
-          jobTitle: "manager",
-          department: "operations",
-          reportsTo: "",
-          employeeId: "EMP-042",
-          startDate: null,
-          permissions: ["properties", "tenants"],
-        },
-        settings: {
-          theme: "light",
-          loginType: "password",
-          timeZone: "UTC",
-          lang: "en",
-          notifications: { messages: false, comments: false, announcements: false },
-          gdprSettings: { dataRetentionPolicy: "standard", dataProcessingConsent: false },
-        },
-        documents: { items: [] },
-        vendorInfo: { vendorId: "", linkedVendorUid: "", isLinkedAccount: false },
-        policies: { tos: { accepted: false }, marketing: { accepted: false } },
+        errors: {},
+        isTouched: jest.fn().mockReturnValue(false),
+        setFieldValue: jest.fn(),
+        validate: jest.fn().mockReturnValue({ hasErrors: false }),
       },
-      errors: {},
-      isTouched: jest.fn().mockReturnValue(false),
-      setFieldValue: jest.fn(),
-      validate: jest.fn().mockReturnValue({ hasErrors: false }),
-    },
-    currentRole: "manager",
-    pendingRole: null,
-    setPendingRole: jest.fn(),
-    isSubmitting: false,
-    handleSubmit: jest.fn(),
-  })),
-}));
+      currentRole: "manager",
+      pendingRole: null,
+      setPendingRole: jest.fn(),
+      isSubmitting: false,
+      handleSubmit: jest.fn(),
+    })),
+  })
+);
 
 // ── Shared mock data ──────────────────────────────────────────────────────
 
@@ -261,13 +311,9 @@ describe("UserEditView — access control", () => {
   });
 
   it("renders invalid-type message when userType is null", () => {
-    render(
-      <UserEditView cuid="c1" uid="u1" userType={null} />
-    );
+    render(<UserEditView cuid="c1" uid="u1" userType={null} />);
 
-    expect(
-      screen.getByText(/invalid user type/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/invalid user type/i)).toBeInTheDocument();
   });
 
   describe("employee edit — page-level gate", () => {
@@ -311,7 +357,9 @@ describe("UserEditView — access control", () => {
     it("shows read-only label on email field", () => {
       render(<UserEditView cuid="c1" uid="u1" userType="employee" />);
 
-      expect(screen.getByText(/email address \(read-only\)/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/email address \(read-only\)/i)
+      ).toBeInTheDocument();
     });
   });
 

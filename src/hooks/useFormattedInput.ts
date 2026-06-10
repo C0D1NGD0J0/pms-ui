@@ -20,9 +20,9 @@ interface UseFormattedInputReturn {
  * Manages local editing state and handles format/parse conversions
  *
  * @example Currency Input
- * const monthlyRent = useFormattedInput({
- *   value: leaseForm.values.fees.monthlyRent,  // 180000 (cents)
- *   onChange: (cents) => leaseForm.setFieldValue("fees.monthlyRent", cents),
+ * const rentAmount = useFormattedInput({
+ *   value: leaseForm.values.fees.rentAmount,  // 180000 (cents)
+ *   onChange: (cents) => leaseForm.setFieldValue("fees.rentAmount", cents),
  *   formatForDisplay: (cents) => centsToDollars(cents),  // 180000 → "1800.00"
  *   parseFromInput: (str) => dollarsToCents(str),  // "1800" → 180000
  *   validateInput: (str) => /^\d*\.?\d{0,2}$/.test(str),

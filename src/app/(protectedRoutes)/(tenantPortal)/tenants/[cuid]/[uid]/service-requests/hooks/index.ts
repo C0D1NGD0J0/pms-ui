@@ -1,5 +1,5 @@
+export * from "@hooks/useMaintenanceRequests";
 export * from "./useTenantServiceRequest";
-export * from "./useTenantMaintenanceList";
 export * from "./useTenantMaintenanceForm";
 export * from "./useTenantServiceRequestsLogic";
 export * from "./useTenantServiceRequestNewLogic";

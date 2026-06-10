@@ -136,8 +136,8 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
               title="Edit employee information"
             />
           )}
-          {permissions.canRemoveUser() && (
-            record.isConnected ? (
+          {permissions.canRemoveUser() &&
+            (record.isConnected ? (
               <Button
                 label="Remove"
                 className="btn-sm btn-danger"
@@ -151,8 +151,7 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
                 onClick={() => onReconnect(record)}
                 title="Reconnect employee"
               />
-            )
-          )}
+            ))}
         </div>
       ),
     },

@@ -35,7 +35,7 @@ describe("PropertyService", () => {
 
       const response = await propertyService.createProperty(
         "client-123",
-        propertyData
+        propertyData as any
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
@@ -74,8 +74,7 @@ describe("PropertyService", () => {
       mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       const response = await propertyService.getClientProperties("client-123", {
-        page: 1,
-        limit: 10,
+        pagination: { page: 1, limit: 10 },
       });
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
@@ -84,8 +83,8 @@ describe("PropertyService", () => {
         ),
         {}
       );
-      expect(response.success).toBe(true);
-      expect(response.data).toHaveLength(2);
+      expect((response as any).success).toBe(true);
+      expect((response as any).data).toHaveLength(2);
     });
 
     it("should include filter params in query string", async () => {
@@ -97,7 +96,7 @@ describe("PropertyService", () => {
 
       await propertyService.getClientProperties("client-123", {
         pagination: { page: 1, limit: 10 },
-        filters: { propertyType: "residential", status: "active" },
+        filter: { propertyType: "residential", status: "active" },
       });
 
       // Verify the service method was called with correct endpoint
@@ -135,8 +134,8 @@ describe("PropertyService", () => {
         "/api/v1/properties/client-123/client_property/prop-123",
         {}
       );
-      expect(response.success).toBe(true);
-      expect(response.data.pid).toBe("prop-123");
+      expect((response as any).success).toBe(true);
+      expect((response as any).data.pid).toBe("prop-123");
     });
   });
 
@@ -156,7 +155,7 @@ describe("PropertyService", () => {
       const response = await propertyService.updateClientProperty(
         "client-123",
         "prop-123",
-        updateData
+        updateData as any
       );
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
@@ -186,7 +185,7 @@ describe("PropertyService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/delete_properties",
         { pids: ["prop-123", "prop-456"] },
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.success).toBe(true);
     });
@@ -265,8 +264,7 @@ describe("PropertyService", () => {
       mockedAxios.get.mockResolvedValue(mockResolvedValue);
 
       const response = await propertyService.getPendingApprovals("client-123", {
-        page: 1,
-        limit: 10,
+        pagination: { page: 1, limit: 10 },
       });
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
@@ -275,8 +273,8 @@ describe("PropertyService", () => {
         ),
         {}
       );
-      expect(response.success).toBe(true);
-      expect(response.data).toHaveLength(2);
+      expect((response as any).success).toBe(true);
+      expect((response as any).data).toHaveLength(2);
     });
 
     it("should include sort parameters in query string", async () => {
@@ -290,7 +288,7 @@ describe("PropertyService", () => {
         pagination: {
           page: 1,
           limit: 10,
-          sort: "asc",
+          order: "asc",
           sortBy: "createdAt",
         },
       });
@@ -323,7 +321,7 @@ describe("PropertyService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/properties/prop-123/approve",
         { notes: undefined },
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.success).toBe(true);
     });
@@ -345,7 +343,7 @@ describe("PropertyService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         expect.any(String),
         { notes: "Approved after review" },
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
     });
   });
@@ -369,7 +367,7 @@ describe("PropertyService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/properties/prop-123/reject",
         { reason: "Missing required documents" },
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.success).toBe(true);
     });
@@ -402,7 +400,7 @@ describe("PropertyService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/properties/bulk-approve",
         { propertyIds: ["prop-1", "prop-2", "prop-3"] },
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.success).toBe(true);
     });
@@ -428,7 +426,7 @@ describe("PropertyService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/properties/bulk-reject",
         { propertyIds: ["prop-1", "prop-2"], reason: "Incomplete information" },
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.success).toBe(true);
     });
@@ -495,7 +493,7 @@ describe("PropertyService", () => {
 
       await propertyService.getClientProperties("client-123", {
         pagination: { page: 1, limit: 10 },
-        filters: {
+        filter: {
           propertyType: "residential",
           status: "active",
           occupancyStatus: "occupied",
@@ -528,7 +526,7 @@ describe("PropertyService", () => {
 
       await propertyService.getClientProperties("client-123", {
         pagination: { page: 1, limit: 10 },
-        filters: {
+        filter: {
           propertyType: "residential",
           status: undefined,
           minPrice: null as any,

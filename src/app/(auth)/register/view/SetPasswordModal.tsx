@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { ISignupForm } from "@interfaces/auth.interface";
 import {
@@ -74,7 +75,7 @@ export default function SetPasswordModal({
           label="Back"
           onClick={onClose}
           className="btn-outline btn-full"
-          icon={<i className="bx bx-arrow-back" />}
+          icon={<Icon name="bx-arrow-back" />}
         />
         <Button
           label={isPending ? "Creating account..." : "Create Account"}
@@ -82,7 +83,7 @@ export default function SetPasswordModal({
           disabled={isPending}
           className="btn-primary btn-full"
           iconPosition="right"
-          icon={<i className="bx bxs-user-account" />}
+          icon={<Icon name="bxs-user-account" />}
         />
       </Modal.Footer>
     </Modal>

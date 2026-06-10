@@ -23,13 +23,9 @@ export function useStaffDetailLogic(cuid: string, uid: string) {
     router.back();
   };
 
-  const handleSendMessage = () => {
-    console.log("Send message to employee");
-  };
+  const handleSendMessage = () => {};
 
-  const handleViewSchedule = () => {
-    console.log("View employee schedule");
-  };
+  const handleViewSchedule = () => {};
 
   const handleTabChange = (tabId: string) => {
     setActiveTab(tabId);

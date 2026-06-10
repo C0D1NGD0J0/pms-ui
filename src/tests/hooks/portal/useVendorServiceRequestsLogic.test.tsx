@@ -28,13 +28,19 @@ const makeRaw = (
   status: string,
   overrides: Partial<RawMRListItem> = {}
 ): RawMRListItem => ({
+  _id: `id-${mruid}`,
   mruid,
+  cuid: "client-abc",
   title: `Request ${mruid}`,
   category: "plumbing",
   priority: "medium",
   status,
   vendorId: null,
-  propertyId: { address: { fullAddress: "123 Main St" }, title: "Main House" } as RawMRListItem["propertyId"],
+  propertyId: {
+    _id: `prop-${mruid}`,
+    address: { fullAddress: "123 Main St" },
+    title: "Main House",
+  },
   scheduledDate: undefined,
   createdAt: "2026-01-01T00:00:00Z",
   ...overrides,
@@ -50,7 +56,9 @@ const mockItems = [assignedItem, inProgressItem, completedItem, openItem];
 // ── Wrapper ───────────────────────────────────────────────────────────────────
 
 function makeWrapper() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const Wrapper = ({ children }: { children: React.ReactNode }) =>
     React.createElement(QueryClientProvider, { client }, children);
   Wrapper.displayName = "QueryWrapper";
@@ -76,9 +84,12 @@ describe("useVendorServiceRequestsLogic", () => {
   });
 
   it("returns cuid and uid", () => {
-    const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-      wrapper: makeWrapper(),
-    });
+    const { result } = renderHook(
+      () => useVendorServiceRequestsLogic(CUID, UID),
+      {
+        wrapper: makeWrapper(),
+      }
+    );
     expect(result.current.cuid).toBe(CUID);
     expect(result.current.uid).toBe(UID);
   });
@@ -88,33 +99,45 @@ describe("useVendorServiceRequestsLogic", () => {
       data: null,
       isLoading: true,
     });
-    const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-      wrapper: makeWrapper(),
-    });
+    const { result } = renderHook(
+      () => useVendorServiceRequestsLogic(CUID, UID),
+      {
+        wrapper: makeWrapper(),
+      }
+    );
     expect(result.current.isLoading).toBe(true);
   });
 
   // ── Stats ──────────────────────────────────────────────────────────────────
 
   describe("stats", () => {
-    it("counts assigned and in_progress as assigned stat", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
-      expect(result.current.stats.assigned).toBe(2); // assigned + in_progress
+    it("counts only assigned (not in_progress) as assigned stat", () => {
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
+      expect(result.current.stats.assigned).toBe(1); // only status === "assigned"
     });
 
     it("counts only in_progress for inProgress stat", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
       expect(result.current.stats.inProgress).toBe(1);
     });
 
     it("counts completed correctly", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
       expect(result.current.stats.completed).toBe(1);
     });
   });
@@ -123,34 +146,46 @@ describe("useVendorServiceRequestsLogic", () => {
 
   describe("search filtering", () => {
     it("returns all items when searchQuery is empty", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
       expect(result.current.requests).toHaveLength(4);
     });
 
     it("filters by title (case-insensitive)", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
       act(() => result.current.setSearchQuery("MR-1"));
       expect(result.current.requests).toHaveLength(1);
       expect(result.current.requests[0].mruid).toBe("MR-1");
     });
 
     it("filters by mruid", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
       act(() => result.current.setSearchQuery("mr-2"));
       expect(result.current.requests).toHaveLength(1);
       expect(result.current.requests[0].mruid).toBe("MR-2");
     });
 
     it("returns empty array when no match", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
       act(() => result.current.setSearchQuery("nonexistent-xyz"));
       expect(result.current.requests).toHaveLength(0);
     });
@@ -160,32 +195,47 @@ describe("useVendorServiceRequestsLogic", () => {
 
   describe("status filter", () => {
     it("passes statusFilter to useVendorServiceRequests", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
       act(() => result.current.setStatusFilter("completed"));
-      expect(mockUseVendorServiceRequests).toHaveBeenCalledWith(CUID, "completed");
+      expect(mockUseVendorServiceRequests).toHaveBeenCalledWith(
+        CUID,
+        "completed"
+      );
     });
 
     it("hasActiveFilters is false initially", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
       expect(result.current.hasActiveFilters).toBe(false);
     });
 
     it("hasActiveFilters is true when statusFilter is set", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
       act(() => result.current.setStatusFilter("open"));
       expect(result.current.hasActiveFilters).toBe(true);
     });
 
     it("hasActiveFilters is true when searchQuery is set", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
       act(() => result.current.setSearchQuery("test"));
       expect(result.current.hasActiveFilters).toBe(true);
     });
@@ -195,9 +245,12 @@ describe("useVendorServiceRequestsLogic", () => {
 
   describe("clearFilters", () => {
     it("resets statusFilter and searchQuery", () => {
-      const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-        wrapper: makeWrapper(),
-      });
+      const { result } = renderHook(
+        () => useVendorServiceRequestsLogic(CUID, UID),
+        {
+          wrapper: makeWrapper(),
+        }
+      );
       act(() => {
         result.current.setStatusFilter("open");
         result.current.setSearchQuery("query");
@@ -213,12 +266,23 @@ describe("useVendorServiceRequestsLogic", () => {
   // ── Empty data ─────────────────────────────────────────────────────────────
 
   it("handles missing data gracefully", () => {
-    mockUseVendorServiceRequests.mockReturnValue({ data: null, isLoading: false });
-    const { result } = renderHook(() => useVendorServiceRequestsLogic(CUID, UID), {
-      wrapper: makeWrapper(),
+    mockUseVendorServiceRequests.mockReturnValue({
+      data: null,
+      isLoading: false,
     });
+    const { result } = renderHook(
+      () => useVendorServiceRequestsLogic(CUID, UID),
+      {
+        wrapper: makeWrapper(),
+      }
+    );
     expect(result.current.requests).toHaveLength(0);
-    expect(result.current.stats).toEqual({ assigned: 0, inProgress: 0, completed: 0 });
+    expect(result.current.stats).toEqual({
+      assigned: 0,
+      inProgress: 0,
+      invoicePending: 0,
+      completed: 0,
+    });
   });
 });
 
@@ -237,7 +301,10 @@ describe("toListItem", () => {
 
   it("maps vendorName from vendorId when present", () => {
     const raw = makeRaw("MR-1", "assigned", {
-      vendorId: { firstName: "Jane", lastName: "Doe" } as RawMRListItem["vendorId"],
+      vendorId: {
+        firstName: "Jane",
+        lastName: "Doe",
+      } as RawMRListItem["vendorId"],
     });
     const item = toListItem(raw);
     expect(item.vendorName).toBe("Jane Doe");
@@ -256,7 +323,10 @@ describe("toListItem", () => {
 
   it("falls back to property title when fullAddress is absent", () => {
     const raw = makeRaw("MR-1", "open", {
-      propertyId: { address: null, title: "Blue House" } as RawMRListItem["propertyId"],
+      propertyId: {
+        address: null,
+        title: "Blue House",
+      } as unknown as RawMRListItem["propertyId"],
     });
     const item = toListItem(raw);
     expect(item.propertyAddress).toBe("Blue House");
@@ -264,7 +334,7 @@ describe("toListItem", () => {
 
   it("uses — when both address and title are absent", () => {
     const raw = makeRaw("MR-1", "open", {
-      propertyId: null,
+      propertyId: undefined,
     });
     const item = toListItem(raw);
     expect(item.propertyAddress).toBe("—");

@@ -26,7 +26,8 @@ export function MaintenanceLogTab({
     cost: r.estimatedCost ? `$${Number(r.estimatedCost).toFixed(2)}` : "—",
     contractor:
       r.assignedVendor && typeof r.assignedVendor === "object"
-        ? ((r.assignedVendor as Record<string, unknown>).businessName as string) ?? "—"
+        ? (((r.assignedVendor as Record<string, unknown>)
+            .businessName as string) ?? "—")
         : "—",
   }));
 

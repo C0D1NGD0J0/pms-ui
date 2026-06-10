@@ -14,18 +14,12 @@ export const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
   const handleGoogleClick = () => {
     if (onGoogleClick) {
       onGoogleClick();
-    } else {
-      // Placeholder: No-op for now
-      console.log("Google OAuth not implemented");
     }
   };
 
   const handleMicrosoftClick = () => {
     if (onMicrosoftClick) {
       onMicrosoftClick();
-    } else {
-      // Placeholder: No-op for now
-      console.log("Microsoft OAuth not implemented");
     }
   };
 

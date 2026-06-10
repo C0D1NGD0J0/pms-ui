@@ -9,7 +9,9 @@ import type { DashboardViewProps } from "@app/(protectedRoutes)/dashboard/[cuid]
 
 const TEST_CUID = "test-cuid-123";
 
-function makeBaseProps(overrides: Partial<DashboardViewProps> = {}): DashboardViewProps {
+function makeBaseProps(
+  overrides: Partial<DashboardViewProps> = {}
+): DashboardViewProps {
   return {
     user: {
       uid: "user-123",
@@ -17,7 +19,7 @@ function makeBaseProps(overrides: Partial<DashboardViewProps> = {}): DashboardVi
       email: "john@example.com",
       role: "admin",
       client: { cuid: TEST_CUID },
-    } as DashboardViewProps["user"],
+    } as unknown as DashboardViewProps["user"],
     greeting: "Good morning",
     formattedDate: "Monday, January 1, 2025",
     isLoading: false,
@@ -26,19 +28,85 @@ function makeBaseProps(overrides: Partial<DashboardViewProps> = {}): DashboardVi
     subscription: null,
     paymentProcessor: null,
     keyMetricCards: [
-      { id: "properties", label: "Properties", value: 3, icon: <i />, subText: "2 occupied · 1 vacant", href: `/properties/${TEST_CUID}`, color: "primary" },
-      { id: "tenants", label: "Tenants", value: 5, icon: <i />, subText: "5 active tenants", href: `/users/${TEST_CUID}/tenants`, color: "info" },
-      { id: "staff", label: "Staff Members", value: 2, icon: <i />, subText: "Employees & managers", href: `/users/${TEST_CUID}/staff`, color: "success" },
-      { id: "service-requests", label: "Service Requests", value: 4, icon: <i />, subText: "1 in progress", href: `/service_requests/${TEST_CUID}`, color: "warning" },
-      { id: "monthly-revenue", label: "Monthly Revenue", value: "$12,000", icon: <i />, subText: "0 overdue", href: `/payments/${TEST_CUID}`, color: "revenue" },
+      {
+        id: "properties",
+        label: "Properties",
+        value: 3,
+        icon: <i />,
+        subText: "2 occupied · 1 vacant",
+        href: `/properties/${TEST_CUID}`,
+        color: "primary",
+      },
+      {
+        id: "tenants",
+        label: "Tenants",
+        value: 5,
+        icon: <i />,
+        subText: "5 active tenants",
+        href: `/users/${TEST_CUID}/tenants`,
+        color: "info",
+      },
+      {
+        id: "staff",
+        label: "Staff Members",
+        value: 2,
+        icon: <i />,
+        subText: "Employees & managers",
+        href: `/users/${TEST_CUID}/staff`,
+        color: "success",
+      },
+      {
+        id: "service-requests",
+        label: "Service Requests",
+        value: 4,
+        icon: <i />,
+        subText: "1 in progress",
+        href: `/service_requests/${TEST_CUID}`,
+        color: "warning",
+      },
+      {
+        id: "monthly-revenue",
+        label: "Monthly Revenue",
+        value: "$12,000",
+        icon: <i />,
+        subText: "0 overdue",
+        href: `/payments/${TEST_CUID}`,
+        color: "revenue",
+      },
     ],
     leaseHealthCards: [
-      { id: "active-leases", label: "Active Leases", value: 4, icon: <i />, subText: "1 expiring in 30 days", href: `/leases/${TEST_CUID}`, color: "info" },
-      { id: "occupancy-rate", label: "Occupancy Rate", value: "80.0%", icon: <i />, subText: "78.5% lease occupancy", href: `/properties/${TEST_CUID}`, color: "primary" },
-      { id: "pending-payments", label: "Pending Payments", value: "$2,500", icon: <i />, subText: "On-time rate: 92.0%", href: `/payments/${TEST_CUID}`, color: "danger" },
+      {
+        id: "active-leases",
+        label: "Active Leases",
+        value: 4,
+        icon: <i />,
+        subText: "1 expiring in 30 days",
+        href: `/leases/${TEST_CUID}`,
+        color: "info",
+      },
+      {
+        id: "occupancy-rate",
+        label: "Occupancy Rate",
+        value: "80.0%",
+        icon: <i />,
+        subText: "78.5% lease occupancy",
+        href: `/properties/${TEST_CUID}`,
+        color: "primary",
+      },
+      {
+        id: "pending-payments",
+        label: "Pending Payments",
+        value: "$2,500",
+        icon: <i />,
+        subText: "On-time rate: 92.0%",
+        href: `/payments/${TEST_CUID}`,
+        color: "danger",
+      },
     ],
-    priorityData: [{ name: "High", value: 5 }, { name: "Medium", value: 12 }],
-    categoryData: [{ name: "Plumbing", value: 8 }, { name: "Electrical", value: 4 }],
+    cuid: TEST_CUID,
+    recentMRs: [],
+    recentMRsLoading: false,
+    staticMessages: [],
     ...overrides,
   };
 }
@@ -58,7 +126,9 @@ describe("Dashboard Page", () => {
   describe("Rendering", () => {
     it("renders the admin-dashboard page container", () => {
       const { container } = renderDashboard();
-      expect(container.querySelector(".page.admin-dashboard")).toBeInTheDocument();
+      expect(
+        container.querySelector(".page.admin-dashboard")
+      ).toBeInTheDocument();
     });
 
     it("shows greeting and user's first name", () => {
@@ -79,8 +149,15 @@ describe("Dashboard Page", () => {
     });
 
     it("does not show Add Property link when user has no cuid", () => {
-      renderDashboard({ user: { uid: "x", displayName: "No Cuid" } as DashboardViewProps["user"] });
-      expect(screen.queryByRole("link", { name: /add property/i })).not.toBeInTheDocument();
+      renderDashboard({
+        user: {
+          uid: "x",
+          displayName: "No Cuid",
+        } as DashboardViewProps["user"],
+      });
+      expect(
+        screen.queryByRole("link", { name: /add property/i })
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -111,17 +188,22 @@ describe("Dashboard Page", () => {
     });
   });
 
-  // ── Charts ─────────────────────────────────────────────────────────────────
+  // ── Activity Tables ────────────────────────────────────────────────────────
 
-  describe("Charts", () => {
-    it("renders Maintenance by Priority panel", () => {
+  describe("Activity Tables", () => {
+    it("renders Recent Service Requests panel", () => {
       renderDashboard();
-      expect(screen.getByText("Maintenance by Priority")).toBeInTheDocument();
+      expect(screen.getByText("Recent Service Requests")).toBeInTheDocument();
     });
 
-    it("renders Maintenance by Category panel", () => {
+    it("renders Recent Messages panel", () => {
       renderDashboard();
-      expect(screen.getByText("Maintenance by Category")).toBeInTheDocument();
+      expect(screen.getByText("Recent Messages")).toBeInTheDocument();
+    });
+
+    it("shows empty state when no recent MRs", () => {
+      renderDashboard({ recentMRs: [], recentMRsLoading: false });
+      expect(screen.getByText("No requests")).toBeInTheDocument();
     });
   });
 
@@ -139,7 +221,11 @@ describe("Dashboard Page", () => {
   describe("User Context", () => {
     it("greets a different user by first name", () => {
       renderDashboard({
-        user: { uid: "u2", displayName: "Jane Smith", client: { cuid: TEST_CUID } } as DashboardViewProps["user"],
+        user: {
+          uid: "u2",
+          displayName: "Jane Smith",
+          client: { cuid: TEST_CUID },
+        } as DashboardViewProps["user"],
         greeting: "Good afternoon",
       });
       expect(screen.getByText(/Good afternoon, Jane!/i)).toBeInTheDocument();

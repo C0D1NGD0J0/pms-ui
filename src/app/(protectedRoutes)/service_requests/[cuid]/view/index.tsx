@@ -1,79 +1,46 @@
-import React from "react";
 import Link from "next/link";
-import { Select, Input } from "antd";
-import { Button } from "@components/FormElements";
+import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
+import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
-import { PageHeader } from "@components/PageElements/Header";
+import { Button, Select } from "@components/FormElements";
+import { renderTruncatedText } from "@src/components/Utils";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
-import type { MRPriority, MRStatus } from "@interfaces/maintenanceRequest.interface";
-
-import type { MaintenanceRequest } from "../hooks/useMaintenanceList";
-
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-const STATUS_OPTIONS = [
-  { value: "pending", label: "Pending" },
-  { value: "open", label: "Open" },
-  { value: "assigned", label: "Assigned" },
-  { value: "in_progress", label: "In Progress" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
-];
-
-const PRIORITY_OPTIONS = [
-  { value: "urgent", label: "Urgent" },
-  { value: "high", label: "High" },
-  { value: "medium", label: "Medium" },
-  { value: "low", label: "Low" },
-];
-
-const CATEGORY_OPTIONS = [
-  { value: "plumbing", label: "Plumbing" },
-  { value: "electrical", label: "Electrical" },
-  { value: "hvac", label: "HVAC" },
-  { value: "appliance", label: "Appliance" },
-  { value: "structural", label: "Structural" },
-  { value: "cosmetic", label: "Cosmetic" },
-  { value: "pest_control", label: "Pest Control" },
-  { value: "landscaping", label: "Landscaping" },
-  { value: "general", label: "General" },
-  { value: "other", label: "Other" },
-];
-
-const STATUS_BADGE_MAP: Record<
+import type { MaintenanceRequest } from "@hooks/useMaintenanceRequests";
+import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
+import type {
+  MaintenanceListItem,
+  MRPriority,
   MRStatus,
-  {
-    status:
-      | "active"
-      | "inactive"
-      | "warning"
-      | "in-progress"
-      | "completed"
-      | "error";
-    label: string;
-  }
-> = {
-  pending: { status: "inactive", label: "Pending" },
-  open: { status: "active", label: "Open" },
-  assigned: { status: "warning", label: "Assigned" },
-  in_progress: { status: "in-progress", label: "In Progress" },
-  completed: { status: "completed", label: "Completed" },
-  cancelled: { status: "error", label: "Cancelled" },
-};
+} from "@interfaces/maintenanceRequest.interface";
+import {
+  MAINTENANCE_CATEGORY_OPTIONS,
+  MAINTENANCE_PRIORITY_OPTIONS,
+  MAINTENANCE_STATUS_OPTIONS,
+} from "@utils/constants";
 
-const formatCategory = (cat: string) =>
-  cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-
-// ── Props ─────────────────────────────────────────────────────────────────────
+interface PropertyGroup {
+  key: string;
+  propertyAddress: string;
+  requests: MaintenanceRequest[];
+  counts: Partial<Record<MRStatus, number>>;
+  total: number;
+}
 
 interface ServiceRequestsViewProps {
   cuid: string;
   requests: MaintenanceRequest[];
-  stats: { open?: number; inProgress?: number; completed?: number; pendingInvoices?: number; total?: number } | null;
+  stats: {
+    open?: number;
+    inProgress?: number;
+    completed?: number;
+    pendingInvoices?: number;
+    total?: number;
+  } | null;
   isLoading: boolean;
   permissions: IUnifiedPermissions;
   statusFilter: string;
@@ -88,8 +55,6 @@ interface ServiceRequestsViewProps {
   clearFilters: () => void;
   handleNewRequest: () => void;
 }
-
-// ── View ──────────────────────────────────────────────────────────────────────
 
 export function ServiceRequestsView({
   cuid,
@@ -109,130 +74,231 @@ export function ServiceRequestsView({
   clearFilters,
   handleNewRequest,
 }: ServiceRequestsViewProps) {
-  const columns: TableColumn<MaintenanceRequest>[] = [
-    {
-      title: "Ref #",
-      dataIndex: "mruid",
-      render: (value: string) => <span className="sr-ref-chip">{value}</span>,
-    },
-    {
-      title: "Title",
-      dataIndex: "title",
-      render: (value: string) => (
-        <span className="sr-title-cell" title={value}>
-          {value}
-        </span>
-      ),
-    },
-    {
-      title: "Category",
-      dataIndex: "category",
-      render: (value: string) => formatCategory(value),
-    },
-    {
-      title: "Priority",
-      dataIndex: "priority",
-      render: (value: MRPriority) => (
-        <PriorityBadge priority={value}>
-          {value.charAt(0).toUpperCase() + value.slice(1)}
-        </PriorityBadge>
-      ),
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      render: (value: MRStatus) => {
-        const { status, label } = STATUS_BADGE_MAP[value] ?? {
-          status: "inactive" as const,
-          label: value,
-        };
-        return <StatusBadge status={status}>{label}</StatusBadge>;
+  const grouped = useMemo<PropertyGroup[]>(() => {
+    const map = new Map<string, PropertyGroup>();
+    for (const r of requests) {
+      const key = r.propertyAddress || "Unknown Property";
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          propertyAddress: key,
+          requests: [],
+          counts: {},
+          total: 0,
+        });
+      }
+      const group = map.get(key)!;
+      group.requests.push(r);
+      group.counts[r.status] = (group.counts[r.status] ?? 0) + 1;
+      group.total++;
+    }
+    return Array.from(map.values());
+  }, [requests]);
+
+  const groupColumns = useMemo<TableColumn<PropertyGroup>[]>(
+    () => [
+      {
+        title: "Property",
+        dataIndex: "propertyAddress",
+        render: (value: string) => (
+          <span className="sr-property-group-name">{value}</span>
+        ),
       },
-    },
-    {
-      title: "Property",
-      dataIndex: "propertyAddress",
-    },
-    {
-      title: "Assigned To",
-      dataIndex: "vendorName",
-      render: (value: string | null) =>
-        value ?? <span className="sr-unassigned">Unassigned</span>,
-    },
-    {
-      title: "Submitted",
-      dataIndex: "createdAt",
-      render: (value: string) =>
-        formatDate(value, { displayFormat: "relative" }),
-    },
-    {
-      title: "Actions",
-      dataIndex: "mruid",
-      render: (_: string, record: MaintenanceRequest) => (
-        <div className="action-icons">
-          <Link
-            href={`/service_requests/${cuid}/${record.mruid}`}
-            className="action-icon view-icon"
-            title="View request"
-          >
-            <i className="bx bx-show" />
-          </Link>
-        </div>
-      ),
-    },
-  ];
+      {
+        title: "Requests",
+        dataIndex: "total",
+        width: 100,
+        render: (value: number) => (
+          <span className="sr-group-count">
+            {value} {value === 1 ? "request" : "requests"}
+          </span>
+        ),
+      },
+      {
+        title: "Status Summary",
+        dataIndex: "counts",
+        render: (counts: Partial<Record<MRStatus, number>>) => (
+          <div className="sr-group-status-pills">
+            {(Object.entries(counts) as [MRStatus, number][]).map(
+              ([status, count]) => (
+                <StatusBadge
+                  key={status}
+                  status={MR_STATUS_BADGE_MAP[status] ?? "inactive"}
+                >
+                  {count} {MR_STATUS_LABEL[status] ?? status}
+                </StatusBadge>
+              )
+            )}
+          </div>
+        ),
+      },
+    ],
+    []
+  );
+
+  const columns = useMemo<TableColumn<MaintenanceRequest>[]>(
+    () => [
+      {
+        title: "Ref #",
+        dataIndex: "mruid",
+        render: (value: string) => <span className="sr-ref-chip">{value}</span>,
+      },
+      {
+        title: "Title",
+        dataIndex: "title",
+        render: (value: string) => (
+          <span className="sr-title-cell">
+            {renderTruncatedText(value, "120px")}
+          </span>
+        ),
+      },
+      {
+        title: "Priority",
+        dataIndex: "priority",
+        render: (value: MRPriority) => {
+          const lower = value.toLowerCase() as MRPriority;
+          const label = lower.charAt(0).toUpperCase() + lower.slice(1);
+          return <PriorityBadge priority={lower}>{label}</PriorityBadge>;
+        },
+      },
+      {
+        title: "Status",
+        dataIndex: "status",
+        render: (value: MRStatus, row: MaintenanceListItem) => {
+          if (row.invoice?.status === "paid") {
+            return <StatusBadge status="completed">Invoice Paid</StatusBadge>;
+          }
+          if (row.invoice?.status === "approved") {
+            return (
+              <StatusBadge status="completed">Invoice Approved</StatusBadge>
+            );
+          }
+          const status = MR_STATUS_BADGE_MAP[value] ?? "inactive";
+          const label = MR_STATUS_LABEL[value] ?? value;
+          return <StatusBadge status={status}>{label}</StatusBadge>;
+        },
+      },
+      {
+        title: "Property",
+        dataIndex: "propertyAddress",
+        render: (value: string) => renderTruncatedText(value, "200px"),
+      },
+      {
+        title: "Assigned To",
+        dataIndex: "vendorName",
+        render: (value: string | null, record: MaintenanceRequest) => {
+          if (!value) return <span className="sr-unassigned">Unassigned</span>;
+          return (
+            <div className="sr-assigned-cell">
+              <span className="sr-assigned-vendor">{value}</span>
+              {record.assignedTechnician?.name && (
+                <span className="sr-assigned-technician">
+                  {record.assignedTechnician.name}
+                </span>
+              )}
+            </div>
+          );
+        },
+      },
+      {
+        title: "Submitted",
+        dataIndex: "createdAt",
+        render: (value: string) =>
+          formatDate(value, { displayFormat: "relative" }),
+      },
+      {
+        title: "Actions",
+        dataIndex: "mruid",
+        render: (_: string, record: MaintenanceRequest) => (
+          <div className="action-icons">
+            <Link
+              href={`/service_requests/${cuid}/${record.mruid}`}
+              className="action-icon view-icon"
+              title="View request"
+            >
+              <Icon name="bx-show" />
+            </Link>
+          </div>
+        ),
+      },
+    ],
+    [cuid]
+  );
+
+  // Sub-table columns — same as above minus the Property column (it's the group header)
+  const subColumns = useMemo(
+    () => columns.filter((c) => c.dataIndex !== "propertyAddress"),
+    [columns]
+  );
 
   const headerButton = !permissions.isVendor ? (
     <Button
       label="New Request"
       className="btn btn-primary"
       onClick={handleNewRequest}
-      icon={<i className="bx bx-plus" />}
+      icon={<Icon name="bx-plus" />}
     />
   ) : null;
 
   const filters = (
     <>
-      <Select
-        placeholder="All Statuses"
-        className="sr-filter-select"
-        options={STATUS_OPTIONS}
-        value={statusFilter || undefined}
-        onChange={(v) => handleStatusFilter(v ?? "")}
-        allowClear
-      />
-      <Select
-        placeholder="All Priorities"
-        className="sr-filter-select"
-        options={PRIORITY_OPTIONS}
-        value={priorityFilter || undefined}
-        onChange={(v) => handlePriorityFilter(v ?? "")}
-        allowClear
-      />
-      <Select
-        placeholder="All Categories"
-        className="sr-filter-select"
-        options={CATEGORY_OPTIONS}
-        value={categoryFilter || undefined}
-        onChange={(v) => handleCategoryFilter(v ?? "")}
-        allowClear
-      />
-      <Input
-        placeholder="Search by title or ref #..."
-        className="sr-search-input"
-        prefix={<i className="bx bx-search" />}
-        value={searchQuery}
-        onChange={handleSearch}
-        allowClear
-      />
-      <button
-        className="sr-filters-clear"
-        onClick={clearFilters}
-        disabled={!hasActiveFilters}
-        type="button"
-      >
-        Clear filters
-      </button>
+      <div className="filter-options">
+        <Select
+          id="status-filter"
+          name="statusFilter"
+          placeholder="All Statuses"
+          className="filter-select"
+          options={MAINTENANCE_STATUS_OPTIONS}
+          value={statusFilter}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            handleStatusFilter(e.target.value)
+          }
+        />
+        <Select
+          id="priority-filter"
+          name="priorityFilter"
+          placeholder="All Priorities"
+          className="filter-select"
+          options={MAINTENANCE_PRIORITY_OPTIONS}
+          value={priorityFilter}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            handlePriorityFilter(e.target.value)
+          }
+        />
+        <Select
+          id="category-filter"
+          name="categoryFilter"
+          placeholder="All Categories"
+          className="filter-select"
+          options={MAINTENANCE_CATEGORY_OPTIONS}
+          value={categoryFilter}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            handleCategoryFilter(e.target.value)
+          }
+        />
+      </div>
+      <div className="search-bar">
+        <input
+          type="text"
+          className="search-input"
+          placeholder="Search by title or ref #..."
+          value={searchQuery}
+          onChange={handleSearch}
+        />
+        <button className="search-btn" type="button" tabIndex={-1}>
+          <Icon name="bx-search" />
+        </button>
+      </div>
+      {hasActiveFilters && (
+        <button
+          className="sr-clear-btn"
+          onClick={clearFilters}
+          type="button"
+          title="Clear filters"
+        >
+          <Icon name="bx-x" />
+        </button>
+      )}
     </>
   );
 
@@ -252,28 +318,31 @@ export function ServiceRequestsView({
           <Card
             label="Open"
             value={stats?.open ?? 0}
-            icon={<i className="bx bx-folder-open" />}
-            trend={{ value: `${stats?.total ?? 0} total`, direction: "neutral" }}
+            icon={<Icon name="bx-folder-open" />}
+            trend={{
+              value: `${stats?.total ?? 0} total`,
+              direction: "neutral",
+            }}
           />
           <Card
             label="In Progress"
             value={stats?.inProgress ?? 0}
             color="warning"
-            icon={<i className="bx bx-time-five" />}
+            icon={<Icon name="bx-time-five" />}
             trend={{ value: "Active work", direction: "neutral" }}
           />
           <Card
             label="Completed"
             value={stats?.completed ?? 0}
             color="success"
-            icon={<i className="bx bx-check-circle" />}
+            icon={<Icon name="bx-check-circle" />}
             trend={{ value: "All time", direction: "up" }}
           />
           <Card
             label="Pending Invoices"
             value={stats?.pendingInvoices ?? 0}
             color="danger"
-            icon={<i className="bx bx-receipt" />}
+            icon={<Icon name="bx-receipt" />}
             trend={{ value: "Needs review", direction: "neutral" }}
           />
         </CardGrid>
@@ -281,14 +350,13 @@ export function ServiceRequestsView({
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
-              <Table<MaintenanceRequest>
-                columns={columns}
-                dataSource={requests}
+              <Table<PropertyGroup>
+                columns={groupColumns}
+                dataSource={grouped}
                 loading={isLoading}
-                rowKey="mruid"
+                rowKey="key"
+                tableVariant="alt-2"
                 withHeader
-                headerTitle="All Requests"
-                showRowNumbers
                 customFilters={filters}
                 emptyText={
                   hasActiveFilters
@@ -299,7 +367,20 @@ export function ServiceRequestsView({
                   pageSize: 10,
                   showSizeChanger: false,
                   showTotal: (total) =>
-                    `${total} request${total !== 1 ? "s" : ""}`,
+                    `${total} propert${total !== 1 ? "ies" : "y"}`,
+                }}
+                expandable={{
+                  expandedRowRender: (group) => (
+                    <Table<MaintenanceRequest>
+                      columns={subColumns}
+                      dataSource={group.requests}
+                      rowKey="mruid"
+                      tableVariant="alt-2"
+                      pagination={false}
+                    />
+                  ),
+                  defaultExpandAllRows: grouped.length === 1,
+                  rowExpandable: (group) => group.requests.length > 0,
                 }}
               />
             </Panel>

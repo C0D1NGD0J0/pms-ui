@@ -17,6 +17,8 @@ export function Modal({
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const mountKeyRef = useRef(0);
+  const prevIsOpenRef = useRef(false);
+
   useEffect(() => {
     const handleEscKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && isOpen) {
@@ -27,17 +29,24 @@ export function Modal({
     if (isOpen) {
       document.addEventListener("keydown", handleEscKey);
       document.body.style.overflow = "hidden";
-      // Increment mount key when modal opens and destroyOnHidden is true
-      if (destroyOnHidden) {
-        mountKeyRef.current += 1;
-      }
     }
 
     return () => {
       document.removeEventListener("keydown", handleEscKey);
       document.body.style.overflow = "";
     };
-  }, [isOpen, onClose, destroyOnHidden]);
+  }, [isOpen, onClose]);
+
+  // Separated from the esc/overflow effect so that onClose reference churn
+  // (parent re-renders passing a new inline function) does not increment the
+  // mount key on every keystroke and remount children, causing focus loss.
+  // Key increments only when isOpen transitions true → false.
+  useEffect(() => {
+    if (destroyOnHidden && prevIsOpenRef.current && !isOpen) {
+      mountKeyRef.current += 1;
+    }
+    prevIsOpenRef.current = isOpen;
+  }, [isOpen, destroyOnHidden]);
 
   const handleOutsideClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (modalRef.current && !modalRef.current.contains(e.target as Node)) {

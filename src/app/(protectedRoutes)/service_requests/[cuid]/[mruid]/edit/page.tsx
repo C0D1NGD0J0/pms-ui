@@ -35,16 +35,17 @@ function MREditPage({ params }: MREditPageProps) {
       schedulingComplete={logic.schedulingComplete}
       attachmentsComplete={logic.attachmentsComplete}
       toggleAvailability={logic.toggleAvailability}
-      handleImagesChange={logic.handleImagesChange}
-      handleVideoChange={logic.handleVideoChange}
+      handleMediaChange={logic.handleMediaChange}
       handleFormSubmit={logic.handleFormSubmit}
       setImageError={logic.setImageError}
-      setVideoError={logic.setVideoError}
       handleBack={logic.handleBack}
       mode="edit"
+      isLimitedEdit={logic.isLimitedEdit}
       propertyAddress={logic.propertyAddress}
+      existingMedia={logic.existingMedia}
+      removeMediaItem={logic.removeMediaItem}
     />
   );
 }
 
-export default withClientAccess(MREditPage);
+export default withClientAccess(MREditPage, { navKey: "service_requests" });

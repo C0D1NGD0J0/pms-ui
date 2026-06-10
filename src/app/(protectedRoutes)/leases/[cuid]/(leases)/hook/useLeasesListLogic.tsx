@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useAuth } from "@src/store";
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
+import { LEASE_STATUS } from "@utils/constants";
 import { formatCurrency } from "@utils/currencyMapper";
 import { renderTruncatedText } from "@src/components/Utils";
 import { LeaseListItem } from "@src/interfaces/lease.interface";
@@ -38,14 +40,14 @@ export function useLeasesListLogic() {
           id: "active-leases",
           title: "Active Leases",
           value: 0,
-          icon: <i className="bx bx-file-blank"></i>,
+          icon: <Icon name="bx-file-blank" />,
           color: "success" as const,
         },
         {
           id: "expiring-soon",
           title: "Expiring Soon",
           value: 0,
-          icon: <i className="bx bx-calendar-x"></i>,
+          icon: <Icon name="bx-calendar-x" />,
           description: <span>Next 30 days</span>,
           color: "warning" as const,
         },
@@ -53,14 +55,14 @@ export function useLeasesListLogic() {
           id: "total-monthly-rent",
           title: "Total Monthly Rent",
           value: "$0",
-          icon: <i className="bx bx-dollar-circle"></i>,
+          icon: <Icon name="bx-dollar-circle" />,
           color: "revenue" as const,
         },
         {
           id: "occupancy-rate",
           title: "Occupancy Rate",
           value: "0%",
-          icon: <i className="bx bx-home-circle"></i>,
+          icon: <Icon name="bx-home-circle" />,
           color: "revenue" as const,
         },
       ];
@@ -71,14 +73,14 @@ export function useLeasesListLogic() {
         id: "active-leases",
         title: "Active Leases",
         value: statsData.data?.leasesByStatus?.active || 0,
-        icon: <i className="bx bx-file-blank"></i>,
+        icon: <Icon name="bx-file-blank" />,
         color: "success" as const,
       },
       {
         id: "expiring-soon",
         title: "Expiring Soon",
         value: statsData.data?.expiringIn30Days || 0,
-        icon: <i className="bx bx-calendar-x"></i>,
+        icon: <Icon name="bx-calendar-x" />,
         description: <span>Next 30 days</span>,
         color: "warning" as const,
       },
@@ -86,14 +88,14 @@ export function useLeasesListLogic() {
         id: "total-monthly-rent",
         title: "Total Monthly Rent",
         value: formatCurrency(statsData.data?.totalMonthlyRent || 0, currency),
-        icon: <i className="bx bx-dollar-circle"></i>,
+        icon: <Icon name="bx-dollar-circle" />,
         color: "revenue" as const,
       },
       {
         id: "occupancy-rate",
         title: "Occupancy Rate",
         value: `${statsData.data?.occupancyRate?.toFixed(1) || 0}%`,
-        icon: <i className="bx bx-home-circle"></i>,
+        icon: <Icon name="bx-home-circle" />,
         color: "revenue" as const,
       },
     ];
@@ -138,9 +140,9 @@ export function useLeasesListLogic() {
       },
       {
         title: "Monthly Rent",
-        dataIndex: "monthlyRent",
-        render: (monthlyRent: number, record: LeaseListItem) => {
-          return formatCurrency(monthlyRent, record.currency || "USD");
+        dataIndex: "rentAmount",
+        render: (rentAmount: number, record: LeaseListItem) => {
+          return formatCurrency(rentAmount, record.currency || "USD");
         },
       },
       {
@@ -150,18 +152,18 @@ export function useLeasesListLogic() {
           let statusClass = "muted";
 
           switch (status) {
-            case "active":
+            case LEASE_STATUS.ACTIVE:
               statusClass = "success";
               break;
-            case "pending_signature":
+            case LEASE_STATUS.PENDING_SIGNATURE:
               statusClass = "warning";
               break;
-            case "draft":
+            case LEASE_STATUS.DRAFT:
               statusClass = "primary";
               break;
-            case "expired":
-            case "terminated":
-            case "cancelled":
+            case LEASE_STATUS.EXPIRED:
+            case LEASE_STATUS.TERMINATED:
+            case LEASE_STATUS.CANCELLED:
               statusClass = "danger";
               break;
           }
@@ -177,13 +179,13 @@ export function useLeasesListLogic() {
         dataIndex: "luid",
         render: (luid: string, record: LeaseListItem) => (
           <div className="action-icons">
-            {record.status !== "draft_renewal" && (
+            {record.status !== LEASE_STATUS.DRAFT_RENEWAL && (
               <Link
                 href={`/leases/${cuid}/${luid}`}
                 className="action-icon view-icon"
                 title="View Lease"
               >
-                <i className="bx bx-show"></i>
+                <Icon name="bx-show" />
               </Link>
             )}
             {permissions.isManagerOrAbove && (
@@ -193,15 +195,15 @@ export function useLeasesListLogic() {
                   className="action-icon edit-icon"
                   title="Edit Lease"
                 >
-                  <i className="bx bx-edit"></i>
+                  <Icon name="bx-edit" />
                 </Link>
-                {record.status === "active" && (
+                {record.status === LEASE_STATUS.ACTIVE && (
                   <Link
                     href={`/leases/${cuid}/new?duplicate=${luid}`}
                     className="action-icon duplicate-icon"
                     title="Duplicate Lease"
                   >
-                    <i className="bx bx-copy"></i>
+                    <Icon name="bx-copy" />
                   </Link>
                 )}
               </>

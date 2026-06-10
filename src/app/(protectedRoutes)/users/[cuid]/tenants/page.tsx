@@ -43,4 +43,4 @@ function TenantsPage({ params }: TenantsPageProps) {
   );
 }
 
-export default withClientAccess(TenantsPage);
+export default withClientAccess(TenantsPage, { navKey: "users.tenants" });

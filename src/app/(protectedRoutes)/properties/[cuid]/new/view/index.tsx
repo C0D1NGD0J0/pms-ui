@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
@@ -158,7 +159,7 @@ export function CreatePropertyView({
               <Button
                 className="btn btn-secondary"
                 label="Upload CSV"
-                icon={<i className="bx bx-upload ghost"></i>}
+                icon={<Icon name="bx-upload" className="ghost" />}
                 onClick={handleOpenCSVModal}
               />
             )}

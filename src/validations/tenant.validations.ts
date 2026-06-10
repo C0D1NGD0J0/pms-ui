@@ -10,6 +10,14 @@ const personalInfoSchema = z.object({
     .min(1, "Last name is required")
     .max(50, "Last name is too long"),
   email: z.string().email("Invalid email format"),
+  avatar: z
+    .object({
+      url: z.string().optional(),
+      filename: z.string().optional(),
+      key: z.string().optional(),
+      file: z.any().optional(),
+    })
+    .optional(),
   phoneNumber: z
     .string()
     .regex(/^\+?[\d\s\-\(\)]+$/, "Invalid phone number format")
@@ -103,9 +111,19 @@ const tenantInfoSchema = z.object({
   backgroundChecks: z.array(backgroundCheckSchema).default([]).optional(),
 });
 
+const tenantNotificationsSchema = z.object({
+  emailNotifications: z.boolean().default(true),
+  inAppNotifications: z.boolean().default(true),
+  maintenance: z.boolean().default(true),
+  payments: z.boolean().default(true),
+  system: z.boolean().default(true),
+  announcements: z.boolean().default(true),
+});
+
 export const tenantFormSchema = z.object({
   personalInfo: personalInfoSchema,
   tenantInfo: tenantInfoSchema,
+  notifications: tenantNotificationsSchema.optional(),
 });
 
 export const employerInfoValidation = employerInfoSchema;
@@ -119,6 +137,15 @@ export type RentalReferenceFormValues = z.infer<typeof rentalReferenceSchema>;
 export type PetFormValues = z.infer<typeof petSchema>;
 export type EmergencyContactFormValues = z.infer<typeof emergencyContactSchema>;
 
+export const defaultTenantNotifications = {
+  emailNotifications: true,
+  inAppNotifications: true,
+  maintenance: true,
+  payments: true,
+  system: true,
+  announcements: true,
+};
+
 export const defaultTenantFormValues: TenantFormValues = {
   personalInfo: {
     firstName: "",
@@ -130,6 +157,7 @@ export const defaultTenantFormValues: TenantFormValues = {
     bio: "",
     location: "",
     dob: "",
+    avatar: { url: "", filename: "", key: "" },
   },
   tenantInfo: {
     employerInfo: [],
@@ -142,4 +170,5 @@ export const defaultTenantFormValues: TenantFormValues = {
       email: "",
     },
   },
+  notifications: { ...defaultTenantNotifications },
 };

@@ -97,7 +97,10 @@ export const RoleSelectionTab = ({
               icon={role.icon}
               value={role.value}
               isSelected={selectedRole === role.value}
-              disabled={(isRoleSelectionDisabled || isRoleLocked) && selectedRole !== role.value}
+              disabled={
+                (isRoleSelectionDisabled || isRoleLocked) &&
+                selectedRole !== role.value
+              }
               onClick={() => {
                 onRoleSelect(role.value as IUserRole);
               }}

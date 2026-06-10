@@ -130,7 +130,12 @@ const vendorInfoSchema = z.object({
 const vendorContactPersonSchema = z.object({
   name: z.string().max(100).optional().or(z.literal("")),
   jobTitle: z.string().max(100).optional().or(z.literal("")),
-  email: z.string().email("Invalid email format").max(255).optional().or(z.literal("")),
+  email: z
+    .string()
+    .email("Invalid email format")
+    .max(255)
+    .optional()
+    .or(z.literal("")),
   phone: z.string().max(20).optional().or(z.literal("")),
   department: z.string().max(100).optional().or(z.literal("")),
 });
@@ -203,18 +208,44 @@ export const defaultVendorEditValues: VendorEditFormValues = {
   registrationNumber: "",
   taxId: "",
   address: {
-    fullAddress: "", street: "", streetNumber: "", unitNumber: "",
-    city: "", state: "", country: "", postCode: "",
+    fullAddress: "",
+    street: "",
+    streetNumber: "",
+    unitNumber: "",
+    city: "",
+    state: "",
+    country: "",
+    postCode: "",
   },
-  contactPerson: { name: "", jobTitle: "", email: "", phone: "", department: "" },
+  contactPerson: {
+    name: "",
+    jobTitle: "",
+    email: "",
+    phone: "",
+    department: "",
+  },
   servicesOffered: {
-    plumbing: false, electrical: false, hvac: false, carpentry: false,
-    painting: false, landscaping: false, cleaning: false, roofing: false,
-    security: false, pestControl: false, applianceRepair: false,
-    maintenance: false, other: false,
+    plumbing: false,
+    electrical: false,
+    hvac: false,
+    carpentry: false,
+    painting: false,
+    landscaping: false,
+    cleaning: false,
+    roofing: false,
+    security: false,
+    pestControl: false,
+    applianceRepair: false,
+    maintenance: false,
+    other: false,
   },
   serviceAreas: { baseLocation: "", maxDistance: 25 },
-  insuranceInfo: { provider: "", policyNumber: "", expirationDate: null, coverageAmount: 0 },
+  insuranceInfo: {
+    provider: "",
+    policyNumber: "",
+    expirationDate: null,
+    coverageAmount: 0,
+  },
 };
 
 // Main Profile Schema

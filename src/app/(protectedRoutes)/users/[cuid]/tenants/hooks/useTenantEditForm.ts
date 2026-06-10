@@ -4,8 +4,11 @@ import { extractChanges } from "@utils/helpers";
 import { UseFormReturnType } from "@mantine/form";
 import { USER_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
-import { TenantFormValues } from "@validations/tenant.validations";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
+import {
+  defaultTenantNotifications,
+  TenantFormValues,
+} from "@validations/tenant.validations";
 
 import { useGetClientTenant } from "./tenantHooks";
 
@@ -23,10 +26,13 @@ export function useTenantEditForm({
   const [originalValues, setOriginalValues] = useState<TenantFormValues | null>(
     null
   );
+  const [isFormHydrated, setIsFormHydrated] = useState(false);
 
-  const { tenant, isLoading: isDataLoading } = useGetClientTenant(cuid, uid, [
+  const { tenant, isLoading: isQueryLoading } = useGetClientTenant(cuid, uid, [
     "all",
   ]);
+
+  const isDataLoading = isQueryLoading || !isFormHydrated;
 
   useEffect(() => {
     if (tenant?.profile && tenant?.tenantInfo) {
@@ -46,6 +52,11 @@ export function useTenantEditForm({
           bio: tenant.profile.bio || "",
           location: tenant.profile.location || "",
           dob: tenant.profile.dob || "",
+          avatar: {
+            url: tenant.profile.avatar?.url || "",
+            filename: tenant.profile.avatar?.filename || "",
+            key: tenant.profile.avatar?.key || "",
+          },
         },
         tenantInfo: {
           employerInfo: clientEmployerInfo.map((emp: any) => ({
@@ -79,10 +90,31 @@ export function useTenantEditForm({
             email: tenant.tenantInfo.emergencyContact?.email || "",
           },
         },
+        notifications: {
+          emailNotifications:
+            tenant.settings?.notifications?.emailNotifications ??
+            defaultTenantNotifications.emailNotifications,
+          inAppNotifications:
+            tenant.settings?.notifications?.inAppNotifications ??
+            defaultTenantNotifications.inAppNotifications,
+          maintenance:
+            tenant.settings?.notifications?.maintenance ??
+            defaultTenantNotifications.maintenance,
+          payments:
+            tenant.settings?.notifications?.payments ??
+            defaultTenantNotifications.payments,
+          system:
+            tenant.settings?.notifications?.system ??
+            defaultTenantNotifications.system,
+          announcements:
+            tenant.settings?.notifications?.announcements ??
+            defaultTenantNotifications.announcements,
+        },
       };
 
       tenantForm.setValues(formValues);
       setOriginalValues(formValues);
+      setIsFormHydrated(true);
     }
   }, [tenant, cuid]);
 
@@ -120,7 +152,13 @@ export function useTenantEditForm({
       );
 
       if (changedValues && Object.keys(changedValues).length > 0) {
-        await updateTenantMutation.mutateAsync(changedValues);
+        // Remap top-level `notifications` → `settings.notifications` for the API
+        const { notifications, ...rest } = changedValues as any;
+        const payload = notifications
+          ? { ...rest, settings: { notifications } }
+          : rest;
+
+        await updateTenantMutation.mutateAsync(payload);
         setOriginalValues(values);
       } else {
         message.info("No changes detected to save.");

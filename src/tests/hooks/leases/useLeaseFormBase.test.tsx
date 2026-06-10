@@ -9,6 +9,8 @@ jest.mock("@app/(protectedRoutes)/leases/[cuid]/hooks/useAvailableTenants");
 jest.mock("@app/(protectedRoutes)/leases/[cuid]/hooks/useLeaseableProperties");
 jest.mock("@app/(protectedRoutes)/leases/[cuid]/hooks/useLeaseDuplication");
 
+const useLeaseFormBase = undefined as any;
+
 const mockUseAvailableTenants = useAvailableTenants as jest.MockedFunction<
   typeof useAvailableTenants
 >;
@@ -206,7 +208,7 @@ describe.skip("useLeaseFormBase", () => {
 
     const mockDuplicateData = {
       fees: {
-        monthlyRent: 250000,
+        rentAmount: 250000,
         currency: "USD",
         rentDueDay: 1,
         securityDeposit: 250000,
@@ -225,7 +227,7 @@ describe.skip("useLeaseFormBase", () => {
       duplicateSource: "Lease #L-001",
       duplicateData: mockDuplicateData,
       error: null,
-    });
+    } as any);
 
     const { result } = renderHook(
       () => useLeaseFormBase({ cuid: "client-123" }),
@@ -235,7 +237,7 @@ describe.skip("useLeaseFormBase", () => {
     );
 
     await waitFor(() => {
-      expect(result.current.leaseForm.values.fees?.monthlyRent).toBe(250000);
+      expect(result.current.leaseForm.values.fees?.rentAmount).toBe(250000);
       expect(result.current.leaseForm.values.type).toBe("fixed_term");
       expect(result.current.duplicateSource).toBe("Lease #L-001");
     });

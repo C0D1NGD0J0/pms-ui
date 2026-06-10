@@ -2,7 +2,12 @@
 
 import React from "react";
 import { ListItem } from "@components/ListItem/ListItem";
-import { PanelsWrapper, PanelContent, PanelHeader, Panel } from "@components/Panel";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
 
 export const PreferencesTab: React.FC = () => {
   const notificationItems = [
@@ -13,7 +18,11 @@ export const PreferencesTab: React.FC = () => {
   ];
 
   const regionalItems = [
-    { icon: "bx-time", label: "Timezone", value: Intl.DateTimeFormat().resolvedOptions().timeZone },
+    {
+      icon: "bx-time",
+      label: "Timezone",
+      value: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    },
     { icon: "bx-globe", label: "Language", value: "English" },
   ];
 

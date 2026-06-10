@@ -11,7 +11,8 @@ export function usePropertyData(pid: string, include?: string[]) {
     enabled: !!pid && !!client?.cuid,
     // Keep queryKey stable to prevent flicker, let staleTime handle freshness
     queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(client?.cuid || "", pid),
-    queryFn: () => propertyService.getClientProperty(client!.cuid, pid, include),
+    queryFn: () =>
+      propertyService.getClientProperty(client!.cuid, pid, include),
     staleTime: 0, // Always fetch fresh data when include params change
     gcTime: 5 * 60 * 1000, // Keep data cached for 5 minutes
   });

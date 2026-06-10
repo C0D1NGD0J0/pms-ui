@@ -1,9 +1,10 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { ChartContainer } from "@components/Charts";
-import { PageHeader } from "@components/PageElements/Header";
+import { PageHeader } from "@components/PageElements";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { IInvitationFormData } from "@interfaces/invitation.interface";
@@ -93,7 +94,7 @@ export function StaffView({
         label="Add new employee"
         className="btn btn-success"
         onClick={onAddNewEmployee}
-        icon={<i className="bx bx-plus-circle"></i>}
+        icon={<Icon name="bx-plus-circle" />}
       />
     </div>
   );
@@ -107,25 +108,25 @@ export function StaffView({
           <Card
             label="Total Employees"
             value={stats?.totalFilteredUsers ?? 0}
-            icon={<i className="bx bx-group"></i>}
+            icon={<Icon name="bx-group" />}
           />
           <Card
             label="Departments"
             value={departmentStats.length}
-            icon={<i className="bx bx-buildings"></i>}
+            icon={<Icon name="bx-buildings" />}
             description={`Most common: ${departmentStats[0]?.name ?? "N/A"}`}
           />
           <Card
             label="Staff"
             value={staffCount}
-            icon={<i className="bx bx-id-card"></i>}
+            icon={<Icon name="bx-id-card" />}
             color="success"
             description="staff members"
           />
           <Card
             label="Managers"
             value={managerCount}
-            icon={<i className="bx bx-user-badge"></i>}
+            icon={<Icon name="bx-user-badge" />}
             color="revenue"
             description="managers"
           />
@@ -181,7 +182,7 @@ export function StaffView({
                           percentage: dept.percentage,
                         }))}
                         emptyStateMessage="No department data available"
-                        emptyStateIcon={<i className="bx bx-building"></i>}
+                        emptyStateIcon={<Icon name="bx-building" />}
                       />
                     </div>
                   </div>
@@ -210,7 +211,7 @@ export function StaffView({
                           },
                         }}
                         emptyStateMessage="No role data available"
-                        emptyStateIcon={<i className="bx bx-user-voice"></i>}
+                        emptyStateIcon={<Icon name="bx-user-voice" />}
                       />
                     </div>
                   </div>

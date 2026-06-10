@@ -20,9 +20,7 @@ test.describe("Service Request List", () => {
     await expect(page.locator(".page")).toBeVisible();
   });
 
-  test("9.1.1 — list shows requests table or empty state", async ({
-    page,
-  }) => {
+  test("9.1.1 — list shows requests table or empty state", async ({ page }) => {
     await gotoAndWait(page, `/service_requests/${T.cuid}/`);
     const hasTable = await page
       .locator(".table-container, table")
@@ -100,7 +98,9 @@ test.describe("Create Service Request", () => {
   }) => {
     await gotoAndWait(page, `/service_requests/${T.cuid}/new`);
     const submitBtn = page
-      .locator('button[type="submit"], button:has-text("Submit"), button:has-text("Create")')
+      .locator(
+        'button[type="submit"], button:has-text("Submit"), button:has-text("Create")'
+      )
       .first();
 
     if (!(await submitBtn.isVisible())) {
@@ -125,9 +125,7 @@ test.describe("Service Request Detail", () => {
   test("9.3.1 — detail page loads from list", async ({ page }) => {
     await gotoAndWait(page, `/service_requests/${T.cuid}/`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasRequest = await firstRow.isVisible();
 
     if (!hasRequest) {
@@ -143,9 +141,7 @@ test.describe("Service Request Detail", () => {
   test("9.3.1 — detail page renders sidebar and tabs", async ({ page }) => {
     await gotoAndWait(page, `/service_requests/${T.cuid}/`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasRequest = await firstRow.isVisible();
 
     if (!hasRequest) {
@@ -165,9 +161,7 @@ test.describe("Service Request Detail", () => {
   }) => {
     await gotoAndWait(page, `/service_requests/${T.cuid}/`);
 
-    const firstRow = page
-      .locator("tr[class*='row'], .table tbody tr")
-      .first();
+    const firstRow = page.locator("tr[class*='row'], .table tbody tr").first();
     const hasRequest = await firstRow.isVisible();
 
     if (!hasRequest) {

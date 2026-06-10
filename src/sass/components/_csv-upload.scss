@@ -39,7 +39,7 @@
 .validation-results {
   .validation-summary {
     background-color: themeColor('primary', 0.05);
-    border-radius: 8px;
+    border-radius: $border-radius-lg;
     padding: 1rem;
     margin-bottom: 1.5rem;
 
@@ -83,7 +83,7 @@
   background-color: themeColor('warning', 0.05);
   border-left: 3px solid themeColor('warning');
   padding: 1rem;
-  border-radius: 4px;
+  border-radius: $border-radius-md;
 
   h4 {
     font-size: 1rem;
@@ -178,7 +178,7 @@
 // File input related styles
 .file-input-container {
   border: 2px dashed themeColor('light-grey');
-  border-radius: 8px;
+  border-radius: $border-radius-lg;
   padding: 2rem;
   transition: border-color 0.2s;
 

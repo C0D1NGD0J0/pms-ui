@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
@@ -9,6 +10,7 @@ import { ProfileFormValues } from "@validations/profile.validations";
 
 import {
   PersonalInfoTab,
+  ProfilePhotoTab,
   DocumentsTab,
   SecurityTab,
   SettingsTab,
@@ -17,6 +19,7 @@ import {
 export interface ProfileEditViewProps {
   uid: string;
   activeTab: string;
+  profileData: any;
   profileForm: UseFormReturnType<ProfileFormValues>;
   handleNestedChange: (section: string, field: string, value: unknown) => void;
   handleProfilePhotoChange: (file: File | null) => void;
@@ -30,6 +33,7 @@ export interface ProfileEditViewProps {
 
 export function ProfileEditView({
   activeTab,
+  profileData,
   profileForm,
   handleNestedChange,
   handleProfilePhotoChange,
@@ -43,13 +47,13 @@ export function ProfileEditView({
   const accordionItems: AccordionItem[] = React.useMemo(() => {
     const items = [
       {
-        id: "personal",
-        label: "Personal Info",
-        subtitle: "Update your personal details and profile photo",
-        icon: <i className="bx bx-user"></i>,
-        hasError: hasTabErrors("personal"),
+        id: "photo",
+        label: "Profile Photo",
+        subtitle: "Upload or change your profile picture",
+        icon: <Icon name="bx-image" />,
+        hasError: false,
         content: (
-          <PersonalInfoTab
+          <ProfilePhotoTab
             profileForm={profileForm}
             handleNestedChange={handleNestedChange}
             handleProfilePhotoChange={handleProfilePhotoChange}
@@ -57,10 +61,23 @@ export function ProfileEditView({
         ),
       },
       {
+        id: "personal",
+        label: "Personal Info",
+        subtitle: "Update your personal details",
+        icon: <Icon name="bx-user" />,
+        hasError: hasTabErrors("personal"),
+        content: (
+          <PersonalInfoTab
+            profileForm={profileForm}
+            handleNestedChange={handleNestedChange}
+          />
+        ),
+      },
+      {
         id: "settings",
         label: "Settings",
         subtitle: "Configure your account preferences",
-        icon: <i className="bx bx-cog"></i>,
+        icon: <Icon name="bx-cog" />,
         hasError: hasTabErrors("settings"),
         content: (
           <SettingsTab
@@ -73,7 +90,7 @@ export function ProfileEditView({
         id: "documents",
         label: "Documents",
         subtitle: "View and manage your documents",
-        icon: <i className="bx bx-file"></i>,
+        icon: <Icon name="bx-file" />,
         hasError: hasTabErrors("documents"),
         content: (
           <DocumentsTab
@@ -86,7 +103,7 @@ export function ProfileEditView({
         id: "security",
         label: "Security",
         subtitle: "Update security settings and password",
-        icon: <i className="bx bx-shield"></i>,
+        icon: <Icon name="bx-shield" />,
         hasError: hasTabErrors("security"),
         content: (
           <SecurityTab
@@ -98,9 +115,14 @@ export function ProfileEditView({
     ];
 
     return items;
-  }, [profileForm.errors]);
+  }, [
+    profileForm.errors,
+    profileForm.values,
+    handleNestedChange,
+    handleProfilePhotoChange,
+  ]);
 
-  if (isDataLoading) {
+  if (isDataLoading || !profileData) {
     return <Loading size="regular" description="Loading profile data..." />;
   }
 
@@ -114,7 +136,7 @@ export function ProfileEditView({
             <Button
               className="btn btn-default"
               label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={handleBack}
             />
             <Button
@@ -123,7 +145,7 @@ export function ProfileEditView({
               label="Save Changes"
               onClick={handleUpdate}
               className="btn-primary"
-              icon={<i className="bx bx-save"></i>}
+              icon={<Icon name="bx-save" />}
               disabled={!profileForm.isValid() || isSubmitting}
             />
           </div>

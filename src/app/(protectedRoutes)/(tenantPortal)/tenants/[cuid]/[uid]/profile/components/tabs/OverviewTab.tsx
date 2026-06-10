@@ -3,6 +3,7 @@
 import React from "react";
 import { formatDate } from "@utils/dateFormatter";
 import { ListItem } from "@components/ListItem/ListItem";
+import { IProfileCompletion } from "@interfaces/user.interface";
 import {
   PanelsWrapper,
   PanelContent,
@@ -12,9 +13,15 @@ import {
 
 interface OverviewTabProps {
   profile: any;
+  completionData?: IProfileCompletion;
+  onEditProfile?: () => void;
 }
 
-export const OverviewTab: React.FC<OverviewTabProps> = ({ profile: p }) => {
+export const OverviewTab: React.FC<OverviewTabProps> = ({
+  profile: p,
+  completionData,
+  onEditProfile,
+}) => {
   const overviewItems = [
     { icon: "bx-user", label: "Display Name", value: p.displayName },
     { icon: "bx-info-circle", label: "First Name", value: p.firstName },
@@ -25,13 +32,16 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ profile: p }) => {
     {
       icon: "bx-calendar",
       label: "Date of Birth",
-      value: p.dob ? formatDate(p.dob, { displayFormat: "numeric" }) : undefined,
+      value: p.dob
+        ? formatDate(p.dob, { displayFormat: "numeric" })
+        : undefined,
     },
     { icon: "bx-badge", label: "Headline", value: p.headline },
     { icon: "bx-text", label: "Bio", value: p.bio },
   ];
 
-  const hasAnyValue = overviewItems.some((item) => item.value);
+  const showCompletion =
+    completionData && completionData.missingFields.length > 0;
 
   return (
     <PanelsWrapper>
@@ -39,25 +49,63 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ profile: p }) => {
         <PanelHeader header={{ title: "Personal Information" }} />
         <PanelContent>
           <div className="info-list">
-            {overviewItems.map((item, i) =>
-              item.value ? (
-                <ListItem
-                  key={i}
-                  variant="info"
-                  icon={item.icon}
-                  title={item.label}
-                  subtitle={item.value}
-                />
-              ) : null
-            )}
-            {!hasAnyValue && (
-              <p className="info-list__empty">
-                No information added yet. Edit your profile to get started.
-              </p>
-            )}
+            {overviewItems.map((item, i) => (
+              <ListItem
+                key={i}
+                variant="info"
+                icon={item.icon}
+                title={item.label}
+                subtitle={
+                  item.value ? (
+                    item.value
+                  ) : (
+                    <span className="muted">Not provided</span>
+                  )
+                }
+              />
+            ))}
           </div>
         </PanelContent>
       </Panel>
+
+      {showCompletion && (
+        <Panel>
+          <PanelHeader
+            headerTitleComponent={
+              <div className="profile-completion-header">
+                <h4>Profile Completion</h4>
+                <span className="profile-completion-header__badge">
+                  {completionData.percent}%
+                </span>
+              </div>
+            }
+          />
+          <PanelContent>
+            <div className="info-list">
+              {completionData.missingFields.map((field, i) => (
+                <ListItem
+                  key={i}
+                  variant="generic"
+                  icon="bx-error-circle"
+                  title={field}
+                  subtitle="Missing — add this to complete your profile"
+                />
+              ))}
+            </div>
+            {onEditProfile && (
+              <div className="profile-completion-cta">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={onEditProfile}
+                >
+                  Complete Profile
+                </button>
+              </div>
+            )}
+          </PanelContent>
+        </Panel>
+      )}
     </PanelsWrapper>
   );
 };

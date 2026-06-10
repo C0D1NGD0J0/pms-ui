@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 
 interface ContactInfo {
   primary: {
@@ -45,15 +46,15 @@ export const ContactTab: React.FC<ContactTabProps> = ({
         <div className="contact-card">
           <h4>Primary Contact</h4>
           <div className="contact-item">
-            <i className="bx bx-user"></i>
+            <Icon name="bx-user" />
             <span>{contactInfo.primary.name}</span>
           </div>
           <div className="contact-item">
-            <i className="bx bx-phone"></i>
+            <Icon name="bx-phone" />
             <span>{contactInfo.primary.phone}</span>
           </div>
           <div className="contact-item">
-            <i className="bx bx-envelope"></i>
+            <Icon name="bx-envelope" />
             <span>{contactInfo.primary.email}</span>
           </div>
         </div>
@@ -62,15 +63,15 @@ export const ContactTab: React.FC<ContactTabProps> = ({
           <>
             <h4>Office Information</h4>
             <div className="contact-item">
-              <i className="bx bx-map"></i>
+              <Icon name="bx-map" />
               <span>{contactInfo.office.address}</span>
             </div>
             <div className="contact-item">
-              <i className="bx bx-city"></i>
+              <Icon name="bx-city" />
               <span>{contactInfo.office.city}</span>
             </div>
             <div className="contact-item">
-              <i className="bx bx-time-five"></i>
+              <Icon name="bx-time-five" />
               <span>{contactInfo.office.hours}</span>
             </div>
           </>
@@ -80,15 +81,15 @@ export const ContactTab: React.FC<ContactTabProps> = ({
           <div className="contact-card">
             <h4>Emergency Contact</h4>
             <div className="contact-item">
-              <i className="bx bx-user"></i>
+              <Icon name="bx-user" />
               <span>{contactInfo.emergency.name}</span>
             </div>
             <div className="contact-item">
-              <i className="bx bx-phone"></i>
+              <Icon name="bx-phone" />
               <span>{contactInfo.emergency.phone}</span>
             </div>
             <div className="contact-item">
-              <i className="bx bx-info-circle"></i>
+              <Icon name="bx-info-circle" />
               <span>Relationship: {contactInfo.emergency.relationship}</span>
             </div>
           </div>
@@ -98,15 +99,15 @@ export const ContactTab: React.FC<ContactTabProps> = ({
           <div className="contact-card">
             <h4>{getManagerTitle()}</h4>
             <div className="contact-item">
-              <i className="bx bx-user-check"></i>
+              <Icon name="bx-user-check" />
               <span>{contactInfo.manager.name}</span>
             </div>
             <div className="contact-item">
-              <i className="bx bx-phone"></i>
+              <Icon name="bx-phone" />
               <span>{contactInfo.manager.phone}</span>
             </div>
             <div className="contact-item">
-              <i className="bx bx-envelope"></i>
+              <Icon name="bx-envelope" />
               <span>{contactInfo.manager.email}</span>
             </div>
           </div>

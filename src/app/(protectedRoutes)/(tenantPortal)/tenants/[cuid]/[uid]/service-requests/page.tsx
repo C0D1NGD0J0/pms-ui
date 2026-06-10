@@ -1,5 +1,7 @@
 "use client";
 
+import { withTenantAccess } from "@hooks/permissionHOCs";
+
 import { TenantServiceRequestsView } from "./view";
 import { useTenantServiceRequestsLogic } from "./hooks";
 
@@ -7,9 +9,7 @@ interface TenantServiceRequestsPageProps {
   params: Promise<{ cuid: string; uid: string }>;
 }
 
-export default function TenantServiceRequestsPage({
-  params,
-}: TenantServiceRequestsPageProps) {
+function TenantServiceRequestsPage({ params }: TenantServiceRequestsPageProps) {
   const logic = useTenantServiceRequestsLogic({ params });
 
   return (
@@ -33,3 +33,5 @@ export default function TenantServiceRequestsPage({
     />
   );
 }
+
+export default withTenantAccess(TenantServiceRequestsPage);

@@ -101,8 +101,13 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
   }, [error, router]);
 
   const value: EntitlementsContextValue = useMemo(() => {
-    // Extract data from currentUser and usage API
-    const entitlements = user?.subscription?.entitlements || {};
+    // Extract data from currentUser and usage API.
+    // PM roles (admin/manager/staff/super-admin) have subscription.entitlements.
+    // Vendor/tenant users do not receive subscription data from the API, so fall
+    // back to clientEntitlements — the feature-flag-only subset available to all
+    // roles, derived from the same subscription on the backend.
+    const entitlements =
+      user?.subscription?.entitlements || user?.clientEntitlements || {};
     const limits = usageData?.limits || DEFAULT_LIMITS;
     const usage = usageData?.usage || DEFAULT_USAGE;
     const status = user?.subscription?.plan?.status || "inactive";
@@ -220,7 +225,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
   const handleViewPlans = () => {
     handleCloseModal();
     router.push(
-      `/client/${client?.cuid}/account_settings?activeTab=subscriptionTab`
+      `/client/${client?.cuid}/account_settings?activeTab=subscription`
     );
   };
 

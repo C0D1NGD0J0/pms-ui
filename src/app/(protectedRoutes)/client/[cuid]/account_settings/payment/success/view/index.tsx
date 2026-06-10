@@ -7,7 +7,10 @@ export interface PaymentSuccessViewProps {
   isVerified: boolean;
 }
 
-export function PaymentSuccessView({ cuid, isVerified }: PaymentSuccessViewProps) {
+export function PaymentSuccessView({
+  cuid,
+  isVerified,
+}: PaymentSuccessViewProps) {
   if (isVerified) {
     return (
       <div

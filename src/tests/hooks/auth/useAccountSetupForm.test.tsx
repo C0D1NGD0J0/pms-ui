@@ -3,7 +3,7 @@ import { invitationService } from "@src/services/invite";
 import * as useErrorHandlerModule from "@hooks/useErrorHandler";
 import * as useNotificationModule from "@hooks/useNotification";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { useAccountSetupForm } from "@app/(auth)/invite/[cuid]/hooks/useAccountSetupForm";
+import { useAccountSetupForm } from "@app/(auth)/invite/[cuid]/hook/useAccountSetupForm";
 
 // Mock dependencies
 jest.mock("next/navigation", () => ({
@@ -199,7 +199,9 @@ describe("useAccountSetupForm Hook", () => {
       consentDate: "2026-03-19",
     });
 
-    expect(mockMessage.success).toHaveBeenCalledWith("Account created successfully!");
+    expect(mockMessage.success).toHaveBeenCalledWith(
+      "Account created successfully!"
+    );
     expect(mockOnSuccess).toHaveBeenCalledWith(mockResponse);
   });
 
@@ -223,7 +225,16 @@ describe("useAccountSetupForm Hook", () => {
     await act(async () => {
       try {
         await result.current.submitWithConsent(
-          { password: "weak", confirmPassword: "weak", timeZone: "UTC", lang: "en", termsAccepted: true, newsletterOptIn: false, token: "t", cuid: "c" },
+          {
+            password: "weak",
+            confirmPassword: "weak",
+            timeZone: "UTC",
+            lang: "en",
+            termsAccepted: true,
+            newsletterOptIn: false,
+            token: "t",
+            cuid: "c",
+          },
           { firstName: "J", lastName: "D", consentDate: "2026-03-19" }
         );
       } catch {
@@ -266,7 +277,9 @@ describe("useAccountSetupForm Hook", () => {
     const mockError = { message: "Decline failed", name: "Error" };
     mockDeclineInvitation.mockRejectedValue(mockError);
 
-    mockHandleError.mockReturnValue({ message: "Failed to decline invitation" });
+    mockHandleError.mockReturnValue({
+      message: "Failed to decline invitation",
+    });
 
     const { result } = renderHook(() => useAccountSetupForm(defaultProps), {
       wrapper: createWrapper(),

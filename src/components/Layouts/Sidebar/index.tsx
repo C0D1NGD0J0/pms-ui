@@ -1,22 +1,24 @@
 "use client";
+
 import Link from "next/link";
 import storage from "@utils/storage";
 import { useEvent } from "@hooks/event";
 import { useTheme } from "@theme/index";
+import { useAuth } from "@store/auth.store";
+import { useLogout } from "@hooks/useLogout";
 import { usePathname } from "next/navigation";
 import { EventTypes } from "@services/events";
 import React, { useEffect, useState } from "react";
 import { useMenuItems } from "@hooks/useMenuItems";
-import { useAuthActions, useAuth } from "@store/auth.store";
 
 export const Sidebar = () => {
-  const { logout } = useAuthActions();
+  const logout = useLogout();
   const { isLoggedIn } = useAuth();
   const [isUsersDropdownOpen, setIsUsersDropdownOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const { menuSections, getResolvedPath } = useMenuItems();
+  const { menuSections, getResolvedPath, labelsWithUnread } = useMenuItems();
   const sidebarRef = React.useRef<HTMLElement>(null);
   const pathname = usePathname();
 
@@ -133,6 +135,9 @@ export const Sidebar = () => {
           ></i>
         </div>
         <ul className="sidebar__navbar">
+          {mainMenuSection && mainMenuSection.items.length > 0 && (
+            <li className="sidebar__section-label">Management</li>
+          )}
           {mainMenuSection?.items.map((item) => {
             const resolvedPath = getResolvedPath(item.path);
             return (
@@ -145,7 +150,13 @@ export const Sidebar = () => {
                 <span>
                   <i className={`${item.icon} icon`}></i>
                 </span>
-                <Link href={resolvedPath}>{item.label}</Link>
+                <Link href={resolvedPath}>
+                  {item.label}
+                  {labelsWithUnread.has(item.label) &&
+                    !isActive(item.path) && (
+                      <span className="sidebar__notif-dot" />
+                    )}
+                </Link>
               </li>
             );
           })}
@@ -188,7 +199,13 @@ export const Sidebar = () => {
                       <span>
                         <i className={`${item.icon} icon`}></i>
                       </span>
-                      <Link href={resolvedPath}>{item.label}</Link>
+                      <Link href={resolvedPath}>
+                        {item.label}
+                        {labelsWithUnread.has(item.label) &&
+                          !isActive(item.path) && (
+                            <span className="sidebar__notif-dot" />
+                          )}
+                      </Link>
                     </li>
                   );
                 })}
@@ -196,48 +213,64 @@ export const Sidebar = () => {
             </li>
           )}
 
-          {bottomMenuItems.map((item) => {
-            const resolvedPath = getResolvedPath(item.path);
-            return (
-              <li
-                key={typeof item.path === "string" ? item.path : item.label}
-                className={`sidebar__navbar-item ${
-                  isActive(item.path) ? "active" : ""
-                }`}
-              >
-                <span>
-                  <i className={`${item.icon} icon`}></i>
-                </span>
-                {item.onClick ? (
-                  <a href={resolvedPath} onClick={item.onClick}>
-                    {item.label}
-                  </a>
-                ) : (
-                  <Link href={resolvedPath}>{item.label}</Link>
-                )}
-              </li>
-            );
-          })}
-
-          <li className="sidebar__navbar-item theme-item">
-            <div className="theme">
-              <div className="theme__icons">
-                <i
-                  className={`bx ${theme === "dark" ? "bx-sun" : "bx-moon"}`}
-                ></i>
+          <div className="sidebar__bottoms">
+            {bottomMenuItems.length > 0 && (
+              <li className="sidebar__section-label">Account</li>
+            )}
+            {bottomMenuItems.map((item) => {
+              const resolvedPath = getResolvedPath(item.path);
+              return (
+                <li
+                  key={typeof item.path === "string" ? item.path : item.label}
+                  className={`sidebar__navbar-item ${
+                    isActive(item.path) ? "active" : ""
+                  }`}
+                >
+                  <span>
+                    <i className={`${item.icon} icon`}></i>
+                  </span>
+                  {item.onClick ? (
+                    <a href={resolvedPath} onClick={item.onClick}>
+                      {item.label}
+                      {labelsWithUnread.has(item.label) &&
+                        !isActive(item.path) && (
+                          <span className="sidebar__notif-dot" />
+                        )}
+                    </a>
+                  ) : (
+                    <Link href={resolvedPath}>
+                      {item.label}
+                      {labelsWithUnread.has(item.label) &&
+                        !isActive(item.path) && (
+                          <span className="sidebar__notif-dot" />
+                        )}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </div>
+          <div className="sidebar__bottom">
+            <li className="sidebar__navbar-item theme-item">
+              <div className="theme">
+                <div className="theme__icons">
+                  <i
+                    className={`bx ${theme === "dark" ? "bx-sun" : "bx-moon"}`}
+                  ></i>
+                </div>
+                <label className="toggle-switch">
+                  <input
+                    type="checkbox"
+                    id="theme-toggle"
+                    className="toggle-checkbox"
+                    checked={theme === "dark"}
+                    onChange={toggleTheme}
+                  />
+                  <span className="switch"></span>
+                </label>
               </div>
-              <label className="toggle-switch">
-                <input
-                  type="checkbox"
-                  id="theme-toggle"
-                  className="toggle-checkbox"
-                  checked={theme === "dark"}
-                  onChange={toggleTheme}
-                />
-                <span className="switch"></span>
-              </label>
-            </div>
-          </li>
+            </li>
+          </div>
         </ul>
       </aside>
     </>
