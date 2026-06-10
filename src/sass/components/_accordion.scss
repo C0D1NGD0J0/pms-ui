@@ -18,7 +18,7 @@
   position: sticky;
   top: $space-md;
   height: fit-content;
-  background: themeColor('white', 1);
+  background: themeColor('card-bg');
   border-radius: $base-border-radius;
   padding: $space-lg;
   box-shadow: $box-shadow;
@@ -182,14 +182,21 @@
 }
 
 .accordion-section {
-  background: themeColor('white', 1);
+  background: themeColor('card-bg');
   border-radius: $base-border-radius;
-  box-shadow: $box-shadow;
+  border: 1px solid themeColor('grey', 0.15);
+  box-shadow: 0 1px 4px themeColor('black', 0.04);
   height: max-content;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
+  border-left: 4px solid transparent;
+
+  &.active {
+    border-left-color: themeColor('primary');
+    box-shadow: 0 2px 8px themeColor('primary', 0.1);
+  }
 
   &.completed {
-    border-left: 4px solid themeColor('success', 1);
+    border-left-color: themeColor('success');
   }
 
   &.disabled {
@@ -208,12 +215,12 @@
   border-bottom: 1px solid transparent;
 
   &:hover {
-    background: themeColor('background', 0.5);
+    background: themeColor('primary', 0.03);
   }
 
   .accordion-section.active & {
-    border-bottom-color: themeColor('grey', 0.2);
-    background: themeColor('background', 0.3);
+    border-bottom-color: themeColor('grey', 0.15);
+    background: themeColor('primary', 0.02);
   }
 }
 
@@ -257,21 +264,21 @@
 }
 
 .accordion-toggle {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: themeColor('background', 1);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: themeColor('grey', 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   font-size: 1.25rem;
   color: themeColor('grey', 1);
 
   .accordion-section.active & {
     transform: rotate(180deg);
-    background: themeColor('primary', 1);
-    color: themeColor('white', 1);
+    background: themeColor('primary', 0.12);
+    color: themeColor('primary', 1);
   }
 
   .accordion-section.completed & {
@@ -300,7 +307,7 @@
   align-items: center;
   justify-content: center;
   min-height: 400px;
-  background: themeColor('white', 1);
+  background: themeColor('card-bg');
   border-radius: $base-border-radius;
   padding: $space-xl;
   text-align: center;
@@ -342,7 +349,7 @@
   top: $space-md;
   height: fit-content;
   max-height: calc(100vh - #{$space-xl});
-  background: themeColor('white', 1);
+  background: themeColor('card-bg');
   border-radius: $base-border-radius;
   box-shadow: $box-shadow;
   overflow-y: auto;
@@ -355,19 +362,19 @@
 
   &::-webkit-scrollbar-track {
     background: themeColor('background', 0.5);
-    border-radius: 4px;
+    border-radius: $border-radius-md;
   }
 
   &::-webkit-scrollbar-thumb {
     background: themeColor('grey', 0.3);
-    border-radius: 4px;
+    border-radius: $border-radius-md;
 
     &:hover {
       background: themeColor('grey', 0.5);
     }
   }
 
-  @include breakpoint("1024px", max) {
+  @include breakpoint($bp-md, max) {
     position: relative;
     top: 0;
     max-height: none;
@@ -408,8 +415,8 @@
   flex: 1;
 }
 
-// Responsive adjustments — container queries respond to panel/section width, not viewport
-@container (max-width: 102.4rem) {
+// Responsive adjustments
+@include breakpoint($bp-md, max) {
   .accordion-container.with-sidebar {
     grid-template-columns: 1fr;
   }
@@ -420,7 +427,7 @@
   }
 }
 
-@container (max-width: 76.8rem) {
+@include breakpoint($bp-sm, max) {
   .accordion-container.with-sidebar {
     gap: $space-md;
   }

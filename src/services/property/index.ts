@@ -30,9 +30,8 @@ class PropertyService {
 
       const config = {
         ...this.axiosConfig,
-        headers: {
-          ...headers,
-        },
+        formId: "create-property",
+        headers: { ...headers },
       };
 
       const result = await axios.post(
@@ -55,9 +54,8 @@ class PropertyService {
         `${this.baseUrl}/${cuid}/validate_csv`,
         formData,
         {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
+          formId: "validate-properties-csv",
+          headers: { "Content-Type": "multipart/form-data" },
         }
       );
       return result;
@@ -75,9 +73,8 @@ class PropertyService {
         `${this.baseUrl}/${cuid}/import_properties_csv`,
         formData,
         {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
+          formId: "import-properties-csv",
+          headers: { "Content-Type": "multipart/form-data" },
         }
       );
       return result;
@@ -128,7 +125,7 @@ class PropertyService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/properties/${pid}/approve`,
         { notes },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: `approve-property-${pid}` }
       );
       return result;
     } catch (error) {
@@ -142,7 +139,7 @@ class PropertyService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/properties/${pid}/reject`,
         { reason },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: `reject-property-${pid}` }
       );
       return result;
     } catch (error) {
@@ -156,7 +153,7 @@ class PropertyService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/properties/bulk-approve`,
         { propertyIds },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "bulk-approve-properties" }
       );
       return result;
     } catch (error) {
@@ -174,7 +171,7 @@ class PropertyService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/properties/bulk-reject`,
         { propertyIds, reason },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "bulk-reject-properties" }
       );
       return result;
     } catch (error) {
@@ -246,9 +243,8 @@ class PropertyService {
 
       const config = {
         ...this.axiosConfig,
-        headers: {
-          ...headers,
-        },
+        formId: `update-property-${pid}`,
+        headers: { ...headers },
       };
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/client_properties/${pid}`,
@@ -267,7 +263,7 @@ class PropertyService {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/delete_properties`,
         { pids },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: "delete-properties" }
       );
       return result;
     } catch (error) {

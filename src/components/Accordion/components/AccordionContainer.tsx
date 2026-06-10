@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import React, { useEffect, useState } from "react";
 
 import { AccordionContext } from "../hook";
@@ -34,6 +35,19 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
       setActiveId(defaultActiveId);
     }
   }, [defaultActiveId]);
+
+  // Keep completedIds in sync: remove any id where item.isCompleted has become false
+  useEffect(() => {
+    setCompletedIds((prev) => {
+      const toRemove = items.filter(
+        (item) => !item.isCompleted && prev.has(item.id)
+      );
+      if (toRemove.length === 0) return prev;
+      const next = new Set(prev);
+      toRemove.forEach((item) => next.delete(item.id));
+      return next;
+    });
+  }, [items]);
 
   useEffect(() => {
     if (activeId && onChange) {
@@ -121,7 +135,10 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
                         ></span>
                       )}
                       {isCompleted && !item.hasError && (
-                        <i className="bx bx-check-circle accordion-nav-check"></i>
+                        <Icon
+                          name="bx-check-circle"
+                          className="accordion-nav-check"
+                        />
                       )}
                     </button>
                   );
@@ -146,7 +163,7 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
                   onClick={handleDrawerToggle}
                   aria-label="Toggle preview drawer"
                 >
-                  <i className="bx bx-show"></i>
+                  <Icon name="bx-show" />
                   <span>Preview</span>
                 </button>
               </div>
@@ -170,7 +187,7 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
           ) : (
             <div className="accordion-empty-state">
               <div className="accordion-empty-icon">
-                <i className="bx bx-folder-open"></i>
+                <Icon name="bx-folder-open" />
               </div>
               <h3>Select a section to begin</h3>
               <p>

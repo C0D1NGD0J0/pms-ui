@@ -106,14 +106,23 @@ describe("useRegisterLogic Hook", () => {
 
     // Then select plan
     act(() => {
-      result.current.handleSelectPlan("growth", "price_growth", "growth_monthly", "monthly");
+      result.current.handleSelectPlan(
+        "growth",
+        "price_growth",
+        "growth_monthly",
+        "monthly"
+      );
     });
 
     expect(result.current.selectedPlan).toBe("growth");
     expect(result.current.currentStep).toBe(2);
     expect(result.current.form.values.accountType.planId).toBe("price_growth");
-    expect(result.current.form.values.accountType.isEnterpriseAccount).toBe(true);
-    expect(result.current.form.values.accountType.billingInterval).toBe("monthly");
+    expect(result.current.form.values.accountType.isEnterpriseAccount).toBe(
+      true
+    );
+    expect(result.current.form.values.accountType.billingInterval).toBe(
+      "monthly"
+    );
   });
 
   it("should handle individual account type selection", () => {
@@ -128,11 +137,18 @@ describe("useRegisterLogic Hook", () => {
     expect(result.current.accountType).toBe("individual");
 
     act(() => {
-      result.current.handleSelectPlan("essential", "price_essential", "essential_monthly", "monthly");
+      result.current.handleSelectPlan(
+        "essential",
+        "price_essential",
+        "essential_monthly",
+        "monthly"
+      );
     });
 
     expect(result.current.selectedPlan).toBe("essential");
-    expect(result.current.form.values.accountType.isEnterpriseAccount).toBe(false);
+    expect(result.current.form.values.accountType.isEnterpriseAccount).toBe(
+      false
+    );
   });
 
   it("should handle successful registration", async () => {
@@ -154,6 +170,8 @@ describe("useRegisterLogic Hook", () => {
         planId: "price_essential",
         isEnterpriseAccount: false,
         billingInterval: "monthly" as const,
+        category: "business" as const,
+        planName: "essential" as const,
       },
       phoneNumber: "+1234567890",
       displayName: "John Doe",

@@ -24,3 +24,4 @@ export * from "@components/FormElements/LocationAutocomplete";
 export * from "@components/FormElements/PasswordStrengthIndicator";
 export * from "@components/FormElements/SocialLoginButtons";
 export * from "@components/FormElements/FieldActionButton";
+export * from "@components/FormElements/StarRating";

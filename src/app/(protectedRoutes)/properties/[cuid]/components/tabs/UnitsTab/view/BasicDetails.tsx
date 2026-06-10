@@ -15,6 +15,8 @@ interface Props {
   unitStatusOptions: { value: string; label: string }[];
   unitTypeOptions: { value: string; label: string }[];
   propertyManagers: { value: string; label: string }[];
+  /** True when the unit has an active lease — locks unitNumber, floor, and unitType */
+  isStructuralFieldLocked?: boolean;
   isFieldVisible: (
     fieldName: string,
     category?: "specifications" | "amenities" | "utilities" | "fees"
@@ -33,6 +35,7 @@ export function UnitBasicInfo({
   unitStatusOptions,
   propertyManagers,
   isFieldVisible,
+  isStructuralFieldLocked = false,
 }: Props) {
   if (!unit) {
     return <div className="error-message">No unit selected</div>;
@@ -54,6 +57,8 @@ export function UnitBasicInfo({
             onChange={onFieldChange}
             hasError={!!errors["unitNumber"]}
             placeholder="Enter unit number or name (e.g., 101, A1, Suite 3)"
+            disabled={isStructuralFieldLocked}
+            readOnly={isStructuralFieldLocked}
           />
         </FormField>
 
@@ -71,6 +76,7 @@ export function UnitBasicInfo({
             onChange={onFieldChange}
             options={unitTypeOptions}
             placeholder="Select unit type"
+            disabled={isStructuralFieldLocked}
           />
         </FormField>
       </div>
@@ -109,27 +115,29 @@ export function UnitBasicInfo({
             onChange={onFieldChange}
             hasError={!!errors["floor"]}
             placeholder="Enter floor or level"
+            disabled={isStructuralFieldLocked}
+            readOnly={isStructuralFieldLocked}
           />
         </FormField>
       </div>
       <div className="form-fields">
-        {isFieldVisible("rooms", "specifications") && (
+        {isFieldVisible("bedrooms", "specifications") && (
           <FormField
             error={{
-              msg: (errors["specifications.rooms"] as string) || "",
-              touched: isTouched("specifications.rooms"),
+              msg: (errors["specifications.bedrooms"] as string) || "",
+              touched: isTouched("specifications.bedrooms"),
             }}
           >
-            <FormLabel htmlFor="unit-rooms" label="Rooms" />
+            <FormLabel htmlFor="unit-bedrooms" label="Rooms" />
             <FormInput
               min="0"
               type="number"
-              id="unit-rooms"
+              id="unit-bedrooms"
               onChange={onFieldChange}
-              name="specifications.rooms"
+              name="specifications.bedrooms"
               placeholder="Number of rooms"
-              value={unit.specifications.rooms}
-              hasError={!!errors["specifications.rooms"]}
+              value={unit.specifications.bedrooms}
+              hasError={!!errors["specifications.bedrooms"]}
             />
           </FormField>
         )}

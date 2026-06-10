@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { Icon } from "@components/Icon";
 import React, { ChangeEvent, FocusEvent, useState } from "react";
 
 const Editor = dynamic(() => import("react-simple-wysiwyg"), {
@@ -7,57 +8,96 @@ const Editor = dynamic(() => import("react-simple-wysiwyg"), {
   loading: () => <div className="form-input_textarea">Loading editor...</div>,
 });
 
-const Toolbar = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.Toolbar), {
-  ssr: false,
-});
+const Toolbar = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.Toolbar),
+  {
+    ssr: false,
+  }
+);
 
-const BtnUndo = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.BtnUndo), {
-  ssr: false,
-});
+const BtnUndo = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.BtnUndo),
+  {
+    ssr: false,
+  }
+);
 
-const BtnRedo = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.BtnRedo), {
-  ssr: false,
-});
+const BtnRedo = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.BtnRedo),
+  {
+    ssr: false,
+  }
+);
 
-const BtnBold = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.BtnBold), {
-  ssr: false,
-});
+const BtnBold = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.BtnBold),
+  {
+    ssr: false,
+  }
+);
 
-const BtnItalic = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.BtnItalic), {
-  ssr: false,
-});
+const BtnItalic = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.BtnItalic),
+  {
+    ssr: false,
+  }
+);
 
-const BtnUnderline = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.BtnUnderline), {
-  ssr: false,
-});
+const BtnUnderline = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.BtnUnderline),
+  {
+    ssr: false,
+  }
+);
 
-const BtnStrikeThrough = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.BtnStrikeThrough), {
-  ssr: false,
-});
+const BtnStrikeThrough = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.BtnStrikeThrough),
+  {
+    ssr: false,
+  }
+);
 
-const BtnBulletList = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.BtnBulletList), {
-  ssr: false,
-});
+const BtnBulletList = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.BtnBulletList),
+  {
+    ssr: false,
+  }
+);
 
-const BtnNumberedList = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.BtnNumberedList), {
-  ssr: false,
-});
+const BtnNumberedList = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.BtnNumberedList),
+  {
+    ssr: false,
+  }
+);
 
-const BtnLink = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.BtnLink), {
-  ssr: false,
-});
+const BtnLink = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.BtnLink),
+  {
+    ssr: false,
+  }
+);
 
-const BtnClearFormatting = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.BtnClearFormatting), {
-  ssr: false,
-});
+const BtnClearFormatting = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.BtnClearFormatting),
+  {
+    ssr: false,
+  }
+);
 
-const BtnStyles = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.BtnStyles), {
-  ssr: false,
-});
+const BtnStyles = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.BtnStyles),
+  {
+    ssr: false,
+  }
+);
 
-const Separator = dynamic(() => import("react-simple-wysiwyg").then((mod) => mod.Separator), {
-  ssr: false,
-});
+const Separator = dynamic(
+  () => import("react-simple-wysiwyg").then((mod) => mod.Separator),
+  {
+    ssr: false,
+  }
+);
 
 interface RichTextAreaProps {
   id?: string;
@@ -180,7 +220,11 @@ export const RichTextArea: React.FC<RichTextAreaProps> = ({
         </p>
       )}
       {disabled && (
-        <i className="bx bx-lock-alt form-textarea-lock" aria-hidden="true"></i>
+        <Icon
+          name="bx-lock-alt"
+          className="form-textarea-lock"
+          aria-hidden="true"
+        />
       )}
     </div>
   );

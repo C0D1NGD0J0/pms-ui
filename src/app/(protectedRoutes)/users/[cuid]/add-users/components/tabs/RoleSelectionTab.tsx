@@ -17,6 +17,7 @@ interface RoleSelectionTabProps {
   messageCount: number;
   permission: IUnifiedPermissions;
   showInviteMessage: boolean;
+  isRoleLocked?: boolean;
   onRoleSelect: (role: IUserRole) => void;
   onFieldChange: (field: string, value: any) => void;
   onMessageCountChange: (count: number) => void;
@@ -29,6 +30,7 @@ export const RoleSelectionTab = ({
   selectedRole,
   messageCount,
   showInviteMessage,
+  isRoleLocked = false,
   onRoleSelect,
   onFieldChange,
   onMessageCountChange,
@@ -95,7 +97,10 @@ export const RoleSelectionTab = ({
               icon={role.icon}
               value={role.value}
               isSelected={selectedRole === role.value}
-              disabled={isRoleSelectionDisabled && selectedRole !== role.value}
+              disabled={
+                (isRoleSelectionDisabled || isRoleLocked) &&
+                selectedRole !== role.value
+              }
               onClick={() => {
                 onRoleSelect(role.value as IUserRole);
               }}

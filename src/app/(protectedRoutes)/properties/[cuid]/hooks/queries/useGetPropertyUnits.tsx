@@ -26,7 +26,8 @@ export function useGetPropertyUnits(
       PropertyUnitsResponse,
       Error,
       InfiniteData<PropertyUnitsResponse>,
-      any[],
+      PropertyUnitsResponse,
+      readonly unknown[],
       number
     >
   >
@@ -41,7 +42,7 @@ export function useGetPropertyUnits(
     PropertyUnitsResponse,
     Error,
     InfiniteData<PropertyUnitsResponse>,
-    any[],
+    readonly unknown[],
     number
   >({
     queryKey: PROPERTY_QUERY_KEYS.getPropertyUnits(pid, cuid, params),

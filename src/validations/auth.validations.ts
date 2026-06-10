@@ -189,6 +189,14 @@ export const onboardingSchema = z
     lang: z.string().optional(),
     timeZone: z.string().optional(),
     location: z.string().min(2).max(100).optional().or(z.literal("")),
+    vendorAddress: z
+      .object({
+        fullAddress: z
+          .string()
+          .min(5, "Address must be at least 5 characters")
+          .max(200),
+      })
+      .optional(),
   })
   .refine((d) => !d.newPassword || d.newPassword === d.confirmPassword, {
     message: "Passwords do not match",

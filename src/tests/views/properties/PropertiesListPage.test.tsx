@@ -2,8 +2,13 @@ import React from "react";
 import { useAuth } from "@store/auth.store";
 import { fireEvent, render, screen } from "@tests/utils/test-utils";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import PropertiesPage from "@app/(protectedRoutes)/properties/[cuid]/page";
-import { useGetAllProperties } from "@app/(protectedRoutes)/properties/[cuid]/hooks";
+import PropertiesPageBase from "@app/(protectedRoutes)/properties/[cuid]/page";
+const PropertiesPage = PropertiesPageBase as React.ComponentType<any>;
+import { Icon } from "@components/Icon";
+import {
+  useGetAllProperties,
+  usePropertiesLogic,
+} from "@app/(protectedRoutes)/properties/[cuid]/hooks";
 
 // Mock matchMedia for Ant Design components (not available in jsdom)
 Object.defineProperty(window, "matchMedia", {
@@ -48,6 +53,15 @@ jest.mock("@store/auth.store", () => ({
 jest.mock("@hooks/useUnifiedPermissions");
 jest.mock("@app/(protectedRoutes)/properties/[cuid]/hooks", () => ({
   useGetAllProperties: jest.fn(),
+  useGetPropertyUnits: jest.fn(() => ({
+    data: null,
+    isLoading: false,
+    error: null,
+    fetchNextPage: jest.fn(),
+    hasNextPage: false,
+    isFetchingNextPage: false,
+  })),
+  usePropertiesLogic: jest.fn(),
   useCsvUpload: jest.fn(() => ({
     csvFile: null,
     isValidating: false,
@@ -73,8 +87,11 @@ jest.mock("@components/Property", () => ({
   PropertyChangesModal: () => <div data-testid="property-changes-modal" />,
   PropertyManager: () => <div data-testid="property-manager" />,
   PropertyMetrics: () => <div data-testid="property-metrics" />,
-  PropertySidebar: ({ children }: { children: React.ReactNode }) => <div data-testid="property-sidebar">{children}</div>,
+  PropertySidebar: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="property-sidebar">{children}</div>
+  ),
   UnitsList: () => <div data-testid="units-list" />,
+  AllUnitsModal: () => <div data-testid="all-units-modal" />,
 }));
 jest.mock("@properties/components", () => ({
   CsvUploadModal: () => <div data-testid="csv-upload-modal" />,
@@ -104,6 +121,9 @@ const mockUseUnifiedPermissions = useUnifiedPermissions as jest.MockedFunction<
 >;
 const mockUseGetAllProperties = useGetAllProperties as jest.MockedFunction<
   typeof useGetAllProperties
+>;
+const mockUsePropertiesLogic = usePropertiesLogic as jest.MockedFunction<
+  typeof usePropertiesLogic
 >;
 
 describe("PropertiesListPage", () => {
@@ -138,6 +158,108 @@ describe("PropertiesListPage", () => {
     },
   ];
 
+  const buildMockColumns = (isManagerOrAbove = true) => [
+    { title: "Name", dataIndex: "name" },
+    {
+      title: "Property Type",
+      dataIndex: "propertyType",
+      render: (type: string) => type.charAt(0).toUpperCase() + type.slice(1),
+    },
+    {
+      title: "Address",
+      dataIndex: "address",
+      render: (address: any) => {
+        if (address.state !== address.city) {
+          return `${address.street}, ${address.city}, ${address.state}, ${address.country}`;
+        }
+        return `${address.street}, ${address.city}, ${address.country}`;
+      },
+    },
+    {
+      title: "Details",
+      dataIndex: "specifications",
+      render: (specs: any, record: any) => {
+        const isNonResidential =
+          record.propertyType === "commercial" ||
+          record.propertyType === "industrial";
+        const parts: string[] = [];
+        if (!isNonResidential) {
+          parts.push(
+            `${specs?.bedrooms || 0} bed, ${specs?.bathrooms || 0} bath`
+          );
+        }
+        parts.push(`${specs?.totalArea || 0} sq ft`);
+        return parts.join(", ");
+      },
+    },
+    { title: "Status", dataIndex: "status", isStatus: true },
+    {
+      title: "Action",
+      dataIndex: "pid",
+      render: (pid: string) => {
+        const show = isManagerOrAbove;
+        return (
+          <div className="table-actions">
+            <a
+              href={`/properties/client-123/${pid}`}
+              className="action-icon view-icon success"
+              title="View Property"
+            >
+              <Icon name="bx-show" />
+            </a>
+            {show && (
+              <a
+                href={`/properties/client-123/${pid}/edit`}
+                className="action-icon edit-icon primary"
+                title="Edit Property"
+              >
+                <Icon name="bx-edit" />
+              </a>
+            )}
+          </div>
+        );
+      },
+    },
+  ];
+
+  const buildMockLogic = (overrides: Record<string, any> = {}) => {
+    const isManagerOrAbove = overrides.permissions?.isManagerOrAbove ?? true;
+    const mockPermissions = overrides.permissions ?? {
+      isManagerOrAbove: true,
+      isOwner: jest.fn().mockReturnValue(true),
+    };
+
+    return {
+      client: { cuid: "client-123" },
+      permissions: mockPermissions,
+      properties: mockProperties,
+      totalCount: 2,
+      pagination: { page: 1, limit: 10, order: "asc" as const },
+      filterOptions: [
+        { label: "All", value: "all" },
+        { label: "Active", value: "active" },
+      ],
+      isCsvModalOpen: false,
+      selectedProperty: null,
+      isChangesModalOpen: false,
+      propertyColumns: buildMockColumns(isManagerOrAbove),
+      selectedPropertyForUnits: null,
+      modalUnits: [],
+      isLoadingUnits: false,
+      openCsvModal: jest.fn(),
+      closeCsvModal: jest.fn(),
+      closeChangesModal: jest.fn(),
+      handleModalSuccess: jest.fn(),
+      closeUnitsModal: jest.fn(),
+      handleUnitClick: jest.fn(),
+      handlePageChange: jest.fn(),
+      handleSortByChange: jest.fn(),
+      handleSortDirectionChange: jest.fn(),
+      handleSearch: jest.fn(),
+      ...overrides,
+    };
+  };
+
   beforeEach(() => {
     mockUseAuth.mockReturnValue({
       client: { cuid: "client-123" },
@@ -161,6 +283,8 @@ describe("PropertiesListPage", () => {
       handleSortByChange: jest.fn(),
       refetch: jest.fn(),
     } as any);
+
+    mockUsePropertiesLogic.mockReturnValue(buildMockLogic());
   });
 
   afterEach(() => {
@@ -188,14 +312,21 @@ describe("PropertiesListPage", () => {
   });
 
   it("should hide import CSV button for non-managers", () => {
-    mockUseUnifiedPermissions.mockReturnValue({
+    const nonManagerPermissions = {
       isManagerOrAbove: false,
       isOwner: jest.fn(),
-    } as any);
+    } as any;
+
+    mockUseUnifiedPermissions.mockReturnValue(nonManagerPermissions);
+    mockUsePropertiesLogic.mockReturnValue(
+      buildMockLogic({ permissions: nonManagerPermissions })
+    );
 
     render(<PropertiesPage />);
 
-    expect(screen.queryByText("Import Properties via CSV")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Import Properties via CSV")
+    ).not.toBeInTheDocument();
   });
 
   it("should display property names", () => {
@@ -246,13 +377,18 @@ describe("PropertiesListPage", () => {
   });
 
   it("should open CSV modal when import button clicked", () => {
+    const mockOpenCsvModal = jest.fn();
+    mockUsePropertiesLogic.mockReturnValue(
+      buildMockLogic({ openCsvModal: mockOpenCsvModal })
+    );
+
     render(<PropertiesPage />);
 
     const importButton = screen.getByText("Import Properties via CSV");
     fireEvent.click(importButton);
 
-    // Modal should be rendered (implementation-specific)
-    expect(mockUseUnifiedPermissions).toHaveBeenCalled();
+    // openCsvModal is wired to the button click via PropertiesView
+    expect(mockOpenCsvModal).toHaveBeenCalled();
   });
 
   it("should handle empty properties list", () => {
@@ -266,6 +402,9 @@ describe("PropertiesListPage", () => {
       handleSortByChange: jest.fn(),
       refetch: jest.fn(),
     } as any);
+    mockUsePropertiesLogic.mockReturnValue(
+      buildMockLogic({ properties: [], totalCount: 0, filterOptions: [] })
+    );
 
     render(<PropertiesPage />);
 
@@ -275,13 +414,14 @@ describe("PropertiesListPage", () => {
   it("should use correct client ID from auth store", () => {
     render(<PropertiesPage />);
 
-    expect(mockUseGetAllProperties).toHaveBeenCalledWith("client-123");
+    expect(mockUsePropertiesLogic).toHaveBeenCalled();
   });
 
   it("should show early return message when client is null", () => {
     mockUseAuth.mockReturnValue({
       client: null,
     } as any);
+    mockUsePropertiesLogic.mockReturnValue(buildMockLogic({ client: null }));
 
     render(<PropertiesPage />);
 

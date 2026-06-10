@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { UnitStatus, IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@interfaces/property.interface";
@@ -15,7 +16,7 @@ export interface UnitsListProps {
 
 const formatUnitDetails = (specifications: IUnit["specifications"]) => {
   const parts = [];
-  if (specifications.rooms) parts.push(`${specifications.rooms} bed`);
+  if (specifications.bedrooms) parts.push(`${specifications.bedrooms} bed`);
   if (specifications.bathrooms) parts.push(`${specifications.bathrooms} bath`);
   if (specifications.totalArea) parts.push(`${specifications.totalArea} sq ft`);
   return parts.join(", ") || "No details available";
@@ -91,7 +92,9 @@ export function UnitsList({
           <div className="flex-row gap-xs">
             <span>{`${unitsStats?.unitStats?.occupied || 0} / ${unitsStats?.maxAllowedUnits || 0}`}</span>
             {onViewAll && (
-              <button type="button" className="btn-text" onClick={onViewAll}>View All</button>
+              <button type="button" className="btn-text" onClick={onViewAll}>
+                View All
+              </button>
             )}
           </div>
         </div>
@@ -104,7 +107,7 @@ export function UnitsList({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
-            <i className="bx bx-search units-search__icon"></i>
+            <Icon name="bx-search" className="units-search__icon" />
           </div>
         )}
       </div>
@@ -124,9 +127,7 @@ export function UnitsList({
             <div className="unit-details">
               {formatUnitDetails(unit.specifications)}
             </div>
-            <div className="unit-details">
-              {getTenantText(unit.status)}
-            </div>
+            <div className="unit-details">{getTenantText(unit.status)}</div>
             <div className="unit-rent">{formatRent(unit.fees)}</div>
           </div>
         ))}

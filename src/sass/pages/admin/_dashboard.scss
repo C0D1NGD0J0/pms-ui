@@ -1,6 +1,7 @@
 @use "../../abstract/index" as *;
 
-// Dashboard Layout
+// ─── Dashboard Layout ─────────────────────────────────────────────────────────
+
 .admin-dashboard {
   .dashboard-insights {
     display: grid;
@@ -8,7 +9,7 @@
     margin-bottom: 2rem;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
 
-    @include breakpoint("768px", max) {
+    @include breakpoint($bp-sm, max) {
       grid-template-columns: repeat(2, 1fr);
       gap: 1rem;
     }
@@ -18,21 +19,20 @@
     }
   }
 
-  .dashboard-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
   .dashboard-section {
     display: grid;
     gap: 1.5rem;
+    padding: $space-xl;
+    background: themeColor('card-bg');
+    border-radius: $border-radius-lg;
+    border: 1px solid themeColor('grey', 0.1);
+    box-shadow: 0 2px 8px themeColor('black', 0.04);
 
     &--dual {
       grid-template-columns: repeat(2, 1fr);
       align-items: start;
 
-      @include breakpoint("1200px", max) {
+      @include breakpoint($bp-lg, max) {
         grid-template-columns: 1fr;
       }
     }
@@ -41,204 +41,119 @@
       grid-template-columns: 1fr;
     }
   }
+}
 
-  .dashboard-panel {
+// ─── Dashboard panel header with inline action ────────────────────────────────
+
+.dashboard-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+
+  .dashboard-card__view-all {
+    font-size: $fs-sm;
+    color: themeColor('primary');
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .dashboard-card__view-all--muted {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+  }
+}
+
+// ─── Dashboard chart panels ───────────────────────────────────────────────────
+// Standalone <Panel> components on the dashboard sit outside .panels so they
+// get no card chrome from _panel.scss. We apply it here via .dashboard-panel.
+
+.dashboard-panel {
+  overflow: hidden;
+  border-radius: $border-radius-lg;
+  background: themeColor('card-bg');
+  box-shadow: 0 2px 12px themeColor('black', 0.06);
+  border: 1px solid themeColor('grey', 0.12);
+
+  // Panel header — matches the style inside .panels .panel
+  .panel-header {
+    display: flex;
+    align-items: center;
+    padding: $space-lg;
+    background: themeColor('card-bg');
+    border-bottom: 1px solid themeColor('grey', 0.15);
+
+    &__title h4 {
+      margin: 0;
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      color: themeColor('dark-grey');
+    }
+  }
+
+  // Panel content — breathing room around charts
+  .panel-content {
+    padding: $space-xl !important;
     display: flex;
     flex-direction: column;
+    gap: $space-lg;
   }
 
-  .analytics-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    padding: 1.5rem;
-
-    @include breakpoint("768px", max) {
-      padding: 1rem;
-      gap: 1.5rem;
-    }
-  }
-
-  .panel-content {
-    padding: 0 !important;
-  }
-}
-
-/* Placeholder chart styles */
-.placeholder-chart {
-  display: flex;
-  align-items: flex-end;
-  height: 250px;
-  border-bottom: 1px solid themeColor('light-grey', 0.5);
-  padding-bottom: 20px;
-  margin-bottom: 10px;
-}
-
-.chart-bar {
-  flex: 1;
-  background: themeColor('primary');
-  margin: 0 5px;
-  position: relative;
-  border-radius: 4px 4px 0 0;
-  min-height: 30px;
-
-  &.active {
-    background: themeColor('blue-ink');
-  }
-
-  span {
-    position: absolute;
-    bottom: -20px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-  }
-}
-
-.chart-legend {
-  display: flex;
-  justify-content: center;
-  margin-top: 10px;
-
-  .legend-item {
-    display: flex;
-    align-items: center;
-    margin: 0 10px;
-    font-size: 14px;
-  }
-
-  .legend-color {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    margin-right: 5px;
-    border-radius: 2px;
-
-    &.primary {
-      background: themeColor('primary');
-    }
-
-    &.secondary {
-      background: themeColor('secondary');
-    }
-
-    &.warning {
-      background: themeColor('warning');
-    }
-
-    &.danger {
-      background: themeColor('danger');
-    }
-  }
-}
-
-/* Donut chart placeholder */
-.donut-placeholder {
-  position: relative;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  margin: 0 auto;
-
-  .donut-segment {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    clip-path: polygon(
-      50% 50%,
-      50% 0,
-      calc(50% + 50% * sin(var(--percentage) * 3.6deg))
-        calc(50% - 50% * cos(var(--percentage) * 3.6deg))
-    );
-    background: themeColor('primary', 0.2);
-    transform: rotate(calc(var(--rotation, 0) * 3.6deg));
-  }
-
-  .donut-center {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 60px;
-    height: 60px;
-    background: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 18px;
-  }
-}
-
-.chart-x-labels,
-.chart-y-labels {
-  position: absolute;
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: #888;
-}
-
-.chart-x-labels {
-  left: 0;
-  right: 0;
-  bottom: -25px;
-}
-
-.chart-y-labels {
-  flex-direction: column-reverse;
-  top: 0;
-  bottom: 0;
-  left: -50px;
-  width: 40px;
-  align-items: flex-end;
-}
-
-/* Horizontal bar chart */
-.horizontal-bar-chart {
-  padding: 1.5rem;
-  border: 1px solid themeColor('grey', 0.3);
-  background-color: themeColor('off-white');
-
-  .bar-item {
-    display: flex;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .bar-label {
-    width: 100px;
-    font-size: 14px;
-  }
-
-  .bar-container {
+  // Strip double-card look off analytics-card (panel already provides chrome)
+  .analytics-card {
     flex: 1;
-    height: 20px;
-    background: themeColor('background');
-    border-radius: 4px;
-    position: relative;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
 
-    .bar {
-      height: 100%;
-      background: themeColor('primary');
-      border-radius: 4px;
+  // Strip border/bg off the recharts horizontal bar wrapper
+  .horizontal-bar-chart {
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
 
-      &.secondary {
-        background: themeColor('secondary');
-      }
+  // ── Legend ──────────────────────────────────────────────────────────────────
+  .chart-container {
+    margin-top: $space-sm;
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-sm $space-lg;
+    justify-content: flex-start;
+    padding-top: $space-sm;
+    border-top: 1px solid themeColor('grey', 0.1);
+    margin-top: $space-sm;
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: $fs-sm;
+      color: themeColor('grey');
+      margin: 0;
     }
 
-    .bar-value {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 12px;
-      font-weight: 500;
+    .legend-color {
+      flex-shrink: 0;
+      width: 1rem;
+      height: 1rem;
+      border-radius: 0.2rem;
+      margin-right: 0;
     }
   }
 }
+

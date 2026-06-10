@@ -1,0 +1,16 @@
+// ─── View Transitions API ────────────────────────────────────────────────────
+// DISABLED: View Transitions CSS is disabled until Next.js 16+ provides native
+// <ViewTransition> support. The useViewTransitionRouter hook remains available
+// but is visually inert — navigations fall through to the legacy .page-transition
+// slideUp animation defined in _layouts.scss.
+//
+// To re-enable: uncomment the @supports block below and the keyframes above it.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Keyframes kept for future use but commented out to avoid unused CSS.
+// @keyframes vt-exit-left { ... }
+// @keyframes vt-enter-right { ... }
+// @keyframes vt-exit-right { ... }
+// @keyframes vt-enter-left { ... }
+// @keyframes vt-fade-out { ... }
+// @keyframes vt-fade-in { ... }

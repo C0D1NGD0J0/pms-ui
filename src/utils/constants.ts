@@ -9,6 +9,11 @@ import {
   UnitTypeEnum,
   UnitTypeRule,
 } from "@interfaces/unit.interface";
+import {
+  SigningMethodEnum,
+  LeaseTypeEnum,
+  UtilityEnum,
+} from "@interfaces/lease.interface";
 
 export const SIGNUP_ACCOUNT_TYPE_OPTIONS = [
   { value: "personal", label: "Personal" },
@@ -71,8 +76,7 @@ const BASE_FIELDS = {
     "marketValue",
     "propertyTax",
     "lastAssessmentDate",
-    "taxAmount",
-    "rentalAmount",
+    "rentAmount",
     "managementFees",
     "securityDeposit",
   ],
@@ -369,7 +373,7 @@ const createUnitRule = (overrides: Partial<UnitTypeRule>): UnitTypeRule => {
   const defaults: UnitTypeRule = {
     requiredFields: ["unitNumber", "unitType", "totalArea", "rentAmount"],
     visibleFields: {
-      specifications: ["totalArea", "rooms", "bathrooms", "maxOccupants"],
+      specifications: ["totalArea", "bedrooms", "bathrooms", "maxOccupants"],
       amenities: ["airConditioning", "washerDryer", "dishwasher", "parking"],
       utilities: ["gas", "trash", "water", "heating", "centralAC"],
       fees: ["rentAmount", "securityDeposit"],
@@ -401,13 +405,13 @@ export const unitTypeRules: UnitTypeRules = {
   [UnitTypeEnum.RESIDENTIAL]: createUnitRule({
     requiredFields: [
       "unitNumber",
-      "rooms",
+      "bedrooms",
       "unitType",
       "totalArea",
       "rentAmount",
     ],
     visibleFields: {
-      specifications: ["totalArea", "rooms", "bathrooms", "maxOccupants"],
+      specifications: ["totalArea", "bedrooms", "bathrooms", "maxOccupants"],
       amenities: [
         "airConditioning",
         "heating",
@@ -420,7 +424,7 @@ export const unitTypeRules: UnitTypeRules = {
     },
     helpText: {
       bathrooms: "Number of bathrooms in this residential unit",
-      rooms: "Number of rooms/bedrooms in this unit",
+      bedrooms: "Number of bedrooms in this unit",
       maxOccupants: "Maximum number of people allowed in this unit",
     },
   }),
@@ -428,7 +432,7 @@ export const unitTypeRules: UnitTypeRules = {
   [UnitTypeEnum.COMMERCIAL]: createUnitRule({
     requiredFields: ["unitNumber", "unitType", "totalArea", "rentAmount"],
     visibleFields: {
-      specifications: ["totalArea", "maxOccupants", "rooms"],
+      specifications: ["totalArea", "maxOccupants", "bedrooms"],
       amenities: ["airConditioning", "parking"],
       utilities: ["gas", "trash", "water", "heating", "centralAC"],
       fees: ["rentAmount", "securityDeposit"],
@@ -442,14 +446,14 @@ export const unitTypeRules: UnitTypeRules = {
   [UnitTypeEnum.MIXED_USE]: createUnitRule({
     requiredFields: ["unitNumber", "unitType", "totalArea", "rentAmount"],
     visibleFields: {
-      specifications: ["totalArea", "rooms", "bathrooms", "maxOccupants"],
+      specifications: ["totalArea", "bedrooms", "bathrooms", "maxOccupants"],
       amenities: ["airConditioning", "washerDryer", "dishwasher", "parking"],
       utilities: ["gas", "trash", "water", "heating", "centralAC"],
       fees: ["rentAmount", "securityDeposit"],
     },
     helpText: {
       bathrooms: "Number of bathrooms (if applicable for mixed-use)",
-      rooms: "Number of rooms (if residential portion exists)",
+      bedrooms: "Number of bedrooms (if residential portion exists)",
     },
   }),
 
@@ -473,10 +477,10 @@ export const unitTypeRules: UnitTypeRules = {
       "unitType",
       "totalArea",
       "rentAmount",
-      "rooms",
+      "bedrooms",
     ],
     visibleFields: {
-      specifications: ["totalArea", "maxOccupants", "rooms"],
+      specifications: ["totalArea", "maxOccupants", "bedrooms"],
       amenities: ["airConditioning", "parking"],
       utilities: ["gas", "trash", "water", "heating"],
       fees: ["rentAmount", "securityDeposit"],
@@ -662,10 +666,10 @@ export const SUBSCRIPTION_QUERY_KEYS = {
 };
 
 export const PAYMENT_QUERY_KEYS = {
-  getPayments: (cuid: string, filters?: Record<string, any>) => [
-    `/payments/${cuid}`,
-    filters,
-  ],
+  getPayments: (cuid: string, filters?: Record<string, any>) =>
+    filters !== undefined
+      ? [`/payments/${cuid}`, filters]
+      : [`/payments/${cuid}`],
   getPaymentStats: (cuid: string) => [`/payments/${cuid}/stats`],
   getPaymentByPytuid: (cuid: string, pytuid: string) => [
     `/payments/${cuid}/${pytuid}`,
@@ -674,6 +678,17 @@ export const PAYMENT_QUERY_KEYS = {
   getActiveTenants: (cuid: string, pagination?: PaginationQuery) => [
     `/users/${cuid}/active-tenants`,
     pagination,
+  ],
+};
+
+export const MAINTENANCE_QUERY_KEYS = {
+  getRequests: (cuid: string, filters?: Record<string, unknown>) =>
+    filters !== undefined
+      ? [`/maintenance_requests/${cuid}`, filters]
+      : [`/maintenance_requests/${cuid}`],
+  getStats: (cuid: string) => [`/maintenance_requests/${cuid}/stats`],
+  getRequest: (cuid: string, mruid: string) => [
+    `/maintenance_requests/${cuid}/${mruid}`,
   ],
 };
 
@@ -743,13 +758,6 @@ export const PROFILE_LOGIN_TYPE_OPTIONS = [
   { value: "otp", label: "One-Time Password" },
 ];
 
-export const PROFILE_ID_TYPE_OPTIONS = [
-  { value: "passport", label: "Passport" },
-  { value: "drivers-license", label: "Driver's License" },
-  { value: "national-id", label: "National ID" },
-  { value: "corporation-license", label: "Corporation License" },
-];
-
 export const PROFILE_DATA_RETENTION_OPTIONS = [
   { value: "minimal", label: "Minimal (6 months)" },
   { value: "standard", label: "Standard (2 years)" },
@@ -785,3 +793,348 @@ export const PROFILE_DOCUMENT_TYPE_OPTIONS = [
   { value: "employment_verification", label: "Employment Verification" },
   { value: "other", label: "Other" },
 ];
+
+// ─── Status constant objects ──────────────────────────────────────────────────
+// Use these instead of raw strings in comparisons and switch cases.
+
+export const LEASE_STATUS = {
+  DRAFT: "draft",
+  DRAFT_RENEWAL: "draft_renewal",
+  ACTIVE: "active",
+  PENDING_SIGNATURE: "pending_signature",
+  TERMINATED: "terminated",
+  EXPIRED: "expired",
+  CANCELLED: "cancelled",
+} as const;
+
+export const PAYMENT_STATUS = {
+  PENDING: "pending",
+  PAID: "paid",
+  OVERDUE: "overdue",
+  FAILED: "failed",
+  CANCELLED: "cancelled",
+  REFUNDED: "refunded",
+} as const;
+
+export const UNIT_STATUS = {
+  OCCUPIED: "occupied",
+  AVAILABLE: "available",
+  MAINTENANCE: "maintenance",
+  RESERVED: "reserved",
+  INACTIVE: "inactive",
+} as const;
+
+export const MAINTENANCE_STATUS = {
+  PENDING: "pending",
+  OPEN: "open",
+  ASSIGNED: "assigned",
+  IN_PROGRESS: "in_progress",
+  AWAITING_INVOICE: "awaiting_invoice",
+  PENDING_REVIEW: "pending_review",
+  APPROVED: "approved",
+  REJECTED: "rejected",
+  COMPLETED: "completed",
+  CANCELLED: "cancelled",
+} as const;
+
+export const INVITATION_STATUS = {
+  DRAFT: "draft",
+  PENDING: "pending",
+  ACCEPTED: "accepted",
+  REVOKED: "revoked",
+  EXPIRED: "expired",
+} as const;
+
+// ─── Role / permission constants ──────────────────────────────────────────────
+
+export const ROLES = {
+  SUPER_ADMIN: "super_admin",
+  ADMIN: "admin",
+  MANAGER: "manager",
+  STAFF: "staff",
+  TENANT: "tenant",
+  VENDOR: "vendor",
+} as const;
+
+export const SEAT_CONSUMING_ROLES: string[] = [
+  ROLES.STAFF,
+  ROLES.MANAGER,
+  ROLES.ADMIN,
+  ROLES.SUPER_ADMIN,
+];
+
+export const PERMISSION_MODULES = {
+  PROPERTIES: "properties",
+  TENANTS: "tenants",
+  MAINTENANCE: "maintenance",
+  REPORTS: "reports",
+  BILLING: "billing",
+  USERS: "users",
+} as const;
+
+// ─── UI mode / view-type constants ────────────────────────────────────────────
+
+export const FORM_MODE = {
+  CREATE: "create",
+  EDIT: "edit",
+} as const;
+
+export const VIEW_TYPE = {
+  LANDLORD: "landlord",
+  TENANT: "tenant",
+} as const;
+
+export const TENANT_SELECTION_TYPE = {
+  EXISTING: "existing",
+  INVITE: "invite",
+} as const;
+
+// ─── Service-request / maintenance select options ─────────────────────────────
+
+export const MAINTENANCE_CATEGORY_OPTIONS: FilterOption[] = [
+  { value: "plumbing", label: "Plumbing" },
+  { value: "electrical", label: "Electrical" },
+  { value: "hvac", label: "HVAC" },
+  { value: "appliance", label: "Appliance" },
+  { value: "structural", label: "Structural" },
+  { value: "cosmetic", label: "Cosmetic" },
+  { value: "pest_control", label: "Pest Control" },
+  { value: "landscaping", label: "Landscaping" },
+  { value: "general", label: "General" },
+  { value: "other", label: "Other" },
+];
+
+export const MAINTENANCE_PRIORITY_OPTIONS: FilterOption[] = [
+  { value: "urgent", label: "Urgent" },
+  { value: "high", label: "High" },
+  { value: "medium", label: "Medium" },
+  { value: "low", label: "Low" },
+];
+
+// No explicit FilterOption[] — literal types must be preserved for MRAvailabilityWindow compatibility
+export const MAINTENANCE_AVAILABILITY_OPTIONS = [
+  { value: "morning", label: "Morning (8am–12pm)" },
+  { value: "afternoon", label: "Afternoon (12pm–5pm)" },
+  { value: "evening", label: "Evening (5pm–8pm)" },
+  { value: "all_day", label: "All Day" },
+  { value: "weekdays_only", label: "Weekdays Only" },
+  { value: "weekends_only", label: "Weekends Only" },
+];
+
+export const MAINTENANCE_STATUS_OPTIONS: FilterOption[] = [
+  { value: "", label: "All" },
+  { value: MAINTENANCE_STATUS.PENDING, label: "Pending" },
+  { value: MAINTENANCE_STATUS.OPEN, label: "Open" },
+  { value: MAINTENANCE_STATUS.ASSIGNED, label: "Assigned" },
+  { value: MAINTENANCE_STATUS.IN_PROGRESS, label: "In Progress" },
+  { value: MAINTENANCE_STATUS.COMPLETED, label: "Completed" },
+  { value: MAINTENANCE_STATUS.CANCELLED, label: "Cancelled" },
+];
+
+// Vendor portal sees a subset of statuses (post-assignment workflow only)
+export const VENDOR_MAINTENANCE_STATUS_OPTIONS: FilterOption[] = [
+  { value: MAINTENANCE_STATUS.ASSIGNED, label: "Assigned" },
+  { value: MAINTENANCE_STATUS.IN_PROGRESS, label: "In Progress" },
+  { value: MAINTENANCE_STATUS.AWAITING_INVOICE, label: "Invoice Submitted" },
+  { value: MAINTENANCE_STATUS.COMPLETED, label: "Completed" },
+  { value: MAINTENANCE_STATUS.CANCELLED, label: "Cancelled" },
+];
+
+// ─── Payment select options ───────────────────────────────────────────────────
+
+export const PAYMENT_STATUS_OPTIONS: FilterOption[] = [
+  { value: "", label: "All" },
+  { value: PAYMENT_STATUS.PENDING, label: "Pending" },
+  { value: PAYMENT_STATUS.PAID, label: "Paid" },
+  { value: PAYMENT_STATUS.OVERDUE, label: "Overdue" },
+  { value: PAYMENT_STATUS.FAILED, label: "Failed" },
+  { value: PAYMENT_STATUS.CANCELLED, label: "Cancelled" },
+  { value: PAYMENT_STATUS.REFUNDED, label: "Refunded" },
+];
+
+export const CURRENCY_OPTIONS: FilterOption[] = [
+  { value: "USD", label: "USD - US Dollar" },
+  { value: "CAD", label: "CAD - Canadian Dollar" },
+  { value: "EUR", label: "EUR - Euro" },
+  { value: "GBP", label: "GBP - British Pound" },
+  { value: "NGN", label: "NGN - Nigerian Naira" },
+  { value: "KES", label: "KES - Kenyan Shilling" },
+  { value: "ZAR", label: "ZAR - South African Rand" },
+  { value: "GHS", label: "GHS - Ghanaian Cedi" },
+  { value: "AUD", label: "AUD - Australian Dollar" },
+  { value: "JPY", label: "JPY - Japanese Yen" },
+  { value: "INR", label: "INR - Indian Rupee" },
+  { value: "AED", label: "AED - UAE Dirham" },
+];
+
+export const PAYMENT_METHOD_OPTIONS: FilterOption[] = [
+  { value: "", label: "Select payment method" },
+  { value: "auto-debit", label: "Auto-Debit" },
+  { value: "cash", label: "Cash" },
+  { value: "e-transfer", label: "E-Transfer" },
+  { value: "check", label: "Check" },
+];
+
+export const LATE_FEE_TYPE_OPTIONS: FilterOption[] = [
+  { value: "", label: "Select late fee type" },
+  { value: "fixed", label: "Fixed Amount" },
+  { value: "percentage", label: "Percentage" },
+];
+
+// ─── Lease form select options ────────────────────────────────────────────────
+
+export const LEASE_TYPE_OPTIONS: FilterOption[] = [
+  { value: "", label: "Select lease type" },
+  { value: LeaseTypeEnum.FIXED_TERM, label: "Fixed Term" },
+  { value: LeaseTypeEnum.MONTH_TO_MONTH, label: "Month to Month" },
+];
+
+export const SIGNING_METHOD_OPTIONS: FilterOption[] = [
+  { value: "", label: "Select signing method" },
+  { value: SigningMethodEnum.ELECTRONIC, label: "Electronic Signature" },
+  { value: SigningMethodEnum.MANUAL, label: "Manual Signature (Print & Sign)" },
+  { value: SigningMethodEnum.PENDING, label: "Decide Later" },
+];
+
+export const UTILITY_OPTIONS = [
+  { value: UtilityEnum.WATER, label: "Water" },
+  { value: UtilityEnum.GAS, label: "Gas" },
+  { value: UtilityEnum.ELECTRICITY, label: "Electricity" },
+  { value: UtilityEnum.INTERNET, label: "Internet" },
+  { value: UtilityEnum.CABLE, label: "Cable" },
+  { value: UtilityEnum.TRASH, label: "Trash" },
+  { value: UtilityEnum.SEWER, label: "Sewer" },
+  { value: UtilityEnum.HEATING, label: "Heating" },
+  { value: UtilityEnum.COOLING, label: "Cooling" },
+];
+
+export const TENANT_SELECTION_OPTIONS: FilterOption[] = [
+  { value: TENANT_SELECTION_TYPE.EXISTING, label: "Select Existing Tenant" },
+  { value: TENANT_SELECTION_TYPE.INVITE, label: "Invite New Tenant" },
+];
+
+export const LEASE_FILTER_OPTIONS: FilterOption[] = [
+  { value: "", label: "All Leases" },
+  { value: LEASE_STATUS.ACTIVE, label: "Active" },
+  { value: LEASE_STATUS.DRAFT, label: "Draft" },
+  { value: LEASE_STATUS.PENDING_SIGNATURE, label: "Pending Signature" },
+  { value: LEASE_STATUS.EXPIRED, label: "Expired" },
+  { value: LEASE_STATUS.TERMINATED, label: "Terminated" },
+];
+
+export const LEASE_SORT_OPTIONS: FilterOption[] = [
+  { value: "", label: "All" },
+  { value: "status", label: "Status" },
+  { value: "fees.rentAmount", label: "Monthly Rent" },
+  { value: "createdAt", label: "Date Created" },
+];
+
+// ─── Property select options ──────────────────────────────────────────────────
+
+export const OWNER_TYPE_OPTIONS: FilterOption[] = [
+  { value: "company_owned", label: "Company Owned" },
+  { value: "external_owner", label: "External Owner" },
+  { value: "self_owned", label: "Self Owned" },
+];
+
+export const PROPERTY_SORT_OPTIONS: FilterOption[] = [
+  { value: "", label: "All" },
+  { value: "status", label: "Status" },
+  { value: "name", label: "Property Name" },
+  { value: "createdAt", label: "Date Added" },
+];
+
+export const PROPERTY_MANAGER_ROLE_OPTIONS: FilterOption[] = [
+  { value: "all", label: "All" },
+  { value: ROLES.ADMIN, label: "Admin" },
+  { value: ROLES.MANAGER, label: "Manager" },
+  { value: ROLES.STAFF, label: "Staff" },
+];
+
+export const PROPERTY_MANAGER_DEPARTMENT_OPTIONS: FilterOption[] = [
+  { value: "", label: "All" },
+  { value: "maintenance", label: "Maintenance" },
+  { value: "operations", label: "Operations" },
+  { value: "accounting", label: "Accounting" },
+  { value: "management", label: "Management" },
+];
+
+// ─── User / staff select options ──────────────────────────────────────────────
+
+// Department options for forms (includes empty placeholder)
+export const DEPARTMENT_FORM_OPTIONS: FilterOption[] = [
+  { value: "", label: "Select department" },
+  { value: "management", label: "Management" },
+  { value: "maintenance", label: "Maintenance" },
+  { value: "operations", label: "Operations" },
+  { value: "accounting", label: "Accounting" },
+  { value: "security", label: "Security" },
+  { value: "other", label: "Other" },
+];
+
+// Employee role options for forms (staff / manager / conditionally admin)
+export const EMPLOYEE_FORM_ROLE_OPTIONS: FilterOption[] = [
+  { value: ROLES.STAFF, label: "Staff — Read-only, department-scoped" },
+  { value: ROLES.MANAGER, label: "Manager — Full operations access" },
+  { value: ROLES.ADMIN, label: "Admin — Full system access" },
+];
+
+// ─── Vendor select options ────────────────────────────────────────────────────
+
+// Legal entity type (LLC / Corp / etc.)
+export const LEGAL_BUSINESS_TYPE_OPTIONS: FilterOption[] = [
+  { value: "", label: "Select business type" },
+  { value: "llc", label: "LLC" },
+  { value: "corporation", label: "Corporation" },
+  { value: "partnership", label: "Partnership" },
+  { value: "sole-proprietorship", label: "Sole Proprietorship" },
+  { value: "other", label: "Other" },
+];
+
+// Vendor primary trade/service for invitation form
+export const VENDOR_PRIMARY_SERVICE_OPTIONS: FilterOption[] = [
+  { value: "", label: "Select primary service" },
+  { value: "applianceRepair", label: "Appliance Repair" },
+  { value: "carpentry", label: "Carpentry" },
+  { value: "cleaning", label: "Cleaning" },
+  { value: "electrical", label: "Electrical" },
+  { value: "hvac", label: "HVAC" },
+  { value: "landscaping", label: "Landscaping" },
+  { value: "maintenance", label: "General Maintenance" },
+  { value: "painting", label: "Painting" },
+  { value: "pestControl", label: "Pest Control" },
+  { value: "plumbing", label: "Plumbing" },
+  { value: "roofing", label: "Roofing" },
+  { value: "security", label: "Security" },
+  { value: "other", label: "Other" },
+];
+
+export const MAX_DISTANCE_OPTIONS = [
+  { value: 10, label: "Up to 10 km" },
+  { value: 15, label: "Up to 15 km" },
+  { value: 25, label: "Up to 25 km" },
+  { value: 50, label: "Up to 50 km" },
+];
+
+// ─── Notification select options ──────────────────────────────────────────────
+
+export const NOTIFICATION_FILTER_OPTIONS: FilterOption[] = [
+  { value: "all", label: "All" },
+  { value: "unread", label: "Unread" },
+  { value: "maintenance", label: "Maintenance" },
+  { value: "payment", label: "Payments" },
+  { value: "alert", label: "Alerts" },
+  { value: "message", label: "Messages" },
+];
+
+// ─── Service-request file / media limits ─────────────────────────────────────
+
+export const SERVICE_REQUEST_LIMITS = {
+  MAX_IMAGES: 8,
+  MAX_IMAGE_SIZE_MB: 15,
+  MAX_VIDEO_SIZE_MB: 150,
+} as const;
+
+// ─── Shared validation patterns ───────────────────────────────────────────────
+
+export const CURRENCY_INPUT_REGEX = /^\d*\.?\d{0,2}$/;

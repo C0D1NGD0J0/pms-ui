@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { CardGrid, Card } from "@components/Cards";
 import {
   DateDisplayFormat,
@@ -10,7 +11,7 @@ import {
 interface LeaseOverviewCardsProps {
   startDate: string;
   endDate: string;
-  monthlyRent: number;
+  rentAmount: number;
   securityDeposit: number;
   currency?: string;
   dateFormat?: DateDisplayFormat;
@@ -20,14 +21,14 @@ interface LeaseOverviewCardsProps {
 export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
   startDate,
   endDate,
-  monthlyRent,
+  rentAmount,
   securityDeposit,
   currency = "USD",
   dateFormat = "shortMonth",
   rentDueDay = 1,
 }) => {
   const currencyInfo = getCurrencyInfo(currency);
-  const depositRatio = (securityDeposit / monthlyRent).toFixed(1);
+  const depositRatio = (securityDeposit / rentAmount).toFixed(1);
   const ordinal =
     rentDueDay === 1
       ? "st"
@@ -42,19 +43,19 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
       <Card
         label="LEASE START"
         value={formatDate(startDate, { displayFormat: dateFormat })}
-        icon={<i className="bx bx-calendar"></i>}
+        icon={<Icon name="bx-calendar" />}
         description="Commencement date"
       />
       <Card
         label="LEASE END"
         value={formatDate(endDate, { displayFormat: dateFormat })}
-        icon={<i className="bx bx-calendar-x"></i>}
+        icon={<Icon name="bx-calendar-x" />}
         color="warning"
         description="Expiration date"
       />
       <Card
-        label="MONTHLY RENT"
-        value={formatCurrency(monthlyRent, currency)}
+        label="BASE RENT"
+        value={formatCurrency(rentAmount, currency)}
         icon={<i className={`bx ${currencyInfo.icon}`}></i>}
         color="revenue"
         description={`Due on ${rentDueDay}${ordinal} of month`}
@@ -62,7 +63,7 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
       <Card
         label="SECURITY DEPOSIT"
         value={formatCurrency(securityDeposit, currency)}
-        icon={<i className="bx bx-shield"></i>}
+        icon={<Icon name="bx-shield" />}
         color="success"
         description={`${depositRatio}x monthly rent`}
       />

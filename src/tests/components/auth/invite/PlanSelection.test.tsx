@@ -66,7 +66,12 @@ describe("PlanSelection Component", () => {
     fireEvent.click(basicButton);
 
     // Called with planName, priceId (null), lookUpKey (null), billingInterval
-    expect(mockOnSelectPlan).toHaveBeenCalledWith("basic", null, null, "monthly");
+    expect(mockOnSelectPlan).toHaveBeenCalledWith(
+      "basic",
+      null,
+      null,
+      "monthly"
+    );
     expect(mockOnSelectPlan).toHaveBeenCalledTimes(1);
   });
 
@@ -77,7 +82,12 @@ describe("PlanSelection Component", () => {
     const trialButtons = screen.getAllByText("Start Free Trial");
     fireEvent.click(trialButtons[0]); // Starter plan is first
 
-    expect(mockOnSelectPlan).toHaveBeenCalledWith("starter", null, null, "monthly");
+    expect(mockOnSelectPlan).toHaveBeenCalledWith(
+      "starter",
+      null,
+      null,
+      "monthly"
+    );
     expect(mockOnSelectPlan).toHaveBeenCalledTimes(1);
   });
 
@@ -88,7 +98,12 @@ describe("PlanSelection Component", () => {
     const trialButtons = screen.getAllByText("Start Free Trial");
     fireEvent.click(trialButtons[1]);
 
-    expect(mockOnSelectPlan).toHaveBeenCalledWith("professional", null, null, "monthly");
+    expect(mockOnSelectPlan).toHaveBeenCalledWith(
+      "professional",
+      null,
+      null,
+      "monthly"
+    );
     expect(mockOnSelectPlan).toHaveBeenCalledTimes(1);
   });
 

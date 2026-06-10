@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNotification } from "@hooks/useNotification";
+import { useUserMutations } from "@hooks/useUserMutations";
 import { vendorService, userService } from "@src/services";
 import { IFilteredVendorsParams, VendorStats } from "@src/interfaces";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
@@ -40,7 +41,7 @@ export const useGetVendor = (
       } else {
         response = await vendorService.getVendorDetails(cuid, vuid);
       }
-      return response;
+      return (response?.data ?? response) as VendorDetailResponse;
     },
   });
 
@@ -55,53 +56,34 @@ export const useGetVendor = (
 };
 
 export const useUpdateVendor = (cuid: string, vuid: string) => {
-  const queryClient = useQueryClient();
-  const { message } = useNotification();
-
-  return useMutation({
-    mutationFn: (data: any) => vendorService.updateVendor(cuid, vuid, data),
-    onSuccess: () => {
-      message.success("Vendor updated successfully!");
-      queryClient.invalidateQueries({
-        queryKey: VENDOR_QUERY_KEYS.getVendorByUid(cuid, vuid),
-      });
-      queryClient.invalidateQueries({
-        queryKey: [VENDOR_QUERY_KEYS.getClientVendors(cuid, {})],
-      });
-    },
-    onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update vendor"
-      );
-    },
+  const { updateUser, isUpdating } = useUserMutations({
+    entityLabel: "Vendor",
+    updateFn: (data: any) => vendorService.updateVendor(cuid, vuid, data),
+    removeFn: () => userService.removeUser(cuid, vuid),
+    invalidateOnUpdate: [
+      VENDOR_QUERY_KEYS.getVendorByUid(cuid, vuid),
+      [VENDOR_QUERY_KEYS.getClientVendors(cuid, {})],
+    ],
+    invalidateOnRemove: [],
   });
+
+  return { ...updateUser, isPending: isUpdating };
 };
 
 export const useRemoveVendor = (cuid: string, uid: string) => {
-  const queryClient = useQueryClient();
   const { message } = useNotification();
 
-  return useMutation({
-    mutationFn: () => userService.removeUser(cuid, uid),
-    onSuccess: (response) => {
-      message.success("Vendor removed successfully!");
-
-      // Invalidate vendor lists
-      queryClient.invalidateQueries({
-        queryKey: [VENDOR_QUERY_KEYS.getClientVendors(cuid, {})],
-      });
-      queryClient.invalidateQueries({
-        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
-      });
-
-      // Invalidate vendor stats
-      queryClient.invalidateQueries({
-        queryKey: VENDOR_QUERY_KEYS.getVendorStats(cuid),
-      });
-
-      // Check for linked vendor accounts that were also removed
+  const { removeUser, isRemoving } = useUserMutations({
+    entityLabel: "Vendor",
+    updateFn: (data: any) => vendorService.updateVendor(cuid, uid, data),
+    removeFn: () => userService.removeUser(cuid, uid),
+    invalidateOnUpdate: [],
+    invalidateOnRemove: [
+      [VENDOR_QUERY_KEYS.getClientVendors(cuid, {})],
+      USER_QUERY_KEYS.getUserByUid(cuid, uid),
+      VENDOR_QUERY_KEYS.getVendorStats(cuid),
+    ],
+    onRemoveSuccess: (response: any) => {
       const actions = response?.data?.actions || [];
       const linkedAccountsAction = actions.find((action: any) =>
         action.action?.includes("linked_vendor_accounts")
@@ -114,48 +96,27 @@ export const useRemoveVendor = (cuid: string, uid: string) => {
         );
       }
     },
-    onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || error?.message;
-
-      if (errorMessage?.includes("Cannot archive yourself")) {
-        message.error("You cannot remove yourself");
-      } else {
-        message.error(errorMessage || "Failed to remove vendor");
-      }
-    },
   });
+
+  return { ...removeUser, isPending: isRemoving };
 };
 
 export const useReconnectVendor = (cuid: string, uid: string) => {
-  const queryClient = useQueryClient();
-  const { message } = useNotification();
-
-  return useMutation({
-    mutationFn: () => userService.reconnectUser(cuid, uid),
-    onSuccess: () => {
-      message.success("Vendor reconnected successfully!");
-
-      // Invalidate vendor lists
-      queryClient.invalidateQueries({
-        queryKey: [VENDOR_QUERY_KEYS.getClientVendors(cuid, {})],
-      });
-      queryClient.invalidateQueries({
-        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
-      });
-
-      // Invalidate vendor stats
-      queryClient.invalidateQueries({
-        queryKey: VENDOR_QUERY_KEYS.getVendorStats(cuid),
-      });
-    },
-    onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to reconnect vendor"
-      );
-    },
+  const { reconnectUser, isReconnecting } = useUserMutations({
+    entityLabel: "Vendor",
+    updateFn: (data: any) => vendorService.updateVendor(cuid, uid, data),
+    removeFn: () => userService.removeUser(cuid, uid),
+    reconnectFn: () => userService.reconnectUser(cuid, uid),
+    invalidateOnUpdate: [],
+    invalidateOnRemove: [],
+    invalidateOnReconnect: [
+      [VENDOR_QUERY_KEYS.getClientVendors(cuid, {})],
+      USER_QUERY_KEYS.getUserByUid(cuid, uid),
+      VENDOR_QUERY_KEYS.getVendorStats(cuid),
+    ],
   });
+
+  return { ...reconnectUser!, isPending: isReconnecting };
 };
 
 export const useGetVendors = (
@@ -437,7 +398,9 @@ export const useGetVendorTeamMembers = (
     teamMembers: query.data?.items || [],
     totalCount: query.data?.pagination?.total || 0,
 
-    isLoading: query.isLoading,
+    isLoading:
+      query.isLoading ||
+      (query.isFetching && (query.data?.items || []).length === 0),
     isError: query.isError,
     error: query.error,
 

@@ -6,7 +6,12 @@ import { PanelsWrapper, Panel } from "@src/components/Panel";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 
 import { EditTeamMemberModal } from "../EditTeamMemberModal";
-import { useToggleTeamMemberStatus, useGetVendorTeamMembers, useUpdateTeamMember } from "../../hooks";
+import { ToggleTeamMemberStatusModal } from "../ToggleTeamMemberStatusModal";
+import {
+  useToggleTeamMemberStatus,
+  useGetVendorTeamMembers,
+  useUpdateTeamMember,
+} from "../../hooks";
 
 interface VendorUserData {
   uid: string;
@@ -31,7 +36,12 @@ interface VendorUsersTabProps {
 export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
   const router = useRouter();
   const [searchValue, setSearchValue] = useState("");
-  const [editingMember, setEditingMember] = useState<VendorUserData | null>(null);
+  const [editingMember, setEditingMember] = useState<VendorUserData | null>(
+    null
+  );
+  const [togglingMember, setTogglingMember] = useState<VendorUserData | null>(
+    null
+  );
   const permissions = useUnifiedPermissions();
 
   const {
@@ -46,7 +56,10 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
   } = useGetVendorTeamMembers(props.cuid, props.vuid);
 
   const updateMutation = useUpdateTeamMember(props.cuid, props.vuid);
-  const toggleStatusMutation = useToggleTeamMemberStatus(props.cuid, props.vuid);
+  const toggleStatusMutation = useToggleTeamMemberStatus(
+    props.cuid,
+    props.vuid
+  );
 
   const formatPhoneNumber = (phoneNumber?: string) => {
     if (!phoneNumber) return "N/A";
@@ -95,7 +108,11 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
     setEditingMember(record);
   };
 
-  const handleSaveEdit = (data: { firstName?: string; lastName?: string; phoneNumber?: string }) => {
+  const handleSaveEdit = (data: {
+    firstName?: string;
+    lastName?: string;
+    phoneNumber?: string;
+  }) => {
     if (!editingMember) return;
     updateMutation.mutate(
       { uid: editingMember.uid, data },
@@ -103,8 +120,16 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
     );
   };
 
-  const handleToggleUserStatus = (userId: string, isActive: boolean) => {
-    toggleStatusMutation.mutate({ uid: userId, isActive });
+  const handleRequestToggle = (record: VendorUserData) => {
+    setTogglingMember(record);
+  };
+
+  const handleConfirmToggle = () => {
+    if (!togglingMember) return;
+    toggleStatusMutation.mutate(
+      { uid: togglingMember.uid, isActive: !togglingMember.isActive },
+      { onSuccess: () => setTogglingMember(null) }
+    );
   };
 
   const vendorUserColumns: TableColumn<VendorUserData>[] = [
@@ -154,9 +179,6 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
         const { isResourceOwner, hasPermission } = canEditResource({
           id: record.uid,
         });
-        const isTogglingThis =
-          toggleStatusMutation.isPending &&
-          (toggleStatusMutation.variables as any)?.uid === record.uid;
         return (
           <div className="table-actions">
             <Button
@@ -178,11 +200,15 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
 
             {permissions.isAdmin && (
               <Button
-                label={isTogglingThis ? "..." : record.isActive ? "Deactivate" : "Activate"}
+                label={record.isActive ? "Deactivate" : "Activate"}
                 className={`btn-sm ${record.isActive ? "btn-danger" : "btn-success"}`}
-                onClick={() => handleToggleUserStatus(record.uid, !record.isActive)}
-                title={record.isActive ? "Deactivate team member" : "Activate team member"}
-                disabled={isTogglingThis}
+                onClick={() => handleRequestToggle(record)}
+                title={
+                  record.isActive
+                    ? "Deactivate team member"
+                    : "Activate team member"
+                }
+                disabled={toggleStatusMutation.isPending}
               />
             )}
           </div>
@@ -248,6 +274,19 @@ export const VendorUsersTab: React.FC<VendorUsersTabProps> = (props) => {
             : null
         }
         isLoading={updateMutation.isPending}
+      />
+
+      <ToggleTeamMemberStatusModal
+        isOpen={!!togglingMember}
+        memberName={
+          togglingMember
+            ? `${togglingMember.firstName} ${togglingMember.lastName}`
+            : ""
+        }
+        isActive={togglingMember?.isActive ?? true}
+        onClose={() => setTogglingMember(null)}
+        onConfirm={handleConfirmToggle}
+        isSubmitting={toggleStatusMutation.isPending}
       />
     </>
   );

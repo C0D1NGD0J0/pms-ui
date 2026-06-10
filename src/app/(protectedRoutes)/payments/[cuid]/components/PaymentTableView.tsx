@@ -1,12 +1,25 @@
-import React from "react";
+import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
+import { StatusBadge } from "@components/Badge";
 import { EmptyState } from "@components/EmptyState";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency, formatDate } from "@utils/index";
+import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PaymentRecordStatus,
+  PaymentRecordType,
   PaymentListItem,
 } from "@interfaces/payment.interface";
+
+interface PaymentPropertyGroup {
+  key: string;
+  property: string;
+  payments: PaymentListItem[];
+  statusCounts: Partial<Record<string, number>>;
+  totalAmount: number;
+  count: number;
+}
 
 interface PaymentTableViewProps {
   payments: PaymentListItem[];
@@ -45,91 +58,195 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
     router.push(`/payments/${cuid}/${record.pytuid}`);
   };
 
-  const columns: TableColumn<PaymentListItem>[] = [
-    {
-      title: "Tenant",
-      dataIndex: "tenant",
-      key: "tenant",
-      render: (tenant: any) => {
-        if (!tenant) {
-          return <span className="text-muted">-</span>;
-        }
+  // ── Group payments by property ──────────────────────────────────────────────
 
-        return (
-          <div>
-            <div className="table-primary-text">
-              {tenant.fullName || "Unknown"}
-            </div>
-            <div className="table-secondary-text">{tenant.email || "-"}</div>
+  const grouped = useMemo<PaymentPropertyGroup[]>(() => {
+    const map = new Map<string, PaymentPropertyGroup>();
+    for (const p of payments) {
+      const key = p.property || "Unknown Property";
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          property: key,
+          payments: [],
+          statusCounts: {},
+          totalAmount: 0,
+          count: 0,
+        });
+      }
+      const group = map.get(key)!;
+      group.payments.push(p);
+      group.statusCounts[p.status] = (group.statusCounts[p.status] ?? 0) + 1;
+      group.totalAmount += p.baseAmount ?? 0;
+      group.count++;
+    }
+    return Array.from(map.values());
+  }, [payments]);
+
+  // ── Group-level columns (parent rows) ───────────────────────────────────────
+
+  const groupColumns = useMemo<TableColumn<PaymentPropertyGroup>[]>(
+    () => [
+      {
+        title: "Property",
+        dataIndex: "property",
+        render: (value: string) => (
+          <span className="pmt-group-name">{value}</span>
+        ),
+      },
+      {
+        title: "Payments",
+        dataIndex: "count",
+        width: 120,
+        render: (value: number) => (
+          <span className="pmt-group-count">
+            {value} {value === 1 ? "payment" : "payments"}
+          </span>
+        ),
+      },
+      {
+        title: "Total",
+        dataIndex: "totalAmount",
+        width: 140,
+        render: (value: number) => (
+          <span className="pmt-group-total">
+            {formatCurrency(value, currency)}
+          </span>
+        ),
+      },
+      {
+        title: "Status Summary",
+        dataIndex: "statusCounts",
+        render: (counts: Partial<Record<string, number>>) => (
+          <div className="pmt-group-status-pills">
+            {(Object.entries(counts) as [string, number][]).map(
+              ([status, count]) => {
+                const badge = STATUS_BADGE_MAP[status] ?? {
+                  status: "inactive" as const,
+                  label: status,
+                };
+                return (
+                  <StatusBadge key={status} status={badge.status}>
+                    {count} {badge.label}
+                  </StatusBadge>
+                );
+              }
+            )}
           </div>
-        );
+        ),
       },
-    },
-    {
-      title: "Property",
-      dataIndex: "property",
-      key: "property",
-      render: (property: string) => {
-        if (!property) {
-          return <span className="text-muted">-</span>;
-        }
-        return (
-          <div className="table-primary-text">{property}</div>
-        );
+    ],
+    [currency]
+  );
+
+  // ── Nested payment columns (child rows) ─────────────────────────────────────
+
+  const paymentColumns = useMemo<TableColumn<PaymentListItem>[]>(
+    () => [
+      {
+        title: "Tenant",
+        dataIndex: "tenant",
+        key: "tenant",
+        render: (tenant: PaymentListItem["tenant"]) => {
+          if (!tenant) {
+            return <span className="text-muted">-</span>;
+          }
+          return (
+            <div>
+              <div className="table-primary-text">
+                {tenant.fullName || "Unknown"}
+              </div>
+              {tenant.email && (
+                <div className="table-secondary-text">{tenant.email}</div>
+              )}
+            </div>
+          );
+        },
       },
-    },
-    {
-      title: "Amount",
-      dataIndex: "baseAmount",
-      key: "baseAmount",
-      render: (amount: number) => (
-        <span className="payment-amount">
-          {formatCurrency(amount, currency)}
-        </span>
-      ),
-    },
-    {
-      title: "Due Date",
-      dataIndex: "dueDate",
-      key: "dueDate",
-      render: (date: string) =>
-        date ? formatDate(date, { displayFormat: "shortMonth" }) : "-",
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      isStatus: true,
-    },
-    {
-      title: "Actions",
-      dataIndex: "pytuid",
-      key: "actions",
-      render: (_: any, record: PaymentListItem) => (
-        <div className="table-actions">
-          <button
-            className="table-action-btn"
-            title="View payment"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleView(record);
-            }}
-          >
-            <i className="bx bx-show" />
-          </button>
-          {record.status === PaymentRecordStatus.PENDING && (
+      {
+        title: "Type",
+        dataIndex: "paymentType",
+        key: "paymentType",
+        width: 120,
+        render: (type: PaymentRecordType) => {
+          const labelMap: Record<string, string> = {
+            [PaymentRecordType.RENT]: "Rent",
+            [PaymentRecordType.MAINTENANCE]: "Maintenance",
+            [PaymentRecordType.LATE_FEE]: "Late Fee",
+            [PaymentRecordType.SECURITY_DEPOSIT]: "Deposit",
+            [PaymentRecordType.DEPOSIT_REFUND]: "Refund",
+          };
+          return (
+            <StatusBadge
+              status={
+                type === PaymentRecordType.MAINTENANCE ? "warning" : "inactive"
+              }
+            >
+              {labelMap[type] || type || "Rent"}
+            </StatusBadge>
+          );
+        },
+      },
+      {
+        title: "Amount",
+        dataIndex: "baseAmount",
+        key: "baseAmount",
+        render: (amount: number) => (
+          <span className="payment-amount">
+            {formatCurrency(amount, currency)}
+          </span>
+        ),
+      },
+      {
+        title: "Due Date",
+        dataIndex: "dueDate",
+        key: "dueDate",
+        render: (date: string) =>
+          date ? formatDate(date, { displayFormat: "shortMonth" }) : "-",
+      },
+      {
+        title: "Status",
+        dataIndex: "status",
+        key: "status",
+        render: (value: string) => {
+          const { status, label } = STATUS_BADGE_MAP[value] ?? {
+            status: "inactive" as const,
+            label: value,
+          };
+          return <StatusBadge status={status}>{label}</StatusBadge>;
+        },
+      },
+      {
+        title: "Actions",
+        dataIndex: "pytuid",
+        key: "actions",
+        render: (_: string, record: PaymentListItem) => (
+          <div className="table-actions">
             <button
               className="table-action-btn"
-              title="Send payment reminder"
-              onClick={(e) => e.stopPropagation()}
+              title="View payment"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleView(record);
+              }}
             >
-              <i className="bx bx-envelope" />
+              <Icon name="bx-show" />
             </button>
-          )}
-        </div>
-      ),
-    },
-  ];
+            {record.status === PaymentRecordStatus.PENDING && (
+              <button
+                className="table-action-btn"
+                title="Send payment reminder"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Icon name="bx-envelope" />
+              </button>
+            )}
+          </div>
+        ),
+      },
+    ],
+    [currency, cuid]
+  );
 
   const emptyState = (
     <EmptyState
@@ -140,14 +257,14 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
   );
 
   return (
-    <Table
-      columns={columns}
-      dataSource={payments}
+    <Table<PaymentPropertyGroup>
+      columns={groupColumns}
+      dataSource={grouped}
       loading={isLoading}
-      rowKey="pytuid"
-      pagination={pagination}
-      withHeader={true}
-      headerTitle="Tenant Payments"
+      rowKey="key"
+      tableVariant="alt-2"
+      withHeader
+      headerTitle="Payments"
       emptyText={emptyState}
       searchOpts={{
         isVisible: true,
@@ -161,13 +278,28 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         options: filterOptions,
         onFilterChange: handleSortByChange,
         sortDirection: "desc",
-        filterPlaceholder: "All Status",
+        filterPlaceholder: "All Payments",
         onSortDirectionChange: handleSortDirectionChange
           ? () => handleSortDirectionChange("desc")
           : undefined,
       }}
-      tableVariant="alt-2"
-      showRowNumbers={true}
+      pagination={{
+        ...pagination,
+        showTotal: (total) => `${total} propert${total !== 1 ? "ies" : "y"}`,
+      }}
+      expandable={{
+        expandedRowRender: (group) => (
+          <Table<PaymentListItem>
+            columns={paymentColumns}
+            dataSource={group.payments}
+            rowKey="pytuid"
+            tableVariant="alt-2"
+            pagination={false}
+          />
+        ),
+        defaultExpandAllRows: grouped.length === 1,
+        rowExpandable: (group) => group.payments.length > 0,
+      }}
     />
   );
 };

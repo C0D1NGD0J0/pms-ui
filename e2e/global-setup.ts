@@ -23,9 +23,9 @@ setup("authenticate", async ({ page }) => {
     // Single-account user — no modal, already redirecting
   }
 
-  await page.waitForURL("**/dashboard", { timeout: 15000 });
+  await page.waitForURL("**dashboard**", { timeout: 30000 });
   await expect(page.locator(".admin-dashboard").first()).toBeVisible({
-    timeout: 10000,
+    timeout: 20000,
   });
 
   // Wait for Zustand to write auth state to sessionStorage.

@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { TimelineItem, Timeline } from "@components/Timeline";
 import { LeaseTimeline } from "@src/interfaces/lease.interface";
 
@@ -11,58 +12,74 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
   timeline,
   renewalNoticeDays = 60,
 }) => {
-  // Calculate renewal notice date
-  const endDate = new Date(timeline.endDate);
-  const renewalNoticeDate = new Date(endDate);
-  renewalNoticeDate.setDate(endDate.getDate() - renewalNoticeDays);
-
   const today = new Date();
   const startDate = new Date(timeline.startDate);
-  const moveInDate = new Date(timeline.moveInDate);
+  const endDate = timeline.endDate ? new Date(timeline.endDate) : null;
+  const moveInDate = timeline.moveInDate ? new Date(timeline.moveInDate) : null;
+  const renewalNoticeDate = endDate ? new Date(endDate) : null;
+  if (renewalNoticeDate) {
+    renewalNoticeDate.setDate(endDate!.getDate() - renewalNoticeDays);
+  }
 
   // Determine completion status based on isActive flag and dates
   const leaseHasStarted = timeline.isActive && today >= startDate;
-  const tenantHasMovedIn = timeline.isActive && today >= moveInDate;
+  const tenantHasMovedIn = Boolean(
+    timeline.isActive && moveInDate && today >= moveInDate
+  );
 
   const timelineItems: TimelineItem[] = [
-    {
-      date: endDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      title: timeline.isExpiringSoon ? "Lease Ending Soon" : "Lease End Date",
-      desc: timeline.isActive
-        ? `${timeline.daysRemaining} days remaining`
-        : "End of lease term",
-      completed: timeline.isActive && today >= endDate,
-    },
-    {
-      date: renewalNoticeDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      title: "Renewal Decision",
-      desc: timeline.isActive
-        ? `Notice required by (${renewalNoticeDays} days)`
-        : "Pending lease activation",
-      completed: timeline.isActive && today >= renewalNoticeDate,
-    },
-    {
-      date: moveInDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      title: "Move-in Date",
-      desc: tenantHasMovedIn
-        ? "Tenant moved in"
-        : timeline.isActive
-          ? "Scheduled move-in"
-          : "Awaiting lease activation",
-      completed: tenantHasMovedIn,
-    },
+    ...(endDate
+      ? [
+          {
+            date: endDate.toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }),
+            title: timeline.isExpiringSoon
+              ? "Lease Ending Soon"
+              : "Lease End Date",
+            desc: timeline.isActive
+              ? `${timeline.daysRemaining} days remaining`
+              : "End of lease term",
+            completed: timeline.isActive && today >= endDate,
+          },
+          ...(renewalNoticeDate
+            ? [
+                {
+                  date: renewalNoticeDate.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  }),
+                  title: "Renewal Decision",
+                  desc: timeline.isActive
+                    ? `Notice required by (${renewalNoticeDays} days)`
+                    : "Pending lease activation",
+                  completed: timeline.isActive && today >= renewalNoticeDate,
+                },
+              ]
+            : []),
+        ]
+      : []),
+    ...(moveInDate
+      ? [
+          {
+            date: moveInDate.toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }),
+            title: "Move-in Date",
+            desc: tenantHasMovedIn
+              ? "Tenant moved in"
+              : timeline.isActive
+                ? "Scheduled move-in"
+                : "Awaiting lease activation",
+            completed: tenantHasMovedIn,
+          },
+        ]
+      : []),
     {
       date: startDate.toLocaleDateString("en-US", {
         month: "short",
@@ -102,7 +119,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
       {/* Timeline */}
       <div className="sidebar-panel">
         <h4 className="sidebar-panel__header">
-          <i className="bx bx-time-five"></i> Lease Timeline
+          <Icon name="bx-time-five" /> Lease Timeline
         </h4>
         <Timeline items={timelineItems} ariaLabel="Lease timeline" />
       </div>
@@ -110,7 +127,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
       {/* Quick Actions */}
       <div className="sidebar-panel">
         <h4 className="sidebar-panel__header">
-          <i className="bx bx-rocket"></i> Quick Actions
+          <Icon name="bx-rocket" /> Quick Actions
         </h4>
         <div className="quick-actions">
           {quickActions.map((action, idx) => (
@@ -118,7 +135,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
               <span>
                 <i className={`bx ${action.icon}`}></i> {action.label}
               </span>
-              <i className="bx bx-chevron-right"></i>
+              <Icon name="bx-chevron-right" />
             </button>
           ))}
         </div>

@@ -32,7 +32,9 @@ export const InsightCard: React.FC<InsightCardProps> = ({
       className={`insight-card ${variantClass} ${className} ${onClick ? "insight-card--clickable" : ""}`}
       onClick={onClick}
     >
-      <div className={`insight-card__icon-container ${variant !== "default" ? `insight-card__icon-container--${variant}` : ""}`}>
+      <div
+        className={`insight-card__icon-container ${variant !== "default" ? `insight-card__icon-container--${variant}` : ""}`}
+      >
         {icon}
       </div>
       <div className="insight-card__content">

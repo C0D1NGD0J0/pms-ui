@@ -195,7 +195,7 @@ describe("useErrorHandler", () => {
 
       const response = result.current.handleValidationError(error);
 
-      expect(response.fieldErrors).toEqual({
+      expect((response as any).fieldErrors).toEqual({
         email: "Email is required",
         password: "Password is required",
       });
@@ -332,8 +332,8 @@ describe("useErrorHandler", () => {
 
       const response = result.current.handleValidationError(error);
 
-      expect(response.fieldErrors).toBeDefined();
-      expect(response.fieldErrors?.email).toBe("Email is invalid");
+      expect((response as any).fieldErrors).toBeDefined();
+      expect((response as any).fieldErrors?.email).toBe("Email is invalid");
     });
   });
 });

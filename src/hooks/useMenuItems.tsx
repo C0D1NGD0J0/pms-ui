@@ -1,9 +1,19 @@
 "use client";
 
+import { useMemo } from "react";
 import { ICurrentUser } from "@interfaces/auth.interface";
+import { useSSENotifications } from "@store/sseNotification.store";
 
 import { useCurrentUser } from "./useCurrentUser";
 import { useUnifiedPermissions } from "./useUnifiedPermissions";
+
+const NOTIF_TYPE_TO_LABELS: Record<string, string[]> = {
+  maintenance: ["Service Requests", "Jobs"],
+  payment: ["Payments", "Earnings"],
+  lease: ["Leases"],
+  property: ["Properties"],
+  message: ["Messages"],
+};
 
 export interface MenuItem {
   path: string | ((user: ICurrentUser | null | undefined) => string);
@@ -14,8 +24,8 @@ export interface MenuItem {
 }
 
 export interface MenuSection {
-  items: MenuItem[];
   type: "main" | "dropdown" | "bottom";
+  items: MenuItem[];
   title?: string;
   icon?: string;
   isDropdown?: boolean;
@@ -24,84 +34,117 @@ export interface MenuSection {
 export const useMenuItems = () => {
   const { user: currentUser } = useCurrentUser();
   const permissions = useUnifiedPermissions();
+  const { notifications, announcements } = useSSENotifications();
+
+  const labelsWithUnread = useMemo(() => {
+    const set = new Set<string>();
+    const allNotifs = [...notifications, ...announcements];
+    for (const n of allNotifs) {
+      if (n.isRead) continue;
+      const category = n.metadata?.category || n.type;
+      const labels = NOTIF_TYPE_TO_LABELS[category];
+      if (labels) {
+        for (const label of labels) {
+          set.add(label);
+        }
+      }
+    }
+    return set;
+  }, [notifications, announcements]);
 
   const uid = currentUser?.uid;
+  const cuid = currentUser?.client?.cuid;
+  const vendorUid = currentUser?.vendorInfo?.vuid ?? currentUser?.uid;
   const isPortalUser = permissions.isTenant || permissions.isVendor;
+  const isPrimaryVendor = currentUser?.vendorInfo?.isPrimaryVendor === true;
 
   const menuSections: MenuSection[] = [
-    // ── Tenant portal navigation ─────────────────────────────────────────────
     {
       type: "main",
       items: [
         {
-          path: `/tenants/${uid}/dashboard`,
+          path: `/tenants/${cuid}/${uid}/dashboard`,
           icon: "bx bxs-dashboard",
-          label: "My Dashboard",
-          visible: () => permissions.isTenant && !!uid,
+          label: "Dashboard",
+          visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
-          path: `/tenants/${uid}/lease`,
-          icon: "bx bx-file-blank",
-          label: "My Lease",
-          visible: () => permissions.isTenant && !!uid,
+          path: `/tenants/${cuid}/${uid}/lease`,
+          icon: "bx bx-book-open",
+          label: "Leases",
+          visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
-          path: `/tenants/${uid}/payments`,
+          path: `/tenants/${cuid}/${uid}/payments`,
           icon: "bx bx-wallet",
-          label: "My Payments",
-          visible: () => permissions.isTenant && !!uid,
+          label: "Payments",
+          visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
-          path: `/tenants/${uid}/service-requests`,
+          path: `/tenants/${cuid}/${uid}/guest-requests`,
+          icon: "bx bx-user-check",
+          label: "Guest Passes",
+          visible: () => permissions.isTenant && !!uid && !!cuid,
+        },
+        {
+          path: `/tenants/${cuid}/${uid}/service-requests`,
           icon: "bx bx-wrench",
           label: "Service Requests",
-          visible: () => permissions.isTenant && !!uid,
-        },
-        {
-          path: `/tenants/${uid}/profile`,
-          icon: "bx bx-user",
-          label: "My Profile",
-          visible: () => permissions.isTenant && !!uid,
+          visible: () => permissions.isTenant && !!uid && !!cuid,
         },
       ],
     },
-    // ── Vendor portal navigation ─────────────────────────────────────────────
     {
       type: "main",
       items: [
         {
-          path: `/vendors/${uid}/dashboard`,
+          path: `/vendors/${cuid}/${vendorUid}/dashboard`,
           icon: "bx bxs-dashboard",
-          label: "My Dashboard",
-          visible: () => permissions.isVendor && !!uid,
+          label: "Dashboard",
+          visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
-          path: `/vendors/${uid}/jobs`,
+          path: `/vendors/${cuid}/${vendorUid}/jobs`,
           icon: "bx bx-briefcase",
-          label: "My Jobs",
-          visible: () => permissions.isVendor && !!uid,
+          label: "Jobs",
+          visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
-          path: `/vendors/${uid}/payments`,
-          icon: "bx bx-dollar-circle",
-          label: "My Earnings",
-          visible: () => permissions.isVendor && !!uid,
+          path: `/vendors/${cuid}/${vendorUid}/payments`,
+          icon: "bx bx-wallet",
+          label: "Earnings",
+          visible: () =>
+            permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
         },
         {
-          path: `/vendors/${uid}/service-requests`,
+          path: `/vendors/${cuid}/${vendorUid}/service-requests`,
           icon: "bx bx-wrench",
           label: "Service Requests",
-          visible: () => permissions.isVendor && !!uid,
+          visible: () =>
+            permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
         },
         {
-          path: `/vendors/${uid}/profile`,
-          icon: "bx bx-user",
-          label: "My Profile",
-          visible: () => permissions.isVendor && !!uid,
+          path: `/vendors/${cuid}/${vendorUid}/messages`,
+          icon: "bx bx-message-square-dots",
+          label: "Messages",
+          visible: () => permissions.isVendor && !!vendorUid && !!cuid,
+        },
+        {
+          path: `/vendors/${cuid}/${vendorUid}/team-members`,
+          icon: "bx bx-group",
+          label: "Team",
+          visible: () =>
+            permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
+        },
+        {
+          path: `/vendors/${cuid}/${vendorUid}/account`,
+          icon: "bx bx-cog",
+          label: "Account",
+          visible: () =>
+            permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
         },
       ],
     },
-    // ── Staff / admin navigation ──────────────────────────────────────────────
     {
       type: "main",
       items: [
@@ -125,10 +168,29 @@ export const useMenuItems = () => {
         },
         {
           path: `/service_requests/${currentUser?.client.cuid}`,
-          icon: "bx bxs-briefcase-alt",
+          icon: "bx bx-wrench",
           label: "Service Requests",
           visible: () =>
             !isPortalUser && permissions.canAccess("service_requests"),
+        },
+        {
+          path: `/visitor_requests/${currentUser?.client.cuid}`,
+          icon: "bx bx-user-check",
+          label: "Visitor Requests",
+          visible: () =>
+            !isPortalUser && permissions.canAccess("visitor_requests"),
+        },
+        {
+          path: `/messages/${currentUser?.client.cuid}`,
+          icon: "bx bx-message-square-dots",
+          label: "Messages",
+          visible: () => !isPortalUser && permissions.canAccess("messages"),
+        },
+        {
+          path: "/viewings",
+          icon: "bx bx-street-view",
+          label: "Viewings",
+          visible: () => !isPortalUser && permissions.canAccess("viewings"),
         },
       ],
     },
@@ -177,17 +239,9 @@ export const useMenuItems = () => {
         },
         {
           path: `/payments/${currentUser?.client.cuid}`,
-          icon: "bx bx-dollar-circle",
+          icon: "bx bx-wallet",
           label: "Payments",
-          visible: () =>
-            !isPortalUser && permissions.canAccess("wallet"),
-        },
-        {
-          path: "/viewings",
-          icon: "bx bx-street-view",
-          label: "Viewings",
-          visible: () =>
-            !isPortalUser && permissions.canAccess("viewings"),
+          visible: () => !isPortalUser && permissions.canAccess("wallet"),
         },
       ],
     },
@@ -230,6 +284,7 @@ export const useMenuItems = () => {
     menuSections: getVisibleMenuSections(),
     getResolvedPath,
     isItemVisible,
+    labelsWithUnread,
     currentUser,
   };
 };

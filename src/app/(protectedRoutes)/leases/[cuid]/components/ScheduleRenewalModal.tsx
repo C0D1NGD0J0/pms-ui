@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
 import { Button, Modal } from "@components/FormElements";
 import { LeaseDetailData } from "@interfaces/lease.interface";
@@ -39,7 +40,7 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
           <div className="banner banner-info">
             <div className="banner-content">
               <div className="banner-content__icon">
-                <i className="bx bx-calendar-star"></i>
+                <Icon name="bx-calendar-star" />
               </div>
               <div className="banner-content__info">
                 <p className="mb-0">
@@ -108,7 +109,7 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
           <div className="banner banner-warning" style={{ marginTop: "2rem" }}>
             <div className="banner-content">
               <div className="banner-content__icon">
-                <i className="bx bx-info-circle"></i>
+                <Icon name="bx-info-circle" />
               </div>
               <div className="banner-content__info">
                 <p className="mb-1">

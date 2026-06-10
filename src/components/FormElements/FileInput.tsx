@@ -1,10 +1,12 @@
 "use client";
+import { Icon } from "@components/Icon";
 import React, { useState, useRef } from "react";
 import { Button } from "@components/FormElements";
 
 interface FileInputProps {
   accept: string;
   multiImage?: boolean;
+  fileType?: "document" | "image" | "video";
   onChange: (files: File | File[] | null) => void;
   instructionText?: string;
   maxFiles?: number;
@@ -17,6 +19,7 @@ export function FileInput({
   onChange,
   instructionText,
   multiImage = false,
+  fileType,
   maxFiles = 5,
   totalSizeAllowed,
   onError,
@@ -135,7 +138,15 @@ export function FileInput({
 
       {selectedFiles.length === 0 ? (
         <div className="file-upload-area">
-          <i className="bx bx-file"></i>
+          <i
+            className={`bx ${
+              fileType === "image"
+                ? "bx-cloud-upload"
+                : fileType === "video"
+                  ? "bx-video"
+                  : "bx-file"
+            }`}
+          ></i>
           <p>Select {multiImage ? "files" : "a file"} to upload</p>
           {instructionText && <p className="help-text">{instructionText}</p>}
           <Button
@@ -152,7 +163,7 @@ export function FileInput({
               {selectedFiles.map((file, index) => (
                 <div key={`${file.name}-${index}`} className="file-item">
                   <div className="file-icon">
-                    <i className="bx bx-file"></i>
+                    <Icon name="bx-file" />
                   </div>
                   <div className="file-info">
                     <span className="file-name" title={file.name}>
@@ -168,7 +179,7 @@ export function FileInput({
                     label=""
                     onClick={() => handleRemoveFile(index)}
                     className="btn-sm btn-rounded btn-primary"
-                    icon={<i className="bx bx-x"></i>}
+                    icon={<Icon name="bx-x" />}
                   />
                 </div>
               ))}
@@ -185,7 +196,7 @@ export function FileInput({
             // Single file display
             <div className="selected-file">
               <div className="file-icon">
-                <i className="bx bx-file"></i>
+                <Icon name="bx-file" />
               </div>
               <div className="file-info">
                 <span className="file-name">{selectedFiles[0].name}</span>
@@ -197,7 +208,7 @@ export function FileInput({
                 label=""
                 onClick={() => handleRemoveFile()}
                 className="btn-sm btn-rounded btn-primary"
-                icon={<i className="bx bx-x"></i>}
+                icon={<Icon name="bx-x" />}
               />
             </div>
           )}

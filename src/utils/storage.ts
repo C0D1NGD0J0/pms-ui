@@ -157,10 +157,7 @@ export class StorageManager {
   private defaultType: StorageType;
   private namespace: string;
 
-  constructor(
-    defaultType: StorageType = "session",
-    namespace: string = "app"
-  ) {
+  constructor(defaultType: StorageType = "session", namespace: string = "app") {
     this.defaultType = defaultType;
     this.namespace = namespace;
     this.adapters = new Map();
@@ -242,7 +239,11 @@ export class StorageManager {
     }
   }
 
-  set<T = any>(key: string, value: T, options?: StorageType | StorageOptions): void {
+  set<T = any>(
+    key: string,
+    value: T,
+    options?: StorageType | StorageOptions
+  ): void {
     try {
       let storageType: StorageType | undefined;
       let storageOptions: StorageOptions = {};
@@ -267,7 +268,9 @@ export class StorageManager {
       const stored: StoredValue<T> = {
         value: valueToStore,
         encrypted: storageOptions.encrypt,
-        ...(storageOptions.ttl && { expiresAt: Date.now() + storageOptions.ttl }),
+        ...(storageOptions.ttl && {
+          expiresAt: Date.now() + storageOptions.ttl,
+        }),
       };
 
       adapter.setItem(fullKey, JSON.stringify(stored));

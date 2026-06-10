@@ -1,7 +1,7 @@
 import { useForm } from "@mantine/form";
 import { zodResolver } from "mantine-form-zod-resolver";
+import { useCallback, ChangeEvent, useState } from "react";
 import { ProfileFormValues } from "@validations/profile.validations";
-import { useCallback, ChangeEvent, useEffect, useState } from "react";
 import {
   defaultProfileValues,
   profileTabFields,
@@ -13,7 +13,6 @@ import {
   PROFILE_LOGIN_TYPE_OPTIONS,
   PROFILE_LANGUAGE_OPTIONS,
   PROFILE_TIMEZONE_OPTIONS,
-  PROFILE_ID_TYPE_OPTIONS,
   PROFILE_THEME_OPTIONS,
 } from "@utils/constants";
 
@@ -28,12 +27,9 @@ export function useProfileFormBase({
 
   const profileForm = useForm<ProfileFormValues>({
     initialValues,
+    validateInputOnChange: true,
     validate: zodResolver(profileSchema),
   });
-
-  useEffect(() => {
-    profileForm.validate();
-  }, [profileForm.values]);
 
   // Check if tab has validation errors using direct field access
   const hasTabErrors = useCallback(
@@ -209,7 +205,6 @@ export function useProfileFormBase({
 
     themeOptions: PROFILE_THEME_OPTIONS,
     loginTypeOptions: PROFILE_LOGIN_TYPE_OPTIONS,
-    idTypeOptions: PROFILE_ID_TYPE_OPTIONS,
     dataRetentionOptions: PROFILE_DATA_RETENTION_OPTIONS,
     languageOptions: PROFILE_LANGUAGE_OPTIONS,
     timezoneOptions: PROFILE_TIMEZONE_OPTIONS,

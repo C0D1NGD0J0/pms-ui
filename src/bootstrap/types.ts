@@ -10,5 +10,4 @@ export interface AppBootstrapProps {
   children: React.ReactNode;
   initializerStates?: BootstrapInitializer[];
   fallback?: React.ReactNode;
-  enableDebug?: boolean;
 }

@@ -34,7 +34,7 @@ const mockRenewalLease: LeaseDetailData = {
     noticePeriodDays: 60,
     daysBeforeExpiryToAutoSendSignature: 7,
   },
-} as LeaseDetailData;
+} as unknown as LeaseDetailData;
 
 describe("ScheduleRenewalModal", () => {
   const mockOnClose = jest.fn();
@@ -95,7 +95,7 @@ describe("ScheduleRenewalModal", () => {
         ...mockRenewalLease.renewalOptions,
         daysBeforeExpiryToAutoSendSignature: 14,
       },
-    } as LeaseDetailData;
+    } as unknown as LeaseDetailData;
 
     render(
       <ScheduleRenewalModal

@@ -154,41 +154,24 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
           </FormField>
           <FormField
             error={{
-              msg: (form.errors["fees.rentalAmount"] as string) || "",
-              touched: form.isTouched("fees.rentalAmount"),
+              msg: (form.errors["fees.rentAmount"] as string) || "",
+              touched: form.isTouched("fees.rentAmount"),
             }}
           >
-            <FormLabel htmlFor="rentalAmount" label="Rental Amount" />
+            <FormLabel htmlFor="rentAmount" label="Rental Amount" />
             <FormInput
-              id="rentalAmount"
-              name="fees.rentalAmount"
+              id="rentAmount"
+              name="fees.rentAmount"
               type="text"
-              value={form.values.fees?.rentalAmount || "0.00"}
+              value={form.values.fees?.rentAmount || "0.00"}
               onChange={handleOnChange}
               placeholder="Enter rental amount"
-              hasError={!!form.errors["fees.rentalAmount"]}
+              hasError={!!form.errors["fees.rentAmount"]}
             />
           </FormField>
         </div>
 
         <div className="form-fields">
-          <FormField
-            error={{
-              msg: (form.errors["fees.taxAmount"] as string) || "",
-              touched: form.isTouched("fees.taxAmount"),
-            }}
-          >
-            <FormLabel htmlFor="taxAmount" label="Tax Amount" />
-            <FormInput
-              id="taxAmount"
-              name="fees.taxAmount"
-              type="text"
-              value={form.values.fees?.taxAmount || "0.00"}
-              onChange={handleOnChange}
-              placeholder="Enter tax amount"
-              hasError={!!form.errors["fees.taxAmount"]}
-            />
-          </FormField>
           <FormField
             error={{
               msg: (form.errors["fees.managementFees"] as string) || "",

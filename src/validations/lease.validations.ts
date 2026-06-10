@@ -15,7 +15,7 @@ const leasePropertySchema = z.object({
 });
 
 const leaseFeesSchema = z.object({
-  monthlyRent: z
+  rentAmount: z
     .union([z.string().transform((val) => Number(val)), z.number()])
     .refine((val) => !isNaN(val) && val > 0, {
       message: "Monthly rent must be a positive number",
@@ -258,7 +258,10 @@ export const leaseSchema = z
     type: z.nativeEnum(LeaseTypeEnum, {
       required_error: "Lease type is required",
     }),
-    signingMethod: z.nativeEnum(SigningMethodEnum).optional(),
+    signingMethod: z.nativeEnum(SigningMethodEnum, {
+      required_error: "Signing method is required",
+      invalid_type_error: "Signing method is required",
+    }),
     utilitiesIncluded: z.array(z.nativeEnum(UtilityEnum)).optional(),
     coTenants: z.array(coTenantSchema).optional(),
     petPolicy: petPolicySchema.optional(),
@@ -267,6 +270,9 @@ export const leaseSchema = z
       .union([z.string(), z.array(internalNoteSchema)])
       .optional(),
     leaseDocument: z.array(z.any()).optional(),
+    includeManagementFee: z.boolean().optional(),
+    includeParkingInfo: z.boolean().optional(),
+    generateFirstPaymentOnActivation: z.boolean().optional(),
   })
   .refine(
     (data) => {
@@ -311,14 +317,46 @@ export const leaseSchema = z
   )
   .refine(
     (data) => {
-      // End date must be after start date
       const start = new Date(data.duration.startDate);
-      const end = new Date(data.duration.endDate);
-      return end > start;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return start >= today;
     },
     {
-      message: "End date must be after start date",
+      message: "Start date cannot be in the past",
+      path: ["duration", "startDate"],
+    }
+  )
+  .refine(
+    (data) => {
+      const start = new Date(data.duration.startDate);
+      const end = new Date(data.duration.endDate);
+      if (data.type === "month_to_month") {
+        const min = new Date(start);
+        min.setMonth(min.getMonth() + 1);
+        return end >= min;
+      }
+      // fixed_term: minimum 90 days
+      const min = new Date(start);
+      min.setDate(min.getDate() + 90);
+      return end >= min;
+    },
+    {
+      message:
+        "Fixed-term leases require at least 90 days; month-to-month at least 1 month",
       path: ["duration", "endDate"],
+    }
+  )
+  .refine(
+    (data) => {
+      if (!data.duration.moveInDate) return true;
+      const start = new Date(data.duration.startDate);
+      const moveIn = new Date(data.duration.moveInDate);
+      return moveIn >= start;
+    },
+    {
+      message: "Move-in date cannot be before the lease start date",
+      path: ["duration", "moveInDate"],
     }
   )
   .refine(
@@ -384,27 +422,41 @@ export const leaseRenewalTenantSchema = z.object({
   lastName: z.string().optional(),
 });
 
-// Lease renewal schema - built from scratch with relaxed property/tenant validation
+// Lease renewal schema — restricted to fields editable during renewal.
+// Only admins/superadmins can submit; backend enforces the same field subset.
 export const leaseRenewalSchema = z
   .object({
     duration: leaseDurationSchema,
-    fees: leaseFeesSchema,
-    type: z.nativeEnum(LeaseTypeEnum, {
-      required_error: "Lease type is required",
-    }),
-    signingMethod: z.nativeEnum(SigningMethodEnum).optional(),
-    utilitiesIncluded: z.array(z.nativeEnum(UtilityEnum)).optional(),
-    coTenants: z.array(coTenantSchema).optional(),
-    petPolicy: petPolicySchema.optional(),
-    renewalOptions: renewalOptionsSchema.optional(),
-    internalNotes: z
-      .union([z.string(), z.array(internalNoteSchema)])
+    fees: z
+      .object({
+        rentAmount: z
+          .union([
+            z.number().positive("Monthly rent must be a positive number"),
+            z
+              .string()
+              .min(1, "Monthly rent is required")
+              .transform(Number)
+              .refine(
+                (v) => !isNaN(v) && v > 0,
+                "Monthly rent must be a positive number"
+              ),
+          ])
+          .optional(),
+        lateFeeType: z.enum(["fixed", "percentage"]).optional(),
+        lateFeeAmount: z.number().min(0).optional(),
+        lateFeePercentage: z.number().min(0).max(100).optional(),
+        lateFeeDays: z.number().int().min(0).optional(),
+      })
       .optional(),
-    leaseDocument: z.array(z.any()).optional(),
+    petPolicy: z
+      .object({
+        deposit: z.number().min(0).optional(),
+        monthlyFee: z.number().min(0).optional(),
+      })
+      .optional(),
   })
   .refine(
     (data) => {
-      // End date must be after start date
       const start = new Date(data.duration.startDate);
       const end = new Date(data.duration.endDate);
       return end > start;
@@ -416,8 +468,7 @@ export const leaseRenewalSchema = z
   )
   .refine(
     (data) => {
-      // If late fee type is "fixed", late fee amount must be > 0
-      if (data.fees.lateFeeType === "fixed") {
+      if (data.fees?.lateFeeType === "fixed") {
         return data.fees.lateFeeAmount && data.fees.lateFeeAmount > 0;
       }
       return true;
@@ -429,8 +480,7 @@ export const leaseRenewalSchema = z
   )
   .refine(
     (data) => {
-      // If late fee type is "percentage", late fee percentage must be > 0
-      if (data.fees.lateFeeType === "percentage") {
+      if (data.fees?.lateFeeType === "percentage") {
         return data.fees.lateFeePercentage && data.fees.lateFeePercentage > 0;
       }
       return true;
@@ -443,8 +493,7 @@ export const leaseRenewalSchema = z
   )
   .refine(
     (data) => {
-      // If late fee type is selected, late fee days must be > 0
-      if (data.fees.lateFeeType) {
+      if (data.fees?.lateFeeType) {
         return data.fees.lateFeeDays && data.fees.lateFeeDays > 0;
       }
       return true;
@@ -472,7 +521,7 @@ export const leaseTabFields = {
     "duration.moveInDate",
   ],
   financial: [
-    "fees.monthlyRent",
+    "fees.rentAmount",
     "fees.securityDeposit",
     "fees.rentDueDay",
     "fees.currency",
@@ -480,6 +529,7 @@ export const leaseTabFields = {
     "fees.lateFeeAmount",
     "fees.lateFeeDays",
     "fees.lateFeeType",
+    "generateFirstPaymentOnActivation",
   ],
   signature: ["signingMethod"],
   renewalOptions: [
@@ -490,7 +540,13 @@ export const leaseTabFields = {
     "renewalOptions.daysBeforeExpiryToAutoSendSignature",
     "renewalOptions.requireApproval",
   ],
-  additional: ["utilitiesIncluded", "petPolicy", "internalNotes"],
+  additional: [
+    "utilitiesIncluded",
+    "petPolicy",
+    "internalNotes",
+    "includeManagementFee",
+    "includeParkingInfo",
+  ],
   cotenants: ["coTenants"],
   documents: ["leaseDocument"],
 };

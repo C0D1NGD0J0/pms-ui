@@ -17,6 +17,12 @@ import {
   ModalHeader,
   Modal,
 } from "@components/FormElements/Modal";
+import {
+  DEPARTMENT_FORM_OPTIONS,
+  PERMISSION_MODULES,
+  INVITATION_STATUS,
+  ROLES,
+} from "@utils/constants";
 
 interface AddEmployeeModalProps {
   isOpen: boolean;
@@ -38,7 +44,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
       phoneNumber: "",
     },
     inviteeEmail: "",
-    role: "staff",
+    role: ROLES.STAFF,
     employeeInfo: {
       jobTitle: "",
       department: "",
@@ -47,7 +53,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
       startDate: undefined,
       permissions: [],
     },
-    status: "pending",
+    status: INVITATION_STATUS.PENDING,
   });
 
   const handleFieldChange = (field: string, value: any) => {
@@ -82,7 +88,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
         phoneNumber: "",
       },
       inviteeEmail: "",
-      role: "staff",
+      role: ROLES.STAFF,
       employeeInfo: {
         jobTitle: "",
         department: "",
@@ -91,7 +97,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
         startDate: undefined,
         permissions: [],
       },
-      status: "pending",
+      status: INVITATION_STATUS.PENDING,
     });
     onClose();
   };
@@ -224,15 +230,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                       typeof value === "string" ? value : value.target.value
                     )
                   }
-                  options={[
-                    { value: "", label: "Select department" },
-                    { value: "management", label: "Management" },
-                    { value: "maintenance", label: "Maintenance" },
-                    { value: "operations", label: "Operations" },
-                    { value: "accounting", label: "Accounting" },
-                    { value: "security", label: "Security" },
-                    { value: "other", label: "Other" },
-                  ]}
+                  options={DEPARTMENT_FORM_OPTIONS}
                 />
               </FormField>
               <FormField>
@@ -279,12 +277,15 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                 <FormLabel htmlFor="permissions" label="Permissions" />
                 <div className="services-grid">
                   {[
-                    { id: "properties", label: "Properties" },
-                    { id: "tenants", label: "Tenants" },
-                    { id: "maintenance", label: "Maintenance" },
-                    { id: "reports", label: "Reports" },
-                    { id: "billing", label: "Billing" },
-                    { id: "users", label: "User Management" },
+                    { id: PERMISSION_MODULES.PROPERTIES, label: "Properties" },
+                    { id: PERMISSION_MODULES.TENANTS, label: "Tenants" },
+                    {
+                      id: PERMISSION_MODULES.MAINTENANCE,
+                      label: "Maintenance",
+                    },
+                    { id: PERMISSION_MODULES.REPORTS, label: "Reports" },
+                    { id: PERMISSION_MODULES.BILLING, label: "Billing" },
+                    { id: PERMISSION_MODULES.USERS, label: "User Management" },
                   ].map((permission) => (
                     <div key={permission.id} className="service-item">
                       <Checkbox

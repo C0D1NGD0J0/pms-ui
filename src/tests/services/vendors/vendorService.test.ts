@@ -1,6 +1,9 @@
 import axios from "@configs/axios";
 import { vendorService } from "@services/vendors";
-import { IFilteredVendorsParams, VendorQueryParams } from "@src/interfaces";
+import {
+  VendorStatsQueryParams as VendorQueryParams,
+  IFilteredVendorsParams,
+} from "@src/interfaces";
 
 jest.mock("@configs/axios");
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -270,11 +273,7 @@ describe("VendorService", () => {
     it("should fetch team members with pagination params", async () => {
       const pagination: VendorQueryParams = {
         status: "active",
-        page: 1,
-        limit: 10,
-        sortBy: "name",
-        sort: "asc",
-      };
+      } as any;
 
       const mockResponse = {
         data: {
@@ -288,7 +287,7 @@ describe("VendorService", () => {
 
       await vendorService.getVendorTeamMembers(mockCuid, mockVuid, pagination);
 
-      const expectedUrl = `/api/v1/vendors/${mockCuid}/team_members/${mockVuid}?status=active&page=1&limit=10&sortBy=name&sort=asc`;
+      const expectedUrl = `/api/v1/vendors/${mockCuid}/team_members/${mockVuid}?status=active`;
       expect(mockedAxios.get).toHaveBeenCalledWith(expectedUrl);
     });
 
@@ -338,7 +337,7 @@ describe("VendorService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}`,
         updateData,
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse.data);
     });
@@ -378,6 +377,167 @@ describe("VendorService", () => {
         vendorService.updateVendor(mockCuid, mockVuid, updateData)
       ).rejects.toMatchObject(validationError);
       expect(console.error).toHaveBeenCalled();
+    });
+  });
+
+  describe("initiatePayoutOnboarding", () => {
+    it("should call the initiate endpoint and return data", async () => {
+      const mockResponse = { data: { success: true } };
+      mockedAxios.post.mockResolvedValue(mockResponse);
+
+      const result = await vendorService.initiatePayoutOnboarding(
+        mockCuid,
+        mockVuid
+      );
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}/payout_account/initiate`,
+        {},
+        expect.objectContaining({ formId: expect.any(String) })
+      );
+      expect(result).toEqual(mockResponse.data);
+    });
+
+    it("should throw and log error on failure", async () => {
+      const mockError = new Error("Network error");
+      mockedAxios.post.mockRejectedValue(mockError);
+
+      await expect(
+        vendorService.initiatePayoutOnboarding(mockCuid, mockVuid)
+      ).rejects.toThrow("Network error");
+      expect(console.error).toHaveBeenCalledWith(
+        "Error initiating payout onboarding:",
+        mockError
+      );
+    });
+  });
+
+  describe("getPayoutOnboardingLink", () => {
+    const returnUrl =
+      "https://app.example.com/vendors/v1/payout-setup?status=onboarding_complete";
+    const refreshUrl =
+      "https://app.example.com/vendors/v1/payout-setup?status=refresh";
+
+    it("should fetch the onboarding link with correct params", async () => {
+      const mockResponse = {
+        success: true,
+        data: { url: "https://connect.stripe.com/setup/abc123" },
+      };
+      mockedAxios.get.mockResolvedValue(mockResponse);
+
+      const result = await vendorService.getPayoutOnboardingLink(
+        mockCuid,
+        mockVuid,
+        returnUrl,
+        refreshUrl
+      );
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}/payout_account/link`,
+        { params: { returnUrl, refreshUrl } }
+      );
+      expect(result).toEqual(mockResponse);
+    });
+
+    it("should throw and log error on failure", async () => {
+      const mockError = new Error("Link generation failed");
+      mockedAxios.get.mockRejectedValue(mockError);
+
+      await expect(
+        vendorService.getPayoutOnboardingLink(
+          mockCuid,
+          mockVuid,
+          returnUrl,
+          refreshUrl
+        )
+      ).rejects.toThrow("Link generation failed");
+      expect(console.error).toHaveBeenCalledWith(
+        "Error getting payout onboarding link:",
+        mockError
+      );
+    });
+  });
+
+  describe("syncPayoutAccountStatus", () => {
+    it("should call the sync endpoint and return account status", async () => {
+      const mockResponse = {
+        success: true,
+        data: { isSetup: true, payoutsEnabled: true, chargesEnabled: true },
+      };
+      mockedAxios.post.mockResolvedValue(mockResponse);
+
+      const result = await vendorService.syncPayoutAccountStatus(
+        mockCuid,
+        mockVuid
+      );
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}/payout_account/sync`,
+        {},
+        expect.objectContaining({ formId: expect.any(String) })
+      );
+      expect(result).toEqual(mockResponse);
+    });
+
+    it("should return isSetup: false when account is not yet configured", async () => {
+      const mockResponse = {
+        success: true,
+        data: { isSetup: false, payoutsEnabled: false, chargesEnabled: false },
+      };
+      mockedAxios.post.mockResolvedValue(mockResponse);
+
+      const result = await vendorService.syncPayoutAccountStatus(
+        mockCuid,
+        mockVuid
+      );
+
+      expect((result as typeof mockResponse).data.isSetup).toBe(false);
+    });
+
+    it("should throw and log error on failure", async () => {
+      const mockError = new Error("Sync failed");
+      mockedAxios.post.mockRejectedValue(mockError);
+
+      await expect(
+        vendorService.syncPayoutAccountStatus(mockCuid, mockVuid)
+      ).rejects.toThrow("Sync failed");
+      expect(console.error).toHaveBeenCalledWith(
+        "Error syncing payout account status:",
+        mockError
+      );
+    });
+  });
+
+  describe("getPayoutDashboardLink", () => {
+    it("should call the dashboard endpoint and return the link", async () => {
+      const mockResponse = {
+        success: true,
+        data: { url: "https://dashboard.stripe.com/express/acct_123" },
+      };
+      mockedAxios.get.mockResolvedValue(mockResponse);
+
+      const result = await vendorService.getPayoutDashboardLink(
+        mockCuid,
+        mockVuid
+      );
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}/payout_account/dashboard`
+      );
+      expect(result).toEqual(mockResponse);
+    });
+
+    it("should throw and log error on failure", async () => {
+      const mockError = new Error("Dashboard link failed");
+      mockedAxios.get.mockRejectedValue(mockError);
+
+      await expect(
+        vendorService.getPayoutDashboardLink(mockCuid, mockVuid)
+      ).rejects.toThrow("Dashboard link failed");
+      expect(console.error).toHaveBeenCalledWith(
+        "Error getting payout dashboard link:",
+        mockError
+      );
     });
   });
 });

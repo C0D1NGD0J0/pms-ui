@@ -9,7 +9,7 @@
     width: 100%;
     padding: 1.1rem 1.2rem;
     padding-right: 3.5rem;
-    background-color: themeColor('white');
+    background-color: themeColor('card-bg');
     color: themeColor('dark-grey');
     font-size: 1.4rem;
     font-family: inherit;
@@ -87,8 +87,8 @@
     top: calc(100% + 0.4rem);
     left: 0;
     right: 0;
-    z-index: 1000;
-    background: themeColor('white');
+    z-index: 1100;
+    background: themeColor('card-bg');
     border: 0.1rem solid themeColor('grey', 0.2);
     border-radius: 0.6rem;
     @include box-shadow(0 0.4rem 1.2rem themeColor('dark-grey', 0.15));
@@ -124,7 +124,7 @@
       font-weight: $fw-normal;
       color: themeColor('dark-grey');
       border: none;
-      background: none;
+      background-color: themeColor('card-bg');
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -147,7 +147,7 @@
         &::after {
           content: "✓";
           font-weight: $fw-bold;
-          font-size: 1.6rem;
+          font-size: $fs-md;
           margin-left: 0.8rem;
         }
       }
@@ -158,6 +158,57 @@
         color: themeColor('grey', 0.5);
       }
     }
+  }
+}
+
+// ── Floating label — applied when Select lives inside .form-field--floating ──
+// The parent form field renders .form-label as a sibling; :has() detects which
+// state the wrapper is in so the label moves without any JS or TSX changes.
+.form-field--floating {
+  .custom-select-wrapper {
+    // Match the floating-input border/radius so the label sits correctly
+    .select-trigger {
+      border: 1px solid themeColor("grey", 0.35);
+      border-radius: $border-radius-md;
+      padding: 1rem 1.2rem;
+      padding-right: 3.5rem;
+
+      &:focus {
+        border-color: themeColor("primary");
+        box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+      }
+    }
+
+    // Hide placeholder text when no value — the floating label fills the space
+    &.no-value .select-trigger .select-value {
+      opacity: 0;
+    }
+
+    // Show value text (and keep it visible) once a value is chosen
+    &.has-value .select-trigger .select-value {
+      opacity: 1;
+    }
+
+    // Re-show the placeholder while the dropdown is open (user sees context)
+    &.open.no-value .select-trigger .select-value {
+      opacity: 0.4;
+    }
+
+    // Blue border when open
+    &.open .select-trigger {
+      border-color: themeColor("primary");
+      box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+    }
+  }
+
+  // Float the label up when has-value OR when the dropdown is open
+  &:has(.custom-select-wrapper.has-value) .form-label,
+  &:has(.custom-select-wrapper.open) .form-label {
+    top: 0.1rem;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    background: themeColor("card-bg");
   }
 }
 
@@ -172,7 +223,7 @@
     }
 
     .select-arrow i {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
     }
 
     .select-options {
@@ -187,7 +238,7 @@
   &.panel-alt-2 {
     .custom-select-wrapper {
       .select-trigger {
-        background-color: themeColor('white');
+        background-color: themeColor('card-bg');
         border-color: themeColor('grey', 0.3);
         color: themeColor('dark-grey');
         padding: 0.7rem 0.9rem;
@@ -231,7 +282,7 @@
       }
 
       .select-options {
-        background: themeColor('white');
+        background: themeColor('card-bg');
         border: 0.1rem solid themeColor('grey', 0.2);
         @include box-shadow(0 0.4rem 1.2rem themeColor('dark-grey', 0.12));
 
@@ -261,7 +312,7 @@
 .resource-form {
   .custom-select-wrapper {
     .select-trigger {
-      background-color: $form-input-bg;
+      background-color: themeColor('card-bg');
       border-color: themeColor('grey', 0.3);
       padding: 1rem 1.2rem;
       padding-right: 3.5rem;
@@ -270,10 +321,10 @@
   }
 }
 
-@include breakpoint(76.8rem, max) {
+@include breakpoint($bp-sm, max) {
   .custom-select-wrapper {
     .select-trigger {
-      font-size: 1.6rem; // Prevent automatic zoom on iOS Safari (inputs < 16px font-size trigger zoom)
+      font-size: $fs-md; // Prevent automatic zoom on iOS Safari (inputs < 16px font-size trigger zoom)
       padding: 1rem 1.2rem;
       padding-right: 3.5rem;
     }

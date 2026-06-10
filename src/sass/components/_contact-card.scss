@@ -1,0 +1,86 @@
+@use "../abstract/index" as *;
+
+// Contact Card Component
+// Used by ContactTab.tsx to display property manager, maintenance, and emergency contacts.
+// The .contact block uses BEM-adjacent selectors (&-card, &-avatar, etc.) so the
+// compiled classes are .contact-card, .contact-avatar, .contact-card-header, etc.
+
+.contact {
+  &-card {
+    border-radius: $border-radius-md;
+    background-color: themeColor('white');
+    box-shadow: 0 2px 8px themeColor('black', 0.08);
+    overflow: hidden;
+    @include hover-lift(-3px, 0.12);
+
+    &.emergency {
+      border: 1px solid themeColor('danger', 0.3);
+    }
+  }
+
+  &-card-header {
+    display: flex;
+    align-items: center;
+    padding: 1.2rem;
+    background-color: themeColor('grey', 0.1);
+    border-bottom: 1px solid themeColor('light-grey', 0.2);
+  }
+
+  &-avatar {
+    @include icon-badge('primary', 4rem, circle);
+    margin-right: 1.2rem;
+    i { font-size: $fs-xlg; }
+
+    &.maintenance { background-color: themeColor('success', 0.1); i { color: themeColor('success'); } }
+    &.emergency   { background-color: themeColor('danger', 0.1);  i { color: themeColor('danger'); } }
+  }
+
+  &-title {
+    h4 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: themeColor('primary');
+    }
+
+    p {
+      margin: 0.3rem 0 0;
+      font-size: $fs-sm;
+      color: themeColor('light-grey');
+    }
+  }
+
+  &-card-content {
+    padding: 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  &-method {
+    display: flex;
+    align-items: center;
+
+    i {
+      font-size: $fs-md;
+      color: themeColor('primary');
+      margin-right: 0.8rem;
+    }
+
+    span {
+      font-size: 1.3rem;
+      color: themeColor('primary');
+    }
+  }
+
+  &-actions {
+    display: flex;
+    gap: 0.8rem;
+  }
+}

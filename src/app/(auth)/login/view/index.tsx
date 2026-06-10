@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { ILoginForm } from "@interfaces/auth.interface";
 import { SelectClientAccountModal } from "@components/SelectClientAccountModal";
@@ -43,7 +44,7 @@ export function LoginView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <i className="bx bx-buildings auth-brand-panel__icon"></i>
+            <Icon name="bx-buildings" className="auth-brand-panel__icon" />
             <h1 className="auth-brand-panel__title">PropertyFlow</h1>
             <p className="auth-brand-panel__subtitle">
               Manage Your Properties With Confidence
@@ -62,19 +63,19 @@ export function LoginView({
             </p>
             <ul className="auth-brand-panel__features">
               <li className="auth-brand-panel__feature">
-                <i className="bx bx-shield-alt-2"></i>
+                <Icon name="bx-shield-alt-2" />
                 <span>Secure online payments with instant notifications</span>
               </li>
               <li className="auth-brand-panel__feature">
-                <i className="bx bx-wrench"></i>
+                <Icon name="bx-wrench" />
                 <span>Track maintenance requests in real-time</span>
               </li>
               <li className="auth-brand-panel__feature">
-                <i className="bx bx-bar-chart-alt-2"></i>
+                <Icon name="bx-bar-chart-alt-2" />
                 <span>Comprehensive reporting and analytics</span>
               </li>
               <li className="auth-brand-panel__feature">
-                <i className="bx bx-user-check"></i>
+                <Icon name="bx-user-check" />
                 <span>Tenant screening and lease management</span>
               </li>
             </ul>

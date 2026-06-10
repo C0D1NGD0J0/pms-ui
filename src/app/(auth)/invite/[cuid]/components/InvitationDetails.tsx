@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { IInvitationDocument } from "@src/interfaces";
 
@@ -27,7 +28,9 @@ export const InvitationDetails: React.FC<InvitationDetailsProps> = ({
       <div className="invitation-details-card">
         <div className="detail-row">
           <span className="detail-label">Invited by:</span>
-          <span className="detail-value">{invitation.invitedBy["fullname"] as string}</span>
+          <span className="detail-value">
+            {invitation.invitedBy["fullname"] as string}
+          </span>
         </div>
         <div className="detail-row">
           <span className="detail-label">Role:</span>
@@ -68,13 +71,13 @@ export const InvitationDetails: React.FC<InvitationDetailsProps> = ({
           label="Decline"
           className="btn btn-outline"
           onClick={onDecline}
-          icon={<i className="bx bx-x"></i>}
+          icon={<Icon name="bx-x" />}
         />
         <Button
           label="Accept Invitation"
           className="btn btn-primary"
           onClick={onAccept}
-          icon={<i className="bx bx-check"></i>}
+          icon={<Icon name="bx-check" />}
         />
       </div>
     </>

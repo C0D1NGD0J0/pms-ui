@@ -11,6 +11,7 @@ const config: Config = {
   coverageProvider: "v8",
   testEnvironment: "jsdom",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
+  testPathIgnorePatterns: ["<rootDir>/node_modules/", "<rootDir>/e2e/"],
   transformIgnorePatterns: [],
   moduleNameMapper: {
     "^@services/(.*)$": "<rootDir>/src/services/$1",
@@ -24,6 +25,7 @@ const config: Config = {
     "^@properties/(.*)$":
       "<rootDir>/src/app/(protectedRoutes)/properties/[cuid]/$1",
     "^@leases/(.*)$": "<rootDir>/src/app/(protectedRoutes)/leases/[cuid]/$1",
+    "^@users/(.*)$": "<rootDir>/src/app/(protectedRoutes)/users/[cuid]/$1",
     "^@app/(.*)$": "<rootDir>/src/app/$1",
     "^@configs/(.*)$": "<rootDir>/src/configs/$1",
     "^@styles/(.*)$": "<rootDir>/src/styles/$1",

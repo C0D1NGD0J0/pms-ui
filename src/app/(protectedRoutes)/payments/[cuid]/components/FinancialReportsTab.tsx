@@ -1,5 +1,10 @@
 import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
+import { useQuery } from "@tanstack/react-query";
+import { expenseService } from "@services/expense";
 import { EmptyState } from "@components/EmptyState";
+import { usePaymentsList } from "@hooks/usePaymentsList";
+import type { ExpenseItem } from "@interfaces/expense.interface";
 import { DEFAULT_COLOR_ARRAY, ChartContainer } from "@components/Charts";
 import {
   PanelsWrapper,
@@ -7,9 +12,12 @@ import {
   PanelHeader,
   Panel,
 } from "@components/Panel";
-import { calcPaymentAmount, calcProfitMargin, formatCurrency, calcNetProfit } from "@utils/index";
-
-import { usePayments } from "../hooks/usePayments";
+import {
+  calcPaymentAmount,
+  calcProfitMargin,
+  formatCurrency,
+  calcNetProfit,
+} from "@utils/index";
 
 interface FinancialReportsTabProps {
   cuid: string;
@@ -22,123 +30,212 @@ const REPORT_COLORS = [
   DEFAULT_COLOR_ARRAY[2],
 ];
 
-export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }) => {
-  const { payments, isLoading } = usePayments(cuid, { limit: 1000 });
+const INCOME_TYPES = new Set([
+  "rent",
+  "late_fee",
+  "maintenance",
+  "security_deposit",
+]);
+
+export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
+  cuid,
+}) => {
+  const { ytdFrom, ytdTo } = useMemo(
+    () => ({
+      ytdFrom: `${new Date().getFullYear()}-01-01`,
+      ytdTo: new Date().toISOString().slice(0, 10),
+    }),
+    []
+  );
+
+  const { payments, isLoading: isLoadingPayments } = usePaymentsList(cuid, {
+    limit: 1000,
+  });
+
+  const { data: expenseData, isLoading: isLoadingExpenses } = useQuery({
+    queryKey: ["expenses-report", cuid, ytdFrom, ytdTo],
+    queryFn: () =>
+      expenseService.listExpenses(cuid, {
+        from: ytdFrom,
+        to: ytdTo,
+        limit: 1000,
+      }),
+    enabled: !!cuid,
+    throwOnError: false,
+  });
+
+  const expenses: ExpenseItem[] = expenseData?.data?.items ?? [];
+  const isLoading = isLoadingPayments || isLoadingExpenses;
 
   // Calculate monthly income/expenses for last 6 months
   const monthlyData = useMemo(() => {
     const monthMap: Record<string, { income: number; expenses: number }> = {};
     const now = new Date();
 
-    // Initialize last 6 months
     for (let i = 5; i >= 0; i--) {
       const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
       monthMap[key] = { income: 0, expenses: 0 };
     }
 
-    // Aggregate payment data
     payments.forEach((payment: any) => {
+      if (payment.status !== "paid") return;
       const paymentDate = new Date(payment.paidAt || payment.dueDate);
-      const key = `${paymentDate.getFullYear()}-${String(paymentDate.getMonth() + 1).padStart(2, '0')}`;
-
-      if (monthMap[key]) {
-        const amount = calcPaymentAmount(payment.baseAmount, payment.processingFee);
-
-        if (payment.status === 'paid') {
-          if (payment.paymentType === 'rent') {
-            monthMap[key].income += amount;
-          } else {
-            monthMap[key].expenses += amount;
-          }
-        }
+      const key = `${paymentDate.getFullYear()}-${String(paymentDate.getMonth() + 1).padStart(2, "0")}`;
+      if (!monthMap[key]) return;
+      const amount = calcPaymentAmount(
+        payment.baseAmount,
+        payment.processingFee
+      );
+      if (INCOME_TYPES.has(payment.paymentType)) {
+        monthMap[key].income += amount;
+      } else if (payment.paymentType === "deposit_refund") {
+        monthMap[key].expenses += amount;
       }
+    });
+
+    // Add real operating expenses to monthly buckets
+    expenses.forEach((expense) => {
+      const expenseDate = new Date(expense.date);
+      const key = `${expenseDate.getFullYear()}-${String(expenseDate.getMonth() + 1).padStart(2, "0")}`;
+      if (monthMap[key]) monthMap[key].expenses += expense.amount;
     });
 
     return Object.keys(monthMap)
       .sort()
-      .map(key => {
-        const [year, month] = key.split('-');
+      .map((key) => {
+        const [year, month] = key.split("-");
         const date = new Date(parseInt(year), parseInt(month) - 1, 1);
-        const monthName = date.toLocaleDateString('en-US', { month: 'short' });
-
         return {
-          name: monthName,
+          name: date.toLocaleDateString("en-US", { month: "short" }),
           income: monthMap[key].income,
           expenses: monthMap[key].expenses,
           value: monthMap[key].income,
         };
       });
-  }, [payments]);
+  }, [payments, expenses]);
 
-  // Calculate expense breakdown by payment type
-  const expenseBreakdown = useMemo(() => {
+  // Income breakdown by payment type (all paid inflows)
+  const incomeBreakdown = useMemo(() => {
     const breakdown: Record<string, number> = {};
-
     payments.forEach((payment: any) => {
-      if (payment.status === 'paid' && payment.paymentType !== 'rent') {
-        const type = payment.paymentType || 'other';
-        const amount = calcPaymentAmount(payment.baseAmount, payment.processingFee);
+      if (payment.status === "paid" && INCOME_TYPES.has(payment.paymentType)) {
+        const type = payment.paymentType || "other";
+        const amount = calcPaymentAmount(
+          payment.baseAmount,
+          payment.processingFee
+        );
         breakdown[type] = (breakdown[type] || 0) + amount;
       }
     });
-
     return Object.entries(breakdown).map(([name, value]) => ({
-      name: name.charAt(0).toUpperCase() + name.slice(1).replace(/_/g, ' '),
+      name: name.charAt(0).toUpperCase() + name.slice(1).replace(/_/g, " "),
       value,
     }));
   }, [payments]);
 
-  // Calculate income by property
-  const propertyIncome = useMemo(() => {
-    const incomeMap: Record<string, number> = {};
+  // Expense breakdown: deposit_refunds + operating expenses by category
+  const expenseBreakdown = useMemo(() => {
+    const breakdown: Record<string, number> = {};
 
-    payments.forEach((payment: any) => {
-      if (payment.status === 'paid' && payment.paymentType === 'rent') {
-        const propertyName = payment.property || 'Unknown Property';
-        const amount = calcPaymentAmount(payment.baseAmount, payment.processingFee);
-        incomeMap[propertyName] = (incomeMap[propertyName] || 0) + amount;
+    payments.forEach((p: any) => {
+      if (p.status === "paid" && p.paymentType === "deposit_refund") {
+        const amount = calcPaymentAmount(p.baseAmount, p.processingFee);
+        breakdown["Deposit Refund"] =
+          (breakdown["Deposit Refund"] || 0) + amount;
       }
     });
 
+    expenses.forEach((e) => {
+      const label =
+        e.category.charAt(0).toUpperCase() +
+        e.category.slice(1).replace(/_/g, " ");
+      breakdown[label] = (breakdown[label] || 0) + e.amount;
+    });
+
+    return Object.entries(breakdown)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  }, [payments, expenses]);
+
+  // Income by property (all paid inflow types)
+  const propertyIncome = useMemo(() => {
+    const incomeMap: Record<string, number> = {};
+    payments.forEach((payment: any) => {
+      if (payment.status === "paid" && INCOME_TYPES.has(payment.paymentType)) {
+        const propertyName = payment.property || "Unknown Property";
+        const amount = calcPaymentAmount(
+          payment.baseAmount,
+          payment.processingFee
+        );
+        incomeMap[propertyName] = (incomeMap[propertyName] || 0) + amount;
+      }
+    });
     return Object.entries(incomeMap)
       .map(([name, value]) => ({ name, value }))
       .sort((a, b) => b.value - a.value)
-      .slice(0, 5); // Top 5 properties
+      .slice(0, 5);
   }, [payments]);
 
-  // Calculate summary stats
+  // Summary stats
   const summaryStats = useMemo(() => {
     let totalIncome = 0;
     let totalExpenses = 0;
 
     payments.forEach((payment: any) => {
-      if (payment.status === 'paid') {
-        const amount = calcPaymentAmount(payment.baseAmount, payment.processingFee);
-
-        if (payment.paymentType === 'rent') {
-          totalIncome += amount;
-        } else {
-          totalExpenses += amount;
-        }
+      if (payment.status !== "paid") return;
+      const amount = calcPaymentAmount(
+        payment.baseAmount,
+        payment.processingFee
+      );
+      if (INCOME_TYPES.has(payment.paymentType)) {
+        totalIncome += amount;
+      } else if (payment.paymentType === "deposit_refund") {
+        totalExpenses += amount;
       }
+    });
+
+    // Add real operating expenses (amounts stored in cents)
+    expenses.forEach((expense) => {
+      totalExpenses += expense.amount;
     });
 
     const netProfit = calcNetProfit(totalIncome, totalExpenses);
     const profitMargin = calcProfitMargin(netProfit, totalIncome);
 
     return [
-      { label: "Total Income (YTD)", value: totalIncome, icon: "bx-trending-up", variant: "success" },
-      { label: "Total Expenses (YTD)", value: totalExpenses, icon: "bx-trending-down", variant: "danger" },
-      { label: "Net Profit (YTD)", value: netProfit, icon: "bx-dollar-circle", variant: "revenue" },
-      { label: "Profit Margin", value: null, display: `${profitMargin}%`, icon: "bx-pie-chart-alt-2", variant: "info" },
+      {
+        label: "Total Income (YTD)",
+        value: totalIncome,
+        icon: "bx-trending-up",
+        variant: "success",
+      },
+      {
+        label: "Total Expenses (YTD)",
+        value: totalExpenses,
+        icon: "bx-trending-down",
+        variant: "danger",
+      },
+      {
+        label: "Net Income (YTD)",
+        value: netProfit,
+        icon: "bx-dollar-circle",
+        variant: "revenue",
+      },
+      {
+        label: "Profit Margin",
+        value: null,
+        display: `${profitMargin}%`,
+        icon: "bx-pie-chart-alt-2",
+        variant: "info",
+      },
     ];
-  }, [payments]);
+  }, [payments, expenses]);
 
   if (isLoading) {
     return (
       <div className="loading-container">
-        <i className="bx bx-loader-alt bx-spin"></i>
+        <Icon name="bx-loader-alt" spin />
         <p>Loading financial reports...</p>
       </div>
     );
@@ -153,17 +250,23 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
       />
     );
   }
+
   return (
     <>
       {/* Summary stat cards */}
       <div className="flex-row financial-summary-row">
         {summaryStats.map((stat) => (
-          <div key={stat.label} className={`financial-summary-card financial-summary-card--${stat.variant}`}>
+          <div
+            key={stat.label}
+            className={`financial-summary-card financial-summary-card--${stat.variant}`}
+          >
             <div className="financial-summary-card__icon">
               <i className={`bx ${stat.icon}`} />
             </div>
             <div className="financial-summary-card__body">
-              <span className="financial-summary-card__label">{stat.label}</span>
+              <span className="financial-summary-card__label">
+                {stat.label}
+              </span>
               <span className="financial-summary-card__value">
                 {stat.display ?? formatCurrency(stat.value!, "USD")}
               </span>
@@ -176,7 +279,9 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
       <div className="flex-row">
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <PanelHeader header={{ title: "Income vs Expenses (Last 6 Months)" }} />
+            <PanelHeader
+              header={{ title: "Income vs Expenses (Last 6 Months)" }}
+            />
             <PanelContent>
               <ChartContainer
                 type="line"
@@ -197,8 +302,44 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
         </PanelsWrapper>
       </div>
 
-      {/* Expense breakdown + per-property income */}
+      {/* Income by type + Expense breakdown */}
       <div className="flex-row financial-charts-row">
+        <PanelsWrapper>
+          <Panel variant="alt-2">
+            <PanelHeader header={{ title: "Income by Type" }} />
+            <PanelContent>
+              {incomeBreakdown.length > 0 ? (
+                <ChartContainer
+                  type="donut"
+                  data={incomeBreakdown}
+                  height={240}
+                  colors={REPORT_COLORS}
+                  showLegend={true}
+                  legend={incomeBreakdown.map((item, i) => ({
+                    name: item.name,
+                    color: REPORT_COLORS[i % REPORT_COLORS.length],
+                    value: formatCurrency(item.value, "USD"),
+                  }))}
+                  chartProps={{
+                    donutchart: {
+                      showTotal: false,
+                      showTooltip: true,
+                      innerRadius: "55%",
+                      outerRadius: "80%",
+                    },
+                  }}
+                />
+              ) : (
+                <EmptyState
+                  icon={{ name: "bx-receipt", variant: "boxicon" }}
+                  title="No Income Data"
+                  description="No income data available"
+                />
+              )}
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
+
         <PanelsWrapper>
           <Panel variant="alt-2">
             <PanelHeader header={{ title: "Expense Breakdown" }} />
@@ -216,20 +357,28 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
                     value: formatCurrency(item.value, "USD"),
                   }))}
                   chartProps={{
-                    donutchart: { showTotal: false, showTooltip: true, innerRadius: "55%", outerRadius: "80%" },
+                    donutchart: {
+                      showTotal: false,
+                      showTooltip: true,
+                      innerRadius: "55%",
+                      outerRadius: "80%",
+                    },
                   }}
                 />
               ) : (
                 <EmptyState
-                  icon={{ name: "bx-receipt", variant: "boxicon" }}
+                  icon={{ name: "bx-wallet", variant: "boxicon" }}
                   title="No Expense Data"
-                  description="No expense data available"
+                  description="Log property expenses in the Expenses tab to see a breakdown here."
                 />
               )}
             </PanelContent>
           </Panel>
         </PanelsWrapper>
+      </div>
 
+      {/* Income by property */}
+      <div className="flex-row">
         <PanelsWrapper>
           <Panel variant="alt-2">
             <PanelHeader header={{ title: "Income by Property" }} />
@@ -239,7 +388,11 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({ cuid }
                   type="horizontalBar"
                   data={propertyIncome}
                   height={240}
-                  colors={[DEFAULT_COLOR_ARRAY[0], DEFAULT_COLOR_ARRAY[2], DEFAULT_COLOR_ARRAY[1]]}
+                  colors={[
+                    DEFAULT_COLOR_ARRAY[0],
+                    DEFAULT_COLOR_ARRAY[2],
+                    DEFAULT_COLOR_ARRAY[1],
+                  ]}
                 />
               ) : (
                 <EmptyState

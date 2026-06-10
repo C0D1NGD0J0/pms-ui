@@ -1,0 +1,199 @@
+@use "../abstract/index" as *;
+
+// ── Thumbnail grid ─────────────────────────────────────────────────────────────
+
+.media-gallery {
+  width: 100%;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: $space-md;
+
+    @include breakpoint($bp-sm, max) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  &__thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: $border-radius-md;
+    overflow: hidden;
+    cursor: pointer;
+    background: themeColor("background");
+    border: 1px solid themeColor("light-grey");
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px hslaGen($black-color, 0.15);
+      outline: 2px solid themeColor("primary");
+    }
+  }
+
+  &__img-thumb {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__video-thumb {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: themeColor("black");
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.65;
+    }
+  }
+
+  &__play-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+
+    i {
+      font-size: 4rem;
+      color: hslaGen($white-color);
+      filter: drop-shadow(0 2px 6px hslaGen($black-color, 0.6));
+    }
+  }
+}
+
+// ── Lightbox ───────────────────────────────────────────────────────────────────
+
+.media-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: hslaGen($black-color, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &__close {
+    position: absolute;
+    top: $space-md;
+    right: $space-md;
+    background: hslaGen($black-color, 0.5);
+    border: none;
+    border-radius: $border-radius-sm;
+    color: hslaGen($white-color);
+    width: 4rem;
+    height: 4rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    z-index: 1;
+
+    i {
+      font-size: $fs-xlg;
+    }
+
+    &:hover {
+      background: hslaGen($black-color, 0.85);
+    }
+  }
+
+  &__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: hslaGen($black-color, 0.5);
+    border: none;
+    border-radius: $border-radius-sm;
+    color: hslaGen($white-color);
+    width: 5rem;
+    height: 5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    z-index: 1;
+
+    i {
+      font-size: 3rem;
+    }
+
+    &:hover {
+      background: hslaGen($primary-color, 0.8);
+    }
+
+    &--prev {
+      left: $space-md;
+    }
+
+    &--next {
+      right: $space-md;
+    }
+
+    @include breakpoint($bp-sm, max) {
+      width: 4rem;
+      height: 4rem;
+
+      i {
+        font-size: $fs-xlg;
+      }
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: min(90vw, 120rem);
+    max-height: 90vh;
+    gap: $space-sm;
+  }
+
+  &__img-wrapper {
+    position: relative;
+    width: min(88vw, 120rem);
+    height: min(75vh, 80rem);
+  }
+
+  &__video {
+    max-width: min(88vw, 120rem);
+    max-height: 75vh;
+    border-radius: $border-radius-md;
+    background: themeColor("black");
+  }
+
+  &__caption {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    color: hslaGen($light-grey-color);
+    font-size: $fs-sm;
+    padding: $space-xs $space-sm;
+    background: hslaGen($black-color, 0.45);
+    border-radius: $border-radius-sm;
+  }
+
+  &__filename {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 40rem;
+  }
+
+  &__counter {
+    color: hslaGen($grey-color);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}

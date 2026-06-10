@@ -20,9 +20,11 @@ export enum SigningMethodEnum {
 }
 
 export enum PaymentMethodEnum {
+  AUTO_DEBIT = "auto-debit",
+  CASH = "cash",
   E_TRANSFER = "e-transfer",
+  CHECK = "check",
   CREDIT_CARD = "credit_card",
-  CRYPTO = "crypto",
 }
 
 export enum UtilityEnum {
@@ -43,10 +45,11 @@ export interface LeaseProperty {
   unitId?: string;
   propertyType?: string;
   hasUnits?: boolean;
+  managedBy?: string;
 }
 
 export interface LeaseFees {
-  monthlyRent: number;
+  rentAmount: number;
   currency: string;
   rentDueDay: number;
   securityDeposit: number;
@@ -126,6 +129,9 @@ export interface LeaseFormValues {
   renewalOptions?: RenewalOptions;
   internalNotes?: InternalNote[] | string; // TODO: Migrate to InternalNote[] format after UI update
   leaseDocument?: LeaseDocument[];
+  includeManagementFee?: boolean;
+  includeParkingInfo?: boolean;
+  generateFirstPaymentOnActivation?: boolean;
   [key: string]: any;
 }
 
@@ -145,7 +151,7 @@ export const defaultLeaseFormValues: LeaseFormValues = {
     moveInDate: "",
   },
   fees: {
-    monthlyRent: 0,
+    rentAmount: 0,
     currency: "USD",
     rentDueDay: 1,
     securityDeposit: 0,
@@ -177,6 +183,9 @@ export const defaultLeaseFormValues: LeaseFormValues = {
   },
   internalNotes: [],
   leaseDocument: [],
+  includeManagementFee: false,
+  includeParkingInfo: false,
+  generateFirstPaymentOnActivation: false,
 };
 
 export interface CreateLeaseRequest extends Omit<LeaseFormValues, "property"> {
@@ -201,7 +210,7 @@ export interface LeaseableProperty {
   address: string;
   propertyType: string;
   financialInfo?: {
-    monthlyRent?: number;
+    rentAmount?: number;
     securityDeposit?: number;
     currency?: string;
   };
@@ -210,7 +219,7 @@ export interface LeaseableProperty {
     unitNumber: string;
     status: string;
     financialInfo?: {
-      monthlyRent?: number;
+      rentAmount?: number;
       securityDeposit?: number;
       currency?: string;
     };
@@ -255,7 +264,7 @@ export interface Lease {
     terminationDate?: string;
   };
   fees: {
-    monthlyRent: number;
+    rentAmount: number;
     securityDeposit: number;
     rentDueDay: number;
     currency: string;
@@ -288,13 +297,17 @@ export interface LeaseListItem {
   propertyAddress: string;
   propertyName?: string;
   unitNumber?: string;
-  monthlyRent: number;
+  unitPuid?: string | null;
+  rentAmount: number;
   currency: string;
   startDate: string;
   endDate: string;
   tenantUid?: string;
   daysUntilExpiry?: number | null;
   isExpiringSoon?: boolean;
+  gracePeriodDays?: number;
+  rentDueDay?: number;
+  acceptedPaymentMethod?: PaymentMethodEnum;
 }
 
 export interface LeaseStats {
@@ -327,9 +340,7 @@ export interface FilteredLeasesResponse {
 
 // Actual API response structure for getFilteredLeases
 export interface LeaseListResponse {
-  success: boolean;
-  data: LeaseListItem[];
-  message: string;
+  items: LeaseListItem[];
   pagination: {
     total: number;
     perPage: number;
@@ -366,7 +377,6 @@ export interface LeaseUnitDetails {
     totalArea: number;
     bedrooms: number;
     bathrooms: number;
-    rooms: number;
     maxOccupants: number;
   };
 }
@@ -382,6 +392,7 @@ export interface LeaseDetailData {
     id: string;
     unitId?: string;
     address: { fullAddress: string };
+    managedBy?: string;
   };
   signingMethod: SigningMethodEnum;
   renewalOptions?: RenewalOptions;
@@ -510,8 +521,8 @@ export interface LeaseActivityEvent {
 export interface LeaseTimeline {
   created: string;
   startDate: string;
-  endDate: string;
-  moveInDate: string;
+  endDate?: string;
+  moveInDate?: string;
   daysRemaining: number;
   daysElapsed: number;
   isActive: boolean;
@@ -534,8 +545,13 @@ export interface LeaseUserPermissions {
 }
 
 export interface LeaseFinancialSummary {
-  monthlyRent: string;
-  monthlyRentRaw: number;
+  rentAmount: string;
+  rentAmountRaw: number;
+  baseRentRaw: number;
+  petFee?: string;
+  petFeeRaw?: number;
+  petDeposit?: string;
+  petDepositRaw?: number;
   securityDeposit: string;
   securityDepositRaw: number;
   currency: string;
@@ -543,12 +559,35 @@ export interface LeaseFinancialSummary {
   lateFeeAmount?: number;
   lateFeeDays?: number;
   lateFeeType?: "fixed" | "percentage";
+  lateFeePercentage?: number;
   acceptedPaymentMethod?: string;
   totalExpected: number;
   totalPaid: number;
   totalOwed: number;
   lastPaymentDate: string | null;
   nextPaymentDate: string;
+  // Management fee (from property, only present when lease.includeManagementFee is true)
+  managementFee?: string;
+  managementFeeRaw?: number;
+  // First-payment breakdown (pro-rated move-in)
+  proRatedFirstMonthAmount?: number;
+  proRatedFirstMonthFormatted?: string;
+  proRatedManagementFeeAmount?: number;
+  proRatedTaxAmount?: number;
+  proRatedDays?: number;
+  proRatedDaysInMonth?: number;
+  isFirstMonthFullMonth?: boolean;
+  firstPaymentAmount?: number;
+  firstPaymentAmountFormatted?: string;
+  firstPaymentDate?: string;
+  firstPaymentMonth?: string;
+  // Last-month breakdown (pro-rated base rent at lease end)
+  proRatedLastMonthAmount?: number;
+  proRatedLastMonthFormatted?: string;
+  proRatedLastMonthDays?: number;
+  proRatedLastMonthDaysInMonth?: number;
+  proRatedLastMonthDailyRate?: number;
+  isLastMonthFullMonth?: boolean;
 }
 
 // Lease Renewal Interfaces

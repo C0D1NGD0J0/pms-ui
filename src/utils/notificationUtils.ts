@@ -1,24 +1,78 @@
 import { format } from "date-fns";
+import { UserRole } from "@utils/permissions";
 import { INotification } from "@interfaces/notification.interface";
 
+/** A notification that may represent several duplicates collapsed into one. */
+export interface GroupedNotification extends INotification {
+  /** Total number of notifications collapsed into this item (1 when not grouped). */
+  count: number;
+  /** nuid of every notification in the group — used for bulk mark-as-read / delete. */
+  allNuids: string[];
+}
+
 /**
- * Groups notifications by date
+ * Within a flat list of notifications, collapses duplicates that share the same
+ * type + resource (or title as fallback) into a single GroupedNotification.
+ * The lead item is the most-recent one; isRead is true only when all are read.
  */
-export const groupNotificationsByDate = (notifications: INotification[]) => {
+export const groupDuplicateNotifications = (
+  notifications: INotification[]
+): GroupedNotification[] => {
+  const buckets = new Map<string, INotification[]>();
+
+  notifications.forEach((n) => {
+    const resourceKey = n.resourceInfo?.resourceUid ?? n.title;
+    const key = `${n.type}::${resourceKey}`;
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key)!.push(n);
+  });
+
+  const result: GroupedNotification[] = [];
+
+  buckets.forEach((group) => {
+    const sorted = [...group].sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    const lead = sorted[0];
+    result.push({
+      ...lead,
+      // Group is unread if any individual notification is unread
+      isRead: sorted.every((n) => n.isRead),
+      count: sorted.length,
+      allNuids: sorted.map((n) => n.nuid),
+    });
+  });
+
+  // Restore chronological order within the day bucket
+  return result.sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+};
+
+/**
+ * Groups notifications by date, then collapses duplicates within each day bucket.
+ */
+export const groupNotificationsByDate = (
+  notifications: INotification[]
+): [string, GroupedNotification[]][] => {
   const groups = new Map<string, INotification[]>();
 
   notifications.forEach((notification) => {
     const dateKey = format(new Date(notification.createdAt), "yyyy-MM-dd");
-    if (!groups.has(dateKey)) {
-      groups.set(dateKey, []);
-    }
+    if (!groups.has(dateKey)) groups.set(dateKey, []);
     groups.get(dateKey)!.push(notification);
   });
 
-  // Sort groups by date (most recent first)
-  return Array.from(groups.entries()).sort(
-    ([dateA], [dateB]) => new Date(dateB).getTime() - new Date(dateA).getTime()
-  );
+  return Array.from(groups.entries())
+    .sort(
+      ([dateA], [dateB]) =>
+        new Date(dateB).getTime() - new Date(dateA).getTime()
+    )
+    .map(([dateKey, dayNotifications]) => [
+      dateKey,
+      groupDuplicateNotifications(dayNotifications),
+    ]);
 };
 
 /**
@@ -51,7 +105,6 @@ export const getNotificationIcon = (type: string) => {
 export const getNotificationCategory = (
   notification: INotification
 ): string => {
-  // You can customize this mapping based on your notification structure
   const { type, metadata } = notification;
 
   if (metadata?.category) {
@@ -71,30 +124,60 @@ export const getNotificationCategory = (
   }
 };
 
+interface UserContext {
+  uid?: string;
+  roles?: number[];
+}
+
 /**
- * Build action URL for notification based on resource info and context
+ * Build action URL for notification based on type, resource info, and current user context.
+ * Handles role-based portal routing (admin / tenant / vendor).
  */
 export const buildNotificationActionUrl = (
-  notification: INotification
+  notification: INotification,
+  userContext?: UserContext
 ): string | null => {
-  const { resourceInfo, title, metadata } = notification;
+  const { cuid, type, metadata, resourceInfo } = notification;
+  const roles = userContext?.roles ?? [];
+  const uid = userContext?.uid;
 
-  if (!resourceInfo) return null;
+  const isTenant = roles.includes(UserRole.TENANT);
+  const isVendor = roles.includes(UserRole.VENDOR);
 
-  const { resourceName, resourceUid } = resourceInfo;
-  switch (resourceName) {
-    case "property":
+  switch (type) {
+    case "payment": {
+      const pytuid = metadata?.pytuid;
+      if (!pytuid || !cuid) return null;
+      if (isTenant && uid) return `/tenants/${cuid}/${uid}/payments/${pytuid}`;
+      if (isVendor && uid) return `/vendors/${cuid}/${uid}/payments/${pytuid}`;
+      return `/payments/${cuid}/${pytuid}`;
+    }
+    case "maintenance": {
+      const mruid = metadata?.mruid ?? resourceInfo?.resourceUid;
+      if (!mruid || !cuid) return null;
+      if (isTenant && uid)
+        return `/tenants/${cuid}/${uid}/service-requests/${mruid}`;
+      if (isVendor && uid)
+        return `/vendors/${cuid}/${uid}/service-requests/${mruid}`;
+      return `/service_requests/${cuid}/${mruid}`;
+    }
+    case "lease": {
+      const luid = metadata?.leaseId;
+      if (!luid || !cuid) return null;
+      if (isTenant && uid) return `/tenants/${cuid}/${uid}/lease/${luid}`;
+      return `/leases/${cuid}/${luid}`;
+    }
+    case "property": {
+      if (!resourceInfo?.resourceUid || !cuid) return null;
       const isPendingApproval =
-        title.toLowerCase().includes("approval") ||
-        title.toLowerCase().includes("pending") ||
+        notification.title.toLowerCase().includes("approval") ||
+        notification.title.toLowerCase().includes("pending") ||
         metadata?.type === "pending_approval";
-
-      const baseUrl = `/properties/${resourceUid}/`;
-      return isPendingApproval ? `${baseUrl}?showChanges=true` : baseUrl;
-    case "maintenance":
-      return `/maintenance/${resourceUid}`;
+      const base = `/properties/${cuid}/${resourceInfo.resourceUid}`;
+      return isPendingApproval ? `${base}?showChanges=true` : base;
+    }
     default:
-      return null;
+      return notification.actionUrl || null;
   }
 };
 
@@ -102,12 +185,10 @@ export const buildNotificationActionUrl = (
  * Get computed action URL for notification (uses buildNotificationActionUrl or falls back to actionUrl)
  */
 export const getNotificationActionUrl = (
-  notification: INotification
+  notification: INotification,
+  userContext?: UserContext
 ): string | null => {
-  // First try to build URL from resourceInfo
-  const dynamicUrl = buildNotificationActionUrl(notification);
+  const dynamicUrl = buildNotificationActionUrl(notification, userContext);
   if (dynamicUrl) return dynamicUrl;
-
-  // Fall back to static actionUrl if provided
   return notification.actionUrl || null;
 };

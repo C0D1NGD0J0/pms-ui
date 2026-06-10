@@ -185,9 +185,11 @@ describe("Permission Components", () => {
 
       render(
         <PermissionField fieldName="price" resource="property" mode="disable">
-          {({ disabled }: { disabled: boolean }) => (
-            <TestComponent disabled={disabled} />
-          )}
+          {
+            (({ disabled }: { disabled: boolean }) => (
+              <TestComponent disabled={disabled} />
+            )) as any
+          }
         </PermissionField>,
         { wrapper: createWrapper() }
       );

@@ -148,3 +148,4 @@ src/**/*.csv
 src/test-data/index.tsx
 
 /public/brands/
+app-documentation/

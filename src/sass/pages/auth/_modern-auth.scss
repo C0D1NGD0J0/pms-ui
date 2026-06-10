@@ -1,5 +1,42 @@
 @use "../../abstract/index" as *;
 
+// ── Resend activation inline panel (replaces antd Popover) ───────────────────
+.resend-activation {
+  text-align: center;
+
+  &__trigger {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    margin-bottom: $space-md;
+    display: inline-block;
+  }
+
+  &__panel {
+    margin-top: $space-md;
+    padding: $space-xl;
+    background: themeColor('card-bg');
+    border: 1px solid themeColor('grey', 0.2);
+    border-radius: $border-radius-lg;
+    box-shadow: 0 4px 16px themeColor('black', 0.1);
+    text-align: left;
+  }
+
+  &__prompt {
+    margin-bottom: $space-md;
+    font-size: $fs-sm;
+    color: themeColor('dark-grey');
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-md;
+    margin-top: $space-md;
+  }
+}
+
 // Modern Auth Layout Styles
 .auth-wrapper {
   display: flex;
@@ -12,7 +49,7 @@
 .auth-brand-panel {
   position: relative;
   display: flex;
-  flex: 1;
+  flex: 0 0 50%;
   @include auth-brand-gradient;
   color: themeColor('white');
   padding: 4rem 3rem;
@@ -65,7 +102,7 @@
   }
 
   &__subtitle {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     opacity: 0.9;
     margin-bottom: 3rem;
     line-height: 1.5;
@@ -82,10 +119,10 @@
     display: flex;
     align-items: flex-start;
     margin-bottom: 2rem;
-    font-size: 1.6rem;
+    font-size: $fs-md;
 
     i {
-      font-size: 2.4rem;
+      font-size: $fs-xlg;
       margin-right: 1.5rem;
       color: themeColor('secondary');
       flex-shrink: 0;
@@ -120,16 +157,13 @@
 
 // Form Panel (Right Side)
 .auth-form-panel {
-  flex: 1;
+  flex: 0 0 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 3rem 2rem;
   background: themeColor('white');
-
-  @include breakpoint(99.2rem) {
-    max-width: 55rem;
-  }
+  overflow-y: auto;
 
   &__container {
     width: 100%;
@@ -140,7 +174,7 @@
     margin-bottom: 3rem;
     text-align: center;
 
-    @include breakpoint(99.2rem) {
+    @include breakpoint($bp-md) {
       text-align: left;
     }
   }
@@ -153,7 +187,7 @@
   }
 
   &__subtitle {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     color: themeColor('grey');
   }
 
@@ -175,6 +209,49 @@
         text-decoration: underline;
       }
     }
+  }
+}
+
+// 404 Not Found Panel
+.not-found-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.4rem;
+  padding: 2.4rem 0 1rem;
+  width: 100%;
+  text-align: center;
+
+  &__icon {
+    display: block;
+    font-size: 8rem;
+    color: themeColor('danger');
+    line-height: 1;
+  }
+
+  &__title {
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: themeColor('primary');
+    margin: 0;
+  }
+
+  &__message {
+    font-size: $fs-md;
+    color: themeColor('grey');
+    line-height: 1.7;
+    width: 100%;
+    max-width: 36rem;
+    margin: 0 auto;
+  }
+
+  .btn {
+    width: 100%;
+    max-width: 36rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
   }
 }
 
@@ -235,14 +312,14 @@
     }
 
     i {
-      font-size: 1.6rem;
+      font-size: $fs-md;
     }
   }
 
   &__icon {
     position: absolute;
     left: 1.2rem;
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: themeColor('grey');
     pointer-events: none;
     @include transition(color);
@@ -279,7 +356,7 @@
   &__right-icon {
     position: absolute;
     right: 1.2rem;
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: themeColor('grey');
     cursor: pointer;
     @include transition(color);
@@ -385,7 +462,7 @@
 
     i {
       margin-right: 0.8rem;
-      font-size: 1.6rem;
+      font-size: $fs-md;
     }
 
     &--valid {
@@ -477,7 +554,7 @@
 .auth-button {
   width: 100%;
   padding: 1.4rem;
-  font-size: 1.6rem;
+  font-size: $fs-md;
   font-weight: 600;
   color: themeColor('white');
   border: none;
@@ -541,14 +618,14 @@
   }
 
   &__title {
-    font-size: 2.4rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     color: themeColor('primary');
     margin-bottom: 1rem;
   }
 
   &__message {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     color: themeColor('grey');
     margin-bottom: 2rem;
     line-height: 1.5;
@@ -597,7 +674,7 @@
   }
 
   &__subtitle {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: themeColor('grey');
     max-width: 60rem;
     margin: 0 auto;
@@ -638,7 +715,7 @@
     color: themeColor('white');
     padding: 0.6rem 1.6rem;
     @include border-radius(2rem);
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05rem;
@@ -656,14 +733,14 @@
   }
 
   &__name {
-    font-size: 2.4rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     color: themeColor('primary');
     margin-bottom: 1.5rem;
   }
 
   &__description {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     color: themeColor('grey');
     margin-bottom: 3rem;
     line-height: 1.6;
@@ -693,7 +770,7 @@
   &__cta {
     width: 100%;
     padding: 1.4rem 2rem;
-    font-size: 1.6rem;
+    font-size: $fs-md;
     font-weight: 600;
     color: themeColor('primary');
     background: themeColor('white');
@@ -728,13 +805,116 @@
   }
 }
 
-@include breakpoint(57.6rem, max) {
+// Consent Form (Invitation Flow — InvitationConsentStep)
+.consent-form {
+  &__notice {
+    background: themeColor('primary', 0.05);
+    border: 1px solid themeColor('primary', 0.2);
+    border-left: 4px solid themeColor('primary');
+    @include border-radius($border-radius-lg);
+    padding: $space-lg $space-xl;
+    margin-bottom: $space-xl;
+  }
+
+  &__notice-title {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+    margin-bottom: $space-md;
+
+    i {
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+  }
+
+  &__notice-body {
+    font-size: $fs-base;
+    color: themeColor('dark-grey');
+    line-height: 1.7;
+    margin-bottom: $space-md;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: $space-md 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+
+    li {
+      display: flex;
+      gap: $space-sm;
+      align-items: flex-start;
+      font-size: $fs-base;
+      color: themeColor('dark-grey');
+      line-height: 1.6;
+      padding: $space-sm $space-md;
+      background: themeColor('white');
+      @include border-radius($border-radius-md);
+      border: 1px solid themeColor('primary', 0.1);
+
+      &::before {
+        content: "✓";
+        color: themeColor('primary');
+        font-weight: $fw-bold;
+        flex-shrink: 0;
+        margin-top: 0.1rem;
+      }
+    }
+  }
+
+  &__link {
+    color: themeColor('primary');
+    font-weight: $fw-bold;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: themeColor('secondary');
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-md;
+    justify-content: space-between;
+    margin-top: $space-xl;
+  }
+}
+
+@include breakpoint($bp-sm, max) {
+  // Collapse two-column layout to single column on mobile
+  .auth-wrapper {
+    flex-direction: column;
+  }
+
+  // Hide decorative brand panel — users need the form, not the marketing copy
+  .auth-brand-panel {
+    display: none;
+  }
+
   .auth-form-panel {
+    flex: 1;
+    width: 100%;
     padding: 2rem 1.5rem;
 
     &__title {
-      font-size: 2.4rem;
+      font-size: $fs-xlg;
     }
+  }
+
+  .auth-form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 
   .auth-icon-input__field {
@@ -758,7 +938,7 @@
     }
 
     &__subtitle {
-      font-size: 1.6rem;
+      font-size: $fs-md;
     }
   }
 

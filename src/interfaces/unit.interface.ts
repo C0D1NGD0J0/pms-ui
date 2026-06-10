@@ -47,7 +47,17 @@ export interface ITenant {
 
 export interface ILease {
   luid: string;
+  leaseNumber?: string;
+  status?: string;
   tenantId?: ITenant | string;
+  fees?: {
+    rentAmount: number;
+    currency: string;
+  };
+  duration?: {
+    startDate?: string;
+    endDate?: string;
+  };
 }
 
 export interface IUnit {
@@ -62,7 +72,7 @@ export interface IUnit {
   currentLease?: string | ILease | null;
   specifications: {
     totalArea: number;
-    rooms?: number;
+    bedrooms?: number;
     bathrooms?: number;
     maxOccupants?: number;
   };
@@ -100,7 +110,7 @@ export const defaultUnitValues: UnitFormValues = {
   isActive: true,
   specifications: {
     totalArea: 0,
-    rooms: 0,
+    bedrooms: 0,
     bathrooms: 0,
     maxOccupants: 0,
   },

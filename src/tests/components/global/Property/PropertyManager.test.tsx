@@ -62,8 +62,12 @@ describe("PropertyManager Component", () => {
   it("does not render action buttons without callbacks", () => {
     render(<PropertyManager manager={mockManager} />);
 
-    expect(screen.queryByRole("button", { name: "Message" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Call" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Message" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Call" })
+    ).not.toBeInTheDocument();
   });
 
   it("renders only Message button when only onMessage provided", () => {
@@ -71,14 +75,18 @@ describe("PropertyManager Component", () => {
     render(<PropertyManager manager={mockManager} onMessage={mockOnMessage} />);
 
     expect(screen.getByRole("button", { name: "Message" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Call" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Call" })
+    ).not.toBeInTheDocument();
   });
 
   it("renders only Call button when only onCall provided", () => {
     const mockOnCall = jest.fn();
     render(<PropertyManager manager={mockManager} onCall={mockOnCall} />);
 
-    expect(screen.queryByRole("button", { name: "Message" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Message" })
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Call" })).toBeInTheDocument();
   });
 

@@ -70,18 +70,6 @@ export function useProfileEditForm({
               profile.settings?.gdprSettings?.dataProcessingConsent || false,
           },
         },
-        identification: {
-          idType: profile.identification?.idType || "passport",
-          issueDate: profile.identification?.issueDate
-            ? new Date(profile.identification.issueDate)
-            : null,
-          expiryDate: profile.identification?.expiryDate
-            ? new Date(profile.identification.expiryDate)
-            : null,
-          idNumber: profile.identification?.idNumber || "",
-          authority: profile.identification?.authority || "",
-          issuingState: profile.identification?.issuingState || "",
-        },
         employeeInfo: {
           jobTitle: profile.employeeInfo?.jobTitle || "",
           department: profile.employeeInfo?.department || "",
@@ -99,7 +87,9 @@ export function useProfileEditForm({
         },
         policies: {
           tos: { accepted: profile.policies?.tos?.accepted || false },
-          marketing: { accepted: profile.policies?.marketing?.accepted || false },
+          marketing: {
+            accepted: profile.policies?.marketing?.accepted || false,
+          },
         },
         documents: { items: [] },
         // profile.documents?.map((doc: any) => ({
@@ -176,11 +166,16 @@ export function useProfileEditForm({
       }
     } catch (error) {
       console.error("Error updating profile:", error);
+      if (client?.cuid) {
+        queryClient.invalidateQueries({
+          queryKey: USER_QUERY_KEYS.getUserProfile(client.cuid, targetUid),
+        });
+      }
     }
   };
 
   return {
-    isDataLoading,
+    isDataLoading: isDataLoading || !profileApiData,
     profileData: profileApiData,
     hasError: updateProfileMutation.isError,
     isSuccess: updateProfileMutation.isSuccess,

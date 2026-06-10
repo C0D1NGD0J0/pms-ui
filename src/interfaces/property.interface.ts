@@ -38,8 +38,7 @@ type MongoDbGeneratedFields =
 // Define property interfaces
 export interface IPropertyFees {
   currency: string;
-  taxAmount: string;
-  rentalAmount: string;
+  rentAmount: string;
   managementFees: string;
   securityDeposit: string;
 }
@@ -109,6 +108,23 @@ export interface IPropertyAddress {
   coordinates?: number[];
 }
 
+export type OwnershipType = "company_owned" | "external_owner" | "self_owned";
+
+export interface IPropertyOwner {
+  type: OwnershipType;
+  name?: string;
+  email?: string;
+  phone?: string;
+  taxId?: string;
+  notes?: string;
+}
+
+export interface IPropertyAuthorization {
+  isActive: boolean;
+  expiresAt?: string | null;
+  notes?: string;
+}
+
 export interface IPropertyNote {
   _id?: string;
   text: string;
@@ -152,6 +168,8 @@ export interface IPropertyDocument {
   pid: string;
   documents: Record<string, unknown>[];
   notes?: IPropertyNote[];
+  owner?: IPropertyOwner;
+  authorization?: IPropertyAuthorization;
   __v: number;
   pendingChangesPreview?: Record<string, unknown>;
   pendingChanges?: IPendingChanges | null;
@@ -176,7 +194,7 @@ export interface IPropertyManager {
 }
 
 export interface IPropertyMetrics {
-  monthlyRent: number;
+  rentAmount: number;
   annualRevenue: number;
   occupancyRate: number;
   monthlyNetIncome: number;
@@ -184,6 +202,7 @@ export interface IPropertyMetrics {
 
 export type ClientPropertyResponse = {
   property: IPropertyDocument;
+  hasLeaseHistory: boolean;
   unitInfo: IUnitInfo;
   metrics?: IPropertyMetrics;
   paymentHistory?: Record<string, unknown>[];
@@ -197,7 +216,13 @@ export type PropertyFormValues = Omit<
   propertyType?: PropertyTypesEnum;
   operationalStatus?: PropertyStatusEnum;
   occupancyStatus?: PropertyOccupancyStatusEnum;
-  images: Array<{ filename: string; key: string; uploadedAt: string; uploadedBy: string; url: string }>;
+  images: Array<{
+    filename: string;
+    key: string;
+    uploadedAt: string;
+    uploadedBy: string;
+    url: string;
+  }>;
 };
 
 export type EditPropertyFormValues = PropertyFormValues & { cuid?: string };
@@ -314,8 +339,7 @@ export const defaultPropertyValues: PropertyFormValues = {
   },
   fees: {
     currency: "USD",
-    taxAmount: "0.00",
-    rentalAmount: "0.00",
+    rentAmount: "0.00",
     managementFees: "0.00",
     securityDeposit: "0.00",
   },
@@ -363,4 +387,17 @@ export const defaultPropertyValues: PropertyFormValues = {
   maxAllowedUnits: 1,
   documents: [],
   images: [],
+  owner: {
+    type: "company_owned",
+    name: "",
+    email: "",
+    phone: "",
+    taxId: "",
+    notes: "",
+  },
+  authorization: {
+    isActive: true,
+    expiresAt: "",
+    notes: "",
+  },
 };

@@ -43,13 +43,13 @@ describe("PropertyUnitService", () => {
       const response = await propertyUnitService.createUnits(
         "client-123",
         "prop-456",
-        unitData
+        unitData as any
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/client_properties/prop-456/units/",
         unitData,
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.success).toBe(true);
     });
@@ -84,7 +84,7 @@ describe("PropertyUnitService", () => {
       const response = await propertyUnitService.getPropertyUnits(
         "client-123",
         "prop-456",
-        { page: 1, limit: 10 }
+        { pagination: { page: 1, limit: 10 } }
       );
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
@@ -93,8 +93,8 @@ describe("PropertyUnitService", () => {
         ),
         {}
       );
-      expect(response.success).toBe(true);
-      expect(response.data).toHaveLength(2);
+      expect((response as any).success).toBe(true);
+      expect((response as any).data).toHaveLength(2);
     });
 
     it("should include filter params in query string", async () => {
@@ -228,8 +228,8 @@ describe("PropertyUnitService", () => {
         {}
       );
       // Service returns result.data which is { success: true, data: { puid, ... } }
-      expect(response.success).toBe(true);
-      expect(response.data.puid).toBe("unit-123");
+      expect((response as any).success).toBe(true);
+      expect((response as any).data.puid).toBe("unit-123");
     });
 
     it("should throw error when unit not found", async () => {
@@ -267,7 +267,7 @@ describe("PropertyUnitService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/client_properties/prop-456/units/unit-123",
         updateData,
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.success).toBe(true);
     });
@@ -303,7 +303,7 @@ describe("PropertyUnitService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/client_properties/prop-456/units/archive",
         { unitIds: ["unit-1", "unit-2", "unit-3"] },
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.success).toBe(true);
     });
@@ -337,7 +337,7 @@ describe("PropertyUnitService", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/properties/client-123/client_properties/prop-456/units/unit-123",
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.success).toBe(true);
     });

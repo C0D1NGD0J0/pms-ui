@@ -82,22 +82,22 @@ export function LeaseDetailView({
   cuid,
   luid,
   lease,
-  responseData,
-  isLoading,
   error,
+  isLoading,
   permissions,
   previewHtml,
-  isLoadingPreview,
-  showSignatureModal,
-  setShowSignatureModal,
-  showPreviewModal,
-  setShowPreviewModal,
-  isSendingSignature,
-  isChangesModalOpen,
+  responseData,
   isDraftStatus,
-  isPendingSignatureStatus,
   isActiveStatus,
+  showPreviewModal,
+  isLoadingPreview,
   isReadOnlyStatus,
+  showSignatureModal,
+  isChangesModalOpen,
+  isSendingSignature,
+  setShowPreviewModal,
+  setShowSignatureModal,
+  isPendingSignatureStatus,
   showManualActivationModal,
   setShowManualActivationModal,
   showTerminateModal,
@@ -168,20 +168,12 @@ export function LeaseDetailView({
       )}
 
       {isPendingSignatureStatus && permissions.isManagerOrAbove && (
-        <>
-          <Button
-            className="btn btn-primary"
-            label="Manually Activate"
-            icon={<Icon name="bx-check-circle" className="ghost" />}
-            onClick={() => setShowManualActivationModal(true)}
-          />
-          <Button
-            className="btn btn-default"
-            label="Cancel Signature Request"
-            icon={<Icon name="bx-x-circle" />}
-            onClick={() => setShowCancelSignatureModal(true)}
-          />
-        </>
+        <Button
+          className="btn btn-default"
+          label="Cancel Signature Request"
+          icon={<Icon name="bx-x-circle" />}
+          onClick={() => setShowCancelSignatureModal(true)}
+        />
       )}
 
       {isActiveStatus && permissions.isManagerOrAbove && (
@@ -203,15 +195,17 @@ export function LeaseDetailView({
         </>
       )}
 
-      {!isReadOnlyStatus && permissions.isManagerOrAbove && (
-        <Link
-          href={`/leases/${cuid}/new?duplicate=${luid}`}
-          className="btn btn-outline"
-        >
-          <Icon name="bx-copy" />
-          Duplicate Lease
-        </Link>
-      )}
+      {!isReadOnlyStatus &&
+        !isPendingSignatureStatus &&
+        permissions.isManagerOrAbove && (
+          <Link
+            href={`/leases/${cuid}/new?duplicate=${luid}`}
+            className="btn btn-outline"
+          >
+            <Icon name="bx-copy" />
+            Duplicate Lease
+          </Link>
+        )}
     </>
   );
 
@@ -265,8 +259,12 @@ export function LeaseDetailView({
           <LeaseHeader
             luid={lease.leaseNumber}
             status={lease.status}
-            propertyName={responseData.property.name}
-            propertyAddress={lease.property?.address?.fullAddress || responseData.property?.address?.fullAddress || "N/A"}
+            propertyName={responseData.property?.name}
+            propertyAddress={
+              lease.property?.address?.fullAddress ||
+              responseData.property?.address?.fullAddress ||
+              "N/A"
+            }
             actions={leaseActions}
           />
         )
@@ -276,7 +274,7 @@ export function LeaseDetailView({
         <LeaseOverviewCards
           startDate={lease.duration.startDate.toLocaleString()}
           endDate={lease.duration.endDate?.toLocaleString() || "N/A"}
-          monthlyRent={lease.fees.monthlyRent}
+          rentAmount={lease.fees.rentAmount}
           securityDeposit={lease.fees.securityDeposit}
           currency={lease.fees.currency}
           rentDueDay={lease.fees.rentDueDay}

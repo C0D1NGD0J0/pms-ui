@@ -40,7 +40,9 @@ export const CollectionOverviewPanel: React.FC<
                 className="collection-stat-modern__dot"
                 style={{ backgroundColor: getVariantColor(stat.variant) }}
               />
-              <span className="collection-stat-modern__label">{stat.label}</span>
+              <span className="collection-stat-modern__label">
+                {stat.label}
+              </span>
             </div>
             <div className="collection-stat-modern__value-group">
               <span className="collection-stat-modern__amount">
@@ -48,7 +50,8 @@ export const CollectionOverviewPanel: React.FC<
               </span>
               {stat.tenantCount !== undefined && (
                 <span className="collection-stat-modern__count">
-                  ({stat.tenantCount} {stat.tenantCount === 1 ? 'tenant' : 'tenants'})
+                  ({stat.tenantCount}{" "}
+                  {stat.tenantCount === 1 ? "tenant" : "tenants"})
                 </span>
               )}
             </div>

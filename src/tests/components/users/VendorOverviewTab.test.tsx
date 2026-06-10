@@ -25,21 +25,28 @@ const mockVendor = {
     companyName: "Bob's Plumbing Co.",
     businessType: "Plumbing",
     registrationNumber: "REG-001",
-    yearsInBusiness: "8",
-    rating: 4.7,
-    reviewCount: 42,
-    totalRevenue: "$120,000",
-    totalProjects: 85,
-    activeProjects: 3,
+    yearsInBusiness: 8,
+    taxId: "",
     isLinkedAccount: false,
+    linkedVendorUid: null,
+    isPrimaryVendor: true,
     tags: ["certified", "insured"],
     stats: {
+      completedJobs: 85,
+      activeJobs: 3,
+      rating: "4.7",
       onTimeRate: "92%",
       responseTime: "2h",
-      repeatRate: "78%",
     },
     servicesOffered: { plumbing: true, hvac: false },
-    contactPerson: null,
+    contactPerson: { name: "", jobTitle: "", email: "", phone: "" },
+    serviceAreas: { baseLocation: "", maxDistance: 25 },
+    insuranceInfo: {
+      provider: "",
+      policyNumber: "",
+      expirationDate: null,
+      coverageAmount: 0,
+    },
   },
 };
 
@@ -128,12 +135,127 @@ describe("Vendor OverviewTab", () => {
       render(<OverviewTab vendor={mockVendor as any} />);
 
       expect(screen.getByText(/Full Name/)).toBeInTheDocument();
-      expect(screen.getByText(/^Email/)).toBeInTheDocument();
-      expect(screen.getByText(/^Phone/)).toBeInTheDocument();
+      // Email label appears on multiple panels (Personal Info + Contact) — use getAllByText
+      expect(screen.getAllByText(/Email/).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/Phone/).length).toBeGreaterThan(0);
       expect(screen.getByText(/Company/)).toBeInTheDocument();
       expect(screen.getByText(/Business Type/)).toBeInTheDocument();
       expect(screen.getByText(/Registration #/)).toBeInTheDocument();
       expect(screen.getByText(/Years in Business/)).toBeInTheDocument();
+    });
+  });
+
+  describe("Performance Panel", () => {
+    it("should render the Performance panel when stats are present", () => {
+      render(<OverviewTab vendor={mockVendor as any} />);
+
+      expect(screen.getByText("Performance")).toBeInTheDocument();
+    });
+
+    it("should display completed jobs count", () => {
+      render(<OverviewTab vendor={mockVendor as any} />);
+
+      expect(screen.getByText("85")).toBeInTheDocument();
+    });
+
+    it("should display active jobs count", () => {
+      render(<OverviewTab vendor={mockVendor as any} />);
+
+      expect(screen.getByText("3")).toBeInTheDocument();
+    });
+
+    it("should display rating", () => {
+      render(<OverviewTab vendor={mockVendor as any} />);
+
+      expect(screen.getByText("4.7 / 5")).toBeInTheDocument();
+    });
+
+    it("should display on-time rate", () => {
+      render(<OverviewTab vendor={mockVendor as any} />);
+
+      expect(screen.getByText("92%")).toBeInTheDocument();
+    });
+
+    it("should display response time", () => {
+      render(<OverviewTab vendor={mockVendor as any} />);
+
+      expect(screen.getByText("2h")).toBeInTheDocument();
+    });
+
+    it("should not render Performance panel when stats are null", () => {
+      const vendorNoStats = {
+        ...mockVendor,
+        vendorInfo: {
+          ...mockVendor.vendorInfo,
+          stats: null,
+          servicesOffered: {},
+        },
+      };
+      render(<OverviewTab vendor={vendorNoStats as any} />);
+
+      expect(screen.queryByText("Performance")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("Services Offered Panel", () => {
+    it("should render the Services Offered panel when enabled services exist", () => {
+      render(<OverviewTab vendor={mockVendor as any} />);
+
+      expect(screen.getByText("Services Offered")).toBeInTheDocument();
+    });
+
+    it("should display enabled services as formatted labels", () => {
+      render(<OverviewTab vendor={mockVendor as any} />);
+
+      // plumbing: true → "Plumbing"
+      expect(screen.getAllByText("Plumbing").length).toBeGreaterThan(0);
+    });
+
+    it("should not display disabled services", () => {
+      render(<OverviewTab vendor={mockVendor as any} />);
+
+      // hvac: false → should not appear in Services Offered as a chip
+      // There are no "Hvac" entries (camelCase → "Hvac", but it's filtered out)
+      const hvacChips = screen.queryAllByText("Hvac");
+      expect(hvacChips.length).toBe(0);
+    });
+
+    it("should not render Services Offered panel when all services are disabled", () => {
+      const vendorNoServices = {
+        ...mockVendor,
+        vendorInfo: {
+          ...mockVendor.vendorInfo,
+          stats: null,
+          servicesOffered: { plumbing: false, hvac: false },
+        },
+      };
+      render(<OverviewTab vendor={vendorNoServices as any} />);
+
+      expect(screen.queryByText("Services Offered")).not.toBeInTheDocument();
+    });
+
+    it("should format camelCase service keys to human-readable labels", () => {
+      const vendorMultiServices = {
+        ...mockVendor,
+        vendorInfo: {
+          ...mockVendor.vendorInfo,
+          stats: null,
+          servicesOffered: { generalMaintenance: true },
+        },
+      };
+      render(<OverviewTab vendor={vendorMultiServices as any} />);
+
+      // ListItem with variant="info" appends ":" to the title label
+      expect(screen.getByText(/General Maintenance/)).toBeInTheDocument();
+    });
+  });
+
+  describe("Third row visibility", () => {
+    it("should not render third row when vendorInfo is null", () => {
+      render(<OverviewTab vendor={mockVendorMinimal as any} />);
+
+      expect(screen.queryByText("Performance")).not.toBeInTheDocument();
+      expect(screen.queryByText("Services Offered")).not.toBeInTheDocument();
     });
   });
 

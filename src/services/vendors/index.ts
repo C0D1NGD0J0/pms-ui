@@ -119,7 +119,7 @@ class VendorService {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/vendor/${vuid}`,
         data,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: `update-vendor-${vuid}` }
       );
       return result.data;
     } catch (error) {
@@ -138,7 +138,7 @@ class VendorService {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/vendor/${vuid}/team_members/${uid}`,
         data,
-        this.axiosConfig
+        { ...this.axiosConfig, formId: `update-team-member-${vuid}-${uid}` }
       );
       return result.data;
     } catch (error) {
@@ -157,11 +157,79 @@ class VendorService {
       const result = await axios.patch(
         `${this.baseUrl}/${cuid}/vendor/${vuid}/team_members/${uid}/status`,
         { isActive },
-        this.axiosConfig
+        {
+          ...this.axiosConfig,
+          formId: `toggle-team-member-status-${vuid}-${uid}`,
+        }
       );
       return result.data;
     } catch (error) {
       console.error("Error toggling team member status:", error);
+      throw error;
+    }
+  }
+
+  async initiatePayoutOnboarding(cuid: string, vuid: string) {
+    try {
+      const result = await axios.post(
+        `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/initiate`,
+        {},
+        { ...this.axiosConfig, formId: `initiate-payout-onboarding-${vuid}` }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error initiating payout onboarding:", error);
+      throw error;
+    }
+  }
+
+  async getPayoutOnboardingLink(
+    cuid: string,
+    vuid: string,
+    returnUrl: string,
+    refreshUrl: string
+  ) {
+    try {
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/link`,
+        { params: { returnUrl, refreshUrl } }
+      );
+      return result as { success: boolean; data: { url: string } };
+    } catch (error) {
+      console.error("Error getting payout onboarding link:", error);
+      throw error;
+    }
+  }
+
+  async getPayoutDashboardLink(cuid: string, vuid: string) {
+    try {
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/dashboard`
+      );
+      return result as { success: boolean; data: { url: string } };
+    } catch (error) {
+      console.error("Error getting payout dashboard link:", error);
+      throw error;
+    }
+  }
+
+  async syncPayoutAccountStatus(cuid: string, vuid: string) {
+    try {
+      const result = await axios.post(
+        `${this.baseUrl}/${cuid}/vendor/${vuid}/payout_account/sync`,
+        {},
+        { ...this.axiosConfig, formId: `sync-payout-account-${vuid}` }
+      );
+      return result as {
+        success: boolean;
+        data: {
+          isSetup: boolean;
+          payoutsEnabled: boolean;
+          chargesEnabled: boolean;
+        };
+      };
+    } catch (error) {
+      console.error("Error syncing payout account status:", error);
       throw error;
     }
   }

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { Button, Modal } from "@components/FormElements";
 
 interface ManualActivationModalProps {
@@ -32,7 +33,7 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
       <Modal.Header title="Manually Activate Lease" onClose={handleClose} />
       <Modal.Content>
         <div className="modal-notice">
-          <i className="bx bx-info-circle"></i>
+          <Icon name="bx-info-circle" />
           <p>
             You are about to manually activate this lease for{" "}
             <strong>{tenantName}</strong>. This will bypass the electronic
@@ -43,7 +44,7 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
 
         <div className="send-signature-info">
           <div className="info-icon">
-            <i className="bx bx-error"></i>
+            <Icon name="bx-error" />
           </div>
           <p className="info-text">
             <strong>Important:</strong> Manual activation should only be used
@@ -75,7 +76,7 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
           label="Cancel"
           className="btn-default"
           onClick={handleClose}
-          icon={<i className="bx bx-x"></i>}
+          icon={<Icon name="bx-x" />}
           disabled={isLoading}
         />
         <Button

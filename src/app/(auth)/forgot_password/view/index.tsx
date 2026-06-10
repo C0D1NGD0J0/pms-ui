@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { AuthIconInput, Form } from "@components/FormElements/";
 import {
@@ -25,7 +26,7 @@ export function ForgotPasswordView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <i className="bx bx-lock-open auth-brand-panel__icon"></i>
+            <Icon name="bx-lock-open" className="auth-brand-panel__icon" />
             <h1 className="auth-brand-panel__title">Reset Your Password</h1>
             <p className="auth-brand-panel__subtitle">
               Don&apos;t worry, it happens to everyone

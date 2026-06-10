@@ -133,19 +133,17 @@ describe("TenantsPage", () => {
 
   describe("Tenants list rendering", () => {
     it("should render tenants management page", async () => {
-      render(
-        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
-        { withSuspense: true }
-      );
+      render(<TenantsPage params={Promise.resolve({ cuid: "client-123" })} />, {
+        withSuspense: true,
+      });
 
       expect(await screen.findByText("Tenant Management")).toBeInTheDocument();
     });
 
     it("should display tenant status distribution chart", async () => {
-      render(
-        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
-        { withSuspense: true }
-      );
+      render(<TenantsPage params={Promise.resolve({ cuid: "client-123" })} />, {
+        withSuspense: true,
+      });
 
       expect(
         await screen.findByText("Tenant Status Distribution")
@@ -153,10 +151,9 @@ describe("TenantsPage", () => {
     });
 
     it("should display lease duration distribution chart", async () => {
-      render(
-        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
-        { withSuspense: true }
-      );
+      render(<TenantsPage params={Promise.resolve({ cuid: "client-123" })} />, {
+        withSuspense: true,
+      });
 
       expect(
         await screen.findByText("Lease Duration Distribution")
@@ -175,10 +172,9 @@ describe("TenantsPage", () => {
         isLoading: false,
       } as any);
 
-      render(
-        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
-        { withSuspense: true }
-      );
+      render(<TenantsPage params={Promise.resolve({ cuid: "client-123" })} />, {
+        withSuspense: true,
+      });
 
       expect(await screen.findByText("Tenant Management")).toBeInTheDocument();
     });
@@ -186,10 +182,9 @@ describe("TenantsPage", () => {
 
   describe("Analytics", () => {
     it("should calculate tenant status distribution", async () => {
-      render(
-        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
-        { withSuspense: true }
-      );
+      render(<TenantsPage params={Promise.resolve({ cuid: "client-123" })} />, {
+        withSuspense: true,
+      });
 
       // Charts should be rendered with tenant data
       expect(
@@ -198,10 +193,9 @@ describe("TenantsPage", () => {
     });
 
     it("should calculate lease duration distribution", async () => {
-      render(
-        <TenantsPage params={Promise.resolve({ cuid: "client-123" })} />,
-        { withSuspense: true }
-      );
+      render(<TenantsPage params={Promise.resolve({ cuid: "client-123" })} />, {
+        withSuspense: true,
+      });
 
       expect(
         await screen.findByText("Lease Duration Distribution")

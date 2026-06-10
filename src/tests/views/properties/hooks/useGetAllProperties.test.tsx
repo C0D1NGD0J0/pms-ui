@@ -99,10 +99,10 @@ describe("useGetAllProperties", () => {
     });
   });
 
-  it("should use initial limit of 6", async () => {
+  it("should use initial limit of 5", async () => {
     mockPropertyService.getClientProperties.mockResolvedValue({
       items: [],
-      pagination: { total: 0, page: 1, limit: 6 },
+      pagination: { total: 0, page: 1, limit: 5 },
     } as any);
 
     renderHook(() => useGetAllProperties("client-123"), {
@@ -113,7 +113,7 @@ describe("useGetAllProperties", () => {
       expect(mockPropertyService.getClientProperties).toHaveBeenCalledWith(
         "client-123",
         expect.objectContaining({
-          pagination: expect.objectContaining({ limit: 6 }),
+          pagination: expect.objectContaining({ limit: 5 }),
         })
       );
     });

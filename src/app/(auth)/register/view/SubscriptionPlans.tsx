@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { EmptyState } from "@components/EmptyState";
 import { IServerSubscriptionPlan } from "@interfaces/subscription.interface";
@@ -50,8 +51,13 @@ export default function SubscriptionPlans({
   }
 
   const filterPlan = (plan: IServerSubscriptionPlan) => {
-    if (accountType === "business" && (plan.planName === "essential" || plan.priceInCents === 0)) return false;
-    if (accountType === "individual" && plan.planName === "portfolio") return false;
+    if (
+      accountType === "business" &&
+      (plan.planName === "essential" || plan.priceInCents === 0)
+    )
+      return false;
+    if (accountType === "individual" && plan.planName === "portfolio")
+      return false;
     return true;
   };
 
@@ -221,17 +227,17 @@ export default function SubscriptionPlans({
         <ul className="pricing-card__features">
           {plan.featureList.map((feature, idx) => (
             <li key={idx}>
-              <i className="bx bx-check"></i> {feature}
+              <Icon name="bx-check" /> {feature}
             </li>
           ))}
           {plan.disabledFeatures?.map((feature, idx) => (
             <li key={`disabled-${idx}`} className="disabled">
-              <i className="bx bx-x"></i> {feature}
+              <Icon name="bx-x" /> {feature}
             </li>
           ))}
           <li>
-            <i className="bx bx-check"></i> {plan.transactionFeePercent}%
-            transaction fee
+            <Icon name="bx-check" /> {plan.transactionFeePercent}% transaction
+            fee
           </li>
         </ul>
         <button
@@ -303,19 +309,19 @@ export default function SubscriptionPlans({
           </p>
           <div className="enterprise-cta__features">
             <span className="enterprise-cta__feature">
-              <i className="bx bx-check-shield"></i> Custom integrations
+              <Icon name="bx-check-shield" /> Custom integrations
             </span>
             <span className="enterprise-cta__feature">
-              <i className="bx bx-check-shield"></i> Dedicated account manager
+              <Icon name="bx-check-shield" /> Dedicated account manager
             </span>
             <span className="enterprise-cta__feature">
-              <i className="bx bx-check-shield"></i> SLA guarantees
+              <Icon name="bx-check-shield" /> SLA guarantees
             </span>
             <span className="enterprise-cta__feature">
-              <i className="bx bx-check-shield"></i> On-premise deployment
+              <Icon name="bx-check-shield" /> On-premise deployment
             </span>
             <span className="enterprise-cta__feature">
-              <i className="bx bx-check-shield"></i> Custom training
+              <Icon name="bx-check-shield" /> Custom training
             </span>
           </div>
         </div>

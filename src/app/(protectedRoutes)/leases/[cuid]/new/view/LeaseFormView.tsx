@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
 import { Button, Modal } from "@components/FormElements";
@@ -17,10 +18,13 @@ interface LeaseFormViewProps {
   accordionItems: AccordionItem[];
   showCoTenantWarning: boolean;
   setShowCoTenantWarning: (show: boolean) => void;
+  showAutoRenewalWarning: boolean;
+  setShowAutoRenewalWarning: (show: boolean) => void;
   isDuplicating: boolean;
   duplicateSource: string | null;
   duplicateError: string | null;
   handleCreateLease: () => void;
+  handleConfirmAutoRenewalWarning: () => void;
   handleConfirmWithoutCoTenants: () => void;
   handleCancel: () => void;
 }
@@ -32,10 +36,13 @@ export function LeaseFormView({
   accordionItems,
   showCoTenantWarning,
   setShowCoTenantWarning,
+  showAutoRenewalWarning,
+  setShowAutoRenewalWarning,
   isDuplicating,
   duplicateSource,
   duplicateError,
   handleCreateLease,
+  handleConfirmAutoRenewalWarning,
   handleConfirmWithoutCoTenants,
   handleCancel,
 }: LeaseFormViewProps) {
@@ -49,14 +56,14 @@ export function LeaseFormView({
               label="Back"
               className="btn btn-outline"
               onClick={handleCancel}
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
             />
           }
         />
 
         {duplicateSource && !isDuplicating && (
           <div className="duplication-banner">
-            <i className="bx bx-copy"></i>
+            <Icon name="bx-copy" />
             <div className="duplication-banner__content">
               <strong>Duplicating lease</strong>
               <span>Based on: {duplicateSource}</span>
@@ -71,14 +78,14 @@ export function LeaseFormView({
 
         {isDuplicating && (
           <div className="loading-overlay">
-            <i className="bx bx-loader-alt bx-spin"></i>
+            <Icon name="bx-loader-alt" spin />
             <p>Loading lease data for duplication...</p>
           </div>
         )}
 
         {duplicateError && (
           <div className="error-banner">
-            <i className="bx bx-error"></i>
+            <Icon name="bx-error" />
             <span>Failed to load lease: {duplicateError}</span>
           </div>
         )}
@@ -97,7 +104,7 @@ export function LeaseFormView({
             <Button
               className="btn btn-outline"
               label="Cancel"
-              icon={<i className="bx bx-x"></i>}
+              icon={<Icon name="bx-x" />}
               onClick={handleCancel}
             />
             <Button
@@ -117,6 +124,46 @@ export function LeaseFormView({
         </div>
 
         <Modal
+          isOpen={showAutoRenewalWarning}
+          onClose={() => setShowAutoRenewalWarning(false)}
+          size="small"
+        >
+          <Modal.Header title="Auto-Renewal Disabled" />
+          <Modal.Content>
+            <div className="banner banner-warning">
+              <div className="banner-content">
+                <div className="banner-content__icon">
+                  <Icon name="bx-info-circle" />
+                </div>
+                <div className="banner-content__info">
+                  <p className="mb-2">
+                    Auto-renewal is <strong>disabled</strong> for this lease.
+                  </p>
+                  <p className="mb-0">
+                    The lease will <strong>not</strong> renew automatically when
+                    it expires. You will need to manually create a new lease or
+                    renewal before the end date.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Modal.Content>
+          <Modal.Footer>
+            <Button
+              className="btn btn-outline"
+              label="Go Back"
+              onClick={() => setShowAutoRenewalWarning(false)}
+            />
+            <Button
+              className="btn btn-primary"
+              label="Continue"
+              onClick={handleConfirmAutoRenewalWarning}
+              disabled={isSubmitting}
+            />
+          </Modal.Footer>
+        </Modal>
+
+        <Modal
           isOpen={showCoTenantWarning}
           onClose={() => setShowCoTenantWarning(false)}
           size="medium"
@@ -126,7 +173,7 @@ export function LeaseFormView({
             <div className="banner banner-warning">
               <div className="banner-content">
                 <div className="banner-content__icon">
-                  <i className="bx bx-info-circle"></i>
+                  <Icon name="bx-info-circle" />
                 </div>
                 <div className="banner-content__info">
                   <p className="mb-2">

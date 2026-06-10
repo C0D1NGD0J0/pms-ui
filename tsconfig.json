@@ -38,9 +38,20 @@
       "@test-data/*": ["src/test-data/*"],
       "@providers/*": ["src/providers/*"],
 
+      "@vendorsPortal/*": [
+        "src/app/(protectedRoutes)/(vendorPortal)/vendors/[cuid]/[uid]/*"
+      ],
+      "@tenantsPortal/*": [
+        "src/app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/*"
+      ],
+      "@maintenanceRequest/*": [
+        "src/app/(protectedRoutes)/service_requests/[cuid]/*"
+      ],
       "@properties/*": ["src/app/(protectedRoutes)/properties/[cuid]/*"],
       "@dashboard/*": ["src/app/(protectedRoutes)/dashboard/[cuid]/*"],
       "@subscription/*": ["src/app/(protectedRoutes)/subscription/*"],
+      "@payments/*": ["src/app/(protectedRoutes)/payments/[cuid]/*"],
+      "@profile/*": ["src/app/(protectedRoutes)/profile/[cuid]/*"],
       "@clients/*": ["src/app/(protectedRoutes)/client/[cuid]/*"],
       "@leases/*": ["src/app/(protectedRoutes)/leases/[cuid]/*"],
       "@users/*": ["src/app/(protectedRoutes)/users/[cuid]/*"],

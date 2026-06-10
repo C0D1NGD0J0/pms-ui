@@ -24,27 +24,6 @@
   justify-content: center;
 }
 
-// BUTTON MIXINS
-@mixin button-style($bg-color, $text-color) {
-  background-color: $bg-color;
-  color: $text-color;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.3s;
-
-  &:hover {
-    background-color: darken($bg-color, 10%);
-  }
-}
-@mixin button-transition {
-  transition: all 0.3s ease-in;
-}
-@mixin button-transform($translate-y) {
-  transform: translateY($translate-y);
-}
-
 // COLOR FUNCTIONS
 @function hslaGen($color, $alpha: 1) {
   @if list.length($color) != 3 {
@@ -93,19 +72,11 @@
 // BORDER-RADIUS
 @mixin border-radius($radius: $border-radius-md) {
   border-radius: $radius;
-  -webkit-border-radius: $radius;
-  -moz-border-radius: $radius;
-  -ms-border-radius: $radius;
-  -o-border-radius: $radius;
 }
 
 // TRANSITIONS
 @mixin transition($property: all, $duration: 0.3s, $timing: ease-in-out) {
   transition: $property $duration $timing;
-  -webkit-transition: $property $duration $timing;
-  -moz-transition: $property $duration $timing;
-  -ms-transition: $property $duration $timing;
-  -o-transition: $property $duration $timing;
 }
 
 // BOX_SHADOW
@@ -141,8 +112,9 @@
 // TEXT TRUNCATE
 @mixin text-truncate {
   overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: $fs-sm;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 @mixin custom-dropdown($bg-color: $background-color, $isTable: false) {
@@ -179,10 +151,14 @@
     position: relative;
   }
 
+  &.active .options-list {
+    display: block;
+  }
+
   .options-list {
     left: 0;
     top: 100%;
-    z-index: 2;
+    z-index: 1100;
     width: 100%;
     overflow-y: auto;
     list-style: none;
@@ -258,6 +234,104 @@
       }
     }
 
+    // Additional surface elements that use white in component CSS but should
+    // track the card-bg token so dark mode works correctly.
+    .employee-header,
+    .panel-header,
+    .panel-header.panel-alt-2,
+    .profile-tabs,
+    .tab-content,
+    .tabs-container-profile .tab-content,
+    .accordion-sidebar,
+    .accordion-section,
+    .accordion-empty-state,
+    .accordion-preview-panel,
+    .list-item,
+    .page-header-card {
+      background-color: themeColor("card-bg");
+    }
+
+    // Panel filters row — use off-white / raised surface token
+    .panel-filters {
+      background: themeColor("off-white");
+    }
+
+    // Surface borders — update dividers inside employee header, stat row, panels
+    @if map.has-key($theme-colors, "card-border") {
+      .employee-header-top,
+      .stat-item,
+      .panel-header,
+      .accordion-header {
+        border-color: hslaGen(map.get($theme-colors, "card-border"), 0.3);
+      }
+    }
+
+    // Heading and key text inside surfaces.
+    // primary-text = brand-primary in light theme, light near-white in dark.
+    // Using compile-time hslaGen() is intentional here — these are structural
+    // text colours, not tenant-overridable brand colours.
+    @if map.has-key($theme-colors, "primary-text") {
+      .employee-info h1,
+      .stat-number,
+      .tab-section-title,
+      .accordion-title h3,
+      .accordion-preview-title,
+      .accordion-stat-value,
+      .panel-header__title h4,
+      .page-header-card h1,
+      .page-header-card h2,
+      .page-header-card h3,
+      .page-header-card h4 {
+        color: hslaGen(map.get($theme-colors, "primary-text"));
+      }
+    }
+
+    // Form inputs — background, text, and border adapt per theme map.
+    @if map.has-key($theme-colors, "input-bg") and
+      map.has-key($theme-colors, "input-text")
+    {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not(
+          [type="reset"]
+        ):not([type="button"]):not([type="range"]):not([type="color"]),
+      select,
+      textarea {
+        background-color: hslaGen(map.get($theme-colors, "input-bg"));
+        color: hslaGen(map.get($theme-colors, "input-text"));
+        @if map.has-key($theme-colors, "input-border") {
+          border-color: hslaGen(map.get($theme-colors, "input-border"), 0.6);
+        }
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        @if map.has-key($theme-colors, "input-placeholder") {
+          color: hslaGen(map.get($theme-colors, "input-placeholder"));
+        }
+      }
+    }
+
+    // Table rows
+    @if map.has-key($theme-colors, "table-row-bg") {
+      tbody tr {
+        background-color: hslaGen(map.get($theme-colors, "table-row-bg"));
+      }
+      tbody tr:nth-child(even) {
+        @if map.has-key($theme-colors, "table-row-alt-bg") {
+          background-color: hslaGen(map.get($theme-colors, "table-row-alt-bg"));
+        }
+      }
+    }
+
+    @if map.has-key($theme-colors, "table-header-bg") {
+      thead tr,
+      tfoot tr {
+        background-color: hslaGen(map.get($theme-colors, "table-header-bg"));
+        @if map.has-key($theme-colors, "table-header-text") {
+          color: hslaGen(map.get($theme-colors, "table-header-text"));
+        }
+      }
+    }
+
     // Status and Utility Classes — keep compiled values; these shift
     // intentionally between light (brand color) and dark (white/muted).
     .primary {
@@ -313,21 +387,106 @@
   }
 }
 
-@keyframes pulse-border {
-  0% {
-    box-shadow: 0 0 0 0 hslaGen($primary-color, 0.4);
-    border-color: hslaGen($primary-color);
+// SHADOW SCALE
+// Usage: @include shadow('md')  or  box-shadow: shadow-value('lg')
+@function shadow-value($level: "md") {
+  $shadows: (
+    "xs": (
+      0 1px 3px themeColor("black", 0.05),
+    ),
+    "sm": (
+      0 2px 8px themeColor("black", 0.05),
+    ),
+    "md": (
+      0 4px 12px themeColor("black", 0.09),
+    ),
+    "lg": (
+      0 8px 20px themeColor("black", 0.13),
+    ),
+    "xl": (
+      0 12px 24px themeColor("black", 0.2),
+    ),
+  );
+  @return map.get($shadows, $level);
+}
+
+@mixin shadow($level: "md") {
+  box-shadow: shadow-value($level);
+}
+
+// HOVER LIFT
+// Applies a translateY + shadow on hover. Includes the transition on the element itself.
+// Usage: @include hover-lift() or @include hover-lift(-3px, 0.12)
+@mixin hover-lift($y: -2px, $shadow-alpha: 0.09, $apply-shadow: true) {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(#{$y});
+    @if $apply-shadow {
+      box-shadow: 0 4px 12px themeColor("black", $shadow-alpha);
+    }
+  }
+}
+
+// ICON BADGE
+// Circular or rounded container with a themed background and icon color.
+// Usage: @include icon-badge('primary') or @include icon-badge('success', 3.6rem, 'rounded', 0.12)
+@mixin icon-badge($color, $size: 4rem, $shape: circle, $alpha: 0.1) {
+  width: $size;
+  height: $size;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background: themeColor($color, $alpha);
+
+  @if $shape == circle {
+    border-radius: 50%;
+  } @else {
+    border-radius: $border-radius-md;
   }
 
-  50% {
-    box-shadow: 0 0 0 4px hslaGen($primary-color, 0.4);
-    border-color: hslaGen($primary-color);
+  i {
+    color: themeColor($color);
   }
+}
 
-  100% {
-    box-shadow: 0 0 0 0 hslaGen($primary-color, 0.4);
-    border-color: hslaGen($primary-color);
+// ALERT BOX (info/warning/success callout with optional border-left accent)
+// Usage: @include alert-box('warning') or @include alert-box('primary', 0.05, 0.3, 0, $border-radius-lg)
+// Pass $border-accent: 0 to suppress the border-left accent line.
+@mixin alert-box(
+  $color,
+  $alpha-bg: 0.06,
+  $alpha-border: 0.2,
+  $border-accent: 4px,
+  $radius: $border-radius-md
+) {
+  display: flex;
+  gap: $space-md;
+  padding: $space-md $space-lg;
+  background: themeColor($color, $alpha-bg);
+  border: 1px solid themeColor($color, $alpha-border);
+  border-radius: $radius;
+
+  @if $border-accent != 0 {
+    border-left: $border-accent solid themeColor($color);
   }
+}
+
+// PILL BADGE
+// Inline pill label with themed background + text.
+// Usage: @include pill-badge('success') or @include pill-badge('warning', 0.12)
+@mixin pill-badge($color, $bg-alpha: 0.1, $display: inline-flex) {
+  display: $display;
+  align-items: center;
+  padding: 0.3rem 0.8rem;
+  border-radius: 2rem;
+  font-size: $fs-xsm;
+  font-weight: $fw-bold;
+  background: themeColor($color, $bg-alpha);
+  color: themeColor($color);
 }
 
 // AUTH GRADIENT MIXINS

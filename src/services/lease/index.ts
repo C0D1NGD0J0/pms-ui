@@ -56,7 +56,7 @@ class LeaseService {
         headers: {
           ...headers,
         },
-        formId: "update-lease",
+        formId: `update-lease-${luid}`,
       };
 
       const result = await axios.patch(
@@ -103,8 +103,7 @@ class LeaseService {
         url += `?${queryString}`;
       }
 
-      const result = await axios.get<LeaseListResponse>(url, this.axiosConfig);
-      return result.data;
+      return await axios.get<LeaseListResponse>(url, this.axiosConfig);
     } catch (error) {
       throw error;
     }
@@ -181,7 +180,7 @@ class LeaseService {
       >(
         `${this.baseUrl}/${cuid}/${luid}/signature_request`,
         { action },
-        { ...this.axiosConfig, formId: "signature_request" }
+        { ...this.axiosConfig, formId: `signature-request-${luid}` }
       );
       return result;
     } catch (error) {
@@ -198,7 +197,7 @@ class LeaseService {
       const result = await axios.post<IServerResponse<Lease>>(
         `${this.baseUrl}/${cuid}/${luid}/activate`,
         data,
-        { ...this.axiosConfig, formId: "manually_activate_lease" }
+        { ...this.axiosConfig, formId: `manually-activate-lease-${luid}` }
       );
       return result;
     } catch (error) {
@@ -220,7 +219,7 @@ class LeaseService {
       const result = await axios.post<IServerResponse<Lease>>(
         `${this.baseUrl}/${cuid}/${luid}/terminate`,
         data,
-        { ...this.axiosConfig, formId: "terminate_lease" }
+        { ...this.axiosConfig, formId: `terminate-lease-${luid}` }
       );
       return result;
     } catch (error) {
@@ -237,7 +236,7 @@ class LeaseService {
         headers: {
           ...headers,
         },
-        formId: "renew-lease",
+        formId: `renew-lease-${luid}`,
       };
 
       const result = await axios.post(
@@ -261,6 +260,36 @@ class LeaseService {
         this.axiosConfig
       );
       return result.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async approveLease(cuid: string, luid: string, notes?: string) {
+    try {
+      const result = await axios.post<
+        IServerResponse<{ success: boolean; message: string }>
+      >(
+        `${this.baseUrl}/${cuid}/${luid}/approve`,
+        { notes },
+        { ...this.axiosConfig, formId: `approve-lease-${luid}` }
+      );
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async rejectLease(cuid: string, luid: string, reason: string) {
+    try {
+      const result = await axios.post<
+        IServerResponse<{ success: boolean; message: string }>
+      >(
+        `${this.baseUrl}/${cuid}/${luid}/reject`,
+        { reason },
+        { ...this.axiosConfig, formId: `reject-lease-${luid}` }
+      );
+      return result;
     } catch (error) {
       throw error;
     }

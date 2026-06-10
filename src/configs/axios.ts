@@ -25,7 +25,14 @@ const handleAuthFailure = () => {
   events.publish(EventTypes.AUTH_FAILURE, { reason: "token_refresh_failed" });
   if (typeof window !== "undefined") {
     setTimeout(() => {
-      window.location.href = "/login";
+      const currentPath = window.location.pathname + window.location.search;
+      const isAuthPage =
+        currentPath.startsWith("/login") || currentPath.startsWith("/register");
+      const returnParam =
+        !isAuthPage && currentPath !== "/"
+          ? `?returnUrl=${encodeURIComponent(currentPath)}`
+          : "";
+      window.location.href = `/login${returnParam}`;
     }, 100);
   }
 };
@@ -86,6 +93,13 @@ class AxiosService implements IAxiosService {
         config.headers ??= new AxiosHeaders();
         config.headers["x-request-id"] = requestId;
 
+        // When the payload is FormData, the default Content-Type: application/json
+        // causes axios to JSON-stringify the FormData (stripping files).
+        // Clear it so axios sends the correct multipart/form-data with boundary.
+        if (config.data instanceof FormData) {
+          config.headers.delete("Content-Type");
+        }
+
         // Breadcrumb scoped to this request — does not mutate the global Sentry scope.
         Sentry.addBreadcrumb({
           category: "http",
@@ -96,7 +110,7 @@ class AxiosService implements IAxiosService {
         });
 
         const { formId, method } = config;
-        const isMutation = ["post", "put", "patch", "delete"].includes(
+        const isMutation = ["post", "patch", "delete"].includes(
           method?.toLowerCase() ?? ""
         );
 
@@ -148,7 +162,7 @@ class AxiosService implements IAxiosService {
         // Handle 429 (rate limit) errors - never retry
         if (error.response?.status === 429) {
           const retryAfter = error.response.headers["retry-after"];
-          const waitTime = retryAfter ? parseInt(retryAfter) : 60;
+          const waitTime = retryAfter ? parseInt(retryAfter, 10) : 60;
 
           if (formId) setPending(formId, false);
 

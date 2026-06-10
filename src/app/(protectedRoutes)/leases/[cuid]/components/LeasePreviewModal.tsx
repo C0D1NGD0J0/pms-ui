@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button, Modal } from "@components/FormElements";
 import { DocumentPreview } from "@components/DocumentPreview/DocumentPreview";
 
@@ -24,7 +25,7 @@ export const LeasePreviewModal: React.FC<LeasePreviewModalProps> = ({
         <div className="lease-preview-modal">
           {!html && !isLoading && (
             <div className="empty-state">
-              <i className="bx bx-file"></i>
+              <Icon name="bx-file" />
               <p>
                 Click &quot;Generate Preview&quot; to view the lease agreement.
               </p>
@@ -39,7 +40,7 @@ export const LeasePreviewModal: React.FC<LeasePreviewModalProps> = ({
 
           {isLoading && (
             <div className="loading-overlay">
-              <i className="bx bx-loader-alt bx-spin"></i>
+              <Icon name="bx-loader-alt" spin />
               <p>Loading preview...</p>
             </div>
           )}

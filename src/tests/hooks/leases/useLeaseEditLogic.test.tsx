@@ -23,7 +23,7 @@ jest.mock("@app/(protectedRoutes)/leases/[cuid]/hooks", () => ({
           id: "prop-1",
           address: "123 Main St",
         },
-        fees: { monthlyRent: 2000 },
+        fees: { rentAmount: 2000 },
         duration: {
           startDate: "2025-01-01",
           endDate: "2026-01-01",
@@ -38,7 +38,7 @@ jest.mock("@app/(protectedRoutes)/leases/[cuid]/hooks", () => ({
         id: "prop-1",
         address: "123 Main St",
       },
-      fees: { monthlyRent: 1500 },
+      fees: { rentAmount: 1500 },
       duration: {
         startDate: "2025-01-01",
         endDate: "2026-01-01",
@@ -110,7 +110,7 @@ describe.skip("useLeaseEditLogic - requires async params handling", () => {
     } as any);
 
     mockExtractChanges.mockReturnValue({
-      fees: { monthlyRent: 2000 },
+      fees: { rentAmount: 2000 },
     });
   });
 
@@ -166,7 +166,7 @@ describe.skip("useLeaseEditLogic - requires async params handling", () => {
         "client-123",
         "lease-123",
         expect.objectContaining({
-          fees: { monthlyRent: 2000 },
+          fees: { rentAmount: 2000 },
         })
       );
     });
@@ -192,7 +192,9 @@ describe.skip("useLeaseEditLogic - requires async params handling", () => {
       }
     );
 
-    result.current.leaseForm.validate = jest.fn(() => ({ hasErrors: true }));
+    (result.current.leaseForm as any).validate = jest.fn(() => ({
+      hasErrors: true,
+    }));
 
     await act(async () => {
       result.current.handleConfirmWithoutCoTenants();

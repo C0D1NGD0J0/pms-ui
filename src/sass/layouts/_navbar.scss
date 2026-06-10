@@ -10,9 +10,9 @@
   grid-area: navbar; /* Matches the grid-template-areas name */
   position: relative;
   align-items: center;
-  box-shadow: 0 2px 16px themeColor('black', 0.18);
+  box-shadow: 0 2px 16px themeColor("black", 0.18);
   justify-content: space-between;
-  background: themeColor('navbar-bg', 1);
+  background: themeColor("navbar-bg", 1);
 
   &-menu {
     gap: 2rem;
@@ -38,7 +38,7 @@
         letter-spacing: 0.1rem;
         transition: $transition;
         text-transform: uppercase;
-        color: themeColor('white', 1);
+        color: themeColor("white", 1);
         -webkit-transition: $transition;
         -moz-transition: $transition;
         -ms-transition: $transition;
@@ -53,7 +53,7 @@
         position: absolute;
         transform: scaleX(0);
         transform-origin: right;
-        background: themeColor('secondary', 1);
+        background: themeColor("secondary", 1);
         transition: transform 0.4s ease-in-out;
       }
 
@@ -66,38 +66,22 @@
         font-size: $fs-lg;
         font-weight: $fw-bold;
         transition: $transition;
-        color: themeColor('white', 1);
+        color: themeColor("white", 1);
       }
 
       &:hover .item-icon {
         transition: $transition;
-        color: themeColor('secondary', 0.8);
+        color: themeColor("secondary", 0.8);
       }
 
       &.active .item-icon {
-        color: themeColor('secondary', 1);
+        color: themeColor("secondary", 1);
       }
 
       &.active::before {
         transform: scaleX(1);
         transform-origin: left;
-        background-color: themeColor('secondary', 1);
-      }
-    }
-
-    @include breakpoint("560px", max) {
-      top: 0.8rem;
-      z-index: 2;
-      width: 100%;
-      height: 100vh;
-      display: unset;
-      display: none;
-      padding: 1.2rem 2rem;
-      position: absolute;
-      background-color: themeColor('off-white', 1);
-
-      &__item {
-        margin: 2rem 0;
+        background-color: themeColor("secondary", 1);
       }
     }
   }
@@ -107,7 +91,7 @@
     font-weight: bold;
     text-decoration: none;
     text-transform: uppercase;
-    color: themeColor('white', 1);
+    color: themeColor("white", 1);
   }
 
   &-search {
@@ -128,8 +112,8 @@
       border: transparent;
       padding: 0.8rem 1.2rem;
       transition: $transition;
-      background: themeColor('white', 1);
-      border-bottom: 1px solid themeColor('light-grey', 1);
+      background: themeColor("white", 1);
+      border-bottom: 1px solid themeColor("light-grey", 1);
 
       &:focus {
         width: 50%;
@@ -137,7 +121,7 @@
         border-radius: 0;
         border: transparent;
         transition: $transition;
-        border-bottom: 0.1rem solid themeColor('light-grey', 1);
+        border-bottom: 0.1rem solid themeColor("light-grey", 1);
       }
     }
   }
@@ -145,12 +129,12 @@
   .menuToggle {
     display: none;
 
-    @include breakpoint("768px", max) {
+    @include breakpoint($bp-sm, max) {
       display: flex;
       cursor: pointer;
       font-size: 2.4rem;
       align-items: center;
-      color: themeColor('white', 1);
+      color: themeColor("white", 1);
     }
   }
 
@@ -163,12 +147,12 @@
     list-style: none;
     min-width: 16rem;
     position: absolute;
-    border-radius: 8px;
-    background: themeColor('white', 1);
-    border: 1px solid themeColor('light-grey', 0.3);
+    border-radius: $border-radius-lg;
+    background: themeColor("white", 1);
+    border: 1px solid themeColor("light-grey", 0.3);
     box-shadow:
-      0 4px 20px themeColor('black', 0.08),
-      0 1px 4px themeColor('black', 0.04);
+      0 4px 20px themeColor("black", 0.08),
+      0 1px 4px themeColor("black", 0.04);
     transform: translateY(-4px);
     opacity: 0;
     visibility: hidden;
@@ -189,8 +173,8 @@
       right: 1.8rem;
       width: 10px;
       height: 10px;
-      background: themeColor('white', 1);
-      border: 1px solid themeColor('light-grey', 0.3);
+      background: themeColor("white", 1);
+      border: 1px solid themeColor("light-grey", 0.3);
       border-bottom: none;
       border-right: none;
       transform: rotate(45deg);
@@ -200,7 +184,7 @@
     li {
       text-align: left;
       transition: all 0.15s ease;
-      border-radius: 4px;
+      border-radius: $border-radius-md;
       margin: 0.2rem 0.4rem;
 
       &:first-child {
@@ -212,7 +196,7 @@
       }
 
       &:hover {
-        background: themeColor('background', 0.5);
+        background: themeColor("background", 0.5);
       }
 
       a {
@@ -222,38 +206,35 @@
         font-size: 1.3rem;
         font-weight: $fw-normal;
         text-decoration: none;
-        border-radius: 4px;
+        border-radius: $border-radius-md;
         align-items: center;
         transition: all 0.15s ease;
-        color: themeColor('primary', 1) !important;
+        color: themeColor("primary", 1) !important;
 
         text-transform: none;
         letter-spacing: 0;
 
         i {
           font-size: 1.4rem;
-          color: themeColor('grey', 1);
+          color: themeColor("grey", 1);
           transition: all 0.15s ease;
         }
 
         &:hover {
-          color: themeColor('primary', 1);
+          color: themeColor("primary", 1);
           font-weight: $fw-bold;
 
           i {
-            color: themeColor('primary', 1);
+            color: themeColor("primary", 1);
           }
         }
       }
     }
 
-    li:first-child::after {
-      content: "";
-      display: block;
-      width: calc(100% - 0.8rem);
-      height: 1px;
-      margin: 0.4rem 0.4rem 0.2rem;
-      background: themeColor('light-grey', 0.4);
+    li:last-child {
+      border-top: 1px solid themeColor("light-grey", 0.4);
+      margin-top: 0.4rem;
+      padding-top: 0.2rem;
     }
 
     @include breakpoint("560px", max) {
@@ -282,6 +263,95 @@
   }
 }
 
+// ── Role badge — navbar links (always visible) & inside dropdown header ──────
+.navbar-role-badge {
+  padding: 0.25rem 0.8rem;
+  border-radius: $border-radius-lg;
+  font-size: $fs-xsm;
+  font-weight: $fw-bold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1.4;
+
+  &--tenant {
+    background: themeColor("success", 0.22);
+    color: themeColor("success");
+  }
+  &--vendor {
+    background: themeColor("secondary", 0.25);
+    color: themeColor("secondary");
+  }
+  &--staff {
+    background: themeColor("white", 0.15);
+    color: themeColor("white", 0.85);
+  }
+  &--manager {
+    background: themeColor("primary", 0.35);
+    color: themeColor("white");
+  }
+  &--admin {
+    background: themeColor("primary", 0.5);
+    color: themeColor("white");
+  }
+  &--super-admin {
+    background: themeColor("secondary", 0.3);
+    color: themeColor("secondary");
+  }
+
+  // Inside the dropdown the badge sits on a white bg — darken slightly
+  .navbar__dropdown-user-info & {
+    &--tenant {
+      background: themeColor("success", 0.12);
+      color: themeColor("success");
+    }
+    &--vendor {
+      background: themeColor("secondary", 0.15);
+      color: themeColor("secondary");
+    }
+    &--staff {
+      background: themeColor("grey", 0.12);
+      color: themeColor("grey");
+    }
+    &--manager {
+      background: themeColor("primary", 0.1);
+      color: themeColor("primary");
+    }
+    &--admin {
+      background: themeColor("primary", 0.15);
+      color: themeColor("primary");
+    }
+    &--super-admin {
+      background: themeColor("secondary", 0.15);
+      color: themeColor("secondary");
+    }
+  }
+
+  @include breakpoint($bp-sm, max) {
+    display: none;
+  }
+}
+
+// ── Dropdown user-info header (name + role, non-interactive) ─────────────────
+.navbar__dropdown-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem 1.4rem 0.8rem;
+  border-bottom: 1px solid themeColor("light-grey", 0.4);
+  margin-bottom: 0.4rem;
+  pointer-events: none;
+}
+
+.navbar__dropdown-user-email {
+  font-size: $fs-xsm;
+  color: themeColor("grey");
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 18rem;
+}
+
 .user-avatar {
   position: relative;
   align-items: center;
@@ -294,7 +364,7 @@
     align-items: center;
 
     &:hover {
-      color: themeColor('secondary', 0.8);
+      color: themeColor("secondary", 0.8);
     }
 
     i {
@@ -309,7 +379,7 @@
     object-fit: cover;
     border-radius: 50%;
     transition: transform 0.3s ease;
-    border: 0.2rem solid themeColor('white', 1);
+    border: 0.2rem solid themeColor("white", 1);
     margin-left: 0.4rem;
   }
 
@@ -323,21 +393,21 @@
     padding: 3px;
     margin-left: 0.4rem;
     background: conic-gradient(
-      themeColor('secondary') var(--ring-pct, 0%),
-      themeColor('white', 0.2) var(--ring-pct, 0%)
+      themeColor("secondary") var(--ring-pct, 0%),
+      themeColor("white", 0.2) var(--ring-pct, 0%)
     );
 
     &--complete {
       background: conic-gradient(
-        themeColor('success') 100%,
-        themeColor('white', 0.2) 100%
+        themeColor("success") 100%,
+        themeColor("white", 0.2) 100%
       );
     }
 
     .user-avatar__image {
       width: 2.8rem !important;
       height: 2.8rem !important;
-      border: 2px solid themeColor('blue-ink', 1) !important;
+      border: 2px solid themeColor("blue-ink", 1) !important;
       margin-left: 0 !important;
     }
   }
@@ -346,18 +416,18 @@
 .sidebar {
   position: sticky;
   top: 0;
+  z-index: 1;
   width: 100%;
   display: flex;
   align-self: start;
-  height: 100%;
+  max-height: 100dvh;
   grid-area: sidebar;
   padding: 1rem 1.4rem;
   flex-direction: column;
-  background: themeColor('sidebar-bg', 1);
+  background: transparent;
   transition:
     width 0.3s ease,
     transform 0.3s ease;
-  // overflow-y: auto;
 
   .sidebar-toggle {
     left: 20rem;
@@ -372,10 +442,10 @@
     align-items: center;
     justify-content: center;
     transition: $transition;
-    background: themeColor('primary', 0.8);
+    background: themeColor("primary", 0.8);
 
     i {
-      color: themeColor('black');
+      color: themeColor("black");
       font-size: 2rem;
     }
 
@@ -391,7 +461,7 @@
     align-items: center;
     padding: 1.5rem 1rem 2rem 1rem;
     justify-content: space-between;
-    background: themeColor('white');
+    background: themeColor("white");
 
     .logo {
       display: flex;
@@ -439,11 +509,9 @@
     width: 100%;
     height: 100%;
     padding: 0;
-    font-size: 0;
+    opacity: 0;
     overflow: hidden;
     position: absolute;
-    display: block;
-    transition: $transition;
 
     &::before {
       display: none;
@@ -479,9 +547,13 @@
         height: 100%;
         align-items: center;
         font-size: $fs-base;
+        white-space: nowrap;
         text-decoration: none;
-        color: themeColor('white');
-        transition: background-color 0.3s ease;
+        color: themeColor("white");
+        opacity: 1;
+        transition:
+          background-color 0.3s ease,
+          opacity 0.2s ease;
 
         &::before {
           content: "";
@@ -491,7 +563,7 @@
           position: absolute;
           transform: scaleX(0);
           transform-origin: right;
-          background: themeColor('secondary', 1);
+          background: themeColor("secondary", 1);
           transition: transform 0.4s ease-in-out;
         }
       }
@@ -501,37 +573,102 @@
         transform-origin: left;
       }
 
-      span {
+      span:not(.sidebar__notif-dot) {
         min-width: 4rem;
         font-size: $fs-lg;
         transition: $transition;
-        color: themeColor('white', 1);
+        color: themeColor("white", 1);
       }
 
       &:not(.sidebar__dropdown):hover > span,
       &:not(.sidebar__dropdown):hover > div > span,
       &:not(.sidebar__dropdown):hover > a::before {
         transition: $transition;
-        color: themeColor('secondary', 0.8);
+        color: themeColor("secondary", 0.8);
       }
 
       &.active span {
-        color: themeColor('secondary', 1);
+        color: themeColor("secondary", 1);
       }
 
       &.active a::before {
         transform: scaleX(1);
         transform-origin: left;
-        background-color: themeColor('secondary', 1);
+        background-color: themeColor("secondary", 1);
       }
     }
   }
 
+  // Section group label — small caps divider above a group of nav items
+  &__section-label {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: themeColor("white", 0.35);
+    padding: 0 0.5rem;
+    margin-top: 1.2rem;
+    margin-bottom: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    transition:
+      opacity 0.2s ease,
+      max-height 0.2s ease;
+  }
+
+  // Notification badge on a nav item
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    background: themeColor("secondary");
+    color: themeColor("blue-ink");
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  // Pulsating notification dot on sidebar nav items
+  &__notif-dot {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    vertical-align: top;
+    pointer-events: none;
+    display: inline-block;
+    background: themeColor("secondary", 1);
+    animation: pulse-subtle 2s ease-in-out infinite;
+  }
+
+  // Hide section labels + badges when sidebar is collapsed
+  &.close &__section-label,
+  &.close &__badge {
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  // Pinned bottom section: logout + theme toggle always stick to the bottom
+  &__bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-top: 1.2rem;
+    border-top: 1px solid themeColor("white", 0.1);
+  }
+
   // Theme toggle inside navbar
   &__navbar-item.theme-item {
-    // margin-top: 9rem;
-    padding-top: 2rem;
-    border-top: 1px solid themeColor('white', 0.1);
+    padding-top: 0;
+    border-top: none;
   }
 
   &.close .theme__icons,
@@ -551,16 +688,11 @@
       position: relative;
       align-items: center;
       justify-content: center;
-      color: themeColor('white', 1);
+      color: themeColor("white", 1);
 
       i {
         position: absolute;
         transition: $transition;
-
-        &.sun {
-          display: none;
-          transition: $transition;
-        }
       }
     }
 
@@ -581,8 +713,8 @@
         position: relative;
         border-radius: 2.5rem;
         transition: $transition;
-        border: 2px solid themeColor('white');
-        background-color: themeColor('grey');
+        border: 2px solid themeColor("white");
+        background-color: themeColor("grey");
 
         &::before {
           content: "";
@@ -593,26 +725,18 @@
           position: absolute;
           border-radius: 50%;
           transition: transform 0.3s ease;
-          background-color: themeColor('blue-ink');
+          background-color: themeColor("blue-ink");
         }
       }
 
       /* Toggle State */
       .toggle-checkbox:checked + .switch {
-        background-color: themeColor('white');
+        background-color: themeColor("white");
 
         &::before {
           transform: translateX(2.5rem);
         }
       }
-    }
-
-    // DOESNT WORK, AS HTML STRUCTURE NEEDS TO BE CHANGED
-    .toggle-checkbox:checked ~ .theme__icons .moon {
-      display: none !important;
-    }
-    .toggle-checkbox:checked ~ .theme__icons .sun {
-      display: block !important;
     }
   }
 
@@ -673,7 +797,7 @@
 
       &:hover {
         a {
-          color: themeColor('secondary');
+          color: themeColor("secondary");
         }
       }
 
@@ -681,17 +805,17 @@
         font-size: $fs-lg;
         font-weight: $fw-bold;
         transition: $transition;
-        color: themeColor('white', 1);
+        color: themeColor("white", 1);
       }
 
       &:hover span {
         transition: $transition;
-        color: themeColor('secondary', 0.8);
+        color: themeColor("secondary", 0.8);
       }
 
       &.active span {
         position: relative;
-        color: themeColor('secondary', 1);
+        color: themeColor("secondary", 1);
       }
     }
   }
@@ -710,16 +834,54 @@
   }
 
   // Mobile: hide sidebar by default, show with mobile-open class
-  @include breakpoint("768px", max) {
+  @include breakpoint($bp-sm, max) {
     position: fixed;
-    top: 6rem;
+    top: 0;
+    bottom: 0;
     left: 0;
     width: 70vw;
     max-width: 28rem;
-    height: calc(100vh - 6rem);
-    z-index: 1000;
+    height: 100dvh;
+    z-index: 1001;
+    padding-top: 6rem;
     transform: translateX(-100%);
     transition: transform 0.3s ease;
+    overflow-y: auto;
+
+    // Hide the desktop collapse toggle — irrelevant on mobile
+    .sidebar-toggle {
+      display: none;
+    }
+
+    // Ignore collapsed state on mobile — always render full labels
+    &.close {
+      width: 70vw;
+      align-items: flex-start;
+    }
+
+    &.close &__navbar-item {
+      width: auto;
+      justify-content: flex-start;
+    }
+
+    &.close &__navbar-item a {
+      position: static;
+      width: auto;
+      height: auto;
+      padding: revert;
+      font-size: $fs-base;
+      overflow: visible;
+      display: flex;
+
+      &::before {
+        display: block;
+      }
+    }
+
+    &.close .theme__icons,
+    &.close .theme__text {
+      display: flex;
+    }
 
     &.mobile-open {
       transform: translateX(0);
@@ -728,21 +890,26 @@
 
   @include breakpoint("576px", max) {
     width: 80vw;
+    max-width: 22rem;
+
+    &.close {
+      width: 80vw;
+    }
   }
 }
 
 .sidebar-overlay {
   display: none;
   position: fixed;
-  top: 6rem;
+  top: 0;
   left: 0;
   width: 100vw;
-  height: calc(100vh - 6rem);
-  background: themeColor('primary', 0.5);
-  z-index: 999;
+  height: 100dvh;
+  background: themeColor("primary", 0.5);
+  z-index: 1000;
   backdrop-filter: blur(2px);
 
-  @include breakpoint("768px", max) {
+  @include breakpoint($bp-sm, max) {
     display: block;
     opacity: 0;
     visibility: hidden;

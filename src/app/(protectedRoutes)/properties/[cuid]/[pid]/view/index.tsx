@@ -1,0 +1,488 @@
+import React from "react";
+import Link from "next/link";
+import { Icon } from "@components/Icon";
+import { Loading } from "@components/Loading";
+import { TabItem } from "@components/Tab/interface";
+import { Button } from "@src/components/FormElements";
+import { PageHeader } from "@components/PageElements";
+import { ImageGallery } from "@components/ImageGallery";
+import { TabContainer } from "@components/Tab/components";
+import { SidebarLayout } from "@components/SidebarLayout";
+import { ILease, IUnit } from "@interfaces/unit.interface";
+import { dollarsToCents, formatCurrency } from "@utils/index";
+import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
+import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
+import {
+  PropertyChangesModal,
+  UnitDetailsModal,
+  PropertyManager,
+  PropertyMetrics,
+  PropertySidebar,
+  AllUnitsModal,
+  UnitsList,
+} from "@components/Property";
+
+import {
+  MaintenanceLogTab,
+  PaymentHistoryTab,
+  ActiveLeasesTab,
+  ActiveLeaseTab,
+  DocumentsTab,
+} from "../components";
+
+interface PropertyDetailViewProps {
+  cuid: string;
+  pid: string;
+  data: any;
+  router: AppRouterInstance;
+  permission: ReturnType<typeof useUnifiedPermissions>;
+  isLoading: boolean;
+  error: unknown;
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
+  isChangesModalOpen: boolean;
+  selectedUnit: IUnit | null;
+  isUnitModalOpen: boolean;
+  showAllUnits: boolean;
+  setShowAllUnits: (v: boolean) => void;
+  isMultiUnit: boolean;
+  isUnitsLoading: boolean;
+  unitsError: Error | null;
+  isFetchingNextPage: boolean;
+  savedUnits: IUnit[];
+  singleUnitLease: ILease | null;
+  hasPendingChanges: boolean;
+  handleViewChanges: () => void;
+  closeChangesModal: () => void;
+  handleModalSuccess: () => void;
+  handleUnitClick: (unit: IUnit) => void;
+  closeUnitModal: () => void;
+}
+
+export function PropertyDetailView({
+  cuid,
+  pid,
+  data,
+  router,
+  permission,
+  isLoading,
+  error,
+  activeTab,
+  setActiveTab,
+  isChangesModalOpen,
+  selectedUnit,
+  isUnitModalOpen,
+  showAllUnits,
+  setShowAllUnits,
+  isMultiUnit,
+  isUnitsLoading,
+  unitsError,
+  isFetchingNextPage,
+  savedUnits,
+  singleUnitLease,
+  hasPendingChanges,
+  handleViewChanges,
+  closeChangesModal,
+  handleModalSuccess,
+  handleUnitClick,
+  closeUnitModal,
+}: PropertyDetailViewProps) {
+  const tabItems: TabItem[] = React.useMemo(() => {
+    if (!data?.property) return [];
+    const hasActiveLease = isMultiUnit
+      ? (data.unitInfo?.unitStats?.occupied ?? 0) > 0
+      : !!singleUnitLease?.luid;
+
+    return [
+      {
+        id: "tenant",
+        label: "Property Info",
+        icon: <Icon name="bx-info-circle" />,
+        content: (
+          <ActiveLeaseTab
+            cuid={cuid}
+            unitsInfo={{
+              totalUnits: data.unitInfo.totalUnits,
+              occupied: data?.unitInfo.unitStats.occupied,
+              maxAllowedUnits: data?.unitInfo?.maxAllowedUnits,
+            }}
+            property={data?.property}
+            isMultiUnit={isMultiUnit}
+          />
+        ),
+      },
+      ...(hasActiveLease
+        ? [
+            {
+              id: "tenants",
+              label: isMultiUnit ? "Active Leases" : "Active Lease",
+              icon: <Icon name="bx-file" />,
+              content: isMultiUnit ? (
+                <ActiveLeasesTab
+                  units={savedUnits}
+                  isLoading={isUnitsLoading}
+                  cuid={cuid}
+                />
+              ) : (
+                <ActiveLeaseTab
+                  cuid={cuid}
+                  unitsInfo={{
+                    totalUnits: data.unitInfo.totalUnits,
+                    occupied: data?.unitInfo.unitStats.occupied,
+                    maxAllowedUnits: data?.unitInfo?.maxAllowedUnits,
+                  }}
+                  property={data?.property}
+                  isMultiUnit={isMultiUnit}
+                  currentLease={singleUnitLease}
+                />
+              ),
+            },
+          ]
+        : []),
+      {
+        id: "maintenance",
+        label: "Maintenance Log",
+        icon: <Icon name="bx-wrench" />,
+        content: (
+          <MaintenanceLogTab
+            cuid={cuid}
+            maintenanceHistory={data?.maintenanceHistory}
+          />
+        ),
+      },
+      {
+        id: "payments",
+        label: "Payment History",
+        icon: <Icon name="bx-credit-card" />,
+        content: (
+          <PaymentHistoryTab
+            payments={data?.paymentHistory}
+            isLoading={isLoading}
+          />
+        ),
+      },
+      {
+        id: "documents",
+        label: "Documents",
+        icon: <Icon name="bx-folder" />,
+        content: (
+          <DocumentsTab propertyDocuments={data.property.documents ?? []} />
+        ),
+      },
+    ];
+  }, [
+    data,
+    isMultiUnit,
+    savedUnits,
+    isUnitsLoading,
+    cuid,
+    isLoading,
+    singleUnitLease,
+  ]);
+
+  const visibleTabs = permission.isStaff
+    ? tabItems.filter((tab) => {
+        if (tab.id === "tenant") return true;
+        if (tab.id === "tenants")
+          return permission.inDepartment([
+            "accounting",
+            "operations",
+            "management",
+          ]);
+        if (tab.id === "maintenance")
+          return permission.inDepartment([
+            "maintenance",
+            "operations",
+            "management",
+          ]);
+        if (tab.id === "payments")
+          return permission.inDepartment([
+            "accounting",
+            "operations",
+            "management",
+          ]);
+        if (tab.id === "documents")
+          return permission.inDepartment(["operations", "management"]);
+        return false;
+      })
+    : tabItems;
+
+  const effectiveTab = visibleTabs.some((t) => t.id === activeTab)
+    ? activeTab
+    : (visibleTabs[0]?.id ?? activeTab);
+
+  if (isLoading) {
+    return <Loading description="Fetching property details" />;
+  }
+
+  if (error || !data?.property) {
+    return (
+      <div className="page property-show">
+        <div className="error-message">
+          <h2>Error Loading Property</h2>
+          <p>Unable to load property data. Please try again.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const isOccupied = data.property.occupancyStatus === "occupied";
+  const leaseHref =
+    !isMultiUnit && isOccupied && singleUnitLease?.luid
+      ? `/leases/${cuid}/${singleUnitLease.luid}`
+      : null;
+
+  return (
+    <div className="page property-show">
+      <PageHeader
+        title={data?.property?.name}
+        subtitle={`Property ID: #${data?.property?.pid} | ${
+          data?.property?.address?.fullAddress || "No address"
+        }`}
+        headerBtn={
+          <div className="flex-row">
+            <Button
+              label="Back"
+              className="btn-md btn-outline"
+              icon={<Icon name="bx-arrow-back" />}
+              onClick={() => {
+                router.back();
+              }}
+            />
+            {(hasPendingChanges && permission.isManagerOrAbove) ||
+            permission.isStaffOrAbove ? (
+              <Link
+                href={{
+                  pathname: `/properties/${data?.property?.cuid}/${data?.property?.pid}/edit`,
+                  query: { activeTab: "basic" },
+                }}
+                className="btn btn-outline"
+              >
+                <Icon name="bx-edit" className="btn-icon" />
+                <strong>Edit Property</strong>
+              </Link>
+            ) : hasPendingChanges ? (
+              <Button
+                label="Pending Review..."
+                disabled
+                className="btn-md btn-outline-danger"
+                icon={<Icon name="bx-edit" />}
+              />
+            ) : null}
+            {data?.unitInfo?.canAddUnit && permission.isStaffOrAbove && (
+              <Link
+                href={{
+                  pathname: `/properties/${data?.property?.cuid}/${data?.property?.pid}/edit`,
+                  query: { activeTab: "units" },
+                }}
+                className="btn btn-primary"
+              >
+                <Icon name="bx-edit" className="btn-plus" />
+                <strong>Add Unit</strong>
+              </Link>
+            )}
+          </div>
+        }
+      />
+
+      {data?.property?.pendingChangesPreview && (
+        <div className="alert-info">
+          <p>
+            Property has pending changes from{" "}
+            {data.property?.pendingChanges?.displayName || "Unknown User"}
+          </p>
+          <button onClick={handleViewChanges} className="btn btn-sm">
+            View Changes
+          </button>
+        </div>
+      )}
+
+      <SidebarLayout
+        sidebar={
+          <PropertySidebar>
+            <ImageGallery
+              images={data.property.images}
+              title="Property Gallery"
+            />
+            {(data.unitInfo?.currentUnits ?? 0) > 0 && isMultiUnit && (
+              <UnitsList
+                units={savedUnits}
+                errors={unitsError}
+                isLoading={isUnitsLoading}
+                unitsStats={data?.unitInfo}
+                onUnitClick={handleUnitClick}
+                onViewAll={() => setShowAllUnits(true)}
+              />
+            )}
+            {data.property.manager && (
+              <PropertyManager
+                manager={{
+                  name: data.property.manager.fullName,
+                  title: "Property Manager",
+                  avatar: data.property.manager.fullName
+                    .split(" ")
+                    .map((n: string) => n[0])
+                    .join("")
+                    .toUpperCase()
+                    .slice(0, 2),
+                  contact: {
+                    phone: data.property.manager.phoneNumber || "N/A",
+                    email: data.property.manager.email,
+                  },
+                  stats: [],
+                }}
+              />
+            )}
+
+            {/* Active lease summary — single-unit with a confirmed active lease only */}
+            {!isMultiUnit && leaseHref && (
+              <div className="sidebar-section">
+                <h4>Active Lease</h4>
+                {leaseHref ? (
+                  <div className="sidebar-lease-card">
+                    <div className="sidebar-lease-row">
+                      <span className="sidebar-lease-label">Lease ID</span>
+                      <Link
+                        href={leaseHref}
+                        className="sidebar-lease-value link-primary"
+                      >
+                        {singleUnitLease!.luid}
+                      </Link>
+                    </div>
+                    <div className="sidebar-lease-row">
+                      <span className="sidebar-lease-label">Status</span>
+                      <span className="badge success">Active</span>
+                    </div>
+                    {data.property.fees?.rentAmount &&
+                      parseFloat(data.property.fees.rentAmount) > 0 && (
+                        <div className="sidebar-lease-row">
+                          <span className="sidebar-lease-label">Rent</span>
+                          <span className="sidebar-lease-value">
+                            {formatCurrency(
+                              dollarsToCents(data.property.fees.rentAmount),
+                              data.property.fees.currency ?? "USD"
+                            )}
+                            /mo
+                          </span>
+                        </div>
+                      )}
+                    <Link
+                      href={leaseHref}
+                      className="btn btn-sm btn-outline sidebar-lease-btn"
+                    >
+                      <Icon name="bx-file" />
+                      View Lease Details
+                    </Link>
+                  </div>
+                ) : (
+                  <p className="sidebar-muted">Lease details unavailable</p>
+                )}
+              </div>
+            )}
+          </PropertySidebar>
+        }
+      >
+        {data.metrics && (
+          <PropertyMetrics
+            metrics={[
+              {
+                value: formatCurrency(
+                  data.metrics.rentAmount,
+                  data.property?.fees?.currency || "USD"
+                ),
+                label: "Monthly Rent",
+                tooltip:
+                  "Total rent collected from all active leases, including any pet fees.",
+              },
+              {
+                value: formatCurrency(
+                  data.metrics.annualRevenue,
+                  data.property?.fees?.currency || "USD"
+                ),
+                label: "Annual Revenue",
+                tooltip:
+                  "Monthly rent × 12. Reflects gross income before management fees.",
+              },
+              {
+                value: `${data.metrics.occupancyRate}%`,
+                label: "Occupancy Rate",
+                tooltip:
+                  "Percentage of units currently occupied (active leases ÷ total units).",
+              },
+              {
+                value: formatCurrency(
+                  data.metrics.monthlyNetIncome,
+                  data.property?.fees?.currency || "USD"
+                ),
+                label: "Monthly Net Income",
+                tooltip:
+                  "Monthly rent minus the management fee set on this property.",
+              },
+            ]}
+          />
+        )}
+
+        <TabContainer
+          variant="profile"
+          tabItems={visibleTabs}
+          defaultTab={effectiveTab}
+          onChange={setActiveTab}
+          scrollOnChange={false}
+          ariaLabel="Property management tabs"
+        />
+        <PanelsWrapper>
+          <Panel>
+            <PanelHeader header={{ title: "Property Notes" }} />
+            <PanelContent>
+              <div className="detail-empty-state">
+                <Icon name="bx-note" />
+                <p>No property notes yet.</p>
+                <p>
+                  Add notes to document incidents, observations, maintenance
+                  events, or tenant interactions for this property.
+                </p>
+              </div>
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
+      </SidebarLayout>
+
+      {(data?.property as any)?.pendingChangesPreview && (
+        <PropertyChangesModal
+          visible={isChangesModalOpen}
+          property={data.property}
+          permission={permission}
+          pendingChanges={(data.property as any).pendingChangesPreview}
+          requesterName={
+            (data.property as any).approvalDetails?.requestedBy?.name ||
+            "Unknown User"
+          }
+          onSuccess={handleModalSuccess}
+          onCancel={closeChangesModal}
+        />
+      )}
+
+      <UnitDetailsModal
+        unit={selectedUnit}
+        visible={isUnitModalOpen}
+        onClose={closeUnitModal}
+        pid={pid}
+      />
+
+      <AllUnitsModal
+        isOpen={showAllUnits}
+        onClose={() => setShowAllUnits(false)}
+        units={savedUnits}
+        isLoading={isUnitsLoading || isFetchingNextPage}
+        unitsStats={data?.unitInfo}
+        onUnitClick={handleUnitClick}
+      />
+    </div>
+  );
+}

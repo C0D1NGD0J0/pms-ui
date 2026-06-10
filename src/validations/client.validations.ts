@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-
 // Contact Info Schema
 const clientContactInfoSchema = z.object({
   email: z.string().email().optional(),
@@ -31,6 +30,7 @@ const clientSettingsSchema = z.object({
   notificationPreferences: clientNotificationPreferencesSchema,
   timeZone: z.string(),
   lang: z.string(),
+  vendorPayoutMode: z.enum(["express", "platform_hold"]).optional(),
 });
 
 // Main Update Schema - mirrors server validation exactly

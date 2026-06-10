@@ -14,8 +14,11 @@ import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { getCurrencyInfo, formatCurrency } from "@utils/currencyMapper";
 import { Checkbox, Button, Select, Modal } from "@components/FormElements";
 import { useCancelSubscription } from "@subscription/hooks/useCancelSubscription";
-import { useInitSubscriptionPayment } from "@subscription/hooks/useInitSubscriptionPayment";
 import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
+import {
+  useInitSubscriptionPayment,
+  useSubscriptionSync,
+} from "@subscription/hooks/useInitSubscriptionPayment";
 
 interface SubscriptionTabProps {
   clientInfo: IClient;
@@ -50,6 +53,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
     useInitSubscriptionPayment();
   const { cancelSubscription, isLoading: isCancelingSubscription } =
     useCancelSubscription();
+  const { syncFromStripe } = useSubscriptionSync();
   const { data: usageData } = useEntitlementsUsage(clientInfo.cuid);
   const { mutate: manageSeats, isPending: isManagingSeats } = useManageSeats();
 
@@ -76,7 +80,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   const currentPlan = plansData?.find(
     (p: any) => p.planName === subscription?.planName
   );
-  const selectedPlanData = plansData?.find((p: any) => p.planName === selectedPlan);
+  const selectedPlanData = plansData?.find(
+    (p: any) => p.planName === selectedPlan
+  );
 
   const planOptions = useMemo(
     () =>
@@ -88,6 +94,19 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   );
 
   const seatInfo = (usageData as any)?.seatInfo;
+  const manualRecords = (usageData as any)?.manualRecords as
+    | {
+        countThisPeriod: number;
+        quota: number;
+        remaining: number;
+        overageFeeCents: number;
+        overageCount: number;
+        projectedOverageCents: number;
+      }
+    | undefined;
+  const manualRecordsPercentage = manualRecords
+    ? (manualRecords.countThisPeriod / manualRecords.quota) * 100
+    : 0;
 
   const seatDetails = useMemo(() => {
     if (!currentPlan || !subscription || !seatInfo) return null;
@@ -241,7 +260,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           title="Subscription Overview"
           description="Your current subscription plan"
         >
-          <div style={{ padding: "2rem", textAlign: "center" }}>
+          <div className="plan-card__empty">
             <Icon
               name="bx-lock-alt"
               size="3rem"
@@ -264,7 +283,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           title="Subscription Overview"
           description="Your current subscription plan"
         >
-          <div style={{ padding: "2rem", textAlign: "center" }}>
+          <div className="plan-card__empty">
             <Icon
               name="bx-credit-card"
               size="3rem"
@@ -278,7 +297,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
               label="Subscribe Now"
               className="btn-primary"
               icon={<Icon name="bx-rocket" />}
-              onClick={() => (window.location.href = "/subscription/onboarding")}
+              onClick={() =>
+                (window.location.href = "/subscription/onboarding")
+              }
             />
           </div>
         </FormSection>
@@ -293,7 +314,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           title="Subscription & Billing"
           description="Unable to load subscription details"
         >
-          <div style={{ padding: "2rem", textAlign: "center" }}>
+          <div className="plan-card__empty">
             <Icon
               name="bx-error"
               size="3rem"
@@ -360,7 +381,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
 
   const renderAmount = (_: any, record: BillingHistory) => (
     <strong>
-      {getCurrencyInfo(record.currency || "USD").symbol}{record.amountPaid.toFixed(2)}
+      {getCurrencyInfo(record.currency || "USD").symbol}
+      {record.amountPaid.toFixed(2)}
     </strong>
   );
 
@@ -540,33 +562,52 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                     <span className="billing-info__label">
                       Next Billing Date
                     </span>
-                    <span className="billing-info__value">
-                      {subscriptionData.renewalDate}
-                    </span>
+                    <div className="billing-info__value-group">
+                      <span className="billing-info__value">
+                        {subscriptionData.renewalDate}
+                      </span>
+                      <Icon
+                        name="bx-refresh"
+                        style={{ cursor: "pointer" }}
+                        onClick={() => syncFromStripe(clientInfo.cuid)}
+                      />
+                    </div>
                   </div>
                 )}
 
-                {(selectedPlan !== currentPlanName || subscription?.status === "pending_payment") && (
+                {subscription?.status === "inactive" && (
                   <Button
-                    label={
-                      subscription?.status === "pending_payment"
-                        ? "Initialize Payment"
-                        : `Switch to ${currentPlanDetails.name}`
-                    }
+                    label="Reactivate Subscription"
                     className="btn-primary btn-full"
                     loading={isInitializingPayment}
-                    icon={
-                      <Icon
-                        name={
-                          subscription?.status === "pending_payment"
-                            ? "bx-wallet"
-                            : "bx-transfer-alt"
-                        }
-                      />
-                    }
+                    icon={<Icon name="bx-refresh" />}
                     onClick={handlePaymentInit}
                   />
                 )}
+
+                {subscription?.status !== "inactive" &&
+                  (selectedPlan !== currentPlanName ||
+                    subscription?.status === "pending_payment") && (
+                    <Button
+                      label={
+                        subscription?.status === "pending_payment"
+                          ? "Initialize Payment"
+                          : `Switch to ${currentPlanDetails.name}`
+                      }
+                      className="btn-primary btn-full"
+                      loading={isInitializingPayment}
+                      icon={
+                        <Icon
+                          name={
+                            subscription?.status === "pending_payment"
+                              ? "bx-wallet"
+                              : "bx-transfer-alt"
+                          }
+                        />
+                      }
+                      onClick={handlePaymentInit}
+                    />
+                  )}
               </div>
             </ExpandableCard>
           </div>
@@ -580,7 +621,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         {!seatDetails ? (
           <Loading description="Loading seat information..." />
         ) : subscription.planName === "essential" ? (
-          <div style={{ padding: "2rem", textAlign: "center" }}>
+          <div className="plan-card__empty">
             <Icon
               name="bx-lock-alt"
               size="3rem"
@@ -651,12 +692,15 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                         <div className="seat-breakdown__row">
                           <Icon name="bx-plus-circle" />
                           <span>
-                            {seatDetails.additionalSeats} additional purchased
-                            ({getCurrencyInfo("USD").symbol}{seatDetails.currentMonthlyCost.toFixed(2)}/mo)
+                            {seatDetails.additionalSeats} additional purchased (
+                            {getCurrencyInfo("USD").symbol}
+                            {seatDetails.currentMonthlyCost.toFixed(2)}/mo)
                           </span>
                         </div>
                       )}
-                      <div className={`seat-breakdown__row seat-breakdown__row--highlight ${seatDetails.isOverLimit ? "seat-breakdown__row--error" : ""}`}>
+                      <div
+                        className={`seat-breakdown__row seat-breakdown__row--highlight ${seatDetails.isOverLimit ? "seat-breakdown__row--error" : ""}`}
+                      >
                         <Icon
                           name={
                             seatDetails.isOverLimit
@@ -669,7 +713,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                         <span>
                           {seatDetails.isOverLimit ? (
                             <>
-                              ⚠️ {seatDetails.seatsOverLimit} seat{seatDetails.seatsOverLimit !== 1 ? "s" : ""} over limit
+                              ⚠️ {seatDetails.seatsOverLimit} seat
+                              {seatDetails.seatsOverLimit !== 1 ? "s" : ""} over
+                              limit
                             </>
                           ) : (
                             <>
@@ -685,6 +731,84 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
               </ExpandableCard>
             </div>
 
+            {manualRecords && (
+              <div className="subscription-section">
+                <h5 className="section-label">MANUAL PAYMENT RECORDS</h5>
+                <ExpandableCard collapsedHeight={100}>
+                  <div className="plan-card">
+                    <div className="seat-usage">
+                      <div className="seat-usage__header">
+                        <span className="seat-usage__count">
+                          {manualRecords.countThisPeriod} /{" "}
+                          {manualRecords.quota}
+                        </span>
+                        <span className="seat-usage__label">
+                          records used this period
+                        </span>
+                      </div>
+
+                      <div
+                        className={`progress-bar-container ${
+                          manualRecordsPercentage >= 90
+                            ? "progress-bar-container--danger"
+                            : manualRecordsPercentage >= 80
+                              ? "progress-bar-container--warning"
+                              : "progress-bar-container--success"
+                        }`}
+                      >
+                        <div
+                          className="progress-bar"
+                          style={{
+                            width: `${Math.min(manualRecordsPercentage, 100)}%`,
+                            backgroundColor:
+                              manualRecordsPercentage >= 90
+                                ? "var(--danger-color)"
+                                : manualRecordsPercentage >= 80
+                                  ? "var(--warning-color)"
+                                  : "var(--success-color)",
+                          }}
+                        />
+                      </div>
+
+                      <div className="seat-breakdown">
+                        {manualRecords.overageCount > 0 ? (
+                          <div className="seat-breakdown__row seat-breakdown__row--highlight seat-breakdown__row--error">
+                            <Icon name="bx-error-circle" />
+                            <span>
+                              {manualRecords.overageCount} record
+                              {manualRecords.overageCount !== 1 ? "s" : ""} over
+                              quota &mdash; $
+                              {(
+                                manualRecords.projectedOverageCents / 100
+                              ).toFixed(2)}{" "}
+                              will be added to your next invoice
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="seat-breakdown__row">
+                            <Icon name="bx-check-circle" />
+                            <span>
+                              {manualRecords.remaining} record
+                              {manualRecords.remaining !== 1 ? "s" : ""}{" "}
+                              remaining
+                            </span>
+                          </div>
+                        )}
+                        <div className="seat-breakdown__row">
+                          <Icon name="bx-info-circle" />
+                          <span>
+                            Resets each billing cycle &middot; $
+                            {(manualRecords.overageFeeCents / 100).toFixed(2)}
+                            /record over {manualRecords.quota} free
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ExpandableCard>
+              </div>
+            )}
+
             <div className="subscription-section">
               <h5 className="section-label">MANAGE SEATS</h5>
               <ExpandableCard collapsedHeight={100}>
@@ -697,15 +821,31 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                         description={
                           <div>
                             <p>
-                              You&apos;re using {seatDetails.seatsOverLimit} more seat{seatDetails.seatsOverLimit !== 1 ? "s" : ""} than available.
-                              You must either:
+                              You&apos;re using {seatDetails.seatsOverLimit}{" "}
+                              more seat
+                              {seatDetails.seatsOverLimit !== 1 ? "s" : ""} than
+                              available. You must either:
                             </p>
-                            <ul style={{ marginLeft: "1.5rem", marginTop: "0.5rem" }}>
-                              <li>Archive {seatDetails.seatsOverLimit} employee user{seatDetails.seatsOverLimit !== 1 ? "s" : ""}, OR</li>
-                              <li>Purchase {seatDetails.seatsOverLimit} more seat{seatDetails.seatsOverLimit !== 1 ? "s" : ""}</li>
+                            <ul
+                              style={{
+                                marginLeft: "1.5rem",
+                                marginTop: "0.5rem",
+                              }}
+                            >
+                              <li>
+                                Archive {seatDetails.seatsOverLimit} employee
+                                user
+                                {seatDetails.seatsOverLimit !== 1 ? "s" : ""},
+                                OR
+                              </li>
+                              <li>
+                                Purchase {seatDetails.seatsOverLimit} more seat
+                                {seatDetails.seatsOverLimit !== 1 ? "s" : ""}
+                              </li>
                             </ul>
                             <p style={{ marginTop: "0.5rem" }}>
-                              You cannot remove seats until you&apos;re under the limit.
+                              You cannot remove seats until you&apos;re under
+                              the limit.
                             </p>
                           </div>
                         }
@@ -736,7 +876,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                           Price per seat
                         </span>
                         <span className="billing-info__value">
-                          {getCurrencyInfo("USD").symbol}{seatDetails.pricePerSeat.toFixed(2)}/month
+                          {getCurrencyInfo("USD").symbol}
+                          {seatDetails.pricePerSeat.toFixed(2)}/month
                         </span>
                       </div>
 
@@ -762,13 +903,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                         </div>
                       )}
 
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "0.5rem",
-                          marginTop: "1rem",
-                        }}
-                      >
+                      <div className="seat-actions">
                         <Button
                           label="Purchase Seats"
                           className="btn-primary"
@@ -876,7 +1011,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                 </div>
               </>
             ) : (
-              <div style={{ padding: "2rem", textAlign: "center" }}>
+              <div className="plan-card__empty">
                 <Icon
                   name="bx-credit-card-alt"
                   size="3rem"
@@ -898,7 +1033,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                 rowKey="invoiceId"
               />
             ) : (
-              <div style={{ padding: "2rem", textAlign: "center" }}>
+              <div className="plan-card__empty">
                 <Icon
                   name="bx-receipt"
                   size="3rem"
@@ -939,8 +1074,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         onClose={() => setShowCancelModal(false)}
         title="Cancel Subscription"
       >
-        <div style={{ padding: "1rem" }}>
-          <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+        <div className="cancel-modal-body">
+          <div className="cancel-modal-body__header">
             <Icon
               name="bx-error-circle"
               size="4rem"
@@ -957,25 +1092,16 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             </p>
           </div>
 
-          <div
-            style={{
-              backgroundColor: "var(--color-warning-light)",
-              padding: "1rem",
-              borderRadius: "8px",
-              marginBottom: "2rem",
-            }}
-          >
-            <div
-              style={{ display: "flex", gap: "0.5rem", alignItems: "start" }}
-            >
+          <div className="cancel-modal-warning">
+            <div className="cancel-modal-warning__inner">
               <Icon
                 name="bx-info-circle"
                 color="var(--color-warning)"
                 size="1.25rem"
               />
-              <div style={{ flex: 1 }}>
+              <div className="cancel-modal-warning__content">
                 <strong>What happens next:</strong>
-                <ul style={{ margin: "0.5rem 0 0 0", paddingLeft: "1.25rem" }}>
+                <ul className="cancel-modal-warning__list">
                   <li>Your subscription will be canceled immediately</li>
                   <li>
                     You can continue using premium features until{" "}
@@ -1053,21 +1179,30 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             <h5 className="pricing-breakdown__title">Pricing Breakdown</h5>
             <div className="pricing-breakdown__row">
               <span>Current monthly total</span>
-              <span>{getCurrencyInfo("USD").symbol}{calculateNewCost().currentMonthly.toFixed(2)}</span>
+              <span>
+                {getCurrencyInfo("USD").symbol}
+                {calculateNewCost().currentMonthly.toFixed(2)}
+              </span>
             </div>
             <div className="pricing-breakdown__row">
               <span>
                 {seatAction === "purchase" ? "+" : "-"} {seatsToAdd} seat
-                {seatsToAdd !== 1 ? "s" : ""} × {getCurrencyInfo("USD").symbol}{seatDetails?.pricePerSeat.toFixed(2)}
+                {seatsToAdd !== 1 ? "s" : ""} × {getCurrencyInfo("USD").symbol}
+                {seatDetails?.pricePerSeat.toFixed(2)}
               </span>
               <span>
-                {seatAction === "purchase" ? "+" : "-"}{getCurrencyInfo("USD").symbol}{calculateNewCost().costChange.toFixed(2)}/mo
+                {seatAction === "purchase" ? "+" : "-"}
+                {getCurrencyInfo("USD").symbol}
+                {calculateNewCost().costChange.toFixed(2)}/mo
               </span>
             </div>
             <hr className="pricing-breakdown__divider" />
             <div className="pricing-breakdown__row pricing-breakdown__row--total">
               <span>New monthly total</span>
-              <span>{getCurrencyInfo("USD").symbol}{calculateNewCost().newMonthly.toFixed(2)}</span>
+              <span>
+                {getCurrencyInfo("USD").symbol}
+                {calculateNewCost().newMonthly.toFixed(2)}
+              </span>
             </div>
           </div>
 

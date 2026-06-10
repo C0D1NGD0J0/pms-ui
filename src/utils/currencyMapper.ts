@@ -32,6 +32,50 @@ export const CURRENCY_DICTIONARY: Record<string, CurrencyInfo> = {
   },
 };
 
+/**
+ * ISO 3166-1 alpha-2 → ISO 4217 currency code.
+ * Used to auto-derive lease currency from property country.
+ */
+export const COUNTRY_TO_CURRENCY: Record<string, string> = {
+  US: "USD",
+  CA: "CAD",
+  MX: "MXN",
+  GB: "GBP",
+  DE: "EUR",
+  FR: "EUR",
+  IT: "EUR",
+  ES: "EUR",
+  NL: "EUR",
+  BE: "EUR",
+  AT: "EUR",
+  IE: "EUR",
+  PT: "EUR",
+  FI: "EUR",
+  GR: "EUR",
+  CH: "CHF",
+  SE: "SEK",
+  NO: "NOK",
+  DK: "DKK",
+  PL: "PLN",
+  NG: "NGN",
+  KE: "KES",
+  ZA: "ZAR",
+  GH: "GHS",
+  EG: "EGP",
+  AU: "AUD",
+  NZ: "NZD",
+  JP: "JPY",
+  IN: "INR",
+  SG: "SGD",
+  HK: "HKD",
+  MY: "MYR",
+  BR: "BRL",
+  AE: "AED",
+};
+
+export const getCurrencyForCountry = (countryCode: string): string =>
+  COUNTRY_TO_CURRENCY[countryCode.toUpperCase()] ?? "USD";
+
 export const getCurrencyInfo = (currencyCode: string): CurrencyInfo => {
   return (
     CURRENCY_DICTIONARY[currencyCode] || {
@@ -82,4 +126,29 @@ export const dollarsToCents = (dollars: string | number): number => {
     return 0;
   }
   return Math.round(amount * 100);
+};
+
+/**
+ * Converts lease fee amounts from form-internal cents back to dollar values
+ * for the API payload. The form stores monetary values as cents (integers) for
+ * display precision, but the backend expects dollar amounts and converts to cents
+ * itself via parseLeaseFees / stringToCents. Sending cents causes a 100×
+ * double-conversion (e.g. 350000 → 35,000,000).
+ *
+ * Only touches the three amount fields; all other fee fields pass through as-is.
+ */
+export const prepareFeeAmountsForApi = (
+  fees: Record<string, any>
+): Record<string, any> => {
+  if (!fees) return fees;
+  return {
+    ...fees,
+    ...(fees.rentAmount != null && { rentAmount: fees.rentAmount / 100 }),
+    ...(fees.securityDeposit != null && {
+      securityDeposit: fees.securityDeposit / 100,
+    }),
+    ...(fees.lateFeeAmount != null && {
+      lateFeeAmount: fees.lateFeeAmount / 100,
+    }),
+  };
 };

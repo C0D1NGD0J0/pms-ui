@@ -109,13 +109,13 @@ describe("ClientService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `/api/v1/clients/${mockCuid}/client_details`,
         updateData,
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockUpdatedData);
     });
 
     it("should update client with complete data", async () => {
-      const updateData: UpdateClientDetailsFormData = {
+      const updateData = {
         displayName: "Full Update Company",
         contactInfo: {
           phoneNumber: "+1234567890",
@@ -140,8 +140,8 @@ describe("ClientService", () => {
           companySize: "50-200",
           yearEstablished: 2010,
           description: "Property management company",
-        },
-      };
+        } as any,
+      } as any;
 
       const mockUpdatedData = { ...updateData, cuid: mockCuid };
 
@@ -159,7 +159,7 @@ describe("ClientService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `/api/v1/clients/${mockCuid}/client_details`,
         updateData,
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockUpdatedData);
     });

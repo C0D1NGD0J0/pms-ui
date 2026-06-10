@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Button, Modal } from "@components/FormElements";
 
 export type UserType = "employee" | "tenant" | "vendor";
@@ -137,11 +138,12 @@ export const DeactivateUserModal: React.FC<DeactivateUserModalProps> = ({
                   paddingLeft: "1.5rem",
                 }}
               >
-                {getActionsList(userType, hasWarnings ? warnings : undefined).map(
-                  (action, index) => (
-                    <li key={index}>{action}</li>
-                  )
-                )}
+                {getActionsList(
+                  userType,
+                  hasWarnings ? warnings : undefined
+                ).map((action, index) => (
+                  <li key={index}>{action}</li>
+                ))}
               </ul>
               <p
                 style={{
@@ -182,7 +184,7 @@ export const DeactivateUserModal: React.FC<DeactivateUserModalProps> = ({
               className={hasWarnings ? "btn-warning" : "btn-danger"}
               onClick={onConfirm}
               disabled={isSubmitting}
-              icon={<i className="bx bx-user-x"></i>}
+              icon={<Icon name="bx-user-x" />}
             />
           </>
         )}

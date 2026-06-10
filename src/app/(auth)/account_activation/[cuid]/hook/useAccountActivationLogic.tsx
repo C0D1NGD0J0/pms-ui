@@ -76,7 +76,15 @@ export function useAccountActivationLogic({
 
     setEmailError("");
     try {
-      await mutateAsync({ type: "resendCode", cuid, token: "", email, firstName: "", lastName: "", consentDate: "" });
+      await mutateAsync({
+        type: "resendCode",
+        cuid,
+        token: "",
+        email,
+        firstName: "",
+        lastName: "",
+        consentDate: "",
+      });
       openNotification(
         "success",
         "Activation Link Sent",

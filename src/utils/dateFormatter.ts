@@ -25,7 +25,12 @@ export const formatDate = (
 
   let dateObj: Date;
   try {
-    dateObj = typeof date === "string" ? parseISO(date) : date;
+    // Strip time from midnight-UTC ISO strings (e.g. "2026-04-30T00:00:00.000Z")
+    // so parseISO treats them as local dates, avoiding off-by-one timezone shifts.
+    const normalized =
+      typeof date === "string" ? date.replace(/T00:00:00(\.000)?Z$/, "") : date;
+    dateObj =
+      typeof normalized === "string" ? parseISO(normalized) : normalized;
     if (!isValid(dateObj)) return "Invalid Date";
   } catch {
     return "Invalid Date";

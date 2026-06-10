@@ -46,7 +46,7 @@ describe("PaymentService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         `${BASE}/${CUID}/payout-account`,
         { email: "user@example.com", country: "US" },
-        {}
+        expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result.success).toBe(true);
       expect(result.data.accountId).toBe("acct_123");
@@ -138,8 +138,7 @@ describe("PaymentService", () => {
       const result = await paymentService.getDashboardLink(CUID);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/payout-account/dashboard`,
-        {}
+        `${BASE}/${CUID}/payout-account/dashboard`
       );
       expect(result.data.url).toBe("https://dashboard.example.com/express");
     });
@@ -157,10 +156,7 @@ describe("PaymentService", () => {
 
       const result = await paymentService.getPaymentByUid(CUID, PYTUID);
 
-      expect(mockedAxios.get).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${PYTUID}`,
-        {}
-      );
+      expect(mockedAxios.get).toHaveBeenCalledWith(`${BASE}/${CUID}/${PYTUID}`);
       expect(result.data.pytuid).toBe(PYTUID);
     });
   });
@@ -176,10 +172,7 @@ describe("PaymentService", () => {
 
       await paymentService.listPayments(CUID);
 
-      expect(mockedAxios.get).toHaveBeenCalledWith(
-        `${BASE}/${CUID}`,
-        {}
-      );
+      expect(mockedAxios.get).toHaveBeenCalledWith(`${BASE}/${CUID}`);
     });
 
     it("should append status and page as query params", async () => {
@@ -224,7 +217,7 @@ describe("PaymentService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${PYTUID}/cancel`,
         {},
-        {}
+        { formId: "cancel-payment" }
       );
       expect(result.success).toBe(true);
     });
@@ -248,7 +241,7 @@ describe("PaymentService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${PYTUID}/refund`,
         { amount: 50000, reason: "Partial refund" },
-        {}
+        { formId: "refund-payment" }
       );
       expect(result.success).toBe(true);
     });
@@ -261,7 +254,7 @@ describe("PaymentService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${PYTUID}/refund`,
         {},
-        {}
+        { formId: "refund-payment" }
       );
     });
   });
@@ -280,7 +273,7 @@ describe("PaymentService", () => {
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         `${BASE}/${CUID}/stats`,
-        {}
+        expect.objectContaining({ params: undefined })
       );
       expect(result.data.collected).toBe(350000);
     });

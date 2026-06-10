@@ -1,9 +1,14 @@
+import { useCallback } from "react";
+import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
-import { useQuery } from "@tanstack/react-query";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
+import { useEvent } from "@hooks/event/useEvent";
 import { useTableData } from "@components/Table/hook";
-import { FilterOption } from "@interfaces/common.interface";
-import { LeaseStatusEnum } from "@interfaces/lease.interface";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
+import {
+  LEASE_FILTER_OPTIONS,
+  LEASE_SORT_OPTIONS,
+  LEASE_QUERY_KEYS,
+} from "@utils/constants";
 
 export const useGetLeaseStats = (cuid: string) => {
   return useQuery({
@@ -18,21 +23,22 @@ export const useGetLeaseStats = (cuid: string) => {
 };
 
 export const useGetAllLeases = (cuid: string) => {
-  const filterOptions: FilterOption[] = [
-    { label: "All Leases", value: "" },
-    { label: "Active", value: LeaseStatusEnum.ACTIVE },
-    { label: "Draft", value: LeaseStatusEnum.DRAFT },
-    { label: "Pending Signature", value: LeaseStatusEnum.PENDING_SIGNATURE },
-    { label: "Expired", value: LeaseStatusEnum.EXPIRED },
-    { label: "Terminated", value: LeaseStatusEnum.TERMINATED },
-  ];
+  const queryClient = useQueryClient();
 
-  const sortOptions: FilterOption[] = [
-    { label: "All", value: "" },
-    { label: "Status", value: "status" },
-    { label: "Monthly Rent", value: "fees.monthlyRent" },
-    { label: "Date Created", value: "createdAt" },
-  ];
+  useEvent(
+    EventTypes.LEASE_UPDATED,
+    useCallback(() => {
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseStats(cuid),
+      });
+    }, [queryClient, cuid])
+  );
+
+  const filterOptions = LEASE_FILTER_OPTIONS;
+  const sortOptions = LEASE_SORT_OPTIONS;
 
   const fetchLeases = async (flatParams: any): Promise<any> => {
     const queryParams = {
@@ -73,7 +79,7 @@ export const useGetAllLeases = (cuid: string) => {
     ...tableData,
     filterOptions,
     sortOptions,
-    leases: tableData.data || [],
+    leases: tableData.data?.items || [],
     totalCount: tableData.data?.pagination?.total || 0,
     handleSearch,
   };

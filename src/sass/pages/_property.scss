@@ -12,11 +12,11 @@
       grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
     }
 
-    @include breakpoint(76.8rem, max) {
+    @include breakpoint($bp-lg, max) {
       @include grid(repeat(2, 1fr), auto, $space-md);
     }
 
-    @include breakpoint(57.6rem, max) {
+    @include breakpoint($bp-md, max) {
       @include grid(1fr, auto, $space-md);
     }
   }
@@ -162,7 +162,7 @@
   overflow-y: auto;
   padding: 0;
 
-  @include breakpoint(75rem, max) {
+  @include breakpoint($bp-sm, max) {
     border-left: none;
     border-top: 1px solid themeColor('light-grey', 0.6);
   }
@@ -440,16 +440,62 @@
       padding: $space-sm;
     }
   }
-}
 
-// Tab Content Styling
-.tab-content {
-  display: none;
+  // ── Sidebar lease summary card ─────────────────────────────────────────────
 
-  &.active {
-    display: block;
+  .sidebar-lease-card {
+    background: themeColor('off-white');
+    border: 1px solid themeColor('light-grey', 0.6);
+    @include border-radius($border-radius-lg);
+    padding: $space-md;
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  .sidebar-lease-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  .sidebar-lease-label {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    flex-shrink: 0;
+  }
+
+  .sidebar-lease-value {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor('dark-grey');
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &.link-primary {
+      color: themeColor('primary');
+      &:hover { text-decoration: underline; }
+    }
+  }
+
+  .sidebar-lease-btn {
+    margin-top: $space-xs;
+    width: 100%;
+    justify-content: center;
+    gap: $space-xs;
+  }
+
+  .sidebar-muted {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    font-style: italic;
+    margin: 0;
   }
 }
+
 
 // Tenant View Specific Styles
 .tenant-view {
@@ -458,11 +504,11 @@
     @include grid(repeat(4, 1fr), auto, $space-md);
     margin-bottom: $space-lg;
 
-    @include breakpoint(76.8rem, max) {
+    @include breakpoint($bp-lg, max) {
       @include grid(repeat(2, 1fr), auto, $space-md);
     }
 
-    @include breakpoint(57.6rem, max) {
+    @include breakpoint($bp-md, max) {
       @include grid(1fr, auto, $space-md);
     }
   }
@@ -563,7 +609,7 @@
     @include grid(repeat(2, 1fr), auto, $space-md);
     margin-bottom: $space-lg;
 
-    @include breakpoint(76.8rem, max) {
+    @include breakpoint($bp-sm, max) {
       @include grid(1fr, auto, $space-md);
     }
   }
@@ -636,7 +682,7 @@
     border: 1px solid themeColor('light-grey', 0.6);
   }
 
-  // Contact Cards
+  // Contact Cards — property-scoped override (compiled: .property-show .contact-card)
   .contact-card {
     background: themeColor('off-white');
     border: 1px solid themeColor('light-grey', 0.6);
@@ -760,5 +806,72 @@
     height: 250px;
     margin-bottom: $space-lg;
     position: relative;
+  }
+}
+
+// Property Info Tab — section spacing
+.user-detail-tab .section-title + .info-grid,
+.user-detail-tab .section-title {
+  &:not(:first-child) {
+    margin-top: 3rem;
+  }
+}
+
+// Property Info Tab — amenity tags and description
+.property-amenity-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+  margin-bottom: $space-xl;
+}
+
+.property-amenity-tag {
+  @include flex(row, flex-start, center, 0.5rem);
+  padding: 0.5rem 1.2rem;
+  background: themeColor('alice-blue');
+  border: 1px solid themeColor('primary', 0.15);
+  @include border-radius($border-radius-xl);
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor('primary');
+
+  i {
+    font-size: 1.4rem;
+    color: themeColor('primary', 0.7);
+  }
+}
+
+.property-info-description {
+  font-size: $fs-base;
+  color: themeColor('dark-grey');
+  line-height: $base-line-height;
+  margin-bottom: $space-xl;
+}
+
+.property-specs {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  white-space: nowrap;
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: $fs-sm;
+    color: themeColor('primary');
+
+    i {
+      font-size: $fs-base;
+      color: themeColor('grey');
+    }
+  }
+
+  &--clickable {
+    cursor: pointer;
+
+    &:hover .property-specs__item {
+      opacity: 0.7;
+    }
   }
 }

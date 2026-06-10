@@ -1,0 +1,871 @@
+import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
+import { ROLES } from "@utils/constants";
+import { Banner } from "@components/Banner";
+import { Loading } from "@components/Loading";
+import { Timeline } from "@components/Timeline";
+import { formatDate } from "@utils/dateFormatter";
+import { Button } from "@components/FormElements";
+import { EmptyState } from "@components/EmptyState";
+import { PageHeader } from "@components/PageElements";
+import { TableColumn, Table } from "@components/Table";
+import type { TimelineItem } from "@components/Timeline";
+import type { MediaItem } from "@components/ImageGallery";
+import { PriorityBadge, StatusBadge } from "@components/Badge";
+import type { PaymentListItem } from "@interfaces/payment.interface";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
+import type {
+  MaintenanceRequest,
+  MRWorkOrderStatus,
+} from "@interfaces/maintenanceRequest.interface";
+import {
+  SRCancelRequestModal,
+  SRAttachmentsPanel,
+  SRTechnicianCard,
+  SRWorkOrderModal,
+  SRViewNoteModal,
+  SRAddNoteModal,
+} from "@components/ServiceRequest";
+
+import { TenantFeedbackModal } from "../../components/TenantFeedbackModal";
+import { PayConfirmModal } from "../../../payments/components/PayConfirmModal";
+import {
+  AVAILABILITY_LABEL,
+  STATUS_BADGE_MAP,
+  WO_STATUS_BADGE,
+  WO_STATUS_LABEL,
+  type NoteEntry,
+  CATEGORY_LABEL,
+  PRIORITY_LABEL,
+  centsToDisplay,
+  STATUS_LABEL,
+  ROLE_LABEL,
+} from "../../hooks";
+
+const fmtDate = (d?: string | null) =>
+  formatDate(d, { displayFormat: "shortMonth" });
+
+interface TenantSRDetailViewProps {
+  backUrl: string;
+  request: MaintenanceRequest | null;
+  isLoading: boolean;
+  mediaItems: MediaItem[];
+  timeline: TimelineItem[];
+  canCancel: boolean | null;
+  canEdit: boolean | null;
+  handleEditRequest: () => void;
+  notes: NoteEntry[];
+  selectedNote: NoteEntry | null;
+  setSelectedNote: (note: NoteEntry | null) => void;
+  showCancelModal: boolean;
+  setShowCancelModal: (open: boolean) => void;
+  showWorkOrderModal: boolean;
+  setShowWorkOrderModal: (open: boolean) => void;
+  showAddNoteModal: boolean;
+  setShowAddNoteModal: (open: boolean) => void;
+  showViewNoteModal: boolean;
+  setShowViewNoteModal: (open: boolean) => void;
+  handleAddNote: (text: string) => void;
+  handleConfirmCancel: (payload: { reason?: string }) => void;
+  showFeedbackModal: boolean;
+  setShowFeedbackModal: (open: boolean) => void;
+  submitFeedback: (data: {
+    status: "confirmed" | "disputed";
+    rating?: number;
+    comment?: string;
+  }) => void;
+  isSubmittingFeedback: boolean;
+  handleBack: () => void;
+  showPayNow: boolean;
+  linkedPayment: PaymentListItem | null;
+  paymentMethod: {
+    hasPaymentMethod: boolean;
+    bankName?: string;
+    last4?: string;
+    accountType?: string;
+    type?: string;
+  } | null;
+  confirmPayment: PaymentListItem | null;
+  setConfirmPayment: (p: PaymentListItem | null) => void;
+  isPayingCharge: boolean;
+  isRedirecting: boolean;
+  handlePayNow: () => void;
+  handleConfirmPay: () => void;
+  handlePayWithCard: (pytuid: string) => void;
+}
+
+export function TenantSRDetailView({
+  request,
+  isLoading,
+  mediaItems,
+  timeline,
+  canCancel,
+  canEdit,
+  handleEditRequest,
+  notes,
+  selectedNote,
+  setSelectedNote,
+  showCancelModal,
+  setShowCancelModal,
+  showWorkOrderModal,
+  setShowWorkOrderModal,
+  showAddNoteModal,
+  setShowAddNoteModal,
+  showViewNoteModal,
+  setShowViewNoteModal,
+  handleAddNote,
+  handleConfirmCancel,
+  showFeedbackModal,
+  setShowFeedbackModal,
+  submitFeedback,
+  isSubmittingFeedback,
+  handleBack,
+  showPayNow,
+  linkedPayment,
+  paymentMethod,
+  confirmPayment,
+  setConfirmPayment,
+  isPayingCharge,
+  isRedirecting,
+  handlePayNow,
+  handleConfirmPay,
+  handlePayWithCard,
+}: TenantSRDetailViewProps) {
+  const noteColumns: TableColumn<NoteEntry>[] = useMemo(
+    () => [
+      {
+        title: "From",
+        dataIndex: "authorName",
+        width: "22rem",
+        render: (_: string, record: NoteEntry) => (
+          <div className="tsr-note-author">
+            <span className="tsr-note-author-name">{record.authorName}</span>
+            <span
+              className={`tsr-note-role tsr-note-role--${record.authorRole}`}
+            >
+              {ROLE_LABEL[record.authorRole]}
+            </span>
+          </div>
+        ),
+      },
+      {
+        title: "Note",
+        dataIndex: "content",
+        render: (value: string) => (
+          <span className="tsr-note-preview">
+            {value.length > 120 ? `${value.slice(0, 120)}…` : value}
+          </span>
+        ),
+      },
+      {
+        title: "Date",
+        dataIndex: "createdAt",
+        width: "13rem",
+        render: (value: string) => fmtDate(value),
+      },
+      {
+        title: "",
+        dataIndex: "id",
+        width: "6rem",
+        render: (_: string, record: NoteEntry) => (
+          <div className="action-icons">
+            <button
+              className="action-icon view-icon"
+              title="View note"
+              type="button"
+              onClick={() => {
+                setSelectedNote(record);
+                setShowViewNoteModal(true);
+              }}
+            >
+              <Icon name="bx-show" />
+            </button>
+          </div>
+        ),
+      },
+    ],
+    [setSelectedNote, setShowViewNoteModal]
+  );
+
+  if (isLoading) {
+    return <Loading description="Loading request…" />;
+  }
+
+  if (!request) {
+    return (
+      <EmptyState
+        type="error"
+        title="Request not found"
+        description="This service request does not exist or you do not have access."
+        action={
+          <Button
+            label="Back to My Requests"
+            className="btn btn-primary"
+            onClick={handleBack}
+          />
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="page-container">
+      <div className="page tenant-sr-detail-page">
+        <PageHeader
+          title={request.title}
+          withBreadcrumb={false}
+          headerBtn={
+            <div className="tsr-header-actions">
+              {canEdit && (
+                <Button
+                  label="Edit Request"
+                  className="btn btn-outline"
+                  icon={<Icon name="bx-edit" />}
+                  onClick={handleEditRequest}
+                />
+              )}
+              {canCancel && (
+                <Button
+                  label="Cancel Request"
+                  className="btn btn-outline-danger"
+                  icon={<Icon name="bx-x-circle" />}
+                  onClick={() => setShowCancelModal(true)}
+                />
+              )}
+              <Button
+                label="Back"
+                className="btn btn-outline"
+                icon={<Icon name="bx-arrow-back" />}
+                onClick={handleBack}
+              />
+            </div>
+          }
+        />
+
+        <div className="tsr-meta-strip">
+          <div className="tsr-meta-item">
+            <span className="tsr-meta-label">Status</span>
+            <StatusBadge status={STATUS_BADGE_MAP[request.status]}>
+              {request.status === "awaiting_invoice" && request.invoice
+                ? request.isBillable &&
+                  request.invoice.tenantPaymentStatus !== "paid"
+                  ? "Payment Due"
+                  : "Invoice Approved"
+                : STATUS_LABEL[request.status]}
+            </StatusBadge>
+          </div>
+          <div className="tsr-meta-item">
+            <span className="tsr-meta-label">Priority</span>
+            <PriorityBadge priority={request.priority}>
+              {PRIORITY_LABEL[request.priority]}
+            </PriorityBadge>
+          </div>
+          <div className="tsr-meta-item">
+            <span className="tsr-meta-label">Category</span>
+            <span className="tsr-meta-value">
+              <StatusBadge status={STATUS_BADGE_MAP["pending"]}>
+                {CATEGORY_LABEL[request.category]}
+              </StatusBadge>
+            </span>
+          </div>
+          <div className="tsr-meta-item">
+            <span className="tsr-meta-label">Ref #</span>
+            <span className="sr-ref-chip">{request.mruid}</span>
+          </div>
+          <div className="tsr-meta-item">
+            <span className="tsr-meta-label">Submitted</span>
+            <span className="tsr-meta-value">{fmtDate(request.createdAt)}</span>
+          </div>
+        </div>
+
+        <div className="tsr-body">
+          <div className="tsr-main">
+            {request.invoice && (
+              <div className="tsr-invoice-card">
+                <div className="tsr-invoice-card__icon">
+                  <Icon name="bx-receipt" />
+                </div>
+                <div className="tsr-invoice-card__info">
+                  <div className="tsr-invoice-card__title">
+                    {centsToDisplay(
+                      request.invoice.amountInCents,
+                      request.invoice.currency
+                    )}
+                    <StatusBadge
+                      status={
+                        request.invoice.status === "approved"
+                          ? request.isBillable
+                            ? request.invoice.tenantPaymentStatus === "paid"
+                              ? "completed"
+                              : "error"
+                            : "completed"
+                          : request.invoice.status === "rejected"
+                            ? "error"
+                            : "pending"
+                      }
+                    >
+                      {request.invoice.status === "approved"
+                        ? request.isBillable
+                          ? request.invoice.tenantPaymentStatus === "paid"
+                            ? "Paid"
+                            : "Payment Due"
+                          : "No Charge"
+                        : request.invoice.status === "rejected"
+                          ? "Rejected"
+                          : "Under Review"}
+                    </StatusBadge>
+                  </div>
+                  {request.invoice.description && (
+                    <p className="tsr-invoice-card__desc">
+                      {request.invoice.description}
+                    </p>
+                  )}
+                </div>
+                <div className="tsr-invoice-card__actions">
+                  {(request.invoice.attachmentUrl ||
+                    request.invoice.externalInvoiceUrl) && (
+                    <Button
+                      label="View Invoice"
+                      className="btn btn-outline btn-sm"
+                      icon={<Icon name="bx-link-external" />}
+                      onClick={() => {
+                        const url =
+                          request.invoice!.attachmentUrl ||
+                          request.invoice!.externalInvoiceUrl;
+                        if (url) window.open(url, "_blank");
+                      }}
+                    />
+                  )}
+                  {showPayNow && (
+                    <Button
+                      label="Pay Now"
+                      className="btn-sm btn-danger"
+                      icon={<Icon name="bx-credit-card" color="white" />}
+                      onClick={handlePayNow}
+                    />
+                  )}
+                  {request.invoice.stripeReceiptUrl && (
+                    <Button
+                      label="View Receipt"
+                      className="btn btn-outline btn-sm"
+                      icon={<Icon name="bx-receipt" />}
+                      onClick={() =>
+                        window.open(
+                          request.invoice!.stripeReceiptUrl!,
+                          "_blank"
+                        )
+                      }
+                    />
+                  )}
+                </div>
+                {request.invoice.status === "rejected" &&
+                  request.invoice.rejectionReason && (
+                    <div className="tsr-invoice-card__rejection">
+                      <Icon name="bx-error-circle" />
+                      <span>{request.invoice.rejectionReason}</span>
+                    </div>
+                  )}
+              </div>
+            )}
+
+            <PanelsWrapper>
+              <Panel variant="default">
+                <PanelHeader
+                  header={{
+                    title: (
+                      <>
+                        <Icon name="bx-tool" /> Request Details
+                      </>
+                    ),
+                  }}
+                />
+                <PanelContent>
+                  <div className="mr-panel-body">
+                    <div className="tsr-panel-section">
+                      <h4 className="tsr-panel-section__title">
+                        <Icon name="bx-file-blank" /> Description
+                      </h4>
+                      <div
+                        className="tsr-description-text"
+                        dangerouslySetInnerHTML={{
+                          __html: request.description.text,
+                        }}
+                      />
+                    </div>
+
+                    <div className="tsr-panel-section">
+                      <h4 className="tsr-panel-section__title">
+                        <Icon name="bx-map" /> Location & Property
+                      </h4>
+                      <div className="tsr-detail-grid">
+                        {request.locationDescription && (
+                          <div className="tsr-detail-block">
+                            <span className="tsr-detail-label">
+                              <Icon name="bx-map-pin" /> Room / Location
+                            </span>
+                            <span className="tsr-detail-value">
+                              {request.locationDescription}
+                            </span>
+                          </div>
+                        )}
+                        <div className="tsr-detail-block">
+                          <span className="tsr-detail-label">
+                            <Icon name="bx-door-open" /> Entry Permission
+                          </span>
+                          <span className="tsr-detail-value">
+                            {request.permissionToEnter
+                              ? "Allowed without you present"
+                              : "Must be present during visit"}
+                          </span>
+                        </div>
+                        {request.hasPet && (
+                          <div className="tsr-detail-block">
+                            <span className="tsr-detail-label">
+                              <Icon name="bx-dog" /> Pets
+                            </span>
+                            <span className="tsr-detail-value">
+                              Pets on premises
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="tsr-panel-section">
+                      <h4 className="tsr-panel-section__title">
+                        <Icon name="bx-calendar-check" /> Scheduling
+                      </h4>
+                      <div className="tsr-detail-grid">
+                        <div className="tsr-detail-block">
+                          <span className="tsr-detail-label">
+                            <Icon name="bx-calendar" /> Preferred Date
+                          </span>
+                          <span className="tsr-detail-value">
+                            {fmtDate(request.availabilityInfo?.preferredDate)}
+                          </span>
+                        </div>
+                        {(request.availabilityInfo?.options ?? []).length >
+                          0 && (
+                          <div className="tsr-detail-block">
+                            <span className="tsr-detail-label">
+                              <Icon name="bx-time" /> Availability Windows
+                            </span>
+                            <div className="tsr-chip-row">
+                              {(request.availabilityInfo?.options ?? []).map(
+                                (opt) => (
+                                  <span key={opt} className="tsr-avail-chip">
+                                    {AVAILABILITY_LABEL[opt]}
+                                  </span>
+                                )
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </PanelContent>
+              </Panel>
+            </PanelsWrapper>
+
+            <SRAttachmentsPanel
+              mediaItems={mediaItems}
+              panelVariant="default"
+            />
+
+            {(request.completionNotes ?? []).length > 0 && (
+              <PanelsWrapper>
+                <Panel variant="default">
+                  <PanelHeader
+                    header={{
+                      title: (
+                        <>
+                          <Icon name="bx-check-double" /> Completion Notes
+                        </>
+                      ),
+                    }}
+                  />
+                  <PanelContent>
+                    <div className="mr-panel-body">
+                      {(request.completionNotes ?? []).map((note, i) => (
+                        <div key={note._id ?? i} className="tsr-note-card">
+                          <Icon
+                            name="bx-check-circle"
+                            className="tsr-note-card__icon"
+                          />
+                          <div className="tsr-note-card__body">
+                            <p className="tsr-note-text">{note.note}</p>
+                            <span className="tsr-note-meta">
+                              {fmtDate(note.createdAt)}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </PanelContent>
+                </Panel>
+              </PanelsWrapper>
+            )}
+
+            {request.status === "completed" &&
+              !request.tenantFeedback?.submittedAt && (
+                <Banner
+                  type="info"
+                  icon="bx-message-square-dots"
+                  title="How was the service?"
+                  description="Rate your experience and let us know if the work was satisfactory."
+                  actions={[
+                    {
+                      label: "Leave Feedback",
+                      onClick: () => setShowFeedbackModal(true),
+                      variant: "secondary",
+                    },
+                  ]}
+                />
+              )}
+
+            {request.tenantFeedback?.submittedAt && (
+              <PanelsWrapper>
+                <Panel variant="default">
+                  <PanelHeader
+                    header={{
+                      title: (
+                        <>
+                          <Icon name="bx-message-check" /> Your Feedback
+                        </>
+                      ),
+                    }}
+                  />
+                  <PanelContent>
+                    <div className="mr-panel-body">
+                      <div className="tsr-feedback-display">
+                        <div className="tsr-feedback-display__stars">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <i
+                              key={star}
+                              className={`bx ${
+                                star <= (request.tenantFeedback?.rating ?? 0)
+                                  ? "bxs-star"
+                                  : "bx-star"
+                              } tsr-feedback-display__star`}
+                            />
+                          ))}
+                        </div>
+                        <StatusBadge
+                          status={
+                            request.tenantFeedback?.status === "confirmed"
+                              ? "completed"
+                              : "error"
+                          }
+                        >
+                          {request.tenantFeedback?.status === "confirmed"
+                            ? "Confirmed"
+                            : "Disputed"}
+                        </StatusBadge>
+                      </div>
+                      {request.tenantFeedback?.comment && (
+                        <p className="tsr-feedback-display__comment">
+                          {request.tenantFeedback.comment}
+                        </p>
+                      )}
+                      <span className="tsr-feedback-display__date">
+                        Submitted {fmtDate(request.tenantFeedback.submittedAt)}
+                      </span>
+                    </div>
+                  </PanelContent>
+                </Panel>
+              </PanelsWrapper>
+            )}
+
+            <PanelsWrapper>
+              <Panel variant="alt-2">
+                <Table<NoteEntry>
+                  columns={noteColumns}
+                  dataSource={notes}
+                  loading={false}
+                  rowKey="id"
+                  withHeader
+                  headerTitle="Communication Notes"
+                  customFilters={
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm tsr-add-note-btn"
+                      onClick={() => setShowAddNoteModal(true)}
+                    >
+                      <Icon name="bx-plus" />
+                      Add Note
+                    </button>
+                  }
+                  emptyText="No notes yet — use notes to communicate with your property manager or vendor."
+                  pagination={false}
+                />
+              </Panel>
+            </PanelsWrapper>
+          </div>
+
+          <div className="tsr-sidebar">
+            <PanelsWrapper>
+              <Panel variant="default">
+                <PanelHeader
+                  header={{
+                    title: (
+                      <>
+                        <Icon name="bx-list-ol" /> Progress
+                      </>
+                    ),
+                  }}
+                />
+                <PanelContent>
+                  <div className="mr-panel-body--compact">
+                    <Timeline items={timeline} />
+                  </div>
+                </PanelContent>
+              </Panel>
+            </PanelsWrapper>
+
+            {request.vendorId && (
+              <PanelsWrapper>
+                <Panel variant="default">
+                  <PanelHeader
+                    header={{
+                      title: (
+                        <>
+                          <Icon name="bx-user-check" /> Assigned Vendor
+                        </>
+                      ),
+                    }}
+                  />
+                  <PanelContent>
+                    <div className="mr-panel-body--compact">
+                      <div className="tsr-vendor-card">
+                        <div className="tsr-vendor-avatar">
+                          <Icon name="bx-wrench" />
+                        </div>
+                        <div className="tsr-vendor-info">
+                          <span className="tsr-vendor-name">
+                            {request.vendorName}
+                          </span>
+                          <StatusBadge
+                            status={
+                              request.status === "assigned"
+                                ? "warning"
+                                : request.status === "in_progress"
+                                  ? "active"
+                                  : request.status === "completed" ||
+                                      request.status === "awaiting_invoice"
+                                    ? "completed"
+                                    : "inactive"
+                            }
+                          >
+                            {request.status === "assigned"
+                              ? "Pending Acceptance"
+                              : request.status === "in_progress"
+                                ? "In Progress"
+                                : request.status === "awaiting_invoice"
+                                  ? "Work Complete"
+                                  : request.status === "completed"
+                                    ? "Completed"
+                                    : (STATUS_LABEL[
+                                        request.status as keyof typeof STATUS_LABEL
+                                      ] ?? request.status)}
+                          </StatusBadge>
+                          {request.scheduledDate && (
+                            <span className="tsr-vendor-date">
+                              <Icon name="bx-calendar-check" />
+                              Scheduled: {fmtDate(request.scheduledDate)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      {request.assignedTechnician && (
+                        <SRTechnicianCard
+                          technician={request.assignedTechnician}
+                          headerLabel="Technician on Site"
+                          userRole={ROLES.TENANT}
+                        />
+                      )}
+                    </div>
+                  </PanelContent>
+                </Panel>
+              </PanelsWrapper>
+            )}
+
+            {request.invoice ? (
+              <PanelsWrapper>
+                <Panel variant="default">
+                  <PanelHeader
+                    header={{
+                      title: (
+                        <>
+                          <Icon name="bx-receipt" /> Invoice
+                        </>
+                      ),
+                    }}
+                  />
+                  <PanelContent>
+                    <div className="mr-panel-body--compact">
+                      <div className="tsr-wo-summary">
+                        <StatusBadge
+                          status={
+                            request.invoice.status === "approved"
+                              ? request.isBillable
+                                ? request.invoice.tenantPaymentStatus === "paid"
+                                  ? "completed"
+                                  : "warning"
+                                : "completed"
+                              : request.invoice.status === "rejected"
+                                ? "error"
+                                : "warning"
+                          }
+                        >
+                          {request.invoice.status === "approved"
+                            ? request.isBillable
+                              ? request.invoice.tenantPaymentStatus === "paid"
+                                ? "Paid"
+                                : "Payment Due"
+                              : "No Charge"
+                            : request.invoice.status === "rejected"
+                              ? "Rejected"
+                              : "Under Review"}
+                        </StatusBadge>
+                        <p className="tsr-wo-summary__cost">
+                          {centsToDisplay(
+                            request.invoice.amountInCents,
+                            request.invoice.currency
+                          )}
+                        </p>
+                        {showPayNow && (
+                          <Button
+                            label="Pay Now"
+                            className="btn btn-primary btn-sm"
+                            icon={<Icon name="bx-credit-card" />}
+                            onClick={handlePayNow}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </PanelContent>
+                </Panel>
+              </PanelsWrapper>
+            ) : (
+              request.workOrder && (
+                <PanelsWrapper>
+                  <Panel variant="default">
+                    <PanelHeader
+                      header={{
+                        title: (
+                          <>
+                            <Icon name="bx-clipboard" /> Work Order
+                          </>
+                        ),
+                      }}
+                    />
+                    <PanelContent>
+                      <div className="mr-panel-body--compact">
+                        <div className="tsr-wo-summary">
+                          <StatusBadge
+                            status={
+                              WO_STATUS_BADGE[
+                                request.workOrder.status as MRWorkOrderStatus
+                              ]
+                            }
+                          >
+                            {
+                              WO_STATUS_LABEL[
+                                request.workOrder.status as MRWorkOrderStatus
+                              ]
+                            }
+                          </StatusBadge>
+                          {request.workOrder.status === "rejected" &&
+                            request.workOrder.rejectionReason && (
+                              <div className="tsr-invoice-rejection">
+                                <Icon name="bx-info-circle" />
+                                <span>
+                                  <strong>Rejected:</strong>{" "}
+                                  {request.workOrder.rejectionReason}
+                                </span>
+                              </div>
+                            )}
+                          <Button
+                            label="View Work Order"
+                            className="btn btn-outline btn-sm"
+                            icon={<Icon name="bx-clipboard" />}
+                            onClick={() => setShowWorkOrderModal(true)}
+                          />
+                        </div>
+                      </div>
+                    </PanelContent>
+                  </Panel>
+                </PanelsWrapper>
+              )
+            )}
+          </div>
+        </div>
+
+        <SRAddNoteModal
+          isOpen={showAddNoteModal}
+          onClose={() => setShowAddNoteModal(false)}
+          onSubmit={handleAddNote}
+        />
+
+        <SRViewNoteModal
+          isOpen={showViewNoteModal}
+          onClose={() => {
+            setShowViewNoteModal(false);
+            setSelectedNote(null);
+          }}
+          note={
+            selectedNote
+              ? {
+                  authorName: selectedNote.authorName,
+                  roleLabel: ROLE_LABEL[selectedNote.authorRole],
+                  content: selectedNote.content,
+                  createdAt: selectedNote.createdAt,
+                }
+              : null
+          }
+        />
+
+        <SRWorkOrderModal
+          isOpen={showWorkOrderModal}
+          onClose={() => setShowWorkOrderModal(false)}
+          workOrder={request.workOrder}
+        />
+
+        <SRCancelRequestModal
+          isOpen={showCancelModal}
+          onClose={() => setShowCancelModal(false)}
+          onSubmit={handleConfirmCancel}
+        />
+        {/* Pay Now Modal */}
+        <PayConfirmModal
+          payment={confirmPayment}
+          paymentMethod={paymentMethod}
+          currency={linkedPayment?.currency ?? "usd"}
+          isOpen={!!confirmPayment}
+          onClose={() => setConfirmPayment(null)}
+          onConfirm={handleConfirmPay}
+          onPayWithCard={() =>
+            confirmPayment && handlePayWithCard(confirmPayment.pytuid)
+          }
+          isProcessing={isPayingCharge}
+          isRedirecting={isRedirecting}
+          preferCard
+        />
+
+        {/* Feedback Modal */}
+        <TenantFeedbackModal
+          isOpen={showFeedbackModal}
+          onClose={() => setShowFeedbackModal(false)}
+          onSubmit={submitFeedback}
+          isSubmitting={isSubmittingFeedback}
+        />
+      </div>
+    </div>
+  );
+}

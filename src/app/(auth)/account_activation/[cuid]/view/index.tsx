@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Popover } from "antd";
+import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { ConsentForm } from "@components/ConsentForm";
@@ -46,61 +46,54 @@ export function AccountActivationView({
   setEmailError,
 }: AccountActivationViewProps) {
   const renderResendActivationPopover = () => (
-    <div style={{ textAlign: "center" }}>
-      <Popover
-        content={
-          <div style={{ width: "300px", padding: "2rem" }}>
-            <p style={{ marginBottom: "1rem" }}>
-              Enter the email address you used for registration:
-            </p>
-            <div style={{ margin: "10px 0" }}>
-              <AuthIconInput
-                name="resendEmail"
-                type="email"
-                icon="bx-envelope"
-                placeholder="Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                error={emailError}
-                autoComplete="email"
-              />
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <Button
-                label="Cancel"
-                className="btn btn-outline"
-                onClick={() => {
-                  setIsPopoverOpen(false);
-                  setEmailError("");
-                  setEmail("");
-                }}
-                type="button"
-              />
-              <Button
-                label="Send"
-                className="btn btn-primary"
-                onClick={handleResendActivation}
-                type="button"
-                disabled={false}
-              />
-            </div>
-          </div>
-        }
-        title={null}
-        trigger="click"
-        open={isPopoverOpen}
-        onOpenChange={() => {
+    <div className="resend-activation">
+      <button
+        type="button"
+        className="link-text resend-activation__trigger"
+        onClick={() => {
           setIsPopoverOpen(!isPopoverOpen);
           setEmailError("");
         }}
       >
-        <span
-          className="link-text"
-          style={{ cursor: "pointer", marginBottom: "15px", display: "inline-block" }}
-        >
-          Request new link
-        </span>
-      </Popover>
+        Request new link
+      </button>
+
+      {isPopoverOpen && (
+        <div className="resend-activation__panel">
+          <p className="resend-activation__prompt">
+            Enter the email address you used for registration:
+          </p>
+          <AuthIconInput
+            name="resendEmail"
+            type="email"
+            icon="bx-envelope"
+            placeholder="Email address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={emailError}
+            autoComplete="email"
+          />
+          <div className="resend-activation__actions">
+            <Button
+              label="Cancel"
+              className="btn btn-outline"
+              onClick={() => {
+                setIsPopoverOpen(false);
+                setEmailError("");
+                setEmail("");
+              }}
+              type="button"
+            />
+            <Button
+              label="Send"
+              className="btn btn-primary"
+              onClick={handleResendActivation}
+              type="button"
+              disabled={false}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 
@@ -112,7 +105,7 @@ export function AccountActivationView({
     <ModernAuthLayout
       brandContent={
         <AuthBrandPanel>
-          <i className="bx bx-shield-check auth-brand-panel__icon"></i>
+          <Icon name="bx-shield-check" className="auth-brand-panel__icon" />
           <h1 className="auth-brand-panel__title">Consent &amp; Activate</h1>
           <p className="auth-brand-panel__subtitle">
             Review and confirm your consent to complete account setup
@@ -126,7 +119,7 @@ export function AccountActivationView({
       >
         {isSuccess ? (
           <div className="auth-success-panel">
-            <i className="bx bx-check-circle success-icon"></i>
+            <Icon name="bx-check-circle" className="success-icon" />
             <h2>Account Activated!</h2>
             <p>
               Your consent has been recorded and your account is now active.

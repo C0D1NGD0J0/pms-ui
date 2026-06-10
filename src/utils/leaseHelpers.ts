@@ -16,11 +16,14 @@ export function transformLeaseForDuplication(
       address: "",
     },
     fees: {
-      monthlyRent: rawLeaseData.fees.monthlyRent,
+      rentAmount: (rawLeaseData.fees.rentAmount ?? 0) / 100,
       currency: rawLeaseData.fees.currency,
       rentDueDay: rawLeaseData.fees.rentDueDay,
-      securityDeposit: rawLeaseData.fees.securityDeposit,
-      lateFeeAmount: rawLeaseData.fees.lateFeeAmount,
+      securityDeposit: (rawLeaseData.fees.securityDeposit ?? 0) / 100,
+      lateFeeAmount:
+        rawLeaseData.fees.lateFeeAmount != null
+          ? rawLeaseData.fees.lateFeeAmount / 100
+          : undefined,
       lateFeeDays: rawLeaseData.fees.lateFeeDays,
       lateFeeType: rawLeaseData.fees.lateFeeType,
       lateFeePercentage: rawLeaseData.fees.lateFeePercentage,
@@ -63,13 +66,17 @@ export function transformLeaseForEdit(
       unitId: rawLeaseData.property.unitId || "",
       address: rawLeaseData.property.address.fullAddress || "",
       propertyType: (rawLeaseData as any).metadata?.propertyType || "",
+      managedBy: rawLeaseData.property.managedBy || "",
     },
     fees: {
-      monthlyRent: rawLeaseData.fees.monthlyRent,
+      rentAmount: (rawLeaseData.fees.rentAmount ?? 0) / 100,
       currency: rawLeaseData.fees.currency,
       rentDueDay: rawLeaseData.fees.rentDueDay,
-      securityDeposit: rawLeaseData.fees.securityDeposit,
-      lateFeeAmount: rawLeaseData.fees.lateFeeAmount,
+      securityDeposit: (rawLeaseData.fees.securityDeposit ?? 0) / 100,
+      lateFeeAmount:
+        rawLeaseData.fees.lateFeeAmount != null
+          ? rawLeaseData.fees.lateFeeAmount / 100
+          : undefined,
       lateFeeDays: rawLeaseData.fees.lateFeeDays,
       lateFeeType: rawLeaseData.fees.lateFeeType,
       lateFeePercentage: rawLeaseData.fees.lateFeePercentage,
@@ -98,13 +105,23 @@ export function transformLeaseForEdit(
           }
         : defaultLeaseFormValues.tenantInfo,
     duration: {
-      startDate: rawLeaseData.duration.startDate || "",
-      endDate: rawLeaseData.duration.endDate || "",
-      moveInDate: rawLeaseData.duration.moveInDate || "",
+      startDate: rawLeaseData.duration.startDate
+        ? String(rawLeaseData.duration.startDate).split("T")[0]
+        : "",
+      endDate: rawLeaseData.duration.endDate
+        ? String(rawLeaseData.duration.endDate).split("T")[0]
+        : "",
+      moveInDate: rawLeaseData.duration.moveInDate
+        ? String(rawLeaseData.duration.moveInDate).split("T")[0]
+        : "",
     },
     coTenants: rawLeaseData.coTenants || [],
     leaseDocument: [],
     internalNotes: rawLeaseData.internalNotes || "",
+    includeManagementFee: (rawLeaseData as any).includeManagementFee ?? false,
+    includeParkingInfo: (rawLeaseData as any).includeParkingInfo ?? false,
+    generateFirstPaymentOnActivation:
+      (rawLeaseData as any).generateFirstPaymentOnActivation ?? false,
   };
 }
 
@@ -113,6 +130,7 @@ export function transformLeaseForEdit(
  */
 export interface LeaseValidationResult {
   canProceed: boolean;
+  limitedEdit?: boolean;
   reason?: string;
   action?: "redirect" | "error";
 }
@@ -124,10 +142,6 @@ export function canRenewLease(
   lease: LeaseDetailData,
   userRole: UserRole | null
 ): LeaseValidationResult {
-  console.log("Validating lease renewal with:", {
-    lease,
-    userRole,
-  });
   if (!userRole) {
     return {
       canProceed: false,
@@ -199,6 +213,14 @@ export function canEditLease(
     }
 
     if (lease.status === LeaseStatusEnum.ACTIVE) {
+      if (userRole === UserRole.SUPER_ADMIN) {
+        return {
+          canProceed: true,
+          limitedEdit: true,
+          reason:
+            "Active lease: only administrative fields (late fees, payment method, notes, documents, renewal options) can be edited. Core terms require a new lease.",
+        };
+      }
       return {
         canProceed: false,
         reason:
@@ -215,4 +237,25 @@ export function canEditLease(
   }
 
   return { canProceed: true };
+}
+
+/**
+ * Calculate how many days late a payment is based on the lease's rent due day.
+ * Returns 0 if rent is not yet past due.
+ */
+export function calculateDaysLate(rentDueDay: number): number {
+  const today = new Date();
+  const dueThisMonth = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    rentDueDay
+  );
+  const ref =
+    dueThisMonth <= today
+      ? dueThisMonth
+      : new Date(today.getFullYear(), today.getMonth() - 1, rentDueDay);
+  return Math.max(
+    0,
+    Math.floor((today.getTime() - ref.getTime()) / 86_400_000)
+  );
 }

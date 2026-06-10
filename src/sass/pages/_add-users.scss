@@ -50,6 +50,13 @@
     }
   }
 
+  .form-field-hint {
+    display: block;
+    font-size: $fs-xsm;
+    color: themeColor('grey');
+    margin-top: 0.3rem;
+  }
+
   .insurance-group {
     background: themeColor('off-white', 0.3);
     border: 1px solid themeColor('grey', 0.2);

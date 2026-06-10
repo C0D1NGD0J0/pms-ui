@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 
 interface LeaseHeaderProps {
   luid: string;
@@ -21,15 +22,15 @@ export const LeaseHeader: React.FC<LeaseHeaderProps> = ({
         <h1 className="lease-header__title">
           Lease #{luid}
           <span className={`lease-status-badge ${status}`}>
-            <i className="bx bx-check-circle"></i>
+            <Icon name="bx-check-circle" />
             {status.charAt(0).toUpperCase() + status.slice(1)}
           </span>
         </h1>
         <p className="lease-header__property">
-          <i className="bx bx-building-house"></i> {propertyName}
+          <Icon name="bx-building-house" /> {propertyName}
         </p>
         <p className="lease-header__address">
-          <i className="bx bx-map"></i> {propertyAddress}
+          <Icon name="bx-map" /> {propertyAddress}
         </p>
       </div>
       {actions && <div className="lease-header__actions">{actions}</div>}

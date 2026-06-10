@@ -5,8 +5,6 @@
   padding: 2rem 0;
   align-items: center;
   justify-content: space-between;
-  // border-bottom: 1px solid themeColor('grey', 0.1);
-
   &__title {
     h2 {
       font-size: 2rem;
@@ -18,8 +16,10 @@
   }
 
   &__actions {
-    position: relative;
-    /* padding-right: 2rem; */
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    flex-shrink: 0;
   }
 }
 
@@ -44,6 +44,17 @@
         color: themeColor('primary');
       }
     }
+
+    // Active (last) breadcrumb item gets primary colour
+    li:last-child {
+      a,
+      span,
+      .ant-breadcrumb-link {
+        color: themeColor('primary');
+        font-weight: $fw-bold;
+      }
+    }
+
     .ant-breadcrumb-separator {
       margin-inline: 0.5rem;
     }

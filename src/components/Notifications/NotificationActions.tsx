@@ -1,18 +1,21 @@
 import React from "react";
 import Link from "next/link";
+import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
-import { INotification } from "@interfaces/notification.interface";
-import { getNotificationActionUrl } from "@utils/notificationUtils";
+import {
+  getNotificationActionUrl,
+  GroupedNotification,
+} from "@utils/notificationUtils";
 
 interface NotificationActionsProps {
-  notification: INotification;
+  notification: GroupedNotification;
   isTransient: boolean;
   hasErrors: boolean;
   errorCount: number;
   isExpanded: boolean;
   onToggleErrors: () => void;
-  onMarkAsRead: (nuid: string, isTransient: boolean) => void;
-  onDelete: (nuid: string) => void;
+  onMarkAsRead: (nuids: string[], isTransient: boolean) => void;
+  onArchive: (nuids: string[]) => void;
 }
 
 const NotificationActions: React.FC<NotificationActionsProps> = ({
@@ -23,7 +26,7 @@ const NotificationActions: React.FC<NotificationActionsProps> = ({
   isExpanded,
   onToggleErrors,
   onMarkAsRead,
-  onDelete,
+  onArchive,
 }) => {
   return (
     <div className="notification-actions">
@@ -49,7 +52,7 @@ const NotificationActions: React.FC<NotificationActionsProps> = ({
           href={getNotificationActionUrl(notification)!}
           className="action-button primary"
         >
-          <i className="bx bx-glasses"></i> View Details
+          <Icon name="bx-glasses" /> View Details
         </Link>
       )}
 
@@ -58,18 +61,18 @@ const NotificationActions: React.FC<NotificationActionsProps> = ({
         <Button
           className="action-button secondary"
           label="Mark as Read"
-          onClick={() => onMarkAsRead(notification.nuid, isTransient)}
-          icon={<i className="bx bx-check"></i>}
+          onClick={() => onMarkAsRead(notification.allNuids, isTransient)}
+          icon={<Icon name="bx-check" />}
         />
       )}
 
-      {/* Show Delete for read notifications */}
+      {/* Show Archive for read notifications */}
       {!isTransient && notification.isRead && (
         <Button
           className="btn btn-outline"
-          label="Delete"
-          onClick={() => onDelete(notification.nuid)}
-          icon={<i className="bx bx-trash danger"></i>}
+          label="Archive"
+          onClick={() => onArchive(notification.allNuids)}
+          icon={<Icon name="bx-archive-in" />}
         />
       )}
     </div>

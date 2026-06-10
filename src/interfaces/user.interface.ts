@@ -41,6 +41,7 @@ export interface EmployeeDetailResponse {
     department: string;
     position: string;
     directManager: string;
+    supervisorUid: string;
     skills: string[];
     officeInfo: {
       address: string;
@@ -106,7 +107,7 @@ export interface FilteredUser {
  */
 export interface FilteredVendorInfo extends VendorInfo {
   isLinkedAccount?: boolean;
-  linkedVendorId?: string;
+  linkedVendorUid?: string;
   isPrimaryVendor?: boolean;
   companyName?: string;
   serviceType?: string;
@@ -239,7 +240,7 @@ export interface FilteredUserVendorInfo {
   contactPerson?: string;
   isLinkedAccount?: boolean;
   isPrimaryVendor?: boolean;
-  linkedVendorId?: string;
+  linkedVendorUid?: string;
   rating?: number;
   vuid: string;
   reviewCount?: number;
@@ -256,7 +257,7 @@ export interface FilteredUserTenantInfo {
   propertyName?: string;
   leaseStartDate?: string | Date;
   leaseEndDate?: string | Date;
-  monthlyRent?: number;
+  rentAmount?: number;
 }
 
 /**
@@ -358,12 +359,23 @@ export interface IVendorDetailInfo {
     jobTitle: string;
     email: string;
     phone: string;
+    department?: string;
   };
   serviceAreas: {
-    baseLocation: string;
+    baseLocation: string | { address?: string; coordinates?: number[] };
     maxDistance: number;
   };
-  linkedVendorId: string | null;
+  address?: {
+    fullAddress?: string;
+    street?: string;
+    streetNumber?: string;
+    unitNumber?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    postCode?: string;
+  };
+  linkedVendorUid: string | null;
   registrationNumber: string;
   isLinkedAccount: boolean;
   isPrimaryVendor: boolean;
@@ -372,18 +384,6 @@ export interface IVendorDetailInfo {
   companyName: string;
   tags: string[];
   taxId: string;
-  // Additional fields that might be used in the UI
-  businessAddress?: string;
-  businessHours?: string;
-  totalRevenue?: string;
-  totalProjects?: number;
-  activeProjects?: number;
-  performance?: {
-    avgResponseTime: string;
-    completionRate: string;
-    customerRating: string;
-    repeatRate: string;
-  };
   linkedUsers?: Array<{
     uid: string;
     displayName: string;

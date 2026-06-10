@@ -16,7 +16,7 @@
     border-radius: $border-radius-md;
     border: 1px solid themeColor('grey', 0.2);
 
-    @include breakpoint("768px", max) {
+    @include breakpoint($bp-sm, max) {
       flex-direction: column;
       align-items: flex-start;
       gap: 1rem;
@@ -84,7 +84,7 @@
     justify-content: space-between;
     align-items: center;
 
-    @include breakpoint("768px", max) {
+    @include breakpoint($bp-sm, max) {
       flex-direction: column;
       align-items: flex-start;
       gap: 1rem;

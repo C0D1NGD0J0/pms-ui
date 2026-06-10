@@ -1,6 +1,7 @@
 "use client";
 
 import React, { use } from "react";
+import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
@@ -60,13 +61,13 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
     {
       id: "personal",
       label: "Personal Info",
-      icon: <i className="bx bx-user"></i>,
+      icon: <Icon name="bx-user" />,
       content: <PersonalInfoTab tenantForm={tenantForm} />,
     },
     {
       id: "employment",
       label: "Employment",
-      icon: <i className="bx bx-briefcase"></i>,
+      icon: <Icon name="bx-briefcase" />,
       content: (
         <EmploymentTab
           tenantForm={tenantForm}
@@ -78,7 +79,7 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
     {
       id: "references",
       label: "References",
-      icon: <i className="bx bx-home"></i>,
+      icon: <Icon name="bx-home" />,
       content: (
         <RentalReferencesTab
           tenantForm={tenantForm}
@@ -90,7 +91,7 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
     {
       id: "pets",
       label: "Pets",
-      icon: <i className="bx bx-bone"></i>,
+      icon: <Icon name="bx-bone" />,
       content: (
         <PetsTab
           tenantForm={tenantForm}
@@ -102,7 +103,7 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
     {
       id: "emergency",
       label: "Emergency Contact",
-      icon: <i className="bx bx-phone"></i>,
+      icon: <Icon name="bx-phone" />,
       content: <EmergencyContactTab tenantForm={tenantForm} />,
     },
   ];
@@ -117,7 +118,7 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
             <Button
               className="btn btn-default"
               label="Back"
-              icon={<i className="bx bx-arrow-back"></i>}
+              icon={<Icon name="bx-arrow-back" />}
               onClick={handleBack}
             />
             <Button
@@ -126,7 +127,7 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
               label="Save Changes"
               onClick={handleUpdate}
               className="btn-primary"
-              icon={<i className="bx bx-save"></i>}
+              icon={<Icon name="bx-save" />}
               disabled={!tenantForm.isValid() || isSubmitting}
             />
           </div>
@@ -154,7 +155,7 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
               className="btn btn-primary btn-grow"
               label={isSubmitting ? "Saving..." : "Save Changes"}
               disabled={!tenantForm.isValid() || isSubmitting}
-              icon={<i className="bx bx-save"></i>}
+              icon={<Icon name="bx-save" />}
             />
           </div>
         </Form>
@@ -166,5 +167,6 @@ const TenantEditPage = ({ params }: TenantEditPageProps) => {
 export default withClientAccess(
   withPageAccess(TenantEditPage, {
     requiredPermission: (p) => p.isAdmin,
-  })
+  }),
+  { navKey: "users.tenants" }
 );

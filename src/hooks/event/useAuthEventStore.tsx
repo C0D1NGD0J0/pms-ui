@@ -32,6 +32,7 @@ export function useAuthEventStore() {
             const clientData = {
               cuid: resp.data.client.cuid,
               displayName: resp.data.client.clientDisplayName,
+              isConnected: true,
             };
             setClient(clientData);
             queryClient.setQueryData(CURRENT_USER_QUERY_KEY, resp.data);
@@ -52,6 +53,7 @@ export function useAuthEventStore() {
       ? {
           cuid: userData.client.cuid,
           displayName: userData.client.clientDisplayName,
+          isConnected: true,
         }
       : null;
     setClient(clientData);
@@ -60,7 +62,9 @@ export function useAuthEventStore() {
   });
 
   useEvent(EventTypes.LOGOUT, () => {
-    queryClient.setQueryData(CURRENT_USER_QUERY_KEY, null);
+    queryClient.clear();
+    sessionStorage.removeItem("static-data-storage");
+    sessionStorage.removeItem("auth-storage");
     logout();
   });
 

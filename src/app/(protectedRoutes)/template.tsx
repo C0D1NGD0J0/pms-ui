@@ -42,7 +42,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
           };
 
           publish(EventTypes.GET_CURRENT_USER, selectedAccount);
-          router.replace("/dashboard");
+          router.replace(`/dashboard/${accountCuid}`);
         } catch (error) {
           void error;
           setProcessingInvite(false);
@@ -61,37 +61,76 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
   }, [isLoading, user, isAuthLoading, setProcessingInvite]);
 
   useEffect(() => {
+    // Wait for a settled user state — stale cache can show INACTIVE while a
+    // background refetch is in-flight, which would cause a spurious redirect.
+    if (isAuthLoading) return;
+
     const dismissed = storage.get<boolean>("onboarding_dismissed");
+    const flow = user?.subscription?.paymentFlow;
+    const isPastDueGracePeriod = flow?.reason === "past_due";
+
+    // User just returned from Stripe and webhook hasn't arrived yet — don't loop them
+    // back to onboarding while the subscription status is still being updated.
+    const paymentProcessing =
+      typeof window !== "undefined" &&
+      sessionStorage.getItem("pms_payment_processing") === "true";
+
+    // Clear the flag once the subscription is active again
+    if (paymentProcessing && user?.subscription?.plan?.status === "active") {
+      sessionStorage.removeItem("pms_payment_processing");
+      return;
+    }
 
     if (
-      user?.subscription?.paymentFlow?.requiresPayment &&
+      flow?.requiresPayment &&
+      !isPastDueGracePeriod &&
       pathname !== "/subscription/onboarding" &&
       !dismissed &&
-      isSuperAdmin
+      isSuperAdmin &&
+      !paymentProcessing
     ) {
       router.push("/subscription/onboarding");
     }
-  }, [user, pathname, router, isSuperAdmin]);
+  }, [user, isAuthLoading, pathname, router, isSuperAdmin]);
 
   const isOnTenantPortal = pathname.startsWith("/tenants/");
   const isOnVendorPortal = pathname.startsWith("/vendors/");
+  // Shared routes accessible to all authenticated users regardless of role
+  const isSharedRoute =
+    pathname.startsWith("/notifications") ||
+    pathname.startsWith("/profile/") ||
+    pathname.startsWith("/onboarding/");
   const needsPortalRedirect =
     !!user &&
+    !isSharedRoute &&
     ((isTenant && !isOnTenantPortal) || (isVendor && !isOnVendorPortal));
 
   // Redirect tenants and vendors to their own portal on login
   useEffect(() => {
-    if (!user) return;
+    if (!user || isSharedRoute) return;
 
     if (isTenant && !isOnTenantPortal) {
-      router.replace(`/tenants/${user.uid}/dashboard`);
+      const tenantCuid = user.client?.cuid;
+      if (tenantCuid)
+        router.replace(`/tenants/${tenantCuid}/${user.uid}/dashboard`);
       return;
     }
 
     if (isVendor && !isOnVendorPortal) {
-      router.replace(`/vendors/${user.uid}/dashboard`);
+      const vendorPortalId = user.vendorInfo?.vuid ?? user.uid;
+      const vendorCuid = user.client?.cuid;
+      if (vendorCuid)
+        router.replace(`/vendors/${vendorCuid}/${vendorPortalId}/dashboard`);
     }
-  }, [user, isTenant, isVendor, isOnTenantPortal, isOnVendorPortal, router]);
+  }, [
+    user,
+    isTenant,
+    isVendor,
+    isOnTenantPortal,
+    isOnVendorPortal,
+    isSharedRoute,
+    router,
+  ]);
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout | null = null;
@@ -101,7 +140,15 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
         setIdleSession(true);
       }
       timeoutId = setTimeout(() => {
-        push("/login");
+        const currentPath =
+          typeof window !== "undefined"
+            ? window.location.pathname + window.location.search
+            : "";
+        const returnParam =
+          currentPath && currentPath !== "/"
+            ? `?returnUrl=${encodeURIComponent(currentPath)}`
+            : "";
+        push(`/login${returnParam}`);
       }, 5000);
     }
 

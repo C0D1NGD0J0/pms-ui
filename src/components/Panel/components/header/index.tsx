@@ -1,3 +1,4 @@
+import { Icon } from "@components/Icon";
 import { Select } from "@components/FormElements";
 import React, { ChangeEvent, useCallback, ReactNode } from "react";
 
@@ -6,6 +7,7 @@ export interface PanelHeaderProps {
   header?: {
     title?: string | ReactNode;
   };
+  customFilters?: ReactNode;
   searchOpts?: {
     isVisible?: boolean;
     value: string;
@@ -26,6 +28,7 @@ export interface PanelHeaderProps {
 const PanelHeaderComponent = ({
   headerTitleComponent,
   header,
+  customFilters,
   searchOpts,
   filterOpts,
 }: PanelHeaderProps) => {
@@ -47,8 +50,9 @@ const PanelHeaderComponent = ({
       <div className="panel-header__title">
         {headerTitleComponent ? headerTitleComponent : <h4>{header?.title}</h4>}
       </div>
-      {(isSeachVisible || isFilterVisible) && (
+      {(isSeachVisible || isFilterVisible || customFilters) && (
         <div className="panel-header__menu">
+          {customFilters}
           {isSeachVisible && (
             <div className="search-bar">
               <input
@@ -59,7 +63,7 @@ const PanelHeaderComponent = ({
                 onChange={searchOpts?.onChange}
               />
               <button className="search-btn">
-                <i className="bx bx-search"></i>
+                <Icon name="bx-search" />
               </button>
             </div>
           )}

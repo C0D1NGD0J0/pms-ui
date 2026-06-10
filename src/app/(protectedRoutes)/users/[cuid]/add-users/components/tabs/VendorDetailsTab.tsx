@@ -5,6 +5,10 @@ import { FormSection } from "@components/FormLayout";
 import { IInvitationFormData } from "@interfaces/invitation.interface";
 import { FormInput, FormLabel, FormField } from "@components/FormElements";
 import {
+  LEGAL_BUSINESS_TYPE_OPTIONS,
+  MAX_DISTANCE_OPTIONS,
+} from "@utils/constants";
+import {
   FormRadio,
   FileInput,
   Checkbox,
@@ -60,14 +64,7 @@ export const VendorDetailsTab: React.FC<VendorDetailsTabProps> = ({
                   typeof value === "string" ? value : value.target.value
                 )
               }
-              options={[
-                { value: "", label: "Select business type" },
-                { value: "llc", label: "LLC" },
-                { value: "corporation", label: "Corporation" },
-                { value: "partnership", label: "Partnership" },
-                { value: "sole-proprietorship", label: "Sole Proprietorship" },
-                { value: "other", label: "Other" },
-              ]}
+              options={LEGAL_BUSINESS_TYPE_OPTIONS}
             />
           </FormField>
         </div>
@@ -181,12 +178,7 @@ export const VendorDetailsTab: React.FC<VendorDetailsTabProps> = ({
           <FormField>
             <FormLabel htmlFor="serviceArea" label="Maximum Service Distance" />
             <div className="radio-group">
-              {[
-                { value: 10, label: "Up to 10km" },
-                { value: 15, label: "Up to 15km" },
-                { value: 25, label: "Up to 25km" },
-                { value: 50, label: "Up to 50km" },
-              ].map((option) => (
+              {MAX_DISTANCE_OPTIONS.map((option) => (
                 <FormRadio
                   key={option.value}
                   id={`distance-${option.value}`}

@@ -20,7 +20,7 @@ describe("LeaseService", () => {
     const leaseData = {
       type: "fixed-term",
       property: { id: "prop-123" },
-      fees: { monthlyRent: 1500 },
+      fees: { rentAmount: 1500 },
     };
 
     // Service returns `result` directly (no .data unwrap).
@@ -32,7 +32,10 @@ describe("LeaseService", () => {
 
     mockedAxios.post.mockResolvedValue(mockResponse);
 
-    const response = await leaseService.createLease("client-123", leaseData);
+    const response = await leaseService.createLease(
+      "client-123",
+      leaseData as any
+    );
 
     expect(mockedAxios.post).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/",
@@ -46,7 +49,7 @@ describe("LeaseService", () => {
 
   it("should update an existing lease", async () => {
     const leaseData = {
-      fees: { monthlyRent: 2000, acceptedPaymentMethod: "credit_card" },
+      fees: { rentAmount: 2000, acceptedPaymentMethod: "credit_card" },
     };
 
     // Service returns `result` directly.
@@ -61,7 +64,7 @@ describe("LeaseService", () => {
     const response = await leaseService.updateLease(
       "client-123",
       "lease-123",
-      leaseData
+      leaseData as any
     );
 
     expect(mockedAxios.patch).toHaveBeenCalledWith(
@@ -75,13 +78,13 @@ describe("LeaseService", () => {
   });
 
   it("should handle errors when updating a lease", async () => {
-    const leaseData = { fees: { monthlyRent: 2000 } };
+    const leaseData = { fees: { rentAmount: 2000 } };
     const mockError = new Error("Update failed");
 
     mockedAxios.patch.mockRejectedValue(mockError);
 
     await expect(
-      leaseService.updateLease("client-123", "lease-123", leaseData)
+      leaseService.updateLease("client-123", "lease-123", leaseData as any)
     ).rejects.toThrow("Update failed");
   });
 
@@ -200,7 +203,7 @@ describe("LeaseService", () => {
       "/api/v1/properties/client-123/leaseable",
       {}
     );
-    expect(response.data.data.items).toHaveLength(2);
+    expect((response as any).data.data.items).toHaveLength(2);
   });
 
   it("should fetch leaseable properties with units", async () => {
@@ -231,7 +234,7 @@ describe("LeaseService", () => {
       "/api/v1/properties/client-123/leaseable?fetchUnits=true",
       {}
     );
-    expect(response.data.data.items[0].units).toBeDefined();
+    expect((response as any).data.data.items[0].units).toBeDefined();
   });
 
   it("should manually activate a lease", async () => {
@@ -260,7 +263,7 @@ describe("LeaseService", () => {
     expect(mockedAxios.post).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/lease-123/activate",
       activationData,
-      {}
+      { formId: "manually_activate_lease" }
     );
     expect(response.success).toBe(true);
     expect(response.data.status).toBe("active");
@@ -306,7 +309,7 @@ describe("LeaseService", () => {
     expect(mockedAxios.post).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/lease-123/terminate",
       terminationData,
-      {}
+      { formId: "terminate_lease" }
     );
     expect(response.success).toBe(true);
     expect(response.data.status).toBe("terminated");
@@ -340,7 +343,7 @@ describe("LeaseService", () => {
     expect(mockedAxios.post).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/lease-123/terminate",
       terminationData,
-      {}
+      { formId: "terminate_lease" }
     );
     expect(response.success).toBe(true);
   });

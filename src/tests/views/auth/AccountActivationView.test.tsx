@@ -45,15 +45,16 @@ describe("AccountActivationView Component", () => {
     render(<AccountActivationViewWrapper />);
 
     expect(screen.getByText("Account Consent")).toBeInTheDocument();
-    expect(screen.getByLabelText(/First Name/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Last Name/i)).toBeInTheDocument();
+    // AuthIconInput renders a <label> without htmlFor, so query by text content
+    expect(screen.getByText("First Name")).toBeInTheDocument();
+    expect(screen.getByText("Last Name")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /I Consent & Activate Account/i })
     ).toBeInTheDocument();
   });
 
   it("should show loading when no token is provided", () => {
-    render(<AccountActivationViewWrapper token={null} />);
+    render(<AccountActivationViewWrapper token={null as any} />);
 
     expect(screen.getByText("Broken url...")).toBeInTheDocument();
   });
@@ -78,17 +79,16 @@ describe("AccountActivationView Component", () => {
   it("should show processing state when submitting", () => {
     render(<AccountActivationViewWrapper isPending={true} />);
 
+    // Button component uses loadingText="Processing..." when loading=true
     expect(
-      screen.getByRole("button", { name: /Activating.../i })
+      screen.getByRole("button", { name: /Processing.../i })
     ).toBeInTheDocument();
   });
 
   it("should render consent notice text", () => {
     render(<AccountActivationViewWrapper />);
 
-    expect(
-      screen.getByText(/Terms of Use/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Terms of Use/i)).toBeInTheDocument();
     expect(screen.getByText(/Data Collection/i)).toBeInTheDocument();
   });
 });

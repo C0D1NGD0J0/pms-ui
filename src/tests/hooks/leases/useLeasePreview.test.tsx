@@ -50,7 +50,9 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
       html: mockHtml,
     };
 
-    mockLeaseService.previewLeaseTemplate.mockResolvedValue(mockResponse);
+    (mockLeaseService as any).previewLeaseTemplate.mockResolvedValue(
+      mockResponse
+    );
 
     const { result } = renderHook(() => useLeasePreview(), {
       wrapper: createWrapper(),
@@ -66,7 +68,7 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
           email: "john@test.com",
         },
         duration: { startDate: "2025-01-01", endDate: "2026-01-01" },
-        fees: { monthlyRent: 1500, securityDeposit: 3000, rentDueDay: 1 },
+        fees: { rentAmount: 1500, securityDeposit: 3000, rentDueDay: 1 },
         type: "fixed-term",
       },
       validate: jest.fn().mockReturnValue({ hasErrors: false }),
@@ -96,7 +98,9 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
       "Validation Error",
       "Please fix all form errors before previewing"
     );
-    expect(mockLeaseService.previewLeaseTemplate).not.toHaveBeenCalled();
+    expect(
+      (mockLeaseService as any).previewLeaseTemplate
+    ).not.toHaveBeenCalled();
   });
 
   it("should handle missing client information", async () => {
@@ -124,7 +128,7 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
   });
 
   it("should handle API errors", async () => {
-    mockLeaseService.previewLeaseTemplate.mockRejectedValueOnce({
+    (mockLeaseService as any).previewLeaseTemplate.mockRejectedValueOnce({
       response: {
         data: { message: "Template not found" },
       },
@@ -144,7 +148,7 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
           email: "john@test.com",
         },
         duration: { startDate: "2025-01-01", endDate: "2026-01-01" },
-        fees: { monthlyRent: 1500, securityDeposit: 3000, rentDueDay: 1 },
+        fees: { rentAmount: 1500, securityDeposit: 3000, rentDueDay: 1 },
         type: "fixed-term",
       },
       validate: jest.fn().mockReturnValue({ hasErrors: false }),
@@ -166,7 +170,7 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
   });
 
   it("should filter empty co-tenants from preview data", async () => {
-    mockLeaseService.previewLeaseTemplate.mockResolvedValue({
+    (mockLeaseService as any).previewLeaseTemplate.mockResolvedValue({
       html: "<html>Preview</html>",
     });
 
@@ -180,7 +184,7 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
         property: { id: "prop-123", address: "123 Main St" },
         tenantInfo: { firstName: "John", lastName: "Doe" },
         duration: { startDate: "2025-01-01", endDate: "2026-01-01" },
-        fees: { monthlyRent: 1500 },
+        fees: { rentAmount: 1500 },
         coTenants: [
           { name: "Jane Doe", email: "jane@test.com", phone: "123456" },
           { name: "", email: "", phone: "" },
@@ -192,7 +196,9 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
     await result.current.fetchPreview(mockForm);
 
     await waitFor(() => {
-      expect(mockLeaseService.previewLeaseTemplate).toHaveBeenCalledWith(
+      expect(
+        (mockLeaseService as any).previewLeaseTemplate
+      ).toHaveBeenCalledWith(
         "client-123",
         expect.objectContaining({
           coTenants: [
@@ -204,7 +210,7 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
   });
 
   it("should clear preview when clearPreview is called", async () => {
-    mockLeaseService.previewLeaseTemplate.mockResolvedValue({
+    (mockLeaseService as any).previewLeaseTemplate.mockResolvedValue({
       html: "<html>Preview</html>",
     });
 
@@ -222,7 +228,7 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
           email: "john@test.com",
         },
         duration: { startDate: "2025-01-01", endDate: "2026-01-01" },
-        fees: { monthlyRent: 1500, securityDeposit: 3000, rentDueDay: 1 },
+        fees: { rentAmount: 1500, securityDeposit: 3000, rentDueDay: 1 },
         type: "fixed-term",
       },
       validate: jest.fn().mockReturnValue({ hasErrors: false }),
@@ -251,7 +257,7 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
   });
 
   it("should handle empty HTML response", async () => {
-    mockLeaseService.previewLeaseTemplate.mockResolvedValue({
+    (mockLeaseService as any).previewLeaseTemplate.mockResolvedValue({
       html: null as any,
     });
 
@@ -269,7 +275,7 @@ describe.skip("useLeasePreview - previewLeaseTemplate method doesn't exist", () 
           email: "john@test.com",
         },
         duration: { startDate: "2025-01-01", endDate: "2026-01-01" },
-        fees: { monthlyRent: 1500, securityDeposit: 3000, rentDueDay: 1 },
+        fees: { rentAmount: 1500, securityDeposit: 3000, rentDueDay: 1 },
         type: "fixed-term",
       },
       validate: jest.fn().mockReturnValue({ hasErrors: false }),

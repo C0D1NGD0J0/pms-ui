@@ -1,9 +1,11 @@
 "use client";
 
+import { Icon } from "@components/Icon";
 import React, { ChangeEvent } from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { IClient } from "@interfaces/client.interface";
 import { FormSection } from "@components/FormLayout/formSection";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
 import { useIdentityVerification } from "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks";
 import {
@@ -27,6 +29,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 }) => {
   const form = clientForm;
 
+  const { isSuperAdmin } = useUnifiedPermissions();
   const { identityVerification, isVerified, cuid, verificationDeadline } =
     clientInfo;
   const sessionStatus = identityVerification?.sessionStatus;
@@ -155,7 +158,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               placeholder="Enter account type"
               value={clientInfo.accountType.category}
               onChange={() => ""}
-              disabled={inEditMode}
+              disabled
               hasError={false}
             />
           </FormField>
@@ -197,53 +200,55 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         </div>
       </FormSection>
 
-      <FormSection
-        title="Identity Verification"
-        description="Stripe-powered identity verification for KYC compliance"
-      >
-        <div
-          className={`verification-card verification-card--${cardConfig.modifier}`}
+      {isSuperAdmin && (
+        <FormSection
+          title="Identity Verification"
+          description="Stripe-powered identity verification for KYC compliance"
         >
-          <div className="verification-card__header">
-            <i className={`bx ${cardConfig.icon}`}></i>
-            <h4>{cardConfig.title}</h4>
-          </div>
-          <span
-            className={`verification-card__status verification-card__status--${cardConfig.statusMod}`}
+          <div
+            className={`verification-card verification-card--${cardConfig.modifier}`}
           >
-            <i className="bx bx-radio-circle-marked"></i>
-            {cardConfig.statusLabel}
-          </span>
-          <div className="verification-card__body">
-            <p>{cardConfig.description}</p>
-            {isVerified && identityVerification?.documentType && (
-              <p className="verification-card__document">
-                Document:{" "}
-                <strong>
-                  {identityVerification.documentType.replace(/_/g, " ")}
-                </strong>
-                {identityVerification.issuingCountry &&
-                  ` — ${identityVerification.issuingCountry.toUpperCase()}`}
-              </p>
+            <div className="verification-card__header">
+              <i className={`bx ${cardConfig.icon}`}></i>
+              <h4>{cardConfig.title}</h4>
+            </div>
+            <span
+              className={`verification-card__status verification-card__status--${cardConfig.statusMod}`}
+            >
+              <Icon name="bx-radio-circle-marked" />
+              {cardConfig.statusLabel}
+            </span>
+            <div className="verification-card__body">
+              <p>{cardConfig.description}</p>
+              {isVerified && identityVerification?.documentType && (
+                <p className="verification-card__document">
+                  Document:{" "}
+                  <strong>
+                    {identityVerification.documentType.replace(/_/g, " ")}
+                  </strong>
+                  {identityVerification.issuingCountry &&
+                    ` — ${identityVerification.issuingCountry.toUpperCase()}`}
+                </p>
+              )}
+            </div>
+            {cardConfig.showVerifyBtn && (
+              <div className="verification-card__actions">
+                <Button
+                  label={
+                    verifyMutation.isPending
+                      ? "Starting..."
+                      : (cardConfig.verifyBtnLabel ?? "Verify Identity")
+                  }
+                  onClick={() => verifyMutation.mutate()}
+                  className="btn-primary"
+                  disabled={verifyMutation.isPending}
+                  icon={<Icon name="bx-id-card" />}
+                />
+              </div>
             )}
           </div>
-          {cardConfig.showVerifyBtn && (
-            <div className="verification-card__actions">
-              <Button
-                label={
-                  verifyMutation.isPending
-                    ? "Starting..."
-                    : (cardConfig.verifyBtnLabel ?? "Verify Identity")
-                }
-                onClick={() => verifyMutation.mutate()}
-                className="btn-primary"
-                disabled={verifyMutation.isPending}
-                icon={<i className="bx bx-id-card"></i>}
-              />
-            </div>
-          )}
-        </div>
-      </FormSection>
+        </FormSection>
+      )}
     </div>
   );
 };

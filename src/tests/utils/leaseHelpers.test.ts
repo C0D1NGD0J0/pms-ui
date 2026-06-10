@@ -17,7 +17,7 @@ describe("transformLeaseForDuplication", () => {
       name: "Property 1",
     },
     fees: {
-      monthlyRent: 250000,
+      rentAmount: 250000,
       currency: "USD",
       rentDueDay: 1,
       securityDeposit: 250000,
@@ -72,12 +72,13 @@ describe("transformLeaseForDuplication", () => {
   it("should copy financial terms from original lease", () => {
     const result = transformLeaseForDuplication(mockLeaseData);
 
+    // transformLeaseForDuplication divides cent values by 100 for display
     expect(result.fees).toEqual({
-      monthlyRent: 250000,
+      rentAmount: 2500,
       currency: "USD",
       rentDueDay: 1,
-      securityDeposit: 250000,
-      lateFeeAmount: 5000,
+      securityDeposit: 2500,
+      lateFeeAmount: 50,
       lateFeeDays: 5,
       lateFeeType: "fixed",
       lateFeePercentage: 0,
@@ -171,12 +172,12 @@ describe("transformLeaseForDuplication", () => {
     );
   });
 
-  it("should preserve all financial values in cents", () => {
+  it("should convert financial values from cents to dollars", () => {
     const result = transformLeaseForDuplication(mockLeaseData);
 
-    // Ensure values remain in cents (not converted)
-    expect(result.fees?.monthlyRent).toBe(250000); // $2,500.00
-    expect(result.fees?.securityDeposit).toBe(250000); // $2,500.00
-    expect(result.fees?.lateFeeAmount).toBe(5000); // $50.00
+    // transformLeaseForDuplication divides cent values by 100 for the form
+    expect(result.fees?.rentAmount).toBe(2500); // 250000 cents → $2,500.00
+    expect(result.fees?.securityDeposit).toBe(2500); // 250000 cents → $2,500.00
+    expect(result.fees?.lateFeeAmount).toBe(50); // 5000 cents → $50.00
   });
 });

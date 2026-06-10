@@ -1,7 +1,9 @@
 import { userService } from "@services/users";
 import { propertyService } from "@services/property";
 import { useNotification } from "@hooks/useNotification";
-import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import { useUserMutations } from "@hooks/useUserMutations";
+import { maintenanceService } from "@services/maintenance";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import {
   FilteredUsersQueryParams,
   useGetFilteredUsers,
@@ -29,7 +31,7 @@ export const useGetEmployeeInfo = (
     queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
     queryFn: async () => {
       const response = await userService.getUserEmployeeDetails(cuid, uid);
-      return response;
+      return (response?.data ?? response) as EmployeeDetailResponse;
     },
   });
 
@@ -44,53 +46,35 @@ export const useGetEmployeeInfo = (
 };
 
 export const useUpdateEmployee = (cuid: string, uid: string) => {
-  const queryClient = useQueryClient();
-  const { message } = useNotification();
-
-  return useMutation({
-    mutationFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
-    onSuccess: () => {
-      message.success("Employee updated successfully!");
-      queryClient.invalidateQueries({
-        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
-      });
-      queryClient.invalidateQueries({
-        queryKey: [USER_QUERY_KEYS.getClientUsers, cuid],
-      });
-    },
-    onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update employee"
-      );
-    },
+  const { updateUser, isUpdating } = useUserMutations({
+    entityLabel: "Employee",
+    updateFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
+    removeFn: () => userService.removeUser(cuid, uid),
+    invalidateOnUpdate: [
+      USER_QUERY_KEYS.getUserByUid(cuid, uid),
+      [USER_QUERY_KEYS.getClientUsers, cuid],
+    ],
+    invalidateOnRemove: [],
   });
+
+  return { ...updateUser, isPending: isUpdating };
 };
 
 export const useRemoveEmployee = (cuid: string, uid: string) => {
   const queryClient = useQueryClient();
   const { message } = useNotification();
 
-  return useMutation({
-    mutationFn: () => userService.removeUser(cuid, uid),
-    onSuccess: (response) => {
-      message.success("Employee removed successfully!");
-
-      // Invalidate employee lists
-      queryClient.invalidateQueries({
-        queryKey: [USER_QUERY_KEYS.getClientUsers, cuid],
-      });
-      queryClient.invalidateQueries({
-        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
-      });
-
-      // Invalidate stats for employee charts
-      queryClient.invalidateQueries({
-        queryKey: ["userStats", cuid],
-      });
-
-      // Check if seat was freed (employee roles: super-admin, admin, manager, staff)
+  const { removeUser, isRemoving } = useUserMutations({
+    entityLabel: "Employee",
+    updateFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
+    removeFn: () => userService.removeUser(cuid, uid),
+    invalidateOnRemove: [
+      [USER_QUERY_KEYS.getClientUsers, cuid],
+      USER_QUERY_KEYS.getUserByUid(cuid, uid),
+      ["userStats", cuid],
+    ],
+    invalidateOnUpdate: [],
+    onRemoveSuccess: (response: any) => {
       const actions = response?.data?.actions || [];
       const hasSeatAction = actions.some(
         (action: any) =>
@@ -99,66 +83,40 @@ export const useRemoveEmployee = (cuid: string, uid: string) => {
       );
 
       if (hasSeatAction) {
-        // Invalidate subscription usage to update seat count
         queryClient.invalidateQueries({
           queryKey: ["subscriptionUsage", cuid],
         });
-        queryClient.invalidateQueries({
-          queryKey: ["currentUser"],
-        });
+        queryClient.invalidateQueries({ queryKey: ["currentUser"] });
         message.info("Seat count updated: 1 seat freed");
       }
     },
-    onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || error?.message;
-
-      if (errorMessage?.includes("Cannot archive yourself")) {
-        message.error("You cannot remove yourself");
-      } else {
-        message.error(errorMessage || "Failed to remove employee");
-      }
-    },
   });
+
+  return { ...removeUser, isPending: isRemoving };
 };
 
 export const useReconnectEmployee = (cuid: string, uid: string) => {
   const queryClient = useQueryClient();
-  const { message } = useNotification();
 
-  return useMutation({
-    mutationFn: () => userService.reconnectUser(cuid, uid),
-    onSuccess: () => {
-      message.success("Employee reconnected successfully!");
-
-      // Invalidate employee lists
-      queryClient.invalidateQueries({
-        queryKey: [USER_QUERY_KEYS.getClientUsers, cuid],
-      });
-      queryClient.invalidateQueries({
-        queryKey: USER_QUERY_KEYS.getUserByUid(cuid, uid),
-      });
-
-      // Invalidate stats
-      queryClient.invalidateQueries({
-        queryKey: ["userStats", cuid],
-      });
-
-      // Invalidate subscription usage (seat count will increment)
-      queryClient.invalidateQueries({
-        queryKey: ["subscriptionUsage", cuid],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["currentUser"],
-      });
-    },
-    onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to reconnect employee"
-      );
+  const { reconnectUser, isReconnecting } = useUserMutations({
+    entityLabel: "Employee",
+    updateFn: (data: any) => userService.updateUserProfile(cuid, uid, data),
+    removeFn: () => userService.removeUser(cuid, uid),
+    reconnectFn: () => userService.reconnectUser(cuid, uid),
+    invalidateOnUpdate: [],
+    invalidateOnRemove: [],
+    invalidateOnReconnect: [
+      [USER_QUERY_KEYS.getClientUsers, cuid],
+      USER_QUERY_KEYS.getUserByUid(cuid, uid),
+      ["userStats", cuid],
+    ],
+    onReconnectSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["subscriptionUsage", cuid] });
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     },
   });
+
+  return { ...reconnectUser!, isPending: isReconnecting };
 };
 
 export const useGetEmployees = (
@@ -190,12 +148,10 @@ export const useGetEmployees = (
     employees: baseHook.data,
     totalCount: baseHook.totalCount,
 
-    // Loading states
     isLoading: baseHook.isLoading,
     isError: baseHook.isError,
     error: baseHook.error,
 
-    // Actions
     refetch: baseHook.refetch,
     queryParams: {
       role: Array.isArray(baseHook.queryParams.role)
@@ -210,7 +166,6 @@ export const useGetEmployees = (
       sort: baseHook.queryParams.sort,
     } as EmployeeQueryParams,
 
-    // Backward compatibility pagination object
     pagination: {
       page: baseHook.queryParams.page || 1,
       limit: baseHook.queryParams.limit || 10,
@@ -218,20 +173,18 @@ export const useGetEmployees = (
       sort: baseHook.queryParams.sort,
     },
 
-    // Handlers (delegate to base hook)
     handlePageChange: baseHook.handlePageChange,
     handleLimitChange: baseHook.handleLimitChange,
     handleSortDirectionChange: baseHook.handleSortDirectionChange,
     handleSortByChange: baseHook.handleSortByChange,
     handleSearch: baseHook.handleSearch,
-    handleRoleFilter, // Custom employee role handler
+    handleRoleFilter,
     handleDepartmentFilter: baseHook.handleDepartmentFilter,
     handleStatusFilter: baseHook.handleStatusFilter,
 
-    // Filter options (use shared constants)
     sortOptions: COMMON_SORT_OPTIONS,
     departmentOptions: COMMON_DEPARTMENT_OPTIONS,
-    roleOptions: EMPLOYEE_ROLE_OPTIONS, // Employee-specific roles only
+    roleOptions: EMPLOYEE_ROLE_OPTIONS,
     statusOptions: COMMON_STATUS_OPTIONS,
   };
 };
@@ -247,9 +200,42 @@ export const useGetManagedProperties = (cuid: string, uid: string) => {
     enabled: !!cuid && !!uid,
   });
 
+  const raw: any[] = data?.items ?? [];
+
+  const properties = raw.map((p: any) => ({
+    id: p._id ?? p.pid ?? "",
+    name: p.name ?? "",
+    location: p.address?.fullAddress ?? p.address?.city ?? "",
+    units: p.maxAllowedUnits ?? 0,
+    occupancy:
+      typeof p.occupancyRate === "number" ? `${p.occupancyRate}%` : "—",
+    since: p.createdAt
+      ? new Date(p.createdAt).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+        })
+      : "—",
+  }));
+
   return {
-    properties: (data?.items as any[]) ?? [],
+    properties,
     totalCount: data?.pagination?.total ?? 0,
+    isLoading,
+    isError,
+  };
+};
+
+export const useGetStaffMaintenanceRequests = (cuid: string, uid: string) => {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["staffMaintenanceRequests", cuid, uid],
+    queryFn: () =>
+      maintenanceService.listRequests(cuid, { managedByUid: uid, limit: 50 }),
+    enabled: !!cuid && !!uid,
+  });
+
+  return {
+    items: data?.data?.items ?? [],
+    totalCount: data?.data?.pagination?.total ?? 0,
     isLoading,
     isError,
   };

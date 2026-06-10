@@ -2,8 +2,14 @@
 
 import Link from "next/link";
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
-import { FormField, FormLabel, Select } from "@components/FormElements";
+import {
+  FormField,
+  FormLabel,
+  Tooltip,
+  Select,
+} from "@components/FormElements";
 import {
   LeaseableProperty,
   FilteredProperty,
@@ -24,12 +30,15 @@ interface Props {
     property: LeaseableProperty;
   }[];
   unitOptions: { value: string; label: string }[];
+  managerOptions: { value: string; label: string }[];
   selectedProperty: LeaseableProperty | null;
   isLoading: boolean;
+  isLoadingManagers?: boolean;
   filteredProperties: FilteredProperty[];
   filteredCount: number;
   cuid: string;
   disableFields?: boolean;
+  isLimitedEdit?: boolean;
 }
 
 export const PropertySelectionTab = ({
@@ -37,11 +46,14 @@ export const PropertySelectionTab = ({
   handleOnChange,
   propertyOptions,
   unitOptions,
+  managerOptions,
   selectedProperty,
   isLoading,
+  isLoadingManagers,
   filteredProperties,
   cuid,
   filteredCount,
+  isLimitedEdit = false,
 }: Props) => {
   const hasUnits = selectedProperty?.units && selectedProperty.units.length > 0;
   const [showAllFiltered, setShowAllFiltered] = useState(false);
@@ -55,7 +67,7 @@ export const PropertySelectionTab = ({
     <>
       {filteredCount > 0 && (
         <div className="alert-warning">
-          <i className="bx bx-info-circle"></i>
+          <Icon name="bx-info-circle" />
           <div>
             <strong>
               {filteredCount}{" "}
@@ -116,7 +128,7 @@ export const PropertySelectionTab = ({
               isLoading ? "Loading properties..." : "Select property"
             }
             value={leaseForm.values.property.id}
-            disabled={isLoading}
+            disabled={isLoading || isLimitedEdit}
             searchable={true}
           />
         </FormField>
@@ -141,13 +153,43 @@ export const PropertySelectionTab = ({
               }}
               options={unitOptions}
               placeholder="Select unit"
-              disabled={isLoading}
+              disabled={isLoading || isLimitedEdit}
               value={leaseForm.values.property.unitId || ""}
               searchable={unitOptions.length > 5}
             />
           </FormField>
         </div>
       )}
+
+      <div className="form-fields">
+        <FormField>
+          <div className="lease-term-label-row">
+            <FormLabel htmlFor="propertyManager" label="Assigned To" />
+            <Tooltip
+              content="Override the default property manager for this lease. Determines who signs as the landlord-side signer when sending for e-signature."
+              placement="right"
+            >
+              <Icon name="bx-info-circle" className="lease-term-lock-icon" />
+            </Tooltip>
+          </div>
+          <Select
+            id="propertyManager"
+            name="property.managedBy"
+            onChange={(
+              value: string | React.ChangeEvent<HTMLSelectElement>
+            ) => {
+              handleOnChange(value, "property.managedBy");
+            }}
+            options={managerOptions}
+            placeholder={
+              isLoadingManagers ? "Loading..." : "Select team member"
+            }
+            value={leaseForm.values.property.managedBy || ""}
+            disabled={isLoadingManagers}
+            searchable={managerOptions.length > 5}
+          />
+        </FormField>
+      </div>
     </>
   );
 };

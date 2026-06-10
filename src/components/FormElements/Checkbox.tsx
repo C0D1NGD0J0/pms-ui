@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import React, { ChangeEvent, forwardRef } from "react";
 
 interface FormCheckboxProps {
@@ -54,10 +55,11 @@ export const Checkbox = forwardRef<HTMLInputElement, FormCheckboxProps>(
             aria-label={ariaLabel}
             aria-required={required}
           />
-          <i
-            className="bx bx-lock-alt checkbox-lock-icon"
+          <Icon
+            name="bx-lock-alt"
+            className="checkbox-lock-icon"
             aria-hidden="true"
-          ></i>
+          />
         </div>
         {label && (
           <div className="checkbox-label-wrapper">

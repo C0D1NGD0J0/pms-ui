@@ -1,200 +1,126 @@
 "use client";
 
-import Link from "next/link";
-import React, { useState, use } from "react";
-import { OnboardingFormValues, onboardingSchema } from "@validations/auth.validations";
-import {
-  FormField,
-  FormInput,
-  FormLabel,
-  Checkbox,
-  Button,
-  Form,
-} from "@components/FormElements";
+import { useAuth } from "@store/auth.store";
+import { useSearchParams, useRouter } from "next/navigation";
+import React, { useCallback, useEffect, useState, use } from "react";
 
-import { useCompleteOnboarding } from "./hooks/useCompleteOnboarding";
+import { VendorPayoutStep } from "./view/VendorPayoutStep";
+import { TenantPaymentStep } from "./view/TenantPaymentStep";
+import { OnboardingFormStep } from "./view/OnboardingFormStep";
+import { useTenantOnboardingPayment } from "./hooks/useTenantOnboardingPayment";
 
 interface OnboardingPageProps {
   params: Promise<{ cuid: string }>;
 }
 
+type Step = "form" | "tenant-payment" | "vendor-payout";
+
 export default function OnboardingPage({ params }: OnboardingPageProps) {
   const { cuid } = use(params);
-  const { submit, isSubmitting, isError } = useCompleteOnboarding(cuid);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { user } = useAuth();
 
-  const [values, setValues] = useState({
-    tosAccepted: false,
-    privacyAccepted: false,
-    marketingAccepted: false,
-    newPassword: "",
-    confirmPassword: "",
-    lang: "",
-    timeZone: "",
-    location: "",
-  });
+  const role = user?.client?.role;
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  // ?payment_setup=complete is set by Stripe after bank account linking
+  const paymentSetupComplete = searchParams.get("payment_setup") === "complete";
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrors({});
+  const [step, setStep] = useState<Step>(() =>
+    paymentSetupComplete ? "tenant-payment" : "form"
+  );
 
-    const payload: OnboardingFormValues = {
-      policies: {
-        tos: { accepted: values.tosAccepted as true },
-        privacy: { accepted: values.privacyAccepted as true },
-        marketing: { accepted: values.marketingAccepted },
-      },
-      newPassword: values.newPassword || undefined,
-      confirmPassword: values.confirmPassword || undefined,
-      lang: values.lang || undefined,
-      timeZone: values.timeZone || undefined,
-      location: values.location || undefined,
-    };
+  const { activeLease } = useTenantOnboardingPayment(cuid);
 
-    const result = onboardingSchema.safeParse(payload);
-    if (!result.success) {
-      const fieldErrors: Record<string, string> = {};
-      result.error.errors.forEach((err) => {
-        fieldErrors[err.path.join(".")] = err.message;
-      });
-      setErrors(fieldErrors);
+  const redirectToDashboard = useCallback(() => {
+    const activeCuid = user?.client?.cuid ?? cuid;
+
+    if (role === "tenant") {
+      router.replace(`/tenants/${activeCuid}/${user!.uid}/dashboard`);
+    } else if (role === "vendor") {
+      const vendorUid = user?.vendorInfo?.vuid ?? user!.uid;
+      router.replace(`/vendors/${activeCuid}/${vendorUid}/dashboard`);
+    } else {
+      router.replace(`/dashboard/${activeCuid}`);
+    }
+  }, [router, cuid, user, role]);
+
+  // If Stripe redirects back, go straight to the payment step
+  useEffect(() => {
+    if (paymentSetupComplete && step !== "tenant-payment") {
+      setStep("tenant-payment");
+    }
+  }, [paymentSetupComplete, step]);
+
+  const handleFormSuccess = useCallback(() => {
+    const vendorPayoutMode = user?.client?.vendorPayoutMode;
+    const vendorInfo = user?.vendorInfo;
+
+    const needsVendorPayout =
+      role === "vendor" &&
+      vendorInfo?.isPrimaryVendor === true &&
+      vendorPayoutMode === "express" &&
+      !vendorInfo?.payoutAccount?.isSetup;
+
+    if (needsVendorPayout) {
+      setStep("vendor-payout");
       return;
     }
 
-    submit(result.data);
-  };
+    if (role === "tenant") {
+      setStep("tenant-payment");
+      return;
+    }
+
+    redirectToDashboard();
+  }, [user, role, redirectToDashboard]);
+
+  // Step progress: tenants and vendors see 2 steps, others see 1
+  const totalSteps = role === "tenant" || role === "vendor" ? 2 : 1;
+  const currentStep = step === "form" ? 1 : 2;
 
   return (
-    <div className="onboarding-page">
-      <div className="onboarding-page__container">
-        <div className="onboarding-page__header">
-          <h1 className="onboarding-page__title">Welcome — Complete Your Setup</h1>
-          <p className="onboarding-page__subtitle">
-            Before you get started, please review and accept the following policies.
-          </p>
-        </div>
-
-        <Form onSubmit={handleSubmit} id="onboarding-form" disabled={isSubmitting}>
-          {/* Consent section */}
-          <section className="onboarding-page__section">
-            <h2 className="onboarding-page__section-title">Policies &amp; Consent</h2>
-
-            <Checkbox
-              id="tos"
-              name="tos"
-              checked={values.tosAccepted}
-              onChange={(e) => setValues((v) => ({ ...v, tosAccepted: e.target.checked }))}
-              required
-              label={
-                <>
-                  I accept the{" "}
-                  <Link href="/terms" className="link" target="_blank">
-                    Terms of Service
-                  </Link>{" "}
-                  <span className="text-danger">*</span>
-                </>
-              }
-            />
-            {errors["policies.tos.accepted"] && (
-              <small className="form-error">{errors["policies.tos.accepted"]}</small>
-            )}
-
-            <Checkbox
-              id="privacy"
-              name="privacy"
-              checked={values.privacyAccepted}
-              onChange={(e) => setValues((v) => ({ ...v, privacyAccepted: e.target.checked }))}
-              required
-              label={
-                <>
-                  I accept the{" "}
-                  <Link href="/privacy" className="link" target="_blank">
-                    Privacy Policy
-                  </Link>{" "}
-                  <span className="text-danger">*</span>
-                </>
-              }
-            />
-            {errors["policies.privacy.accepted"] && (
-              <small className="form-error">{errors["policies.privacy.accepted"]}</small>
-            )}
-
-            <Checkbox
-              id="marketing"
-              name="marketing"
-              checked={values.marketingAccepted}
-              onChange={(e) => setValues((v) => ({ ...v, marketingAccepted: e.target.checked }))}
-              label="I would like to receive product updates and marketing emails (optional)"
-            />
-          </section>
-
-          {/* Password section */}
-          <section className="onboarding-page__section">
-            <h2 className="onboarding-page__section-title">Set Your Password (optional)</h2>
-            <p className="onboarding-page__section-hint">
-              A temporary password was sent to your email. You may set a new one now.
-            </p>
-
-            <FormField error={errors.newPassword ? { msg: errors.newPassword, touched: true } : undefined}>
-              <FormLabel htmlFor="newPassword" label="New Password" />
-              <FormInput
-                id="newPassword"
-                type="password"
-                name="newPassword"
-                value={values.newPassword}
-                onChange={(e) => setValues((v) => ({ ...v, newPassword: e.target.value }))}
-                hasError={!!errors.newPassword}
+    <div className="onboarding-overlay">
+      <div className="onboarding-container">
+        {/* Step progress indicator */}
+        {totalSteps > 1 && (
+          <div className="onboarding-progress">
+            {Array.from({ length: totalSteps }, (_, i) => (
+              <div
+                key={i}
+                className={[
+                  "onboarding-progress__step",
+                  i + 1 < currentStep ? "onboarding-progress__step--done" : "",
+                  i + 1 === currentStep
+                    ? "onboarding-progress__step--active"
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
               />
-            </FormField>
-
-            <FormField error={errors.confirmPassword ? { msg: errors.confirmPassword, touched: true } : undefined}>
-              <FormLabel htmlFor="confirmPassword" label="Confirm Password" />
-              <FormInput
-                id="confirmPassword"
-                type="password"
-                name="confirmPassword"
-                value={values.confirmPassword}
-                onChange={(e) => setValues((v) => ({ ...v, confirmPassword: e.target.value }))}
-                hasError={!!errors.confirmPassword}
-              />
-            </FormField>
-          </section>
-
-          {/* Preferences section */}
-          <section className="onboarding-page__section">
-            <h2 className="onboarding-page__section-title">Preferences (optional)</h2>
-
-            <FormField error={errors.location ? { msg: errors.location, touched: true } : undefined}>
-              <FormLabel htmlFor="location" label="Location" />
-              <FormInput
-                id="location"
-                type="text"
-                name="location"
-                placeholder="e.g. Lagos, Nigeria"
-                value={values.location}
-                onChange={(e) => setValues((v) => ({ ...v, location: e.target.value }))}
-                hasError={!!errors.location}
-              />
-            </FormField>
-          </section>
-
-          {isError && (
-            <p className="form-error" role="alert">
-              Something went wrong. Please try again.
-            </p>
-          )}
-
-          <div className="btn-group">
-            <Button
-              label={isSubmitting ? "Saving..." : "Complete Setup"}
-              className="btn btn-primary btn-full"
-              type="submit"
-              disabled={!values.tosAccepted || !values.privacyAccepted || isSubmitting}
-              loading={isSubmitting}
-            />
+            ))}
           </div>
-        </Form>
+        )}
+
+        {step === "form" && (
+          <OnboardingFormStep
+            cuid={cuid}
+            activeLease={activeLease}
+            onSuccess={handleFormSuccess}
+          />
+        )}
+
+        {step === "tenant-payment" && (
+          <TenantPaymentStep
+            cuid={cuid}
+            paymentSetupComplete={paymentSetupComplete}
+            onDashboard={redirectToDashboard}
+          />
+        )}
+
+        {step === "vendor-payout" && (
+          <VendorPayoutStep onDashboard={redirectToDashboard} />
+        )}
       </div>
     </div>
   );

@@ -24,11 +24,16 @@ interface SearchableSelectProps {
   grouped?: boolean;
   groupedOptions?: SearchableSelectGroup[];
   options?: SearchableSelectOption[];
-  onSearch?: (query: string) => Promise<SearchableSelectOption[] | SearchableSelectGroup[]>;
+  onSearch?: (
+    query: string
+  ) => Promise<SearchableSelectOption[] | SearchableSelectGroup[]>;
   searchPlaceholder?: string;
   minSearchLength?: number;
   debounceMs?: number;
   className?: string;
+  onLoadMore?: () => void;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
 }
 
 export const SearchableSelect: React.FC<SearchableSelectProps> = ({
@@ -44,10 +49,32 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   className = "",
   minSearchLength = 2,
   debounceMs = 300,
+  onLoadMore,
+  hasMore = false,
+  isLoadingMore = false,
 }) => {
-  const [searchResults, setSearchResults] = React.useState<SearchableSelectOption[] | SearchableSelectGroup[]>([]);
+  const [searchResults, setSearchResults] = React.useState<
+    SearchableSelectOption[] | SearchableSelectGroup[]
+  >([]);
   const [isSearching, setIsSearching] = React.useState(false);
   const debounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const loadingRef = React.useRef(false);
+
+  const handlePopupScroll = React.useCallback(
+    (e: React.UIEvent<HTMLDivElement>) => {
+      if (!onLoadMore || !hasMore || loadingRef.current) return;
+      const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+      if (scrollHeight - scrollTop - clientHeight < 50) {
+        loadingRef.current = true;
+        onLoadMore();
+      }
+    },
+    [onLoadMore, hasMore]
+  );
+
+  React.useEffect(() => {
+    loadingRef.current = false;
+  }, [options, groupedOptions]);
 
   const handleSearch = (searchValue: string) => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -71,7 +98,12 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     }, debounceMs);
   };
 
-  const displayOptions = searchResults.length > 0 ? searchResults : (grouped ? groupedOptions : options);
+  const displayOptions =
+    searchResults.length > 0
+      ? searchResults
+      : grouped
+        ? groupedOptions
+        : options;
 
   const antdOptions: SelectProps["options"] = grouped
     ? (displayOptions as SearchableSelectGroup[]).map((group) => ({
@@ -99,7 +131,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
       showSearch
       filterOption={!onSearch}
       onSearch={onSearch ? handleSearch : undefined}
-      loading={isSearching}
+      onPopupScroll={onLoadMore ? handlePopupScroll : undefined}
+      loading={isSearching || isLoadingMore}
       className={className}
       style={{ width: "100%" }}
       size="large"

@@ -267,7 +267,9 @@ describe("TenantTableView", () => {
     it("should only show View button for disconnected tenants", () => {
       const disconnectedTenant = [mockTenants[1]]; // tenant-2 is disconnected
 
-      render(<TenantTableView {...defaultProps} tenants={disconnectedTenant} />);
+      render(
+        <TenantTableView {...defaultProps} tenants={disconnectedTenant} />
+      );
 
       expect(screen.getByText("View")).toBeInTheDocument();
       // Edit button should not be shown for disconnected tenants
@@ -286,7 +288,9 @@ describe("TenantTableView", () => {
     });
 
     it("should not show Edit button when isAdmin is false", () => {
-      render(<TenantTableView {...defaultProps} permissions={nonAdminPermissions} />);
+      render(
+        <TenantTableView {...defaultProps} permissions={nonAdminPermissions} />
+      );
 
       expect(screen.queryByText("Edit")).not.toBeInTheDocument();
     });
@@ -294,7 +298,9 @@ describe("TenantTableView", () => {
     it("should not show Edit button for disconnected tenants", () => {
       const disconnectedTenant = [mockTenants[1]];
 
-      render(<TenantTableView {...defaultProps} tenants={disconnectedTenant} />);
+      render(
+        <TenantTableView {...defaultProps} tenants={disconnectedTenant} />
+      );
 
       expect(screen.queryByText("Edit")).not.toBeInTheDocument();
     });
@@ -356,7 +362,9 @@ describe("TenantTableView", () => {
     it("should NOT show Remove or Edit for disconnected tenant", () => {
       const disconnectedTenant = [mockTenants[1]]; // tenant-2 is disconnected
 
-      render(<TenantTableView {...defaultProps} tenants={disconnectedTenant} />);
+      render(
+        <TenantTableView {...defaultProps} tenants={disconnectedTenant} />
+      );
 
       expect(screen.queryByText("Remove")).not.toBeInTheDocument();
       expect(screen.queryByText("Edit")).not.toBeInTheDocument();
@@ -384,7 +392,9 @@ describe("TenantTableView", () => {
         },
       ];
 
-      render(<TenantTableView {...defaultProps} tenants={tenantsWithoutInfo} />);
+      render(
+        <TenantTableView {...defaultProps} tenants={tenantsWithoutInfo} />
+      );
 
       expect(screen.getByText("Test Tenant")).toBeInTheDocument();
     });

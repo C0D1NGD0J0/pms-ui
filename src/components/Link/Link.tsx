@@ -78,11 +78,6 @@ export const Link: React.FC<LinkProps> = ({
     // Track the click if tracking data provided
     if (trackingData) {
       // TODO: Integrate with analytics service (Google Analytics, Mixpanel, etc.)
-      console.log("[Link Click Analytics]", {
-        href,
-        ...trackingData,
-        timestamp: new Date().toISOString(),
-      });
     }
 
     // Call custom onClick handler

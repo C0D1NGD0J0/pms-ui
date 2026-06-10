@@ -1,6 +1,11 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { IInvitationData } from "@src/interfaces";
 import { AccountSetupFormValues } from "@src/validations/invitation.validations";
+import {
+  PROFILE_TIMEZONE_OPTIONS,
+  PROFILE_LANGUAGE_OPTIONS,
+} from "@utils/constants";
 import {
   CustomDropdown,
   AuthIconInput,
@@ -8,24 +13,6 @@ import {
   Button,
   Form,
 } from "@components/FormElements";
-
-const TIMEZONE_OPTIONS = [
-  { value: "UTC", label: "UTC" },
-  { value: "America/New_York", label: "Eastern Time (ET)" },
-  { value: "America/Chicago", label: "Central Time (CT)" },
-  { value: "America/Denver", label: "Mountain Time (MT)" },
-  { value: "America/Los_Angeles", label: "Pacific Time (PT)" },
-  { value: "Europe/London", label: "Greenwich Mean Time (GMT)" },
-  { value: "Europe/Paris", label: "Central European Time (CET)" },
-  { value: "Asia/Tokyo", label: "Japan Standard Time (JST)" },
-];
-
-const LANGUAGE_OPTIONS = [
-  { value: "en", label: "English" },
-  { value: "es", label: "Spanish" },
-  { value: "fr", label: "French" },
-  { value: "en-ng", label: "English (Pidgin)" },
-];
 
 interface AccountSetupProps {
   invitationData: IInvitationData;
@@ -56,6 +43,9 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
   values,
   errors,
 }) => {
+  const isVendorTeamMember =
+    invitationData.role === "vendor" && !!invitationData.linkedVendorUid;
+
   return (
     <Form onSubmit={handleSubmit} id="account-setup-form" autoComplete="off">
       <AuthIconInput
@@ -106,25 +96,34 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
         autoComplete="tel"
       />
 
-      <AuthIconInput
-        label="Location"
-        type="text"
-        icon="bx-map"
-        placeholder="Enter your location"
-        name="location"
-        value={values.location || ""}
-        onChange={handleFieldChange("location")}
-        error={(errors.location as string) || ""}
-        autoComplete="address-level2"
-      />
+      {!isVendorTeamMember && (
+        <AuthIconInput
+          label="Location"
+          type="text"
+          icon="bx-map"
+          placeholder="Enter your location"
+          name="location"
+          value={values.location || ""}
+          onChange={handleFieldChange("location")}
+          error={(errors.location as string) || ""}
+          autoComplete="address-level2"
+        />
+      )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "1rem",
+          marginBottom: "1.5rem",
+        }}
+      >
         <CustomDropdown
           id="timeZone"
           placeholder="Time Zone"
           value={values.timeZone}
           onChange={(value) => handleDropdownChange(value, "timeZone")}
-          options={TIMEZONE_OPTIONS}
+          options={PROFILE_TIMEZONE_OPTIONS}
         />
 
         <CustomDropdown
@@ -132,7 +131,7 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
           placeholder="Language"
           value={values.lang}
           onChange={(value) => handleDropdownChange(value, "lang")}
-          options={LANGUAGE_OPTIONS}
+          options={PROFILE_LANGUAGE_OPTIONS}
         />
       </div>
 
@@ -157,19 +156,25 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
         />
       </div>
 
-      <div style={{ display: "flex", gap: "1rem", justifyContent: "space-between" }}>
+      <div
+        style={{
+          display: "flex",
+          gap: "1rem",
+          justifyContent: "space-between",
+        }}
+      >
         <Button
           label="Back"
           className="btn btn-outline"
           onClick={onBack}
-          icon={<i className="bx bx-arrow-back"></i>}
+          icon={<Icon name="bx-arrow-back" />}
           disabled={isSubmitting}
         />
         <Button
           label={isSubmitting ? "Creating Account..." : "Create Account"}
           className="btn btn-primary"
           type="submit"
-          icon={<i className="bx bx-user-plus"></i>}
+          icon={<Icon name="bx-user-plus" />}
           disabled={!isValid || isSubmitting}
           loading={isSubmitting}
         />

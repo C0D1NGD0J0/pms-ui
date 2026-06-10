@@ -1,0 +1,92 @@
+@use "../abstract/index" as *;
+
+// ─────────────────────────────────────────────
+// StarRating component
+// Shared styles for both interactive and read-only modes.
+// ─────────────────────────────────────────────
+
+.star-rating {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-sm;
+
+  &__stars {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  // ── Size modifiers ──────────────────────────
+  &--sm &__star { font-size: 1.4rem; }
+  &--md &__star { font-size: 2.4rem; }
+  &--lg &__star { font-size: 3.4rem; }
+
+  // ── Interactive mode ────────────────────────
+  &--interactive &__stars {
+    gap: 0.6rem;
+  }
+
+  &--interactive .star-rating__star {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.4rem;
+    border-radius: $border-radius-sm;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: themeColor("light-grey");
+    transition:
+      transform 0.12s ease,
+      color 0.12s ease;
+
+    i { display: block; transition: inherit; }
+
+    &--active {
+      color: themeColor("secondary");
+
+      i { filter: drop-shadow(0 0 4px themeColor("secondary", 0.5)); }
+    }
+
+    &:hover:not(:disabled) { transform: scale(1.12); }
+    &:active:not(:disabled) { transform: scale(0.95); }
+  }
+
+  &--disabled .star-rating__star {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  // ── Read-only mode ──────────────────────────
+  &--readonly {
+    display: inline-flex;
+
+    .star-rating__star {
+      display: inline-block;
+      color: themeColor("grey");
+
+      &--active { color: themeColor("secondary"); }
+    }
+  }
+
+  // ── Label ("Poor", "Excellent", …) ──────────
+  &__label {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor("secondary");
+    min-height: 2.4rem;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease;
+
+    &--visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Table } from "@components/Table";
 import { formatCurrency } from "@utils/index";
 import { Skeleton } from "@components/Skeleton";
@@ -10,64 +11,58 @@ import { IUnit } from "@interfaces/unit.interface";
 interface UnitPaymentsTabProps {
   unit: IUnit;
   cuid: string;
+  puid: string;
 }
 
 const paymentStatusBadge = (status: string) => {
   switch (status?.toLowerCase()) {
-    case "completed":
-    case "succeeded":
+    case "paid":
       return "success";
-    case "failed":
-    case "refunded":
-      return "danger";
     case "pending":
       return "warning";
+    case "overdue":
+      return "warning";
+    case "failed":
+    case "refunded":
+    case "cancelled":
+      return "danger";
     default:
       return "default";
   }
 };
 
-const formatDate = (date: string | Date | undefined) => {
-  if (!date) return "N/A";
-  return new Date(date).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-};
-
-export function UnitPaymentsTab({ unit, cuid }: UnitPaymentsTabProps) {
+export function UnitPaymentsTab({ unit, cuid, puid }: UnitPaymentsTabProps) {
+  // Guard against stale unit data while a new unit is loading
+  const unitIsStale = unit.puid !== puid;
   const activeLease =
-    unit.currentLease && typeof unit.currentLease === "object"
+    !unitIsStale && unit.currentLease && typeof unit.currentLease === "object"
       ? (unit.currentLease as any)
       : null;
-  const leaseId = activeLease?._id || activeLease?.id;
+
+  const luid: string | null = activeLease?.luid ?? null;
+  const currency = activeLease?.fees?.currency ?? "USD";
 
   const { data: paymentsData, isLoading } = useQuery({
-    enabled: !!cuid && !!leaseId,
-    queryKey: [`/payments/${cuid}/lease/${leaseId}`],
+    enabled: !!cuid && !!luid,
+    queryKey: [`/payments/${cuid}/lease/${puid}`],
     queryFn: async () => {
-      // listPayments has no leaseId server-side filter; fetch a large page and
-      // filter client-side. 200 covers all practical per-property volumes.
       const response = await paymentService.listPayments(cuid, {
-        limit: 200,
+        limit: 100,
         page: 1,
+        luid: luid!,
       });
       return response;
     },
   });
 
-  const allPayments: any[] =
+  const payments: any[] =
     (paymentsData as any)?.data?.items || (paymentsData as any)?.items || [];
-  const payments = allPayments.filter(
-    (p: any) => p.lease === leaseId || p.leaseId === leaseId
-  );
 
-  if (!leaseId) {
+  if (!luid) {
     return (
       <div className="empty-state">
         <div className="empty-state__icon">
-          <i className="bx bx-dollar-circle"></i>
+          <Icon name="bx-dollar-circle" />
         </div>
         <p className="empty-state__description">
           No active lease found. Payments are linked to leases.
@@ -82,12 +77,18 @@ export function UnitPaymentsTab({ unit, cuid }: UnitPaymentsTabProps) {
 
   const columns = [
     {
-      title: "Date",
-      dataIndex: "createdAt",
-      key: "date",
+      title: "Due Date",
+      dataIndex: "dueDate",
+      key: "dueDate",
       render: (_: unknown, r: any) => (
         <div className="table-secondary-text">
-          {formatDate(r.createdAt || r.paidAt)}
+          {r.dueDate
+            ? new Date(r.dueDate).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              })
+            : "—"}
         </div>
       ),
     },
@@ -103,11 +104,11 @@ export function UnitPaymentsTab({ unit, cuid }: UnitPaymentsTabProps) {
     },
     {
       title: "Amount",
-      dataIndex: "amount",
+      dataIndex: "baseAmount",
       key: "amount",
       render: (_: unknown, r: any) => (
         <div className="table-primary-text">
-          {formatCurrency(r.amount || 0, r.currency || "USD")}
+          {formatCurrency(r.baseAmount || 0, currency)}
         </div>
       ),
     },
@@ -117,7 +118,7 @@ export function UnitPaymentsTab({ unit, cuid }: UnitPaymentsTabProps) {
       key: "status",
       render: (_: unknown, r: any) => (
         <span className={`badge ${paymentStatusBadge(r.status)}`}>
-          {r.status?.toUpperCase()}
+          {r.status?.replace(/_/g, " ").toUpperCase()}
         </span>
       ),
     },
@@ -127,7 +128,7 @@ export function UnitPaymentsTab({ unit, cuid }: UnitPaymentsTabProps) {
       key: "method",
       render: (_: unknown, r: any) => (
         <div className="table-secondary-text">
-          {r.paymentMethod || r.gateway || "—"}
+          {r.paymentMethod?.replace(/_/g, " ") || "—"}
         </div>
       ),
     },
@@ -139,9 +140,11 @@ export function UnitPaymentsTab({ unit, cuid }: UnitPaymentsTabProps) {
       {payments.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state__icon">
-            <i className="bx bx-credit-card"></i>
+            <Icon name="bx-credit-card" />
           </div>
-          <p className="empty-state__description">No payments found for this unit.</p>
+          <p className="empty-state__description">
+            No payments found for this unit.
+          </p>
         </div>
       ) : (
         <Table

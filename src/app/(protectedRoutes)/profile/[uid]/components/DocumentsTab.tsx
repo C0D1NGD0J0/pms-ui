@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { TableColumn, Table } from "@components/Table";
 import { ListItem } from "@src/components/ListItem/ListItem";
@@ -96,15 +97,9 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
         status: "pending",
       };
 
-      console.log("Adding new document:", newDocument);
-      console.log("Current documents:", documents);
-      console.log("Form is dirty before update:", profileForm.isDirty());
-
       // Add document to form values
       const currentDocuments = documents;
       const updatedDocuments = [...currentDocuments, newDocument];
-
-      console.log("Updated documents:", updatedDocuments);
 
       // Update the entire form values to ensure change detection
       const currentFormValues = profileForm.values;
@@ -125,23 +120,11 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
       // Force the form to recognize it's dirty
       profileForm.setFieldValue("documents.items", updatedDocuments);
 
-      console.log("Form is dirty after update:", profileForm.isDirty());
-      console.log(
-        "Form values after update:",
-        profileForm.values.documents?.items
-      );
-
       // Reset form
       setUploadForm({
         documentName: "",
         documentType: "other",
         file: null,
-      });
-    } else {
-      console.log("Form validation failed:", {
-        file: !!uploadForm.file,
-        documentName: !!uploadForm.documentName,
-        documentType: !!uploadForm.documentType,
       });
     }
   };
@@ -232,14 +215,14 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
             <Button
               className="btn btn-sm btn-outline-primary"
               label="Download"
-              icon={<i className="bx bx-download"></i>}
+              icon={<Icon name="bx-download" />}
               onClick={() => handleDownload(record)}
             />
           )}
           <Button
             className="btn btn-sm btn-outline-danger"
             label="Remove"
-            icon={<i className="bx bx-trash"></i>}
+            icon={<Icon name="bx-trash" />}
             onClick={() => handleRemove(id || "")}
           />
         </div>
@@ -292,7 +275,7 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
           <Button
             className="btn btn-primary"
             label="Add Document"
-            icon={<i className="bx bx-plus"></i>}
+            icon={<Icon name="bx-plus" />}
             onClick={handleAddDocument}
             disabled={
               !uploadForm.file ||

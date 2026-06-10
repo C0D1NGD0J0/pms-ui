@@ -17,4 +17,4 @@ function CreateLease({ params }: CreateLeaseProps) {
   return <LeaseFormView {...logicProps} />;
 }
 
-export default withClientAccess(CreateLease);
+export default withClientAccess(CreateLease, { navKey: "leases.create" });

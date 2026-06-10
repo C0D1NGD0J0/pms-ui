@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { Icon } from "@components/Icon";
 import { Modal } from "@components/FormElements/Modal";
 import { useNotification } from "@hooks/useNotification";
 import { FileInput, Button } from "@components/FormElements";
@@ -114,7 +115,7 @@ export function CsvUploadModal({ isOpen, onClose }: CSVUploadModalProps) {
     if (isValidating) {
       return (
         <div className="validating-indicator">
-          <i className="bx bx-loader-alt bx-spin"></i>
+          <Icon name="bx-loader-alt" spin />
           <p>Validating CSV file...</p>
         </div>
       );
@@ -140,7 +141,7 @@ export function CsvUploadModal({ isOpen, onClose }: CSVUploadModalProps) {
 
         <div className="csv-template">
           <p>
-            <i className="bx bx-download"></i>
+            <Icon name="bx-download" />
             <a href="/templates/property-import.csv" download>
               Download CSV Template
             </a>

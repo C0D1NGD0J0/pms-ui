@@ -14,7 +14,7 @@
   backdrop-filter: blur(2px);
   padding: 1rem;
 
-  @include breakpoint(57.6rem, max) {
+  @include breakpoint($bp-sm, max) {
     align-items: flex-end;
     padding: 0;
   }
@@ -22,7 +22,7 @@
 
 .modal {
   background-color: themeColor('modal-bg');
-  border-radius: 8px;
+  border-radius: $border-radius-lg;
   box-shadow: 0 12px 24px themeColor('black', 0.2);
   width: 100%;
   max-height: 90vh;
@@ -43,7 +43,7 @@
     max-width: 80rem;
   }
 
-  @include breakpoint(57.6rem, max) {
+  @include breakpoint($bp-sm, max) {
     width: 100%;
     max-width: 100%;
     max-height: 85vh;
@@ -120,8 +120,12 @@
     padding: 1rem 1.5rem;
     border-top: 1px solid themeColor('light-grey', 0.6);
     flex-wrap: wrap;
+    position: sticky;
+    bottom: 0;
+    background: themeColor('modal-bg');
+    z-index: 1;
 
-    @include breakpoint(57.6rem, max) {
+    @include breakpoint($bp-sm, max) {
       justify-content: stretch;
 
       .btn {
@@ -152,29 +156,13 @@
 
 // Send for signature modal styles
 .send-signature-info {
-  display: flex;
+  @include alert-box('primary', 0.05, 0, 4px);
   align-items: flex-start;
-  gap: $space-lg;
-  padding: $space-lg;
-  background-color: themeColor('primary', 0.05);
-  border-radius: $border-radius-md;
-  border-left: 4px solid themeColor('primary', 1);
   margin-bottom: $space-xl;
 
   .info-icon {
-    width: 4rem;
-    height: 4rem;
-    display: flex;
-    flex-shrink: 0;
-    border-radius: 50%;
-    align-items: center;
-    justify-content: center;
-    background-color: themeColor('primary', 0.1);
-
-    i {
-      font-size: $fs-xlg;
-      color: themeColor('primary', 1);
-    }
+    @include icon-badge('primary', 4rem, circle);
+    font-size: $fs-xlg;
   }
 
   .info-text {
@@ -259,6 +247,15 @@
     color: themeColor('dark-grey', 1);
     line-height: $base-line-height;
   }
+
+  &--success {
+    background-color: themeColor('success', 0.08);
+    border-color: themeColor('success', 0.3);
+
+    > i {
+      color: themeColor('success', 1);
+    }
+  }
 }
 
 @keyframes modal-fade-in {
@@ -280,5 +277,67 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+// Payout Setup Modal content
+.payout-setup-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  padding: 0.8rem 0;
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+    background: themeColor('primary', 0.1);
+    align-self: center;
+
+    i {
+      font-size: 2.8rem;
+      color: themeColor('primary');
+    }
+  }
+
+  &__description {
+    font-size: $fs-base;
+    color: themeColor('primary');
+    text-align: center;
+    line-height: $base-line-height;
+    margin: 0;
+  }
+
+  &__checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: $fs-base;
+      color: themeColor('primary');
+
+      i {
+        font-size: $fs-lg;
+        color: themeColor('success');
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  &__note {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    text-align: center;
+    margin: 0;
   }
 }

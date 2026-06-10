@@ -19,38 +19,81 @@ export const usePayment = (cuid: string, pytuid: string) => {
     meta: {
       onError: (err: unknown) => {
         console.error("[payments] detail query failed:", err);
-        openNotification("error", "Failed to Load Payment", "Could not load payment details. Please try again.");
-      }
+        openNotification(
+          "error",
+          "Failed to Load Payment",
+          "Could not load payment details. Please try again."
+        );
+      },
     },
   });
 
   const cancelMutation = useMutation({
     mutationFn: () => paymentService.cancelPayment(cuid, pytuid),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid) });
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) });
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) });
-      openNotification("success", "Payment Cancelled", "The payment has been cancelled successfully.");
-    },
-    onError: (error: any) => {
+  });
+
+  const cancelPaymentAndInvalidate = async () => {
+    try {
+      await cancelMutation.mutateAsync();
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+        }),
+      ]);
+      openNotification(
+        "success",
+        "Payment Cancelled",
+        "The payment has been cancelled successfully."
+      );
+    } catch (error: any) {
       const message =
         error?.response?.data?.message ||
         error?.message ||
         "Failed to cancel payment. Please try again.";
       openNotification("error", "Cancellation Failed", message);
-    },
-  });
+      throw error;
+    }
+  };
 
   const refundMutation = useMutation({
     mutationFn: (data: { amount?: number; reason?: string }) =>
       paymentService.refundPayment(cuid, pytuid, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid) });
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid) });
-      queryClient.invalidateQueries({ queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid) });
-      openNotification("success", "Refund Processed", "The refund has been processed successfully.");
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+        }),
+      ]);
+      openNotification(
+        "success",
+        "Refund Processed",
+        "The refund has been processed successfully."
+      );
     },
     onError: (error: any) => {
+      // Invalidate in case the refund partially succeeded on the Stripe side
+      // before the error was returned — keeps the UI in sync with reality.
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+      });
       const message =
         error?.response?.data?.message ||
         error?.message ||
@@ -59,13 +102,41 @@ export const usePayment = (cuid: string, pytuid: string) => {
     },
   });
 
+  const payVendorMutation = useMutation({
+    mutationFn: (mruid: string) => paymentService.payVendor(cuid, mruid),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+        }),
+      ]);
+      openNotification(
+        "success",
+        "Vendor Paid",
+        "The vendor payout has been initiated successfully."
+      );
+    },
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to pay vendor. Please try again.";
+      openNotification("error", "Vendor Payout Failed", message);
+    },
+  });
+
   return {
     payment: data ?? null,
     isLoading,
     error,
-    cancelPayment: cancelMutation.mutateAsync,
+    cancelPayment: cancelPaymentAndInvalidate,
     isCancelling: cancelMutation.isPending,
     refundPayment: refundMutation.mutateAsync,
     isRefunding: refundMutation.isPending,
+    payVendor: payVendorMutation.mutateAsync,
+    isPayingVendor: payVendorMutation.isPending,
   };
 };

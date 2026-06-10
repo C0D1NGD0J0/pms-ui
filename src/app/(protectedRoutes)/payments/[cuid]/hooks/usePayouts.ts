@@ -1,0 +1,108 @@
+import { useState } from "react";
+import { paymentService } from "@services/payment";
+import { useNotification } from "@hooks/useNotification";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+
+const PAYOUT_QUERY_KEYS = {
+  balance: (cuid: string) => [`/payments/${cuid}/payout-account/balance`],
+  history: (cuid: string, cursor?: string) => [
+    `/payments/${cuid}/payout-account/history`,
+    cursor,
+  ],
+  schedule: (cuid: string) => [`/payments/${cuid}/payout-account/schedule`],
+};
+
+export function usePayoutBalance(cuid: string) {
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: PAYOUT_QUERY_KEYS.balance(cuid),
+    queryFn: () => paymentService.getPayoutBalance(cuid),
+    enabled: !!cuid,
+    staleTime: 60 * 1000, // 1 minute
+    throwOnError: false,
+  });
+
+  const balance = (data as any)?.data ?? null;
+
+  const available = balance?.available?.[0]?.amount ?? 0;
+  const pending = balance?.pending?.[0]?.amount ?? 0;
+  const currency = balance?.available?.[0]?.currency?.toUpperCase() ?? "USD";
+
+  return { available, pending, currency, isLoading, error, refetch };
+}
+
+export function usePayoutHistory(cuid: string) {
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+
+  const { data, isLoading, isFetching, error, refetch } = useQuery({
+    queryKey: PAYOUT_QUERY_KEYS.history(cuid, cursor),
+    queryFn: () => paymentService.getPayoutHistory(cuid, { limit: 20, cursor }),
+    enabled: !!cuid,
+    throwOnError: false,
+  });
+
+  const result = (data as any)?.data ?? null;
+  const payouts = result?.payouts ?? [];
+  const hasMore = result?.hasMore ?? false;
+  const nextCursor = result?.nextCursor;
+
+  const loadMore = () => {
+    if (hasMore && nextCursor) {
+      setCursor(nextCursor);
+    }
+  };
+
+  const reset = () => setCursor(undefined);
+
+  return {
+    payouts,
+    hasMore,
+    isLoading: isLoading || (isFetching && payouts.length === 0),
+    error,
+    loadMore,
+    reset,
+    refetch,
+  };
+}
+
+export function usePayoutSchedule(cuid: string) {
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
+
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: PAYOUT_QUERY_KEYS.schedule(cuid),
+    queryFn: () => paymentService.getPayoutSchedule(cuid),
+    enabled: !!cuid,
+    staleTime: 5 * 60 * 1000,
+    throwOnError: false,
+  });
+
+  const schedule = (data as any)?.data ?? null;
+
+  const { mutate: saveSchedule, isPending: isSaving } = useMutation({
+    mutationFn: (payload: {
+      interval: "daily" | "weekly" | "monthly";
+      weeklyAnchor?: string;
+    }) => paymentService.updatePayoutSchedule(cuid, payload),
+    onSuccess: async () => {
+      await queryClient.refetchQueries({
+        queryKey: PAYOUT_QUERY_KEYS.schedule(cuid),
+      });
+      openNotification(
+        "success",
+        "Schedule Updated",
+        "Payout schedule has been saved."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Update Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to update payout schedule."
+      );
+    },
+  });
+
+  return { schedule, isLoading, isSaving, error, saveSchedule, refetch };
+}

@@ -23,6 +23,7 @@ export interface TableProps<T> {
   headerTitle?: string;
   searchOpts?: PanelHeaderProps["searchOpts"] | null;
   filterOpts?: PanelHeaderProps["filterOpts"] | null;
+  customFilters?: ReactNode;
   loading?: boolean;
   rowKey?: string;
   className?: string;
@@ -39,6 +40,7 @@ export interface TableProps<T> {
     onChange?: (selectedRowKeys: React.Key[], selectedRows: T[]) => void;
     getCheckboxProps?: (record: T) => { disabled?: boolean; name?: string };
   };
+  expandable?: AntTableProps<T>["expandable"];
 }
 
 export function Table<T extends object>({
@@ -53,7 +55,9 @@ export function Table<T extends object>({
   antTableProps,
   searchOpts,
   filterOpts,
+  customFilters,
   rowSelection,
+  expandable,
   tableVariant = "default",
   showRowNumbers = false,
   maxHeight,
@@ -184,7 +188,6 @@ export function Table<T extends object>({
 
   const HeaderCell = React.forwardRef<HTMLTableCellElement, any>(
     function HeaderCell(props, ref) {
-      // Check if this column has sorters by looking at the className
       const isSortableColumn = props.className?.includes(
         "ant-table-column-has-sorters"
       );
@@ -229,12 +232,7 @@ export function Table<T extends object>({
   BodyRow.displayName = "BodyRow";
   BodyCell.displayName = "BodyCell";
 
-  const scrollConfig = maxHeight
-    ? {
-        y: typeof maxHeight === "number" ? maxHeight : maxHeight,
-        x: "max-content",
-      }
-    : undefined;
+  const scrollConfig = maxHeight ? { y: maxHeight } : undefined;
 
   const tableComponent = (
     <AntTable
@@ -245,6 +243,7 @@ export function Table<T extends object>({
       pagination={paginationConfig}
       locale={{ emptyText }}
       rowSelection={rowSelection}
+      expandable={expandable}
       scroll={scrollConfig}
       className="panel-content-table custom-table-wrapper"
       {...antTableProps}
@@ -281,6 +280,7 @@ export function Table<T extends object>({
           header={{
             title: headerTitle || "",
           }}
+          customFilters={customFilters}
           searchOpts={{
             isVisible: searchOpts?.isVisible || false,
             placeholder: searchOpts?.placeholder || "Search...",
@@ -298,6 +298,9 @@ export function Table<T extends object>({
             ...filterOpts,
           }}
         />
+      )}
+      {!withHeader && customFilters && (
+        <div className="panel-filters">{customFilters}</div>
       )}
       <PanelContent>{tableComponent}</PanelContent>
     </>

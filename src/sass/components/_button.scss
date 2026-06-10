@@ -7,17 +7,21 @@ a.btn {
   gap: 0.2rem;
   cursor: pointer;
   font-size: $fs-sm;
-  font-weight: bold;
+  font-weight: $fw-bold;
   text-align: center;
   display: inline-flex;
   justify-content: center;
   align-items: center;
   text-decoration: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: $border-radius-md;
-  transition: transform var(--motion-btn-duration) ease, box-shadow var(--motion-btn-duration) ease, background-color 0.2s ease;
-  text-transform: uppercase;
-  color: themeColor('white');
+  padding: 0.75rem 1.8rem;
+  border-radius: 999px;
+  transition:
+    transform var(--motion-btn-duration) ease,
+    box-shadow var(--motion-btn-duration) ease,
+    background-color 0.2s ease;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: themeColor("white");
 
   &:active {
     outline: none;
@@ -27,15 +31,14 @@ a.btn {
 
   &:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px themeColor('primary', 0.3);
+    box-shadow: 0 0 0 3px themeColor("primary", 0.3);
   }
 
   &:hover {
-    transform: translateY(var(--motion-btn-lift));
-    box-shadow: 0 4px 12px themeColor('grey', 0.4);
+    box-shadow: 0 4px 12px themeColor("grey", 0.4);
 
     &-icon {
-      background: themeColor('light-grey', 0.6);
+      background: themeColor("light-grey", 0.6);
     }
   }
 
@@ -49,96 +52,128 @@ a.btn {
   }
 
   &-primary {
-    background-color: themeColor('btn-bg');
-    border: 0.1rem solid themeColor('btn-bg');
-    color: themeColor('btn-text');
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      themeColor("primary") 0%,
+      themeColor("blue-ink") 100%
+    );
+    border: none;
+    color: themeColor("btn-text");
+
+    // Hover gradient overlay — fades in via opacity so the transition is smooth.
+    // Gradients cannot be transitioned directly; swapping them causes an instant flash.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        135deg,
+        themeColor("blue-ink") 0%,
+        themeColor("primary") 100%
+      );
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
 
     &:hover {
-      background-color: themeColor('btn-bg');
+      box-shadow: 0 6px 16px themeColor("primary", 0.35);
+
+      &::after {
+        opacity: 1;
+      }
+    }
+
+    // Keep text/icons above the pseudo-element
+    > * {
+      position: relative;
+      z-index: 1;
     }
 
     i {
-      color: themeColor('btn-text');
+      color: themeColor("btn-text");
     }
   }
 
   &-secondary {
-    background-color: themeColor('secondary');
-    color: themeColor('blue-ink');
+    background-color: themeColor("secondary");
+    color: themeColor("blue-ink");
 
     &:hover {
-      background-color: themeColor('secondary');
+      background-color: themeColor("secondary");
     }
 
     i {
-      color: themeColor('blue-ink');
+      color: themeColor("blue-ink");
     }
   }
 
   &-success {
-    background-color: themeColor('success');
-    color: themeColor('white');
+    background-color: themeColor("success");
+    color: themeColor("white");
 
     &:hover {
-      background-color: themeColor('success');
+      background-color: themeColor("success");
     }
   }
 
   &-danger {
-    background-color: themeColor('danger');
-    color: themeColor('white');
+    background-color: themeColor("danger");
+    color: themeColor("white");
 
     &:hover {
-      background-color: themeColor('danger');
+      background-color: themeColor("danger");
     }
   }
 
   &-default {
     background-color: transparent;
     border: 1px solid currentColor;
-    color: themeColor('grey');
+    color: themeColor("grey");
   }
 
   &-warning {
-    background-color: themeColor('warning', 0.9);
+    background-color: themeColor("warning", 0.9);
     border: 1px solid currentColor;
-    color: themeColor('blue-ink');
+    color: themeColor("blue-ink");
 
     &:hover {
-      background-color: themeColor('warning');
+      background-color: themeColor("warning");
     }
   }
 
   &-outline {
-    background-color: themeColor('white');
+    background-color: themeColor("white");
     border: 1px solid currentColor;
-    color: themeColor('primary');
+    color: themeColor("primary");
 
     &:hover {
-      color: themeColor('blue-ink');
+      color: themeColor("blue-ink");
     }
-  }
 
-  &-outline-ghost {
-    background-color: transparent;
-    color: themeColor('blue-ink');
-    border: 1px solid themeColor('blue-ink');
-    i {
-      color: themeColor('blue-ink');
+    &-ghost {
+      border: 1px solid themeColor("blue-ink");
+      background-color: transparent;
+      color: themeColor("blue-ink");
+      i {
+        color: themeColor("blue-ink");
+      }
     }
-  }
 
-  &-outline-warning {
-    background-color: themeColor('warning');
-    color: themeColor('blue-ink');
-  }
+    &-warning {
+      background-color: themeColor("warning");
+      color: themeColor("blue-ink");
+    }
 
-  &-outline-danger {
-    border: 1px solid themeColor('danger');
-    background-color: themeColor('white');
-    color: themeColor('blue-ink');
-    i {
-      color: themeColor('danger');
+    &-danger {
+      border: 1px solid themeColor("danger");
+      color: themeColor("blue-ink");
+      i {
+        color: themeColor("danger");
+      }
     }
   }
 
@@ -174,7 +209,7 @@ a.btn {
     align-items: center;
     padding: 0.5rem 1.5rem;
     justify-content: center;
-    border-radius: 3rem !important;
+    border-radius: 999px !important;
   }
 
   &-circle {
@@ -197,12 +232,10 @@ a.btn {
     display: inline-block;
     transition: $transition;
     align-self: center;
-    color: themeColor('primary');
+    color: themeColor("primary");
 
     &:hover {
-      color: themeColor('blue-ink');
-      transform: translateY(-0.3rem);
-      transition: $transition;
+      color: themeColor("blue-ink");
     }
 
     &:active {
@@ -212,7 +245,7 @@ a.btn {
 
     &:link,
     &:visited {
-      color: themeColor('primary');
+      color: themeColor("primary");
     }
   }
 
@@ -230,19 +263,15 @@ a.btn {
     justify-content: center;
     background: transparent;
     transition: all 0.3s ease;
-    color: themeColor('dark-grey');
+    color: themeColor("dark-grey");
 
     i {
       margin: 0;
     }
 
-    // &:hover {
-    //   background: themeColor('light-grey', 0.6);
-    // }
-
     &.reminder-active {
-      color: themeColor('primary');
-      background: themeColor('primary', 0.1);
+      color: themeColor("primary");
+      background: themeColor("primary", 0.1);
     }
   }
 
@@ -279,7 +308,7 @@ a.btn {
       position: absolute;
       border: 1.5px solid transparent;
       animation: spin 1s linear infinite;
-      border-top-color: themeColor('white');
+      border-top-color: themeColor("white");
 
       &:nth-child(2) {
         width: 75%;
@@ -289,7 +318,7 @@ a.btn {
         animation-duration: 1.2s;
         animation-direction: reverse;
         opacity: 0.7;
-        border-top-color: themeColor('white', 0.8);
+        border-top-color: themeColor("white", 0.8);
       }
 
       &:nth-child(3) {
@@ -299,7 +328,7 @@ a.btn {
         height: 50%;
         animation-duration: 1.4s;
         opacity: 0.5;
-        border-top-color: themeColor('white', 0.6);
+        border-top-color: themeColor("white", 0.6);
       }
     }
   }
@@ -313,26 +342,26 @@ a.btn {
 
   // Spinner color overrides for better contrast
   &-outline .btn-spinner .spinner-ring {
-    border-top-color: themeColor('primary');
+    border-top-color: themeColor("primary");
 
     &:nth-child(2) {
-      border-top-color: themeColor('primary', 0.8);
+      border-top-color: themeColor("primary", 0.8);
     }
 
     &:nth-child(3) {
-      border-top-color: themeColor('primary', 0.6);
+      border-top-color: themeColor("primary", 0.6);
     }
   }
 
   &-outline-ghost .btn-spinner .spinner-ring {
-    border-top-color: themeColor('blue-ink');
+    border-top-color: themeColor("blue-ink");
 
     &:nth-child(2) {
-      border-top-color: themeColor('blue-ink', 0.8);
+      border-top-color: themeColor("blue-ink", 0.8);
     }
 
     &:nth-child(3) {
-      border-top-color: themeColor('blue-ink', 0.6);
+      border-top-color: themeColor("blue-ink", 0.6);
     }
   }
 
@@ -341,7 +370,6 @@ a.btn {
   &.disabled {
     opacity: 0.65;
     cursor: not-allowed;
-    pointer-events: none;
   }
 }
 

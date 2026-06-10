@@ -10,6 +10,14 @@ const personalInfoSchema = z.object({
     .min(1, "Last name is required")
     .max(50, "Last name is too long"),
   email: z.string().email("Invalid email format"),
+  avatar: z
+    .object({
+      url: z.string().optional(),
+      filename: z.string().optional(),
+      key: z.string().optional(),
+      file: z.any().optional(),
+    })
+    .optional(),
   phoneNumber: z
     .string()
     .regex(/^\+?[\d\s\-\(\)]+$/, "Invalid phone number format")
@@ -17,6 +25,27 @@ const personalInfoSchema = z.object({
     .max(20, "Phone number is too long")
     .optional()
     .or(z.literal("")),
+  displayName: z
+    .string()
+    .max(100, "Display name must be 100 characters or less")
+    .optional()
+    .or(z.literal("")),
+  headline: z
+    .string()
+    .max(100, "Headline must be 100 characters or less")
+    .optional()
+    .or(z.literal("")),
+  bio: z
+    .string()
+    .max(500, "Bio must be 500 characters or less")
+    .optional()
+    .or(z.literal("")),
+  location: z
+    .string()
+    .max(200, "Location must be 200 characters or less")
+    .optional()
+    .or(z.literal("")),
+  dob: z.string().optional().or(z.literal("")),
 });
 
 const employerInfoSchema = z.object({
@@ -82,9 +111,19 @@ const tenantInfoSchema = z.object({
   backgroundChecks: z.array(backgroundCheckSchema).default([]).optional(),
 });
 
+const tenantNotificationsSchema = z.object({
+  emailNotifications: z.boolean().default(true),
+  inAppNotifications: z.boolean().default(true),
+  maintenance: z.boolean().default(true),
+  payments: z.boolean().default(true),
+  system: z.boolean().default(true),
+  announcements: z.boolean().default(true),
+});
+
 export const tenantFormSchema = z.object({
   personalInfo: personalInfoSchema,
   tenantInfo: tenantInfoSchema,
+  notifications: tenantNotificationsSchema.optional(),
 });
 
 export const employerInfoValidation = employerInfoSchema;
@@ -98,12 +137,27 @@ export type RentalReferenceFormValues = z.infer<typeof rentalReferenceSchema>;
 export type PetFormValues = z.infer<typeof petSchema>;
 export type EmergencyContactFormValues = z.infer<typeof emergencyContactSchema>;
 
+export const defaultTenantNotifications = {
+  emailNotifications: true,
+  inAppNotifications: true,
+  maintenance: true,
+  payments: true,
+  system: true,
+  announcements: true,
+};
+
 export const defaultTenantFormValues: TenantFormValues = {
   personalInfo: {
     firstName: "",
     lastName: "",
     email: "",
     phoneNumber: "",
+    displayName: "",
+    headline: "",
+    bio: "",
+    location: "",
+    dob: "",
+    avatar: { url: "", filename: "", key: "" },
   },
   tenantInfo: {
     employerInfo: [],
@@ -116,4 +170,5 @@ export const defaultTenantFormValues: TenantFormValues = {
       email: "",
     },
   },
+  notifications: { ...defaultTenantNotifications },
 };

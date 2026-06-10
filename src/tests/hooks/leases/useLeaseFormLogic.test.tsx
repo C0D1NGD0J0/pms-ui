@@ -18,7 +18,7 @@ jest.mock("@app/(protectedRoutes)/leases/[cuid]/hooks", () => ({
       values: {
         type: "fixed",
         property: { id: "prop-1" },
-        fees: { monthlyRent: 1500 },
+        fees: { rentAmount: 1500 },
         duration: {
           startDate: "2025-01-01",
           endDate: "2026-01-01",
@@ -157,7 +157,9 @@ describe.skip("useLeaseFormLogic - requires async params handling", () => {
     );
 
     // Mock validation failure
-    result.current.leaseForm.validate = jest.fn(() => ({ hasErrors: true }));
+    (result.current.leaseForm as any).validate = jest.fn(() => ({
+      hasErrors: true,
+    }));
 
     await act(async () => {
       result.current.handleConfirmWithoutCoTenants();

@@ -1,9 +1,16 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { useEntitlements } from "@src/hooks/contexts";
-import { differenceInMonths, differenceInDays } from "date-fns";
+import { LEASE_TYPE_OPTIONS } from "@utils/constants";
 import { useLeaseTemplates } from "@leases/hooks/useLeaseTemplates";
 import { LeaseFormValues, LeaseTypeEnum } from "@interfaces/lease.interface";
+import {
+  differenceInMonths,
+  differenceInDays,
+  addMonths,
+  addDays,
+} from "date-fns";
 import {
   DatePicker,
   FormField,
@@ -19,18 +26,18 @@ interface Props {
   >;
   handleOnChange: (e: any, field?: string) => void;
   cuid: string;
+  isLimitedEdit?: boolean;
 }
 
-export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
+export const LeaseTermsTab = ({
+  leaseForm,
+  handleOnChange,
+  cuid,
+  isLimitedEdit = false,
+}: Props) => {
   const { hasFeature } = useEntitlements();
   const hasTemplates = hasFeature("leaseTemplates");
   const { data: templates, isLoading } = useLeaseTemplates(cuid);
-
-  const leaseTypeOptions = [
-    { value: "", label: "Select lease type" },
-    { value: LeaseTypeEnum.FIXED_TERM, label: "Fixed Term" },
-    { value: LeaseTypeEnum.MONTH_TO_MONTH, label: "Month to Month" },
-  ];
 
   const templateOptions = [
     { value: "", label: "Select lease template" },
@@ -64,6 +71,29 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
   const isFixedTerm = leaseForm.values.type === LeaseTypeEnum.FIXED_TERM;
   const duration = isFixedTerm ? calculateDuration() : null;
 
+  const startDateStr = leaseForm.values.duration.startDate
+    ? typeof leaseForm.values.duration.startDate === "string"
+      ? leaseForm.values.duration.startDate
+      : leaseForm.values.duration.startDate.toISOString().split("T")[0]
+    : null;
+
+  const endDateStr = leaseForm.values.duration.endDate
+    ? typeof leaseForm.values.duration.endDate === "string"
+      ? leaseForm.values.duration.endDate
+      : leaseForm.values.duration.endDate.toISOString().split("T")[0]
+    : null;
+
+  const minEndDateStr = startDateStr
+    ? (() => {
+        const start = new Date(startDateStr);
+        const min =
+          leaseForm.values.type === LeaseTypeEnum.MONTH_TO_MONTH
+            ? addMonths(start, 1)
+            : addDays(start, 90);
+        return min.toISOString().split("T")[0];
+      })()
+    : null;
+
   return (
     <>
       <div className="form-fields">
@@ -80,9 +110,10 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
               handleOnChange(value, "type")
             }
-            options={leaseTypeOptions}
+            options={LEASE_TYPE_OPTIONS}
             placeholder="Select lease type"
             value={leaseForm.values.type}
+            disabled={isLimitedEdit}
           />
         </FormField>
 
@@ -99,7 +130,7 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
                 content="Available on Growth and Portfolio plans. Upgrade to choose from the full template library."
                 placement="right"
               >
-                <i className="bx bx-lock-alt lease-term-lock-icon" />
+                <Icon name="bx-lock-alt" className="lease-term-lock-icon" />
               </Tooltip>
             )}
           </div>
@@ -114,7 +145,7 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
               isLoading ? "Loading templates…" : "Select lease template"
             }
             value={leaseForm.values.templateType || ""}
-            disabled={!hasTemplates}
+            disabled={!hasTemplates || isLimitedEdit}
           />
         </FormField>
       </div>
@@ -126,13 +157,19 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             touched: leaseForm.isTouched("duration.startDate"),
           }}
         >
-          <FormLabel htmlFor="startDate" label="Start Date" required />
+          <div className="lease-term-label-row">
+            <FormLabel htmlFor="startDate" label="Start Date" required />
+            <Tooltip content="Must be today or a future date" placement="right">
+              <Icon name="bx-info-circle" className="lease-term-lock-icon" />
+            </Tooltip>
+          </div>
           <DatePicker
             id="startDate"
             name="duration.startDate"
             onChange={(value) => handleOnChange(value, "duration.startDate")}
             placeholder="Select start date"
-            disablePastDates={false}
+            disablePastDates={!isLimitedEdit}
+            disabled={isLimitedEdit}
             value={
               leaseForm.values.duration.startDate
                 ? typeof leaseForm.values.duration.startDate === "string"
@@ -150,12 +187,26 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             touched: leaseForm.isTouched("duration.endDate"),
           }}
         >
-          <FormLabel htmlFor="endDate" label="End Date" required />
+          <div className="lease-term-label-row">
+            <FormLabel htmlFor="endDate" label="End Date" required />
+            <Tooltip
+              content={
+                leaseForm.values.type === LeaseTypeEnum.MONTH_TO_MONTH
+                  ? "Must be at least 1 month after the start date"
+                  : "Must be at least 90 days after the start date"
+              }
+              placement="right"
+            >
+              <Icon name="bx-info-circle" className="lease-term-lock-icon" />
+            </Tooltip>
+          </div>
           <DatePicker
             id="endDate"
             name="duration.endDate"
             onChange={(value) => handleOnChange(value, "duration.endDate")}
             placeholder="Select end date"
+            minDate={isLimitedEdit ? null : minEndDateStr}
+            disabled={isLimitedEdit}
             value={
               leaseForm.values.duration.endDate
                 ? typeof leaseForm.values.duration.endDate === "string"
@@ -182,6 +233,9 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
             name="duration.moveInDate"
             onChange={(value) => handleOnChange(value, "duration.moveInDate")}
             placeholder="Select move-in date (optional)"
+            minDate={isLimitedEdit ? null : startDateStr}
+            maxDate={isLimitedEdit ? null : endDateStr}
+            disabled={isLimitedEdit}
             value={
               leaseForm.values.duration.moveInDate
                 ? typeof leaseForm.values.duration.moveInDate === "string"
@@ -197,7 +251,7 @@ export const LeaseTermsTab = ({ leaseForm, handleOnChange, cuid }: Props) => {
 
       {isFixedTerm && duration && (
         <div className="info-banner">
-          <i className="bx bx-time-five"></i>
+          <Icon name="bx-time-five" />
           <div>
             <strong>Lease Duration:</strong> {duration}
           </div>

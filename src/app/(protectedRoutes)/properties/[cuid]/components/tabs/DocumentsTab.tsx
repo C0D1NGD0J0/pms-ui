@@ -14,9 +14,7 @@ interface Props {
   }[];
 }
 
-export function DocumentsTab({
-  propertyForm: form,
-}: Props) {
+export function DocumentsTab({ propertyForm: form }: Props) {
   const handleFilesChange = (files: any) => {
     // Handle both images and documents
     form.setFieldValue("images", files);
@@ -30,7 +28,10 @@ export function DocumentsTab({
         <div className="form-fields">
           <FormField
             error={{
-              msg: (form.errors.images as string) || (form.errors.documents as string) || "",
+              msg:
+                (form.errors.images as string) ||
+                (form.errors.documents as string) ||
+                "",
               touched: form.isTouched("images") || form.isTouched("documents"),
             }}
           >

@@ -2,73 +2,114 @@
 
 .timeline {
   position: relative;
-  padding-left: 3rem;
+  padding-left: 3.6rem;
   list-style: none;
   margin: 0;
 
+  // Connector line
   &::before {
     content: "";
     position: absolute;
-    left: $space-sm;
+    left: 1.1rem;
     top: 0;
     bottom: 0;
     width: 2px;
     background: linear-gradient(
       180deg,
-      themeColor('primary') 0%,
-      #e9ecef 100%
+      themeColor('primary', 0.6) 0%,
+      themeColor('grey', 0.15) 100%
     );
   }
 }
 
 .timeline-item {
   position: relative;
-  margin-bottom: $fs-xlg;
+  margin-bottom: $space-lg;
+  display: flex;
+  gap: $space-md;
+  align-items: flex-start;
 
   &:last-child {
     margin-bottom: 0;
   }
 
-  &::before {
-    content: "";
+  // Icon dot — replaces the old ::before pseudo-element
+  &__dot {
     position: absolute;
-    left: -2.4rem;
-    top: $base-margin;
-    width: 1.6rem;
-    height: 1.6rem;
-    @include border-radius(50%);
-    background: themeColor('white');
-    border: 3px solid themeColor('primary');
+    left: -2.7rem;
+    top: 0.2rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: themeColor('card-bg');
+    border: 2px solid themeColor('primary');
+    display: flex;
+    align-items: center;
+    justify-content: center;
     z-index: 1;
+    flex-shrink: 0;
+
+    i {
+      font-size: 1.1rem;
+      color: themeColor('primary');
+    }
   }
 
-  &.completed::before {
-    background: themeColor('success');
-    border-color: themeColor('success');
+  // Event card wrapper
+  &__card {
+    flex: 1;
+    background: themeColor('card-bg');
+    border: 1px solid themeColor('grey', 0.15);
+    border-radius: $border-radius-md;
+    padding: $space-md;
+    box-shadow: 0 1px 4px themeColor('black', 0.04);
+    transition: box-shadow 0.2s ease;
+
+    &:hover {
+      box-shadow: 0 3px 10px themeColor('black', 0.08);
+    }
   }
 
-  &.upcoming::before {
-    background: themeColor('white');
-    border-color: #e9ecef;
+  &.completed {
+    .timeline-item__dot {
+      background: themeColor('success');
+      border-color: themeColor('success');
+
+      i {
+        color: themeColor('white');
+      }
+    }
+  }
+
+  &.upcoming {
+    .timeline-item__dot {
+      border-color: themeColor('grey', 0.35);
+
+      i {
+        color: themeColor('grey');
+      }
+    }
   }
 
   &__date {
-    font-size: $fs-sm;
+    font-size: $fs-xsm;
     color: themeColor('grey');
     font-weight: $fw-bold;
-    margin-bottom: $base-margin;
+    margin-bottom: 0.3rem;
+    text-transform: none;
   }
 
   &__title {
-    font-size: $base-font-size;
+    font-size: $fs-base;
     color: themeColor('primary');
     font-weight: $fw-bold;
     margin-bottom: $space-xs;
   }
 
   &__desc {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor('grey');
+    line-height: 1.5;
   }
 
   &:focus-visible {

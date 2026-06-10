@@ -43,6 +43,17 @@ export interface IconProps extends Omit<
    * @example 90, 180, 270
    */
   rotate?: number;
+
+  /**
+   * Whether the icon is disabled (grayed out and non-interactive) also disables click events
+   * @default false
+   */
+  disabled?: boolean;
+
+  /**
+   * Onclick handler for the icon
+   */
+  onClick?: React.MouseEventHandler<HTMLElement>;
 }
 
 export const Icon: React.FC<IconProps> = ({
@@ -52,7 +63,9 @@ export const Icon: React.FC<IconProps> = ({
   color,
   spin = false,
   rotate,
+  disabled = false,
   className = "",
+  onClick = () => {},
   style = {},
   ...rest
 }) => {
@@ -62,6 +75,7 @@ export const Icon: React.FC<IconProps> = ({
     ...(color && { color }),
     ...(rotate &&
       variant === "boxicon" && { transform: `rotate(${rotate}deg)` }),
+    ...(disabled && { opacity: 0.5, cursor: "not-allowed" }),
   };
 
   if (variant === "antd") {
@@ -75,6 +89,7 @@ export const Icon: React.FC<IconProps> = ({
         style={combinedStyle}
         spin={spin}
         rotate={rotate}
+        onClick={onClick}
         className={className}
         {...rest}
       />
@@ -86,12 +101,20 @@ export const Icon: React.FC<IconProps> = ({
     name,
     spin && "bx-spin",
     rotate && "bx-rotate",
+    disabled && "bx-disabled",
     className,
   ]
     .filter(Boolean)
     .join(" ");
 
-  return <i className={boxiconClasses} style={combinedStyle} {...rest} />;
+  return (
+    <i
+      className={boxiconClasses}
+      style={combinedStyle}
+      onClick={disabled ? undefined : onClick}
+      {...rest}
+    />
+  );
 };
 
 Icon.displayName = "Icon";

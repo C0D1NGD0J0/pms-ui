@@ -3,10 +3,11 @@
 import { useAuth } from "@store/index";
 import { useRouter } from "next/navigation";
 import { leaseService } from "@services/lease";
-import { useMutation } from "@tanstack/react-query";
+import { LEASE_QUERY_KEYS } from "@utils/constants";
 import React, { useCallback, useState } from "react";
 import { useNotification } from "@hooks/useNotification";
 import { LeaseFormValues } from "@interfaces/lease.interface";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 import { useLeaseFormManagement } from "../../hooks";
 
@@ -20,6 +21,7 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
   const { cuid } = React.use(params);
   const router = useRouter();
   const { client } = useAuth();
+  const queryClient = useQueryClient();
   const { openNotification } = useNotification();
 
   const formManagement = useLeaseFormManagement({
@@ -28,6 +30,7 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
   });
 
   const [showCoTenantWarning, setShowCoTenantWarning] = useState(false);
+  const [showAutoRenewalWarning, setShowAutoRenewalWarning] = useState(false);
 
   const createLeaseMutation = useMutation({
     mutationFn: (data: Partial<LeaseFormValues>) =>
@@ -39,19 +42,29 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
           "Lease Created",
           "Lease has been created successfully!"
         );
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getFilteredLeases(client?.cuid || cuid),
+        });
+        queryClient.invalidateQueries({
+          queryKey: LEASE_QUERY_KEYS.getLeaseStats(client?.cuid || cuid),
+        });
         router.push(`/leases/${client?.cuid}`);
       } else {
-        openNotification(
-          "error",
-          "Creation Failed",
-          result.data.message || "Failed to create lease"
-        );
+        const errors = result.data.errors as { message: string }[] | undefined;
+        const errorMessage = errors?.length
+          ? errors.map((e) => `• ${e.message}`).join("\n")
+          : result.data.message || "Failed to create lease";
+        openNotification("error", "Creation Failed", errorMessage);
       }
     },
     onError: (error: any) => {
-      const errorMessage =
-        error.response?.data?.message ||
-        "Failed to create lease. Please try again.";
+      const errors = error.response?.data?.errors as
+        | { message: string }[]
+        | undefined;
+      const errorMessage = errors?.length
+        ? errors.map((e) => `• ${e.message}`).join("\n")
+        : error.response?.data?.message ||
+          "Failed to create lease. Please try again.";
       openNotification("error", "Creation Failed", errorMessage);
     },
   });
@@ -95,7 +108,7 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
     }
   }, [client, formManagement.leaseForm, createLeaseMutation, openNotification]);
 
-  const handleCreateLease = useCallback(() => {
+  const proceedToCoTenantCheck = useCallback(() => {
     const hasCoTenants =
       formManagement.leaseForm.values.coTenants &&
       formManagement.leaseForm.values.coTenants.length > 0;
@@ -107,6 +120,25 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
 
     handleCreateSubmit();
   }, [formManagement.leaseForm.values.coTenants, handleCreateSubmit]);
+
+  const handleCreateLease = useCallback(() => {
+    const autoRenew = formManagement.leaseForm.values.renewalOptions?.autoRenew;
+
+    if (!autoRenew) {
+      setShowAutoRenewalWarning(true);
+      return;
+    }
+
+    proceedToCoTenantCheck();
+  }, [
+    formManagement.leaseForm.values.renewalOptions?.autoRenew,
+    proceedToCoTenantCheck,
+  ]);
+
+  const handleConfirmAutoRenewalWarning = useCallback(() => {
+    setShowAutoRenewalWarning(false);
+    proceedToCoTenantCheck();
+  }, [proceedToCoTenantCheck]);
 
   const handleConfirmWithoutCoTenants = useCallback(() => {
     setShowCoTenantWarning(false);
@@ -125,10 +157,13 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
     accordionItems: formManagement.accordionItems,
     showCoTenantWarning,
     setShowCoTenantWarning,
+    showAutoRenewalWarning,
+    setShowAutoRenewalWarning,
     isDuplicating: formManagement.isDuplicating,
     duplicateSource: formManagement.duplicateSource,
     duplicateError: formManagement.duplicateError,
     handleCreateLease,
+    handleConfirmAutoRenewalWarning,
     handleConfirmWithoutCoTenants,
     handleCancel,
   };

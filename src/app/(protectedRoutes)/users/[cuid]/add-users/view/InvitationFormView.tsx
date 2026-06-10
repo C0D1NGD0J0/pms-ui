@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { IUnifiedPermissions } from "@src/interfaces";
 import { Button, Form } from "@components/FormElements";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
@@ -28,6 +29,7 @@ interface InvitationFormViewProps {
   onCancel: () => void;
   onPreview: () => void;
   isSubmitting?: boolean;
+  isRoleLocked?: boolean;
   editingInvitation?: IInvitationTableData;
   currentUserRole?: string;
   permission: IUnifiedPermissions;
@@ -43,6 +45,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
   formBase,
   onPreview,
   isSubmitting = false,
+  isRoleLocked = false,
   permission,
   editingInvitation,
 }) => {
@@ -74,11 +77,15 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
           showInviteMessage={showInviteMessage}
           onRoleSelect={handleRoleSelect}
           onFieldChange={(field, value) =>
-            invitationForm.setFieldValue(field as keyof InvitationFormValues, value)
+            invitationForm.setFieldValue(
+              field as keyof InvitationFormValues,
+              value
+            )
           }
           onMessageCountChange={handleMessageCountChange}
           onShowInviteMessageToggle={handleShowInviteMessageToggle}
           permission={permission}
+          isRoleLocked={isRoleLocked}
           editingInvitation={editingInvitation}
         />
       ),
@@ -193,7 +200,7 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
                 <Button
                   label="Preview"
                   className="btn-outline"
-                  icon={<i className="bx bx-show"></i>}
+                  icon={<Icon name="bx-show" />}
                   onClick={onPreview}
                   disabled={isSubmitting}
                 />

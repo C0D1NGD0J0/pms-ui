@@ -37,7 +37,7 @@
   }
 
   .logo {
-    border-radius: 8px;
+    border-radius: $border-radius-lg;
     box-shadow: 0 4px 12px themeColor('black', 0.15);
     animation: pulse-subtle 2s infinite;
 
@@ -91,6 +91,29 @@
     justify-content: center;
     color: themeColor('primary');
   }
+}
+
+@keyframes loading-bar-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+.loading_bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9998;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    themeColor('primary') 0%,
+    themeColor('secondary', 0.8) 50%,
+    themeColor('primary') 100%
+  );
+  background-size: 200% 100%;
+  animation: loading-bar-shimmer 1.4s linear infinite;
 }
 
 /* @media (prefers-color-scheme: dark) {

@@ -18,11 +18,9 @@ export const useTokenRefresh = () => {
     try {
       setRefreshingToken(true);
 
-      console.log("Manually triggering token refresh...");
       const response = await authService.refreshToken();
 
       if (response) {
-        console.log("Manual token refresh successful");
         publish(EventTypes.TOKEN_REFRESHED, {
           timestamp: new Date().toISOString(),
         });
@@ -35,9 +33,6 @@ export const useTokenRefresh = () => {
 
       // If refresh fails due to auth error, clear auth state
       if (error.statusCode === 401 || error.statusCode === 403) {
-        console.log(
-          "Token refresh failed with auth error, clearing auth state"
-        );
         clearAuthState();
       }
 
@@ -49,7 +44,6 @@ export const useTokenRefresh = () => {
 
   // Listen for auth failures from axios interceptor using proper event system
   useEvent(EventTypes.AUTH_FAILURE, () => {
-    console.log("Auth failure detected, clearing token refresh state");
     setRefreshingToken(false);
   });
 

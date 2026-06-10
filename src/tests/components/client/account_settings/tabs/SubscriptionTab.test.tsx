@@ -48,6 +48,11 @@ jest.mock(
       initPayment: jest.fn(),
       isLoading: false,
     })),
+    useSubscriptionSync: jest.fn(() => ({
+      syncFromStripe: jest.fn(),
+      isSyncing: false,
+      syncError: null,
+    })),
   })
 );
 
@@ -111,6 +116,16 @@ const createMockPermissions = (
   canViewReports: jest.fn(),
   canEditReport: jest.fn(),
   canDeleteReport: jest.fn(),
+  canViewPayments: jest.fn().mockReturnValue(true),
+  canCreatePayment: jest.fn(),
+  canUpdatePayment: jest.fn(),
+  canDeletePayment: jest.fn(),
+  canExportPayments: jest.fn(),
+  canRequestPayout: jest.fn(),
+  canRemoveUser: jest.fn(),
+  canDeactivateTenant: jest.fn(),
+  canViewTenantFinancials: jest.fn(),
+  canViewTenantDocuments: jest.fn(),
   canEditField: jest.fn(),
   isFieldDisabled: jest.fn(),
   getAccessibleNavigation: jest.fn(),

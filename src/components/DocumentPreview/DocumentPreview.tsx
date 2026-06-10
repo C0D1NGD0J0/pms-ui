@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import React, { useCallback, useState, useMemo } from "react";
 
 import { DocumentPreviewProps, RenderMode } from "./interface";
@@ -189,8 +190,8 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             borderRadius: "8px",
           }}
         >
-          <i
-            className="bx bx-file-blank"
+          <Icon
+            name="bx-file-blank"
             style={{ fontSize: "3rem", marginBottom: "1rem", color: "#6c757d" }}
           />
           <h4 style={{ marginBottom: "0.5rem", color: "#495057" }}>

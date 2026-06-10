@@ -2,17 +2,36 @@
 
 // Status Badge Styles
 .status-badge {
-  display: inline-block;
-  padding: $space-xs $space-sm;
-  border-radius: $border-radius-sm;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
   font-size: $fs-xsm;
-  font-weight: $fw-normal;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-weight: $fw-bold;
+  text-transform: none;
+  letter-spacing: 0.01em;
+
+  // Dot indicator
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: currentColor;
+    opacity: 0.7;
+  }
 
   &-small {
-    padding: $space-xs $space-sm;
+    padding: 0.2rem 0.6rem;
     font-size: $fs-xsm;
+
+    &::before {
+      width: 0.5rem;
+      height: 0.5rem;
+    }
   }
 
   &-large {
@@ -20,23 +39,32 @@
     font-size: $fs-sm;
   }
 
-  &-active,
+  &-active {
+    background: themeColor("primary");
+    color: themeColor("white");
+  }
+
   &-completed,
   &-success {
-    background: themeColor('success', 0.1);
-    color: themeColor('success');
+    background: themeColor("success", 0.12);
+    color: themeColor("success");
   }
 
   &-pending,
   &-in-progress,
   &-warning {
-    background: themeColor('warning', 0.1);
-    color: themeColor('warning');
+    background: themeColor("warning", 0.15);
+    color: themeColor("secondary");
   }
 
   &-error {
-    background: themeColor('danger', 0.1);
-    color: themeColor('danger');
+    background: themeColor("danger", 0.1);
+    color: themeColor("danger");
+  }
+
+  &-inactive {
+    background: themeColor("grey", 0.12);
+    color: themeColor("grey");
   }
 
   // Chained class variants — used by TasksTab, ProjectsTab, DocumentsTab, SubscriptionTab
@@ -44,28 +72,28 @@
   &.completed,
   &.active,
   &.paid {
-    background: themeColor('success', 0.1);
-    color: themeColor('success');
+    background: themeColor("success", 0.12);
+    color: themeColor("success");
   }
 
   &.in-progress {
-    background: themeColor('secondary', 0.1);
-    color: themeColor('secondary');
+    background: themeColor("secondary", 0.15);
+    color: themeColor("secondary");
   }
 
   &.pending {
-    background: themeColor('grey', 0.1);
-    color: themeColor('grey');
+    background: themeColor("grey", 0.12);
+    color: themeColor("grey");
   }
 
   &.warning {
-    background: themeColor('warning', 0.1);
-    color: themeColor('warning');
+    background: themeColor("warning", 0.15);
+    color: themeColor("secondary");
   }
 
   &.danger {
-    background: themeColor('danger', 0.1);
-    color: themeColor('danger');
+    background: themeColor("danger", 0.1);
+    color: themeColor("danger");
   }
 }
 
@@ -115,28 +143,28 @@
 
   // Variant styles
   &-skill {
-    background: themeColor('primary', 0.1);
-    color: themeColor('primary');
+    background: themeColor("primary", 0.4);
+    color: themeColor("black");
   }
 
   &-employment {
-    background: themeColor('grey', 0.1);
-    color: themeColor('grey');
+    background: themeColor("grey", 0.4);
+    color: themeColor("black");
   }
 
   &-achievement {
-    background: themeColor('warning', 0.1);
-    color: themeColor('warning');
+    background: themeColor("warning", 0.4);
+    color: themeColor("black");
   }
 
   &-permission {
-    background: themeColor('success', 0.1);
-    color: themeColor('success');
+    background: themeColor("success", 0.4);
+    color: themeColor("black");
   }
 
   &-department {
-    background: themeColor('warning', 0.1);
-    color: themeColor('warning');
+    background: themeColor("warning", 0.4);
+    color: themeColor("black");
   }
 
   // Override Ant Design Tag styles
@@ -161,17 +189,36 @@
 
 // Priority Badge Styles
 .priority-badge {
-  display: inline-block;
-  padding: $space-xs $space-sm;
-  border-radius: $border-radius-sm;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
   font-size: $fs-xsm;
-  font-weight: $fw-normal;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-weight: $fw-bold;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: currentColor;
+    opacity: 0.7;
+  }
 
   &-small {
-    padding: $space-xs $space-sm;
+    padding: 0.2rem 0.6rem;
     font-size: $fs-xsm;
+
+    &::before {
+      width: 0.5rem;
+      height: 0.5rem;
+    }
   }
 
   &-large {
@@ -179,19 +226,46 @@
     font-size: $fs-sm;
   }
 
+  // Danger → urgent (matches status-badge-error)
+  &-urgent {
+    background: themeColor("danger", 0.1);
+    color: themeColor("danger");
+  }
+
+  // Strong warning → high
   &-high {
-    background: themeColor('danger', 0.1);
-    color: themeColor('danger');
+    background: themeColor("warning", 0.2);
+    color: themeColor("secondary");
   }
 
+  // Warning → medium (matches status-badge-warning)
   &-medium {
-    background: themeColor('warning', 0.1);
-    color: themeColor('warning');
+    background: themeColor("warning", 0.12);
+    color: themeColor("secondary");
   }
 
+  // Primary → low
   &-low {
-    background: themeColor('success', 0.1);
-    color: themeColor('success');
+    background: themeColor("primary", 0.08);
+    color: themeColor("primary");
+  }
+}
+
+// Generic pill badge (moved from _table.scss — not table-specific)
+.badge {
+  @include pill-badge("primary");
+
+  &.success {
+    @include pill-badge("success");
+  }
+  &.warning {
+    @include pill-badge("warning");
+  }
+  &.danger {
+    @include pill-badge("danger");
+  }
+  &.pending {
+    @include pill-badge("grey");
   }
 }
 
@@ -203,27 +277,27 @@
       height: 8px;
 
       &.ant-badge-status-success {
-        background-color: themeColor('success');
+        background-color: themeColor("success");
       }
 
       &.ant-badge-status-processing {
-        background-color: themeColor('warning');
+        background-color: themeColor("warning");
       }
 
       &.ant-badge-status-error {
-        background-color: themeColor('danger');
+        background-color: themeColor("danger");
       }
     }
 
     .ant-badge-status-text {
-      color: themeColor('dark-grey');
+      color: themeColor("dark-grey");
       font-weight: $fw-normal;
     }
   }
 
   .ant-badge-count {
-    background-color: themeColor('primary');
-    color: themeColor('white');
+    background-color: themeColor("primary");
+    color: themeColor("white");
     font-weight: $fw-bold;
   }
 

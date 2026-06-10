@@ -8,6 +8,12 @@
   margin-bottom: 2rem;
 }
 
+.notifications-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 1.6rem 0 2.4rem;
+}
+
 .day-separator {
   display: flex;
   align-items: center;
@@ -34,12 +40,7 @@
   border-radius: 0.5rem;
   background-color: themeColor('white');
   box-shadow: 0 2px 5px themeColor('black', 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px themeColor('black', 0.1);
-  }
+  @include hover-lift(-2px, 0.1);
 
   &.unread {
     border-left: 4px solid themeColor('primary');
@@ -111,17 +112,34 @@
 .notification-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
   margin-bottom: 0.5rem;
 }
 
 .notification-title {
-  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex: 1;
+  font-size: $fs-md;
   font-weight: 600;
   color: themeColor('dark-grey');
 }
 
+.notification-group-count {
+  font-size: $fs-sm;
+  font-weight: 600;
+  color: themeColor('white');
+  background-color: themeColor('primary');
+  border-radius: 999px;
+  padding: 0.1rem 0.7rem;
+  line-height: 1.6;
+  flex-shrink: 0;
+}
+
 .notification-time {
-  font-size: 1.2rem;
+  font-size: $fs-sm;
   color: themeColor('grey');
   white-space: nowrap;
 }
@@ -142,7 +160,7 @@
 .action-button {
   padding: 0.5rem 1rem;
   border-radius: 0.3rem;
-  font-size: 1.2rem;
+  font-size: $fs-sm;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
@@ -218,7 +236,7 @@
   color: themeColor('white');
   border-radius: 1rem;
   padding: 0.2rem 0.8rem;
-  font-size: 1.2rem;
+  font-size: $fs-sm;
   font-weight: 500;
   margin-left: 0.5rem;
 }
@@ -235,7 +253,7 @@
   }
 
   &-text {
-    font-size: 1.8rem;
+    font-size: $fs-lg;
     color: themeColor('grey');
     margin-bottom: 2rem;
   }

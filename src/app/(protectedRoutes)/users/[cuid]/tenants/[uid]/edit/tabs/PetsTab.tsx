@@ -1,7 +1,8 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
+import { EmptyState } from "@components/EmptyState";
 import { FormSection } from "@components/FormLayout";
-import { PanelsWrapper, Panel } from "@components/Panel";
 import { TenantFormValues } from "@validations/tenant.validations";
 import {
   FormField,
@@ -9,41 +10,127 @@ import {
   FormLabel,
   Button,
 } from "@components/FormElements";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
 
 interface PetsTabProps {
   tenantForm: UseFormReturnType<TenantFormValues>;
   addPet: () => void;
   removePet: (index: number) => void;
+  hideHeader?: boolean;
 }
 
 export const PetsTab: React.FC<PetsTabProps> = ({
   tenantForm,
   addPet,
   removePet,
+  hideHeader = false,
 }) => {
+  const pets = tenantForm.values.tenantInfo.pets;
+
+  const addButton = (
+    <Button
+      type="button"
+      className="btn btn-outline"
+      label="Add Pet"
+      onClick={addPet}
+      icon={<Icon name="bx-plus" />}
+    />
+  );
+
+  if (hideHeader) {
+    return (
+      <>
+        {pets.length === 0 ? (
+          <EmptyState
+            type="empty"
+            title="No Pets"
+            description="Add any pets that will be living at the property."
+          />
+        ) : (
+          <PanelsWrapper>
+            {pets.map((pet, index) => (
+              <Panel key={index}>
+                <PanelHeader
+                  header={{
+                    title: pet.type || `Pet ${index + 1}`,
+                  }}
+                  customFilters={
+                    <Button
+                      type="button"
+                      className="btn btn-sm btn-danger"
+                      label="Remove"
+                      onClick={() => removePet(index)}
+                    />
+                  }
+                />
+                <PanelContent>
+                  <div className="form-fields">
+                    <FormField>
+                      <FormLabel
+                        htmlFor={`petType-${index}`}
+                        label="Type"
+                        required
+                      />
+                      <FormInput
+                        id={`petType-${index}`}
+                        type="text"
+                        name={`tenantInfo.pets.${index}.type`}
+                        placeholder="Enter pet type (e.g., Dog, Cat)"
+                        {...tenantForm.getInputProps(
+                          `tenantInfo.pets.${index}.type`
+                        )}
+                      />
+                    </FormField>
+
+                    <FormField>
+                      <FormLabel htmlFor={`petBreed-${index}`} label="Breed" />
+                      <FormInput
+                        id={`petBreed-${index}`}
+                        type="text"
+                        name={`tenantInfo.pets.${index}.breed`}
+                        placeholder="Enter breed"
+                        {...tenantForm.getInputProps(
+                          `tenantInfo.pets.${index}.breed`
+                        )}
+                      />
+                    </FormField>
+                  </div>
+
+                  <FormField>
+                    <label className="form-checkbox">
+                      <input
+                        type="checkbox"
+                        name={`tenantInfo.pets.${index}.isServiceAnimal`}
+                        {...tenantForm.getInputProps(
+                          `tenantInfo.pets.${index}.isServiceAnimal`,
+                          { type: "checkbox" }
+                        )}
+                      />
+                      <span>Service Animal</span>
+                    </label>
+                  </FormField>
+                </PanelContent>
+              </Panel>
+            ))}
+          </PanelsWrapper>
+        )}
+
+        <div className="form-actions">{addButton}</div>
+      </>
+    );
+  }
+
   return (
     <PanelsWrapper>
       <Panel>
         <FormSection title="Pets" description="Pet information">
-          {tenantForm.values.tenantInfo.pets.map((_, index) => (
-            <div
-              key={index}
-              style={{
-                marginBottom: "2rem",
-                padding: "1rem",
-                border: "1px solid var(--color-border)",
-                borderRadius: "8px",
-                position: "relative",
-              }}
-            >
-              <Button
-                type="button"
-                className="btn btn-sm btn-danger"
-                label="Remove"
-                onClick={() => removePet(index)}
-                style={{ position: "absolute", top: "1rem", right: "1rem" }}
-              />
-
+          {pets.map((_, index) => (
+            <div key={index}>
               <div className="form-fields">
                 <FormField>
                   <FormLabel
@@ -76,13 +163,7 @@ export const PetsTab: React.FC<PetsTabProps> = ({
                 </FormField>
 
                 <FormField>
-                  <label
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "0.5rem",
-                    }}
-                  >
+                  <label>
                     <input
                       type="checkbox"
                       name={`tenantInfo.pets.${index}.isServiceAnimal`}
@@ -91,20 +172,22 @@ export const PetsTab: React.FC<PetsTabProps> = ({
                         { type: "checkbox" }
                       )}
                     />
-                    <span>Service Animal</span>
+                    <span> Service Animal</span>
                   </label>
+                </FormField>
+
+                <FormField>
+                  <Button
+                    type="button"
+                    className="btn btn-sm btn-danger"
+                    label="Remove"
+                    onClick={() => removePet(index)}
+                  />
                 </FormField>
               </div>
             </div>
           ))}
-
-          <Button
-            type="button"
-            className="btn btn-outline"
-            label="Add Pet"
-            onClick={addPet}
-            icon={<i className="bx bx-plus"></i>}
-          />
+          {addButton}
         </FormSection>
       </Panel>
     </PanelsWrapper>

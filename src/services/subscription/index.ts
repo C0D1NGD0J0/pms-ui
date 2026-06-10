@@ -148,6 +148,14 @@ class SubscriptionService {
             daysRemaining: number | null;
             accountCreatedAt: Date;
           };
+          manualRecords?: {
+            countThisPeriod: number;
+            quota: number;
+            remaining: number;
+            overageFeeCents: number;
+            overageCount: number;
+            projectedOverageCents: number;
+          };
         };
       }>(`${this.baseUrl}/${cuid}/plan-usage`, this.axiosConfig);
       return result.data;
@@ -180,6 +188,29 @@ class SubscriptionService {
       return result.data;
     } catch (error) {
       console.error("Error managing seats:", error);
+      throw error;
+    }
+  }
+
+  async syncFromStripe(cuid: string) {
+    try {
+      const result = await axios.post<{
+        success: boolean;
+        message: string;
+        data: {
+          planName: string;
+          status: string;
+          startDate: string;
+          endDate: string;
+        };
+      }>(
+        `${this.baseUrl}/${cuid}/sync-from-stripe`,
+        {},
+        { ...this.axiosConfig, formId: "sync-subscription-from-stripe" }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error syncing subscription from Stripe:", error);
       throw error;
     }
   }

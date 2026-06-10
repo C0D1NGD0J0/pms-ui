@@ -5,7 +5,7 @@ import { Skeleton } from "@src/components/Skeleton";
 import React, { useEffect, useState, use } from "react";
 import { IInvitationDocument } from "@src/interfaces/invitation.interface";
 
-import { useValidateInviteToken } from "./hooks";
+import { useValidateInviteToken } from "./hook";
 import { InvitationAcceptanceView } from "./view";
 import { InvalidInvitationError } from "./components";
 
@@ -107,7 +107,6 @@ export default function InvitationPage({ params }: InvitationPageProps) {
   ) {
     return <InvalidInvitationError errorType="expired" />;
   }
-  console.log("Rendering InvitationAcceptanceView with:", validationState);
   return (
     <InvitationAcceptanceView
       cuid={cuid}

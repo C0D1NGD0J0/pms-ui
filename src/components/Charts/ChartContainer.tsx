@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 
 import {
   HorizontalBarChart,
@@ -102,14 +103,19 @@ export const ChartContainer: React.FC<ChartContainerProps> = ({
 
     switch (type) {
       case "donut":
-        return <DonutChart {...baseProps} {...(chartProps?.donutchart || {})} />;
+        return (
+          <DonutChart {...baseProps} {...(chartProps?.donutchart || {})} />
+        );
       case "verticalBar":
         return (
           <VerticalBarChart {...baseProps} {...(chartProps?.barChart || {})} />
         );
       case "horizontalBar":
         return (
-          <HorizontalBarChart {...baseProps} {...(chartProps?.barChart || {})} />
+          <HorizontalBarChart
+            {...baseProps}
+            {...(chartProps?.barChart || {})}
+          />
         );
       case "line":
         // LineChart requires dataKeys, so we need to handle it specially
@@ -138,7 +144,7 @@ export const ChartContainer: React.FC<ChartContainerProps> = ({
         {title && <div className="chart-title">{title}</div>}
         <div className="chart-loading-state">
           <div className="loading-spinner">
-            <i className="bx bx-loader-alt bx-spin"></i>
+            <Icon name="bx-loader-alt" spin />
           </div>
           <p>{loadingMessage}</p>
         </div>
@@ -152,7 +158,7 @@ export const ChartContainer: React.FC<ChartContainerProps> = ({
         {title && <div className="chart-title">{title}</div>}
         {customEmptyState || (
           <div className="empty-chart-state">
-            {emptyStateIcon || <i className="bx bx-bar-chart-alt-2"></i>}
+            {emptyStateIcon || <Icon name="bx-bar-chart-alt-2" />}
             <p>{emptyStateMessage}</p>
           </div>
         )}

@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Panel } from "@components/Panel";
 import { Table } from "@components/Table";
-import { IUnit } from "@interfaces/unit.interface";
+import { ILease, IUnit } from "@interfaces/unit.interface";
 import { IPropertyDocument } from "@interfaces/property.interface";
 import {
   ModalContent,
@@ -47,16 +47,23 @@ export function AllUnitsModal({
     return matchStatus && matchSearch;
   });
 
-  const formatRent = (unit: IUnit) =>
-    new Intl.NumberFormat("en-US", {
+  const formatRent = (unit: IUnit) => {
+    const lease =
+      unit.currentLease && typeof unit.currentLease === "object"
+        ? (unit.currentLease as ILease)
+        : null;
+    const amountInCents = lease?.fees?.rentAmount ?? unit.fees?.rentAmount ?? 0;
+    const currency = lease?.fees?.currency ?? unit.fees?.currency ?? "USD";
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: unit.fees?.currency ?? "USD",
-    }).format((unit.fees?.rentAmount ?? 0) / 100);
+      currency,
+    }).format(amountInCents / 100);
+  };
 
   const formatSpecs = (unit: IUnit) => {
     const parts: string[] = [];
-    if (unit.specifications?.rooms)
-      parts.push(`${unit.specifications.rooms}bd`);
+    if (unit.specifications?.bedrooms)
+      parts.push(`${unit.specifications.bedrooms}bd`);
     if (unit.specifications?.bathrooms)
       parts.push(`${unit.specifications.bathrooms}ba`);
     return parts.join(" · ") || "—";

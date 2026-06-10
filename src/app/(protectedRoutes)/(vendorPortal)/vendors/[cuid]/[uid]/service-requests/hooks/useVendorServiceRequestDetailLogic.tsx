@@ -1,0 +1,422 @@
+"use client";
+
+import { useAuth } from "@store/auth.store";
+import { useRouter } from "next/navigation";
+import { useEvent } from "@hooks/event/useEvent";
+import { useCallback, useState, useMemo } from "react";
+import { useNotification } from "@hooks/useNotification";
+import { EventTypes } from "@services/events/eventSystem";
+import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
+import type { MediaItem } from "@components/ImageGallery";
+import { maintenanceService } from "@services/maintenance";
+import { useGetVendorTeamMembers } from "@users/vendors/hooks";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  buildServiceRequestTimeline,
+  SR_PORTAL_ROLE,
+} from "@utils/timelineBuilders";
+import type {
+  CompleteMaintenancePayload,
+  DeclineAssignmentPayload,
+  SubmitWorkOrderPayload,
+  SubmitInvoicePayload,
+  MaintenanceRequest,
+  MRMedia,
+} from "@interfaces/maintenanceRequest.interface";
+
+export const buildTimeline = (r: MaintenanceRequest) =>
+  buildServiceRequestTimeline(r, SR_PORTAL_ROLE.VENDOR);
+
+interface VendorTeamMember {
+  uid: string;
+  sub?: string; // MongoDB _id — used to populate assignedTechnician.userId
+  firstName: string;
+  lastName: string;
+  isActive: boolean;
+  phoneNumber?: string;
+  email?: string;
+}
+
+export function useVendorServiceRequestDetailLogic(
+  cuid: string,
+  uid: string,
+  mruid: string
+) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
+  const backUrl = `/vendors/${cuid}/${uid}/service-requests`;
+
+  const requestKey = useMemo(
+    () => MAINTENANCE_QUERY_KEYS.getRequest(cuid, mruid),
+    [cuid, mruid]
+  );
+
+  const { data, isLoading } = useQuery({
+    queryKey: requestKey,
+    queryFn: async () => {
+      const res = await maintenanceService.getRequest(cuid, mruid);
+      return (res as { data: MaintenanceRequest }).data;
+    },
+    enabled: !!cuid && !!mruid,
+    throwOnError: false,
+  });
+
+  const request: MaintenanceRequest | null = data ?? null;
+
+  // Refetch when SSE notifies of changes (media upload, status change, etc.).
+  // eventData is null when triggered by a my-notifications push (no mruid available),
+  // so also invalidate on null to handle those blanket maintenance refresh signals.
+  useEvent(
+    EventTypes.MAINTENANCE_UPDATED,
+    useCallback(
+      (eventData: any) => {
+        if (
+          eventData === null ||
+          eventData?.mruid === mruid ||
+          eventData?.resourceUId === mruid
+        ) {
+          queryClient.invalidateQueries({ queryKey: requestKey });
+        }
+      },
+      [queryClient, mruid, requestKey]
+    )
+  );
+
+  // ── Media ─────────────────────────────────────────────────────────────────
+
+  const VIDEO_EXT_RE = /\.(mp4|webm|mov|avi|mkv|ogv)(\?.*)?$/i;
+
+  const mediaItems = useMemo<MediaItem[]>(
+    () =>
+      (request?.media ?? []).map((m: MRMedia) => ({
+        url: m.url,
+        type: VIDEO_EXT_RE.test(m.url)
+          ? ("video" as const)
+          : ("image" as const),
+        filename: m.filename ?? m.url.split("/").pop(),
+        uploadedAt: m.uploadedAt,
+      })),
+    [request?.media]
+  );
+
+  const invalidateSingle = () =>
+    queryClient.invalidateQueries({ queryKey: requestKey });
+  const invalidateList = () =>
+    queryClient.invalidateQueries({
+      queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+    });
+
+  // ── Team members (for technician selection) ─────────────────────────────────
+
+  const { user } = useAuth();
+  const vuid = user?.vendorInfo?.vuid ?? uid;
+
+  const { teamMembers } = useGetVendorTeamMembers(cuid, vuid);
+
+  const teamMemberOptions = useMemo(
+    () =>
+      ((teamMembers as VendorTeamMember[]) ?? [])
+        .filter((m) => m.isActive)
+        .map((m) => ({
+          label: `${m.firstName} ${m.lastName}`,
+          value: m.uid,
+        })),
+    [teamMembers]
+  );
+
+  // ── Accept assignment ───────────────────────────────────────────────────────
+
+  const [showAcceptConfirm, setShowAcceptConfirm] = useState(false);
+  const [selectedTechUid, setSelectedTechUid] = useState("");
+
+  const selectedTechMember = useMemo(
+    () =>
+      selectedTechUid
+        ? ((teamMembers as VendorTeamMember[]) ?? []).find(
+            (m) => m.uid === selectedTechUid
+          )
+        : null,
+    [selectedTechUid, teamMembers]
+  );
+
+  const acceptMutation = useMutation({
+    mutationFn: () =>
+      maintenanceService.respondToAssignment(cuid, mruid, {
+        action: "accept",
+        technician: selectedTechMember
+          ? {
+              name: `${selectedTechMember.firstName} ${selectedTechMember.lastName}`.trim(),
+              ...(selectedTechMember.phoneNumber && {
+                phone: selectedTechMember.phoneNumber,
+              }),
+              ...(selectedTechMember.email && {
+                email: selectedTechMember.email,
+              }),
+              ...(selectedTechMember.sub && { userId: selectedTechMember.sub }),
+            }
+          : undefined,
+      }),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      setShowAcceptConfirm(false);
+      setSelectedTechUid("");
+      openNotification(
+        "success",
+        "Assignment Accepted",
+        "You have accepted this job. Status is now In Progress."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Accept Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to accept assignment."
+      );
+    },
+  });
+
+  // ── Decline assignment ──────────────────────────────────────────────────────
+
+  const [showDeclineConfirm, setShowDeclineConfirm] = useState(false);
+
+  const declineMutation = useMutation({
+    mutationFn: (payload: DeclineAssignmentPayload) =>
+      maintenanceService.respondToAssignment(cuid, mruid, {
+        action: "decline",
+        reason: payload.reason,
+      }),
+    onSuccess: () => {
+      invalidateSingle();
+      // Remove rather than invalidate — the list page is unmounted so
+      // invalidation only marks stale; the list would show the old row
+      // until the background refetch completes. Removing forces a fresh
+      // fetch the moment the list page mounts.
+      queryClient.removeQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      });
+      setShowDeclineConfirm(false);
+      openNotification(
+        "success",
+        "Assignment Declined",
+        "The assignment has been declined and returned to the property manager."
+      );
+      router.push(backUrl);
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Decline Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to decline assignment."
+      );
+    },
+  });
+
+  // ── Abandon assignment (after WO rejection) ────────────────────────────────
+
+  const abandonMutation = useMutation({
+    mutationFn: () =>
+      maintenanceService.respondToAssignment(cuid, mruid, {
+        action: "abandon",
+      }),
+    onSuccess: () => {
+      invalidateSingle();
+      queryClient.removeQueries({
+        queryKey: MAINTENANCE_QUERY_KEYS.getRequests(cuid),
+      });
+      openNotification(
+        "success",
+        "Assignment Released",
+        "The assignment has been returned to the property manager for reassignment."
+      );
+      router.push(backUrl);
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Release Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to release assignment."
+      );
+    },
+  });
+
+  // ── Submit work order ───────────────────────────────────────────────────────
+
+  const submitWorkOrderMutation = useMutation({
+    mutationFn: (payload: SubmitWorkOrderPayload) =>
+      maintenanceService.submitWorkOrder(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      openNotification(
+        "success",
+        "Work Order Submitted",
+        "Your work order is pending PM review."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Submission Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to submit work order."
+      );
+    },
+  });
+
+  // ── Mark work done ──────────────────────────────────────────────────────────
+
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
+
+  const markWorkDoneMutation = useMutation({
+    mutationFn: (payload: CompleteMaintenancePayload) =>
+      maintenanceService.markWorkDone(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      setShowCompleteModal(false);
+      openNotification(
+        "success",
+        "Work Marked Done",
+        "The PM has been notified. Submit your invoice to get paid."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to mark work as done."
+      );
+    },
+  });
+
+  // ── Submit invoice ──────────────────────────────────────────────────────────
+
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+
+  const submitInvoiceMutation = useMutation({
+    mutationFn: (payload: SubmitInvoicePayload) =>
+      maintenanceService.submitInvoice(cuid, mruid, payload),
+    onSuccess: () => {
+      invalidateSingle();
+      invalidateList();
+      setShowInvoiceModal(false);
+      openNotification(
+        "success",
+        "Invoice Submitted",
+        "Your invoice is under PM review."
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to submit invoice."
+      );
+    },
+  });
+
+  const woStatus = request?.workOrder?.status;
+  const isActive = request
+    ? !["completed", "cancelled"].includes(request.status)
+    : false;
+
+  // ── Role-based WO / invoice permissions ───────────────────────────────────
+  // Primary vendor: the account owner — always has full write access.
+  // Team member: can only create/update WO and invoice when they are the
+  // specific technician assigned to this job.
+  const isPrimaryVendor = user?.vendorInfo?.isPrimaryVendor ?? true;
+  const isAssignedTechnician =
+    !!request?.assignedTechnician?.userId &&
+    request.assignedTechnician.userId === user?.sub;
+
+  /** Can create or resubmit a work order, and submit/update an invoice. */
+  const canManageWO = isPrimaryVendor || isAssignedTechnician;
+  /** Can submit an invoice for this job. */
+  const canManageInvoice = isPrimaryVendor || isAssignedTechnician;
+
+  const canAccept =
+    request?.status === "assigned" &&
+    (!request.workOrder || woStatus === "approved");
+  const canDecline = request?.status === "assigned";
+  const canAbandon =
+    request?.status === "in_progress" && woStatus === "rejected";
+  const canMarkWorkDone =
+    request?.status === "in_progress" && woStatus === "approved";
+  const hasInvoice = !!request?.invoice;
+  const canSubmitInvoice =
+    (request?.status === "in_progress" ||
+      request?.status === "awaiting_invoice") &&
+    !hasInvoice &&
+    woStatus === "approved";
+
+  const handleBack = () => {
+    const backurl = isAssignedTechnician
+      ? `/vendors/${cuid}/${uid}/jobs`
+      : backUrl;
+    router.push(backurl);
+  };
+
+  return {
+    cuid,
+    uid,
+    mruid,
+    backUrl,
+    request,
+    isLoading,
+    mediaItems,
+    isActive,
+    canAccept,
+    canDecline,
+    canAbandon,
+    canMarkWorkDone,
+    canSubmitInvoice,
+    canManageWO,
+    canManageInvoice,
+    hasInvoice,
+    woStatus,
+    // Accept
+    showAcceptConfirm,
+    setShowAcceptConfirm,
+    teamMemberOptions,
+    selectedTechUid,
+    setSelectedTechUid,
+    handleAcceptConfirm: () => acceptMutation.mutate(),
+    isAccepting: acceptMutation.isPending,
+    // Decline
+    showDeclineConfirm,
+    setShowDeclineConfirm,
+    handleDeclineConfirm: (payload: DeclineAssignmentPayload) =>
+      declineMutation.mutate(payload),
+    // Abandon (after WO rejection)
+    handleAbandon: () => abandonMutation.mutate(),
+    isAbandoning: abandonMutation.isPending,
+    // Work order
+    submitWorkOrder: submitWorkOrderMutation.mutateAsync,
+    isSubmittingWorkOrder: submitWorkOrderMutation.isPending,
+    // Mark work done
+    showCompleteModal,
+    setShowCompleteModal,
+    handleMarkWorkDone: (payload: CompleteMaintenancePayload) =>
+      markWorkDoneMutation.mutate(payload),
+    // Submit invoice
+    showInvoiceModal,
+    setShowInvoiceModal,
+    handleSubmitInvoice: (payload: SubmitInvoicePayload) =>
+      submitInvoiceMutation.mutate(payload),
+    isSubmittingInvoice: submitInvoiceMutation.isPending,
+    // Navigation
+    handleBack,
+  };
+}

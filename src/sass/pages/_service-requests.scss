@@ -1,0 +1,2605 @@
+@use "../abstract/index" as *;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Service Requests — shared tokens
+// ══════════════════════════════════════════════════════════════════════════════
+
+.sr-ref-chip {
+  display: inline-block;
+  padding: $space-xs $space-sm;
+  font-family: monospace;
+  font-size: $fs-xsm;
+  letter-spacing: 0.5px;
+  color: themeColor("white");
+  background: themeColor("primary");
+  border-radius: $border-radius-md;
+  border: 1px solid themeColor("light-grey");
+  cursor: default;
+  user-select: all;
+  white-space: nowrap;
+}
+
+.sr-unassigned {
+  font-size: $fs-sm;
+  font-style: italic;
+  color: themeColor("grey");
+}
+
+.sr-view-link {
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor("primary");
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    color: themeColor("blue-ink");
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Page 1 — List
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Clear-all filters button — shared across PM and tenant SR pages
+.sr-clear-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: none;
+  border-radius: 50%;
+  background: themeColor("grey", 0.12);
+  color: themeColor("grey");
+  cursor: pointer;
+  flex-shrink: 0;
+  @include transition(all, 0.2s, ease);
+
+  i {
+    font-size: $fs-lg;
+  }
+
+  &:hover {
+    background: themeColor("danger", 0.1);
+    color: themeColor("danger");
+  }
+}
+
+.service-requests-page {
+  .sr-title-cell {
+    display: block;
+    max-width: 22rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: $fs-base;
+    color: themeColor("primary");
+
+    &.sr-title-clickable {
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: themeColor("primary", 0.3);
+      text-underline-offset: 3px;
+
+      &:hover {
+        text-decoration-color: themeColor("primary");
+      }
+    }
+  }
+}
+
+.service-requests-page,
+.tenant-portal-service-requests,
+.vendor-portal-service-requests {
+  .panel-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-md;
+    background: themeColor("off-white");
+    border-bottom: 1px solid themeColor("light-grey");
+
+    .sr-filter-select {
+      min-width: 14rem;
+    }
+
+    .sr-search-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 18rem;
+
+      .sr-search-icon {
+        position: absolute;
+        left: 0.9rem;
+        font-size: 1.5rem;
+        color: themeColor("grey");
+        pointer-events: none;
+      }
+
+      .sr-search-input {
+        width: 100%;
+        padding: 0.5rem 1rem 0.5rem 2.8rem;
+        font-size: $fs-sm;
+        border-radius: 999px;
+        border: 1px solid themeColor("grey", 0.4);
+        background: themeColor("card-bg");
+        color: themeColor("dark-grey");
+        @include transition(all, 0.3s, ease);
+
+        &:focus {
+          outline: none;
+          border-color: themeColor("primary", 0.6);
+          box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+        }
+
+        &::placeholder {
+          color: themeColor("grey");
+        }
+      }
+    }
+
+    // Legacy class kept for backwards compat (admin SR page)
+    .sr-search-input {
+      flex: 1;
+      min-width: 18rem;
+    }
+
+    .sr-filters-clear {
+      margin-left: auto;
+      font-size: $fs-sm;
+      color: themeColor("grey");
+      cursor: pointer;
+      white-space: nowrap;
+      background: none;
+      border: none;
+      padding: $space-xs $space-sm;
+      border-radius: $border-radius-sm;
+
+      &:hover {
+        color: themeColor("primary");
+        background: themeColor("background");
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+    }
+  }
+}
+
+@include breakpoint($bp-sm, max) {
+  .service-requests-page,
+  .tenant-portal-service-requests,
+  .vendor-portal-service-requests {
+    .panel-filters {
+      .sr-filter-select {
+        flex: 1;
+        min-width: 12rem;
+      }
+
+      .sr-search-input {
+        width: 100%;
+        flex: 1 1 100%;
+      }
+
+      .sr-filters-clear {
+        margin-left: 0;
+      }
+    }
+
+    .sr-title-cell {
+      max-width: 15rem;
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Page 2 — Create (new service request)
+// ══════════════════════════════════════════════════════════════════════════════
+
+.new-service-request-page {
+  .accordion-content-inner {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+  }
+}
+
+// Pre-filled lease info block (tenant new request form)
+.sr-lease-readonly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: $space-md;
+  padding: $space-md $space-lg;
+  background: themeColor("background");
+  border: 1px solid themeColor("light-grey");
+  border-left: 3px solid themeColor("primary");
+  border-radius: $border-radius-md;
+
+  &__icon {
+    font-size: $fs-md;
+    color: themeColor("primary");
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 10rem;
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__value {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
+  &__note {
+    width: 100%;
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    font-style: italic;
+    margin: 0;
+    padding-top: $space-xs;
+    border-top: 1px solid themeColor("light-grey");
+  }
+}
+
+// Banner shown when SR is assigned/in_progress — limits editable fields
+.sr-edit-restriction-banner {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  background: themeColor("primary", 0.07);
+  border-left: 4px solid $primary-color;
+  border-radius: $border-radius-md;
+  margin-bottom: $space-md;
+  color: $dark-grey-color;
+  font-size: $fs-sm;
+
+  i {
+    font-size: $fs-md;
+    color: $primary-color;
+    flex-shrink: 0;
+  }
+}
+
+// Two-column field rows (Property+Unit, Category+Priority)
+.sr-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: $space-lg;
+}
+
+// Label + input wrapper
+.sr-field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+
+  .sr-field-hint {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin-top: $space-xs;
+  }
+
+  .sr-field-error {
+    font-size: $fs-sm;
+    color: themeColor("danger");
+    animation: fadeIn 0.15s ease-out;
+  }
+}
+
+// Permission-to-enter row (card style, toggle on right)
+.sr-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  padding: $space-md;
+  background: themeColor("off-white");
+  border: 1px solid themeColor("light-grey");
+  border-radius: $base-border-radius;
+
+  .sr-toggle-label {
+    font-weight: $fw-bold;
+    font-size: $fs-sm;
+    color: themeColor("primary");
+    margin: 0;
+  }
+
+  .sr-toggle-desc {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin: $space-xs 0 0;
+  }
+}
+
+// Priority hint box (2-col grid inside Request Details section)
+.sr-priority-hint {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $space-xs $space-md;
+  padding: $space-sm $space-md;
+  background: themeColor("off-white");
+  border-left: 3px solid themeColor("primary", 0.4);
+  border-radius: $base-border-radius;
+  font-size: $fs-sm;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.sr-priority-hint-item {
+  display: flex;
+  gap: $space-xs;
+  align-items: baseline;
+
+  strong {
+    min-width: 5rem;
+    color: themeColor("primary");
+  }
+
+  span {
+    color: themeColor("grey");
+  }
+}
+
+.availability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-sm;
+}
+
+.availability-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-xs;
+  padding: $space-sm $space-md;
+  border: 1.5px solid themeColor("light-grey");
+  border-radius: $border-radius-lg;
+  cursor: pointer;
+  user-select: none;
+  font-size: $fs-sm;
+  color: themeColor("grey");
+  background: themeColor("card-bg");
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
+
+  &.selected {
+    border-color: themeColor("primary");
+    background: themeColor("primary", 0.08);
+    color: themeColor("primary");
+    font-weight: $fw-bold;
+    transform: scale(0.97);
+  }
+
+  &:hover:not(.selected) {
+    border-color: themeColor("grey", 0.6);
+    background: themeColor("off-white");
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.sr-media-section {
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+}
+
+.sr-media-block {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+
+  > label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+  }
+}
+
+.sr-media-hint {
+  font-size: $fs-sm;
+  color: themeColor("grey");
+  font-weight: $fw-normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.sr-media-error {
+  font-size: $fs-sm;
+  color: themeColor("danger");
+  animation: fadeIn 0.15s ease-out;
+}
+
+// Inline existing-media grid (edit form — thumbnails with delete button)
+.sr-media-label {
+  font-size: $fs-sm;
+  font-weight: $fw-normal;
+  color: themeColor("grey");
+  margin-bottom: $space-xs;
+}
+
+.sr-existing-media-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+}
+
+.sr-existing-media-item {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: $border-radius-md;
+  overflow: hidden;
+  border: 1px solid themeColor("light-grey");
+  background: themeColor("off-white");
+  flex-shrink: 0;
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__video {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    gap: 4px;
+    padding: $space-xs;
+
+    i {
+      font-size: 1.5rem;
+      color: themeColor("grey");
+    }
+
+    span {
+      font-size: 0.65rem;
+      color: themeColor("grey");
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+  }
+
+  &__preview {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+
+    &:focus-visible {
+      outline: 2px solid themeColor("primary");
+      outline-offset: 2px;
+    }
+  }
+
+  &__delete {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: themeColor("black", 0.6);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: themeColor("white");
+    font-size: 0.8rem;
+    padding: 0;
+    line-height: 1;
+    transition: background 0.15s;
+
+    &:hover {
+      background: themeColor("danger");
+    }
+  }
+}
+
+// Inline file chips (image/video names with remove button)
+.sr-image-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+  margin-top: $space-xs;
+}
+
+.sr-image-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  padding: $space-xs $space-sm;
+  font-size: $fs-sm;
+  background: themeColor("off-white");
+  border: 1px solid themeColor("light-grey");
+  border-radius: $border-radius-md;
+  color: themeColor("primary");
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: themeColor("grey");
+
+    &:hover {
+      color: themeColor("danger");
+    }
+  }
+}
+
+// Gallery preview (fades in when first item added)
+.sr-gallery-preview {
+  margin-top: $space-sm;
+  animation: fadeIn 0.2s ease-out;
+}
+
+// Video player in gallery main view
+.sr-gallery-video {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  max-height: 28rem;
+  border-radius: $base-border-radius;
+  background: themeColor("black");
+}
+
+// Video thumbnail in gallery strip (play-icon overlay)
+.sr-gallery-thumb-video {
+  position: relative;
+
+  i {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: $fs-xlg;
+    color: themeColor("white");
+    text-shadow: 0 0 8px themeColor("black", 0.6);
+    pointer-events: none;
+  }
+}
+
+@include breakpoint($bp-sm, max) {
+  .availability-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sr-priority-hint {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Page 3 — Detail
+// ══════════════════════════════════════════════════════════════════════════════
+
+.mr-detail-page {
+  .mr-request-header {
+    // ─── Context tokens ───────────────────────────────────────────────────────
+    // Changing only these two vars automatically rethemes the header AND its
+    // buttons, badges, and text — no other rules need touching.
+    --hdr-bg: #{themeColor("blue-ink")};
+    --hdr-text: #{themeColor("white")};
+
+    background: var(--hdr-bg);
+    color: var(--hdr-text);
+    padding: 2.8rem 3.2rem;
+    border-radius: $border-radius-lg;
+    margin-bottom: $space-xl;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: $space-xl;
+    flex-wrap: wrap;
+
+    @include breakpoint($bp-sm, max) {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 2rem;
+    }
+
+    &__info {
+      flex: 1;
+      min-width: 30rem;
+
+      @include breakpoint($bp-sm, max) {
+        min-width: 0;
+      }
+    }
+
+    &__title {
+      font-size: 3rem;
+      font-weight: $fw-bold;
+      color: var(--hdr-text);
+      margin: 0 0 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      line-height: 1.3;
+
+      @include breakpoint($bp-sm, max) {
+        font-size: 2.2rem;
+      }
+    }
+
+    &__meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      color: var(--hdr-text);
+      opacity: 0.8;
+      font-size: $fs-base;
+
+      i {
+        font-size: $fs-base;
+      }
+    }
+
+    &__actions {
+      display: flex;
+      align-items: center;
+      gap: $space-sm;
+      flex-wrap: wrap;
+      padding-top: 0.4rem;
+
+      // Primary CTA: inverted pill — uses header text color as its bg so it
+      // always pops against whatever the header bg is.
+      .btn-primary {
+        background: var(--hdr-text);
+        color: var(--hdr-bg); // text auto-matches header bg
+        border: none;
+
+        // Suppress the global gradient ::after overlay — not appropriate here.
+        // Also suppress on :hover to beat the global .btn-primary:hover::after rule.
+        &::after,
+        &:hover::after {
+          display: none !important;
+        }
+
+        &:hover {
+          filter: brightness(0.93);
+          // Override the global primary-colored glow with a header-context shadow.
+          box-shadow: 0 4px 14px
+            color-mix(in srgb, var(--hdr-bg) 60%, transparent) !important;
+        }
+      }
+
+      // Ghost outline: inherits header text color for border + label.
+      .btn-outline {
+        color: var(--hdr-text);
+        border-color: color-mix(in srgb, var(--hdr-text) 55%, transparent);
+        background: color-mix(in srgb, var(--hdr-text) 8%, transparent);
+
+        &:hover {
+          border-color: var(--hdr-text);
+          background: color-mix(in srgb, var(--hdr-text) 18%, transparent);
+          box-shadow: none;
+        }
+      }
+
+      // Destructive: warm amber so it reads on any dark bg.
+      .btn-outline-danger {
+        color: themeColor("warning");
+        border-color: themeColor("warning", 0.6);
+        background: themeColor("warning", 0.06);
+
+        &:hover {
+          background: themeColor("warning", 0.16);
+          border-color: themeColor("warning");
+        }
+      }
+    }
+
+    // Badges inside the dark header — inverted/light treatment
+    .status-badge {
+      background: color-mix(in srgb, var(--hdr-text) 15%, transparent);
+      color: var(--hdr-text);
+
+      &::before {
+        background: var(--hdr-text);
+      }
+
+      &-active {
+        background: themeColor("primary", 0.5);
+        color: var(--hdr-text);
+      }
+      &-completed,
+      &-success {
+        background: themeColor("success", 0.4);
+        color: var(--hdr-text);
+      }
+      &-pending,
+      &-in-progress,
+      &-warning {
+        background: themeColor("warning", 0.35);
+        color: var(--hdr-text);
+      }
+      &-error {
+        background: themeColor("danger", 0.4);
+        color: var(--hdr-text);
+      }
+      &-inactive {
+        background: color-mix(in srgb, var(--hdr-text) 12%, transparent);
+        color: color-mix(in srgb, var(--hdr-text) 70%, transparent);
+      }
+    }
+
+    .priority-badge {
+      background: color-mix(in srgb, var(--hdr-text) 15%, transparent);
+      color: var(--hdr-text);
+    }
+  }
+
+  .mr-ref-chip-dark {
+    display: inline-block;
+    padding: 0.2rem 0.8rem;
+    font-family: monospace;
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    color: themeColor("white");
+    background: themeColor("white", 0.14);
+    border: 1px solid themeColor("white", 0.25);
+    border-radius: $border-radius-sm;
+    white-space: nowrap;
+    user-select: all;
+  }
+
+  .mr-dot-sep {
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: themeColor("white", 0.4);
+    flex-shrink: 0;
+  }
+
+  .mr-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+  }
+
+  .sidebar-panel {
+    padding: $space-xl;
+    border-radius: $border-radius-lg;
+    background: themeColor("card-bg");
+    box-shadow: 0 2px 10px themeColor("black", 0.05);
+    border: 1px solid themeColor("light-grey", 0.7);
+
+    &__header {
+      font-size: $fs-base;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+      margin: 0 0 $space-md;
+      padding-bottom: $space-sm;
+      border-bottom: 2px solid themeColor("primary", 0.1);
+      display: flex;
+      align-items: center;
+      gap: $space-sm;
+
+      i {
+        font-size: $fs-lg;
+        color: themeColor("secondary");
+      }
+    }
+
+    &.sidebar-timeline {
+      max-height: 40rem;
+      overflow-y: auto;
+      @include custom-scrollbar(
+        5px,
+        themeColor("secondary", 0.2),
+        themeColor("primary", 0.3)
+      );
+    }
+  }
+
+  // Better than info-grid in narrow sidebar — no column wrapping
+
+  .mr-sidebar-info {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+
+    &__item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding-bottom: $space-sm;
+      border-bottom: 1px solid themeColor("light-grey", 0.5);
+
+      &:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+    }
+
+    &__label {
+      font-size: $fs-xsm;
+      font-weight: $fw-bold;
+      color: themeColor("grey");
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    &__value {
+      font-size: $fs-sm;
+      color: themeColor("primary");
+      line-height: 1.5;
+      word-break: break-word;
+    }
+  }
+
+  .mr-person-card {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    padding: $space-md $space-lg;
+    background: themeColor("off-white", 0.6);
+    border-radius: $border-radius-lg;
+    border: 1px solid themeColor("alice-blue");
+    margin-bottom: $space-sm;
+
+    &__avatar {
+      width: 4.8rem;
+      height: 4.8rem;
+      border-radius: 50%;
+      background: linear-gradient(
+        135deg,
+        themeColor("primary") 0%,
+        themeColor("blue-ink") 100%
+      );
+      color: themeColor("white");
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      flex-shrink: 0;
+    }
+
+    &__info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    &__name {
+      font-size: $fs-base;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+      margin: 0 0 0.2rem;
+    }
+
+    &__role {
+      font-size: $fs-sm;
+      color: themeColor("grey");
+    }
+  }
+
+  .mr-access-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-sm;
+    padding: $space-xs 0;
+    font-size: $fs-sm;
+    border-bottom: 1px solid themeColor("light-grey", 0.4);
+
+    &:last-of-type {
+      border-bottom: none;
+    }
+
+    &__label {
+      color: themeColor("grey");
+    }
+
+    &__value {
+      font-weight: $fw-bold;
+    }
+  }
+
+  .mr-availability-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs;
+    margin-top: $space-md;
+  }
+
+  .mr-tab-content {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xl;
+    padding: $space-sm 0 $space-md;
+  }
+
+  .mr-description {
+    font-size: $fs-base;
+    color: themeColor("dark-grey");
+    line-height: 1.8;
+    margin: 0;
+  }
+
+  .mr-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.2rem;
+    height: 2rem;
+    padding: 0 $space-xs;
+    background: themeColor("primary", 0.1);
+    color: themeColor("primary");
+    border-radius: $border-radius-lg;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    margin-left: $space-sm;
+    vertical-align: middle;
+  }
+
+  .info-value--highlight {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor("success");
+  }
+
+  .mr-unassigned-prompt {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    background: themeColor("warning", 0.07);
+    border: 1px solid themeColor("warning", 0.3);
+    border-radius: $border-radius-lg;
+
+    &__icon {
+      @include icon-badge("warning", 4rem, circle, 0.15);
+      font-size: $fs-lg;
+    }
+
+    &__content {
+      flex: 1;
+    }
+
+    &__title {
+      font-weight: $fw-bold;
+      font-size: $fs-sm;
+      color: themeColor("primary");
+      margin: 0 0 0.2rem;
+    }
+
+    &__desc {
+      font-size: $fs-sm;
+      color: themeColor("grey");
+      margin: 0;
+    }
+  }
+
+  .mr-completion-note {
+    padding: $space-sm $space-md;
+    border-left: 3px solid themeColor("primary", 0.5);
+    background: themeColor("alice-blue", 0.4);
+    border-radius: 0 $border-radius-sm $border-radius-sm 0;
+
+    & + & {
+      margin-top: $space-sm;
+    }
+
+    p {
+      margin: 0 0 $space-xs;
+      font-size: $fs-sm;
+      color: themeColor("primary");
+    }
+
+    small {
+      font-size: $fs-sm;
+      color: themeColor("grey");
+    }
+
+    &--warning {
+      border-left-color: themeColor("danger", 0.6);
+      background: themeColor("danger", 0.04);
+
+      p {
+        color: themeColor("danger");
+      }
+    }
+  }
+
+  .mr-invoice-note {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    font-style: italic;
+    margin: $space-sm 0 0;
+    padding: $space-sm $space-md;
+    background: themeColor("off-white");
+    border-radius: $border-radius-sm;
+  }
+
+  .mr-panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+    padding: $space-lg $space-xl;
+
+    &--compact {
+      padding: $space-md;
+    }
+  }
+
+  .mr-panel-actions {
+    display: flex;
+    gap: $space-sm;
+    margin-top: $space-sm;
+    justify-content: flex-end;
+  }
+
+  .mr-modal-warning {
+    font-size: $fs-sm;
+    color: themeColor("dark-grey");
+    margin-bottom: $space-md;
+    line-height: 1.6;
+  }
+}
+
+// ── Line item editor — used in both the WO panel and invoice modal ────────────
+// Must be top-level (not scoped to .mr-detail-page) so it renders correctly
+// inside modal portals.
+
+.mr-line-items-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $space-xs;
+}
+
+.mr-line-item-row {
+  display: grid;
+  gap: $space-md;
+  align-items: end;
+  grid-template-columns: 1fr minmax(5rem, 8rem) minmax(6rem, 10rem) auto;
+
+  & + & {
+    margin-top: $space-sm;
+  }
+
+  &__add {
+    grid-column: -2 / -1;
+    margin-top: $space-xs;
+  }
+
+  @include breakpoint($bp-sm, max) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mr-access-yes {
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor("success");
+}
+
+.mr-access-no {
+  font-size: $fs-sm;
+  color: themeColor("grey");
+}
+
+.mr-pets-yes {
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor("warning");
+}
+
+.mr-capitalize {
+  text-transform: capitalize;
+}
+
+.mr-tabs-wrapper {
+  margin-top: $space-md;
+
+  .tabs-container {
+    width: 100%;
+  }
+}
+.availability-chip.display-only {
+  cursor: default;
+  pointer-events: none;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Page 4 — Tenant SR Detail
+// ══════════════════════════════════════════════════════════════════════════════
+
+.tenant-sr-detail-page,
+.mr-detail-page {
+  .panel-header__title h4 {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+
+    i {
+      font-size: $fs-lg;
+      color: themeColor("secondary");
+      flex-shrink: 0;
+    }
+  }
+
+  .tsr-header-actions {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    flex-wrap: wrap;
+  }
+
+  .tsr-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-md $space-xl;
+    padding: $space-md $space-lg;
+    background: themeColor("card-bg");
+    border: 1px solid themeColor("light-grey");
+    border-radius: $border-radius-lg;
+    margin-bottom: $space-xl;
+  }
+
+  .tsr-meta-item {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  .tsr-meta-label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("grey");
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .tsr-meta-value {
+    font-size: $fs-sm;
+    color: themeColor("primary");
+    font-weight: $fw-bold;
+  }
+  .tsr-body {
+    display: grid;
+    grid-template-columns: 1fr 30rem;
+    gap: $space-xl;
+    align-items: start;
+
+    @include breakpoint($bp-md, max) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .tsr-main,
+  .tsr-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+
+    // move sidebar below main on mobile
+    @include breakpoint($bp-md, max) {
+      &.tsr-sidebar {
+        order: -1;
+      }
+    }
+  }
+
+  .mr-panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+    padding: $space-lg $space-xl;
+
+    &--compact {
+      padding: $space-md;
+    }
+  }
+
+  .mr-panel-actions {
+    display: flex;
+    gap: $space-sm;
+    justify-content: flex-end;
+  }
+
+  .tsr-detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    padding-bottom: $space-md;
+    border-bottom: 1px solid themeColor("light-grey", 0.5);
+
+    &:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+  }
+
+  .tsr-detail-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: $space-sm $space-md;
+    background: themeColor("alice-blue", 0.35);
+    border: 1px solid themeColor("primary", 0.1);
+    border-radius: $border-radius-md;
+  }
+
+  .tsr-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    gap: $space-lg;
+    padding-top: $space-sm;
+  }
+
+  .tsr-detail-label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("grey");
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+
+    i {
+      font-size: $fs-md;
+      color: themeColor("secondary");
+    }
+  }
+
+  .tsr-detail-text {
+    font-size: $fs-base;
+    color: themeColor("dark-grey");
+    line-height: 1.8;
+    margin: 0;
+  }
+
+  .tsr-detail-value {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    line-height: 1.5;
+  }
+
+  .tsr-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs;
+    margin-top: 0.2rem;
+  }
+
+  .tsr-avail-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 1rem;
+    font-size: $fs-sm;
+    border: 1px solid themeColor("primary", 0.35);
+    background: themeColor("primary", 0.06);
+    color: themeColor("primary");
+    border-radius: $border-radius-lg;
+    white-space: nowrap;
+  }
+
+  .tsr-note-card {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    background: themeColor("alice-blue", 0.4);
+    border-left: 3px solid themeColor("primary", 0.5);
+    border-radius: 0 $border-radius-sm $border-radius-sm 0;
+
+    & + & {
+      margin-top: $space-sm;
+    }
+
+    &__icon {
+      font-size: 2rem;
+      color: themeColor("success");
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    &__body {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .tsr-note-text {
+    margin: 0 0 $space-xs;
+    font-size: $fs-sm;
+    color: themeColor("primary");
+    line-height: 1.6;
+  }
+
+  .tsr-note-meta {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+  }
+
+  .tsr-invoice-icon {
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: $border-radius-lg;
+    background: themeColor("secondary", 0.12);
+    color: themeColor("secondary");
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: $fs-xlg;
+    flex-shrink: 0;
+  }
+
+  .tsr-invoice-summary {
+    display: flex;
+    align-items: center;
+    gap: $space-lg;
+    flex-wrap: wrap;
+    padding-bottom: $space-sm;
+    border-bottom: 1px solid themeColor("light-grey", 0.5);
+    margin-bottom: $space-sm;
+  }
+
+  .tsr-invoice-amount {
+    font-size: 2.8rem;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    line-height: 1;
+  }
+
+  .tsr-invoice-desc {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin: 0;
+  }
+
+  .tsr-invoice-rejection {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    background: themeColor("danger", 0.05);
+    border: 1px solid themeColor("danger", 0.2);
+    border-radius: $border-radius-sm;
+    font-size: $fs-sm;
+    color: themeColor("danger");
+    margin-top: $space-sm;
+
+    i {
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+    }
+  }
+
+  .tsr-invoice-card {
+    display: flex;
+    align-items: center;
+    gap: $space-lg;
+    padding: $space-lg $space-xl;
+    margin-bottom: $space-lg;
+    border: 1px solid themeColor("secondary", 0.3);
+    border-left: 4px solid themeColor("secondary");
+    border-radius: $border-radius-lg;
+    background: themeColor("white");
+    box-shadow: $box-shadow;
+    flex-wrap: wrap;
+
+    &__icon {
+      width: 4.4rem;
+      height: 4.4rem;
+      border-radius: $border-radius-md;
+      background: themeColor("secondary", 0.15);
+      color: themeColor("secondary");
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    &__info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    &__title {
+      display: flex;
+      align-items: center;
+      gap: $space-sm;
+      font-size: $fs-lg;
+      font-weight: $fw-bold;
+      color: themeColor("black");
+      margin-bottom: $space-xs;
+    }
+
+    &__desc {
+      margin: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: $fs-base;
+      text-overflow: ellipsis;
+    }
+
+    &__actions {
+      display: flex;
+      gap: $space-sm;
+      flex-shrink: 0;
+    }
+
+    &__rejection {
+      display: flex;
+      align-items: flex-start;
+      gap: $space-sm;
+      width: 100%;
+      padding: $space-sm $space-md;
+      background: themeColor("danger", 0.06);
+      border: 1px solid themeColor("danger", 0.2);
+      border-radius: $border-radius-sm;
+      font-size: $fs-sm;
+      color: themeColor("danger");
+
+      i {
+        flex-shrink: 0;
+        margin-top: 0.2rem;
+      }
+    }
+
+    @include breakpoint($bp-sm, max) {
+      flex-direction: column;
+      align-items: flex-start;
+
+      &__actions {
+        width: 100%;
+
+        .btn {
+          flex: 1;
+        }
+      }
+    }
+  }
+
+  .tsr-media-section-label {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("grey");
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 $space-sm;
+
+    i {
+      font-size: 1.5rem;
+      color: themeColor("primary");
+    }
+  }
+
+  .tsr-media-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-sm;
+  }
+
+  .tsr-media-thumb {
+    width: 9rem;
+    height: 9rem;
+    flex-shrink: 0;
+    border-radius: $border-radius-md;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    border: 2px solid transparent;
+    background: themeColor("background");
+    padding: 0;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    &:hover {
+      border-color: themeColor("primary", 0.5);
+      box-shadow: 0 0 0 3px themeColor("primary", 0.1);
+    }
+
+    &__video {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: $space-xs;
+      background: themeColor("dark-grey", 0.08);
+      color: themeColor("primary");
+
+      i {
+        font-size: 2.8rem;
+      }
+
+      span {
+        font-size: $fs-xsm;
+        color: themeColor("grey");
+        max-width: 90%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    &--more {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+      background: themeColor("background");
+      border: 2px dashed themeColor("light-grey");
+
+      &:hover {
+        background: themeColor("primary", 0.05);
+        border-color: themeColor("primary", 0.4);
+      }
+    }
+  }
+
+  .tsr-notes-section {
+    margin-top: $space-lg;
+  }
+
+  .tsr-add-note-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-xs;
+    padding: 0.6rem 1.4rem;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("white");
+    background: themeColor("primary");
+    border: none;
+    border-radius: $border-radius-md;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+    margin-left: auto;
+
+    &:hover {
+      background: themeColor("blue-ink");
+    }
+
+    i {
+      font-size: $fs-md;
+    }
+  }
+
+  .tsr-note-author {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .tsr-note-author-name {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
+  .tsr-note-role {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.7rem;
+    border-radius: $border-radius-lg;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    width: fit-content;
+
+    &--tenant {
+      color: themeColor("primary");
+      background: themeColor("primary", 0.1);
+    }
+
+    &--pm {
+      color: themeColor("blue-ink");
+      background: themeColor("blue-ink", 0.1);
+    }
+
+    &--vendor {
+      color: themeColor("secondary");
+      background: themeColor("secondary", 0.12);
+    }
+  }
+
+  .tsr-note-preview {
+    font-size: $fs-sm;
+    color: themeColor("dark-grey");
+    line-height: 1.5;
+  }
+
+  .tsr-panel-section {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+
+    & + & {
+      padding-top: $space-xl;
+      border-top: 1px solid themeColor("light-grey", 0.6);
+    }
+
+    &__title {
+      font-size: $fs-base;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+      margin: 0;
+      padding-left: $space-sm;
+      border-left: 3px solid themeColor("primary");
+      display: flex;
+      align-items: center;
+      gap: $space-xs;
+
+      i {
+        font-size: $fs-lg;
+        color: themeColor("secondary");
+        flex-shrink: 0;
+      }
+
+      &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: themeColor("light-grey", 0.5);
+        margin-left: $space-sm;
+      }
+    }
+  }
+
+  .tsr-description-text {
+    font-size: $fs-md;
+    color: themeColor("dark-grey");
+    line-height: 1.9;
+    margin: 0;
+  }
+
+  .tsr-view-note {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xl;
+
+    &__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: $space-lg;
+      padding-bottom: $space-md;
+      border-bottom: 2px solid themeColor("light-grey");
+    }
+
+    &__from {
+      display: flex;
+      flex-direction: column;
+      gap: $space-xs;
+    }
+
+    &__author {
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+    }
+
+    &__date {
+      font-size: $fs-sm;
+      color: themeColor("grey");
+      white-space: nowrap;
+      padding-top: 0.3rem;
+    }
+
+    &__body {
+      font-size: $fs-md;
+      line-height: 1.9;
+      color: themeColor("dark-grey");
+      margin: 0;
+      white-space: pre-wrap;
+    }
+  }
+
+  .tsr-note-date {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin-left: auto;
+  }
+
+  .tsr-cancel-reason {
+    margin-top: $space-md;
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+  }
+
+  @include breakpoint($bp-sm, max) {
+    .tsr-meta-strip {
+      padding: $space-sm $space-md;
+      gap: $space-sm;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tsr-meta-item {
+      flex-shrink: 0;
+    }
+
+    .tsr-detail-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .tsr-panel-section + .tsr-panel-section {
+      padding-top: $space-lg;
+    }
+
+    .tsr-invoice-summary {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .mr-panel-body {
+      padding: $space-md;
+    }
+
+    .panel-header__title h4 {
+      font-size: $fs-sm;
+
+      i {
+        font-size: $fs-md;
+      }
+    }
+  }
+
+  @include breakpoint($bp-xs, max) {
+    .tsr-header-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+
+    .tsr-media-grid {
+      gap: $space-xs;
+    }
+
+    .tsr-media-thumb {
+      width: 7.5rem;
+      height: 7.5rem;
+    }
+  }
+
+  .tsr-vendor-card {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-md;
+    background: themeColor("off-white");
+    border-radius: $border-radius-lg;
+    border: 1px solid themeColor("alice-blue");
+  }
+
+  .tsr-vendor-avatar {
+    @include icon-badge("primary", 4.4rem, circle);
+    font-size: 2rem;
+  }
+
+  .tsr-vendor-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .tsr-vendor-name {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
+  .tsr-vendor-date {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+
+    i {
+      font-size: 1.3rem;
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Feedback Modal — TenantFeedbackModal
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Intro banner
+.tsr-feedback-intro {
+  @include alert-box("primary", 0.05, 0, 3px);
+  align-items: flex-start;
+  margin-bottom: $space-lg;
+
+  &__icon {
+    @include icon-badge("primary", 3.6rem, circle);
+    font-size: $fs-lg;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: $fs-base;
+    color: themeColor("dark-grey");
+    line-height: 1.6;
+    padding-top: 0.5rem;
+  }
+}
+
+// Star rating container
+.tsr-feedback-rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-sm;
+  margin-bottom: $space-lg;
+}
+
+// Star row
+.tsr-feedback-stars {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+// Individual star button
+.tsr-feedback-star {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: $border-radius-sm;
+  transition:
+    transform 0.12s ease,
+    color 0.12s ease;
+  color: themeColor("light-grey");
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  i {
+    font-size: 3.4rem;
+    display: block;
+    transition: inherit;
+  }
+
+  &--active {
+    color: themeColor("secondary");
+
+    i {
+      filter: drop-shadow(0 0 4px themeColor("secondary", 0.5));
+    }
+  }
+
+  &:hover:not(:disabled) {
+    transform: scale(1.12);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Rating label ("Excellent", "Good", etc.)
+.tsr-feedback-label {
+  font-size: $fs-md;
+  font-weight: $fw-bold;
+  color: themeColor("secondary");
+  min-height: 2.4rem;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+
+  &--visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Low-rating contextual nudge
+.tsr-feedback-nudge {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  background: themeColor("warning", 0.07);
+  border: 1px solid themeColor("warning", 0.25);
+  border-radius: $border-radius-sm;
+  font-size: $fs-sm;
+  color: themeColor("dark-grey");
+  margin-bottom: $space-md;
+  animation: fadeIn 0.2s ease-out;
+
+  i {
+    flex-shrink: 0;
+    font-size: $fs-md;
+    color: themeColor("warning");
+    margin-top: 0.1rem;
+  }
+}
+
+// Comment block
+.tsr-feedback-comment {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  margin-bottom: $space-sm;
+
+  &__label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: default;
+  }
+
+  &__optional {
+    font-weight: $fw-normal;
+    text-transform: none;
+    letter-spacing: 0;
+    color: themeColor("grey");
+    font-size: $fs-sm;
+  }
+
+  &__count {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    text-align: right;
+    margin-top: $space-xs;
+  }
+}
+
+// Inline validation error
+.tsr-feedback-error {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  font-size: $fs-sm;
+  color: themeColor("danger");
+  padding: $space-xs $space-sm;
+  background: themeColor("danger", 0.05);
+  border: 1px solid themeColor("danger", 0.2);
+  border-radius: $border-radius-sm;
+  animation: fadeIn 0.15s ease-out;
+
+  i {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+}
+
+.mr-technician-card {
+  margin-top: $space-sm;
+  padding: $space-sm $space-md;
+  border-radius: $border-radius-sm;
+  background: themeColor("primary", 0.04);
+  border: 1px solid themeColor("primary", 0.12);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: themeColor("primary");
+    margin-bottom: $space-xs;
+
+    i {
+      font-size: 1.1rem;
+    }
+  }
+
+  &__name {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    margin: 0 0 $space-xs;
+    color: themeColor("primary");
+  }
+
+  &__detail {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin: 0;
+
+    i {
+      font-size: 1rem;
+    }
+  }
+}
+
+.mr-wo-scope {
+  margin-bottom: $space-sm;
+
+  &__label {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: themeColor("grey");
+    margin-bottom: $space-xs;
+  }
+
+  &__text {
+    font-size: $fs-base;
+    color: themeColor("primary");
+    line-height: 1.6;
+    margin: 0;
+  }
+}
+
+.finalize-blocked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-xs;
+
+  .finalize-blocked__hint {
+    font-size: $fs-sm;
+    color: themeColor("warning");
+
+    i {
+      vertical-align: middle;
+    }
+  }
+}
+
+.mr-wo-pending-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  padding: 0 $space-sm;
+  height: 36px;
+  border-radius: $border-radius-sm;
+  background: themeColor("warning", 0.1);
+  color: themeColor("warning");
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  white-space: nowrap;
+
+  i {
+    font-size: 1.1rem;
+  }
+}
+
+.mr-panel-header-row {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+
+  h4 {
+    margin: 0;
+  }
+}
+
+.mr-fieldset {
+  border: 1px solid themeColor("light-grey");
+  border-radius: $border-radius-sm;
+  padding: $space-sm $space-md;
+  margin-top: $space-xs;
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("grey");
+    padding: 0 $space-xs;
+
+    i {
+      font-size: 1.1rem;
+    }
+  }
+}
+
+.mr-tab-divider {
+  border: none;
+  border-top: 1px solid themeColor("light-grey", 0.5);
+  margin: $space-sm 0;
+}
+
+.mr-modal-info {
+  font-size: $fs-sm;
+  color: themeColor("grey");
+  margin: 0 0 $space-md;
+  line-height: 1.6;
+}
+
+.mr-billable-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-sm;
+  margin-top: $space-sm;
+  padding: $space-md;
+  border: 1px solid themeColor("warning", 0.4);
+  border-radius: $border-radius-md;
+  background: themeColor("warning", 0.08);
+  font-size: $fs-sm;
+  line-height: 1.5;
+  color: themeColor("dark-grey");
+
+  > i {
+    flex-shrink: 0;
+    font-size: $fs-md;
+    color: themeColor("warning");
+    margin-top: 0.1rem;
+  }
+}
+
+.mr-wo-history-item {
+  border: 1px solid themeColor("light-grey");
+  border-radius: $border-radius-sm;
+  overflow: hidden;
+
+  & + & {
+    margin-top: $space-sm;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    width: 100%;
+    padding: $space-sm $space-md;
+    background: themeColor("bg-alt");
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: themeColor("light-grey", 0.5);
+    }
+  }
+
+  &__title {
+    flex: 1;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+
+    i {
+      color: themeColor("grey");
+      font-size: 1rem;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  &__date {
+    font-size: $fs-xsm;
+    color: themeColor("grey");
+    white-space: nowrap;
+  }
+
+  &__chevron {
+    font-size: 1.1rem;
+    color: themeColor("grey");
+    flex-shrink: 0;
+  }
+
+  &__body {
+    padding: $space-md;
+    border-top: 1px solid themeColor("light-grey");
+    background: themeColor("bg");
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+}
+
+.mr-invoice-upload-zone {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  margin-bottom: $space-md;
+
+  &__icon {
+    display: none; // FileInput renders its own icon
+  }
+
+  &__title {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: hslaGen($primary-color);
+  }
+
+  &__sub {
+    font-size: $fs-xsm;
+    color: hslaGen($grey-color);
+    margin-bottom: $space-xs;
+  }
+}
+
+.wo-notes-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-basis: 100%; // break to its own row inside .form-fields flex container
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor("primary");
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+  margin-bottom: $space-sm;
+
+  &:hover:not(:disabled) {
+    color: themeColor("blue-ink");
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+[data-theme="dark"] .wo-notes-toggle {
+  color: hslaGen($secondary-color);
+
+  &:hover:not(:disabled) {
+    color: hslaGen($secondary-color, 0.8);
+  }
+}
+
+.wo-line-item-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: none;
+  border: none;
+  padding: 0.4rem 0;
+  margin-top: $space-xs;
+  font-size: $fs-sm;
+  color: themeColor("primary");
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: themeColor("blue-ink");
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+[data-theme="dark"] .wo-line-item-add {
+  color: hslaGen($secondary-color);
+
+  &:hover:not(:disabled) {
+    color: hslaGen($secondary-color, 0.8);
+  }
+}
+
+.wo-availability-hint {
+  font-size: $fs-sm;
+  color: themeColor("grey");
+  margin-top: 0.4rem;
+}
+
+.mr-invoice-scanning {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $space-xl;
+  border: 2px dashed hslaGen($primary-color, 0.35);
+  border-radius: var(--radius-md);
+  background: hslaGen($primary-color, 0.03);
+  gap: $space-sm;
+  text-align: center;
+  margin-bottom: $space-md;
+
+  &__spinner {
+    font-size: 2.8rem;
+    color: hslaGen($primary-color);
+    animation: spin 1s linear infinite;
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    color: hslaGen($grey-color);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mr-invoice-scanned {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  background: hslaGen($success-color, 0.08);
+  border: 1px solid hslaGen($success-color, 0.3);
+  border-radius: var(--radius-md);
+  margin-bottom: $space-md;
+
+  &__icon {
+    font-size: $fs-lg;
+    color: hslaGen($success-color);
+    flex-shrink: 0;
+  }
+
+  &__filename {
+    flex: 1;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: hslaGen($primary-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.mr-confidence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.8rem;
+  border-radius: 2rem;
+  font-size: $fs-xsm;
+  font-weight: $fw-bold;
+  flex-shrink: 0;
+
+  &--high {
+    background: hslaGen($success-color, 0.14);
+    color: hslaGen($success-color);
+  }
+
+  &--med {
+    background: hslaGen($warning-color, 0.18);
+    color: hslaGen($secondary-color);
+  }
+
+  &--low {
+    background: hslaGen($danger-color, 0.12);
+    color: hslaGen($danger-color);
+  }
+}
+
+.mr-invoice-divider {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  margin: $space-md 0;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: hslaGen($light-grey-color);
+  }
+
+  span {
+    font-size: $fs-sm;
+    color: hslaGen($grey-color);
+    white-space: nowrap;
+  }
+}
+
+// Chips shared between banner and any future inline usage
+.mr-ai-triage {
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs;
+    margin-bottom: $space-xs;
+  }
+}
+
+// AI suggestion card — sits above the tab area, spans full content width
+.mr-ai-card {
+  border-radius: var(--radius-lg);
+  box-shadow: $box-shadow-alt;
+  border: 1px solid hslaGen($primary-color, 0.25);
+  margin-bottom: $space-md;
+  overflow: hidden;
+  animation: slideDown 0.3s ease-out;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    background: hslaGen($primary-color);
+    color: hslaGen($white-color);
+  }
+
+  &__header-icon {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+
+  &__header-title {
+    flex: 1;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  &__confidence {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    white-space: nowrap;
+  }
+
+  &__body {
+    padding: $space-md;
+    background: themeColor("card-bg");
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $space-xs $space-sm;
+  }
+
+  &__row-label {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: hslaGen($grey-color);
+    min-width: 5rem;
+  }
+
+  &__vendor-name {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: hslaGen($primary-color);
+  }
+
+  &__reasoning {
+    font-size: $fs-sm;
+    color: hslaGen($dark-grey-color);
+    font-style: italic;
+    line-height: 1.5;
+    padding-top: $space-xs;
+    border-top: 1px solid hslaGen($light-grey-color, 0.5);
+    margin: 0;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    background: themeColor("card-bg");
+    border-top: 1px solid hslaGen($light-grey-color, 0.5);
+  }
+}
+
+.mr-ai-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: $fs-xsm;
+  font-weight: $fw-bold;
+  text-transform: capitalize;
+  letter-spacing: 0.03em;
+
+  &--category {
+    background: hslaGen($primary-color, 0.12);
+    color: hslaGen($primary-color);
+  }
+
+  &--priority {
+    &.mr-ai-chip--urgent {
+      background: hslaGen($danger-color, 0.12);
+      color: hslaGen($danger-color);
+    }
+    &.mr-ai-chip--high {
+      background: hslaGen($danger-color, 0.12);
+      color: hslaGen($danger-color);
+    }
+    &.mr-ai-chip--medium {
+      background: hslaGen($primary-color, 0.12);
+      color: hslaGen($primary-color);
+    }
+    &.mr-ai-chip--low {
+      background: hslaGen($grey-color, 0.12);
+      color: hslaGen($grey-color);
+    }
+  }
+}

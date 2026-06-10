@@ -122,7 +122,9 @@ describe("StaffPage", () => {
       });
 
       // withClientAccess validates cuid param matches authenticated user
-      expect(await screen.findByText("Employee Management")).toBeInTheDocument();
+      expect(
+        await screen.findByText("Employee Management")
+      ).toBeInTheDocument();
     });
   });
 
