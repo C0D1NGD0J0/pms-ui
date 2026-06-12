@@ -37,6 +37,6 @@ export interface ISMSUsageSummary {
   remaining: number;
   percentUsed: number;
   resetDate: string;
-  byType: Record<SMSMessageType, number>;
+  byType: Partial<Record<SMSMessageType, number>>;
   recentLogs: ISMSLog[];
 }
