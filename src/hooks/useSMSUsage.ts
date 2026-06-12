@@ -5,10 +5,7 @@ import { subscriptionService } from "@services/subscription";
 export const useSMSUsage = (cuid: string) => {
   const query = useQuery({
     queryKey: SUBSCRIPTION_QUERY_KEYS.getSMSUsage(cuid),
-    queryFn: async () => {
-      const resp = await subscriptionService.getSMSUsage(cuid);
-      return resp;
-    },
+    queryFn: () => subscriptionService.getSMSUsage(cuid),
     enabled: !!cuid,
   });
 
