@@ -193,7 +193,7 @@ class SubscriptionService {
     }
   }
 
-  async getSMSUsage(cuid: string) {
+  async getSMSUsage(cuid: string): Promise<ISMSUsageSummary> {
     try {
       const result = await axios.get<{
         success: boolean;
