@@ -1,5 +1,6 @@
 import axios from "@configs/axios";
 import { buildNestedQuery } from "@utils/helpers";
+import { ISMSUsageSummary } from "@interfaces/sms.interface";
 import { ISubscriptionPlan, NestedQueryParams } from "@src/interfaces";
 
 class SubscriptionService {
@@ -188,6 +189,19 @@ class SubscriptionService {
       return result.data;
     } catch (error) {
       console.error("Error managing seats:", error);
+      throw error;
+    }
+  }
+
+  async getSMSUsage(cuid: string): Promise<ISMSUsageSummary> {
+    try {
+      const result = await axios.get<{
+        success: boolean;
+        data: ISMSUsageSummary;
+      }>(`${this.baseUrl}/${cuid}/sms-usage`, this.axiosConfig);
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching SMS usage:", error);
       throw error;
     }
   }
