@@ -138,7 +138,9 @@
   margin: 0 0 $space-xl;
 }
 
-.first-payment-banner {
+.first-payment-banner,
+.lease-show .expandable-card {
+  // Consistent card styling for all financial sections
   margin-bottom: $space-xl;
   padding: $space-lg;
   border: 1px solid themeColor("grey", 0.15);

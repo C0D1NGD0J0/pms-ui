@@ -236,7 +236,7 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
   return (
     <>
       {showFirstPaymentBanner && firstPaymentStatus === "paid" && (
-        <div className="first-payment-banner first-payment-banner--compact">
+        <ExpandableCard collapsedHeight={120}>
           <div className="first-payment-banner__header">
             <h3 className="section-title">Move-In Payment</h3>
             <PaymentStatusBadge status="paid" />
@@ -268,11 +268,11 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
                 : []),
             ]}
           />
-        </div>
+        </ExpandableCard>
       )}
 
       {showFirstPaymentBanner && firstPaymentStatus !== "paid" && (
-        <div className="first-payment-banner">
+        <ExpandableCard collapsedHeight={150}>
           <div className="first-payment-banner__header">
             <h3 className="section-title">First Payment Due at Move-In</h3>
             {firstPaymentStatus && (
@@ -341,11 +341,11 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
               },
             ]}
           />
-        </div>
+        </ExpandableCard>
       )}
 
       {showUpcomingRent && (
-        <div className="first-payment-banner">
+        <ExpandableCard collapsedHeight={120}>
           <div className="first-payment-banner__header">
             <h3 className="section-title">
               {currentMonthStatus === "paid"
@@ -404,11 +404,11 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
                   ]
             }
           />
-        </div>
+        </ExpandableCard>
       )}
 
-      <h3 className="section-title">Rent Details</h3>
       <ExpandableCard collapsedHeight={180}>
+        <h3 className="section-title">Rent Details</h3>
         <InfoGrid
           items={[
             {
