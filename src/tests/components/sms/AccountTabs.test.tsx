@@ -1,11 +1,11 @@
 import "@testing-library/jest-dom";
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import { AccountTabs } from "@app/(protectedRoutes)/client/[cuid]/account_settings/components/AccountTabs";
+import type { IClient } from "@interfaces/client.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
-import type { IClient } from "@interfaces/client.interface";
+import { AccountTabs } from "@app/(protectedRoutes)/client/[cuid]/account_settings/components/AccountTabs";
 
 // ── Mock dependencies ──────────────────────────────────────────────────────
 jest.mock("next/navigation", () => ({

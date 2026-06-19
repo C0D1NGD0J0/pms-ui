@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useCallback } from "react";
 import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
+import { useCallback, useState } from "react";
 import { userService } from "@services/users";
 import { useNotification } from "@hooks/useNotification";
 import { useGetProfileInfo } from "@app/(protectedRoutes)/profile/hooks";

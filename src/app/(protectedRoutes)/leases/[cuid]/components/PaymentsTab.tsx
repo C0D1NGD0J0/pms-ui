@@ -1,5 +1,5 @@
-import Link from "next/link";
 import React from "react";
+import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { formatCurrency } from "@src/utils";
 import { StatusBadge } from "@components/Badge";

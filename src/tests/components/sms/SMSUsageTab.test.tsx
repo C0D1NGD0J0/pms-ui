@@ -1,9 +1,9 @@
 import "@testing-library/jest-dom";
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import { SMSUsageTab } from "@app/(protectedRoutes)/client/[cuid]/account_settings/components/tabs/SMSUsageTab";
 import type { IClient } from "@interfaces/client.interface";
-import type { IQuotaStatus, ISMSLogsResponse } from "@interfaces/sms.interface";
+import type { ISMSLogsResponse, IQuotaStatus } from "@interfaces/sms.interface";
+import { SMSUsageTab } from "@app/(protectedRoutes)/client/[cuid]/account_settings/components/tabs/SMSUsageTab";
 
 // ── Mock hooks ─────────────────────────────────────────────────────────────
 const mockUseSMSQuota = jest.fn();

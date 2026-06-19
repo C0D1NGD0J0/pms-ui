@@ -1,9 +1,9 @@
 import "@testing-library/jest-dom";
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { SettingsTab } from "@app/(protectedRoutes)/profile/[uid]/components/SettingsTab";
 import { UseFormReturnType } from "@mantine/form";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { ProfileFormValues } from "@validations/profile.validations";
+import { SettingsTab } from "@app/(protectedRoutes)/profile/[uid]/components/SettingsTab";
 
 // ── Mock dependencies ──────────────────────────────────────────────────────
 jest.mock("@theme/theme.config", () => ({

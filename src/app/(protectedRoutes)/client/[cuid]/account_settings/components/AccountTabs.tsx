@@ -3,8 +3,8 @@ import React, { useMemo } from "react";
 import { IClient } from "@src/interfaces";
 import { Form } from "@components/FormElements";
 import { UseFormReturnType } from "@mantine/form";
-import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { TabContainer, TabListItem, TabList } from "@components/Tab/components";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
 import {

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { use, useCallback } from "react";
 import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
 import { userService } from "@services/users";
+import React, { useCallback, use } from "react";
 import { useNotification } from "@hooks/useNotification";
 import { AccordionItem } from "@components/Accordion/interface";
 import { useTenantFormBase, useTenantEditForm } from "@users/tenants/hooks";
