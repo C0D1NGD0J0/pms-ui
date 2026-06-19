@@ -16,6 +16,7 @@ import {
 import { CompanyTab } from "./tabs/CompanyTab";
 import { ProfileTab } from "./tabs/ProfileTab";
 import { PaymentTab } from "./tabs/PaymentTab";
+import { SMSUsageTab } from "./tabs/SMSUsageTab";
 import { AdminUsersTab } from "./tabs/AdminUsersTab";
 import { PreferencesTab } from "./tabs/PreferencesTab";
 import { SubscriptionTab } from "./tabs/SubscriptionTab";
@@ -73,6 +74,12 @@ export function AccountTabs({
         isVisible: isSuperAdmin,
       },
       {
+        key: "sms-usage",
+        tabLabel: "SMS Usage",
+        // TODO: also gate on entitlements.smsService when backend ships (Growth/Portfolio only)
+        isVisible: isSuperAdmin,
+      },
+      {
         key: "tenant-features",
         tabLabel: "Tenant Features",
         isVisible: isAdmin,
@@ -114,7 +121,8 @@ export function AccountTabs({
         );
       case "payment":
         return <PaymentTab cuid={clientInfo.cuid} />;
-
+      case "sms-usage":
+        return <SMSUsageTab clientInfo={clientInfo} />;
       case "tenant-features":
         return (
           <TenantFeaturesTab
