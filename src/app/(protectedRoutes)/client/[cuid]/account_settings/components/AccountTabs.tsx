@@ -3,6 +3,7 @@ import React, { useMemo } from "react";
 import { IClient } from "@src/interfaces";
 import { Form } from "@components/FormElements";
 import { UseFormReturnType } from "@mantine/form";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { TabContainer, TabListItem, TabList } from "@components/Tab/components";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
@@ -44,6 +45,7 @@ export function AccountTabs({
   tenantFeaturesSaveRef,
 }: AccountTabsProps) {
   const { isSuperAdmin, isAdmin } = useUnifiedPermissions();
+  const { hasFeature } = useEntitlements();
 
   const tabs = useMemo(
     () => [
@@ -76,8 +78,7 @@ export function AccountTabs({
       {
         key: "sms-usage",
         tabLabel: "SMS Usage",
-        // TODO: also gate on entitlements.smsService when backend ships (Growth/Portfolio only)
-        isVisible: isSuperAdmin,
+        isVisible: isSuperAdmin && hasFeature("smsService"),
       },
       {
         key: "tenant-features",
@@ -90,7 +91,7 @@ export function AccountTabs({
         isVisible: isAdmin,
       },
     ],
-    [clientInfo.accountType.isEnterpriseAccount, isSuperAdmin, isAdmin]
+    [clientInfo.accountType.isEnterpriseAccount, isSuperAdmin, isAdmin, hasFeature]
   );
 
   const handleTabChange = (newTab: string) => {

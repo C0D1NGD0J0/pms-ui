@@ -1,4 +1,6 @@
+import Link from "next/link";
 import React from "react";
+import { Icon } from "@components/Icon";
 import { formatCurrency } from "@src/utils";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
@@ -7,10 +9,12 @@ import { TableColumn, Table } from "@components/Table";
 import type { PaymentListItem } from "@interfaces/payment.interface";
 
 interface PaymentsTabProps {
+  cuid: string;
   leasePayments?: PaymentListItem[];
 }
 
 export const PaymentsTab: React.FC<PaymentsTabProps> = ({
+  cuid,
   leasePayments = [],
 }) => {
   const recentPaymentColumns: TableColumn<PaymentListItem>[] = [
@@ -64,6 +68,20 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
         >
           {payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
         </StatusBadge>
+      ),
+    },
+    {
+      title: "Actions",
+      dataIndex: "pytuid",
+      key: "actions",
+      render: (_: unknown, payment: PaymentListItem) => (
+        <Link
+          href={`/payments/${cuid}/${payment.pytuid}`}
+          className="action-icon view-icon"
+          title="View payment"
+        >
+          <Icon name="bx-show" />
+        </Link>
       ),
     },
   ];

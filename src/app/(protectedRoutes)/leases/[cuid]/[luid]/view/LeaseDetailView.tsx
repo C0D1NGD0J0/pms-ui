@@ -141,73 +141,74 @@ export function LeaseDetailView({
     );
   }
 
-  const leaseActions = (
-    <>
-      <Button
-        className="btn btn-outline"
-        label="Preview Lease"
-        icon={<Icon name="bx-file" className="warning" />}
-        onClick={handlePreviewLease}
-      />
-
-      {isDraftStatus && (
-        <Button
-          className="btn btn-danger"
-          label="Send for Signature"
-          icon={<Icon name="bx-send" className="ghost" />}
-          onClick={() => {
-            if (!hasFeature("eSignature")) {
-              showUpgradeModal(
-                "E-Signature is not included in your current plan. Upgrade to send leases for digital signature."
-              );
-              return;
-            }
-            setShowSignatureModal(true);
-          }}
-        />
-      )}
-
-      {isPendingSignatureStatus && permissions.isManagerOrAbove && (
-        <Button
-          className="btn btn-default"
-          label="Cancel Signature Request"
-          icon={<Icon name="bx-x-circle" />}
-          onClick={() => setShowCancelSignatureModal(true)}
-        />
-      )}
-
-      {isActiveStatus && permissions.isManagerOrAbove && (
-        <>
-          {canRenewLease && (
-            <Button
-              className="btn btn-primary"
-              label="Renew Lease"
-              icon={<Icon name="bx-refresh" />}
-              onClick={() => setShowRenewalConfirmationModal(true)}
-            />
-          )}
-          <Button
-            className="btn btn-danger"
-            label="Terminate Lease"
-            icon={<Icon name="bx-error-circle" className="ghost" />}
-            onClick={() => setShowTerminateModal(true)}
-          />
-        </>
-      )}
-
-      {!isReadOnlyStatus &&
-        !isPendingSignatureStatus &&
-        permissions.isManagerOrAbove && (
-          <Link
-            href={`/leases/${cuid}/new?duplicate=${luid}`}
-            className="btn btn-outline"
-          >
-            <Icon name="bx-copy" />
-            Duplicate Lease
-          </Link>
-        )}
-    </>
+  const leaseHeaderActions = (
+    <Button
+      className="btn btn-outline"
+      label="Preview Lease"
+      icon={<Icon name="bx-file" className="warning" />}
+      onClick={handlePreviewLease}
+    />
   );
+
+  const quickActions = [
+    {
+      icon: "bx-send",
+      label: "Send for Signature",
+      variant: "primary" as const,
+      visible: isDraftStatus,
+      onClick: () => {
+        if (!hasFeature("eSignature")) {
+          showUpgradeModal(
+            "E-Signature is not included in your current plan. Upgrade to send leases for digital signature."
+          );
+          return;
+        }
+        setShowSignatureModal(true);
+      },
+    },
+    {
+      icon: "bx-x-circle",
+      label: "Cancel Signature Request",
+      variant: "danger" as const,
+      visible: isPendingSignatureStatus && permissions.isManagerOrAbove,
+      onClick: () => setShowCancelSignatureModal(true),
+    },
+    {
+      icon: "bx-refresh",
+      label: "Renew Lease",
+      variant: "primary" as const,
+      visible: isActiveStatus && canRenewLease,
+      onClick: () => setShowRenewalConfirmationModal(true),
+    },
+    {
+      icon: "bx-error-circle",
+      label: "Terminate Lease",
+      variant: "danger" as const,
+      visible: isActiveStatus && permissions.isManagerOrAbove,
+      onClick: () => setShowTerminateModal(true),
+    },
+    {
+      icon: "bx-copy",
+      label: "Duplicate Lease",
+      visible: !isReadOnlyStatus && !isPendingSignatureStatus && permissions.isManagerOrAbove,
+      href: `/leases/${cuid}/new?duplicate=${luid}`,
+    },
+    {
+      icon: "bx-message",
+      label: "Send Message to Tenant",
+      onClick: () => {},
+    },
+    {
+      icon: "bx-wrench",
+      label: "Create Maintenance Request",
+      onClick: () => {},
+    },
+    {
+      icon: "bx-calendar",
+      label: "Schedule Inspection",
+      onClick: () => {},
+    },
+  ];
 
   return (
     <div className="page lease-show">
@@ -265,7 +266,7 @@ export function LeaseDetailView({
               responseData.property?.address?.fullAddress ||
               "N/A"
             }
-            actions={leaseActions}
+            actions={leaseHeaderActions}
           />
         )
       )}
@@ -287,6 +288,7 @@ export function LeaseDetailView({
             <LeaseSidebar
               timeline={responseData.timeline}
               renewalNoticeDays={lease.renewalOptions?.noticePeriodDays}
+              quickActions={quickActions}
             />
           ) : null
         }

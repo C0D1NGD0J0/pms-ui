@@ -1,16 +1,28 @@
 import React from "react";
+import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { TimelineItem, Timeline } from "@components/Timeline";
 import { LeaseTimeline } from "@src/interfaces/lease.interface";
 
+export interface QuickAction {
+  icon: string;
+  label: string;
+  onClick?: () => void;
+  href?: string;
+  variant?: "default" | "primary" | "danger";
+  visible?: boolean;
+}
+
 interface LeaseSidebarProps {
   timeline: LeaseTimeline;
   renewalNoticeDays?: number;
+  quickActions?: QuickAction[];
 }
 
 export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
   timeline,
   renewalNoticeDays = 60,
+  quickActions = [],
 }) => {
   const today = new Date();
   const startDate = new Date(timeline.startDate);
@@ -106,39 +118,52 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
     },
   ];
 
-  const quickActions = [
-    { icon: "bx-message", label: "Send Message to Tenant" },
-    { icon: "bx-file-blank", label: "Generate Invoice" },
-    { icon: "bx-wrench", label: "Create Maintenance Request" },
-    { icon: "bx-calendar", label: "Schedule Inspection" },
-    { icon: "bx-edit", label: "Renew/Terminate Lease" },
-  ];
+  const visibleActions = quickActions.filter((a) => a.visible !== false);
 
   return (
     <div className="lease-sidebar">
+      {/* Quick Actions — above timeline */}
+      {visibleActions.length > 0 && (
+        <div className="sidebar-panel">
+          <h4 className="sidebar-panel__header">
+            <Icon name="bx-rocket" /> Quick Actions
+          </h4>
+          <div className="quick-actions">
+            {visibleActions.map((action, idx) =>
+              action.href ? (
+                <Link
+                  key={idx}
+                  href={action.href}
+                  className={`quick-action-btn${action.variant ? ` quick-action-btn--${action.variant}` : ""}`}
+                >
+                  <span>
+                    <i className={`bx ${action.icon}`}></i> {action.label}
+                  </span>
+                  <Icon name="bx-chevron-right" />
+                </Link>
+              ) : (
+                <button
+                  key={idx}
+                  className={`quick-action-btn${action.variant ? ` quick-action-btn--${action.variant}` : ""}`}
+                  onClick={action.onClick}
+                >
+                  <span>
+                    <i className={`bx ${action.icon}`}></i> {action.label}
+                  </span>
+                  <Icon name="bx-chevron-right" />
+                </button>
+              )
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Timeline */}
-      <div className="sidebar-panel">
+      <div className="sidebar-panel sidebar-timeline">
         <h4 className="sidebar-panel__header">
           <Icon name="bx-time-five" /> Lease Timeline
         </h4>
         <Timeline items={timelineItems} ariaLabel="Lease timeline" />
-      </div>
-
-      {/* Quick Actions */}
-      <div className="sidebar-panel">
-        <h4 className="sidebar-panel__header">
-          <Icon name="bx-rocket" /> Quick Actions
-        </h4>
-        <div className="quick-actions">
-          {quickActions.map((action, idx) => (
-            <button key={idx} className="quick-action-btn">
-              <span>
-                <i className={`bx ${action.icon}`}></i> {action.label}
-              </span>
-              <Icon name="bx-chevron-right" />
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );
