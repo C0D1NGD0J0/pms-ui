@@ -23,6 +23,7 @@ interface LeaseListItemWithPid {
   unitNumber?: string | null;
   unitPuid?: string | null;
   property?: { pid?: string };
+  petsAllowed?: boolean;
 }
 
 interface ActiveLeaseInfo {
@@ -30,6 +31,7 @@ interface ActiveLeaseInfo {
   propertyAddress: string;
   unitNumber?: string | null;
   unitPuid?: string | null;
+  petsAllowed: boolean;
 }
 
 export function useTenantMaintenanceForm(cuid: string, uid: string) {
@@ -56,6 +58,7 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
       propertyAddress: found.propertyAddress,
       unitNumber: found.unitNumber,
       unitPuid: found.unitPuid,
+      petsAllowed: found.petsAllowed ?? false,
     };
   }, [leaseData]);
 
@@ -72,6 +75,7 @@ export function useTenantMaintenanceForm(cuid: string, uid: string) {
       if (activeLease.unitPuid) {
         form.setFieldValue("unitId", activeLease.unitPuid);
       }
+      form.setFieldValue("hasPets", activeLease.petsAllowed);
     }
   }, [activeLease?.propertyId, activeLease?.unitPuid]);
 

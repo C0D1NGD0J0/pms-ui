@@ -8,6 +8,9 @@ import { TenantFormValues } from "@validations/tenant.validations";
 
 interface NotificationsTabProps {
   tenantForm: UseFormReturnType<TenantFormValues>;
+  isPhoneVerified?: boolean;
+  smsConsented?: boolean;
+  onSMSConsentChange?: (consented: boolean) => void;
 }
 
 const NOTIFICATION_ITEMS = [
@@ -51,6 +54,9 @@ const NOTIFICATION_ITEMS = [
 
 export const NotificationsTab: React.FC<NotificationsTabProps> = ({
   tenantForm,
+  isPhoneVerified,
+  smsConsented,
+  onSMSConsentChange,
 }) => {
   const notifications = tenantForm.values.notifications;
 
@@ -76,6 +82,19 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({
             name={`notifications.${item.key}`}
           />
         ))}
+        <ToggleListItem
+          title="SMS Notifications"
+          description={
+            isPhoneVerified
+              ? "Receive important notifications via SMS"
+              : "Verify your phone number to enable SMS notifications"
+          }
+          icon="bx-message-square-dots"
+          initialState={smsConsented || false}
+          onChange={(newState) => onSMSConsentChange?.(newState)}
+          name="smsConsent"
+          disabled={!isPhoneVerified}
+        />
       </FormSection>
     </div>
   );
