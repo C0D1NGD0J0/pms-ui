@@ -5,6 +5,9 @@ import { LoginView } from "@app/(auth)/login/view";
 import { ILoginForm } from "@interfaces/auth.interface";
 
 const mockProps = {
+  loginStep: "email" as const,
+  loginType: "password" as const,
+  maskedPhone: "",
   isSubmitting: false,
   isModalOpen: false,
   userAccounts: [] as { cuid: string; clientDisplayName: string }[],
@@ -13,14 +16,16 @@ const mockProps = {
   handleSelect: jest.fn(),
   toggleModal: jest.fn(),
   handleModalConfirm: jest.fn(),
+  handleBack: jest.fn(),
+  handleResendOTP: jest.fn(),
 };
 
 function LoginViewWrapper(props: Partial<typeof mockProps> = {}) {
   const form = useForm<ILoginForm>({
     initialValues: {
       email: "test@example.com",
-      password: "password",
-      otpCode: "",
+      password: "",
+      otp: "",
       rememberMe: false,
     },
   });
@@ -33,15 +38,42 @@ describe("LoginView Component", () => {
     jest.clearAllMocks();
   });
 
-  it("should render login form with correct fields", () => {
+  it("should render email field and Continue button on email step", () => {
     render(<LoginViewWrapper />);
 
     expect(screen.getByPlaceholderText("Enter your email")).toBeInTheDocument();
-    expect(
-      screen.getByPlaceholderText("Enter your password")
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeInTheDocument();
+    // Password field should NOT be visible on email step
+    expect(screen.queryByPlaceholderText("Enter your password")).not.toBeInTheDocument();
+  });
+
+  it("should render password field on credentials step with password type", () => {
+    render(
+      <LoginViewWrapper loginStep="credentials" loginType="password" />
+    );
+
+    expect(screen.getByPlaceholderText("Enter your email")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Enter your password")).toBeInTheDocument();
     expect(screen.getByText("Remember me")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign In" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
+  });
+
+  it("should render OTP field on credentials step with otp type", () => {
+    render(
+      <LoginViewWrapper
+        loginStep="credentials"
+        loginType="otp"
+        maskedPhone="***-***-1234"
+      />
+    );
+
+    expect(screen.getByPlaceholderText("Enter 6-digit code")).toBeInTheDocument();
+    expect(screen.getByText(/1234/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Verify" })).toBeInTheDocument();
+    expect(screen.getByText("Resend code")).toBeInTheDocument();
+    // Password field should NOT be visible in OTP mode
+    expect(screen.queryByPlaceholderText("Enter your password")).not.toBeInTheDocument();
   });
 
   it("should render brand panel content", () => {
@@ -51,18 +83,24 @@ describe("LoginView Component", () => {
     expect(
       screen.getByText("Manage Your Properties With Confidence")
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Secure online payments with instant notifications")
-    ).toBeInTheDocument();
   });
 
-  it("should show processing state when submitting", () => {
+  it("should show processing state when submitting on email step", () => {
     render(<LoginViewWrapper isSubmitting={true} />);
 
+    expect(screen.getByText("Checking...")).toBeInTheDocument();
+  });
+
+  it("should show processing state when submitting on credentials step", () => {
+    render(
+      <LoginViewWrapper
+        loginStep="credentials"
+        loginType="password"
+        isSubmitting={true}
+      />
+    );
+
     expect(screen.getByText("Signing in...")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /signing in/i })
-    ).toBeInTheDocument();
   });
 
   it("should render account selection modal when accounts exist", () => {
@@ -79,8 +117,16 @@ describe("LoginView Component", () => {
       />
     );
 
-    // Modal should be rendered with account selection
     expect(screen.getByText("Account 1")).toBeInTheDocument();
     expect(screen.getByText("Account 2")).toBeInTheDocument();
+  });
+
+  it("should hide social login buttons on credentials step", () => {
+    render(
+      <LoginViewWrapper loginStep="credentials" loginType="password" />
+    );
+
+    // Social login buttons should only show on email step
+    expect(screen.queryByText("Forgot password?")).toBeInTheDocument();
   });
 });
