@@ -11,6 +11,9 @@ export default function LoginClient() {
   return (
     <Component
       form={logic.form}
+      loginStep={logic.loginStep}
+      loginType={logic.loginType}
+      maskedPhone={logic.maskedPhone}
       isSubmitting={logic.isSubmitting}
       isModalOpen={logic.isModalOpen}
       userAccounts={logic.userAccounts}
@@ -19,6 +22,8 @@ export default function LoginClient() {
       handleSelect={logic.handleSelect}
       handleModalConfirm={logic.handleModalConfirm}
       toggleModal={logic.toggleModal}
+      handleBack={logic.handleBack}
+      handleResendOTP={logic.handleResendOTP}
     />
   );
 }
