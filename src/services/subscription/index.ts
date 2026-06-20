@@ -1,6 +1,5 @@
 import axios from "@configs/axios";
 import { buildNestedQuery } from "@utils/helpers";
-import { ISMSUsageSummary } from "@interfaces/sms.interface";
 import { ISubscriptionPlan, NestedQueryParams } from "@src/interfaces";
 import { ISMSLogsResponse, IQuotaStatus } from "@interfaces/sms.interface";
 

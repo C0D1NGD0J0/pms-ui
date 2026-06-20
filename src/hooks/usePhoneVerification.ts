@@ -1,5 +1,5 @@
 import { userService } from "@services/users";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState, useRef } from "react";
 import { useNotification } from "@hooks/useNotification";
 
 interface UsePhoneVerificationOptions {
