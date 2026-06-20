@@ -24,7 +24,8 @@ describe("usePhoneVerification", () => {
 
   it("should send OTP successfully for valid E.164 number", async () => {
     mock.onPost("/api/v1/users/test-cuid/verify-phone").reply(200, {
-      data: { success: true, data: { twilioSid: "VA123" } },
+      success: true,
+      data: { twilioSid: "VA123" },
     });
 
     const { result } = renderHook(() =>
