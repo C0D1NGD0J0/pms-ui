@@ -93,6 +93,14 @@ class AxiosService implements IAxiosService {
         config.headers ??= new AxiosHeaders();
         config.headers["x-request-id"] = requestId;
 
+        // Forward user's language preference so the backend returns pre-translated messages.
+        if (typeof document !== "undefined") {
+          const match = document.cookie.match(/(?:^|; )NEXT_LOCALE=([^;]*)/);
+          if (match) {
+            config.headers["Accept-Language"] = decodeURIComponent(match[1]);
+          }
+        }
+
         // When the payload is FormData, the default Content-Type: application/json
         // causes axios to JSON-stringify the FormData (stripping files).
         // Clear it so axios sends the correct multipart/form-data with boundary.

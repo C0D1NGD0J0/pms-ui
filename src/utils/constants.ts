@@ -768,9 +768,8 @@ export const PROFILE_DATA_RETENTION_OPTIONS = [
 
 export const PROFILE_LANGUAGE_OPTIONS = [
   { value: "en", label: "English" },
-  { value: "es", label: "Spanish" },
   { value: "fr", label: "French" },
-  { value: "de", label: "German" },
+  { value: "en-nig", label: "English (Nigeria)" },
 ];
 
 export const PROFILE_TIMEZONE_OPTIONS = [

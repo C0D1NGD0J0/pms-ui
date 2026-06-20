@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { setLocaleCookie } from "@hooks/useLocale";
 import { authService, EventTypes } from "@services/index";
 import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
+import { isValidLocale, type Locale } from "@i18n/config";
 import { useAuthActions, useAuth } from "@store/auth.store";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 
@@ -92,6 +94,16 @@ export const useCurrentUser = () => {
     queryClient.setQueryData(CURRENT_USER_QUERY_KEY, null);
     queryClient.removeQueries({ queryKey: CURRENT_USER_QUERY_KEY });
   });
+
+  // Sync backend language preference → NEXT_LOCALE cookie
+  useEffect(() => {
+    if (isSuccess && userData) {
+      const lang = (userData as any)?.preferences?.lang as string | undefined;
+      if (lang && isValidLocale(lang)) {
+        setLocaleCookie(lang as Locale);
+      }
+    }
+  }, [isSuccess, userData]);
 
   useEffect(() => {
     if (isSuccess) {
