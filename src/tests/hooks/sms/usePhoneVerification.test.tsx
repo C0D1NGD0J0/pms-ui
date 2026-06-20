@@ -179,7 +179,8 @@ describe("usePhoneVerification", () => {
 
   it("should manage cooldown after sending", async () => {
     mock.onPost("/api/v1/users/test-cuid/verify-phone").reply(200, {
-      data: { success: true, data: { twilioSid: "VA111" } },
+      success: true,
+      data: { twilioSid: "VA111" },
     });
 
     const { result } = renderHook(() =>
