@@ -115,10 +115,12 @@ describe("usePhoneVerification", () => {
 
   it("should handle failed OTP verification", async () => {
     mock.onPost("/api/v1/users/test-cuid/verify-phone").reply(200, {
-      data: { success: true, data: { twilioSid: "VA000" } },
+      success: true,
+      data: { twilioSid: "VA000" },
     });
     mock.onPost("/api/v1/users/test-cuid/confirm-otp").reply(200, {
-      data: { success: true, data: { verified: false, error: "Invalid code" } },
+      success: true,
+      data: { verified: false, error: "Invalid code" },
     });
 
     const { result } = renderHook(() =>
