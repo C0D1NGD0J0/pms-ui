@@ -1,0 +1,241 @@
+{
+  "app": {
+    "name": "PropertyDesk",
+    "tagline": "Votre gestion locative, un seul tableau de bord",
+    "description": "PropertyDesk centralise toute votre gestion locative — collectez les loyers, signez les baux et suivez les demandes d'entretien depuis un seul endroit.",
+    "metaDescription": "PropertyDesk — la gestion immobilière simplifiée",
+    "metaKeywords": "PropertyDesk, gestion immobilière, propriétaire, locataire, gestion locative"
+  },
+
+  "common": {
+    "actions": {
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "submit": "Soumettre",
+      "confirm": "Confirmer",
+      "back": "Retour",
+      "search": "Rechercher",
+      "filter": "Filtrer",
+      "view": "Voir",
+      "remove": "Retirer",
+      "download": "Télécharger",
+      "upload": "Téléverser",
+      "create": "Créer",
+      "update": "Mettre à jour",
+      "add": "Ajouter",
+      "apply": "Appliquer",
+      "reset": "Réinitialiser",
+      "next": "Suivant",
+      "previous": "Précédent",
+      "selectAll": "Tout sélectionner",
+      "viewAll": "Tout voir",
+      "signOut": "Se déconnecter"
+    },
+    "status": {
+      "active": "Actif",
+      "inactive": "Inactif",
+      "pending": "En attente",
+      "approved": "Approuvé",
+      "rejected": "Rejeté",
+      "completed": "Terminé",
+      "cancelled": "Annulé",
+      "overdue": "En retard",
+      "paid": "Payé",
+      "unpaid": "Impayé",
+      "draft": "Brouillon",
+      "expired": "Expiré",
+      "failed": "Échoué"
+    },
+    "table": {
+      "status": "Statut",
+      "actions": "Actions",
+      "type": "Type",
+      "amount": "Montant",
+      "name": "Nom",
+      "date": "Date",
+      "total": "Total",
+      "description": "Description",
+      "noResults": "Aucun résultat trouvé",
+      "loading": "Chargement..."
+    },
+    "form": {
+      "email": "Courriel",
+      "phone": "Téléphone",
+      "firstName": "Prénom",
+      "lastName": "Nom de famille",
+      "address": "Adresse",
+      "city": "Ville",
+      "province": "Province",
+      "postalCode": "Code postal",
+      "country": "Pays",
+      "notes": "Notes",
+      "description": "Description",
+      "required": "Ce champ est obligatoire",
+      "optional": "Optionnel"
+    },
+    "confirm": {
+      "title": "Êtes-vous sûr ?",
+      "destructive": "Cette action est irréversible.",
+      "deleteTitle": "Confirmer la suppression"
+    },
+    "empty": {
+      "default": "Rien ici pour l'instant",
+      "noResults": "Aucun résultat ne correspond à votre recherche"
+    },
+    "error": {
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "network": "Vérifiez votre connexion et réessayez.",
+      "notFound": "Page introuvable",
+      "forbidden": "Vous n'avez pas la permission de voir cette page."
+    },
+    "time": {
+      "today": "Aujourd'hui",
+      "yesterday": "Hier",
+      "daysAgo": "Il y a {count} jours"
+    }
+  },
+
+  "auth": {
+    "brand": {
+      "name": "PropertyDesk",
+      "tagline": "Votre gestion locative, un seul tableau de bord",
+      "description": "PropertyDesk centralise toute votre gestion locative — collectez les loyers, signez les baux et suivez les demandes d'entretien depuis un seul endroit.",
+      "features": {
+        "rent": "Collectez les loyers en ligne avec des rappels automatiques",
+        "leases": "Signez les baux numériquement depuis n'importe où",
+        "maintenance": "Suivez et résolvez les demandes d'entretien",
+        "analytics": "Rapports et analyses en temps réel"
+      }
+    },
+    "login": {
+      "title": "Bon retour",
+      "emailLabel": "Adresse courriel",
+      "emailPlaceholder": "Entrez votre courriel",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "Entrez votre mot de passe",
+      "rememberMe": "Se souvenir de moi",
+      "forgotPassword": "Mot de passe oublié ?",
+      "continueBtn": "Continuer",
+      "signInBtn": "Se connecter",
+      "verifyBtn": "Vérifier",
+      "checkingBtn": "Vérification...",
+      "signingInBtn": "Connexion en cours...",
+      "backBtn": "Retour",
+      "noAccount": "Vous n'avez pas de compte ?",
+      "signUp": "S'inscrire gratuitement",
+      "otpLabel": "Code de vérification",
+      "otpPlaceholder": "Entrez le code à 6 chiffres",
+      "resendCode": "Renvoyer le code"
+    },
+    "register": {
+      "title": "Rejoindre PropertyDesk",
+      "subtitle": "Créez votre compte pour commencer",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "signIn": "Se connecter",
+      "accountType": {
+        "title": "Commençons",
+        "subtitle": "Dites-nous en un peu plus sur vous pour personnaliser votre expérience",
+        "individual": {
+          "title": "Particulier",
+          "description": "Je possède ou gère un petit nombre de propriétés locatives et je m'occupe des opérations moi-même.",
+          "cta": "Continuer en tant que particulier"
+        },
+        "business": {
+          "title": "Entreprise",
+          "description": "Je fais partie d'une société de gestion immobilière ou je gère des propriétés pour le compte de propriétaires.",
+          "cta": "Continuer en tant qu'entreprise"
+        }
+      },
+      "plans": {
+        "title": "Choisissez votre plan",
+        "subtitle": "Commencez gratuitement et mettez à niveau quand vous le souhaitez",
+        "monthlyLabel": "Mensuel",
+        "annualLabel": "Annuel",
+        "annualSavings": "Économisez jusqu'à 20 %",
+        "essential": { "tagline": "Pour les propriétaires individuels", "cta": "Commencer gratuitement" },
+        "growth": { "tagline": "Pour les gestionnaires en croissance", "cta": "Commencer" },
+        "portfolio": { "tagline": "Pour les entreprises établies", "cta": "Commencer" },
+        "enterprise": {
+          "title": "Besoin d'une solution personnalisée ?",
+          "description": "Pour les portefeuilles de plus de 200 unités. Tarification personnalisée, support dédié et accès API.",
+          "cta": "Contacter les ventes"
+        }
+      },
+      "password": {
+        "title": "Définissez votre mot de passe",
+        "subtitle": "Presque terminé ! Créez un mot de passe sécurisé pour votre compte."
+      }
+    },
+    "forgotPassword": {
+      "title": "Mot de passe oublié ?",
+      "subtitle": "Entrez votre courriel et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
+      "emailLabel": "Adresse courriel",
+      "emailPlaceholder": "Entrez votre courriel enregistré",
+      "submitBtn": "Envoyer le lien de réinitialisation",
+      "sendingBtn": "Envoi en cours...",
+      "backToLogin": "Retour à la connexion",
+      "successTitle": "Vérifiez vos courriels",
+      "successMessage": "Si un compte existe avec cette adresse, vous recevrez bientôt un lien de réinitialisation."
+    },
+    "resetPassword": {
+      "title": "Créer un nouveau mot de passe",
+      "subtitle": "Entrez un nouveau mot de passe pour votre compte.",
+      "passwordLabel": "Nouveau mot de passe",
+      "passwordPlaceholder": "Entrez le nouveau mot de passe",
+      "confirmLabel": "Confirmer le mot de passe",
+      "confirmPlaceholder": "Confirmez votre nouveau mot de passe",
+      "submitBtn": "Réinitialiser le mot de passe",
+      "resettingBtn": "Réinitialisation...",
+      "signIn": "Se connecter"
+    },
+    "activation": {
+      "title": "Activer votre compte",
+      "subtitle": "Lisez et acceptez les conditions pour activer votre compte.",
+      "consentTitle": "Consentement du compte",
+      "consentDescription": "En activant votre compte, vous acceptez nos conditions d'utilisation et notre politique de confidentialité.",
+      "activateBtn": "Je consens et j'active",
+      "activatingBtn": "Activation...",
+      "successTitle": "Compte activé !",
+      "successMessage": "Votre compte est maintenant actif. Vous pouvez vous connecter pour commencer.",
+      "signIn": "Se connecter à votre compte"
+    },
+    "invite": {
+      "title": "Rejoindre PropertyDesk",
+      "subtitle": "Vous avez été invité à rejoindre une équipe de gestion immobilière.",
+      "steps": {
+        "details": "Détails de l'invitation",
+        "setup": "Configuration du compte",
+        "consent": "Conditions et confidentialité"
+      },
+      "acceptBtn": "Je consens et crée un compte",
+      "acceptingBtn": "Création du compte...",
+      "declineBtn": "Refuser l'invitation",
+      "consent": {
+        "title": "Conditions d'utilisation et confidentialité des données",
+        "dataCollection": "Nous collectons les informations nécessaires pour fournir des services de gestion immobilière, y compris vos coordonnées, vos informations professionnelles et votre activité sur la plateforme.",
+        "communication": "Vous pouvez recevoir des notifications par courriel concernant les mises à jour de propriétés, les demandes d'entretien, les changements de bail et autres communications opérationnelles pertinentes à votre rôle.",
+        "dataRetention": "Vos données sont conservées pendant la durée de votre activité de compte et selon les réglementations applicables. Vous pouvez demander la suppression de vos données à tout moment.",
+        "thirdParty": "Nous utilisons des services tiers de confiance pour le traitement des paiements (Stripe), la communication et l'analyse. Vos données ne sont partagées que dans la mesure nécessaire pour fournir ces services."
+      }
+    }
+  },
+
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "properties": "Propriétés",
+    "leases": "Baux",
+    "tenants": "Locataires",
+    "payments": "Paiements",
+    "serviceRequests": "Demandes de service",
+    "vendors": "Fournisseurs",
+    "staff": "Personnel",
+    "users": "Utilisateurs",
+    "reports": "Rapports",
+    "settings": "Paramètres",
+    "profile": "Profil",
+    "signOut": "Se déconnecter"
+  }
+}
