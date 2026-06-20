@@ -401,7 +401,9 @@
     box-shadow: inset 0 1px 4px themeColor("black", 0.15);
     position: relative;
     cursor: pointer;
-    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    transition:
+      background-color 0.25s ease,
+      box-shadow 0.25s ease;
 
     &.toggled {
       background-color: themeColor("primary");
@@ -422,7 +424,9 @@
       position: absolute;
       top: 2.5px;
       left: 2.5px;
-      transition: left 0.25s ease, box-shadow 0.25s ease;
+      transition:
+        left 0.25s ease,
+        box-shadow 0.25s ease;
       box-shadow: 0 1px 4px themeColor("black", 0.2);
     }
   }
@@ -436,7 +440,9 @@
     border-radius: 999px;
     background: themeColor("grey", 0.12);
     color: themeColor("grey");
-    transition: background 0.25s ease, color 0.25s ease;
+    transition:
+      background 0.25s ease,
+      color 0.25s ease;
   }
 
   &:has(.toggle.toggled)::after {
@@ -818,7 +824,7 @@
   border-bottom: 1px solid themeColor("grey", 0.2);
   position: sticky;
   top: 0;
-  background: themeColor('card-bg');
+  background: themeColor("card-bg");
   z-index: 10;
 
   .form-input {

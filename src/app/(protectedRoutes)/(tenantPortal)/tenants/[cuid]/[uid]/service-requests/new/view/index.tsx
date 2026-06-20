@@ -43,6 +43,7 @@ const PRIORITY_HINTS: Record<string, string> = {
 interface ActiveLeaseInfo {
   propertyAddress: string;
   unitNumber?: string | null;
+  petsAllowed?: boolean;
 }
 
 interface TenantServiceRequestNewViewProps {
@@ -244,6 +245,9 @@ export function TenantServiceRequestNewView({
         initialState={form.values.hasPets}
         onChange={(val) => form.setFieldValue("hasPets", val)}
       />
+      {activeLease?.petsAllowed && (
+        <p className="sr-field-hint">Based on your lease, pets are allowed in this unit.</p>
+      )}
 
       <div className="sr-field">
         <FormLabel htmlFor="preferredDate" label="Preferred Date" required />

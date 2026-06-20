@@ -12,13 +12,12 @@ import { useErrorHandler, usePublish } from "@hooks/index";
 import { LoginSchema } from "@validations/auth.validations";
 import { useSearchParams, useRouter } from "next/navigation";
 
-/**
- * Validates that a returnUrl is a safe relative path (no open redirect).
- */
+type LoginStep = "email" | "credentials";
+type LoginType = "password" | "otp";
+
 function getSafeReturnUrl(raw: string | null): string | null {
   if (!raw) return null;
   const decoded = decodeURIComponent(raw);
-  // Must start with / and not // (protocol-relative URL)
   if (decoded.startsWith("/") && !decoded.startsWith("//")) {
     return decoded;
   }
@@ -32,6 +31,13 @@ export function useLoginLogic() {
   const { setClient } = useAuthActions();
   const { openNotification } = useNotification();
   const { handleMutationError } = useErrorHandler();
+
+  // Two-step login state
+  const [loginStep, setLoginStep] = useState<LoginStep>("email");
+  const [loginType, setLoginType] = useState<LoginType>("password");
+  const [maskedPhone, setMaskedPhone] = useState("");
+
+  // Account selection modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState("");
   const [userAccounts, setUserAccounts] = useState<
@@ -41,7 +47,7 @@ export function useLoginLogic() {
   const returnUrl = getSafeReturnUrl(searchParams.get("returnUrl"));
 
   const { mutateAsync, isPending } = useMutation({
-    mutationFn: (data: ILoginForm) => authService.login(data),
+    mutationFn: (data: Partial<ILoginForm>) => authService.login(data as any),
     onError: (error) => {
       handleMutationError(error, "Login process failed");
     },
@@ -49,9 +55,9 @@ export function useLoginLogic() {
 
   const form = useForm<ILoginForm>({
     initialValues: {
-      password: "",
       email: "",
-      otpCode: "",
+      password: "",
+      otp: "",
       rememberMe: false,
     },
     validateInputOnChange: true,
@@ -61,15 +67,43 @@ export function useLoginLogic() {
   const getPostLoginDestination = (cuid: string) =>
     returnUrl || `/dashboard/${cuid}`;
 
-  const handleSubmit = async (values: ILoginForm) => {
+  // Step 1: submit email to determine login type
+  const handleEmailSubmit = async () => {
+    const emailError = form.validateField("email");
+    if (emailError.hasError) return;
+
     try {
-      const response = await mutateAsync(values);
-      openNotification(
-        "success",
-        "Login",
-        response.msg || "Login was successful."
-      );
-      if (response.accounts.length) {
+      const response = await mutateAsync({ email: form.values.email });
+
+      if (response.step === "otp_sent") {
+        setLoginType("otp");
+        setMaskedPhone(response.maskedPhone || "");
+        setLoginStep("credentials");
+        openNotification("success", "Verification", response.msg);
+      } else {
+        setLoginType("password");
+        setLoginStep("credentials");
+      }
+    } catch {
+      // handled by onError
+    }
+  };
+
+  // Step 2: submit credentials (password or OTP)
+  const handleCredentialsSubmit = async (values: ILoginForm) => {
+    try {
+      const payload =
+        loginType === "otp"
+          ? { email: values.email, otp: values.otp, rememberMe: values.rememberMe }
+          : { email: values.email, password: values.password, rememberMe: values.rememberMe };
+
+      const response = await mutateAsync(payload);
+
+      if (response.step !== "authenticated") return;
+
+      openNotification("success", "Login", response.msg || "Login was successful.");
+
+      if (response.accounts && response.accounts.length > 0) {
         setIsModalOpen(true);
         setUserAccounts(response.accounts);
         return;
@@ -78,9 +112,36 @@ export function useLoginLogic() {
       form.reset();
       publish(EventTypes.LOGIN_SUCCESS, response.activeAccount);
       publish(EventTypes.GET_CURRENT_USER, response.activeAccount);
-      router.push(getPostLoginDestination(response.activeAccount.cuid));
+      router.push(getPostLoginDestination(response.activeAccount!.cuid));
     } catch {
-      // intentionally empty — mutation errors handled by onError callback
+      // handled by onError
+    }
+  };
+
+  const handleSubmit = async (values: ILoginForm) => {
+    if (loginStep === "email") {
+      await handleEmailSubmit();
+    } else {
+      await handleCredentialsSubmit(values);
+    }
+  };
+
+  const handleBack = () => {
+    setLoginStep("email");
+    setLoginType("password");
+    setMaskedPhone("");
+    form.setFieldValue("password", "");
+    form.setFieldValue("otp", "");
+  };
+
+  const handleResendOTP = async () => {
+    try {
+      const response = await mutateAsync({ email: form.values.email });
+      if (response.step === "otp_sent") {
+        openNotification("success", "Verification", response.msg);
+      }
+    } catch {
+      // handled by onError
     }
   };
 
@@ -116,6 +177,9 @@ export function useLoginLogic() {
 
   return {
     form,
+    loginStep,
+    loginType,
+    maskedPhone,
     isSubmitting: isPending,
     isModalOpen,
     userAccounts,
@@ -124,5 +188,7 @@ export function useLoginLogic() {
     handleModalConfirm,
     toggleModal: setIsModalOpen,
     handleSubmit,
+    handleBack,
+    handleResendOTP,
   };
 }

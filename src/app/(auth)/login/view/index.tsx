@@ -18,6 +18,9 @@ import {
 
 interface LoginViewProps {
   form: UseFormReturnType<ILoginForm>;
+  loginStep: "email" | "credentials";
+  loginType: "password" | "otp";
+  maskedPhone: string;
   isSubmitting: boolean;
   isModalOpen: boolean;
   userAccounts: Array<{ cuid: string; clientDisplayName: string }>;
@@ -26,10 +29,15 @@ interface LoginViewProps {
   handleSelect: (cuid: string) => void;
   handleModalConfirm: () => void;
   toggleModal: (isOpen: boolean) => void;
+  handleBack: () => void;
+  handleResendOTP: () => void;
 }
 
 export function LoginView({
   form,
+  loginStep,
+  loginType,
+  maskedPhone,
   isModalOpen,
   userAccounts,
   selectedClient,
@@ -37,6 +45,8 @@ export function LoginView({
   handleModalConfirm,
   toggleModal,
   handleSubmit,
+  handleBack,
+  handleResendOTP,
   isSubmitting,
 }: LoginViewProps) {
   return (
@@ -97,6 +107,7 @@ export function LoginView({
             disabled={isSubmitting}
             autoComplete="off"
           >
+            {/* Email field — always visible */}
             <AuthIconInput
               label="Email Address"
               type="email"
@@ -111,51 +122,129 @@ export function LoginView({
                   : undefined
               }
               autoComplete="email"
+              disabled={loginStep === "credentials"}
             />
 
-            <AuthIconInput
-              label="Password"
-              type="password"
-              icon="bx-lock-alt"
-              placeholder="Enter your password"
-              name="password"
-              value={form.values.password || ""}
-              onChange={(e) => form.setFieldValue("password", e.target.value)}
-              error={
-                form.isTouched("password")
-                  ? (form.errors["password"] as string)
-                  : undefined
-              }
-              autoComplete="current-password"
-            />
+            {/* Step 2: Password field */}
+            {loginStep === "credentials" && loginType === "password" && (
+              <>
+                <AuthIconInput
+                  label="Password"
+                  type="password"
+                  icon="bx-lock-alt"
+                  placeholder="Enter your password"
+                  name="password"
+                  value={form.values.password || ""}
+                  onChange={(e) =>
+                    form.setFieldValue("password", e.target.value)
+                  }
+                  error={
+                    form.isTouched("password")
+                      ? (form.errors["password"] as string)
+                      : undefined
+                  }
+                  autoComplete="current-password"
+                />
 
-            <div className="flex-row flex-between">
-              <Checkbox
-                id="rememberMe"
-                name="rememberMe"
-                label="Remember me"
-                checked={form.values.rememberMe}
-                onChange={(e) =>
-                  form.setFieldValue("rememberMe", e.target.checked)
-                }
-              />
-              <Link href="/forgot_password" className="btn-text">
-                Forgot password?
-              </Link>
-            </div>
+                <div className="flex-row flex-between">
+                  <Checkbox
+                    id="rememberMe"
+                    name="rememberMe"
+                    label="Remember me"
+                    checked={form.values.rememberMe ?? false}
+                    onChange={(e) =>
+                      form.setFieldValue("rememberMe", e.target.checked)
+                    }
+                  />
+                  <Link href="/forgot_password" className="btn-text">
+                    Forgot password?
+                  </Link>
+                </div>
+              </>
+            )}
+
+            {/* Step 2: OTP field */}
+            {loginStep === "credentials" && loginType === "otp" && (
+              <>
+                <p style={{ fontSize: "1.3rem", color: "var(--text-secondary)", marginBottom: "1rem" }}>
+                  Enter the 6-digit code sent to {maskedPhone}
+                </p>
+                <AuthIconInput
+                  label="Verification Code"
+                  type="text"
+                  icon="bx-key"
+                  placeholder="Enter 6-digit code"
+                  name="otp"
+                  value={form.values.otp || ""}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, "").slice(0, 6);
+                    form.setFieldValue("otp", val);
+                  }}
+                  error={
+                    form.isTouched("otp")
+                      ? (form.errors["otp"] as string)
+                      : undefined
+                  }
+                  autoComplete="one-time-code"
+                />
+                <div className="flex-row flex-between">
+                  <Checkbox
+                    id="rememberMe"
+                    name="rememberMe"
+                    label="Remember me"
+                    checked={form.values.rememberMe ?? false}
+                    onChange={(e) =>
+                      form.setFieldValue("rememberMe", e.target.checked)
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="btn-text"
+                    onClick={handleResendOTP}
+                    disabled={isSubmitting}
+                  >
+                    Resend code
+                  </button>
+                </div>
+              </>
+            )}
+
             <div className="btn-group">
+              {loginStep === "credentials" && (
+                <Button
+                  type="button"
+                  onClick={handleBack}
+                  label="Back"
+                  className="btn-outline"
+                  disabled={isSubmitting}
+                />
+              )}
               <Button
                 type="submit"
-                disabled={!form.isValid()}
+                disabled={
+                  loginStep === "email"
+                    ? !form.values.email || !!form.errors["email"]
+                    : !form.isValid()
+                }
                 loading={isSubmitting}
-                label="Sign In"
-                loadingText="Signing in..."
+                label={
+                  loginStep === "email"
+                    ? "Continue"
+                    : loginType === "otp"
+                      ? "Verify"
+                      : "Sign In"
+                }
+                loadingText={
+                  loginStep === "email"
+                    ? "Checking..."
+                    : "Signing in..."
+                }
                 className="btn-primary btn-full"
               />
             </div>
           </Form>
 
-          <SocialLoginButtons />
+          {loginStep === "email" && <SocialLoginButtons />}
         </AuthFormPanel>
       </ModernAuthLayout>
 

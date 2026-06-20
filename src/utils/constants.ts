@@ -663,7 +663,9 @@ export const SUBSCRIPTION_QUERY_KEYS = {
   getPlanUsage: (cuid: string) => ["/planUsage", cuid],
   getClientDetails: (cuid: string) => ["/clientDetails", cuid],
   getSubscriptionUsage: (cuid: string) => ["/subscriptionUsage", cuid],
+  getSMSQuota: (cuid: string) => ["/smsQuota", cuid],
   getSMSUsage: (cuid: string) => ["/smsUsage", cuid],
+  getSMSLogs: (cuid: string) => ["/smsLogs", cuid],
 };
 
 export const PAYMENT_QUERY_KEYS = {

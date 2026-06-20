@@ -83,6 +83,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       label: "Announcements",
       value: settings.notifications?.announcements ? "Enabled" : "Disabled",
     },
+    {
+      icon: "bx-message-square-dots",
+      label: "SMS Notifications",
+      value: settings.smsConsent?.consented ? "Enabled" : "Disabled",
+    },
   ];
 
   return (

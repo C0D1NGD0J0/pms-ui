@@ -1,7 +1,7 @@
 import axios from "@configs/axios";
 import { buildNestedQuery } from "@utils/helpers";
-import { ISMSUsageSummary } from "@interfaces/sms.interface";
 import { ISubscriptionPlan, NestedQueryParams } from "@src/interfaces";
+import { ISMSLogsResponse, IQuotaStatus } from "@interfaces/sms.interface";
 
 class SubscriptionService {
   private axiosConfig = {};
@@ -193,15 +193,55 @@ class SubscriptionService {
     }
   }
 
-  async getSMSUsage(cuid: string): Promise<ISMSUsageSummary> {
+  async getSMSQuota(cuid: string) {
     try {
       const result = await axios.get<{
         success: boolean;
-        data: ISMSUsageSummary;
-      }>(`${this.baseUrl}/${cuid}/sms-usage`, this.axiosConfig);
+        data: IQuotaStatus;
+      }>(`${this.baseUrl}/${cuid}/sms-quota`, this.axiosConfig);
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching SMS quota:", error);
+      throw error;
+    }
+  }
+
+  async getSMSUsage(cuid: string) {
+    try {
+      const result = await axios.get<{
+        success: boolean;
+        data: IQuotaStatus;
+      }>(`${this.baseUrl}/${cuid}/sms-quota`, this.axiosConfig);
       return result.data;
     } catch (error) {
       console.error("Error fetching SMS usage:", error);
+      throw error;
+    }
+  }
+
+  async getSMSLogs(
+    cuid: string,
+    filters?: { messageType?: string; status?: string; limit?: number; page?: number }
+  ) {
+    try {
+      const params = new URLSearchParams();
+      if (filters?.messageType) params.append("messageType", filters.messageType);
+      if (filters?.status) params.append("status", filters.status);
+      if (filters?.limit) params.append("limit", String(filters.limit));
+      if (filters?.page) params.append("page", String(filters.page));
+
+      const query = params.toString();
+      const url = query
+        ? `${this.baseUrl}/${cuid}/sms-logs?${query}`
+        : `${this.baseUrl}/${cuid}/sms-logs`;
+
+      const result = await axios.get<{
+        success: boolean;
+        data: ISMSLogsResponse;
+      }>(url, this.axiosConfig);
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching SMS logs:", error);
       throw error;
     }
   }

@@ -337,7 +337,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
           id: "payments",
           label: "Payments",
           icon: <Icon name="bx-wallet" />,
-          content: <PaymentsTab leasePayments={leasePayments} />,
+          content: <PaymentsTab cuid={cuid} leasePayments={leasePayments} />,
         },
         {
           id: "documents",

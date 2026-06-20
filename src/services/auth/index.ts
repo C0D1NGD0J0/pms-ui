@@ -23,14 +23,17 @@ class AuthService {
 
   login = async (data: {
     email: string;
-    password: string;
-    otpCode?: string;
-    rememberMe: boolean;
+    password?: string;
+    otp?: string;
+    rememberMe?: boolean;
   }) => {
     try {
       const res = await axios.post<{
-        accounts: Array<{ cuid: string; clientDisplayName: string }>;
-        activeAccount: { cuid: string; clientDisplayName: string };
+        step: "password_required" | "otp_sent" | "authenticated";
+        loginType?: "password" | "otp";
+        maskedPhone?: string;
+        accounts?: Array<{ cuid: string; clientDisplayName: string }>;
+        activeAccount?: { cuid: string; clientDisplayName: string };
         msg: string;
       }>(`${this.baseUrl}/login`, data, {
         ...this.axiosConfig,

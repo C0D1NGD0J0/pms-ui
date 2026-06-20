@@ -224,14 +224,27 @@ export const ResetPasswordSchema = z
     path: ["cpassword"],
   });
 
-export const LoginSchema = z.object({
-  email: z.string().email({ message: "Invalid email address" }),
-  rememberMe: z.boolean(),
-  password: z
-    .string()
-    .min(6, { message: "Password must be at least 6 characters long" }),
-  otpCode: z.union([
-    z.string().min(6, { message: "Invalid OTP provided." }),
-    z.literal(""),
-  ]),
-});
+export const LoginSchema = z
+  .object({
+    email: z.string().email({ message: "Invalid email address" }),
+    rememberMe: z.boolean().optional(),
+    password: z
+      .string()
+      .min(6, { message: "Password must be at least 6 characters long" })
+      .optional()
+      .or(z.literal("")),
+    otp: z
+      .string()
+      .length(6, { message: "Verification code must be 6 digits." })
+      .optional()
+      .or(z.literal("")),
+  })
+  .refine(
+    (data) =>
+      (data.password !== undefined && data.password !== "") ||
+      (data.otp !== undefined && data.otp !== ""),
+    {
+      message: "Either password or verification code must be provided",
+      path: ["password"],
+    }
+  );

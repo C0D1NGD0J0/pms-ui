@@ -1,42 +1,64 @@
 export type SMSMessageType =
+  | "otp"
   | "visitor_pass"
   | "maintenance_update"
   | "lease_reminder"
-  | "verification_otp"
   | "system";
 
 export type SMSStatus = "queued" | "sent" | "delivered" | "failed";
 
 export interface ISMSLog {
-  sluid: string;
+  smsuid: string;
   cuid: string;
   recipientPhone: string;
-  recipientUserId?: string;
   messageType: SMSMessageType;
   status: SMSStatus;
   twilioSid?: string;
   errorCode?: string;
-  countedAgainstQuota: boolean;
   sentBy?: string;
   sentAt: string;
+  createdAt: string;
 }
 
-export interface ISMSQuotaStatus {
+export interface IQuotaStatus {
   enabled: boolean;
   limit: number;
-  used: number;
-  remaining: number;
+  quotaUsed: number;
+  remainingQuota: number;
   percentUsed: number;
   resetDate: string;
 }
 
-export interface ISMSUsageSummary {
-  plan: string;
-  monthlyLimit: number;
-  currentMonth: number;
-  remaining: number;
-  percentUsed: number;
-  resetDate: string;
-  byType: Partial<Record<SMSMessageType, number>>;
-  recentLogs: ISMSLog[];
+export interface IPhoneVerification {
+  verified: boolean;
+  verifiedAt?: string;
+  verifiedPhone?: string;
+}
+
+export interface ISMSConsent {
+  consented: boolean;
+  consentedAt?: string;
+  revokedAt?: string;
+}
+
+export interface ISMSLogsResponse {
+  items: ISMSLog[];
+  pagination?: {
+    hasMoreResource: boolean;
+    currentPage: number;
+    totalPages: number;
+    perPage: number;
+    total: number;
+  };
+}
+
+export interface ISendOTPResult {
+  success: boolean;
+  twilioSid?: string;
+  error?: string;
+}
+
+export interface IVerifyOTPResult {
+  verified: boolean;
+  error?: string;
 }

@@ -110,6 +110,14 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
       label: "Announcements",
       value: settings?.notifications?.announcements ? "Enabled" : "Disabled",
     },
+    {
+      icon: "bx-message-square-dots",
+      label: "SMS Notifications",
+      value: (settings as Record<string, unknown>)?.smsConsent &&
+        (settings as Record<string, unknown> & { smsConsent: { consented: boolean } }).smsConsent?.consented
+        ? "Opted In"
+        : "Not Opted In",
+    },
   ];
 
   return (
