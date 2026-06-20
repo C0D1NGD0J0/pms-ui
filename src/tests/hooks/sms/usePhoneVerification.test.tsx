@@ -25,7 +25,7 @@ describe("usePhoneVerification", () => {
   it("should send OTP successfully for valid E.164 number", async () => {
     mock.onPost("/api/v1/users/test-cuid/verify-phone").reply(200, {
       success: true,
-      data: { twilioSid: "VA123" },
+      twilioSid: "VA123",
     });
 
     const { result } = renderHook(() =>
@@ -69,7 +69,7 @@ describe("usePhoneVerification", () => {
   it("should auto-prepend + for numbers starting with country code", async () => {
     mock.onPost("/api/v1/users/test-cuid/verify-phone").reply(200, {
       success: true,
-      data: { twilioSid: "VA456" },
+      twilioSid: "VA456",
     });
 
     const { result } = renderHook(() =>
@@ -87,10 +87,12 @@ describe("usePhoneVerification", () => {
     const onVerified = jest.fn();
 
     mock.onPost("/api/v1/users/test-cuid/verify-phone").reply(200, {
-      data: { success: true, data: { twilioSid: "VA789" } },
+      success: true,
+      twilioSid: "VA789",
     });
     mock.onPost("/api/v1/users/test-cuid/confirm-otp").reply(200, {
-      data: { success: true, data: { verified: true } },
+      success: true,
+      data: true,
     });
 
     const { result } = renderHook(() =>
@@ -116,11 +118,12 @@ describe("usePhoneVerification", () => {
   it("should handle failed OTP verification", async () => {
     mock.onPost("/api/v1/users/test-cuid/verify-phone").reply(200, {
       success: true,
-      data: { twilioSid: "VA000" },
+      twilioSid: "VA000",
     });
     mock.onPost("/api/v1/users/test-cuid/confirm-otp").reply(200, {
-      success: true,
-      data: { verified: false, error: "Invalid code" },
+      success: false,
+      data: false,
+      error: "Invalid code",
     });
 
     const { result } = renderHook(() =>
@@ -168,9 +171,7 @@ describe("usePhoneVerification", () => {
   });
 
   it("should not send when cuid is empty", async () => {
-    const { result } = renderHook(() =>
-      usePhoneVerification({ cuid: "" })
-    );
+    const { result } = renderHook(() => usePhoneVerification({ cuid: "" }));
 
     let success: boolean | undefined;
     await act(async () => {
@@ -183,7 +184,7 @@ describe("usePhoneVerification", () => {
   it("should manage cooldown after sending", async () => {
     mock.onPost("/api/v1/users/test-cuid/verify-phone").reply(200, {
       success: true,
-      data: { twilioSid: "VA111" },
+      twilioSid: "VA111",
     });
 
     const { result } = renderHook(() =>

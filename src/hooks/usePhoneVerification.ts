@@ -80,13 +80,13 @@ export function usePhoneVerification({ cuid, onVerified }: UsePhoneVerificationO
     setIsVerifying(true);
     try {
       const result = await userService.confirmPhoneOTP(cuid, phone, code);
-      if (result?.data?.verified) {
+      if (result?.success) {
         openNotification("success", "Phone Verified", "Your phone number has been verified successfully.");
         setIsModalOpen(false);
         onVerified?.();
         return true;
       }
-      openNotification("error", "Invalid Code", result?.data?.error || "The code you entered is incorrect.");
+      openNotification("error", "Invalid Code", result?.error || "The code you entered is incorrect.");
       return false;
     } catch (error: unknown) {
       const err = error as { response?: { data?: { message?: string } }; message?: string };

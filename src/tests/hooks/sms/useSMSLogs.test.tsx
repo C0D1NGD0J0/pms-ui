@@ -29,7 +29,7 @@ describe("useSMSLogs", () => {
     const mockLogs = {
       items: [
         {
-          sluid: "sms-001",
+          smsuid: "sms-001",
           cuid: "test-cuid",
           recipientPhone: "+14155551234",
           messageType: "maintenance_update",
@@ -37,7 +37,7 @@ describe("useSMSLogs", () => {
           sentAt: "2026-06-13T14:14:00.000Z",
         },
         {
-          sluid: "sms-002",
+          smsuid: "sms-002",
           cuid: "test-cuid",
           recipientPhone: "+14155559999",
           messageType: "otp",

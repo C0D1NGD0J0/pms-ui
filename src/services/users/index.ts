@@ -356,7 +356,7 @@ class UsersService {
         { phoneNumber: phone, otp: code },
         { ...this.axiosConfig, formId: "confirm-otp" }
       );
-      return result.data;
+      return result;
     } catch (error) {
       console.error("Error confirming phone OTP:", error);
       throw error;
