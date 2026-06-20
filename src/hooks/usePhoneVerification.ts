@@ -1,5 +1,5 @@
 import { userService } from "@services/users";
-import { useCallback, useState, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNotification } from "@hooks/useNotification";
 
 interface UsePhoneVerificationOptions {
@@ -24,6 +24,11 @@ export function usePhoneVerification({ cuid, onVerified }: UsePhoneVerificationO
   const cooldownRef = useRef<NodeJS.Timeout | null>(null);
   const { openNotification } = useNotification();
 
+  useEffect(() => {
+    return () => {
+      if (cooldownRef.current) clearInterval(cooldownRef.current);
+    };
+  }, []);
   const startCooldown = useCallback((seconds: number) => {
     setCooldown(seconds);
     if (cooldownRef.current) clearInterval(cooldownRef.current);
