@@ -5,8 +5,8 @@ import { LoginView } from "@app/(auth)/login/view";
 import { ILoginForm } from "@interfaces/auth.interface";
 
 const mockProps = {
-  loginStep: "email" as const,
-  loginType: "password" as const,
+  loginStep: "email" as "email" | "credentials",
+  loginType: "password" as "password" | "otp",
   maskedPhone: "",
   isSubmitting: false,
   isModalOpen: false,
@@ -42,18 +42,22 @@ describe("LoginView Component", () => {
     render(<LoginViewWrapper />);
 
     expect(screen.getByPlaceholderText("Enter your email")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Continue" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Continue" })
+    ).toBeInTheDocument();
     // Password field should NOT be visible on email step
-    expect(screen.queryByPlaceholderText("Enter your password")).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText("Enter your password")
+    ).not.toBeInTheDocument();
   });
 
   it("should render password field on credentials step with password type", () => {
-    render(
-      <LoginViewWrapper loginStep="credentials" loginType="password" />
-    );
+    render(<LoginViewWrapper loginStep="credentials" loginType="password" />);
 
     expect(screen.getByPlaceholderText("Enter your email")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Enter your password")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Enter your password")
+    ).toBeInTheDocument();
     expect(screen.getByText("Remember me")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign In" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
@@ -68,20 +72,24 @@ describe("LoginView Component", () => {
       />
     );
 
-    expect(screen.getByPlaceholderText("Enter 6-digit code")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Enter 6-digit code")
+    ).toBeInTheDocument();
     expect(screen.getByText(/1234/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Verify" })).toBeInTheDocument();
     expect(screen.getByText("Resend code")).toBeInTheDocument();
     // Password field should NOT be visible in OTP mode
-    expect(screen.queryByPlaceholderText("Enter your password")).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText("Enter your password")
+    ).not.toBeInTheDocument();
   });
 
   it("should render brand panel content", () => {
     render(<LoginViewWrapper />);
 
-    expect(screen.getByText("PropertyFlow")).toBeInTheDocument();
+    expect(screen.getByText("PropertyDesk")).toBeInTheDocument();
     expect(
-      screen.getByText("Manage Your Properties With Confidence")
+      screen.getByText("Your Rental Operation, One Dashboard")
     ).toBeInTheDocument();
   });
 
@@ -122,9 +130,7 @@ describe("LoginView Component", () => {
   });
 
   it("should hide social login buttons on credentials step", () => {
-    render(
-      <LoginViewWrapper loginStep="credentials" loginType="password" />
-    );
+    render(<LoginViewWrapper loginStep="credentials" loginType="password" />);
 
     // Social login buttons should only show on email step
     expect(screen.queryByText("Forgot password?")).toBeInTheDocument();

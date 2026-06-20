@@ -27,11 +27,11 @@ describe("ForgotPasswordView Component", () => {
   it("should render forgot password form with correct elements", () => {
     render(<ForgotPasswordViewWrapper />);
 
-    expect(screen.getByText("Forgot Password?")).toBeInTheDocument();
+    expect(screen.getAllByText("Forgot Password?").length).toBeGreaterThan(0);
     expect(
       screen.getByText("Don't worry, it happens to everyone")
     ).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Enter your email")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Enter your registered email")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Send Reset Link" })
     ).toBeInTheDocument();

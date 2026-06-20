@@ -273,10 +273,10 @@ describe("AccountSetup Component", () => {
     const languageSelect = screen.getByTestId("dropdown-lang");
     expect(languageSelect).toBeInTheDocument();
 
-    // Check if key language options are present
+    // Check if key language options are present (en, fr, en-nig)
     expect(screen.getByText("English")).toBeInTheDocument();
-    expect(screen.getByText("Spanish")).toBeInTheDocument();
     expect(screen.getByText("French")).toBeInTheDocument();
+    expect(screen.getByText("English (Nigeria)")).toBeInTheDocument();
   });
 
   it("should render Back and Create Account buttons", () => {
