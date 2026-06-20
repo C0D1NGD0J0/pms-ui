@@ -36,7 +36,8 @@ describe("useSMSQuota", () => {
     };
 
     mock.onGet("/api/v1/subscriptions/test-cuid/sms-quota").reply(200, {
-      data: { success: true, data: mockQuota },
+      success: true,
+      data: mockQuota,
     });
 
     const { result } = renderHook(() => useSMSQuota("test-cuid"), { wrapper });
@@ -45,7 +46,7 @@ describe("useSMSQuota", () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    expect(result.current.data?.data).toEqual(mockQuota);
+    expect(result.current.data).toEqual(mockQuota);
     expect(result.current.isError).toBe(false);
   });
 
