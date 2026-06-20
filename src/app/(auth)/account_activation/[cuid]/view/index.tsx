@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { authCopy } from "@utils/authCopy";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { ConsentForm } from "@components/ConsentForm";
@@ -28,6 +29,8 @@ interface AccountActivationViewProps {
   handleResendActivation: () => void;
   setEmailError: (error: string) => void;
 }
+
+const { activation } = authCopy;
 
 export function AccountActivationView({
   form,
@@ -106,27 +109,25 @@ export function AccountActivationView({
       brandContent={
         <AuthBrandPanel>
           <Icon name="bx-shield-check" className="auth-brand-panel__icon" />
-          <h1 className="auth-brand-panel__title">Consent &amp; Activate</h1>
+          <h1 className="auth-brand-panel__title">{activation.title}</h1>
           <p className="auth-brand-panel__subtitle">
-            Review and confirm your consent to complete account setup
+            {activation.subtitle}
           </p>
         </AuthBrandPanel>
       }
     >
       <AuthFormPanel
-        title="Account Consent"
-        subtitle="Please review the terms below and provide your signature to activate your account."
+        title={activation.consentTitle}
+        subtitle={activation.consentDescription}
       >
         {isSuccess ? (
           <div className="auth-success-panel">
             <Icon name="bx-check-circle" className="success-icon" />
-            <h2>Account Activated!</h2>
-            <p>
-              Your consent has been recorded and your account is now active.
-            </p>
+            <h2>{activation.successTitle}</h2>
+            <p>{activation.successMessage}</p>
             <div className="btn-group">
               <Link href="/login" className="btn btn-primary">
-                Login to your account
+                {activation.signIn}
               </Link>
             </div>
           </div>

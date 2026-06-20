@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { authCopy } from "@utils/authCopy";
 import { UseFormReturnType } from "@mantine/form";
 import { AuthIconInput, Form } from "@components/FormElements/";
 import {
@@ -16,6 +17,8 @@ interface ForgotPasswordViewProps {
   handleSubmit: (values: ForgotPasswordForm) => void;
 }
 
+const { forgotPassword } = authCopy;
+
 export function ForgotPasswordView({
   form,
   isPending,
@@ -27,7 +30,7 @@ export function ForgotPasswordView({
         brandContent={
           <AuthBrandPanel>
             <Icon name="bx-lock-open" className="auth-brand-panel__icon" />
-            <h1 className="auth-brand-panel__title">Reset Your Password</h1>
+            <h1 className="auth-brand-panel__title">{forgotPassword.title}</h1>
             <p className="auth-brand-panel__subtitle">
               Don&apos;t worry, it happens to everyone
             </p>
@@ -39,14 +42,13 @@ export function ForgotPasswordView({
                 marginTop: "2rem",
               }}
             >
-              Enter your email address and we&apos;ll send you instructions to
-              reset your password.
+              {forgotPassword.subtitle}
             </p>
           </AuthBrandPanel>
         }
       >
         <AuthFormPanel
-          title="Forgot Password?"
+          title={forgotPassword.title}
           footer={
             <>
               Remember your password? <Link href="/login">Sign in</Link>
@@ -60,10 +62,10 @@ export function ForgotPasswordView({
             autoComplete="off"
           >
             <AuthIconInput
-              label="Email Address"
+              label={forgotPassword.emailLabel}
               type="email"
               icon="bx-envelope"
-              placeholder="Enter your email"
+              placeholder={forgotPassword.emailPlaceholder}
               name="email"
               value={form.values.email || ""}
               onChange={(e) => form.setFieldValue("email", e.target.value)}
@@ -80,7 +82,7 @@ export function ForgotPasswordView({
               disabled={!form.isValid() || isPending}
               className="auth-button"
             >
-              {isPending ? "Sending..." : "Send Reset Link"}
+              {isPending ? forgotPassword.sendingBtn : forgotPassword.submitBtn}
             </button>
           </Form>
         </AuthFormPanel>

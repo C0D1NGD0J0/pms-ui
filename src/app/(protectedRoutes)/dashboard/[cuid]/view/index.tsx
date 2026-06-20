@@ -124,9 +124,9 @@ export function DashboardView({
         key: "status",
         render: (_val, row) =>
           row.invoice?.status === "paid" ? (
-            <StatusBadge status="completed">Invoice Paid</StatusBadge>
+            <StatusBadge status="completed">Paid</StatusBadge>
           ) : row.invoice?.status === "approved" ? (
-            <StatusBadge status="completed">Invoice Approved</StatusBadge>
+            <StatusBadge status="completed">Approved</StatusBadge>
           ) : (
             <StatusBadge
               status={

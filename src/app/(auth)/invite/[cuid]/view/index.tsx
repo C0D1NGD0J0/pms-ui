@@ -1,4 +1,5 @@
 import { Icon } from "@components/Icon";
+import { authCopy } from "@utils/authCopy";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "@components/Skeleton";
 import React, { useEffect, useState } from "react";
@@ -159,9 +160,9 @@ export function InvitationAcceptanceView({
     return (
       <AuthBrandPanel>
         <Icon name="bx-user-plus" className="auth-brand-panel__icon" />
-        <h1 className="auth-brand-panel__title">Join PropertyFlow</h1>
+        <h1 className="auth-brand-panel__title">{authCopy.invite.title}</h1>
         <p className="auth-brand-panel__subtitle">
-          Accept your invitation to start managing properties
+          {authCopy.invite.subtitle}
         </p>
         <ul className="auth-brand-panel__features">
           <li>

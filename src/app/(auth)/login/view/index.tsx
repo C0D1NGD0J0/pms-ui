@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { authCopy } from "@utils/authCopy";
 import { UseFormReturnType } from "@mantine/form";
 import { ILoginForm } from "@interfaces/auth.interface";
 import { SelectClientAccountModal } from "@components/SelectClientAccountModal";
@@ -33,6 +34,8 @@ interface LoginViewProps {
   handleResendOTP: () => void;
 }
 
+const { brand, login } = authCopy;
+
 export function LoginView({
   form,
   loginStep,
@@ -55,10 +58,8 @@ export function LoginView({
         brandContent={
           <AuthBrandPanel>
             <Icon name="bx-buildings" className="auth-brand-panel__icon" />
-            <h1 className="auth-brand-panel__title">PropertyFlow</h1>
-            <p className="auth-brand-panel__subtitle">
-              Manage Your Properties With Confidence
-            </p>
+            <h1 className="auth-brand-panel__title">{brand.name}</h1>
+            <p className="auth-brand-panel__subtitle">{brand.tagline}</p>
             <p
               style={{
                 fontSize: "1.5rem",
@@ -67,37 +68,25 @@ export function LoginView({
                 marginBottom: "3rem",
               }}
             >
-              The all-in-one platform for landlords and property managers.
-              Streamline rent collection, maintenance requests, and tenant
-              communication.
+              {brand.description}
             </p>
             <ul className="auth-brand-panel__features">
-              <li className="auth-brand-panel__feature">
-                <Icon name="bx-shield-alt-2" />
-                <span>Secure online payments with instant notifications</span>
-              </li>
-              <li className="auth-brand-panel__feature">
-                <Icon name="bx-wrench" />
-                <span>Track maintenance requests in real-time</span>
-              </li>
-              <li className="auth-brand-panel__feature">
-                <Icon name="bx-bar-chart-alt-2" />
-                <span>Comprehensive reporting and analytics</span>
-              </li>
-              <li className="auth-brand-panel__feature">
-                <Icon name="bx-user-check" />
-                <span>Tenant screening and lease management</span>
-              </li>
+              {brand.features.map((feature) => (
+                <li key={feature.icon} className="auth-brand-panel__feature">
+                  <Icon name={feature.icon} />
+                  <span>{feature.text}</span>
+                </li>
+              ))}
             </ul>
           </AuthBrandPanel>
         }
       >
         <AuthFormPanel
-          title="Welcome Back"
+          title={login.title}
           footer={
             <>
-              Don&apos;t have an account?{" "}
-              <Link href="/register">Sign up for free</Link>
+              {login.noAccount}{" "}
+              <Link href="/register">{login.signUp}</Link>
             </>
           }
         >
@@ -107,12 +96,11 @@ export function LoginView({
             disabled={isSubmitting}
             autoComplete="off"
           >
-            {/* Email field — always visible */}
             <AuthIconInput
-              label="Email Address"
+              label={login.emailLabel}
               type="email"
               icon="bx-envelope"
-              placeholder="Enter your email"
+              placeholder={login.emailPlaceholder}
               name="email"
               value={form.values.email || ""}
               onChange={(e) => form.setFieldValue("email", e.target.value)}
@@ -125,14 +113,13 @@ export function LoginView({
               disabled={loginStep === "credentials"}
             />
 
-            {/* Step 2: Password field */}
             {loginStep === "credentials" && loginType === "password" && (
               <>
                 <AuthIconInput
-                  label="Password"
+                  label={login.passwordLabel}
                   type="password"
                   icon="bx-lock-alt"
-                  placeholder="Enter your password"
+                  placeholder={login.passwordPlaceholder}
                   name="password"
                   value={form.values.password || ""}
                   onChange={(e) =>
@@ -150,30 +137,29 @@ export function LoginView({
                   <Checkbox
                     id="rememberMe"
                     name="rememberMe"
-                    label="Remember me"
+                    label={login.rememberMe}
                     checked={form.values.rememberMe ?? false}
                     onChange={(e) =>
                       form.setFieldValue("rememberMe", e.target.checked)
                     }
                   />
                   <Link href="/forgot_password" className="btn-text">
-                    Forgot password?
+                    {login.forgotPassword}
                   </Link>
                 </div>
               </>
             )}
 
-            {/* Step 2: OTP field */}
             {loginStep === "credentials" && loginType === "otp" && (
               <>
                 <p style={{ fontSize: "1.3rem", color: "var(--text-secondary)", marginBottom: "1rem" }}>
-                  Enter the 6-digit code sent to {maskedPhone}
+                  {login.otpPrompt(maskedPhone)}
                 </p>
                 <AuthIconInput
-                  label="Verification Code"
+                  label={login.otpLabel}
                   type="text"
                   icon="bx-key"
-                  placeholder="Enter 6-digit code"
+                  placeholder={login.otpPlaceholder}
                   name="otp"
                   value={form.values.otp || ""}
                   onChange={(e) => {
@@ -191,7 +177,7 @@ export function LoginView({
                   <Checkbox
                     id="rememberMe"
                     name="rememberMe"
-                    label="Remember me"
+                    label={login.rememberMe}
                     checked={form.values.rememberMe ?? false}
                     onChange={(e) =>
                       form.setFieldValue("rememberMe", e.target.checked)
@@ -203,7 +189,7 @@ export function LoginView({
                     onClick={handleResendOTP}
                     disabled={isSubmitting}
                   >
-                    Resend code
+                    {login.resendCode}
                   </button>
                 </div>
               </>
@@ -214,7 +200,7 @@ export function LoginView({
                 <Button
                   type="button"
                   onClick={handleBack}
-                  label="Back"
+                  label={login.backBtn}
                   className="btn-outline"
                   disabled={isSubmitting}
                 />
@@ -229,15 +215,15 @@ export function LoginView({
                 loading={isSubmitting}
                 label={
                   loginStep === "email"
-                    ? "Continue"
+                    ? login.continueBtn
                     : loginType === "otp"
-                      ? "Verify"
-                      : "Sign In"
+                      ? login.verifyBtn
+                      : login.signInBtn
                 }
                 loadingText={
                   loginStep === "email"
-                    ? "Checking..."
-                    : "Signing in..."
+                    ? login.checkingBtn
+                    : login.signingInBtn
                 }
                 className="btn-primary btn-full"
               />

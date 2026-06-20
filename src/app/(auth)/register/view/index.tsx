@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { authCopy } from "@utils/authCopy";
 import { ChangeEvent, useState } from "react";
 import { ISignupForm } from "@interfaces/index";
 import { UseFormReturnType } from "@mantine/form";
@@ -152,9 +153,9 @@ export function RegisterView({
         brandContent={
           <AuthBrandPanel>
             <Icon name="bx-buildings" className="auth-brand-panel__icon" />
-            <h1 className="auth-brand-panel__title">Join PropertyFlow</h1>
+            <h1 className="auth-brand-panel__title">{authCopy.register.title}</h1>
             <p className="auth-brand-panel__subtitle">
-              Start Managing Your Properties Today
+              {authCopy.brand.tagline}
             </p>
             <div className="auth-brand-panel__stats">
               <div className="auth-brand-panel__stat">
@@ -190,7 +191,8 @@ export function RegisterView({
           }
           footer={
             <>
-              Already have an account? <Link href="/login">Sign in</Link>
+              {authCopy.register.haveAccount}{" "}
+              <Link href="/login">{authCopy.register.signIn}</Link>
             </>
           }
         >
