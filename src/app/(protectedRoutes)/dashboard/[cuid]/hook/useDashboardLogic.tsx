@@ -242,6 +242,7 @@ export function useDashboardLogic(cuid: string) {
   ];
 
   const subscription = user?.subscription ?? null;
+  const { paymentFlow } = useEntitlements();
   const paymentProcessor = isSuperAdmin
     ? (user?.paymentProcessor ?? null)
     : null;
@@ -257,6 +258,7 @@ export function useDashboardLogic(cuid: string) {
     isStaff,
     stats,
     subscription,
+    paymentFlow,
     paymentProcessor,
     keyMetricCards,
     leaseHealthCards,

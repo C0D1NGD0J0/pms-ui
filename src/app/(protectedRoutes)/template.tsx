@@ -8,6 +8,7 @@ import { Skeleton } from "@components/Skeleton";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useIdleDetector, usePublish } from "@hooks/index";
 import { useLoadingManager } from "@hooks/useLoadingManager";
+import { useEntitlements } from "@hooks/contexts";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useSearchParams, usePathname, useRouter } from "next/navigation";
 
@@ -28,6 +29,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     isLoading: isAuthLoading,
   } = useCurrentUser();
   const { isSuperAdmin, isTenant, isVendor } = useUnifiedPermissions();
+  const { paymentFlow, entitlementsLoading } = useEntitlements();
 
   useEffect(() => {
     const fromInvite = searchParams.get("fromInvite");
@@ -68,7 +70,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     if (isAuthLoading) return;
 
     const dismissed = storage.get<boolean>("onboarding_dismissed");
-    const flow = user?.subscription?.paymentFlow;
+    const flow = paymentFlow;
     const isPastDueGracePeriod = flow?.reason === "past_due";
 
     // User just returned from Stripe and webhook hasn't arrived yet — don't loop them
@@ -178,7 +180,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!isLoggedIn || isLoading || needsPortalRedirect) {
+  if (!isLoggedIn || isLoading || entitlementsLoading || needsPortalRedirect) {
     return <Loading size="fullscreen" description={loadingMessageKey ? t(loadingMessageKey) : ""} />;
   }
 

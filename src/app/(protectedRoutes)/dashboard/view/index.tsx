@@ -212,20 +212,20 @@ export function DashboardView({
             <Card
               label="Billing Status"
               value={
-                subscription?.paymentFlow?.requiresPayment
+                paymentFlow?.requiresPayment
                   ? "Action required"
                   : "Up to date"
               }
               icon={<Icon name="bx-credit-card" />}
               subText={
-                subscription?.paymentFlow?.daysUntilDowngrade != null
-                  ? `${subscription.paymentFlow.daysUntilDowngrade}d until downgrade`
-                  : subscription?.paymentFlow?.requiresPayment
-                    ? (subscription.paymentFlow.reason ?? "Payment needed")
+                paymentFlow?.daysUntilDowngrade != null
+                  ? `${paymentFlow!.daysUntilDowngrade}d until downgrade`
+                  : paymentFlow?.requiresPayment
+                    ? (paymentFlow!.reason ?? "Payment needed")
                     : "No issues"
               }
               color={
-                subscription?.paymentFlow?.requiresPayment
+                paymentFlow?.requiresPayment
                   ? "danger"
                   : "success"
               }
