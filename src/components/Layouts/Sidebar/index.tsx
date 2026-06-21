@@ -4,6 +4,7 @@ import Link from "next/link";
 import storage from "@utils/storage";
 import { useEvent } from "@hooks/event";
 import { useTheme } from "@theme/index";
+import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
 import { useLogout } from "@hooks/useLogout";
 import { usePathname } from "next/navigation";
@@ -12,6 +13,7 @@ import React, { useEffect, useState } from "react";
 import { useMenuItems } from "@hooks/useMenuItems";
 
 export const Sidebar = () => {
+  const t = useTranslations("nav");
   const logout = useLogout();
   const { isLoggedIn } = useAuth();
   const [isUsersDropdownOpen, setIsUsersDropdownOpen] = useState(false);
@@ -66,7 +68,7 @@ export const Sidebar = () => {
     {
       path: "#",
       icon: "bx bx-log-out",
-      label: "Logout",
+      label: "logout",
       onClick: (e: React.MouseEvent) => {
         e.preventDefault();
         if (isLoggedIn) {
@@ -126,7 +128,7 @@ export const Sidebar = () => {
         <div
           className="sidebar-toggle"
           onClick={toggleSidebar}
-          title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+          title={isSidebarCollapsed ? t("sidebar.expand") : t("sidebar.collapse")}
         >
           <i
             className={`bx ${
@@ -136,7 +138,7 @@ export const Sidebar = () => {
         </div>
         <ul className="sidebar__navbar">
           {mainMenuSection && mainMenuSection.items.length > 0 && (
-            <li className="sidebar__section-label">Management</li>
+            <li className="sidebar__section-label">{t("sections.management")}</li>
           )}
           {mainMenuSection?.items.map((item) => {
             const resolvedPath = getResolvedPath(item.path);
@@ -151,7 +153,7 @@ export const Sidebar = () => {
                   <i className={`${item.icon} icon`}></i>
                 </span>
                 <Link href={resolvedPath}>
-                  {item.label}
+                  {t(item.label)}
                   {labelsWithUnread.has(item.label) &&
                     !isActive(item.path) && (
                       <span className="sidebar__notif-dot" />
@@ -176,7 +178,7 @@ export const Sidebar = () => {
                   className="dropdown-toggle"
                   onClick={toggleUsersDropdown}
                 >
-                  {dropdownSection.title}
+                  {dropdownSection.title ? t(dropdownSection.title) : ""}
                   <i
                     className={`bx bx-chevron-down dropdown-icon ${
                       isUsersDropdownOpen ? "rotate-180" : ""
@@ -215,7 +217,7 @@ export const Sidebar = () => {
 
           <div className="sidebar__bottoms">
             {bottomMenuItems.length > 0 && (
-              <li className="sidebar__section-label">Account</li>
+              <li className="sidebar__section-label">{t("sections.account")}</li>
             )}
             {bottomMenuItems.map((item) => {
               const resolvedPath = getResolvedPath(item.path);
@@ -231,7 +233,7 @@ export const Sidebar = () => {
                   </span>
                   {item.onClick ? (
                     <a href={resolvedPath} onClick={item.onClick}>
-                      {item.label}
+                      {t(item.label)}
                       {labelsWithUnread.has(item.label) &&
                         !isActive(item.path) && (
                           <span className="sidebar__notif-dot" />
