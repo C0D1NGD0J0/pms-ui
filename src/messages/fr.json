@@ -126,6 +126,7 @@
       "backBtn": "Retour",
       "noAccount": "Vous n'avez pas de compte ?",
       "signUp": "S'inscrire gratuitement",
+      "otpPrompt": "Entrez le code à 6 chiffres envoyé au {phone}",
       "otpLabel": "Code de vérification",
       "otpPlaceholder": "Entrez le code à 6 chiffres",
       "resendCode": "Renvoyer le code"
