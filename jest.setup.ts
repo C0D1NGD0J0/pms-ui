@@ -1,5 +1,44 @@
 import "@testing-library/jest-dom";
 import { TextEncoder, TextDecoder } from "util";
+
+// Mock next-intl for all tests — useTranslations returns a function that
+// resolves the key (with namespace prefix stripped) so assertions can match
+// against the translation key or the English default.
+jest.mock("next-intl", () => {
+  const messages = require("./src/messages/en.json");
+
+  function resolve(obj: Record<string, unknown>, path: string): string {
+    const parts = path.split(".");
+    let current: unknown = obj;
+    for (const part of parts) {
+      if (current && typeof current === "object" && part in current) {
+        current = (current as Record<string, unknown>)[part];
+      } else {
+        return path;
+      }
+    }
+    return typeof current === "string" ? current : path;
+  }
+
+  return {
+    useTranslations: (namespace?: string) => {
+      return (key: string, params?: Record<string, unknown>) => {
+        const fullKey = namespace ? `${namespace}.${key}` : key;
+        let value = resolve(messages, fullKey);
+        if (params) {
+          Object.entries(params).forEach(([k, v]) => {
+            value = value.replace(`{${k}}`, String(v));
+          });
+        }
+        return value;
+      };
+    },
+    useLocale: () => "en",
+    useMessages: () => messages,
+    NextIntlClientProvider: ({ children }: { children: React.ReactNode }) =>
+      children,
+  };
+});
 global.TextEncoder = TextEncoder as any;
 global.TextDecoder = TextDecoder as any;
 

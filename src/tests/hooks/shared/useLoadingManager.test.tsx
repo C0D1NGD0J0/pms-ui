@@ -33,7 +33,7 @@ describe("useLoadingManager", () => {
     mockUseAuth.mockReturnValue({
       currentLoadingState: null,
       isLoading: false,
-      loadingMessage: null,
+      loadingMessageKey: null,
     } as any);
 
     mockUseAuthActions.mockReturnValue({
@@ -45,7 +45,7 @@ describe("useLoadingManager", () => {
     const { result } = renderHook(() => useLoadingManager());
 
     expect(result.current).toHaveProperty("isLoading");
-    expect(result.current).toHaveProperty("loadingMessage");
+    expect(result.current).toHaveProperty("loadingMessageKey");
     expect(result.current).toHaveProperty("currentLoadingState");
     expect(result.current).toHaveProperty("setAuthenticating");
     expect(result.current).toHaveProperty("clearLoadingState");
@@ -159,7 +159,7 @@ describe("useLoadingManager", () => {
     const mockAuthState = {
       currentLoadingState: LoadingReason.AUTHENTICATING,
       isLoading: true,
-      loadingMessage: "Authenticating user...",
+      loadingMessageKey: "Authenticating user...",
     };
 
     mockUseAuth.mockReturnValue(mockAuthState as any);
@@ -170,7 +170,7 @@ describe("useLoadingManager", () => {
       LoadingReason.AUTHENTICATING
     );
     expect(result.current.isLoading).toBe(true);
-    expect(result.current.loadingMessage).toBe("Authenticating user...");
+    expect(result.current.loadingMessageKey).toBe("Authenticating user...");
   });
 
   it("should maintain stable function references", () => {
