@@ -20,7 +20,7 @@ export function useVendorProfileLogic(cuid: string, uid: string) {
   const vendor = data ? { profile: data.personalInfo } : null;
 
   const isPhoneVerified =
-    data?.settings?.phoneVerification?.isVerified || false;
+    data?.settings?.phoneVerification?.verified || false;
   const smsConsented = data?.settings?.smsConsent?.consented || false;
 
   const handleSMSConsentChange = useCallback(

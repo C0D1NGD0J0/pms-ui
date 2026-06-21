@@ -196,16 +196,19 @@ export function LeaseDetailView({
     {
       icon: "bx-message",
       label: "Send Message to Tenant",
+      visible: false,
       onClick: () => {},
     },
     {
       icon: "bx-wrench",
       label: "Create Maintenance Request",
+      visible: false,
       onClick: () => {},
     },
     {
       icon: "bx-calendar",
       label: "Schedule Inspection",
+      visible: false,
       onClick: () => {},
     },
   ];

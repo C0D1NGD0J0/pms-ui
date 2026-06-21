@@ -189,13 +189,7 @@ export const SMSUsageTab: React.FC<SMSUsageTabProps> = ({ clientInfo }) => {
               ? `Your monthly SMS quota has been fully used (${quota.limit}/${quota.limit}). SMS sending is paused until your next billing cycle resets on ${formatResetDate(quota.resetDate)}.`
               : `You've used ${quota.percentUsed}% of your monthly SMS allowance. Consider upgrading for more capacity.`
           }
-          actions={[
-            {
-              label: "Upgrade Plan",
-              onClick: () => {},
-              variant: "primary",
-            },
-          ]}
+          actions={[]}
         />
       )}
 
