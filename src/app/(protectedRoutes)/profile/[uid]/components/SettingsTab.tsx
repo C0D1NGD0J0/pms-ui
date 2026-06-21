@@ -1,5 +1,6 @@
 import React from "react";
 import { Theme } from "@interfaces/index";
+import { useTranslations } from "next-intl";
 import { useTheme } from "@theme/theme.config";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout/formSection";
@@ -26,17 +27,21 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   smsConsented,
   onSMSConsentChange,
 }) => {
+  const t = useTranslations("profile.settings");
+  const tn = useTranslations("profile.notifications");
+  const tp = useTranslations("profile.policies");
+  const tg = useTranslations("profile.gdpr");
   const { setTheme } = useTheme();
 
   return (
     <div className="resource-form">
       <FormSection
-        title="App Settings"
-        description="Configure your application preferences"
+        title={t("appTitle")}
+        description={t("appDescription")}
       >
         <div className="form-fields">
           <FormField>
-            <FormLabel htmlFor="theme" label="Theme" />
+            <FormLabel htmlFor="theme" label={t("theme")} />
             <Select
               id="theme"
               name="theme"
@@ -47,13 +52,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 setTheme(newTheme);
               }}
               options={[
-                { value: "light", label: "Light" },
-                { value: "dark", label: "Dark" },
+                { value: "light", label: t("themeLight") },
+                { value: "dark", label: t("themeDark") },
               ]}
             />
           </FormField>
           <FormField>
-            <FormLabel htmlFor="loginType" label="Login Type" />
+            <FormLabel htmlFor="loginType" label={t("loginType")} />
             <Select
               id="loginType"
               name="loginType"
@@ -62,15 +67,15 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 handleNestedChange("settings", "loginType", e.target.value)
               }
               options={[
-                { value: "password", label: "Password" },
-                { value: "otp", label: "OTP" },
+                { value: "password", label: t("loginPassword") },
+                { value: "otp", label: t("loginOTP") },
               ]}
             />
           </FormField>
         </div>
         <div className="form-fields">
           <FormField>
-            <FormLabel htmlFor="lang" label="Language" />
+            <FormLabel htmlFor="lang" label={t("language")} />
             <Select
               id="lang"
               name="lang"
@@ -80,14 +85,14 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               }
               options={[
                 { value: "en", label: "English" },
-                { value: "fr", label: "French" },
+                { value: "fr", label: "Français" },
                 { value: "en-nig", label: "English (Nigeria)" },
               ]}
-              placeholder="Select language"
+              placeholder={t("languagePlaceholder")}
             />
           </FormField>
           <FormField>
-            <FormLabel htmlFor="timeZone" label="Time Zone" />
+            <FormLabel htmlFor="timeZone" label={t("timeZone")} />
             <Select
               id="timeZone"
               name="timeZone"
@@ -124,33 +129,33 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 { value: "Australia/Sydney", label: "Sydney" },
                 { value: "Pacific/Auckland", label: "Auckland" },
               ]}
-              placeholder="Select timezone"
+              placeholder={t("timeZonePlaceholder")}
             />
           </FormField>
         </div>
       </FormSection>
 
       <FormSection
-        title="Notifications"
-        description="Configure your notification preferences"
+        title={tn("sectionTitle")}
+        description={tn("sectionDescription")}
       >
         {[
           {
             key: "messages",
-            title: "Messages",
-            description: "Receive notifications for new messages",
+            title: tn("messages"),
+            description: tn("messagesDescription"),
             icon: "bx-message-dots",
           },
           {
             key: "comments",
-            title: "Comments",
-            description: "Get notified about comments on your posts",
+            title: tn("comments"),
+            description: tn("commentsDescription"),
             icon: "bx-comment",
           },
           {
             key: "announcements",
-            title: "Announcements",
-            description: "Receive system announcements",
+            title: tn("announcements"),
+            description: tn("announcementsDescription"),
             icon: "bx-bell",
           },
         ].map((item) => (
@@ -171,12 +176,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           />
         ))}
         <ToggleListItem
-          title="SMS Notifications"
-          description={
-            isPhoneVerified
-              ? "Receive important notifications via SMS"
-              : "Verify your phone number to enable SMS notifications"
-          }
+          title={tn("sms")}
+          description={isPhoneVerified ? tn("smsEnabled") : tn("smsDisabled")}
           icon="bx-message-square-dots"
           initialState={smsConsented || false}
           onChange={(newState) => onSMSConsentChange?.(newState)}
@@ -186,12 +187,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       </FormSection>
 
       <FormSection
-        title="Policies & Terms"
-        description="Review and manage your agreement to our policies"
+        title={tp("sectionTitle")}
+        description={tp("sectionDescription")}
       >
         <ToggleListItem
-          title="Terms of Service"
-          description="I have read and agree to the Terms of Service"
+          title={tp("tos")}
+          description={tp("tosDescription")}
           icon="bx-file"
           initialState={profileForm.values.policies.tos.accepted}
           onChange={(newState) =>
@@ -200,8 +201,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           name="policies.tos.accepted"
         />
         <ToggleListItem
-          title="Marketing Communications"
-          description="I consent to receive marketing emails and promotions"
+          title={tp("marketing")}
+          description={tp("marketingDescription")}
           icon="bx-envelope"
           initialState={profileForm.values.policies.marketing.accepted}
           onChange={(newState) =>
@@ -212,14 +213,14 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       </FormSection>
 
       <FormSection
-        title="GDPR Settings"
-        description="Manage your data privacy preferences"
+        title={tg("sectionTitle")}
+        description={tg("sectionDescription")}
       >
         <div className="form-fields">
           <FormField>
             <FormLabel
               htmlFor="dataRetentionPolicy"
-              label="Data Retention Policy"
+              label={tg("dataRetention")}
             />
             <Select
               id="dataRetentionPolicy"
@@ -244,8 +245,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </div>
 
         <ToggleListItem
-          title="Data Processing Consent"
-          description="I consent to the processing of my personal data"
+          title={tg("dataProcessing")}
+          description={tg("dataProcessingDescription")}
           icon="bx-shield-check"
           initialState={
             profileForm.values.settings.gdprSettings.dataProcessingConsent

@@ -313,5 +313,275 @@
       "description": "You don't have permission to view this page.",
       "goToDashboard": "Go to Dashboard"
     }
+  },
+
+  "profile": {
+    "personalInfo": {
+      "sectionTitle": "Basic Information",
+      "sectionDescription": "Your personal details and contact information",
+      "displayName": "Display Name",
+      "phoneNumber": "Phone Number",
+      "phonePlaceholder": "+1 (416) 891-0877",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "verify": "Verify",
+      "sending": "Sending...",
+      "dob": "Date of Birth",
+      "dobPlaceholder": "Select date of birth",
+      "location": "Location"
+    },
+    "professionalInfo": {
+      "sectionTitle": "Professional Information",
+      "sectionDescription": "Your headline and bio information",
+      "headline": "Headline",
+      "bio": "Bio"
+    },
+    "settings": {
+      "appTitle": "App Settings",
+      "appDescription": "Configure your application preferences",
+      "theme": "Theme",
+      "themeLight": "Light",
+      "themeDark": "Dark",
+      "loginType": "Login Type",
+      "loginPassword": "Password",
+      "loginOTP": "OTP",
+      "language": "Language",
+      "languagePlaceholder": "Select language",
+      "timeZone": "Time Zone",
+      "timeZonePlaceholder": "Select timezone"
+    },
+    "notifications": {
+      "sectionTitle": "Notifications",
+      "sectionDescription": "Configure your notification preferences",
+      "messages": "Messages",
+      "messagesDescription": "Receive notifications for new messages",
+      "comments": "Comments",
+      "commentsDescription": "Get notified about comments on your posts",
+      "announcements": "Announcements",
+      "announcementsDescription": "Receive system announcements",
+      "sms": "SMS Notifications",
+      "smsEnabled": "Receive important notifications via SMS",
+      "smsDisabled": "Verify your phone number to enable SMS notifications"
+    },
+    "policies": {
+      "sectionTitle": "Policies & Terms",
+      "sectionDescription": "Review and manage your agreement to our policies",
+      "tos": "Terms of Service",
+      "tosDescription": "I have read and agree to the Terms of Service",
+      "marketing": "Marketing Communications",
+      "marketingDescription": "I consent to receive marketing emails and promotions"
+    },
+    "gdpr": {
+      "sectionTitle": "GDPR Settings",
+      "sectionDescription": "Manage your data privacy preferences",
+      "dataRetention": "Data Retention Policy",
+      "dataProcessing": "Data Processing Consent",
+      "dataProcessingDescription": "I consent to the processing of my personal data"
+    },
+    "view": {
+      "accountSettings": "Account Settings",
+      "notificationPreferences": "Notification Preferences",
+      "personalInformation": "Personal Information",
+      "profileCompletion": "Profile Completion",
+      "completeProfile": "Complete Profile",
+      "missingField": "Missing — add this to complete your profile",
+      "emailNotifications": "Email Notifications",
+      "inAppNotifications": "In-App Notifications",
+      "maintenanceAlerts": "Maintenance Alerts",
+      "paymentAlerts": "Payment Alerts",
+      "systemNotifications": "System Notifications",
+      "gdprConsent": "GDPR Consent",
+      "marketingEmails": "Marketing Emails",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "granted": "Granted",
+      "notGranted": "Not Granted",
+      "accepted": "Accepted",
+      "notAccepted": "Not Accepted",
+      "optedIn": "Opted In",
+      "optedOut": "Opted Out",
+      "notOptedIn": "Not Opted In"
+    }
+  },
+
+  "options": {
+    "all": "All",
+    "selectOption": "Select an option",
+
+    "accountType": {
+      "personal": "Personal",
+      "business": "Business"
+    },
+    "sort": {
+      "name": "Name",
+      "email": "Email",
+      "department": "Department",
+      "role": "Role",
+      "createdDate": "Created Date",
+      "status": "Status",
+      "propertyName": "Property Name",
+      "dateAdded": "Date Added",
+      "monthlyRent": "Monthly Rent",
+      "dateCreated": "Date Created"
+    },
+    "departments": {
+      "allDepartments": "All Departments",
+      "selectDepartment": "Select department",
+      "management": "Management",
+      "maintenance": "Maintenance",
+      "operations": "Operations",
+      "accounting": "Accounting",
+      "security": "Security",
+      "other": "Other"
+    },
+    "status": {
+      "allStatus": "All Status",
+      "allLeases": "All Leases",
+      "pendingSignature": "Pending Signature",
+      "terminated": "Terminated",
+      "invoiceSubmitted": "Invoice Submitted",
+      "inProgress": "In Progress",
+      "open": "Open",
+      "assigned": "Assigned",
+      "refunded": "Refunded"
+    },
+    "roles": {
+      "allRoles": "All Roles",
+      "allEmployeeRoles": "All Employee Roles",
+      "allTypes": "All Types",
+      "admin": "Admin",
+      "manager": "Manager",
+      "staff": "Staff",
+      "tenant": "Tenant",
+      "vendor": "Vendor",
+      "employee": "Employee",
+      "staffDescription": "Staff — Read-only, department-scoped",
+      "managerDescription": "Manager — Full operations access",
+      "adminDescription": "Admin — Full system access"
+    },
+    "vendorServices": {
+      "allServices": "All Services",
+      "selectService": "Select primary service",
+      "general": "General",
+      "generalMaintenance": "General Maintenance",
+      "plumbing": "Plumbing",
+      "electrical": "Electrical",
+      "hvac": "HVAC",
+      "applianceRepair": "Appliance Repair",
+      "carpentry": "Carpentry",
+      "cleaning": "Cleaning",
+      "landscaping": "Landscaping",
+      "painting": "Painting",
+      "pestControl": "Pest Control",
+      "roofing": "Roofing",
+      "security": "Security",
+      "other": "Other"
+    },
+    "businessTypes": {
+      "selectType": "Select business type",
+      "llc": "LLC",
+      "corporation": "Corporation",
+      "partnership": "Partnership",
+      "soleProprietorship": "Sole Proprietorship",
+      "other": "Other"
+    },
+    "maintenance": {
+      "plumbing": "Plumbing",
+      "electrical": "Electrical",
+      "hvac": "HVAC",
+      "appliance": "Appliance",
+      "structural": "Structural",
+      "cosmetic": "Cosmetic",
+      "pestControl": "Pest Control",
+      "landscaping": "Landscaping",
+      "general": "General",
+      "other": "Other"
+    },
+    "priority": {
+      "urgent": "Urgent",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "availability": {
+      "morning": "Morning (8am–12pm)",
+      "afternoon": "Afternoon (12pm–5pm)",
+      "evening": "Evening (5pm–8pm)",
+      "allDay": "All Day",
+      "weekdaysOnly": "Weekdays Only",
+      "weekendsOnly": "Weekends Only"
+    },
+    "payment": {
+      "selectMethod": "Select payment method",
+      "autoDebit": "Auto-Debit",
+      "cash": "Cash",
+      "eTransfer": "E-Transfer",
+      "check": "Check",
+      "selectLateFeeType": "Select late fee type",
+      "fixedAmount": "Fixed Amount",
+      "percentage": "Percentage"
+    },
+    "lease": {
+      "selectType": "Select lease type",
+      "fixedTerm": "Fixed Term",
+      "monthToMonth": "Month to Month",
+      "selectSigning": "Select signing method",
+      "electronic": "Electronic Signature",
+      "manual": "Manual Signature (Print & Sign)",
+      "decideLater": "Decide Later",
+      "selectExisting": "Select Existing Tenant",
+      "inviteNew": "Invite New Tenant"
+    },
+    "utilities": {
+      "water": "Water",
+      "gas": "Gas",
+      "electricity": "Electricity",
+      "internet": "Internet",
+      "cable": "Cable",
+      "trash": "Trash",
+      "sewer": "Sewer",
+      "heating": "Heating",
+      "cooling": "Cooling"
+    },
+    "unitFeatures": {
+      "airConditioning": "Air Conditioning",
+      "heating": "Heating",
+      "washerDryer": "Washer/Dryer",
+      "dishwasher": "Dishwasher",
+      "parking": "Parking"
+    },
+    "property": {
+      "companyOwned": "Company Owned",
+      "externalOwner": "External Owner",
+      "selfOwned": "Self Owned"
+    },
+    "documents": {
+      "passport": "Passport",
+      "idCard": "ID Card",
+      "driversLicense": "Driver's License",
+      "birthCertificate": "Birth Certificate",
+      "socialSecurity": "Social Security Card",
+      "taxDocument": "Tax Document",
+      "employmentVerification": "Employment Verification",
+      "other": "Other"
+    },
+    "notifications": {
+      "unread": "Unread",
+      "maintenance": "Maintenance",
+      "payments": "Payments",
+      "alerts": "Alerts",
+      "messages": "Messages"
+    },
+    "distance": {
+      "upTo10": "Up to 10 km",
+      "upTo15": "Up to 15 km",
+      "upTo25": "Up to 25 km",
+      "upTo50": "Up to 50 km"
+    },
+    "dataRetention": {
+      "minimal": "Minimal (6 months)",
+      "standard": "Standard (2 years)",
+      "extended": "Extended (5 years)"
+    }
   }
 }

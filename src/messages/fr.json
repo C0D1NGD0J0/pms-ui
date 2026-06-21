@@ -304,5 +304,94 @@
       "description": "Vous n'avez pas la permission de voir cette page.",
       "goToDashboard": "Aller au tableau de bord"
     }
+  },
+
+  "profile": {
+    "personalInfo": {
+      "sectionTitle": "Informations de base",
+      "sectionDescription": "Vos coordonnées et informations personnelles",
+      "displayName": "Nom d'affichage",
+      "phoneNumber": "Numéro de téléphone",
+      "phonePlaceholder": "+1 (416) 891-0877",
+      "verified": "Vérifié",
+      "unverified": "Non vérifié",
+      "verify": "Vérifier",
+      "sending": "Envoi...",
+      "dob": "Date de naissance",
+      "dobPlaceholder": "Sélectionnez la date de naissance",
+      "location": "Lieu"
+    },
+    "professionalInfo": {
+      "sectionTitle": "Informations professionnelles",
+      "sectionDescription": "Votre titre et votre biographie",
+      "headline": "Titre",
+      "bio": "Biographie"
+    },
+    "settings": {
+      "appTitle": "Paramètres de l'application",
+      "appDescription": "Configurez vos préférences d'application",
+      "theme": "Thème",
+      "themeLight": "Clair",
+      "themeDark": "Sombre",
+      "loginType": "Type de connexion",
+      "loginPassword": "Mot de passe",
+      "loginOTP": "Code à usage unique",
+      "language": "Langue",
+      "languagePlaceholder": "Sélectionnez la langue",
+      "timeZone": "Fuseau horaire",
+      "timeZonePlaceholder": "Sélectionnez le fuseau horaire"
+    },
+    "notifications": {
+      "sectionTitle": "Notifications",
+      "sectionDescription": "Configurez vos préférences de notification",
+      "messages": "Messages",
+      "messagesDescription": "Recevoir des notifications pour les nouveaux messages",
+      "comments": "Commentaires",
+      "commentsDescription": "Être notifié des commentaires sur vos publications",
+      "announcements": "Annonces",
+      "announcementsDescription": "Recevoir les annonces système",
+      "sms": "Notifications SMS",
+      "smsEnabled": "Recevoir les notifications importantes par SMS",
+      "smsDisabled": "Vérifiez votre numéro de téléphone pour activer les notifications SMS"
+    },
+    "policies": {
+      "sectionTitle": "Politiques et conditions",
+      "sectionDescription": "Consultez et gérez votre accord à nos politiques",
+      "tos": "Conditions d'utilisation",
+      "tosDescription": "J'ai lu et j'accepte les conditions d'utilisation",
+      "marketing": "Communications marketing",
+      "marketingDescription": "Je consens à recevoir des courriels marketing et des promotions"
+    },
+    "gdpr": {
+      "sectionTitle": "Paramètres RGPD",
+      "sectionDescription": "Gérez vos préférences de confidentialité des données",
+      "dataRetention": "Politique de conservation des données",
+      "dataProcessing": "Consentement au traitement des données",
+      "dataProcessingDescription": "Je consens au traitement de mes données personnelles"
+    },
+    "view": {
+      "accountSettings": "Paramètres du compte",
+      "notificationPreferences": "Préférences de notification",
+      "personalInformation": "Informations personnelles",
+      "profileCompletion": "Complétion du profil",
+      "completeProfile": "Compléter le profil",
+      "missingField": "Manquant — ajoutez ceci pour compléter votre profil",
+      "emailNotifications": "Notifications par courriel",
+      "inAppNotifications": "Notifications dans l'application",
+      "maintenanceAlerts": "Alertes d'entretien",
+      "paymentAlerts": "Alertes de paiement",
+      "systemNotifications": "Notifications système",
+      "gdprConsent": "Consentement RGPD",
+      "marketingEmails": "Courriels marketing",
+      "enabled": "Activé",
+      "disabled": "Désactivé",
+      "granted": "Accordé",
+      "notGranted": "Non accordé",
+      "accepted": "Accepté",
+      "notAccepted": "Non accepté",
+      "optedIn": "Abonné",
+      "optedOut": "Désabonné",
+      "notOptedIn": "Non abonné"
+    }
   }
 }
