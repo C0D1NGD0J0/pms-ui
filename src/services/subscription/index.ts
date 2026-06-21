@@ -233,6 +233,31 @@ class SubscriptionService {
     }
   }
 
+  async getEntitlements(cuid: string) {
+    try {
+      const result = await axios.get<{
+        success: boolean;
+        data: {
+          subscription?: {
+            plan: { name: string; status: string; billingInterval: string };
+            entitlements: Record<string, boolean>;
+            paymentFlow?: {
+              requiresPayment: boolean;
+              reason: string | null;
+              gracePeriodEndsAt: string | null;
+              daysUntilDowngrade: number | null;
+            };
+          };
+          clientEntitlements: Record<string, boolean> | null;
+        };
+      }>(`${this.baseUrl}/${cuid}/entitlements`, this.axiosConfig);
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching entitlements:", error);
+      throw error;
+    }
+  }
+
   async syncFromStripe(cuid: string) {
     try {
       const result = await axios.post<{

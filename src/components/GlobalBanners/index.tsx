@@ -12,13 +12,12 @@ import { AccountVerificationBanner } from "@components/AccountVerificationBanner
 
 export function GlobalBanners() {
   const router = useRouter();
-  const { verification, status } = useEntitlements();
+  const { verification, status, paymentFlow } = useEntitlements();
   const { user, refreshUser } = useCurrentUser();
   const { isSuperAdmin, isAdmin, isManager, isStaff } = useUnifiedPermissions();
   const [isDowngrading, setIsDowngrading] = useState(false);
 
   const isPendingPayment = status === "pending_payment";
-  const paymentFlow = user?.subscription?.paymentFlow;
   const cuid = user?.client?.cuid;
 
   const isPmRole = isSuperAdmin || isAdmin || isManager || isStaff;
