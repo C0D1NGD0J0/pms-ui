@@ -5,10 +5,10 @@ import { useEffect, Suspense } from "react";
 import { Loading } from "@components/Loading";
 import { EventTypes } from "@services/events";
 import { Skeleton } from "@components/Skeleton";
+import { useEntitlements } from "@hooks/contexts";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useIdleDetector, usePublish } from "@hooks/index";
 import { useLoadingManager } from "@hooks/useLoadingManager";
-import { useEntitlements } from "@hooks/contexts";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useSearchParams, usePathname, useRouter } from "next/navigation";
 
