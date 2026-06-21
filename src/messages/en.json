@@ -238,13 +238,79 @@
     "leases": "Leases",
     "tenants": "Tenants",
     "payments": "Payments",
+    "earnings": "Earnings",
     "serviceRequests": "Service Requests",
+    "visitorRequests": "Visitor Requests",
+    "guestPasses": "Guest Passes",
     "vendors": "Vendors",
+    "employees": "Employees",
     "staff": "Staff",
     "users": "Users",
+    "addUsers": "Add Users",
+    "jobs": "Jobs",
+    "messages": "Messages",
+    "viewings": "Viewings",
+    "team": "Team",
     "reports": "Reports",
+    "account": "Account",
     "settings": "Settings",
     "profile": "Profile",
-    "signOut": "Sign Out"
+    "logout": "Logout",
+    "signOut": "Sign Out",
+    "sections": {
+      "management": "Management",
+      "account": "Account"
+    },
+    "sidebar": {
+      "expand": "Expand Sidebar",
+      "collapse": "Collapse Sidebar"
+    }
+  },
+
+  "loading": {
+    "default": "Loading",
+    "initializing": "Starting up...",
+    "authenticating": "Authenticating...",
+    "refreshingToken": "Refreshing your session...",
+    "fetchingUser": "Loading your profile...",
+    "processingInvite": "Setting up your account...",
+    "idleSession": "Session idle — tap to continue",
+    "loggingOut": "Signing out...",
+    "checkingPermissions": "Checking permissions..."
+  },
+
+  "errors": {
+    "notFound": {
+      "brandTitle": "Took a Wrong Turn?",
+      "brandSubtitle": "This page doesn't exist or may have been moved. Here are a few things that might help:",
+      "tipCheckUrl": "Double-check the URL for any typos",
+      "tipMoved": "The page may have been moved or renamed",
+      "tipDashboard": "Head back to your dashboard to continue",
+      "title": "404 — Page Not Found",
+      "message": "The page you're looking for may have been moved, deleted, or doesn't exist. Check the URL or navigate back to a familiar location.",
+      "backToDashboard": "Back to Dashboard"
+    },
+    "page": {
+      "brandTitle": "Oops!",
+      "brandSubtitle": "Something unexpected happened. We're sorry for the inconvenience — let's get you back on track.",
+      "dataSafe": "Your data is safe and secure",
+      "tryReload": "Try again to reload the page",
+      "navigateBack": "Navigate back to the dashboard",
+      "title": "Something went wrong",
+      "message": "An unexpected error occurred. This may be caused by the server being temporarily unavailable. Please try again or return to the dashboard.",
+      "tryAgain": "Try again",
+      "backToDashboard": "Back to Dashboard"
+    },
+    "global": {
+      "badge": "Critical Error",
+      "title": "Something went terribly wrong",
+      "message": "A critical error has occurred in the application. Please try reloading the page. If the problem persists, contact support.",
+      "tryAgain": "Try again"
+    },
+    "forbidden": {
+      "title": "Access Restricted",
+      "description": "You don't have permission to view this page.",
+      "goToDashboard": "Go to Dashboard"
+    }
   }
 }

@@ -229,13 +229,79 @@
     "leases": "Baux",
     "tenants": "Locataires",
     "payments": "Paiements",
+    "earnings": "Revenus",
     "serviceRequests": "Demandes de service",
+    "visitorRequests": "Demandes de visiteurs",
+    "guestPasses": "Laissez-passer",
     "vendors": "Fournisseurs",
+    "employees": "Employés",
     "staff": "Personnel",
     "users": "Utilisateurs",
+    "addUsers": "Ajouter des utilisateurs",
+    "jobs": "Emplois",
+    "messages": "Messages",
+    "viewings": "Visites",
+    "team": "Équipe",
     "reports": "Rapports",
+    "account": "Compte",
     "settings": "Paramètres",
     "profile": "Profil",
-    "signOut": "Se déconnecter"
+    "logout": "Déconnexion",
+    "signOut": "Se déconnecter",
+    "sections": {
+      "management": "Gestion",
+      "account": "Compte"
+    },
+    "sidebar": {
+      "expand": "Développer le panneau",
+      "collapse": "Réduire le panneau"
+    }
+  },
+
+  "loading": {
+    "default": "Chargement",
+    "initializing": "Démarrage...",
+    "authenticating": "Authentification...",
+    "refreshingToken": "Actualisation de votre session...",
+    "fetchingUser": "Chargement de votre profil...",
+    "processingInvite": "Configuration de votre compte...",
+    "idleSession": "Session inactive — appuyez pour continuer",
+    "loggingOut": "Déconnexion...",
+    "checkingPermissions": "Vérification des autorisations..."
+  },
+
+  "errors": {
+    "notFound": {
+      "brandTitle": "Mauvaise direction ?",
+      "brandSubtitle": "Cette page n'existe pas ou a peut-être été déplacée. Voici quelques suggestions :",
+      "tipCheckUrl": "Vérifiez l'URL pour d'éventuelles fautes de frappe",
+      "tipMoved": "La page a peut-être été déplacée ou renommée",
+      "tipDashboard": "Retournez à votre tableau de bord pour continuer",
+      "title": "404 — Page introuvable",
+      "message": "La page que vous cherchez a peut-être été déplacée, supprimée ou n'existe pas. Vérifiez l'URL ou retournez à un endroit familier.",
+      "backToDashboard": "Retour au tableau de bord"
+    },
+    "page": {
+      "brandTitle": "Oups !",
+      "brandSubtitle": "Quelque chose d'inattendu s'est produit. Nous sommes désolés pour la gêne occasionnée — remettons-vous sur la bonne voie.",
+      "dataSafe": "Vos données sont en sécurité",
+      "tryReload": "Réessayez pour recharger la page",
+      "navigateBack": "Retournez au tableau de bord",
+      "title": "Quelque chose s'est mal passé",
+      "message": "Une erreur inattendue s'est produite. Cela peut être dû à une indisponibilité temporaire du serveur. Veuillez réessayer ou retourner au tableau de bord.",
+      "tryAgain": "Réessayer",
+      "backToDashboard": "Retour au tableau de bord"
+    },
+    "global": {
+      "badge": "Erreur critique",
+      "title": "Quelque chose s'est très mal passé",
+      "message": "Une erreur critique s'est produite dans l'application. Veuillez recharger la page. Si le problème persiste, contactez le support.",
+      "tryAgain": "Réessayer"
+    },
+    "forbidden": {
+      "title": "Accès restreint",
+      "description": "Vous n'avez pas la permission de voir cette page.",
+      "goToDashboard": "Aller au tableau de bord"
+    }
   }
 }
