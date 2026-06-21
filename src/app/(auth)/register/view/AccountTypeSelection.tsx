@@ -1,32 +1,32 @@
 "use client";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
-import { authCopy } from "@utils/authCopy";
+import { useTranslations } from "next-intl";
 
 interface AccountTypeSelectionProps {
   onSelectAccountType: (type: "business" | "individual") => void;
 }
 
-const { accountType } = authCopy.register;
-
 export default function AccountTypeSelection({
   onSelectAccountType,
 }: AccountTypeSelectionProps) {
+  const t = useTranslations("auth.register");
+
   return (
     <div className="account-type-selection">
       <div className="account-type-selection__login">
-        <span>{authCopy.register.haveAccount}</span>
+        <span>{t("haveAccount")}</span>
         <Link href="/login" className="btn btn-outline btn-sm">
-          {authCopy.register.signIn}
+          {t("signIn")}
         </Link>
       </div>
 
       <div className="account-type-selection__hero">
         <h1 className="account-type-selection__title">
-          {accountType.title}
+          {t("accountType.title")}
         </h1>
         <p className="account-type-selection__subtitle">
-          {accountType.subtitle}
+          {t("accountType.subtitle")}
         </p>
       </div>
 
@@ -38,9 +38,9 @@ export default function AccountTypeSelection({
           <div className="account-type-card__icon">
             <Icon name="bx-user" />
           </div>
-          <h2 className="account-type-card__name">{accountType.individual.title}</h2>
+          <h2 className="account-type-card__name">{t("accountType.individual.title")}</h2>
           <p className="account-type-card__description">
-            {accountType.individual.description}
+            {t("accountType.individual.description")}
           </p>
           <ul className="account-type-card__features">
             <li>
@@ -54,7 +54,7 @@ export default function AccountTypeSelection({
             </li>
           </ul>
           <button className="account-type-card__cta">
-            {accountType.individual.cta}
+            {t("accountType.individual.cta")}
           </button>
         </div>
 
@@ -68,9 +68,9 @@ export default function AccountTypeSelection({
           <div className="account-type-card__icon">
             <Icon name="bx-buildings" />
           </div>
-          <h2 className="account-type-card__name">{accountType.business.title}</h2>
+          <h2 className="account-type-card__name">{t("accountType.business.title")}</h2>
           <p className="account-type-card__description">
-            {accountType.business.description}
+            {t("accountType.business.description")}
           </p>
           <ul className="account-type-card__features">
             <li>
@@ -84,7 +84,7 @@ export default function AccountTypeSelection({
             </li>
           </ul>
           <button className="account-type-card__cta account-type-card__cta--primary">
-            {accountType.business.cta}
+            {t("accountType.business.cta")}
           </button>
         </div>
       </div>

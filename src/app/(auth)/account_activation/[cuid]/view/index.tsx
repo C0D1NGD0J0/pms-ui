@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
-import { authCopy } from "@utils/authCopy";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { ConsentForm } from "@components/ConsentForm";
@@ -30,8 +30,6 @@ interface AccountActivationViewProps {
   setEmailError: (error: string) => void;
 }
 
-const { activation } = authCopy;
-
 export function AccountActivationView({
   form,
   isPending,
@@ -48,6 +46,8 @@ export function AccountActivationView({
   handleResendActivation,
   setEmailError,
 }: AccountActivationViewProps) {
+  const t = useTranslations("auth.activation");
+
   const renderResendActivationPopover = () => (
     <div className="resend-activation">
       <button
@@ -109,25 +109,25 @@ export function AccountActivationView({
       brandContent={
         <AuthBrandPanel>
           <Icon name="bx-shield-check" className="auth-brand-panel__icon" />
-          <h1 className="auth-brand-panel__title">{activation.title}</h1>
+          <h1 className="auth-brand-panel__title">{t("title")}</h1>
           <p className="auth-brand-panel__subtitle">
-            {activation.subtitle}
+            {t("subtitle")}
           </p>
         </AuthBrandPanel>
       }
     >
       <AuthFormPanel
-        title={activation.consentTitle}
-        subtitle={activation.consentDescription}
+        title={t("consentTitle")}
+        subtitle={t("consentDescription")}
       >
         {isSuccess ? (
           <div className="auth-success-panel">
             <Icon name="bx-check-circle" className="success-icon" />
-            <h2>{activation.successTitle}</h2>
-            <p>{activation.successMessage}</p>
+            <h2>{t("successTitle")}</h2>
+            <p>{t("successMessage")}</p>
             <div className="btn-group">
               <Link href="/login" className="btn btn-primary">
-                {activation.signIn}
+                {t("signIn")}
               </Link>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
-import { authCopy } from "@utils/authCopy";
+import { useTranslations } from "next-intl";
 import { ChangeEvent, useState } from "react";
 import { ISignupForm } from "@interfaces/index";
 import { UseFormReturnType } from "@mantine/form";
@@ -61,6 +61,7 @@ export function RegisterView({
   isLoadingPlans,
   isPlansError,
 }: RegisterViewProps) {
+  const t = useTranslations("auth");
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
 
   if (currentStep === 0) {
@@ -153,9 +154,9 @@ export function RegisterView({
         brandContent={
           <AuthBrandPanel>
             <Icon name="bx-buildings" className="auth-brand-panel__icon" />
-            <h1 className="auth-brand-panel__title">{authCopy.register.title}</h1>
+            <h1 className="auth-brand-panel__title">{t("register.title")}</h1>
             <p className="auth-brand-panel__subtitle">
-              {authCopy.brand.tagline}
+              {t("brand.tagline")}
             </p>
             <div className="auth-brand-panel__stats">
               <div className="auth-brand-panel__stat">
@@ -191,8 +192,8 @@ export function RegisterView({
           }
           footer={
             <>
-              {authCopy.register.haveAccount}{" "}
-              <Link href="/login">{authCopy.register.signIn}</Link>
+              {t("register.haveAccount")}{" "}
+              <Link href="/login">{t("register.signIn")}</Link>
             </>
           }
         >

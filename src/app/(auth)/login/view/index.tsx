@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
-import { authCopy } from "@utils/authCopy";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { ILoginForm } from "@interfaces/auth.interface";
 import { SelectClientAccountModal } from "@components/SelectClientAccountModal";
@@ -34,7 +34,12 @@ interface LoginViewProps {
   handleResendOTP: () => void;
 }
 
-const { brand, login } = authCopy;
+const BRAND_FEATURE_KEYS = [
+  { icon: "bx-money", key: "rent" },
+  { icon: "bx-edit", key: "leases" },
+  { icon: "bx-wrench", key: "maintenance" },
+  { icon: "bx-bar-chart-alt-2", key: "analytics" },
+] as const;
 
 export function LoginView({
   form,
@@ -52,14 +57,16 @@ export function LoginView({
   handleResendOTP,
   isSubmitting,
 }: LoginViewProps) {
+  const t = useTranslations("auth");
+
   return (
     <>
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
             <Icon name="bx-buildings" className="auth-brand-panel__icon" />
-            <h1 className="auth-brand-panel__title">{brand.name}</h1>
-            <p className="auth-brand-panel__subtitle">{brand.tagline}</p>
+            <h1 className="auth-brand-panel__title">{t("brand.name")}</h1>
+            <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
             <p
               style={{
                 fontSize: "1.5rem",
@@ -68,13 +75,13 @@ export function LoginView({
                 marginBottom: "3rem",
               }}
             >
-              {brand.description}
+              {t("brand.description")}
             </p>
             <ul className="auth-brand-panel__features">
-              {brand.features.map((feature) => (
-                <li key={feature.icon} className="auth-brand-panel__feature">
-                  <Icon name={feature.icon} />
-                  <span>{feature.text}</span>
+              {BRAND_FEATURE_KEYS.map(({ icon, key }) => (
+                <li key={icon} className="auth-brand-panel__feature">
+                  <Icon name={icon} />
+                  <span>{t(`brand.features.${key}`)}</span>
                 </li>
               ))}
             </ul>
@@ -82,11 +89,11 @@ export function LoginView({
         }
       >
         <AuthFormPanel
-          title={login.title}
+          title={t("login.title")}
           footer={
             <>
-              {login.noAccount}{" "}
-              <Link href="/register">{login.signUp}</Link>
+              {t("login.noAccount")}{" "}
+              <Link href="/register">{t("login.signUp")}</Link>
             </>
           }
         >
@@ -97,10 +104,10 @@ export function LoginView({
             autoComplete="off"
           >
             <AuthIconInput
-              label={login.emailLabel}
+              label={t("login.emailLabel")}
               type="email"
               icon="bx-envelope"
-              placeholder={login.emailPlaceholder}
+              placeholder={t("login.emailPlaceholder")}
               name="email"
               value={form.values.email || ""}
               onChange={(e) => form.setFieldValue("email", e.target.value)}
@@ -116,10 +123,10 @@ export function LoginView({
             {loginStep === "credentials" && loginType === "password" && (
               <>
                 <AuthIconInput
-                  label={login.passwordLabel}
+                  label={t("login.passwordLabel")}
                   type="password"
                   icon="bx-lock-alt"
-                  placeholder={login.passwordPlaceholder}
+                  placeholder={t("login.passwordPlaceholder")}
                   name="password"
                   value={form.values.password || ""}
                   onChange={(e) =>
@@ -137,14 +144,14 @@ export function LoginView({
                   <Checkbox
                     id="rememberMe"
                     name="rememberMe"
-                    label={login.rememberMe}
+                    label={t("login.rememberMe")}
                     checked={form.values.rememberMe ?? false}
                     onChange={(e) =>
                       form.setFieldValue("rememberMe", e.target.checked)
                     }
                   />
                   <Link href="/forgot_password" className="btn-text">
-                    {login.forgotPassword}
+                    {t("login.forgotPassword")}
                   </Link>
                 </div>
               </>
@@ -153,13 +160,13 @@ export function LoginView({
             {loginStep === "credentials" && loginType === "otp" && (
               <>
                 <p style={{ fontSize: "1.3rem", color: "var(--text-secondary)", marginBottom: "1rem" }}>
-                  {login.otpPrompt(maskedPhone)}
+                  {t("login.otpPrompt", { phone: maskedPhone })}
                 </p>
                 <AuthIconInput
-                  label={login.otpLabel}
+                  label={t("login.otpLabel")}
                   type="text"
                   icon="bx-key"
-                  placeholder={login.otpPlaceholder}
+                  placeholder={t("login.otpPlaceholder")}
                   name="otp"
                   value={form.values.otp || ""}
                   onChange={(e) => {
@@ -177,7 +184,7 @@ export function LoginView({
                   <Checkbox
                     id="rememberMe"
                     name="rememberMe"
-                    label={login.rememberMe}
+                    label={t("login.rememberMe")}
                     checked={form.values.rememberMe ?? false}
                     onChange={(e) =>
                       form.setFieldValue("rememberMe", e.target.checked)
@@ -189,7 +196,7 @@ export function LoginView({
                     onClick={handleResendOTP}
                     disabled={isSubmitting}
                   >
-                    {login.resendCode}
+                    {t("login.resendCode")}
                   </button>
                 </div>
               </>
@@ -200,7 +207,7 @@ export function LoginView({
                 <Button
                   type="button"
                   onClick={handleBack}
-                  label={login.backBtn}
+                  label={t("login.backBtn")}
                   className="btn-outline"
                   disabled={isSubmitting}
                 />
@@ -215,15 +222,15 @@ export function LoginView({
                 loading={isSubmitting}
                 label={
                   loginStep === "email"
-                    ? login.continueBtn
+                    ? t("login.continueBtn")
                     : loginType === "otp"
-                      ? login.verifyBtn
-                      : login.signInBtn
+                      ? t("login.verifyBtn")
+                      : t("login.signInBtn")
                 }
                 loadingText={
                   loginStep === "email"
-                    ? login.checkingBtn
-                    : login.signingInBtn
+                    ? t("login.checkingBtn")
+                    : t("login.signingInBtn")
                 }
                 className="btn-primary btn-full"
               />

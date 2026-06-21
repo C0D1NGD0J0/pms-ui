@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
-import { authCopy } from "@utils/authCopy";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { IResetPasswordForm } from "@interfaces/auth.interface";
@@ -22,14 +22,14 @@ interface ResetPasswordViewProps {
   token: string;
 }
 
-const { resetPassword } = authCopy;
-
 export function ResetPasswordView({
   form,
   isPending,
   handleSubmit,
   token,
 }: ResetPasswordViewProps) {
+  const t = useTranslations("auth.resetPassword");
+
   if (!token) {
     return <Loading description="Broken url..." />;
   }
@@ -40,7 +40,7 @@ export function ResetPasswordView({
         brandContent={
           <AuthBrandPanel>
             <Icon name="bx-shield-alt-2" className="auth-brand-panel__icon" />
-            <h1 className="auth-brand-panel__title">{resetPassword.title}</h1>
+            <h1 className="auth-brand-panel__title">{t("title")}</h1>
             <p className="auth-brand-panel__subtitle">
               Secure your account with a strong password
             </p>
@@ -62,10 +62,10 @@ export function ResetPasswordView({
         }
       >
         <AuthFormPanel
-          title={resetPassword.subtitle}
+          title={t("subtitle")}
           footer={
             <>
-              Remember your password? <Link href="/login">{resetPassword.signIn}</Link>
+              Remember your password? <Link href="/login">{t("signIn")}</Link>
             </>
           }
         >
@@ -88,10 +88,10 @@ export function ResetPasswordView({
             )}
 
             <AuthIconInput
-              label={resetPassword.passwordLabel}
+              label={t("passwordLabel")}
               type="password"
               icon="bx-lock-alt"
-              placeholder={resetPassword.passwordPlaceholder}
+              placeholder={t("passwordPlaceholder")}
               name="password"
               value={form.values.password || ""}
               onChange={(e) => form.setFieldValue("password", e.target.value)}
@@ -104,10 +104,10 @@ export function ResetPasswordView({
             />
 
             <AuthIconInput
-              label={resetPassword.confirmLabel}
+              label={t("confirmLabel")}
               type="password"
               icon="bx-lock-alt"
-              placeholder={resetPassword.confirmPlaceholder}
+              placeholder={t("confirmPlaceholder")}
               name="cpassword"
               value={form.values.cpassword || ""}
               onChange={(e) => form.setFieldValue("cpassword", e.target.value)}
@@ -130,7 +130,7 @@ export function ResetPasswordView({
               className="auth-button"
               style={{ marginTop: "1rem" }}
             >
-              {isPending ? resetPassword.resettingBtn : resetPassword.submitBtn}
+              {isPending ? t("resettingBtn") : t("submitBtn")}
             </button>
           </Form>
         </AuthFormPanel>
