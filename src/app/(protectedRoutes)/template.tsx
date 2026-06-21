@@ -1,5 +1,6 @@
 "use client";
 import storage from "@utils/storage";
+import { useTranslations } from "next-intl";
 import { useEffect, Suspense } from "react";
 import { Loading } from "@components/Loading";
 import { EventTypes } from "@services/events";
@@ -16,7 +17,8 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
   const publish = usePublish();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { setProcessingInvite, setIdleSession, loadingMessage, isLoading } =
+  const t = useTranslations();
+  const { setProcessingInvite, setIdleSession, loadingMessageKey, isLoading } =
     useLoadingManager();
   const isIdle: boolean = useIdleDetector(10);
   const {
@@ -177,7 +179,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
   }
 
   if (!isLoggedIn || isLoading || needsPortalRedirect) {
-    return <Loading size="fullscreen" description={loadingMessage} />;
+    return <Loading size="fullscreen" description={loadingMessageKey ? t(loadingMessageKey) : ""} />;
   }
 
   return <div className="page-transition">{children}</div>;

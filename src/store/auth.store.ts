@@ -13,14 +13,14 @@ export enum LoadingReason {
   LOGGING_OUT = "logging_out",
 }
 
-const LOADING_MESSAGES: Record<LoadingReason, string> = {
-  [LoadingReason.INITIALIZING]: "Starting up...",
-  [LoadingReason.AUTHENTICATING]: "Authenticating...",
-  [LoadingReason.REFRESHING_TOKEN]: "Refreshing your session...",
-  [LoadingReason.FETCHING_USER]: "Loading your user info...",
-  [LoadingReason.PROCESSING_INVITE]: "Setting up your account...",
-  [LoadingReason.IDLE_SESSION]: "Session idle - tap to continue",
-  [LoadingReason.LOGGING_OUT]: "Signing out...",
+const LOADING_MESSAGE_KEYS: Record<LoadingReason, string> = {
+  [LoadingReason.INITIALIZING]: "loading.initializing",
+  [LoadingReason.AUTHENTICATING]: "loading.authenticating",
+  [LoadingReason.REFRESHING_TOKEN]: "loading.refreshingToken",
+  [LoadingReason.FETCHING_USER]: "loading.fetchingUser",
+  [LoadingReason.PROCESSING_INVITE]: "loading.processingInvite",
+  [LoadingReason.IDLE_SESSION]: "loading.idleSession",
+  [LoadingReason.LOGGING_OUT]: "loading.loggingOut",
 };
 
 type AuthState = {
@@ -98,8 +98,8 @@ export const useAuth = () => {
     client: client,
     currentLoadingState,
     isLoading: currentLoadingState !== null,
-    loadingMessage: currentLoadingState
-      ? LOADING_MESSAGES[currentLoadingState]
+    loadingMessageKey: currentLoadingState
+      ? LOADING_MESSAGE_KEYS[currentLoadingState]
       : "",
   };
 };

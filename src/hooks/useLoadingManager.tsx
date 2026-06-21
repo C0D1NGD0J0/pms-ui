@@ -6,7 +6,7 @@ import { useAuthActions, LoadingReason, useAuth } from "@store/auth.store";
  * Follows established patterns and removes Map/Set complexity
  */
 export const useLoadingManager = () => {
-  const { currentLoadingState, isLoading, loadingMessage } = useAuth();
+  const { currentLoadingState, isLoading, loadingMessageKey } = useAuth();
   const { setLoadingState } = useAuthActions();
 
   // Memoize helper functions to prevent unnecessary recreations
@@ -58,7 +58,7 @@ export const useLoadingManager = () => {
   return {
     // Current state
     isLoading,
-    loadingMessage,
+    loadingMessageKey,
     currentLoadingState,
 
     // Individual loading setters (spread from memoized helpers)

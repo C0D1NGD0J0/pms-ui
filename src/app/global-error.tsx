@@ -10,6 +10,9 @@ interface GlobalErrorProps {
   reset: () => void;
 }
 
+// NOTE: global-error replaces the entire root layout including
+// NextIntlClientProvider, so useTranslations is NOT available here.
+// Strings are intentionally hardcoded as a last-resort fallback.
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
     Sentry.captureException(error);
