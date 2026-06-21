@@ -275,7 +275,7 @@ describe("AccountSetup Component", () => {
 
     // Check if key language options are present (en, fr, en-nig)
     expect(screen.getByText("English")).toBeInTheDocument();
-    expect(screen.getByText("French")).toBeInTheDocument();
+    expect(screen.getByText("Français")).toBeInTheDocument();
     expect(screen.getByText("English (Nigeria)")).toBeInTheDocument();
   });
 
