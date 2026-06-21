@@ -14,11 +14,17 @@ import {
 interface SettingsTabProps {
   profileForm: UseFormReturnType<ProfileFormValues>;
   handleNestedChange: (section: string, field: string, value: any) => void;
+  isPhoneVerified?: boolean;
+  smsConsented?: boolean;
+  onSMSConsentChange?: (consented: boolean) => void;
 }
 
 export const SettingsTab: React.FC<SettingsTabProps> = ({
   profileForm,
   handleNestedChange,
+  isPhoneVerified,
+  smsConsented,
+  onSMSConsentChange,
 }) => {
   const { setTheme } = useTheme();
 
@@ -164,6 +170,19 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             name={`settings.notifications.${item.key}`}
           />
         ))}
+        <ToggleListItem
+          title="SMS Notifications"
+          description={
+            isPhoneVerified
+              ? "Receive important notifications via SMS"
+              : "Verify your phone number to enable SMS notifications"
+          }
+          icon="bx-message-square-dots"
+          initialState={smsConsented || false}
+          onChange={(newState) => onSMSConsentChange?.(newState)}
+          name="smsConsent"
+          disabled={!isPhoneVerified}
+        />
       </FormSection>
 
       <FormSection

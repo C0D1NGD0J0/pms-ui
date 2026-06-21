@@ -86,6 +86,77 @@ describe("AuthService", () => {
 
       await expect(authService.login(loginData)).rejects.toThrow();
     });
+
+    it("should resolve login type with email-only (step 1 - password)", async () => {
+      const mockData = {
+        success: true,
+        step: "password_required",
+        loginType: "password",
+        msg: "Please enter your password.",
+      };
+
+      mockedAxios.post.mockResolvedValue(mockData);
+
+      const response = await authService.login({ email: "user@example.com" });
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/auth/login",
+        { email: "user@example.com" },
+        expect.objectContaining({ formId: "login" })
+      );
+      expect(response.step).toBe("password_required");
+      expect(response.loginType).toBe("password");
+    });
+
+    it("should resolve login type with email-only (step 1 - otp)", async () => {
+      const mockData = {
+        success: true,
+        step: "otp_sent",
+        loginType: "otp",
+        maskedPhone: "***-***-1234",
+        msg: "Verification code sent.",
+      };
+
+      mockedAxios.post.mockResolvedValue(mockData);
+
+      const response = await authService.login({ email: "otp-user@example.com" });
+
+      expect(response.step).toBe("otp_sent");
+      expect(response.loginType).toBe("otp");
+      expect(response.maskedPhone).toBe("***-***-1234");
+    });
+
+    it("should authenticate with OTP (step 2)", async () => {
+      const mockData = {
+        success: true,
+        step: "authenticated",
+        msg: "Login successful",
+        accounts: [],
+        activeAccount: {
+          cuid: "client-123",
+          clientDisplayName: "Test Company",
+        },
+      };
+
+      mockedAxios.post.mockResolvedValue(mockData);
+
+      const response = await authService.login({
+        email: "otp-user@example.com",
+        otp: "123456",
+        rememberMe: false,
+      });
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/auth/login",
+        { email: "otp-user@example.com", otp: "123456", rememberMe: false },
+        expect.objectContaining({ formId: "login" })
+      );
+      expect(response.step).toBe("authenticated");
+      expect(response.activeAccount).toEqual({
+        cuid: "client-123",
+        clientDisplayName: "Test Company",
+      });
+    });
   });
 
   describe("currentuser", () => {

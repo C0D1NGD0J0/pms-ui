@@ -1,26 +1,43 @@
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
+import { StatusBadge } from "@components/Badge/StatusBadge";
+import { IPhoneVerification } from "@interfaces/sms.interface";
 import { FormSection } from "@components/FormLayout/formSection";
+import {
+  PersonalInfoFormValues,
+  ProfileFormValues,
+} from "@validations/profile.validations";
 import {
   DatePicker,
   FormField,
   FormInput,
   FormLabel,
+  Button,
 } from "@components/FormElements";
-import {
-  PersonalInfoFormValues,
-  ProfileFormValues,
-} from "@validations/profile.validations";
 
 interface PersonalInfoTabProps {
   profileForm: UseFormReturnType<ProfileFormValues>;
   handleNestedChange: (section: string, field: string, value: any) => void;
+  phoneVerification?: IPhoneVerification;
+  onVerifyPhone?: () => void;
+  isVerificationSending?: boolean;
 }
 
 export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
   profileForm,
   handleNestedChange,
+  phoneVerification,
+  onVerifyPhone,
+  isVerificationSending,
 }) => {
+  const currentPhone =
+    (profileForm.values.personalInfo as PersonalInfoFormValues)?.phoneNumber ||
+    "";
+  const normalizePhone = (p: string) => p.replace(/\D/g, "");
+  const isPhoneVerified =
+    phoneVerification?.verified &&
+    !!phoneVerification.verifiedPhone &&
+    normalizePhone(phoneVerification.verifiedPhone) === normalizePhone(currentPhone);
   const handleDateChange = (value: string, field?: string) => {
     if (field === "personalInfo.dob") {
       const dateValue = value ? new Date(value) : null;
@@ -119,24 +136,46 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
               touched: profileForm.isTouched("personalInfo.phoneNumber"),
             }}
           >
-            <FormLabel htmlFor="phoneNumber" label="Phone Number" />
-            <FormInput
-              id="phoneNumber"
-              name="personalInfo.phoneNumber"
-              type="tel"
-              value={
-                (profileForm.values.personalInfo as PersonalInfoFormValues)
-                  ?.phoneNumber || ""
-              }
-              onChange={(e) =>
-                handleNestedChange(
-                  "personalInfo",
-                  "phoneNumber",
-                  e.target.value
-                )
-              }
-              hasError={!!profileForm.errors["personalInfo.phoneNumber"]}
-            />
+            <div
+              style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}
+            >
+              <FormLabel htmlFor="phoneNumber" label="Phone Number" />
+              {currentPhone &&
+                (isPhoneVerified ? (
+                  <StatusBadge status="success" size="small">
+                    Verified
+                  </StatusBadge>
+                ) : (
+                  <StatusBadge status="warning" size="small">
+                    Unverified
+                  </StatusBadge>
+                ))}
+            </div>
+            <div
+              style={{ display: "flex", gap: "0.8rem", alignItems: "center" }}
+            >
+              <div style={{ flex: 1 }}>
+                <FormInput
+                  id="phoneNumber"
+                  name="personalInfo.phoneNumber"
+                  type="tel"
+                  placeholder="+1 (416) 891-0877"
+                  value={currentPhone}
+                  onChange={(e) =>
+                    handleNestedChange("personalInfo", "phoneNumber", e.target.value)
+                  }
+                  hasError={!!profileForm.errors["personalInfo.phoneNumber"]}
+                />
+              </div>
+              {currentPhone && !isPhoneVerified && onVerifyPhone && (
+                <Button
+                  label={isVerificationSending ? "Sending..." : "Verify"}
+                  className="btn-primary btn-sm"
+                  onClick={onVerifyPhone}
+                  disabled={isVerificationSending || !currentPhone}
+                />
+              )}
+            </div>
           </FormField>
         </div>
         <div className="form-fields">

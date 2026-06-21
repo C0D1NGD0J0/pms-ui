@@ -20,7 +20,7 @@
     }
 
     &__info {
-      flex: 1 1 50%;
+      flex: 1;
       min-width: 0;
     }
 
@@ -52,7 +52,7 @@
     }
 
     &__actions {
-      flex: 1 1 50%;
+      flex-shrink: 0;
       @include flex(row, flex-end, center, $space-md);
       flex-wrap: wrap;
 
@@ -138,7 +138,9 @@
   margin: 0 0 $space-xl;
 }
 
-.first-payment-banner {
+.first-payment-banner,
+.lease-show .expandable-card {
+  // Consistent card styling for all financial sections
   margin-bottom: $space-xl;
   padding: $space-lg;
   border: 1px solid themeColor("grey", 0.15);
@@ -446,36 +448,60 @@
   }
 
   .quick-actions {
-    @include flex(column, flex-start, stretch, $space-md);
+    @include flex(column, flex-start, stretch, $space-sm);
   }
 
   .quick-action-btn {
     @include flex(row, space-between, center);
-    padding: $base-font-size 1.6rem;
+    padding: 0.8rem 1.2rem;
     @include border-radius($border-radius-xl);
-    font-size: $fs-md;
+    font-size: $fs-sm;
     font-weight: $fw-normal;
     cursor: pointer;
     @include transition();
-    border: 2px solid themeColor("grey", 0.3);
+    border: 1px solid themeColor("grey", 0.25);
     background: themeColor("off-white");
     color: themeColor("primary");
+    text-decoration: none;
 
     &:hover {
       background: themeColor("alice-blue");
       border-color: themeColor("primary");
-      transform: translateX(4px);
+      transform: translateX(3px);
     }
 
     span {
       i {
-        font-size: $fs-lg;
+        font-size: $fs-md;
         color: themeColor("warning");
       }
       flex: 1;
-      gap: 0.7rem;
+      gap: 0.6rem;
       display: flex;
       align-items: center;
+    }
+
+    &--primary {
+      border-color: themeColor("primary", 0.3);
+      span i {
+        color: themeColor("primary");
+      }
+      &:hover {
+        background: themeColor("primary", 0.08);
+        border-color: themeColor("primary");
+      }
+    }
+
+    &--danger {
+      border-color: themeColor("danger", 0.3);
+      color: themeColor("danger");
+      span i {
+        color: themeColor("danger");
+      }
+      &:hover {
+        background: themeColor("danger", 0.08);
+        border-color: themeColor("danger");
+      }
     }
   }
 }

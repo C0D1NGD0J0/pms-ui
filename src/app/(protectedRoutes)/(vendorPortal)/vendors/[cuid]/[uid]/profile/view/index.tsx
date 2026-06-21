@@ -17,6 +17,9 @@ interface VendorProfileViewProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   handleEditProfile: () => void;
+  isPhoneVerified?: boolean;
+  smsConsented?: boolean;
+  handleSMSConsentChange?: (consented: boolean) => void;
 }
 
 export function VendorProfileView({
@@ -25,6 +28,9 @@ export function VendorProfileView({
   activeTab,
   setActiveTab,
   handleEditProfile,
+  isPhoneVerified,
+  smsConsented,
+  handleSMSConsentChange,
 }: VendorProfileViewProps) {
   const { user } = useAuth();
   const { data: completionData } = useProfileCompletion();
@@ -54,10 +60,18 @@ export function VendorProfileView({
         id: "settings",
         label: "Settings",
         icon: <Icon name="bx-cog" />,
-        content: <SettingsTab preferences={preferences} gdpr={gdpr} />,
+        content: (
+          <SettingsTab
+            preferences={preferences}
+            gdpr={gdpr}
+            isPhoneVerified={isPhoneVerified}
+            smsConsented={smsConsented}
+            onSMSConsentChange={handleSMSConsentChange}
+          />
+        ),
       },
     ];
-  }, [vendor, completionData, handleEditProfile, preferences, gdpr]);
+  }, [vendor, completionData, handleEditProfile, preferences, gdpr, isPhoneVerified, smsConsented, handleSMSConsentChange]);
 
   if (isLoading) {
     return <Loading description="Loading your profile..." size="regular" />;

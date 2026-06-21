@@ -4,6 +4,7 @@ import { IClient } from "@src/interfaces";
 import { Form } from "@components/FormElements";
 import { UseFormReturnType } from "@mantine/form";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
 import { TabContainer, TabListItem, TabList } from "@components/Tab/components";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
 import {
@@ -16,6 +17,7 @@ import {
 import { CompanyTab } from "./tabs/CompanyTab";
 import { ProfileTab } from "./tabs/ProfileTab";
 import { PaymentTab } from "./tabs/PaymentTab";
+import { SMSUsageTab } from "./tabs/SMSUsageTab";
 import { AdminUsersTab } from "./tabs/AdminUsersTab";
 import { PreferencesTab } from "./tabs/PreferencesTab";
 import { SubscriptionTab } from "./tabs/SubscriptionTab";
@@ -43,6 +45,7 @@ export function AccountTabs({
   tenantFeaturesSaveRef,
 }: AccountTabsProps) {
   const { isSuperAdmin, isAdmin } = useUnifiedPermissions();
+  const { hasFeature } = useEntitlements();
 
   const tabs = useMemo(
     () => [
@@ -73,6 +76,11 @@ export function AccountTabs({
         isVisible: isSuperAdmin,
       },
       {
+        key: "sms-usage",
+        tabLabel: "SMS Usage",
+        isVisible: isSuperAdmin && hasFeature("smsService"),
+      },
+      {
         key: "tenant-features",
         tabLabel: "Tenant Features",
         isVisible: isAdmin,
@@ -83,7 +91,7 @@ export function AccountTabs({
         isVisible: isAdmin,
       },
     ],
-    [clientInfo.accountType.isEnterpriseAccount, isSuperAdmin, isAdmin]
+    [clientInfo.accountType.isEnterpriseAccount, isSuperAdmin, isAdmin, hasFeature]
   );
 
   const handleTabChange = (newTab: string) => {
@@ -114,7 +122,8 @@ export function AccountTabs({
         );
       case "payment":
         return <PaymentTab cuid={clientInfo.cuid} />;
-
+      case "sms-usage":
+        return <SMSUsageTab clientInfo={clientInfo} />;
       case "tenant-features":
         return (
           <TenantFeaturesTab

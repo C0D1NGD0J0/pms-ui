@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ListItem } from "@components/ListItem/ListItem";
+import { ToggleListItem } from "@components/FormElements";
 import {
   PanelsWrapper,
   PanelContent,
@@ -16,11 +17,17 @@ interface SettingsTabProps {
     timezone?: string;
   };
   gdpr?: Record<string, any>;
+  isPhoneVerified?: boolean;
+  smsConsented?: boolean;
+  onSMSConsentChange?: (consented: boolean) => void;
 }
 
 export const SettingsTab: React.FC<SettingsTabProps> = ({
   preferences,
   gdpr,
+  isPhoneVerified,
+  smsConsented,
+  onSMSConsentChange,
 }) => {
   const accountItems = [
     {
@@ -63,6 +70,25 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               />
             ))}
           </div>
+        </PanelContent>
+      </Panel>
+
+      <Panel>
+        <PanelHeader header={{ title: "Notification Preferences" }} />
+        <PanelContent>
+          <ToggleListItem
+            title="SMS Notifications"
+            description={
+              isPhoneVerified
+                ? "Receive important notifications via SMS"
+                : "Verify your phone number to enable SMS notifications"
+            }
+            icon="bx-message-square-dots"
+            initialState={smsConsented || false}
+            onChange={(newState) => onSMSConsentChange?.(newState)}
+            name="smsConsent"
+            disabled={!isPhoneVerified}
+          />
         </PanelContent>
       </Panel>
     </PanelsWrapper>

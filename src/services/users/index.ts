@@ -335,6 +335,48 @@ class UsersService {
     }
   }
 
+  async sendPhoneVerification(cuid: string, phone: string) {
+    try {
+      const result = await axios.post(
+        `${this.baseUrl}/${cuid}/verify-phone`,
+        { phoneNumber: phone },
+        { ...this.axiosConfig, formId: "verify-phone" }
+      );
+      return result;
+    } catch (error) {
+      console.error("Error sending phone verification:", error);
+      throw error;
+    }
+  }
+
+  async confirmPhoneOTP(cuid: string, phone: string, code: string) {
+    try {
+      const result = await axios.post(
+        `${this.baseUrl}/${cuid}/confirm-otp`,
+        { phoneNumber: phone, otp: code },
+        { ...this.axiosConfig, formId: "confirm-otp" }
+      );
+      return result;
+    } catch (error) {
+      console.error("Error confirming phone OTP:", error);
+      throw error;
+    }
+  }
+
+  async updateSMSConsent(cuid: string, consented: boolean) {
+    try {
+      const result = await axios.patch(
+        `${this.baseUrl}/${cuid}/sms-consent`,
+        { consent: consented },
+        { ...this.axiosConfig, formId: "update-sms-consent" }
+      );
+      return result;
+    } catch (error) {
+      console.error("Error updating SMS consent:", error);
+      throw error;
+    }
+  }
+
   async assignUserRole(cuid: string, uid: string, role: string) {
     try {
       const result = await axios.post(

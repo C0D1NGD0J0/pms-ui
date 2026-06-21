@@ -1,10 +1,12 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { AccordionContainer } from "@components/Accordion";
+import { IPhoneVerification } from "@interfaces/sms.interface";
 import { AccordionItem } from "@components/Accordion/interface";
 import { ProfileFormValues } from "@validations/profile.validations";
 
@@ -29,6 +31,11 @@ export interface ProfileEditViewProps {
   isSubmitting: boolean;
   handleUpdate: (e?: React.FormEvent<HTMLFormElement>) => void;
   handleBack: () => void;
+  phoneVerification?: IPhoneVerification;
+  onVerifyPhone?: () => void;
+  isVerificationSending?: boolean;
+  smsConsented?: boolean;
+  onSMSConsentChange?: (consented: boolean) => void;
 }
 
 export function ProfileEditView({
@@ -43,6 +50,11 @@ export function ProfileEditView({
   isSubmitting,
   handleUpdate,
   handleBack,
+  phoneVerification,
+  onVerifyPhone,
+  isVerificationSending,
+  smsConsented,
+  onSMSConsentChange,
 }: ProfileEditViewProps) {
   const accordionItems: AccordionItem[] = React.useMemo(() => {
     const items = [
@@ -70,6 +82,9 @@ export function ProfileEditView({
           <PersonalInfoTab
             profileForm={profileForm}
             handleNestedChange={handleNestedChange}
+            phoneVerification={phoneVerification}
+            onVerifyPhone={onVerifyPhone}
+            isVerificationSending={isVerificationSending}
           />
         ),
       },
@@ -83,6 +98,9 @@ export function ProfileEditView({
           <SettingsTab
             profileForm={profileForm}
             handleNestedChange={handleNestedChange}
+            isPhoneVerified={phoneVerification?.verified}
+            smsConsented={smsConsented}
+            onSMSConsentChange={onSMSConsentChange}
           />
         ),
       },
@@ -120,6 +138,12 @@ export function ProfileEditView({
     profileForm.values,
     handleNestedChange,
     handleProfilePhotoChange,
+    hasTabErrors,
+    phoneVerification,
+    onVerifyPhone,
+    isVerificationSending,
+    smsConsented,
+    onSMSConsentChange,
   ]);
 
   if (isDataLoading || !profileData) {
@@ -151,6 +175,17 @@ export function ProfileEditView({
           </div>
         }
       />
+
+      {phoneVerification && !phoneVerification.verified && profileForm.values.personalInfo?.phoneNumber && (
+        <Banner
+          type="info"
+          icon="bx-phone"
+          title="Verify your phone number"
+          description="Verify your phone to receive SMS notifications for maintenance updates, lease reminders, and more."
+          dismissible
+          actions={onVerifyPhone ? [{ label: "Verify Now", onClick: onVerifyPhone, variant: "primary" as const }] : []}
+        />
+      )}
 
       <div className="resource-form">
         <Form id="profile-form" onSubmit={handleUpdate} disabled={isSubmitting}>

@@ -3,8 +3,6 @@ import { formatCurrency } from "@src/utils";
 import { InfoGrid } from "@components/InfoGrid";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
-import { EmptyState } from "@components/EmptyState";
-import { TableColumn, Table } from "@components/Table";
 import { ExpandableCard } from "@components/ExpandableCard";
 import type { PaymentListItem } from "@interfaces/payment.interface";
 import { LeaseFinancialSummary } from "@src/interfaces/lease.interface";
@@ -56,10 +54,10 @@ function getFirstPaymentStatus(
       : "pending";
 }
 
-function getCurrentMonthPaymentStatus(
+function getCurrentMonthPayment(
   payments: PaymentListItem[],
   firstPaymentDate?: string
-) {
+): { status: "paid" | "pending" | "overdue"; payment: PaymentListItem } | null {
   const now = new Date();
   let targetMonth = now.getMonth() + 1;
   let targetYear = now.getFullYear();
@@ -85,11 +83,12 @@ function getCurrentMonthPaymentStatus(
   );
 
   if (!match) return null;
-  return match.status === "paid"
+  const status = match.status === "paid"
     ? "paid"
     : match.status === "overdue"
       ? "overdue"
       : "pending";
+  return { status, payment: match };
 }
 
 function PaymentStatusBadge({
@@ -202,10 +201,11 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
   const firstPaymentStatus = isProRated
     ? getFirstPaymentStatus(leasePayments, financialSummary.firstPaymentDate)
     : null;
-  const currentMonthStatus = getCurrentMonthPaymentStatus(
+  const currentMonthResult = getCurrentMonthPayment(
     leasePayments,
     isProRated ? financialSummary.firstPaymentDate : undefined
   );
+  const currentMonthStatus = currentMonthResult?.status ?? null;
 
   const showFirstPaymentBanner = isProRated;
   const showUpcomingRent =
@@ -223,43 +223,6 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
   const hasPetFee = (financialSummary.petFeeRaw ?? 0) > 0;
   const hasPetDeposit = (financialSummary.petDepositRaw ?? 0) > 0;
 
-  const recentPaymentColumns: TableColumn<PaymentListItem>[] = [
-    {
-      title: "Date",
-      dataIndex: "dueDate",
-      key: "date",
-      render: (_: unknown, payment: PaymentListItem) => (
-        <div className="table-secondary-text">
-          {payment.paidAt
-            ? formatDate(payment.paidAt, { displayFormat: "shortMonth" })
-            : formatDate(payment.dueDate, { displayFormat: "shortMonth" })}
-        </div>
-      ),
-    },
-    {
-      title: "Type",
-      dataIndex: "paymentType",
-      key: "type",
-      render: (_: unknown, payment: PaymentListItem) => (
-        <div className="table-primary-text">
-          {payment.paymentType
-            .replace(/_/g, " ")
-            .replace(/\b\w/g, (c) => c.toUpperCase())}
-        </div>
-      ),
-    },
-    {
-      title: "Amount",
-      dataIndex: "baseAmount",
-      key: "amount",
-      render: (_: unknown, payment: PaymentListItem) => (
-        <div className="table-primary-text">
-          {formatCurrency(payment.baseAmount, payment.currency ?? currencyCode)}
-        </div>
-      ),
-    },
-  ];
-
   const firstPaidPayment = leasePayments.find((p) => {
     if (!financialSummary.firstPaymentDate) return false;
     const moveIn = new Date(financialSummary.firstPaymentDate);
@@ -273,7 +236,7 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
   return (
     <>
       {showFirstPaymentBanner && firstPaymentStatus === "paid" && (
-        <div className="first-payment-banner first-payment-banner--compact">
+        <ExpandableCard collapsedHeight={120}>
           <div className="first-payment-banner__header">
             <h3 className="section-title">Move-In Payment</h3>
             <PaymentStatusBadge status="paid" />
@@ -305,11 +268,11 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
                 : []),
             ]}
           />
-        </div>
+        </ExpandableCard>
       )}
 
       {showFirstPaymentBanner && firstPaymentStatus !== "paid" && (
-        <div className="first-payment-banner">
+        <ExpandableCard collapsedHeight={150}>
           <div className="first-payment-banner__header">
             <h3 className="section-title">First Payment Due at Move-In</h3>
             {firstPaymentStatus && (
@@ -378,11 +341,11 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
               },
             ]}
           />
-        </div>
+        </ExpandableCard>
       )}
 
       {showUpcomingRent && (
-        <div className="first-payment-banner">
+        <ExpandableCard collapsedHeight={120}>
           <div className="first-payment-banner__header">
             <h3 className="section-title">
               {currentMonthStatus === "paid"
@@ -394,27 +357,58 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
             )}
           </div>
           <InfoGrid
-            items={[
-              { label: "Next Payment Due", value: nextPaymentDisplay },
-              {
-                label: "Amount Due",
-                value: (
-                  <strong>
-                    {formatCurrency(
-                      financialSummary.rentAmountRaw,
-                      currencyCode
-                    )}
-                  </strong>
-                ),
-                highlight: true,
-              },
-            ]}
+            items={
+              currentMonthStatus === "paid" && currentMonthResult?.payment
+                ? [
+                    {
+                      label: "Due Date",
+                      value: new Date(currentMonthResult.payment.dueDate).toLocaleDateString("en-US", {
+                        month: "long",
+                        day: "numeric",
+                        year: "numeric",
+                      }),
+                    },
+                    ...(currentMonthResult.payment.paidAt
+                      ? [{
+                          label: "Paid On",
+                          value: formatDate(currentMonthResult.payment.paidAt, { displayFormat: "shortMonth" }),
+                        }]
+                      : []),
+                    {
+                      label: "Amount",
+                      value: (
+                        <strong>
+                          {formatCurrency(
+                            currentMonthResult.payment.baseAmount,
+                            currencyCode
+                          )}
+                        </strong>
+                      ),
+                      highlight: true,
+                    },
+                  ]
+                : [
+                    { label: "Next Payment Due", value: nextPaymentDisplay },
+                    {
+                      label: "Amount Due",
+                      value: (
+                        <strong>
+                          {formatCurrency(
+                            financialSummary.rentAmountRaw,
+                            currencyCode
+                          )}
+                        </strong>
+                      ),
+                      highlight: true,
+                    },
+                  ]
+            }
           />
-        </div>
+        </ExpandableCard>
       )}
 
-      <h3 className="section-title">Rent Details</h3>
       <ExpandableCard collapsedHeight={180}>
+        <h3 className="section-title">Rent Details</h3>
         <InfoGrid
           items={[
             {
@@ -465,23 +459,6 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
         />
       </ExpandableCard>
 
-      {/* ── Recent Payments ───────────────────────────────────── */}
-      <h3 className="section-title">Recent Payments</h3>
-      {leasePayments.length === 0 ? (
-        <EmptyState
-          icon={{ name: "bx-credit-card", variant: "boxicon" }}
-          title="No payments yet"
-          description="No payment history available yet."
-        />
-      ) : (
-        <Table
-          columns={recentPaymentColumns}
-          dataSource={leasePayments}
-          rowKey="pytuid"
-          pagination={{ pageSize: 5 }}
-          tableVariant="alt-2"
-        />
-      )}
     </>
   );
 };
