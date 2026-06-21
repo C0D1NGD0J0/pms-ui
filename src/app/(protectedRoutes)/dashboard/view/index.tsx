@@ -39,6 +39,12 @@ export interface DashboardViewProps {
   isSuperAdmin: boolean;
   subscription: IUserSubscription | null;
   paymentProcessor: ICurrentUser["paymentProcessor"] | null;
+  paymentFlow: {
+    requiresPayment: boolean;
+    reason: string | null;
+    gracePeriodEndsAt: string | null;
+    daysUntilDowngrade: number | null;
+  } | null;
   keyMetricCards: DashboardCard[];
   leaseHealthCards: DashboardCard[];
   priorityData: ChartDataPoint[];
@@ -62,6 +68,7 @@ export function DashboardView({
   isSuperAdmin,
   subscription,
   paymentProcessor,
+  paymentFlow,
   keyMetricCards,
   leaseHealthCards,
   priorityData,
