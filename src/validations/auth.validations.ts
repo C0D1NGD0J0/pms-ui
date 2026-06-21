@@ -239,12 +239,19 @@ export const LoginSchema = z
       .optional()
       .or(z.literal("")),
   })
-  .refine(
-    (data) =>
-      (data.password !== undefined && data.password !== "") ||
-      (data.otp !== undefined && data.otp !== ""),
-    {
-      message: "Either password or verification code must be provided",
-      path: ["password"],
+  .superRefine((data, ctx) => {
+    const hasPassword = data.password !== undefined && data.password !== "";
+    const hasOtp = data.otp !== undefined && data.otp !== "";
+    if (!hasPassword && !hasOtp) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Either password or verification code must be provided",
+        path: ["password"],
+      });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Either password or verification code must be provided",
+        path: ["otp"],
+      });
     }
-  );
+  });

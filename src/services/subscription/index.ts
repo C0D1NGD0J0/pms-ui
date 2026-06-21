@@ -206,19 +206,6 @@ class SubscriptionService {
     }
   }
 
-  async getSMSUsage(cuid: string) {
-    try {
-      const result = await axios.get<{
-        success: boolean;
-        data: IQuotaStatus;
-      }>(`${this.baseUrl}/${cuid}/sms-quota`, this.axiosConfig);
-      return result.data;
-    } catch (error) {
-      console.error("Error fetching SMS usage:", error);
-      throw error;
-    }
-  }
-
   async getSMSLogs(
     cuid: string,
     filters?: { messageType?: string; status?: string; limit?: number; page?: number }

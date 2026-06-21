@@ -138,6 +138,12 @@ export function ProfileEditView({
     profileForm.values,
     handleNestedChange,
     handleProfilePhotoChange,
+    hasTabErrors,
+    phoneVerification,
+    onVerifyPhone,
+    isVerificationSending,
+    smsConsented,
+    onSMSConsentChange,
   ]);
 
   if (isDataLoading || !profileData) {

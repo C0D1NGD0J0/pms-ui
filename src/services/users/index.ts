@@ -342,7 +342,7 @@ class UsersService {
         { phoneNumber: phone },
         { ...this.axiosConfig, formId: "verify-phone" }
       );
-      return result.data;
+      return result;
     } catch (error) {
       console.error("Error sending phone verification:", error);
       throw error;
@@ -370,7 +370,7 @@ class UsersService {
         { consent: consented },
         { ...this.axiosConfig, formId: "update-sms-consent" }
       );
-      return result.data;
+      return result;
     } catch (error) {
       console.error("Error updating SMS consent:", error);
       throw error;
