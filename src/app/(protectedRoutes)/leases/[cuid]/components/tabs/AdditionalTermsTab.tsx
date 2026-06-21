@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { UTILITY_OPTIONS } from "@utils/constants";
 import { LeaseFormValues, UtilityEnum } from "@interfaces/lease.interface";
@@ -25,6 +26,7 @@ export const AdditionalTermsTab = ({
   handleOnChange,
   handleUtilityToggle,
 }: Props) => {
+  const t = useTranslations();
   const petPolicyAllowed = leaseForm.values.petPolicy?.allowed || false;
 
   return (
@@ -44,7 +46,7 @@ export const AdditionalTermsTab = ({
               <Checkbox
                 id={`utility-${utility.value}`}
                 name={`utilitiesIncluded.${utility.value}`}
-                label={utility.label}
+                label={utility.labelKey ? t(utility.labelKey) : utility.value}
                 checked={
                   leaseForm.values.utilitiesIncluded?.includes(
                     utility.value as any

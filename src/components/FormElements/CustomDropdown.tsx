@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import React, {
   KeyboardEvent,
   forwardRef,
@@ -10,6 +11,7 @@ import React, {
 interface DropdownOption {
   value: string;
   label: string;
+  labelKey?: string;
   disabled?: boolean;
   icon?: string;
 }
@@ -48,6 +50,10 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _ref
   ) => {
+    const t = useTranslations();
+    const resolveLabel = (opt: DropdownOption) =>
+      opt.labelKey ? t(opt.labelKey) : opt.label ?? opt.value;
+
     const [isOpen, setIsOpen] = useState(false);
     const [highlightedIndex, setHighlightedIndex] = useState(-1);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -162,7 +168,7 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
       >
         <div className="selected-option">
           <span className="selected-value">
-            {selectedOption ? selectedOption.label : placeholder}
+            {selectedOption ? resolveLabel(selectedOption) : placeholder}
           </span>
           <span className="selected-chevron" onClick={handleArrowClick}>
             <i
@@ -188,7 +194,7 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
                 {option.icon && (
                   <i className={`bx ${option.icon} option-icon`}></i>
                 )}
-                {option.label}
+                {resolveLabel(option)}
               </li>
             ))}
           </ul>

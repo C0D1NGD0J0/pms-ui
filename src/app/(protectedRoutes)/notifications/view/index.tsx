@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Button } from "@components/FormElements";
 import DaySeparator from "@components/DaySeparator";
 import { NotificationItem } from "@components/Notifications";
@@ -8,6 +9,7 @@ import { GroupedNotification } from "@utils/notificationUtils";
 interface FilterOption {
   value: string;
   label: string;
+  labelKey?: string;
 }
 
 export interface NotificationsViewProps {
@@ -41,6 +43,7 @@ export function NotificationsView({
   handleArchiveNotification,
   handleArchiveAllRead,
 }: NotificationsViewProps) {
+  const t = useTranslations();
   return (
     <div className="page notifications">
       <div className="page-header">
@@ -66,7 +69,7 @@ export function NotificationsView({
               }`}
               onClick={() => setActiveFilter(option.value)}
             >
-              {option.label}
+              {option.labelKey ? t(option.labelKey) : option.label || option.value}
             </button>
           ))}
         </div>

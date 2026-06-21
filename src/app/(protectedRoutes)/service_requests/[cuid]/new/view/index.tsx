@@ -1,4 +1,5 @@
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import React, { useState, useMemo } from "react";
 import { Modal } from "@components/FormElements";
 import { MediaItem } from "@components/ImageGallery";
@@ -98,6 +99,7 @@ export function NewServiceRequestView({
   existingMedia = [],
   removeMediaItem,
 }: NewServiceRequestViewProps) {
+  const t = useTranslations();
   const isEdit = mode === "edit";
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [pendingDeleteKey, setPendingDeleteKey] = useState<string | null>(null);
@@ -284,7 +286,7 @@ export function NewServiceRequestView({
               <div className="sr-priority-hint">
                 {MAINTENANCE_PRIORITY_OPTIONS.map((opt) => (
                   <div key={opt.value} className="sr-priority-hint-item">
-                    <strong>{opt.label}</strong>
+                    <strong>{opt.labelKey ? t(opt.labelKey) : opt.value}</strong>
                     <span>{PRIORITY_HINTS[opt.value]}</span>
                   </div>
                 ))}
@@ -365,7 +367,7 @@ export function NewServiceRequestView({
                   aria-pressed={isSelected}
                 >
                   {isSelected && <Icon name="bx-check" />}
-                  {opt.label}
+                  {opt.labelKey ? t(opt.labelKey) : opt.value}
                 </button>
               );
             })}
