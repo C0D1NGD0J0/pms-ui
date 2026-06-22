@@ -2,6 +2,7 @@
 
 import { Icon } from "@components/Icon";
 import React, { ChangeEvent } from "react";
+import { useTranslations } from "next-intl";
 import { useTabsContext } from "@components/Tab";
 import {
   PaymentRecordStatus,
@@ -50,6 +51,8 @@ const PAYMENT_STATUS_OPTIONS = [
 export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
   cuid,
 }) => {
+  const t = useTranslations("payments");
+  const tc = useTranslations("common.actions");
   const { setActiveTabId } = useTabsContext();
   const {
     form,
@@ -77,10 +80,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
     <div className="record-manual-payment-tab">
       <div className="modal-notice">
         <Icon name="bx-info-circle" />
-        <p>
-          Record a payment that was received outside the system (cash, check,
-          bank transfer). This will be marked as paid immediately.
-        </p>
+        <p>{t("manual.description")}</p>
       </div>
 
       <form onSubmit={handleSubmit}>
@@ -92,7 +92,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
                 form.isTouched("leaseOrTenant") || !!form.errors.leaseOrTenant,
             }}
           >
-            <FormLabel htmlFor="leaseOrTenant" label="Lease" required />
+            <FormLabel htmlFor="leaseOrTenant" label={t("create.lease")} required />
             <SearchableSelect
               id="leaseOrTenant"
               name="leaseOrTenant"
@@ -100,7 +100,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               onChange={(val) => form.setFieldValue("leaseOrTenant", val)}
               grouped
               groupedOptions={groupedOptions}
-              placeholder="Search active leases..."
+              placeholder={t("create.searchLeases")}
               disabled={isRecording}
               onLoadMore={fetchNextLeases}
               hasMore={hasMoreLeases}
@@ -117,7 +117,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
                 form.isTouched("paymentType") || !!form.errors.paymentType,
             }}
           >
-            <FormLabel htmlFor="paymentType" label="Payment Type" required />
+            <FormLabel htmlFor="paymentType" label={t("manual.paymentType")} required />
             <Select
               id="paymentType"
               name="paymentType"
@@ -142,7 +142,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
           >
             <FormLabel
               htmlFor="paymentMethod"
-              label="Payment Method"
+              label={t("manual.paymentMethod")}
               required
             />
             <Select
@@ -163,7 +163,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
 
         <div className="form-row-2">
           <FormField error={{ msg: "", touched: false }}>
-            <FormLabel htmlFor="status" label="Payment Status" required />
+            <FormLabel htmlFor="status" label={t("manual.paymentStatus")} required />
             <Select
               id="status"
               name="status"
@@ -183,7 +183,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               touched: form.isTouched("paidAt") || !!form.errors.paidAt,
             }}
           >
-            <FormLabel htmlFor="paidAt" label="Payment Date" required />
+            <FormLabel htmlFor="paidAt" label={t("manual.paymentDate")} required />
             <DatePicker
               id="paidAt"
               name="paidAt"
@@ -209,7 +209,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
           >
             <FormLabel
               htmlFor="baseAmount"
-              label={`Base Amount (${currencySymbol})`}
+              label={`${t("manual.baseAmount")} (${currencySymbol})`}
               required
             />
             <FormInput
@@ -244,7 +244,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
           >
             <FormLabel
               htmlFor="processingFee"
-              label={`Processing Fee (${currencySymbol})`}
+              label={`${t("manual.processingFee")} (${currencySymbol})`}
             />
             <FormInput
               type="number"
@@ -274,7 +274,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
         {values.baseAmount > 0 && (
           <div className="form-fields">
             <div className="payment-total">
-              <strong>Total Amount:</strong> {currencySymbol}
+              <strong>{t("manual.totalAmount")}:</strong> {currencySymbol}
               {totalAmount.toFixed(2)}
             </div>
           </div>
@@ -298,7 +298,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
 
         <div className="form-fields">
           <FormField error={{ msg: "", touched: false }}>
-            <FormLabel htmlFor="description" label="Notes (Optional)" />
+            <FormLabel htmlFor="description" label={t("create.notesOptional")} />
             <TextArea
               id="description"
               name="description"
@@ -315,7 +315,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
 
         <div className="form-fields">
           <FormField error={{ msg: "", touched: false }}>
-            <FormLabel htmlFor="receipt" label="Receipt (Optional)" />
+            <FormLabel htmlFor="receipt" label={t("manual.receiptOptional")} />
             <div className="file-upload-field">
               <input
                 type="file"
@@ -328,7 +328,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               <label htmlFor="receipt" className="file-upload-label">
                 <Icon name="bx-cloud-upload" />
                 <span>
-                  {receiptFile ? receiptFile.name : "Click to upload receipt"}
+                  {receiptFile ? receiptFile.name : t("manual.uploadReceipt")}
                 </span>
               </label>
               {receiptFile && (
@@ -352,7 +352,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
           <div className="btn-group">
             <Button
               type="button"
-              label="Reset"
+              label={tc("reset")}
               className="btn-default"
               onClick={handleReset}
               icon={<Icon name="bx-refresh" />}
@@ -361,7 +361,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
             <Button
               type="submit"
               className="btn-success"
-              label={isRecording ? "Recording..." : "Record Manual Payment"}
+              label={isRecording ? t("manual.recording") : t("manual.recordManual")}
               icon={
                 <i
                   className={

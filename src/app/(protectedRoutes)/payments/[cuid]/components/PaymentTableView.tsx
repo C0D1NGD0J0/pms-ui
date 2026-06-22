@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { StatusBadge } from "@components/Badge";
 import { EmptyState } from "@components/EmptyState";
 import { TableColumn, Table } from "@components/Table";
@@ -53,6 +54,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
   handleSortDirectionChange,
 }) => {
   const router = useRouter();
+  const t = useTranslations("payments");
 
   const handleView = (record: PaymentListItem) => {
     router.push(`/payments/${cuid}/${record.pytuid}`);
@@ -88,14 +90,14 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
   const groupColumns = useMemo<TableColumn<PaymentPropertyGroup>[]>(
     () => [
       {
-        title: "Property",
+        title: t("table.property"),
         dataIndex: "property",
         render: (value: string) => (
           <span className="pmt-group-name">{value}</span>
         ),
       },
       {
-        title: "Payments",
+        title: t("pageTitle"),
         dataIndex: "count",
         width: 120,
         render: (value: number) => (
@@ -105,7 +107,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         ),
       },
       {
-        title: "Total",
+        title: t("table.total"),
         dataIndex: "totalAmount",
         width: 140,
         render: (value: number) => (
@@ -115,7 +117,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         ),
       },
       {
-        title: "Status Summary",
+        title: t("table.statusSummary"),
         dataIndex: "statusCounts",
         render: (counts: Partial<Record<string, number>>) => (
           <div className="pmt-group-status-pills">
@@ -136,7 +138,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         ),
       },
     ],
-    [currency]
+    [currency, t]
   );
 
   // ── Nested payment columns (child rows) ─────────────────────────────────────
@@ -144,7 +146,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
   const paymentColumns = useMemo<TableColumn<PaymentListItem>[]>(
     () => [
       {
-        title: "Tenant",
+        title: t("table.tenant"),
         dataIndex: "tenant",
         key: "tenant",
         render: (tenant: PaymentListItem["tenant"]) => {
@@ -164,7 +166,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         },
       },
       {
-        title: "Type",
+        title: t("table.type"),
         dataIndex: "paymentType",
         key: "paymentType",
         width: 120,
@@ -188,7 +190,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         },
       },
       {
-        title: "Amount",
+        title: t("table.amount"),
         dataIndex: "baseAmount",
         key: "baseAmount",
         render: (amount: number) => (
@@ -198,14 +200,14 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         ),
       },
       {
-        title: "Due Date",
+        title: t("table.dueDate"),
         dataIndex: "dueDate",
         key: "dueDate",
         render: (date: string) =>
           date ? formatDate(date, { displayFormat: "shortMonth" }) : "-",
       },
       {
-        title: "Status",
+        title: t("table.status"),
         dataIndex: "status",
         key: "status",
         render: (value: string) => {
@@ -217,7 +219,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         },
       },
       {
-        title: "Actions",
+        title: t("table.actions"),
         dataIndex: "pytuid",
         key: "actions",
         render: (_: string, record: PaymentListItem) => (
@@ -245,14 +247,14 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         ),
       },
     ],
-    [currency, cuid]
+    [currency, cuid, t]
   );
 
   const emptyState = (
     <EmptyState
       icon={{ name: "bx-receipt", variant: "boxicon" }}
-      title="No Payments Found"
-      description="There are no payment records available at this time. Create a payment request or record a manual payment to get started."
+      title={t("noPayments")}
+      description={t("noPaymentsDesc")}
     />
   );
 
@@ -264,11 +266,11 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
       rowKey="key"
       tableVariant="alt-2"
       withHeader
-      headerTitle="Payments"
+      headerTitle={t("pageTitle")}
       emptyText={emptyState}
       searchOpts={{
         isVisible: true,
-        placeholder: "Search tenant...",
+        placeholder: t("search"),
         value: searchOpts.value,
         onChange: searchOpts.onChange,
       }}
@@ -278,7 +280,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         options: filterOptions,
         onFilterChange: handleSortByChange,
         sortDirection: "desc",
-        filterPlaceholder: "All Payments",
+        filterPlaceholder: t("allPayments"),
         onSortDirectionChange: handleSortDirectionChange
           ? () => handleSortDirectionChange("desc")
           : undefined,

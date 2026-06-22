@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { formatCurrency } from "@utils/index";
 import { Loading } from "@components/Loading";
 import React, { useState, useMemo } from "react";
@@ -42,6 +43,7 @@ const getPropertyName = (propertyId: ExpenseItem["propertyId"]): string => {
 };
 
 export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
+  const t = useTranslations("payments");
   const [showModal, setShowModal] = useState(false);
 
   const { expenses, isLoading } = useExpenses(cuid);
@@ -72,7 +74,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
 
   const columns: TableColumn<ExpenseItem>[] = [
     {
-      title: "Date",
+      title: t("table.date"),
       dataIndex: "date",
       key: "date",
       render: (date: string) =>
@@ -83,25 +85,25 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
         }),
     },
     {
-      title: "Description",
+      title: t("table.description"),
       dataIndex: "description",
       key: "description",
     },
     {
-      title: "Property",
+      title: t("table.property"),
       dataIndex: "propertyId",
       key: "property",
       render: (propertyId: ExpenseItem["propertyId"]) =>
         getPropertyName(propertyId),
     },
     {
-      title: "Category",
+      title: t("table.category"),
       dataIndex: "category",
       key: "category",
       render: (category: string) => formatCategory(category),
     },
     {
-      title: "Amount",
+      title: t("table.amount"),
       dataIndex: "amount",
       key: "amount",
       render: (amount: number) => (
@@ -111,7 +113,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
       ),
     },
     {
-      title: "Method",
+      title: t("table.method"),
       dataIndex: "paymentMethod",
       key: "paymentMethod",
       render: (method: string) => formatCategory(method),
@@ -133,11 +135,11 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
       {expenses.length === 0 ? (
         <EmptyState
           icon={{ name: "bx-receipt", variant: "boxicon" }}
-          title="No Expenses Found"
-          description="Start tracking property expenses to see your P&L."
+          title={t("expenses.noExpenses")}
+          description={t("expenses.noExpensesDesc")}
           action={
             <Button
-              label="Log Expense"
+              label={t("expenses.logExpense")}
               className="btn btn-primary"
               onClick={() => setShowModal(true)}
               icon={<Icon name="bx-plus" />}
@@ -148,7 +150,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
         <>
           <div className="panel-header-actions">
             <Button
-              label="Log Expense"
+              label={t("expenses.logExpense")}
               className="btn btn-primary"
               onClick={() => setShowModal(true)}
               icon={<Icon name="bx-plus" />}
@@ -159,14 +161,14 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
           <div className="expenses-top-row">
             <PanelsWrapper>
               <Panel variant="alt-2">
-                <PanelHeader header={{ title: "Expense Categories" }} />
+                <PanelHeader header={{ title: t("expenses.categories") }} />
                 <PanelContent>
                   <ChartContainer
                     type="donut"
                     data={categoryData}
                     height={260}
                     colors={EXPENSE_COLORS}
-                    title="By Category"
+                    title={t("expenses.byCategory")}
                     showLegend={true}
                     legend={legendItems}
                     chartProps={{
@@ -184,7 +186,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
 
             <PanelsWrapper>
               <Panel variant="alt-2">
-                <PanelHeader header={{ title: "Expense Summary" }} />
+                <PanelHeader header={{ title: t("expenses.summary") }} />
                 <PanelContent>
                   <div className="expense-summary-list">
                     {categoryData.map((item, i) => (
@@ -253,7 +255,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
                   dataSource={expenses}
                   rowKey="expuid"
                   withHeader={true}
-                  headerTitle={`Total Expenses: ${formatCurrency(totalExpenses, currency)}`}
+                  headerTitle={`${t("expenses.totalExpenses")}: ${formatCurrency(totalExpenses, currency)}`}
                   tableVariant="alt-2"
                 />
               </Panel>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import React, { useEffect, useState } from "react";
 import { Button, Select } from "@components/FormElements";
@@ -40,6 +41,7 @@ const WEEKLY_ANCHOR_OPTIONS = [
 ];
 
 export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
+  const t = useTranslations("payments");
   const balance = usePayoutBalance(cuid);
   const history = usePayoutHistory(cuid);
   const {
@@ -72,7 +74,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
     <div className="payouts-tab">
       <div className="payouts-tab__balances">
         <div className="payouts-tab__balance-card">
-          <p className="payouts-tab__balance-label">Available Balance</p>
+          <p className="payouts-tab__balance-label">{t("payouts.availableBalance")}</p>
           {balance.isLoading ? (
             <Loading />
           ) : balance.error ? (
@@ -90,7 +92,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
         </div>
 
         <div className="payouts-tab__balance-card payouts-tab__balance-card--pending">
-          <p className="payouts-tab__balance-label">Pending Balance</p>
+          <p className="payouts-tab__balance-label">{t("payouts.pendingBalance")}</p>
           {balance.isLoading ? (
             <Loading />
           ) : balance.error ? (
@@ -101,7 +103,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
                 {formatCurrency(balance.pending, balance.currency)}
               </p>
               <p className="payouts-tab__balance-note">
-                Funds being processed, not yet available
+                {t("payouts.fundsProcessing")}
               </p>
             </>
           )}
@@ -111,7 +113,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
       <div className="payouts-tab__schedule">
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <PanelHeader header={{ title: "Payout Schedule" }} />
+            <PanelHeader header={{ title: t("payouts.payoutSchedule") }} />
             <PanelContent>
               {scheduleLoading ? (
                 <Loading size="regular" description="Loading schedule..." />
@@ -120,7 +122,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
                   <div className="payouts-tab__schedule-row">
                     <div className="payouts-tab__schedule-field">
                       <label className="form-label" htmlFor="payout-interval">
-                        Frequency
+                        {t("payouts.frequency")}
                       </label>
                       <Select
                         id="payout-interval"
@@ -139,7 +141,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
                     {interval === "weekly" && (
                       <div className="payouts-tab__schedule-field">
                         <label className="form-label" htmlFor="payout-anchor">
-                          Payout Day
+                          {t("payouts.payoutDay")}
                         </label>
                         <Select
                           id="payout-anchor"
@@ -156,7 +158,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
                   </div>
 
                   <Button
-                    label="Save Schedule"
+                    label={t("payouts.saveSchedule")}
                     loadingText="Saving..."
                     className="btn btn-primary"
                     onClick={handleSaveSchedule}
@@ -172,7 +174,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
       </div>
 
       <div className="payouts-tab__history">
-        <h4 className="payouts-tab__history-title">Payout History</h4>
+        <h4 className="payouts-tab__history-title">{t("payouts.payoutHistory")}</h4>
 
         {history.isLoading && !history.payouts.length ? (
           <Loading size="regular" description="Loading payouts..." />
@@ -181,11 +183,8 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
         ) : history.payouts.length === 0 ? (
           <div className="payments-empty-state">
             <Icon name="bx-transfer-alt" />
-            <h4>No payouts yet</h4>
-            <p>
-              Payouts are sent automatically each week. Once your first payout
-              is processed, it will appear here.
-            </p>
+            <h4>{t("payouts.noPayouts")}</h4>
+            <p>{t("payouts.noPayoutsDesc")}</p>
           </div>
         ) : (
           <>
@@ -237,7 +236,7 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
                 onClick={history.loadMore}
                 disabled={history.isLoading}
               >
-                {history.isLoading ? "Loading..." : "Load More"}
+                {history.isLoading ? "Loading..." : t("payouts.loadMore")}
               </button>
             )}
           </>

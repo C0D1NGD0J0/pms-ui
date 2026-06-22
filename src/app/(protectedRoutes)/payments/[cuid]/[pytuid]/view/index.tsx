@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { PageHeader } from "@components/PageElements";
@@ -88,13 +89,16 @@ export function PaymentDetailView({
   setShowPayVendorModal,
   handlePayVendor,
 }: PaymentDetailViewProps) {
+  const t = useTranslations("payments");
+  const tc = useTranslations("common.actions");
+
   if (!permission.canViewPayments()) {
     return (
       <div className="page-container">
         <div className="access-denied">
           <Icon name="bx-lock-alt" />
-          <h3>Access Restricted</h3>
-          <p>You don&apos;t have permission to view payment details.</p>
+          <h3>{t("accessRestricted")}</h3>
+          <p>{t("accessRestrictedDesc")}</p>
         </div>
       </div>
     );
@@ -103,7 +107,7 @@ export function PaymentDetailView({
   if (isLoading) {
     return (
       <div className="page-container">
-        <Loading size="regular" description="Loading payment details..." />
+        <Loading size="regular" description={t("loadingDetails")} />
       </div>
     );
   }
@@ -112,16 +116,16 @@ export function PaymentDetailView({
     return (
       <div className="page-container">
         <PageHeader
-          title="Payment Not Found"
+          title={t("paymentNotFound")}
           withBreadcrumb={true}
           breadcrumbItems={[
             { title: "Dashboard", href: "/dashboard" },
-            { title: "Payments", href: `/payments/${cuid}` },
-            { title: "Not Found" },
+            { title: t("pageTitle"), href: `/payments/${cuid}` },
+            { title: t("paymentNotFound") },
           ]}
           headerBtn={
             <Button
-              label="Back to Payments"
+              label={t("backToPayments")}
               className="btn btn-default"
               onClick={handleBack}
               icon={<Icon name="bx-arrow-back" />}
@@ -155,7 +159,7 @@ export function PaymentDetailView({
             <div className="flex-row gap-sm">
               {canRefund && !showRefundForm && !showCancelConfirm && (
                 <Button
-                  label="Refund Payment"
+                  label={t("detail.refundPayment")}
                   className="btn btn-warning"
                   onClick={() => setShowRefundForm(true)}
                   icon={<Icon name="bx-revision" />}
@@ -164,7 +168,7 @@ export function PaymentDetailView({
               )}
               {canCancel && !showCancelConfirm && !showRefundForm && (
                 <Button
-                  label="Cancel Payment"
+                  label={t("detail.cancelPayment")}
                   className="btn btn-danger"
                   onClick={() => setShowCancelConfirm(true)}
                   icon={<Icon name="bx-x-circle" />}
@@ -174,7 +178,7 @@ export function PaymentDetailView({
               {showCancelConfirm && (
                 <>
                   <Button
-                    label="Confirm Cancel"
+                    label={t("detail.confirmCancel")}
                     className="btn btn-danger"
                     onClick={handleCancelPayment}
                     disabled={isCancelling}
@@ -192,14 +196,14 @@ export function PaymentDetailView({
                 </>
               )}
               <Button
-                label="Download Receipt"
+                label={t("downloadReceipt")}
                 className="btn btn-primary"
                 onClick={handleDownloadReceipt}
                 icon={<Icon name="bx-download" />}
                 disabled={!canDownloadReceipt}
               />
               <Button
-                label="Back to Payments"
+                label={t("backToPayments")}
                 className="btn btn-default"
                 onClick={handleBack}
                 icon={<Icon name="bx-arrow-back" />}
@@ -212,7 +216,7 @@ export function PaymentDetailView({
           <div className="flex-row">
             <PanelsWrapper>
               <Panel variant="alt-2">
-                <PanelHeader header={{ title: "Process Refund" }} />
+                <PanelHeader header={{ title: t("detail.processRefund") }} />
                 <PanelContent>
                   <div className="resource-form">
                     <FormField>
@@ -247,7 +251,7 @@ export function PaymentDetailView({
                     </FormField>
                     <div className="flex-row gap-sm">
                       <Button
-                        label="Confirm Refund"
+                        label={t("detail.confirmRefund")}
                         className="btn btn-danger"
                         onClick={handleRefundPayment}
                         disabled={isRefunding}
@@ -256,7 +260,7 @@ export function PaymentDetailView({
                         icon={<Icon name="bx-check" />}
                       />
                       <Button
-                        label="Cancel"
+                        label={tc("cancel")}
                         className="btn btn-default"
                         onClick={() => {
                           setShowRefundForm(false);
@@ -278,11 +282,11 @@ export function PaymentDetailView({
           <PanelsWrapper>
             {/* Payment Summary */}
             <Panel variant="alt-2">
-              <PanelHeader header={{ title: "Payment Summary" }} />
+              <PanelHeader header={{ title: t("detail.paymentSummary") }} />
               <PanelContent>
                 <div className="detail-grid">
                   <div className="detail-row">
-                    <span className="detail-label">Status</span>
+                    <span className="detail-label">{t("table.status")}</span>
                     <span
                       className={`status ${getStatusVariant(payment.status)}`}
                     >
@@ -290,20 +294,20 @@ export function PaymentDetailView({
                     </span>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-label">Invoice Number</span>
+                    <span className="detail-label">{t("detail.invoiceNumber")}</span>
                     <span className="detail-value">
                       {payment.invoiceNumber}
                     </span>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-label">Payment Type</span>
+                    <span className="detail-label">{t("detail.paymentType")}</span>
                     <span className="detail-value">
                       {formatPaymentType(payment.paymentType)}
                     </span>
                   </div>
                   {payment.period && (
                     <div className="detail-row">
-                      <span className="detail-label">Period</span>
+                      <span className="detail-label">{t("detail.period")}</span>
                       <span className="detail-value">
                         {MONTH_NAMES[payment.period.month - 1]}{" "}
                         {payment.period.year}
@@ -311,7 +315,7 @@ export function PaymentDetailView({
                     </div>
                   )}
                   <div className="detail-row">
-                    <span className="detail-label">Due Date</span>
+                    <span className="detail-label">{t("detail.dueDate")}</span>
                     <span className="detail-value">
                       {payment.dueDate
                         ? formatDate(payment.dueDate, {
@@ -322,7 +326,7 @@ export function PaymentDetailView({
                   </div>
                   {payment.paidAt && (
                     <div className="detail-row">
-                      <span className="detail-label">Paid Date</span>
+                      <span className="detail-label">{t("detail.paidDate")}</span>
                       <span className="detail-value">
                         {formatDate(payment.paidAt, {
                           displayFormat: "shortMonth",
@@ -332,7 +336,7 @@ export function PaymentDetailView({
                   )}
                   {payment.gatewayPaymentId && (
                     <div className="detail-row">
-                      <span className="detail-label">Transaction ID</span>
+                      <span className="detail-label">{t("detail.transactionId")}</span>
                       <span className="detail-value detail-value--mono">
                         {payment.gatewayPaymentId}
                       </span>
@@ -340,7 +344,7 @@ export function PaymentDetailView({
                   )}
                   {payment.receipt?.url && (
                     <div className="detail-row">
-                      <span className="detail-label">Receipt</span>
+                      <span className="detail-label">{t("detail.receipt")}</span>
                       <span className="detail-value">
                         <a
                           href={payment.receipt.url}
@@ -348,7 +352,7 @@ export function PaymentDetailView({
                           rel="noopener noreferrer"
                           className="detail-link"
                         >
-                          {payment.receipt.filename || "Download Receipt"}
+                          {payment.receipt.filename || t("downloadReceipt")}
                         </a>
                       </span>
                     </div>
@@ -359,7 +363,7 @@ export function PaymentDetailView({
 
             {/* Amount Breakdown */}
             <Panel variant="alt-2">
-              <PanelHeader header={{ title: "Amount" }} />
+              <PanelHeader header={{ title: t("detail.amount") }} />
               <PanelContent>
                 <div className="detail-grid">
                   {payment.lineItems && payment.lineItems.length > 0 ? (
@@ -373,7 +377,7 @@ export function PaymentDetailView({
                     ))
                   ) : (
                     <div className="detail-row">
-                      <span className="detail-label">Base Amount</span>
+                      <span className="detail-label">{t("detail.baseAmount")}</span>
                       <span className="detail-value">
                         {formatCurrency(payment.baseAmount, payment.currency)}
                       </span>
@@ -381,7 +385,7 @@ export function PaymentDetailView({
                   )}
                   {payment.processingFee > 0 && (
                     <div className="detail-row">
-                      <span className="detail-label">Processing Fee</span>
+                      <span className="detail-label">{t("detail.processingFee")}</span>
                       <span className="detail-value">
                         {formatCurrency(
                           payment.processingFee,
@@ -392,7 +396,7 @@ export function PaymentDetailView({
                   )}
                   {(payment.applicationFee ?? 0) > 0 && (
                     <div className="detail-row">
-                      <span className="detail-label">Platform Fee</span>
+                      <span className="detail-label">{t("detail.platformFee")}</span>
                       <span className="detail-value payment-amount--deduction">
                         -
                         {formatCurrency(
@@ -403,7 +407,7 @@ export function PaymentDetailView({
                     </div>
                   )}
                   <div className="detail-row detail-row--total">
-                    <span className="detail-label">Total</span>
+                    <span className="detail-label">{t("detail.total")}</span>
                     <span className="detail-value detail-value--total">
                       {formatCurrency(totalAmount, payment.currency)}
                     </span>
@@ -415,11 +419,11 @@ export function PaymentDetailView({
                   <div className="refund-section">
                     <div className="refund-header">
                       <Icon name="bx-revision" />
-                      <span>Refund Processed</span>
+                      <span>{t("detail.refundProcessed")}</span>
                     </div>
                     <div className="detail-grid">
                       <div className="detail-row">
-                        <span className="detail-label">Refund Amount</span>
+                        <span className="detail-label">{t("detail.refundAmount")}</span>
                         <span className="detail-value">
                           {payment.refundAmount
                             ? formatCurrency(
@@ -430,7 +434,7 @@ export function PaymentDetailView({
                         </span>
                       </div>
                       <div className="detail-row">
-                        <span className="detail-label">Refund Date</span>
+                        <span className="detail-label">{t("detail.refundDate")}</span>
                         <span className="detail-value">
                           {formatDate(payment.refundedAt, {
                             displayFormat: "shortMonth",
@@ -439,7 +443,7 @@ export function PaymentDetailView({
                       </div>
                       {payment.refundReason && (
                         <div className="detail-row">
-                          <span className="detail-label">Refund Reason</span>
+                          <span className="detail-label">{t("detail.refundReason")}</span>
                           <span className="detail-value">
                             {payment.refundReason}
                           </span>
@@ -456,17 +460,17 @@ export function PaymentDetailView({
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
-              <PanelHeader header={{ title: "Vendor Payout" }} />
+              <PanelHeader header={{ title: t("detail.vendorPayout") }} />
               <PanelContent>
                 <div className="detail-grid">
                   <div className="detail-row">
-                    <span className="detail-label">Vendor</span>
+                    <span className="detail-label">{t("detail.vendor")}</span>
                     <span className="detail-value">
                       {payment?.vendorPayout?.vendorName || "-"}
                     </span>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-label">Payout Status</span>
+                    <span className="detail-label">{t("detail.payoutStatus")}</span>
                     <StatusBadge
                       status={
                         payment?.vendorPayout?.status === "paid"
@@ -481,7 +485,7 @@ export function PaymentDetailView({
                   </div>
                   {payment?.vendorPayout?.invoiceAmount != null && (
                     <div className="detail-row">
-                      <span className="detail-label">Invoice Amount</span>
+                      <span className="detail-label">{t("detail.invoiceAmount")}</span>
                       <span className="detail-value">
                         {formatCurrency(
                           payment.vendorPayout.invoiceAmount,
@@ -493,7 +497,7 @@ export function PaymentDetailView({
                   )}
                   {payment?.vendorPayout?.paidAt && (
                     <div className="detail-row">
-                      <span className="detail-label">Paid On</span>
+                      <span className="detail-label">{t("detail.paidOn")}</span>
                       <span className="detail-value">
                         {formatDate(payment.vendorPayout.paidAt, {
                           displayFormat: "shortMonth",
@@ -503,7 +507,7 @@ export function PaymentDetailView({
                   )}
                   {payment?.vendorPayout?.transferId && (
                     <div className="detail-row">
-                      <span className="detail-label">Transfer ID</span>
+                      <span className="detail-label">{t("detail.transferId")}</span>
                       <span className="detail-value detail-value--mono">
                         {payment.vendorPayout.transferId}
                       </span>
@@ -511,13 +515,13 @@ export function PaymentDetailView({
                   )}
                   {payment.maintenanceRequestUid && (
                     <div className="detail-row">
-                      <span className="detail-label">Service Request</span>
+                      <span className="detail-label">{t("detail.serviceRequest")}</span>
                       <span className="detail-value">
                         <a
                           href={`/service_requests/${cuid}/${payment.maintenanceRequestUid}`}
                           className="detail-link"
                         >
-                          View Service Request
+                          {t("detail.viewServiceRequest")}
                         </a>
                       </span>
                     </div>
@@ -525,7 +529,7 @@ export function PaymentDetailView({
                   {canPayVendor && (
                     <div className="detail-row" style={{ marginTop: "1rem" }}>
                       <Button
-                        label="Pay Vendor"
+                        label={t("detail.payVendor")}
                         className="btn btn-primary"
                         onClick={() => setShowPayVendorModal(true)}
                         icon={<Icon name="bx-transfer" />}
@@ -538,7 +542,7 @@ export function PaymentDetailView({
             </Panel>
             {/* Property Info */}
             <Panel variant="alt-2">
-              <PanelHeader header={{ title: "Property" }} />
+              <PanelHeader header={{ title: t("detail.property") }} />
               <PanelContent>
                 <div className="detail-grid">
                   <div className="detail-row">
@@ -584,14 +588,14 @@ export function PaymentDetailView({
                   {payment.leaseInfo?.propertyManager && (
                     <>
                       <div className="detail-row">
-                        <span className="detail-label">Manager</span>
+                        <span className="detail-label">{t("detail.manager")}</span>
                         <span className="detail-value">
                           {payment.leaseInfo.propertyManager.fullName}
                         </span>
                       </div>
                       {payment.leaseInfo.propertyManager.email && (
                         <div className="detail-row">
-                          <span className="detail-label">Manager Email</span>
+                          <span className="detail-label">{t("detail.managerEmail")}</span>
                           <span className="detail-value">
                             {payment.leaseInfo.propertyManager.email}
                           </span>
@@ -599,7 +603,7 @@ export function PaymentDetailView({
                       )}
                       {payment.leaseInfo.propertyManager.phoneNumber && (
                         <div className="detail-row">
-                          <span className="detail-label">Manager Contact</span>
+                          <span className="detail-label">{t("detail.managerContact")}</span>
                           <span className="detail-value">
                             {payment.leaseInfo.propertyManager.phoneNumber}
                           </span>
@@ -619,7 +623,7 @@ export function PaymentDetailView({
             <PanelsWrapper>
               {/* Tenant Info */}
               <Panel variant="alt-2">
-                <PanelHeader header={{ title: "Tenant" }} />
+                <PanelHeader header={{ title: t("table.tenant") }} />
                 <PanelContent>
                   <div className="table-user-info">
                     <div className="table-user-avatar">
@@ -661,7 +665,7 @@ export function PaymentDetailView({
                     )}
                     {payment.leaseInfo?.leaseNumber && (
                       <div className="detail-row">
-                        <span className="detail-label">Lease</span>
+                        <span className="detail-label">{t("create.lease")}</span>
                         <span className="detail-value">
                           {payment.leaseInfo.leaseNumber}
                         </span>
@@ -670,7 +674,7 @@ export function PaymentDetailView({
                     {payment.leaseInfo?.startDate &&
                       payment.leaseInfo?.endDate && (
                         <div className="detail-row">
-                          <span className="detail-label">Lease Period</span>
+                          <span className="detail-label">{t("detail.leasePeriod")}</span>
                           <span className="detail-value">
                             {formatDate(payment.leaseInfo.startDate, {
                               displayFormat: "shortMonth",
@@ -684,7 +688,7 @@ export function PaymentDetailView({
                       )}
                     {payment.leaseInfo?.status && (
                       <div className="detail-row">
-                        <span className="detail-label">Lease Status</span>
+                        <span className="detail-label">{t("detail.leaseStatus")}</span>
                         <span className="detail-value text-capitalize">
                           {payment.leaseInfo.status}
                         </span>
