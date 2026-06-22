@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
 import {
   FormField,
@@ -37,6 +38,8 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
   currency = "USD",
   isLoading = false,
 }) => {
+  const t = useTranslations("leases");
+  const tc = useTranslations("common.actions");
   const [terminationDate, setTerminationDate] = useState("");
   const [reason, setReason] = useState("");
   const [refundAmount, setRefundAmount] = useState<string>("");
@@ -101,7 +104,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="medium">
-      <Modal.Header title="Terminate Lease" onClose={handleClose} />
+      <Modal.Header title={t("modals.terminateTitle")} onClose={handleClose} />
       <Modal.Content>
         <div className="modal-notice">
           <Icon name="bx-error-circle" />
@@ -234,7 +237,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       <Modal.Footer>
         <Button
           type="button"
-          label="Cancel"
+          label={tc("cancel")}
           className="btn-default"
           onClick={handleClose}
           icon={<Icon name="bx-x" />}
@@ -243,7 +246,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
         <Button
           type="button"
           className="btn-danger"
-          label={isLoading ? "Terminating..." : "Terminate Lease"}
+          label={isLoading ? "Terminating..." : t("terminateLease")}
           icon={
             <i
               className={

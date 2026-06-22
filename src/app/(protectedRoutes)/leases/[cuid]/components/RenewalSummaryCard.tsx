@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
 import { LeaseDetailData } from "@interfaces/lease.interface";
@@ -18,6 +19,7 @@ export const RenewalSummaryCard = React.memo(
     newStartDate,
     newEndDate,
   }: RenewalSummaryCardProps) => {
+    const t = useTranslations("leases");
     const rentChange = newRent ? newRent - renewalLease.fees.rentAmount : 0;
     const rentChangePercent = renewalLease.fees.rentAmount
       ? ((rentChange / renewalLease.fees.rentAmount) * 100).toFixed(1)
@@ -38,7 +40,7 @@ export const RenewalSummaryCard = React.memo(
           </div>
           <div className="banner-content__info">
             <h3 className="title" style={{ marginBottom: "1.5rem" }}>
-              Current Lease Summary
+              {t("renewal.currentSummary")}
             </h3>
             <div className="summary-row">
               <span className="summary-item">
@@ -66,7 +68,7 @@ export const RenewalSummaryCard = React.memo(
               {newStartDate && newEndDate && (
                 <span className="summary-item summary-item--highlight">
                   <Icon name="bx-calendar-check" />
-                  <strong>New Term:</strong>{" "}
+                  <strong>{t("renewal.newTerm")}:</strong>{" "}
                   {formatDate(newStartDate, { displayFormat: "shortMonth" })} -{" "}
                   {formatDate(newEndDate, { displayFormat: "shortMonth" })}
                 </span>
@@ -87,7 +89,7 @@ export const RenewalSummaryCard = React.memo(
                   }`}
                 >
                   <Icon name="bx-dollar-circle" />
-                  <strong>New Rent:</strong> {formatCurrency(newRent, currency)}
+                  <strong>{t("renewal.newRent")}:</strong> {formatCurrency(newRent, currency)}
                   {rentChange > 0 ? (
                     <span>
                       {" "}
