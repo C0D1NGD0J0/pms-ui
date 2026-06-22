@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { getComponentValue } from "@components/FormElements/GooglePlacesAutocomplete";
@@ -41,6 +42,9 @@ export function BasicInfoTab({
   canEditProperty,
   hasLeaseHistory = false,
 }: Props) {
+  const t = useTranslations("properties");
+  const tf = useTranslations("common.form");
+
   return (
     <>
       <div className="form-content">
@@ -51,7 +55,7 @@ export function BasicInfoTab({
               touched: form.isTouched("name"),
             }}
           >
-            <FormLabel htmlFor="name" label="Property Name" required />
+            <FormLabel htmlFor="name" label={t("form.name")} required />
             <FormInput
               id="name"
               name="name"
@@ -72,7 +76,7 @@ export function BasicInfoTab({
               touched: form.isTouched("propertyType"),
             }}
           >
-            <FormLabel htmlFor="propertyType" label="Property Type" required />
+            <FormLabel htmlFor="propertyType" label={t("form.type")} required />
             <Select
               id="propertyType"
               name="propertyType"
@@ -91,7 +95,7 @@ export function BasicInfoTab({
           >
             <FormLabel
               htmlFor="operationalStatus"
-              label="Property Status"
+              label={t("form.status")}
               required
             />
             <Select
@@ -113,7 +117,7 @@ export function BasicInfoTab({
             }}
             hideChildren={!permission?.isAdmin}
           >
-            <FormLabel htmlFor="managedBy" label="Property Manager" />
+            <FormLabel htmlFor="managedBy" label={t("form.managedBy")} />
             <Select
               id="managedBy"
               name="managedBy"
@@ -129,7 +133,7 @@ export function BasicInfoTab({
               touched: form.isTouched("yearBuilt"),
             }}
           >
-            <FormLabel htmlFor="yearBuilt" label="Year Built" />
+            <FormLabel htmlFor="yearBuilt" label={t("form.yearBuilt")} />
             <FormInput
               id="yearBuilt"
               name="yearBuilt"
@@ -153,7 +157,7 @@ export function BasicInfoTab({
               touched: form.isTouched("address.fullAddress"),
             }}
           >
-            <FormLabel htmlFor="address" label="Street Address" required />
+            <FormLabel htmlFor="address" label={t("form.address")} required />
             <div
               className="address-helper-text"
               style={{
@@ -239,7 +243,7 @@ export function BasicInfoTab({
               touched: form.isTouched("address.city"),
             }}
           >
-            <FormLabel htmlFor="city" label="City" />
+            <FormLabel htmlFor="city" label={tf("city")} />
             <FormInput
               readOnly
               id="city"
@@ -250,7 +254,7 @@ export function BasicInfoTab({
             />
           </FormField>
           <FormField>
-            <FormLabel htmlFor="stateProvince" label="State/Province" />
+            <FormLabel htmlFor="stateProvince" label={tf("province")} />
             <FormInput
               readOnly
               type="text"
@@ -264,7 +268,7 @@ export function BasicInfoTab({
 
         <div className="form-fields">
           <FormField>
-            <FormLabel htmlFor="postalCode" label="Postal Code" />
+            <FormLabel htmlFor="postalCode" label={tf("postalCode")} />
             <FormInput
               readOnly
               type="text"
@@ -275,7 +279,7 @@ export function BasicInfoTab({
             />
           </FormField>
           <FormField>
-            <FormLabel htmlFor="country" label="Country" />
+            <FormLabel htmlFor="country" label={tf("country")} />
             <FormInput
               disabled
               readOnly

@@ -1,6 +1,7 @@
 import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { Table } from "@components/Table";
+import { useTranslations } from "next-intl";
 import { ChangeEvent, useState } from "react";
 import { Button } from "@components/FormElements";
 import { IUnit } from "@interfaces/unit.interface";
@@ -68,6 +69,9 @@ export function PropertiesView({
   handleSortDirectionChange,
   handleSearch,
 }: PropertiesViewProps) {
+  const t = useTranslations("properties");
+  const tc = useTranslations("common.actions");
+
   const [searchValue, setSearchValue] = useState("");
   if (!client?.cuid) {
     return <div className="page properties">No client selected.</div>;
@@ -76,12 +80,12 @@ export function PropertiesView({
   return (
     <div className="page properties">
       <PageHeader
-        title="Property portfolio"
+        title={t("pageTitle")}
         headerBtn={
           <>
             {permissions.isManagerOrAbove && (
               <Button
-                label="Import Properties via CSV"
+                label={tc("upload") + " CSV"}
                 onClick={openCsvModal}
                 icon={<Icon name="bx-upload" />}
                 className="btn btn-secondary mr-2"
@@ -99,7 +103,7 @@ export function PropertiesView({
               }}
             >
               <Icon name="bx-plus-circle" />
-              Add New Property
+              {t("addProperty")}
             </Link>
           </>
         }
@@ -122,7 +126,7 @@ export function PropertiesView({
                   setSearchValue(e.target.value);
                   handleSearch(e.target.value);
                 },
-                placeholder: "Search by name, city, or property type",
+                placeholder: t("search"),
               }}
               filterOpts={{
                 value: pagination.sortBy || "",

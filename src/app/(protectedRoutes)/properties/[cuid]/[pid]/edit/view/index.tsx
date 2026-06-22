@@ -2,6 +2,7 @@ import React from "react";
 import { useAuth } from "@store/index";
 import { Icon } from "@components/Icon";
 import { stripHTML } from "@utils/helpers";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { propertyTypeRules } from "@utils/constants";
@@ -80,11 +81,14 @@ export function EditPropertyView({
   handleBack,
   handleCancel,
 }: EditPropertyViewProps) {
+  const t = useTranslations("properties");
+  const tc = useTranslations("common.actions");
+
   const accordionItems: AccordionItem[] = React.useMemo(() => {
     const allItems = [
       {
         id: "basic",
-        label: "Basic Information",
+        label: t("basicInfo"),
         subtitle: "Property name, type, status, and address",
         icon: <Icon name="bx-info-circle" />,
         hasError: hasTabErrors("basic"),
@@ -105,7 +109,7 @@ export function EditPropertyView({
       },
       {
         id: "financial",
-        label: "Financial",
+        label: t("financials"),
         subtitle: "Rent, fees, and financial details",
         icon: <Icon name="bx-dollar-circle" />,
         hasError: hasTabErrors("financial"),
@@ -136,7 +140,7 @@ export function EditPropertyView({
       },
       {
         id: "property",
-        label: "Property Details",
+        label: t("propertyDetails"),
         subtitle: "Specifications, utilities, and description",
         icon: <Icon name="bx-building" />,
         hasError: hasTabErrors("property"),
@@ -154,7 +158,7 @@ export function EditPropertyView({
       },
       {
         id: "amenities",
-        label: "Amenities",
+        label: t("amenities"),
         subtitle: "Interior and community amenities",
         icon: <Icon name="bx-star" />,
         hasError: hasTabErrors("amenities"),
@@ -168,7 +172,7 @@ export function EditPropertyView({
       },
       {
         id: "documents",
-        label: "Photos & Documents",
+        label: t("documents"),
         subtitle: "Property images and documents",
         icon: <Icon name="bx-image" />,
         hasError: hasTabErrors("documents"),
@@ -246,7 +250,7 @@ export function EditPropertyView({
     ) {
       allItems.push({
         id: "units",
-        label: "Units",
+        label: t("units.title"),
         subtitle: "Manage property units",
         icon: <Icon name="bx-buildings" />,
         hasError: false,
@@ -294,12 +298,12 @@ export function EditPropertyView({
         />
       )}
       <PageHeader
-        title={`Edit property ${activeTab === "units" ? "units" : ""}`}
+        title={`${t("editProperty")} ${activeTab === "units" ? t("units.title").toLowerCase() : ""}`}
         headerBtn={
           <div className="flex-row">
             <Button
               className="btn btn-default mr-2"
-              label="Back"
+              label={tc("back")}
               onClick={handleBack}
               icon={<Icon name="bx-arrow-back" />}
             />
@@ -307,7 +311,7 @@ export function EditPropertyView({
               <Button
                 type="submit"
                 form="property-form"
-                label="Save Changes"
+                label={tc("save")}
                 onClick={handleUpdate}
                 className="btn-primary"
                 icon={<Icon name="bx-save" />}
@@ -336,13 +340,13 @@ export function EditPropertyView({
           <div className="form-actions">
             <Button
               className="btn btn-outline"
-              label="Cancel"
+              label={tc("cancel")}
               icon={<Icon name="bx-x" />}
               onClick={handleCancel}
             />
             <Button
               type="submit"
-              label={isSubmitting ? "Updating..." : "Update Property"}
+              label={isSubmitting ? `${tc("update")}...` : tc("update")}
               icon={
                 <i
                   className={

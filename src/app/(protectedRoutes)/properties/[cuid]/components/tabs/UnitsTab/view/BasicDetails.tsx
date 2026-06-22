@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { UnitFormValues } from "@interfaces/unit.interface";
 import {
   FormField,
@@ -37,6 +38,8 @@ export function UnitBasicInfo({
   isFieldVisible,
   isStructuralFieldLocked = false,
 }: Props) {
+  const t = useTranslations("properties");
+
   if (!unit) {
     return <div className="error-message">No unit selected</div>;
   }
@@ -49,7 +52,7 @@ export function UnitBasicInfo({
             touched: isTouched("unitNumber"),
           }}
         >
-          <FormLabel htmlFor="unit-number" label="Unit Number/Name" />
+          <FormLabel htmlFor="unit-number" label={t("units.unitNumber")} />
           <FormInput
             id="unit-number"
             name="unitNumber"
@@ -68,7 +71,7 @@ export function UnitBasicInfo({
             touched: isTouched("unitType"),
           }}
         >
-          <FormLabel htmlFor="unit-type" label="Unit Type" />
+          <FormLabel htmlFor="unit-type" label={t("units.unitType")} />
           <Select
             id="unit-type"
             name="unitType"
@@ -88,7 +91,7 @@ export function UnitBasicInfo({
             touched: isTouched("specifications.totalArea"),
           }}
         >
-          <FormLabel htmlFor="unit-size" label="Unit Size (sq ft)" />
+          <FormLabel htmlFor="unit-size" label={`${t("units.unitSize")} (sq ft)`} />
           <FormInput
             type="number"
             id="unit-size"
@@ -106,7 +109,7 @@ export function UnitBasicInfo({
             touched: isTouched("floor"),
           }}
         >
-          <FormLabel htmlFor="unit-floor" label="Floor/Level" />
+          <FormLabel htmlFor="unit-floor" label={t("form.floors")} />
           <FormInput
             id="unit-floor"
             name="floor"
@@ -128,7 +131,7 @@ export function UnitBasicInfo({
               touched: isTouched("specifications.bedrooms"),
             }}
           >
-            <FormLabel htmlFor="unit-bedrooms" label="Rooms" />
+            <FormLabel htmlFor="unit-bedrooms" label={t("form.bedrooms")} />
             <FormInput
               min="0"
               type="number"
@@ -149,7 +152,7 @@ export function UnitBasicInfo({
               touched: isTouched("specifications.bathrooms"),
             }}
           >
-            <FormLabel htmlFor="unit-bathrooms" label="Bathrooms" />
+            <FormLabel htmlFor="unit-bathrooms" label={t("form.bathrooms")} />
             <FormInput
               min="0"
               step="0.5"
@@ -173,7 +176,7 @@ export function UnitBasicInfo({
               touched: isTouched("specifications.maxOccupants"),
             }}
           >
-            <FormLabel htmlFor="unit-occupants" label="Max Occupants" />
+            <FormLabel htmlFor="unit-occupants" label={t("form.maxOccupants")} />
             <FormInput
               min="1"
               type="number"
@@ -192,7 +195,7 @@ export function UnitBasicInfo({
             touched: isTouched("status"),
           }}
         >
-          <FormLabel htmlFor="unit-status" label="Unit Status" />
+          <FormLabel htmlFor="unit-status" label={t("units.status")} />
           <Select
             id="unit-status"
             name="status"
@@ -211,7 +214,7 @@ export function UnitBasicInfo({
             touched: isTouched("managedBy"),
           }}
         >
-          <FormLabel htmlFor="managedBy" label="Unit Manager" />
+          <FormLabel htmlFor="managedBy" label={t("form.managedBy")} />
           <Select
             id="managedBy"
             name="managedBy"

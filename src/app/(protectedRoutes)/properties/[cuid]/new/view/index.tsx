@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
@@ -66,11 +67,14 @@ export function CreatePropertyView({
   handleReset,
   handleNextTab,
 }: CreatePropertyViewProps) {
+  const t = useTranslations("properties");
+  const tc = useTranslations("common.actions");
+
   const tabs = React.useMemo(
     () => [
       {
         key: "basic",
-        tabLabel: "Basic information",
+        tabLabel: t("basicInfo"),
         content: (
           <BasicInfoTab
             saveAddress={saveAddress}
@@ -84,7 +88,7 @@ export function CreatePropertyView({
       },
       {
         key: "property",
-        tabLabel: "Property Details",
+        tabLabel: t("propertyDetails"),
         content: (
           <PropertyInfoTab
             permission={permission}
@@ -98,7 +102,7 @@ export function CreatePropertyView({
       },
       {
         key: "amenities",
-        tabLabel: "Amenities",
+        tabLabel: t("amenities"),
         content: (
           <AmenitiesTab
             propertyForm={propertyForm}
@@ -108,7 +112,7 @@ export function CreatePropertyView({
       },
       {
         key: "documents",
-        tabLabel: "Photos & Documents",
+        tabLabel: t("documents"),
         content: (
           <DocumentsTab
             permission={permission}
@@ -145,20 +149,20 @@ export function CreatePropertyView({
   );
 
   if (formConfigLoading) {
-    return <Loading size="regular" description="Setting up propertyForm..." />;
+    return <Loading size="regular" description={t("newProperty")} />;
   }
 
   return (
     <div className="page add-property">
       <PageHeader
-        title="Add New Property"
+        title={t("newProperty")}
         subtitle="/properties/new"
         headerBtn={
           <>
             {permission.isManagerOrAbove && (
               <Button
                 className="btn btn-secondary"
-                label="Upload CSV"
+                label={tc("upload") + " CSV"}
                 icon={<Icon name="bx-upload" className="ghost" />}
                 onClick={handleOpenCSVModal}
               />
@@ -212,20 +216,20 @@ export function CreatePropertyView({
               <div className="form-actions">
                 <Button
                   className="btn btn-default btn-grow"
-                  label="Cancel"
+                  label={tc("cancel")}
                   onClick={handleReset}
                 />
 
                 {activeTab !== "documents" ? (
                   <Button
                     className="btn btn-primary btn-grow"
-                    label="Next"
+                    label={tc("next")}
                     onClick={handleNextTab}
                   />
                 ) : (
                   <Button
                     type="submit"
-                    label="Create Property"
+                    label={tc("create")}
                     className="btn btn-primary btn-grow"
                     disabled={!propertyForm.isValid() || isSubmitting}
                   />
