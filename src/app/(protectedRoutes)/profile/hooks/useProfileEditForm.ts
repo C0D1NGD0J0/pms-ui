@@ -1,9 +1,11 @@
 import { useAuth } from "@store/index";
 import { useEffect, useState } from "react";
+import { isValidLocale } from "@i18n/config";
 import { userService } from "@services/users";
 import { extractChanges } from "@utils/helpers";
 import { UseFormReturnType } from "@mantine/form";
 import { USER_QUERY_KEYS } from "@utils/constants";
+import { useChangeLocale } from "@hooks/useLocale";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { ProfileFormValues } from "@validations/profile.validations";
@@ -19,6 +21,7 @@ export function useProfileEditForm({
 }) {
   const { user, client } = useAuth();
   const queryClient = useQueryClient();
+  const { changeLocale } = useChangeLocale();
   const { openNotification } = useNotification();
   const [originalValues, setOriginalValues] =
     useState<ProfileFormValues | null>(null);
@@ -158,6 +161,12 @@ export function useProfileEditForm({
           queryClient.invalidateQueries({
             queryKey: USER_QUERY_KEYS.getUserProfile(client.cuid, targetUid),
           });
+        }
+
+        // Switch UI locale if the user changed their language preference
+        const newLang = changedValues.settings?.lang;
+        if (newLang && isValidLocale(newLang)) {
+          changeLocale(newLang);
         }
 
         setOriginalValues(values);

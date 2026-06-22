@@ -241,7 +241,7 @@ export const Sidebar = () => {
                     </a>
                   ) : (
                     <Link href={resolvedPath}>
-                      {item.label}
+                      {t(item.label)}
                       {labelsWithUnread.has(item.label) &&
                         !isActive(item.path) && (
                           <span className="sidebar__notif-dot" />

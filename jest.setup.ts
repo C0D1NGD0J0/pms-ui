@@ -22,7 +22,7 @@ jest.mock("next-intl", () => {
 
   return {
     useTranslations: (namespace?: string) => {
-      return (key: string, params?: Record<string, unknown>) => {
+      const t = (key: string, params?: Record<string, unknown>) => {
         const fullKey = namespace ? `${namespace}.${key}` : key;
         let value = resolve(messages, fullKey);
         if (params) {
@@ -32,6 +32,11 @@ jest.mock("next-intl", () => {
         }
         return value;
       };
+      t.has = (key: string) => {
+        const fullKey = namespace ? `${namespace}.${key}` : key;
+        return resolve(messages, fullKey) !== fullKey;
+      };
+      return t;
     },
     useLocale: () => "en",
     useMessages: () => messages,
