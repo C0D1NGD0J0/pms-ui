@@ -1,6 +1,7 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Select } from "@components/FormElements";
@@ -44,6 +45,8 @@ export function TenantLeaseView({
   hasActiveFilter,
   setStatusFilter,
 }: TenantLeaseViewProps) {
+  const t = useTranslations("tenantPortal.lease");
+
   const columns: TableColumn<LeaseListItem>[] = useMemo(
     () => [
       {
@@ -143,7 +146,7 @@ export function TenantLeaseView({
   return (
     <div className="page tenant-portal-lease">
       <PageHeader
-        title="My Leases"
+        title={t("title")}
         subtitle="Your active lease and lease history"
         withBreadcrumb={false}
       />

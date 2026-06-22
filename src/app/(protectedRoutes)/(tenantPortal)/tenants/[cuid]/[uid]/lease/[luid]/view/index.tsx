@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { ListItem } from "@components/ListItem";
@@ -80,18 +81,19 @@ export function TenantLeaseDetailView({
   handleConfirmPay,
   handlePayWithCard,
 }: TenantLeaseDetailViewProps) {
+  const t = useTranslations("tenantPortal.lease");
   const backHref = `/tenants/${cuid}/${uid}/lease`;
   const newRequestHref = `/tenants/${cuid}/${uid}/service-requests/new`;
 
   if (isLoading) {
-    return <Loading description="Loading lease details..." size="regular" />;
+    return <Loading description={t("loading")} size="regular" />;
   }
 
   if (isError || !lease) {
     return (
       <div className="page tenant-portal-lease-detail">
         <PageHeader
-          title="Lease Details"
+          title={t("leaseDetails")}
           withBreadcrumb={false}
           headerBtn={
             <div className="tld-header-actions">
@@ -350,7 +352,7 @@ export function TenantLeaseDetailView({
 
         <PanelsWrapper>
           <Panel>
-            <PanelHeader header={{ title: "Payment Status" }} />
+            <PanelHeader header={{ title: t("paymentStatus") }} />
             <PanelContent>
               <div className="info-list">
                 {(() => {
@@ -477,7 +479,7 @@ export function TenantLeaseDetailView({
 
         <PanelsWrapper>
           <Panel>
-            <PanelHeader header={{ title: "Lease Overview" }} />
+            <PanelHeader header={{ title: t("leaseOverview") }} />
             <PanelContent>
               <div className="info-list">
                 {overviewItems.map((item) => (
@@ -494,7 +496,7 @@ export function TenantLeaseDetailView({
           </Panel>
 
           <Panel>
-            <PanelHeader header={{ title: "Financial Terms" }} />
+            <PanelHeader header={{ title: t("financialTerms") }} />
             <PanelContent>
               <div className="info-list">
                 {financialItems.map((item) => (
@@ -512,7 +514,7 @@ export function TenantLeaseDetailView({
 
           {property && (
             <Panel>
-              <PanelHeader header={{ title: "Property & Unit" }} />
+              <PanelHeader header={{ title: t("propertyAndUnit") }} />
               <PanelContent>
                 <div className="info-list">
                   {propertyItems.map((item) => (
@@ -531,7 +533,7 @@ export function TenantLeaseDetailView({
 
           {lease.utilitiesIncluded && lease.utilitiesIncluded.length > 0 && (
             <Panel>
-              <PanelHeader header={{ title: "Included Utilities" }} />
+              <PanelHeader header={{ title: t("includedUtilities") }} />
               <PanelContent>
                 <div className="property-amenity-grid">
                   {lease.utilitiesIncluded.map((u) => (

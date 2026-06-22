@@ -2,6 +2,7 @@ import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
@@ -104,6 +105,7 @@ export function TenantPaymentsView({
   pmName,
   gracePeriodDays,
 }: TenantPaymentsViewProps) {
+  const t = useTranslations("tenantPortal.payments");
   const currency = stats?.currency ?? "USD";
 
   // First actionable overdue rent payment — drives the pay-now banner
@@ -213,7 +215,7 @@ export function TenantPaymentsView({
           if (isMaxedOut) {
             return (
               <div className="table-actions">
-                <Tooltip content="Maximum retry attempts reached — please contact your property manager">
+                <Tooltip content={t("maxRetries")}>
                   <span>
                     <Button
                       label="Max retries reached"
@@ -237,14 +239,14 @@ export function TenantPaymentsView({
               <Tooltip
                 content={
                   !onlinePaymentsEnabled
-                    ? "Online payments have been disabled by your property manager"
+                    ? t("paymentsDisabled")
                     : ""
                 }
               >
                 <span>
                   <Button
                     label={
-                      isProcessing ? "Processing..." : isRetry ? "Retry" : "Pay"
+                      isProcessing ? t("processing") : isRetry ? t("retry") : t("pay")
                     }
                     className={`btn btn-sm ${isRetry ? "btn-warning" : "btn-primary"}`}
                     type="button"
@@ -273,7 +275,7 @@ export function TenantPaymentsView({
   );
 
   if (isLoading) {
-    return <Loading description="Loading payment history..." size="regular" />;
+    return <Loading description={t("processing")} size="regular" />;
   }
 
   const filters = (
@@ -293,33 +295,33 @@ export function TenantPaymentsView({
   return (
     <div className="page tenant-portal-payments">
       <PageHeader
-        title="My Payments"
-        subtitle="Your payment history and upcoming charges"
+        title={t("title")}
+        subtitle={t("subtitle")}
         withBreadcrumb={false}
       />
 
       <div className="page-content">
         <CardGrid>
           <Card
-            label="Total Paid"
+            label={t("totalPaid")}
             value={formatCurrency(stats?.collected ?? 0, currency)}
             color="success"
             icon={<Icon name="bx-dollar-circle" />}
-            trend={{ value: "All time", direction: "up" }}
+            trend={{ value: t("allTime"), direction: "up" }}
           />
           <Card
-            label="Pending"
+            label={t("pending")}
             value={formatCurrency(stats?.pending ?? 0, currency)}
             color="warning"
             icon={<Icon name="bx-time-five" />}
-            trend={{ value: "Awaiting payment", direction: "neutral" }}
+            trend={{ value: t("awaitingPayment"), direction: "neutral" }}
           />
           <Card
-            label="Overdue"
+            label={t("overdue")}
             value={formatCurrency(stats?.overdue ?? 0, currency)}
             color="danger"
             icon={<Icon name="bx-error-circle" />}
-            trend={{ value: "Past due", direction: "neutral" }}
+            trend={{ value: t("pastDue"), direction: "neutral" }}
           />
         </CardGrid>
 
@@ -333,7 +335,7 @@ export function TenantPaymentsView({
               onlinePaymentsEnabled
                 ? [
                     {
-                      label: "Pay Now",
+                      label: t("payNow"),
                       onClick: () => setConfirmPayment(firstOverdueRent),
                       variant: "primary",
                     },
@@ -361,10 +363,10 @@ export function TenantPaymentsView({
               loading={isLoading}
               rowKey="pytuid"
               withHeader
-              headerTitle="Payment History"
+              headerTitle={t("paymentHistory")}
               showRowNumbers
               customFilters={filters}
-              emptyText="No payment records found"
+              emptyText={t("noPayments")}
               pagination={{
                 pageSize: 10,
                 showSizeChanger: false,
