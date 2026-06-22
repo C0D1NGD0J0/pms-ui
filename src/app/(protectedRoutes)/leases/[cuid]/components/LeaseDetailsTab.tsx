@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { InfoGrid } from "@components/InfoGrid";
 import { formatDate } from "@src/utils/dateFormatter";
 
@@ -9,11 +10,13 @@ interface LeaseDetailsTabProps {
 export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({
   leaseData,
 }) => {
+  const t = useTranslations("leases");
+
   const items = [
-    { label: "Lease Number", value: leaseData.luid },
-    { label: "Lease Type", value: leaseData.type },
+    { label: t("leaseNumber"), value: leaseData.luid },
+    { label: t("leaseType"), value: leaseData.type },
     {
-      label: "Start Date",
+      label: t("startDate"),
       value: leaseData.duration?.startDate
         ? formatDate(leaseData.duration.startDate, {
             displayFormat: "shortMonth",
@@ -21,7 +24,7 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({
         : "N/A",
     },
     {
-      label: "End Date",
+      label: t("endDate"),
       value: leaseData.duration?.endDate
         ? formatDate(leaseData.duration.endDate, {
             displayFormat: "shortMonth",
@@ -29,17 +32,17 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({
         : "N/A",
     },
     {
-      label: "Notice Period",
+      label: t("noticePeriod"),
       value: leaseData.renewalOptions?.noticePeriodDays ?? "N/A",
     },
     {
-      label: "Renewal Option",
+      label: t("renewalOption"),
       value: leaseData.renewalOptions?.autoRenew
         ? "Auto-Renew"
         : "No Auto-Renew",
     },
     {
-      label: "Signed Date",
+      label: t("signedDate"),
       value:
         leaseData.signatures?.length && leaseData.signatures[0].signedAt
           ? formatDate(leaseData.signatures[0].signedAt, {
@@ -48,7 +51,7 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({
           : "Not Signed",
     },
     {
-      label: "Move-in Date",
+      label: t("moveInDate"),
       value: leaseData.duration?.moveInDate
         ? formatDate(leaseData.duration.moveInDate, {
             displayFormat: "shortMonth",

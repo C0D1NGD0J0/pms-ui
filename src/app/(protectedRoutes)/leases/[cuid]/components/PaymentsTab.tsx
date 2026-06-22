@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { formatCurrency } from "@src/utils";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
@@ -17,6 +18,7 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
   cuid,
   leasePayments = [],
 }) => {
+  const t = useTranslations("leases");
   const recentPaymentColumns: TableColumn<PaymentListItem>[] = [
     {
       title: "Date",
@@ -88,12 +90,12 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
 
   return (
     <>
-      <h3 className="section-title">Recent Payments</h3>
+      <h3 className="section-title">{t("detail.recentPayments")}</h3>
       {leasePayments.length === 0 ? (
         <EmptyState
           icon={{ name: "bx-credit-card", variant: "boxicon" }}
-          title="No payments yet"
-          description="No payment history available yet."
+          title={t("detail.noPayments")}
+          description={t("detail.noPaymentHistory")}
         />
       ) : (
         <Table

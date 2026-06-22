@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { CardGrid, Card } from "@components/Cards";
 import {
   DateDisplayFormat,
@@ -27,6 +28,7 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
   dateFormat = "shortMonth",
   rentDueDay = 1,
 }) => {
+  const t = useTranslations("leases");
   const currencyInfo = getCurrencyInfo(currency);
   const depositRatio = (securityDeposit / rentAmount).toFixed(1);
   const ordinal =
@@ -41,27 +43,27 @@ export const LeaseOverviewCards: React.FC<LeaseOverviewCardsProps> = ({
   return (
     <CardGrid>
       <Card
-        label="LEASE START"
+        label={t("detail.leaseStart").toUpperCase()}
         value={formatDate(startDate, { displayFormat: dateFormat })}
         icon={<Icon name="bx-calendar" />}
-        description="Commencement date"
+        description={t("detail.commencementDate")}
       />
       <Card
-        label="LEASE END"
+        label={t("detail.leaseEnd").toUpperCase()}
         value={formatDate(endDate, { displayFormat: dateFormat })}
         icon={<Icon name="bx-calendar-x" />}
         color="warning"
-        description="Expiration date"
+        description={t("detail.expirationDate")}
       />
       <Card
-        label="BASE RENT"
+        label={t("detail.baseRent").toUpperCase()}
         value={formatCurrency(rentAmount, currency)}
         icon={<i className={`bx ${currencyInfo.icon}`}></i>}
         color="revenue"
         description={`Due on ${rentDueDay}${ordinal} of month`}
       />
       <Card
-        label="SECURITY DEPOSIT"
+        label={t("form.securityDeposit").toUpperCase()}
         value={formatCurrency(securityDeposit, currency)}
         icon={<Icon name="bx-shield" />}
         color="success"

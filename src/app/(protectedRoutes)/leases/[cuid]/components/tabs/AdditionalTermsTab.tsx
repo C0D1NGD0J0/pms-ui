@@ -27,13 +27,14 @@ export const AdditionalTermsTab = ({
   handleUtilityToggle,
 }: Props) => {
   const t = useTranslations();
+  const tl = useTranslations("leases");
   const petPolicyAllowed = leaseForm.values.petPolicy?.allowed || false;
 
   return (
     <>
       {/* Utilities Section */}
       <div className="mb-4">
-        <h4 className="mb-2">Utilities Included</h4>
+        <h4 className="mb-2">{tl("form.utilitiesIncluded")}</h4>
         <div className="utilities-grid">
           {UTILITY_OPTIONS.map((utility) => (
             <FormField
@@ -63,11 +64,11 @@ export const AdditionalTermsTab = ({
 
       {/* Pet Policy Section */}
       <div className="mb-4">
-        <h4 className="mb-2">Pet Policy</h4>
+        <h4 className="mb-2">{tl("form.petPolicy")}</h4>
         <div className="toggle-container">
           <div className="toggle-label">
-            <h4>Pets Allowed</h4>
-            <p>Allow pets in this property</p>
+            <h4>{tl("form.petsAllowed")}</h4>
+            <p>{tl("form.allowPetsDesc")}</p>
           </div>
           <Toggle
             id="petPolicyAllowed"
@@ -86,7 +87,7 @@ export const AdditionalTermsTab = ({
                   touched: leaseForm.isTouched("petPolicy.maxPets"),
                 }}
               >
-                <FormLabel htmlFor="maxPets" label="Maximum Number of Pets" />
+                <FormLabel htmlFor="maxPets" label={tl("form.maxPets")} />
                 <FormInput
                   id="maxPets"
                   name="petPolicy.maxPets"
@@ -104,7 +105,7 @@ export const AdditionalTermsTab = ({
                   touched: leaseForm.isTouched("petPolicy.types"),
                 }}
               >
-                <FormLabel htmlFor="petTypes" label="Allowed Pet Types" />
+                <FormLabel htmlFor="petTypes" label={tl("form.allowedPetTypes")} />
                 <FormInput
                   id="petTypes"
                   name="petPolicy.types"
@@ -128,7 +129,7 @@ export const AdditionalTermsTab = ({
                   touched: leaseForm.isTouched("petPolicy.deposit"),
                 }}
               >
-                <FormLabel htmlFor="petDeposit" label="Pet Deposit" />
+                <FormLabel htmlFor="petDeposit" label={tl("form.petDeposit")} />
                 <FormInput
                   id="petDeposit"
                   name="petPolicy.deposit"
@@ -148,7 +149,7 @@ export const AdditionalTermsTab = ({
                   touched: leaseForm.isTouched("petPolicy.monthlyFee"),
                 }}
               >
-                <FormLabel htmlFor="petMonthlyFee" label="Monthly Pet Fee" />
+                <FormLabel htmlFor="petMonthlyFee" label={tl("form.monthlyPetFee")} />
                 <FormInput
                   id="petMonthlyFee"
                   name="petPolicy.monthlyFee"
@@ -211,7 +212,7 @@ export const AdditionalTermsTab = ({
               touched: leaseForm.isTouched("internalNotes"),
             }}
           >
-            <FormLabel htmlFor="internalNotes" label="Notes" />
+            <FormLabel htmlFor="internalNotes" label={tl("form.notes")} />
             <TextArea
               id="internalNotes"
               name="internalNotes"

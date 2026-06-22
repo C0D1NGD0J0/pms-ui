@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Table } from "@components/Table";
+import { useTranslations } from "next-intl";
 import { InfoGrid } from "@components/InfoGrid";
 import { renderTruncatedText } from "@src/components/Utils";
 import { PropertyTypeManager } from "@utils/propertyTypeManager";
@@ -23,6 +24,8 @@ export const PropertyTenantTab: React.FC<PropertyTenantTabProps> = ({
   additionalOccupants,
   unitInfo,
 }) => {
+  const t = useTranslations("leases");
+
   const isMultiUnit = PropertyTypeManager.supportsMultipleUnits(
     propertyInfo.propertyType || ""
   );
@@ -81,17 +84,17 @@ export const PropertyTenantTab: React.FC<PropertyTenantTabProps> = ({
 
   return (
     <>
-      <h3 className="section-title">Property Information</h3>
+      <h3 className="section-title">{t("detail.propertyInfo")}</h3>
       <InfoGrid items={propertyItems} />
 
       {tenantInfo && (
         <>
-          <h3 className="section-title">Primary Tenant</h3>
+          <h3 className="section-title">{t("detail.primaryTenant")}</h3>
           <InfoGrid items={tenantItems} />
         </>
       )}
 
-      <h3 className="section-title">Additional Occupants</h3>
+      <h3 className="section-title">{t("detail.additionalOccupants")}</h3>
       <Table
         dataSource={additionalOccupants || []}
         columns={[
