@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@components/Skeleton";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
@@ -52,9 +53,10 @@ export interface DashboardViewProps {
 }
 
 function ViewAllLink({ href }: { href: string }) {
+  const tc = useTranslations("common.actions");
   return (
     <Link href={href} className="dashboard-card__view-all">
-      View all <Icon name="bx-right-arrow-alt" />
+      {tc("viewAll")} <Icon name="bx-right-arrow-alt" />
     </Link>
   );
 }
@@ -74,6 +76,9 @@ export function DashboardView({
   priorityData,
   categoryData,
 }: DashboardViewProps) {
+  const t = useTranslations("dashboard");
+  const tc = useTranslations("common.actions");
+
   return (
     <div className="page admin-dashboard">
       <PageHeader
@@ -86,7 +91,7 @@ export function DashboardView({
               href={`/properties/${user.client.cuid}/new`}
             >
               <Icon name="bx-plus-circle" />
-              Add Property
+              {tc("addProperty")}
             </Link>
           ) : null
         }
@@ -95,8 +100,8 @@ export function DashboardView({
       {isError && (
         <EmptyState
           type="error"
-          title="Could not load dashboard"
-          description="Check your connection and refresh the page."
+          title={t("couldNotLoad")}
+          description={t("couldNotLoadDescription")}
         />
       )}
 
@@ -150,7 +155,7 @@ export function DashboardView({
         <section className="dashboard-section">
           <CardGrid className="dashboard-insights dashboard-insights--3col">
             <Card
-              label="Subscription Plan"
+              label={t("cards.subscriptionPlan")}
               value={
                 subscription
                   ? subscription.plan.name.charAt(0).toUpperCase() +
@@ -161,7 +166,7 @@ export function DashboardView({
               subText={
                 subscription
                   ? `${subscription.plan.status} · ${subscription.plan.billingInterval}`
-                  : "No active plan"
+                  : t("sub.noActivePlan")
               }
               color={
                 subscription?.plan.status === "active"
@@ -176,27 +181,27 @@ export function DashboardView({
                     href={`/client/${user.client.cuid}/account_settings`}
                     className="dashboard-card__view-all"
                   >
-                    Manage <Icon name="bx-right-arrow-alt" />
+                    {tc("manage")} <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
             />
             <Card
-              label="Payout Account"
+              label={t("cards.payoutAccount")}
               value={
                 paymentProcessor
                   ? paymentProcessor.chargesEnabled
                     ? "Active"
-                    : "Pending setup"
-                  : "Not connected"
+                    : t("sub.pendingSetup")
+                  : t("sub.notConnected")
               }
               icon={<Icon name="bx-transfer" />}
               subText={
                 paymentProcessor?.isSetup
                   ? paymentProcessor.payoutsEnabled
-                    ? "Payouts enabled"
-                    : "Payouts not yet enabled"
-                  : "Stripe Connect not configured"
+                    ? t("sub.payoutsEnabled")
+                    : t("sub.payoutsNotEnabled")
+                  : t("sub.stripeNotConfigured")
               }
               color={
                 paymentProcessor?.chargesEnabled
@@ -211,38 +216,36 @@ export function DashboardView({
                     href={`/payments/${user.client.cuid}`}
                     className="dashboard-card__view-all"
                   >
-                    View payouts <Icon name="bx-right-arrow-alt" />
+                    {t("viewPayouts")} <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
             />
             <Card
-              label="Billing Status"
+              label={t("cards.billingStatus")}
               value={
                 paymentFlow?.requiresPayment
-                  ? "Action required"
-                  : "Up to date"
+                  ? t("sub.actionRequired")
+                  : t("sub.upToDate")
               }
               icon={<Icon name="bx-credit-card" />}
               subText={
                 paymentFlow?.daysUntilDowngrade != null
-                  ? `${paymentFlow!.daysUntilDowngrade}d until downgrade`
+                  ? t("sub.daysUntilDowngrade", {
+                      count: paymentFlow!.daysUntilDowngrade,
+                    })
                   : paymentFlow?.requiresPayment
-                    ? (paymentFlow!.reason ?? "Payment needed")
-                    : "No issues"
+                    ? (paymentFlow!.reason ?? t("sub.paymentNeeded"))
+                    : t("sub.noIssues")
               }
-              color={
-                paymentFlow?.requiresPayment
-                  ? "danger"
-                  : "success"
-              }
+              color={paymentFlow?.requiresPayment ? "danger" : "success"}
               description={
                 user?.client?.cuid ? (
                   <Link
                     href={`/client/${user.client.cuid}/account_settings`}
                     className="dashboard-card__view-all"
                   >
-                    Billing <Icon name="bx-right-arrow-alt" />
+                    {t("billing")} <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
@@ -253,7 +256,9 @@ export function DashboardView({
 
       <div className="dashboard-section dashboard-section--dual">
         <Panel className="dashboard-panel">
-          <PanelHeader header={{ title: "Maintenance by Priority" }} />
+          <PanelHeader
+            header={{ title: t("sections.maintenancePriority") }}
+          />
           <PanelContent>
             <Skeleton type="default" active={isLoading} loading={isLoading}>
               {priorityData.length > 0 ? (
@@ -269,8 +274,8 @@ export function DashboardView({
                 !isLoading && (
                   <EmptyState
                     type="info"
-                    title="No data"
-                    description="No maintenance requests recorded yet."
+                    title={t("sections.noData")}
+                    description={t("sections.noMaintenanceYet")}
                   />
                 )
               )}
@@ -279,7 +284,9 @@ export function DashboardView({
         </Panel>
 
         <Panel className="dashboard-panel">
-          <PanelHeader header={{ title: "Maintenance by Category" }} />
+          <PanelHeader
+            header={{ title: t("sections.maintenanceCategory") }}
+          />
           <PanelContent>
             <Skeleton type="default" active={isLoading} loading={isLoading}>
               {categoryData.length > 0 ? (
@@ -293,8 +300,8 @@ export function DashboardView({
                 !isLoading && (
                   <EmptyState
                     type="info"
-                    title="No data"
-                    description="No maintenance requests recorded yet."
+                    title={t("sections.noData")}
+                    description={t("sections.noMaintenanceYet")}
                   />
                 )
               )}
