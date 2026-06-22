@@ -1,6 +1,7 @@
 import { Icon } from "@components/Icon";
 import { ROLES } from "@utils/constants";
 import { Banner } from "@components/Banner";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
@@ -159,6 +160,8 @@ export function VendorSRDetailView({
   handleSubmitInvoice,
   handleBack,
 }: VendorSRDetailViewProps) {
+  const t = useTranslations("vendorPortal.serviceRequests");
+
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRow | null>(
     null
   );
@@ -215,7 +218,7 @@ export function VendorSRDetailView({
       <div className="flex-row">
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <PanelHeader header={{ title: "Your Assignment" }} />
+            <PanelHeader header={{ title: t("yourAssignment") }} />
             <PanelContent>
               <div className="mr-panel-body">
                 <div className="info-grid">
@@ -345,20 +348,20 @@ export function VendorSRDetailView({
   );
 
   const tabItems = [
-    { id: "overview", label: "Overview", content: overviewTab },
+    { id: "overview", label: t("overview"), content: overviewTab },
     {
       id: "work-order",
-      label: `Work Order${woCount > 0 ? ` (${woCount})` : ""}`,
+      label: `${t("workOrder")}${woCount > 0 ? ` (${woCount})` : ""}`,
       content: workOrderTab,
     },
     {
       id: "media",
-      label: `Media${mediaItems.length > 0 ? ` (${mediaItems.length})` : ""}`,
+      label: `${t("media")}${mediaItems.length > 0 ? ` (${mediaItems.length})` : ""}`,
       content: mediaTab,
     },
     {
       id: "invoice",
-      label: `Invoice${invoiceCount > 0 ? ` (${invoiceCount})` : ""}`,
+      label: `${t("invoice")}${invoiceCount > 0 ? ` (${invoiceCount})` : ""}`,
       content: invoiceTab,
     },
   ];
@@ -370,7 +373,7 @@ export function VendorSRDetailView({
           title=""
           breadcrumbItems={[
             { title: "Dashboard", href: `/vendors/${cuid}/${uid}/dashboard` },
-            { title: "Service Requests", href: backUrl },
+            { title: t("title"), href: backUrl },
             { title: request.mruid },
           ]}
         />
@@ -438,7 +441,7 @@ export function VendorSRDetailView({
               )}
             {canManageInvoice && canSubmitInvoice && (
               <Button
-                label="Submit Invoice"
+                label={t("submitInvoice")}
                 className="btn btn-outline"
                 icon={<Icon name="bx-receipt" />}
                 onClick={() => setShowInvoiceModal(true)}
@@ -454,7 +457,7 @@ export function VendorSRDetailView({
             )}
             {canAbandon && (
               <Button
-                label="Release Assignment"
+                label={t("releaseAssignment")}
                 className="btn btn-outline-danger"
                 icon={<Icon name="bx-log-out" />}
                 loading={isAbandoning}
@@ -480,7 +483,7 @@ export function VendorSRDetailView({
             description="The property manager has rejected your work order. You can resubmit a revised work order below, or release this assignment back to the PM for reassignment."
             actions={[
               {
-                label: "Release Assignment",
+                label: t("releaseAssignment"),
                 onClick: handleAbandon,
                 variant: "secondary",
               },
@@ -504,7 +507,7 @@ export function VendorSRDetailView({
               canManageInvoice
                 ? [
                     {
-                      label: "Submit Invoice",
+                      label: t("submitInvoice"),
                       onClick: () => setShowInvoiceModal(true),
                       variant: "primary",
                     },

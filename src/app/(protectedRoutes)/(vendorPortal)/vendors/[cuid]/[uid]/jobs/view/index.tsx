@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import React, { useState, useMemo } from "react";
@@ -15,19 +16,20 @@ import type { MRStatus } from "@interfaces/maintenanceRequest.interface";
 import type { AssignmentRow } from "../hooks/useVendorJobsLogic";
 import { useVendorJobsLogic } from "../hooks/useVendorJobsLogic";
 
-const STATUS_OPTS = [
-  { value: "", label: "All Statuses" },
-  ...VENDOR_MAINTENANCE_STATUS_OPTIONS,
-];
-
 interface VendorJobsViewProps {
   cuid: string;
   uid: string;
 }
 
 export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
+  const t = useTranslations("vendorPortal.jobs");
   const { rows, isLoading, statusFilter, setStatusFilter, isPrimaryVendor } =
     useVendorJobsLogic(cuid, uid);
+
+  const STATUS_OPTS = [
+    { value: "", label: t("allStatuses") },
+    ...VENDOR_MAINTENANCE_STATUS_OPTIONS,
+  ];
 
   const [selectedRow, setSelectedRow] = useState<AssignmentRow | null>(null);
 
@@ -36,7 +38,7 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
       ...(isPrimaryVendor
         ? [
             {
-              title: "Technician",
+              title: t("technician"),
               dataIndex: "technicianName",
               render: (_: string, row: AssignmentRow) =>
                 row.technicianName ? (
@@ -57,18 +59,18 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
           ]
         : []),
       {
-        title: "Property",
+        title: t("property"),
         dataIndex: "propertyAddress",
         render: (value: string) => renderTruncatedText(value, "200px"),
       },
       {
-        title: "Job",
+        title: t("job"),
         dataIndex: "title",
         render: (value: string, row: AssignmentRow) =>
           renderTruncatedText(value, "200px", () => setSelectedRow(row), true),
       },
       {
-        title: "Status",
+        title: t("status"),
         dataIndex: "status",
         render: (value: string) => (
           <StatusBadge
@@ -79,13 +81,13 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
         ),
       },
       {
-        title: "Filed",
+        title: t("filed"),
         dataIndex: "createdAt",
         render: (value: string) =>
           formatDate(value, { displayFormat: "relative" }),
       },
     ],
-    [isPrimaryVendor]
+    [isPrimaryVendor, t]
   );
 
   const snapshot = selectedRow
@@ -108,7 +110,7 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
     <Select
       id="jobs-status-filter"
       name="statusFilter"
-      placeholder="All Statuses"
+      placeholder={t("allStatuses")}
       className="filter-select"
       options={STATUS_OPTS}
       value={statusFilter}

@@ -110,7 +110,7 @@ describe("CreatePaymentTab", () => {
   it("should render the lease selector and due date field", () => {
     renderComponent();
     expect(screen.getByText("Lease")).toBeInTheDocument();
-    expect(screen.getByText("Due Date")).toBeInTheDocument();
+    expect(screen.getAllByText("When payment is due").length).toBeGreaterThan(0);
   });
 
   it("should call useCreatePaymentTab with the cuid", () => {

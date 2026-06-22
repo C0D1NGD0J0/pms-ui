@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { PageHeader } from "@components/PageElements";
 import { AccordionContainer } from "@components/Accordion";
@@ -46,6 +47,8 @@ export function VendorAccountEditView({
   handleBack,
   handleSave,
 }: VendorAccountEditViewProps) {
+  const t = useTranslations("vendorPortal.account");
+
   const address = formData.address as NestedRecord | undefined;
   const contact = formData.contactPerson as NestedRecord | undefined;
   const servicesOffered = formData.servicesOffered as NestedRecord | undefined;
@@ -79,8 +82,8 @@ export function VendorAccountEditView({
     () => [
       {
         id: "company",
-        label: "Company Information",
-        subtitle: "Business name, type, and registration details",
+        label: t("companyInfo"),
+        subtitle: t("companyInfoDesc"),
         icon: <Icon name="bx-building" />,
         isCompleted: companyComplete,
         hasError: companyHasError,
@@ -93,7 +96,7 @@ export function VendorAccountEditView({
                   touched: !!fieldErrors.companyName,
                 }}
               >
-                <FormLabel htmlFor="companyName" label="Company Name" />
+                <FormLabel htmlFor="companyName" label={t("companyName")} />
                 <FormInput
                   id="companyName"
                   name="companyName"
@@ -109,7 +112,7 @@ export function VendorAccountEditView({
                   touched: !!fieldErrors.businessType,
                 }}
               >
-                <FormLabel htmlFor="businessType" label="Business Type" />
+                <FormLabel htmlFor="businessType" label={t("businessType")} />
                 <Select
                   id="businessType"
                   name="businessType"
@@ -154,7 +157,7 @@ export function VendorAccountEditView({
               <FormField>
                 <FormLabel
                   htmlFor="yearsInBusiness"
-                  label="Years in Business"
+                  label={t("yearsInBusiness")}
                 />
                 <FormInput
                   id="yearsInBusiness"
@@ -169,7 +172,7 @@ export function VendorAccountEditView({
               <FormField>
                 <FormLabel
                   htmlFor="registrationNumber"
-                  label="Registration #"
+                  label={t("registrationNumber")}
                 />
                 <FormInput
                   id="registrationNumber"
@@ -199,8 +202,8 @@ export function VendorAccountEditView({
       },
       {
         id: "address",
-        label: "Business Address",
-        subtitle: "Physical location of your business",
+        label: t("businessAddress"),
+        subtitle: t("businessAddressDesc"),
         icon: <Icon name="bx-map-pin" />,
         isCompleted: addressComplete,
         hasError: addressHasError,
@@ -330,8 +333,8 @@ export function VendorAccountEditView({
       },
       {
         id: "contact",
-        label: "Contact Person",
-        subtitle: "Primary point of contact for your business",
+        label: t("contactPerson"),
+        subtitle: t("contactPersonDesc"),
         icon: <Icon name="bx-user" />,
         isCompleted: contactComplete,
         hasError: contactHasError,
@@ -434,8 +437,8 @@ export function VendorAccountEditView({
       },
       {
         id: "insurance",
-        label: "Insurance",
-        subtitle: "Insurance coverage and policy information",
+        label: t("insurance"),
+        subtitle: t("insuranceDesc"),
         icon: <Icon name="bx-shield" />,
         isCompleted: insuranceComplete,
         content: (
@@ -461,7 +464,7 @@ export function VendorAccountEditView({
                 />
               </FormField>
               <FormField>
-                <FormLabel htmlFor="policyNumber" label="Policy #" />
+                <FormLabel htmlFor="policyNumber" label={t("policyNumber")} />
                 <FormInput
                   id="policyNumber"
                   name="policyNumber"
@@ -512,8 +515,8 @@ export function VendorAccountEditView({
       },
       {
         id: "services",
-        label: "Services Offered",
-        subtitle: "Types of work your business provides",
+        label: t("servicesOffered"),
+        subtitle: t("servicesOfferedDesc"),
         icon: <Icon name="bx-wrench" />,
         isCompleted: servicesComplete,
         hasError: servicesHasError,
@@ -669,6 +672,7 @@ export function VendorAccountEditView({
       insuranceComplete,
       servicesComplete,
       servicesHasError,
+      t,
     ]
   );
 

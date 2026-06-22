@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@components/FormElements";
 import { ListItem } from "@components/ListItem/ListItem";
@@ -27,6 +28,7 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
   vendor,
 }) => {
   const router = useRouter();
+  const t = useTranslations("vendorPortal.account");
   const vendorInfo = vendor.vendorInfo;
 
   const getVendorProperty = (
@@ -41,22 +43,22 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
   const companyItems = [
     {
       icon: "bx-building",
-      label: "Company Name",
+      label: t("companyName"),
       value: getVendorProperty("vendorInfo.companyName"),
     },
     {
       icon: "bx-briefcase",
-      label: "Business Type",
+      label: t("businessType"),
       value: getVendorProperty("vendorInfo.businessType"),
     },
     {
       icon: "bx-history",
-      label: "Years in Business",
+      label: t("yearsInBusiness"),
       value: getVendorProperty("vendorInfo.yearsInBusiness"),
     },
     {
       icon: "bx-id-card",
-      label: "Registration #",
+      label: t("registrationNumber"),
       value: getVendorProperty("vendorInfo.registrationNumber"),
     },
   ];
@@ -99,12 +101,12 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
     },
     {
       icon: "bx-file",
-      label: "Policy #",
+      label: t("policyNumber"),
       value: getVendorProperty("vendorInfo.insuranceInfo.policyNumber"),
     },
     {
       icon: "bx-calendar",
-      label: "Expiration",
+      label: t("expirationDate"),
       value: insuranceExpiry
         ? `${insuranceExpiry.toLocaleDateString()}${isInsuranceExpired ? " (Expired)" : ""}`
         : "N/A",
@@ -147,7 +149,7 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
           <PanelHeader
             headerTitleComponent={
               <div className="mr-panel-header-row">
-                <h4>Company Information</h4>
+                <h4>{t("companyInfo")}</h4>
                 <Button
                   label="Edit Profile"
                   className="btn btn-primary btn-sm"
@@ -175,7 +177,7 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
         </Panel>
 
         <Panel>
-          <PanelHeader header={{ title: "Contact Person" }} />
+          <PanelHeader header={{ title: t("contactPerson") }} />
           <PanelContent>
             <div className="info-list">
               {contactItems.map((item, i) => (
@@ -194,7 +196,7 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
 
       <PanelsWrapper>
         <Panel>
-          <PanelHeader header={{ title: "Insurance Information" }} />
+          <PanelHeader header={{ title: t("insurance") }} />
           <PanelContent>
             <div className="info-list">
               {insuranceItems.map((item, i) => (
@@ -231,7 +233,7 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
       {servicesOffered.length > 0 && (
         <PanelsWrapper>
           <Panel>
-            <PanelHeader header={{ title: "Services Offered" }} />
+            <PanelHeader header={{ title: t("servicesOffered") }} />
             <PanelContent>
               <div className="info-list">
                 {servicesOffered.map((service, i) => (

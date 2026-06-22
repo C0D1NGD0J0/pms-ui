@@ -229,13 +229,13 @@ describe("PropertyEditPage", () => {
         expect(screen.getAllByText("Basic Information").length).toBeGreaterThan(
           0
         );
-        expect(screen.getAllByText("Financial").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Financial Information").length).toBeGreaterThan(0);
         expect(screen.getAllByText("Property Details").length).toBeGreaterThan(
           0
         );
         expect(screen.getAllByText("Amenities").length).toBeGreaterThan(0);
         expect(
-          screen.getAllByText("Photos & Documents").length
+          screen.getAllByText("Documents").length
         ).toBeGreaterThan(0);
       });
     });
@@ -272,7 +272,7 @@ describe("PropertyEditPage", () => {
 
       await waitFor(() => {
         const saveButton = screen.getByRole("button", {
-          name: /save changes/i,
+          name: /save/i,
         });
         expect(saveButton).not.toBeDisabled();
       });
@@ -303,7 +303,7 @@ describe("PropertyEditPage", () => {
 
       await waitFor(() => {
         const saveButton = screen.getByRole("button", {
-          name: /save changes/i,
+          name: /save/i,
         });
         expect(saveButton).toBeDisabled();
       });

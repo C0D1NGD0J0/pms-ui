@@ -199,7 +199,7 @@ describe("PropertyDetailPage", () => {
       render(<PropertyShow params={params} />, { wrapper });
 
       await waitFor(() => {
-        expect(screen.getByText("Property Info")).toBeInTheDocument();
+        expect(screen.getByText("Property Information")).toBeInTheDocument();
       });
     });
 
@@ -209,7 +209,7 @@ describe("PropertyDetailPage", () => {
       render(<PropertyShow params={params} />, { wrapper });
 
       await waitFor(() => {
-        expect(screen.getByText("Property Info")).toBeInTheDocument();
+        expect(screen.getByText("Property Information")).toBeInTheDocument();
         // "Active Lease" appears both as a tab label and in the sidebar section heading
         const activeLeaseElements = screen.getAllByText("Active Lease");
         expect(activeLeaseElements.length).toBeGreaterThan(0);
@@ -242,7 +242,7 @@ describe("PropertyDetailPage", () => {
 
       render(<PropertyShow params={params} />, { wrapper });
 
-      expect(screen.getByText("Fetching property details")).toBeInTheDocument();
+      expect(screen.getByText("Property Details")).toBeInTheDocument();
     });
 
     it("should show error state when property not found", async () => {

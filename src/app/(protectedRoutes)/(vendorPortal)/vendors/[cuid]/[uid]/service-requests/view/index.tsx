@@ -1,6 +1,7 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
@@ -58,6 +59,8 @@ export function VendorServiceRequestsView({
   setSearchQuery,
   clearFilters,
 }: VendorServiceRequestsViewProps) {
+  const t = useTranslations("vendorPortal.serviceRequests");
+
   const columns: TableColumn<VendorListItem>[] = useMemo(
     () => [
       {
@@ -174,7 +177,7 @@ export function VendorServiceRequestsView({
   return (
     <div className="page vendor-portal-service-requests">
       <PageHeader
-        title="Service Requests"
+        title={t("title")}
         subtitle="View and manage your assigned service requests"
         withBreadcrumb={false}
       />

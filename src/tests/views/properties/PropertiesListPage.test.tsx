@@ -294,13 +294,13 @@ describe("PropertiesListPage", () => {
   it("should render properties page with header", () => {
     render(<PropertiesPage />);
 
-    expect(screen.getByText("Property portfolio")).toBeInTheDocument();
+    expect(screen.getByText("Properties")).toBeInTheDocument();
   });
 
   it("should display add new property button", () => {
     render(<PropertiesPage />);
 
-    const addButton = screen.getByRole("link", { name: /add new property/i });
+    const addButton = screen.getByRole("link", { name: /add property/i });
     expect(addButton).toBeInTheDocument();
     expect(addButton).toHaveAttribute("href", "/properties/client-123/new");
   });
@@ -308,7 +308,7 @@ describe("PropertiesListPage", () => {
   it("should show import CSV button for managers", () => {
     render(<PropertiesPage />);
 
-    expect(screen.getByText("Import Properties via CSV")).toBeInTheDocument();
+    expect(screen.getByText("Upload CSV")).toBeInTheDocument();
   });
 
   it("should hide import CSV button for non-managers", () => {
@@ -325,7 +325,7 @@ describe("PropertiesListPage", () => {
     render(<PropertiesPage />);
 
     expect(
-      screen.queryByText("Import Properties via CSV")
+      screen.queryByText("Upload CSV")
     ).not.toBeInTheDocument();
   });
 
@@ -384,7 +384,7 @@ describe("PropertiesListPage", () => {
 
     render(<PropertiesPage />);
 
-    const importButton = screen.getByText("Import Properties via CSV");
+    const importButton = screen.getByText("Upload CSV");
     fireEvent.click(importButton);
 
     // openCsvModal is wired to the button click via PropertiesView
@@ -408,7 +408,7 @@ describe("PropertiesListPage", () => {
 
     render(<PropertiesPage />);
 
-    expect(screen.getByText("Property portfolio")).toBeInTheDocument();
+    expect(screen.getByText("Properties")).toBeInTheDocument();
   });
 
   it("should use correct client ID from auth store", () => {
@@ -436,7 +436,7 @@ describe("PropertiesListPage", () => {
 
       // Verify the component renders with proper auth context
       expect(mockUseAuth).toHaveBeenCalled();
-      expect(screen.getByText("Property portfolio")).toBeInTheDocument();
+      expect(screen.getByText("Properties")).toBeInTheDocument();
     });
   });
 
@@ -444,7 +444,7 @@ describe("PropertiesListPage", () => {
     it("should use Link component with requiresCapacity for Add New Property", () => {
       render(<PropertiesPage />);
 
-      const addButton = screen.getByRole("link", { name: /add new property/i });
+      const addButton = screen.getByRole("link", { name: /add property/i });
       // The Link component handles capacity checks via useEntitlements
       expect(addButton).toBeInTheDocument();
     });
@@ -452,7 +452,7 @@ describe("PropertiesListPage", () => {
     it("should include tracking data for analytics", () => {
       render(<PropertiesPage />);
 
-      const addButton = screen.getByRole("link", { name: /add new property/i });
+      const addButton = screen.getByRole("link", { name: /add property/i });
       // Tracking data is added for analytics (event, category, label)
       expect(addButton).toHaveAttribute("href");
     });
