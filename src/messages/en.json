@@ -6,7 +6,6 @@
     "metaDescription": "PropertyDesk — property management that just works",
     "metaKeywords": "PropertyDesk, property management, landlord, tenant, rental management"
   },
-
   "common": {
     "actions": {
       "save": "Save",
@@ -32,6 +31,8 @@
       "previous": "Previous",
       "selectAll": "Select All",
       "viewAll": "View All",
+      "addProperty": "Add Property",
+      "manage": "Manage",
       "signOut": "Sign Out"
     },
     "status": {
@@ -97,7 +98,6 @@
       "daysAgo": "{count} days ago"
     }
   },
-
   "auth": {
     "brand": {
       "name": "PropertyDesk",
@@ -232,7 +232,6 @@
       }
     }
   },
-
   "nav": {
     "dashboard": "Dashboard",
     "properties": "Properties",
@@ -267,7 +266,94 @@
       "collapse": "Collapse Sidebar"
     }
   },
-
+  "breadcrumb": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "properties": "Properties",
+    "leases": "Leases",
+    "payments": "Payments",
+    "profile": "Profile",
+    "settings": "Settings",
+    "edit": "Edit",
+    "new": "New",
+    "users": "Users",
+    "tenants": "Tenants",
+    "vendors": "Vendors",
+    "staff": "Staff",
+    "messages": "Messages",
+    "notifications": "Notifications",
+    "subscription": "Subscription",
+    "client": "Client",
+    "service_requests": "Service Requests",
+    "visitor_requests": "Visitor Requests",
+    "account_settings": "Account Settings",
+    "add-users": "Add Users",
+    "viewings": "Viewings"
+  },
+  "dashboard": {
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "viewPayouts": "View payouts",
+    "billing": "Billing",
+    "couldNotLoad": "Could not load dashboard",
+    "couldNotLoadDescription": "Check your connection and refresh the page.",
+    "cards": {
+      "properties": "Properties",
+      "tenants": "Tenants",
+      "staffMembers": "Staff Members",
+      "serviceRequests": "Service Requests",
+      "monthlyRevenue": "Monthly Revenue",
+      "activeLeases": "Active Leases",
+      "occupancyRate": "Occupancy Rate",
+      "pendingPayments": "Pending Payments",
+      "subscriptionPlan": "Subscription Plan",
+      "payoutAccount": "Payout Account",
+      "billingStatus": "Billing Status"
+    },
+    "sub": {
+      "occupied": "{count} occupied",
+      "vacant": "{count} vacant",
+      "activeTenants": "{count} active tenants",
+      "activeTenant": "1 active tenant",
+      "employeesManagers": "Employees & managers",
+      "active": "{count} active",
+      "overdue": "{count} overdue",
+      "expiringInDays": "{count} expiring in 30 days",
+      "leaseOccupancy": "{rate}% lease occupancy",
+      "onTimeRate": "On-time rate: {rate}%",
+      "noActivePlan": "No active plan",
+      "payoutsEnabled": "Payouts enabled",
+      "payoutsNotEnabled": "Payouts not yet enabled",
+      "stripeNotConfigured": "Stripe Connect not configured",
+      "pendingSetup": "Pending setup",
+      "notConnected": "Not connected",
+      "actionRequired": "Action required",
+      "upToDate": "Up to date",
+      "daysUntilDowngrade": "{count}d until downgrade",
+      "paymentNeeded": "Payment needed",
+      "noIssues": "No issues"
+    },
+    "sections": {
+      "maintenancePriority": "Maintenance by Priority",
+      "maintenanceCategory": "Maintenance by Category",
+      "recentServiceRequests": "Recent Service Requests",
+      "recentMessages": "Recent Messages",
+      "comingSoon": "Coming soon",
+      "noData": "No data",
+      "noMaintenanceYet": "No maintenance requests recorded yet.",
+      "noServiceRequestsYet": "No service requests yet"
+    },
+    "table": {
+      "title": "Title",
+      "status": "Status",
+      "priority": "Priority",
+      "submitted": "Submitted",
+      "from": "From",
+      "subject": "Subject",
+      "date": "Date"
+    }
+  },
   "loading": {
     "default": "Loading",
     "initializing": "Starting up...",
@@ -279,7 +365,6 @@
     "loggingOut": "Signing out...",
     "checkingPermissions": "Checking permissions..."
   },
-
   "errors": {
     "notFound": {
       "brandTitle": "Took a Wrong Turn?",
@@ -314,7 +399,6 @@
       "goToDashboard": "Go to Dashboard"
     }
   },
-
   "profile": {
     "personalInfo": {
       "sectionTitle": "Basic Information",
@@ -403,11 +487,9 @@
       "notOptedIn": "Not Opted In"
     }
   },
-
   "options": {
     "all": "All",
     "selectOption": "Select an option",
-
     "accountType": {
       "personal": "Personal",
       "business": "Business"
@@ -582,6 +664,463 @@
       "minimal": "Minimal (6 months)",
       "standard": "Standard (2 years)",
       "extended": "Extended (5 years)"
+    }
+  },
+  "properties": {
+    "pageTitle": "Properties",
+    "addProperty": "Add Property",
+    "newProperty": "New Property",
+    "editProperty": "Edit Property",
+    "propertyDetails": "Property Details",
+    "propertyInfo": "Property Information",
+    "basicInfo": "Basic Information",
+    "specifications": "Specifications",
+    "amenities": "Amenities",
+    "financials": "Financial Information",
+    "documents": "Documents",
+    "units": {
+      "title": "Units",
+      "addUnit": "Add Unit",
+      "editUnit": "Edit Unit",
+      "unitNumber": "Unit Number",
+      "unitType": "Unit Type",
+      "unitSize": "Unit Size",
+      "rentAmount": "Rent Amount",
+      "status": "Status",
+      "noUnits": "No units found",
+      "noUnitsDesc": "Add units to this property to start managing them."
+    },
+    "managers": "Property Managers",
+    "search": "Search properties...",
+    "noProperties": "No properties found",
+    "noPropertiesDesc": "Add your first property to get started.",
+    "form": {
+      "name": "Property Name",
+      "type": "Property Type",
+      "status": "Status",
+      "address": "Address",
+      "description": "Description",
+      "yearBuilt": "Year Built",
+      "totalArea": "Total Area",
+      "floors": "Floors",
+      "lotSize": "Lot Size",
+      "bedrooms": "Bedrooms",
+      "bathrooms": "Bathrooms",
+      "garageSpaces": "Garage Spaces",
+      "maxOccupants": "Max Occupants",
+      "maxUnits": "Max Allowed Units",
+      "occupancyStatus": "Occupancy Status",
+      "managedBy": "Managed By",
+      "ownerType": "Owner Type",
+      "purchasePrice": "Purchase Price",
+      "purchaseDate": "Purchase Date",
+      "marketValue": "Market Value",
+      "propertyTax": "Property Tax",
+      "lastAssessment": "Last Assessment Date",
+      "rentAmount": "Rent Amount",
+      "managementFees": "Management Fees",
+      "securityDeposit": "Security Deposit"
+    }
+  },
+  "leases": {
+    "pageTitle": "Leases",
+    "newLease": "New Lease",
+    "editLease": "Edit Lease",
+    "leaseDetails": "Lease Details",
+    "leaseNumber": "Lease Number",
+    "leaseType": "Lease Type",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "moveInDate": "Move-in Date",
+    "noticePeriod": "Notice Period",
+    "renewalOption": "Renewal Option",
+    "signedDate": "Signed Date",
+    "search": "Search by lease number or property address...",
+    "portfolio": "Lease Portfolio",
+    "previewLease": "Preview Lease",
+    "createNewLease": "Create New Lease",
+    "sendForSignature": "Send for Signature",
+    "cancelSignature": "Cancel Signature Request",
+    "renewLease": "Renew Lease",
+    "terminateLease": "Terminate Lease",
+    "duplicateLease": "Duplicate Lease",
+    "sendMessage": "Send Message to Tenant",
+    "createMR": "Create Maintenance Request",
+    "scheduleInspection": "Schedule Inspection",
+    "fetchingDetails": "Fetching lease details",
+    "loadingData": "Loading lease data...",
+    "noLeases": "No leases found",
+    "form": {
+      "tenantSelection": "Tenant Selection Type",
+      "tenant": "Tenant",
+      "monthlyRent": "Monthly Rent",
+      "securityDeposit": "Security Deposit",
+      "rentDueDay": "Rent Due Day",
+      "currency": "Currency",
+      "paymentMethod": "Accepted Payment Method",
+      "lateFeeAmount": "Late Fee Amount",
+      "lateFeeGracePeriod": "Late Fee Grace Period (Days)",
+      "lateFeeType": "Late Fee Type",
+      "lateFeePercentage": "Late Fee Percentage",
+      "signingMethod": "Signing Method",
+      "selectTemplate": "Select lease template",
+      "utilitiesIncluded": "Utilities Included",
+      "petPolicy": "Pet Policy",
+      "petsAllowed": "Pets Allowed",
+      "allowPetsDesc": "Allow pets in this property",
+      "maxPets": "Maximum Number of Pets",
+      "allowedPetTypes": "Allowed Pet Types",
+      "petDeposit": "Pet Deposit",
+      "monthlyPetFee": "Monthly Pet Fee",
+      "notes": "Notes"
+    },
+    "coTenants": {
+      "title": "Co-Tenants (Optional)",
+      "addCoTenant": "Add Co-Tenant",
+      "coTenantLabel": "Co-Tenant",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "occupation": "Occupation"
+    },
+    "documents": {
+      "title": "Lease Documents",
+      "previousUploads": "Previously uploaded documents",
+      "uploadLabel": "Upload Documents",
+      "uploadDesc": "Upload lease agreements, addendums, or other related documents"
+    },
+    "signature": {
+      "aboutMethods": "About Signature Methods:",
+      "electronic": "Electronic Signature: Send lease via email for online signing (recommended)",
+      "manual": "Manual Signature: Print and physically sign the lease document",
+      "decideLater": "Decide Later: Choose the signing method after lease creation"
+    },
+    "detail": {
+      "leaseStart": "Lease Start",
+      "leaseEnd": "Lease End",
+      "baseRent": "Base Rent",
+      "commencementDate": "Commencement date",
+      "expirationDate": "Expiration date",
+      "propertyInfo": "Property Information",
+      "primaryTenant": "Primary Tenant",
+      "additionalOccupants": "Additional Occupants",
+      "leaseOverview": "Lease Overview",
+      "financialTerms": "Financial Terms",
+      "propertyAndUnit": "Property & Unit",
+      "includedUtilities": "Included Utilities",
+      "recentPayments": "Recent Payments",
+      "noPayments": "No payments yet",
+      "noPaymentHistory": "No payment history available yet.",
+      "noActivity": "No activity recorded yet."
+    },
+    "modals": {
+      "sendForSignatureTitle": "Send Lease for Signature",
+      "manualActivationTitle": "Manually Activate Lease",
+      "terminateTitle": "Terminate Lease",
+      "previewTitle": "Lease Agreement Preview",
+      "renewalTitle": "Lease Renewal",
+      "scheduleRenewalTitle": "Schedule Lease Renewal",
+      "cancelSignatureTitle": "Cancel Signature Request",
+      "cancelSignatureDesc": "Are you sure you want to cancel the signature request? This will change the lease status back to 'draft'.",
+      "keepRequest": "No, Keep Request",
+      "yesCancel": "Yes, Cancel"
+    },
+    "renewal": {
+      "title": "Renew Lease",
+      "leaseTerms": "Lease Terms",
+      "financialDetails": "Financial Details",
+      "scheduleRenewal": "Schedule Renewal",
+      "currentSummary": "Current Lease Summary",
+      "newTerm": "New Term",
+      "newRent": "New Rent"
+    }
+  },
+  "payments": {
+    "pageTitle": "Payments",
+    "paymentManagement": "Payment Management",
+    "requestPayment": "Request Payment",
+    "recordPayment": "Record Payment",
+    "expenses": {
+      "title": "Expenses",
+      "logExpense": "Log Expense",
+      "noExpenses": "No Expenses Found",
+      "noExpensesDesc": "Start tracking property expenses to see your P&L.",
+      "categories": "Expense Categories",
+      "byCategory": "By Category",
+      "summary": "Expense Summary",
+      "totalExpenses": "Total Expenses"
+    },
+    "payouts": {
+      "title": "Payouts",
+      "availableBalance": "Available Balance",
+      "pendingBalance": "Pending Balance",
+      "fundsProcessing": "Funds being processed, not yet available",
+      "payoutSchedule": "Payout Schedule",
+      "frequency": "Frequency",
+      "payoutDay": "Payout Day",
+      "saveSchedule": "Save Schedule",
+      "payoutHistory": "Payout History",
+      "noPayouts": "No payouts yet",
+      "noPayoutsDesc": "Payouts are sent automatically each week. Once your first payout is processed, it will appear here.",
+      "loadMore": "Load More"
+    },
+    "reports": "Reports",
+    "search": "Search tenant...",
+    "allPayments": "All Payments",
+    "noPayments": "No Payments Found",
+    "noPaymentsDesc": "There are no payment records available at this time. Create a payment request or record a manual payment to get started.",
+    "accessRestricted": "Access Restricted",
+    "accessRestrictedDesc": "You don't have permission to view financial payment data. Contact your administrator if you need access.",
+    "loadingPayment": "Loading payment data...",
+    "loadingDetails": "Loading payment details...",
+    "paymentNotFound": "Payment Not Found",
+    "backToPayments": "Back to Payments",
+    "downloadReceipt": "Download Receipt",
+    "stats": {
+      "expectedRevenue": "Expected Revenue",
+      "allTimeRevenue": "All time expected revenue",
+      "collected": "Collected",
+      "collectionRate": "collection rate",
+      "pending": "Pending",
+      "awaitingPayment": "Awaiting payment",
+      "overdue": "Overdue",
+      "requiresAttention": "Requires attention",
+      "collectionOverview": "Collection Overview",
+      "noCollectionData": "No collection data available"
+    },
+    "create": {
+      "estimatedInvoice": "Estimated Invoice",
+      "proRated": "Pro-rated",
+      "total": "Total",
+      "lease": "Lease",
+      "searchLeases": "Search active leases...",
+      "whatToCharge": "What to Charge",
+      "whenDue": "When payment is due",
+      "daysLate": "Days Late",
+      "billingPeriod": "Billing period",
+      "notesOptional": "Notes (Optional)",
+      "sendEmail": "Also send an email notification to the tenant with a payment link",
+      "createPayment": "Create Payment Request"
+    },
+    "manual": {
+      "title": "Record Manual Payment",
+      "description": "Record a payment that was received outside the system (cash, check, bank transfer). This will be marked as paid immediately.",
+      "paymentType": "Payment Type",
+      "paymentMethod": "Payment Method",
+      "paymentStatus": "Payment Status",
+      "paymentDate": "Payment Date",
+      "baseAmount": "Base Amount",
+      "processingFee": "Processing Fee",
+      "totalAmount": "Total Amount",
+      "receiptOptional": "Receipt (Optional)",
+      "uploadReceipt": "Click to upload receipt",
+      "recording": "Recording...",
+      "recordManual": "Record Manual Payment"
+    },
+    "detail": {
+      "paymentSummary": "Payment Summary",
+      "invoiceNumber": "Invoice Number",
+      "paymentType": "Payment Type",
+      "period": "Period",
+      "dueDate": "Due Date",
+      "paidDate": "Paid Date",
+      "transactionId": "Transaction ID",
+      "receipt": "Receipt",
+      "amount": "Amount",
+      "baseAmount": "Base Amount",
+      "processingFee": "Processing Fee",
+      "platformFee": "Platform Fee",
+      "total": "Total",
+      "refundProcessed": "Refund Processed",
+      "refundAmount": "Refund Amount",
+      "refundDate": "Refund Date",
+      "refundReason": "Refund Reason",
+      "vendorPayout": "Vendor Payout",
+      "vendor": "Vendor",
+      "payoutStatus": "Payout Status",
+      "invoiceAmount": "Invoice Amount",
+      "paidOn": "Paid On",
+      "transferId": "Transfer ID",
+      "serviceRequest": "Service Request",
+      "viewServiceRequest": "View Service Request",
+      "payVendor": "Pay Vendor",
+      "property": "Property",
+      "unit": "Unit",
+      "manager": "Manager",
+      "managerEmail": "Manager Email",
+      "managerContact": "Manager Contact",
+      "leasePeriod": "Lease Period",
+      "leaseStatus": "Lease Status",
+      "refundPayment": "Refund Payment",
+      "cancelPayment": "Cancel Payment",
+      "confirmCancel": "Confirm Cancel",
+      "processRefund": "Process Refund",
+      "confirmRefund": "Confirm Refund"
+    },
+    "financialReports": {
+      "title": "Financial Reports",
+      "loading": "Loading financial reports...",
+      "noData": "No Financial Data Available",
+      "noDataDesc": "There are no payment records to generate reports from.",
+      "totalIncomeYTD": "Total Income (YTD)",
+      "totalExpensesYTD": "Total Expenses (YTD)",
+      "netIncomeYTD": "Net Income (YTD)",
+      "profitMargin": "Profit Margin",
+      "incomeVsExpenses": "Income vs Expenses (Last 6 Months)",
+      "incomeByType": "Income by Type",
+      "expenseBreakdown": "Expense Breakdown",
+      "incomeByProperty": "Income by Property",
+      "noIncomeData": "No Income Data",
+      "noExpenseData": "No Expense Data"
+    },
+    "table": {
+      "property": "Property",
+      "tenant": "Tenant",
+      "type": "Type",
+      "amount": "Amount",
+      "dueDate": "Due Date",
+      "status": "Status",
+      "actions": "Actions",
+      "total": "Total",
+      "statusSummary": "Status Summary",
+      "date": "Date",
+      "description": "Description",
+      "category": "Category",
+      "method": "Method"
+    }
+  },
+  "tenantPortal": {
+    "dashboard": {
+      "loading": "Loading your dashboard...",
+      "setupBankAccount": "Link your bank account to enable rent autopay and pay your first month's rent.",
+      "setUpNow": "Set Up Now",
+      "dismiss": "Dismiss",
+      "newServiceRequest": "New Service Request",
+      "contactManager": "Contact Manager",
+      "totalRentPaid": "Total Rent Paid",
+      "onTimeRate": "On-Time Rate",
+      "avgPaymentDelay": "Avg Payment Delay",
+      "maintenanceRequests": "Maintenance Requests",
+      "upcomingRent": "Upcoming Rent Payment",
+      "activeLease": "Active Lease",
+      "viewDetails": "View details",
+      "noActiveLease": "No Active Lease",
+      "noActiveLeaseDesc": "You do not have an active lease at this time.",
+      "monthlyRent": "Monthly Rent",
+      "baseRent": "Base Rent",
+      "managementFee": "Management Fee",
+      "petFee": "Pet Fee",
+      "property": "Property",
+      "unit": "Unit",
+      "leaseStart": "Lease Start",
+      "leaseEnd": "Lease End",
+      "monthToMonth": "Month-to-month",
+      "rentOverdue": "Rent Overdue",
+      "paymentDue": "Payment Due"
+    },
+    "payments": {
+      "title": "My Payments",
+      "subtitle": "Your payment history and upcoming charges",
+      "totalPaid": "Total Paid",
+      "allTime": "All time",
+      "pending": "Pending",
+      "awaitingPayment": "Awaiting payment",
+      "overdue": "Overdue",
+      "pastDue": "Past due",
+      "paymentHistory": "Payment History",
+      "noPayments": "No payment records found",
+      "processing": "Processing...",
+      "retry": "Retry",
+      "pay": "Pay",
+      "payNow": "Pay Now",
+      "retryPayment": "Retry Payment",
+      "maxRetries": "Maximum retry attempts reached — please contact your property manager",
+      "paymentsDisabled": "Online payments have been disabled by your property manager"
+    },
+    "serviceRequests": {
+      "title": "Service Requests",
+      "subtitle": "Submit and track your maintenance requests",
+      "newRequest": "New Request",
+      "myRequests": "My Requests",
+      "active": "Active",
+      "completed": "Completed",
+      "noMatchingRequests": "No requests match the selected filters",
+      "noRequestsYet": "You have not submitted any service requests yet",
+      "leaseEnded": "Your lease has ended. Contact your property manager to renew.",
+      "maintenanceDisabled": "Maintenance requests have been disabled by your property manager",
+      "activeLeaseRequired": "You must have an active lease to submit a maintenance request"
+    },
+    "lease": {
+      "title": "My Lease",
+      "leaseDetails": "Lease Details",
+      "loading": "Loading lease details...",
+      "paymentStatus": "Payment Status",
+      "leaseOverview": "Lease Overview",
+      "financialTerms": "Financial Terms",
+      "propertyAndUnit": "Property & Unit",
+      "includedUtilities": "Included Utilities"
+    }
+  },
+  "vendorPortal": {
+    "dashboard": {
+      "setUpNow": "Set up now",
+      "businessInfo": "Business Info"
+    },
+    "jobs": {
+      "title": "Jobs",
+      "allStatuses": "All Statuses",
+      "technician": "Technician",
+      "property": "Property",
+      "job": "Job",
+      "status": "Status",
+      "filed": "Filed"
+    },
+    "payments": {
+      "title": "Earnings",
+      "refNumber": "Ref #",
+      "job": "Job",
+      "amount": "Amount",
+      "status": "Status",
+      "paidOn": "Paid On"
+    },
+    "serviceRequests": {
+      "title": "Service Requests",
+      "yourAssignment": "Your Assignment",
+      "overview": "Overview",
+      "workOrder": "Work Order",
+      "media": "Media",
+      "invoice": "Invoice",
+      "releaseAssignment": "Release Assignment",
+      "submitInvoice": "Submit Invoice"
+    },
+    "teamMembers": {
+      "title": "Team Members",
+      "search": "Search team members by name or email...",
+      "name": "Name",
+      "contact": "Contact",
+      "status": "Status",
+      "joinDate": "Join Date",
+      "actions": "Actions"
+    },
+    "account": {
+      "title": "Account",
+      "companyInfo": "Company Information",
+      "companyInfoDesc": "Business name, type, and registration details",
+      "businessAddress": "Business Address",
+      "businessAddressDesc": "Physical location of your business",
+      "contactPerson": "Contact Person",
+      "contactPersonDesc": "Primary point of contact for your business",
+      "insurance": "Insurance",
+      "insuranceDesc": "Insurance coverage and policy information",
+      "servicesOffered": "Services Offered",
+      "servicesOfferedDesc": "Types of work your business provides",
+      "companyName": "Company Name",
+      "businessType": "Business Type",
+      "yearsInBusiness": "Years in Business",
+      "registrationNumber": "Registration #",
+      "policyNumber": "Policy Number",
+      "expirationDate": "Expiration Date",
+      "insuranceCertificate": "Insurance Certificate"
     }
   }
 }
