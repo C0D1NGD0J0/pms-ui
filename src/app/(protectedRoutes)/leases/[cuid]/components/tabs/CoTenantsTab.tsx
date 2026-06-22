@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { LeaseFormValues, CoTenant } from "@interfaces/lease.interface";
 import {
@@ -31,15 +32,17 @@ export const CoTenantsTab = ({
   removeCoTenant,
   isLimitedEdit = false,
 }: Props) => {
+  const t = useTranslations("leases");
+  const tc = useTranslations("common.actions");
   const coTenants = leaseForm.values.coTenants || [];
 
   return (
     <>
       <div className="section-header-with-action mb-2">
-        <h4 className="mb-0">Co-Tenants (Optional)</h4>
+        <h4 className="mb-0">{t("coTenants.title")}</h4>
         <Button
           className="btn btn-outline btn-sm"
-          label="Add Co-Tenant"
+          label={t("coTenants.addCoTenant")}
           icon={<Icon name="bx-plus" />}
           onClick={addCoTenant}
           disabled={isLimitedEdit}
@@ -49,11 +52,11 @@ export const CoTenantsTab = ({
       {coTenants.map((coTenant, index) => (
         <div key={index} className="cotenant-card mb-2">
           <div className="cotenant-card__header">
-            <h5 className="mb-0">Co-Tenant {index + 1}</h5>
+            <h5 className="mb-0">{t("coTenants.coTenantLabel")} {index + 1}</h5>
             {coTenants.length > 0 && (
               <Button
                 className="btn btn-outline btn-sm"
-                label="Remove"
+                label={tc("remove")}
                 icon={<Icon name="bx-trash" />}
                 onClick={() => removeCoTenant(index)}
                 disabled={isLimitedEdit}
@@ -71,7 +74,7 @@ export const CoTenantsTab = ({
             >
               <FormLabel
                 htmlFor={`coTenant-name-${index}`}
-                label="Name"
+                label={t("coTenants.name")}
                 required
               />
               <FormInput
@@ -97,7 +100,7 @@ export const CoTenantsTab = ({
             >
               <FormLabel
                 htmlFor={`coTenant-email-${index}`}
-                label="Email"
+                label={t("coTenants.email")}
                 required
               />
               <FormInput
@@ -126,7 +129,7 @@ export const CoTenantsTab = ({
             >
               <FormLabel
                 htmlFor={`coTenant-phone-${index}`}
-                label="Phone"
+                label={t("coTenants.phone")}
                 required
               />
               <FormInput
@@ -153,7 +156,7 @@ export const CoTenantsTab = ({
             >
               <FormLabel
                 htmlFor={`coTenant-occupation-${index}`}
-                label="Occupation"
+                label={t("coTenants.occupation")}
               />
               <FormInput
                 id={`coTenant-occupation-${index}`}

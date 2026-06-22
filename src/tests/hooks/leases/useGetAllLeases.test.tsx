@@ -36,7 +36,7 @@ describe("useGetAllLeases", () => {
     });
 
     expect(result.current.filterOptions).toHaveLength(6);
-    expect(result.current.filterOptions[0]).toEqual({
+    expect(result.current.filterOptions[0]).toMatchObject({
       label: "All Leases",
       value: "",
     });

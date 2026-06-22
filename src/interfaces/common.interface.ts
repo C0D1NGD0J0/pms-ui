@@ -69,6 +69,7 @@ export interface ThemeContextType {
 // Filter Option Interface (used for dropdowns/selects)
 export interface FilterOption {
   label: string;
+  labelKey?: string;
   value: string;
 }
 

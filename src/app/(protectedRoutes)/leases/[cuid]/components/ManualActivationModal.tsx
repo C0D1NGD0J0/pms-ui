@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Button, Modal } from "@components/FormElements";
 
 interface ManualActivationModalProps {
@@ -17,6 +18,8 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
   tenantName,
   isLoading = false,
 }) => {
+  const t = useTranslations("leases");
+  const tc = useTranslations("common.actions");
   const [notes, setNotes] = useState("");
 
   const handleSubmit = () => {
@@ -30,7 +33,7 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="medium">
-      <Modal.Header title="Manually Activate Lease" onClose={handleClose} />
+      <Modal.Header title={t("modals.manualActivationTitle")} onClose={handleClose} />
       <Modal.Content>
         <div className="modal-notice">
           <Icon name="bx-info-circle" />
@@ -73,7 +76,7 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
       <Modal.Footer>
         <Button
           type="button"
-          label="Cancel"
+          label={tc("cancel")}
           className="btn-default"
           onClick={handleClose}
           icon={<Icon name="bx-x" />}

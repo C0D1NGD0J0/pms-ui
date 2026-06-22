@@ -8,11 +8,11 @@ import { useCurrentUser } from "./useCurrentUser";
 import { useUnifiedPermissions } from "./useUnifiedPermissions";
 
 const NOTIF_TYPE_TO_LABELS: Record<string, string[]> = {
-  maintenance: ["Service Requests", "Jobs"],
-  payment: ["Payments", "Earnings"],
-  lease: ["Leases"],
-  property: ["Properties"],
-  message: ["Messages"],
+  maintenance: ["serviceRequests", "jobs"],
+  payment: ["payments", "earnings"],
+  lease: ["leases"],
+  property: ["properties"],
+  message: ["messages"],
 };
 
 export interface MenuItem {
@@ -65,31 +65,31 @@ export const useMenuItems = () => {
         {
           path: `/tenants/${cuid}/${uid}/dashboard`,
           icon: "bx bxs-dashboard",
-          label: "Dashboard",
+          label: "dashboard",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
           path: `/tenants/${cuid}/${uid}/lease`,
           icon: "bx bx-book-open",
-          label: "Leases",
+          label: "leases",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
           path: `/tenants/${cuid}/${uid}/payments`,
           icon: "bx bx-wallet",
-          label: "Payments",
+          label: "payments",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
           path: `/tenants/${cuid}/${uid}/guest-requests`,
           icon: "bx bx-user-check",
-          label: "Guest Passes",
+          label: "guestPasses",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
           path: `/tenants/${cuid}/${uid}/service-requests`,
           icon: "bx bx-wrench",
-          label: "Service Requests",
+          label: "serviceRequests",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
       ],
@@ -100,46 +100,46 @@ export const useMenuItems = () => {
         {
           path: `/vendors/${cuid}/${vendorUid}/dashboard`,
           icon: "bx bxs-dashboard",
-          label: "Dashboard",
+          label: "dashboard",
           visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/jobs`,
           icon: "bx bx-briefcase",
-          label: "Jobs",
+          label: "jobs",
           visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/payments`,
           icon: "bx bx-wallet",
-          label: "Earnings",
+          label: "earnings",
           visible: () =>
             permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/service-requests`,
           icon: "bx bx-wrench",
-          label: "Service Requests",
+          label: "serviceRequests",
           visible: () =>
             permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/messages`,
           icon: "bx bx-message-square-dots",
-          label: "Messages",
+          label: "messages",
           visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/team-members`,
           icon: "bx bx-group",
-          label: "Team",
+          label: "team",
           visible: () =>
             permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/account`,
           icon: "bx bx-cog",
-          label: "Account",
+          label: "account",
           visible: () =>
             permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
         },
@@ -151,51 +151,51 @@ export const useMenuItems = () => {
         {
           path: "/dashboard",
           icon: "bx bxs-dashboard",
-          label: "Dashboard",
+          label: "dashboard",
           visible: () => !isPortalUser && permissions.canAccess("dashboard"),
         },
         {
           path: `/properties/${currentUser?.client.cuid}`,
           icon: "bx bx-building-house",
-          label: "Properties",
+          label: "properties",
           visible: () => permissions.canAccess("properties"),
         },
         {
           path: `/leases/${currentUser?.client.cuid}`,
           icon: "bx bx-book-open",
-          label: "Leases",
+          label: "leases",
           visible: () => permissions.canAccess("leases"),
         },
         {
           path: `/service_requests/${currentUser?.client.cuid}`,
           icon: "bx bx-wrench",
-          label: "Service Requests",
+          label: "serviceRequests",
           visible: () =>
             !isPortalUser && permissions.canAccess("service_requests"),
         },
         {
           path: `/visitor_requests/${currentUser?.client.cuid}`,
           icon: "bx bx-user-check",
-          label: "Visitor Requests",
+          label: "visitorRequests",
           visible: () =>
             !isPortalUser && permissions.canAccess("visitor_requests"),
         },
         {
           path: `/messages/${currentUser?.client.cuid}`,
           icon: "bx bx-message-square-dots",
-          label: "Messages",
+          label: "messages",
           visible: () => !isPortalUser && permissions.canAccess("messages"),
         },
         {
           path: "/viewings",
           icon: "bx bx-street-view",
-          label: "Viewings",
+          label: "viewings",
           visible: () => !isPortalUser && permissions.canAccess("viewings"),
         },
       ],
     },
     {
-      title: "Users",
+      title: "users",
       type: "dropdown",
       icon: "bx bx-group",
       isDropdown: true,
@@ -203,25 +203,25 @@ export const useMenuItems = () => {
         {
           path: `/users/${currentUser?.client.cuid}/tenants`,
           icon: "bx bx-group",
-          label: "Tenants",
+          label: "tenants",
           visible: () => permissions.canAccess("users.tenants"),
         },
         {
           path: `/users/${currentUser?.client.cuid}/vendors`,
           icon: "bx bx-building",
-          label: "Vendors",
+          label: "vendors",
           visible: () => permissions.canAccess("users.vendors"),
         },
         {
           path: `/users/${currentUser?.client.cuid}/staff`,
           icon: "bx bx-id-card",
-          label: "Employees",
+          label: "employees",
           visible: () => permissions.canAccess("users.employees"),
         },
         {
           path: `/users/${currentUser?.client.cuid}/add-users`,
           icon: "bx bx-plus",
-          label: "Add Users",
+          label: "addUsers",
           visible: () => permissions.canAccess("users.add"),
         },
       ],
@@ -232,7 +232,7 @@ export const useMenuItems = () => {
         {
           path: `/client/${currentUser?.client.cuid}/account_settings`,
           icon: "bx bx-cog",
-          label: "Account",
+          label: "account",
           visible: () =>
             permissions.canAccess("settings.client") &&
             !!currentUser?.client.cuid,
@@ -240,7 +240,7 @@ export const useMenuItems = () => {
         {
           path: `/payments/${currentUser?.client.cuid}`,
           icon: "bx bx-wallet",
-          label: "Payments",
+          label: "payments",
           visible: () => !isPortalUser && permissions.canAccess("wallet"),
         },
       ],

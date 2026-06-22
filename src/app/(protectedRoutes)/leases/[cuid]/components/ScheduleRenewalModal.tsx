@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
 import { Button, Modal } from "@components/FormElements";
 import { LeaseDetailData } from "@interfaces/lease.interface";
@@ -24,6 +25,8 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
     newEndDate,
     isLoading = false,
   }) => {
+    const t = useTranslations("leases");
+    const tc = useTranslations("common.actions");
     const daysBeforeExpiry =
       renewalLease?.renewalOptions?.daysBeforeExpiryToAutoSendSignature || 7;
 
@@ -35,7 +38,7 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
 
     return (
       <Modal isOpen={isOpen} onClose={onClose} size="medium" destroyOnHidden>
-        <Modal.Header title="Schedule Lease Renewal" />
+        <Modal.Header title={t("modals.scheduleRenewalTitle")} />
         <Modal.Content>
           <div className="banner banner-info">
             <div className="banner-content">
@@ -128,13 +131,13 @@ export const ScheduleRenewalModal = React.memo<ScheduleRenewalModalProps>(
         <Modal.Footer>
           <Button
             className="btn btn-outline"
-            label="Cancel"
+            label={tc("cancel")}
             onClick={onClose}
             disabled={isLoading}
           />
           <Button
             className="btn btn-primary"
-            label={isLoading ? "Scheduling..." : "Schedule Renewal"}
+            label={isLoading ? "Scheduling..." : t("renewal.scheduleRenewal")}
             icon={
               <i
                 className={

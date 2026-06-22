@@ -3,6 +3,7 @@
 import { Icon } from "@components/Icon";
 import { useQuery } from "@tanstack/react-query";
 import { useEntitlements } from "@hooks/contexts";
+import { useTranslations, useLocale } from "next-intl";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { formatCurrency } from "@utils/currencyMapper";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
@@ -13,6 +14,8 @@ import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interfa
 import { useDashboardStats } from "./useDashboardStats";
 
 export function useDashboardLogic(cuid: string) {
+  const t = useTranslations("dashboard");
+  const locale = useLocale();
   const { user } = useCurrentUser();
   const { isSuperAdmin, isStaff } = useUnifiedPermissions();
   const { getUsageInfo, status: subStatus, hasFeature } = useEntitlements();
@@ -22,9 +25,13 @@ export function useDashboardLogic(cuid: string) {
   const today = new Date();
   const hour = today.getHours();
   const greeting =
-    hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    hour < 12
+      ? t("greetingMorning")
+      : hour < 18
+        ? t("greetingAfternoon")
+        : t("greetingEvening");
 
-  const formattedDate = new Intl.DateTimeFormat("en-US", {
+  const formattedDate = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -40,11 +47,11 @@ export function useDashboardLogic(cuid: string) {
   const keyMetricCards = [
     {
       id: "properties",
-      label: "Properties",
+      label: t("cards.properties"),
       value: stats?.properties.propertyCount ?? stats?.properties.total ?? 0,
       icon: <Icon name="bx-building-house" />,
       subText: stats
-        ? `${stats.properties.occupied} occupied · ${stats.properties.vacant} vacant`
+        ? `${t("sub.occupied", { count: stats.properties.occupied })} · ${t("sub.vacant", { count: stats.properties.vacant })}`
         : undefined,
       href: `/properties/${cuid}`,
       color:
@@ -56,11 +63,13 @@ export function useDashboardLogic(cuid: string) {
     },
     {
       id: "tenants",
-      label: "Tenants",
+      label: t("cards.tenants"),
       value: stats?.users.tenants ?? 0,
       icon: <Icon name="bx-group" />,
       subText: stats
-        ? `${stats.users.tenants === 1 ? "1 active tenant" : `${stats.users.tenants} active tenants`}`
+        ? stats.users.tenants === 1
+          ? t("sub.activeTenant")
+          : t("sub.activeTenants", { count: stats.users.tenants })
         : undefined,
       href: `/users/${cuid}/tenants`,
       color:
@@ -70,10 +79,10 @@ export function useDashboardLogic(cuid: string) {
     },
     {
       id: "staff",
-      label: "Staff Members",
+      label: t("cards.staffMembers"),
       value: stats?.users.staff ?? 0,
       icon: <Icon name="bx-id-card" />,
-      subText: stats ? "Employees & managers" : undefined,
+      subText: stats ? t("sub.employeesManagers") : undefined,
       href: `/users/${cuid}/staff`,
       color:
         seatUsage.remaining === 0
@@ -84,7 +93,7 @@ export function useDashboardLogic(cuid: string) {
     },
     {
       id: "service-requests",
-      label: "Service Requests",
+      label: t("cards.serviceRequests"),
       value: stats
         ? (stats.maintenance.pending ?? 0) +
           (stats.maintenance.open ?? 0) +
@@ -94,7 +103,11 @@ export function useDashboardLogic(cuid: string) {
         : 0,
       icon: <Icon name="bxs-briefcase-alt" />,
       subText: stats
-        ? `${(stats.maintenance.inProgress ?? 0) + (stats.maintenance.awaitingInvoice ?? 0)} active`
+        ? t("sub.active", {
+            count:
+              (stats.maintenance.inProgress ?? 0) +
+              (stats.maintenance.awaitingInvoice ?? 0),
+          })
         : undefined,
       href: `/service_requests/${cuid}`,
       color: !hasFeature("MaintenanceRequestService")
@@ -110,10 +123,12 @@ export function useDashboardLogic(cuid: string) {
     },
     {
       id: "monthly-revenue",
-      label: "Monthly Revenue",
+      label: t("cards.monthlyRevenue"),
       value: stats ? formatCurrency(stats.payments.monthRevenue) : "—",
       icon: <Icon name="bx-dollar-circle" />,
-      subText: stats ? `${stats.payments.overdueCount} overdue` : undefined,
+      subText: stats
+        ? t("sub.overdue", { count: stats.payments.overdueCount })
+        : undefined,
       href: `/payments/${cuid}`,
       color:
         (stats?.payments.overdueCount ?? 0) > 5
@@ -133,11 +148,11 @@ export function useDashboardLogic(cuid: string) {
   const leaseHealthCards = [
     {
       id: "active-leases",
-      label: "Active Leases",
+      label: t("cards.activeLeases"),
       value: stats?.leases.leasesByStatus.active ?? 0,
       icon: <Icon name="bx-file-blank" />,
       subText: stats
-        ? `${stats.leases.expiringIn30Days} expiring in 30 days`
+        ? t("sub.expiringInDays", { count: stats.leases.expiringIn30Days })
         : undefined,
       href: `/leases/${cuid}`,
       color:
@@ -149,11 +164,13 @@ export function useDashboardLogic(cuid: string) {
     },
     {
       id: "occupancy-rate",
-      label: "Occupancy Rate",
+      label: t("cards.occupancyRate"),
       value: stats ? `${occupancyRate.toFixed(1)}%` : "—",
       icon: <Icon name="bx-home-circle" />,
       subText: stats
-        ? `${stats.leases.occupancyRate.toFixed(1)}% lease occupancy`
+        ? t("sub.leaseOccupancy", {
+            rate: stats.leases.occupancyRate.toFixed(1),
+          })
         : undefined,
       href: `/properties/${cuid}`,
       color:
@@ -167,11 +184,13 @@ export function useDashboardLogic(cuid: string) {
     },
     {
       id: "pending-payments",
-      label: "Pending Payments",
+      label: t("cards.pendingPayments"),
       value: stats ? formatCurrency(pendingAmount) : "—",
       icon: <Icon name="bx-time-five" />,
       subText: stats
-        ? `On-time rate: ${stats.payments.onTimeRate.toFixed(1)}%`
+        ? t("sub.onTimeRate", {
+            rate: stats.payments.onTimeRate.toFixed(1),
+          })
         : undefined,
       href: `/payments/${cuid}`,
       color:
@@ -242,6 +261,7 @@ export function useDashboardLogic(cuid: string) {
   ];
 
   const subscription = user?.subscription ?? null;
+  const { paymentFlow } = useEntitlements();
   const paymentProcessor = isSuperAdmin
     ? (user?.paymentProcessor ?? null)
     : null;
@@ -257,6 +277,7 @@ export function useDashboardLogic(cuid: string) {
     isStaff,
     stats,
     subscription,
+    paymentFlow,
     paymentProcessor,
     keyMetricCards,
     leaseHealthCards,

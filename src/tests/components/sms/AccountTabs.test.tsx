@@ -166,6 +166,8 @@ const createMockEntitlements = (
   isLoading: false,
   verification: null,
   isAccountLocked: false,
+  paymentFlow: null,
+  entitlementsLoading: false,
   hasFeature: (feature: string) => featureOverrides[feature] === true,
   canCreate: jest.fn().mockReturnValue(true),
   isLimitReached: jest.fn().mockReturnValue(false),

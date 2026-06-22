@@ -63,10 +63,10 @@ describe("AccountActivationView Component", () => {
     render(<AccountActivationViewWrapper isSuccess={true} />);
 
     expect(
-      screen.getByText(/Your consent has been recorded/i)
+      screen.getByText(/Your account is now active/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Login to your account" })
+      screen.getByRole("link", { name: "Sign in to your account" })
     ).toBeInTheDocument();
   });
 

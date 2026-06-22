@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ListItem } from "@components/ListItem/ListItem";
 import { IProfileCompletion } from "@interfaces/user.interface";
 import {
@@ -33,21 +34,25 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   profileData,
   uid,
 }) => {
+  const t = useTranslations("profile.view");
+  const tp = useTranslations("profile.personalInfo");
+  const tc = useTranslations("common.form");
+
   const p = profileData?.personalInfo;
 
   const overviewItems = [
-    { icon: "bx-user", label: "Display Name", value: p?.displayName },
-    { icon: "bx-info-circle", label: "First Name", value: p?.firstName },
-    { icon: "bx-info-circle", label: "Last Name", value: p?.lastName },
-    { icon: "bx-phone", label: "Phone Number", value: p?.phoneNumber },
-    { icon: "bx-envelope", label: "Email", value: p?.email },
-    { icon: "bx-map", label: "Location", value: p?.location },
+    { icon: "bx-user", label: tp("displayName"), value: p?.displayName },
+    { icon: "bx-info-circle", label: tc("firstName"), value: p?.firstName },
+    { icon: "bx-info-circle", label: tc("lastName"), value: p?.lastName },
+    { icon: "bx-phone", label: tp("phoneNumber"), value: p?.phoneNumber },
+    { icon: "bx-envelope", label: tc("email"), value: p?.email },
+    { icon: "bx-map", label: tp("location"), value: p?.location },
   ];
 
   return (
     <PanelsWrapper>
       <Panel>
-        <PanelHeader header={{ title: "Personal Information" }} />
+        <PanelHeader header={{ title: t("personalInformation") }} />
         <PanelContent>
           <div className="info-list">
             {overviewItems.map((item, i) => (
@@ -70,7 +75,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <PanelHeader
               headerTitleComponent={
                 <div className="profile-completion-header">
-                  <h4>Profile Completion</h4>
+                  <h4>{t("profileCompletion")}</h4>
                   <span className="profile-completion-header__badge">
                     {completionData.percent}%
                   </span>
@@ -85,7 +90,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     variant="generic"
                     icon="bx-error-circle"
                     title={field}
-                    subtitle="Missing — add this to complete your profile"
+                    subtitle={t("missingField")}
                   />
                 ))}
               </div>
@@ -94,7 +99,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   href={`/profile/${uid}/edit`}
                   className="btn btn-primary btn-sm"
                 >
-                  Complete Profile
+                  {t("completeProfile")}
                 </Link>
               </div>
             </PanelContent>

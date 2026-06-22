@@ -6,11 +6,13 @@ import type { SelectProps } from "antd";
 export interface SearchableSelectOption {
   value: string;
   label: string;
+  labelKey?: string;
   disabled?: boolean;
 }
 
 export interface SearchableSelectGroup {
   label: string;
+  labelKey?: string;
   options: SearchableSelectOption[];
 }
 

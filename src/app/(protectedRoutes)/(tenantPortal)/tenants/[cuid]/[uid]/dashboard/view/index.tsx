@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
 import { Banner } from "@components/Banner";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { authService } from "@services/auth";
 import { Loading } from "@components/Loading";
@@ -97,6 +98,7 @@ export function TenantDashboardView({
   const router = useRouter();
   const { user } = useAuth();
   const { openNotification } = useNotification();
+  const t = useTranslations("tenantPortal.dashboard");
   const onlinePaymentsEnabled =
     user?.client?.tenantFeatures?.onlinePayments ?? true;
   const userUid = user?.uid ?? "";
@@ -133,7 +135,7 @@ export function TenantDashboardView({
   };
 
   if (isLoading) {
-    return <Loading description="Loading your dashboard..." size="regular" />;
+    return <Loading description={t("loading")} size="regular" />;
   }
 
   const badge = activeLease
@@ -157,8 +159,7 @@ export function TenantDashboardView({
             <div className="bank-setup-banner__left">
               <Icon name="bx-bank" className="bank-setup-banner__icon" />
               <span className="bank-setup-banner__text">
-                Link your bank account to enable rent autopay and pay your first
-                month&apos;s rent.
+                {t("setupBankAccount")}
               </span>
             </div>
             <div className="bank-setup-banner__actions">
@@ -167,7 +168,7 @@ export function TenantDashboardView({
                 className="bank-setup-banner__cta"
                 onClick={handleSetupPayment}
               >
-                Set Up Now
+                {t("setUpNow")}
               </button>
               <button
                 type="button"
@@ -186,7 +187,7 @@ export function TenantDashboardView({
 
         <CardGrid cols={4}>
           <Card
-            label="Total Rent Paid"
+            label={t("totalRentPaid")}
             value={formatCurrency(metrics?.totalRentPaid || 0)}
             color={(metrics?.totalRentPaid ?? 0) > 0 ? "success" : "primary"}
             icon={<Icon name="bx-dollar-circle" />}
@@ -194,7 +195,7 @@ export function TenantDashboardView({
             tooltip="Total amount paid across all rent payments on this tenancy."
           />
           <Card
-            label="On-Time Rate"
+            label={t("onTimeRate")}
             value={`${metrics?.onTimePaymentRate || 0}%`}
             color={
               (metrics?.onTimePaymentRate ?? 0) >= 90
@@ -208,7 +209,7 @@ export function TenantDashboardView({
             tooltip="Percentage of past payments made on or before the due date."
           />
           <Card
-            label="Avg Payment Delay"
+            label={t("avgPaymentDelay")}
             value={`${metrics?.averagePaymentDelay || 0} days`}
             color={
               (metrics?.averagePaymentDelay ?? 0) === 0
@@ -222,7 +223,7 @@ export function TenantDashboardView({
             tooltip="Average number of days payments were made after their due date, including any currently overdue payments."
           />
           <Card
-            label="Maintenance Requests"
+            label={t("maintenanceRequests")}
             value={metrics?.totalMaintenanceRequests ?? 0}
             color={
               (metrics?.totalMaintenanceRequests ?? 0) === 0
@@ -239,7 +240,7 @@ export function TenantDashboardView({
 
         <div className="btn-group gap-sm">
           <Button
-            label="New Service Request"
+            label={t("newServiceRequest")}
             icon={<Icon name="bx-wrench" />}
             className="btn-success"
             onClick={() =>
@@ -247,7 +248,7 @@ export function TenantDashboardView({
             }
           />
           <Button
-            label="Contact Manager"
+            label={t("contactManager")}
             icon={<Icon name="bx-message-dots" />}
             className="btn-primary"
             disabled
@@ -264,7 +265,7 @@ export function TenantDashboardView({
           <Banner
             type="warning"
             icon="bx-calendar-event"
-            title="Upcoming Rent Payment"
+            title={t("upcomingRent")}
             description={
               <>
                 Your monthly rent of{" "}
@@ -308,11 +309,11 @@ export function TenantDashboardView({
                 ? firstActionablePayment.paymentType ===
                   PaymentRecordType.MAINTENANCE
                   ? "Service Charge Overdue"
-                  : "Rent Overdue"
+                  : t("rentOverdue")
                 : firstActionablePayment.paymentType ===
                     PaymentRecordType.MAINTENANCE
                   ? "Service Charge Due"
-                  : "Payment Due"
+                  : t("paymentDue")
             }
             description={
               <>
@@ -379,13 +380,13 @@ export function TenantDashboardView({
             <PanelHeader
               headerTitleComponent={
                 <div className="tenant-lease-summary__panel-title">
-                  <h4>Active Lease</h4>
+                  <h4>{t("activeLease")}</h4>
                   {activeLease && (
                     <Link
                       href={`/tenants/${cuid}/${uid}/lease/${activeLease.luid}`}
                       className="tenant-lease-summary__panel-link"
                     >
-                      View details <Icon name="bx-right-arrow-alt" />
+                      {t("viewDetails")} <Icon name="bx-right-arrow-alt" />
                     </Link>
                   )}
                 </div>
@@ -398,7 +399,7 @@ export function TenantDashboardView({
                   <div className="tenant-lease-summary__hero">
                     <div className="tenant-lease-summary__hero-left">
                       <span className="tenant-lease-summary__rent-label">
-                        Monthly Rent
+                        {t("monthlyRent")}
                       </span>
                       <span className="tenant-lease-summary__rent-amount">
                         {formatCurrency(totalMonthlyRent, activeLease.currency)}
@@ -408,7 +409,7 @@ export function TenantDashboardView({
                           activeLease.rentAmount && (
                           <div className="tenant-lease-summary__fee-breakdown">
                             <span className="tenant-lease-summary__fee-row">
-                              <span>Base Rent</span>
+                              <span>{t("baseRent")}</span>
                               <span>
                                 {formatCurrency(
                                   activeLease.rentAmount,
@@ -418,7 +419,7 @@ export function TenantDashboardView({
                             </span>
                             {(financialSummary.managementFeeRaw ?? 0) > 0 && (
                               <span className="tenant-lease-summary__fee-row">
-                                <span>Management Fee</span>
+                                <span>{t("managementFee")}</span>
                                 <span>
                                   {formatCurrency(
                                     financialSummary.managementFeeRaw!,
@@ -429,7 +430,7 @@ export function TenantDashboardView({
                             )}
                             {(financialSummary.petFeeRaw ?? 0) > 0 && (
                               <span className="tenant-lease-summary__fee-row">
-                                <span>Pet Fee</span>
+                                <span>{t("petFee")}</span>
                                 <span>
                                   {formatCurrency(
                                     financialSummary.petFeeRaw!,
@@ -464,7 +465,7 @@ export function TenantDashboardView({
                   <div className="tenant-lease-summary__grid">
                     <div className="tenant-lease-summary__field tenant-lease-summary__field--full">
                       <span className="tenant-lease-summary__field-label">
-                        <Icon name="bx-map-pin" /> Property
+                        <Icon name="bx-map-pin" /> {t("property")}
                       </span>
                       <span className="tenant-lease-summary__field-value">
                         {activeLease.propertyAddress || "—"}
@@ -474,7 +475,7 @@ export function TenantDashboardView({
                     {activeLease.unitNumber && (
                       <div className="tenant-lease-summary__field">
                         <span className="tenant-lease-summary__field-label">
-                          <Icon name="bx-door-open" /> Unit
+                          <Icon name="bx-door-open" /> {t("unit")}
                         </span>
                         <span className="tenant-lease-summary__field-value">
                           {activeLease.unitNumber}
@@ -484,7 +485,7 @@ export function TenantDashboardView({
 
                     <div className="tenant-lease-summary__field">
                       <span className="tenant-lease-summary__field-label">
-                        <Icon name="bx-calendar-check" /> Lease Start
+                        <Icon name="bx-calendar-check" /> {t("leaseStart")}
                       </span>
                       <span className="tenant-lease-summary__field-value">
                         {activeLease.startDate
@@ -497,14 +498,14 @@ export function TenantDashboardView({
 
                     <div className="tenant-lease-summary__field">
                       <span className="tenant-lease-summary__field-label">
-                        <Icon name="bx-calendar-x" /> Lease End
+                        <Icon name="bx-calendar-x" /> {t("leaseEnd")}
                       </span>
                       <span className="tenant-lease-summary__field-value">
                         {activeLease.endDate
                           ? formatDate(activeLease.endDate, {
                               displayFormat: "shortMonth",
                             })
-                          : "Month-to-month"}
+                          : t("monthToMonth")}
                       </span>
                     </div>
 
@@ -522,8 +523,8 @@ export function TenantDashboardView({
               ) : (
                 <div className="detail-empty-state">
                   <Icon name="bx-file-blank" />
-                  <h3>No Active Lease</h3>
-                  <p>You do not have an active lease at this time.</p>
+                  <h3>{t("noActiveLease")}</h3>
+                  <p>{t("noActiveLeaseDesc")}</p>
                 </div>
               )}
             </PanelContent>

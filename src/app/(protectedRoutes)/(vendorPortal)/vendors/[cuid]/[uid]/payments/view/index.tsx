@@ -2,6 +2,7 @@ import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { Panel } from "@components/Panel";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
@@ -46,15 +47,17 @@ export function VendorPaymentsView({
   initiateOnboarding,
   isInitiating,
 }: VendorPaymentsViewProps) {
+  const t = useTranslations("vendorPortal.payments");
+
   const earningColumns: TableColumn<EarningRow>[] = useMemo(
     () => [
       {
-        title: "Ref #",
+        title: t("refNumber"),
         dataIndex: "mruid",
         render: (value: string) => <span className="sr-ref-chip">{value}</span>,
       },
       {
-        title: "Job",
+        title: t("job"),
         dataIndex: "title",
         render: (value: string, record: EarningRow) =>
           record.pytuid ? (
@@ -66,12 +69,12 @@ export function VendorPaymentsView({
           ),
       },
       {
-        title: "Amount",
+        title: t("amount"),
         dataIndex: "amountInCents",
         render: (value: number) => formatCurrency(value, "USD"),
       },
       {
-        title: "Status",
+        title: t("status"),
         dataIndex: "status",
         render: (value: string) => (
           <StatusBadge
@@ -82,13 +85,13 @@ export function VendorPaymentsView({
         ),
       },
       {
-        title: "Paid On",
+        title: t("paidOn"),
         dataIndex: "paidAt",
         render: (value: string | undefined) =>
           value ? formatDate(value, { displayFormat: "numeric" }) : "—",
       },
     ],
-    [cuid, uid]
+    [cuid, uid, t]
   );
 
   if (earningsIsLoading) {
@@ -98,7 +101,7 @@ export function VendorPaymentsView({
   return (
     <div className="page vendor-portal-payments">
       <PageHeader
-        title="My Earnings"
+        title={t("title")}
         subtitle="Your revenue and payment history"
         withBreadcrumb={false}
         headerBtn={

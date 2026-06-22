@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { FormField, FormLabel, FileInput } from "@components/FormElements";
 import {
@@ -21,14 +22,16 @@ export const DocumentsTab = ({
   handleOnChange,
   existingDocuments = [],
 }: Props) => {
+  const t = useTranslations("leases");
+
   return (
     <>
       <div className="mb-4">
-        <h4 className="mb-2">Lease Documents</h4>
+        <h4 className="mb-2">{t("documents.title")}</h4>
 
         {existingDocuments.length > 0 && (
           <div className="mb-3">
-            <p className="form-help-text mb-2">Previously uploaded documents</p>
+            <p className="form-help-text mb-2">{t("documents.previousUploads")}</p>
             <ul className="lease-doc-list">
               {existingDocuments.map((doc, i) => (
                 <li key={doc.key ?? i} className="lease-doc-list__item">
@@ -59,7 +62,7 @@ export const DocumentsTab = ({
               touched: leaseForm.isTouched("leaseDocument"),
             }}
           >
-            <FormLabel htmlFor="leaseDocuments" label="Upload Documents" />
+            <FormLabel htmlFor="leaseDocuments" label={t("documents.uploadLabel")} />
             <FileInput
               onChange={(files) => handleOnChange(files, "leaseDocument")}
               accept=".pdf,.doc,.docx"
@@ -69,8 +72,7 @@ export const DocumentsTab = ({
               totalSizeAllowed={50}
             />
             <p className="muted mt-1 text-small">
-              Upload lease agreements, addendums, or other related documents
-              (PDF, DOC, DOCX)
+              {t("documents.uploadDesc")}
             </p>
           </FormField>
         </div>

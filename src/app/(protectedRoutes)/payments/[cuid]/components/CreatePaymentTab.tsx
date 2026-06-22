@@ -4,6 +4,7 @@ import { Icon } from "@components/Icon";
 import { Badge } from "@components/Badge";
 import React, { ChangeEvent } from "react";
 import { parseISO, format } from "date-fns";
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@components/Skeleton";
 import { useTabsContext } from "@components/Tab";
 import { formatCurrency } from "@utils/currencyMapper";
@@ -30,13 +31,21 @@ interface CreatePaymentTabProps {
   cuid: string;
 }
 
-const LeaseFeePreview = ({ preview }: { preview: FeePreview }) => {
+const LeaseFeePreview = ({
+  preview,
+  t,
+}: {
+  preview: FeePreview;
+  t: ReturnType<typeof useTranslations<"payments">>;
+}) => {
   return (
     <div className="lease-fee-preview">
       <div className="lease-fee-preview__header">
         <Icon name="bx-receipt" />
-        <span>Estimated Invoice</span>
-        {preview.isProrated && <Badge variant="warning" text="Pro-rated" />}
+        <span>{t("create.estimatedInvoice")}</span>
+        {preview.isProrated && (
+          <Badge variant="warning" text={t("create.proRated")} />
+        )}
       </div>
 
       <div className="lease-fee-preview__items">
@@ -53,7 +62,7 @@ const LeaseFeePreview = ({ preview }: { preview: FeePreview }) => {
       <div className="lease-fee-preview__divider" />
 
       <div className="lease-fee-preview__row lease-fee-preview__row--total">
-        <span className="lease-fee-preview__label">Total</span>
+        <span className="lease-fee-preview__label">{t("create.total")}</span>
         <span className="lease-fee-preview__amount">
           {formatCurrency(preview.total, preview.currency)}
         </span>
@@ -80,6 +89,8 @@ const LeaseFeePreview = ({ preview }: { preview: FeePreview }) => {
 };
 
 export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
+  const t = useTranslations("payments");
+  const tc = useTranslations("common.actions");
   const { setActiveTabId } = useTabsContext();
   const {
     form,
@@ -127,7 +138,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
                 form.isTouched("selectedValue") || !!form.errors.selectedValue,
             }}
           >
-            <FormLabel htmlFor="leaseOrTenant" label="Lease" required />
+            <FormLabel htmlFor="leaseOrTenant" label={t("create.lease")} required />
             <SearchableSelect
               id="leaseOrTenant"
               name="leaseOrTenant"
@@ -135,7 +146,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
               onChange={(val) => form.setFieldValue("selectedValue", val)}
               grouped
               groupedOptions={groupedOptions}
-              placeholder="Search active leases..."
+              placeholder={t("create.searchLeases")}
               disabled={isCreating}
               onLoadMore={fetchNextLeases}
               hasMore={hasMoreLeases}
@@ -165,7 +176,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
         {selectedValue && (
           <div className="form-fields">
             <FormField error={{ msg: "", touched: false }}>
-              <FormLabel htmlFor="template" label="What to Charge" required />
+              <FormLabel htmlFor="template" label={t("create.whatToCharge")} required />
               <Select
                 id="template"
                 name="template"
@@ -189,7 +200,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
             {isLoadingDetail ? (
               <Skeleton type="card" paragraph={{ rows: 3 }} />
             ) : feePreview ? (
-              <LeaseFeePreview preview={feePreview} />
+              <LeaseFeePreview preview={feePreview} t={t} />
             ) : null}
           </div>
         )}
@@ -202,7 +213,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
               touched: form.isTouched("dueDate") || !!form.errors.dueDate,
             }}
           >
-            <FormLabel htmlFor="dueDate" label="Due Date" required />
+            <FormLabel htmlFor="dueDate" label={t("create.whenDue")} required />
             <DatePicker
               id="dueDate"
               name="dueDate"
@@ -216,7 +227,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
               placeholder="Select due date"
               disablePastDates
             />
-            <small className="field-hint">When payment is due</small>
+            <small className="field-hint">{t("create.whenDue")}</small>
           </FormField>
 
           {showDaysLate && (
@@ -226,7 +237,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
                 touched: form.isTouched("daysLate") || !!form.errors.daysLate,
               }}
             >
-              <FormLabel htmlFor="daysLate" label="Days Late" required />
+              <FormLabel htmlFor="daysLate" label={t("create.daysLate")} required />
               <FormInput
                 type="number"
                 id="daysLate"
@@ -254,7 +265,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
             <div className="modal-notice">
               <Icon name="bx-calendar" />
               <span>
-                Billing period:{" "}
+                {t("create.billingPeriod")}:{" "}
                 <strong>{format(parseISO(dueDate), "MMMM yyyy")}</strong>
               </span>
             </div>
@@ -264,7 +275,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
         {/* Notes */}
         <div className="form-fields">
           <FormField error={{ msg: "", touched: false }}>
-            <FormLabel htmlFor="notes" label="Notes (Optional)" />
+            <FormLabel htmlFor="notes" label={t("create.notesOptional")} />
             <TextArea
               id="notes"
               name="notes"
@@ -297,7 +308,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
             onChange={(e) =>
               form.setFieldValue("notifyByEmail", e.target.checked)
             }
-            label="Also send an email notification to the tenant with a payment link"
+            label={t("create.sendEmail")}
             disabled={isCreating}
           />
         </div>
@@ -306,7 +317,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
           <div className="btn-group">
             <Button
               type="button"
-              label="Reset"
+              label={tc("reset")}
               className="btn-default"
               onClick={() => form.reset()}
               icon={<Icon name="bx-refresh" />}
@@ -320,7 +331,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
                   ? "Creating…"
                   : isLastMonth
                     ? "Create (Full Month)"
-                    : "Create Payment Request"
+                    : t("create.createPayment")
               }
               icon={
                 <i

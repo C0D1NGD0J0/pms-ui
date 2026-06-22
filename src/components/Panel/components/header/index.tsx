@@ -20,7 +20,7 @@ export interface PanelHeaderProps {
     filterPlaceholder?: string;
     sortDirection?: "asc" | "desc" | "";
     onFilterChange: (value: string) => void;
-    options: { label: string; value: string }[];
+    options: { label: string; labelKey?: string; value: string }[];
     onSortDirectionChange?: () => void;
   } | null;
 }

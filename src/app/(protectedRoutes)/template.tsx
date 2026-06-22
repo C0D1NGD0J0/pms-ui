@@ -1,9 +1,11 @@
 "use client";
 import storage from "@utils/storage";
+import { useTranslations } from "next-intl";
 import { useEffect, Suspense } from "react";
 import { Loading } from "@components/Loading";
 import { EventTypes } from "@services/events";
 import { Skeleton } from "@components/Skeleton";
+import { useEntitlements } from "@hooks/contexts";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useIdleDetector, usePublish } from "@hooks/index";
 import { useLoadingManager } from "@hooks/useLoadingManager";
@@ -16,7 +18,8 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
   const publish = usePublish();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { setProcessingInvite, setIdleSession, loadingMessage, isLoading } =
+  const t = useTranslations();
+  const { setProcessingInvite, setIdleSession, loadingMessageKey, isLoading } =
     useLoadingManager();
   const isIdle: boolean = useIdleDetector(10);
   const {
@@ -26,6 +29,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     isLoading: isAuthLoading,
   } = useCurrentUser();
   const { isSuperAdmin, isTenant, isVendor } = useUnifiedPermissions();
+  const { paymentFlow, entitlementsLoading } = useEntitlements();
 
   useEffect(() => {
     const fromInvite = searchParams.get("fromInvite");
@@ -66,7 +70,7 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     if (isAuthLoading) return;
 
     const dismissed = storage.get<boolean>("onboarding_dismissed");
-    const flow = user?.subscription?.paymentFlow;
+    const flow = paymentFlow;
     const isPastDueGracePeriod = flow?.reason === "past_due";
 
     // User just returned from Stripe and webhook hasn't arrived yet — don't loop them
@@ -176,8 +180,8 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!isLoggedIn || isLoading || needsPortalRedirect) {
-    return <Loading size="fullscreen" description={loadingMessage} />;
+  if (!isLoggedIn || isLoading || entitlementsLoading || needsPortalRedirect) {
+    return <Loading size="fullscreen" description={loadingMessageKey ? t(loadingMessageKey) : ""} />;
   }
 
   return <div className="page-transition">{children}</div>;

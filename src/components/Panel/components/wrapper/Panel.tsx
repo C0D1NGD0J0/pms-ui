@@ -14,7 +14,7 @@ interface PanelProps {
     onSearchChange?: (e: ChangeEvent<HTMLInputElement>) => void;
   } | null;
   filterOpts?: {
-    options: { label: string; value: string }[];
+    options: { label: string; labelKey?: string; value: string }[];
     onFilterChange: (value: string) => void;
   } | null;
 }

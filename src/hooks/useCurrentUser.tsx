@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 import { authService, EventTypes } from "@services/index";
 import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
+import { isValidLocale, type Locale } from "@i18n/config";
 import { useAuthActions, useAuth } from "@store/auth.store";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { getLocaleCookie, setLocaleCookie } from "@hooks/useLocale";
 
 import { usePublish, useEvent } from "./event";
 
@@ -92,6 +94,22 @@ export const useCurrentUser = () => {
     queryClient.setQueryData(CURRENT_USER_QUERY_KEY, null);
     queryClient.removeQueries({ queryKey: CURRENT_USER_QUERY_KEY });
   });
+
+  // Sync backend language preference → NEXT_LOCALE cookie.
+  // If the cookie differs from the user's preference, update it and reload
+  // so the server re-renders with the correct locale messages.
+  useEffect(() => {
+    if (isSuccess && userData) {
+      const lang = (userData as any)?.preferences?.lang as string | undefined;
+      if (lang && isValidLocale(lang)) {
+        const current = getLocaleCookie();
+        if (current !== lang) {
+          setLocaleCookie(lang as Locale);
+          window.location.reload();
+        }
+      }
+    }
+  }, [isSuccess, userData]);
 
   useEffect(() => {
     if (isSuccess) {

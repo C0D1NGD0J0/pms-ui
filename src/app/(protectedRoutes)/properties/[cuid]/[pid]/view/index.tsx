@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { Button } from "@src/components/FormElements";
@@ -93,6 +94,9 @@ export function PropertyDetailView({
   handleUnitClick,
   closeUnitModal,
 }: PropertyDetailViewProps) {
+  const t = useTranslations("properties");
+  const tc = useTranslations("common.actions");
+
   const tabItems: TabItem[] = React.useMemo(() => {
     if (!data?.property) return [];
     const hasActiveLease = isMultiUnit
@@ -102,7 +106,7 @@ export function PropertyDetailView({
     return [
       {
         id: "tenant",
-        label: "Property Info",
+        label: t("propertyInfo"),
         icon: <Icon name="bx-info-circle" />,
         content: (
           <ActiveLeaseTab
@@ -169,7 +173,7 @@ export function PropertyDetailView({
       },
       {
         id: "documents",
-        label: "Documents",
+        label: t("documents"),
         icon: <Icon name="bx-folder" />,
         content: (
           <DocumentsTab propertyDocuments={data.property.documents ?? []} />
@@ -218,7 +222,7 @@ export function PropertyDetailView({
     : (visibleTabs[0]?.id ?? activeTab);
 
   if (isLoading) {
-    return <Loading description="Fetching property details" />;
+    return <Loading description={t("propertyDetails")} />;
   }
 
   if (error || !data?.property) {
@@ -248,7 +252,7 @@ export function PropertyDetailView({
         headerBtn={
           <div className="flex-row">
             <Button
-              label="Back"
+              label={tc("back")}
               className="btn-md btn-outline"
               icon={<Icon name="bx-arrow-back" />}
               onClick={() => {
@@ -265,7 +269,7 @@ export function PropertyDetailView({
                 className="btn btn-outline"
               >
                 <Icon name="bx-edit" className="btn-icon" />
-                <strong>Edit Property</strong>
+                <strong>{t("editProperty")}</strong>
               </Link>
             ) : hasPendingChanges ? (
               <Button
@@ -284,7 +288,7 @@ export function PropertyDetailView({
                 className="btn btn-primary"
               >
                 <Icon name="bx-edit" className="btn-plus" />
-                <strong>Add Unit</strong>
+                <strong>{t("units.addUnit")}</strong>
               </Link>
             )}
           </div>
@@ -308,7 +312,7 @@ export function PropertyDetailView({
           <PropertySidebar>
             <ImageGallery
               images={data.property.images}
-              title="Property Gallery"
+              title={t("propertyDetails")}
             />
             {(data.unitInfo?.currentUnits ?? 0) > 0 && isMultiUnit && (
               <UnitsList
@@ -324,7 +328,7 @@ export function PropertyDetailView({
               <PropertyManager
                 manager={{
                   name: data.property.manager.fullName,
-                  title: "Property Manager",
+                  title: t("managers"),
                   avatar: data.property.manager.fullName
                     .split(" ")
                     .map((n: string) => n[0])

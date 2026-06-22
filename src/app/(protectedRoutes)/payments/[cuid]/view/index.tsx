@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { formatCurrency } from "@utils/index";
 import { TabContainer } from "@components/Tab";
@@ -30,10 +31,12 @@ export function PaymentsView({
   isLoading,
   permission,
 }: PaymentsViewProps) {
+  const t = useTranslations("payments");
+
   if (isLoading && !stats) {
     return (
       <div className="page-container">
-        <Loading size="regular" description="Loading payment data..." />
+        <Loading size="regular" description={t("loadingPayment")} />
       </div>
     );
   }
@@ -42,14 +45,11 @@ export function PaymentsView({
     return (
       <div className="page-container">
         <div className="page payments-page">
-          <PageHeader title="Payment Management" />
+          <PageHeader title={t("paymentManagement")} />
           <div className="access-denied">
             <Icon name="bx-lock-alt" />
-            <h3>Access Restricted</h3>
-            <p>
-              You don&apos;t have permission to view financial payment data.
-              Contact your administrator if you need access.
-            </p>
+            <h3>{t("accessRestricted")}</h3>
+            <p>{t("accessRestrictedDesc")}</p>
           </div>
         </div>
       </div>
@@ -59,35 +59,35 @@ export function PaymentsView({
   const tabItems = [
     {
       id: "rent-payments",
-      label: "Payments",
+      label: t("pageTitle"),
       content: <PaymentsTab cuid={cuid} currency={currency} stats={stats} />,
     },
     {
       id: "create-payment",
-      label: "Request Payment",
+      label: t("requestPayment"),
       content: <CreatePaymentTab cuid={cuid} />,
       isHidden: !permission.isManagerOrAbove,
     },
     {
       id: "record-payment",
-      label: "Record Payment",
+      label: t("recordPayment"),
       content: <RecordManualPaymentTab cuid={cuid} />,
       isHidden: !permission.isManagerOrAbove,
     },
     {
       id: "expenses",
-      label: "Expenses",
+      label: t("expenses.title"),
       content: <ExpensesTab cuid={cuid} />,
     },
     {
       id: "payouts",
-      label: "Payouts",
+      label: t("payouts.title"),
       content: <PayoutsTab cuid={cuid} />,
       isHidden: !permission.isSuperAdmin,
     },
     {
       id: "financial-reports",
-      label: "Reports",
+      label: t("reports"),
       content: <FinancialReportsTab cuid={cuid} />,
     },
   ];
@@ -95,40 +95,40 @@ export function PaymentsView({
   return (
     <div className="page-container">
       <div className="page payments-page">
-        <PageHeader title="Payment Management" />
+        <PageHeader title={t("paymentManagement")} />
 
         <CardGrid>
           <Card
-            label="Expected Revenue"
+            label={t("stats.expectedRevenue")}
             value={formatCurrency(stats?.expectedRevenue || 0, currency)}
             icon={<Icon name="bx-dollar-circle" />}
             color="revenue"
-            description="All time expected revenue"
+            description={t("stats.allTimeRevenue")}
           />
           <Card
-            label="Collected"
+            label={t("stats.collected")}
             value={formatCurrency(stats?.collected || 0, currency)}
             icon={<Icon name="bx-check-circle" />}
             color="success"
             trend={{
               value: `${Math.round(stats?.collectionRate || 0)}%`,
               direction: "neutral",
-              period: "collection rate",
+              period: t("stats.collectionRate"),
             }}
           />
           <Card
-            label="Pending"
+            label={t("stats.pending")}
             value={formatCurrency(stats?.pending || 0, currency)}
             icon={<Icon name="bx-time-five" />}
             color="warning"
-            description="Awaiting payment"
+            description={t("stats.awaitingPayment")}
           />
           <Card
-            label="Overdue"
+            label={t("stats.overdue")}
             value={formatCurrency(stats?.overdue || 0, currency)}
             icon={<Icon name="bx-error-circle" />}
             color="danger"
-            description="Requires attention"
+            description={t("stats.requiresAttention")}
           />
         </CardGrid>
 

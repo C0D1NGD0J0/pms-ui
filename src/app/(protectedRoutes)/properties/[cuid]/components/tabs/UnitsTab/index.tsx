@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { extractChanges } from "@utils/helpers";
 import { Button } from "@components/FormElements";
@@ -21,6 +22,8 @@ interface Props {
 }
 
 export function UnitsTab({ property }: Props) {
+  const t = useTranslations("properties");
+  const tc = useTranslations("common.actions");
   const { canCreate, showUpgradeModal } = useEntitlements();
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -178,16 +181,16 @@ export function UnitsTab({ property }: Props) {
     return (
       <div className="form-section">
         <div className="form-header">
-          <h3>Units Information</h3>
-          <p>Add and configure units for this property</p>
+          <h3>{t("units.title")}</h3>
+          <p>{t("units.noUnitsDesc")}</p>
         </div>
         <div className="units-tab__empty">
           <p>
-            No units available. Click &ldquo;Add Unit&rdquo; to get started.
+            {t("units.noUnits")}
           </p>
           <Button
             type="button"
-            label="Add First Unit"
+            label={t("units.addUnit")}
             disabled={!canAddMoreUnits}
             className="btn btn-primary"
             onClick={handleAddUnit}
@@ -200,7 +203,7 @@ export function UnitsTab({ property }: Props) {
   if (isDeleting || isSubmitting) {
     return (
       <Loading
-        description={isDeleting ? "Deleting unit..." : "Saving unit..."}
+        description={isDeleting ? `${tc("delete")}...` : `${tc("save")}...`}
       />
     );
   }
@@ -235,7 +238,7 @@ export function UnitsTab({ property }: Props) {
           </p>
           <div className="units-modal__actions">
             <Button
-              label="Cancel"
+              label={tc("cancel")}
               onClick={handleCancelNavigation}
               className="btn btn-outline"
             />
@@ -257,29 +260,29 @@ export function UnitsTab({ property }: Props) {
       <Modal isOpen={showDeleteModal} onClose={handleCancelDelete}>
         <div className="units-modal__body">
           <h3 className="units-modal__title units-modal__title--danger">
-            Delete Unit
+            {tc("delete")} {t("units.title")}
           </h3>
           <p className="units-modal__text">
             Are you sure you want to permanently delete unit{" "}
             <strong>{unitToDelete?.unitNumber}</strong>?
           </p>
           <div className="units-modal__unit-details">
-            <div>Unit Type: {unitToDelete?.unitType}</div>
-            <div>Floor: {unitToDelete?.floor}</div>
-            <div>Status: {unitToDelete?.status}</div>
+            <div>{t("units.unitType")}: {unitToDelete?.unitType}</div>
+            <div>{t("form.floors")}: {unitToDelete?.floor}</div>
+            <div>{t("units.status")}: {unitToDelete?.status}</div>
           </div>
           <p className="units-modal__warning-text">
             <strong>This action cannot be undone.</strong>
           </p>
           <div className="units-modal__actions">
             <Button
-              label="Cancel"
+              label={tc("cancel")}
               onClick={handleCancelDelete}
               className="btn btn-outline"
               disabled={isDeleting}
             />
             <Button
-              label={isDeleting ? "Deleting..." : "Delete Unit"}
+              label={isDeleting ? `${tc("delete")}...` : tc("delete")}
               onClick={handleConfirmDelete}
               className="btn btn-danger"
               disabled={isDeleting}
@@ -347,7 +350,7 @@ export function UnitsTab({ property }: Props) {
 
       <div className="flex-row flex-grow">
         <Button
-          label="Cancel"
+          label={tc("cancel")}
           disabled={isSubmitting}
           className="btn btn-outline btn-grow"
           onClick={() => currentUnit.puid && handleRemoveUnit(currentUnit.puid)}
@@ -365,7 +368,7 @@ export function UnitsTab({ property }: Props) {
           }}
           className="btn btn-primary btn-grow"
           disabled={!unitForm.isValid || isSubmitting}
-          label={isEditMode ? "Update Unit" : "Save Unit Changes"}
+          label={isEditMode ? t("units.editUnit") : tc("save")}
         />
       </div>
     </div>

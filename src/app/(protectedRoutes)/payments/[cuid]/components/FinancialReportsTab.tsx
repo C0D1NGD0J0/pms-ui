@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { expenseService } from "@services/expense";
 import { EmptyState } from "@components/EmptyState";
@@ -40,6 +41,7 @@ const INCOME_TYPES = new Set([
 export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
   cuid,
 }) => {
+  const t = useTranslations("payments");
   const { ytdFrom, ytdTo } = useMemo(
     () => ({
       ytdFrom: `${new Date().getFullYear()}-01-01`,
@@ -205,38 +207,38 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
 
     return [
       {
-        label: "Total Income (YTD)",
+        label: t("financialReports.totalIncomeYTD"),
         value: totalIncome,
         icon: "bx-trending-up",
         variant: "success",
       },
       {
-        label: "Total Expenses (YTD)",
+        label: t("financialReports.totalExpensesYTD"),
         value: totalExpenses,
         icon: "bx-trending-down",
         variant: "danger",
       },
       {
-        label: "Net Income (YTD)",
+        label: t("financialReports.netIncomeYTD"),
         value: netProfit,
         icon: "bx-dollar-circle",
         variant: "revenue",
       },
       {
-        label: "Profit Margin",
+        label: t("financialReports.profitMargin"),
         value: null,
         display: `${profitMargin}%`,
         icon: "bx-pie-chart-alt-2",
         variant: "info",
       },
     ];
-  }, [payments, expenses]);
+  }, [payments, expenses, t]);
 
   if (isLoading) {
     return (
       <div className="loading-container">
         <Icon name="bx-loader-alt" spin />
-        <p>Loading financial reports...</p>
+        <p>{t("financialReports.loading")}</p>
       </div>
     );
   }
@@ -245,8 +247,8 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
     return (
       <EmptyState
         icon={{ name: "bx-chart", variant: "boxicon" }}
-        title="No Financial Data Available"
-        description="There are no payment records to generate reports from."
+        title={t("financialReports.noData")}
+        description={t("financialReports.noDataDesc")}
       />
     );
   }
@@ -280,7 +282,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         <PanelsWrapper>
           <Panel variant="alt-2">
             <PanelHeader
-              header={{ title: "Income vs Expenses (Last 6 Months)" }}
+              header={{ title: t("financialReports.incomeVsExpenses") }}
             />
             <PanelContent>
               <ChartContainer
@@ -306,7 +308,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
       <div className="flex-row financial-charts-row">
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <PanelHeader header={{ title: "Income by Type" }} />
+            <PanelHeader header={{ title: t("financialReports.incomeByType") }} />
             <PanelContent>
               {incomeBreakdown.length > 0 ? (
                 <ChartContainer
@@ -332,8 +334,8 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
               ) : (
                 <EmptyState
                   icon={{ name: "bx-receipt", variant: "boxicon" }}
-                  title="No Income Data"
-                  description="No income data available"
+                  title={t("financialReports.noIncomeData")}
+                  description={t("financialReports.noIncomeData")}
                 />
               )}
             </PanelContent>
@@ -342,7 +344,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
 
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <PanelHeader header={{ title: "Expense Breakdown" }} />
+            <PanelHeader header={{ title: t("financialReports.expenseBreakdown") }} />
             <PanelContent>
               {expenseBreakdown.length > 0 ? (
                 <ChartContainer
@@ -368,8 +370,8 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
               ) : (
                 <EmptyState
                   icon={{ name: "bx-wallet", variant: "boxicon" }}
-                  title="No Expense Data"
-                  description="Log property expenses in the Expenses tab to see a breakdown here."
+                  title={t("financialReports.noExpenseData")}
+                  description={t("financialReports.noExpenseData")}
                 />
               )}
             </PanelContent>
@@ -381,7 +383,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
       <div className="flex-row">
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <PanelHeader header={{ title: "Income by Property" }} />
+            <PanelHeader header={{ title: t("financialReports.incomeByProperty") }} />
             <PanelContent>
               {propertyIncome.length > 0 ? (
                 <ChartContainer

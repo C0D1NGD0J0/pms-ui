@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Modal } from "@components/FormElements";
 import { Button } from "@components/FormElements";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
+import { useEntitlementsQuery } from "@hooks/useEntitlementsQuery";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import React, {
   createContext,
@@ -32,6 +33,13 @@ interface VerificationInfo {
   accountCreatedAt: Date;
 }
 
+interface PaymentFlowInfo {
+  requiresPayment: boolean;
+  reason: string | null;
+  gracePeriodEndsAt: string | null;
+  daysUntilDowngrade: number | null;
+}
+
 interface EntitlementsContextValue {
   entitlements: Record<string, boolean>;
   limits: { properties: number; units: number; seats: number };
@@ -40,6 +48,8 @@ interface EntitlementsContextValue {
   isLoading: boolean;
   verification: VerificationInfo | null;
   isAccountLocked: boolean;
+  paymentFlow: PaymentFlowInfo | null;
+  entitlementsLoading: boolean;
 
   // Helpers
   hasFeature: (feature: string) => boolean;
@@ -88,6 +98,8 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     isLoading,
     error,
   } = useEntitlementsUsage(client?.cuid);
+  const { data: entitlementsResp, isLoading: entitlementsLoading } =
+    useEntitlementsQuery();
 
   useEffect(() => {
     if (!error) return;
@@ -101,15 +113,13 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
   }, [error, router]);
 
   const value: EntitlementsContextValue = useMemo(() => {
-    // Extract data from currentUser and usage API.
-    // PM roles (admin/manager/staff/super-admin) have subscription.entitlements.
-    // Vendor/tenant users do not receive subscription data from the API, so fall
-    // back to clientEntitlements — the feature-flag-only subset available to all
-    // roles, derived from the same subscription on the backend.
-    const entitlements =
-      user?.subscription?.entitlements || user?.clientEntitlements || {};
+    // Entitlements sourced from dedicated endpoint (React Query)
+    const entitlements = (entitlementsResp?.clientEntitlements || {}) as Record<string, boolean>;
+    const paymentFlow = entitlementsResp?.subscription?.paymentFlow || null;
+
     const limits = usageData?.limits || DEFAULT_LIMITS;
     const usage = usageData?.usage || DEFAULT_USAGE;
+    // plan status stays on currentUser (identity-adjacent)
     const status = user?.subscription?.plan?.status || "inactive";
     const verification = usageData?.verification || null;
     const isAccountLocked =
@@ -208,13 +218,15 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
       isLoading,
       verification,
       isAccountLocked,
+      paymentFlow,
+      entitlementsLoading,
       hasFeature,
       canCreate,
       isLimitReached,
       getUsageInfo,
       showUpgradeModal,
     };
-  }, [user, usageData, isLoading, error]);
+  }, [user, usageData, isLoading, error, entitlementsResp, entitlementsLoading]);
 
   const handleCloseModal = () => {
     setShowModal(false);

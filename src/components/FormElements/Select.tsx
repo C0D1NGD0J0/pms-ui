@@ -1,5 +1,6 @@
 "use client";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import React, {
   KeyboardEvent,
   ChangeEvent,
@@ -15,11 +16,13 @@ import React, {
 export interface SelectOption {
   value: string;
   label: string;
+  labelKey?: string;
   disabled?: boolean;
 }
 
 export interface SelectOptionGroup {
   label: string;
+  labelKey?: string;
   options: SelectOption[];
 }
 
@@ -70,6 +73,16 @@ const SelectComponent = forwardRef<
     searchPlaceholder = "Search...",
   } = props;
 
+  const t = useTranslations();
+
+  const resolveLabel = useCallback(
+    (option: SelectOption) => {
+      if (option.labelKey) return t(option.labelKey);
+      return option.label ?? option.value;
+    },
+    [t]
+  );
+
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [isTouched, setIsTouched] = useState(false);
@@ -91,7 +104,7 @@ const SelectComponent = forwardRef<
   const filteredOptions = useMemo(() => {
     if (!searchable || !searchTerm) return flatOptions;
     return flatOptions.filter((option) =>
-      option.label.toLowerCase().includes(searchTerm.toLowerCase())
+      resolveLabel(option).toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [searchable, searchTerm, flatOptions]);
 
@@ -100,7 +113,7 @@ const SelectComponent = forwardRef<
     () => flatOptions?.find((option) => option.value === value),
     [flatOptions, value]
   );
-  const selectedLabel = selectedOption?.label || placeholder;
+  const selectedLabel = selectedOption ? resolveLabel(selectedOption) : placeholder;
   const handleValueChange = useCallback(
     (newValue: string) => {
       // Always create a synthetic event with the correct value
@@ -202,7 +215,7 @@ const SelectComponent = forwardRef<
             const matchingIndex = filteredOptions.findIndex(
               (option, index) =>
                 index > focusedIndex &&
-                option.label.toLowerCase().startsWith(typedChar) &&
+                resolveLabel(option).toLowerCase().startsWith(typedChar) &&
                 !option.disabled
             );
 
@@ -364,7 +377,7 @@ const SelectComponent = forwardRef<
                               !option.disabled && setFocusedIndex(currentIndex)
                             }
                           >
-                            {option.label}
+                            {resolveLabel(option)}
                           </li>
                         );
                       })}
@@ -392,7 +405,7 @@ const SelectComponent = forwardRef<
                     !option.disabled && setFocusedIndex(index)
                   }
                 >
-                  {option.label}
+                  {resolveLabel(option)}
                 </li>
               ))}
         </ul>

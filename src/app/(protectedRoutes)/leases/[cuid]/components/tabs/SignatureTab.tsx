@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { SIGNING_METHOD_OPTIONS } from "@utils/constants";
 import { LeaseFormValues } from "@interfaces/lease.interface";
@@ -18,26 +19,19 @@ export const SignatureTab = ({
   handleOnChange,
   isLimitedEdit = false,
 }: Props) => {
+  const t = useTranslations("leases");
+
   return (
     <>
       {/* Info Banner */}
       <div className="info-banner">
         <p>
-          <strong>About Signature Methods:</strong>
+          <strong>{t("signature.aboutMethods")}</strong>
         </p>
         <ul>
-          <li>
-            <strong>Electronic Signature:</strong> Send lease via email for
-            online signing (recommended)
-          </li>
-          <li>
-            <strong>Manual Signature:</strong> Print and physically sign the
-            lease document
-          </li>
-          <li>
-            <strong>Decide Later:</strong> Choose the signing method after lease
-            creation
-          </li>
+          <li>{t("signature.electronic")}</li>
+          <li>{t("signature.manual")}</li>
+          <li>{t("signature.decideLater")}</li>
         </ul>
       </div>
 
@@ -48,7 +42,7 @@ export const SignatureTab = ({
             touched: leaseForm.isTouched("signingMethod"),
           }}
         >
-          <FormLabel htmlFor="signingMethod" label="Signing Method" required />
+          <FormLabel htmlFor="signingMethod" label={t("form.signingMethod")} required />
           <Select
             id="signingMethod"
             name="signingMethod"

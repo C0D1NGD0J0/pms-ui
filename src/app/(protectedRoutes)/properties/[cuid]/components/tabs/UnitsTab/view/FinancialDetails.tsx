@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { UnitFormValues } from "@interfaces/unit.interface";
 import {
   FormField,
@@ -24,6 +25,8 @@ export function UnitFinancialInfo({
   errors,
   isTouched,
 }: Props) {
+  const t = useTranslations("properties");
+
   return (
     <>
       <div className="form-fields">
@@ -52,7 +55,7 @@ export function UnitFinancialInfo({
             touched: isTouched("fees.rentAmount"),
           }}
         >
-          <FormLabel htmlFor="rental-amount" label="Monthly Rent" />
+          <FormLabel htmlFor="rental-amount" label={t("units.rentAmount")} />
           <FormInput
             type="number"
             id="rental-amount"
@@ -70,7 +73,7 @@ export function UnitFinancialInfo({
             touched: isTouched("fees.securityDeposit"),
           }}
         >
-          <FormLabel htmlFor="security-deposit" label="Security Deposit" />
+          <FormLabel htmlFor="security-deposit" label={t("form.securityDeposit")} />
           <FormInput
             type="number"
             id="security-deposit"

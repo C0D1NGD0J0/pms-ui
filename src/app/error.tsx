@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icon } from "@components/Icon";
 import * as Sentry from "@sentry/nextjs";
 import React, { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import {
   ModernAuthLayout,
   AuthBrandPanel,
@@ -16,6 +17,8 @@ interface ErrorProps {
 }
 
 export default function Error({ error, reset }: ErrorProps) {
+  const t = useTranslations("errors.page");
+
   useEffect(() => {
     Sentry.captureException(error);
   }, [error]);
@@ -25,36 +28,29 @@ export default function Error({ error, reset }: ErrorProps) {
       brandContent={
         <AuthBrandPanel>
           <Icon name="bx-error-circle" className="auth-brand-panel__icon" />
-          <h1 className="auth-brand-panel__title">Oops!</h1>
-          <p className="auth-brand-panel__subtitle">
-            Something unexpected happened. We&apos;re sorry for the
-            inconvenience — let&apos;s get you back on track.
-          </p>
+          <h1 className="auth-brand-panel__title">{t("brandTitle")}</h1>
+          <p className="auth-brand-panel__subtitle">{t("brandSubtitle")}</p>
           <ul className="auth-brand-panel__features">
             <li className="auth-brand-panel__feature">
               <Icon name="bx-check-circle" />
-              <span>Your data is safe and secure</span>
+              <span>{t("dataSafe")}</span>
             </li>
             <li className="auth-brand-panel__feature">
               <Icon name="bx-check-circle" />
-              <span>Try again to reload the page</span>
+              <span>{t("tryReload")}</span>
             </li>
             <li className="auth-brand-panel__feature">
               <Icon name="bx-check-circle" />
-              <span>Navigate back to the dashboard</span>
+              <span>{t("navigateBack")}</span>
             </li>
           </ul>
         </AuthBrandPanel>
       }
     >
-      <AuthFormPanel title="Something went wrong">
+      <AuthFormPanel title={t("title")}>
         <div className="error-form-content">
           <Icon name="bx-error-circle" className="error-form-content__icon" />
-          <p className="error-form-content__message">
-            An unexpected error occurred. This may be caused by the server being
-            temporarily unavailable. Please try again or return to the
-            dashboard.
-          </p>
+          <p className="error-form-content__message">{t("message")}</p>
           {process.env.NODE_ENV === "development" && error.message && (
             <details className="error-page__details">
               <summary>Error details</summary>
@@ -65,11 +61,11 @@ export default function Error({ error, reset }: ErrorProps) {
           <div className="error-page__actions">
             <button className="btn btn-primary" onClick={reset}>
               <Icon name="bx-refresh" />
-              Try again
+              {t("tryAgain")}
             </button>
             <Link href="/dashboard" className="btn btn-outline">
               <Icon name="bx-home-alt" />
-              Back to Dashboard
+              {t("backToDashboard")}
             </Link>
           </div>
         </div>

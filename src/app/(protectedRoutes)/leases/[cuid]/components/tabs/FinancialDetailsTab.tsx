@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { useFormattedInput } from "@hooks/useFormattedInput";
 import { LeaseFormValues } from "@interfaces/lease.interface";
@@ -30,6 +31,7 @@ export const FinancialDetailsTab = ({
   handleOnChange,
   isLimitedEdit = false,
 }: Props) => {
+  const t = useTranslations("leases");
   const lateFeeType = leaseForm.values.fees.lateFeeType;
   const isFixed = lateFeeType === "fixed";
   const isPercentage = lateFeeType === "percentage";
@@ -86,7 +88,7 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.rentAmount"),
           }}
         >
-          <FormLabel htmlFor="rentAmount" label="Monthly Rent" required />
+          <FormLabel htmlFor="rentAmount" label={t("form.monthlyRent")} required />
           <FormInput
             type="text"
             id="rentAmount"
@@ -108,7 +110,7 @@ export const FinancialDetailsTab = ({
         >
           <FormLabel
             htmlFor="securityDeposit"
-            label="Security Deposit"
+            label={t("form.securityDeposit")}
             required
           />
           <FormInput
@@ -133,7 +135,7 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.rentDueDay"),
           }}
         >
-          <FormLabel htmlFor="rentDueDay" label="Rent Due Day" required />
+          <FormLabel htmlFor="rentDueDay" label={t("form.rentDueDay")} required />
           <FormInput
             id="rentDueDay"
             name="fees.rentDueDay"
@@ -152,7 +154,7 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.currency"),
           }}
         >
-          <FormLabel htmlFor="currency" label="Currency" />
+          <FormLabel htmlFor="currency" label={t("form.currency")} />
           <Select
             id="currency"
             name="fees.currency"
@@ -179,7 +181,7 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.acceptedPaymentMethod"),
           }}
         >
-          <FormLabel htmlFor="paymentMethod" label="Accepted Payment Method" />
+          <FormLabel htmlFor="paymentMethod" label={t("form.paymentMethod")} />
           <Select
             id="paymentMethod"
             name="fees.acceptedPaymentMethod"
@@ -200,7 +202,7 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.lateFeeAmount"),
           }}
         >
-          <FormLabel htmlFor="lateFeeAmount" label="Late Fee Amount" />
+          <FormLabel htmlFor="lateFeeAmount" label={t("form.lateFeeAmount")} />
           <FormInput
             type="text"
             placeholder="0.00"
@@ -222,7 +224,7 @@ export const FinancialDetailsTab = ({
         >
           <FormLabel
             htmlFor="lateFeeDays"
-            label="Late Fee Grace Period (Days)"
+            label={t("form.lateFeeGracePeriod")}
           />
           <FormInput
             id="lateFeeDays"
@@ -244,7 +246,7 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.lateFeeType"),
           }}
         >
-          <FormLabel htmlFor="lateFeeType" label="Late Fee Type" />
+          <FormLabel htmlFor="lateFeeType" label={t("form.lateFeeType")} />
           <Select
             id="lateFeeType"
             name="fees.lateFeeType"
@@ -260,7 +262,7 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.lateFeePercentage"),
           }}
         >
-          <FormLabel htmlFor="lateFeePercentage" label="Late Fee Percentage" />
+          <FormLabel htmlFor="lateFeePercentage" label={t("form.lateFeePercentage")} />
           <FormInput
             id="lateFeePercentage"
             name="fees.lateFeePercentage"

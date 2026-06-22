@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { StatusBadge } from "@components/Badge";
 import { Skeleton } from "@components/Skeleton";
 import { formatDate } from "@utils/dateFormatter";
@@ -60,6 +61,7 @@ export interface DashboardViewProps {
   isStaff: boolean;
   stats: IDashboardStats | undefined;
   subscription: IUserSubscription | null;
+  paymentFlow: { requiresPayment: boolean; reason: string | null; gracePeriodEndsAt: string | null; daysUntilDowngrade: number | null } | null;
   paymentProcessor: ICurrentUser["paymentProcessor"] | null;
   keyMetricCards: DashboardCard[];
   leaseHealthCards: DashboardCard[];
@@ -78,9 +80,10 @@ function initials(name: string) {
 }
 
 function ViewAllLink({ href }: { href: string }) {
+  const tc = useTranslations("common.actions");
   return (
     <Link href={href} className="dashboard-card__view-all">
-      View all <Icon name="bx-right-arrow-alt" />
+      {tc("viewAll")} <Icon name="bx-right-arrow-alt" />
     </Link>
   );
 }
@@ -95,6 +98,7 @@ export function DashboardView({
   isStaff,
   stats,
   subscription,
+  paymentFlow,
   paymentProcessor,
   keyMetricCards,
   leaseHealthCards,
@@ -103,10 +107,13 @@ export function DashboardView({
   recentMRsLoading,
   staticMessages,
 }: DashboardViewProps) {
+  const t = useTranslations("dashboard");
+  const tc = useTranslations("common.actions");
+
   const mrColumns = useMemo<TableColumn<MaintenanceListItem>[]>(
     () => [
       {
-        title: "Title",
+        title: t("table.title"),
         dataIndex: "title",
         key: "title",
         render: (_val, row) => (
@@ -119,14 +126,14 @@ export function DashboardView({
         ),
       },
       {
-        title: "Status",
+        title: t("table.status"),
         dataIndex: "status",
         key: "status",
         render: (_val, row) =>
           row.invoice?.status === "paid" ? (
-            <StatusBadge status="completed">Invoice Paid</StatusBadge>
+            <StatusBadge status="completed">Paid</StatusBadge>
           ) : row.invoice?.status === "approved" ? (
-            <StatusBadge status="completed">Invoice Approved</StatusBadge>
+            <StatusBadge status="completed">Approved</StatusBadge>
           ) : (
             <StatusBadge
               status={
@@ -141,7 +148,7 @@ export function DashboardView({
           ),
       },
       {
-        title: "Priority",
+        title: t("table.priority"),
         dataIndex: "priority",
         key: "priority",
         render: (_val, row) =>
@@ -149,20 +156,20 @@ export function DashboardView({
           row.priority,
       },
       {
-        title: "Submitted",
+        title: t("table.submitted"),
         dataIndex: "createdAt",
         key: "createdAt",
         render: (_val, row) =>
           formatDate(row.createdAt, { displayFormat: "shortMonth" }),
       },
     ],
-    [cuid]
+    [cuid, t]
   );
 
   const messageColumns = useMemo<TableColumn<StaticMessage>[]>(
     () => [
       {
-        title: "From",
+        title: t("table.from"),
         dataIndex: "from",
         key: "from",
         render: (_val, row) => (
@@ -172,7 +179,7 @@ export function DashboardView({
         ),
       },
       {
-        title: "Subject",
+        title: t("table.subject"),
         dataIndex: "subject",
         key: "subject",
         render: (_val, row) => (
@@ -182,14 +189,14 @@ export function DashboardView({
         ),
       },
       {
-        title: "Date",
+        title: t("table.date"),
         dataIndex: "date",
         key: "date",
         render: (_val, row) =>
           formatDate(row.date, { displayFormat: "shortMonth" }),
       },
     ],
-    []
+    [t]
   );
 
   // ── Staff personal view ──────────────────────────────────────────────────
@@ -201,10 +208,8 @@ export function DashboardView({
     return (
       <div className="page">
         <div className="page-content tm-dashboard">
-          {/* Hero */}
           <DashboardHero name={firstName} subtitle={roleLabel} />
 
-          {/* Stats */}
           <div className="tm-dashboard__stats">
             <div className="tm-dashboard__stat tm-dashboard__stat--active">
               <div className="tm-dashboard__stat-icon">
@@ -241,14 +246,12 @@ export function DashboardView({
             </div>
           </div>
 
-          {/* Two-column grid */}
           <div className="tm-dashboard__grid">
-            {/* Recent Service Requests */}
             <div className="tm-dashboard__section">
               <div className="tm-dashboard__section-header">
                 <span className="tm-dashboard__section-title">
                   <Icon name="bx-list-ul" />
-                  Recent Service Requests
+                  {t("sections.recentServiceRequests")}
                 </span>
                 {recentMRs.length > 0 && (
                   <span className="tm-dashboard__section-badge">
@@ -260,7 +263,7 @@ export function DashboardView({
                 {recentMRs.length === 0 && !recentMRsLoading ? (
                   <div className="tm-dashboard__empty">
                     <Icon name="bx-briefcase" />
-                    <p>No service requests yet</p>
+                    <p>{t("sections.noServiceRequestsYet")}</p>
                   </div>
                 ) : (
                   recentMRs.map((mr) => (
@@ -305,12 +308,11 @@ export function DashboardView({
               </div>
             </div>
 
-            {/* Messages — full width */}
             <div className="tm-dashboard__section tm-dashboard__section--full">
               <div className="tm-dashboard__section-header">
                 <span className="tm-dashboard__section-title">
                   <Icon name="bx-message-square-dots" />
-                  Messages
+                  {t("sections.recentMessages")}
                 </span>
                 {staticMessages.filter((m) => m.unread).length > 0 && (
                   <span className="tm-dashboard__section-badge">
@@ -376,7 +378,7 @@ export function DashboardView({
               href={`/properties/${user.client.cuid}/new`}
             >
               <Icon name="bx-plus-circle" />
-              Add Property
+              {tc("addProperty")}
             </Link>
           ) : null
         }
@@ -385,12 +387,11 @@ export function DashboardView({
       {isError && (
         <EmptyState
           type="error"
-          title="Could not load dashboard"
-          description="Check your connection and refresh the page."
+          title={t("couldNotLoad")}
+          description={t("couldNotLoadDescription")}
         />
       )}
 
-      {/* ── Row 1: Key metrics ─────────────────────────────────────────── */}
       <section className="dashboard-section">
         <Skeleton
           type="card"
@@ -414,7 +415,6 @@ export function DashboardView({
         </Skeleton>
       </section>
 
-      {/* ── Row 2: Lease health ────────────────────────────────────────── */}
       <section className="dashboard-section">
         <Skeleton
           type="card"
@@ -438,12 +438,11 @@ export function DashboardView({
         </Skeleton>
       </section>
 
-      {/* ── Row 3: Super-admin billing & account health ───────────────── */}
       {isSuperAdmin && (
         <section className="dashboard-section">
           <CardGrid className="dashboard-insights dashboard-insights--3col">
             <Card
-              label="Subscription Plan"
+              label={t("cards.subscriptionPlan")}
               value={
                 subscription
                   ? subscription.plan.name.charAt(0).toUpperCase() +
@@ -454,7 +453,7 @@ export function DashboardView({
               subText={
                 subscription
                   ? `${subscription.plan.status} · ${subscription.plan.billingInterval}`
-                  : "No active plan"
+                  : t("sub.noActivePlan")
               }
               color={
                 subscription?.plan.status === "active"
@@ -470,27 +469,27 @@ export function DashboardView({
                     href={`/client/${user.client.cuid}/account_settings`}
                     className="dashboard-card__view-all"
                   >
-                    Manage <Icon name="bx-right-arrow-alt" />
+                    {tc("manage")} <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
             />
             <Card
-              label="Payout Account"
+              label={t("cards.payoutAccount")}
               value={
                 paymentProcessor
                   ? paymentProcessor.chargesEnabled
                     ? "Active"
-                    : "Pending setup"
-                  : "Not connected"
+                    : t("sub.pendingSetup")
+                  : t("sub.notConnected")
               }
               icon={<Icon name="bx-transfer" />}
               subText={
                 paymentProcessor?.isSetup
                   ? paymentProcessor.payoutsEnabled
-                    ? "Payouts enabled"
-                    : "Payouts not yet enabled"
-                  : "Stripe Connect not configured"
+                    ? t("sub.payoutsEnabled")
+                    : t("sub.payoutsNotEnabled")
+                  : t("sub.stripeNotConfigured")
               }
               color={
                 paymentProcessor?.chargesEnabled
@@ -505,30 +504,32 @@ export function DashboardView({
                     href={`/payments/${user.client.cuid}`}
                     className="dashboard-card__view-all"
                   >
-                    View payouts <Icon name="bx-right-arrow-alt" />
+                    {t("viewPayouts")} <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
             />
             <Card
-              label="Billing Status"
+              label={t("cards.billingStatus")}
               value={
-                subscription?.paymentFlow?.requiresPayment
-                  ? "Action required"
-                  : "Up to date"
+                paymentFlow?.requiresPayment
+                  ? t("sub.actionRequired")
+                  : t("sub.upToDate")
               }
               icon={<Icon name="bx-credit-card" />}
               subText={
-                subscription?.paymentFlow?.daysUntilDowngrade != null
-                  ? `${subscription.paymentFlow.daysUntilDowngrade}d until downgrade`
-                  : subscription?.paymentFlow?.requiresPayment
-                    ? (subscription.paymentFlow.reason ?? "Payment needed")
-                    : "No issues"
+                paymentFlow?.daysUntilDowngrade != null
+                  ? t("sub.daysUntilDowngrade", {
+                      count: paymentFlow!.daysUntilDowngrade,
+                    })
+                  : paymentFlow?.requiresPayment
+                    ? (paymentFlow!.reason ?? t("sub.paymentNeeded"))
+                    : t("sub.noIssues")
               }
               color={
-                !subscription?.paymentFlow?.requiresPayment
+                !paymentFlow?.requiresPayment
                   ? "success"
-                  : subscription.paymentFlow.reason === "expired"
+                  : paymentFlow!.reason === "expired"
                     ? "danger"
                     : "warning"
               }
@@ -538,7 +539,7 @@ export function DashboardView({
                     href={`/client/${user.client.cuid}/account_settings`}
                     className="dashboard-card__view-all"
                   >
-                    Billing <Icon name="bx-right-arrow-alt" />
+                    {t("billing")} <Icon name="bx-right-arrow-alt" />
                   </Link>
                 ) : null
               }
@@ -547,18 +548,17 @@ export function DashboardView({
         </section>
       )}
 
-      {/* ── Row 4: Recent activity ─────────────────────────────────────── */}
       <PanelsWrapper>
         <Panel>
           <PanelHeader
             headerTitleComponent={
               <div className="dashboard-panel__header">
-                <span>Recent Service Requests</span>
+                <span>{t("sections.recentServiceRequests")}</span>
                 <Link
                   href={`/service_requests/${cuid}`}
                   className="dashboard-card__view-all"
                 >
-                  View all <Icon name="bx-right-arrow-alt" />
+                  {tc("viewAll")} <Icon name="bx-right-arrow-alt" />
                 </Link>
               </div>
             }
@@ -580,8 +580,8 @@ export function DashboardView({
                 !recentMRsLoading && (
                   <EmptyState
                     type="info"
-                    title="No requests"
-                    description="No service requests recorded yet."
+                    title={t("sections.noData")}
+                    description={t("sections.noServiceRequestsYet")}
                   />
                 )
               )}
@@ -593,9 +593,9 @@ export function DashboardView({
           <PanelHeader
             headerTitleComponent={
               <div className="dashboard-panel__header">
-                <span>Recent Messages</span>
+                <span>{t("sections.recentMessages")}</span>
                 <span className="dashboard-card__view-all--muted">
-                  Coming soon
+                  {t("sections.comingSoon")}
                 </span>
               </div>
             }

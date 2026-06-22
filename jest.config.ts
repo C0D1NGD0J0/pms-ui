@@ -36,6 +36,8 @@ const config: Config = {
     "^@store$": "<rootDir>/src/store",
     "^@bootstrap/(.*)$": "<rootDir>/src/bootstrap/$1",
     "^@theme/(.*)$": "<rootDir>/src/theme/$1",
+    "^@i18n/(.*)$": "<rootDir>/src/i18n/$1",
+    "^@messages/(.*)$": "<rootDir>/src/messages/$1",
     "^@src/(.*)$": "<rootDir>/src/$1",
     "^@/(.*)$": "<rootDir>/$1",
   },

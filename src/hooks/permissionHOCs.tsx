@@ -377,16 +377,16 @@ export function TenantPortalGuard({
   const { user, isFetchingUser } = useCurrentUser();
   const { client } = useAuth();
   const { isTenant } = useUnifiedPermissions();
-  const { isSwitching, switchFailed } = useCuidSync(isTenant ? cuid : "");
+  const { isMismatch } = useCuidSync(isTenant ? cuid : "");
 
-  if (isFetchingUser || isSwitching)
+  if (isFetchingUser)
     return <Skeleton type="form" paragraph={{ rows: 6 }} />;
 
   if (!isTenant || user?.uid !== uid) {
     redirect("/not-found");
   }
 
-  if (switchFailed || client?.cuid !== cuid) {
+  if (isMismatch || client?.cuid !== cuid) {
     redirect("/not-found");
   }
 

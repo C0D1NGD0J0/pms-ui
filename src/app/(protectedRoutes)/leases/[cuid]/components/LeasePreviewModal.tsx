@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Button, Modal } from "@components/FormElements";
 import { DocumentPreview } from "@components/DocumentPreview/DocumentPreview";
 
@@ -18,9 +19,12 @@ export const LeasePreviewModal: React.FC<LeasePreviewModalProps> = ({
   isLoading = false,
   onGeneratePreview,
 }) => {
+  const t = useTranslations("leases");
+  const tc = useTranslations("common.actions");
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="large">
-      <Modal.Header title="Lease Agreement Preview" onClose={onClose} />
+      <Modal.Header title={t("modals.previewTitle")} onClose={onClose} />
       <Modal.Content>
         <div className="lease-preview-modal">
           {!html && !isLoading && (
@@ -64,7 +68,7 @@ export const LeasePreviewModal: React.FC<LeasePreviewModalProps> = ({
         </div>
       </Modal.Content>
       <Modal.Footer>
-        <Button type="button" label="Close" onClick={onClose} />
+        <Button type="button" label={tc("close")} onClick={onClose} />
       </Modal.Footer>
     </Modal>
   );

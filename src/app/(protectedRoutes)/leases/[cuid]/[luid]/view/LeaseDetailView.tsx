@@ -2,6 +2,7 @@
 
 import { Icon } from "@components/Icon";
 import { Link } from "@components/Link";
+import { useTranslations } from "next-intl";
 import { TabContainer } from "@components/Tab";
 import { Loading } from "@src/components/Loading";
 import { TabItem } from "@components/Tab/interface";
@@ -125,9 +126,11 @@ export function LeaseDetailView({
   isCancelSignatureLoading,
 }: LeaseDetailViewProps) {
   const { hasFeature, showUpgradeModal } = useEntitlements();
+  const t = useTranslations("leases");
+  const tc = useTranslations("common.actions");
 
   if (isLoading) {
-    return <Loading description="Fetching lease details" />;
+    return <Loading description={t("fetchingDetails")} />;
   }
 
   if (error || !lease) {
@@ -144,7 +147,7 @@ export function LeaseDetailView({
   const leaseHeaderActions = (
     <Button
       className="btn btn-outline"
-      label="Preview Lease"
+      label={t("previewLease")}
       icon={<Icon name="bx-file" className="warning" />}
       onClick={handlePreviewLease}
     />
@@ -153,7 +156,7 @@ export function LeaseDetailView({
   const quickActions = [
     {
       icon: "bx-send",
-      label: "Send for Signature",
+      label: t("sendForSignature"),
       variant: "primary" as const,
       visible: isDraftStatus,
       onClick: () => {
@@ -168,46 +171,46 @@ export function LeaseDetailView({
     },
     {
       icon: "bx-x-circle",
-      label: "Cancel Signature Request",
+      label: t("cancelSignature"),
       variant: "danger" as const,
       visible: isPendingSignatureStatus && permissions.isManagerOrAbove,
       onClick: () => setShowCancelSignatureModal(true),
     },
     {
       icon: "bx-refresh",
-      label: "Renew Lease",
+      label: t("renewLease"),
       variant: "primary" as const,
       visible: isActiveStatus && canRenewLease,
       onClick: () => setShowRenewalConfirmationModal(true),
     },
     {
       icon: "bx-error-circle",
-      label: "Terminate Lease",
+      label: t("terminateLease"),
       variant: "danger" as const,
       visible: isActiveStatus && permissions.isManagerOrAbove,
       onClick: () => setShowTerminateModal(true),
     },
     {
       icon: "bx-copy",
-      label: "Duplicate Lease",
+      label: t("duplicateLease"),
       visible: !isReadOnlyStatus && !isPendingSignatureStatus && permissions.isManagerOrAbove,
       href: `/leases/${cuid}/new?duplicate=${luid}`,
     },
     {
       icon: "bx-message",
-      label: "Send Message to Tenant",
+      label: t("sendMessage"),
       visible: false,
       onClick: () => {},
     },
     {
       icon: "bx-wrench",
-      label: "Create Maintenance Request",
+      label: t("createMR"),
       visible: false,
       onClick: () => {},
     },
     {
       icon: "bx-calendar",
-      label: "Schedule Inspection",
+      label: t("scheduleInspection"),
       visible: false,
       onClick: () => {},
     },
@@ -231,12 +234,12 @@ export function LeaseDetailView({
                 className="btn btn-outline"
               >
                 <Icon name="bx-edit" />
-                Edit
+                {tc("edit")}
               </Link>
             )}
             <Button
               className="btn btn-default"
-              label="Back"
+              label={tc("back")}
               icon={<Icon name="bx-arrow-back" />}
               onClick={handleBack}
             />
@@ -358,22 +361,19 @@ export function LeaseDetailView({
             size="small"
           >
             <Modal.Header
-              title="Cancel Signature Request"
+              title={t("modals.cancelSignatureTitle")}
               onClose={() => setShowCancelSignatureModal(false)}
             />
             <Modal.Content>
               <div className="modal-notice">
                 <Icon name="bx-info-circle" />
-                <p>
-                  Are you sure you want to cancel the signature request? This
-                  will change the lease status back to &apos;draft&apos;.
-                </p>
+                <p>{t("modals.cancelSignatureDesc")}</p>
               </div>
             </Modal.Content>
             <Modal.Footer>
               <Button
                 type="button"
-                label="No, Keep Request"
+                label={t("modals.keepRequest")}
                 className="btn-default"
                 onClick={() => setShowCancelSignatureModal(false)}
                 icon={<Icon name="bx-x" />}
@@ -383,7 +383,7 @@ export function LeaseDetailView({
                 type="button"
                 className="btn-danger"
                 label={
-                  isCancelSignatureLoading ? "Cancelling..." : "Yes, Cancel"
+                  isCancelSignatureLoading ? "Cancelling..." : t("modals.yesCancel")
                 }
                 icon={
                   <i

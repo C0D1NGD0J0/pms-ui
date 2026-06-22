@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import {
@@ -24,6 +25,8 @@ interface Props {
 }
 
 export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
+  const t = useTranslations("properties");
+
   return (
     <>
       <div className="form-content">
@@ -35,7 +38,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("financialDetails.purchasePrice"),
             }}
           >
-            <FormLabel htmlFor="purchasePrice" label="Purchase Price ($)" />
+            <FormLabel htmlFor="purchasePrice" label={`${t("form.purchasePrice")} ($)`} />
             <FormInput
               id="purchasePrice"
               name="financialDetails.purchasePrice"
@@ -54,7 +57,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("financialDetails.purchaseDate"),
             }}
           >
-            <FormLabel htmlFor="purchaseDate" label="Purchase Date" />
+            <FormLabel htmlFor="purchaseDate" label={t("form.purchaseDate")} />
             <DatePicker
               id="purchaseDate"
               onChange={handleOnChange}
@@ -74,7 +77,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("financialDetails.marketValue"),
             }}
           >
-            <FormLabel htmlFor="marketValue" label="Market Value ($)" />
+            <FormLabel htmlFor="marketValue" label={`${t("form.marketValue")} ($)`} />
             <FormInput
               id="marketValue"
               name="financialDetails.marketValue"
@@ -93,7 +96,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("financialDetails.propertyTax"),
             }}
           >
-            <FormLabel htmlFor="propertyTax" label="Property Tax ($)" />
+            <FormLabel htmlFor="propertyTax" label={`${t("form.propertyTax")} ($)`} />
             <FormInput
               id="propertyTax"
               name="financialDetails.propertyTax"
@@ -119,7 +122,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
           >
             <FormLabel
               htmlFor="lastAssessmentDate"
-              label="Last Assessment Date"
+              label={t("form.lastAssessment")}
             />
             <DatePicker
               id="lastAssessmentDate"
@@ -158,7 +161,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("fees.rentAmount"),
             }}
           >
-            <FormLabel htmlFor="rentAmount" label="Rental Amount" />
+            <FormLabel htmlFor="rentAmount" label={t("form.rentAmount")} />
             <FormInput
               id="rentAmount"
               name="fees.rentAmount"
@@ -178,7 +181,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("fees.managementFees"),
             }}
           >
-            <FormLabel htmlFor="managementFees" label="Management Fees" />
+            <FormLabel htmlFor="managementFees" label={t("form.managementFees")} />
             <FormInput
               id="managementFees"
               name="fees.managementFees"
@@ -198,7 +201,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("fees.securityDeposit"),
             }}
           >
-            <FormLabel htmlFor="securityDeposit" label="Security Deposit" />
+            <FormLabel htmlFor="securityDeposit" label={t("form.securityDeposit")} />
             <FormInput
               id="securityDeposit"
               name="fees.securityDeposit"

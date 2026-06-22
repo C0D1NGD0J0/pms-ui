@@ -1,4 +1,5 @@
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { Button } from "@components/FormElements";
@@ -86,8 +87,10 @@ export function TenantPaymentDetailView({
   handleConfirmPay,
   handlePayWithCard,
 }: TenantPaymentDetailViewProps) {
+  const t = useTranslations("tenantPortal.payments");
+
   if (isLoading) {
-    return <Loading size="regular" description="Loading payment details..." />;
+    return <Loading size="regular" description={t("processing")} />;
   }
 
   if (!payment) {
@@ -136,7 +139,7 @@ export function TenantPaymentDetailView({
         headerBtn={
           <div className="header-actions">
             {isMaxedOut ? (
-              <Tooltip content="Maximum retry attempts reached — please contact your property manager">
+              <Tooltip content={t("maxRetries")}>
                 <span>
                   <Button
                     label="Max retries reached"
@@ -150,7 +153,7 @@ export function TenantPaymentDetailView({
               <Tooltip
                 content={
                   !onlinePaymentsEnabled
-                    ? "Online payments have been disabled by your property manager"
+                    ? t("paymentsDisabled")
                     : ""
                 }
               >
@@ -158,10 +161,10 @@ export function TenantPaymentDetailView({
                   <Button
                     label={
                       isPaying
-                        ? "Processing..."
+                        ? t("processing")
                         : isRetry
-                          ? "Retry Payment"
-                          : "Pay Now"
+                          ? t("retryPayment")
+                          : t("payNow")
                     }
                     className={`btn ${isRetry ? "btn-warning" : "btn-primary"}`}
                     type="button"

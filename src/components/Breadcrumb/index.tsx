@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { Breadcrumb as AntBreadcrumb } from "antd";
 
@@ -19,8 +20,20 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
   items,
   className = "",
 }) => {
+  const t = useTranslations("breadcrumb");
   const pathname = usePathname();
-  const breadcrumbItems = items || generateBreadcrumbItems(pathname);
+
+  const resolveSegment = (segment: string): string => {
+    if (t.has(segment)) {
+      return t(segment);
+    }
+    return segment
+      .replace(/[-_]/g, " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+  };
+
+  const breadcrumbItems =
+    items || generateBreadcrumbItems(pathname, resolveSegment);
 
   return (
     <div className={`page-breadcrumb ${className}`}>
@@ -37,11 +50,14 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
   );
 };
 
-const generateBreadcrumbItems = (pathname: string): BreadcrumbItem[] => {
+const generateBreadcrumbItems = (
+  pathname: string,
+  resolveSegment: (segment: string) => string
+): BreadcrumbItem[] => {
   const pathSegments = pathname.split("/").filter((segment) => segment);
 
   const breadcrumbItems: BreadcrumbItem[] = [
-    { title: "Home", href: "/dashboard" },
+    { title: resolveSegment("home"), href: "/dashboard" },
   ];
 
   let currentPath = "";
@@ -49,12 +65,8 @@ const generateBreadcrumbItems = (pathname: string): BreadcrumbItem[] => {
   pathSegments.forEach((segment, index) => {
     currentPath += `/${segment}`;
 
-    const formattedName = segment
-      .replace(/[-_]/g, " ")
-      .replace(/\b\w/g, (char) => char.toUpperCase());
-
     breadcrumbItems.push({
-      title: formattedName,
+      title: resolveSegment(segment),
       href: index < pathSegments.length - 1 ? currentPath : undefined,
     });
   });

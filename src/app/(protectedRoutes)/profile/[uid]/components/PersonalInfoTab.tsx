@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { StatusBadge } from "@components/Badge/StatusBadge";
 import { IPhoneVerification } from "@interfaces/sms.interface";
@@ -30,6 +31,10 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
   onVerifyPhone,
   isVerificationSending,
 }) => {
+  const t = useTranslations("profile.personalInfo");
+  const tp = useTranslations("profile.professionalInfo");
+  const tc = useTranslations("common.form");
+
   const currentPhone =
     (profileForm.values.personalInfo as PersonalInfoFormValues)?.phoneNumber ||
     "";
@@ -48,8 +53,8 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
   return (
     <div className="resource-form">
       <FormSection
-        title="Basic Information"
-        description="Your personal details and contact information"
+        title={t("sectionTitle")}
+        description={t("sectionDescription")}
       >
         <div className="form-fields">
           <FormField
@@ -59,7 +64,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
               touched: profileForm.isTouched("personalInfo.firstName"),
             }}
           >
-            <FormLabel htmlFor="firstName" label="First Name" />
+            <FormLabel htmlFor="firstName" label={tc("firstName")} />
             <FormInput
               id="firstName"
               name="personalInfo.firstName"
@@ -82,7 +87,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
               touched: profileForm.isTouched("personalInfo.lastName"),
             }}
           >
-            <FormLabel htmlFor="lastName" label="Last Name" />
+            <FormLabel htmlFor="lastName" label={tc("lastName")} />
             <FormInput
               id="lastName"
               required
@@ -108,7 +113,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
               touched: profileForm.isTouched("personalInfo.displayName"),
             }}
           >
-            <FormLabel htmlFor="displayName" label="Display Name" />
+            <FormLabel htmlFor="displayName" label={t("displayName")} />
             <FormInput
               id="displayName"
               required
@@ -139,15 +144,15 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
             <div
               style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}
             >
-              <FormLabel htmlFor="phoneNumber" label="Phone Number" />
+              <FormLabel htmlFor="phoneNumber" label={t("phoneNumber")} />
               {currentPhone &&
                 (isPhoneVerified ? (
                   <StatusBadge status="success" size="small">
-                    Verified
+                    {t("verified")}
                   </StatusBadge>
                 ) : (
                   <StatusBadge status="warning" size="small">
-                    Unverified
+                    {t("unverified")}
                   </StatusBadge>
                 ))}
             </div>
@@ -159,7 +164,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
                   id="phoneNumber"
                   name="personalInfo.phoneNumber"
                   type="tel"
-                  placeholder="+1 (416) 891-0877"
+                  placeholder={t("phonePlaceholder")}
                   value={currentPhone}
                   onChange={(e) =>
                     handleNestedChange("personalInfo", "phoneNumber", e.target.value)
@@ -169,7 +174,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
               </div>
               {currentPhone && !isPhoneVerified && onVerifyPhone && (
                 <Button
-                  label={isVerificationSending ? "Sending..." : "Verify"}
+                  label={isVerificationSending ? t("sending") : t("verify")}
                   className="btn-primary btn-sm"
                   onClick={onVerifyPhone}
                   disabled={isVerificationSending || !currentPhone}
@@ -185,7 +190,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
               touched: profileForm.isTouched("personalInfo.dob"),
             }}
           >
-            <FormLabel htmlFor="dob" label="Date of Birth" />
+            <FormLabel htmlFor="dob" label={t("dob")} />
             <DatePicker
               id="dob"
               name="personalInfo.dob"
@@ -197,7 +202,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
                   : ""
               }
               onChange={handleDateChange}
-              placeholder="Select date of birth"
+              placeholder={t("dobPlaceholder")}
               hasError={!!profileForm.errors["personalInfo.dob"]}
             />
           </FormField>
@@ -208,7 +213,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
               touched: profileForm.isTouched("personalInfo.location"),
             }}
           >
-            <FormLabel htmlFor="location" label="Location" />
+            <FormLabel htmlFor="location" label={t("location")} />
             <FormInput
               id="location"
               required
@@ -228,8 +233,8 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
       </FormSection>
 
       <FormSection
-        title="Professional Information"
-        description="Your headline and bio information"
+        title={tp("sectionTitle")}
+        description={tp("sectionDescription")}
       >
         <div className="form-fields">
           <FormField
@@ -239,7 +244,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
               touched: profileForm.isTouched("personalInfo.headline"),
             }}
           >
-            <FormLabel htmlFor="headline" label="Headline" />
+            <FormLabel htmlFor="headline" label={tp("headline")} />
             <FormInput
               id="headline"
               name="personalInfo.headline"
@@ -262,7 +267,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
               touched: profileForm.isTouched("personalInfo.bio"),
             }}
           >
-            <FormLabel htmlFor="bio" label="Bio" />
+            <FormLabel htmlFor="bio" label={tp("bio")} />
             <textarea
               id="bio"
               name="personalInfo.bio"

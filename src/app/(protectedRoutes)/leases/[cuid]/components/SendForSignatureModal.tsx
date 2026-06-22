@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Button, Modal } from "@components/FormElements";
 
 interface SendForSignatureModalProps {
@@ -19,11 +20,13 @@ export const SendForSignatureModal: React.FC<SendForSignatureModalProps> = ({
   coTenants = [],
   isLoading = false,
 }) => {
+  const t = useTranslations("leases");
+  const tc = useTranslations("common.actions");
   const totalRecipients = 1 + coTenants.length;
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="medium">
-      <Modal.Header title="Send Lease for Signature" onClose={onClose} />
+      <Modal.Header title={t("modals.sendForSignatureTitle")} onClose={onClose} />
       <Modal.Content>
         <div className="send-signature-info">
           <div className="info-icon">
@@ -70,7 +73,7 @@ export const SendForSignatureModal: React.FC<SendForSignatureModalProps> = ({
       <Modal.Footer>
         <Button
           type="button"
-          label="Cancel"
+          label={tc("cancel")}
           className="btn-default"
           onClick={onClose}
           icon={<Icon name="bx-stop-circle" className="danger" />}
@@ -79,7 +82,7 @@ export const SendForSignatureModal: React.FC<SendForSignatureModalProps> = ({
         <Button
           type="button"
           className="btn-primary"
-          label={isLoading ? "Sending..." : "Send for Signature"}
+          label={isLoading ? "Sending..." : t("sendForSignature")}
           icon={
             <i
               className={

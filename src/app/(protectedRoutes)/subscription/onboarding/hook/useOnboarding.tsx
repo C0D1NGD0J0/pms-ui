@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@store/auth.store";
+import { useEntitlements } from "@hooks/contexts";
 import { ISubscriptionPlan } from "@interfaces/subscription.interface";
 import { useInitSubscriptionPayment } from "@subscription/hooks/useInitSubscriptionPayment";
 import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
@@ -64,7 +65,8 @@ export function useOnboarding() {
     }
   }, [plansData, user]);
 
-  const gracePeriodEndsAt = user?.subscription?.paymentFlow?.gracePeriodEndsAt;
+  const { paymentFlow } = useEntitlements();
+  const gracePeriodEndsAt = paymentFlow?.gracePeriodEndsAt;
   const hasGracePeriod = !!gracePeriodEndsAt;
   const isFreeplan = selectedPlan?.pricing.monthly.priceInCents === 0;
 

@@ -4,11 +4,18 @@ import Image from "next/image";
 import { Icon } from "@components/Icon";
 import { usePublish } from "@hooks/event";
 import { useAuth } from "@store/auth.store";
+import { useRouter } from "next/navigation";
 import { useLogout } from "@hooks/useLogout";
+import { authService } from "@services/auth";
 import { EventTypes } from "@services/events";
+import { useAuthActions } from "@store/auth.store";
+import { useQueryClient } from "@tanstack/react-query";
+import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import React, { useCallback, useEffect, useState, useRef } from "react";
+import { useInvalidateEntitlements } from "@hooks/useEntitlementsQuery";
+import { SelectClientAccountModal } from "@components/SelectClientAccountModal";
 import {
   useSSENotificationActions,
   useSSENotifications,
@@ -27,8 +34,51 @@ export const Navbar: React.FC = () => {
   const { isLoggedIn, user } = useAuth();
   const logout = useLogout();
   const publish = usePublish();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { setClient } = useAuthActions();
+  const invalidateEntitlements = useInvalidateEntitlements();
   const { currentRole, getRoleTitle, isVendor, isTenant } =
     useUnifiedPermissions();
+
+  // Account switcher state
+  const [selectedAccount, setSelectedAccount] = useState("");
+  const hasMultipleAccounts = (user?.clients?.length ?? 0) > 1;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_, setIsSwitchingAccount] = useState(false);
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+
+  const handleAccountSwitch = useCallback(async () => {
+    if (!selectedAccount || selectedAccount === user?.client?.cuid) return;
+    setIsSwitchingAccount(true);
+    try {
+      const res = await authService.switchClientAccount(selectedAccount);
+      setClient({
+        cuid: res.activeAccount.cuid,
+        displayName: res.activeAccount.clientDisplayName,
+        isConnected: true,
+      });
+      queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
+      invalidateEntitlements();
+      publish(EventTypes.ACCOUNT_SWITCHED, res.activeAccount);
+      publish(EventTypes.GET_CURRENT_USER, res.activeAccount);
+      setIsAccountModalOpen(false);
+      setIsUserDropdownOpen(false);
+      router.push(`/dashboard/${res.activeAccount.cuid}`);
+    } catch {
+      // error handled by axios interceptor
+    } finally {
+      setIsSwitchingAccount(false);
+    }
+  }, [
+    selectedAccount,
+    user?.client?.cuid,
+    setClient,
+    queryClient,
+    invalidateEntitlements,
+    publish,
+    router,
+  ]);
 
   // Map UserRole enum value → CSS modifier string
   const ROLE_CSS: Record<number, string> = {
@@ -322,6 +372,22 @@ export const Navbar: React.FC = () => {
                   Profile
                 </Link>
               </li>
+              {hasMultipleAccounts && (
+                <li>
+                  <Link
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setSelectedAccount(user?.client?.cuid || "");
+                      setIsAccountModalOpen(true);
+                      setIsUserDropdownOpen(false);
+                    }}
+                  >
+                    <Icon name="bx-transfer" />
+                    Switch Account
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link
                   href="/#"
@@ -342,6 +408,20 @@ export const Navbar: React.FC = () => {
           <Icon name="bx-menu" />
         </span>
       </div>
+
+      {hasMultipleAccounts && (
+        <SelectClientAccountModal
+          isOpen={isAccountModalOpen}
+          userAccounts={(user?.clients || []).map((c) => ({
+            cuid: c.cuid,
+            clientDisplayName: c.displayName,
+          }))}
+          selectedClient={selectedAccount}
+          onSelect={setSelectedAccount}
+          onCancel={() => setIsAccountModalOpen(false)}
+          onConfirm={handleAccountSwitch}
+        />
+      )}
     </nav>
   );
 };

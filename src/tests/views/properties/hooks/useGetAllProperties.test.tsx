@@ -32,7 +32,7 @@ describe("useGetAllProperties", () => {
       wrapper: createWrapper(),
     });
 
-    expect(result.current.filterOptions).toEqual([
+    expect(result.current.filterOptions).toMatchObject([
       { label: "All", value: "" },
       { label: "Status", value: "status" },
       { label: "Property Name", value: "name" },

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
@@ -54,11 +55,12 @@ export function LeasesListView({
   leaseColumns,
 }: LeasesListViewProps) {
   const [searchValue, setSearchValue] = useState("");
+  const t = useTranslations("leases");
 
   return (
     <div className="page leases">
       <PageHeader
-        title="Leases"
+        title={t("pageTitle")}
         headerBtn={
           <Link
             href={`/leases/${cuid}/new`}
@@ -70,7 +72,7 @@ export function LeasesListView({
             }}
           >
             <Icon name="bx-plus" />
-            New Lease
+            {t("newLease")}
           </Link>
         }
       />
@@ -100,7 +102,7 @@ export function LeasesListView({
               searchOpts={{
                 isVisible: true,
                 value: searchValue,
-                placeholder: "Search by lease number or property address...",
+                placeholder: t("search"),
                 onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
                   setSearchValue(e.target.value);
                   handleSearch(e.target.value);
@@ -129,7 +131,7 @@ export function LeasesListView({
               }}
               rowKey="luid"
               withHeader
-              headerTitle="Lease Portfolio"
+              headerTitle={t("portfolio")}
             />
           </Panel>
         </PanelsWrapper>

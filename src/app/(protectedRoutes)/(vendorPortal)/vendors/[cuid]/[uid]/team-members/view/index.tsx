@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
@@ -62,10 +63,12 @@ export function VendorTeamMembersView({
   handleConfirmToggle,
   setEditingMember,
 }: VendorTeamMembersViewProps) {
+  const t = useTranslations("vendorPortal.teamMembers");
+
   const columns: TableColumn<VendorUserData>[] = useMemo(() => {
     const base: TableColumn<VendorUserData>[] = [
       {
-        title: "Name",
+        title: t("name"),
         dataIndex: "fullName",
         render: (_: string, record: VendorUserData) => (
           <span className="table-primary-text">
@@ -74,7 +77,7 @@ export function VendorTeamMembersView({
         ),
       },
       {
-        title: "Contact",
+        title: t("contact"),
         dataIndex: "email",
         render: (_: string, record: VendorUserData) => (
           <div>
@@ -86,7 +89,7 @@ export function VendorTeamMembersView({
         ),
       },
       {
-        title: "Status",
+        title: t("status"),
         dataIndex: "status",
         render: (_: string, record: VendorUserData) => (
           <StatusBadge status={record.isActive ? "active" : "error"}>
@@ -95,7 +98,7 @@ export function VendorTeamMembersView({
         ),
       },
       {
-        title: "Join Date",
+        title: t("joinDate"),
         dataIndex: "joinDate",
         render: (_: string, record: VendorUserData) =>
           record.joinedDate
@@ -106,7 +109,7 @@ export function VendorTeamMembersView({
 
     if (isPrimaryVendor) {
       base.push({
-        title: "Actions",
+        title: t("actions"),
         dataIndex: "actions",
         render: (_: string, record: VendorUserData) => {
           return (
@@ -136,6 +139,7 @@ export function VendorTeamMembersView({
     isToggling,
     handleEditUser,
     handleRequestToggle,
+    t,
   ]);
 
   if (isLoading && teamMembers.length === 0) {
@@ -165,7 +169,7 @@ export function VendorTeamMembersView({
               searchOpts={{
                 value: searchValue,
                 isVisible: true,
-                placeholder: "Search team members by name or email...",
+                placeholder: t("search"),
                 onChange: handleSearchChange,
               }}
               filterOpts={{

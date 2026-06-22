@@ -1,29 +1,34 @@
 import { ThemeProvider } from "@theme/index";
+import { NextIntlClientProvider } from "next-intl";
 import { ClientBootstrap } from "@bootstrap/index";
 import { RectQueryProvider } from "@hooks/useReactQuery";
+import { getMessages, getLocale } from "next-intl/server";
 import { EventProvider } from "@components/EventProvider";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { NotificationProvider } from "@hooks/useNotification";
 import { AntdConfigProvider } from "@theme/AntdConfigProvider";
 import "@styles/main.scss";
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
   return (
-    <html lang="en">
+    <html lang={locale}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
           name="description"
-          content="An interactive property management platform for landlords and tenants"
+          content="PropertyDesk — property management that just works"
         />
         <meta
           name="keywords"
-          content='property management, landlord, tenant, "rental management"'
+          content="PropertyDesk, property management, landlord, tenant, rental management"
         />
         <link
           href="https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css"
@@ -31,19 +36,21 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
-        <ThemeProvider>
-          <AntdRegistry>
-            <NotificationProvider>
-              <AntdConfigProvider>
-                <RectQueryProvider>
-                  <EventProvider>
-                    <ClientBootstrap>{children}</ClientBootstrap>
-                  </EventProvider>
-                </RectQueryProvider>
-              </AntdConfigProvider>
-            </NotificationProvider>
-          </AntdRegistry>
-        </ThemeProvider>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <ThemeProvider>
+            <AntdRegistry>
+              <NotificationProvider>
+                <AntdConfigProvider>
+                  <RectQueryProvider>
+                    <EventProvider>
+                      <ClientBootstrap>{children}</ClientBootstrap>
+                    </EventProvider>
+                  </RectQueryProvider>
+                </AntdConfigProvider>
+              </NotificationProvider>
+            </AntdRegistry>
+          </ThemeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,0 +1,34 @@
+{
+  "app": {
+    "description": "PropertyDesk puts your entire rental operation in one dashboard — collect rent, sign agreements and track maintenance from one place."
+  },
+
+  "common": {
+    "form": {
+      "province": "State"
+    }
+  },
+
+  "auth": {
+    "brand": {
+      "description": "PropertyDesk puts your entire rental operation in one dashboard — collect rent, sign agreements and track maintenance from one place.",
+      "features": {
+        "leases": "Sign tenancy agreements digitally from anywhere"
+      }
+    },
+    "register": {
+      "accountType": {
+        "subtitle": "Tell us a bit about yourself to personalise your experience"
+      }
+    },
+    "invite": {
+      "consent": {
+        "communication": "You may receive email notifications about property updates, maintenance requests, tenancy changes, and other operational communications relevant to your role."
+      }
+    }
+  },
+
+  "nav": {
+    "leases": "Tenancy Agreements"
+  }
+}

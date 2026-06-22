@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { useEntitlements } from "@src/hooks/contexts";
 import { LEASE_TYPE_OPTIONS } from "@utils/constants";
@@ -35,6 +36,7 @@ export const LeaseTermsTab = ({
   cuid,
   isLimitedEdit = false,
 }: Props) => {
+  const t = useTranslations("leases");
   const { hasFeature } = useEntitlements();
   const hasTemplates = hasFeature("leaseTemplates");
   const { data: templates, isLoading } = useLeaseTemplates(cuid);
@@ -103,7 +105,7 @@ export const LeaseTermsTab = ({
             touched: leaseForm.isTouched("type"),
           }}
         >
-          <FormLabel htmlFor="leaseType" label="Lease Type" required />
+          <FormLabel htmlFor="leaseType" label={t("leaseType")} required />
           <Select
             id="leaseType"
             name="type"
@@ -124,7 +126,7 @@ export const LeaseTermsTab = ({
           }}
         >
           <div className="lease-term-label-row">
-            <FormLabel htmlFor="templateType" label="Lease Template" required />
+            <FormLabel htmlFor="templateType" label={t("form.selectTemplate")} required />
             {!hasTemplates && (
               <Tooltip
                 content="Available on Growth and Portfolio plans. Upgrade to choose from the full template library."
@@ -158,7 +160,7 @@ export const LeaseTermsTab = ({
           }}
         >
           <div className="lease-term-label-row">
-            <FormLabel htmlFor="startDate" label="Start Date" required />
+            <FormLabel htmlFor="startDate" label={t("startDate")} required />
             <Tooltip content="Must be today or a future date" placement="right">
               <Icon name="bx-info-circle" className="lease-term-lock-icon" />
             </Tooltip>
@@ -188,7 +190,7 @@ export const LeaseTermsTab = ({
           }}
         >
           <div className="lease-term-label-row">
-            <FormLabel htmlFor="endDate" label="End Date" required />
+            <FormLabel htmlFor="endDate" label={t("endDate")} required />
             <Tooltip
               content={
                 leaseForm.values.type === LeaseTypeEnum.MONTH_TO_MONTH
@@ -227,7 +229,7 @@ export const LeaseTermsTab = ({
             touched: leaseForm.isTouched("duration.moveInDate"),
           }}
         >
-          <FormLabel htmlFor="moveInDate" label="Move-In Date" />
+          <FormLabel htmlFor="moveInDate" label={t("moveInDate")} />
           <DatePicker
             id="moveInDate"
             name="duration.moveInDate"

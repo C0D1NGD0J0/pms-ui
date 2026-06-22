@@ -203,7 +203,7 @@ describe("Dashboard Page", () => {
 
     it("shows empty state when no recent MRs", () => {
       renderDashboard({ recentMRs: [], recentMRsLoading: false });
-      expect(screen.getByText("No requests")).toBeInTheDocument();
+      expect(screen.getByText("No data")).toBeInTheDocument();
     });
   });
 

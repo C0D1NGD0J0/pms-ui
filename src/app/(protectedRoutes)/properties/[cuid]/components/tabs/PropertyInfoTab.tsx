@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { PropertyTypeManager } from "@utils/propertyTypeManager";
 import { PropertyFormValues } from "@interfaces/property.interface";
@@ -37,6 +38,7 @@ export function PropertyInfoTab({
   handleOnChange,
   formConfig,
 }: Props) {
+  const t = useTranslations("properties");
   const { setTabValidation } = usePropertyFormActions();
 
   const propertyType = form.values.propertyType || "house";
@@ -77,7 +79,7 @@ export function PropertyInfoTab({
             >
               <FormLabel
                 htmlFor="totalArea"
-                label="Total Area (sq ft)"
+                label={`${t("form.totalArea")} (sq ft)`}
                 required={PropertyTypeManager.isFieldRequired(
                   propertyType,
                   "totalArea"
@@ -108,7 +110,7 @@ export function PropertyInfoTab({
             >
               <FormLabel
                 htmlFor="lotSize"
-                label="Lot Size (sq ft)"
+                label={`${t("form.lotSize")} (sq ft)`}
                 required={PropertyTypeManager.isFieldRequired(
                   propertyType,
                   "lotSize"
@@ -144,7 +146,7 @@ export function PropertyInfoTab({
             >
               <FormLabel
                 htmlFor="bedrooms"
-                label="Bedrooms"
+                label={t("form.bedrooms")}
                 required={PropertyTypeManager.isFieldRequired(
                   propertyType,
                   "bedrooms"
@@ -175,7 +177,7 @@ export function PropertyInfoTab({
             >
               <FormLabel
                 htmlFor="bathrooms"
-                label="Bathrooms"
+                label={t("form.bathrooms")}
                 required={PropertyTypeManager.isFieldRequired(
                   propertyType,
                   "bathrooms"
@@ -209,7 +211,7 @@ export function PropertyInfoTab({
             >
               <FormLabel
                 htmlFor="floors"
-                label="Floors"
+                label={t("form.floors")}
                 required={PropertyTypeManager.isFieldRequired(
                   propertyType,
                   "floors"
@@ -238,7 +240,7 @@ export function PropertyInfoTab({
             >
               <FormLabel
                 htmlFor="garageSpaces"
-                label="Garage Spaces"
+                label={t("form.garageSpaces")}
                 required={PropertyTypeManager.isFieldRequired(
                   propertyType,
                   "garageSpaces"
@@ -275,7 +277,7 @@ export function PropertyInfoTab({
             >
               <FormLabel
                 htmlFor="maxOccupants"
-                label="Maximum Occupants"
+                label={t("form.maxOccupants")}
                 required={PropertyTypeManager.isFieldRequired(
                   propertyType,
                   "maxOccupants"
@@ -310,7 +312,7 @@ export function PropertyInfoTab({
               touched: form.isTouched("occupancyStatus"),
             }}
           >
-            <FormLabel htmlFor="occupancyStatus" label="Occupancy Status" />
+            <FormLabel htmlFor="occupancyStatus" label={t("form.occupancyStatus")} />
             <Select
               id="occupancyStatus"
               name="occupancyStatus"
@@ -328,7 +330,7 @@ export function PropertyInfoTab({
           >
             <FormLabel
               htmlFor="maxAllowedUnits"
-              label="Total Units"
+              label={t("form.maxUnits")}
               required={PropertyTypeManager.isFieldRequired(
                 propertyType,
                 "maxAllowedUnits"
@@ -430,7 +432,7 @@ export function PropertyInfoTab({
               touched: form.isTouched("description.text"),
             }}
           >
-            <FormLabel htmlFor="descriptionText" label="Description" />
+            <FormLabel htmlFor="descriptionText" label={t("form.description")} />
             <TextArea
               id="descriptionText"
               name="description.text"

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Button, Modal } from "@components/FormElements";
 
 interface RenewalMetadata {
@@ -35,6 +36,9 @@ export function RenewalConfirmationModal({
   luid,
   canRenewLease,
 }: RenewalConfirmationModalProps) {
+  const t = useTranslations("leases");
+  const tc = useTranslations("common.actions");
+
   const windowOpenDate = useMemo(() => {
     if (!renewalMetadata) return null;
     const { daysUntilExpiry, renewalWindowDays } = renewalMetadata;
@@ -58,7 +62,7 @@ export function RenewalConfirmationModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="medium">
-      <Modal.Header title="Lease Renewal" onClose={onClose} />
+      <Modal.Header title={t("modals.renewalTitle")} onClose={onClose} />
       <Modal.Content>
         {!canRenewLease ? (
           <div className="renewal-ineligible">
@@ -162,7 +166,7 @@ export function RenewalConfirmationModal({
       <Modal.Footer>
         <Button
           type="button"
-          label="Close"
+          label={tc("close")}
           className="btn-default"
           onClick={onClose}
           icon={<Icon name="bx-x" />}

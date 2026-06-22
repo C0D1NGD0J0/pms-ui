@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
 import { Button, Modal } from "@components/FormElements";
@@ -46,14 +47,17 @@ export function LeaseFormView({
   handleConfirmWithoutCoTenants,
   handleCancel,
 }: LeaseFormViewProps) {
+  const t = useTranslations("leases");
+  const tc = useTranslations("common.actions");
+
   return (
     <div className="page-container">
       <div className="page add-lease">
         <PageHeader
-          title="Create New Lease"
+          title={t("createNewLease")}
           headerBtn={
             <Button
-              label="Back"
+              label={tc("back")}
               className="btn btn-outline"
               onClick={handleCancel}
               icon={<Icon name="bx-arrow-back" />}
@@ -103,13 +107,13 @@ export function LeaseFormView({
           <div className="form-actions">
             <Button
               className="btn btn-outline"
-              label="Cancel"
+              label={tc("cancel")}
               icon={<Icon name="bx-x" />}
               onClick={handleCancel}
             />
             <Button
               className="btn btn-primary"
-              label={isSubmitting ? "Creating..." : "Create Lease"}
+              label={isSubmitting ? "Creating..." : t("createNewLease")}
               icon={
                 <i
                   className={

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { Button } from "@components/FormElements";
@@ -30,6 +31,7 @@ export function VendorPaymentDetailView({
   cuid,
   uid,
 }: VendorPaymentDetailViewProps) {
+  const t = useTranslations("vendorPortal.payments");
   if (isLoading) {
     return <Loading size="regular" description="Loading payment details..." />;
   }
@@ -105,7 +107,7 @@ export function VendorPaymentDetailView({
             <PanelContent>
               <div className="detail-grid">
                 <div className="detail-row">
-                  <span className="detail-label">Status</span>
+                  <span className="detail-label">{t("status")}</span>
                   <span className="detail-value">
                     <StatusBadge status={badge.status}>
                       {badge.label}
@@ -136,7 +138,7 @@ export function VendorPaymentDetailView({
                 )}
                 {payment.paidAt && (
                   <div className="detail-row">
-                    <span className="detail-label">Paid On</span>
+                    <span className="detail-label">{t("paidOn")}</span>
                     <span className="detail-value">
                       {formatDate(payment.paidAt, {
                         displayFormat: "shortMonth",
@@ -160,7 +162,7 @@ export function VendorPaymentDetailView({
 
           {/* Amount Breakdown */}
           <Panel variant="alt-2">
-            <PanelHeader header={{ title: "Amount" }} />
+            <PanelHeader header={{ title: t("amount") }} />
             <PanelContent>
               <div className="detail-grid">
                 {payment.lineItems && payment.lineItems.length > 0 ? (

@@ -30,15 +30,15 @@ describe("ResetPasswordView Component", () => {
   it("should render reset password form with correct elements", () => {
     render(<ResetPasswordViewWrapper />);
 
-    expect(screen.getByText("Reset Your Password")).toBeInTheDocument();
+    expect(screen.getByText("Create New Password")).toBeInTheDocument();
     expect(
       screen.getByText("Secure your account with a strong password")
     ).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText("Create new password")
+      screen.getByPlaceholderText("Enter new password")
     ).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText("Confirm new password")
+      screen.getByPlaceholderText("Confirm your new password")
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Reset Password" })

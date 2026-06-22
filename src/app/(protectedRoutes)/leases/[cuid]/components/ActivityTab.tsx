@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { formatDistanceToNow } from "date-fns";
 import { LeaseActivityEvent } from "@src/interfaces/lease.interface";
 
@@ -28,11 +29,13 @@ export const ActivityTab: React.FC<ActivityTabProps> = ({ activities }) => {
     }
   };
 
+  const t = useTranslations("leases");
+
   return (
     <div className="activity-feed">
       {activities.length === 0 ? (
         <div className="empty-state">
-          <p>No activity recorded yet.</p>
+          <p>{t("detail.noActivity")}</p>
         </div>
       ) : (
         activities.map((activity, idx) => (

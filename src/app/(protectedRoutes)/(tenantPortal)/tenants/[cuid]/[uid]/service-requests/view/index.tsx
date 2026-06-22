@@ -1,6 +1,7 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
@@ -57,6 +58,8 @@ export function TenantServiceRequestsView({
   isFormerTenant,
   maintenanceEnabled,
 }: TenantServiceRequestsViewProps) {
+  const t = useTranslations("tenantPortal.serviceRequests");
+
   const columns: TableColumn<MaintenanceListItem>[] = useMemo(
     () => [
       {
@@ -166,18 +169,18 @@ export function TenantServiceRequestsView({
   return (
     <div className="page tenant-portal-service-requests">
       <PageHeader
-        title="Service Requests"
-        subtitle="Submit and track your maintenance requests"
+        title={t("title")}
+        subtitle={t("subtitle")}
         withBreadcrumb={false}
         headerBtn={
           <Tooltip
             content={
               isFormerTenant
-                ? "Your lease has ended. Contact your property manager to renew."
+                ? t("leaseEnded")
                 : !maintenanceEnabled
-                  ? "Maintenance requests have been disabled by your property manager"
+                  ? t("maintenanceDisabled")
                   : !isLeaseCheckLoading && !hasActiveLease
-                    ? "You must have an active lease to submit a maintenance request"
+                    ? t("activeLeaseRequired")
                     : ""
             }
             disabled={
@@ -189,7 +192,7 @@ export function TenantServiceRequestsView({
           >
             <span>
               <Button
-                label="New Request"
+                label={t("newRequest")}
                 className="btn btn-primary"
                 onClick={handleNewRequest}
                 icon={<Icon name="bx-plus" />}
@@ -208,7 +211,7 @@ export function TenantServiceRequestsView({
       <div className="page-content">
         <CardGrid>
           <Card
-            label="Active"
+            label={t("active")}
             value={stats?.open ?? 0}
             icon={<Icon name="bx-loader-alt" />}
             trend={{
@@ -217,7 +220,7 @@ export function TenantServiceRequestsView({
             }}
           />
           <Card
-            label="Completed"
+            label={t("completed")}
             value={stats?.completed ?? 0}
             color="success"
             icon={<Icon name="bx-check-circle" />}
@@ -235,13 +238,13 @@ export function TenantServiceRequestsView({
                 rowKey="mruid"
                 tableVariant="alt-2"
                 withHeader
-                headerTitle="My Requests"
+                headerTitle={t("myRequests")}
                 showRowNumbers
                 customFilters={filters}
                 emptyText={
                   hasActiveFilters
-                    ? "No requests match the selected filters"
-                    : "You have not submitted any service requests yet"
+                    ? t("noMatchingRequests")
+                    : t("noRequestsYet")
                 }
                 pagination={{
                   pageSize: 10,
