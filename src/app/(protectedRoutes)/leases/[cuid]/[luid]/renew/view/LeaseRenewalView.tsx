@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { zodResolver } from "mantine-form-zod-resolver";
@@ -34,6 +35,8 @@ export function LeaseRenewalView({
   handleCreateRenewal,
   handleCancel,
 }: LeaseRenewalViewProps) {
+  const t = useTranslations("leases");
+  const tc = useTranslations("common.actions");
   const [showScheduleModal, setShowScheduleModal] = React.useState(false);
   const [pendingFormData, setPendingFormData] =
     React.useState<LeaseFormValues | null>(null);
@@ -100,7 +103,7 @@ export function LeaseRenewalView({
     () => [
       {
         id: "lease-terms",
-        label: "Lease Terms",
+        label: t("renewal.leaseTerms"),
         isCompleted: isTabCompleted("lease-terms"),
         content: (
           <LeaseTermsTab
@@ -112,7 +115,7 @@ export function LeaseRenewalView({
       },
       {
         id: "financial-details",
-        label: "Financial Details",
+        label: t("renewal.financialDetails"),
         isCompleted: isTabCompleted("financial-details"),
         content: (
           <FinancialDetailsTab
@@ -134,7 +137,7 @@ export function LeaseRenewalView({
         ),
       },
     ],
-    [isTabCompleted, renewalForm, handleOnChange, handleUtilityToggle]
+    [isTabCompleted, renewalForm, handleOnChange, handleUtilityToggle, t]
   );
 
   // Memoize props to prevent unnecessary re-renders of RenewalSummaryCard
@@ -156,10 +159,10 @@ export function LeaseRenewalView({
     <div className="page-container">
       <div className="page add-lease">
         <PageHeader
-          title={`Renew Lease: ${renewalInitialValues.leaseNumber}`}
+          title={`${t("renewal.title")}: ${renewalInitialValues.leaseNumber}`}
           headerBtn={
             <Button
-              label="Back"
+              label={tc("back")}
               className="btn btn-outline"
               onClick={handleCancel}
               disabled={isSubmitting}
@@ -188,14 +191,14 @@ export function LeaseRenewalView({
             <div className="form-actions">
               <Button
                 className="btn btn-outline"
-                label="Cancel"
+                label={tc("cancel")}
                 icon={<Icon name="bx-x" />}
                 onClick={handleCancel}
                 disabled={isSubmitting}
               />
               <Button
                 className="btn btn-primary"
-                label={isSubmitting ? "Scheduling..." : "Schedule Renewal"}
+                label={isSubmitting ? "Scheduling..." : t("renewal.scheduleRenewal")}
                 icon={
                   <i
                     className={

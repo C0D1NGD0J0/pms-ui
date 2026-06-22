@@ -1,4 +1,5 @@
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
@@ -73,13 +74,16 @@ export function LeaseEditView({
   handleCancel,
   clearPreview,
 }: LeaseEditViewProps) {
+  const t = useTranslations("leases");
+  const tc = useTranslations("common.actions");
+
   const isReadOnlyStatus =
     leaseStatus &&
     ["active", "terminated", "expired", "cancelled"].includes(leaseStatus) &&
     !isLimitedEdit;
 
   if (isLoadingEdit) {
-    return <Loading description="Loading lease data..." />;
+    return <Loading description={t("loadingData")} />;
   }
 
   if (editError) {
@@ -87,10 +91,10 @@ export function LeaseEditView({
       <div className="page-container">
         <div className="page add-lease">
           <PageHeader
-            title="Edit Lease"
+            title={t("editLease")}
             headerBtn={
               <Button
-                label="Back"
+                label={tc("back")}
                 className="btn btn-outline"
                 onClick={handleCancel}
                 icon={<Icon name="bx-arrow-back" />}
@@ -119,10 +123,10 @@ export function LeaseEditView({
     <div className="page-container">
       <div className="page add-lease">
         <PageHeader
-          title="Edit Lease"
+          title={t("editLease")}
           headerBtn={
             <Button
-              label="Back"
+              label={tc("back")}
               className="btn btn-outline"
               onClick={handleCancel}
               icon={<Icon name="bx-arrow-back" />}
@@ -279,14 +283,14 @@ export function LeaseEditView({
           <div className="form-actions">
             <Button
               className="btn btn-outline"
-              label="Cancel"
+              label={tc("cancel")}
               icon={<Icon name="bx-x" />}
               onClick={handleCancel}
             />
             <Button
               className="btn btn-danger"
               label={
-                isSignatureRequestLoading ? "Sending..." : "Send for Signature"
+                isSignatureRequestLoading ? "Sending..." : t("sendForSignature")
               }
               icon={
                 <i
@@ -302,7 +306,7 @@ export function LeaseEditView({
             />
             <Button
               className="btn btn-primary"
-              label={isSubmitting ? "Updating..." : "Update Lease"}
+              label={isSubmitting ? "Updating..." : t("editLease")}
               icon={
                 <i
                   className={

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { LeaseFormValues } from "@interfaces/lease.interface";
 import {
@@ -39,6 +40,9 @@ export const TenantInfoTab = ({
   onTenantSelectionTypeChange,
   disableFields,
 }: Props) => {
+  const t = useTranslations("leases");
+  const tc = useTranslations("common.form");
+
   const handleTypeChange = (
     value: string | React.ChangeEvent<HTMLSelectElement>
   ) => {
@@ -54,7 +58,7 @@ export const TenantInfoTab = ({
             touched: false,
           }}
         >
-          <FormLabel htmlFor="tenantType" label="Tenant Selection Type" />
+          <FormLabel htmlFor="tenantType" label={t("form.tenantSelection")} />
           <Select
             id="tenantType"
             name="tenantType"
@@ -74,7 +78,7 @@ export const TenantInfoTab = ({
               touched: leaseForm.isTouched("tenantInfo.id"),
             }}
           >
-            <FormLabel htmlFor="tenantId" label="Tenant" required />
+            <FormLabel htmlFor="tenantId" label={t("form.tenant")} required />
             <Select
               id="tenantId"
               name="tenantInfo.id"
@@ -101,7 +105,7 @@ export const TenantInfoTab = ({
             >
               <FormLabel
                 htmlFor="tenantFirstName"
-                label="First Name"
+                label={tc("firstName")}
                 required
               />
               <FormInput
@@ -124,7 +128,7 @@ export const TenantInfoTab = ({
                 touched: leaseForm.isTouched("tenantInfo.lastName"),
               }}
             >
-              <FormLabel htmlFor="tenantLastName" label="Last Name" required />
+              <FormLabel htmlFor="tenantLastName" label={tc("lastName")} required />
               <FormInput
                 id="tenantLastName"
                 name="tenantInfo.lastName"
@@ -145,7 +149,7 @@ export const TenantInfoTab = ({
                 touched: leaseForm.isTouched("tenantInfo.email"),
               }}
             >
-              <FormLabel htmlFor="tenantEmail" label="Email" required />
+              <FormLabel htmlFor="tenantEmail" label={tc("email")} required />
               <FormInput
                 id="tenantEmail"
                 name="tenantInfo.email"
