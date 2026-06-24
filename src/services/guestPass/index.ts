@@ -1,26 +1,25 @@
 import {
-  DeliveryMethod,
   DeliveryStatusEnum,
   GuestPassStatus,
+  DeliveryMethod,
 } from "@interfaces/guestPass.interface";
-
 import type {
-  IGuestPass,
-  IGuestPassStats,
-  IGuestPassFilters,
-  ICreateGuestPassDTO,
-  IValidateGuestPassDTO,
   IGuestPassValidationResult,
+  IValidateGuestPassDTO,
+  ICreateGuestPassDTO,
+  IGuestPassFilters,
+  IGuestPassStats,
+  IGuestPass,
 } from "@interfaces/guestPass.interface";
 
 import {
+  getMockValidationResult,
+  getMockPassesByCreator,
+  getMockExpectedToday,
+  mockSecurityStats,
   mockGuestPasses,
   mockTenantStats,
   mockAdminStats,
-  mockSecurityStats,
-  getMockPassesByCreator,
-  getMockExpectedToday,
-  getMockValidationResult,
 } from "../../data/mockGuestPasses";
 
 // TODO: Replace mock implementations with real API calls when backend is ready
@@ -99,8 +98,9 @@ class GuestPassService {
 
   async getExpectedVisitors(
     _cuid: string,
-    _filters?: IGuestPassFilters
+    filters?: IGuestPassFilters
   ): Promise<IServerResponse<IListResponse<IGuestPass>>> {
+    void filters;
     const passes = getMockExpectedToday();
     return Promise.resolve({
       success: true,
@@ -208,8 +208,9 @@ class GuestPassService {
   async revokePass(
     _cuid: string,
     gpuid: string,
-    _reason?: string
+    reason?: string
   ): Promise<IServerResponse<IGuestPass>> {
+    void reason;
     const pass = mockGuestPasses.find((p) => p.gpuid === gpuid);
     if (!pass) {
       throw new Error("Pass not found");
