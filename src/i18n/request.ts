@@ -15,11 +15,11 @@ export default getRequestConfig(async () => {
   let messages: Record<string, unknown>;
 
   if (ENGLISH_VARIANTS.has(locale)) {
-    const base = (await import("../messages/en.json")).default;
-    const overrides = (await import(`../messages/${locale}.json`)).default;
+    const base = (await import("./messages/en.json")).default;
+    const overrides = (await import(`./messages/${locale}.json`)).default;
     messages = merge({}, base, overrides);
   } else {
-    messages = (await import(`../messages/${locale}.json`)).default;
+    messages = (await import(`./messages/${locale}.json`)).default;
   }
 
   return { locale, messages };
