@@ -71,7 +71,16 @@ export function VendorProfileView({
         ),
       },
     ];
-  }, [vendor, completionData, handleEditProfile, preferences, gdpr, isPhoneVerified, smsConsented, handleSMSConsentChange]);
+  }, [
+    vendor,
+    completionData,
+    handleEditProfile,
+    preferences,
+    gdpr,
+    isPhoneVerified,
+    smsConsented,
+    handleSMSConsentChange,
+  ]);
 
   if (isLoading) {
     return <Loading description="Loading your profile..." size="regular" />;
