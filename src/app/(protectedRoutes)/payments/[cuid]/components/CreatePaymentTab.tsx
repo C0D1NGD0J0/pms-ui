@@ -138,7 +138,11 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
                 form.isTouched("selectedValue") || !!form.errors.selectedValue,
             }}
           >
-            <FormLabel htmlFor="leaseOrTenant" label={t("create.lease")} required />
+            <FormLabel
+              htmlFor="leaseOrTenant"
+              label={t("create.lease")}
+              required
+            />
             <SearchableSelect
               id="leaseOrTenant"
               name="leaseOrTenant"
@@ -176,7 +180,11 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
         {selectedValue && (
           <div className="form-fields">
             <FormField error={{ msg: "", touched: false }}>
-              <FormLabel htmlFor="template" label={t("create.whatToCharge")} required />
+              <FormLabel
+                htmlFor="template"
+                label={t("create.whatToCharge")}
+                required
+              />
               <Select
                 id="template"
                 name="template"
@@ -237,7 +245,11 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
                 touched: form.isTouched("daysLate") || !!form.errors.daysLate,
               }}
             >
-              <FormLabel htmlFor="daysLate" label={t("create.daysLate")} required />
+              <FormLabel
+                htmlFor="daysLate"
+                label={t("create.daysLate")}
+                required
+              />
               <FormInput
                 type="number"
                 id="daysLate"

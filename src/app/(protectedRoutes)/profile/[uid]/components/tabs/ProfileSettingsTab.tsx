@@ -98,7 +98,9 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
     {
       icon: "bx-wrench",
       label: t("maintenanceAlerts"),
-      value: settings?.notifications?.maintenance ? t("enabled") : t("disabled"),
+      value: settings?.notifications?.maintenance
+        ? t("enabled")
+        : t("disabled"),
     },
     {
       icon: "bx-credit-card",
@@ -120,10 +122,15 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
     {
       icon: "bx-message-square-dots",
       label: tn("sms"),
-      value: (settings as Record<string, unknown>)?.smsConsent &&
-        (settings as Record<string, unknown> & { smsConsent: { consented: boolean } }).smsConsent?.consented
-        ? t("optedIn")
-        : t("notOptedIn"),
+      value:
+        (settings as Record<string, unknown>)?.smsConsent &&
+        (
+          settings as Record<string, unknown> & {
+            smsConsent: { consented: boolean };
+          }
+        ).smsConsent?.consented
+          ? t("optedIn")
+          : t("notOptedIn"),
     },
   ];
 

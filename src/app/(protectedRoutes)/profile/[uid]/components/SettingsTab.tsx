@@ -35,10 +35,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
   return (
     <div className="resource-form">
-      <FormSection
-        title={t("appTitle")}
-        description={t("appDescription")}
-      >
+      <FormSection title={t("appTitle")} description={t("appDescription")}>
         <div className="form-fields">
           <FormField>
             <FormLabel htmlFor="theme" label={t("theme")} />
