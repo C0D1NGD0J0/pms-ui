@@ -542,7 +542,6 @@ function CreateGuestPassModal({
                 />
               </FormField>
             </div>
-
           </FormSection>
 
           <div className="modal-notice">

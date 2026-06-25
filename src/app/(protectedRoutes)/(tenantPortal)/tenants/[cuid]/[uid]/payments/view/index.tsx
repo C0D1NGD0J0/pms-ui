@@ -237,16 +237,16 @@ export function TenantPaymentsView({
           return (
             <div className="table-actions">
               <Tooltip
-                content={
-                  !onlinePaymentsEnabled
-                    ? t("paymentsDisabled")
-                    : ""
-                }
+                content={!onlinePaymentsEnabled ? t("paymentsDisabled") : ""}
               >
                 <span>
                   <Button
                     label={
-                      isProcessing ? t("processing") : isRetry ? t("retry") : t("pay")
+                      isProcessing
+                        ? t("processing")
+                        : isRetry
+                          ? t("retry")
+                          : t("pay")
                     }
                     className={`btn btn-sm ${isRetry ? "btn-warning" : "btn-primary"}`}
                     type="button"
