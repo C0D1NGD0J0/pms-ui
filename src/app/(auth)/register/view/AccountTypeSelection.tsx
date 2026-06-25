@@ -38,7 +38,9 @@ export default function AccountTypeSelection({
           <div className="account-type-card__icon">
             <Icon name="bx-user" />
           </div>
-          <h2 className="account-type-card__name">{t("accountType.individual.title")}</h2>
+          <h2 className="account-type-card__name">
+            {t("accountType.individual.title")}
+          </h2>
           <p className="account-type-card__description">
             {t("accountType.individual.description")}
           </p>
@@ -68,7 +70,9 @@ export default function AccountTypeSelection({
           <div className="account-type-card__icon">
             <Icon name="bx-buildings" />
           </div>
-          <h2 className="account-type-card__name">{t("accountType.business.title")}</h2>
+          <h2 className="account-type-card__name">
+            {t("accountType.business.title")}
+          </h2>
           <p className="account-type-card__description">
             {t("accountType.business.description")}
           </p>

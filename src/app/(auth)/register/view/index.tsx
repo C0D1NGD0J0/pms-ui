@@ -155,9 +155,7 @@ export function RegisterView({
           <AuthBrandPanel>
             <Icon name="bx-buildings" className="auth-brand-panel__icon" />
             <h1 className="auth-brand-panel__title">{t("register.title")}</h1>
-            <p className="auth-brand-panel__subtitle">
-              {t("brand.tagline")}
-            </p>
+            <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
             <div className="auth-brand-panel__stats">
               <div className="auth-brand-panel__stat">
                 <span className="auth-brand-panel__stat-value">10K+</span>

@@ -94,14 +94,26 @@ export function useLoginLogic() {
     try {
       const payload =
         loginType === "otp"
-          ? { email: values.email, otp: values.otp, rememberMe: values.rememberMe }
-          : { email: values.email, password: values.password, rememberMe: values.rememberMe };
+          ? {
+              email: values.email,
+              otp: values.otp,
+              rememberMe: values.rememberMe,
+            }
+          : {
+              email: values.email,
+              password: values.password,
+              rememberMe: values.rememberMe,
+            };
 
       const response = await mutateAsync(payload);
 
       if (response.step !== "authenticated") return;
 
-      openNotification("success", "Login", response.msg || "Login was successful.");
+      openNotification(
+        "success",
+        "Login",
+        response.msg || "Login was successful."
+      );
 
       if (response.accounts && response.accounts.length > 0) {
         setIsModalOpen(true);
