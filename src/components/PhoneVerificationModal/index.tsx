@@ -75,7 +75,11 @@ export function PhoneVerificationModal({
                 const val = e.target.value.replace(/\D/g, "").slice(0, 6);
                 setCode(val);
               }}
-              style={{ textAlign: "center", fontSize: "2rem", letterSpacing: "0.8rem" }}
+              style={{
+                textAlign: "center",
+                fontSize: "2rem",
+                letterSpacing: "0.8rem",
+              }}
               autoComplete="one-time-code"
               inputMode="numeric"
             />

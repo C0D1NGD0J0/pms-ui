@@ -4,7 +4,12 @@ import { subscriptionService } from "@services/subscription";
 
 export const useSMSLogs = (
   cuid: string,
-  filters?: { messageType?: string; status?: string; limit?: number; page?: number }
+  filters?: {
+    messageType?: string;
+    status?: string;
+    limit?: number;
+    page?: number;
+  }
 ) => {
   const query = useQuery({
     queryKey: [...SUBSCRIPTION_QUERY_KEYS.getSMSLogs(cuid), filters],

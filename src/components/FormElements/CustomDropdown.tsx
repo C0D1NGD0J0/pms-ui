@@ -52,7 +52,7 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
   ) => {
     const t = useTranslations();
     const resolveLabel = (opt: DropdownOption) =>
-      opt.labelKey ? t(opt.labelKey) : opt.label ?? opt.value;
+      opt.labelKey ? t(opt.labelKey) : (opt.label ?? opt.value);
 
     const [isOpen, setIsOpen] = useState(false);
     const [highlightedIndex, setHighlightedIndex] = useState(-1);

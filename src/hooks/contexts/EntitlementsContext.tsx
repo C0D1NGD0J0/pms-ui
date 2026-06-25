@@ -114,7 +114,10 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
 
   const value: EntitlementsContextValue = useMemo(() => {
     // Entitlements sourced from dedicated endpoint (React Query)
-    const entitlements = (entitlementsResp?.clientEntitlements || {}) as Record<string, boolean>;
+    const entitlements = (entitlementsResp?.clientEntitlements || {}) as Record<
+      string,
+      boolean
+    >;
     const paymentFlow = entitlementsResp?.subscription?.paymentFlow || null;
 
     const limits = usageData?.limits || DEFAULT_LIMITS;
@@ -226,7 +229,14 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
       getUsageInfo,
       showUpgradeModal,
     };
-  }, [user, usageData, isLoading, error, entitlementsResp, entitlementsLoading]);
+  }, [
+    user,
+    usageData,
+    isLoading,
+    error,
+    entitlementsResp,
+    entitlementsLoading,
+  ]);
 
   const handleCloseModal = () => {
     setShowModal(false);

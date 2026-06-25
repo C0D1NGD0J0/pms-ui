@@ -128,7 +128,9 @@ export const Sidebar = () => {
         <div
           className="sidebar-toggle"
           onClick={toggleSidebar}
-          title={isSidebarCollapsed ? t("sidebar.expand") : t("sidebar.collapse")}
+          title={
+            isSidebarCollapsed ? t("sidebar.expand") : t("sidebar.collapse")
+          }
         >
           <i
             className={`bx ${
@@ -138,7 +140,9 @@ export const Sidebar = () => {
         </div>
         <ul className="sidebar__navbar">
           {mainMenuSection && mainMenuSection.items.length > 0 && (
-            <li className="sidebar__section-label">{t("sections.management")}</li>
+            <li className="sidebar__section-label">
+              {t("sections.management")}
+            </li>
           )}
           {mainMenuSection?.items.map((item) => {
             const resolvedPath = getResolvedPath(item.path);
@@ -154,10 +158,9 @@ export const Sidebar = () => {
                 </span>
                 <Link href={resolvedPath}>
                   {t(item.label)}
-                  {labelsWithUnread.has(item.label) &&
-                    !isActive(item.path) && (
-                      <span className="sidebar__notif-dot" />
-                    )}
+                  {labelsWithUnread.has(item.label) && !isActive(item.path) && (
+                    <span className="sidebar__notif-dot" />
+                  )}
                 </Link>
               </li>
             );
@@ -217,7 +220,9 @@ export const Sidebar = () => {
 
           <div className="sidebar__bottoms">
             {bottomMenuItems.length > 0 && (
-              <li className="sidebar__section-label">{t("sections.account")}</li>
+              <li className="sidebar__section-label">
+                {t("sections.account")}
+              </li>
             )}
             {bottomMenuItems.map((item) => {
               const resolvedPath = getResolvedPath(item.path);
