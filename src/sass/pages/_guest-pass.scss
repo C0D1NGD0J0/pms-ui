@@ -72,12 +72,41 @@
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
+// Create Modal — form sections
+// ══════════════════════════════════════════════════════════════════════════════
+
+.gp-form-section {
+  margin-bottom: $space-xl;
+  padding-bottom: $space-lg;
+  border-bottom: 1px solid themeColor("light-grey", 0.4);
+
+  &:last-of-type {
+    border-bottom: none;
+    margin-bottom: $space-md;
+  }
+
+  &__title {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("dark-grey");
+    margin-bottom: $space-md;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  &__indent {
+    padding-left: $space-xl;
+    margin-top: $space-xs;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
 // Code Validation Panel (Security + Admin "Validate Code" tab)
 // ══════════════════════════════════════════════════════════════════════════════
 
 .gp-validate {
   background: themeColor("white");
-  border-radius: map-get($radius, "lg");
+  border-radius: $border-radius-lg;
   border: 2px solid themeColor("primary");
   padding: $space-xl;
   margin-bottom: $space-xl;
@@ -126,7 +155,7 @@
     width: 4.8rem;
     height: 5.2rem;
     border: 2px solid themeColor("light-grey");
-    border-radius: map-get($radius, "md");
+    border-radius: $border-radius-md;
     text-align: center;
     font-size: 2.2rem;
     font-weight: $fw-bold;
@@ -157,7 +186,7 @@
 // ══════════════════════════════════════════════════════════════════════════════
 
 .gp-result {
-  border-radius: map-get($radius, "lg");
+  border-radius: $border-radius-lg;
   padding: $space-xl;
   margin-top: $space-lg;
   animation: gp-slide-in 0.3s ease;
@@ -227,7 +256,7 @@
     flex: 1;
     padding: $space-sm $space-md;
     border: 1px solid themeColor("light-grey");
-    border-radius: map-get($radius, "base");
+    border-radius: $base-border-radius;
     font-size: $fs-sm;
     outline: none;
     font-family: inherit;
@@ -272,7 +301,7 @@
   &__code-box {
     background: themeColor("blue-ink");
     color: themeColor("white");
-    border-radius: map-get($radius, "lg");
+    border-radius: $border-radius-lg;
     padding: $space-xl $space-xl * 1.5;
     display: inline-block;
     margin-bottom: $space-xl;
@@ -288,7 +317,7 @@
   &__details {
     text-align: left;
     background: themeColor("background");
-    border-radius: map-get($radius, "base");
+    border-radius: $base-border-radius;
     padding: $space-lg;
     margin: $space-lg 0;
     font-size: $fs-sm;
@@ -445,7 +474,7 @@
 .gp-detail-code {
   background: themeColor("blue-ink");
   color: themeColor("white");
-  border-radius: map-get($radius, "lg");
+  border-radius: $border-radius-lg;
   padding: $space-lg;
   text-align: center;
   margin-bottom: $space-xl;
@@ -468,7 +497,7 @@
 .gp-status-bar {
   @include flex(row, flex-start, center, $space-sm);
   padding: $space-sm $space-md;
-  border-radius: map-get($radius, "base");
+  border-radius: $base-border-radius;
   margin-bottom: $space-lg;
 
   &--active {

@@ -12,9 +12,12 @@ export const createGuestPassSchema = z
     sendViaSms: z.boolean(),
     sendViaEmail: z.boolean(),
     visitorPhone: z.string().optional(),
-    visitorEmail: z.string().email("Invalid email").optional().or(z.literal("")),
+    visitorEmail: z
+      .string()
+      .email("Invalid email")
+      .optional()
+      .or(z.literal("")),
     expiryMinutes: z.number().min(15).max(120),
-    notifySecurity: z.boolean(),
   })
   .superRefine((data, ctx) => {
     if (!data.sendViaSms && !data.sendViaEmail) {
@@ -52,7 +55,6 @@ export const defaultGuestPassValues: CreateGuestPassFormValues = {
   visitorPhone: "",
   visitorEmail: "",
   expiryMinutes: 30,
-  notifySecurity: true,
 };
 
 // ── Admin / Manager Create Form ───────────────────────────────────────────────
@@ -74,9 +76,12 @@ export const createGuestPassAdminSchema = z
     sendViaSms: z.boolean(),
     sendViaEmail: z.boolean(),
     visitorPhone: z.string().optional(),
-    visitorEmail: z.string().email("Invalid email").optional().or(z.literal("")),
+    visitorEmail: z
+      .string()
+      .email("Invalid email")
+      .optional()
+      .or(z.literal("")),
     expiryMinutes: z.number().min(15).max(120),
-    notifySecurity: z.boolean(),
   })
   .superRefine((data, ctx) => {
     if (!data.sendViaSms && !data.sendViaEmail) {
@@ -120,7 +125,6 @@ export const defaultGuestPassAdminValues: CreateGuestPassAdminFormValues = {
   visitorPhone: "",
   visitorEmail: "",
   expiryMinutes: 30,
-  notifySecurity: true,
 };
 
 // ── Code Validation ───────────────────────────────────────────────────────────
