@@ -229,14 +229,14 @@ describe("PropertyEditPage", () => {
         expect(screen.getAllByText("Basic Information").length).toBeGreaterThan(
           0
         );
-        expect(screen.getAllByText("Financial Information").length).toBeGreaterThan(0);
+        expect(
+          screen.getAllByText("Financial Information").length
+        ).toBeGreaterThan(0);
         expect(screen.getAllByText("Property Details").length).toBeGreaterThan(
           0
         );
         expect(screen.getAllByText("Amenities").length).toBeGreaterThan(0);
-        expect(
-          screen.getAllByText("Documents").length
-        ).toBeGreaterThan(0);
+        expect(screen.getAllByText("Documents").length).toBeGreaterThan(0);
       });
     });
 

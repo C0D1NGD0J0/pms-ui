@@ -31,7 +31,9 @@ describe("ForgotPasswordView Component", () => {
     expect(
       screen.getByText("Don't worry, it happens to everyone")
     ).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Enter your registered email")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Enter your registered email")
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Send Reset Link" })
     ).toBeInTheDocument();
