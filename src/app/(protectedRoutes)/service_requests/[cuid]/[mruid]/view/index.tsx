@@ -744,7 +744,13 @@ export function ServiceRequestDetailView({
               <Button
                 label={isPayingVendor ? "Processing..." : "Pay Vendor"}
                 className="btn btn-primary"
-                icon={<Icon name={isPayingVendor ? "bx-loader-alt bx-spin" : "bx-transfer"} />}
+                icon={
+                  <Icon
+                    name={
+                      isPayingVendor ? "bx-loader-alt bx-spin" : "bx-transfer"
+                    }
+                  />
+                }
                 onClick={() => setShowPayVendorModal(true)}
                 disabled={isPayingVendor}
               />

@@ -185,9 +185,7 @@ export function UnitsTab({ property }: Props) {
           <p>{t("units.noUnitsDesc")}</p>
         </div>
         <div className="units-tab__empty">
-          <p>
-            {t("units.noUnits")}
-          </p>
+          <p>{t("units.noUnits")}</p>
           <Button
             type="button"
             label={t("units.addUnit")}
@@ -267,9 +265,15 @@ export function UnitsTab({ property }: Props) {
             <strong>{unitToDelete?.unitNumber}</strong>?
           </p>
           <div className="units-modal__unit-details">
-            <div>{t("units.unitType")}: {unitToDelete?.unitType}</div>
-            <div>{t("form.floors")}: {unitToDelete?.floor}</div>
-            <div>{t("units.status")}: {unitToDelete?.status}</div>
+            <div>
+              {t("units.unitType")}: {unitToDelete?.unitType}
+            </div>
+            <div>
+              {t("form.floors")}: {unitToDelete?.floor}
+            </div>
+            <div>
+              {t("units.status")}: {unitToDelete?.status}
+            </div>
           </div>
           <p className="units-modal__warning-text">
             <strong>This action cannot be undone.</strong>

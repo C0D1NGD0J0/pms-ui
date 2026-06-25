@@ -312,7 +312,10 @@ export function PropertyInfoTab({
               touched: form.isTouched("occupancyStatus"),
             }}
           >
-            <FormLabel htmlFor="occupancyStatus" label={t("form.occupancyStatus")} />
+            <FormLabel
+              htmlFor="occupancyStatus"
+              label={t("form.occupancyStatus")}
+            />
             <Select
               id="occupancyStatus"
               name="occupancyStatus"
@@ -432,7 +435,10 @@ export function PropertyInfoTab({
               touched: form.isTouched("description.text"),
             }}
           >
-            <FormLabel htmlFor="descriptionText" label={t("form.description")} />
+            <FormLabel
+              htmlFor="descriptionText"
+              label={t("form.description")}
+            />
             <TextArea
               id="descriptionText"
               name="description.text"

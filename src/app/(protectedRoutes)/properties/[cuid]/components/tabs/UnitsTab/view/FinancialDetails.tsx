@@ -73,7 +73,10 @@ export function UnitFinancialInfo({
             touched: isTouched("fees.securityDeposit"),
           }}
         >
-          <FormLabel htmlFor="security-deposit" label={t("form.securityDeposit")} />
+          <FormLabel
+            htmlFor="security-deposit"
+            label={t("form.securityDeposit")}
+          />
           <FormInput
             type="number"
             id="security-deposit"
