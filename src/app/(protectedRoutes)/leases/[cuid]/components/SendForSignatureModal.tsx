@@ -26,7 +26,10 @@ export const SendForSignatureModal: React.FC<SendForSignatureModalProps> = ({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="medium">
-      <Modal.Header title={t("modals.sendForSignatureTitle")} onClose={onClose} />
+      <Modal.Header
+        title={t("modals.sendForSignatureTitle")}
+        onClose={onClose}
+      />
       <Modal.Content>
         <div className="send-signature-info">
           <div className="info-icon">
