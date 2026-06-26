@@ -25,24 +25,18 @@ interface UseGuestRequestsLogicParams {
 export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
   const { cuid, uid } = use(params);
   const { openNotification } = useNotification();
-
-  // ── State ───────────────────────────────────────────────────────────────────
-  const [statusFilter, setStatusFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [createdPass, setCreatedPass] = useState<IGuestPass | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // ── Mock Data ───────────────────────────────────────────────────────────────
   const tenantPasses = useMemo(
     () => mockGuestPasses.filter((p) => p.createdBy === "user-tenant-1"),
     []
   );
-
   const stats = mockTenantStats;
-
-  // ── Filtered Data ───────────────────────────────────────────────────────────
   const filteredPasses = useMemo(() => {
     let result = tenantPasses;
 
@@ -63,15 +57,12 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
   }, [tenantPasses, statusFilter, searchQuery]);
 
   const hasActiveFilters = !!statusFilter || !!searchQuery;
-
-  // ── Form ────────────────────────────────────────────────────────────────────
   const form = useForm<CreateGuestPassFormValues>({
     validate: zodResolver(createGuestPassSchema),
     initialValues: defaultGuestPassValues,
     validateInputOnBlur: true,
   });
 
-  // ── Handlers ────────────────────────────────────────────────────────────────
   const handleStatusFilter = useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => {
       setStatusFilter(e.target.value);
@@ -171,10 +162,9 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     [cuid, openNotification]
   );
 
-  // ── Status options ──────────────────────────────────────────────────────────
   const statusOptions = [
-    { value: GuestPassStatus.ACTIVE, label: "Active" },
     { value: GuestPassStatus.USED, label: "Used" },
+    { value: GuestPassStatus.ACTIVE, label: "Active" },
     { value: GuestPassStatus.EXPIRED, label: "Expired" },
     { value: GuestPassStatus.REVOKED, label: "Revoked" },
   ];

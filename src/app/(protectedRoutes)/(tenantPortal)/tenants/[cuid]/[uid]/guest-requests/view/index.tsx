@@ -30,13 +30,12 @@ import {
   FormField,
   FormLabel,
   FormInput,
+  TextArea,
   Select,
   Button,
   Modal,
   Form,
 } from "@components/FormElements";
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
 
 function maskCode(code: string): string {
   if (code.length < 6) return code;
@@ -64,8 +63,6 @@ function getTimeRemaining(validUntil: string): {
   };
 }
 
-// ── Props ─────────────────────────────────────────────────────────────────────
-
 interface GuestRequestsViewProps {
   cuid: string;
   uid: string;
@@ -91,8 +88,6 @@ interface GuestRequestsViewProps {
   handleRevoke: (gpuid: string) => void;
 }
 
-// ── View ──────────────────────────────────────────────────────────────────────
-
 export function GuestRequestsView({
   stats,
   filteredPasses,
@@ -116,7 +111,6 @@ export function GuestRequestsView({
 }: GuestRequestsViewProps) {
   const t = useTranslations("guestPass");
 
-  // ── Table Columns ─────────────────────────────────────────────────────────
   const columns: TableColumn<IGuestPass>[] = useMemo(
     () => [
       {
@@ -228,7 +222,6 @@ export function GuestRequestsView({
     [t, handleRevoke]
   );
 
-  // ── Filters ───────────────────────────────────────────────────────────────
   const filters = (
     <>
       <div className="search-bar">
@@ -270,7 +263,11 @@ export function GuestRequestsView({
         subtitle={t("tenantSubtitle")}
         withBreadcrumb={false}
         headerBtn={
-          <Button label={t("createPass")} onClick={handleOpenCreateModal} />
+          <Button
+            className="btn-primary"
+            label={t("createPass")}
+            onClick={handleOpenCreateModal}
+          />
         }
       />
 
@@ -324,7 +321,6 @@ export function GuestRequestsView({
         </div>
       </div>
 
-      {/* ── Create Modal ──────────────────────────────────────────────── */}
       <CreateGuestPassModal
         isOpen={isCreateModalOpen}
         onClose={handleCloseCreateModal}
@@ -344,8 +340,6 @@ export function GuestRequestsView({
     </div>
   );
 }
-
-// ── Create Modal (inline) ─────────────────────────────────────────────────────
 
 function CreateGuestPassModal({
   isOpen,
@@ -542,6 +536,23 @@ function CreateGuestPassModal({
                 />
               </FormField>
             </div>
+
+            <div className="form-fields single-column">
+              <FormField>
+                <FormLabel htmlFor="entryNotes" label="Note for security" />
+                <TextArea
+                  id="entryNotes"
+                  name="entryNotes"
+                  rows={3}
+                  value={form.values.entryNotes ?? ""}
+                  onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                    form.setFieldValue("entryNotes", e.target.value)
+                  }
+                  placeholder="Any instructions for security staff (optional)"
+                  disabled={isSubmitting}
+                />
+              </FormField>
+            </div>
           </FormSection>
 
           <div className="modal-notice">
@@ -570,8 +581,6 @@ function CreateGuestPassModal({
     </Modal>
   );
 }
-
-// ── Success Modal (inline) ────────────────────────────────────────────────────
 
 function PassSuccessModal({
   isOpen,
