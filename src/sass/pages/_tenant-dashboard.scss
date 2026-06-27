@@ -288,6 +288,10 @@
     color: themeColor("primary");
     line-height: 1.1;
 
+    @include breakpoint($bp-sm, max) {
+      font-size: 2.2rem;
+    }
+
     &::after {
       content: "/mo";
       font-size: $fs-sm;

@@ -319,6 +319,16 @@
     padding: 1rem 0;
     align-items: center;
     justify-content: flex-end;
+
+    @include breakpoint($bp-sm, max) {
+      flex-direction: column;
+      gap: $space-sm;
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
   }
 
   & .form-fields {

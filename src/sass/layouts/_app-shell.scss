@@ -1,0 +1,33 @@
+@use "../abstract/index" as *;
+
+// ──────────────────────────────────────────────────
+// App Shell Layout
+// ──────────────────────────────────────────────────
+// Mobile-app-like layout for tenant/vendor portals.
+// Replaces the grid-container + sidebar layout with
+// a simple flex column: top bar → content → bottom tabs.
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: themeColor("background");
+  overflow-x: hidden;
+  max-width: 100vw;
+
+  &__content {
+    flex: 1;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .main-content {
+    padding: $space-md;
+    overflow-x: hidden;
+
+    @include breakpoint($bp-xs, max) {
+      padding: $space-sm;
+    }
+  }
+}

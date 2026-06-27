@@ -228,6 +228,21 @@
       font-size: $fs-xsm;
     }
   }
+
+  @include breakpoint($bp-sm, max) {
+    padding: $space-md $space-md $space-sm;
+    gap: 1rem;
+
+    &__icon-container {
+      width: 4rem;
+      height: 4rem;
+      min-width: 4rem;
+    }
+
+    &__value {
+      font-size: $fs-lg;
+    }
+  }
 }
 
 // ─── Analytics cards (kept for AnalyticCard component) ───────────────────────

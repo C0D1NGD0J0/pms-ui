@@ -31,6 +31,15 @@
 // Prevent layout shift when row count changes between filter states
 .panel-content-table {
   min-height: 20rem;
+
+  // In app shell, don't force min-height — it causes unnecessary vertical scroll
+  .app-shell & {
+    min-height: auto;
+  }
+
+  @include breakpoint($bp-sm, max) {
+    min-height: 10rem;
+  }
 }
 
 // Allow select dropdowns in panel headers to escape the panel's overflow clip.

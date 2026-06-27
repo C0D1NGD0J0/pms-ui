@@ -78,6 +78,12 @@ export const useMenuItems = () => {
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
+          path: `/tenants/${cuid}/${uid}/service-requests`,
+          icon: "bx bx-wrench",
+          label: "serviceRequests",
+          visible: () => permissions.isTenant && !!uid && !!cuid,
+        },
+        {
           path: `/tenants/${cuid}/${uid}/payments`,
           icon: "bx bx-wallet",
           label: "payments",
@@ -89,12 +95,6 @@ export const useMenuItems = () => {
           label: "guestPasses",
           visible: () => permissions.isTenant && !!uid && !!cuid,
           locked: !hasFeature("guestPassService"),
-        },
-        {
-          path: `/tenants/${cuid}/${uid}/service-requests`,
-          icon: "bx bx-wrench",
-          label: "serviceRequests",
-          visible: () => permissions.isTenant && !!uid && !!cuid,
         },
       ],
     },

@@ -9,6 +9,7 @@ import { useLogout } from "@hooks/useLogout";
 import { authService } from "@services/auth";
 import { EventTypes } from "@services/events";
 import { useAuthActions } from "@store/auth.store";
+import { useShellMode } from "@hooks/useShellMode";
 import { useQueryClient } from "@tanstack/react-query";
 import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
@@ -40,6 +41,7 @@ export const Navbar: React.FC = () => {
   const invalidateEntitlements = useInvalidateEntitlements();
   const { currentRole, getRoleTitle, isVendor, isTenant } =
     useUnifiedPermissions();
+  const { isPortalUser, setShellMode } = useShellMode();
 
   // Account switcher state
   const [selectedAccount, setSelectedAccount] = useState("");
@@ -385,6 +387,21 @@ export const Navbar: React.FC = () => {
                   >
                     <Icon name="bx-transfer" />
                     Switch Account
+                  </Link>
+                </li>
+              )}
+              {isPortalUser && (
+                <li>
+                  <Link
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setShellMode("app");
+                      setIsUserDropdownOpen(false);
+                    }}
+                  >
+                    <Icon name="bx-mobile-alt" />
+                    Switch to App View
                   </Link>
                 </li>
               )}

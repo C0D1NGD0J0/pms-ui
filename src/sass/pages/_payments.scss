@@ -255,6 +255,11 @@
         grid-template-columns: repeat(2, 1fr);
       }
 
+      @include breakpoint($bp-xs, max) {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
       .insight-card {
         cursor: pointer;
         min-height: 120px;
@@ -301,6 +306,10 @@
     padding: 2rem;
     border: none;
     border-left: 4px solid;
+
+    @include breakpoint($bp-sm, max) {
+      padding: 1.2rem;
+    }
 
     &--clickable {
       cursor: pointer;

@@ -179,6 +179,10 @@
   gap: $space-md;
   flex: 1;
   min-height: 50rem;
+
+  @include breakpoint($bp-sm, max) {
+    min-height: auto;
+  }
 }
 
 .accordion-section {
@@ -189,6 +193,7 @@
   height: max-content;
   transition: all 0.2s ease;
   border-left: 4px solid transparent;
+  overflow: hidden;
 
   &.active {
     border-left-color: themeColor('primary');
@@ -415,33 +420,30 @@
   flex: 1;
 }
 
-// Responsive adjustments
+// Responsive adjustments — at ≤1024px the component switches to
+// no-sidebar mode (all sections as expandable panels).
+// CSS rules below are safety nets matching the JS breakpoint.
 @include breakpoint($bp-md, max) {
   .accordion-container.with-sidebar {
     grid-template-columns: 1fr;
   }
 
   .accordion-sidebar {
-    position: relative;
-    top: 0;
+    display: none;
   }
 }
 
 @include breakpoint($bp-sm, max) {
   .accordion-container.with-sidebar {
-    gap: $space-md;
-  }
-
-  .accordion-sidebar {
-    padding: $space-md;
+    gap: $space-sm;
   }
 
   .accordion-header {
-    padding: $space-md;
+    padding: $space-sm $space-md;
   }
 
   .accordion-content-inner {
-    padding: $space-md;
+    padding: $space-sm;
   }
 
   .accordion-icon {
@@ -452,5 +454,9 @@
 
   .accordion-title h3 {
     font-size: 1rem;
+  }
+
+  .accordion-title p {
+    display: none;
   }
 }

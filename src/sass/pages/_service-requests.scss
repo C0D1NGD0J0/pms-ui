@@ -1222,10 +1222,10 @@
     flex-direction: column;
     gap: $space-lg;
 
-    // move sidebar below main on mobile
+    // On mobile, keep main content first (order 0) and sidebar below (order 1)
     @include breakpoint($bp-md, max) {
       &.tsr-sidebar {
-        order: -1;
+        order: 1;
       }
     }
   }

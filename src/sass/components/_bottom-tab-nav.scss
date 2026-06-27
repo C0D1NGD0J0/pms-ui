@@ -1,0 +1,86 @@
+@use "../abstract/index" as *;
+
+// ──────────────────────────────────────────────────
+// Bottom Tab Navigation
+// ──────────────────────────────────────────────────
+// Fixed bottom bar for the mobile app shell.
+// 4 primary tabs + a "More" button.
+
+.bottom-tab-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(5.6rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: themeColor("navbar-bg");
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 -2px 16px hslaGen($black-color, 0.12);
+
+  // Use a/button as direct selectors to beat global <a> styles
+  a.bottom-tab-nav__item,
+  button.bottom-tab-nav__item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.6rem 0;
+    text-decoration: none;
+    color: hslaGen($white-color, 0.55);
+    font-size: $fs-xsm;
+    font-weight: $fw-normal;
+    letter-spacing: 0.02rem;
+    transition: color 0.2s ease;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-transform: capitalize;
+
+    i {
+      color: inherit;
+    }
+
+    &:hover {
+      color: hslaGen($white-color, 0.85);
+    }
+  }
+
+  a.bottom-tab-nav__item--active,
+  button.bottom-tab-nav__item--active {
+    color: themeColor("secondary");
+
+    &:hover {
+      color: themeColor("secondary");
+    }
+  }
+
+  &__icon-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    i {
+      font-size: 2.2rem;
+    }
+  }
+
+  &__badge {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    width: 0.8rem;
+    height: 0.8rem;
+    background: themeColor("danger");
+    border-radius: 50%;
+    border: 2px solid themeColor("navbar-bg");
+  }
+
+  &__label {
+    line-height: 1;
+  }
+}

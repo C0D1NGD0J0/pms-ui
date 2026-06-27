@@ -1,20 +1,48 @@
 "use client";
 import React from "react";
 import { usePathname } from "next/navigation";
+import { useShellMode } from "@hooks/useShellMode";
 import { GlobalBanners } from "@components/GlobalBanners";
 import { EntitlementsProvider } from "@hooks/contexts/index";
 import { StaffAccessGuard } from "@components/guards/StaffAccessGuard";
-import { MainContent, Sidebar, Navbar, Footer } from "@components/Layouts";
 import { PortalUserRedirect, OnboardingGuard } from "@hooks/permissionHOCs";
+import {
+  AppShellTopBar,
+  BottomTabNav,
+  MainContent,
+  Sidebar,
+  Footer,
+  Navbar,
+} from "@components/Layouts";
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
+  const { isAppShell } = useShellMode();
   const isOnboarding = pathname?.startsWith("/onboarding");
 
   if (isOnboarding) {
     return (
       <EntitlementsProvider>
         <OnboardingGuard>{children}</OnboardingGuard>
+      </EntitlementsProvider>
+    );
+  }
+
+  if (isAppShell) {
+    return (
+      <EntitlementsProvider>
+        <PortalUserRedirect>
+          <OnboardingGuard>
+            <div className="app-shell">
+              <GlobalBanners />
+              <AppShellTopBar />
+              <div className="app-shell__content">
+                <MainContent>{children}</MainContent>
+              </div>
+              <BottomTabNav />
+            </div>
+          </OnboardingGuard>
+        </PortalUserRedirect>
       </EntitlementsProvider>
     );
   }
