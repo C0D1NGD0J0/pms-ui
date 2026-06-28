@@ -286,7 +286,9 @@ export function NewServiceRequestView({
               <div className="sr-priority-hint">
                 {MAINTENANCE_PRIORITY_OPTIONS.map((opt) => (
                   <div key={opt.value} className="sr-priority-hint-item">
-                    <strong>{opt.labelKey ? t(opt.labelKey) : opt.value}</strong>
+                    <strong>
+                      {opt.labelKey ? t(opt.labelKey) : opt.value}
+                    </strong>
                     <span>{PRIORITY_HINTS[opt.value]}</span>
                   </div>
                 ))}

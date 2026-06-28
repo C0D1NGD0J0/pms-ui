@@ -181,7 +181,12 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
   }
 
   if (!isLoggedIn || isLoading || entitlementsLoading || needsPortalRedirect) {
-    return <Loading size="fullscreen" description={loadingMessageKey ? t(loadingMessageKey) : ""} />;
+    return (
+      <Loading
+        size="fullscreen"
+        description={loadingMessageKey ? t(loadingMessageKey) : ""}
+      />
+    );
   }
 
   return <div className="page-transition">{children}</div>;

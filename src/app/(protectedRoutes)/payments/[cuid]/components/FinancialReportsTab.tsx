@@ -308,7 +308,9 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
       <div className="flex-row financial-charts-row">
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <PanelHeader header={{ title: t("financialReports.incomeByType") }} />
+            <PanelHeader
+              header={{ title: t("financialReports.incomeByType") }}
+            />
             <PanelContent>
               {incomeBreakdown.length > 0 ? (
                 <ChartContainer
@@ -344,7 +346,9 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
 
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <PanelHeader header={{ title: t("financialReports.expenseBreakdown") }} />
+            <PanelHeader
+              header={{ title: t("financialReports.expenseBreakdown") }}
+            />
             <PanelContent>
               {expenseBreakdown.length > 0 ? (
                 <ChartContainer
@@ -383,7 +387,9 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
       <div className="flex-row">
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <PanelHeader header={{ title: t("financialReports.incomeByProperty") }} />
+            <PanelHeader
+              header={{ title: t("financialReports.incomeByProperty") }}
+            />
             <PanelContent>
               {propertyIncome.length > 0 ? (
                 <ChartContainer

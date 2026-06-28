@@ -256,9 +256,7 @@ export function DashboardView({
 
       <div className="dashboard-section dashboard-section--dual">
         <Panel className="dashboard-panel">
-          <PanelHeader
-            header={{ title: t("sections.maintenancePriority") }}
-          />
+          <PanelHeader header={{ title: t("sections.maintenancePriority") }} />
           <PanelContent>
             <Skeleton type="default" active={isLoading} loading={isLoading}>
               {priorityData.length > 0 ? (
@@ -284,9 +282,7 @@ export function DashboardView({
         </Panel>
 
         <Panel className="dashboard-panel">
-          <PanelHeader
-            header={{ title: t("sections.maintenanceCategory") }}
-          />
+          <PanelHeader header={{ title: t("sections.maintenanceCategory") }} />
           <PanelContent>
             <Skeleton type="default" active={isLoading} loading={isLoading}>
               {categoryData.length > 0 ? (

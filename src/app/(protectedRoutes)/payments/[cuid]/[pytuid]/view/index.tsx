@@ -294,13 +294,17 @@ export function PaymentDetailView({
                     </span>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-label">{t("detail.invoiceNumber")}</span>
+                    <span className="detail-label">
+                      {t("detail.invoiceNumber")}
+                    </span>
                     <span className="detail-value">
                       {payment.invoiceNumber}
                     </span>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-label">{t("detail.paymentType")}</span>
+                    <span className="detail-label">
+                      {t("detail.paymentType")}
+                    </span>
                     <span className="detail-value">
                       {formatPaymentType(payment.paymentType)}
                     </span>
@@ -326,7 +330,9 @@ export function PaymentDetailView({
                   </div>
                   {payment.paidAt && (
                     <div className="detail-row">
-                      <span className="detail-label">{t("detail.paidDate")}</span>
+                      <span className="detail-label">
+                        {t("detail.paidDate")}
+                      </span>
                       <span className="detail-value">
                         {formatDate(payment.paidAt, {
                           displayFormat: "shortMonth",
@@ -336,7 +342,9 @@ export function PaymentDetailView({
                   )}
                   {payment.gatewayPaymentId && (
                     <div className="detail-row">
-                      <span className="detail-label">{t("detail.transactionId")}</span>
+                      <span className="detail-label">
+                        {t("detail.transactionId")}
+                      </span>
                       <span className="detail-value detail-value--mono">
                         {payment.gatewayPaymentId}
                       </span>
@@ -344,7 +352,9 @@ export function PaymentDetailView({
                   )}
                   {payment.receipt?.url && (
                     <div className="detail-row">
-                      <span className="detail-label">{t("detail.receipt")}</span>
+                      <span className="detail-label">
+                        {t("detail.receipt")}
+                      </span>
                       <span className="detail-value">
                         <a
                           href={payment.receipt.url}
@@ -377,7 +387,9 @@ export function PaymentDetailView({
                     ))
                   ) : (
                     <div className="detail-row">
-                      <span className="detail-label">{t("detail.baseAmount")}</span>
+                      <span className="detail-label">
+                        {t("detail.baseAmount")}
+                      </span>
                       <span className="detail-value">
                         {formatCurrency(payment.baseAmount, payment.currency)}
                       </span>
@@ -385,7 +397,9 @@ export function PaymentDetailView({
                   )}
                   {payment.processingFee > 0 && (
                     <div className="detail-row">
-                      <span className="detail-label">{t("detail.processingFee")}</span>
+                      <span className="detail-label">
+                        {t("detail.processingFee")}
+                      </span>
                       <span className="detail-value">
                         {formatCurrency(
                           payment.processingFee,
@@ -396,7 +410,9 @@ export function PaymentDetailView({
                   )}
                   {(payment.applicationFee ?? 0) > 0 && (
                     <div className="detail-row">
-                      <span className="detail-label">{t("detail.platformFee")}</span>
+                      <span className="detail-label">
+                        {t("detail.platformFee")}
+                      </span>
                       <span className="detail-value payment-amount--deduction">
                         -
                         {formatCurrency(
@@ -423,7 +439,9 @@ export function PaymentDetailView({
                     </div>
                     <div className="detail-grid">
                       <div className="detail-row">
-                        <span className="detail-label">{t("detail.refundAmount")}</span>
+                        <span className="detail-label">
+                          {t("detail.refundAmount")}
+                        </span>
                         <span className="detail-value">
                           {payment.refundAmount
                             ? formatCurrency(
@@ -434,7 +452,9 @@ export function PaymentDetailView({
                         </span>
                       </div>
                       <div className="detail-row">
-                        <span className="detail-label">{t("detail.refundDate")}</span>
+                        <span className="detail-label">
+                          {t("detail.refundDate")}
+                        </span>
                         <span className="detail-value">
                           {formatDate(payment.refundedAt, {
                             displayFormat: "shortMonth",
@@ -443,7 +463,9 @@ export function PaymentDetailView({
                       </div>
                       {payment.refundReason && (
                         <div className="detail-row">
-                          <span className="detail-label">{t("detail.refundReason")}</span>
+                          <span className="detail-label">
+                            {t("detail.refundReason")}
+                          </span>
                           <span className="detail-value">
                             {payment.refundReason}
                           </span>
@@ -470,7 +492,9 @@ export function PaymentDetailView({
                     </span>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-label">{t("detail.payoutStatus")}</span>
+                    <span className="detail-label">
+                      {t("detail.payoutStatus")}
+                    </span>
                     <StatusBadge
                       status={
                         payment?.vendorPayout?.status === "paid"
@@ -485,7 +509,9 @@ export function PaymentDetailView({
                   </div>
                   {payment?.vendorPayout?.invoiceAmount != null && (
                     <div className="detail-row">
-                      <span className="detail-label">{t("detail.invoiceAmount")}</span>
+                      <span className="detail-label">
+                        {t("detail.invoiceAmount")}
+                      </span>
                       <span className="detail-value">
                         {formatCurrency(
                           payment.vendorPayout.invoiceAmount,
@@ -507,7 +533,9 @@ export function PaymentDetailView({
                   )}
                   {payment?.vendorPayout?.transferId && (
                     <div className="detail-row">
-                      <span className="detail-label">{t("detail.transferId")}</span>
+                      <span className="detail-label">
+                        {t("detail.transferId")}
+                      </span>
                       <span className="detail-value detail-value--mono">
                         {payment.vendorPayout.transferId}
                       </span>
@@ -515,7 +543,9 @@ export function PaymentDetailView({
                   )}
                   {payment.maintenanceRequestUid && (
                     <div className="detail-row">
-                      <span className="detail-label">{t("detail.serviceRequest")}</span>
+                      <span className="detail-label">
+                        {t("detail.serviceRequest")}
+                      </span>
                       <span className="detail-value">
                         <a
                           href={`/service_requests/${cuid}/${payment.maintenanceRequestUid}`}
@@ -588,14 +618,18 @@ export function PaymentDetailView({
                   {payment.leaseInfo?.propertyManager && (
                     <>
                       <div className="detail-row">
-                        <span className="detail-label">{t("detail.manager")}</span>
+                        <span className="detail-label">
+                          {t("detail.manager")}
+                        </span>
                         <span className="detail-value">
                           {payment.leaseInfo.propertyManager.fullName}
                         </span>
                       </div>
                       {payment.leaseInfo.propertyManager.email && (
                         <div className="detail-row">
-                          <span className="detail-label">{t("detail.managerEmail")}</span>
+                          <span className="detail-label">
+                            {t("detail.managerEmail")}
+                          </span>
                           <span className="detail-value">
                             {payment.leaseInfo.propertyManager.email}
                           </span>
@@ -603,7 +637,9 @@ export function PaymentDetailView({
                       )}
                       {payment.leaseInfo.propertyManager.phoneNumber && (
                         <div className="detail-row">
-                          <span className="detail-label">{t("detail.managerContact")}</span>
+                          <span className="detail-label">
+                            {t("detail.managerContact")}
+                          </span>
                           <span className="detail-value">
                             {payment.leaseInfo.propertyManager.phoneNumber}
                           </span>
@@ -665,7 +701,9 @@ export function PaymentDetailView({
                     )}
                     {payment.leaseInfo?.leaseNumber && (
                       <div className="detail-row">
-                        <span className="detail-label">{t("create.lease")}</span>
+                        <span className="detail-label">
+                          {t("create.lease")}
+                        </span>
                         <span className="detail-value">
                           {payment.leaseInfo.leaseNumber}
                         </span>
@@ -674,7 +712,9 @@ export function PaymentDetailView({
                     {payment.leaseInfo?.startDate &&
                       payment.leaseInfo?.endDate && (
                         <div className="detail-row">
-                          <span className="detail-label">{t("detail.leasePeriod")}</span>
+                          <span className="detail-label">
+                            {t("detail.leasePeriod")}
+                          </span>
                           <span className="detail-value">
                             {formatDate(payment.leaseInfo.startDate, {
                               displayFormat: "shortMonth",
@@ -688,7 +728,9 @@ export function PaymentDetailView({
                       )}
                     {payment.leaseInfo?.status && (
                       <div className="detail-row">
-                        <span className="detail-label">{t("detail.leaseStatus")}</span>
+                        <span className="detail-label">
+                          {t("detail.leaseStatus")}
+                        </span>
                         <span className="detail-value text-capitalize">
                           {payment.leaseInfo.status}
                         </span>

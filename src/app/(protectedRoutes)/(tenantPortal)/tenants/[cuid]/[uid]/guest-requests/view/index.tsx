@@ -1,215 +1,649 @@
-import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
-import { Select } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { FormSection } from "@components/FormLayout";
 import { PageHeader } from "@components/PageElements";
-import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
+import type { UseFormReturnType } from "@mantine/form";
+import { GP_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { PanelsWrapper, Panel } from "@components/Panel";
+import { GuestPassStatus } from "@interfaces/guestPass.interface";
+import type { CreateGuestPassFormValues } from "@validations/guestPass.validations";
 import type {
-  LeaseStatusEnum,
-  LeaseListItem,
-  LeaseTypeEnum,
-} from "@interfaces/lease.interface";
-
+  IGuestPassStats,
+  IGuestPass,
+} from "@interfaces/guestPass.interface";
 import {
-  STATUS_BADGE_MAP,
-  formatLeaseType,
-  STATUS_OPTIONS,
-} from "../hooks/useTenantLeaseLogic";
+  PURPOSE_OPTIONS,
+  EXPIRY_OPTIONS,
+} from "@validations/guestPass.validations";
+import {
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+} from "@components/FormElements/Modal";
+import {
+  ToggleListItem,
+  FormField,
+  FormLabel,
+  FormInput,
+  TextArea,
+  Select,
+  Button,
+  Modal,
+  Form,
+} from "@components/FormElements";
 
-interface TenantLeaseViewProps {
-  cuid: string;
-  uid: string;
-  isLoading: boolean;
-  activeLease: LeaseListItem | undefined;
-  filteredLeases: LeaseListItem[];
-  stats: { active: number; history: number };
-  statusFilter: string;
-  hasActiveFilter: boolean;
-  setStatusFilter: (v: string) => void;
+function maskCode(code: string): string {
+  if (code.length < 6) return code;
+  return `${code[0]}${code[1]}****${code[code.length - 2]}${code[code.length - 1]}`;
 }
 
-export function TenantLeaseView({
-  cuid,
-  uid,
-  isLoading,
-  activeLease,
-  filteredLeases,
+function getTimeRemaining(validUntil: string): {
+  text: string;
+  isActive: boolean;
+} {
+  const diff = new Date(validUntil).getTime() - Date.now();
+  if (diff <= 0) return { text: "", isActive: false };
+
+  const mins = Math.floor(diff / 60_000);
+  if (mins < 60) return { text: `${mins} min remaining`, isActive: true };
+
+  const hrs = Math.floor(mins / 60);
+  const remainMins = mins % 60;
+  return {
+    text:
+      remainMins > 0
+        ? `${hrs} hr ${remainMins} min remaining`
+        : `${hrs} hr remaining`,
+    isActive: true,
+  };
+}
+
+interface GuestRequestsViewProps {
+  cuid: string;
+  uid: string;
+  stats: IGuestPassStats;
+  filteredPasses: IGuestPass[];
+  isLoading: boolean;
+  statusFilter: string;
+  searchQuery: string;
+  hasActiveFilters: boolean;
+  statusOptions: { value: string; label: string }[];
+  isCreateModalOpen: boolean;
+  isSuccessModalOpen: boolean;
+  createdPass: IGuestPass | null;
+  isSubmitting: boolean;
+  form: UseFormReturnType<CreateGuestPassFormValues>;
+  handleStatusFilter: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  handleSearch: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleClearFilters: () => void;
+  handleOpenCreateModal: () => void;
+  handleCloseCreateModal: () => void;
+  handleSubmitPass: (e: React.FormEvent) => void;
+  handleCloseSuccessModal: () => void;
+  handleRevoke: (gpuid: string) => void;
+}
+
+export function GuestRequestsView({
   stats,
+  filteredPasses,
+  isLoading,
   statusFilter,
-  hasActiveFilter,
-  setStatusFilter,
-}: TenantLeaseViewProps) {
-  const columns: TableColumn<LeaseListItem>[] = useMemo(
+  hasActiveFilters,
+  statusOptions,
+  isCreateModalOpen,
+  isSuccessModalOpen,
+  createdPass,
+  isSubmitting,
+  form,
+  handleStatusFilter,
+  handleSearch,
+  handleClearFilters,
+  handleOpenCreateModal,
+  handleCloseCreateModal,
+  handleSubmitPass,
+  handleCloseSuccessModal,
+  handleRevoke,
+}: GuestRequestsViewProps) {
+  const t = useTranslations("guestPass");
+
+  const columns: TableColumn<IGuestPass>[] = useMemo(
     () => [
       {
-        title: "Lease #",
-        dataIndex: "leaseNumber",
-        render: (value: string) => <span className="sr-ref-chip">{value}</span>,
-      },
-      {
-        title: "Property",
-        dataIndex: "propertyAddress",
-        render: (value: string, record: LeaseListItem) => (
+        title: t("table.visitor"),
+        dataIndex: "visitorName",
+        render: (value: string, record: IGuestPass) => (
           <span>
-            {value}
-            {record.unitNumber ? (
-              <span className="unit-label"> · Unit {record.unitNumber}</span>
-            ) : null}
+            <strong>{value}</strong>
+            {record.purpose && (
+              <>
+                <br />
+                <span className="gp-time-past">{record.purpose}</span>
+              </>
+            )}
           </span>
         ),
       },
       {
-        title: "Type",
-        dataIndex: "type",
-        render: (value: LeaseTypeEnum) => formatLeaseType(value),
+        title: t("table.property"),
+        dataIndex: "property",
+        render: (_: unknown, record: IGuestPass) => (
+          <span>
+            {record.property?.name || "—"}
+            {record.unit && (
+              <>
+                <br />
+                <span className="gp-time-past">
+                  Unit {record.unit.unitNumber}
+                </span>
+              </>
+            )}
+          </span>
+        ),
       },
       {
-        title: "Monthly Rent",
-        dataIndex: "rentAmount",
-        render: (value: number, record: LeaseListItem) =>
-          formatCurrency(value, record.currency),
+        title: t("table.code"),
+        dataIndex: "code",
+        render: (value: string, record: IGuestPass) => (
+          <span
+            className={`gp-code ${
+              record.status !== GuestPassStatus.ACTIVE ? "gp-code--masked" : ""
+            }`}
+          >
+            {maskCode(value)}
+          </span>
+        ),
       },
       {
-        title: "Start",
-        dataIndex: "startDate",
-        render: (value: string) =>
-          formatDate(value, { displayFormat: "numeric" }),
+        title: t("table.validUntil"),
+        dataIndex: "validUntil",
+        render: (value: string, record: IGuestPass) => {
+          if (
+            record.status === GuestPassStatus.ACTIVE ||
+            record.status === GuestPassStatus.PENDING
+          ) {
+            const time = getTimeRemaining(value);
+            if (time.isActive) {
+              return <span className="gp-time-remaining">{time.text}</span>;
+            }
+          }
+
+          if (record.status === GuestPassStatus.USED && record.usedAt) {
+            return (
+              <span className="gp-time-past">
+                {formatDate(record.usedAt, { displayFormat: "numeric" })}
+              </span>
+            );
+          }
+
+          return (
+            <span className="gp-time-past">
+              {formatDate(value, { displayFormat: "numeric" })}
+            </span>
+          );
+        },
       },
       {
-        title: "End",
-        dataIndex: "endDate",
-        render: (value: string) =>
-          formatDate(value, { displayFormat: "numeric" }),
-      },
-      {
-        title: "Status",
+        title: t("table.status"),
         dataIndex: "status",
-        render: (value: LeaseStatusEnum) => {
-          const badge = STATUS_BADGE_MAP[value] ?? {
-            status: "inactive" as const,
-            label: value,
-          };
+        render: (value: GuestPassStatus) => {
+          const badge = GP_STATUS_BADGE_MAP[value];
           return <StatusBadge status={badge.status}>{badge.label}</StatusBadge>;
         },
       },
       {
-        title: "Actions",
-        dataIndex: "luid",
-        render: (luid: string) => (
-          <div className="action-icons">
-            <Link
-              href={`/tenants/${cuid}/${uid}/lease/${luid}`}
-              className="action-icon view-icon"
-              title="View lease"
-            >
-              <Icon name="bx-show" />
-            </Link>
-          </div>
-        ),
+        title: t("table.actions"),
+        dataIndex: "gpuid",
+        width: 60,
+        render: (_: unknown, record: IGuestPass) => {
+          if (
+            record.status === GuestPassStatus.ACTIVE ||
+            record.status === GuestPassStatus.PENDING
+          ) {
+            return (
+              <button
+                className="gp-clear-btn"
+                title={t("revokePass")}
+                onClick={() => handleRevoke(record.gpuid)}
+                type="button"
+              >
+                <Icon name="bx-x" />
+              </button>
+            );
+          }
+          return null;
+        },
       },
     ],
-    [cuid, uid]
+    [t, handleRevoke]
   );
 
   const filters = (
     <>
+      <div className="search-bar">
+        <input
+          type="text"
+          placeholder={t("filters.searchVisitor")}
+          className="search-input"
+          onChange={handleSearch}
+        />
+        <button className="search-btn" type="button">
+          <Icon name="bx-search" />
+        </button>
+      </div>
       <Select
         id="status-filter"
         name="statusFilter"
-        placeholder="All Statuses"
-        options={STATUS_OPTIONS}
+        placeholder={t("filters.allStatus")}
+        options={statusOptions}
         value={statusFilter}
-        onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-          setStatusFilter(e.target.value)
-        }
+        onChange={handleStatusFilter}
       />
-      {hasActiveFilter && (
+      {hasActiveFilters && (
         <button
-          className="sr-filters-clear"
-          onClick={() => setStatusFilter("")}
+          className="gp-clear-btn"
+          onClick={handleClearFilters}
           type="button"
+          title={t("filters.clear")}
         >
-          Clear filters
+          <Icon name="bx-x" />
         </button>
       )}
     </>
   );
 
   return (
-    <div className="page tenant-portal-lease">
+    <div className="page tenant-portal-guest-passes">
       <PageHeader
-        title="My Leases"
-        subtitle="Your active lease and lease history"
+        title={t("tenantTitle")}
+        subtitle={t("tenantSubtitle")}
         withBreadcrumb={false}
+        headerBtn={
+          <Button
+            className="btn-primary"
+            label={t("createPass")}
+            onClick={handleOpenCreateModal}
+          />
+        }
       />
 
       <div className="page-content">
+        {/* ── Stat Cards ──────────────────────────────────────────────── */}
         <CardGrid>
           <Card
-            label="Active Lease"
+            label={t("cards.active")}
             value={stats.active}
-            icon={<Icon name="bx-file" />}
+            icon={<Icon name="bx-check-circle" />}
             color={stats.active > 0 ? "success" : undefined}
           />
-          {activeLease && (
-            <Card
-              label="Monthly Rent"
-              value={formatCurrency(
-                activeLease.rentAmount,
-                activeLease.currency
-              )}
-              icon={<Icon name="bx-money" />}
-            />
-          )}
-          {activeLease && (
-            <Card
-              label="Lease Ends"
-              value={formatDate(activeLease.endDate, {
-                displayFormat: "numeric",
-              })}
-              icon={<Icon name="bx-calendar" />}
-            />
-          )}
           <Card
-            label="Previous Leases"
-            value={stats.history}
-            icon={<Icon name="bx-archive" />}
+            label={t("cards.usedThisMonth")}
+            value={stats.used}
+            icon={<Icon name="bx-user-check" />}
+            color="primary"
+          />
+          <Card
+            label={t("cards.expired")}
+            value={stats.expired}
+            icon={<Icon name="bx-time-five" />}
+            color="warning"
           />
         </CardGrid>
 
+        {/* ── Table ───────────────────────────────────────────────────── */}
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
-              <Table<LeaseListItem>
+              <Table<IGuestPass>
                 columns={columns}
-                dataSource={filteredLeases}
+                dataSource={filteredPasses}
                 loading={isLoading}
-                rowKey="luid"
+                rowKey="gpuid"
                 withHeader
-                headerTitle="All Leases"
-                showRowNumbers
+                headerTitle={t("title")}
                 customFilters={filters}
                 emptyText={
-                  hasActiveFilter
-                    ? "No leases match the selected filter"
-                    : "No leases found for your account"
+                  hasActiveFilters ? t("empty.noPasses") : t("empty.noPasses")
                 }
                 pagination={{
                   pageSize: 10,
                   showSizeChanger: false,
-                  showTotal: (total) =>
-                    `${total} lease${total !== 1 ? "s" : ""}`,
+                  showTotal: (total: number) =>
+                    `${total} pass${total !== 1 ? "es" : ""}`,
                 }}
               />
             </Panel>
           </PanelsWrapper>
         </div>
       </div>
+
+      <CreateGuestPassModal
+        isOpen={isCreateModalOpen}
+        onClose={handleCloseCreateModal}
+        onSubmit={handleSubmitPass}
+        form={form}
+        isSubmitting={isSubmitting}
+        t={t}
+      />
+
+      {/* ── Success Modal ─────────────────────────────────────────────── */}
+      <PassSuccessModal
+        isOpen={isSuccessModalOpen}
+        onClose={handleCloseSuccessModal}
+        pass={createdPass}
+        t={t}
+      />
     </div>
+  );
+}
+
+function CreateGuestPassModal({
+  isOpen,
+  onClose,
+  onSubmit,
+  form,
+  isSubmitting,
+  t,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onSubmit: (e: React.FormEvent) => void;
+  form: UseFormReturnType<CreateGuestPassFormValues>;
+  isSubmitting: boolean;
+  t: ReturnType<typeof useTranslations>;
+}) {
+  if (!isOpen) return null;
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} size="medium">
+      <Form onSubmit={onSubmit} id="create-guest-pass-form">
+        <ModalHeader title={t("createPass")} onClose={onClose} />
+
+        <ModalContent className="resource-form">
+          <FormSection title="Visitor Information">
+            <div className="form-fields">
+              <FormField
+                error={{
+                  msg: form.errors.visitorName as string,
+                  touched: form.isTouched("visitorName"),
+                }}
+              >
+                <FormLabel
+                  htmlFor="visitorName"
+                  label="Visitor Name"
+                  required
+                />
+                <FormInput
+                  type="text"
+                  id="visitorName"
+                  name="visitorName"
+                  placeholder="Enter visitor's full name"
+                  value={form.values.visitorName}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    form.setFieldValue("visitorName", e.target.value)
+                  }
+                  onBlur={() => form.validateField("visitorName")}
+                  disabled={isSubmitting}
+                  hasError={
+                    !!form.errors.visitorName && form.isTouched("visitorName")
+                  }
+                />
+              </FormField>
+            </div>
+
+            <div className="form-fields">
+              <FormField>
+                <FormLabel htmlFor="purpose" label="Purpose" />
+                <Select
+                  id="purpose"
+                  name="purpose"
+                  options={PURPOSE_OPTIONS}
+                  value={form.values.purpose || ""}
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                    form.setFieldValue("purpose", e.target.value)
+                  }
+                  disabled={isSubmitting}
+                />
+              </FormField>
+            </div>
+          </FormSection>
+
+          <FormSection
+            title="How to send the code"
+            description="Select a delivery method for the access code"
+          >
+            {!form.values.sendViaEmail && (
+              <>
+                <ToggleListItem
+                  title="Send via SMS"
+                  description="Text the access code to the visitor's phone"
+                  icon="bx-phone"
+                  name="sendViaSms"
+                  initialState={form.values.sendViaSms}
+                  onChange={(val) => {
+                    form.setFieldValue("sendViaSms", val);
+                    if (val) form.setFieldValue("sendViaEmail", false);
+                  }}
+                  disabled={isSubmitting}
+                />
+
+                {form.values.sendViaSms && (
+                  <div className="form-fields single-column">
+                    <FormField
+                      error={{
+                        msg: form.errors.visitorPhone as string,
+                        touched: form.isTouched("visitorPhone"),
+                      }}
+                    >
+                      <FormLabel
+                        htmlFor="visitorPhone"
+                        label="Phone"
+                        required
+                      />
+                      <FormInput
+                        type="tel"
+                        id="visitorPhone"
+                        name="visitorPhone"
+                        placeholder="+1 (___) ___-____"
+                        value={form.values.visitorPhone || ""}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                          form.setFieldValue("visitorPhone", e.target.value)
+                        }
+                        onBlur={() => form.validateField("visitorPhone")}
+                        disabled={isSubmitting}
+                        hasError={
+                          !!form.errors.visitorPhone &&
+                          form.isTouched("visitorPhone")
+                        }
+                      />
+                    </FormField>
+                  </div>
+                )}
+              </>
+            )}
+
+            {!form.values.sendViaSms && (
+              <>
+                <ToggleListItem
+                  title="Send via Email"
+                  description="Email the access code with property details"
+                  icon="bx-envelope"
+                  name="sendViaEmail"
+                  initialState={form.values.sendViaEmail}
+                  onChange={(val) => {
+                    form.setFieldValue("sendViaEmail", val);
+                    if (val) form.setFieldValue("sendViaSms", false);
+                  }}
+                  disabled={isSubmitting}
+                />
+
+                {form.values.sendViaEmail && (
+                  <div className="form-fields single-column">
+                    <FormField
+                      error={{
+                        msg: form.errors.visitorEmail as string,
+                        touched: form.isTouched("visitorEmail"),
+                      }}
+                    >
+                      <FormLabel
+                        htmlFor="visitorEmail"
+                        label="Email"
+                        required
+                      />
+                      <FormInput
+                        type="email"
+                        id="visitorEmail"
+                        name="visitorEmail"
+                        placeholder="visitor@email.com"
+                        value={form.values.visitorEmail || ""}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                          form.setFieldValue("visitorEmail", e.target.value)
+                        }
+                        onBlur={() => form.validateField("visitorEmail")}
+                        disabled={isSubmitting}
+                        hasError={
+                          !!form.errors.visitorEmail &&
+                          form.isTouched("visitorEmail")
+                        }
+                      />
+                    </FormField>
+                  </div>
+                )}
+              </>
+            )}
+          </FormSection>
+
+          <FormSection title="Settings">
+            <div className="form-fields single-column">
+              <FormField>
+                <FormLabel htmlFor="expiryMinutes" label="Code valid for" />
+                <Select
+                  id="expiryMinutes"
+                  name="expiryMinutes"
+                  options={EXPIRY_OPTIONS.map((o) => ({
+                    value: String(o.value),
+                    label: o.label,
+                  }))}
+                  value={String(form.values.expiryMinutes)}
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                    form.setFieldValue("expiryMinutes", Number(e.target.value))
+                  }
+                  disabled={isSubmitting}
+                />
+              </FormField>
+            </div>
+
+            <div className="form-fields single-column">
+              <FormField>
+                <FormLabel htmlFor="entryNotes" label="Note for security" />
+                <TextArea
+                  id="entryNotes"
+                  name="entryNotes"
+                  rows={3}
+                  value={form.values.entryNotes ?? ""}
+                  onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                    form.setFieldValue("entryNotes", e.target.value)
+                  }
+                  placeholder="Any instructions for security staff (optional)"
+                  disabled={isSubmitting}
+                />
+              </FormField>
+            </div>
+          </FormSection>
+
+          <div className="modal-notice">
+            <i className="bx bx-info-circle" />
+            <p>{t("form.deliveryInfo")}</p>
+          </div>
+        </ModalContent>
+
+        <ModalFooter>
+          <Button
+            type="button"
+            className="btn btn-default"
+            onClick={onClose}
+            disabled={isSubmitting}
+            label="Cancel"
+          />
+          <Button
+            type="submit"
+            className="btn btn-primary"
+            loading={isSubmitting}
+            loadingText="Generating..."
+            label={t("generateCode")}
+          />
+        </ModalFooter>
+      </Form>
+    </Modal>
+  );
+}
+
+function PassSuccessModal({
+  isOpen,
+  onClose,
+  pass,
+  t,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  pass: IGuestPass | null;
+  t: ReturnType<typeof useTranslations>;
+}) {
+  if (!pass) return null;
+
+  const expiryTime = getTimeRemaining(pass.validUntil);
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} size="small" destroyOnHidden>
+      <Modal.Header title={t("success.title")} onClose={onClose} />
+      <Modal.Content>
+        <div className="gp-success">
+          <div className="gp-success__icon">
+            <Icon name="bx-check-circle" />
+          </div>
+          <div className="gp-success__title">{t("success.codeGenerated")}</div>
+
+          <div className="gp-success__code-box">
+            <div className="gp-success__digits">
+              {pass.code.split("").join(" ")}
+            </div>
+          </div>
+
+          <div className="gp-success__details">
+            <div className="gp-success__row">
+              <span className="label">{t("table.visitor")}</span>
+              <span className="value">{pass.visitorName}</span>
+            </div>
+            <div className="gp-success__row">
+              <span className="label">{t("table.validUntil")}</span>
+              <span className="value">
+                {expiryTime.isActive
+                  ? expiryTime.text
+                  : formatDate(pass.validUntil, { displayFormat: "numeric" })}
+              </span>
+            </div>
+            <div className="gp-success__row">
+              <span className="label">{t("detail.sentVia")}</span>
+              <span className="gp-success__delivery-badges">
+                {pass.sentVia.map((method) => (
+                  <span key={method} className="gp-success__delivery-badge">
+                    {method.toUpperCase()} &#10003;
+                  </span>
+                ))}
+              </span>
+            </div>
+          </div>
+
+          <div className="gp-success__warning">{t("success.warning")}</div>
+        </div>
+      </Modal.Content>
+      <Modal.Footer>
+        <Button label={t("done")} onClick={onClose} />
+      </Modal.Footer>
+    </Modal>
   );
 }

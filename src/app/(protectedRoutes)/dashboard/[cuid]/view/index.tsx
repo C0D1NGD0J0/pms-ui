@@ -61,7 +61,12 @@ export interface DashboardViewProps {
   isStaff: boolean;
   stats: IDashboardStats | undefined;
   subscription: IUserSubscription | null;
-  paymentFlow: { requiresPayment: boolean; reason: string | null; gracePeriodEndsAt: string | null; daysUntilDowngrade: number | null } | null;
+  paymentFlow: {
+    requiresPayment: boolean;
+    reason: string | null;
+    gracePeriodEndsAt: string | null;
+    daysUntilDowngrade: number | null;
+  } | null;
   paymentProcessor: ICurrentUser["paymentProcessor"] | null;
   keyMetricCards: DashboardCard[];
   leaseHealthCards: DashboardCard[];

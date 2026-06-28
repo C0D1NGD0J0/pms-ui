@@ -33,7 +33,10 @@ export const ManualActivationModal: React.FC<ManualActivationModalProps> = ({
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="medium">
-      <Modal.Header title={t("modals.manualActivationTitle")} onClose={handleClose} />
+      <Modal.Header
+        title={t("modals.manualActivationTitle")}
+        onClose={handleClose}
+      />
       <Modal.Content>
         <div className="modal-notice">
           <Icon name="bx-info-circle" />

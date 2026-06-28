@@ -105,7 +105,10 @@ export const AdditionalTermsTab = ({
                   touched: leaseForm.isTouched("petPolicy.types"),
                 }}
               >
-                <FormLabel htmlFor="petTypes" label={tl("form.allowedPetTypes")} />
+                <FormLabel
+                  htmlFor="petTypes"
+                  label={tl("form.allowedPetTypes")}
+                />
                 <FormInput
                   id="petTypes"
                   name="petPolicy.types"
@@ -149,7 +152,10 @@ export const AdditionalTermsTab = ({
                   touched: leaseForm.isTouched("petPolicy.monthlyFee"),
                 }}
               >
-                <FormLabel htmlFor="petMonthlyFee" label={tl("form.monthlyPetFee")} />
+                <FormLabel
+                  htmlFor="petMonthlyFee"
+                  label={tl("form.monthlyPetFee")}
+                />
                 <FormInput
                   id="petMonthlyFee"
                   name="petPolicy.monthlyFee"

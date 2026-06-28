@@ -69,7 +69,9 @@ export function NotificationsView({
               }`}
               onClick={() => setActiveFilter(option.value)}
             >
-              {option.labelKey ? t(option.labelKey) : option.label || option.value}
+              {option.labelKey
+                ? t(option.labelKey)
+                : option.label || option.value}
             </button>
           ))}
         </div>

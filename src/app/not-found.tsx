@@ -34,9 +34,7 @@ const Custom404 = () => {
         <AuthBrandPanel>
           <Icon name="bx-compass" className="auth-brand-panel__icon" />
           <h1 className="auth-brand-panel__title">{t("brandTitle")}</h1>
-          <p className="auth-brand-panel__subtitle">
-            {t("brandSubtitle")}
-          </p>
+          <p className="auth-brand-panel__subtitle">{t("brandSubtitle")}</p>
           <ul className="auth-brand-panel__features">
             <li className="auth-brand-panel__feature">
               <Icon name="bx-search-alt" />

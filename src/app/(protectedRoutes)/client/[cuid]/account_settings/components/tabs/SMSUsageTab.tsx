@@ -237,8 +237,8 @@ export const SMSUsageTab: React.FC<SMSUsageTabProps> = ({ clientInfo }) => {
           />
         </div>
         <p style={{ marginTop: "0.8rem", fontSize: "1.3rem" }}>
-          <strong>{quota.quotaUsed}</strong> of <strong>{quota.limit}</strong> SMS
-          used ({quota.percentUsed}%)
+          <strong>{quota.quotaUsed}</strong> of <strong>{quota.limit}</strong>{" "}
+          SMS used ({quota.percentUsed}%)
         </p>
       </FormSection>
 

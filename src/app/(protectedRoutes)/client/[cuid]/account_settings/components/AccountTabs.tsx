@@ -91,7 +91,12 @@ export function AccountTabs({
         isVisible: isAdmin,
       },
     ],
-    [clientInfo.accountType.isEnterpriseAccount, isSuperAdmin, isAdmin, hasFeature]
+    [
+      clientInfo.accountType.isEnterpriseAccount,
+      isSuperAdmin,
+      isAdmin,
+      hasFeature,
+    ]
   );
 
   const handleTabChange = (newTab: string) => {

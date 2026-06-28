@@ -38,7 +38,10 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("financialDetails.purchasePrice"),
             }}
           >
-            <FormLabel htmlFor="purchasePrice" label={`${t("form.purchasePrice")} ($)`} />
+            <FormLabel
+              htmlFor="purchasePrice"
+              label={`${t("form.purchasePrice")} ($)`}
+            />
             <FormInput
               id="purchasePrice"
               name="financialDetails.purchasePrice"
@@ -77,7 +80,10 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("financialDetails.marketValue"),
             }}
           >
-            <FormLabel htmlFor="marketValue" label={`${t("form.marketValue")} ($)`} />
+            <FormLabel
+              htmlFor="marketValue"
+              label={`${t("form.marketValue")} ($)`}
+            />
             <FormInput
               id="marketValue"
               name="financialDetails.marketValue"
@@ -96,7 +102,10 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("financialDetails.propertyTax"),
             }}
           >
-            <FormLabel htmlFor="propertyTax" label={`${t("form.propertyTax")} ($)`} />
+            <FormLabel
+              htmlFor="propertyTax"
+              label={`${t("form.propertyTax")} ($)`}
+            />
             <FormInput
               id="propertyTax"
               name="financialDetails.propertyTax"
@@ -181,7 +190,10 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("fees.managementFees"),
             }}
           >
-            <FormLabel htmlFor="managementFees" label={t("form.managementFees")} />
+            <FormLabel
+              htmlFor="managementFees"
+              label={t("form.managementFees")}
+            />
             <FormInput
               id="managementFees"
               name="fees.managementFees"
@@ -201,7 +213,10 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               touched: form.isTouched("fees.securityDeposit"),
             }}
           >
-            <FormLabel htmlFor="securityDeposit" label={t("form.securityDeposit")} />
+            <FormLabel
+              htmlFor="securityDeposit"
+              label={t("form.securityDeposit")}
+            />
             <FormInput
               id="securityDeposit"
               name="fees.securityDeposit"

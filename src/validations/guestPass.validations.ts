@@ -12,9 +12,13 @@ export const createGuestPassSchema = z
     sendViaSms: z.boolean(),
     sendViaEmail: z.boolean(),
     visitorPhone: z.string().optional(),
-    visitorEmail: z.string().email("Invalid email").optional().or(z.literal("")),
+    visitorEmail: z
+      .string()
+      .email("Invalid email")
+      .optional()
+      .or(z.literal("")),
     expiryMinutes: z.number().min(15).max(120),
-    notifySecurity: z.boolean(),
+    entryNotes: z.string().max(500).optional(),
   })
   .superRefine((data, ctx) => {
     if (!data.sendViaSms && !data.sendViaEmail) {
@@ -47,15 +51,13 @@ export type CreateGuestPassFormValues = z.infer<typeof createGuestPassSchema>;
 export const defaultGuestPassValues: CreateGuestPassFormValues = {
   visitorName: "",
   purpose: "",
-  sendViaSms: true,
+  sendViaSms: false,
   sendViaEmail: false,
   visitorPhone: "",
   visitorEmail: "",
   expiryMinutes: 30,
-  notifySecurity: true,
+  entryNotes: "",
 };
-
-// ── Admin / Manager Create Form ───────────────────────────────────────────────
 
 export const createGuestPassAdminSchema = z
   .object({
@@ -74,9 +76,12 @@ export const createGuestPassAdminSchema = z
     sendViaSms: z.boolean(),
     sendViaEmail: z.boolean(),
     visitorPhone: z.string().optional(),
-    visitorEmail: z.string().email("Invalid email").optional().or(z.literal("")),
+    visitorEmail: z
+      .string()
+      .email("Invalid email")
+      .optional()
+      .or(z.literal("")),
     expiryMinutes: z.number().min(15).max(120),
-    notifySecurity: z.boolean(),
   })
   .superRefine((data, ctx) => {
     if (!data.sendViaSms && !data.sendViaEmail) {
@@ -115,12 +120,11 @@ export const defaultGuestPassAdminValues: CreateGuestPassAdminFormValues = {
   hostPhone: "",
   visitorName: "",
   purpose: "",
-  sendViaSms: true,
+  sendViaSms: false,
   sendViaEmail: false,
   visitorPhone: "",
   visitorEmail: "",
   expiryMinutes: 30,
-  notifySecurity: true,
 };
 
 // ── Code Validation ───────────────────────────────────────────────────────────
@@ -136,8 +140,6 @@ export const validateCodeSchema = z.object({
 
 export type ValidateCodeFormValues = z.infer<typeof validateCodeSchema>;
 
-// ── Shared Options ────────────────────────────────────────────────────────────
-
 export const PURPOSE_OPTIONS = [
   { value: "", label: "Select purpose (optional)" },
   { value: "Delivery", label: "Delivery" },
@@ -149,9 +151,6 @@ export const PURPOSE_OPTIONS = [
 
 export const EXPIRY_OPTIONS = [
   { value: 15, label: "15 minutes" },
-  { value: 30, label: "30 minutes" },
   { value: 45, label: "45 minutes" },
   { value: 60, label: "60 minutes (1 hour)" },
-  { value: 90, label: "90 minutes (1.5 hours)" },
-  { value: 120, label: "120 minutes (2 hours)" },
 ];

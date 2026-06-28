@@ -31,7 +31,9 @@ export const DocumentsTab = ({
 
         {existingDocuments.length > 0 && (
           <div className="mb-3">
-            <p className="form-help-text mb-2">{t("documents.previousUploads")}</p>
+            <p className="form-help-text mb-2">
+              {t("documents.previousUploads")}
+            </p>
             <ul className="lease-doc-list">
               {existingDocuments.map((doc, i) => (
                 <li key={doc.key ?? i} className="lease-doc-list__item">
@@ -62,7 +64,10 @@ export const DocumentsTab = ({
               touched: leaseForm.isTouched("leaseDocument"),
             }}
           >
-            <FormLabel htmlFor="leaseDocuments" label={t("documents.uploadLabel")} />
+            <FormLabel
+              htmlFor="leaseDocuments"
+              label={t("documents.uploadLabel")}
+            />
             <FileInput
               onChange={(files) => handleOnChange(files, "leaseDocument")}
               accept=".pdf,.doc,.docx"
@@ -71,9 +76,7 @@ export const DocumentsTab = ({
               maxFiles={10}
               totalSizeAllowed={50}
             />
-            <p className="muted mt-1 text-small">
-              {t("documents.uploadDesc")}
-            </p>
+            <p className="muted mt-1 text-small">{t("documents.uploadDesc")}</p>
           </FormField>
         </div>
       </div>

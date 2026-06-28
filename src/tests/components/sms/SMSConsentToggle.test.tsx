@@ -105,9 +105,7 @@ describe("SettingsTab — SMS Consent Toggle", () => {
     );
 
     expect(
-      screen.getByText(
-        "Verify your phone number to enable SMS notifications"
-      )
+      screen.getByText("Verify your phone number to enable SMS notifications")
     ).toBeInTheDocument();
   });
 

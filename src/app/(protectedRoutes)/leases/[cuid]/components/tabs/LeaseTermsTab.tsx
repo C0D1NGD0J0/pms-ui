@@ -126,7 +126,11 @@ export const LeaseTermsTab = ({
           }}
         >
           <div className="lease-term-label-row">
-            <FormLabel htmlFor="templateType" label={t("form.selectTemplate")} required />
+            <FormLabel
+              htmlFor="templateType"
+              label={t("form.selectTemplate")}
+              required
+            />
             {!hasTemplates && (
               <Tooltip
                 content="Available on Growth and Portfolio plans. Upgrade to choose from the full template library."

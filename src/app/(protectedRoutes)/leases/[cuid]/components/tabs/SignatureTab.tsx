@@ -42,7 +42,11 @@ export const SignatureTab = ({
             touched: leaseForm.isTouched("signingMethod"),
           }}
         >
-          <FormLabel htmlFor="signingMethod" label={t("form.signingMethod")} required />
+          <FormLabel
+            htmlFor="signingMethod"
+            label={t("form.signingMethod")}
+            required
+          />
           <Select
             id="signingMethod"
             name="signingMethod"

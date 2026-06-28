@@ -120,7 +120,6 @@ export interface ICreateGuestPassDTO {
   expiryMinutes?: number;
   sendViaSms: boolean;
   sendViaEmail: boolean;
-  notifySecurity?: boolean;
   hostName: string;
   hostPhone?: string;
 }

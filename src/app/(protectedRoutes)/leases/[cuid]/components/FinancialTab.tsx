@@ -83,11 +83,12 @@ function getCurrentMonthPayment(
   );
 
   if (!match) return null;
-  const status = match.status === "paid"
-    ? "paid"
-    : match.status === "overdue"
-      ? "overdue"
-      : "pending";
+  const status =
+    match.status === "paid"
+      ? "paid"
+      : match.status === "overdue"
+        ? "overdue"
+        : "pending";
   return { status, payment: match };
 }
 
@@ -362,17 +363,24 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
                 ? [
                     {
                       label: "Due Date",
-                      value: new Date(currentMonthResult.payment.dueDate).toLocaleDateString("en-US", {
+                      value: new Date(
+                        currentMonthResult.payment.dueDate
+                      ).toLocaleDateString("en-US", {
                         month: "long",
                         day: "numeric",
                         year: "numeric",
                       }),
                     },
                     ...(currentMonthResult.payment.paidAt
-                      ? [{
-                          label: "Paid On",
-                          value: formatDate(currentMonthResult.payment.paidAt, { displayFormat: "shortMonth" }),
-                        }]
+                      ? [
+                          {
+                            label: "Paid On",
+                            value: formatDate(
+                              currentMonthResult.payment.paidAt,
+                              { displayFormat: "shortMonth" }
+                            ),
+                          },
+                        ]
                       : []),
                     {
                       label: "Amount",
@@ -458,7 +466,6 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
           ]}
         />
       </ExpandableCard>
-
     </>
   );
 };

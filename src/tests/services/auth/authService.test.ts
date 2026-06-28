@@ -119,7 +119,9 @@ describe("AuthService", () => {
 
       mockedAxios.post.mockResolvedValue(mockData);
 
-      const response = await authService.login({ email: "otp-user@example.com" });
+      const response = await authService.login({
+        email: "otp-user@example.com",
+      });
 
       expect(response.step).toBe("otp_sent");
       expect(response.loginType).toBe("otp");

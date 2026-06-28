@@ -629,9 +629,11 @@ export function getMockPassesByProperty(propertyId: string): IGuestPass[] {
 }
 
 /** Mock validation: returns valid result for code "483921", invalid otherwise */
-export function getMockValidationResult(
-  code: string
-): { valid: boolean; pass?: IGuestPass; reason?: string } {
+export function getMockValidationResult(code: string): {
+  valid: boolean;
+  pass?: IGuestPass;
+  reason?: string;
+} {
   const pass = mockGuestPasses.find(
     (p) => p.code === code && p.status === GuestPassStatus.ACTIVE
   );

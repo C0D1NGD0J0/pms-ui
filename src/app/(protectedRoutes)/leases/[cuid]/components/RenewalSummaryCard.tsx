@@ -89,7 +89,8 @@ export const RenewalSummaryCard = React.memo(
                   }`}
                 >
                   <Icon name="bx-dollar-circle" />
-                  <strong>{t("renewal.newRent")}:</strong> {formatCurrency(newRent, currency)}
+                  <strong>{t("renewal.newRent")}:</strong>{" "}
+                  {formatCurrency(newRent, currency)}
                   {rentChange > 0 ? (
                     <span>
                       {" "}

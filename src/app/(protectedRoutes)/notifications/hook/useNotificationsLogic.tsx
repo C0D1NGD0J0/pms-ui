@@ -22,8 +22,13 @@ export function useNotificationsLogic() {
   const cuid = user?.client?.cuid;
 
   const { notifications, announcements } = useSSENotifications();
-  const { markAsRead, markAllAsRead, archiveNotification, archiveAllRead, reconnect } =
-    useSSENotificationActions();
+  const {
+    markAsRead,
+    markAllAsRead,
+    archiveNotification,
+    archiveAllRead,
+    reconnect,
+  } = useSSENotificationActions();
   const [activeFilter, setActiveFilter] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 

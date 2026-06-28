@@ -59,11 +59,16 @@ export function useProfileEditLogic(params: Promise<{ uid: string }>) {
             : "SMS notifications have been turned off."
         );
       } catch (error: unknown) {
-        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        const err = error as {
+          response?: { data?: { message?: string } };
+          message?: string;
+        };
         openNotification(
           "error",
           "Update Failed",
-          err?.response?.data?.message || err?.message || "Could not update SMS consent."
+          err?.response?.data?.message ||
+            err?.message ||
+            "Could not update SMS consent."
         );
       }
     },

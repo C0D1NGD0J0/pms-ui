@@ -28,7 +28,12 @@ const AuthPageLayout = ({ children }: { children: React.ReactNode }) => {
   }, [isLoggedIn, isAuthLoading, setInitializing, push]);
 
   if (isLoading || isLoggedIn) {
-    return <Loading description={loadingMessageKey ? t(loadingMessageKey) : ""} size="fullscreen" />;
+    return (
+      <Loading
+        description={loadingMessageKey ? t(loadingMessageKey) : ""}
+        size="fullscreen"
+      />
+    );
   }
 
   return <>{children}</>;

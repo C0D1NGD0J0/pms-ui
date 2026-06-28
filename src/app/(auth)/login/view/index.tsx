@@ -159,7 +159,13 @@ export function LoginView({
 
             {loginStep === "credentials" && loginType === "otp" && (
               <>
-                <p style={{ fontSize: "1.3rem", color: "var(--text-secondary)", marginBottom: "1rem" }}>
+                <p
+                  style={{
+                    fontSize: "1.3rem",
+                    color: "var(--text-secondary)",
+                    marginBottom: "1rem",
+                  }}
+                >
                   {t("login.otpPrompt", { phone: maskedPhone })}
                 </p>
                 <AuthIconInput

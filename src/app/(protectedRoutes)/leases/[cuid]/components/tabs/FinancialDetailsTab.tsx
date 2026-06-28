@@ -88,7 +88,11 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.rentAmount"),
           }}
         >
-          <FormLabel htmlFor="rentAmount" label={t("form.monthlyRent")} required />
+          <FormLabel
+            htmlFor="rentAmount"
+            label={t("form.monthlyRent")}
+            required
+          />
           <FormInput
             type="text"
             id="rentAmount"
@@ -135,7 +139,11 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.rentDueDay"),
           }}
         >
-          <FormLabel htmlFor="rentDueDay" label={t("form.rentDueDay")} required />
+          <FormLabel
+            htmlFor="rentDueDay"
+            label={t("form.rentDueDay")}
+            required
+          />
           <FormInput
             id="rentDueDay"
             name="fees.rentDueDay"
@@ -262,7 +270,10 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.lateFeePercentage"),
           }}
         >
-          <FormLabel htmlFor="lateFeePercentage" label={t("form.lateFeePercentage")} />
+          <FormLabel
+            htmlFor="lateFeePercentage"
+            label={t("form.lateFeePercentage")}
+          />
           <FormInput
             id="lateFeePercentage"
             name="fees.lateFeePercentage"

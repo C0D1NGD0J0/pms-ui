@@ -151,11 +151,7 @@ export function TenantPaymentDetailView({
               </Tooltip>
             ) : canPay || canRetry ? (
               <Tooltip
-                content={
-                  !onlinePaymentsEnabled
-                    ? t("paymentsDisabled")
-                    : ""
-                }
+                content={!onlinePaymentsEnabled ? t("paymentsDisabled") : ""}
               >
                 <span>
                   <Button
