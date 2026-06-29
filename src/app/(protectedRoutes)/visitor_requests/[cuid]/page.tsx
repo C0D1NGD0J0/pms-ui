@@ -1,17 +1,18 @@
 "use client";
 
 import React from "react";
-import { EmptyState } from "@components/EmptyState";
 import { withClientAccess } from "@hooks/permissionHOCs";
 
-function VisitorRequestsPage() {
-  return (
-    <EmptyState
-      type="info"
-      title="Visitor Requests"
-      description="Visitor request management is coming soon."
-    />
-  );
+import { VisitorRequestsView } from "./view";
+import { useVisitorRequestsLogic } from "./hooks";
+
+interface VisitorRequestsPageProps {
+  params: Promise<{ cuid: string }>;
+}
+
+function VisitorRequestsPage({ params }: VisitorRequestsPageProps) {
+  const logic = useVisitorRequestsLogic({ params });
+  return <VisitorRequestsView {...logic} />;
 }
 
 export default withClientAccess(VisitorRequestsPage, {
