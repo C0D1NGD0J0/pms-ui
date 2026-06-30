@@ -192,11 +192,6 @@ function SecurityView(
           record.property?.name || "—",
       },
       {
-        title: t("table.code"),
-        dataIndex: "code",
-        render: (value: string) => <span className="gp-code">{value}</span>,
-      },
-      {
         title: t("table.arriving"),
         dataIndex: "validUntil",
         render: (_: unknown, record: IGuestPass) => {
