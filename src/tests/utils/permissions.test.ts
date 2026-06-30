@@ -1,6 +1,7 @@
 import {
   canAccessNavigation,
   belongsToDepartment,
+  canStaffAccessNav,
   canPerformAction,
   parsePermission,
   buildPermission,
@@ -258,6 +259,98 @@ describe("permissions", () => {
           "legal",
         ])
       ).toBe(false);
+    });
+  });
+
+  describe("canStaffAccessNav — department nav access", () => {
+    // ── Security ──────────────────────────────────────────────────────────
+    it("security can access dashboard", () => {
+      expect(canStaffAccessNav("security", "dashboard")).toBe(true);
+    });
+
+    it("security can access properties", () => {
+      expect(canStaffAccessNav("security", "properties")).toBe(true);
+    });
+
+    it("security can access visitor_requests", () => {
+      expect(canStaffAccessNav("security", "visitor_requests")).toBe(true);
+    });
+
+    it("security can access messages", () => {
+      expect(canStaffAccessNav("security", "messages")).toBe(true);
+    });
+
+    it("security cannot access service_requests", () => {
+      expect(canStaffAccessNav("security", "service_requests")).toBe(false);
+    });
+
+    it("security cannot access leases", () => {
+      expect(canStaffAccessNav("security", "leases")).toBe(false);
+    });
+
+    it("security cannot access payments", () => {
+      expect(canStaffAccessNav("security", "payments")).toBe(false);
+    });
+
+    it("security cannot access users", () => {
+      expect(canStaffAccessNav("security", "users.tenants")).toBe(false);
+    });
+
+    // ── Maintenance ───────────────────────────────────────────────────────
+    it("maintenance can access dashboard", () => {
+      expect(canStaffAccessNav("maintenance", "dashboard")).toBe(true);
+    });
+
+    it("maintenance can access service_requests", () => {
+      expect(canStaffAccessNav("maintenance", "service_requests")).toBe(true);
+    });
+
+    it("maintenance can access properties", () => {
+      expect(canStaffAccessNav("maintenance", "properties")).toBe(true);
+    });
+
+    it("maintenance cannot access payments", () => {
+      expect(canStaffAccessNav("maintenance", "payments")).toBe(false);
+    });
+
+    it("maintenance cannot access visitor_requests", () => {
+      expect(canStaffAccessNav("maintenance", "visitor_requests")).toBe(false);
+    });
+
+    // ── Accounting ────────────────────────────────────────────────────────
+    it("accounting can access payments", () => {
+      expect(canStaffAccessNav("accounting", "payments")).toBe(true);
+    });
+
+    it("accounting can access leases", () => {
+      expect(canStaffAccessNav("accounting", "leases")).toBe(true);
+    });
+
+    it("accounting cannot access service_requests", () => {
+      expect(canStaffAccessNav("accounting", "service_requests")).toBe(false);
+    });
+
+    it("accounting cannot access visitor_requests", () => {
+      expect(canStaffAccessNav("accounting", "visitor_requests")).toBe(false);
+    });
+
+    // ── Operations ────────────────────────────────────────────────────────
+    it("operations can access all main sections", () => {
+      expect(canStaffAccessNav("operations", "dashboard")).toBe(true);
+      expect(canStaffAccessNav("operations", "properties")).toBe(true);
+      expect(canStaffAccessNav("operations", "service_requests")).toBe(true);
+      expect(canStaffAccessNav("operations", "leases")).toBe(true);
+      expect(canStaffAccessNav("operations", "payments")).toBe(true);
+      expect(canStaffAccessNav("operations", "messages")).toBe(true);
+    });
+
+    // ── Undefined / unknown department ─────────────────────────────────
+    it("returns false for undefined department", () => {
+      expect(canStaffAccessNav(undefined, "dashboard")).toBe(false);
+    });
+
+    it("returns false for unknown department", () => {
+      expect(canStaffAccessNav("unknown_dept", "dashboard")).toBe(false);
     });
   });
 });

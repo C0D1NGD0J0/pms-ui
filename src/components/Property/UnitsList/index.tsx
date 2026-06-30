@@ -12,6 +12,7 @@ export interface UnitsListProps {
   onUnitClick?: (unit: IUnit) => void;
   onViewAll?: () => void;
   unitsStats: IPropertyDocument["unitInfo"];
+  hideFinancials?: boolean;
 }
 
 const formatUnitDetails = (specifications: IUnit["specifications"]) => {
@@ -54,6 +55,7 @@ export function UnitsList({
   errors,
   isLoading = false,
   unitsStats,
+  hideFinancials = false,
 }: UnitsListProps) {
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -128,7 +130,9 @@ export function UnitsList({
               {formatUnitDetails(unit.specifications)}
             </div>
             <div className="unit-details">{getTenantText(unit.status)}</div>
-            <div className="unit-rent">{formatRent(unit.fees)}</div>
+            {!hideFinancials && (
+              <div className="unit-rent">{formatRent(unit.fees)}</div>
+            )}
           </div>
         ))}
       </div>
