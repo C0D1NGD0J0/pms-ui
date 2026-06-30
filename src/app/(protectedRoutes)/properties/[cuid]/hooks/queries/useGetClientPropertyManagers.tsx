@@ -44,10 +44,14 @@ export const useGetClientPropertyManagers = (
 
   const processData = (data: any) => {
     return (
-      data?.items?.map((item: any) => ({
-        label: item.displayName,
-        value: item._id,
-      })) || []
+      data?.items?.map((item: any) => {
+        const name = item.displayName || item.email || item._id;
+        const dept = item.employeeInfo?.department || item.department;
+        return {
+          label: dept ? `${name} (${dept})` : name,
+          value: item._id,
+        };
+      }) || []
     );
   };
 

@@ -344,6 +344,29 @@ export function PropertyDetailView({
               />
             )}
 
+            {data.property.assignedStaff?.length > 0 && (
+              <div className="sidebar-section">
+                <h4>
+                  Assigned Staff ({data.property.assignedStaff.length})
+                </h4>
+                <div className="sidebar-staff-list">
+                  {data.property.assignedStaff.map((staff: any) => (
+                    <div key={staff.uid || staff.email} className="sidebar-staff-item">
+                      <Link
+                        href={`/users/${cuid}/user-edit/${staff.uid}`}
+                        className="link-primary"
+                      >
+                        {staff.fullName || staff.email}
+                      </Link>
+                      {staff.department && (
+                        <span className="badge neutral">{staff.department}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Active lease summary — single-unit with a confirmed active lease only */}
             {!isMultiUnit && leaseHref && (
               <div className="sidebar-section">
