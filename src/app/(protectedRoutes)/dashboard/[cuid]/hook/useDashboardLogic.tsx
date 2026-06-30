@@ -266,6 +266,8 @@ export function useDashboardLogic(cuid: string) {
     ? (user?.paymentProcessor ?? null)
     : null;
 
+  const department = user?.employeeInfo?.department || "";
+
   return {
     user,
     cuid,
@@ -275,6 +277,7 @@ export function useDashboardLogic(cuid: string) {
     isError,
     isSuperAdmin,
     isStaff,
+    department,
     stats,
     subscription,
     paymentFlow,
