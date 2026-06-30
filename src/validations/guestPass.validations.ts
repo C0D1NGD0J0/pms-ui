@@ -82,6 +82,7 @@ export const createGuestPassAdminSchema = z
       .optional()
       .or(z.literal("")),
     expiryMinutes: z.number().min(15).max(120),
+    entryNotes: z.string().max(500).optional(),
   })
   .superRefine((data, ctx) => {
     if (!data.sendViaSms && !data.sendViaEmail) {
@@ -125,6 +126,7 @@ export const defaultGuestPassAdminValues: CreateGuestPassAdminFormValues = {
   visitorPhone: "",
   visitorEmail: "",
   expiryMinutes: 30,
+  entryNotes: "",
 };
 
 // ── Code Validation ───────────────────────────────────────────────────────────
