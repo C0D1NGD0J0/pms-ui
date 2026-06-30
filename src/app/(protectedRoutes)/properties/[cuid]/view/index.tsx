@@ -82,34 +82,34 @@ export function PropertiesView({
       <PageHeader
         title={t("pageTitle")}
         headerBtn={
-          <>
-            {permissions.isManagerOrAbove && (
+          permissions.isManagerOrAbove ? (
+            <>
               <Button
                 label={tc("upload") + " CSV"}
                 onClick={openCsvModal}
                 icon={<Icon name="bx-upload" />}
                 className="btn btn-secondary mr-2"
               />
-            )}
 
-            <Link
-              href={`/properties/${client.cuid}/new`}
-              className="btn btn-primary"
-              requiresCapacity="property"
-              trackingData={{
-                event: "add_property_click",
-                category: "property",
-                label: "properties_list_page",
-              }}
-            >
-              <Icon name="bx-plus-circle" />
-              {t("addProperty")}
-            </Link>
-          </>
+              <Link
+                href={`/properties/${client.cuid}/new`}
+                className="btn btn-primary"
+                requiresCapacity="property"
+                trackingData={{
+                  event: "add_property_click",
+                  category: "property",
+                  label: "properties_list_page",
+                }}
+              >
+                <Icon name="bx-plus-circle" />
+                {t("addProperty")}
+              </Link>
+            </>
+          ) : undefined
         }
       />
 
-      <UsageIndicator resource="property" />
+      {permissions.isManagerOrAbove && <UsageIndicator resource="property" />}
 
       <div className="flex-row">
         <PanelsWrapper>
@@ -160,6 +160,10 @@ export function PropertiesView({
         isLoading={isLoadingUnits}
         unitsStats={selectedPropertyForUnits?.unitInfo}
         onUnitClick={handleUnitClick}
+        hideFinancials={
+          permissions.isStaff &&
+          permissions.inDepartment(["security", "maintenance"])
+        }
       />
       {selectedProperty && (
         <PropertyChangesModal
