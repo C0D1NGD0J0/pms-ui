@@ -98,7 +98,14 @@ export function LoginView({
           }
         >
           <Form
-            onSubmit={form.onSubmit(handleSubmit)}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (loginStep === "email") {
+                handleSubmit(form.values);
+              } else {
+                form.onSubmit(handleSubmit)(e);
+              }
+            }}
             id="login-form"
             disabled={isSubmitting}
             autoComplete="off"

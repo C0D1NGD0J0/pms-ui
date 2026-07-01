@@ -112,9 +112,9 @@ export function PropertyDetailView({
           <ActiveLeaseTab
             cuid={cuid}
             unitsInfo={{
-              totalUnits: data.unitInfo.totalUnits,
-              occupied: data?.unitInfo.unitStats.occupied,
-              maxAllowedUnits: data?.unitInfo?.maxAllowedUnits,
+              totalUnits: data?.unitInfo?.totalUnits ?? 0,
+              occupied: data?.unitInfo?.unitStats?.occupied ?? 0,
+              maxAllowedUnits: data?.unitInfo?.maxAllowedUnits ?? 0,
             }}
             property={data?.property}
             isMultiUnit={isMultiUnit}
@@ -259,8 +259,14 @@ export function PropertyDetailView({
                 router.back();
               }}
             />
-            {(hasPendingChanges && permission.isManagerOrAbove) ||
-            permission.isStaffOrAbove ? (
+            {permission.isManagerOrAbove ||
+            (permission.isStaff &&
+              permission.inDepartment([
+                "management",
+                "operations",
+                "maintenance",
+                "accounting",
+              ])) ? (
               <Link
                 href={{
                   pathname: `/properties/${data?.property?.cuid}/${data?.property?.pid}/edit`,
@@ -279,7 +285,15 @@ export function PropertyDetailView({
                 icon={<Icon name="bx-edit" />}
               />
             ) : null}
-            {data?.unitInfo?.canAddUnit && permission.isStaffOrAbove && (
+            {data?.unitInfo?.canAddUnit &&
+              (permission.isManagerOrAbove ||
+                (permission.isStaff &&
+                  permission.inDepartment([
+                    "management",
+                    "operations",
+                    "maintenance",
+                    "accounting",
+                  ]))) && (
               <Link
                 href={{
                   pathname: `/properties/${data?.property?.cuid}/${data?.property?.pid}/edit`,
@@ -322,6 +336,10 @@ export function PropertyDetailView({
                 unitsStats={data?.unitInfo}
                 onUnitClick={handleUnitClick}
                 onViewAll={() => setShowAllUnits(true)}
+                hideFinancials={
+                  permission.isStaff &&
+                  permission.inDepartment(["security", "maintenance"])
+                }
               />
             )}
             {data.property.manager && (
@@ -344,8 +362,38 @@ export function PropertyDetailView({
               />
             )}
 
-            {/* Active lease summary — single-unit with a confirmed active lease only */}
-            {!isMultiUnit && leaseHref && (
+            {data.property.assignedStaff?.length > 0 && (
+              <div className="sidebar-section">
+                <h4>
+                  Assigned Staff ({data.property.assignedStaff.length})
+                </h4>
+                <div className="sidebar-staff-list">
+                  {data.property.assignedStaff.map((staff: any) => (
+                    <div key={staff.uid || staff.email} className="sidebar-staff-item">
+                      <Link
+                        href={`/users/${cuid}/user-edit/${staff.uid}`}
+                        className="link-primary"
+                      >
+                        {staff.fullName || staff.email}
+                      </Link>
+                      {staff.department && (
+                        <span className="badge neutral">{staff.department}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Active lease summary — hidden from security and maintenance */}
+            {!isMultiUnit &&
+              leaseHref &&
+              (!permission.isStaff ||
+                permission.inDepartment([
+                  "accounting",
+                  "operations",
+                  "management",
+                ])) && (
               <div className="sidebar-section">
                 <h4>Active Lease</h4>
                 {leaseHref ? (
@@ -392,7 +440,13 @@ export function PropertyDetailView({
           </PropertySidebar>
         }
       >
-        {data.metrics && (
+        {data.metrics &&
+          (!permission.isStaff ||
+            permission.inDepartment([
+              "accounting",
+              "operations",
+              "management",
+            ])) && (
           <PropertyMetrics
             metrics={[
               {
@@ -486,6 +540,10 @@ export function PropertyDetailView({
         isLoading={isUnitsLoading || isFetchingNextPage}
         unitsStats={data?.unitInfo}
         onUnitClick={handleUnitClick}
+        hideFinancials={
+          permission.isStaff &&
+          permission.inDepartment(["security", "maintenance"])
+        }
       />
     </div>
   );

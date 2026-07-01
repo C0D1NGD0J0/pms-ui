@@ -185,6 +185,7 @@ export interface IPropertyDocument {
   };
   unitInfo?: IUnitInfo;
   manager?: IPropertyManager | null;
+  assignedStaff?: (string | { _id: string })[];
 }
 
 export interface IPropertyManager {
@@ -317,6 +318,7 @@ export const defaultPropertyValues: PropertyFormValues = {
   cuid: "",
   pid: "",
   managedBy: undefined,
+  assignedStaff: [],
   operationalStatus: "" as PropertyStatusEnum,
   yearBuilt: 1800,
   propertyType: "" as PropertyTypesEnum,

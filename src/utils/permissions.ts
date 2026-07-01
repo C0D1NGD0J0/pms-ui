@@ -351,10 +351,11 @@ export type ProtectedRoute = keyof typeof PROTECTED_ROUTES;
  * Non-staff roles bypass this map entirely and use role-level checks.
  */
 export const DEPARTMENT_NAV_ACCESS: Partial<Record<string, NavigationKey[]>> = {
-  security: ["properties", "visitor_requests", "messages"],
-  maintenance: ["service_requests", "properties"],
-  accounting: ["payments", "leases", "reports", "users.tenants"],
+  security: ["dashboard", "properties", "visitor_requests", "messages"],
+  maintenance: ["dashboard", "service_requests", "properties"],
+  accounting: ["dashboard", "payments", "leases", "reports", "users.tenants"],
   operations: [
+    "dashboard",
     "properties",
     "service_requests",
     "leases",

@@ -42,15 +42,20 @@ export function usePropertyEditForm({
           propertyData.property.financialDetails?.purchaseDate || "",
       };
 
+      const normalizedAssignedStaff =
+        propertyData.property.assignedStaff?.map((s: any) => s._id || s) || [];
+
       propertyForm.setValues({
         ...propertyData.property,
         financialDetails: normalizedFinancialDetails,
+        assignedStaff: normalizedAssignedStaff,
         unitInfo: propertyData?.unitInfo,
       });
 
       setOriginalValues({
         ...propertyData.property,
         financialDetails: normalizedFinancialDetails,
+        assignedStaff: normalizedAssignedStaff,
         unitInfo: propertyData?.unitInfo,
       });
     }
@@ -77,12 +82,33 @@ export function usePropertyEditForm({
       values.cuid = client?.cuid ?? "";
       const changedValues: Partial<EditPropertyFormValues | null> =
         extractChanges(originalValues, values, {
-          ignoreKeys: ["cuid"],
+          ignoreKeys: ["cuid", "assignedStaff"],
         });
 
       if (changedValues) {
         await updatePropertyMutation.mutateAsync(changedValues);
       }
+
+      const originalStaff = (originalValues.assignedStaff as string[]) || [];
+      const updatedStaff = (values.assignedStaff as string[]) || [];
+      const toAssign = updatedStaff.filter(
+        (id: string) => !originalStaff.includes(id)
+      );
+      const toUnassign = originalStaff.filter(
+        (id: string) => !updatedStaff.includes(id)
+      );
+
+      if (toAssign.length || toUnassign.length) {
+        await Promise.all([
+          ...toAssign.map((userId: string) =>
+            propertyService.assignStaff(client?.cuid || "", pid, userId)
+          ),
+          ...toUnassign.map((userId: string) =>
+            propertyService.unassignStaff(client?.cuid || "", pid, userId)
+          ),
+        ]);
+      }
+
       openNotification(
         "success",
         "Property Updated",

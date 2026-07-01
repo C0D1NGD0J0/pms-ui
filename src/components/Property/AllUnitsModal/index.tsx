@@ -26,6 +26,7 @@ interface AllUnitsModalProps {
   isLoading: boolean;
   unitsStats: IPropertyDocument["unitInfo"];
   onUnitClick: (unit: IUnit) => void;
+  hideFinancials?: boolean;
 }
 
 export function AllUnitsModal({
@@ -35,6 +36,7 @@ export function AllUnitsModal({
   isLoading,
   unitsStats,
   onUnitClick,
+  hideFinancials = false,
 }: AllUnitsModalProps) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -120,6 +122,10 @@ export function AllUnitsModal({
     },
   ];
 
+  const visibleColumns = hideFinancials
+    ? columns.filter((c) => c.key !== "rent")
+    : columns;
+
   const total = unitsStats?.currentUnits ?? units.length;
 
   return (
@@ -129,7 +135,7 @@ export function AllUnitsModal({
         <div className="panels">
           <Panel variant="alt-2">
             <Table
-              columns={columns}
+              columns={visibleColumns}
               dataSource={filtered}
               loading={isLoading}
               rowKey="puid"
