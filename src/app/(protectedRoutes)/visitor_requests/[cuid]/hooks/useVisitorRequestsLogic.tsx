@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm } from "@mantine/form";
+import { propertyService } from "@services/property";
 import { guestPassService } from "@services/guestPass";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
@@ -10,18 +11,24 @@ import type { IGuestPass } from "@interfaces/guestPass.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import type { CreateGuestPassAdminFormValues } from "@validations/guestPass.validations";
 import {
+  useQueryClient,
+  useMutation,
+  useQueries,
+  useQuery,
+} from "@tanstack/react-query";
+import {
   defaultGuestPassAdminValues,
   createGuestPassAdminSchema,
 } from "@validations/guestPass.validations";
 
-import {
-  getMockExpectedToday,
-  mockUnitsByProperty,
-  mockSecurityStats,
-  mockGuestPasses,
-  mockAdminStats,
-  mockProperties,
-} from "../../../../../data/mockGuestPasses";
+const GP_QUERY_KEYS = {
+  allPasses: (cuid: string, filters?: Record<string, unknown>) =>
+    filters
+      ? [`/guest-passes/${cuid}/all`, filters]
+      : [`/guest-passes/${cuid}/all`],
+  expected: (cuid: string) => [`/guest-passes/${cuid}/expected`],
+  stats: (cuid: string) => [`/guest-passes/${cuid}/stats`],
+};
 
 interface UseVisitorRequestsLogicParams {
   params: Promise<{ cuid: string }>;
@@ -32,11 +39,11 @@ export function useVisitorRequestsLogic({
 }: UseVisitorRequestsLogicParams) {
   const { cuid } = use(params);
   const { openNotification } = useNotification();
+  const queryClient = useQueryClient();
   const permissions = useUnifiedPermissions();
 
   const isSecurityStaff =
-    permissions.isStaff &&
-    permissions.inDepartment(["security"]);
+    permissions.isStaff && permissions.inDepartment(["security"]);
   const isAdminOrManager = permissions.isAdmin || permissions.isManager;
 
   // ── State ───────────────────────────────────────────────────────────────────
@@ -47,7 +54,6 @@ export function useVisitorRequestsLogic({
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [createdPass, setCreatedPass] = useState<IGuestPass | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedPass, setSelectedPass] = useState<IGuestPass | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
@@ -60,46 +66,69 @@ export function useVisitorRequestsLogic({
     reason?: string;
   } | null>(null);
   const [entryNotes, setEntryNotes] = useState("");
-  const [isValidating, setIsValidating] = useState(false);
 
   // Acknowledge state
   const [acknowledgedIds, setAcknowledgedIds] = useState<Set<string>>(
     new Set()
   );
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-
-  // Collapsed property groups (admin view)
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
     new Set()
   );
 
-  // ── Data ────────────────────────────────────────────────────────────────────
-  const stats = isSecurityStaff ? mockSecurityStats : mockAdminStats;
-  const expectedVisitors = useMemo(() => getMockExpectedToday(), []);
+  // ── Queries ─────────────────────────────────────────────────────────────────
+  const filters = useMemo(
+    () => ({
+      ...(statusFilter ? { status: statusFilter } : {}),
+      ...(propertyFilter ? { propertyId: propertyFilter } : {}),
+    }),
+    [statusFilter, propertyFilter]
+  );
 
-  const allPasses = useMemo(() => {
-    let result = [...mockGuestPasses];
+  const [passesQuery, expectedQuery, statsQuery] = useQueries({
+    queries: [
+      {
+        queryKey: GP_QUERY_KEYS.allPasses(cuid, filters),
+        queryFn: () => guestPassService.getMyPasses(cuid, filters as any),
+        enabled: !!cuid,
+      },
+      {
+        queryKey: GP_QUERY_KEYS.expected(cuid),
+        queryFn: () => guestPassService.getExpectedVisitors(cuid),
+        enabled: !!cuid,
+      },
+      {
+        queryKey: GP_QUERY_KEYS.stats(cuid),
+        queryFn: () => guestPassService.getStats(cuid),
+        enabled: !!cuid,
+      },
+    ],
+  });
 
-    if (statusFilter) {
-      result = result.filter((p) => p.status === statusFilter);
-    }
+  const allPasses: IGuestPass[] = useMemo(() => {
+    const passes = passesQuery.data?.data?.passes ?? [];
+    if (!searchQuery) return passes;
+    const q = searchQuery.toLowerCase();
+    return passes.filter(
+      (p) =>
+        p.visitorName.toLowerCase().includes(q) ||
+        p.hostName.toLowerCase().includes(q) ||
+        p.purpose?.toLowerCase().includes(q)
+    );
+  }, [passesQuery.data, searchQuery]);
 
-    if (propertyFilter) {
-      result = result.filter((p) => p.propertyId === propertyFilter);
-    }
+  const expectedVisitors: IGuestPass[] =
+    expectedQuery.data?.data?.passes ?? [];
 
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(
-        (p) =>
-          p.visitorName.toLowerCase().includes(q) ||
-          p.hostName.toLowerCase().includes(q) ||
-          p.purpose?.toLowerCase().includes(q)
-      );
-    }
-
-    return result;
-  }, [statusFilter, propertyFilter, searchQuery]);
+  const stats = statsQuery.data?.data ?? {
+    active: 0,
+    pending: 0,
+    used: 0,
+    expired: 0,
+    revoked: 0,
+    unacknowledged: 0,
+    total: 0,
+  };
 
   // Group passes by property for admin view
   const passesByProperty = useMemo(() => {
@@ -107,7 +136,6 @@ export function useVisitorRequestsLogic({
       string,
       { name: string; passes: IGuestPass[]; activeCount: number }
     > = {};
-
     allPasses.forEach((pass) => {
       const propId = pass.propertyId;
       const propName = pass.property?.name || propId;
@@ -119,7 +147,6 @@ export function useVisitorRequestsLogic({
         grouped[propId].activeCount++;
       }
     });
-
     return grouped;
   }, [allPasses]);
 
@@ -132,10 +159,160 @@ export function useVisitorRequestsLogic({
     validateInputOnBlur: true,
   });
 
-  const unitOptions = useMemo(
-    () => mockUnitsByProperty[form.values.propertyId] || [],
-    [form.values.propertyId]
+  // Fetch properties for admin create form dropdowns
+  const { data: propertiesData } = useQuery({
+    queryKey: ["guest-pass-properties", cuid],
+    queryFn: () => propertyService.getClientProperties(cuid),
+    enabled: !!cuid && (isAdminOrManager || !isSecurityStaff),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const propertyOptions = useMemo(
+    () =>
+      ((propertiesData as any)?.items ?? []).map((p: any) => ({
+        value: p.pid || p._id,
+        label: p.name,
+      })),
+    [propertiesData]
   );
+
+  const unitOptions = useMemo(() => {
+    if (!form.values.propertyId) return [];
+    const property = ((propertiesData as any)?.items ?? []).find(
+      (p: any) => (p.pid || p._id) === form.values.propertyId
+    );
+    if (!property?.units) return [];
+    return property.units.map((u: any) => ({
+      value: u.puid || u._id,
+      label: u.unitNumber,
+    }));
+  }, [form.values.propertyId, propertiesData]);
+
+  // ── Mutations ───────────────────────────────────────────────────────────────
+  const createMutation = useMutation({
+    mutationFn: (values: CreateGuestPassAdminFormValues) =>
+      guestPassService.createPass(cuid, values),
+    onSuccess: (result) => {
+      setCreatedPass(result.data);
+      setIsCreateModalOpen(false);
+      setIsSuccessModalOpen(true);
+      form.reset();
+      queryClient.invalidateQueries({
+        queryKey: GP_QUERY_KEYS.allPasses(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: GP_QUERY_KEYS.expected(cuid),
+      });
+      queryClient.invalidateQueries({ queryKey: GP_QUERY_KEYS.stats(cuid) });
+      openNotification(
+        "success",
+        "Guest Pass Created",
+        result.message || "Access code generated and sent"
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Error",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to create guest pass"
+      );
+    },
+  });
+
+  const revokeMutation = useMutation({
+    mutationFn: (vpuid: string) => guestPassService.revokePass(cuid, vpuid),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: GP_QUERY_KEYS.allPasses(cuid),
+      });
+      queryClient.invalidateQueries({
+        queryKey: GP_QUERY_KEYS.expected(cuid),
+      });
+      queryClient.invalidateQueries({ queryKey: GP_QUERY_KEYS.stats(cuid) });
+      openNotification("success", "Pass Revoked", "Guest pass has been revoked");
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Error",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to revoke pass"
+      );
+    },
+  });
+
+  const validateMutation = useMutation({
+    mutationFn: (data: { code: string; propertyId: string }) =>
+      guestPassService.validateCode(cuid, data),
+    onSuccess: (result) => {
+      setValidationResult(result.data);
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Error",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Validation failed"
+      );
+    },
+  });
+
+  const acknowledgeMutation = useMutation({
+    mutationFn: (vpuid: string) =>
+      guestPassService.acknowledgePass(cuid, vpuid),
+    onSuccess: (_result, vpuid) => {
+      setAcknowledgedIds((prev) => new Set(prev).add(vpuid));
+      queryClient.invalidateQueries({
+        queryKey: GP_QUERY_KEYS.expected(cuid),
+      });
+      queryClient.invalidateQueries({ queryKey: GP_QUERY_KEYS.stats(cuid) });
+      openNotification("success", "Acknowledged", "Pass acknowledged");
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Error",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to acknowledge"
+      );
+    },
+  });
+
+  const bulkAckMutation = useMutation({
+    mutationFn: (passIds: string[]) =>
+      guestPassService.bulkAcknowledge(cuid, passIds),
+    onSuccess: (_result, passIds) => {
+      setAcknowledgedIds((prev) => {
+        const next = new Set(prev);
+        passIds.forEach((id) => next.add(id));
+        return next;
+      });
+      setSelectedIds([]);
+      queryClient.invalidateQueries({
+        queryKey: GP_QUERY_KEYS.expected(cuid),
+      });
+      queryClient.invalidateQueries({ queryKey: GP_QUERY_KEYS.stats(cuid) });
+      openNotification(
+        "success",
+        "Bulk Acknowledged",
+        `${passIds.length} passes acknowledged`
+      );
+    },
+    onError: (error: any) => {
+      openNotification(
+        "error",
+        "Error",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to acknowledge"
+      );
+    },
+  });
 
   // ── Handlers ────────────────────────────────────────────────────────────────
   const handleStatusFilter = useCallback(
@@ -179,36 +356,9 @@ export function useVisitorRequestsLogic({
     async (e: React.FormEvent) => {
       e.preventDefault();
       if (form.validate().hasErrors) return;
-
-      setIsSubmitting(true);
-      try {
-        const result = await guestPassService.createPass(cuid, form.values);
-        setCreatedPass(result.data);
-        setIsCreateModalOpen(false);
-        setIsSuccessModalOpen(true);
-        form.reset();
-        openNotification(
-          "success",
-          "Guest Pass Created",
-          result.message || "Access code generated and sent"
-        );
-      } catch (error: unknown) {
-        const err = error as {
-          response?: { data?: { message?: string } };
-          message?: string;
-        };
-        openNotification(
-          "error",
-          "Error",
-          err?.response?.data?.message ||
-            err?.message ||
-            "Failed to create guest pass"
-        );
-      } finally {
-        setIsSubmitting(false);
-      }
+      createMutation.mutate(form.values);
     },
-    [cuid, form, openNotification]
+    [form, createMutation]
   );
 
   const handleCloseSuccessModal = useCallback(() => {
@@ -217,29 +367,10 @@ export function useVisitorRequestsLogic({
   }, []);
 
   const handleRevoke = useCallback(
-    async (gpuid: string) => {
-      try {
-        await guestPassService.revokePass(cuid, gpuid);
-        openNotification(
-          "success",
-          "Pass Revoked",
-          "Guest pass has been revoked"
-        );
-      } catch (error: unknown) {
-        const err = error as {
-          response?: { data?: { message?: string } };
-          message?: string;
-        };
-        openNotification(
-          "error",
-          "Error",
-          err?.response?.data?.message ||
-            err?.message ||
-            "Failed to revoke pass"
-        );
-      }
+    (vpuid: string) => {
+      revokeMutation.mutate(vpuid);
     },
-    [cuid, openNotification]
+    [revokeMutation]
   );
 
   const handleViewDetail = useCallback((pass: IGuestPass) => {
@@ -263,7 +394,6 @@ export function useVisitorRequestsLogic({
       setCodeDigits(newDigits);
       setValidationResult(null);
 
-      // Auto-focus next input
       if (value && index < 5) {
         const nextInput = document.getElementById(`otp-${index + 1}`);
         nextInput?.focus();
@@ -282,33 +412,16 @@ export function useVisitorRequestsLogic({
     [codeDigits]
   );
 
-  const handleValidateCode = useCallback(async () => {
+  const handleValidateCode = useCallback(() => {
     const code = codeDigits.join("");
     if (code.length !== 6) return;
+    validateMutation.mutate({
+      code,
+      propertyId: validationPropertyId || "",
+    });
+  }, [codeDigits, validationPropertyId, validateMutation]);
 
-    setIsValidating(true);
-    try {
-      const result = await guestPassService.validateCode(cuid, {
-        code,
-        propertyId: validationPropertyId || "prop1",
-      });
-      setValidationResult(result.data);
-    } catch (error: unknown) {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Error",
-        err?.response?.data?.message || err?.message || "Validation failed"
-      );
-    } finally {
-      setIsValidating(false);
-    }
-  }, [cuid, codeDigits, validationPropertyId, openNotification]);
-
-  const handleConfirmEntry = useCallback(async () => {
+  const handleConfirmEntry = useCallback(() => {
     if (!validationResult?.pass) return;
     openNotification("success", "Entry Confirmed", "Visitor entry recorded");
     setValidationResult(null);
@@ -324,64 +437,24 @@ export function useVisitorRequestsLogic({
 
   // ── Acknowledge ─────────────────────────────────────────────────────────────
   const handleAcknowledge = useCallback(
-    async (gpuid: string) => {
-      try {
-        await guestPassService.acknowledgePass(cuid, gpuid);
-        setAcknowledgedIds((prev) => new Set(prev).add(gpuid));
-        openNotification("success", "Acknowledged", "Pass acknowledged");
-      } catch (error: unknown) {
-        const err = error as {
-          response?: { data?: { message?: string } };
-          message?: string;
-        };
-        openNotification(
-          "error",
-          "Error",
-          err?.response?.data?.message || err?.message || "Failed to acknowledge"
-        );
-      }
+    (vpuid: string) => {
+      acknowledgeMutation.mutate(vpuid);
     },
-    [cuid, openNotification]
+    [acknowledgeMutation]
   );
 
-  const handleBulkAcknowledge = useCallback(async () => {
+  const handleBulkAcknowledge = useCallback(() => {
     if (selectedIds.length === 0) return;
-    try {
-      await guestPassService.bulkAcknowledge(cuid, selectedIds);
-      setAcknowledgedIds((prev) => {
-        const next = new Set(prev);
-        selectedIds.forEach((id) => next.add(id));
-        return next;
-      });
-      setSelectedIds([]);
-      openNotification(
-        "success",
-        "Bulk Acknowledged",
-        `${selectedIds.length} passes acknowledged`
-      );
-    } catch (error: unknown) {
-      const err = error as {
-        response?: { data?: { message?: string } };
-        message?: string;
-      };
-      openNotification(
-        "error",
-        "Error",
-        err?.response?.data?.message || err?.message || "Failed to acknowledge"
-      );
-    }
-  }, [cuid, selectedIds, openNotification]);
+    bulkAckMutation.mutate(selectedIds);
+  }, [selectedIds, bulkAckMutation]);
 
-  const handleToggleSelect = useCallback(
-    (gpuid: string) => {
-      setSelectedIds((prev) =>
-        prev.includes(gpuid)
-          ? prev.filter((id) => id !== gpuid)
-          : [...prev, gpuid]
-      );
-    },
-    []
-  );
+  const handleToggleSelect = useCallback((vpuid: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(vpuid)
+        ? prev.filter((id) => id !== vpuid)
+        : [...prev, vpuid]
+    );
+  }, []);
 
   const handleToggleGroup = useCallback((propertyId: string) => {
     setCollapsedGroups((prev) => {
@@ -395,7 +468,6 @@ export function useVisitorRequestsLogic({
     });
   }, []);
 
-  // ── Status options ──────────────────────────────────────────────────────────
   const statusOptions = [
     { value: GuestPassStatus.ACTIVE, label: "Active" },
     { value: GuestPassStatus.PENDING, label: "Pending" },
@@ -403,8 +475,6 @@ export function useVisitorRequestsLogic({
     { value: GuestPassStatus.EXPIRED, label: "Expired" },
     { value: GuestPassStatus.REVOKED, label: "Revoked" },
   ];
-
-  const propertyOptions = mockProperties;
 
   return {
     cuid,
@@ -414,7 +484,7 @@ export function useVisitorRequestsLogic({
     allPasses,
     expectedVisitors,
     passesByProperty,
-    isLoading: false,
+    isLoading: passesQuery.isLoading,
     activeTab,
     setActiveTab,
     statusFilter,
@@ -427,7 +497,7 @@ export function useVisitorRequestsLogic({
     isCreateModalOpen,
     isSuccessModalOpen,
     createdPass,
-    isSubmitting,
+    isSubmitting: createMutation.isPending,
     form,
     selectedPass,
     isDetailOpen,
@@ -435,7 +505,7 @@ export function useVisitorRequestsLogic({
     validationPropertyId,
     validationResult,
     entryNotes,
-    isValidating,
+    isValidating: validateMutation.isPending,
     acknowledgedIds,
     selectedIds,
     collapsedGroups,
