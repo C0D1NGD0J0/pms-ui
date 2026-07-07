@@ -85,7 +85,7 @@ interface GuestRequestsViewProps {
   handleCloseCreateModal: () => void;
   handleSubmitPass: (e: React.FormEvent) => void;
   handleCloseSuccessModal: () => void;
-  handleRevoke: (gpuid: string) => void;
+  handleRevoke: (vpuid: string) => void;
 }
 
 export function GuestRequestsView({
@@ -197,7 +197,7 @@ export function GuestRequestsView({
       },
       {
         title: t("table.actions"),
-        dataIndex: "gpuid",
+        dataIndex: "vpuid",
         width: 60,
         render: (_: unknown, record: IGuestPass) => {
           if (
@@ -208,7 +208,7 @@ export function GuestRequestsView({
               <button
                 className="gp-clear-btn"
                 title={t("revokePass")}
-                onClick={() => handleRevoke(record.gpuid)}
+                onClick={() => handleRevoke(record.vpuid)}
                 type="button"
               >
                 <Icon name="bx-x" />
@@ -302,7 +302,7 @@ export function GuestRequestsView({
                 columns={columns}
                 dataSource={filteredPasses}
                 loading={isLoading}
-                rowKey="gpuid"
+                rowKey="vpuid"
                 withHeader
                 headerTitle={t("title")}
                 customFilters={filters}
