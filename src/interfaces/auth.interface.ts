@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { GDPRSettings } from "@store/interface";
 import {
   AccountActivationSchema,
   ResetPasswordSchema,
@@ -17,7 +16,7 @@ export type ILoginForm = z.infer<typeof LoginSchema>;
 export interface IClientEntitlements {
   eSignature: boolean;
   MaintenanceRequestService: boolean;
-  VisitorPassService: boolean;
+  guestPassService: boolean;
   reportingAnalytics: boolean;
   leaseTemplates: boolean;
   vendorManagement: boolean;
@@ -31,19 +30,6 @@ export interface IUserSubscription {
     name: "essential" | "growth" | "portfolio";
     status: "active" | "inactive" | "pending_payment" | "past_due" | "expired";
     billingInterval: "monthly" | "annual";
-  };
-  entitlements: IClientEntitlements;
-  paymentFlow?: {
-    requiresPayment: boolean;
-    reason:
-      | "pending_signup"
-      | "grace_period"
-      | "expired"
-      | "pending_payment"
-      | "past_due"
-      | null;
-    gracePeriodEndsAt: string | null;
-    daysUntilDowngrade: number | null;
   };
 }
 
@@ -70,20 +56,12 @@ export interface ICurrentUser {
   };
   clients: UserClient[];
   fullname: string | null;
-  permissions: string[];
   displayName: string;
-  gdpr?: GDPRSettings;
   avatarUrl: string;
   isActive: boolean;
   email: string;
   uid: string;
   sub: string;
-  /**
-   * Feature flags from the client's subscription — available for ALL roles.
-   * Vendors and tenants use this to gate features (AI scanning, eSign, etc.)
-   * since `subscription` is only populated for PM roles.
-   */
-  clientEntitlements: IClientEntitlements;
   subscription?: IUserSubscription;
   paymentProcessor?: {
     isSetup: boolean;
