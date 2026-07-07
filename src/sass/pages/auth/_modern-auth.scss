@@ -508,6 +508,28 @@
     gap: 1rem;
   }
 
+  &__sso-btn {
+    @include flex(row, center, center, $space-sm);
+    border: 1px solid themeColor("primary", 0.3);
+    background: themeColor("primary", 0.04);
+    color: themeColor("primary");
+    cursor: not-allowed;
+
+    i {
+      color: themeColor("primary", 0.5);
+    }
+  }
+
+  &__coming-soon {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    color: themeColor("white");
+    background: themeColor("secondary");
+    padding: 2px $space-sm;
+    border-radius: 10px;
+    letter-spacing: 0.3px;
+  }
+
   &__button {
     flex: 1;
     display: flex;

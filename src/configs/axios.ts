@@ -70,6 +70,7 @@ interface IAxiosService {
 
 class AxiosService implements IAxiosService {
   public axios: AxiosInstance;
+  private refreshPromise: Promise<any> | null = null;
 
   constructor() {
     this.axios = axios.create({
@@ -199,8 +200,18 @@ class AxiosService implements IAxiosService {
         ) {
           originalRequest._retry = true;
 
+          // Deduplicate: only the first 401 fires a refresh request.
+          // All concurrent 401s share the same promise.
+          if (!this.refreshPromise) {
+            this.refreshPromise = this.axios
+              .post("/api/v1/auth/refresh_token")
+              .finally(() => {
+                this.refreshPromise = null;
+              });
+          }
+
           try {
-            await this.axios.post("/api/v1/auth/refresh_token");
+            await this.refreshPromise;
             triggerUserRefresh();
 
             // Retry original request - new cookies will be used automatically.
