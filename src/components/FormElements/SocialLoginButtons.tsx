@@ -11,7 +11,7 @@ export const SocialLoginButtons: React.FC = () => {
         <button
           type="button"
           disabled
-          className="btn btn-outline btn-full social-login__sso-btn"
+          className="btn btn-danger btn-full"
           title="SSO login coming soon"
         >
           <Icon name="bx-lock-alt" />

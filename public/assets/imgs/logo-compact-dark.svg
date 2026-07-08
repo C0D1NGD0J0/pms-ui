@@ -1,0 +1,14 @@
+<svg width="210" height="48" viewBox="0 0 210 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Icon 48×48 — dark variant -->
+  <svg x="0" y="0" width="48" height="48" viewBox="0 0 64 64" fill="none">
+    <rect width="64" height="64" rx="13" fill="#0d2c38"/>
+    <rect x="10" y="45" width="44" height="10" rx="2" fill="#F0AE42"/>
+    <rect x="10" y="32" width="36" height="10" rx="2" fill="#5fa8c0" fill-opacity="0.80"/>
+    <rect x="10" y="19" width="26" height="10" rx="2" fill="#5fa8c0" fill-opacity="0.55"/>
+    <rect x="10" y="6"  width="16" height="10" rx="2" fill="#5fa8c0" fill-opacity="0.30"/>
+  </svg>
+  <!-- Wordmark — no tagline -->
+  <text x="62" y="32" font-family="'DM Sans',system-ui,sans-serif" font-size="24" font-weight="700" letter-spacing="-0.03em">
+    <tspan fill="#ffffff">Property</tspan><tspan fill="#F0AE42">Desk</tspan>
+  </text>
+</svg>

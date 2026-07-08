@@ -94,6 +94,13 @@
     color: themeColor('secondary');
   }
 
+  &__logo {
+    width: 20rem;
+    height: auto;
+    margin-bottom: 2.5rem;
+    object-fit: contain;
+  }
+
   &__title {
     font-size: 3.2rem;
     font-weight: 700;
@@ -131,7 +138,7 @@
 
   &__stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 2rem;
     margin-top: 4rem;
   }
@@ -669,7 +676,7 @@
 // Mobile adjustments
 // Account Type Selection
 .account-type-selection {
-  max-width: 120rem;
+  max-width: 52rem;
   margin: 0 auto;
   padding: 4rem 2rem;
 
@@ -678,152 +685,140 @@
     justify-content: flex-end;
     align-items: center;
     gap: 1rem;
-    margin-bottom: 4rem;
+    margin-bottom: 3rem;
     font-size: 1.4rem;
     color: themeColor('grey');
   }
 
   &__hero {
-    text-align: center;
-    margin-bottom: 5rem;
+    margin-bottom: 3.2rem;
+  }
+
+  &__steps {
+    @include flex(row, flex-start, center, $space-sm);
+    margin-bottom: 2.8rem;
+  }
+
+  &__step {
+    width: 3.2rem;
+    height: 0.4rem;
+    border-radius: 0.2rem;
+    background: themeColor('light-grey');
+
+    &--active {
+      background: themeColor('primary');
+    }
+
+    &--done {
+      background: themeColor('success');
+    }
   }
 
   &__title {
-    font-size: 3.6rem;
+    font-size: 2.6rem;
     font-weight: 700;
     color: themeColor('primary');
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.8rem;
   }
 
   &__subtitle {
-    font-size: $fs-lg;
+    font-size: $fs-md;
     color: themeColor('grey');
-    max-width: 60rem;
-    margin: 0 auto;
+  }
+
+  &__signin {
+    text-align: center;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    margin-top: $space-lg;
+
+    a {
+      color: themeColor('primary');
+      font-weight: $fw-bold;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
   }
 }
 
-.account-type-cards {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 3rem;
-  max-width: 90rem;
-  margin: 0 auto;
+.account-type-toggle-cards {
+  @include flex(row, flex-start, stretch, $space-lg);
+  margin-bottom: $space-xl * 1.5;
 }
 
-.account-type-card {
-  position: relative;
-  background: themeColor('white');
-  border: 0.2rem solid themeColor('grey', 0.2);
-  @include border-radius(1.2rem);
-  padding: 4rem 3rem;
-  text-align: center;
+.account-type-toggle-card {
+  flex: 1;
+  border: 2px solid themeColor('light-grey');
+  border-radius: $border-radius-lg;
+  padding: $space-xl $space-lg;
   cursor: pointer;
-  @include transition(all, 0.3s, ease);
-  @include box-shadow(0 0.4rem 1.2rem themeColor('dark-grey', 0.05));
+  @include transition(all, 0.25s, ease);
+  position: relative;
 
   &:hover {
     border-color: themeColor('primary', 0.5);
-    transform: translateY(-0.5rem);
-    @include box-shadow(0 0.8rem 2.4rem themeColor('primary', 0.15));
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px themeColor('primary', 0.08);
   }
 
-  &__badge {
+  &--selected {
+    border-color: themeColor('primary');
+    background: themeColor('alice-blue');
+    box-shadow: 0 4px 16px themeColor('primary', 0.1);
+  }
+
+  &__radio {
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid themeColor('light-grey');
+    border-radius: 50%;
     position: absolute;
-    top: -1.2rem;
-    left: 50%;
-    transform: translateX(-50%);
-    @include auth-button-gradient;
-    color: themeColor('white');
-    padding: 0.6rem 1.6rem;
-    @include border-radius(2rem);
-    font-size: $fs-sm;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05rem;
-    white-space: nowrap;
+    top: $space-lg;
+    right: $space-lg;
+    @include transition(all, 0.2s, ease);
+  }
+
+  &--selected &__radio {
+    border-color: themeColor('primary');
+    background: themeColor('primary');
+    box-shadow: inset 0 0 0 4px themeColor('white');
   }
 
   &__icon {
-    font-size: 6rem;
-    margin-bottom: 2rem;
-    color: themeColor('primary');
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: 1.2rem;
+    @include flex(row, center, center);
+    font-size: 2.4rem;
+    margin-bottom: $space-lg;
+  }
 
-    i {
-      display: inline-block;
-    }
+  // Individual icon — blue tint
+  &:first-child &__icon {
+    background: themeColor('primary', 0.1);
+    color: themeColor('primary');
+  }
+
+  // Business icon — gold tint
+  &:last-child &__icon {
+    background: themeColor('secondary', 0.15);
+    color: themeColor('secondary');
   }
 
   &__name {
-    font-size: $fs-xlg;
-    font-weight: 700;
+    font-size: $fs-md;
+    font-weight: $fw-bold;
     color: themeColor('primary');
-    margin-bottom: 1.5rem;
+    margin-bottom: $space-xs;
   }
 
-  &__description {
-    font-size: $fs-md;
+  &__desc {
+    font-size: $fs-sm;
     color: themeColor('grey');
-    margin-bottom: 3rem;
     line-height: 1.6;
-  }
-
-  &__features {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 3rem 0;
-    text-align: left;
-
-    li {
-      display: flex;
-      align-items: center;
-      font-size: 1.4rem;
-      color: themeColor('dark-grey');
-      margin-bottom: 1.2rem;
-
-      i {
-        font-size: 2rem;
-        margin-right: 1rem;
-        color: themeColor('success');
-      }
-    }
-  }
-
-  &__cta {
-    width: 100%;
-    padding: 1.4rem 2rem;
-    font-size: $fs-md;
-    font-weight: 600;
-    color: themeColor('primary');
-    background: themeColor('white');
-    border: 0.2rem solid themeColor('primary');
-    @include border-radius(0.8rem);
-    cursor: pointer;
-    @include transition(all, 0.2s, ease);
-
-    &:hover {
-      background: themeColor('primary', 0.1);
-    }
-
-    &--primary {
-      color: themeColor('white');
-      @include auth-button-gradient;
-      border: none;
-
-      &:hover {
-        transform: translateY(-0.2rem);
-        @include box-shadow(0 0.4rem 1.2rem themeColor('primary', 0.3));
-      }
-    }
-  }
-
-  &--featured {
-    border-color: themeColor('primary', 0.3);
-    @include box-shadow(0 0.8rem 2.4rem themeColor('primary', 0.1));
-
-    .account-type-card__icon {
-      color: themeColor('secondary');
-    }
   }
 }
 
