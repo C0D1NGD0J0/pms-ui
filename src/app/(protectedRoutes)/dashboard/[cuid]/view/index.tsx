@@ -8,6 +8,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
+import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
 import { DashboardHero } from "@components/DashboardHero";
 import { DEPARTMENT_NAV_ACCESS } from "@utils/permissions";
@@ -336,7 +337,7 @@ export function DashboardView({
                   </div>
                   <div className="tm-dashboard__stat-body">
                     <span className="tm-dashboard__stat-value">
-                      {stats?.payments.pendingAmount ?? 0}
+                      {formatCurrency(stats?.payments.pendingAmount ?? 0)}
                     </span>
                     <span className="tm-dashboard__stat-label">
                       Pending Amount

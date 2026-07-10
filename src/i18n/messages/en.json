@@ -955,7 +955,9 @@
       "cancelPayment": "Cancel Payment",
       "confirmCancel": "Confirm Cancel",
       "processRefund": "Process Refund",
-      "confirmRefund": "Confirm Refund"
+      "confirmRefund": "Confirm Refund",
+      "chargedOn": "Charged On",
+      "paymentMethod": "Payment Method"
     },
     "financialReports": {
       "title": "Financial Reports",
