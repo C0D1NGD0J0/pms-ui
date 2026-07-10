@@ -10,7 +10,10 @@ import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
-import type { PaymentListItem } from "@interfaces/payment.interface";
+import type {
+  PaymentMethodData,
+  PaymentListItem,
+} from "@interfaces/payment.interface";
 import {
   PanelsWrapper,
   PanelContent,
@@ -30,14 +33,6 @@ import {
   STATUS_BADGE_MAP,
   formatLeaseType,
 } from "../hooks/useTenantLeaseDetailLogic";
-
-interface PaymentMethodData {
-  hasPaymentMethod: boolean;
-  bankName?: string;
-  last4?: string;
-  accountType?: string;
-  type?: string;
-}
 
 interface TenantLeaseDetailViewProps {
   cuid: string;

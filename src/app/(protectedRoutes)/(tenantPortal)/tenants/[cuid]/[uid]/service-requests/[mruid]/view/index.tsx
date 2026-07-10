@@ -12,7 +12,10 @@ import { TableColumn, Table } from "@components/Table";
 import type { TimelineItem } from "@components/Timeline";
 import type { MediaItem } from "@components/ImageGallery";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
-import type { PaymentListItem } from "@interfaces/payment.interface";
+import type {
+  PaymentMethodData,
+  PaymentListItem,
+} from "@interfaces/payment.interface";
 import {
   PanelsWrapper,
   PanelContent,
@@ -83,13 +86,7 @@ interface TenantSRDetailViewProps {
   handleBack: () => void;
   showPayNow: boolean;
   linkedPayment: PaymentListItem | null;
-  paymentMethod: {
-    hasPaymentMethod: boolean;
-    bankName?: string;
-    last4?: string;
-    accountType?: string;
-    type?: string;
-  } | null;
+  paymentMethod: PaymentMethodData | null;
   confirmPayment: PaymentListItem | null;
   setConfirmPayment: (p: PaymentListItem | null) => void;
   isPayingCharge: boolean;

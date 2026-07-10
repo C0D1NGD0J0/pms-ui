@@ -2,11 +2,14 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
+import { Timeline } from "@components/Timeline";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { Tooltip } from "@components/FormElements";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
+import { buildPaymentTimeline } from "@utils/timelineBuilders";
+import type { PaymentMethodData } from "@interfaces/payment.interface";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PaymentRecordStatus,
@@ -20,6 +23,19 @@ import {
 } from "@components/Panel";
 
 import { PayConfirmModal } from "../../components/PayConfirmModal";
+
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  acss_debit: "Bank Debit (ACSS)",
+  us_bank_account: "Bank Transfer (ACH)",
+  card: "Credit/Debit Card",
+  bank_transfer: "Bank Transfer",
+  sepa_debit: "SEPA Direct Debit",
+  bacs_debit: "BACS Direct Debit",
+  online: "Online Payment",
+  check: "Check",
+  cash: "Cash",
+  other: "Other",
+};
 
 const MONTH_NAMES = [
   "January",
@@ -35,14 +51,6 @@ const MONTH_NAMES = [
   "November",
   "December",
 ];
-
-interface PaymentMethodData {
-  hasPaymentMethod: boolean;
-  bankName?: string;
-  last4?: string;
-  accountType?: string;
-  type?: string;
-}
 
 interface TenantPaymentDetailViewProps {
   payment: PaymentRecord | null | undefined;
@@ -88,6 +96,7 @@ export function TenantPaymentDetailView({
   handlePayWithCard,
 }: TenantPaymentDetailViewProps) {
   const t = useTranslations("tenantPortal.payments");
+  const timelineItems = payment ? buildPaymentTimeline(payment) : [];
 
   if (isLoading) {
     return <Loading size="regular" description={t("processing")} />;
@@ -216,6 +225,15 @@ export function TenantPaymentDetailView({
                       .replace(/\b\w/g, (c) => c.toUpperCase())}
                   </span>
                 </div>
+                {(payment.stripePaymentMethodType || payment.paymentMethod) && (
+                  <div className="detail-row">
+                    <span className="detail-label">Payment Method</span>
+                    <span className="detail-value">
+                      {PAYMENT_METHOD_LABELS[payment.stripePaymentMethodType || payment.paymentMethod || ""] ||
+                        payment.paymentMethod}
+                    </span>
+                  </div>
+                )}
                 {payment.period && (
                   <div className="detail-row">
                     <span className="detail-label">Period</span>
@@ -235,6 +253,16 @@ export function TenantPaymentDetailView({
                       : "—"}
                   </span>
                 </div>
+                {payment.chargedAt && (
+                  <div className="detail-row">
+                    <span className="detail-label">Charged On</span>
+                    <span className="detail-value">
+                      {formatDate(payment.chargedAt, {
+                        displayFormat: "shortMonth",
+                      })}
+                    </span>
+                  </div>
+                )}
                 {payment.paidAt && (
                   <div className="detail-row">
                     <span className="detail-label">Paid On</span>
@@ -416,6 +444,23 @@ export function TenantPaymentDetailView({
                     </div>
                   )}
                 </div>
+              </PanelContent>
+            </Panel>
+          </PanelsWrapper>
+        </div>
+      )}
+
+      {/* Status Timeline */}
+      {timelineItems.length > 1 && (
+        <div className="flex-row">
+          <PanelsWrapper>
+            <Panel variant="alt-2">
+              <PanelHeader header={{ title: "Status History" }} />
+              <PanelContent>
+                <Timeline
+                  items={timelineItems}
+                  ariaLabel="Payment status history"
+                />
               </PanelContent>
             </Panel>
           </PanelsWrapper>

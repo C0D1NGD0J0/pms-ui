@@ -90,6 +90,7 @@ export enum PaymentRecordStatus {
   PAID = "paid",
   FAILED = "failed",
   CANCELLED = "cancelled",
+  PROCESSING = "processing",
   REFUNDED = "refunded",
 }
 
@@ -162,6 +163,8 @@ export interface PaymentRecord {
   };
   gatewayPaymentId?: string; // Stripe invoice ID
   gatewayChargeId?: string; // Stripe charge ID (only for online payments)
+  stripePaymentMethodType?: string; // e.g. 'card', 'acss_debit', 'us_bank_account'
+  chargedAt?: string; // When payment was charged (Stripe invoice finalized)
   paidAt?: string;
   dueDate?: string;
   refundedAt?: string; // When refund was processed
@@ -178,6 +181,8 @@ export interface PaymentRecord {
     author: string;
     createdAt: string;
   }[];
+  overdueAt?: string;
+  cancelledAt?: string;
   vendorPayout?: {
     status: string;
     paidAt?: string;
@@ -300,4 +305,29 @@ export interface PaymentFilterOptions {
     end: string;
   };
   searchTerm?: string;
+}
+
+// ── Payment Method (Stripe) ──────────────────────────────────────────────────
+
+export type StripePaymentMethodType =
+  | "acss_debit"
+  | "us_bank_account"
+  | "sepa_debit"
+  | "bacs_debit"
+  | "card";
+
+export interface PaymentMethodCardInfo {
+  hasCard: boolean;
+  paymentMethodId?: string;
+  brand?: string;
+  last4?: string;
+}
+
+export interface PaymentMethodData {
+  hasPaymentMethod: boolean;
+  bankName?: string;
+  last4?: string;
+  accountType?: string;
+  type?: StripePaymentMethodType;
+  card?: PaymentMethodCardInfo;
 }

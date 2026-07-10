@@ -14,13 +14,14 @@ import { PanelsWrapper, Panel } from "@components/Panel";
 import { PAYMENT_STATUS_OPTIONS } from "@utils/constants";
 import { Tooltip, Button, Select } from "@components/FormElements";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
-import type {
-  PaymentListItem,
-  PaymentStats,
-} from "@interfaces/payment.interface";
 import {
   PaymentRecordStatus,
   PaymentRecordType,
+} from "@interfaces/payment.interface";
+import type {
+  PaymentMethodData,
+  PaymentListItem,
+  PaymentStats,
 } from "@interfaces/payment.interface";
 import {
   isPaymentActionable,
@@ -33,20 +34,6 @@ import { PaymentMethodCard } from "../components/PaymentMethodCard";
 
 const formatType = (type: string) =>
   type.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-
-interface PaymentMethodData {
-  hasPaymentMethod: boolean;
-  bankName?: string;
-  last4?: string;
-  accountType?: string;
-  type?: string;
-  card?: {
-    hasCard: boolean;
-    paymentMethodId?: string;
-    brand?: string;
-    last4?: string;
-  };
-}
 
 interface TenantPaymentsViewProps {
   cuid: string;
