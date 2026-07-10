@@ -33,7 +33,7 @@ const bankMethodLinked = {
   bankName: "td",
   last4: "6789",
   accountType: "checking",
-  type: "us_bank_account",
+  type: "us_bank_account" as const,
 };
 
 const noPaymentMethod = { hasPaymentMethod: false };
