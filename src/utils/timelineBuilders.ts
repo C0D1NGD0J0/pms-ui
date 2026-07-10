@@ -1,6 +1,7 @@
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
 import type { TimelineItem } from "@components/Timeline";
+import type { PaymentRecord } from "@interfaces/payment.interface";
 import type { MaintenanceRequest } from "@interfaces/maintenanceRequest.interface";
 
 /**
@@ -190,6 +191,89 @@ export function buildServiceRequestTimeline(
     items.push({
       date: "—",
       title: "Completion",
+      completed: false,
+      _ts: Infinity,
+    });
+  }
+
+  return sortTimeline(items);
+}
+
+/**
+ * Builds a timeline for a payment record from its existing date fields.
+ * Sorted chronologically — all items are completed (historical).
+ */
+export function buildPaymentTimeline(p: PaymentRecord): TimelineItem[] {
+  const items: InternalItem[] = [];
+
+  items.push({
+    date: fmt(p.createdAt),
+    title: "Payment Created",
+    completed: true,
+    _ts: ts(p.createdAt),
+  });
+
+  if (p.chargedAt) {
+    items.push({
+      date: fmt(p.chargedAt),
+      title: "Charge Submitted",
+      completed: true,
+      _ts: ts(p.chargedAt),
+    });
+  }
+
+  if (p.overdueAt) {
+    items.push({
+      date: fmt(p.overdueAt),
+      title: "Marked Overdue",
+      completed: true,
+      _ts: ts(p.overdueAt),
+    });
+  }
+
+  if (p.failure?.lastFailedAt) {
+    items.push({
+      date: fmt(p.failure.lastFailedAt),
+      title: "Payment Failed",
+      desc: p.failure.reason || undefined,
+      completed: true,
+      _ts: ts(p.failure.lastFailedAt),
+    });
+  }
+
+  if (p.paidAt) {
+    items.push({
+      date: fmt(p.paidAt),
+      title: "Payment Received",
+      completed: true,
+      _ts: ts(p.paidAt),
+    });
+  }
+
+  if (p.refundedAt) {
+    items.push({
+      date: fmt(p.refundedAt),
+      title: "Refund Processed",
+      desc: p.refundReason || undefined,
+      completed: true,
+      _ts: ts(p.refundedAt),
+    });
+  }
+
+  if (p.cancelledAt) {
+    items.push({
+      date: fmt(p.cancelledAt),
+      title: "Payment Cancelled",
+      completed: true,
+      _ts: ts(p.cancelledAt),
+    });
+  }
+
+  // If still pending/overdue, show what's next
+  if (["pending", "overdue", "processing"].includes(p.status)) {
+    items.push({
+      date: "—",
+      title: "Awaiting Payment",
       completed: false,
       _ts: Infinity,
     });
