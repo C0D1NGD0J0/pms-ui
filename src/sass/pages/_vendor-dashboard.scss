@@ -70,14 +70,26 @@
 
   @include breakpoint($bp-sm, max) {
     &__hero {
-      flex-direction: column;
+      flex-direction: row;
       padding: $space-md;
+    }
+
+    &__hero-greeting {
+      font-size: $fs-base;
+    }
+
+    &__hero-name {
+      font-size: 2rem;
+    }
+
+    &__hero-sub {
+      font-size: $fs-base;
     }
 
     &__hero-avatar {
       width: 4rem;
       height: 4rem;
-      align-self: flex-start;
+      font-size: $fs-base;
     }
   }
 

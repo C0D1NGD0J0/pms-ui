@@ -79,8 +79,6 @@ export function useTenantDashboardLogic({
   const { paymentMethod, isLoading: isLoadingMethod } =
     useTenantPaymentMethod(cuid);
 
-  const showUpcomingBanner = !!activeLease && !firstActionablePayment;
-
   const nextDueDate = useMemo(() => {
     if (!activeLease?.rentDueDay) return null;
     const today = new Date();
@@ -97,6 +95,16 @@ export function useTenantDashboardLogic({
           activeLease.rentDueDay
         );
   }, [activeLease]);
+
+  // Only show the upcoming rent banner when rent is due within 7 days
+  const showUpcomingBanner = useMemo(() => {
+    if (!activeLease || firstActionablePayment || !nextDueDate) return false;
+    const now = new Date();
+    const daysUntilDue = Math.ceil(
+      (nextDueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+    );
+    return daysUntilDue >= 0 && daysUntilDue <= 7;
+  }, [activeLease, firstActionablePayment, nextDueDate]);
 
   useEvent(
     EventTypes.PAYMENT_UPDATED,

@@ -105,7 +105,7 @@ export const BottomTabNav: React.FC = () => {
 
           <li className="bottom-sheet__divider" />
 
-          <li>
+          <li className="hide-on-mobile">
             <button
               type="button"
               className="bottom-sheet__menu-item"

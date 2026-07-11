@@ -41,6 +41,7 @@
   .card-grid--2-col,
   .card-grid--3-col {
     grid-template-columns: 1fr;
+    gap: $space-lg;
   }
 }
 
@@ -239,8 +240,16 @@
       min-width: 4rem;
     }
 
+    &__label {
+      font-size: $fs-base;
+    }
+
     &__value {
-      font-size: $fs-lg;
+      font-size: $fs-xlg;
+    }
+
+    &__trend {
+      font-size: $fs-base;
     }
   }
 }

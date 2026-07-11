@@ -467,4 +467,32 @@
     flex-direction: column;
     gap: $space-lg;
   }
+
+  // Mobile legibility + spacing boost
+  @include breakpoint($bp-sm, max) {
+    .page-content {
+      gap: $space-xl;
+    }
+
+    .tenant-lease-summary__rent-amount {
+      font-size: 2.4rem;
+    }
+
+    .tenant-lease-summary__field-label {
+      font-size: $fs-base;
+    }
+
+    .tenant-lease-summary__field-value {
+      font-size: $fs-md;
+    }
+
+    .tenant-lease-summary__rent-label {
+      font-size: $fs-base;
+    }
+
+    // Banner text
+    .banner {
+      font-size: $fs-base;
+    }
+  }
 }

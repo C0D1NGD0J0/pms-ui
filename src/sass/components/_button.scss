@@ -384,6 +384,18 @@ a.btn {
   &.btn-group-vertical {
     flex-direction: column;
   }
+
+  @include breakpoint($bp-sm, max) {
+    flex-direction: column;
+    gap: $space-md;
+
+    > .btn {
+      width: 100%;
+      justify-content: center;
+      padding: 1rem 1.8rem;
+      font-size: $fs-base;
+    }
+  }
 }
 
 // Plain button without styling

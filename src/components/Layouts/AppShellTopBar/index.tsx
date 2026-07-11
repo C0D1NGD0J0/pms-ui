@@ -198,7 +198,7 @@ export const AppShellTopBar: React.FC = () => {
                 Profile
               </Link>
             </li>
-            <li>
+            <li className="hide-on-mobile">
               <Link
                 href="#"
                 onClick={(e) => {
