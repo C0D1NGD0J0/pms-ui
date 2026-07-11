@@ -66,9 +66,52 @@ export function RegisterView({
 
   if (currentStep === 0) {
     return (
-      <div className="register-plan-wrapper">
-        <AccountTypeSelection onSelectAccountType={handleSelectAccountType} />
-      </div>
+      <ModernAuthLayout
+        brandContent={
+          <AuthBrandPanel>
+            <img
+              src="/assets/imgs/logo-compact-dark.svg"
+              alt="PropertyDesk"
+              className="auth-brand-panel__logo"
+            />
+            <h1 className="auth-brand-panel__title">{t("register.title")}</h1>
+            <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
+            <div className="auth-brand-panel__stats">
+              <div className="auth-brand-panel__stat">
+                <span className="auth-brand-panel__stat-value">10K+</span>
+                <span className="auth-brand-panel__stat-label">
+                  Active Users
+                </span>
+              </div>
+              <div className="auth-brand-panel__stat">
+                <span className="auth-brand-panel__stat-value">50K+</span>
+                <span className="auth-brand-panel__stat-label">
+                  Properties Managed
+                </span>
+              </div>
+              <div className="auth-brand-panel__stat">
+                <span className="auth-brand-panel__stat-value">$2B+</span>
+                <span className="auth-brand-panel__stat-label">
+                  Rent Collected
+                </span>
+              </div>
+            </div>
+          </AuthBrandPanel>
+        }
+      >
+        <AuthFormPanel
+          title="How do you manage properties?"
+          subtitle="Choose the option that best describes your setup."
+          footer={
+            <>
+              {t("register.haveAccount")}{" "}
+              <Link href="/login">{t("register.signIn")}</Link>
+            </>
+          }
+        >
+          <AccountTypeSelection onSelectAccountType={handleSelectAccountType} />
+        </AuthFormPanel>
+      </ModernAuthLayout>
     );
   }
 
@@ -153,11 +196,13 @@ export function RegisterView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <Icon name="bx-buildings" className="auth-brand-panel__icon" />
+            <img
+              src="/assets/imgs/logo-compact-dark.svg"
+              alt="PropertyDesk"
+              className="auth-brand-panel__logo"
+            />
             <h1 className="auth-brand-panel__title">{t("register.title")}</h1>
-            <p className="auth-brand-panel__subtitle">
-              {t("brand.tagline")}
-            </p>
+            <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
             <div className="auth-brand-panel__stats">
               <div className="auth-brand-panel__stat">
                 <span className="auth-brand-panel__stat-value">10K+</span>

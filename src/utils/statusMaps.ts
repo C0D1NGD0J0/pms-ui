@@ -1,4 +1,5 @@
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
+import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
 import type {
   MRAvailabilityWindow,
@@ -115,6 +116,7 @@ export const PAYMENT_STATUS_BADGE_MAP: Record<
   pending: { status: "warning", label: "Pending" },
   refunded: { status: "active", label: "Refunded" },
   cancelled: { status: "inactive", label: "Cancelled" },
+  processing: { status: "warning", label: "Processing" },
 };
 
 // ── Payout ─────────────────────────────────────────────────────────────────────
@@ -131,6 +133,26 @@ export const NOTE_ROLE_LABEL: Record<string, string> = {
   vendor: "Vendor",
   tenant: "Tenant",
   pm: "Property Manager",
+};
+
+// ── Guest Pass ───────────────────────────────────────────────────────────────
+export const GP_STATUS_BADGE_MAP: Record<
+  GuestPassStatus,
+  { status: StatusBadgeProps["status"]; label: string }
+> = {
+  [GuestPassStatus.PENDING]: { status: "pending", label: "Pending" },
+  [GuestPassStatus.ACTIVE]: { status: "active", label: "Active" },
+  [GuestPassStatus.USED]: { status: "completed", label: "Used" },
+  [GuestPassStatus.EXPIRED]: { status: "inactive", label: "Expired" },
+  [GuestPassStatus.REVOKED]: { status: "error", label: "Revoked" },
+};
+
+export const GP_STATUS_LABEL: Record<GuestPassStatus, string> = {
+  [GuestPassStatus.PENDING]: "Pending",
+  [GuestPassStatus.ACTIVE]: "Active",
+  [GuestPassStatus.USED]: "Used",
+  [GuestPassStatus.EXPIRED]: "Expired",
+  [GuestPassStatus.REVOKED]: "Revoked",
 };
 
 export const OCCUPANCY_STATUS_LABEL: Record<

@@ -208,11 +208,17 @@ class SubscriptionService {
 
   async getSMSLogs(
     cuid: string,
-    filters?: { messageType?: string; status?: string; limit?: number; page?: number }
+    filters?: {
+      messageType?: string;
+      status?: string;
+      limit?: number;
+      page?: number;
+    }
   ) {
     try {
       const params = new URLSearchParams();
-      if (filters?.messageType) params.append("messageType", filters.messageType);
+      if (filters?.messageType)
+        params.append("messageType", filters.messageType);
       if (filters?.status) params.append("status", filters.status);
       if (filters?.limit) params.append("limit", String(filters.limit));
       if (filters?.page) params.append("page", String(filters.page));

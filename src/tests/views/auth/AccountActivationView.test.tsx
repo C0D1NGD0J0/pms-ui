@@ -62,9 +62,7 @@ describe("AccountActivationView Component", () => {
   it("should show success message when activation is successful", () => {
     render(<AccountActivationViewWrapper isSuccess={true} />);
 
-    expect(
-      screen.getByText(/Your account is now active/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Your account is now active/i)).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Sign in to your account" })
     ).toBeInTheDocument();

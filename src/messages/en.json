@@ -1059,6 +1059,10 @@
       "financialTerms": "Financial Terms",
       "propertyAndUnit": "Property & Unit",
       "includedUtilities": "Included Utilities"
+    },
+    "guestPasses": {
+      "title": "Guest Passes",
+      "subtitle": "Create and manage access codes for your visitors"
     }
   },
   "vendorPortal": {
@@ -1122,5 +1126,133 @@
       "expirationDate": "Expiration Date",
       "insuranceCertificate": "Insurance Certificate"
     }
+  },
+  "guestPass": {
+    "title": "Guest Passes",
+    "subtitle": "Manage visitor access codes for your properties",
+    "tenantTitle": "Guest Passes",
+    "tenantSubtitle": "Create and manage access codes for your visitors",
+    "securityTitle": "Visitor Dashboard",
+    "securitySubtitle": "Validate visitor codes and manage expected arrivals",
+    "createPass": "New Guest Pass",
+    "createPassAdmin": "Create Guest Pass",
+    "validateCode": "Validate Code",
+    "revokePass": "Revoke Pass",
+    "confirmEntry": "Confirm Entry",
+    "acknowledge": "Acknowledge",
+    "bulkAcknowledge": "Bulk Acknowledge",
+    "generateCode": "Generate Code",
+    "done": "Done",
+    "dismiss": "Dismiss",
+    "tryAnother": "Try Another Code",
+    "status": {
+      "active": "Active",
+      "pending": "Pending",
+      "used": "Used",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "cards": {
+      "active": "Active",
+      "pending": "Pending",
+      "used": "Used",
+      "usedThisMonth": "Used (This Month)",
+      "expired": "Expired",
+      "revoked": "Revoked",
+      "expectedToday": "Expected Today",
+      "arrivingNextHour": "Arriving Next Hour",
+      "unacknowledged": "Unacknowledged"
+    },
+    "table": {
+      "visitor": "Visitor",
+      "property": "Property",
+      "hostUnit": "Host / Unit",
+      "code": "Code",
+      "createdBy": "Created By",
+      "validUntil": "Valid Until",
+      "arriving": "Arriving",
+      "status": "Status",
+      "actions": "Actions",
+      "ack": "Ack"
+    },
+    "form": {
+      "visitorName": "Visitor Name",
+      "visitorPhone": "Visitor Phone",
+      "visitorEmail": "Visitor Email",
+      "purpose": "Purpose",
+      "hostName": "Host Name",
+      "hostPhone": "Host Phone",
+      "property": "Property",
+      "unit": "Unit",
+      "expiryDuration": "Code valid for",
+      "expiryHint": "Minimum 15 min, maximum 2 hours",
+      "sendViaSms": "Send via SMS",
+      "sendViaSmsDesc": "Text the access code directly to the visitor's phone",
+      "sendViaEmail": "Send via Email",
+      "sendViaEmailDesc": "Email the access code with property details",
+      "notifySecurity": "Notify security staff",
+      "notifySecurityDesc": "Send an alert to on-duty security about the expected visitor",
+      "entryNotes": "Entry notes (optional)",
+      "deliveryRequired": "At least one delivery method must be selected",
+      "deliveryInfo": "The code will be sent immediately and expires after the selected time window. Your visitor shows it to security at the gate."
+    },
+    "detail": {
+      "title": "Pass Details",
+      "visitorInfo": "Visitor Information",
+      "hostInfo": "Host Information",
+      "propertyInfo": "Property",
+      "delivery": "Delivery",
+      "audit": "Audit",
+      "sentVia": "Sent via",
+      "createdAt": "Created at",
+      "acknowledged": "Acknowledged",
+      "validated": "Validated",
+      "revokedAt": "Revoked at",
+      "revokedBy": "Revoked by",
+      "revokedReason": "Reason",
+      "notYet": "Not yet"
+    },
+    "success": {
+      "title": "Guest Pass Created",
+      "codeGenerated": "Access Code Sent!",
+      "warning": "You can revoke this code at any time from your guest passes list."
+    },
+    "validation": {
+      "valid": "VALID — Visitor Authorized to Enter",
+      "invalid": "INVALID",
+      "expired": "Code has expired",
+      "notFound": "Code not found or expired",
+      "wrongProperty": "Code is not valid for this property",
+      "alreadyUsed": "Code has already been used",
+      "revoked": "Code has been revoked",
+      "invalidHelp": "This code is no longer valid. The visitor will need to request a new code from their host."
+    },
+    "filters": {
+      "allStatus": "All Status",
+      "allProperties": "All Properties",
+      "searchVisitor": "Search visitor name...",
+      "today": "Today",
+      "nextHour": "Next Hour",
+      "all": "All",
+      "unacknowledgedOnly": "Unacknowledged only",
+      "clear": "Clear"
+    },
+    "tabs": {
+      "allPasses": "All Passes",
+      "expectedToday": "Expected Today",
+      "validateCode": "Validate Code"
+    },
+    "empty": {
+      "noPasses": "No guest passes found",
+      "noExpected": "No expected visitors",
+      "noActive": "No active passes for this property"
+    },
+    "confirm": {
+      "revokeTitle": "Revoke Guest Pass",
+      "revokeMessage": "Are you sure you want to revoke this pass? The visitor will no longer be able to use this code.",
+      "revokeReason": "Reason for revocation (optional)"
+    },
+    "live": "Live updates active",
+    "liveShort": "Live"
   }
 }

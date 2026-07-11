@@ -16,8 +16,16 @@ import {
 } from "@interfaces/lease.interface";
 
 export const SIGNUP_ACCOUNT_TYPE_OPTIONS = [
-  { value: "personal", label: "Personal", labelKey: "options.accountType.personal" },
-  { value: "business", label: "Business", labelKey: "options.accountType.business" },
+  {
+    value: "personal",
+    label: "Personal",
+    labelKey: "options.accountType.personal",
+  },
+  {
+    value: "business",
+    label: "Business",
+    labelKey: "options.accountType.business",
+  },
 ];
 
 export const ACCOUNT_TYPES = {
@@ -703,18 +711,50 @@ export const COMMON_SORT_OPTIONS: FilterOption[] = [
   { label: "All", labelKey: "options.all", value: "" },
   { label: "Name", labelKey: "options.sort.name", value: "fullName" },
   { label: "Email", labelKey: "options.sort.email", value: "email" },
-  { label: "Department", labelKey: "options.sort.department", value: "department" },
+  {
+    label: "Department",
+    labelKey: "options.sort.department",
+    value: "department",
+  },
   { label: "Role", labelKey: "options.sort.role", value: "role" },
-  { label: "Created Date", labelKey: "options.sort.createdDate", value: "createdAt" },
+  {
+    label: "Created Date",
+    labelKey: "options.sort.createdDate",
+    value: "createdAt",
+  },
 ];
 
 export const COMMON_DEPARTMENT_OPTIONS: FilterOption[] = [
-  { label: "All Departments", labelKey: "options.departments.allDepartments", value: "" },
-  { label: "Management", labelKey: "options.departments.management", value: "management" },
-  { label: "Maintenance", labelKey: "options.departments.maintenance", value: "maintenance" },
-  { label: "Operations", labelKey: "options.departments.operations", value: "operations" },
-  { label: "Accounting", labelKey: "options.departments.accounting", value: "accounting" },
-  { label: "Security", labelKey: "options.departments.security", value: "security" },
+  {
+    label: "All Departments",
+    labelKey: "options.departments.allDepartments",
+    value: "",
+  },
+  {
+    label: "Management",
+    labelKey: "options.departments.management",
+    value: "management",
+  },
+  {
+    label: "Maintenance",
+    labelKey: "options.departments.maintenance",
+    value: "maintenance",
+  },
+  {
+    label: "Operations",
+    labelKey: "options.departments.operations",
+    value: "operations",
+  },
+  {
+    label: "Accounting",
+    labelKey: "options.departments.accounting",
+    value: "accounting",
+  },
+  {
+    label: "Security",
+    labelKey: "options.departments.security",
+    value: "security",
+  },
   { label: "Other", labelKey: "options.departments.other", value: "other" },
 ];
 
@@ -734,7 +774,11 @@ export const ALL_ROLE_OPTIONS: FilterOption[] = [
 ];
 
 export const EMPLOYEE_ROLE_OPTIONS: FilterOption[] = [
-  { label: "All Employee Roles", labelKey: "options.roles.allEmployeeRoles", value: "" },
+  {
+    label: "All Employee Roles",
+    labelKey: "options.roles.allEmployeeRoles",
+    value: "",
+  },
   { label: "Manager", labelKey: "options.roles.manager", value: "manager" },
   { label: "Staff", labelKey: "options.roles.staff", value: "staff" },
 ];
@@ -748,10 +792,26 @@ export const TYPE_OPTIONS: FilterOption[] = [
 
 export const VENDOR_SERVICE_OPTIONS = [
   { label: "HVAC", labelKey: "options.vendorServices.hvac", value: "hvac" },
-  { label: "All Services", labelKey: "options.vendorServices.allServices", value: "all" },
-  { label: "General", labelKey: "options.vendorServices.general", value: "general" },
-  { label: "Plumbing", labelKey: "options.vendorServices.plumbing", value: "plumbing" },
-  { label: "Electrical", labelKey: "options.vendorServices.electrical", value: "electrical" },
+  {
+    label: "All Services",
+    labelKey: "options.vendorServices.allServices",
+    value: "all",
+  },
+  {
+    label: "General",
+    labelKey: "options.vendorServices.general",
+    value: "general",
+  },
+  {
+    label: "Plumbing",
+    labelKey: "options.vendorServices.plumbing",
+    value: "plumbing",
+  },
+  {
+    label: "Electrical",
+    labelKey: "options.vendorServices.electrical",
+    value: "electrical",
+  },
 ];
 
 // Profile form dropdown options
@@ -761,14 +821,30 @@ export const PROFILE_THEME_OPTIONS = [
 ];
 
 export const PROFILE_LOGIN_TYPE_OPTIONS = [
-  { value: "password", label: "Password", labelKey: "profile.settings.loginPassword" },
+  {
+    value: "password",
+    label: "Password",
+    labelKey: "profile.settings.loginPassword",
+  },
   { value: "otp", label: "OTP", labelKey: "profile.settings.loginOTP" },
 ];
 
 export const PROFILE_DATA_RETENTION_OPTIONS = [
-  { value: "minimal", label: "Minimal (6 months)", labelKey: "options.dataRetention.minimal" },
-  { value: "standard", label: "Standard (2 years)", labelKey: "options.dataRetention.standard" },
-  { value: "extended", label: "Extended (5 years)", labelKey: "options.dataRetention.extended" },
+  {
+    value: "minimal",
+    label: "Minimal (6 months)",
+    labelKey: "options.dataRetention.minimal",
+  },
+  {
+    value: "standard",
+    label: "Standard (2 years)",
+    labelKey: "options.dataRetention.standard",
+  },
+  {
+    value: "extended",
+    label: "Extended (5 years)",
+    labelKey: "options.dataRetention.extended",
+  },
 ];
 
 export const PROFILE_LANGUAGE_OPTIONS = [
@@ -790,13 +866,37 @@ export const PROFILE_TIMEZONE_OPTIONS = [
 ];
 
 export const PROFILE_DOCUMENT_TYPE_OPTIONS = [
-  { value: "passport", label: "Passport", labelKey: "options.documents.passport" },
+  {
+    value: "passport",
+    label: "Passport",
+    labelKey: "options.documents.passport",
+  },
   { value: "id_card", label: "ID Card", labelKey: "options.documents.idCard" },
-  { value: "drivers_license", label: "Driver's License", labelKey: "options.documents.driversLicense" },
-  { value: "birth_certificate", label: "Birth Certificate", labelKey: "options.documents.birthCertificate" },
-  { value: "social_security", label: "Social Security Card", labelKey: "options.documents.socialSecurity" },
-  { value: "tax_document", label: "Tax Document", labelKey: "options.documents.taxDocument" },
-  { value: "employment_verification", label: "Employment Verification", labelKey: "options.documents.employmentVerification" },
+  {
+    value: "drivers_license",
+    label: "Driver's License",
+    labelKey: "options.documents.driversLicense",
+  },
+  {
+    value: "birth_certificate",
+    label: "Birth Certificate",
+    labelKey: "options.documents.birthCertificate",
+  },
+  {
+    value: "social_security",
+    label: "Social Security Card",
+    labelKey: "options.documents.socialSecurity",
+  },
+  {
+    value: "tax_document",
+    label: "Tax Document",
+    labelKey: "options.documents.taxDocument",
+  },
+  {
+    value: "employment_verification",
+    label: "Employment Verification",
+    labelKey: "options.documents.employmentVerification",
+  },
   { value: "other", label: "Other", labelKey: "options.documents.other" },
 ];
 
@@ -898,15 +998,47 @@ export const TENANT_SELECTION_TYPE = {
 // ─── Service-request / maintenance select options ─────────────────────────────
 
 export const MAINTENANCE_CATEGORY_OPTIONS: FilterOption[] = [
-  { value: "plumbing", label: "Plumbing", labelKey: "options.maintenance.plumbing" },
-  { value: "electrical", label: "Electrical", labelKey: "options.maintenance.electrical" },
+  {
+    value: "plumbing",
+    label: "Plumbing",
+    labelKey: "options.maintenance.plumbing",
+  },
+  {
+    value: "electrical",
+    label: "Electrical",
+    labelKey: "options.maintenance.electrical",
+  },
   { value: "hvac", label: "HVAC", labelKey: "options.maintenance.hvac" },
-  { value: "appliance", label: "Appliance", labelKey: "options.maintenance.appliance" },
-  { value: "structural", label: "Structural", labelKey: "options.maintenance.structural" },
-  { value: "cosmetic", label: "Cosmetic", labelKey: "options.maintenance.cosmetic" },
-  { value: "pest_control", label: "Pest Control", labelKey: "options.maintenance.pestControl" },
-  { value: "landscaping", label: "Landscaping", labelKey: "options.maintenance.landscaping" },
-  { value: "general", label: "General", labelKey: "options.maintenance.general" },
+  {
+    value: "appliance",
+    label: "Appliance",
+    labelKey: "options.maintenance.appliance",
+  },
+  {
+    value: "structural",
+    label: "Structural",
+    labelKey: "options.maintenance.structural",
+  },
+  {
+    value: "cosmetic",
+    label: "Cosmetic",
+    labelKey: "options.maintenance.cosmetic",
+  },
+  {
+    value: "pest_control",
+    label: "Pest Control",
+    labelKey: "options.maintenance.pestControl",
+  },
+  {
+    value: "landscaping",
+    label: "Landscaping",
+    labelKey: "options.maintenance.landscaping",
+  },
+  {
+    value: "general",
+    label: "General",
+    labelKey: "options.maintenance.general",
+  },
   { value: "other", label: "Other", labelKey: "options.maintenance.other" },
 ];
 
@@ -919,43 +1051,131 @@ export const MAINTENANCE_PRIORITY_OPTIONS: FilterOption[] = [
 
 // No explicit FilterOption[] — literal types must be preserved for MRAvailabilityWindow compatibility
 export const MAINTENANCE_AVAILABILITY_OPTIONS = [
-  { value: "morning", label: "Morning (8am–12pm)", labelKey: "options.availability.morning" },
-  { value: "afternoon", label: "Afternoon (12pm–5pm)", labelKey: "options.availability.afternoon" },
-  { value: "evening", label: "Evening (5pm–8pm)", labelKey: "options.availability.evening" },
-  { value: "all_day", label: "All Day", labelKey: "options.availability.allDay" },
-  { value: "weekdays_only", label: "Weekdays Only", labelKey: "options.availability.weekdaysOnly" },
-  { value: "weekends_only", label: "Weekends Only", labelKey: "options.availability.weekendsOnly" },
+  {
+    value: "morning",
+    label: "Morning (8am–12pm)",
+    labelKey: "options.availability.morning",
+  },
+  {
+    value: "afternoon",
+    label: "Afternoon (12pm–5pm)",
+    labelKey: "options.availability.afternoon",
+  },
+  {
+    value: "evening",
+    label: "Evening (5pm–8pm)",
+    labelKey: "options.availability.evening",
+  },
+  {
+    value: "all_day",
+    label: "All Day",
+    labelKey: "options.availability.allDay",
+  },
+  {
+    value: "weekdays_only",
+    label: "Weekdays Only",
+    labelKey: "options.availability.weekdaysOnly",
+  },
+  {
+    value: "weekends_only",
+    label: "Weekends Only",
+    labelKey: "options.availability.weekendsOnly",
+  },
 ];
 
 export const MAINTENANCE_STATUS_OPTIONS: FilterOption[] = [
   { value: "", label: "All", labelKey: "options.all" },
-  { value: MAINTENANCE_STATUS.PENDING, label: "Pending", labelKey: "common.status.pending" },
-  { value: MAINTENANCE_STATUS.OPEN, label: "Open", labelKey: "options.status.open" },
-  { value: MAINTENANCE_STATUS.ASSIGNED, label: "Assigned", labelKey: "options.status.assigned" },
-  { value: MAINTENANCE_STATUS.IN_PROGRESS, label: "In Progress", labelKey: "options.status.inProgress" },
-  { value: MAINTENANCE_STATUS.COMPLETED, label: "Completed", labelKey: "common.status.completed" },
-  { value: MAINTENANCE_STATUS.CANCELLED, label: "Cancelled", labelKey: "common.status.cancelled" },
+  {
+    value: MAINTENANCE_STATUS.PENDING,
+    label: "Pending",
+    labelKey: "common.status.pending",
+  },
+  {
+    value: MAINTENANCE_STATUS.OPEN,
+    label: "Open",
+    labelKey: "options.status.open",
+  },
+  {
+    value: MAINTENANCE_STATUS.ASSIGNED,
+    label: "Assigned",
+    labelKey: "options.status.assigned",
+  },
+  {
+    value: MAINTENANCE_STATUS.IN_PROGRESS,
+    label: "In Progress",
+    labelKey: "options.status.inProgress",
+  },
+  {
+    value: MAINTENANCE_STATUS.COMPLETED,
+    label: "Completed",
+    labelKey: "common.status.completed",
+  },
+  {
+    value: MAINTENANCE_STATUS.CANCELLED,
+    label: "Cancelled",
+    labelKey: "common.status.cancelled",
+  },
 ];
 
 // Vendor portal sees a subset of statuses (post-assignment workflow only)
 export const VENDOR_MAINTENANCE_STATUS_OPTIONS: FilterOption[] = [
-  { value: MAINTENANCE_STATUS.ASSIGNED, label: "Assigned", labelKey: "options.status.assigned" },
-  { value: MAINTENANCE_STATUS.IN_PROGRESS, label: "In Progress", labelKey: "options.status.inProgress" },
-  { value: MAINTENANCE_STATUS.AWAITING_INVOICE, label: "Invoice Submitted", labelKey: "options.status.invoiceSubmitted" },
-  { value: MAINTENANCE_STATUS.COMPLETED, label: "Completed", labelKey: "common.status.completed" },
-  { value: MAINTENANCE_STATUS.CANCELLED, label: "Cancelled", labelKey: "common.status.cancelled" },
+  {
+    value: MAINTENANCE_STATUS.ASSIGNED,
+    label: "Assigned",
+    labelKey: "options.status.assigned",
+  },
+  {
+    value: MAINTENANCE_STATUS.IN_PROGRESS,
+    label: "In Progress",
+    labelKey: "options.status.inProgress",
+  },
+  {
+    value: MAINTENANCE_STATUS.AWAITING_INVOICE,
+    label: "Invoice Submitted",
+    labelKey: "options.status.invoiceSubmitted",
+  },
+  {
+    value: MAINTENANCE_STATUS.COMPLETED,
+    label: "Completed",
+    labelKey: "common.status.completed",
+  },
+  {
+    value: MAINTENANCE_STATUS.CANCELLED,
+    label: "Cancelled",
+    labelKey: "common.status.cancelled",
+  },
 ];
 
 // ─── Payment select options ───────────────────────────────────────────────────
 
 export const PAYMENT_STATUS_OPTIONS: FilterOption[] = [
   { value: "", label: "All", labelKey: "options.all" },
-  { value: PAYMENT_STATUS.PENDING, label: "Pending", labelKey: "common.status.pending" },
+  {
+    value: PAYMENT_STATUS.PENDING,
+    label: "Pending",
+    labelKey: "common.status.pending",
+  },
   { value: PAYMENT_STATUS.PAID, label: "Paid", labelKey: "common.status.paid" },
-  { value: PAYMENT_STATUS.OVERDUE, label: "Overdue", labelKey: "common.status.overdue" },
-  { value: PAYMENT_STATUS.FAILED, label: "Failed", labelKey: "common.status.failed" },
-  { value: PAYMENT_STATUS.CANCELLED, label: "Cancelled", labelKey: "common.status.cancelled" },
-  { value: PAYMENT_STATUS.REFUNDED, label: "Refunded", labelKey: "options.status.refunded" },
+  {
+    value: PAYMENT_STATUS.OVERDUE,
+    label: "Overdue",
+    labelKey: "common.status.overdue",
+  },
+  {
+    value: PAYMENT_STATUS.FAILED,
+    label: "Failed",
+    labelKey: "common.status.failed",
+  },
+  {
+    value: PAYMENT_STATUS.CANCELLED,
+    label: "Cancelled",
+    labelKey: "common.status.cancelled",
+  },
+  {
+    value: PAYMENT_STATUS.REFUNDED,
+    label: "Refunded",
+    labelKey: "options.status.refunded",
+  },
 ];
 
 // Currency labels are universal (ISO codes) — not translated
@@ -975,80 +1195,220 @@ export const CURRENCY_OPTIONS: FilterOption[] = [
 ];
 
 export const PAYMENT_METHOD_OPTIONS: FilterOption[] = [
-  { value: "", label: "Select payment method", labelKey: "options.payment.selectMethod" },
-  { value: "auto-debit", label: "Auto-Debit", labelKey: "options.payment.autoDebit" },
+  {
+    value: "",
+    label: "Select payment method",
+    labelKey: "options.payment.selectMethod",
+  },
+  {
+    value: "auto-debit",
+    label: "Auto-Debit",
+    labelKey: "options.payment.autoDebit",
+  },
   { value: "cash", label: "Cash", labelKey: "options.payment.cash" },
-  { value: "e-transfer", label: "E-Transfer", labelKey: "options.payment.eTransfer" },
+  {
+    value: "e-transfer",
+    label: "E-Transfer",
+    labelKey: "options.payment.eTransfer",
+  },
   { value: "check", label: "Check", labelKey: "options.payment.check" },
 ];
 
 export const LATE_FEE_TYPE_OPTIONS: FilterOption[] = [
-  { value: "", label: "Select late fee type", labelKey: "options.payment.selectLateFeeType" },
-  { value: "fixed", label: "Fixed Amount", labelKey: "options.payment.fixedAmount" },
-  { value: "percentage", label: "Percentage", labelKey: "options.payment.percentage" },
+  {
+    value: "",
+    label: "Select late fee type",
+    labelKey: "options.payment.selectLateFeeType",
+  },
+  {
+    value: "fixed",
+    label: "Fixed Amount",
+    labelKey: "options.payment.fixedAmount",
+  },
+  {
+    value: "percentage",
+    label: "Percentage",
+    labelKey: "options.payment.percentage",
+  },
 ];
 
 // ─── Lease form select options ────────────────────────────────────────────────
 
 export const LEASE_TYPE_OPTIONS: FilterOption[] = [
-  { value: "", label: "Select lease type", labelKey: "options.lease.selectType" },
-  { value: LeaseTypeEnum.FIXED_TERM, label: "Fixed Term", labelKey: "options.lease.fixedTerm" },
-  { value: LeaseTypeEnum.MONTH_TO_MONTH, label: "Month to Month", labelKey: "options.lease.monthToMonth" },
+  {
+    value: "",
+    label: "Select lease type",
+    labelKey: "options.lease.selectType",
+  },
+  {
+    value: LeaseTypeEnum.FIXED_TERM,
+    label: "Fixed Term",
+    labelKey: "options.lease.fixedTerm",
+  },
+  {
+    value: LeaseTypeEnum.MONTH_TO_MONTH,
+    label: "Month to Month",
+    labelKey: "options.lease.monthToMonth",
+  },
 ];
 
 export const SIGNING_METHOD_OPTIONS: FilterOption[] = [
-  { value: "", label: "Select signing method", labelKey: "options.lease.selectSigning" },
-  { value: SigningMethodEnum.ELECTRONIC, label: "Electronic Signature", labelKey: "options.lease.electronic" },
-  { value: SigningMethodEnum.MANUAL, label: "Manual Signature (Print & Sign)", labelKey: "options.lease.manual" },
-  { value: SigningMethodEnum.PENDING, label: "Decide Later", labelKey: "options.lease.decideLater" },
+  {
+    value: "",
+    label: "Select signing method",
+    labelKey: "options.lease.selectSigning",
+  },
+  {
+    value: SigningMethodEnum.ELECTRONIC,
+    label: "Electronic Signature",
+    labelKey: "options.lease.electronic",
+  },
+  {
+    value: SigningMethodEnum.MANUAL,
+    label: "Manual Signature (Print & Sign)",
+    labelKey: "options.lease.manual",
+  },
+  {
+    value: SigningMethodEnum.PENDING,
+    label: "Decide Later",
+    labelKey: "options.lease.decideLater",
+  },
 ];
 
 export const UTILITY_OPTIONS = [
-  { value: UtilityEnum.WATER, label: "Water", labelKey: "options.utilities.water" },
+  {
+    value: UtilityEnum.WATER,
+    label: "Water",
+    labelKey: "options.utilities.water",
+  },
   { value: UtilityEnum.GAS, label: "Gas", labelKey: "options.utilities.gas" },
-  { value: UtilityEnum.ELECTRICITY, label: "Electricity", labelKey: "options.utilities.electricity" },
-  { value: UtilityEnum.INTERNET, label: "Internet", labelKey: "options.utilities.internet" },
-  { value: UtilityEnum.CABLE, label: "Cable", labelKey: "options.utilities.cable" },
-  { value: UtilityEnum.TRASH, label: "Trash", labelKey: "options.utilities.trash" },
-  { value: UtilityEnum.SEWER, label: "Sewer", labelKey: "options.utilities.sewer" },
-  { value: UtilityEnum.HEATING, label: "Heating", labelKey: "options.utilities.heating" },
-  { value: UtilityEnum.COOLING, label: "Cooling", labelKey: "options.utilities.cooling" },
+  {
+    value: UtilityEnum.ELECTRICITY,
+    label: "Electricity",
+    labelKey: "options.utilities.electricity",
+  },
+  {
+    value: UtilityEnum.INTERNET,
+    label: "Internet",
+    labelKey: "options.utilities.internet",
+  },
+  {
+    value: UtilityEnum.CABLE,
+    label: "Cable",
+    labelKey: "options.utilities.cable",
+  },
+  {
+    value: UtilityEnum.TRASH,
+    label: "Trash",
+    labelKey: "options.utilities.trash",
+  },
+  {
+    value: UtilityEnum.SEWER,
+    label: "Sewer",
+    labelKey: "options.utilities.sewer",
+  },
+  {
+    value: UtilityEnum.HEATING,
+    label: "Heating",
+    labelKey: "options.utilities.heating",
+  },
+  {
+    value: UtilityEnum.COOLING,
+    label: "Cooling",
+    labelKey: "options.utilities.cooling",
+  },
 ];
 
 export const TENANT_SELECTION_OPTIONS: FilterOption[] = [
-  { value: TENANT_SELECTION_TYPE.EXISTING, label: "Select Existing Tenant", labelKey: "options.lease.selectExisting" },
-  { value: TENANT_SELECTION_TYPE.INVITE, label: "Invite New Tenant", labelKey: "options.lease.inviteNew" },
+  {
+    value: TENANT_SELECTION_TYPE.EXISTING,
+    label: "Select Existing Tenant",
+    labelKey: "options.lease.selectExisting",
+  },
+  {
+    value: TENANT_SELECTION_TYPE.INVITE,
+    label: "Invite New Tenant",
+    labelKey: "options.lease.inviteNew",
+  },
 ];
 
 export const LEASE_FILTER_OPTIONS: FilterOption[] = [
   { value: "", label: "All Leases", labelKey: "options.status.allLeases" },
-  { value: LEASE_STATUS.ACTIVE, label: "Active", labelKey: "common.status.active" },
-  { value: LEASE_STATUS.DRAFT, label: "Draft", labelKey: "common.status.draft" },
-  { value: LEASE_STATUS.PENDING_SIGNATURE, label: "Pending Signature", labelKey: "options.status.pendingSignature" },
-  { value: LEASE_STATUS.EXPIRED, label: "Expired", labelKey: "common.status.expired" },
-  { value: LEASE_STATUS.TERMINATED, label: "Terminated", labelKey: "options.status.terminated" },
+  {
+    value: LEASE_STATUS.ACTIVE,
+    label: "Active",
+    labelKey: "common.status.active",
+  },
+  {
+    value: LEASE_STATUS.DRAFT,
+    label: "Draft",
+    labelKey: "common.status.draft",
+  },
+  {
+    value: LEASE_STATUS.PENDING_SIGNATURE,
+    label: "Pending Signature",
+    labelKey: "options.status.pendingSignature",
+  },
+  {
+    value: LEASE_STATUS.EXPIRED,
+    label: "Expired",
+    labelKey: "common.status.expired",
+  },
+  {
+    value: LEASE_STATUS.TERMINATED,
+    label: "Terminated",
+    labelKey: "options.status.terminated",
+  },
 ];
 
 export const LEASE_SORT_OPTIONS: FilterOption[] = [
   { value: "", label: "All", labelKey: "options.all" },
   { value: "status", label: "Status", labelKey: "options.sort.status" },
-  { value: "fees.rentAmount", label: "Monthly Rent", labelKey: "options.sort.monthlyRent" },
-  { value: "createdAt", label: "Date Created", labelKey: "options.sort.dateCreated" },
+  {
+    value: "fees.rentAmount",
+    label: "Monthly Rent",
+    labelKey: "options.sort.monthlyRent",
+  },
+  {
+    value: "createdAt",
+    label: "Date Created",
+    labelKey: "options.sort.dateCreated",
+  },
 ];
 
 // ─── Property select options ──────────────────────────────────────────────────
 
 export const OWNER_TYPE_OPTIONS: FilterOption[] = [
-  { value: "company_owned", label: "Company Owned", labelKey: "options.property.companyOwned" },
-  { value: "external_owner", label: "External Owner", labelKey: "options.property.externalOwner" },
-  { value: "self_owned", label: "Self Owned", labelKey: "options.property.selfOwned" },
+  {
+    value: "company_owned",
+    label: "Company Owned",
+    labelKey: "options.property.companyOwned",
+  },
+  {
+    value: "external_owner",
+    label: "External Owner",
+    labelKey: "options.property.externalOwner",
+  },
+  {
+    value: "self_owned",
+    label: "Self Owned",
+    labelKey: "options.property.selfOwned",
+  },
 ];
 
 export const PROPERTY_SORT_OPTIONS: FilterOption[] = [
   { value: "", label: "All", labelKey: "options.all" },
   { value: "status", label: "Status", labelKey: "options.sort.status" },
-  { value: "name", label: "Property Name", labelKey: "options.sort.propertyName" },
-  { value: "createdAt", label: "Date Added", labelKey: "options.sort.dateAdded" },
+  {
+    value: "name",
+    label: "Property Name",
+    labelKey: "options.sort.propertyName",
+  },
+  {
+    value: "createdAt",
+    label: "Date Added",
+    labelKey: "options.sort.dateAdded",
+  },
 ];
 
 export const PROPERTY_MANAGER_ROLE_OPTIONS: FilterOption[] = [
@@ -1060,59 +1420,175 @@ export const PROPERTY_MANAGER_ROLE_OPTIONS: FilterOption[] = [
 
 export const PROPERTY_MANAGER_DEPARTMENT_OPTIONS: FilterOption[] = [
   { value: "", label: "All", labelKey: "options.all" },
-  { value: "maintenance", label: "Maintenance", labelKey: "options.departments.maintenance" },
-  { value: "operations", label: "Operations", labelKey: "options.departments.operations" },
-  { value: "accounting", label: "Accounting", labelKey: "options.departments.accounting" },
-  { value: "management", label: "Management", labelKey: "options.departments.management" },
+  {
+    value: "maintenance",
+    label: "Maintenance",
+    labelKey: "options.departments.maintenance",
+  },
+  {
+    value: "operations",
+    label: "Operations",
+    labelKey: "options.departments.operations",
+  },
+  {
+    value: "accounting",
+    label: "Accounting",
+    labelKey: "options.departments.accounting",
+  },
+  {
+    value: "management",
+    label: "Management",
+    labelKey: "options.departments.management",
+  },
 ];
 
 // ─── User / staff select options ──────────────────────────────────────────────
 
 // Department options for forms (includes empty placeholder)
 export const DEPARTMENT_FORM_OPTIONS: FilterOption[] = [
-  { value: "", label: "Select department", labelKey: "options.departments.selectDepartment" },
-  { value: "management", label: "Management", labelKey: "options.departments.management" },
-  { value: "maintenance", label: "Maintenance", labelKey: "options.departments.maintenance" },
-  { value: "operations", label: "Operations", labelKey: "options.departments.operations" },
-  { value: "accounting", label: "Accounting", labelKey: "options.departments.accounting" },
-  { value: "security", label: "Security", labelKey: "options.departments.security" },
+  {
+    value: "",
+    label: "Select department",
+    labelKey: "options.departments.selectDepartment",
+  },
+  {
+    value: "management",
+    label: "Management",
+    labelKey: "options.departments.management",
+  },
+  {
+    value: "maintenance",
+    label: "Maintenance",
+    labelKey: "options.departments.maintenance",
+  },
+  {
+    value: "operations",
+    label: "Operations",
+    labelKey: "options.departments.operations",
+  },
+  {
+    value: "accounting",
+    label: "Accounting",
+    labelKey: "options.departments.accounting",
+  },
+  {
+    value: "security",
+    label: "Security",
+    labelKey: "options.departments.security",
+  },
   { value: "other", label: "Other", labelKey: "options.departments.other" },
 ];
 
 // Employee role options for forms (staff / manager / conditionally admin)
 export const EMPLOYEE_FORM_ROLE_OPTIONS: FilterOption[] = [
-  { value: ROLES.STAFF, label: "Staff — Read-only, department-scoped", labelKey: "options.roles.staffDescription" },
-  { value: ROLES.MANAGER, label: "Manager — Full operations access", labelKey: "options.roles.managerDescription" },
-  { value: ROLES.ADMIN, label: "Admin — Full system access", labelKey: "options.roles.adminDescription" },
+  {
+    value: ROLES.STAFF,
+    label: "Staff — Read-only, department-scoped",
+    labelKey: "options.roles.staffDescription",
+  },
+  {
+    value: ROLES.MANAGER,
+    label: "Manager — Full operations access",
+    labelKey: "options.roles.managerDescription",
+  },
+  {
+    value: ROLES.ADMIN,
+    label: "Admin — Full system access",
+    labelKey: "options.roles.adminDescription",
+  },
 ];
 
 // ─── Vendor select options ────────────────────────────────────────────────────
 
 // Legal entity type (LLC / Corp / etc.)
 export const LEGAL_BUSINESS_TYPE_OPTIONS: FilterOption[] = [
-  { value: "", label: "Select business type", labelKey: "options.businessTypes.selectType" },
+  {
+    value: "",
+    label: "Select business type",
+    labelKey: "options.businessTypes.selectType",
+  },
   { value: "llc", label: "LLC", labelKey: "options.businessTypes.llc" },
-  { value: "corporation", label: "Corporation", labelKey: "options.businessTypes.corporation" },
-  { value: "partnership", label: "Partnership", labelKey: "options.businessTypes.partnership" },
-  { value: "sole-proprietorship", label: "Sole Proprietorship", labelKey: "options.businessTypes.soleProprietorship" },
+  {
+    value: "corporation",
+    label: "Corporation",
+    labelKey: "options.businessTypes.corporation",
+  },
+  {
+    value: "partnership",
+    label: "Partnership",
+    labelKey: "options.businessTypes.partnership",
+  },
+  {
+    value: "sole-proprietorship",
+    label: "Sole Proprietorship",
+    labelKey: "options.businessTypes.soleProprietorship",
+  },
   { value: "other", label: "Other", labelKey: "options.businessTypes.other" },
 ];
 
 // Vendor primary trade/service for invitation form
 export const VENDOR_PRIMARY_SERVICE_OPTIONS: FilterOption[] = [
-  { value: "", label: "Select primary service", labelKey: "options.vendorServices.selectService" },
-  { value: "applianceRepair", label: "Appliance Repair", labelKey: "options.vendorServices.applianceRepair" },
-  { value: "carpentry", label: "Carpentry", labelKey: "options.vendorServices.carpentry" },
-  { value: "cleaning", label: "Cleaning", labelKey: "options.vendorServices.cleaning" },
-  { value: "electrical", label: "Electrical", labelKey: "options.vendorServices.electrical" },
+  {
+    value: "",
+    label: "Select primary service",
+    labelKey: "options.vendorServices.selectService",
+  },
+  {
+    value: "applianceRepair",
+    label: "Appliance Repair",
+    labelKey: "options.vendorServices.applianceRepair",
+  },
+  {
+    value: "carpentry",
+    label: "Carpentry",
+    labelKey: "options.vendorServices.carpentry",
+  },
+  {
+    value: "cleaning",
+    label: "Cleaning",
+    labelKey: "options.vendorServices.cleaning",
+  },
+  {
+    value: "electrical",
+    label: "Electrical",
+    labelKey: "options.vendorServices.electrical",
+  },
   { value: "hvac", label: "HVAC", labelKey: "options.vendorServices.hvac" },
-  { value: "landscaping", label: "Landscaping", labelKey: "options.vendorServices.landscaping" },
-  { value: "maintenance", label: "General Maintenance", labelKey: "options.vendorServices.generalMaintenance" },
-  { value: "painting", label: "Painting", labelKey: "options.vendorServices.painting" },
-  { value: "pestControl", label: "Pest Control", labelKey: "options.vendorServices.pestControl" },
-  { value: "plumbing", label: "Plumbing", labelKey: "options.vendorServices.plumbing" },
-  { value: "roofing", label: "Roofing", labelKey: "options.vendorServices.roofing" },
-  { value: "security", label: "Security", labelKey: "options.vendorServices.security" },
+  {
+    value: "landscaping",
+    label: "Landscaping",
+    labelKey: "options.vendorServices.landscaping",
+  },
+  {
+    value: "maintenance",
+    label: "General Maintenance",
+    labelKey: "options.vendorServices.generalMaintenance",
+  },
+  {
+    value: "painting",
+    label: "Painting",
+    labelKey: "options.vendorServices.painting",
+  },
+  {
+    value: "pestControl",
+    label: "Pest Control",
+    labelKey: "options.vendorServices.pestControl",
+  },
+  {
+    value: "plumbing",
+    label: "Plumbing",
+    labelKey: "options.vendorServices.plumbing",
+  },
+  {
+    value: "roofing",
+    label: "Roofing",
+    labelKey: "options.vendorServices.roofing",
+  },
+  {
+    value: "security",
+    label: "Security",
+    labelKey: "options.vendorServices.security",
+  },
   { value: "other", label: "Other", labelKey: "options.vendorServices.other" },
 ];
 
@@ -1127,11 +1603,27 @@ export const MAX_DISTANCE_OPTIONS = [
 
 export const NOTIFICATION_FILTER_OPTIONS: FilterOption[] = [
   { value: "all", label: "All", labelKey: "options.all" },
-  { value: "unread", label: "Unread", labelKey: "options.notifications.unread" },
-  { value: "maintenance", label: "Maintenance", labelKey: "options.notifications.maintenance" },
-  { value: "payment", label: "Payments", labelKey: "options.notifications.payments" },
+  {
+    value: "unread",
+    label: "Unread",
+    labelKey: "options.notifications.unread",
+  },
+  {
+    value: "maintenance",
+    label: "Maintenance",
+    labelKey: "options.notifications.maintenance",
+  },
+  {
+    value: "payment",
+    label: "Payments",
+    labelKey: "options.notifications.payments",
+  },
   { value: "alert", label: "Alerts", labelKey: "options.notifications.alerts" },
-  { value: "message", label: "Messages", labelKey: "options.notifications.messages" },
+  {
+    value: "message",
+    label: "Messages",
+    labelKey: "options.notifications.messages",
+  },
 ];
 
 // ─── Service-request file / media limits ─────────────────────────────────────

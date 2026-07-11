@@ -36,7 +36,6 @@ export function VendorProfileView({
   const { data: completionData } = useProfileCompletion();
 
   const preferences = user?.preferences ?? {};
-  const gdpr = (user as any)?.gdpr ?? {};
 
   const tabItems: TabItem[] = useMemo(() => {
     if (!vendor) return [];
@@ -63,7 +62,6 @@ export function VendorProfileView({
         content: (
           <SettingsTab
             preferences={preferences}
-            gdpr={gdpr}
             isPhoneVerified={isPhoneVerified}
             smsConsented={smsConsented}
             onSMSConsentChange={handleSMSConsentChange}
@@ -71,7 +69,15 @@ export function VendorProfileView({
         ),
       },
     ];
-  }, [vendor, completionData, handleEditProfile, preferences, gdpr, isPhoneVerified, smsConsented, handleSMSConsentChange]);
+  }, [
+    vendor,
+    completionData,
+    handleEditProfile,
+    preferences,
+    isPhoneVerified,
+    smsConsented,
+    handleSMSConsentChange,
+  ]);
 
   if (isLoading) {
     return <Loading description="Loading your profile..." size="regular" />;

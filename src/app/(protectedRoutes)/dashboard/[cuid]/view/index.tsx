@@ -8,8 +8,10 @@ import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
+import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
 import { DashboardHero } from "@components/DashboardHero";
+import { DEPARTMENT_NAV_ACCESS } from "@utils/permissions";
 import type { IDashboardStats } from "@interfaces/metrics.interface";
 import { IUserSubscription, ICurrentUser } from "@interfaces/auth.interface";
 import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interface";
@@ -59,9 +61,15 @@ export interface DashboardViewProps {
   isError: boolean;
   isSuperAdmin: boolean;
   isStaff: boolean;
+  department: string;
   stats: IDashboardStats | undefined;
   subscription: IUserSubscription | null;
-  paymentFlow: { requiresPayment: boolean; reason: string | null; gracePeriodEndsAt: string | null; daysUntilDowngrade: number | null } | null;
+  paymentFlow: {
+    requiresPayment: boolean;
+    reason: string | null;
+    gracePeriodEndsAt: string | null;
+    daysUntilDowngrade: number | null;
+  } | null;
   paymentProcessor: ICurrentUser["paymentProcessor"] | null;
   keyMetricCards: DashboardCard[];
   leaseHealthCards: DashboardCard[];
@@ -69,6 +77,8 @@ export interface DashboardViewProps {
   recentMRs: MaintenanceListItem[];
   recentMRsLoading: boolean;
   staticMessages: StaticMessage[];
+  hasGuestPassFeature: boolean;
+  gpStats: { active: number; pending: number; used: number; unacknowledged: number } | null;
 }
 
 function initials(name: string) {
@@ -96,6 +106,7 @@ export function DashboardView({
   isError,
   isSuperAdmin,
   isStaff,
+  department,
   stats,
   subscription,
   paymentFlow,
@@ -106,6 +117,8 @@ export function DashboardView({
   recentMRs,
   recentMRsLoading,
   staticMessages,
+  hasGuestPassFeature,
+  gpStats,
 }: DashboardViewProps) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common.actions");
@@ -199,167 +212,305 @@ export function DashboardView({
     [t]
   );
 
-  // ── Staff personal view ──────────────────────────────────────────────────
+  // ── Staff personal view (department-aware) ────────────────────────────────
   if (isStaff) {
     const firstName = user?.displayName?.split(" ")[0] || "there";
     const roleLabel =
       user?.employeeInfo?.jobTitle || user?.employeeInfo?.department || "Staff";
+
+    const deptAccess = DEPARTMENT_NAV_ACCESS[department] || [];
+    const showMaintenance = deptAccess.includes("service_requests");
+    const showVisitorPasses =
+      deptAccess.includes("visitor_requests") && hasGuestPassFeature;
+    const showPayments = deptAccess.includes("payments");
+    const showMessages = deptAccess.includes("messages");
 
     return (
       <div className="page">
         <div className="page-content tm-dashboard">
           <DashboardHero name={firstName} subtitle={roleLabel} />
 
+          {/* ── Stats bar (department-specific) ───────────────────── */}
           <div className="tm-dashboard__stats">
-            <div className="tm-dashboard__stat tm-dashboard__stat--active">
-              <div className="tm-dashboard__stat-icon">
-                <Icon name="bx-wrench" />
-              </div>
-              <div className="tm-dashboard__stat-body">
-                <span className="tm-dashboard__stat-value">
-                  {stats?.maintenance.open ?? 0}
-                </span>
-                <span className="tm-dashboard__stat-label">Open Requests</span>
-              </div>
-            </div>
-            <div className="tm-dashboard__stat tm-dashboard__stat--invoice">
-              <div className="tm-dashboard__stat-icon">
-                <Icon name="bx-loader-circle" />
-              </div>
-              <div className="tm-dashboard__stat-body">
-                <span className="tm-dashboard__stat-value">
-                  {stats?.maintenance.inProgress ?? 0}
-                </span>
-                <span className="tm-dashboard__stat-label">In Progress</span>
-              </div>
-            </div>
-            <div className="tm-dashboard__stat tm-dashboard__stat--done">
-              <div className="tm-dashboard__stat-icon">
-                <Icon name="bx-check-circle" />
-              </div>
-              <div className="tm-dashboard__stat-body">
-                <span className="tm-dashboard__stat-value">
-                  {stats?.maintenance.completed ?? 0}
-                </span>
-                <span className="tm-dashboard__stat-label">Completed</span>
-              </div>
-            </div>
+            {showMaintenance && (
+              <>
+                <div className="tm-dashboard__stat tm-dashboard__stat--active">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-wrench" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {stats?.maintenance.open ?? 0}
+                    </span>
+                    <span className="tm-dashboard__stat-label">
+                      Open Requests
+                    </span>
+                  </div>
+                </div>
+                <div className="tm-dashboard__stat tm-dashboard__stat--invoice">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-loader-circle" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {stats?.maintenance.inProgress ?? 0}
+                    </span>
+                    <span className="tm-dashboard__stat-label">
+                      In Progress
+                    </span>
+                  </div>
+                </div>
+                <div className="tm-dashboard__stat tm-dashboard__stat--done">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-check-circle" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {stats?.maintenance.completed ?? 0}
+                    </span>
+                    <span className="tm-dashboard__stat-label">Completed</span>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {showVisitorPasses && (
+              <>
+                <div className="tm-dashboard__stat tm-dashboard__stat--active">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-user-check" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {(gpStats?.active ?? 0) + (gpStats?.pending ?? 0)}
+                    </span>
+                    <span className="tm-dashboard__stat-label">
+                      Expected Today
+                    </span>
+                  </div>
+                </div>
+                <div className="tm-dashboard__stat tm-dashboard__stat--invoice">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-shield-quarter" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {gpStats?.active ?? 0}
+                    </span>
+                    <span className="tm-dashboard__stat-label">
+                      Active Passes
+                    </span>
+                  </div>
+                </div>
+                <div className="tm-dashboard__stat tm-dashboard__stat--done">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-log-in-circle" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {gpStats?.used ?? 0}
+                    </span>
+                    <span className="tm-dashboard__stat-label">Used Today</span>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {showPayments && (
+              <>
+                <div className="tm-dashboard__stat tm-dashboard__stat--invoice">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-time-five" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {stats?.payments.overdueCount ?? 0}
+                    </span>
+                    <span className="tm-dashboard__stat-label">
+                      Overdue Payments
+                    </span>
+                  </div>
+                </div>
+                <div className="tm-dashboard__stat tm-dashboard__stat--active">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-dollar-circle" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {formatCurrency(stats?.payments.pendingAmount ?? 0)}
+                    </span>
+                    <span className="tm-dashboard__stat-label">
+                      Pending Amount
+                    </span>
+                  </div>
+                </div>
+                <div className="tm-dashboard__stat tm-dashboard__stat--done">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-check-circle" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {stats?.payments.onTimeRate
+                        ? `${stats.payments.onTimeRate.toFixed(0)}%`
+                        : "—"}
+                    </span>
+                    <span className="tm-dashboard__stat-label">
+                      On-Time Rate
+                    </span>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
+          {/* ── Content sections ───────────────────────────────────── */}
           <div className="tm-dashboard__grid">
-            <div className="tm-dashboard__section">
-              <div className="tm-dashboard__section-header">
-                <span className="tm-dashboard__section-title">
-                  <Icon name="bx-list-ul" />
-                  {t("sections.recentServiceRequests")}
-                </span>
-                {recentMRs.length > 0 && (
-                  <span className="tm-dashboard__section-badge">
-                    {recentMRs.length}
+            {/* Recent Service Requests — only for departments with SR access */}
+            {showMaintenance && (
+              <div className="tm-dashboard__section">
+                <div className="tm-dashboard__section-header">
+                  <span className="tm-dashboard__section-title">
+                    <Icon name="bx-list-ul" />
+                    {t("sections.recentServiceRequests")}
                   </span>
-                )}
-              </div>
-              <div className="tm-dashboard__section-body">
-                {recentMRs.length === 0 && !recentMRsLoading ? (
-                  <div className="tm-dashboard__empty">
-                    <Icon name="bx-briefcase" />
-                    <p>{t("sections.noServiceRequestsYet")}</p>
-                  </div>
-                ) : (
-                  recentMRs.map((mr) => (
-                    <div key={mr.mruid} className="tm-dashboard__job">
-                      <div className="tm-dashboard__job-icon">
-                        <Icon name="bx-wrench" />
-                      </div>
-                      <div className="tm-dashboard__job-body">
-                        <span className="tm-dashboard__job-title">
-                          <Link
-                            href={`/service_requests/${cuid}/${mr.mruid}`}
-                            className="table-link"
-                          >
-                            {mr.title}
-                          </Link>
-                        </span>
-                        <span className="tm-dashboard__job-meta">
-                          {mr.propertyAddress ?? "—"}
-                        </span>
-                      </div>
-                      <div className="tm-dashboard__job-right">
-                        <StatusBadge
-                          status={
-                            MR_STATUS_BADGE_MAP[
-                              mr.status as keyof typeof MR_STATUS_BADGE_MAP
-                            ] ?? "pending"
-                          }
-                        >
-                          {MR_STATUS_LABEL[
-                            mr.status as keyof typeof MR_STATUS_LABEL
-                          ] ?? mr.status}
-                        </StatusBadge>
-                        <span className="tm-dashboard__job-date">
-                          {formatDate(mr.createdAt, {
-                            displayFormat: "relative",
-                          })}
-                        </span>
-                      </div>
+                  {recentMRs.length > 0 && (
+                    <span className="tm-dashboard__section-badge">
+                      {recentMRs.length}
+                    </span>
+                  )}
+                </div>
+                <div className="tm-dashboard__section-body">
+                  {recentMRs.length === 0 && !recentMRsLoading ? (
+                    <div className="tm-dashboard__empty">
+                      <Icon name="bx-briefcase" />
+                      <p>{t("sections.noServiceRequestsYet")}</p>
                     </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div className="tm-dashboard__section tm-dashboard__section--full">
-              <div className="tm-dashboard__section-header">
-                <span className="tm-dashboard__section-title">
-                  <Icon name="bx-message-square-dots" />
-                  {t("sections.recentMessages")}
-                </span>
-                {staticMessages.filter((m) => m.unread).length > 0 && (
-                  <span className="tm-dashboard__section-badge">
-                    {staticMessages.filter((m) => m.unread).length} unread
-                  </span>
-                )}
-              </div>
-              <div className="tm-dashboard__section-body">
-                {staticMessages.length === 0 ? (
-                  <div className="tm-dashboard__empty">
-                    <Icon name="bx-message" />
-                    <p>No messages</p>
-                  </div>
-                ) : (
-                  staticMessages.map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={`tm-dashboard__msg${msg.unread ? " tm-dashboard__msg--unread" : ""}`}
-                    >
-                      <div className="tm-dashboard__msg-avatar-wrap">
-                        <div className="tm-dashboard__msg-avatar">
-                          {initials(msg.from)}
+                  ) : (
+                    recentMRs.map((mr) => (
+                      <div key={mr.mruid} className="tm-dashboard__job">
+                        <div className="tm-dashboard__job-icon">
+                          <Icon name="bx-wrench" />
                         </div>
-                        {msg.unread && (
-                          <div className="tm-dashboard__msg-dot" />
-                        )}
-                      </div>
-                      <div className="tm-dashboard__msg-body">
-                        <div className="tm-dashboard__msg-top">
-                          <span className="tm-dashboard__msg-sender">
-                            {msg.from}
+                        <div className="tm-dashboard__job-body">
+                          <span className="tm-dashboard__job-title">
+                            <Link
+                              href={`/service_requests/${cuid}/${mr.mruid}`}
+                              className="table-link"
+                            >
+                              {mr.title}
+                            </Link>
                           </span>
-                          <span className="tm-dashboard__msg-time">
-                            {formatDate(msg.date, {
+                          <span className="tm-dashboard__job-meta">
+                            {mr.propertyAddress ?? "—"}
+                          </span>
+                        </div>
+                        <div className="tm-dashboard__job-right">
+                          <StatusBadge
+                            status={
+                              MR_STATUS_BADGE_MAP[
+                                mr.status as keyof typeof MR_STATUS_BADGE_MAP
+                              ] ?? "pending"
+                            }
+                          >
+                            {MR_STATUS_LABEL[
+                              mr.status as keyof typeof MR_STATUS_LABEL
+                            ] ?? mr.status}
+                          </StatusBadge>
+                          <span className="tm-dashboard__job-date">
+                            {formatDate(mr.createdAt, {
                               displayFormat: "relative",
                             })}
                           </span>
                         </div>
-                        <span className="tm-dashboard__msg-preview">
-                          {msg.preview}
-                        </span>
                       </div>
-                    </div>
-                  ))
-                )}
+                    ))
+                  )}
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* Recent Guest Passes — only for departments with visitor access */}
+            {showVisitorPasses && (
+              <div className="tm-dashboard__section">
+                <div className="tm-dashboard__section-header">
+                  <span className="tm-dashboard__section-title">
+                    <Icon name="bx-user-check" />
+                    Expected Visitors
+                  </span>
+                </div>
+                <div className="tm-dashboard__section-body">
+                  <div className="tm-dashboard__empty">
+                    <Icon name="bx-user-check" />
+                    <p>
+                      <Link
+                        href={`/visitor_requests/${cuid}`}
+                        className="table-link"
+                      >
+                        View Visitor Dashboard →
+                      </Link>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Recent Messages — only for departments with messages access */}
+            {showMessages && (
+              <div
+                className={`tm-dashboard__section${!showMaintenance && !showVisitorPasses ? " tm-dashboard__section--full" : ""}`}
+              >
+                <div className="tm-dashboard__section-header">
+                  <span className="tm-dashboard__section-title">
+                    <Icon name="bx-message-square-dots" />
+                    {t("sections.recentMessages")}
+                  </span>
+                  {staticMessages.filter((m) => m.unread).length > 0 && (
+                    <span className="tm-dashboard__section-badge">
+                      {staticMessages.filter((m) => m.unread).length} unread
+                    </span>
+                  )}
+                </div>
+                <div className="tm-dashboard__section-body">
+                  {staticMessages.length === 0 ? (
+                    <div className="tm-dashboard__empty">
+                      <Icon name="bx-message" />
+                      <p>No messages</p>
+                    </div>
+                  ) : (
+                    staticMessages.map((msg) => (
+                      <div
+                        key={msg.id}
+                        className={`tm-dashboard__msg${msg.unread ? " tm-dashboard__msg--unread" : ""}`}
+                      >
+                        <div className="tm-dashboard__msg-avatar-wrap">
+                          <div className="tm-dashboard__msg-avatar">
+                            {initials(msg.from)}
+                          </div>
+                          {msg.unread && (
+                            <div className="tm-dashboard__msg-dot" />
+                          )}
+                        </div>
+                        <div className="tm-dashboard__msg-body">
+                          <div className="tm-dashboard__msg-top">
+                            <span className="tm-dashboard__msg-sender">
+                              {msg.from}
+                            </span>
+                            <span className="tm-dashboard__msg-time">
+                              {formatDate(msg.date, {
+                                displayFormat: "relative",
+                              })}
+                            </span>
+                          </div>
+                          <span className="tm-dashboard__msg-preview">
+                            {msg.preview}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

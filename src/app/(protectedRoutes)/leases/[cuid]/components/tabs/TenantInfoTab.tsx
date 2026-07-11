@@ -128,7 +128,11 @@ export const TenantInfoTab = ({
                 touched: leaseForm.isTouched("tenantInfo.lastName"),
               }}
             >
-              <FormLabel htmlFor="tenantLastName" label={tc("lastName")} required />
+              <FormLabel
+                htmlFor="tenantLastName"
+                label={tc("lastName")}
+                required
+              />
               <FormInput
                 id="tenantLastName"
                 name="tenantInfo.lastName"

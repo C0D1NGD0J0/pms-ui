@@ -1,0 +1,597 @@
+@use "../abstract/index" as *;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Guest Pass — shared tokens
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Monospace code display (table cells, detail view)
+.gp-code {
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: $fs-sm;
+  letter-spacing: 1.5px;
+  color: themeColor("primary");
+  background: themeColor("background");
+  padding: $space-xs $space-sm;
+  border-radius: $border-radius-sm;
+  font-weight: $fw-bold;
+  user-select: all;
+  white-space: nowrap;
+}
+
+// Masked code for tenant view (e.g. 48****21)
+.gp-code--masked {
+  color: themeColor("grey");
+}
+
+// Time remaining badge
+.gp-time-remaining {
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor("success");
+}
+
+.gp-time-past {
+  font-size: $fs-sm;
+  color: themeColor("grey");
+}
+
+// Role badge shown in "Created By" column
+.gp-role-tag {
+  display: inline-block;
+  background: themeColor("background");
+  padding: 1px 6px;
+  border-radius: $border-radius-sm;
+  font-size: $fs-xsm;
+  color: themeColor("grey");
+  margin-top: 2px;
+}
+
+// Clear filters button (reuses sr pattern)
+.gp-clear-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: none;
+  border-radius: 50%;
+  background: themeColor("grey", 0.12);
+  color: themeColor("grey");
+  cursor: pointer;
+  flex-shrink: 0;
+  @include transition(all, 0.2s, ease);
+
+  i {
+    font-size: $fs-lg;
+  }
+
+  &:hover {
+    background: themeColor("danger", 0.15);
+    color: themeColor("danger");
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Create Modal — form sections
+// ══════════════════════════════════════════════════════════════════════════════
+
+.gp-form-section {
+  margin-bottom: $space-xl;
+  padding-bottom: $space-lg;
+  border-bottom: 1px solid themeColor("light-grey", 0.4);
+
+  &:last-of-type {
+    border-bottom: none;
+    margin-bottom: $space-md;
+  }
+
+  &__title {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("dark-grey");
+    margin-bottom: $space-md;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  &__indent {
+    padding-left: $space-xl;
+    margin-top: $space-xs;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Code Validation Panel (Security + Admin "Validate Code" tab)
+// ══════════════════════════════════════════════════════════════════════════════
+
+.gp-validate {
+  background: themeColor("white");
+  border-radius: $border-radius-lg;
+  border: 2px solid themeColor("primary");
+  padding: $space-xl;
+  margin-bottom: $space-xl;
+  position: relative;
+  overflow: hidden;
+
+  // Accent gradient bar at top
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      themeColor("primary"),
+      themeColor("success")
+    );
+  }
+
+  &__title {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    margin-bottom: $space-lg;
+    @include flex(row, flex-start, center, $space-sm);
+  }
+
+  &__inputs {
+    @include flex(row, flex-start, center, $space-lg);
+    margin-bottom: $space-lg;
+    flex-wrap: wrap;
+
+    @include breakpoint($bp-sm, max) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}
+
+// 6-digit OTP-style input
+.gp-otp {
+  @include flex(row, center, center, $space-sm);
+
+  &__digit {
+    width: 4.8rem;
+    height: 5.2rem;
+    border: 2px solid themeColor("light-grey");
+    border-radius: $border-radius-md;
+    text-align: center;
+    font-size: 2.2rem;
+    font-weight: $fw-bold;
+    font-family: "SF Mono", "Fira Code", monospace;
+    outline: none;
+    @include transition(all, 0.2s, ease);
+
+    &:focus {
+      border-color: themeColor("primary");
+      box-shadow: 0 0 0 3px themeColor("primary", 0.15);
+    }
+
+    &--filled {
+      border-color: themeColor("primary");
+      background: themeColor("background");
+    }
+
+    @include breakpoint($bp-sm, max) {
+      width: 4rem;
+      height: 4.6rem;
+      font-size: 1.8rem;
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Validation Result Cards
+// ══════════════════════════════════════════════════════════════════════════════
+
+.gp-result {
+  border-radius: $border-radius-lg;
+  padding: $space-xl;
+  margin-top: $space-lg;
+  animation: gp-slide-in 0.3s ease;
+
+  &--valid {
+    background: themeColor("success", 0.08);
+    border: 1px solid themeColor("success", 0.35);
+  }
+
+  &--invalid {
+    background: themeColor("danger", 0.08);
+    border: 1px solid themeColor("danger", 0.35);
+  }
+
+  &__header {
+    @include flex(row, flex-start, center, $space-sm);
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    margin-bottom: $space-lg;
+
+    &--valid {
+      color: themeColor("success");
+    }
+
+    &--invalid {
+      color: themeColor("danger");
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-sm $space-xl;
+
+    @include breakpoint($bp-sm, max) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__item {
+    font-size: $fs-sm;
+
+    .label {
+      color: themeColor("grey");
+      font-size: $fs-xsm;
+    }
+
+    .value {
+      font-weight: $fw-bold;
+      margin-top: 2px;
+    }
+  }
+
+  &__actions {
+    @include flex(row, flex-start, center, $space-sm);
+    margin-top: $space-lg;
+    padding-top: $space-lg;
+    border-top: 1px solid themeColor("success", 0.25);
+
+    @include breakpoint($bp-sm, max) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  &__notes {
+    flex: 1;
+    padding: $space-sm $space-md;
+    border: 1px solid themeColor("light-grey");
+    border-radius: $base-border-radius;
+    font-size: $fs-sm;
+    outline: none;
+    font-family: inherit;
+
+    &:focus {
+      border-color: themeColor("success");
+    }
+  }
+}
+
+@keyframes gp-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Success Modal (after creating a pass)
+// ══════════════════════════════════════════════════════════════════════════════
+
+.gp-success {
+  text-align: center;
+  padding: $space-md 0;
+
+  &__icon {
+    font-size: 4.8rem;
+    color: themeColor("success");
+    margin-bottom: $space-sm;
+  }
+
+  &__title {
+    font-size: $fs-lg;
+    font-weight: $fw-bold;
+    margin-bottom: $space-xl;
+  }
+
+  &__code-box {
+    background: themeColor("blue-ink");
+    color: themeColor("white");
+    border-radius: $border-radius-lg;
+    padding: $space-xl $space-xl * 1.5;
+    display: inline-block;
+    margin-bottom: $space-xl;
+  }
+
+  &__digits {
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 3.6rem;
+    font-weight: $fw-bold;
+    letter-spacing: 8px;
+  }
+
+  &__details {
+    text-align: left;
+    background: themeColor("background");
+    border-radius: $base-border-radius;
+    padding: $space-lg;
+    margin: $space-lg 0;
+    font-size: $fs-sm;
+  }
+
+  &__row {
+    @include flex(row, space-between, center);
+    padding: $space-xs 0;
+
+    .label {
+      color: themeColor("grey");
+    }
+
+    .value {
+      font-weight: $fw-bold;
+    }
+  }
+
+  &__delivery-badges {
+    @include flex(row, flex-end, center, $space-sm);
+  }
+
+  &__delivery-badge {
+    background: themeColor("success", 0.1);
+    color: themeColor("success");
+    padding: 2px $space-sm;
+    border-radius: $border-radius-sm;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+  }
+
+  &__warning {
+    font-size: $fs-sm;
+    color: themeColor("warning");
+    margin-top: $space-md;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Acknowledgment toggle (security table)
+// ══════════════════════════════════════════════════════════════════════════════
+
+.gp-ack {
+  font-size: 1.8rem;
+  cursor: pointer;
+  @include transition(color, 0.15s, ease);
+
+  &--pending {
+    color: themeColor("light-grey");
+
+    &:hover {
+      color: themeColor("success");
+    }
+  }
+
+  &--done {
+    color: themeColor("success");
+    cursor: default;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Live indicator (security view)
+// ══════════════════════════════════════════════════════════════════════════════
+
+.gp-live {
+  @include flex(row, flex-start, center, $space-sm);
+  font-size: $fs-sm;
+  color: themeColor("success");
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    background: themeColor("success");
+    border-radius: 50%;
+    animation: gp-pulse 2s infinite;
+  }
+}
+
+@keyframes gp-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Admin — property group (collapsible sections in All Passes tab)
+// ══════════════════════════════════════════════════════════════════════════════
+
+.gp-property-group {
+  border-bottom: 1px solid themeColor("light-grey", 0.4);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &__header {
+    padding: $space-md $space-xl;
+    @include flex(row, flex-start, center, $space-md);
+    cursor: pointer;
+    background: themeColor("background");
+    @include transition(background, 0.15s, ease);
+
+    &:hover {
+      background: themeColor("light-grey", 0.3);
+    }
+  }
+
+  &__arrow {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    @include transition(transform, 0.2s, ease);
+
+    &--open {
+      transform: rotate(90deg);
+    }
+  }
+
+  &__name {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+  }
+
+  &__count {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+  }
+
+  &__active-badge {
+    background: themeColor("success", 0.1);
+    color: themeColor("success");
+    border: 1px solid themeColor("success", 0.35);
+    padding: 1px $space-sm;
+    border-radius: 10px;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+  }
+
+  &__body {
+    &--collapsed {
+      display: none;
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Detail page / drawer — code display panel
+// ══════════════════════════════════════════════════════════════════════════════
+
+.gp-detail-code {
+  background: themeColor("blue-ink");
+  color: themeColor("white");
+  border-radius: $border-radius-lg;
+  padding: $space-lg;
+  text-align: center;
+  margin-bottom: $space-xl;
+
+  &__code {
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 3.2rem;
+    font-weight: $fw-bold;
+    letter-spacing: 6px;
+  }
+
+  &__expires {
+    font-size: $fs-sm;
+    color: themeColor("success");
+    margin-top: $space-sm;
+  }
+}
+
+// Status bar in detail view / drawer
+.gp-status-bar {
+  @include flex(row, flex-start, center, $space-sm);
+  padding: $space-sm $space-md;
+  border-radius: $base-border-radius;
+  margin-bottom: $space-lg;
+
+  &--active {
+    background: themeColor("success", 0.08);
+    border: 1px solid themeColor("success", 0.35);
+  }
+
+  &--used {
+    background: themeColor("primary", 0.08);
+    border: 1px solid themeColor("primary", 0.35);
+  }
+
+  &--expired {
+    background: themeColor("warning", 0.08);
+    border: 1px solid themeColor("warning", 0.35);
+  }
+
+  &--revoked {
+    background: themeColor("danger", 0.08);
+    border: 1px solid themeColor("danger", 0.35);
+  }
+
+  &__time {
+    margin-left: auto;
+    font-size: $fs-sm;
+    color: themeColor("grey");
+  }
+}
+
+// Detail section rows
+.gp-detail-section {
+  margin-bottom: $space-xl;
+
+  &__title {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: themeColor("grey");
+    margin-bottom: $space-md;
+  }
+}
+
+.gp-detail-row {
+  @include flex(row, space-between, center);
+  padding: $space-xs 0;
+  font-size: $fs-sm;
+
+  .label {
+    color: themeColor("grey");
+  }
+
+  .value {
+    font-weight: $fw-bold;
+    text-align: right;
+  }
+}
+
+// Delivery status badges
+.gp-delivery-badge {
+  padding: $space-xs $space-sm;
+  border-radius: $border-radius-sm;
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+
+  &--sent {
+    background: themeColor("success", 0.1);
+    color: themeColor("success");
+  }
+
+  &--failed {
+    background: themeColor("danger", 0.1);
+    color: themeColor("danger");
+  }
+
+  &--pending {
+    background: themeColor("warning", 0.1);
+    color: themeColor("warning");
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Revoke button (danger outline, full width in drawer)
+// ══════════════════════════════════════════════════════════════════════════════
+
+.gp-revoke-btn {
+  width: 100%;
+  justify-content: center;
+  border-color: themeColor("danger");
+  color: themeColor("danger");
+  @include transition(all, 0.2s, ease);
+
+  &:hover {
+    background: themeColor("danger");
+    color: themeColor("white");
+  }
+}

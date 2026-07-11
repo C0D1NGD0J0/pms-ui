@@ -1295,84 +1295,221 @@
 }
 
 // ─── Tenant Portal: Payment Method Card ──────────────────────────────────────
-.tenant-payment-method-card {
+// ── Payment Methods — Compact List ───────────────────────────────────────────
+.pm-compact {
   background: themeColor('white');
   border: 1px solid themeColor('light-grey', 0.6);
   border-radius: $border-radius-lg;
-  padding: $space-lg;
+  overflow: hidden;
   margin-bottom: $space-lg;
 
   &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: $space-md;
-    flex-wrap: wrap;
-    gap: $space-sm;
-  }
-
-  &__title-row {
-    display: flex;
-    align-items: center;
-    gap: $space-sm;
-  }
-
-  &__icon {
-    font-size: 2rem;
-    color: themeColor('primary');
+    padding: $space-lg $space-xl;
+    @include flex(row, space-between, center);
+    border-bottom: 1px solid themeColor('light-grey', 0.3);
   }
 
   &__title {
     font-size: $fs-md;
     font-weight: $fw-bold;
     color: themeColor('primary');
+    @include flex(row, flex-start, center, $space-sm);
+
+    i {
+      font-size: $fs-lg;
+      color: themeColor('grey');
+    }
   }
 
-  &__actions {
-    display: flex;
-    align-items: center;
-    gap: $space-sm;
+  &__manage {
+    font-size: $fs-sm;
+    color: themeColor('primary');
+    font-weight: $fw-bold;
+    cursor: pointer;
+    background: none;
+    border: none;
+    @include flex(row, flex-start, center, $space-xs);
+    @include transition(color, 0.15s, ease);
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   }
 
-  &__body {
-    display: flex;
-    align-items: center;
+  &__item {
+    padding: $space-lg $space-xl;
+    @include flex(row, flex-start, center, $space-lg);
+    border-bottom: 1px solid themeColor('light-grey', 0.2);
+    @include transition(background, 0.15s, ease);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background: themeColor('off-white');
+    }
   }
 
-  &__loading {
+  &__icon {
+    width: 4.2rem;
+    height: 4.2rem;
+    border-radius: $border-radius-md;
+    @include flex(row, center, center);
+    font-size: 2rem;
+    flex-shrink: 0;
+
+    &--bank {
+      background: themeColor('success', 0.1);
+      color: themeColor('success');
+    }
+
+    &--card {
+      background: themeColor('primary', 0.1);
+      color: themeColor('primary');
+    }
+
+    &--empty {
+      background: themeColor('light-grey', 0.3);
+      color: themeColor('grey');
+    }
+  }
+
+  &__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+    @include flex(row, flex-start, center, $space-sm);
+    flex-wrap: wrap;
+
+    &--muted {
+      color: themeColor('grey');
+    }
+  }
+
+  &__sub {
     font-size: $fs-sm;
     color: themeColor('grey');
-  }
-
-  &__method {
-    display: flex;
-    align-items: center;
-    gap: $space-sm;
-    flex-wrap: wrap;
-  }
-
-  &__status-icon {
-    font-size: $fs-lg;
-
-    &--ok      { color: themeColor('success'); }
-    &--missing { color: themeColor('danger'); }
-  }
-
-  &__method-label {
-    font-size: $fs-base;
-    color: themeColor('dark-grey');
-    font-weight: $fw-normal;
+    margin-top: 2px;
   }
 
   &__badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.2rem 0.8rem;
-    border-radius: 2rem;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    padding: 2px $space-sm;
+    border-radius: 10px;
+
+    &--primary {
+      background: themeColor('success', 0.1);
+      color: themeColor('success');
+      border: 1px solid themeColor('success', 0.25);
+    }
+
+    &--backup {
+      background: themeColor('primary', 0.08);
+      color: themeColor('primary');
+      border: 1px solid themeColor('primary', 0.2);
+    }
+  }
+
+  &__action {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    cursor: pointer;
+    padding: $space-sm $space-md;
+    border-radius: $border-radius-md;
+    border: 1px solid themeColor('light-grey');
+    background: themeColor('white');
+    @include transition(all, 0.15s, ease);
+    flex-shrink: 0;
+
+    &:hover {
+      border-color: themeColor('primary');
+      color: themeColor('primary');
+    }
+
+    &--primary {
+      border-color: themeColor('primary');
+      color: themeColor('primary');
+      font-weight: $fw-bold;
+    }
+
+    &--danger {
+      border-color: themeColor('danger', 0.4);
+      color: themeColor('danger');
+
+      &:hover {
+        border-color: themeColor('danger');
+        background: themeColor('danger', 0.05);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__add {
+    padding: $space-lg $space-xl;
+    @include flex(row, flex-start, center, $space-sm);
+    color: themeColor('primary');
     font-size: $fs-sm;
     font-weight: $fw-bold;
-    background: themeColor('success', 0.12);
+    cursor: pointer;
+    border: none;
+    border-top: 1px solid themeColor('light-grey', 0.3);
+    background: none;
+    width: 100%;
+    @include transition(background, 0.15s, ease);
+
+    &:hover {
+      background: themeColor('alice-blue');
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__mandate {
+    padding: $space-md $space-xl;
+    @include flex(row, flex-start, center, $space-md);
+    background: themeColor('success', 0.05);
+    border-top: 1px solid themeColor('success', 0.1);
+
+    > i {
+      font-size: $fs-lg;
+      color: themeColor('success');
+      flex-shrink: 0;
+    }
+  }
+
+  &__mandate-info {
+    @include flex(column, flex-start, flex-start, 2px);
+  }
+
+  &__mandate-title {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
     color: themeColor('success');
+  }
+
+  &__mandate-sub {
+    font-size: $fs-xsm;
+    color: themeColor('grey');
+    line-height: 1.4;
   }
 }
 

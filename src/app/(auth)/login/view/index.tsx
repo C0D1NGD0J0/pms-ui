@@ -64,7 +64,12 @@ export function LoginView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <Icon name="bx-buildings" className="auth-brand-panel__icon" />
+            <img
+              src="/assets/imgs/logo-icon.svg"
+              alt="PropertyDesk"
+              className="auth-brand-panel__logo"
+              style={{ width: "6.4rem", height: "6.4rem" }}
+            />
             <h1 className="auth-brand-panel__title">{t("brand.name")}</h1>
             <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
             <p
@@ -98,7 +103,14 @@ export function LoginView({
           }
         >
           <Form
-            onSubmit={form.onSubmit(handleSubmit)}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (loginStep === "email") {
+                handleSubmit(form.values);
+              } else {
+                form.onSubmit(handleSubmit)(e);
+              }
+            }}
             id="login-form"
             disabled={isSubmitting}
             autoComplete="off"
@@ -159,7 +171,13 @@ export function LoginView({
 
             {loginStep === "credentials" && loginType === "otp" && (
               <>
-                <p style={{ fontSize: "1.3rem", color: "var(--text-secondary)", marginBottom: "1rem" }}>
+                <p
+                  style={{
+                    fontSize: "1.3rem",
+                    color: "var(--text-secondary)",
+                    marginBottom: "1rem",
+                  }}
+                >
                   {t("login.otpPrompt", { phone: maskedPhone })}
                 </p>
                 <AuthIconInput

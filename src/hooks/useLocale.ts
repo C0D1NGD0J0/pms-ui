@@ -3,7 +3,6 @@
 import { LOCALE_COOKIE, type Locale } from "@i18n/config";
 
 export function useChangeLocale() {
-
   const changeLocale = (locale: Locale) => {
     const currentLocale = getLocaleCookie();
     document.cookie = `${LOCALE_COOKIE}=${locale};path=/;max-age=${60 * 60 * 24 * 365}`;
@@ -21,7 +20,9 @@ export function useChangeLocale() {
 
 export function getLocaleCookie(): string {
   if (typeof document === "undefined") return "en";
-  const match = document.cookie.match(new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]*)`));
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]*)`)
+  );
   return match ? decodeURIComponent(match[1]) : "en";
 }
 

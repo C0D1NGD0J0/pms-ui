@@ -10,6 +10,7 @@ import {
 } from "@interfaces/property.interface";
 import {
   GooglePlacesAutocomplete,
+  MultiSelect,
   FormField,
   FormLabel,
   FormInput,
@@ -127,6 +128,26 @@ export function BasicInfoTab({
               placeholder="Assign property manager"
             />
           </FormField>
+          <FormField hideChildren={!permission?.isAdmin}>
+            <FormLabel
+              htmlFor="assignedStaff"
+              label={`Assigned Staff (${form.values.assignedStaff?.length || 0}/10)`}
+            />
+            <MultiSelect
+              id="assignedStaff"
+              name="assignedStaff"
+              value={(form.values.assignedStaff as string[]) || []}
+              onChange={(val) => form.setFieldValue("assignedStaff", val)}
+              options={propertyManagers.filter(
+                (m) => m.value !== (form.values.managedBy as unknown as string)
+              )}
+              placeholder="Search and select staff members..."
+              maxValues={10}
+            />
+          </FormField>
+        </div>
+
+        <div className="form-fields">
           <FormField
             error={{
               msg: (form.errors["yearBuilt"] as string) || "",

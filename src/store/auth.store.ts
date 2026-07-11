@@ -24,7 +24,6 @@ const LOADING_MESSAGE_KEYS: Record<LoadingReason, string> = {
 };
 
 type AuthState = {
-  permissions: string[];
   user: ICurrentUser | null;
   client: UserClient | null;
   currentLoadingState: LoadingReason | null;
@@ -32,7 +31,6 @@ type AuthState = {
     logout: () => Promise<void>;
     setUser: (user: ICurrentUser | null) => void;
     setClient: (client: UserClient | null) => void;
-    setPermissions: (permissions: string[]) => void;
     setLoadingState: (state: LoadingReason | null) => void;
     clearAuthState: () => void;
   };
@@ -42,7 +40,6 @@ const useAuthStore = create<AuthState>()(
   persist<AuthState>(
     (set, get) => ({
       client: null,
-      permissions: [],
       user: null,
       currentLoadingState: null,
       actions: {
@@ -52,7 +49,6 @@ const useAuthStore = create<AuthState>()(
           set({
             user: null,
             client: null,
-            permissions: [],
             currentLoadingState: null,
           });
         },
@@ -62,9 +58,6 @@ const useAuthStore = create<AuthState>()(
         setClient: (client: UserClient | null) => {
           return set({ client: client });
         },
-        setPermissions: (permissions: string[]) => {
-          return set({ permissions });
-        },
         setLoadingState: (currentLoadingState: LoadingReason | null) => {
           return set({ currentLoadingState });
         },
@@ -72,7 +65,6 @@ const useAuthStore = create<AuthState>()(
           return set({
             user: null,
             client: null,
-            permissions: [],
             currentLoadingState: null,
           });
         },
@@ -89,12 +81,11 @@ const useAuthStore = create<AuthState>()(
 );
 
 export const useAuth = () => {
-  const { client, permissions, user, currentLoadingState } = useAuthStore();
+  const { client, user, currentLoadingState } = useAuthStore();
   const isAuthenticated = !!client?.cuid && !!user;
   return {
     isLoggedIn: isAuthenticated,
     user: user,
-    permissions: permissions || [],
     client: client,
     currentLoadingState,
     isLoading: currentLoadingState !== null,
@@ -111,7 +102,6 @@ export const useAuthActions = () => {
     setUser: actions.setUser,
     setClient: actions.setClient,
     clearAuthState: actions.clearAuthState,
-    setPermissions: actions.setPermissions,
     setLoadingState: actions.setLoadingState,
   };
 };

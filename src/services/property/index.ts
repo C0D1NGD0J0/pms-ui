@@ -272,6 +272,34 @@ class PropertyService {
     }
   }
 
+  async assignStaff(cuid: string, pid: string, userId: string) {
+    try {
+      const result = await axios.post(
+        `${this.baseUrl}/${cuid}/client_properties/${pid}/assign_staff`,
+        { userId },
+        { ...this.axiosConfig, formId: `assign-staff-${pid}-${userId}` }
+      );
+      return result;
+    } catch (error) {
+      console.error("Error assigning staff:", error);
+      throw error;
+    }
+  }
+
+  async unassignStaff(cuid: string, pid: string, userId: string) {
+    try {
+      const result = await axios.post(
+        `${this.baseUrl}/${cuid}/client_properties/${pid}/unassign_staff`,
+        { userId },
+        { ...this.axiosConfig, formId: `unassign-staff-${pid}-${userId}` }
+      );
+      return result;
+    } catch (error) {
+      console.error("Error unassigning staff:", error);
+      throw error;
+    }
+  }
+
   private buildQueryString(
     data: Partial<IPropertyFilterParams>,
     pagination: PaginationQuery

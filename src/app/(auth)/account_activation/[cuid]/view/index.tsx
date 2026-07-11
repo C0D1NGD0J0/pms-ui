@@ -110,9 +110,7 @@ export function AccountActivationView({
         <AuthBrandPanel>
           <Icon name="bx-shield-check" className="auth-brand-panel__icon" />
           <h1 className="auth-brand-panel__title">{t("title")}</h1>
-          <p className="auth-brand-panel__subtitle">
-            {t("subtitle")}
-          </p>
+          <p className="auth-brand-panel__subtitle">{t("subtitle")}</p>
         </AuthBrandPanel>
       }
     >

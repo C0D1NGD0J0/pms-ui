@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { ICurrentUser } from "@interfaces/auth.interface";
 import { useSSENotifications } from "@store/sseNotification.store";
 
+import { useEntitlements } from "./contexts";
 import { useCurrentUser } from "./useCurrentUser";
 import { useUnifiedPermissions } from "./useUnifiedPermissions";
 
@@ -21,6 +22,7 @@ export interface MenuItem {
   label: string;
   visible?: boolean | ((user: ICurrentUser | null | undefined) => boolean);
   onClick?: (e: React.MouseEvent) => void;
+  locked?: boolean;
 }
 
 export interface MenuSection {
@@ -34,6 +36,7 @@ export interface MenuSection {
 export const useMenuItems = () => {
   const { user: currentUser } = useCurrentUser();
   const permissions = useUnifiedPermissions();
+  const { hasFeature } = useEntitlements();
   const { notifications, announcements } = useSSENotifications();
 
   const labelsWithUnread = useMemo(() => {
@@ -85,6 +88,7 @@ export const useMenuItems = () => {
           icon: "bx bx-user-check",
           label: "guestPasses",
           visible: () => permissions.isTenant && !!uid && !!cuid,
+          locked: !hasFeature("guestPassService"),
         },
         {
           path: `/tenants/${cuid}/${uid}/service-requests`,
@@ -179,6 +183,7 @@ export const useMenuItems = () => {
           label: "visitorRequests",
           visible: () =>
             !isPortalUser && permissions.canAccess("visitor_requests"),
+          locked: !hasFeature("guestPassService"),
         },
         {
           path: `/messages/${currentUser?.client.cuid}`,
@@ -268,7 +273,9 @@ export const useMenuItems = () => {
   };
 
   const getVisibleMenuItems = (section: MenuSection): MenuItem[] => {
-    return section.items.filter((item) => isItemVisible(item.visible));
+    return section.items.filter(
+      (item) => isItemVisible(item.visible)
+    );
   };
 
   const getVisibleMenuSections = (): MenuSection[] => {

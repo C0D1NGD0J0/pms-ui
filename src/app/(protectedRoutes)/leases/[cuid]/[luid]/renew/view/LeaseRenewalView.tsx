@@ -198,7 +198,9 @@ export function LeaseRenewalView({
               />
               <Button
                 className="btn btn-primary"
-                label={isSubmitting ? "Scheduling..." : t("renewal.scheduleRenewal")}
+                label={
+                  isSubmitting ? "Scheduling..." : t("renewal.scheduleRenewal")
+                }
                 icon={
                   <i
                     className={

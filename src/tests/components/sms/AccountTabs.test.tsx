@@ -65,9 +65,7 @@ jest.mock(
 jest.mock(
   "@app/(protectedRoutes)/client/[cuid]/account_settings/components/tabs/AdminUsersTab",
   () => ({
-    AdminUsersTab: () => (
-      <div data-testid="admin-users-tab">AdminUsersTab</div>
-    ),
+    AdminUsersTab: () => <div data-testid="admin-users-tab">AdminUsersTab</div>,
   })
 );
 jest.mock(

@@ -1,19 +1,20 @@
 "use client";
 
 import React from "react";
-import { EmptyState } from "@components/EmptyState";
 import { withClientAccess } from "@hooks/permissionHOCs";
 
-function VisitorRequestDetailPage() {
-  return (
-    <EmptyState
-      type="info"
-      title="Visitor Request Details"
-      description="Visitor request detail view is coming soon."
-    />
-  );
+import { GuestPassDetailView } from "./view";
+import { useGuestPassDetailLogic } from "./hooks/useGuestPassDetailLogic";
+
+interface GuestPassDetailPageProps {
+  params: Promise<{ cuid: string; vrid: string }>;
 }
 
-export default withClientAccess(VisitorRequestDetailPage, {
+function GuestPassDetailPage({ params }: GuestPassDetailPageProps) {
+  const logic = useGuestPassDetailLogic({ params });
+  return <GuestPassDetailView {...logic} />;
+}
+
+export default withClientAccess(GuestPassDetailPage, {
   navKey: "visitor_requests",
 });

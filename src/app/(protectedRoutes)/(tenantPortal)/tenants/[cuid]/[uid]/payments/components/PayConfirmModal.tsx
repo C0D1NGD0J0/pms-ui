@@ -7,18 +7,12 @@ import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
 import {
+  type PaymentMethodData,
   type PaymentListItem,
   PaymentRecordStatus,
   type PaymentRecord,
 } from "@interfaces/payment.interface";
 
-interface PaymentMethodData {
-  hasPaymentMethod: boolean;
-  bankName?: string;
-  last4?: string;
-  accountType?: string;
-  type?: string;
-}
 
 interface PayConfirmModalProps {
   payment: PaymentListItem | PaymentRecord | null;
@@ -70,8 +64,7 @@ export function PayConfirmModal({
     failureReason.includes("limit") ||
     failureReason.includes("bank debit failed") ||
     failureReason.includes("acss");
-  const useCardDefault =
-    preferCard || !hasBankAccount || isBankLimitFailure;
+  const useCardDefault = preferCard || !hasBankAccount || isBankLimitFailure;
   const paymentCurrency = payment.currency || currency;
   const dueDate = payment.dueDate
     ? formatDate(payment.dueDate, { displayFormat: "shortMonth" })

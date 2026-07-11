@@ -52,7 +52,9 @@ export const CoTenantsTab = ({
       {coTenants.map((coTenant, index) => (
         <div key={index} className="cotenant-card mb-2">
           <div className="cotenant-card__header">
-            <h5 className="mb-0">{t("coTenants.coTenantLabel")} {index + 1}</h5>
+            <h5 className="mb-0">
+              {t("coTenants.coTenantLabel")} {index + 1}
+            </h5>
             {coTenants.length > 0 && (
               <Button
                 className="btn btn-outline btn-sm"

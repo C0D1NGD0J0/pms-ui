@@ -91,7 +91,10 @@ export function UnitBasicInfo({
             touched: isTouched("specifications.totalArea"),
           }}
         >
-          <FormLabel htmlFor="unit-size" label={`${t("units.unitSize")} (sq ft)`} />
+          <FormLabel
+            htmlFor="unit-size"
+            label={`${t("units.unitSize")} (sq ft)`}
+          />
           <FormInput
             type="number"
             id="unit-size"
@@ -176,7 +179,10 @@ export function UnitBasicInfo({
               touched: isTouched("specifications.maxOccupants"),
             }}
           >
-            <FormLabel htmlFor="unit-occupants" label={t("form.maxOccupants")} />
+            <FormLabel
+              htmlFor="unit-occupants"
+              label={t("form.maxOccupants")}
+            />
             <FormInput
               min="1"
               type="number"

@@ -6,6 +6,7 @@ import { useEntitlements } from "@hooks/contexts";
 import { useTranslations, useLocale } from "next-intl";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { formatCurrency } from "@utils/currencyMapper";
+import { guestPassService } from "@services/guestPass";
 import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { maintenanceService, rawToListItem } from "@services/maintenance";
@@ -215,6 +216,18 @@ export function useDashboardLogic(cuid: string) {
     recentMRsData?.data?.items ?? []
   ).map(rawToListItem);
 
+  // ── Guest pass stats (for security staff dashboard) ──────────────────────
+
+  const hasGP = hasFeature("guestPassService");
+  const { data: gpStatsData } = useQuery({
+    queryKey: [`/guest-passes/${cuid}/stats`],
+    queryFn: () => guestPassService.getStats(cuid),
+    enabled: !!cuid && isStaff && hasGP,
+    staleTime: 60_000,
+  });
+
+  const gpStats = gpStatsData?.data ?? null;
+
   // ── Static messages (messaging not yet implemented) ───────────────────────
 
   const staticMessages = [
@@ -266,6 +279,8 @@ export function useDashboardLogic(cuid: string) {
     ? (user?.paymentProcessor ?? null)
     : null;
 
+  const department = user?.employeeInfo?.department || "";
+
   return {
     user,
     cuid,
@@ -275,6 +290,7 @@ export function useDashboardLogic(cuid: string) {
     isError,
     isSuperAdmin,
     isStaff,
+    department,
     stats,
     subscription,
     paymentFlow,
@@ -284,5 +300,7 @@ export function useDashboardLogic(cuid: string) {
     recentMRs,
     recentMRsLoading,
     staticMessages,
+    hasGuestPassFeature: hasFeature("guestPassService"),
+    gpStats,
   };
 }

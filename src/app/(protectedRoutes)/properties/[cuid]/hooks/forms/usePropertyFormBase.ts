@@ -28,6 +28,7 @@ export function usePropertyFormBase({
     client?.cuid || "",
     {
       role: "all",
+      limit: 100,
     }
   );
   const propertyForm = useForm<EditPropertyFormValues>({

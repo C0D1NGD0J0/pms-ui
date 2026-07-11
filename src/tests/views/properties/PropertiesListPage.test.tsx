@@ -324,9 +324,7 @@ describe("PropertiesListPage", () => {
 
     render(<PropertiesPage />);
 
-    expect(
-      screen.queryByText("Upload CSV")
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Upload CSV")).not.toBeInTheDocument();
   });
 
   it("should display property names", () => {

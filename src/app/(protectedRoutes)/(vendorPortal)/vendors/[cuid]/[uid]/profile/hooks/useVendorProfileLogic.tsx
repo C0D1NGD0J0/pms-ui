@@ -19,8 +19,7 @@ export function useVendorProfileLogic(cuid: string, uid: string) {
   // Map profile API shape → vendor shape expected by the view
   const vendor = data ? { profile: data.personalInfo } : null;
 
-  const isPhoneVerified =
-    data?.settings?.phoneVerification?.verified || false;
+  const isPhoneVerified = data?.settings?.phoneVerification?.verified || false;
   const smsConsented = data?.settings?.smsConsent?.consented || false;
 
   const handleSMSConsentChange = useCallback(

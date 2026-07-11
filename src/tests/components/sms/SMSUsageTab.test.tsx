@@ -129,9 +129,7 @@ describe("SMSUsageTab", () => {
 
       expect(screen.getByText("SMS not available")).toBeInTheDocument();
       expect(
-        screen.getByText(
-          "SMS messaging is not available on your current plan."
-        )
+        screen.getByText("SMS messaging is not available on your current plan.")
       ).toBeInTheDocument();
     });
   });
@@ -209,9 +207,7 @@ describe("SMSUsageTab", () => {
 
       render(<SMSUsageTab clientInfo={mockClientInfo} />);
 
-      expect(
-        screen.getByText("Approaching quota limit")
-      ).toBeInTheDocument();
+      expect(screen.getByText("Approaching quota limit")).toBeInTheDocument();
       expect(
         screen.getByText(/You've used 85% of your monthly SMS allowance/)
       ).toBeInTheDocument();
@@ -251,9 +247,7 @@ describe("SMSUsageTab", () => {
       expect(
         screen.queryByText("Approaching quota limit")
       ).not.toBeInTheDocument();
-      expect(
-        screen.queryByText("SMS quota exhausted")
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText("SMS quota exhausted")).not.toBeInTheDocument();
     });
   });
 

@@ -92,7 +92,11 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
                 form.isTouched("leaseOrTenant") || !!form.errors.leaseOrTenant,
             }}
           >
-            <FormLabel htmlFor="leaseOrTenant" label={t("create.lease")} required />
+            <FormLabel
+              htmlFor="leaseOrTenant"
+              label={t("create.lease")}
+              required
+            />
             <SearchableSelect
               id="leaseOrTenant"
               name="leaseOrTenant"
@@ -117,7 +121,11 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
                 form.isTouched("paymentType") || !!form.errors.paymentType,
             }}
           >
-            <FormLabel htmlFor="paymentType" label={t("manual.paymentType")} required />
+            <FormLabel
+              htmlFor="paymentType"
+              label={t("manual.paymentType")}
+              required
+            />
             <Select
               id="paymentType"
               name="paymentType"
@@ -163,7 +171,11 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
 
         <div className="form-row-2">
           <FormField error={{ msg: "", touched: false }}>
-            <FormLabel htmlFor="status" label={t("manual.paymentStatus")} required />
+            <FormLabel
+              htmlFor="status"
+              label={t("manual.paymentStatus")}
+              required
+            />
             <Select
               id="status"
               name="status"
@@ -183,7 +195,11 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               touched: form.isTouched("paidAt") || !!form.errors.paidAt,
             }}
           >
-            <FormLabel htmlFor="paidAt" label={t("manual.paymentDate")} required />
+            <FormLabel
+              htmlFor="paidAt"
+              label={t("manual.paymentDate")}
+              required
+            />
             <DatePicker
               id="paidAt"
               name="paidAt"
@@ -298,7 +314,10 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
 
         <div className="form-fields">
           <FormField error={{ msg: "", touched: false }}>
-            <FormLabel htmlFor="description" label={t("create.notesOptional")} />
+            <FormLabel
+              htmlFor="description"
+              label={t("create.notesOptional")}
+            />
             <TextArea
               id="description"
               name="description"
@@ -361,7 +380,9 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
             <Button
               type="submit"
               className="btn-success"
-              label={isRecording ? t("manual.recording") : t("manual.recordManual")}
+              label={
+                isRecording ? t("manual.recording") : t("manual.recordManual")
+              }
               icon={
                 <i
                   className={

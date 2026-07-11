@@ -184,6 +184,13 @@
   }
 }
 
+// ─── Main content area ───────────────────────────────────────────────────────
+// Prevents grid/flex children from overflowing the layout container
+.main-content {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
 // ─── Route transition ─────────────────────────────────────────────────────────
 // Applied by template.tsx — re-mounts on every navigation in App Router
 .page-transition {

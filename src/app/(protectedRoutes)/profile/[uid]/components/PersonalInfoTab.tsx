@@ -42,7 +42,8 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
   const isPhoneVerified =
     phoneVerification?.verified &&
     !!phoneVerification.verifiedPhone &&
-    normalizePhone(phoneVerification.verifiedPhone) === normalizePhone(currentPhone);
+    normalizePhone(phoneVerification.verifiedPhone) ===
+      normalizePhone(currentPhone);
   const handleDateChange = (value: string, field?: string) => {
     if (field === "personalInfo.dob") {
       const dateValue = value ? new Date(value) : null;
@@ -167,7 +168,11 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
                   placeholder={t("phonePlaceholder")}
                   value={currentPhone}
                   onChange={(e) =>
-                    handleNestedChange("personalInfo", "phoneNumber", e.target.value)
+                    handleNestedChange(
+                      "personalInfo",
+                      "phoneNumber",
+                      e.target.value
+                    )
                   }
                   hasError={!!profileForm.errors["personalInfo.phoneNumber"]}
                 />

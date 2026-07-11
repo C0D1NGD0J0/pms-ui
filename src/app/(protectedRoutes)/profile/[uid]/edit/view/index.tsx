@@ -176,16 +176,28 @@ export function ProfileEditView({
         }
       />
 
-      {phoneVerification && !phoneVerification.verified && profileForm.values.personalInfo?.phoneNumber && (
-        <Banner
-          type="info"
-          icon="bx-phone"
-          title="Verify your phone number"
-          description="Verify your phone to receive SMS notifications for maintenance updates, lease reminders, and more."
-          dismissible
-          actions={onVerifyPhone ? [{ label: "Verify Now", onClick: onVerifyPhone, variant: "primary" as const }] : []}
-        />
-      )}
+      {phoneVerification &&
+        !phoneVerification.verified &&
+        profileForm.values.personalInfo?.phoneNumber && (
+          <Banner
+            type="info"
+            icon="bx-phone"
+            title="Verify your phone number"
+            description="Verify your phone to receive SMS notifications for maintenance updates, lease reminders, and more."
+            dismissible
+            actions={
+              onVerifyPhone
+                ? [
+                    {
+                      label: "Verify Now",
+                      onClick: onVerifyPhone,
+                      variant: "primary" as const,
+                    },
+                  ]
+                : []
+            }
+          />
+        )}
 
       <div className="resource-form">
         <Form id="profile-form" onSubmit={handleUpdate} disabled={isSubmitting}>

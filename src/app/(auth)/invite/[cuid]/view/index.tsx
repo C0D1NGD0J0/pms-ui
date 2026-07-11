@@ -162,9 +162,7 @@ export function InvitationAcceptanceView({
       <AuthBrandPanel>
         <Icon name="bx-user-plus" className="auth-brand-panel__icon" />
         <h1 className="auth-brand-panel__title">{t("title")}</h1>
-        <p className="auth-brand-panel__subtitle">
-          {t("subtitle")}
-        </p>
+        <p className="auth-brand-panel__subtitle">{t("subtitle")}</p>
         <ul className="auth-brand-panel__features">
           <li>
             <Icon name="bx-check-circle" />

@@ -11,6 +11,7 @@ import { PageHeader } from "@components/PageElements";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
 import { useGetUnit } from "./hooks/useGetUnit";
 import {
@@ -31,6 +32,11 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
   const [activeTab, setActiveTab] = useState("overview");
 
   const { unit, isLoading } = useGetUnit(cuid, pid, puid);
+  const permission = useUnifiedPermissions();
+
+  const hideFinancials =
+    permission.isStaff &&
+    permission.inDepartment(["security", "maintenance"]);
 
   const tabItems: TabItem[] = useMemo(() => {
     if (!unit) return [];
@@ -67,6 +73,27 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
       },
     ];
   }, [unit, cuid]);
+
+  const visibleTabs = permission.isStaff
+    ? tabItems.filter((tab) => {
+        if (tab.id === "overview") return true;
+        if (tab.id === "details") return true;
+        if (tab.id === "inspections") return true;
+        if (tab.id === "lease")
+          return permission.inDepartment([
+            "accounting",
+            "operations",
+            "management",
+          ]);
+        if (tab.id === "payments")
+          return permission.inDepartment([
+            "accounting",
+            "operations",
+            "management",
+          ]);
+        return false;
+      })
+    : tabItems;
 
   const breadcrumbItems = [
     { title: "Dashboard", href: "/dashboard" },
@@ -160,7 +187,7 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
     activeLease?.fees?.currency ?? unit.fees?.currency ?? "USD";
 
   const statistics: Record<string, string | number> = {
-    "Rent/mo": formatCurrency(rentAmount, rentCurrency),
+    ...(hideFinancials ? {} : { "Rent/mo": formatCurrency(rentAmount, rentCurrency) }),
     Floor: unit.floor || 1,
     ...(unit.specifications?.bedrooms
       ? { Bedrooms: unit.specifications.bedrooms }
@@ -171,7 +198,7 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
     ...(unit.specifications?.totalArea
       ? { "Sq Ft": unit.specifications.totalArea }
       : {}),
-    ...(tenantName ? { Tenant: tenantName } : {}),
+    ...(!hideFinancials && tenantName ? { Tenant: tenantName } : {}),
   };
 
   return (
@@ -216,7 +243,7 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
             onClick: () => router.push(`/properties/${cuid}/${pid}`),
           }}
           secondaryAction={{
-            isVisible: true,
+            isVisible: !hideFinancials,
             label: "View Lease",
             icon: <Icon name="bx-file-blank" />,
             onClick: () => setActiveTab("lease"),
@@ -226,7 +253,7 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
         <div className="tenant-tabs">
           <TabContainer
             variant="profile"
-            tabItems={tabItems}
+            tabItems={visibleTabs}
             defaultTab={activeTab}
             onChange={setActiveTab}
             scrollOnChange={false}

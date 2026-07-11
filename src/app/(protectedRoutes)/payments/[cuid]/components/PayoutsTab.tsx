@@ -74,7 +74,9 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
     <div className="payouts-tab">
       <div className="payouts-tab__balances">
         <div className="payouts-tab__balance-card">
-          <p className="payouts-tab__balance-label">{t("payouts.availableBalance")}</p>
+          <p className="payouts-tab__balance-label">
+            {t("payouts.availableBalance")}
+          </p>
           {balance.isLoading ? (
             <Loading />
           ) : balance.error ? (
@@ -92,7 +94,9 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
         </div>
 
         <div className="payouts-tab__balance-card payouts-tab__balance-card--pending">
-          <p className="payouts-tab__balance-label">{t("payouts.pendingBalance")}</p>
+          <p className="payouts-tab__balance-label">
+            {t("payouts.pendingBalance")}
+          </p>
           {balance.isLoading ? (
             <Loading />
           ) : balance.error ? (
@@ -174,7 +178,9 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
       </div>
 
       <div className="payouts-tab__history">
-        <h4 className="payouts-tab__history-title">{t("payouts.payoutHistory")}</h4>
+        <h4 className="payouts-tab__history-title">
+          {t("payouts.payoutHistory")}
+        </h4>
 
         {history.isLoading && !history.payouts.length ? (
           <Loading size="regular" description="Loading payouts..." />

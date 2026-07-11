@@ -113,7 +113,9 @@ const SelectComponent = forwardRef<
     () => flatOptions?.find((option) => option.value === value),
     [flatOptions, value]
   );
-  const selectedLabel = selectedOption ? resolveLabel(selectedOption) : placeholder;
+  const selectedLabel = selectedOption
+    ? resolveLabel(selectedOption)
+    : placeholder;
   const handleValueChange = useCallback(
     (newValue: string) => {
       // Always create a synthetic event with the correct value

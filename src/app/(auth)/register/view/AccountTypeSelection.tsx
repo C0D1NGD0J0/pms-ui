@@ -1,7 +1,8 @@
 "use client";
-import Link from "next/link";
+import { useState } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Button } from "@components/FormElements";
 
 interface AccountTypeSelectionProps {
   onSelectAccountType: (type: "business" | "individual") => void;
@@ -10,84 +11,72 @@ interface AccountTypeSelectionProps {
 export default function AccountTypeSelection({
   onSelectAccountType,
 }: AccountTypeSelectionProps) {
-  const t = useTranslations("auth.register");
+  const t = useTranslations("auth.register.accountType");
+  const [selected, setSelected] = useState<"individual" | "business">(
+    "individual"
+  );
+
+  const handleKeyDown =
+    (type: "individual" | "business") => (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setSelected(type);
+      }
+    };
 
   return (
-    <div className="account-type-selection">
-      <div className="account-type-selection__login">
-        <span>{t("haveAccount")}</span>
-        <Link href="/login" className="btn btn-outline btn-sm">
-          {t("signIn")}
-        </Link>
-      </div>
-
-      <div className="account-type-selection__hero">
-        <h1 className="account-type-selection__title">
-          {t("accountType.title")}
-        </h1>
-        <p className="account-type-selection__subtitle">
-          {t("accountType.subtitle")}
-        </p>
-      </div>
-
-      <div className="account-type-cards">
+    <>
+      <div
+        className="account-type-toggle-cards"
+        role="radiogroup"
+        aria-label={t("title")}
+      >
         <div
-          className="account-type-card"
-          onClick={() => onSelectAccountType("individual")}
+          className={`account-type-toggle-card${selected === "individual" ? " account-type-toggle-card--selected" : ""}`}
+          onClick={() => setSelected("individual")}
+          onKeyDown={handleKeyDown("individual")}
+          role="radio"
+          tabIndex={0}
+          aria-checked={selected === "individual"}
         >
-          <div className="account-type-card__icon">
+          <div className="account-type-toggle-card__radio" />
+          <div className="account-type-toggle-card__icon">
             <Icon name="bx-user" />
           </div>
-          <h2 className="account-type-card__name">{t("accountType.individual.title")}</h2>
-          <p className="account-type-card__description">
-            {t("accountType.individual.description")}
+          <h3 className="account-type-toggle-card__name">
+            {t("individual.title")}
+          </h3>
+          <p className="account-type-toggle-card__desc">
+            {t("individual.description")}
           </p>
-          <ul className="account-type-card__features">
-            <li>
-              <Icon name="bx-check" /> Perfect for landlords
-            </li>
-            <li>
-              <Icon name="bx-check" /> Simplified setup
-            </li>
-            <li>
-              <Icon name="bx-check" /> Quick onboarding
-            </li>
-          </ul>
-          <button className="account-type-card__cta">
-            {t("accountType.individual.cta")}
-          </button>
         </div>
 
         <div
-          className="account-type-card account-type-card--featured"
-          onClick={() => onSelectAccountType("business")}
+          className={`account-type-toggle-card${selected === "business" ? " account-type-toggle-card--selected" : ""}`}
+          onClick={() => setSelected("business")}
+          onKeyDown={handleKeyDown("business")}
+          role="radio"
+          tabIndex={0}
+          aria-checked={selected === "business"}
         >
-          <span className="account-type-card__badge">
-            Recommended for Teams
-          </span>
-          <div className="account-type-card__icon">
+          <div className="account-type-toggle-card__radio" />
+          <div className="account-type-toggle-card__icon">
             <Icon name="bx-buildings" />
           </div>
-          <h2 className="account-type-card__name">{t("accountType.business.title")}</h2>
-          <p className="account-type-card__description">
-            {t("accountType.business.description")}
+          <h3 className="account-type-toggle-card__name">
+            {t("business.title")}
+          </h3>
+          <p className="account-type-toggle-card__desc">
+            {t("business.description")}
           </p>
-          <ul className="account-type-card__features">
-            <li>
-              <Icon name="bx-check" /> Team collaboration
-            </li>
-            <li>
-              <Icon name="bx-check" /> Company branding
-            </li>
-            <li>
-              <Icon name="bx-check" /> Advanced features
-            </li>
-          </ul>
-          <button className="account-type-card__cta account-type-card__cta--primary">
-            {t("accountType.business.cta")}
-          </button>
         </div>
       </div>
-    </div>
+
+      <Button
+        label={t("cta")}
+        className="btn btn-primary btn-block"
+        onClick={() => onSelectAccountType(selected)}
+      />
+    </>
   );
 }

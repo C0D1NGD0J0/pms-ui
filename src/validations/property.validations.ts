@@ -18,6 +18,7 @@ export const propertySchema = z
       .optional(),
     operationalStatus: z.nativeEnum(PropertyStatusEnum).optional(),
     managedBy: z.string().optional(),
+    assignedStaff: z.array(z.string()).max(10).optional(),
     yearBuilt: z
       .number()
       .min(1800)

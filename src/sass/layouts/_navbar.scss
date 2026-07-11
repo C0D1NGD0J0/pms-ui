@@ -671,6 +671,23 @@
     border-top: none;
   }
 
+  &__navbar-item--locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+
+    .sidebar__locked-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: not-allowed;
+      user-select: none;
+    }
+
+    .sidebar__lock-icon {
+      font-size: 13px;
+    }
+  }
+
   &.close .theme__icons,
   &.close .theme__text {
     display: none;

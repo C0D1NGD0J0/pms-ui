@@ -193,7 +193,10 @@ export function LeaseDetailView({
     {
       icon: "bx-copy",
       label: t("duplicateLease"),
-      visible: !isReadOnlyStatus && !isPendingSignatureStatus && permissions.isManagerOrAbove,
+      visible:
+        !isReadOnlyStatus &&
+        !isPendingSignatureStatus &&
+        permissions.isManagerOrAbove,
       href: `/leases/${cuid}/new?duplicate=${luid}`,
     },
     {
@@ -383,7 +386,9 @@ export function LeaseDetailView({
                 type="button"
                 className="btn-danger"
                 label={
-                  isCancelSignatureLoading ? "Cancelling..." : t("modals.yesCancel")
+                  isCancelSignatureLoading
+                    ? "Cancelling..."
+                    : t("modals.yesCancel")
                 }
                 icon={
                   <i
