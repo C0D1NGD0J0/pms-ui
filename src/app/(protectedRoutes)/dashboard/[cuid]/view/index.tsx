@@ -8,6 +8,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
+import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
 import { DashboardHero } from "@components/DashboardHero";
 import { DEPARTMENT_NAV_ACCESS } from "@utils/permissions";
@@ -76,6 +77,8 @@ export interface DashboardViewProps {
   recentMRs: MaintenanceListItem[];
   recentMRsLoading: boolean;
   staticMessages: StaticMessage[];
+  hasGuestPassFeature: boolean;
+  gpStats: { active: number; pending: number; used: number; unacknowledged: number } | null;
 }
 
 function initials(name: string) {
@@ -114,6 +117,8 @@ export function DashboardView({
   recentMRs,
   recentMRsLoading,
   staticMessages,
+  hasGuestPassFeature,
+  gpStats,
 }: DashboardViewProps) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common.actions");
@@ -215,7 +220,8 @@ export function DashboardView({
 
     const deptAccess = DEPARTMENT_NAV_ACCESS[department] || [];
     const showMaintenance = deptAccess.includes("service_requests");
-    const showVisitorPasses = deptAccess.includes("visitor_requests");
+    const showVisitorPasses =
+      deptAccess.includes("visitor_requests") && hasGuestPassFeature;
     const showPayments = deptAccess.includes("payments");
     const showMessages = deptAccess.includes("messages");
 
@@ -275,7 +281,9 @@ export function DashboardView({
                     <Icon name="bx-user-check" />
                   </div>
                   <div className="tm-dashboard__stat-body">
-                    <span className="tm-dashboard__stat-value">5</span>
+                    <span className="tm-dashboard__stat-value">
+                      {(gpStats?.active ?? 0) + (gpStats?.pending ?? 0)}
+                    </span>
                     <span className="tm-dashboard__stat-label">
                       Expected Today
                     </span>
@@ -286,7 +294,9 @@ export function DashboardView({
                     <Icon name="bx-shield-quarter" />
                   </div>
                   <div className="tm-dashboard__stat-body">
-                    <span className="tm-dashboard__stat-value">3</span>
+                    <span className="tm-dashboard__stat-value">
+                      {gpStats?.active ?? 0}
+                    </span>
                     <span className="tm-dashboard__stat-label">
                       Active Passes
                     </span>
@@ -297,7 +307,9 @@ export function DashboardView({
                     <Icon name="bx-log-in-circle" />
                   </div>
                   <div className="tm-dashboard__stat-body">
-                    <span className="tm-dashboard__stat-value">8</span>
+                    <span className="tm-dashboard__stat-value">
+                      {gpStats?.used ?? 0}
+                    </span>
                     <span className="tm-dashboard__stat-label">Used Today</span>
                   </div>
                 </div>
@@ -325,7 +337,7 @@ export function DashboardView({
                   </div>
                   <div className="tm-dashboard__stat-body">
                     <span className="tm-dashboard__stat-value">
-                      {stats?.payments.pendingAmount ?? 0}
+                      {formatCurrency(stats?.payments.pendingAmount ?? 0)}
                     </span>
                     <span className="tm-dashboard__stat-label">
                       Pending Amount

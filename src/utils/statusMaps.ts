@@ -116,6 +116,7 @@ export const PAYMENT_STATUS_BADGE_MAP: Record<
   pending: { status: "warning", label: "Pending" },
   refunded: { status: "active", label: "Refunded" },
   cancelled: { status: "inactive", label: "Cancelled" },
+  processing: { status: "warning", label: "Processing" },
 };
 
 // ── Payout ─────────────────────────────────────────────────────────────────────

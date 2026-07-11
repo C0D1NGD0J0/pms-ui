@@ -146,6 +146,24 @@ export const Sidebar = () => {
           )}
           {mainMenuSection?.items.map((item) => {
             const resolvedPath = getResolvedPath(item.path);
+
+            if (item.locked) {
+              return (
+                <li
+                  key={typeof item.path === "string" ? item.path : item.label}
+                  className="sidebar__navbar-item sidebar__navbar-item--locked"
+                >
+                  <span>
+                    <i className={`${item.icon} icon`}></i>
+                  </span>
+                  <span className="sidebar__locked-label">
+                    {t(item.label)}
+                    <i className="bx bx-lock-alt sidebar__lock-icon"></i>
+                  </span>
+                </li>
+              );
+            }
+
             return (
               <li
                 key={typeof item.path === "string" ? item.path : item.label}

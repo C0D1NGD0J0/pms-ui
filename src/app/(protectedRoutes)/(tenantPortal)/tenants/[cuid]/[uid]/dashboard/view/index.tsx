@@ -15,6 +15,7 @@ import { bankSetupFlag } from "@utils/bankSetupFlag";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { DashboardHero } from "@components/DashboardHero";
+import type { PaymentMethodData } from "@interfaces/payment.interface";
 import { LEASE_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PanelsWrapper,
@@ -34,14 +35,6 @@ import {
 } from "@interfaces/payment.interface";
 
 import { PayConfirmModal } from "../../payments/components/PayConfirmModal";
-
-interface PaymentMethodData {
-  hasPaymentMethod: boolean;
-  bankName?: string;
-  last4?: string;
-  accountType?: string;
-  type?: string;
-}
 
 interface TenantDashboardViewProps {
   isLoading: boolean;

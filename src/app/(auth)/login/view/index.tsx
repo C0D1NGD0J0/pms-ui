@@ -64,7 +64,12 @@ export function LoginView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <Icon name="bx-buildings" className="auth-brand-panel__icon" />
+            <img
+              src="/assets/imgs/logo-icon.svg"
+              alt="PropertyDesk"
+              className="auth-brand-panel__logo"
+              style={{ width: "6.4rem", height: "6.4rem" }}
+            />
             <h1 className="auth-brand-panel__title">{t("brand.name")}</h1>
             <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
             <p

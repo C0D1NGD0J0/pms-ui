@@ -1,267 +1,276 @@
+import axios from "@configs/axios";
 import { guestPassService } from "@services/guestPass";
-import { GuestPassStatus } from "@interfaces/guestPass.interface";
+
+jest.mock("@configs/axios");
+
+const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 describe("GuestPass Service", () => {
-  describe("getMyPasses", () => {
-    it("should return passes for the current tenant", async () => {
-      const result = await guestPassService.getMyPasses("client-abc");
-
-      expect(result.success).toBe(true);
-      expect(Array.isArray(result.data.items)).toBe(true);
-      expect(result.data.pagination).toBeDefined();
-      expect(result.data.pagination?.page).toBe(1);
-    });
-
-    it("should filter passes by status", async () => {
-      const result = await guestPassService.getMyPasses("client-abc", {
-        status: GuestPassStatus.ACTIVE,
-      });
-
-      expect(result.success).toBe(true);
-      result.data.items.forEach((pass) => {
-        expect(pass.status).toBe(GuestPassStatus.ACTIVE);
-      });
-    });
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
 
-  describe("getAllPasses", () => {
-    it("should return all passes", async () => {
-      const result = await guestPassService.getAllPasses("client-abc");
+  describe("getMyPasses", () => {
+    it("should fetch passes without filters", async () => {
+      const mockResponse = {
+        success: true,
+        data: { passes: [{ vpuid: "vp-001", visitorName: "John" }] },
+      };
+      mockedAxios.get.mockResolvedValue(mockResponse);
 
-      expect(result.success).toBe(true);
-      expect(result.data.items.length).toBeGreaterThan(0);
+      const result = await guestPassService.getMyPasses("client-abc");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc"
+      );
+      expect(result).toEqual(mockResponse);
     });
 
-    it("should filter by status", async () => {
-      const result = await guestPassService.getAllPasses("client-abc", {
-        status: GuestPassStatus.EXPIRED,
-      });
+    it("should fetch passes with status filter", async () => {
+      const mockResponse = { success: true, data: { passes: [] } };
+      mockedAxios.get.mockResolvedValue(mockResponse);
 
-      expect(result.success).toBe(true);
-      result.data.items.forEach((pass) => {
-        expect(pass.status).toBe(GuestPassStatus.EXPIRED);
-      });
+      await guestPassService.getMyPasses("client-abc", { status: "active" as any });
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc?status=active"
+      );
     });
 
-    it("should filter by propertyId", async () => {
-      const result = await guestPassService.getAllPasses("client-abc", {
-        propertyId: "prop2",
+    it("should fetch passes with multiple filters", async () => {
+      const mockResponse = { success: true, data: { passes: [] } };
+      mockedAxios.get.mockResolvedValue(mockResponse);
+
+      await guestPassService.getMyPasses("client-abc", {
+        status: "active" as any,
+        propertyId: "prop-1",
+        page: 2,
+        limit: 10,
       });
 
-      expect(result.success).toBe(true);
-      result.data.items.forEach((pass) => {
-        expect(pass.propertyId).toBe("prop2");
-      });
-    });
-
-    it("should filter by both status and propertyId", async () => {
-      const result = await guestPassService.getAllPasses("client-abc", {
-        status: GuestPassStatus.ACTIVE,
-        propertyId: "prop1",
-      });
-
-      expect(result.success).toBe(true);
-      result.data.items.forEach((pass) => {
-        expect(pass.status).toBe(GuestPassStatus.ACTIVE);
-        expect(pass.propertyId).toBe("prop1");
-      });
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        expect.stringContaining("status=active")
+      );
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        expect.stringContaining("propertyId=prop-1")
+      );
     });
   });
 
   describe("getExpectedVisitors", () => {
-    it("should return active and pending passes", async () => {
+    it("should fetch expected visitors", async () => {
+      const mockResponse = {
+        success: true,
+        data: { passes: [{ vpuid: "vp-002" }] },
+      };
+      mockedAxios.get.mockResolvedValue(mockResponse);
+
       const result = await guestPassService.getExpectedVisitors("client-abc");
 
-      expect(result.success).toBe(true);
-      result.data.items.forEach((pass) => {
-        expect([GuestPassStatus.ACTIVE, GuestPassStatus.PENDING]).toContain(
-          pass.status
-        );
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/expected"
+      );
+      expect(result).toEqual(mockResponse);
+    });
+
+    it("should pass timeWindow filter", async () => {
+      mockedAxios.get.mockResolvedValue({ success: true, data: { passes: [] } });
+
+      await guestPassService.getExpectedVisitors("client-abc", {
+        timeWindow: "next_hour",
       });
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        expect.stringContaining("timeWindow=next_hour")
+      );
     });
   });
 
   describe("getStats", () => {
-    it("should return stats for tenant role", async () => {
-      const result = await guestPassService.getStats("client-abc", "tenant");
+    it("should fetch stats", async () => {
+      const mockResponse = {
+        success: true,
+        data: { active: 5, pending: 2, used: 3, expired: 1, revoked: 0, unacknowledged: 2, total: 11 },
+      };
+      mockedAxios.get.mockResolvedValue(mockResponse);
 
-      expect(result.success).toBe(true);
-      expect(result.data).toHaveProperty("active");
-      expect(result.data).toHaveProperty("pending");
-      expect(result.data).toHaveProperty("used");
-      expect(result.data).toHaveProperty("expired");
-      expect(result.data).toHaveProperty("revoked");
-      expect(result.data).toHaveProperty("unacknowledged");
-      expect(result.data).toHaveProperty("total");
-    });
+      const result = await guestPassService.getStats("client-abc");
 
-    it("should return stats for admin role", async () => {
-      const result = await guestPassService.getStats("client-abc", "admin");
-
-      expect(result.success).toBe(true);
-      expect(typeof result.data.total).toBe("number");
-    });
-
-    it("should return stats for security role", async () => {
-      const result = await guestPassService.getStats("client-abc", "security");
-
-      expect(result.success).toBe(true);
-      expect(typeof result.data.unacknowledged).toBe("number");
-    });
-  });
-
-  describe("getPassByGpuid", () => {
-    it("should return a pass when gpuid exists", async () => {
-      const result = await guestPassService.getPassByGpuid(
-        "client-abc",
-        "gp-001"
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/stats"
       );
-
-      expect(result.success).toBe(true);
-      expect(result.data).not.toBeNull();
-      expect(result.data?.gpuid).toBe("gp-001");
-      expect(result.data?.visitorName).toBe("John Doe");
+      expect(result).toEqual(mockResponse);
     });
 
-    it("should return null when gpuid does not exist", async () => {
-      const result = await guestPassService.getPassByGpuid(
-        "client-abc",
-        "nonexistent"
-      );
+    it("should pass propertyId filter", async () => {
+      mockedAxios.get.mockResolvedValue({ success: true, data: {} });
 
-      expect(result.success).toBe(true);
-      expect(result.data).toBeNull();
+      await guestPassService.getStats("client-abc", "prop-1");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/stats?propertyId=prop-1"
+      );
     });
   });
 
   describe("createPass", () => {
-    it("should create a new pass with a 6-digit code", async () => {
-      const result = await guestPassService.createPass("client-abc", {
-        propertyId: "prop1",
-        visitorName: "Test Visitor",
-        hostName: "Test Host",
+    it("should create a guest pass", async () => {
+      const mockResponse = {
+        success: true,
+        data: { vpuid: "vp-new", code: "123456", visitorName: "John" },
+        message: "Access code generated",
+      };
+      mockedAxios.post.mockResolvedValue(mockResponse);
+
+      const payload = {
+        propertyId: "prop-1",
+        visitorName: "John",
+        hostName: "Jane",
         sendViaSms: true,
         sendViaEmail: false,
-        visitorPhone: "+1 555-000-0000",
-        expiryMinutes: 30,
-      });
+        visitorPhone: "+1555000000",
+      };
 
-      expect(result.success).toBe(true);
-      expect(result.data.code).toMatch(/^\d{6}$/);
-      expect(result.data.visitorName).toBe("Test Visitor");
-      expect(result.data.hostName).toBe("Test Host");
-      expect(result.data.status).toBe(GuestPassStatus.ACTIVE);
-      expect(result.data.expiryMinutes).toBe(30);
+      const result = await guestPassService.createPass("client-abc", payload as any);
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc",
+        payload,
+        { formId: "create-guest-pass" }
+      );
+      expect(result).toEqual(mockResponse);
     });
 
-    it("should set delivery status based on delivery methods", async () => {
-      const result = await guestPassService.createPass("client-abc", {
-        propertyId: "prop1",
-        visitorName: "Test",
-        hostName: "Host",
-        sendViaSms: true,
-        sendViaEmail: true,
-        visitorPhone: "+1 555-000-0000",
-        visitorEmail: "test@email.com",
-      });
+    it("should handle creation error", async () => {
+      const mockError = {
+        response: { data: { success: false, message: "Property not found" } },
+      };
+      mockedAxios.post.mockRejectedValue(mockError);
 
-      expect(result.data.sentVia).toContain("sms");
-      expect(result.data.sentVia).toContain("email");
-      expect(result.data.deliveryStatus.sms).toBe("sent");
-      expect(result.data.deliveryStatus.email).toBe("sent");
-    });
-
-    it("should set correct validUntil based on expiryMinutes", async () => {
-      const result = await guestPassService.createPass("client-abc", {
-        propertyId: "prop1",
-        visitorName: "Test",
-        hostName: "Host",
-        sendViaSms: true,
-        sendViaEmail: false,
-        visitorPhone: "+1 555-000-0000",
-        expiryMinutes: 60,
-      });
-
-      const validFrom = new Date(result.data.validFrom).getTime();
-      const validUntil = new Date(result.data.validUntil).getTime();
-      const diffMinutes = (validUntil - validFrom) / 60_000;
-
-      expect(diffMinutes).toBe(60);
+      await expect(
+        guestPassService.createPass("client-abc", {
+          propertyId: "invalid",
+          visitorName: "John",
+          hostName: "Jane",
+          sendViaSms: true,
+          sendViaEmail: false,
+        } as any)
+      ).rejects.toEqual(mockError);
     });
   });
 
   describe("validateCode", () => {
-    it("should return valid result for an active pass code", async () => {
+    it("should validate a code", async () => {
+      const mockResponse = {
+        success: true,
+        data: { valid: true, pass: { vpuid: "vp-001", visitorName: "John" } },
+        message: "Code is valid",
+      };
+      mockedAxios.post.mockResolvedValue(mockResponse);
+
       const result = await guestPassService.validateCode("client-abc", {
         code: "483921",
-        propertyId: "prop1",
+        propertyId: "prop-1",
       });
 
-      expect(result.success).toBe(true);
-      expect(result.data.valid).toBe(true);
-      expect(result.data.pass).toBeDefined();
-      expect(result.data.pass?.code).toBe("483921");
-    });
-
-    it("should return invalid result for a nonexistent code", async () => {
-      const result = await guestPassService.validateCode("client-abc", {
-        code: "000000",
-        propertyId: "prop1",
-      });
-
-      expect(result.success).toBe(true);
-      expect(result.data.valid).toBe(false);
-      expect(result.data.reason).toBeDefined();
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/validate",
+        { code: "483921", propertyId: "prop-1" },
+        { formId: "validate-guest-pass" }
+      );
+      expect(result).toEqual(mockResponse);
     });
   });
 
   describe("revokePass", () => {
-    it("should revoke an existing pass", async () => {
+    it("should revoke a pass", async () => {
+      const mockResponse = {
+        success: true,
+        data: { vpuid: "vp-001", status: "revoked" },
+        message: "Pass revoked",
+      };
+      mockedAxios.delete.mockResolvedValue(mockResponse);
+
       const result = await guestPassService.revokePass(
         "client-abc",
-        "gp-001",
+        "vp-001",
         "No longer needed"
       );
 
-      expect(result.success).toBe(true);
-      expect(result.data.status).toBe(GuestPassStatus.REVOKED);
+      expect(mockedAxios.delete).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/vp-001",
+        { data: { reason: "No longer needed" } }
+      );
+      expect(result).toEqual(mockResponse);
     });
 
-    it("should throw when pass does not exist", async () => {
+    it("should handle revoke error", async () => {
+      const mockError = {
+        response: { data: { success: false, message: "Pass not found" } },
+      };
+      mockedAxios.delete.mockRejectedValue(mockError);
+
       await expect(
         guestPassService.revokePass("client-abc", "nonexistent")
-      ).rejects.toThrow("Pass not found");
+      ).rejects.toEqual(mockError);
     });
   });
 
   describe("acknowledgePass", () => {
-    it("should acknowledge an existing pass", async () => {
+    it("should acknowledge a pass", async () => {
+      const mockResponse = {
+        success: true,
+        data: { vpuid: "vp-001", isAcknowledged: true },
+      };
+      mockedAxios.patch.mockResolvedValue(mockResponse);
+
       const result = await guestPassService.acknowledgePass(
         "client-abc",
-        "gp-001"
+        "vp-001"
       );
 
-      expect(result.success).toBe(true);
-      expect(result.data.isAcknowledged).toBe(true);
-      expect(result.data.acknowledgedAt).toBeDefined();
-    });
-
-    it("should throw when pass does not exist", async () => {
-      await expect(
-        guestPassService.acknowledgePass("client-abc", "nonexistent")
-      ).rejects.toThrow("Pass not found");
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/vp-001/acknowledge"
+      );
+      expect(result).toEqual(mockResponse);
     });
   });
 
   describe("bulkAcknowledge", () => {
     it("should acknowledge multiple passes", async () => {
+      const mockResponse = {
+        success: true,
+        data: { acknowledged: 3 },
+        message: "3 passes acknowledged",
+      };
+      mockedAxios.post.mockResolvedValue(mockResponse);
+
       const result = await guestPassService.bulkAcknowledge("client-abc", [
-        "gp-001",
-        "gp-002",
+        "vp-001",
+        "vp-002",
+        "vp-003",
       ]);
 
-      expect(result.success).toBe(true);
-      expect(result.data.acknowledged).toBe(2);
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/bulk-acknowledge",
+        { passIds: ["vp-001", "vp-002", "vp-003"] },
+        { formId: "bulk-acknowledge" }
+      );
+      expect(result).toEqual(mockResponse);
+    });
+  });
+
+  describe("getUnacknowledgedCount", () => {
+    it("should fetch unacknowledged count", async () => {
+      const mockResponse = { success: true, data: { count: 5 } };
+      mockedAxios.get.mockResolvedValue(mockResponse);
+
+      const result = await guestPassService.getUnacknowledgedCount("client-abc");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/guest-passes/client-abc/unacknowledged-count"
+      );
+      expect(result).toEqual(mockResponse);
     });
   });
 });

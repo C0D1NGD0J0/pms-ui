@@ -1,5 +1,6 @@
 import axios from "@configs/axios";
 import { ICurrentUser, ISignupForm } from "@interfaces/auth.interface";
+import type { PaymentMethodData } from "@interfaces/payment.interface";
 
 class AuthService {
   private baseUrl;
@@ -194,20 +195,9 @@ class AuthService {
     try {
       const res = await axios.get<{
         success: boolean;
-        data: {
-          hasPaymentMethod: boolean;
+        data: PaymentMethodData & {
           connectedAccountId?: string;
           paymentMethodId?: string;
-          type?: string;
-          bankName?: string;
-          last4?: string;
-          accountType?: string;
-          card?: {
-            hasCard: boolean;
-            paymentMethodId?: string;
-            brand?: string;
-            last4?: string;
-          };
         };
       }>(`${this.baseUrl}/${cuid}/payment_method`);
       return res.data;

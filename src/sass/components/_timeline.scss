@@ -3,6 +3,7 @@
 .timeline {
   position: relative;
   padding-left: 3.6rem;
+  padding-bottom: $space-sm;
   list-style: none;
   margin: 0;
 
@@ -24,7 +25,7 @@
 
 .timeline-item {
   position: relative;
-  margin-bottom: $space-lg;
+  margin-bottom: $space-xl;
   display: flex;
   gap: $space-md;
   align-items: flex-start;

@@ -23,7 +23,7 @@ export enum DeliveryStatusEnum {
 
 export interface IGuestPass {
   _id: string;
-  gpuid: string;
+  vpuid: string;
   cuid: string;
   code: string;
 

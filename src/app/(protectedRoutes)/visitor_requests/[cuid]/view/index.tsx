@@ -110,7 +110,7 @@ interface VisitorRequestsViewProps {
   handleCloseCreateModal: () => void;
   handleSubmitPass: (e: React.FormEvent) => void;
   handleCloseSuccessModal: () => void;
-  handleRevoke: (gpuid: string) => void;
+  handleRevoke: (vpuid: string) => void;
   handleViewDetail: (pass: IGuestPass) => void;
   handleCloseDetail: () => void;
   handleCodeDigitChange: (index: number, value: string) => void;
@@ -120,9 +120,9 @@ interface VisitorRequestsViewProps {
   handleDismissValidation: () => void;
   setValidationPropertyId: (id: string) => void;
   setEntryNotes: (notes: string) => void;
-  handleAcknowledge: (gpuid: string) => void;
+  handleAcknowledge: (vpuid: string) => void;
   handleBulkAcknowledge: () => void;
-  handleToggleSelect: (gpuid: string) => void;
+  handleToggleSelect: (vpuid: string) => void;
   handleToggleGroup: (propertyId: string) => void;
 }
 
@@ -148,7 +148,7 @@ function SecurityView(
   const { t, stats, expectedVisitors, acknowledgedIds, selectedIds } = props;
 
   const unacknowledgedCount = expectedVisitors.filter(
-    (p) => !p.isAcknowledged && !acknowledgedIds.has(p.gpuid)
+    (p) => !p.isAcknowledged && !acknowledgedIds.has(p.vpuid)
   ).length;
 
   const columns: TableColumn<IGuestPass>[] = useMemo(
@@ -219,11 +219,11 @@ function SecurityView(
       },
       {
         title: t("table.ack"),
-        dataIndex: "gpuid",
+        dataIndex: "vpuid",
         width: 50,
         render: (_: unknown, record: IGuestPass) => {
           const isAcked =
-            record.isAcknowledged || acknowledgedIds.has(record.gpuid);
+            record.isAcknowledged || acknowledgedIds.has(record.vpuid);
           if (isAcked) {
             return (
               <span className="gp-ack gp-ack--done" title="Acknowledged">
@@ -235,7 +235,7 @@ function SecurityView(
             <span
               className="gp-ack gp-ack--pending"
               title="Click to acknowledge"
-              onClick={() => props.handleAcknowledge(record.gpuid)}
+              onClick={() => props.handleAcknowledge(record.vpuid)}
             >
               &#9675;
             </span>
@@ -292,7 +292,7 @@ function SecurityView(
               columns={columns}
               dataSource={expectedVisitors}
               loading={props.isLoading}
-              rowKey="gpuid"
+              rowKey="vpuid"
               withHeader
               headerTitle={t("tabs.expectedToday")}
               customFilters={
@@ -428,7 +428,7 @@ function AdminView(
       },
       {
         title: t("table.actions"),
-        dataIndex: "gpuid",
+        dataIndex: "vpuid",
         width: 80,
         render: (_: unknown, record: IGuestPass) => (
           <div className="action-icons">
@@ -444,7 +444,7 @@ function AdminView(
               <button
                 className="gp-clear-btn"
                 title={t("revokePass")}
-                onClick={() => props.handleRevoke(record.gpuid)}
+                onClick={() => props.handleRevoke(record.vpuid)}
                 type="button"
               >
                 <Icon name="bx-x" />
@@ -608,7 +608,7 @@ function AdminView(
                     <Table<IGuestPass>
                       columns={allPassesColumns}
                       dataSource={passes}
-                      rowKey="gpuid"
+                      rowKey="vpuid"
                       emptyText={t("empty.noActive")}
                     />
                   </div>
@@ -632,7 +632,7 @@ function AdminView(
           columns={expectedColumns}
           dataSource={expectedVisitors}
           loading={props.isLoading}
-          rowKey="gpuid"
+          rowKey="vpuid"
           emptyText={t("empty.noExpected")}
           pagination={{ pageSize: 10, showSizeChanger: false }}
         />
@@ -1405,7 +1405,7 @@ function DetailDrawer(
             label={t("revokePass")}
             className="btn btn-default gp-revoke-btn"
             onClick={() => {
-              props.handleRevoke(selectedPass.gpuid);
+              props.handleRevoke(selectedPass.vpuid);
               props.handleCloseDetail();
             }}
           />

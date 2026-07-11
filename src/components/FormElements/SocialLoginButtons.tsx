@@ -1,50 +1,23 @@
 import React from "react";
-import { Button } from "@components/FormElements/";
+import { Icon } from "@components/Icon";
 
-interface SocialLoginButtonsProps {
-  onGoogleClick?: () => void;
-  onMicrosoftClick?: () => void;
-  disabled?: boolean;
-}
-
-export const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
-  onGoogleClick,
-  onMicrosoftClick,
-}) => {
-  const handleGoogleClick = () => {
-    if (onGoogleClick) {
-      onGoogleClick();
-    }
-  };
-
-  const handleMicrosoftClick = () => {
-    if (onMicrosoftClick) {
-      onMicrosoftClick();
-    }
-  };
-
+export const SocialLoginButtons: React.FC = () => {
   return (
     <div className="social-login">
       <div className="social-login__divider">
         <span>Or continue with</span>
       </div>
       <div className="btn-group">
-        <Button
-          label="Google"
-          disabled={true}
-          onClick={handleGoogleClick}
-          loadingText="Signing in..."
-          className="btn-outline btn-full"
-          icon={<i className="bx danger bxl-google"></i>}
-        />
-        <Button
-          label="Microsoft"
-          disabled={true}
-          onClick={handleMicrosoftClick}
-          loadingText="Signing in..."
-          className="btn-outline btn-full"
-          icon={<i className="bx primary bxl-microsoft"></i>}
-        />
+        <button
+          type="button"
+          disabled
+          className="btn btn-danger btn-full"
+          title="SSO login coming soon"
+        >
+          <Icon name="bx-lock-alt" />
+          <span>SSO Login</span>
+          <span className="social-login__coming-soon">Coming Soon</span>
+        </button>
       </div>
     </div>
   );

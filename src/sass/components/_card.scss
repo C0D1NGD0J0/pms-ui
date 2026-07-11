@@ -24,8 +24,13 @@
 }
 
 // Container queries — adapts to available section width, not viewport width
+@container (max-width: 90rem) {
+  .card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @container (max-width: 76.8rem) {
-  .card-grid,
   .card-grid--3-col {
     grid-template-columns: repeat(2, 1fr);
   }
