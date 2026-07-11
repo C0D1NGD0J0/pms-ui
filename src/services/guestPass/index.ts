@@ -84,9 +84,9 @@ class GuestPassService {
       success: boolean;
       data: IGuestPass;
       message?: string;
-    }>(`${this.baseUrl}/${cuid}/${vpuid}`, {
+    }>(`${this.baseUrl}/${cuid}/${vpuid}`, undefined, {
       data: { reason },
-    });
+    } as any);
   }
 
   async acknowledgePass(cuid: string, vpuid: string) {

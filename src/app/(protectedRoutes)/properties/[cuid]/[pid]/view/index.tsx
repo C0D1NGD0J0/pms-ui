@@ -137,9 +137,9 @@ export function PropertyDetailView({
                 <ActiveLeaseTab
                   cuid={cuid}
                   unitsInfo={{
-                    totalUnits: data.unitInfo.totalUnits,
-                    occupied: data?.unitInfo.unitStats.occupied,
-                    maxAllowedUnits: data?.unitInfo?.maxAllowedUnits,
+                    totalUnits: data?.unitInfo?.totalUnits ?? 0,
+                    occupied: data?.unitInfo?.unitStats?.occupied ?? 0,
+                    maxAllowedUnits: data?.unitInfo?.maxAllowedUnits ?? 0,
                   }}
                   property={data?.property}
                   isMultiUnit={isMultiUnit}

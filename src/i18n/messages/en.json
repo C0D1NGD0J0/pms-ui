@@ -148,7 +148,8 @@
           "title": "Business",
           "description": "I'm part of a property management company or manage properties on behalf of owners.",
           "cta": "Continue as Business"
-        }
+        },
+        "cta": "Continue →"
       },
       "plans": {
         "title": "Choose Your Plan",

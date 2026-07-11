@@ -277,7 +277,7 @@ class PropertyService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/client_properties/${pid}/assign_staff`,
         { userId },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: `assign-staff-${pid}-${userId}` }
       );
       return result;
     } catch (error) {
@@ -291,7 +291,7 @@ class PropertyService {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/client_properties/${pid}/unassign_staff`,
         { userId },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: `unassign-staff-${pid}-${userId}` }
       );
       return result;
     } catch (error) {

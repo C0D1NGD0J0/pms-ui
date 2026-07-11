@@ -50,11 +50,22 @@ interface GuestPassDetailViewProps {
 export function GuestPassDetailView({
   cuid,
   pass,
+  isLoading,
   isRevoking,
   handleRevoke,
   handleBack,
 }: GuestPassDetailViewProps) {
   const t = useTranslations("guestPass");
+
+  if (isLoading) {
+    return (
+      <EmptyState
+        type="info"
+        title="Loading..."
+        description="Loading guest pass details."
+      />
+    );
+  }
 
   if (!pass) {
     return (

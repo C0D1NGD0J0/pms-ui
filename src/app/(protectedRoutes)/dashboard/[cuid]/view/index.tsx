@@ -316,7 +316,7 @@ export function DashboardView({
               </>
             )}
 
-            {showPayments && !showMaintenance && !showVisitorPasses && (
+            {showPayments && (
               <>
                 <div className="tm-dashboard__stat tm-dashboard__stat--invoice">
                   <div className="tm-dashboard__stat-icon">

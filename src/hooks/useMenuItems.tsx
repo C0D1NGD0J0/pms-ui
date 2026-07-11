@@ -274,7 +274,7 @@ export const useMenuItems = () => {
 
   const getVisibleMenuItems = (section: MenuSection): MenuItem[] => {
     return section.items.filter(
-      (item) => isItemVisible(item.visible) || item.locked
+      (item) => isItemVisible(item.visible)
     );
   };
 

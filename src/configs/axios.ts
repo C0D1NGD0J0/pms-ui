@@ -214,8 +214,9 @@ class AxiosService implements IAxiosService {
             await this.refreshPromise;
             triggerUserRefresh();
 
-            // Retry original request - new cookies will be used automatically.
-            // Do NOT clear pending here; the success response interceptor handles it.
+            // Clear formId pending state before retry so isPending() doesn't reject the retry.
+            if (formId) setPending(formId, false);
+
             return this.axios(originalRequest);
           } catch (refreshError) {
             if (formId) setPending(formId, false);

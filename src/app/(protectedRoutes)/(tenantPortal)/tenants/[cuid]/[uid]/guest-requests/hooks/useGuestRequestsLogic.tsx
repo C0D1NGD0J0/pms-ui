@@ -192,9 +192,17 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
   }, []);
 
   const handleOpenCreateModal = useCallback(() => {
+    if (!activeLease) {
+      openNotification(
+        "error",
+        "No Active Lease",
+        "You need an active lease to create a guest pass."
+      );
+      return;
+    }
     form.reset();
     setIsCreateModalOpen(true);
-  }, [form]);
+  }, [form, activeLease, openNotification]);
 
   const handleCloseCreateModal = useCallback(() => {
     form.reset();
