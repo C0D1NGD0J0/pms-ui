@@ -3,8 +3,7 @@
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
-import React, { useEffect, useState } from "react";
-import { Button, Select } from "@components/FormElements";
+import React from "react";
 import { formatCurrency, formatDate } from "@utils/index";
 import { PAYOUT_STATUS_LABEL as STATUS_LABEL } from "@utils/statusMaps";
 import {
@@ -14,61 +13,16 @@ import {
   Panel,
 } from "@components/Panel";
 
-import {
-  usePayoutSchedule,
-  usePayoutBalance,
-  usePayoutHistory,
-} from "../hooks/usePayouts";
+import { usePayoutBalance, usePayoutHistory } from "../hooks/usePayouts";
 
 interface PayoutsTabProps {
   cuid: string;
 }
 
-const INTERVAL_OPTIONS = [
-  { label: "Daily", value: "daily" },
-  { label: "Weekly", value: "weekly" },
-  { label: "Monthly", value: "monthly" },
-];
-
-const WEEKLY_ANCHOR_OPTIONS = [
-  { label: "Monday", value: "monday" },
-  { label: "Tuesday", value: "tuesday" },
-  { label: "Wednesday", value: "wednesday" },
-  { label: "Thursday", value: "thursday" },
-  { label: "Friday", value: "friday" },
-  { label: "Saturday", value: "saturday" },
-  { label: "Sunday", value: "sunday" },
-];
-
 export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
   const t = useTranslations("payments");
   const balance = usePayoutBalance(cuid);
   const history = usePayoutHistory(cuid);
-  const {
-    schedule,
-    isLoading: scheduleLoading,
-    isSaving,
-    saveSchedule,
-  } = usePayoutSchedule(cuid);
-
-  const [interval, setInterval] = useState<"daily" | "weekly" | "monthly">(
-    "weekly"
-  );
-  const [weeklyAnchor, setWeeklyAnchor] = useState("monday");
-
-  useEffect(() => {
-    if (schedule) {
-      setInterval(schedule.interval ?? "weekly");
-      setWeeklyAnchor(schedule.weeklyAnchor ?? "monday");
-    }
-  }, [schedule]);
-
-  const handleSaveSchedule = () => {
-    saveSchedule({
-      interval,
-      weeklyAnchor: interval === "weekly" ? weeklyAnchor : undefined,
-    });
-  };
 
   return (
     <div className="payouts-tab">
@@ -86,8 +40,8 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
               <p className="payouts-tab__balance-amount">
                 {formatCurrency(balance.available, balance.currency)}
               </p>
-              <p className="payouts-tab__balance-currency">
-                {balance.currency}
+              <p className="payouts-tab__balance-note">
+                {t("payouts.settlementNote")}
               </p>
             </>
           )}
@@ -114,68 +68,17 @@ export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
         </div>
       </div>
 
-      <div className="payouts-tab__schedule">
-        <PanelsWrapper>
-          <Panel variant="alt-2">
-            <PanelHeader header={{ title: t("payouts.payoutSchedule") }} />
-            <PanelContent>
-              {scheduleLoading ? (
-                <Loading size="regular" description="Loading schedule..." />
-              ) : (
-                <div className="payouts-tab__schedule-form">
-                  <div className="payouts-tab__schedule-row">
-                    <div className="payouts-tab__schedule-field">
-                      <label className="form-label" htmlFor="payout-interval">
-                        {t("payouts.frequency")}
-                      </label>
-                      <Select
-                        id="payout-interval"
-                        name="payout-interval"
-                        value={interval}
-                        options={INTERVAL_OPTIONS}
-                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                          setInterval(
-                            e.target.value as "daily" | "weekly" | "monthly"
-                          )
-                        }
-                        disabled={isSaving}
-                      />
-                    </div>
-
-                    {interval === "weekly" && (
-                      <div className="payouts-tab__schedule-field">
-                        <label className="form-label" htmlFor="payout-anchor">
-                          {t("payouts.payoutDay")}
-                        </label>
-                        <Select
-                          id="payout-anchor"
-                          name="payout-anchor"
-                          value={weeklyAnchor}
-                          options={WEEKLY_ANCHOR_OPTIONS}
-                          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                            setWeeklyAnchor(e.target.value)
-                          }
-                          disabled={isSaving}
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  <Button
-                    label={t("payouts.saveSchedule")}
-                    loadingText="Saving..."
-                    className="btn btn-primary"
-                    onClick={handleSaveSchedule}
-                    disabled={isSaving}
-                    loading={isSaving}
-                    icon={<Icon name="bx-save" />}
-                  />
-                </div>
-              )}
-            </PanelContent>
-          </Panel>
-        </PanelsWrapper>
-      </div>
+      <PanelsWrapper>
+        <Panel variant="alt-2">
+          <PanelHeader header={{ title: t("payouts.payoutSchedule") }} />
+          <PanelContent>
+            <p className="payouts-tab__schedule-info">
+              <Icon name="bx-info-circle" />
+              {t("payouts.scheduleNote")}
+            </p>
+          </PanelContent>
+        </Panel>
+      </PanelsWrapper>
 
       <div className="payouts-tab__history">
         <h4 className="payouts-tab__history-title">

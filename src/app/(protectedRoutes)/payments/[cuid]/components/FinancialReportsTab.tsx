@@ -22,6 +22,7 @@ import {
 
 interface FinancialReportsTabProps {
   cuid: string;
+  canViewPlatformFees?: boolean;
 }
 
 const REPORT_COLORS = [
@@ -40,6 +41,7 @@ const INCOME_TYPES = new Set([
 
 export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
   cuid,
+  canViewPlatformFees = false,
 }) => {
   const t = useTranslations("payments");
   const { ytdFrom, ytdTo } = useMemo(
@@ -165,7 +167,11 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
     const incomeMap: Record<string, number> = {};
     payments.forEach((payment: any) => {
       if (payment.status === "paid" && INCOME_TYPES.has(payment.paymentType)) {
-        const propertyName = payment.property || "Unknown Property";
+        // Use the first line of the address (street) to keep chart labels short.
+        // Full addresses like "38 Bourdillon Rd, Ikoyi, Lagos 106104, Lagos, Nigeria"
+        // overflow the chart axis — just the street name is enough to identify it.
+        const raw = payment.property || "Unknown Property";
+        const propertyName = raw.split(",")[0].trim();
         const amount = calcPaymentAmount(
           payment.baseAmount,
           payment.processingFee
@@ -234,6 +240,36 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
     ];
   }, [payments, expenses, t]);
 
+  // Platform fee breakdown (super admin / finance only)
+  // Fee summary for super admins / finance — shows what was deducted
+  // from PM payouts. Internal Stripe costs and platform profit are
+  // stripped at the API level (only ROOT_ADMIN sees those).
+  const feeStats = useMemo(() => {
+    if (!canViewPlatformFees) return null;
+
+    let totalApplicationFees = 0;
+    let paidCount = 0;
+
+    payments.forEach((payment: any) => {
+      if (payment.status !== "paid") return;
+      if (!INCOME_TYPES.has(payment.paymentType)) return;
+      paidCount++;
+      totalApplicationFees += payment.applicationFee ?? 0;
+    });
+
+    const pmNetPayout = payments
+      .filter(
+        (p: any) => p.status === "paid" && INCOME_TYPES.has(p.paymentType)
+      )
+      .reduce(
+        (sum: number, p: any) =>
+          sum + (p.baseAmount ?? 0) - (p.applicationFee ?? 0),
+        0
+      );
+
+    return { totalApplicationFees, paidCount, pmNetPayout };
+  }, [payments, canViewPlatformFees]);
+
   if (isLoading) {
     return (
       <div className="loading-container">
@@ -254,27 +290,28 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
   }
 
   return (
-    <>
-      {/* Summary stat cards */}
-      <div className="flex-row financial-summary-row">
-        {summaryStats.map((stat) => (
-          <div
-            key={stat.label}
-            className={`financial-summary-card financial-summary-card--${stat.variant}`}
-          >
-            <div className="financial-summary-card__icon">
-              <i className={`bx ${stat.icon}`} />
-            </div>
-            <div className="financial-summary-card__body">
-              <span className="financial-summary-card__label">
-                {stat.label}
-              </span>
-              <span className="financial-summary-card__value">
-                {stat.display ?? formatCurrency(stat.value!, "USD")}
-              </span>
-            </div>
-          </div>
-        ))}
+    <div className="payment-detail-page">
+      {/* Financial Summary */}
+      <div className="flex-row">
+        <PanelsWrapper>
+          <Panel variant="alt-2">
+            <PanelHeader
+              header={{ title: t("financialReports.title") }}
+            />
+            <PanelContent>
+              <div className="detail-grid">
+                {summaryStats.map((stat) => (
+                  <div key={stat.label} className="detail-row">
+                    <span className="detail-label">{stat.label}</span>
+                    <span className="detail-value">
+                      {stat.display ?? formatCurrency(stat.value!, "USD")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
       </div>
 
       {/* Income vs Expenses line chart */}
@@ -413,6 +450,51 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
           </Panel>
         </PanelsWrapper>
       </div>
-    </>
+
+      {/* Fee Summary — super admin / finance staff */}
+      {feeStats && (
+        <div className="flex-row">
+          <PanelsWrapper>
+            <Panel variant="alt-2">
+              <PanelHeader
+                header={{ title: t("financialReports.platformFeeBreakdown") }}
+              />
+              <PanelContent>
+                <div className="detail-grid">
+                  <div className="detail-row">
+                    <span className="detail-label">
+                      {t("financialReports.paidTransactions")}
+                    </span>
+                    <span className="detail-value">
+                      {feeStats.paidCount}
+                    </span>
+                  </div>
+                  <div className="detail-row">
+                    <span className="detail-label">
+                      {t("financialReports.totalCollected")}
+                    </span>
+                    <span className="detail-value detail-value--deduction">
+                      -
+                      {formatCurrency(
+                        feeStats.totalApplicationFees,
+                        "USD"
+                      )}
+                    </span>
+                  </div>
+                  <div className="detail-row detail-row--total">
+                    <span className="detail-label">
+                      {t("financialReports.pmNetPayout")}
+                    </span>
+                    <span className="detail-value detail-value--total">
+                      {formatCurrency(feeStats.pmNetPayout, "USD")}
+                    </span>
+                  </div>
+                </div>
+              </PanelContent>
+            </Panel>
+          </PanelsWrapper>
+        </div>
+      )}
+    </div>
   );
 };

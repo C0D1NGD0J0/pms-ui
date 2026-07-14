@@ -83,12 +83,22 @@ export function PaymentsView({
       id: "payouts",
       label: t("payouts.title"),
       content: <PayoutsTab cuid={cuid} />,
-      isHidden: !permission.isSuperAdmin,
+      isHidden:
+        !permission.isSuperAdmin &&
+        !permission.inDepartment(["accounting", "finance"]),
     },
     {
       id: "financial-reports",
       label: t("reports"),
-      content: <FinancialReportsTab cuid={cuid} />,
+      content: (
+        <FinancialReportsTab
+          cuid={cuid}
+          canViewPlatformFees={
+            permission.isSuperAdmin ||
+            permission.inDepartment(["accounting", "finance"])
+          }
+        />
+      ),
     },
   ];
 

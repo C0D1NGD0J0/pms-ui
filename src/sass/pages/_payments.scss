@@ -1301,6 +1301,21 @@
     flex: 1;
     min-width: 18rem;
   }
+
+  &__schedule-info {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin: 0;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+
+    i {
+      font-size: $fs-md;
+      color: themeColor('primary');
+      flex-shrink: 0;
+    }
+  }
 }
 
 // ─── Tenant Portal: Payment Method Card ──────────────────────────────────────
