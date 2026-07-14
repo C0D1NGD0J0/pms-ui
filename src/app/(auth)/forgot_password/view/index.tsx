@@ -34,14 +34,7 @@ export function ForgotPasswordView({
             <p className="auth-brand-panel__subtitle">
               Don&apos;t worry, it happens to everyone
             </p>
-            <p
-              style={{
-                fontSize: "1.5rem",
-                lineHeight: "1.6",
-                opacity: "0.9",
-                marginTop: "2rem",
-              }}
-            >
+            <p className="auth-brand-panel__description">
               {t("subtitle")}
             </p>
           </AuthBrandPanel>

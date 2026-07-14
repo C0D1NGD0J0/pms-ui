@@ -72,14 +72,7 @@ export function LoginView({
             />
             <h1 className="auth-brand-panel__title">{t("brand.name")}</h1>
             <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
-            <p
-              style={{
-                fontSize: "1.5rem",
-                lineHeight: "1.6",
-                opacity: "0.9",
-                marginBottom: "3rem",
-              }}
-            >
+            <p className="auth-brand-panel__description">
               {t("brand.description")}
             </p>
             <ul className="auth-brand-panel__features">
@@ -171,13 +164,7 @@ export function LoginView({
 
             {loginStep === "credentials" && loginType === "otp" && (
               <>
-                <p
-                  style={{
-                    fontSize: "1.3rem",
-                    color: "var(--text-secondary)",
-                    marginBottom: "1rem",
-                  }}
-                >
+                <p className="auth-form-panel__otp-prompt">
                   {t("login.otpPrompt", { phone: maskedPhone })}
                 </p>
                 <AuthIconInput

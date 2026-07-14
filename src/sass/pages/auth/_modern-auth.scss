@@ -160,6 +160,13 @@
       opacity: 0.8;
     }
   }
+
+  &__description {
+    font-size: $fs-md;
+    line-height: 1.6;
+    opacity: 0.9;
+    margin-bottom: 3rem;
+  }
 }
 
 // Form Panel (Right Side)
@@ -216,6 +223,43 @@
         text-decoration: underline;
       }
     }
+  }
+
+  // Compact branding — visible only on mobile when the full brand panel is hidden
+  &__mobile-brand {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: $space-sm;
+    margin-bottom: 2.5rem;
+  }
+
+  &__mobile-logo {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+
+  &__mobile-name {
+    font-size: 2rem;
+    font-weight: 700;
+    color: themeColor('primary');
+    letter-spacing: -0.03em;
+
+    span {
+      color: themeColor('secondary');
+    }
+  }
+
+  &__otp-prompt {
+    font-size: $fs-sm;
+    color: themeColor('dark-grey');
+    margin-bottom: $space-md;
+  }
+
+  &__error-message {
+    color: themeColor('danger');
+    margin-bottom: 1.5rem;
+    font-size: $fs-base;
   }
 }
 
@@ -926,6 +970,10 @@
 
     &__title {
       font-size: $fs-xlg;
+    }
+
+    &__mobile-brand {
+      display: flex;
     }
   }
 

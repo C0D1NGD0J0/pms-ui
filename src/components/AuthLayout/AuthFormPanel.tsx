@@ -16,6 +16,17 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
   return (
     <div className="auth-form-panel">
       <div className="auth-form-panel__container">
+        <div className="auth-form-panel__mobile-brand">
+          <img
+            src="/assets/imgs/logo-icon.svg"
+            alt="PropertyDesk"
+            className="auth-form-panel__mobile-logo"
+          />
+          <span className="auth-form-panel__mobile-name">
+            Property<span>Desk</span>
+          </span>
+        </div>
+
         {(title || subtitle) && (
           <div className="auth-form-panel__header">
             {title && <h1 className="auth-form-panel__title">{title}</h1>}
