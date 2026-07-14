@@ -2567,6 +2567,103 @@
     background: themeColor("card-bg");
     border-top: 1px solid hslaGen($light-grey-color, 0.5);
   }
+
+  // ── Permanent AI Triage Panel ────────────────────────────────
+  // Wraps the Panel component — gives it a branded left border
+  &__triage-panel {
+    .panel {
+      border-left: 4px solid hslaGen($primary-color);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      background: linear-gradient(
+        135deg,
+        hslaGen($primary-color, 0.08) 0%,
+        hslaGen($primary-color, 0.02) 100%
+      );
+    }
+  }
+
+  // Panel header with icon + badge
+  &__panel-header {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    font-weight: $fw-bold;
+
+    i {
+      font-size: $fs-xlg;
+      color: hslaGen($primary-color);
+    }
+  }
+
+  // Confidence highlight
+  &__confidence {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-xs;
+    padding: 0.2rem 0.8rem;
+    border-radius: 999px;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    background: hslaGen($primary-color, 0.1);
+    color: hslaGen($primary-color);
+
+    &--high {
+      background: hslaGen($success-color, 0.1);
+      color: hslaGen($success-color);
+    }
+
+    &--low {
+      background: hslaGen($warning-color, 0.1);
+      color: hslaGen($warning-color);
+    }
+  }
+
+  // Analyzing spinner state
+  &__analyzing {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-md;
+    color: themeColor("muted");
+    font-size: $fs-sm;
+
+    i {
+      font-size: $fs-lg;
+      color: hslaGen($primary-color);
+    }
+  }
+
+  // Faded body when dismissed
+  &__body--faded {
+    opacity: 0.45;
+  }
+
+  // Status note (accepted/dismissed message)
+  &__status-note {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    padding: $space-sm $space-md;
+    margin: 0;
+    font-size: $fs-sm;
+    border-radius: $border-radius-md;
+
+    &.success {
+      background: hslaGen($success-color, 0.08);
+      color: hslaGen($success-color);
+    }
+
+    &.muted {
+      background: hslaGen($grey-color, 0.08);
+    }
+
+    i {
+      font-size: $fs-md;
+    }
+  }
 }
 
 .mr-ai-chip {
@@ -2600,6 +2697,74 @@
     &.mr-ai-chip--low {
       background: hslaGen($grey-color, 0.12);
       color: hslaGen($grey-color);
+    }
+  }
+}
+
+// ── AI Scan Preview ─────────────────────────────────────────────────────────
+.mr-ai-scan-preview {
+  border: 1px solid hslaGen($primary-color, 0.2);
+  border-radius: $border-radius-lg;
+  overflow: hidden;
+  margin-bottom: $space-md;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    background: hslaGen($primary-color, 0.06);
+    border-bottom: 1px solid hslaGen($primary-color, 0.12);
+    flex-wrap: wrap;
+
+    > i {
+      font-size: $fs-lg;
+      color: hslaGen($primary-color);
+    }
+  }
+
+  &__body {
+    padding: $space-sm $space-md;
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+  }
+
+  &__hint {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    padding: $space-xs $space-md $space-sm;
+    font-size: $fs-xsm;
+    color: themeColor("muted");
+    font-style: italic;
+    margin: 0;
+
+    i {
+      font-size: $fs-sm;
+    }
+  }
+}
+
+// ── Upload Zone Feature List ────────────────────────────────────────────────
+.mr-invoice-upload-zone__features {
+  list-style: none;
+  padding: 0;
+  margin: $space-xs 0 $space-sm;
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-sm;
+    color: themeColor("dark-grey");
+
+    i {
+      color: hslaGen($primary-color);
+      font-size: $fs-md;
     }
   }
 }

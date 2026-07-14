@@ -210,6 +210,10 @@ export interface MaintenanceListItem {
   propertyAddress: string; // populated from propertyId
   vendorName: string | null; // populated from vendorId
   assignedTechnician?: MRTechnician;
+  aiAnalysis?: Pick<
+    MRAIAnalysis,
+    "accepted" | "confidence" | "processedAt"
+  >;
   createdAt: string;
 }
 
