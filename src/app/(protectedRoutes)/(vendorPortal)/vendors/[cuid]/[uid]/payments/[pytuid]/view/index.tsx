@@ -182,21 +182,10 @@ export function VendorPaymentDetailView({
                     </span>
                   </div>
                 )}
-                {payment.processingFee > 0 && (
-                  <div className="detail-row">
-                    <span className="detail-label">Processing Fee</span>
-                    <span className="detail-value">
-                      {formatCurrency(payment.processingFee, payment.currency)}
-                    </span>
-                  </div>
-                )}
                 <div className="detail-row detail-row--total">
                   <span className="detail-label">Total</span>
                   <span className="detail-value detail-value--total">
-                    {formatCurrency(
-                      payment.baseAmount + (payment.processingFee ?? 0),
-                      payment.currency
-                    )}
+                    {formatCurrency(payment.baseAmount, payment.currency)}
                   </span>
                 </div>
               </div>

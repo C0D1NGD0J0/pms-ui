@@ -184,7 +184,7 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     }
   };
 
-  const totalAmount = payment ? payment.baseAmount + payment.processingFee : 0;
+  const totalAmount = payment ? payment.baseAmount : 0;
 
   return {
     cuid,

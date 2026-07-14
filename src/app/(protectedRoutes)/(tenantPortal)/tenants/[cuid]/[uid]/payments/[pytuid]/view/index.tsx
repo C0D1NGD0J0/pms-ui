@@ -304,6 +304,48 @@ export function TenantPaymentDetailView({
             </PanelContent>
           </Panel>
 
+          {/* Split Invoice Breakdown */}
+          {payment.splitInvoices && payment.splitInvoices.length > 0 && (
+            <Panel variant="alt-2">
+              <PanelHeader
+                header={{
+                  title: `Split Payment (${payment.splitInvoices.length} invoices)`,
+                }}
+              />
+              <PanelContent>
+                <div className="detail-grid">
+                  {payment.splitInvoices.map((split, idx) => (
+                    <div key={split.invoiceId || idx} className="detail-row">
+                      <span className="detail-label">
+                        {split.category === "rent" ? "Rent" : "Fees"}
+                      </span>
+                      <span className="detail-value">
+                        {formatCurrency(split.amount, payment.currency)}
+                        <span style={{ marginLeft: "8px", display: "inline-block" }}>
+                          <StatusBadge
+                            status={
+                              split.status === "paid"
+                                ? "active"
+                                : split.status === "failed"
+                                  ? "error"
+                                  : "warning"
+                            }
+                          >
+                            {split.status === "paid"
+                              ? "Paid"
+                              : split.status === "failed"
+                                ? "Failed"
+                                : "Processing"}
+                          </StatusBadge>
+                        </span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </PanelContent>
+            </Panel>
+          )}
+
           {/* Amount Breakdown */}
           <Panel variant="alt-2">
             <PanelHeader header={{ title: "Amount" }} />
@@ -323,14 +365,6 @@ export function TenantPaymentDetailView({
                     <span className="detail-label">Base Amount</span>
                     <span className="detail-value">
                       {formatCurrency(payment.baseAmount, payment.currency)}
-                    </span>
-                  </div>
-                )}
-                {payment.processingFee > 0 && (
-                  <div className="detail-row">
-                    <span className="detail-label">Processing Fee</span>
-                    <span className="detail-value">
-                      {formatCurrency(payment.processingFee, payment.currency)}
                     </span>
                   </div>
                 )}
