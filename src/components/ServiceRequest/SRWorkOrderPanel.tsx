@@ -205,40 +205,83 @@ export function SRWorkOrderPanel({
                   </span>
                 </div>
               ) : scanConfidence !== null && scannedFileName ? (
-                <div className="mr-invoice-scanned">
-                  <Icon name="bx-file" className="mr-invoice-scanned__icon" />
-                  <span className="mr-invoice-scanned__filename">
-                    {scannedFileName}
-                  </span>
-                  <span
-                    className={`mr-confidence-pill mr-confidence-pill--${Math.round(scanConfidence * 100) >= 80 ? "high" : Math.round(scanConfidence * 100) >= 50 ? "med" : "low"}`}
-                  >
-                    <Icon name="bx-check-circle" />
-                    {Math.round(scanConfidence * 100)}% confidence
-                  </span>
-                  <Button
-                    label="Re-scan"
-                    className="btn btn-outline btn-sm"
-                    type="button"
-                    onClick={resetScan}
-                  />
+                <div className="mr-ai-scan-preview">
+                  <div className="mr-ai-scan-preview__header">
+                    <Icon name="bx-file" />
+                    <span>{scannedFileName}</span>
+                    <span
+                      className={`mr-confidence-pill mr-confidence-pill--${Math.round(scanConfidence * 100) >= 80 ? "high" : Math.round(scanConfidence * 100) >= 50 ? "med" : "low"}`}
+                    >
+                      <Icon name="bx-check-circle" />
+                      {Math.round(scanConfidence * 100)}% confidence
+                    </span>
+                    <Button
+                      label="Re-scan"
+                      className="btn btn-outline btn-sm"
+                      type="button"
+                      onClick={resetScan}
+                    />
+                  </div>
+                  <div className="mr-ai-scan-preview__body">
+                    {form.values.scope && (
+                      <div className="mr-ai-card__row">
+                        <span className="mr-ai-card__row-label">Scope</span>
+                        <span className="mr-ai-card__vendor-name">
+                          {form.values.scope.length > 80
+                            ? `${form.values.scope.slice(0, 80)}…`
+                            : form.values.scope}
+                        </span>
+                      </div>
+                    )}
+                    {form.values.estimatedCost && (
+                      <div className="mr-ai-card__row">
+                        <span className="mr-ai-card__row-label">
+                          Estimated Cost
+                        </span>
+                        <span className="mr-ai-card__vendor-name">
+                          ${form.values.estimatedCost}
+                        </span>
+                      </div>
+                    )}
+                    {form.values.lineItems &&
+                      form.values.lineItems.length > 0 && (
+                        <div className="mr-ai-card__row">
+                          <span className="mr-ai-card__row-label">
+                            Line Items
+                          </span>
+                          <span className="mr-ai-card__vendor-name">
+                            {form.values.lineItems.length} items extracted
+                          </span>
+                        </div>
+                      )}
+                  </div>
+                  <p className="mr-ai-scan-preview__hint">
+                    <Icon name="bx-info-circle" /> Review the auto-filled fields
+                    below. Edit anything that looks incorrect.
+                  </p>
                 </div>
               ) : (
                 <div className="mr-invoice-upload-zone">
-                  <div
-                    style={{ display: "flex", alignItems: "center", gap: 2 }}
-                  >
-                    <Icon
-                      name="bx-cloud-upload"
-                      className="mr-invoice-upload-zone__icon"
-                    />
-                    <p className="mr-invoice-upload-zone__title">
-                      Upload a quote or estimate for AI scanning
-                    </p>
-                  </div>
-                  <p className="mr-invoice-upload-zone__sub">
-                    Drop a photo or PDF — scope and cost will be auto-filled
+                  <Icon
+                    name="bx-cloud-upload"
+                    className="mr-invoice-upload-zone__icon"
+                  />
+                  <p className="mr-invoice-upload-zone__title">
+                    Scan quote with AI
                   </p>
+                  <ul className="mr-invoice-upload-zone__features">
+                    <li>
+                      <Icon name="bx-scan" /> Reads quote details automatically
+                    </li>
+                    <li>
+                      <Icon name="bx-list-check" /> Extracts scope, cost, and
+                      line items
+                    </li>
+                    <li>
+                      <Icon name="bx-edit" /> You review and edit before
+                      submitting
+                    </li>
+                  </ul>
                   <FileInput
                     accept="image/jpeg,image/png,image/webp,.pdf"
                     fileType="document"
