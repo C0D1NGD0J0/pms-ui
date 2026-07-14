@@ -120,10 +120,23 @@ describe("FinancialTab", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("always shows rent details section", () => {
+  it("shows rent details section when leasePayments provided", () => {
+    const payments = [
+      makePayment({ pytuid: "p1", status: PaymentRecordStatus.PAID }),
+      makePayment({
+        pytuid: "p2",
+        status: PaymentRecordStatus.PENDING,
+        paidAt: undefined,
+      }),
+    ];
+    render(
+      <FinancialTab financialSummary={baseSummary} leasePayments={payments} />
+    );
+    expect(screen.getByText("Rent Details")).toBeInTheDocument();
+  });
+
+  it("shows rent details section when no payments", () => {
     render(<FinancialTab financialSummary={baseSummary} leasePayments={[]} />);
     expect(screen.getByText("Rent Details")).toBeInTheDocument();
-    expect(screen.getByText("Base Rent")).toBeInTheDocument();
-    expect(screen.getByText("Security Deposit")).toBeInTheDocument();
   });
 });

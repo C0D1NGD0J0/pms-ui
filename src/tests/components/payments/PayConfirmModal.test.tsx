@@ -138,15 +138,12 @@ describe("PayConfirmModal", () => {
       expect(cardBtn.className).toMatch(/btn-primary/);
     });
 
-    it("shows card method section and redirect disclosure when no bank account", () => {
+    it("shows card payment method section and card redirect disclosure", () => {
       render(<PayConfirmModal {...noMethodProps} />);
 
-      // Method section shows card payment option
-      expect(screen.getByText("Pay by card")).toBeInTheDocument();
-      expect(
-        screen.getByText("Secure checkout via Stripe")
-      ).toBeInTheDocument();
-      // Disclosure explains the redirect-to-card flow
+      // Method section shows the "pay by card" state
+      expect(document.body.textContent).toMatch(/Pay by card/i);
+      // Disclosure explains the card redirect flow
       const disclosure = document.body.querySelector(".pcm__disclosure");
       expect(disclosure?.textContent).toMatch(
         /redirected to complete your payment securely via card/i

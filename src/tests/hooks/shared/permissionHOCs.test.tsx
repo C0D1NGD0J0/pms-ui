@@ -5,20 +5,8 @@ import { UserRole } from "@utils/permissions";
 import { render, screen } from "@testing-library/react";
 import { NotificationProvider } from "@hooks/useNotification";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { withPermissionCheck, withClientAccess } from "@hooks/permissionHOCs";
-
-// Mock useCurrentUser — withClientAccess calls it internally
-jest.mock("@hooks/useCurrentUser", () => ({
-  useCurrentUser: jest.fn(() => ({
-    user: null,
-    isFetchingUser: false,
-    isError: false,
-    error: null,
-    isSuccess: true,
-    refetch: jest.fn(),
-  })),
-}));
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 
 // Mock Next.js navigation
 jest.mock("next/navigation", () => ({
@@ -29,6 +17,13 @@ jest.mock("next/navigation", () => ({
 // Mock auth store
 jest.mock("@store/auth.store", () => ({
   useAuth: jest.fn(),
+  useAuthActions: jest.fn(() => ({
+    setUser: jest.fn(),
+    setClient: jest.fn(),
+    logout: jest.fn(),
+    clearAuthState: jest.fn(),
+    setLoadingState: jest.fn(),
+  })),
 }));
 
 // Mock unified permissions
@@ -211,15 +206,11 @@ describe("permissionHOCs", () => {
     const mockRedirect = redirect as unknown as jest.Mock<any, any, any>;
     const mockReactUse = React.use as jest.Mock;
 
-    // withClientAccess uses useNotification (NotificationProvider) and
-    // useCurrentUser which calls useQueryClient (QueryClientProvider)
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-
+    // withClientAccess uses useNotification which requires NotificationProvider
     function renderWithNotification(ui: React.ReactElement) {
+      const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
       return render(
-        <QueryClientProvider client={queryClient}>
+        <QueryClientProvider client={qc}>
           <NotificationProvider>{ui}</NotificationProvider>
         </QueryClientProvider>
       );

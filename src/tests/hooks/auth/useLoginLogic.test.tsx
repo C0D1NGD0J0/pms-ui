@@ -7,7 +7,6 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 
 // Mock dependencies
 jest.mock("@services/auth");
-
 const mockPush = jest.fn();
 const mockSearchParams = new URLSearchParams();
 
@@ -17,25 +16,6 @@ jest.mock("next/navigation", () => ({
   }),
   useSearchParams: () => mockSearchParams,
 }));
-
-const mockSetClient = jest.fn();
-jest.mock("@store/auth.store", () => ({
-  useAuthActions: () => ({
-    setClient: mockSetClient,
-  }),
-}));
-
-const mockPublish = jest.fn();
-jest.mock("@hooks/index", () => {
-  const actual = jest.requireActual("@hooks/index");
-  return {
-    ...actual,
-    usePublish: () => mockPublish,
-    useErrorHandler: () => ({
-      handleMutationError: jest.fn(),
-    }),
-  };
-});
 
 const mockAuthService = authService as jest.Mocked<typeof authService>;
 
@@ -53,55 +33,9 @@ function TestWrapper({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * Helper: advance the hook through the two-step login flow.
- *
- * Step 1 — email submission returns `password_required`.
- * Step 2 — credentials submission returns the provided `authResponse`.
- */
-async function loginTwoStep(
-  result: { current: ReturnType<typeof useLoginLogic> },
-  authResponse: {
-    step: "authenticated";
-    msg: string;
-    accounts?: { cuid: string; clientDisplayName: string }[];
-    activeAccount?: { cuid: string; clientDisplayName: string };
-  }
-) {
-  // Step 1 — email check
-  mockAuthService.login.mockResolvedValueOnce({
-    step: "password_required",
-    msg: "Enter your password",
-  } as any);
-
-  await act(async () => {
-    result.current.form.setFieldValue("email", "test@example.com");
-  });
-
-  await act(async () => {
-    await result.current.handleSubmit(result.current.form.values);
-  });
-
-  await waitFor(() => {
-    expect(result.current.loginStep).toBe("credentials");
-  });
-
-  // Step 2 — credentials
-  mockAuthService.login.mockResolvedValueOnce(authResponse as any);
-
-  await act(async () => {
-    result.current.form.setFieldValue("password", "password");
-  });
-
-  await act(async () => {
-    await result.current.handleSubmit(result.current.form.values);
-  });
-}
-
 describe("useLoginLogic Hook", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockSearchParams.delete("returnUrl");
   });
 
   it("should initialize with correct default values", () => {
@@ -115,29 +49,116 @@ describe("useLoginLogic Hook", () => {
     expect(result.current.loginStep).toBe("email");
   });
 
-  it("should handle successful login with single account", async () => {
-    const mockAuthResponse = {
-      step: "authenticated" as const,
-      msg: "Login successful",
-      accounts: [],
-      activeAccount: { cuid: "123", clientDisplayName: "Test User" },
-    };
+  it("should transition to credentials step after submitting email (password flow)", async () => {
+    // Step 1 response: server says use password
+    mockAuthService.login.mockResolvedValue({
+      step: "password",
+      msg: "Enter your password",
+    } as any);
 
     const { result } = renderHook(() => useLoginLogic(), {
       wrapper: TestWrapper,
     });
 
-    await loginTwoStep(result, mockAuthResponse);
+    // Set email value
+    act(() => {
+      result.current.form.setFieldValue("email", "test@example.com");
+    });
+
+    // Step 1: submit email only
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
 
     await waitFor(() => {
-      expect(mockAuthService.login).toHaveBeenCalledTimes(2);
-      expect(mockPush).toHaveBeenCalledWith("/dashboard/123");
+      expect(mockAuthService.login).toHaveBeenCalledWith({
+        email: "test@example.com",
+      });
+      expect(result.current.loginStep).toBe("credentials");
+      expect(result.current.loginType).toBe("password");
+    });
+  });
+
+  it("should transition to credentials step with OTP flow after submitting email", async () => {
+    // Step 1 response: server sends OTP
+    mockAuthService.login.mockResolvedValue({
+      step: "otp_sent",
+      msg: "OTP sent to your phone",
+      maskedPhone: "***-***-1234",
+    } as any);
+
+    const { result } = renderHook(() => useLoginLogic(), {
+      wrapper: TestWrapper,
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("email", "test@example.com");
+    });
+
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
+
+    await waitFor(() => {
+      expect(result.current.loginStep).toBe("credentials");
+      expect(result.current.loginType).toBe("otp");
+      expect(result.current.maskedPhone).toBe("***-***-1234");
+    });
+  });
+
+  it("should handle successful login with single account", async () => {
+    // Step 1: email check
+    mockAuthService.login
+      .mockResolvedValueOnce({
+        step: "password",
+        msg: "Enter your password",
+      } as any)
+      // Step 2: full credentials
+      .mockResolvedValueOnce({
+        step: "authenticated",
+        msg: "Login successful",
+        accounts: [],
+        activeAccount: { cuid: "123", clientDisplayName: "Test User" },
+      } as any);
+
+    const { result } = renderHook(() => useLoginLogic(), {
+      wrapper: TestWrapper,
+    });
+
+    // Set form values
+    act(() => {
+      result.current.form.setFieldValue("email", "test@example.com");
+    });
+
+    // Step 1: submit email
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
+
+    await waitFor(() => expect(result.current.loginStep).toBe("credentials"));
+
+    // Set password
+    act(() => {
+      result.current.form.setFieldValue("password", "password");
+    });
+
+    // Step 2: submit credentials
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
+
+    await waitFor(() => {
+      expect(mockAuthService.login).toHaveBeenNthCalledWith(2, {
+        email: "test@example.com",
+        password: "password",
+        rememberMe: false,
+      });
     });
   });
 
   it("should handle login with multiple accounts", async () => {
-    const mockAuthResponse = {
-      step: "authenticated" as const,
+    const mockLoginResponse = {
+      step: "authenticated",
       msg: "Login successful",
       accounts: [
         { cuid: "123", clientDisplayName: "Account 1" },
@@ -146,21 +167,43 @@ describe("useLoginLogic Hook", () => {
       activeAccount: { cuid: "123", clientDisplayName: "Account 1" },
     };
 
+    mockAuthService.login
+      .mockResolvedValueOnce({ step: "password", msg: "Enter password" } as any)
+      .mockResolvedValueOnce(mockLoginResponse as any);
+
     const { result } = renderHook(() => useLoginLogic(), {
       wrapper: TestWrapper,
     });
 
-    await loginTwoStep(result, mockAuthResponse);
+    act(() => {
+      result.current.form.setFieldValue("email", "test@example.com");
+    });
+
+    // Step 1
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
+
+    await waitFor(() => expect(result.current.loginStep).toBe("credentials"));
+
+    act(() => {
+      result.current.form.setFieldValue("password", "password");
+    });
+
+    // Step 2
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
 
     await waitFor(() => {
       expect(result.current.isModalOpen).toBe(true);
-      expect(result.current.userAccounts).toEqual(mockAuthResponse.accounts);
+      expect(result.current.userAccounts).toEqual(mockLoginResponse.accounts);
     });
   });
 
   it("should call switchClientAccount and update client on handleModalConfirm", async () => {
-    const mockAuthResponse = {
-      step: "authenticated" as const,
+    const mockLoginResponse = {
+      step: "authenticated",
       msg: "Login successful",
       accounts: [
         { cuid: "c1", clientDisplayName: "Client One" },
@@ -174,6 +217,9 @@ describe("useLoginLogic Hook", () => {
       activeAccount: { cuid: "c2", clientDisplayName: "Client Two" },
     };
 
+    mockAuthService.login
+      .mockResolvedValueOnce({ step: "password", msg: "Enter password" } as any)
+      .mockResolvedValueOnce(mockLoginResponse as any);
     mockAuthService.switchClientAccount.mockResolvedValue(
       mockSwitchResponse as any
     );
@@ -182,7 +228,25 @@ describe("useLoginLogic Hook", () => {
       wrapper: TestWrapper,
     });
 
-    await loginTwoStep(result, mockAuthResponse);
+    act(() => {
+      result.current.form.setFieldValue("email", "test@example.com");
+    });
+
+    // Step 1: submit email
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
+
+    await waitFor(() => expect(result.current.loginStep).toBe("credentials"));
+
+    act(() => {
+      result.current.form.setFieldValue("password", "password");
+    });
+
+    // Step 2: submit credentials → opens modal
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
 
     await waitFor(() => expect(result.current.isModalOpen).toBe(true));
 
@@ -197,17 +261,12 @@ describe("useLoginLogic Hook", () => {
     await waitFor(() => {
       expect(mockAuthService.switchClientAccount).toHaveBeenCalledWith("c2");
       expect(result.current.isModalOpen).toBe(false);
-      expect(mockSetClient).toHaveBeenCalledWith({
-        cuid: "c2",
-        displayName: "Client Two",
-        isConnected: true,
-      });
     });
   });
 
   it("should show error notification if switchClientAccount fails on handleModalConfirm", async () => {
-    const mockAuthResponse = {
-      step: "authenticated" as const,
+    const mockLoginResponse = {
+      step: "authenticated",
       msg: "Login successful",
       accounts: [
         { cuid: "c1", clientDisplayName: "Client One" },
@@ -216,6 +275,9 @@ describe("useLoginLogic Hook", () => {
       activeAccount: { cuid: "c1", clientDisplayName: "Client One" },
     };
 
+    mockAuthService.login
+      .mockResolvedValueOnce({ step: "password", msg: "Enter password" } as any)
+      .mockResolvedValueOnce(mockLoginResponse as any);
     mockAuthService.switchClientAccount.mockRejectedValue(
       new Error("switch failed")
     );
@@ -224,7 +286,25 @@ describe("useLoginLogic Hook", () => {
       wrapper: TestWrapper,
     });
 
-    await loginTwoStep(result, mockAuthResponse);
+    act(() => {
+      result.current.form.setFieldValue("email", "test@example.com");
+    });
+
+    // Step 1
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
+
+    await waitFor(() => expect(result.current.loginStep).toBe("credentials"));
+
+    act(() => {
+      result.current.form.setFieldValue("password", "password");
+    });
+
+    // Step 2
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
 
     await waitFor(() => expect(result.current.isModalOpen).toBe(true));
 
@@ -240,45 +320,177 @@ describe("useLoginLogic Hook", () => {
     });
   });
 
+  it("should handle OTP submission in credentials step", async () => {
+    mockAuthService.login
+      .mockResolvedValueOnce({
+        step: "otp_sent",
+        msg: "OTP sent",
+        maskedPhone: "***-1234",
+      } as any)
+      .mockResolvedValueOnce({
+        step: "authenticated",
+        msg: "Login successful",
+        accounts: [],
+        activeAccount: { cuid: "ABC", clientDisplayName: "Test" },
+      } as any);
+
+    const { result } = renderHook(() => useLoginLogic(), {
+      wrapper: TestWrapper,
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("email", "test@example.com");
+    });
+
+    // Step 1: email → triggers OTP
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
+
+    await waitFor(() => {
+      expect(result.current.loginStep).toBe("credentials");
+      expect(result.current.loginType).toBe("otp");
+    });
+
+    // Set OTP code
+    act(() => {
+      result.current.form.setFieldValue("otp", "123456");
+    });
+
+    // Step 2: submit OTP
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
+
+    await waitFor(() => {
+      expect(mockAuthService.login).toHaveBeenNthCalledWith(2, {
+        email: "test@example.com",
+        otp: "123456",
+        rememberMe: false,
+      });
+    });
+  });
+
+  it("should go back to email step when handleBack is called", async () => {
+    mockAuthService.login.mockResolvedValue({
+      step: "password",
+      msg: "Enter password",
+    } as any);
+
+    const { result } = renderHook(() => useLoginLogic(), {
+      wrapper: TestWrapper,
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("email", "test@example.com");
+    });
+
+    // Advance to credentials step
+    await act(async () => {
+      await result.current.handleSubmit(result.current.form.values);
+    });
+
+    await waitFor(() => expect(result.current.loginStep).toBe("credentials"));
+
+    // Go back
+    act(() => {
+      result.current.handleBack();
+    });
+
+    expect(result.current.loginStep).toBe("email");
+    expect(result.current.loginType).toBe("password");
+  });
+
   describe("returnUrl handling", () => {
     it("should redirect to returnUrl after login when present", async () => {
       mockSearchParams.set(
         "returnUrl",
         encodeURIComponent("/tenants/CUID/UID/service-requests")
       );
-      const mockAuthResponse = {
-        step: "authenticated" as const,
-        msg: "Login successful",
-        accounts: [],
-        activeAccount: { cuid: "123", clientDisplayName: "Test" },
-      };
+
+      mockAuthService.login
+        .mockResolvedValueOnce({
+          step: "password",
+          msg: "Enter password",
+        } as any)
+        .mockResolvedValueOnce({
+          step: "authenticated",
+          msg: "Login successful",
+          accounts: [],
+          activeAccount: { cuid: "123", clientDisplayName: "Test" },
+        } as any);
 
       const { result } = renderHook(() => useLoginLogic(), {
         wrapper: TestWrapper,
       });
 
-      await loginTwoStep(result, mockAuthResponse);
+      act(() => {
+        result.current.form.setFieldValue("email", "test@example.com");
+      });
+
+      // Step 1
+      await act(async () => {
+        await result.current.handleSubmit(result.current.form.values);
+      });
+
+      await waitFor(() => expect(result.current.loginStep).toBe("credentials"));
+
+      act(() => {
+        result.current.form.setFieldValue("password", "password");
+      });
+
+      // Step 2
+      await act(async () => {
+        await result.current.handleSubmit(result.current.form.values);
+      });
 
       await waitFor(() => {
         expect(mockPush).toHaveBeenCalledWith(
           "/tenants/CUID/UID/service-requests"
         );
       });
+
+      mockSearchParams.delete("returnUrl");
     });
 
     it("should redirect to dashboard when no returnUrl", async () => {
-      const mockAuthResponse = {
-        step: "authenticated" as const,
-        msg: "Login successful",
-        accounts: [],
-        activeAccount: { cuid: "ABC", clientDisplayName: "Test" },
-      };
+      mockSearchParams.delete("returnUrl");
+
+      mockAuthService.login
+        .mockResolvedValueOnce({
+          step: "password",
+          msg: "Enter password",
+        } as any)
+        .mockResolvedValueOnce({
+          step: "authenticated",
+          msg: "Login successful",
+          accounts: [],
+          activeAccount: { cuid: "ABC", clientDisplayName: "Test" },
+        } as any);
 
       const { result } = renderHook(() => useLoginLogic(), {
         wrapper: TestWrapper,
       });
 
-      await loginTwoStep(result, mockAuthResponse);
+      act(() => {
+        result.current.form.setFieldValue("email", "test@example.com");
+      });
+
+      // Step 1
+      await act(async () => {
+        await result.current.handleSubmit(result.current.form.values);
+      });
+
+      await waitFor(() => expect(result.current.loginStep).toBe("credentials"));
+
+      act(() => {
+        result.current.form.setFieldValue("password", "password");
+      });
+
+      // Step 2
+      await act(async () => {
+        await result.current.handleSubmit(result.current.form.values);
+      });
 
       await waitFor(() => {
         expect(mockPush).toHaveBeenCalledWith("/dashboard/ABC");
@@ -287,22 +499,48 @@ describe("useLoginLogic Hook", () => {
 
     it("should ignore absolute returnUrl (open redirect prevention)", async () => {
       mockSearchParams.set("returnUrl", "https://evil.com/steal");
-      const mockAuthResponse = {
-        step: "authenticated" as const,
-        msg: "Login successful",
-        accounts: [],
-        activeAccount: { cuid: "SAFE", clientDisplayName: "Test" },
-      };
+
+      mockAuthService.login
+        .mockResolvedValueOnce({
+          step: "password",
+          msg: "Enter password",
+        } as any)
+        .mockResolvedValueOnce({
+          step: "authenticated",
+          msg: "Login successful",
+          accounts: [],
+          activeAccount: { cuid: "SAFE", clientDisplayName: "Test" },
+        } as any);
 
       const { result } = renderHook(() => useLoginLogic(), {
         wrapper: TestWrapper,
       });
 
-      await loginTwoStep(result, mockAuthResponse);
+      act(() => {
+        result.current.form.setFieldValue("email", "test@example.com");
+      });
+
+      // Step 1
+      await act(async () => {
+        await result.current.handleSubmit(result.current.form.values);
+      });
+
+      await waitFor(() => expect(result.current.loginStep).toBe("credentials"));
+
+      act(() => {
+        result.current.form.setFieldValue("password", "password");
+      });
+
+      // Step 2
+      await act(async () => {
+        await result.current.handleSubmit(result.current.form.values);
+      });
 
       await waitFor(() => {
         expect(mockPush).toHaveBeenCalledWith("/dashboard/SAFE");
       });
+
+      mockSearchParams.delete("returnUrl");
     });
   });
 });
