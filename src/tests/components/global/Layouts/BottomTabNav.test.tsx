@@ -2,12 +2,14 @@ import * as logoutHook from "@hooks/useLogout";
 import * as menuHook from "@hooks/useMenuItems";
 import { render } from "@tests/utils/test-utils";
 import * as shellModeHook from "@hooks/useShellMode";
+import * as pwaInstallHook from "@hooks/usePWAInstall";
 import { fireEvent, screen } from "@testing-library/react";
 import { BottomTabNav } from "@components/Layouts/BottomTabNav";
 
 jest.mock("@hooks/useMenuItems");
 jest.mock("@hooks/useShellMode");
 jest.mock("@hooks/useLogout");
+jest.mock("@hooks/usePWAInstall");
 
 const mockUsePathnameFn = jest.fn().mockReturnValue("/other");
 jest.mock("next/navigation", () => ({
@@ -32,6 +34,7 @@ jest.mock("next/link", () => {
 
 const mockLogout = jest.fn();
 const mockSetShellMode = jest.fn();
+const mockPromptInstall = jest.fn();
 
 const mockMenuSections = [
   {
@@ -67,6 +70,12 @@ describe("BottomTabNav Component", () => {
     });
 
     (logoutHook.useLogout as jest.Mock).mockReturnValue(mockLogout);
+
+    (pwaInstallHook.usePWAInstall as jest.Mock).mockReturnValue({
+      canInstall: false,
+      isInstalled: false,
+      promptInstall: mockPromptInstall,
+    });
   });
 
   it("renders first 4 menu items as tabs", () => {
@@ -179,5 +188,42 @@ describe("BottomTabNav Component", () => {
 
     const nav = screen.getByRole("navigation");
     expect(nav).toHaveAttribute("aria-label", "Main navigation");
+  });
+
+  it("does not show Install App when canInstall is false", () => {
+    render(<BottomTabNav />, { withAuth: false });
+
+    fireEvent.click(screen.getByLabelText("More options"));
+
+    expect(screen.queryByText("Install App")).not.toBeInTheDocument();
+  });
+
+  it("shows Install App button when canInstall is true", () => {
+    (pwaInstallHook.usePWAInstall as jest.Mock).mockReturnValue({
+      canInstall: true,
+      isInstalled: false,
+      promptInstall: mockPromptInstall,
+    });
+
+    render(<BottomTabNav />, { withAuth: false });
+
+    fireEvent.click(screen.getByLabelText("More options"));
+
+    expect(screen.getByText("Install App")).toBeInTheDocument();
+  });
+
+  it("calls promptInstall when Install App is clicked", () => {
+    (pwaInstallHook.usePWAInstall as jest.Mock).mockReturnValue({
+      canInstall: true,
+      isInstalled: false,
+      promptInstall: mockPromptInstall,
+    });
+
+    render(<BottomTabNav />, { withAuth: false });
+
+    fireEvent.click(screen.getByLabelText("More options"));
+    fireEvent.click(screen.getByText("Install App"));
+
+    expect(mockPromptInstall).toHaveBeenCalledTimes(1);
   });
 });
