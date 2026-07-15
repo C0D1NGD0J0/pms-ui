@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { generateUUID } from "@utils/uuid";
 import { EventTypes, events } from "@services/events";
 import {
   resetIdempotencyKey,
@@ -90,7 +91,7 @@ class AxiosService implements IAxiosService {
       (config) => {
         // Attach a per-request trace ID so the full journey can be followed:
         // frontend Sentry → axios request → backend logs → backend Sentry.
-        const requestId = crypto.randomUUID();
+        const requestId = generateUUID();
         config.headers ??= new AxiosHeaders();
         config.headers["x-request-id"] = requestId;
 
