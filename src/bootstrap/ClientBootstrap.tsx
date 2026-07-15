@@ -3,6 +3,7 @@ import React, { useEffect } from "react";
 import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
 import { useTenantBrand } from "@theme/theme.config";
+import { registerServiceWorker } from "@utils/registerSW";
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 
 import { AppBootstrap } from "./AppBootstrap";
@@ -23,6 +24,10 @@ export const ClientBootstrap: React.FC<ClientBootstrapProps> = ({
       loadTenantBrand(client.cuid);
     }
   }, [client?.cuid, loadTenantBrand]);
+
+  useEffect(() => {
+    registerServiceWorker();
+  }, []);
 
   return (
     <>
