@@ -6,6 +6,7 @@ import { useLogout } from "@hooks/useLogout";
 import { usePathname } from "next/navigation";
 import React, { useState, useMemo } from "react";
 import { useShellMode } from "@hooks/useShellMode";
+import { usePWAInstall } from "@hooks/usePWAInstall";
 import { useMenuItems, MenuItem } from "@hooks/useMenuItems";
 
 import { BottomSheet } from "../BottomSheet";
@@ -16,6 +17,7 @@ export const BottomTabNav: React.FC = () => {
   const pathname = usePathname();
   const logout = useLogout();
   const { setShellMode } = useShellMode();
+  const { canInstall, promptInstall } = usePWAInstall();
   const { menuSections, getResolvedPath, labelsWithUnread } = useMenuItems();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
@@ -104,6 +106,22 @@ export const BottomTabNav: React.FC = () => {
           })}
 
           <li className="bottom-sheet__divider" />
+
+          {canInstall && (
+            <li>
+              <button
+                type="button"
+                className="bottom-sheet__menu-item"
+                onClick={() => {
+                  setIsMoreOpen(false);
+                  promptInstall();
+                }}
+              >
+                <Icon name="bx-download" />
+                <span>Install App</span>
+              </button>
+            </li>
+          )}
 
           <li className="hide-on-mobile">
             <button
