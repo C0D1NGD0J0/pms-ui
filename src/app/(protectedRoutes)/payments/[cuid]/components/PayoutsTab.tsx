@@ -1,9 +1,9 @@
 "use client";
 
+import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
-import React from "react";
 import { formatCurrency, formatDate } from "@utils/index";
 import { PAYOUT_STATUS_LABEL as STATUS_LABEL } from "@utils/statusMaps";
 import {

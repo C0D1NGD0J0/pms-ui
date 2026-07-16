@@ -1,7 +1,7 @@
 import * as themeHook from "@theme/index";
+import { usePathname } from "next/navigation";
 import * as authStore from "@store/auth.store";
 import * as menuHook from "@hooks/useMenuItems";
-import { usePathname } from "next/navigation";
 import { render } from "@tests/utils/test-utils";
 import { Sidebar } from "@components/Layouts/Sidebar";
 import { fireEvent, waitFor, screen } from "@testing-library/react";

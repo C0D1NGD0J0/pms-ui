@@ -5,8 +5,8 @@ import { UserRole } from "@utils/permissions";
 import { render, screen } from "@testing-library/react";
 import { NotificationProvider } from "@hooks/useNotification";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { withPermissionCheck, withClientAccess } from "@hooks/permissionHOCs";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import { withPermissionCheck, withClientAccess } from "@hooks/permissionHOCs";
 
 // Mock Next.js navigation
 jest.mock("next/navigation", () => ({

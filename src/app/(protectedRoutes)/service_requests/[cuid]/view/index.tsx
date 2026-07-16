@@ -11,17 +11,17 @@ import { renderTruncatedText } from "@src/components/Utils";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import type { MaintenanceRequest } from "@hooks/useMaintenanceRequests";
-import {
-  MR_STATUS_BADGE_MAP,
-  MR_STATUS_LABEL,
-  AI_TRIAGE_BADGE_MAP,
-  getAITriageStatus,
-} from "@utils/statusMaps";
 import type {
   MaintenanceListItem,
   MRPriority,
   MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
+import {
+  AI_TRIAGE_BADGE_MAP,
+  MR_STATUS_BADGE_MAP,
+  getAITriageStatus,
+  MR_STATUS_LABEL,
+} from "@utils/statusMaps";
 import {
   MAINTENANCE_CATEGORY_OPTIONS,
   MAINTENANCE_PRIORITY_OPTIONS,
