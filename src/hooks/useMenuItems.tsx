@@ -176,6 +176,7 @@ export const useMenuItems = () => {
           label: "serviceRequests",
           visible: () =>
             !isPortalUser && permissions.canAccess("service_requests"),
+          locked: !hasFeature("maintenanceRequestService"),
         },
         {
           path: `/visitor_requests/${currentUser?.client.cuid}`,
@@ -192,10 +193,11 @@ export const useMenuItems = () => {
           visible: () => !isPortalUser && permissions.canAccess("messages"),
         },
         {
-          path: "/inspections",
+          path: `/inspections/${currentUser?.client.cuid}`,
           icon: "bx bx-search-alt",
           label: "inspections",
-          visible: () => !isPortalUser && permissions.canAccess("viewings"),
+          locked: !hasFeature("inspectionService"),
+          visible: () => !isPortalUser && permissions.canAccess("inspections"),
         },
       ],
     },
@@ -247,6 +249,12 @@ export const useMenuItems = () => {
           icon: "bx bx-wallet",
           label: "payments",
           visible: () => !isPortalUser && permissions.canAccess("wallet"),
+        },
+        {
+          path: "/admin/dev/email-templates",
+          icon: "bx bx-palette",
+          label: "emailTemplates",
+          visible: () => permissions.isRootAdmin && !!cuid,
         },
       ],
     },

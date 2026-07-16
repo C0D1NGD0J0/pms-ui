@@ -259,6 +259,7 @@
     "profile": "Profile",
     "logout": "Logout",
     "signOut": "Sign Out",
+    "emailTemplates": "Email Templates",
     "sections": {
       "management": "Management",
       "account": "Account"
