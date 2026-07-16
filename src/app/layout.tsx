@@ -1,6 +1,6 @@
 import { ThemeProvider } from "@theme/index";
+import { AppBootstrap } from "@bootstrap/index";
 import { NextIntlClientProvider } from "next-intl";
-import { ClientBootstrap } from "@bootstrap/index";
 import { RectQueryProvider } from "@hooks/useReactQuery";
 import { getMessages, getLocale } from "next-intl/server";
 import { EventProvider } from "@components/EventProvider";
@@ -51,7 +51,7 @@ export default async function RootLayout({
                 <AntdConfigProvider>
                   <RectQueryProvider>
                     <EventProvider>
-                      <ClientBootstrap>{children}</ClientBootstrap>
+                      <AppBootstrap>{children}</AppBootstrap>
                     </EventProvider>
                   </RectQueryProvider>
                 </AntdConfigProvider>

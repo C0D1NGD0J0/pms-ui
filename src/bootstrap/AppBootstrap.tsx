@@ -1,32 +1,35 @@
 "use client";
-import React, { useMemo } from "react";
+
+import React, { useEffect } from "react";
+import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
+import { useTenantBrand } from "@theme/theme.config";
+import { registerServiceWorker } from "@utils/registerSW";
+import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 
-import { AppBootstrapProps } from "./types";
+interface AppBootstrapProps {
+  children: React.ReactNode;
+}
 
-const DefaultFallback = () => (
-  <Loading size="fullscreen" description="Initializing application..." />
-);
+export const AppBootstrap: React.FC<AppBootstrapProps> = ({ children }) => {
+  const { client } = useAuth();
+  const loadTenantBrand = useTenantBrand();
+  const isBusy = useIsFetching() + useIsMutating() > 0;
 
-export const AppBootstrap: React.FC<AppBootstrapProps> = ({
-  children,
-  initializerStates = [],
-  fallback = <DefaultFallback />,
-}) => {
-  // memoize sorting only when states actually change
-  const sortedStates = useMemo(
-    () =>
-      initializerStates.sort((a, b) => (a.priority || 0) - (b.priority || 0)),
-    [initializerStates]
+  useEffect(() => {
+    if (client?.cuid) {
+      loadTenantBrand(client.cuid);
+    }
+  }, [client?.cuid, loadTenantBrand]);
+
+  useEffect(() => {
+    registerServiceWorker();
+  }, []);
+
+  return (
+    <>
+      {isBusy && <Loading size="bar" />}
+      {children}
+    </>
   );
-
-  // check if all initializers are ready
-  const isAppReady = sortedStates.every((state) => state.isReady);
-  const isAnyLoading = sortedStates.some((state) => state.isLoading);
-
-  if (!isAppReady || isAnyLoading) {
-    return fallback;
-  }
-
-  return <>{children}</>;
 };
