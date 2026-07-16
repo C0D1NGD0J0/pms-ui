@@ -320,7 +320,12 @@ export interface IUnifiedPermissions {
   currentRole: UserRole | null;
 
   /**
-   * True if user is a Super Admin (account owner with billing access)
+   * True if user is a Root Admin (platform operator)
+   */
+  isRootAdmin: boolean;
+
+  /**
+   * True if user is a Super Admin or Root Admin
    */
   isSuperAdmin: boolean;
 

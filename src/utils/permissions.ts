@@ -4,6 +4,7 @@
  */
 
 export enum UserRole {
+  ROOT_ADMIN = 7, // Platform operator (PropertyDesk internal)
   SUPER_ADMIN = 6, // Account owner with billing access
   ADMIN = 5, // Full system access (no billing)
   MANAGER = 4, // Department management
@@ -46,6 +47,7 @@ export const NAVIGATION_PERMISSIONS = {
   viewings: UserRole.TENANT, // Tenants and above
   service_requests: UserRole.VENDOR, // Vendors and above
   payments: UserRole.STAFF,
+  inspections: UserRole.STAFF, // Staff and above
   visitor_requests: UserRole.STAFF, // Security department staff + above
   messages: UserRole.STAFF, // Messaging — security, operations, management departments
 } as const;
@@ -304,6 +306,7 @@ export const getAccessibleNavigation = (userRole: UserRole): string[] => {
  */
 export const getRoleName = (role: UserRole): string => {
   const roleNames = {
+    [UserRole.ROOT_ADMIN]: "Root Admin",
     [UserRole.SUPER_ADMIN]: "Super Admin",
     [UserRole.ADMIN]: "Admin",
     [UserRole.MANAGER]: "Manager",
@@ -321,8 +324,12 @@ export const canManageRole = (
   managerRole: UserRole,
   targetRole: UserRole
 ): boolean => {
-  // Super admins can manage everyone
-  if (managerRole === UserRole.SUPER_ADMIN) return true;
+  // Root admins and super admins can manage everyone
+  if (
+    managerRole === UserRole.ROOT_ADMIN ||
+    managerRole === UserRole.SUPER_ADMIN
+  )
+    return true;
 
   // Admins can manage everyone except super admins
   if (managerRole === UserRole.ADMIN) {
