@@ -59,9 +59,11 @@ export const useCurrentUser = () => {
   });
 
   // Event listener for GET_CURRENT_USER events
+  // Use invalidateQueries instead of refetch() — React Query deduplicates
+  // concurrent invalidations, preventing the /me flood on SSE bursts.
   useEvent(EventTypes.GET_CURRENT_USER, () => {
     if (client?.cuid) {
-      refetch();
+      queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
     }
   });
 

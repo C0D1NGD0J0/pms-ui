@@ -85,9 +85,13 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    const subscriptionIsActive =
+      user?.subscription?.plan?.status === "active";
+
     if (
       flow?.requiresPayment &&
       !isPastDueGracePeriod &&
+      !subscriptionIsActive &&
       pathname !== "/subscription/onboarding" &&
       !dismissed &&
       isSuperAdmin &&

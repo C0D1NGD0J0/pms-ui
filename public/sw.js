@@ -1,6 +1,31 @@
-const CACHE_VERSION = "pd-v0.0.1";
+const CACHE_VERSION = "pd-v0.0.2";
 const PRE_CACHE = ["/offline", "/icons/icon-192x192.png"];
 const SKIP_CACHE_PATTERNS = ["/auth/", "/payments/", "/stripe/", "/subscribe"];
+const MAX_STATIC_CACHE_ITEMS = 80;
+const MAX_API_CACHE_ITEMS = 30;
+
+// Trim a cache to a max number of entries, evicting oldest first.
+async function trimCache(cacheName, maxItems) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length <= maxItems) return;
+
+  const toDelete = keys.length - maxItems;
+  for (let i = 0; i < toDelete; i++) {
+    await cache.delete(keys[i]);
+  }
+}
+
+// Safe cache put — silently handles QuotaExceededError
+async function safeCachePut(cacheName, request, response, maxItems) {
+  try {
+    const cache = await caches.open(cacheName);
+    await cache.put(request, response);
+    await trimCache(cacheName, maxItems);
+  } catch {
+    // Quota exceeded or other cache error — non-fatal
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -24,7 +49,6 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// ── Fetch Handler ────────────────────────────────────────────
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -33,6 +57,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== location.origin) return;
   if (request.headers.get("accept")?.includes("text/event-stream")) return;
 
+  // API requests — network first, cache fallback
   if (url.pathname.startsWith("/api/")) {
     const shouldSkipCache = SKIP_CACHE_PATTERNS.some((pattern) =>
       url.pathname.includes(pattern)
@@ -44,7 +69,7 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           const clone = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
+          safeCachePut(CACHE_VERSION, request, clone, MAX_API_CACHE_ITEMS);
           return response;
         })
         .catch(() => caches.match(request))
@@ -65,7 +90,7 @@ self.addEventListener("fetch", (event) => {
 
         return fetch(request).then((response) => {
           const clone = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
+          safeCachePut(CACHE_VERSION, request, clone, MAX_STATIC_CACHE_ITEMS);
           return response;
         });
       })

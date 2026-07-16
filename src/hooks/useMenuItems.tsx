@@ -192,9 +192,9 @@ export const useMenuItems = () => {
           visible: () => !isPortalUser && permissions.canAccess("messages"),
         },
         {
-          path: "/viewings",
-          icon: "bx bx-street-view",
-          label: "viewings",
+          path: "/inspections",
+          icon: "bx bx-search-alt",
+          label: "inspections",
           visible: () => !isPortalUser && permissions.canAccess("viewings"),
         },
       ],
