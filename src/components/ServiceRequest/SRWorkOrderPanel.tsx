@@ -243,14 +243,14 @@ export function SRWorkOrderPanel({
                         </span>
                       </div>
                     )}
-                    {form.values.lineItems &&
-                      form.values.lineItems.length > 0 && (
+                    {lineItems &&
+                      lineItems.length > 0 && (
                         <div className="mr-ai-card__row">
                           <span className="mr-ai-card__row-label">
                             Line Items
                           </span>
                           <span className="mr-ai-card__vendor-name">
-                            {form.values.lineItems.length} items extracted
+                            {lineItems.length} items extracted
                           </span>
                         </div>
                       )}
