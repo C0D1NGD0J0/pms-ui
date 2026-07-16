@@ -250,6 +250,7 @@
     "jobs": "Jobs",
     "messages": "Messages",
     "viewings": "Viewings",
+    "inspections": "Inspections",
     "team": "Team",
     "reports": "Reports",
     "account": "Account",
@@ -288,7 +289,8 @@
     "visitor_requests": "Visitor Requests",
     "account_settings": "Account Settings",
     "add-users": "Add Users",
-    "viewings": "Viewings"
+    "viewings": "Viewings",
+    "inspections": "Inspections"
   },
   "dashboard": {
     "greetingMorning": "Good morning",
