@@ -229,8 +229,11 @@ export function TenantPaymentDetailView({
                   <div className="detail-row">
                     <span className="detail-label">Payment Method</span>
                     <span className="detail-value">
-                      {PAYMENT_METHOD_LABELS[payment.stripePaymentMethodType || payment.paymentMethod || ""] ||
-                        payment.paymentMethod}
+                      {PAYMENT_METHOD_LABELS[
+                        payment.stripePaymentMethodType ||
+                          payment.paymentMethod ||
+                          ""
+                      ] || payment.paymentMethod}
                     </span>
                   </div>
                 )}

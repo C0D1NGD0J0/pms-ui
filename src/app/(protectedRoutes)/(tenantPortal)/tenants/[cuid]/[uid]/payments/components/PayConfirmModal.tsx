@@ -13,7 +13,6 @@ import {
   type PaymentRecord,
 } from "@interfaces/payment.interface";
 
-
 interface PayConfirmModalProps {
   payment: PaymentListItem | PaymentRecord | null;
   paymentMethod: PaymentMethodData | null;
