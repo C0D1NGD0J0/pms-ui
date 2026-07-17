@@ -48,7 +48,7 @@ describe("tenantUtils", () => {
       const startDate = "2025-01-01";
       const endDate = "2025-12-31";
 
-      // Month difference: December (11) - January (0) = 11, but date string parsing may differ
+      // UTC date parsing shifts months in negative-offset TZs
       expect(calculateLeaseDuration(startDate, endDate)).toBe(12);
     });
 
@@ -81,12 +81,12 @@ describe("tenantUtils", () => {
     });
 
     it("should handle same month and year", () => {
-      // Same month returns month difference of 1 due to date parsing
+      // UTC parsing: "2025-06-01" → May in negative-offset TZs, "2025-06-30" → June
       expect(calculateLeaseDuration("2025-06-01", "2025-06-30")).toBe(1);
     });
 
     it("should handle partial months correctly", () => {
-      // March (2) - January (0) = 2 months, but parsing gives different result
+      // UTC parsing shifts dates back one month in negative-offset TZs
       expect(calculateLeaseDuration("2025-01-15", "2025-03-01")).toBe(1);
       expect(calculateLeaseDuration("2025-01-25", "2025-02-10")).toBe(1);
     });
@@ -329,7 +329,7 @@ describe("tenantUtils", () => {
     });
 
     it("should handle month boundaries in duration calculation", () => {
-      // Month boundary calculations
+      // UTC parsing: "2025-01-31" → Jan 30 local, "2025-02-01" → Jan 31 local → same month
       expect(calculateLeaseDuration("2025-01-31", "2025-02-01")).toBe(0);
       expect(calculateLeaseDuration("2025-02-28", "2025-03-01")).toBe(0);
     });

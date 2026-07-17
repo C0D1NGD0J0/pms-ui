@@ -33,8 +33,10 @@ const mockToggleTheme = jest.fn();
 
 // Sidebar mocks all its own hooks directly, so skip the AuthProvider and
 // EventProvider wrappers that would pull in un-mocked transitive dependencies.
-const render = (ui: React.ReactElement, opts?: Parameters<typeof baseRender>[1]) =>
-  baseRender(ui, { withAuth: false, withEvents: false, ...opts });
+const render = (
+  ui: React.ReactElement,
+  opts?: Parameters<typeof baseRender>[1]
+) => baseRender(ui, { withAuth: false, withEvents: false, ...opts });
 
 // Save the real localStorage reference before any mocking.
 // BrowserStorageAdapter captures this reference at module load time.
