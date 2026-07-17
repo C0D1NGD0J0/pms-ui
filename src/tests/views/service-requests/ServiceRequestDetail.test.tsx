@@ -100,6 +100,7 @@ const noOpActions = {
   isFinalizingCompletion: false,
   submitInvoice: jest.fn(),
   approveInvoice: jest.fn(),
+  isApprovingInvoice: false,
   rejectInvoice: jest.fn(),
   cancelRequest: jest.fn(),
   payVendor: jest.fn(),
@@ -191,6 +192,7 @@ const inProgressWithPendingWO = {
   mruid: "MR-TEST005",
   workOrder: {
     status: "pending_review" as const,
+    submittedBy: "ven-001",
     submittedAt: "2026-03-22T10:00:00Z",
     scope: { text: "Replace valve", html: "<p>Replace valve</p>" },
     estimatedCostInCents: 15000,
@@ -202,6 +204,7 @@ const inProgressWithRejectedWO = {
   mruid: "MR-TEST006",
   workOrder: {
     status: "rejected" as const,
+    submittedBy: "ven-001",
     submittedAt: "2026-03-22T10:00:00Z",
     scope: { text: "Replace valve", html: "<p>Replace valve</p>" },
     estimatedCostInCents: 15000,

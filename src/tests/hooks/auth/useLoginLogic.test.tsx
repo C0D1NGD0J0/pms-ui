@@ -50,6 +50,7 @@ describe("useLoginLogic Hook", () => {
 
   it("should handle successful login with single account", async () => {
     const mockResponse = {
+      step: "authenticated" as const,
       msg: "Login successful",
       accounts: [],
       activeAccount: { cuid: "123", clientDisplayName: "Test User" },
@@ -64,7 +65,7 @@ describe("useLoginLogic Hook", () => {
       await result.current.handleSubmit({
         email: "test@example.com",
         password: "password",
-        otpCode: "",
+        otp: "",
         rememberMe: false,
       });
     });
@@ -73,7 +74,7 @@ describe("useLoginLogic Hook", () => {
       expect(mockAuthService.login).toHaveBeenCalledWith({
         email: "test@example.com",
         password: "password",
-        otpCode: "",
+        otp: "",
         rememberMe: false,
       });
     });
@@ -81,6 +82,7 @@ describe("useLoginLogic Hook", () => {
 
   it("should handle login with multiple accounts", async () => {
     const mockResponse = {
+      step: "authenticated" as const,
       msg: "Login successful",
       accounts: [
         { cuid: "123", clientDisplayName: "Account 1" },
@@ -98,7 +100,7 @@ describe("useLoginLogic Hook", () => {
       await result.current.handleSubmit({
         email: "test@example.com",
         password: "password",
-        otpCode: "",
+        otp: "",
         rememberMe: false,
       });
     });
@@ -111,6 +113,7 @@ describe("useLoginLogic Hook", () => {
 
   it("should call switchClientAccount and update client on handleModalConfirm", async () => {
     const mockLoginResponse = {
+      step: "authenticated" as const,
       msg: "Login successful",
       accounts: [
         { cuid: "c1", clientDisplayName: "Client One" },
@@ -136,7 +139,7 @@ describe("useLoginLogic Hook", () => {
       await result.current.handleSubmit({
         email: "test@example.com",
         password: "password",
-        otpCode: "",
+        otp: "",
         rememberMe: false,
       });
     });
@@ -159,6 +162,7 @@ describe("useLoginLogic Hook", () => {
 
   it("should show error notification if switchClientAccount fails on handleModalConfirm", async () => {
     const mockLoginResponse = {
+      step: "authenticated" as const,
       msg: "Login successful",
       accounts: [
         { cuid: "c1", clientDisplayName: "Client One" },
@@ -180,7 +184,7 @@ describe("useLoginLogic Hook", () => {
       await result.current.handleSubmit({
         email: "test@example.com",
         password: "password",
-        otpCode: "",
+        otp: "",
         rememberMe: false,
       });
     });
@@ -206,6 +210,7 @@ describe("useLoginLogic Hook", () => {
         encodeURIComponent("/tenants/CUID/UID/service-requests")
       );
       const mockResponse = {
+        step: "authenticated" as const,
         msg: "Login successful",
         accounts: [],
         activeAccount: { cuid: "123", clientDisplayName: "Test" },
@@ -220,7 +225,7 @@ describe("useLoginLogic Hook", () => {
         await result.current.handleSubmit({
           email: "test@example.com",
           password: "password",
-          otpCode: "",
+          otp: "",
           rememberMe: false,
         });
       });
@@ -237,6 +242,7 @@ describe("useLoginLogic Hook", () => {
     it("should redirect to dashboard when no returnUrl", async () => {
       mockSearchParams.delete("returnUrl");
       const mockResponse = {
+        step: "authenticated" as const,
         msg: "Login successful",
         accounts: [],
         activeAccount: { cuid: "ABC", clientDisplayName: "Test" },
@@ -251,7 +257,7 @@ describe("useLoginLogic Hook", () => {
         await result.current.handleSubmit({
           email: "test@example.com",
           password: "password",
-          otpCode: "",
+          otp: "",
           rememberMe: false,
         });
       });
@@ -264,6 +270,7 @@ describe("useLoginLogic Hook", () => {
     it("should ignore absolute returnUrl (open redirect prevention)", async () => {
       mockSearchParams.set("returnUrl", "https://evil.com/steal");
       const mockResponse = {
+        step: "authenticated" as const,
         msg: "Login successful",
         accounts: [],
         activeAccount: { cuid: "SAFE", clientDisplayName: "Test" },
@@ -278,7 +285,7 @@ describe("useLoginLogic Hook", () => {
         await result.current.handleSubmit({
           email: "test@example.com",
           password: "password",
-          otpCode: "",
+          otp: "",
           rememberMe: false,
         });
       });

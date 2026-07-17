@@ -70,6 +70,11 @@ const defaultProps = {
   setShowRefundForm: jest.fn(),
   setRefundAmount: jest.fn(),
   setRefundReason: jest.fn(),
+  canPayVendor: false,
+  isPayingVendor: false,
+  showPayVendorModal: false,
+  setShowPayVendorModal: jest.fn(),
+  handlePayVendor: jest.fn(),
 };
 
 describe("PaymentDetailView — Amount Breakdown", () => {
