@@ -294,17 +294,17 @@ export function PropertyDetailView({
                     "maintenance",
                     "accounting",
                   ]))) && (
-              <Link
-                href={{
-                  pathname: `/properties/${data?.property?.cuid}/${data?.property?.pid}/edit`,
-                  query: { activeTab: "units" },
-                }}
-                className="btn btn-primary"
-              >
-                <Icon name="bx-edit" className="btn-plus" />
-                <strong>{t("units.addUnit")}</strong>
-              </Link>
-            )}
+                <Link
+                  href={{
+                    pathname: `/properties/${data?.property?.cuid}/${data?.property?.pid}/edit`,
+                    query: { activeTab: "units" },
+                  }}
+                  className="btn btn-primary"
+                >
+                  <Icon name="bx-edit" className="btn-plus" />
+                  <strong>{t("units.addUnit")}</strong>
+                </Link>
+              )}
           </div>
         }
       />
@@ -364,12 +364,13 @@ export function PropertyDetailView({
 
             {data.property.assignedStaff?.length > 0 && (
               <div className="sidebar-section">
-                <h4>
-                  Assigned Staff ({data.property.assignedStaff.length})
-                </h4>
+                <h4>Assigned Staff ({data.property.assignedStaff.length})</h4>
                 <div className="sidebar-staff-list">
                   {data.property.assignedStaff.map((staff: any) => (
-                    <div key={staff.uid || staff.email} className="sidebar-staff-item">
+                    <div
+                      key={staff.uid || staff.email}
+                      className="sidebar-staff-item"
+                    >
                       <Link
                         href={`/users/${cuid}/user-edit/${staff.uid}`}
                         className="link-primary"
@@ -377,7 +378,9 @@ export function PropertyDetailView({
                         {staff.fullName || staff.email}
                       </Link>
                       {staff.department && (
-                        <span className="badge neutral">{staff.department}</span>
+                        <span className="badge neutral">
+                          {staff.department}
+                        </span>
                       )}
                     </div>
                   ))}
@@ -394,49 +397,49 @@ export function PropertyDetailView({
                   "operations",
                   "management",
                 ])) && (
-              <div className="sidebar-section">
-                <h4>Active Lease</h4>
-                {leaseHref ? (
-                  <div className="sidebar-lease-card">
-                    <div className="sidebar-lease-row">
-                      <span className="sidebar-lease-label">Lease ID</span>
+                <div className="sidebar-section">
+                  <h4>Active Lease</h4>
+                  {leaseHref ? (
+                    <div className="sidebar-lease-card">
+                      <div className="sidebar-lease-row">
+                        <span className="sidebar-lease-label">Lease ID</span>
+                        <Link
+                          href={leaseHref}
+                          className="sidebar-lease-value link-primary"
+                        >
+                          {singleUnitLease!.luid}
+                        </Link>
+                      </div>
+                      <div className="sidebar-lease-row">
+                        <span className="sidebar-lease-label">Status</span>
+                        <span className="badge success">Active</span>
+                      </div>
+                      {data.property.fees?.rentAmount &&
+                        parseFloat(data.property.fees.rentAmount) > 0 && (
+                          <div className="sidebar-lease-row">
+                            <span className="sidebar-lease-label">Rent</span>
+                            <span className="sidebar-lease-value">
+                              {formatCurrency(
+                                dollarsToCents(data.property.fees.rentAmount),
+                                data.property.fees.currency ?? "USD"
+                              )}
+                              /mo
+                            </span>
+                          </div>
+                        )}
                       <Link
                         href={leaseHref}
-                        className="sidebar-lease-value link-primary"
+                        className="btn btn-sm btn-outline sidebar-lease-btn"
                       >
-                        {singleUnitLease!.luid}
+                        <Icon name="bx-file" />
+                        View Lease Details
                       </Link>
                     </div>
-                    <div className="sidebar-lease-row">
-                      <span className="sidebar-lease-label">Status</span>
-                      <span className="badge success">Active</span>
-                    </div>
-                    {data.property.fees?.rentAmount &&
-                      parseFloat(data.property.fees.rentAmount) > 0 && (
-                        <div className="sidebar-lease-row">
-                          <span className="sidebar-lease-label">Rent</span>
-                          <span className="sidebar-lease-value">
-                            {formatCurrency(
-                              dollarsToCents(data.property.fees.rentAmount),
-                              data.property.fees.currency ?? "USD"
-                            )}
-                            /mo
-                          </span>
-                        </div>
-                      )}
-                    <Link
-                      href={leaseHref}
-                      className="btn btn-sm btn-outline sidebar-lease-btn"
-                    >
-                      <Icon name="bx-file" />
-                      View Lease Details
-                    </Link>
-                  </div>
-                ) : (
-                  <p className="sidebar-muted">Lease details unavailable</p>
-                )}
-              </div>
-            )}
+                  ) : (
+                    <p className="sidebar-muted">Lease details unavailable</p>
+                  )}
+                </div>
+              )}
           </PropertySidebar>
         }
       >
@@ -447,44 +450,44 @@ export function PropertyDetailView({
               "operations",
               "management",
             ])) && (
-          <PropertyMetrics
-            metrics={[
-              {
-                value: formatCurrency(
-                  data.metrics.rentAmount,
-                  data.property?.fees?.currency || "USD"
-                ),
-                label: "Monthly Rent",
-                tooltip:
-                  "Total rent collected from all active leases, including any pet fees.",
-              },
-              {
-                value: formatCurrency(
-                  data.metrics.annualRevenue,
-                  data.property?.fees?.currency || "USD"
-                ),
-                label: "Annual Revenue",
-                tooltip:
-                  "Monthly rent × 12. Reflects gross income before management fees.",
-              },
-              {
-                value: `${data.metrics.occupancyRate}%`,
-                label: "Occupancy Rate",
-                tooltip:
-                  "Percentage of units currently occupied (active leases ÷ total units).",
-              },
-              {
-                value: formatCurrency(
-                  data.metrics.monthlyNetIncome,
-                  data.property?.fees?.currency || "USD"
-                ),
-                label: "Monthly Net Income",
-                tooltip:
-                  "Monthly rent minus the management fee set on this property.",
-              },
-            ]}
-          />
-        )}
+            <PropertyMetrics
+              metrics={[
+                {
+                  value: formatCurrency(
+                    data.metrics.rentAmount,
+                    data.property?.fees?.currency || "USD"
+                  ),
+                  label: "Monthly Rent",
+                  tooltip:
+                    "Total rent collected from all active leases, including any pet fees.",
+                },
+                {
+                  value: formatCurrency(
+                    data.metrics.annualRevenue,
+                    data.property?.fees?.currency || "USD"
+                  ),
+                  label: "Annual Revenue",
+                  tooltip:
+                    "Monthly rent × 12. Reflects gross income before management fees.",
+                },
+                {
+                  value: `${data.metrics.occupancyRate}%`,
+                  label: "Occupancy Rate",
+                  tooltip:
+                    "Percentage of units currently occupied (active leases ÷ total units).",
+                },
+                {
+                  value: formatCurrency(
+                    data.metrics.monthlyNetIncome,
+                    data.property?.fees?.currency || "USD"
+                  ),
+                  label: "Monthly Net Income",
+                  tooltip:
+                    "Monthly rent minus the management fee set on this property.",
+                },
+              ]}
+            />
+          )}
 
         <TabContainer
           variant="profile"

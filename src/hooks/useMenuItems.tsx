@@ -273,9 +273,7 @@ export const useMenuItems = () => {
   };
 
   const getVisibleMenuItems = (section: MenuSection): MenuItem[] => {
-    return section.items.filter(
-      (item) => isItemVisible(item.visible)
-    );
+    return section.items.filter((item) => isItemVisible(item.visible));
   };
 
   const getVisibleMenuSections = (): MenuSection[] => {
