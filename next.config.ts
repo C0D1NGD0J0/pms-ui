@@ -41,11 +41,15 @@ const isSentryConfigured = !!(
   process.env.SENTRY_AUTH_TOKEN
 );
 
-export default withSentryConfig(withNextIntl(nextConfig), {
-  org: process.env.SENTRY_ORG,
-  project: process.env.SENTRY_PROJECT,
-  authToken: isSentryConfigured ? process.env.SENTRY_AUTH_TOKEN : undefined,
-  widenClientFileUpload: isSentryConfigured,
-  tunnelRoute: "/monitoring",
-  silent: !process.env.CI,
-});
+const baseConfig = withNextIntl(nextConfig);
+
+export default isSentryConfigured
+  ? withSentryConfig(baseConfig, {
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      widenClientFileUpload: true,
+      tunnelRoute: "/monitoring",
+      silent: !process.env.CI,
+    })
+  : baseConfig;

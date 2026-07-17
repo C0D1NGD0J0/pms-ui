@@ -46,8 +46,6 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          SENTRY_SUPPRESS_INSTRUMENTATION_FILE_WARNING: "1"
 
   e2e:
     name: E2E Tests
