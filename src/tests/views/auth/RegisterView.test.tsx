@@ -73,7 +73,9 @@ describe("RegisterView Component", () => {
   it("should render account type selection step (Step 0) by default", () => {
     render(<RegisterViewWrapper currentStep={0} />);
 
-    expect(screen.getByText("Let's Get Started")).toBeInTheDocument();
+    expect(
+      screen.getByText("How do you manage properties?")
+    ).toBeInTheDocument();
     expect(screen.getByText("Individual")).toBeInTheDocument();
     expect(screen.getByText("Business")).toBeInTheDocument();
   });

@@ -516,7 +516,7 @@ describe("Payment Service", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/pyt_123/cancel",
         {},
-        { formId: "cancel-payment" }
+        { formId: "cancel-payment-pyt_123" }
       );
 
       expect(result).toEqual(mockResponse);

@@ -263,7 +263,7 @@ describe("LeaseService", () => {
     expect(mockedAxios.post).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/lease-123/activate",
       activationData,
-      { formId: "manually_activate_lease" }
+      { formId: "manually-activate-lease-lease-123" }
     );
     expect(response.success).toBe(true);
     expect(response.data.status).toBe("active");
@@ -309,7 +309,7 @@ describe("LeaseService", () => {
     expect(mockedAxios.post).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/lease-123/terminate",
       terminationData,
-      { formId: "terminate_lease" }
+      { formId: "terminate-lease-lease-123" }
     );
     expect(response.success).toBe(true);
     expect(response.data.status).toBe("terminated");
@@ -343,7 +343,7 @@ describe("LeaseService", () => {
     expect(mockedAxios.post).toHaveBeenCalledWith(
       "/api/v1/leases/client-123/lease-123/terminate",
       terminationData,
-      { formId: "terminate_lease" }
+      { formId: "terminate-lease-lease-123" }
     );
     expect(response.success).toBe(true);
   });

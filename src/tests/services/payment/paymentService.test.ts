@@ -217,7 +217,7 @@ describe("PaymentService", () => {
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${PYTUID}/cancel`,
         {},
-        { formId: "cancel-payment" }
+        { formId: `cancel-payment-${PYTUID}` }
       );
       expect(result.success).toBe(true);
     });
@@ -241,7 +241,7 @@ describe("PaymentService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${PYTUID}/refund`,
         { amount: 50000, reason: "Partial refund" },
-        { formId: "refund-payment" }
+        { formId: `refund-payment-${PYTUID}` }
       );
       expect(result.success).toBe(true);
     });
@@ -254,7 +254,7 @@ describe("PaymentService", () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         `${BASE}/${CUID}/${PYTUID}/refund`,
         {},
-        { formId: "refund-payment" }
+        { formId: `refund-payment-${PYTUID}` }
       );
     });
   });

@@ -80,11 +80,11 @@ describe("useVendorDashboardLogic", () => {
     mockUseGetVendor.mockReturnValue({ vendor: mockVendor, isLoading: false });
   });
 
-  it("calls useGetVendor with cuid and uid", () => {
+  it("calls useGetVendor with cuid and resolved vuid", () => {
     renderHook(() => useVendorDashboardLogic(CUID, UID), {
       wrapper: makeWrapper(),
     });
-    expect(mockUseGetVendor).toHaveBeenCalledWith(CUID, UID);
+    expect(mockUseGetVendor).toHaveBeenCalledWith(CUID, VUID);
   });
 
   it("exposes isLoading from the underlying hook", () => {

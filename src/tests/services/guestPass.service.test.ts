@@ -215,6 +215,7 @@ describe("GuestPass Service", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/guest-passes/client-abc/vp-001",
+        undefined,
         { data: { reason: "No longer needed" } }
       );
       expect(result).toEqual(mockResponse);
