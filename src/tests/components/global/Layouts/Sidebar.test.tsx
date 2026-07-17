@@ -2,8 +2,8 @@ import React from "react";
 import * as themeHook from "@theme/index";
 import * as authStore from "@store/auth.store";
 import * as menuHook from "@hooks/useMenuItems";
-import { render as baseRender } from "@tests/utils/test-utils";
 import { Sidebar } from "@components/Layouts/Sidebar";
+import { render as baseRender } from "@tests/utils/test-utils";
 import { fireEvent, waitFor, screen } from "@testing-library/react";
 
 jest.mock("@store/auth.store");
@@ -19,9 +19,9 @@ jest.mock("@hooks/event", () => ({
   useEvents: jest.fn(),
 }));
 
-var mockUsePathname = jest.fn();
+const mockUsePathname = jest.fn();
 jest.mock("next/navigation", () => ({
-  usePathname: mockUsePathname,
+  usePathname: (...args: unknown[]) => mockUsePathname(...args),
 }));
 jest.mock("next/link", () => {
   const MockLink = ({ children, href }: any) => <a href={href}>{children}</a>;

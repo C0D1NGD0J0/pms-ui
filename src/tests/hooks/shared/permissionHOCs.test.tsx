@@ -4,8 +4,8 @@ import { useAuth } from "@store/auth.store";
 import { UserRole } from "@utils/permissions";
 import { render, screen } from "@testing-library/react";
 import { NotificationProvider } from "@hooks/useNotification";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { withPermissionCheck, withClientAccess } from "@hooks/permissionHOCs";
 
 // Mock useCurrentUser — withClientAccess calls it internally
