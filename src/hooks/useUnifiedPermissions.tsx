@@ -28,6 +28,7 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     if (!currentUser?.client?.role) return null;
     const roleString = currentUser.client.role.toLowerCase();
     const roleMap: Record<string, UserRole> = {
+      "root-admin": UserRole.ROOT_ADMIN,
       "super-admin": UserRole.SUPER_ADMIN,
       admin: UserRole.ADMIN,
       manager: UserRole.MANAGER,
@@ -310,23 +311,13 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
   );
 
   const canRequestPayout = useCallback(
-    () => currentRole === UserRole.SUPER_ADMIN,
-    [currentRole]
-  );
-
-  // === USER MANAGEMENT ROLE GUARDS ===
-  const canRemoveUser = useCallback(
     () =>
-      currentRole === UserRole.ADMIN || currentRole === UserRole.SUPER_ADMIN,
+      currentRole === UserRole.SUPER_ADMIN ||
+      currentRole === UserRole.ROOT_ADMIN,
     [currentRole]
   );
 
   // === TENANT HELPER METHODS ===
-  const canDeactivateTenant = useCallback(
-    () =>
-      currentRole === UserRole.ADMIN || currentRole === UserRole.SUPER_ADMIN,
-    [currentRole]
-  );
 
   const canViewTenantFinancials = useCallback(() => {
     if (!currentRole) return false;
@@ -379,8 +370,8 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     (fieldName: string): boolean => {
       if (!currentRole) return false;
 
-      // Admin can edit everything
-      if (currentRole === UserRole.ADMIN) return true;
+      // Admin and above can edit everything
+      if (hasRoleLevel(currentRole, UserRole.ADMIN)) return true;
 
       // Manager can edit most things
       if (currentRole === UserRole.MANAGER) return true;
@@ -452,15 +443,28 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
   }, [currentUser, currentRole]);
 
   // === CONVENIENCE ROLE CHECKERS ===
+  const isRootAdmin = useMemo(
+    () => currentRole === UserRole.ROOT_ADMIN,
+    [currentRole]
+  );
   const isSuperAdmin = useMemo(
-    () => currentRole === UserRole.SUPER_ADMIN,
+    () =>
+      currentRole === UserRole.SUPER_ADMIN ||
+      currentRole === UserRole.ROOT_ADMIN,
     [currentRole]
   );
   const isAdmin = useMemo(
     () =>
-      currentRole === UserRole.ADMIN || currentRole === UserRole.SUPER_ADMIN,
+      currentRole === UserRole.ADMIN ||
+      currentRole === UserRole.SUPER_ADMIN ||
+      currentRole === UserRole.ROOT_ADMIN,
     [currentRole]
   );
+
+  const canRemoveUser = useCallback(() => isAdmin, [isAdmin]);
+
+  const canDeactivateTenant = useCallback(() => isAdmin, [isAdmin]);
+
   const isManager = useMemo(
     () => currentRole === UserRole.MANAGER,
     [currentRole]
@@ -551,6 +555,7 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
 
     currentUser,
     currentRole,
+    isRootAdmin,
     isSuperAdmin,
     isAdmin,
     isManager,

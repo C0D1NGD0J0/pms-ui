@@ -19,6 +19,12 @@
     gap: $space-lg;
   }
 
+  &__main {
+    @include breakpoint($bp-sm, max) {
+      order: 0;
+    }
+  }
+
   &__sidebar {
     position: sticky;
     top: $space-lg;
@@ -30,6 +36,7 @@
       position: static;
       max-height: none;
       overflow: visible;
+      order: 1;
     }
   }
 }

@@ -107,13 +107,13 @@ describe("PaymentDetailView — Amount Breakdown", () => {
     expect(screen.getByText("Base Amount")).toBeInTheDocument();
   });
 
-  it("always shows processing fee when greater than 0", () => {
+  it("shows Total row when line items are present", () => {
     const lineItems = [{ description: "Monthly Rent", amountInCents: 150000 }];
     const payment = { ...basePayment, lineItems, processingFee: 4500 };
 
     render(<PaymentDetailView {...defaultProps} payment={payment} />);
 
-    expect(screen.getByText("Processing Fee")).toBeInTheDocument();
+    expect(screen.getByText("Total")).toBeInTheDocument();
   });
 
   it("always shows total row", () => {

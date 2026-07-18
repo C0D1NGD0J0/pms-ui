@@ -672,7 +672,6 @@
   }
 
   &__navbar-item--locked {
-    opacity: 0.45;
     cursor: not-allowed;
 
     .sidebar__locked-label {
@@ -681,10 +680,15 @@
       gap: 6px;
       cursor: not-allowed;
       user-select: none;
+      font-size: $fs-base !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sidebar__lock-icon {
-      font-size: 13px;
+      flex-shrink: 0;
+      font-size: $fs-sm;
     }
   }
 

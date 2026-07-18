@@ -1,0 +1,157 @@
+"use client";
+
+import Link from "next/link";
+import { Icon } from "@components/Icon";
+import { useLogout } from "@hooks/useLogout";
+import { usePathname } from "next/navigation";
+import React, { useState, useMemo } from "react";
+import { useShellMode } from "@hooks/useShellMode";
+import { usePWAInstall } from "@hooks/usePWAInstall";
+import { useMenuItems, MenuItem } from "@hooks/useMenuItems";
+
+import { BottomSheet } from "../BottomSheet";
+
+const MAX_PRIMARY_TABS = 4;
+
+export const BottomTabNav: React.FC = () => {
+  const pathname = usePathname();
+  const logout = useLogout();
+  const { setShellMode } = useShellMode();
+  const { canInstall, promptInstall } = usePWAInstall();
+  const { menuSections, getResolvedPath, labelsWithUnread } = useMenuItems();
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+
+  // Collect all visible main-section items (tenant or vendor menu)
+  const allItems = useMemo(() => {
+    const mainSections = menuSections.filter((s) => s.type === "main");
+    const items: MenuItem[] = [];
+
+    for (const section of mainSections) {
+      for (const item of section.items) {
+        items.push(item);
+      }
+    }
+
+    return items;
+  }, [menuSections]);
+
+  const primaryTabs = allItems.slice(0, MAX_PRIMARY_TABS);
+  const overflowItems = allItems.slice(MAX_PRIMARY_TABS);
+
+  const isTabActive = (item: MenuItem): boolean => {
+    const resolved = getResolvedPath(item.path);
+    return pathname.startsWith(resolved);
+  };
+
+  const isMoreActive = overflowItems.some((item) => isTabActive(item));
+
+  return (
+    <>
+      <nav className="bottom-tab-nav" aria-label="Main navigation">
+        {primaryTabs.map((item) => {
+          const resolved = getResolvedPath(item.path);
+          const active = isTabActive(item);
+          const hasUnread = labelsWithUnread.has(item.label);
+
+          return (
+            <Link
+              key={item.label}
+              href={resolved}
+              className={`bottom-tab-nav__item${active ? " bottom-tab-nav__item--active" : ""}`}
+            >
+              <span className="bottom-tab-nav__icon-wrapper">
+                <Icon name={item.icon.replace("bx ", "")} />
+                {hasUnread && <span className="bottom-tab-nav__badge" />}
+              </span>
+              <span className="bottom-tab-nav__label">{item.label}</span>
+            </Link>
+          );
+        })}
+
+        <button
+          type="button"
+          className={`bottom-tab-nav__item${isMoreActive ? " bottom-tab-nav__item--active" : ""}${isMoreOpen ? " bottom-tab-nav__item--active" : ""}`}
+          onClick={() => setIsMoreOpen(true)}
+          aria-label="More options"
+        >
+          <span className="bottom-tab-nav__icon-wrapper">
+            <Icon name="bx-dots-horizontal-rounded" />
+          </span>
+          <span className="bottom-tab-nav__label">More</span>
+        </button>
+      </nav>
+
+      <BottomSheet
+        isOpen={isMoreOpen}
+        onClose={() => setIsMoreOpen(false)}
+        title="More"
+      >
+        <ul className="bottom-sheet__menu">
+          {overflowItems.map((item) => {
+            const resolved = getResolvedPath(item.path);
+            const active = isTabActive(item);
+
+            return (
+              <li key={item.label}>
+                <Link
+                  href={resolved}
+                  className={`bottom-sheet__menu-item${active ? " bottom-sheet__menu-item--active" : ""}`}
+                  onClick={() => setIsMoreOpen(false)}
+                >
+                  <Icon name={item.icon.replace("bx ", "")} />
+                  <span>{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+
+          <li className="bottom-sheet__divider" />
+
+          {canInstall && (
+            <li>
+              <button
+                type="button"
+                className="bottom-sheet__menu-item"
+                onClick={() => {
+                  setIsMoreOpen(false);
+                  promptInstall();
+                }}
+              >
+                <Icon name="bx-download" />
+                <span>Install App</span>
+              </button>
+            </li>
+          )}
+
+          <li className="hide-on-mobile">
+            <button
+              type="button"
+              className="bottom-sheet__menu-item"
+              onClick={() => {
+                setShellMode("web");
+                setIsMoreOpen(false);
+              }}
+            >
+              <Icon name="bx-desktop" />
+              <span>Switch to Web View</span>
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              className="bottom-sheet__menu-item bottom-sheet__menu-item--danger"
+              onClick={() => {
+                setIsMoreOpen(false);
+                logout();
+              }}
+            >
+              <Icon name="bx-log-out" />
+              <span>Logout</span>
+            </button>
+          </li>
+        </ul>
+      </BottomSheet>
+    </>
+  );
+};

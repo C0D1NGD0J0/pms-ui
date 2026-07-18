@@ -473,7 +473,13 @@ export function VendorPortalGuard({
 // Constant: PM_ROLES — roles permitted on staff/PM routes
 // ============================================================================
 
-export const PM_ROLES = ["super-admin", "admin", "manager", "staff"] as const;
+export const PM_ROLES = [
+  "root-admin",
+  "super-admin",
+  "admin",
+  "manager",
+  "staff",
+] as const;
 
 // ============================================================================
 // HOC: withTenantAccess - Page-level guard for tenant portal pages

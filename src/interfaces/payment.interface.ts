@@ -164,6 +164,14 @@ export interface PaymentRecord {
   gatewayPaymentId?: string; // Stripe invoice ID
   gatewayChargeId?: string; // Stripe charge ID (only for online payments)
   stripePaymentMethodType?: string; // e.g. 'card', 'acss_debit', 'us_bank_account'
+  splitInvoices?: {
+    invoiceId: string;
+    amount: number;
+    category: "rent" | "fees";
+    status: "pending" | "paid" | "failed";
+    chargeId?: string;
+    paidAt?: string;
+  }[];
   chargedAt?: string; // When payment was charged (Stripe invoice finalized)
   paidAt?: string;
   dueDate?: string;

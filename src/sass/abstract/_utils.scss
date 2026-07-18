@@ -109,6 +109,13 @@
   margin-top: $space-lg;
 }
 
+// RESPONSIVE VISIBILITY
+.hide-on-mobile {
+  @include breakpoint($bp-sm, max) {
+    display: none !important;
+  }
+}
+
 // GRID COLUMN HELPERS
 .cols-2 {
   display: grid;

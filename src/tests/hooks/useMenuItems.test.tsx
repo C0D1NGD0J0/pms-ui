@@ -13,9 +13,10 @@ jest.mock("@hooks/useUnifiedPermissions", () => ({
   useUnifiedPermissions: () => mockUseUnifiedPermissions(),
 }));
 
-const mockUseEntitlements = jest.fn();
-jest.mock("@hooks/contexts", () => ({
-  useEntitlements: () => mockUseEntitlements(),
+jest.mock("@src/hooks/contexts", () => ({
+  useEntitlements: jest.fn(() => ({
+    hasFeature: jest.fn().mockReturnValue(true),
+  })),
 }));
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -50,22 +51,6 @@ function makePermissions(overrides = {}) {
 describe("useMenuItems", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockUseEntitlements.mockReturnValue({
-      entitlements: {},
-      limits: { properties: 10, units: 50, seats: 5 },
-      usage: { properties: 0, units: 0, seats: 0 },
-      status: "active",
-      isLoading: false,
-      verification: null,
-      isAccountLocked: false,
-      paymentFlow: null,
-      entitlementsLoading: false,
-      hasFeature: jest.fn(() => true),
-      canCreate: jest.fn(() => true),
-      isLimitReached: jest.fn(() => false),
-      getUsageInfo: jest.fn(),
-      showUpgradeModal: jest.fn(),
-    });
   });
 
   // ── Tenant portal ──────────────────────────────────────────────────────────
@@ -140,7 +125,7 @@ describe("useMenuItems", () => {
   describe("vendor portal items", () => {
     beforeEach(() => {
       mockUseCurrentUser.mockReturnValue({
-        user: makeUser({ vendorInfo: { vuid: VUID } }),
+        user: makeUser({ vendorInfo: { vuid: VUID, isPrimaryVendor: true } }),
       });
       mockUseUnifiedPermissions.mockReturnValue(
         makePermissions({
@@ -185,7 +170,9 @@ describe("useMenuItems", () => {
 
       expect(labels).toContain("dashboard");
       expect(labels).toContain("jobs");
-      expect(labels).toContain("messages");
+      expect(labels).toContain("earnings");
+      expect(labels).toContain("serviceRequests");
+      expect(labels).toContain("account");
     });
 
     it("hides vendor items when cuid is missing", () => {

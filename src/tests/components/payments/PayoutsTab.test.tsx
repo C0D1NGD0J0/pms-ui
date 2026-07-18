@@ -5,12 +5,10 @@ import "@testing-library/jest-dom";
 jest.mock("@app/(protectedRoutes)/payments/[cuid]/hooks/usePayouts", () => ({
   usePayoutBalance: jest.fn(),
   usePayoutHistory: jest.fn(),
-  usePayoutSchedule: jest.fn(),
 }));
 
 import { PayoutsTab } from "@app/(protectedRoutes)/payments/[cuid]/components/PayoutsTab";
 import {
-  usePayoutSchedule,
   usePayoutBalance,
   usePayoutHistory,
 } from "@app/(protectedRoutes)/payments/[cuid]/hooks/usePayouts";
@@ -20,9 +18,6 @@ const mockBalance = usePayoutBalance as jest.MockedFunction<
 >;
 const mockHistory = usePayoutHistory as jest.MockedFunction<
   typeof usePayoutHistory
->;
-const mockSchedule = usePayoutSchedule as jest.MockedFunction<
-  typeof usePayoutSchedule
 >;
 
 const idleBalance = {
@@ -44,21 +39,11 @@ const emptyHistory = {
   refetch: jest.fn(),
 };
 
-const idleSchedule = {
-  schedule: { interval: "weekly" as const, weeklyAnchor: "monday" },
-  isLoading: false,
-  isSaving: false,
-  error: null as unknown as Error,
-  saveSchedule: jest.fn(),
-  refetch: jest.fn(),
-};
-
 describe("PayoutsTab", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockBalance.mockReturnValue(idleBalance);
     mockHistory.mockReturnValue(emptyHistory);
-    mockSchedule.mockReturnValue(idleSchedule);
   });
 
   describe("balance card", () => {
@@ -85,10 +70,10 @@ describe("PayoutsTab", () => {
       expect(screen.getAllByText("Could not load balance")).toHaveLength(2);
     });
 
-    it("renders currency label when balance loads", () => {
+    it("renders formatted currency when balance loads", () => {
       mockBalance.mockReturnValue({ ...idleBalance, currency: "CAD" });
       render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText("CAD")).toBeInTheDocument();
+      expect(screen.getAllByText("C$0.00")).toHaveLength(2);
     });
 
     it("renders the pending funds note", () => {
@@ -195,38 +180,13 @@ describe("PayoutsTab", () => {
       expect(screen.getByText("Payout Schedule")).toBeInTheDocument();
     });
 
-    it("shows Loading when schedule is loading", () => {
-      mockSchedule.mockReturnValue({ ...idleSchedule, isLoading: true });
+    it("renders schedule info note", () => {
       render(<PayoutsTab cuid="cuid-001" />);
-      // Schedule panel is present but selects are not yet rendered
-      expect(screen.queryByLabelText("Frequency")).not.toBeInTheDocument();
-    });
-
-    it("renders Frequency and Payout Day labels for weekly schedule", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText("Frequency")).toBeInTheDocument();
-      expect(screen.getByText("Payout Day")).toBeInTheDocument();
-    });
-
-    it("hides Payout Day label for non-weekly intervals", () => {
-      mockSchedule.mockReturnValue({
-        ...idleSchedule,
-        schedule: { interval: "daily" as const },
-      });
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText("Frequency")).toBeInTheDocument();
-      expect(screen.queryByText("Payout Day")).not.toBeInTheDocument();
-    });
-
-    it("renders Save Schedule button", () => {
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText("Save Schedule")).toBeInTheDocument();
-    });
-
-    it("shows Saving text and disables controls while saving", () => {
-      mockSchedule.mockReturnValue({ ...idleSchedule, isSaving: true });
-      render(<PayoutsTab cuid="cuid-001" />);
-      expect(screen.getByText(/saving/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          /Payouts are processed automatically on a weekly basis/
+        )
+      ).toBeInTheDocument();
     });
   });
 });

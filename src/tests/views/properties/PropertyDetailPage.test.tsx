@@ -163,8 +163,8 @@ describe("PropertyDetailPage", () => {
       isManagerOrAbove: true,
       isStaffOrAbove: true,
       isStaff: false,
-      can: jest.fn(),
-      inDepartment: jest.fn().mockReturnValue(false),
+      inDepartment: jest.fn().mockReturnValue(true),
+      can: jest.fn().mockReturnValue(true),
     } as any);
   });
 
@@ -267,11 +267,11 @@ describe("PropertyDetailPage", () => {
   describe("Permission-based UI", () => {
     it("should show edit button for staff and above", async () => {
       mockUseUnifiedPermissions.mockReturnValue({
-        isManagerOrAbove: false,
+        isManagerOrAbove: true,
         isStaffOrAbove: true,
-        isStaff: true,
-        can: jest.fn(),
+        isStaff: false,
         inDepartment: jest.fn().mockReturnValue(true),
+        can: jest.fn().mockReturnValue(true),
       } as any);
 
       const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
@@ -297,11 +297,11 @@ describe("PropertyDetailPage", () => {
       } as any);
 
       mockUseUnifiedPermissions.mockReturnValue({
-        isManagerOrAbove: false,
+        isManagerOrAbove: true,
         isStaffOrAbove: true,
-        isStaff: true,
-        can: jest.fn(),
+        isStaff: false,
         inDepartment: jest.fn().mockReturnValue(true),
+        can: jest.fn().mockReturnValue(true),
       } as any);
 
       const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });

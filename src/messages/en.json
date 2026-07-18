@@ -250,6 +250,7 @@
     "jobs": "Jobs",
     "messages": "Messages",
     "viewings": "Viewings",
+    "inspections": "Inspections",
     "team": "Team",
     "reports": "Reports",
     "account": "Account",
@@ -257,6 +258,7 @@
     "profile": "Profile",
     "logout": "Logout",
     "signOut": "Sign Out",
+    "emailTemplates": "Email Templates",
     "sections": {
       "management": "Management",
       "account": "Account"
@@ -288,7 +290,8 @@
     "visitor_requests": "Visitor Requests",
     "account_settings": "Account Settings",
     "add-users": "Add Users",
-    "viewings": "Viewings"
+    "viewings": "Viewings",
+    "inspections": "Inspections"
   },
   "dashboard": {
     "greetingMorning": "Good morning",
@@ -855,10 +858,9 @@
       "availableBalance": "Available Balance",
       "pendingBalance": "Pending Balance",
       "fundsProcessing": "Funds being processed, not yet available",
+      "settlementNote": "Funds typically settle in 2\u20137 business days",
       "payoutSchedule": "Payout Schedule",
-      "frequency": "Frequency",
-      "payoutDay": "Payout Day",
-      "saveSchedule": "Save Schedule",
+      "scheduleNote": "Payouts are processed automatically on a weekly basis. Settled funds are transferred to your bank account every Monday.",
       "payoutHistory": "Payout History",
       "noPayouts": "No payouts yet",
       "noPayoutsDesc": "Payouts are sent automatically each week. Once your first payout is processed, it will appear here.",

@@ -2,6 +2,7 @@ import { Icon } from "@components/Icon";
 import React, { useEffect, useState } from "react";
 
 import { AccordionContext } from "../hook";
+import { useIsMobile } from "./useIsMobile";
 import { PreviewDrawer } from "./PreviewDrawer";
 import { AccordionSection } from "./AccordionSection";
 import { AccordionContainerProps } from "../interface";
@@ -22,6 +23,9 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
   previewTitle = "Preview",
   previewActions,
 }) => {
+  const isMobile = useIsMobile();
+  const effectiveSidebar = showSidebar && !isMobile;
+
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(
     defaultActiveId || items[0]?.id || null
@@ -96,12 +100,12 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
     >
       <div
         className={`accordion-container ${
-          showSidebar ? "with-sidebar" : ""
+          effectiveSidebar ? "with-sidebar" : ""
         } ${className}`}
         role="region"
         aria-label={ariaLabel}
       >
-        {showSidebar && (
+        {effectiveSidebar && (
           <div className="accordion-sidebar">
             <h4 className="accordion-sidebar-title">Progress</h4>
             <nav className="accordion-nav">
@@ -172,28 +176,44 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
         )}
 
         <div className="accordion-sections">
-          {activeId ? (
+          {effectiveSidebar ? (
+            // Sidebar mode: render only the active section
+            activeId ? (
+              items
+                .filter((item) => activeId === item.id)
+                .map((item) => (
+                  <div key={item.id} id={`accordion-section-${item.id}`}>
+                    <AccordionSection
+                      item={item}
+                      isActive={true}
+                      onToggle={() => handleToggle(item.id)}
+                    />
+                  </div>
+                ))
+            ) : (
+              <div className="accordion-empty-state">
+                <div className="accordion-empty-icon">
+                  <Icon name="bx-folder-open" />
+                </div>
+                <h3>Select a section to begin</h3>
+                <p>
+                  Choose a section from the sidebar to view and edit its content
+                </p>
+              </div>
+            )
+          ) : (
+            // No sidebar (or mobile): render all sections as expandable panels
             items
-              .filter((item) => activeId === item.id)
+              .filter((item) => !item.isDisabled)
               .map((item) => (
                 <div key={item.id} id={`accordion-section-${item.id}`}>
                   <AccordionSection
                     item={item}
-                    isActive={true}
+                    isActive={activeId === item.id}
                     onToggle={() => handleToggle(item.id)}
                   />
                 </div>
               ))
-          ) : (
-            <div className="accordion-empty-state">
-              <div className="accordion-empty-icon">
-                <Icon name="bx-folder-open" />
-              </div>
-              <h3>Select a section to begin</h3>
-              <p>
-                Choose a section from the sidebar to view and edit its content
-              </p>
-            </div>
           )}
         </div>
       </div>

@@ -1,27 +1,17 @@
-import React from "react";
 import * as themeHook from "@theme/index";
+import { usePathname } from "next/navigation";
 import * as authStore from "@store/auth.store";
 import * as menuHook from "@hooks/useMenuItems";
+import { render } from "@tests/utils/test-utils";
 import { Sidebar } from "@components/Layouts/Sidebar";
-import { render as baseRender } from "@tests/utils/test-utils";
 import { fireEvent, waitFor, screen } from "@testing-library/react";
 
 jest.mock("@store/auth.store");
 jest.mock("@theme/index");
 jest.mock("@hooks/useMenuItems");
-
-const mockLogout = jest.fn();
-jest.mock("@hooks/useLogout", () => ({
-  useLogout: () => mockLogout,
-}));
-jest.mock("@hooks/event", () => ({
-  useEvent: jest.fn(),
-  useEvents: jest.fn(),
-}));
-
-const mockUsePathname = jest.fn();
 jest.mock("next/navigation", () => ({
-  usePathname: (...args: unknown[]) => mockUsePathname(...args),
+  usePathname: jest.fn().mockReturnValue("/"),
+  useRouter: jest.fn().mockReturnValue({ push: jest.fn() }),
 }));
 jest.mock("next/link", () => {
   const MockLink = ({ children, href }: any) => <a href={href}>{children}</a>;
@@ -29,14 +19,8 @@ jest.mock("next/link", () => {
   return MockLink;
 });
 
+const mockLogout = jest.fn();
 const mockToggleTheme = jest.fn();
-
-// Sidebar mocks all its own hooks directly, so skip the AuthProvider and
-// EventProvider wrappers that would pull in un-mocked transitive dependencies.
-const render = (
-  ui: React.ReactElement,
-  opts?: Parameters<typeof baseRender>[1]
-) => baseRender(ui, { withAuth: false, withEvents: false, ...opts });
 
 // Save the real localStorage reference before any mocking.
 // BrowserStorageAdapter captures this reference at module load time.
@@ -55,8 +39,8 @@ const mockMenuSections = [
     title: "users",
     icon: "bx bx-user",
     items: [
-      { path: "/users/staff", icon: "bx bx-user", label: "employees" },
-      { path: "/users/tenants", icon: "bx bx-group", label: "tenants" },
+      { path: "/users/staff", icon: "bx bx-user", label: "Staff" },
+      { path: "/users/tenants", icon: "bx bx-group", label: "Tenants" },
     ],
   },
   {
@@ -84,6 +68,9 @@ describe("Sidebar Component", () => {
     (authStore.useAuth as jest.Mock).mockReturnValue({
       isLoggedIn: true,
     });
+    (authStore.useAuthActions as jest.Mock).mockReturnValue({
+      logout: mockLogout,
+    });
     (themeHook.useTheme as jest.Mock).mockReturnValue({
       theme: "light",
       toggleTheme: mockToggleTheme,
@@ -91,10 +78,10 @@ describe("Sidebar Component", () => {
     (menuHook.useMenuItems as jest.Mock).mockReturnValue({
       menuSections: mockMenuSections,
       getResolvedPath: jest.fn((path) => path),
-      labelsWithUnread: new Set(),
+      labelsWithUnread: new Set<string>(),
     });
 
-    mockUsePathname.mockReturnValue("/dashboard");
+    (usePathname as jest.Mock).mockReturnValue("/dashboard");
   });
 
   it("renders sidebar with main menu items", () => {
@@ -160,9 +147,9 @@ describe("Sidebar Component", () => {
       "open-dd"
     );
 
-    // Should show dropdown items (rendered as raw label, not through t())
-    expect(screen.getByText("employees")).toBeInTheDocument();
-    expect(screen.getByText("tenants")).toBeInTheDocument();
+    // Should show dropdown items
+    expect(screen.getByText("Staff")).toBeInTheDocument();
+    expect(screen.getByText("Tenants")).toBeInTheDocument();
   });
 
   it("expands sidebar when dropdown is toggled while collapsed", async () => {

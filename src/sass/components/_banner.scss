@@ -215,3 +215,20 @@
     }
   }
 }
+
+.offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  background: themeColor("warning", 0.15);
+  color: themeColor("warning");
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  text-align: center;
+
+  i {
+    font-size: $fs-md;
+  }
+}

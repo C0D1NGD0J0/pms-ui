@@ -98,7 +98,7 @@
     border-top: 1px solid themeColor('light-grey', 0.3);
     @include flex(row, flex-end, center, $space-md);
 
-    @include breakpoint(sm, max) {
+    @include breakpoint($bp-sm, max) {
       @include flex(column, stretch, stretch, $space-sm);
 
       .btn {

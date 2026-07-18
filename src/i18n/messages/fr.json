@@ -257,6 +257,7 @@
     "profile": "Profil",
     "logout": "Déconnexion",
     "signOut": "Se déconnecter",
+    "emailTemplates": "Modèles d'email",
     "sections": {
       "management": "Gestion",
       "account": "Compte"

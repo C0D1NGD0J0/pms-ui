@@ -414,6 +414,53 @@ export function PaymentDetailView({
               </PanelContent>
             </Panel>
 
+            {/* Split Invoice Breakdown */}
+            {payment.splitInvoices && payment.splitInvoices.length > 0 && (
+              <Panel variant="alt-2">
+                <PanelHeader
+                  header={{
+                    title: `Split Payment (${payment.splitInvoices.length} invoices)`,
+                  }}
+                />
+                <PanelContent>
+                  <div className="detail-grid">
+                    {payment.splitInvoices.map((split, idx) => (
+                      <div key={split.invoiceId || idx} className="detail-row">
+                        <span className="detail-label">
+                          {split.category === "rent" ? "Rent" : "Fees"}
+                        </span>
+                        <span className="detail-value">
+                          {formatCurrency(split.amount, payment.currency)}
+                          <span
+                            style={{
+                              marginLeft: "8px",
+                              display: "inline-block",
+                            }}
+                          >
+                            <StatusBadge
+                              status={
+                                split.status === "paid"
+                                  ? "active"
+                                  : split.status === "failed"
+                                    ? "error"
+                                    : "warning"
+                              }
+                            >
+                              {split.status === "paid"
+                                ? "Paid"
+                                : split.status === "failed"
+                                  ? "Failed"
+                                  : "Processing"}
+                            </StatusBadge>
+                          </span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </PanelContent>
+              </Panel>
+            )}
+
             {/* Amount Breakdown */}
             <Panel variant="alt-2">
               <PanelHeader header={{ title: t("detail.amount") }} />
@@ -435,33 +482,6 @@ export function PaymentDetailView({
                       </span>
                       <span className="detail-value">
                         {formatCurrency(payment.baseAmount, payment.currency)}
-                      </span>
-                    </div>
-                  )}
-                  {payment.processingFee > 0 && (
-                    <div className="detail-row">
-                      <span className="detail-label">
-                        {t("detail.processingFee")}
-                      </span>
-                      <span className="detail-value">
-                        {formatCurrency(
-                          payment.processingFee,
-                          payment.currency
-                        )}
-                      </span>
-                    </div>
-                  )}
-                  {(payment.applicationFee ?? 0) > 0 && (
-                    <div className="detail-row">
-                      <span className="detail-label">
-                        {t("detail.platformFee")}
-                      </span>
-                      <span className="detail-value payment-amount--deduction">
-                        -
-                        {formatCurrency(
-                          payment.applicationFee!,
-                          payment.currency
-                        )}
                       </span>
                     </div>
                   )}
@@ -519,6 +539,51 @@ export function PaymentDetailView({
                 )}
               </PanelContent>
             </Panel>
+            {/* Payout Summary — super admin / finance only */}
+            {permission.isSuperAdmin &&
+              payment.status === "paid" &&
+              (payment.applicationFee ?? 0) > 0 && (
+                <Panel variant="alt-2">
+                  <PanelHeader
+                    header={{ title: t("detail.platformFeeBreakdown") }}
+                  />
+                  <PanelContent>
+                    <div className="detail-grid">
+                      <div className="detail-row">
+                        <span className="detail-label">
+                          {t("detail.tenantCharged")}
+                        </span>
+                        <span className="detail-value">
+                          {formatCurrency(totalAmount, payment.currency)}
+                        </span>
+                      </div>
+                      <div className="detail-row">
+                        <span className="detail-label">
+                          {t("detail.platformFee")}
+                        </span>
+                        <span className="detail-value payment-amount--deduction">
+                          -
+                          {formatCurrency(
+                            payment.applicationFee!,
+                            payment.currency
+                          )}
+                        </span>
+                      </div>
+                      <div className="detail-row detail-row--total">
+                        <span className="detail-label">
+                          {t("detail.pmPayout")}
+                        </span>
+                        <span className="detail-value detail-value--total">
+                          {formatCurrency(
+                            totalAmount - (payment.applicationFee ?? 0),
+                            payment.currency
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </PanelContent>
+                </Panel>
+              )}
           </PanelsWrapper>
         </div>
 

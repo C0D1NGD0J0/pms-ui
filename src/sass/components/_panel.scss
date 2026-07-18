@@ -215,6 +215,21 @@
       padding: 1rem;
       flex-wrap: wrap;
       gap: 0.5rem;
+
+      &__menu {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+
+        .search-bar .search-input {
+          width: 100%;
+        }
+
+        .filter-options {
+          width: 100%;
+          flex-wrap: wrap;
+        }
+      }
     }
   }
 

@@ -19,7 +19,7 @@
   flex-direction: column;
   min-height: 100dvh;
   position: relative;
-  background: themeColor('grey', 0.1);
+  background: themeColor("grey", 0.1);
   overflow-x: clip;
   max-width: 100vw;
 }
@@ -109,16 +109,16 @@
   // Full-height sidebar column background via pseudo-element
   // Keeps sidebar background intact when sidebar content is shorter than the page
   &::before {
-    content: '';
-    position: absolute;
-    left: 0;
     top: 0;
+    left: 0;
     bottom: 0;
+    z-index: 0;
+    content: "";
     width: 22rem;
-    background: themeColor('sidebar-bg', 1);
+    position: absolute;
     pointer-events: none;
     transition: width 0.35s linear;
-    z-index: 0;
+    background: themeColor("sidebar-bg", 1);
   }
 
   @include breakpoint("992px", max) {
@@ -131,10 +131,10 @@
 
   @include breakpoint($bp-sm, max) {
     display: grid;
+    padding-left: 0;
     transition: none;
     grid-template-columns: 1fr;
     grid-template-areas: "dashboard-content";
-    padding-left: 0;
 
     &::before {
       display: none;
@@ -164,10 +164,10 @@
 
   &-content {
     min-width: 0;
-    max-width: 100%;
     padding: 2rem;
-    grid-area: dashboard-content;
+    max-width: 100%;
     overflow-x: clip;
+    grid-area: dashboard-content;
 
     @include breakpoint("992px", max) {
       padding: 1rem 1.5rem;

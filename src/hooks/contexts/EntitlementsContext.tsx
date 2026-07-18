@@ -75,10 +75,6 @@ const DEFAULT_USAGE = {
   seats: 0,
 };
 
-// ============================================================================
-// CONTEXT
-// ============================================================================
-
 const EntitlementsContext = createContext<EntitlementsContextValue | null>(
   null
 );

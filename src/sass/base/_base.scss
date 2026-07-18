@@ -36,6 +36,17 @@ html {
   scroll-behavior: smooth;
   overflow-x: clip;
   max-width: 100%;
+
+  // Responsive root scaling — since the entire design uses rem,
+  // reducing the root font-size on smaller screens shrinks everything
+  // proportionally (fonts, spacing, component sizes).
+  // Desktop PMs are unaffected — these breakpoints only fire on mobile/tablet.
+  @include breakpoint($bp-sm, max) {
+    font-size: 56.25%; // 9px base — small tablets
+  }
+  @include breakpoint($bp-xs, max) {
+    font-size: 50%; // 8px base — phones
+  }
 }
 
 body {

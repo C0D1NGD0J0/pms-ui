@@ -11,12 +11,17 @@ import { renderTruncatedText } from "@src/components/Utils";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import type { MaintenanceRequest } from "@hooks/useMaintenanceRequests";
-import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
 import type {
   MaintenanceListItem,
   MRPriority,
   MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
+import {
+  AI_TRIAGE_BADGE_MAP,
+  MR_STATUS_BADGE_MAP,
+  getAITriageStatus,
+  MR_STATUS_LABEL,
+} from "@utils/statusMaps";
 import {
   MAINTENANCE_CATEGORY_OPTIONS,
   MAINTENANCE_PRIORITY_OPTIONS,
@@ -178,6 +183,22 @@ export function ServiceRequestsView({
           return <StatusBadge status={status}>{label}</StatusBadge>;
         },
       },
+      ...(permissions.isManagerOrAbove
+        ? [
+            {
+              title: "AI",
+              dataIndex: "aiAnalysis" as keyof MaintenanceRequest,
+              render: (_: unknown, row: MaintenanceListItem) => {
+                const status = getAITriageStatus(row.aiAnalysis);
+                if (status === "none") return null;
+                const badge = AI_TRIAGE_BADGE_MAP[status];
+                return (
+                  <StatusBadge status={badge.status}>{badge.label}</StatusBadge>
+                );
+              },
+            },
+          ]
+        : []),
       {
         title: "Property",
         dataIndex: "propertyAddress",
@@ -222,7 +243,7 @@ export function ServiceRequestsView({
         ),
       },
     ],
-    [cuid]
+    [cuid, permissions.isManagerOrAbove]
   );
 
   // Sub-table columns — same as above minus the Property column (it's the group header)

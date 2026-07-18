@@ -78,6 +78,12 @@ export const useMenuItems = () => {
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
+          path: `/tenants/${cuid}/${uid}/service-requests`,
+          icon: "bx bx-wrench",
+          label: "serviceRequests",
+          visible: () => permissions.isTenant && !!uid && !!cuid,
+        },
+        {
           path: `/tenants/${cuid}/${uid}/payments`,
           icon: "bx bx-wallet",
           label: "payments",
@@ -89,12 +95,6 @@ export const useMenuItems = () => {
           label: "guestPasses",
           visible: () => permissions.isTenant && !!uid && !!cuid,
           locked: !hasFeature("guestPassService"),
-        },
-        {
-          path: `/tenants/${cuid}/${uid}/service-requests`,
-          icon: "bx bx-wrench",
-          label: "serviceRequests",
-          visible: () => permissions.isTenant && !!uid && !!cuid,
         },
       ],
     },
@@ -176,6 +176,7 @@ export const useMenuItems = () => {
           label: "serviceRequests",
           visible: () =>
             !isPortalUser && permissions.canAccess("service_requests"),
+          locked: !hasFeature("maintenanceRequestService"),
         },
         {
           path: `/visitor_requests/${currentUser?.client.cuid}`,
@@ -192,10 +193,11 @@ export const useMenuItems = () => {
           visible: () => !isPortalUser && permissions.canAccess("messages"),
         },
         {
-          path: "/viewings",
-          icon: "bx bx-street-view",
-          label: "viewings",
-          visible: () => !isPortalUser && permissions.canAccess("viewings"),
+          path: `/inspections/${currentUser?.client.cuid}`,
+          icon: "bx bx-search-alt",
+          label: "inspections",
+          locked: !hasFeature("inspectionService"),
+          visible: () => !isPortalUser && permissions.canAccess("inspections"),
         },
       ],
     },
@@ -247,6 +249,12 @@ export const useMenuItems = () => {
           icon: "bx bx-wallet",
           label: "payments",
           visible: () => !isPortalUser && permissions.canAccess("wallet"),
+        },
+        {
+          path: "/admin/dev/email-templates",
+          icon: "bx bx-palette",
+          label: "emailTemplates",
+          visible: () => permissions.isRootAdmin && !!cuid,
         },
       ],
     },

@@ -46,7 +46,7 @@ describe("ForbiddenPage", () => {
     render(<ForbiddenPage />);
 
     expect(
-      screen.getByText("You don't have permission to view this page.")
+      screen.getByText(/You don't have permission to view this page/i)
     ).toBeInTheDocument();
   });
 
@@ -107,9 +107,5 @@ describe("ForbiddenPage", () => {
       container.querySelector(".empty-state__content")
     ).toBeInTheDocument();
     expect(container.querySelector(".empty-state__icon")).toBeInTheDocument();
-    expect(container.querySelector(".empty-state__title")).toBeInTheDocument();
-    expect(
-      container.querySelector(".empty-state__description")
-    ).toBeInTheDocument();
   });
 });

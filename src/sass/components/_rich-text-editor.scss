@@ -69,6 +69,9 @@
     border-radius: 0.4rem;
     background: themeColor("off-white");
     border: 1px solid themeColor("grey", 0.2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
 
     button {
       padding: 0.4rem 0.6rem;

@@ -255,6 +255,11 @@
         grid-template-columns: repeat(2, 1fr);
       }
 
+      @include breakpoint($bp-xs, max) {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
       .insight-card {
         cursor: pointer;
         min-height: 120px;
@@ -301,6 +306,10 @@
     padding: 2rem;
     border: none;
     border-left: 4px solid;
+
+    @include breakpoint($bp-sm, max) {
+      padding: 1.2rem;
+    }
 
     &--clickable {
       cursor: pointer;
@@ -1291,6 +1300,21 @@
     gap: $space-xs;
     flex: 1;
     min-width: 18rem;
+  }
+
+  &__schedule-info {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin: 0;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+
+    i {
+      font-size: $fs-md;
+      color: themeColor('primary');
+      flex-shrink: 0;
+    }
   }
 }
 

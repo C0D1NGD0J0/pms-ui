@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useEntitlements } from "@hooks/contexts";
 import { useCurrentUser } from "@hooks/useCurrentUser";
+import { useOnlineStatus } from "@hooks/useOnlineStatus";
 import { subscriptionService } from "@src/services/subscription";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { DowngradeWarningBanner } from "@components/DowngradeWarningBanner";
@@ -12,6 +13,7 @@ import { AccountVerificationBanner } from "@components/AccountVerificationBanner
 
 export function GlobalBanners() {
   const router = useRouter();
+  const isOnline = useOnlineStatus();
   const { verification, status, paymentFlow } = useEntitlements();
   const { user, refreshUser } = useCurrentUser();
   const { isSuperAdmin, isAdmin, isManager, isStaff } = useUnifiedPermissions();
@@ -22,6 +24,16 @@ export function GlobalBanners() {
 
   const isPmRole = isSuperAdmin || isAdmin || isManager || isStaff;
   const billingUrl = `/client/${cuid}/account_settings?activeTab=subscription`;
+
+  // 0. Offline — highest priority, affects everything
+  if (!isOnline) {
+    return (
+      <div className="offline-banner">
+        <i className="bx bx-wifi-off" />
+        <span>You&apos;re offline — showing cached data</span>
+      </div>
+    );
+  }
 
   // 1. Subscription inactive/expired — highest priority, shown to all PM roles
   if (isPmRole && (status === "inactive" || status === "expired")) {

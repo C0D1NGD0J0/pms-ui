@@ -4,12 +4,12 @@ import type { StatusBadgeProps } from "@components/Badge/StatusBadge";
 import type {
   MRAvailabilityWindow,
   MRWorkOrderStatus,
+  MRAIAnalysis,
   MRCategory,
   MRPriority,
   MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
 
-// ── Maintenance / Service Request ─────────────────────────────────────────────
 export const MR_STATUS_BADGE_MAP: Record<MRStatus, StatusBadgeProps["status"]> =
   {
     pending: "warning",
@@ -60,7 +60,6 @@ export const MR_AVAILABILITY_LABEL: Record<MRAvailabilityWindow, string> = {
   weekends_only: "Weekends Only",
 };
 
-// ── Work Order ────────────────────────────────────────────────────────────────
 export const WO_STATUS_BADGE: Record<
   MRWorkOrderStatus,
   "warning" | "completed" | "error"
@@ -76,7 +75,6 @@ export const WO_STATUS_LABEL: Record<MRWorkOrderStatus, string> = {
   rejected: "Rejected",
 };
 
-// ── Invoice ───────────────────────────────────────────────────────────────────
 export const INVOICE_STATUS_MAP: Record<string, StatusBadgeProps["status"]> = {
   paid: "completed",
   approved: "active",
@@ -84,7 +82,6 @@ export const INVOICE_STATUS_MAP: Record<string, StatusBadgeProps["status"]> = {
   rejected: "error",
 };
 
-// ── Lease ─────────────────────────────────────────────────────────────────────
 export const LEASE_STATUS_BADGE_MAP: Record<
   LeaseStatusEnum,
   { status: StatusBadgeProps["status"]; label: string }
@@ -104,8 +101,6 @@ export const LEASE_STATUS_BADGE_MAP: Record<
   [LeaseStatusEnum.TERMINATED]: { status: "error", label: "Terminated" },
 };
 
-// ── Payment ───────────────────────────────────────────────────────────────────
-
 export const PAYMENT_STATUS_BADGE_MAP: Record<
   string,
   { status: StatusBadgeProps["status"]; label: string }
@@ -119,7 +114,6 @@ export const PAYMENT_STATUS_BADGE_MAP: Record<
   processing: { status: "warning", label: "Processing" },
 };
 
-// ── Payout ─────────────────────────────────────────────────────────────────────
 export const PAYOUT_STATUS_LABEL: Record<string, string> = {
   paid: "Paid",
   failed: "Failed",
@@ -128,14 +122,12 @@ export const PAYOUT_STATUS_LABEL: Record<string, string> = {
   in_transit: "In Transit",
 };
 
-// ── Communication Notes ───────────────────────────────────────────────────────
 export const NOTE_ROLE_LABEL: Record<string, string> = {
   vendor: "Vendor",
   tenant: "Tenant",
   pm: "Property Manager",
 };
 
-// ── Guest Pass ───────────────────────────────────────────────────────────────
 export const GP_STATUS_BADGE_MAP: Record<
   GuestPassStatus,
   { status: StatusBadgeProps["status"]; label: string }
@@ -171,4 +163,33 @@ export const OCCUPANCY_STATUS_LABEL: Record<
     label: "Partially Occupied",
     status: "warning",
   },
+};
+
+export type AITriageStatus =
+  | "none"
+  | "analyzing"
+  | "ready"
+  | "accepted"
+  | "dismissed";
+
+export function getAITriageStatus(
+  ai?: Pick<MRAIAnalysis, "accepted" | "confidence" | "processedAt">
+): AITriageStatus {
+  if (!ai) return "none";
+  if (ai.accepted === true) return "accepted";
+  if (ai.accepted === false) return "dismissed";
+  if (ai.confidence != null && ai.confidence > 0) return "ready";
+  if (ai.processedAt == null) return "analyzing";
+  return "none";
+}
+
+export const AI_TRIAGE_BADGE_MAP: Record<
+  AITriageStatus,
+  { status: StatusBadgeProps["status"]; label: string }
+> = {
+  analyzing: { status: "in-progress", label: "Analyzing" },
+  ready: { status: "warning", label: "Review" },
+  accepted: { status: "active", label: "Applied" },
+  dismissed: { status: "inactive", label: "Dismissed" },
+  none: { status: "inactive", label: "" },
 };

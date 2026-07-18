@@ -56,12 +56,41 @@
     font-size: 2.4rem;
     font-weight: $fw-extra-bold;
     line-height: 1.2;
+
+    @include breakpoint($bp-sm, max) {
+      font-size: 1.8rem;
+    }
   }
 
   &__hero-sub {
     font-size: $fs-sm;
     opacity: 0.7;
     margin-top: $space-xs;
+  }
+
+  @include breakpoint($bp-sm, max) {
+    &__hero {
+      flex-direction: row;
+      padding: $space-md;
+    }
+
+    &__hero-greeting {
+      font-size: $fs-base;
+    }
+
+    &__hero-name {
+      font-size: 2rem;
+    }
+
+    &__hero-sub {
+      font-size: $fs-base;
+    }
+
+    &__hero-avatar {
+      width: 4rem;
+      height: 4rem;
+      font-size: $fs-base;
+    }
   }
 
   &__hero-avatar {
@@ -87,6 +116,10 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
     gap: $space-md;
+
+    @include breakpoint($bp-xs, max) {
+      grid-template-columns: 1fr;
+    }
   }
 
   &__stat {
@@ -169,7 +202,7 @@
     grid-template-columns: 1fr 1fr;
     gap: $space-lg;
 
-    @include breakpoint($bp-md, max) {
+    @include breakpoint($bp-sm, max) {
       grid-template-columns: 1fr;
     }
   }

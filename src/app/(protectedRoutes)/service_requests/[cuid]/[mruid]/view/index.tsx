@@ -406,8 +406,150 @@ export function ServiceRequestDetailView({
     </div>
   );
 
+  const aiAnalysis = request.aiAnalysis;
+  const aiStatus = !aiAnalysis
+    ? "none"
+    : aiAnalysis.accepted === true
+      ? "accepted"
+      : aiAnalysis.accepted === false
+        ? "dismissed"
+        : (aiAnalysis.confidence ?? 0) > 0
+          ? "ready"
+          : "analyzing";
+
   const overviewTab = (
     <>
+      {/* AI Triage Panel — visible to all internal staff, actions gated to manager+ */}
+      {!permissions.isTenant && !permissions.isVendor && aiAnalysis && (
+        <div className="flex-row mr-ai-card__triage-panel">
+          <PanelsWrapper>
+            <Panel variant="alt-2">
+              <PanelHeader
+                headerTitleComponent={
+                  <div className="mr-ai-card__panel-header">
+                    <Icon name="bx-brain" />
+                    <span>AI Triage</span>
+                    {aiStatus === "analyzing" && (
+                      <StatusBadge status="in-progress">Analyzing</StatusBadge>
+                    )}
+                    {aiStatus === "ready" && (
+                      <StatusBadge status="warning">Needs Review</StatusBadge>
+                    )}
+                    {aiStatus === "accepted" && (
+                      <StatusBadge status="active">Applied</StatusBadge>
+                    )}
+                    {aiStatus === "dismissed" && (
+                      <StatusBadge status="inactive">Dismissed</StatusBadge>
+                    )}
+                  </div>
+                }
+              />
+              <PanelContent>
+                {aiStatus === "analyzing" && (
+                  <div className="mr-ai-card__analyzing">
+                    <Icon name="bx-loader-alt" spin />
+                    <span>AI is analyzing this request...</span>
+                  </div>
+                )}
+
+                {(aiStatus === "ready" ||
+                  aiStatus === "accepted" ||
+                  aiStatus === "dismissed") && (
+                  <div
+                    className={`mr-ai-card__body${aiStatus === "dismissed" ? " mr-ai-card__body--faded" : ""}`}
+                  >
+                    {aiAnalysis.confidence != null && (
+                      <div className="mr-ai-card__row">
+                        <span className="mr-ai-card__row-label">
+                          Confidence
+                        </span>
+                        <span
+                          className={`mr-ai-card__confidence${
+                            Math.round(aiAnalysis.confidence * 100) >= 80
+                              ? " mr-ai-card__confidence--high"
+                              : Math.round(aiAnalysis.confidence * 100) < 50
+                                ? " mr-ai-card__confidence--low"
+                                : ""
+                          }`}
+                        >
+                          {Math.round(aiAnalysis.confidence * 100)}%
+                        </span>
+                      </div>
+                    )}
+                    {aiAnalysis.suggestedCategory && (
+                      <div className="mr-ai-card__row">
+                        <span className="mr-ai-card__row-label">Category</span>
+                        <span className="mr-ai-chip mr-ai-chip--category">
+                          {aiAnalysis.suggestedCategory}
+                        </span>
+                      </div>
+                    )}
+                    {aiAnalysis.suggestedPriority && (
+                      <div className="mr-ai-card__row">
+                        <span className="mr-ai-card__row-label">Priority</span>
+                        <span
+                          className={`mr-ai-chip mr-ai-chip--priority mr-ai-chip--${aiAnalysis.suggestedPriority}`}
+                        >
+                          {aiAnalysis.suggestedPriority}
+                        </span>
+                      </div>
+                    )}
+                    {aiAnalysis.suggestedVendorName && (
+                      <div className="mr-ai-card__row">
+                        <span className="mr-ai-card__row-label">Vendor</span>
+                        <span className="mr-ai-card__vendor-name">
+                          {aiAnalysis.suggestedVendorName}
+                        </span>
+                      </div>
+                    )}
+                    {aiAnalysis.reasoning && (
+                      <p className="mr-ai-card__reasoning">
+                        {aiAnalysis.reasoning}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {aiStatus === "ready" && permissions.isManagerOrAbove && (
+                  <div className="mr-ai-card__footer">
+                    <Button
+                      label="Accept Suggestions"
+                      className="btn btn-primary btn-sm"
+                      type="button"
+                      onClick={acceptAISuggestion}
+                      loading={isAcceptingAI}
+                      disabled={isAcceptingAI || isDismissingAI}
+                    />
+                    <Button
+                      label="Dismiss"
+                      className="btn btn-outline btn-sm"
+                      type="button"
+                      onClick={dismissAISuggestion}
+                      loading={isDismissingAI}
+                      disabled={isAcceptingAI || isDismissingAI}
+                    />
+                  </div>
+                )}
+
+                {aiStatus === "accepted" && (
+                  <p className="mr-ai-card__status-note success">
+                    <Icon name="bx-check-circle" /> Suggestions were applied to
+                    this request.
+                  </p>
+                )}
+
+                {aiStatus === "dismissed" && (
+                  <p className="mr-ai-card__status-note muted">
+                    <Icon name="bx-x-circle" /> Suggestions were reviewed and
+                    dismissed.
+                  </p>
+                )}
+              </PanelContent>
+            </Panel>
+          </PanelsWrapper>
+        </div>
+      )}
+
       {!permissions.isTenant &&
         !permissions.isVendor &&
         request.workOrder?.status === "pending_review" && (
@@ -854,76 +996,6 @@ export function ServiceRequestDetailView({
           </div>
           {headerActions}
         </div>
-
-        {permissions.isManagerOrAbove &&
-          request.aiAnalysis?.suggestedCategory &&
-          (request.aiAnalysis.confidence ?? 0) > 0 &&
-          request.aiAnalysis.accepted == null && (
-            <div className="mr-ai-card">
-              <div className="mr-ai-card__header">
-                <Icon name="bx-brain" className="mr-ai-card__header-icon" />
-                <span className="mr-ai-card__header-title">
-                  AI Analysis Ready
-                </span>
-                {request.aiAnalysis.confidence != null && (
-                  <span className="mr-ai-card__confidence">
-                    {Math.round(request.aiAnalysis.confidence * 100)}% confident
-                  </span>
-                )}
-              </div>
-              <div className="mr-ai-card__body">
-                {request.aiAnalysis.suggestedCategory && (
-                  <div className="mr-ai-card__row">
-                    <span className="mr-ai-card__row-label">Category</span>
-                    <span className="mr-ai-chip mr-ai-chip--category">
-                      {request.aiAnalysis.suggestedCategory}
-                    </span>
-                  </div>
-                )}
-                {request.aiAnalysis.suggestedPriority && (
-                  <div className="mr-ai-card__row">
-                    <span className="mr-ai-card__row-label">Priority</span>
-                    <span
-                      className={`mr-ai-chip mr-ai-chip--priority mr-ai-chip--${request.aiAnalysis.suggestedPriority}`}
-                    >
-                      {request.aiAnalysis.suggestedPriority}
-                    </span>
-                  </div>
-                )}
-                {request.aiAnalysis.suggestedVendorName && (
-                  <div className="mr-ai-card__row">
-                    <span className="mr-ai-card__row-label">Vendor</span>
-                    <span className="mr-ai-card__vendor-name">
-                      {request.aiAnalysis.suggestedVendorName}
-                    </span>
-                  </div>
-                )}
-                {request.aiAnalysis.reasoning && (
-                  <p className="mr-ai-card__reasoning">
-                    {request.aiAnalysis.reasoning}
-                  </p>
-                )}
-              </div>
-              <div className="mr-ai-card__footer">
-                <Button
-                  label="Accept Suggestions"
-                  className="btn btn-primary btn-sm"
-                  type="button"
-                  onClick={acceptAISuggestion}
-                  loading={isAcceptingAI}
-                  disabled={isAcceptingAI || isDismissingAI}
-                />
-                <Button
-                  label="Dismiss"
-                  className="btn btn-outline btn-sm"
-                  type="button"
-                  onClick={dismissAISuggestion}
-                  loading={isDismissingAI}
-                  disabled={isAcceptingAI || isDismissingAI}
-                />
-              </div>
-            </div>
-          )}
 
         <SidebarLayout sidebar={sidebar}>
           <div className="mr-tabs-wrapper">

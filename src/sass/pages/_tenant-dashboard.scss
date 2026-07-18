@@ -288,6 +288,10 @@
     color: themeColor("primary");
     line-height: 1.1;
 
+    @include breakpoint($bp-sm, max) {
+      font-size: 2.2rem;
+    }
+
     &::after {
       content: "/mo";
       font-size: $fs-sm;
@@ -462,5 +466,33 @@
     display: flex;
     flex-direction: column;
     gap: $space-lg;
+  }
+
+  // Mobile legibility + spacing boost
+  @include breakpoint($bp-sm, max) {
+    .page-content {
+      gap: $space-xl;
+    }
+
+    .tenant-lease-summary__rent-amount {
+      font-size: 2.4rem;
+    }
+
+    .tenant-lease-summary__field-label {
+      font-size: $fs-base;
+    }
+
+    .tenant-lease-summary__field-value {
+      font-size: $fs-md;
+    }
+
+    .tenant-lease-summary__rent-label {
+      font-size: $fs-base;
+    }
+
+    // Banner text
+    .banner {
+      font-size: $fs-base;
+    }
   }
 }

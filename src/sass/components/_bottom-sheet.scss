@@ -1,0 +1,126 @@
+@use "../abstract/index" as *;
+
+// ──────────────────────────────────────────────────
+// Bottom Sheet
+// ──────────────────────────────────────────────────
+// Slide-up panel used by the "More" tab in BottomTabNav.
+
+.bottom-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: themeColor("card-bg");
+  border-radius: $border-radius-xl $border-radius-xl 0 0;
+  padding: $space-md $space-lg;
+  padding-bottom: calc($space-lg + env(safe-area-inset-bottom, 0px));
+  max-height: 70vh;
+  overflow-y: auto;
+  z-index: 1001;
+  animation: bottom-sheet-slide-up 0.25s ease-out;
+
+  &__overlay {
+    position: fixed;
+    inset: 0;
+    background: hslaGen($black-color, 0.5);
+    z-index: 1000;
+    animation: bottom-sheet-fade-in 0.2s ease-out;
+  }
+
+  &__handle {
+    width: 3.6rem;
+    height: 0.4rem;
+    background: themeColor("light-grey");
+    border-radius: 0.2rem;
+    margin: 0 auto $space-md;
+  }
+
+  &__title {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    margin: 0 0 $space-md;
+    padding-bottom: $space-sm;
+    border-bottom: 1px solid themeColor("light-grey", 0.5);
+  }
+
+  &__content {
+    // Scrollable content area
+  }
+
+  &__menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  &__menu-item {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-md $space-sm;
+    text-decoration: none;
+    color: themeColor("primary");
+    font-size: $fs-base;
+    border-radius: $border-radius-md;
+    transition: background 0.15s ease;
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    text-transform: capitalize;
+
+    i {
+      font-size: 2rem;
+      width: 2.4rem;
+      text-align: center;
+      color: themeColor("grey");
+    }
+
+    &:hover {
+      background: themeColor("background");
+    }
+
+    &--active {
+      background: themeColor("background");
+      font-weight: $fw-bold;
+
+      i {
+        color: themeColor("primary");
+      }
+    }
+
+    &--danger {
+      color: themeColor("danger");
+
+      i {
+        color: themeColor("danger");
+      }
+    }
+  }
+
+  &__divider {
+    height: 1px;
+    background: themeColor("light-grey", 0.5);
+    margin: $space-sm 0;
+  }
+}
+
+@keyframes bottom-sheet-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes bottom-sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -76,13 +76,7 @@ export function ResetPasswordView({
             autoComplete="off"
           >
             {form.errors["token"] && (
-              <p
-                style={{
-                  color: "var(--danger-color)",
-                  marginBottom: "1.5rem",
-                  fontSize: "1.4rem",
-                }}
-              >
+              <p className="auth-form-panel__error-message">
                 {form.errors["token"]}
               </p>
             )}

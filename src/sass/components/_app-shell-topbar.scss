@@ -1,0 +1,104 @@
+@use "../abstract/index" as *;
+
+// ──────────────────────────────────────────────────
+// App Shell Top Bar
+// ──────────────────────────────────────────────────
+// Simplified top bar for the mobile app shell.
+// Shows company logo + notification bell + user avatar.
+
+.app-shell-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 5rem;
+  padding: 0 $space-lg;
+  background: themeColor("navbar-bg");
+  color: themeColor("white");
+  position: sticky;
+  top: 0;
+  z-index: 50;
+
+  @include breakpoint($bp-xs, max) {
+    padding: 0 $space-md;
+  }
+
+  // Company logo
+  &__logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  &__logo-img {
+    height: 3.2rem;
+    width: auto;
+    object-fit: contain;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+  }
+
+  &__icon-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: themeColor("white");
+    cursor: pointer;
+    padding: $space-sm;
+    border-radius: $border-radius-md;
+    transition: background 0.2s ease;
+
+    i {
+      font-size: 2.2rem;
+    }
+
+    &:hover {
+      background: hslaGen($white-color, 0.1);
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+  }
+
+  &__avatar-btn {
+    display: flex;
+    align-items: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  &__avatar-img {
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid hslaGen($white-color, 0.3);
+  }
+
+  // Notification wrapper
+  &__notif {
+    position: relative;
+  }
+
+  // User menu wrapper
+  &__user {
+    position: relative;
+
+    .navbar__dropdown-menu {
+      right: 0;
+      top: 100%;
+      min-width: 20rem;
+    }
+  }
+}

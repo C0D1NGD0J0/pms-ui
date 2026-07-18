@@ -152,18 +152,53 @@ export function SubmitInvoiceModal({
                 </span>
               </div>
             ) : scanConfidence !== null && scannedFileName ? (
-              <div className="mr-invoice-scanned">
-                <Icon name="bx-file" className="mr-invoice-scanned__icon" />
-                <span className="mr-invoice-scanned__filename">
-                  {scannedFileName}
-                </span>
-                <ConfidencePill confidence={scanConfidence} />
-                <Button
-                  label="Re-scan"
-                  className="btn btn-outline btn-sm"
-                  type="button"
-                  onClick={resetScan}
-                />
+              <div className="mr-ai-scan-preview">
+                <div className="mr-ai-scan-preview__header">
+                  <Icon name="bx-file" />
+                  <span>{scannedFileName}</span>
+                  <ConfidencePill confidence={scanConfidence} />
+                  <Button
+                    label="Re-scan"
+                    className="btn btn-outline btn-sm"
+                    type="button"
+                    onClick={resetScan}
+                  />
+                </div>
+                <div className="mr-ai-scan-preview__body">
+                  {form.values.description && (
+                    <div className="mr-ai-card__row">
+                      <span className="mr-ai-card__row-label">Description</span>
+                      <span className="mr-ai-card__vendor-name">
+                        {form.values.description.length > 80
+                          ? `${form.values.description.slice(0, 80)}…`
+                          : form.values.description}
+                      </span>
+                    </div>
+                  )}
+                  {form.values.amount && (
+                    <div className="mr-ai-card__row">
+                      <span className="mr-ai-card__row-label">Amount</span>
+                      <span className="mr-ai-card__vendor-name">
+                        ${form.values.amount}
+                      </span>
+                    </div>
+                  )}
+                  {form.values.lineItems &&
+                    form.values.lineItems.length > 0 && (
+                      <div className="mr-ai-card__row">
+                        <span className="mr-ai-card__row-label">
+                          Line Items
+                        </span>
+                        <span className="mr-ai-card__vendor-name">
+                          {form.values.lineItems.length} items extracted
+                        </span>
+                      </div>
+                    )}
+                </div>
+                <p className="mr-ai-scan-preview__hint">
+                  <Icon name="bx-info-circle" /> Review the auto-filled fields
+                  below. Edit anything that looks incorrect.
+                </p>
               </div>
             ) : (
               <div className="mr-invoice-upload-zone">
@@ -171,12 +206,20 @@ export function SubmitInvoiceModal({
                   name="bx-cloud-upload"
                   className="mr-invoice-upload-zone__icon"
                 />
-                <p className="mr-invoice-upload-zone__title">
-                  Upload invoice for AI scanning
-                </p>
-                <p className="mr-invoice-upload-zone__sub">
-                  Drop a photo or PDF — fields will be auto-filled
-                </p>
+                <p className="mr-invoice-upload-zone__title">Scan with AI</p>
+                <ul className="mr-invoice-upload-zone__features">
+                  <li>
+                    <Icon name="bx-scan" /> Reads invoice details automatically
+                  </li>
+                  <li>
+                    <Icon name="bx-list-check" /> Extracts line items, amounts,
+                    and descriptions
+                  </li>
+                  <li>
+                    <Icon name="bx-edit" /> You review and edit before
+                    submitting
+                  </li>
+                </ul>
                 <FileInput
                   accept="image/jpeg,image/png,image/webp,.pdf"
                   fileType="document"
