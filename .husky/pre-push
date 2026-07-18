@@ -3,23 +3,28 @@ set -e
 
 echo "Running pre-push checks..."
 
-# Audit for high/critical vulnerabilities
+# Security audit
 echo "🔒 Running security audit..."
 npm audit --audit-level=high || {
   echo "❌ High or critical vulnerabilities found. Run 'npm audit' for details."
   exit 1
 }
 
-# Run tests - DISABLED: 51 tests failing due to React 19/Next.js 15 async boundary issues
-# Remaining failures: Dashboard (31), StaffPage (6), PropertiesListPage (14)
-# Pass rate: 948/1052 (90%)
-# echo "🧪 Running tests..."
-# npm test -- --passWithNoTests || {
-#   echo "❌ Tests failed. Please fix the failing tests before pushing."
-#   exit 1
-# }
+# TypeScript type check
+echo "🔎 Running TypeScript check..."
+npx tsc --noEmit || {
+  echo "❌ TypeScript errors found. Please fix type errors before pushing."
+  exit 1
+}
 
-# Run build (clean .next first to avoid stale turbopack cache conflicts)
+# Unit tests
+echo "🧪 Running tests..."
+npm test -- --ci || {
+  echo "❌ Tests failed. Please fix the failing tests before pushing."
+  exit 1
+}
+
+# Build (clean .next first to avoid stale turbopack cache conflicts)
 echo "🔨 Building project..."
 rm -rf .next
 npm run build || {

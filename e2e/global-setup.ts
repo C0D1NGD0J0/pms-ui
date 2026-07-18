@@ -8,7 +8,14 @@ setup("authenticate", async ({ page }) => {
   await page.goto("/login");
   await page.waitForLoadState("domcontentloaded");
 
+  // Step 1: Enter email and submit
   await page.locator('input[name="email"]').fill("wayne@example.com");
+  await page.locator('button[type="submit"]').click();
+
+  // Step 2: Wait for password field and fill credentials
+  await page
+    .locator('input[name="password"]')
+    .waitFor({ state: "visible", timeout: 15000 });
   await page.locator('input[name="password"]').fill("Password");
   await page.locator('button[type="submit"]').click();
 
