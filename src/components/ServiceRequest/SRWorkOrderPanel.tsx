@@ -243,17 +243,16 @@ export function SRWorkOrderPanel({
                         </span>
                       </div>
                     )}
-                    {lineItems &&
-                      lineItems.length > 0 && (
-                        <div className="mr-ai-card__row">
-                          <span className="mr-ai-card__row-label">
-                            Line Items
-                          </span>
-                          <span className="mr-ai-card__vendor-name">
-                            {lineItems.length} items extracted
-                          </span>
-                        </div>
-                      )}
+                    {lineItems && lineItems.length > 0 && (
+                      <div className="mr-ai-card__row">
+                        <span className="mr-ai-card__row-label">
+                          Line Items
+                        </span>
+                        <span className="mr-ai-card__vendor-name">
+                          {lineItems.length} items extracted
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <p className="mr-ai-scan-preview__hint">
                     <Icon name="bx-info-circle" /> Review the auto-filled fields

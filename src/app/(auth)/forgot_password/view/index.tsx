@@ -34,9 +34,7 @@ export function ForgotPasswordView({
             <p className="auth-brand-panel__subtitle">
               Don&apos;t worry, it happens to everyone
             </p>
-            <p className="auth-brand-panel__description">
-              {t("subtitle")}
-            </p>
+            <p className="auth-brand-panel__description">{t("subtitle")}</p>
           </AuthBrandPanel>
         }
       >

@@ -167,8 +167,8 @@ export interface PaymentRecord {
   splitInvoices?: {
     invoiceId: string;
     amount: number;
-    category: 'rent' | 'fees';
-    status: 'pending' | 'paid' | 'failed';
+    category: "rent" | "fees";
+    status: "pending" | "paid" | "failed";
     chargeId?: string;
     paidAt?: string;
   }[];

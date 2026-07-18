@@ -141,6 +141,7 @@ const createMockPermissions = (
   isVendor: false,
   isStaffOrAbove: false,
   isManagerOrAbove: false,
+  isRootAdmin: false,
   ...overrides,
 });
 

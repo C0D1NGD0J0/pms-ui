@@ -90,7 +90,7 @@ export const AppShellTopBar: React.FC = () => {
     (nuid: string) => {
       if (cuid) markAsRead(cuid, nuid);
     },
-    [cuid, markAsRead],
+    [cuid, markAsRead]
   );
 
   const handleMarkAllAsRead = useCallback(() => {

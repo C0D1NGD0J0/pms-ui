@@ -27,7 +27,7 @@ export function useShellMode() {
 
   // Default based on device type — synchronous, no API wait
   const [shellMode, setShellModeState] = useState<ShellMode>(() =>
-    isMobileDevice() ? "app" : "web",
+    isMobileDevice() ? "app" : "web"
   );
 
   // Apply stored preference once user is known
@@ -46,7 +46,7 @@ export function useShellMode() {
       setShellModeState(mode);
       storage.set(getStorageKey(uid), mode, "local");
     },
-    [uid],
+    [uid]
   );
 
   const toggleShellMode = useCallback(() => {

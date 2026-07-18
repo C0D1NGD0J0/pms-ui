@@ -208,7 +208,9 @@ describe("permissionHOCs", () => {
 
     // withClientAccess uses useNotification which requires NotificationProvider
     function renderWithNotification(ui: React.ReactElement) {
-      const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const qc = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
       return render(
         <QueryClientProvider client={qc}>
           <NotificationProvider>{ui}</NotificationProvider>

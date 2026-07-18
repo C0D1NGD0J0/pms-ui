@@ -461,15 +461,9 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     [currentRole]
   );
 
-  const canRemoveUser = useCallback(
-    () => isAdmin,
-    [isAdmin]
-  );
+  const canRemoveUser = useCallback(() => isAdmin, [isAdmin]);
 
-  const canDeactivateTenant = useCallback(
-    () => isAdmin,
-    [isAdmin]
-  );
+  const canDeactivateTenant = useCallback(() => isAdmin, [isAdmin]);
 
   const isManager = useMemo(
     () => currentRole === UserRole.MANAGER,

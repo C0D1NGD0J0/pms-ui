@@ -295,9 +295,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
       <div className="flex-row">
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <PanelHeader
-              header={{ title: t("financialReports.title") }}
-            />
+            <PanelHeader header={{ title: t("financialReports.title") }} />
             <PanelContent>
               <div className="detail-grid">
                 {summaryStats.map((stat) => (
@@ -465,20 +463,14 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
                     <span className="detail-label">
                       {t("financialReports.paidTransactions")}
                     </span>
-                    <span className="detail-value">
-                      {feeStats.paidCount}
-                    </span>
+                    <span className="detail-value">{feeStats.paidCount}</span>
                   </div>
                   <div className="detail-row">
                     <span className="detail-label">
                       {t("financialReports.totalCollected")}
                     </span>
                     <span className="detail-value detail-value--deduction">
-                      -
-                      {formatCurrency(
-                        feeStats.totalApplicationFees,
-                        "USD"
-                      )}
+                      -{formatCurrency(feeStats.totalApplicationFees, "USD")}
                     </span>
                   </div>
                   <div className="detail-row detail-row--total">

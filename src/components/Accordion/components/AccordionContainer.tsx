@@ -197,8 +197,7 @@ export const AccordionContainer: React.FC<AccordionContainerProps> = ({
                 </div>
                 <h3>Select a section to begin</h3>
                 <p>
-                  Choose a section from the sidebar to view and edit its
-                  content
+                  Choose a section from the sidebar to view and edit its content
                 </p>
               </div>
             )

@@ -18,12 +18,7 @@ jest.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 jest.mock("next/link", () => {
-  const MockLink = ({
-    children,
-    href,
-    onClick,
-    className,
-  }: any) => (
+  const MockLink = ({ children, href, onClick, className }: any) => (
     <a href={href} onClick={onClick} className={className}>
       {children}
     </a>

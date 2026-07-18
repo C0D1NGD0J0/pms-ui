@@ -407,16 +407,15 @@ export function ServiceRequestDetailView({
   );
 
   const aiAnalysis = request.aiAnalysis;
-  const aiStatus =
-    !aiAnalysis
-      ? "none"
-      : aiAnalysis.accepted === true
-        ? "accepted"
-        : aiAnalysis.accepted === false
-          ? "dismissed"
-          : (aiAnalysis.confidence ?? 0) > 0
-            ? "ready"
-            : "analyzing";
+  const aiStatus = !aiAnalysis
+    ? "none"
+    : aiAnalysis.accepted === true
+      ? "accepted"
+      : aiAnalysis.accepted === false
+        ? "dismissed"
+        : (aiAnalysis.confidence ?? 0) > 0
+          ? "ready"
+          : "analyzing";
 
   const overviewTab = (
     <>

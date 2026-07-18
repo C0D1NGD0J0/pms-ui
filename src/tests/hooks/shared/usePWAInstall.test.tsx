@@ -126,22 +126,19 @@ describe("usePWAInstall", () => {
 
     expect(addSpy).toHaveBeenCalledWith(
       "beforeinstallprompt",
-      expect.any(Function),
+      expect.any(Function)
     );
-    expect(addSpy).toHaveBeenCalledWith(
-      "appinstalled",
-      expect.any(Function),
-    );
+    expect(addSpy).toHaveBeenCalledWith("appinstalled", expect.any(Function));
 
     unmount();
 
     expect(removeSpy).toHaveBeenCalledWith(
       "beforeinstallprompt",
-      expect.any(Function),
+      expect.any(Function)
     );
     expect(removeSpy).toHaveBeenCalledWith(
       "appinstalled",
-      expect.any(Function),
+      expect.any(Function)
     );
 
     addSpy.mockRestore();

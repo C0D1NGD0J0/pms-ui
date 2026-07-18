@@ -55,7 +55,7 @@ describe("registerServiceWorker", () => {
 
     expect(console.error).toHaveBeenCalledWith(
       "[SW] Registration failed:",
-      error,
+      error
     );
   });
 });

@@ -38,13 +38,15 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) =>
-      Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_VERSION)
-          .map((name) => caches.delete(name))
+    caches
+      .keys()
+      .then((cacheNames) =>
+        Promise.all(
+          cacheNames
+            .filter((name) => name !== CACHE_VERSION)
+            .map((name) => caches.delete(name))
+        )
       )
-    )
   );
   self.clients.claim();
 });
@@ -100,9 +102,7 @@ self.addEventListener("fetch", (event) => {
 
   // Navigation — network first, offline fallback
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(() => caches.match("/offline"))
-    );
+    event.respondWith(fetch(request).catch(() => caches.match("/offline")));
     return;
   }
 });

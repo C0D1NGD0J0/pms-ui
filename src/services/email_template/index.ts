@@ -105,18 +105,18 @@ class EmailTemplateService {
   // ── Admin dev endpoints (ROOT_ADMIN only) ──────────────────
 
   async getAdminTemplateList(): Promise<IAdminTemplateListItem[]> {
-    const resp = await axios.getInstance().get(
-      "/api/v1/admin/dev/email-templates"
-    );
+    const resp = await axios
+      .getInstance()
+      .get("/api/v1/admin/dev/email-templates");
     return resp?.data?.data ?? [];
   }
 
   async getAdminTemplatePreview(
     templateType: string
   ): Promise<{ renderedHtml: string; templateType: string }> {
-    const resp = await axios.getInstance().get(
-      `/api/v1/admin/dev/email-templates/${templateType}/preview`
-    );
+    const resp = await axios
+      .getInstance()
+      .get(`/api/v1/admin/dev/email-templates/${templateType}/preview`);
     return resp?.data?.data ?? { renderedHtml: "", templateType };
   }
 }

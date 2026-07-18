@@ -188,17 +188,12 @@ export function ServiceRequestsView({
             {
               title: "AI",
               dataIndex: "aiAnalysis" as keyof MaintenanceRequest,
-              render: (
-                _: unknown,
-                row: MaintenanceListItem
-              ) => {
+              render: (_: unknown, row: MaintenanceListItem) => {
                 const status = getAITriageStatus(row.aiAnalysis);
                 if (status === "none") return null;
                 const badge = AI_TRIAGE_BADGE_MAP[status];
                 return (
-                  <StatusBadge status={badge.status}>
-                    {badge.label}
-                  </StatusBadge>
+                  <StatusBadge status={badge.status}>{badge.label}</StatusBadge>
                 );
               },
             },

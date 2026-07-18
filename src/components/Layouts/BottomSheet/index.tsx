@@ -19,7 +19,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     },
-    [onClose],
+    [onClose]
   );
 
   useEffect(() => {

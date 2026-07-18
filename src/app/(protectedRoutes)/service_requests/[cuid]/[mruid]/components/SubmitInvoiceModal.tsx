@@ -183,14 +183,17 @@ export function SubmitInvoiceModal({
                       </span>
                     </div>
                   )}
-                  {form.values.lineItems && form.values.lineItems.length > 0 && (
-                    <div className="mr-ai-card__row">
-                      <span className="mr-ai-card__row-label">Line Items</span>
-                      <span className="mr-ai-card__vendor-name">
-                        {form.values.lineItems.length} items extracted
-                      </span>
-                    </div>
-                  )}
+                  {form.values.lineItems &&
+                    form.values.lineItems.length > 0 && (
+                      <div className="mr-ai-card__row">
+                        <span className="mr-ai-card__row-label">
+                          Line Items
+                        </span>
+                        <span className="mr-ai-card__vendor-name">
+                          {form.values.lineItems.length} items extracted
+                        </span>
+                      </div>
+                    )}
                 </div>
                 <p className="mr-ai-scan-preview__hint">
                   <Icon name="bx-info-circle" /> Review the auto-filled fields
@@ -203,9 +206,7 @@ export function SubmitInvoiceModal({
                   name="bx-cloud-upload"
                   className="mr-invoice-upload-zone__icon"
                 />
-                <p className="mr-invoice-upload-zone__title">
-                  Scan with AI
-                </p>
+                <p className="mr-invoice-upload-zone__title">Scan with AI</p>
                 <ul className="mr-invoice-upload-zone__features">
                   <li>
                     <Icon name="bx-scan" /> Reads invoice details automatically
@@ -215,7 +216,8 @@ export function SubmitInvoiceModal({
                     and descriptions
                   </li>
                   <li>
-                    <Icon name="bx-edit" /> You review and edit before submitting
+                    <Icon name="bx-edit" /> You review and edit before
+                    submitting
                   </li>
                 </ul>
                 <FileInput

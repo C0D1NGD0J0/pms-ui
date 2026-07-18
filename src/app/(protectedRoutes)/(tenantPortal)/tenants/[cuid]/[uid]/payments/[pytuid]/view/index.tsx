@@ -321,7 +321,9 @@ export function TenantPaymentDetailView({
                       </span>
                       <span className="detail-value">
                         {formatCurrency(split.amount, payment.currency)}
-                        <span style={{ marginLeft: "8px", display: "inline-block" }}>
+                        <span
+                          style={{ marginLeft: "8px", display: "inline-block" }}
+                        >
                           <StatusBadge
                             status={
                               split.status === "paid"

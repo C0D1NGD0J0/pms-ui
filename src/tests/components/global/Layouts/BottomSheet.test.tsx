@@ -13,7 +13,7 @@ describe("BottomSheet Component", () => {
     render(
       <BottomSheet isOpen={true} onClose={mockOnClose}>
         <p>Sheet content</p>
-      </BottomSheet>,
+      </BottomSheet>
     );
 
     expect(screen.getByText("Sheet content")).toBeInTheDocument();
@@ -23,7 +23,7 @@ describe("BottomSheet Component", () => {
     render(
       <BottomSheet isOpen={false} onClose={mockOnClose}>
         <p>Sheet content</p>
-      </BottomSheet>,
+      </BottomSheet>
     );
 
     expect(screen.queryByText("Sheet content")).not.toBeInTheDocument();
@@ -33,7 +33,7 @@ describe("BottomSheet Component", () => {
     const { container } = render(
       <BottomSheet isOpen={true} onClose={mockOnClose}>
         <p>Sheet content</p>
-      </BottomSheet>,
+      </BottomSheet>
     );
 
     const overlay = container.querySelector(".bottom-sheet__overlay");
@@ -46,7 +46,7 @@ describe("BottomSheet Component", () => {
     render(
       <BottomSheet isOpen={true} onClose={mockOnClose}>
         <p>Sheet content</p>
-      </BottomSheet>,
+      </BottomSheet>
     );
 
     const dialog = screen.getByRole("dialog");
@@ -59,7 +59,7 @@ describe("BottomSheet Component", () => {
     render(
       <BottomSheet isOpen={true} onClose={mockOnClose}>
         <p>Sheet content</p>
-      </BottomSheet>,
+      </BottomSheet>
     );
 
     fireEvent.keyDown(document, { key: "Escape" });
@@ -71,7 +71,7 @@ describe("BottomSheet Component", () => {
     render(
       <BottomSheet isOpen={true} onClose={mockOnClose} title="My Title">
         <p>Sheet content</p>
-      </BottomSheet>,
+      </BottomSheet>
     );
 
     expect(screen.getByText("My Title")).toBeInTheDocument();
@@ -81,11 +81,11 @@ describe("BottomSheet Component", () => {
     const { container } = render(
       <BottomSheet isOpen={true} onClose={mockOnClose}>
         <p>Sheet content</p>
-      </BottomSheet>,
+      </BottomSheet>
     );
 
     expect(
-      container.querySelector(".bottom-sheet__title"),
+      container.querySelector(".bottom-sheet__title")
     ).not.toBeInTheDocument();
   });
 
@@ -93,7 +93,7 @@ describe("BottomSheet Component", () => {
     render(
       <BottomSheet isOpen={true} onClose={mockOnClose} title="Accessible Sheet">
         <p>Content</p>
-      </BottomSheet>,
+      </BottomSheet>
     );
 
     const dialog = screen.getByRole("dialog");
@@ -105,7 +105,7 @@ describe("BottomSheet Component", () => {
     render(
       <BottomSheet isOpen={true} onClose={mockOnClose}>
         <p>Content</p>
-      </BottomSheet>,
+      </BottomSheet>
     );
 
     const dialog = screen.getByRole("dialog");
@@ -116,7 +116,7 @@ describe("BottomSheet Component", () => {
     render(
       <BottomSheet isOpen={true} onClose={mockOnClose}>
         <p>Content</p>
-      </BottomSheet>,
+      </BottomSheet>
     );
 
     expect(document.body.style.overflow).toBe("hidden");
@@ -126,7 +126,7 @@ describe("BottomSheet Component", () => {
     const { unmount } = render(
       <BottomSheet isOpen={true} onClose={mockOnClose}>
         <p>Content</p>
-      </BottomSheet>,
+      </BottomSheet>
     );
 
     unmount();

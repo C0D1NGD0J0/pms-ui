@@ -27,7 +27,6 @@ jest.mock("next/link", () => {
   return MockLink;
 });
 
-
 // ── Tests ────────────────────────────────────────────────────────────────────
 
 describe("ForbiddenPage", () => {
@@ -107,8 +106,6 @@ describe("ForbiddenPage", () => {
     expect(
       container.querySelector(".empty-state__content")
     ).toBeInTheDocument();
-    expect(
-      container.querySelector(".empty-state__icon")
-    ).toBeInTheDocument();
+    expect(container.querySelector(".empty-state__icon")).toBeInTheDocument();
   });
 });

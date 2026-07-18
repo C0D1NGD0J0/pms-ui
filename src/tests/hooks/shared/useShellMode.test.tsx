@@ -132,10 +132,7 @@ describe("useShellMode", () => {
 
     expect(result.current.shellMode).toBe("web");
     expect(result.current.isAppShell).toBe(false);
-    expect(mockStorageGet).toHaveBeenCalledWith(
-      "shellMode:user-123",
-      "local",
-    );
+    expect(mockStorageGet).toHaveBeenCalledWith("shellMode:user-123", "local");
   });
 
   // -----------------------------------------------------------------------
@@ -169,7 +166,7 @@ describe("useShellMode", () => {
     expect(mockStorageSet).toHaveBeenCalledWith(
       "shellMode:user-123",
       "app",
-      "local",
+      "local"
     );
   });
 
@@ -238,7 +235,7 @@ describe("useShellMode", () => {
   // Edge: storage key without uid
   // -----------------------------------------------------------------------
   it("uses plain storage key when uid is undefined", () => {
-    mockUseCurrentUser.mockReturnValue({ user: undefined });
+    mockUseCurrentUser.mockReturnValue({ user: null as any });
     mockStorageGet.mockReturnValue("app");
 
     const { result } = renderHook(() => useShellMode());

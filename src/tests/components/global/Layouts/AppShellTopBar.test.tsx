@@ -14,12 +14,7 @@ jest.mock("@hooks/useUnifiedPermissions");
 jest.mock("@src/store/sseNotification.store");
 
 jest.mock("next/link", () => {
-  const MockLink = ({
-    children,
-    href,
-    onClick,
-    className,
-  }: any) => (
+  const MockLink = ({ children, href, onClick, className }: any) => (
     <a href={href} onClick={onClick} className={className}>
       {children}
     </a>
@@ -115,7 +110,10 @@ describe("AppShellTopBar Component", () => {
       hasError: false,
     });
 
-    const { container } = render(<AppShellTopBar />, { withAuth: false, withEvents: false });
+    const { container } = render(<AppShellTopBar />, {
+      withAuth: false,
+      withEvents: false,
+    });
 
     const badge = container.querySelector(".notification-badge");
     expect(badge).toBeInTheDocument();
@@ -131,7 +129,10 @@ describe("AppShellTopBar Component", () => {
       hasError: false,
     });
 
-    const { container } = render(<AppShellTopBar />, { withAuth: false, withEvents: false });
+    const { container } = render(<AppShellTopBar />, {
+      withAuth: false,
+      withEvents: false,
+    });
 
     const badge = container.querySelector(".notification-badge");
     expect(badge).not.toBeInTheDocument();
@@ -150,9 +151,7 @@ describe("AppShellTopBar Component", () => {
   it("avatar falls back to default on error", () => {
     render(<AppShellTopBar />, { withAuth: false, withEvents: false });
 
-    const avatarImg = screen
-      .getByLabelText("User menu")
-      .querySelector("img")!;
+    const avatarImg = screen.getByLabelText("User menu").querySelector("img")!;
 
     fireEvent.error(avatarImg);
 
@@ -167,9 +166,7 @@ describe("AppShellTopBar Component", () => {
 
     render(<AppShellTopBar />, { withAuth: false, withEvents: false });
 
-    const avatarImg = screen
-      .getByLabelText("User menu")
-      .querySelector("img")!;
+    const avatarImg = screen.getByLabelText("User menu").querySelector("img")!;
 
     expect(avatarImg).toHaveAttribute("src", "/assets/imgs/avatar.png");
   });
@@ -215,7 +212,7 @@ describe("AppShellTopBar Component", () => {
     const profileLink = screen.getByText("Profile").closest("a");
     expect(profileLink).toHaveAttribute(
       "href",
-      "/tenants/cuid-abc/user-123/profile",
+      "/tenants/cuid-abc/user-123/profile"
     );
   });
 
@@ -241,7 +238,7 @@ describe("AppShellTopBar Component", () => {
     const profileLink = screen.getByText("Profile").closest("a");
     expect(profileLink).toHaveAttribute(
       "href",
-      "/vendors/cuid-abc/vendor-456/profile",
+      "/vendors/cuid-abc/vendor-456/profile"
     );
   });
 
