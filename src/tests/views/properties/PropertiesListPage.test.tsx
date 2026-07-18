@@ -222,7 +222,7 @@ describe("PropertiesListPage", () => {
     },
   ];
 
-  const buildMockLogic = (overrides: Record<string, any> = {}) => {
+  const buildMockLogic = (overrides: Record<string, any> = {}): any => {
     const isManagerOrAbove = overrides.permissions?.isManagerOrAbove ?? true;
     const mockPermissions = overrides.permissions ?? {
       isManagerOrAbove: true,
@@ -230,7 +230,11 @@ describe("PropertiesListPage", () => {
     };
 
     return {
-      client: { cuid: "client-123" },
+      client: {
+        cuid: "client-123",
+        displayName: "Test Client",
+        isConnected: true,
+      },
       permissions: mockPermissions,
       properties: mockProperties,
       totalCount: 2,
@@ -262,7 +266,11 @@ describe("PropertiesListPage", () => {
 
   beforeEach(() => {
     mockUseAuth.mockReturnValue({
-      client: { cuid: "client-123" },
+      client: {
+        cuid: "client-123",
+        displayName: "Test Client",
+        isConnected: true,
+      },
     } as any);
 
     mockUseUnifiedPermissions.mockReturnValue({

@@ -78,7 +78,12 @@ export interface DashboardViewProps {
   recentMRsLoading: boolean;
   staticMessages: StaticMessage[];
   hasGuestPassFeature: boolean;
-  gpStats: { active: number; pending: number; used: number; unacknowledged: number } | null;
+  gpStats: {
+    active: number;
+    pending: number;
+    used: number;
+    unacknowledged: number;
+  } | null;
 }
 
 function initials(name: string) {

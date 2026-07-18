@@ -113,9 +113,7 @@ export function GuestPassDetailView({
             <div className={`gp-status-bar gp-status-bar--${pass.status}`}>
               <StatusBadge status={badge.status}>{badge.label}</StatusBadge>
               {expiryTime.isActive && (
-                <span className="gp-status-bar__time">
-                  {expiryTime.text}
-                </span>
+                <span className="gp-status-bar__time">{expiryTime.text}</span>
               )}
             </div>
 
@@ -206,9 +204,7 @@ export function GuestPassDetailView({
                 </div>
                 <div className="gp-detail-row">
                   <span className="label">Name</span>
-                  <span className="value">
-                    {pass.property?.name || "—"}
-                  </span>
+                  <span className="value">{pass.property?.name || "—"}</span>
                 </div>
                 {pass.property?.address?.fullAddress && (
                   <div className="gp-detail-row">

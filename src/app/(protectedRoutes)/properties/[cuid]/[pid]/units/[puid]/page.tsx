@@ -35,8 +35,7 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
   const permission = useUnifiedPermissions();
 
   const hideFinancials =
-    permission.isStaff &&
-    permission.inDepartment(["security", "maintenance"]);
+    permission.isStaff && permission.inDepartment(["security", "maintenance"]);
 
   const tabItems: TabItem[] = useMemo(() => {
     if (!unit) return [];
@@ -187,7 +186,9 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
     activeLease?.fees?.currency ?? unit.fees?.currency ?? "USD";
 
   const statistics: Record<string, string | number> = {
-    ...(hideFinancials ? {} : { "Rent/mo": formatCurrency(rentAmount, rentCurrency) }),
+    ...(hideFinancials
+      ? {}
+      : { "Rent/mo": formatCurrency(rentAmount, rentCurrency) }),
     Floor: unit.floor || 1,
     ...(unit.specifications?.bedrooms
       ? { Bedrooms: unit.specifications.bedrooms }

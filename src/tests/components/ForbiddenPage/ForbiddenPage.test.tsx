@@ -46,7 +46,7 @@ describe("ForbiddenPage", () => {
     render(<ForbiddenPage />);
 
     expect(
-      screen.getByText(/Your department doesn't have access to this section/i)
+      screen.getByText("You don't have permission to view this page.")
     ).toBeInTheDocument();
   });
 
@@ -100,18 +100,16 @@ describe("ForbiddenPage", () => {
     mockUseCurrentUser.mockReturnValue({ user: null });
     const { container } = render(<ForbiddenPage />);
 
-    expect(container.querySelector(".forbidden-page")).toBeInTheDocument();
+    expect(container.querySelector(".page")).toBeInTheDocument();
+    expect(container.querySelector(".page-content")).toBeInTheDocument();
+    expect(container.querySelector(".empty-state")).toBeInTheDocument();
     expect(
-      container.querySelector(".forbidden-page__content")
+      container.querySelector(".empty-state__content")
     ).toBeInTheDocument();
+    expect(container.querySelector(".empty-state__icon")).toBeInTheDocument();
+    expect(container.querySelector(".empty-state__title")).toBeInTheDocument();
     expect(
-      container.querySelector(".forbidden-page__icon")
-    ).toBeInTheDocument();
-    expect(
-      container.querySelector(".forbidden-page__title")
-    ).toBeInTheDocument();
-    expect(
-      container.querySelector(".forbidden-page__description")
+      container.querySelector(".empty-state__description")
     ).toBeInTheDocument();
   });
 });

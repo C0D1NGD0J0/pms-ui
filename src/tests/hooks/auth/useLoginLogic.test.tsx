@@ -7,6 +7,7 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 
 // Mock dependencies
 jest.mock("@services/auth");
+
 const mockPush = jest.fn();
 const mockSearchParams = new URLSearchParams();
 
@@ -16,6 +17,25 @@ jest.mock("next/navigation", () => ({
   }),
   useSearchParams: () => mockSearchParams,
 }));
+
+const mockSetClient = jest.fn();
+jest.mock("@store/auth.store", () => ({
+  useAuthActions: () => ({
+    setClient: mockSetClient,
+  }),
+}));
+
+const mockPublish = jest.fn();
+jest.mock("@hooks/index", () => {
+  const actual = jest.requireActual("@hooks/index");
+  return {
+    ...actual,
+    usePublish: () => mockPublish,
+    useErrorHandler: () => ({
+      handleMutationError: jest.fn(),
+    }),
+  };
+});
 
 const mockAuthService = authService as jest.Mocked<typeof authService>;
 
@@ -33,9 +53,55 @@ function TestWrapper({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Helper: advance the hook through the two-step login flow.
+ *
+ * Step 1 — email submission returns `password_required`.
+ * Step 2 — credentials submission returns the provided `authResponse`.
+ */
+async function loginTwoStep(
+  result: { current: ReturnType<typeof useLoginLogic> },
+  authResponse: {
+    step: "authenticated";
+    msg: string;
+    accounts?: { cuid: string; clientDisplayName: string }[];
+    activeAccount?: { cuid: string; clientDisplayName: string };
+  }
+) {
+  // Step 1 — email check
+  mockAuthService.login.mockResolvedValueOnce({
+    step: "password_required",
+    msg: "Enter your password",
+  } as any);
+
+  await act(async () => {
+    result.current.form.setFieldValue("email", "test@example.com");
+  });
+
+  await act(async () => {
+    await result.current.handleSubmit(result.current.form.values);
+  });
+
+  await waitFor(() => {
+    expect(result.current.loginStep).toBe("credentials");
+  });
+
+  // Step 2 — credentials
+  mockAuthService.login.mockResolvedValueOnce(authResponse as any);
+
+  await act(async () => {
+    result.current.form.setFieldValue("password", "password");
+  });
+
+  await act(async () => {
+    await result.current.handleSubmit(result.current.form.values);
+  });
+}
+
 describe("useLoginLogic Hook", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockSearchParams.delete("returnUrl");
   });
 
   it("should initialize with correct default values", () => {
@@ -46,41 +112,32 @@ describe("useLoginLogic Hook", () => {
     expect(result.current.form.values.rememberMe).toBe(false);
     expect(result.current.isSubmitting).toBe(false);
     expect(result.current.isModalOpen).toBe(false);
+    expect(result.current.loginStep).toBe("email");
   });
 
   it("should handle successful login with single account", async () => {
-    const mockResponse = {
+    const mockAuthResponse = {
+      step: "authenticated" as const,
       msg: "Login successful",
       accounts: [],
       activeAccount: { cuid: "123", clientDisplayName: "Test User" },
     };
-    mockAuthService.login.mockResolvedValue(mockResponse);
 
     const { result } = renderHook(() => useLoginLogic(), {
       wrapper: TestWrapper,
     });
 
-    await act(async () => {
-      await result.current.handleSubmit({
-        email: "test@example.com",
-        password: "password",
-        otpCode: "",
-        rememberMe: false,
-      });
-    });
+    await loginTwoStep(result, mockAuthResponse);
 
     await waitFor(() => {
-      expect(mockAuthService.login).toHaveBeenCalledWith({
-        email: "test@example.com",
-        password: "password",
-        otpCode: "",
-        rememberMe: false,
-      });
+      expect(mockAuthService.login).toHaveBeenCalledTimes(2);
+      expect(mockPush).toHaveBeenCalledWith("/dashboard/123");
     });
   });
 
   it("should handle login with multiple accounts", async () => {
-    const mockResponse = {
+    const mockAuthResponse = {
+      step: "authenticated" as const,
       msg: "Login successful",
       accounts: [
         { cuid: "123", clientDisplayName: "Account 1" },
@@ -88,29 +145,22 @@ describe("useLoginLogic Hook", () => {
       ],
       activeAccount: { cuid: "123", clientDisplayName: "Account 1" },
     };
-    mockAuthService.login.mockResolvedValue(mockResponse);
 
     const { result } = renderHook(() => useLoginLogic(), {
       wrapper: TestWrapper,
     });
 
-    await act(async () => {
-      await result.current.handleSubmit({
-        email: "test@example.com",
-        password: "password",
-        otpCode: "",
-        rememberMe: false,
-      });
-    });
+    await loginTwoStep(result, mockAuthResponse);
 
     await waitFor(() => {
       expect(result.current.isModalOpen).toBe(true);
-      expect(result.current.userAccounts).toEqual(mockResponse.accounts);
+      expect(result.current.userAccounts).toEqual(mockAuthResponse.accounts);
     });
   });
 
   it("should call switchClientAccount and update client on handleModalConfirm", async () => {
-    const mockLoginResponse = {
+    const mockAuthResponse = {
+      step: "authenticated" as const,
       msg: "Login successful",
       accounts: [
         { cuid: "c1", clientDisplayName: "Client One" },
@@ -124,22 +174,15 @@ describe("useLoginLogic Hook", () => {
       activeAccount: { cuid: "c2", clientDisplayName: "Client Two" },
     };
 
-    mockAuthService.login.mockResolvedValue(mockLoginResponse);
-    mockAuthService.switchClientAccount.mockResolvedValue(mockSwitchResponse);
+    mockAuthService.switchClientAccount.mockResolvedValue(
+      mockSwitchResponse as any
+    );
 
     const { result } = renderHook(() => useLoginLogic(), {
       wrapper: TestWrapper,
     });
 
-    // Login to open modal
-    await act(async () => {
-      await result.current.handleSubmit({
-        email: "test@example.com",
-        password: "password",
-        otpCode: "",
-        rememberMe: false,
-      });
-    });
+    await loginTwoStep(result, mockAuthResponse);
 
     await waitFor(() => expect(result.current.isModalOpen).toBe(true));
 
@@ -154,11 +197,17 @@ describe("useLoginLogic Hook", () => {
     await waitFor(() => {
       expect(mockAuthService.switchClientAccount).toHaveBeenCalledWith("c2");
       expect(result.current.isModalOpen).toBe(false);
+      expect(mockSetClient).toHaveBeenCalledWith({
+        cuid: "c2",
+        displayName: "Client Two",
+        isConnected: true,
+      });
     });
   });
 
   it("should show error notification if switchClientAccount fails on handleModalConfirm", async () => {
-    const mockLoginResponse = {
+    const mockAuthResponse = {
+      step: "authenticated" as const,
       msg: "Login successful",
       accounts: [
         { cuid: "c1", clientDisplayName: "Client One" },
@@ -167,7 +216,6 @@ describe("useLoginLogic Hook", () => {
       activeAccount: { cuid: "c1", clientDisplayName: "Client One" },
     };
 
-    mockAuthService.login.mockResolvedValue(mockLoginResponse);
     mockAuthService.switchClientAccount.mockRejectedValue(
       new Error("switch failed")
     );
@@ -176,14 +224,7 @@ describe("useLoginLogic Hook", () => {
       wrapper: TestWrapper,
     });
 
-    await act(async () => {
-      await result.current.handleSubmit({
-        email: "test@example.com",
-        password: "password",
-        otpCode: "",
-        rememberMe: false,
-      });
-    });
+    await loginTwoStep(result, mockAuthResponse);
 
     await waitFor(() => expect(result.current.isModalOpen).toBe(true));
 
@@ -205,56 +246,39 @@ describe("useLoginLogic Hook", () => {
         "returnUrl",
         encodeURIComponent("/tenants/CUID/UID/service-requests")
       );
-      const mockResponse = {
+      const mockAuthResponse = {
+        step: "authenticated" as const,
         msg: "Login successful",
         accounts: [],
         activeAccount: { cuid: "123", clientDisplayName: "Test" },
       };
-      mockAuthService.login.mockResolvedValue(mockResponse);
 
       const { result } = renderHook(() => useLoginLogic(), {
         wrapper: TestWrapper,
       });
 
-      await act(async () => {
-        await result.current.handleSubmit({
-          email: "test@example.com",
-          password: "password",
-          otpCode: "",
-          rememberMe: false,
-        });
-      });
+      await loginTwoStep(result, mockAuthResponse);
 
       await waitFor(() => {
         expect(mockPush).toHaveBeenCalledWith(
           "/tenants/CUID/UID/service-requests"
         );
       });
-
-      mockSearchParams.delete("returnUrl");
     });
 
     it("should redirect to dashboard when no returnUrl", async () => {
-      mockSearchParams.delete("returnUrl");
-      const mockResponse = {
+      const mockAuthResponse = {
+        step: "authenticated" as const,
         msg: "Login successful",
         accounts: [],
         activeAccount: { cuid: "ABC", clientDisplayName: "Test" },
       };
-      mockAuthService.login.mockResolvedValue(mockResponse);
 
       const { result } = renderHook(() => useLoginLogic(), {
         wrapper: TestWrapper,
       });
 
-      await act(async () => {
-        await result.current.handleSubmit({
-          email: "test@example.com",
-          password: "password",
-          otpCode: "",
-          rememberMe: false,
-        });
-      });
+      await loginTwoStep(result, mockAuthResponse);
 
       await waitFor(() => {
         expect(mockPush).toHaveBeenCalledWith("/dashboard/ABC");
@@ -263,31 +287,22 @@ describe("useLoginLogic Hook", () => {
 
     it("should ignore absolute returnUrl (open redirect prevention)", async () => {
       mockSearchParams.set("returnUrl", "https://evil.com/steal");
-      const mockResponse = {
+      const mockAuthResponse = {
+        step: "authenticated" as const,
         msg: "Login successful",
         accounts: [],
         activeAccount: { cuid: "SAFE", clientDisplayName: "Test" },
       };
-      mockAuthService.login.mockResolvedValue(mockResponse);
 
       const { result } = renderHook(() => useLoginLogic(), {
         wrapper: TestWrapper,
       });
 
-      await act(async () => {
-        await result.current.handleSubmit({
-          email: "test@example.com",
-          password: "password",
-          otpCode: "",
-          rememberMe: false,
-        });
-      });
+      await loginTwoStep(result, mockAuthResponse);
 
       await waitFor(() => {
         expect(mockPush).toHaveBeenCalledWith("/dashboard/SAFE");
       });
-
-      mockSearchParams.delete("returnUrl");
     });
   });
 });

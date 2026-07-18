@@ -92,9 +92,7 @@ export function PaymentMethodCard({
 
       {isLoading ? (
         <div className="pm-compact__item">
-          <span className="pm-compact__sub">
-            Loading payment methods...
-          </span>
+          <span className="pm-compact__sub">Loading payment methods...</span>
         </div>
       ) : (
         <>

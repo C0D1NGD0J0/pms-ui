@@ -325,14 +325,18 @@ export function PaymentDetailView({
                       {formatPaymentType(payment.paymentType)}
                     </span>
                   </div>
-                  {(payment.stripePaymentMethodType || payment.paymentMethod) && (
+                  {(payment.stripePaymentMethodType ||
+                    payment.paymentMethod) && (
                     <div className="detail-row">
                       <span className="detail-label">
                         {t("detail.paymentMethod")}
                       </span>
                       <span className="detail-value">
-                        {PAYMENT_METHOD_LABELS[payment.stripePaymentMethodType || payment.paymentMethod || ""] ||
-                          payment.paymentMethod}
+                        {PAYMENT_METHOD_LABELS[
+                          payment.stripePaymentMethodType ||
+                            payment.paymentMethod ||
+                            ""
+                        ] || payment.paymentMethod}
                       </span>
                     </div>
                   )}
@@ -600,10 +604,7 @@ export function PaymentDetailView({
                       </div>
                     )}
                     {canPayVendor && (
-                      <div
-                        className="detail-row"
-                        style={{ marginTop: "1rem" }}
-                      >
+                      <div className="detail-row" style={{ marginTop: "1rem" }}>
                         <Button
                           label={t("detail.payVendor")}
                           className="btn btn-primary"
@@ -840,7 +841,6 @@ export function PaymentDetailView({
             </PanelsWrapper>
           </div>
         )}
-
       </div>
     </div>
   );

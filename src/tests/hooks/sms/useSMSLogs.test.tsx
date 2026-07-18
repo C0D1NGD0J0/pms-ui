@@ -56,7 +56,8 @@ describe("useSMSLogs", () => {
     };
 
     mock.onGet(/\/api\/v1\/subscriptions\/test-cuid\/sms-logs/).reply(200, {
-      data: { success: true, data: mockLogs },
+      success: true,
+      data: mockLogs,
     });
 
     const { result } = renderHook(
@@ -68,8 +69,8 @@ describe("useSMSLogs", () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    expect(result.current.data?.data.items).toHaveLength(2);
-    expect(result.current.data?.data.pagination?.total).toBe(2);
+    expect(result.current.data?.items).toHaveLength(2);
+    expect(result.current.data?.pagination?.total).toBe(2);
     expect(result.current.isError).toBe(false);
   });
 

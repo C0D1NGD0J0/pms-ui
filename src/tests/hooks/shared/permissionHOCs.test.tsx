@@ -5,7 +5,20 @@ import { UserRole } from "@utils/permissions";
 import { render, screen } from "@testing-library/react";
 import { NotificationProvider } from "@hooks/useNotification";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { withPermissionCheck, withClientAccess } from "@hooks/permissionHOCs";
+
+// Mock useCurrentUser — withClientAccess calls it internally
+jest.mock("@hooks/useCurrentUser", () => ({
+  useCurrentUser: jest.fn(() => ({
+    user: null,
+    isFetchingUser: false,
+    isError: false,
+    error: null,
+    isSuccess: true,
+    refetch: jest.fn(),
+  })),
+}));
 
 // Mock Next.js navigation
 jest.mock("next/navigation", () => ({
@@ -198,9 +211,18 @@ describe("permissionHOCs", () => {
     const mockRedirect = redirect as unknown as jest.Mock<any, any, any>;
     const mockReactUse = React.use as jest.Mock;
 
-    // withClientAccess uses useNotification which requires NotificationProvider
+    // withClientAccess uses useNotification (NotificationProvider) and
+    // useCurrentUser which calls useQueryClient (QueryClientProvider)
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
     function renderWithNotification(ui: React.ReactElement) {
-      return render(<NotificationProvider>{ui}</NotificationProvider>);
+      return render(
+        <QueryClientProvider client={queryClient}>
+          <NotificationProvider>{ui}</NotificationProvider>
+        </QueryClientProvider>
+      );
     }
 
     beforeEach(() => {

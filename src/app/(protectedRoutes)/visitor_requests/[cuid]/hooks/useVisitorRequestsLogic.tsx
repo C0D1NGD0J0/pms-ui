@@ -117,8 +117,7 @@ export function useVisitorRequestsLogic({
     );
   }, [passesQuery.data, searchQuery]);
 
-  const expectedVisitors: IGuestPass[] =
-    expectedQuery.data?.data?.passes ?? [];
+  const expectedVisitors: IGuestPass[] = expectedQuery.data?.data?.passes ?? [];
 
   const stats = statsQuery.data?.data ?? {
     active: 0,
@@ -231,7 +230,11 @@ export function useVisitorRequestsLogic({
         queryKey: GP_QUERY_KEYS.expected(cuid),
       });
       queryClient.invalidateQueries({ queryKey: GP_QUERY_KEYS.stats(cuid) });
-      openNotification("success", "Pass Revoked", "Guest pass has been revoked");
+      openNotification(
+        "success",
+        "Pass Revoked",
+        "Guest pass has been revoked"
+      );
     },
     onError: (error: any) => {
       openNotification(
@@ -254,9 +257,7 @@ export function useVisitorRequestsLogic({
       openNotification(
         "error",
         "Error",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Validation failed"
+        error?.response?.data?.message || error?.message || "Validation failed"
       );
     },
   });
@@ -329,12 +330,9 @@ export function useVisitorRequestsLogic({
     []
   );
 
-  const handleSearch = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setSearchQuery(e.target.value);
-    },
-    []
-  );
+  const handleSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  }, []);
 
   const handleClearFilters = useCallback(() => {
     setStatusFilter("");

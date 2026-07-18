@@ -11,12 +11,8 @@ import { useCallback, useState, useMemo, use } from "react";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { GuestPassStatus } from "@interfaces/guestPass.interface";
 import type { IGuestPass } from "@interfaces/guestPass.interface";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import type { CreateGuestPassFormValues } from "@validations/guestPass.validations";
-import {
-  useQueryClient,
-  useMutation,
-  useQuery,
-} from "@tanstack/react-query";
 import {
   defaultGuestPassValues,
   createGuestPassSchema,
@@ -48,9 +44,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
 
   const activeLease = useMemo(() => {
     const items = (leaseData as any)?.items ?? [];
-    return items.find(
-      (l: any) => l.status === LeaseStatusEnum.ACTIVE
-    ) ?? null;
+    return items.find((l: any) => l.status === LeaseStatusEnum.ACTIVE) ?? null;
   }, [leaseData]);
 
   // ── State ───────────────────────────────────────────────────────────────────
@@ -70,8 +64,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
 
   const { data: passesData, isLoading } = useQuery({
     queryKey: GP_QUERY_KEYS.myPasses(cuid, filters),
-    queryFn: () =>
-      guestPassService.getMyPasses(cuid, filters as any),
+    queryFn: () => guestPassService.getMyPasses(cuid, filters as any),
     enabled: !!cuid,
   });
 
@@ -179,12 +172,9 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     []
   );
 
-  const handleSearch = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setSearchQuery(e.target.value);
-    },
-    []
-  );
+  const handleSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  }, []);
 
   const handleClearFilters = useCallback(() => {
     setStatusFilter("");

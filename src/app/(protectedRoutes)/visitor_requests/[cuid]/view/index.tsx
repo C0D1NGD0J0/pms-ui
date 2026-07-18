@@ -53,10 +53,7 @@ function getTimeRemaining(validUntil: string): {
   const hrs = Math.floor(mins / 60);
   const remainMins = mins % 60;
   return {
-    text:
-      remainMins > 0
-        ? `${hrs} hr ${remainMins} min`
-        : `${hrs} hr`,
+    text: remainMins > 0 ? `${hrs} hr ${remainMins} min` : `${hrs} hr`,
     isActive: true,
   };
 }
@@ -408,7 +405,9 @@ function AdminView(
           ) {
             const time = getTimeRemaining(value);
             if (time.isActive) {
-              return <span className="gp-time-remaining">{time.text} left</span>;
+              return (
+                <span className="gp-time-remaining">{time.text} left</span>
+              );
             }
           }
           return (
@@ -617,7 +616,9 @@ function AdminView(
             )
           )}
           {Object.keys(passesByProperty).length === 0 && (
-            <div style={{ padding: "2rem", textAlign: "center", color: "#888" }}>
+            <div
+              style={{ padding: "2rem", textAlign: "center", color: "#888" }}
+            >
               {t("empty.noPasses")}
             </div>
           )}
@@ -1252,14 +1253,23 @@ function DetailDrawer(
   const expiryTime = getTimeRemaining(selectedPass.validUntil);
 
   return (
-    <Modal isOpen={isDetailOpen} onClose={props.handleCloseDetail} size="medium">
-      <Modal.Header title={t("detail.title")} onClose={props.handleCloseDetail} />
+    <Modal
+      isOpen={isDetailOpen}
+      onClose={props.handleCloseDetail}
+      size="medium"
+    >
+      <Modal.Header
+        title={t("detail.title")}
+        onClose={props.handleCloseDetail}
+      />
       <Modal.Content>
         {/* Status bar */}
         <div className={`gp-status-bar gp-status-bar--${selectedPass.status}`}>
           <StatusBadge status={badge.status}>{badge.label}</StatusBadge>
           {expiryTime.isActive && (
-            <span className="gp-status-bar__time">{expiryTime.text} remaining</span>
+            <span className="gp-status-bar__time">
+              {expiryTime.text} remaining
+            </span>
           )}
         </div>
 
@@ -1309,9 +1319,7 @@ function DetailDrawer(
 
         {/* Host info */}
         <div className="gp-detail-section">
-          <div className="gp-detail-section__title">
-            {t("detail.hostInfo")}
-          </div>
+          <div className="gp-detail-section__title">{t("detail.hostInfo")}</div>
           <div className="gp-detail-row">
             <span className="label">Host</span>
             <span className="value">{selectedPass.hostName}</span>

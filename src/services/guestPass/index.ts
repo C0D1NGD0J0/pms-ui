@@ -102,11 +102,9 @@ class GuestPassService {
       success: boolean;
       data: { acknowledged: number };
       message?: string;
-    }>(
-      `${this.baseUrl}/${cuid}/bulk-acknowledge`,
-      { passIds },
-      { formId: "bulk-acknowledge" } as any
-    );
+    }>(`${this.baseUrl}/${cuid}/bulk-acknowledge`, { passIds }, {
+      formId: "bulk-acknowledge",
+    } as any);
   }
 }
 

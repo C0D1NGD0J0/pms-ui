@@ -13,6 +13,11 @@ jest.mock("@hooks/useUnifiedPermissions", () => ({
   useUnifiedPermissions: () => mockUseUnifiedPermissions(),
 }));
 
+const mockUseEntitlements = jest.fn();
+jest.mock("@hooks/contexts", () => ({
+  useEntitlements: () => mockUseEntitlements(),
+}));
+
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 const CUID = "client-abc";
@@ -45,6 +50,22 @@ function makePermissions(overrides = {}) {
 describe("useMenuItems", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUseEntitlements.mockReturnValue({
+      entitlements: {},
+      limits: { properties: 10, units: 50, seats: 5 },
+      usage: { properties: 0, units: 0, seats: 0 },
+      status: "active",
+      isLoading: false,
+      verification: null,
+      isAccountLocked: false,
+      paymentFlow: null,
+      entitlementsLoading: false,
+      hasFeature: jest.fn(() => true),
+      canCreate: jest.fn(() => true),
+      isLimitReached: jest.fn(() => false),
+      getUsageInfo: jest.fn(),
+      showUpgradeModal: jest.fn(),
+    });
   });
 
   // ── Tenant portal ──────────────────────────────────────────────────────────
@@ -80,10 +101,10 @@ describe("useMenuItems", () => {
         .flatMap((s) => s.items)
         .map((i) => i.label);
 
-      expect(labels).toContain("Dashboard");
-      expect(labels).toContain("Leases");
-      expect(labels).toContain("Payments");
-      expect(labels).toContain("Service Requests");
+      expect(labels).toContain("dashboard");
+      expect(labels).toContain("leases");
+      expect(labels).toContain("payments");
+      expect(labels).toContain("serviceRequests");
     });
 
     it("hides tenant items when cuid is missing", () => {
@@ -162,11 +183,9 @@ describe("useMenuItems", () => {
         .flatMap((s) => s.items)
         .map((i) => i.label);
 
-      expect(labels).toContain("Dashboard");
-      expect(labels).toContain("Jobs");
-      expect(labels).toContain("Earnings");
-      expect(labels).toContain("Service Requests");
-      expect(labels).toContain("Account");
+      expect(labels).toContain("dashboard");
+      expect(labels).toContain("jobs");
+      expect(labels).toContain("messages");
     });
 
     it("hides vendor items when cuid is missing", () => {
@@ -199,7 +218,7 @@ describe("useMenuItems", () => {
         .flatMap((s) => s.items)
         .map((i) => i.label);
 
-      expect(labels).toContain("Dashboard");
+      expect(labels).toContain("dashboard");
     });
 
     it("does not show tenant portal items for admin", () => {

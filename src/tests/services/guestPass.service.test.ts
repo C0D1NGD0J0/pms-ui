@@ -30,7 +30,9 @@ describe("GuestPass Service", () => {
       const mockResponse = { success: true, data: { passes: [] } };
       mockedAxios.get.mockResolvedValue(mockResponse);
 
-      await guestPassService.getMyPasses("client-abc", { status: "active" as any });
+      await guestPassService.getMyPasses("client-abc", {
+        status: "active" as any,
+      });
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/guest-passes/client-abc?status=active"
@@ -74,7 +76,10 @@ describe("GuestPass Service", () => {
     });
 
     it("should pass timeWindow filter", async () => {
-      mockedAxios.get.mockResolvedValue({ success: true, data: { passes: [] } });
+      mockedAxios.get.mockResolvedValue({
+        success: true,
+        data: { passes: [] },
+      });
 
       await guestPassService.getExpectedVisitors("client-abc", {
         timeWindow: "next_hour",
@@ -90,7 +95,15 @@ describe("GuestPass Service", () => {
     it("should fetch stats", async () => {
       const mockResponse = {
         success: true,
-        data: { active: 5, pending: 2, used: 3, expired: 1, revoked: 0, unacknowledged: 2, total: 11 },
+        data: {
+          active: 5,
+          pending: 2,
+          used: 3,
+          expired: 1,
+          revoked: 0,
+          unacknowledged: 2,
+          total: 11,
+        },
       };
       mockedAxios.get.mockResolvedValue(mockResponse);
 
@@ -131,7 +144,10 @@ describe("GuestPass Service", () => {
         visitorPhone: "+1555000000",
       };
 
-      const result = await guestPassService.createPass("client-abc", payload as any);
+      const result = await guestPassService.createPass(
+        "client-abc",
+        payload as any
+      );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
         "/api/v1/guest-passes/client-abc",
@@ -199,6 +215,7 @@ describe("GuestPass Service", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/guest-passes/client-abc/vp-001",
+        undefined,
         { data: { reason: "No longer needed" } }
       );
       expect(result).toEqual(mockResponse);
@@ -265,7 +282,8 @@ describe("GuestPass Service", () => {
       const mockResponse = { success: true, data: { count: 5 } };
       mockedAxios.get.mockResolvedValue(mockResponse);
 
-      const result = await guestPassService.getUnacknowledgedCount("client-abc");
+      const result =
+        await guestPassService.getUnacknowledgedCount("client-abc");
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/guest-passes/client-abc/unacknowledged-count"

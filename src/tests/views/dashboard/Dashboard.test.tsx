@@ -25,7 +25,11 @@ function makeBaseProps(
     isLoading: false,
     isError: false,
     isSuperAdmin: false,
+    isStaff: false,
+    department: "",
+    stats: undefined,
     subscription: null,
+    paymentFlow: null,
     paymentProcessor: null,
     keyMetricCards: [
       {
@@ -107,6 +111,8 @@ function makeBaseProps(
     recentMRs: [],
     recentMRsLoading: false,
     staticMessages: [],
+    hasGuestPassFeature: false,
+    gpStats: null,
     ...overrides,
   };
 }

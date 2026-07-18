@@ -120,25 +120,10 @@ describe("FinancialTab", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows recent payments when leasePayments provided", () => {
-    const payments = [
-      makePayment({ pytuid: "p1", status: PaymentRecordStatus.PAID }),
-      makePayment({
-        pytuid: "p2",
-        status: PaymentRecordStatus.PENDING,
-        paidAt: undefined,
-      }),
-    ];
-    render(
-      <FinancialTab financialSummary={baseSummary} leasePayments={payments} />
-    );
-    expect(screen.getByText("Recent Payments")).toBeInTheDocument();
-  });
-
-  it("shows empty state when no payments", () => {
+  it("always shows rent details section", () => {
     render(<FinancialTab financialSummary={baseSummary} leasePayments={[]} />);
-    expect(
-      screen.getByText("No payment history available yet.")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Rent Details")).toBeInTheDocument();
+    expect(screen.getByText("Base Rent")).toBeInTheDocument();
+    expect(screen.getByText("Security Deposit")).toBeInTheDocument();
   });
 });

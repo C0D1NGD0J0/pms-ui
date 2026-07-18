@@ -45,35 +45,41 @@ describe("tenantUtils", () => {
 
   describe("calculateLeaseDuration", () => {
     it("should calculate duration in months correctly", () => {
-      const startDate = "2025-01-01";
-      const endDate = "2025-12-31";
+      // T00:00:00 suffix forces local-time parsing (TZ-safe)
+      const startDate = "2025-01-01T00:00:00";
+      const endDate = "2025-12-31T00:00:00";
 
-      // Month difference: December (11) - January (0) = 11, but date string parsing may differ
-      expect(calculateLeaseDuration(startDate, endDate)).toBe(12);
+      expect(calculateLeaseDuration(startDate, endDate)).toBe(11);
     });
 
     it("should calculate exact year duration", () => {
-      expect(calculateLeaseDuration("2025-01-01", "2026-01-01")).toBe(12);
+      expect(
+        calculateLeaseDuration("2025-01-01T00:00:00", "2026-01-01T00:00:00")
+      ).toBe(12);
     });
 
     it("should calculate multi-year duration", () => {
-      expect(calculateLeaseDuration("2025-01-01", "2027-01-01")).toBe(24);
-      expect(calculateLeaseDuration("2024-06-01", "2026-06-01")).toBe(24);
+      expect(
+        calculateLeaseDuration("2025-01-01T00:00:00", "2027-01-01T00:00:00")
+      ).toBe(24);
+      expect(
+        calculateLeaseDuration("2024-06-01T00:00:00", "2026-06-01T00:00:00")
+      ).toBe(24);
     });
 
     it("should handle Date objects", () => {
-      const start = new Date("2025-03-01");
-      const end = new Date("2025-09-01");
+      const start = new Date(2025, 2, 1); // March 1
+      const end = new Date(2025, 8, 1); // Sept 1
 
       expect(calculateLeaseDuration(start, end)).toBe(6);
     });
 
     it("should return 0 for undefined startDate", () => {
-      expect(calculateLeaseDuration(undefined, "2025-12-31")).toBe(0);
+      expect(calculateLeaseDuration(undefined, "2025-12-31T00:00:00")).toBe(0);
     });
 
     it("should return 0 for undefined endDate", () => {
-      expect(calculateLeaseDuration("2025-01-01", undefined)).toBe(0);
+      expect(calculateLeaseDuration("2025-01-01T00:00:00", undefined)).toBe(0);
     });
 
     it("should return 0 when both dates are undefined", () => {
@@ -81,18 +87,24 @@ describe("tenantUtils", () => {
     });
 
     it("should handle same month and year", () => {
-      // Same month returns month difference of 1 due to date parsing
-      expect(calculateLeaseDuration("2025-06-01", "2025-06-30")).toBe(1);
+      expect(
+        calculateLeaseDuration("2025-06-01T00:00:00", "2025-06-30T00:00:00")
+      ).toBe(0);
     });
 
     it("should handle partial months correctly", () => {
-      // March (2) - January (0) = 2 months, but parsing gives different result
-      expect(calculateLeaseDuration("2025-01-15", "2025-03-01")).toBe(1);
-      expect(calculateLeaseDuration("2025-01-25", "2025-02-10")).toBe(1);
+      expect(
+        calculateLeaseDuration("2025-01-15T00:00:00", "2025-03-01T00:00:00")
+      ).toBe(2);
+      expect(
+        calculateLeaseDuration("2025-01-25T00:00:00", "2025-02-10T00:00:00")
+      ).toBe(1);
     });
 
     it("should calculate negative duration for past dates", () => {
-      expect(calculateLeaseDuration("2025-06-01", "2025-01-01")).toBe(-5);
+      expect(
+        calculateLeaseDuration("2025-06-01T00:00:00", "2025-01-01T00:00:00")
+      ).toBe(-5);
     });
   });
 
@@ -324,14 +336,20 @@ describe("tenantUtils", () => {
 
   describe("Edge cases and boundary conditions", () => {
     it("should handle leap years in duration calculation", () => {
-      const duration = calculateLeaseDuration("2024-02-01", "2025-02-01");
+      const duration = calculateLeaseDuration(
+        "2024-02-01T00:00:00",
+        "2025-02-01T00:00:00"
+      );
       expect(duration).toBe(12);
     });
 
     it("should handle month boundaries in duration calculation", () => {
-      // Month boundary calculations
-      expect(calculateLeaseDuration("2025-01-31", "2025-02-01")).toBe(0);
-      expect(calculateLeaseDuration("2025-02-28", "2025-03-01")).toBe(0);
+      expect(
+        calculateLeaseDuration("2025-01-31T00:00:00", "2025-02-01T00:00:00")
+      ).toBe(1);
+      expect(
+        calculateLeaseDuration("2025-02-28T00:00:00", "2025-03-01T00:00:00")
+      ).toBe(1);
     });
 
     it("should handle large rent amounts in cents", () => {

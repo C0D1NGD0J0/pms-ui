@@ -162,7 +162,9 @@ describe("PropertyDetailPage", () => {
     mockUseUnifiedPermissions.mockReturnValue({
       isManagerOrAbove: true,
       isStaffOrAbove: true,
+      isStaff: false,
       can: jest.fn(),
+      inDepartment: jest.fn().mockReturnValue(false),
     } as any);
   });
 
@@ -267,7 +269,9 @@ describe("PropertyDetailPage", () => {
       mockUseUnifiedPermissions.mockReturnValue({
         isManagerOrAbove: false,
         isStaffOrAbove: true,
+        isStaff: true,
         can: jest.fn(),
+        inDepartment: jest.fn().mockReturnValue(true),
       } as any);
 
       const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
@@ -295,7 +299,9 @@ describe("PropertyDetailPage", () => {
       mockUseUnifiedPermissions.mockReturnValue({
         isManagerOrAbove: false,
         isStaffOrAbove: true,
+        isStaff: true,
         can: jest.fn(),
+        inDepartment: jest.fn().mockReturnValue(true),
       } as any);
 
       const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
