@@ -11,7 +11,7 @@ const RectQueryProvider = ({ children }: { children: React.ReactNode }) => {
         defaultOptions: {
           queries: {
             refetchOnWindowFocus: false,
-            refetchOnReconnect: false,
+            refetchOnReconnect: true,
             refetchOnMount: false,
             retry: false,
             staleTime: 2 * 60 * 1000, // 2 minutes

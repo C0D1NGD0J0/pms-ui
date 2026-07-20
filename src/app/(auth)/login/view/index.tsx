@@ -58,7 +58,6 @@ export function LoginView({
   isSubmitting,
 }: LoginViewProps) {
   const t = useTranslations("auth");
-
   return (
     <>
       <ModernAuthLayout
@@ -115,7 +114,9 @@ export function LoginView({
               placeholder={t("login.emailPlaceholder")}
               name="email"
               value={form.values.email || ""}
-              onChange={(e) => form.setFieldValue("email", e.target.value)}
+              onChange={(e) =>
+                form.setFieldValue("email", e.target.value.trim())
+              }
               error={
                 form.isTouched("email")
                   ? (form.errors["email"] as string)

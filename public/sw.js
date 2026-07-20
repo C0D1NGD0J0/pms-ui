@@ -1,56 +1,140 @@
-const CACHE_VERSION = "pd-v0.0.2";
+// ─── Cache Config ────────────────────────────────────────────────────────────
+// __SW_VERSION__ is replaced at build time by scripts/stamp-sw.sh with the git
+// commit hash, so every deploy automatically busts the old cache.
+const CACHE_VERSION = "__SW_VERSION__";
+const STATIC_CACHE = `static-${CACHE_VERSION}`;
+const API_CACHE = `api-${CACHE_VERSION}`;
+
 const PRE_CACHE = ["/offline", "/icons/icon-192x192.png"];
-const SKIP_CACHE_PATTERNS = ["/auth/", "/payments/", "/stripe/", "/subscribe"];
 const MAX_STATIC_CACHE_ITEMS = 80;
 const MAX_API_CACHE_ITEMS = 30;
+const API_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
-// Trim a cache to a max number of entries, evicting oldest first.
+// Only cache these API paths — everything else passes through uncached.
+const API_CACHE_ALLOW = [
+  "/api/v1/properties/",
+  "/api/v1/leases/",
+  "/api/v1/maintenance_requests/",
+  "/api/v1/metrics/",
+  "/api/v1/vendors/",
+];
+
+// ─── Debug Logging ───────────────────────────────────────────────────────────
+// 0=silent, 1=error, 2=warn, 3=info — toggle via postMessage
+let logLevel = 0;
+function swLog(level, msg, data) {
+  if (level > logLevel) return;
+  const fn = level === 1 ? "error" : level === 2 ? "warn" : "log";
+  console[fn]("[SW]", msg, data || "");
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
 async function trimCache(cacheName, maxItems) {
   const cache = await caches.open(cacheName);
   const keys = await cache.keys();
   if (keys.length <= maxItems) return;
-
   const toDelete = keys.length - maxItems;
   for (let i = 0; i < toDelete; i++) {
     await cache.delete(keys[i]);
   }
 }
 
-// Safe cache put — silently handles QuotaExceededError
 async function safeCachePut(cacheName, request, response, maxItems) {
   try {
+    const headers = new Headers(response.headers);
+    headers.set("x-sw-cached-at", Date.now().toString());
+    const stamped = new Response(await response.blob(), {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
     const cache = await caches.open(cacheName);
-    await cache.put(request, response);
+    await cache.put(request, stamped);
     await trimCache(cacheName, maxItems);
-  } catch {
-    // Quota exceeded or other cache error — non-fatal
+    swLog(3, "cached", request.url);
+  } catch (err) {
+    swLog(2, "cache put failed", { url: request.url, error: err.message });
   }
 }
 
+function isFresh(response) {
+  const cachedAt = parseInt(response.headers.get("x-sw-cached-at") || "0", 10);
+  if (!cachedAt) return true; // static assets without stamp — always fresh
+  return Date.now() - cachedAt < API_CACHE_TTL;
+}
+
+function isDevEnvironment(url) {
+  return (
+    url.hostname === "localhost" ||
+    url.hostname === "127.0.0.1" ||
+    url.port !== ""
+  );
+}
+
+async function getCacheInfo() {
+  const cacheNames = await caches.keys();
+  const result = { version: CACHE_VERSION, caches: {} };
+  for (const name of cacheNames) {
+    const cache = await caches.open(name);
+    const keys = await cache.keys();
+    const entries = [];
+    for (const key of keys) {
+      const resp = await cache.match(key);
+      const cachedAt = resp?.headers.get("x-sw-cached-at");
+      entries.push({
+        url: key.url,
+        cachedAt: cachedAt ? new Date(parseInt(cachedAt)).toISOString() : null,
+        fresh: resp ? isFresh(resp) : true,
+      });
+    }
+    result.caches[name] = { count: keys.length, entries };
+  }
+  return result;
+}
+
+// ─── Install ─────────────────────────────────────────────────────────────────
 self.addEventListener("install", (event) => {
+  swLog(3, "installing", CACHE_VERSION);
   event.waitUntil(
     caches
-      .open(CACHE_VERSION)
+      .open(STATIC_CACHE)
       .then((cache) => cache.addAll(PRE_CACHE))
       .then(() => self.skipWaiting())
   );
 });
 
+// ─── Activate ────────────────────────────────────────────────────────────────
 self.addEventListener("activate", (event) => {
+  swLog(3, "activating", CACHE_VERSION);
+  const keep = new Set([STATIC_CACHE, API_CACHE]);
   event.waitUntil(
     caches
       .keys()
-      .then((cacheNames) =>
+      .then((names) =>
         Promise.all(
-          cacheNames
-            .filter((name) => name !== CACHE_VERSION)
-            .map((name) => caches.delete(name))
+          names.filter((n) => !keep.has(n)).map((n) => caches.delete(n))
         )
       )
   );
   self.clients.claim();
 });
 
+// ─── Message (debug) ─────────────────────────────────────────────────────────
+self.addEventListener("message", (event) => {
+  const { type, payload } = event.data || {};
+  if (type === "SET_LOG_LEVEL") {
+    logLevel = payload;
+    swLog(3, "log level set to " + payload);
+  }
+  if (type === "GET_CACHE_INFO") {
+    getCacheInfo().then((info) => {
+      event.source.postMessage({ type: "CACHE_INFO", payload: info });
+    });
+  }
+});
+
+// ─── Fetch ───────────────────────────────────────────────────────────────────
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -59,27 +143,44 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== location.origin) return;
   if (request.headers.get("accept")?.includes("text/event-stream")) return;
 
-  // API requests — network first, cache fallback
-  if (url.pathname.startsWith("/api/")) {
-    const shouldSkipCache = SKIP_CACHE_PATTERNS.some((pattern) =>
-      url.pathname.includes(pattern)
-    );
+  // Never cache in development — stale chunks cause ChunkLoadError
+  if (isDevEnvironment(url)) return;
 
-    if (shouldSkipCache) return;
+  // ── API: network-first, allowlist only, TTL-enforced fallback ───────────
+  if (url.pathname.startsWith("/api/")) {
+    const isAllowed = API_CACHE_ALLOW.some((p) => url.pathname.includes(p));
+    if (!isAllowed) return;
 
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const clone = response.clone();
-          safeCachePut(CACHE_VERSION, request, clone, MAX_API_CACHE_ITEMS);
+          if (response.ok) {
+            safeCachePut(
+              API_CACHE,
+              request,
+              response.clone(),
+              MAX_API_CACHE_ITEMS
+            );
+          }
           return response;
         })
-        .catch(() => caches.match(request))
+        .catch(async () => {
+          const cached = await caches.match(request);
+          if (cached && isFresh(cached)) {
+            swLog(3, "serving cached (offline)", request.url);
+            return cached;
+          }
+          swLog(2, "no fresh cache", request.url);
+          return new Response(JSON.stringify({ error: "offline" }), {
+            status: 503,
+            headers: { "Content-Type": "application/json" },
+          });
+        })
     );
     return;
   }
 
-  // Static assets — cache first
+  // ── Static assets: stale-while-revalidate ───────────────────────────────
   if (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/assets/") ||
@@ -88,19 +189,27 @@ self.addEventListener("fetch", (event) => {
   ) {
     event.respondWith(
       caches.match(request).then((cached) => {
-        if (cached) return cached;
+        const networkFetch = fetch(request)
+          .then((response) => {
+            if (response.ok) {
+              safeCachePut(
+                STATIC_CACHE,
+                request,
+                response.clone(),
+                MAX_STATIC_CACHE_ITEMS
+              );
+            }
+            return response;
+          })
+          .catch(() => cached);
 
-        return fetch(request).then((response) => {
-          const clone = response.clone();
-          safeCachePut(CACHE_VERSION, request, clone, MAX_STATIC_CACHE_ITEMS);
-          return response;
-        });
+        return cached || networkFetch;
       })
     );
     return;
   }
 
-  // Navigation — network first, offline fallback
+  // ── Navigation: network-first, offline fallback ─────────────────────────
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(() => caches.match("/offline")));
     return;
