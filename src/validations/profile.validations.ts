@@ -303,6 +303,7 @@ export const defaultProfileValues: ProfileFormValues = {
       messages: false,
       comments: false,
       announcements: false,
+      pushNotifications: false,
     },
     gdprSettings: {
       dataRetentionPolicy: "standard",

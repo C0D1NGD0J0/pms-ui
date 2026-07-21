@@ -116,6 +116,9 @@ export function useUserProfileEditForm({
             announcements:
               (userData.profile as any).settings?.notifications
                 ?.announcements ?? false,
+            pushNotifications:
+              (userData.profile as any).settings?.notifications
+                ?.pushNotifications ?? false,
           },
           gdprSettings: {
             dataRetentionPolicy:
