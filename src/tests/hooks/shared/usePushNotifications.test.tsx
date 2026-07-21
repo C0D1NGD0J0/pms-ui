@@ -1,0 +1,159 @@
+import { renderHook, act } from "@testing-library/react";
+
+// Mock notification service
+jest.mock("@services/notification", () => ({
+  notificationService: {
+    subscribePush: jest.fn().mockResolvedValue({ success: true }),
+    unsubscribePush: jest.fn().mockResolvedValue({ success: true }),
+  },
+}));
+
+import { notificationService } from "@services/notification";
+
+// Mock auth store
+const mockCuid = "test-cuid-123";
+jest.mock("@store/auth.store", () => ({
+  useAuth: () => ({
+    client: { cuid: mockCuid },
+  }),
+}));
+
+// Mock VAPID key
+const MOCK_VAPID_KEY = "BNx8v-test-vapid-public-key";
+process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = MOCK_VAPID_KEY;
+
+import { usePushNotifications } from "@hooks/usePushNotifications";
+
+// Browser API mocks
+const mockSubscription = {
+  endpoint: "https://fcm.googleapis.com/fcm/send/abc123",
+  toJSON: () => ({
+    endpoint: "https://fcm.googleapis.com/fcm/send/abc123",
+    keys: { p256dh: "test-key", auth: "test-auth" },
+  }),
+  unsubscribe: jest.fn().mockResolvedValue(true),
+};
+
+const mockPushManager = {
+  getSubscription: jest.fn().mockResolvedValue(null),
+  subscribe: jest.fn().mockResolvedValue(mockSubscription),
+};
+
+const mockRegistration = {
+  pushManager: mockPushManager,
+};
+
+describe("usePushNotifications", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: { ready: Promise.resolve(mockRegistration) },
+      writable: true,
+      configurable: true,
+    });
+
+    Object.defineProperty(window, "PushManager", {
+      value: class {},
+      writable: true,
+      configurable: true,
+    });
+
+    Object.defineProperty(window, "Notification", {
+      value: {
+        permission: "default",
+        requestPermission: jest.fn().mockResolvedValue("granted"),
+      },
+      writable: true,
+      configurable: true,
+    });
+
+    mockPushManager.getSubscription.mockResolvedValue(null);
+  });
+
+  it("should report isSupported when browser has PushManager", () => {
+    const { result } = renderHook(() => usePushNotifications());
+    expect(result.current.isSupported).toBe(true);
+  });
+
+  it("should report not supported when PushManager is missing", () => {
+    const original = window.PushManager;
+    // @ts-expect-error — intentionally removing to test unsupported path
+    delete (window as any).PushManager;
+
+    const { result } = renderHook(() => usePushNotifications());
+    expect(result.current.isSupported).toBe(false);
+
+    Object.defineProperty(window, "PushManager", {
+      value: original,
+      writable: true,
+      configurable: true,
+    });
+  });
+
+  it("should detect existing subscription on mount", async () => {
+    mockPushManager.getSubscription.mockResolvedValue(mockSubscription);
+
+    const { result } = renderHook(() => usePushNotifications());
+
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+
+    expect(result.current.isSubscribed).toBe(true);
+  });
+
+  it("should subscribe via notificationService", async () => {
+    const { result } = renderHook(() => usePushNotifications());
+
+    await act(async () => {
+      await result.current.subscribe();
+    });
+
+    expect(window.Notification.requestPermission).toHaveBeenCalled();
+    expect(mockPushManager.subscribe).toHaveBeenCalledWith(
+      expect.objectContaining({ userVisibleOnly: true })
+    );
+    expect(notificationService.subscribePush).toHaveBeenCalledWith(
+      mockCuid,
+      mockSubscription.toJSON()
+    );
+    expect(result.current.isSubscribed).toBe(true);
+  });
+
+  it("should not subscribe when permission denied", async () => {
+    (window.Notification.requestPermission as jest.Mock).mockResolvedValue(
+      "denied"
+    );
+
+    const { result } = renderHook(() => usePushNotifications());
+
+    await act(async () => {
+      await result.current.subscribe();
+    });
+
+    expect(mockPushManager.subscribe).not.toHaveBeenCalled();
+    expect(result.current.isSubscribed).toBe(false);
+  });
+
+  it("should unsubscribe via notificationService", async () => {
+    mockPushManager.getSubscription.mockResolvedValue(mockSubscription);
+
+    const { result } = renderHook(() => usePushNotifications());
+
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+
+    await act(async () => {
+      await result.current.unsubscribe();
+    });
+
+    expect(notificationService.unsubscribePush).toHaveBeenCalledWith(
+      mockCuid,
+      mockSubscription.endpoint
+    );
+    expect(mockSubscription.unsubscribe).toHaveBeenCalled();
+    expect(result.current.isSubscribed).toBe(false);
+  });
+});

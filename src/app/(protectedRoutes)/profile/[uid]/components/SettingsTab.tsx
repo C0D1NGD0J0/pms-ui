@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useTheme } from "@theme/theme.config";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout/formSection";
+import { usePushNotifications } from "@hooks/usePushNotifications";
 import { ProfileFormValues } from "@validations/profile.validations";
 import {
   ToggleListItem,
@@ -32,6 +33,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   const tp = useTranslations("profile.policies");
   const tg = useTranslations("profile.gdpr");
   const { setTheme } = useTheme();
+  const {
+    isSupported: isPushSupported,
+    isSubscribed,
+    subscribe,
+    unsubscribe,
+  } = usePushNotifications();
 
   return (
     <div className="resource-form">
@@ -180,6 +187,17 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           onChange={(newState) => onSMSConsentChange?.(newState)}
           name="smsConsent"
           disabled={!isPhoneVerified}
+        />
+        <ToggleListItem
+          title={tn("push")}
+          description={
+            isPushSupported ? tn("pushDescription") : tn("pushUnsupported")
+          }
+          icon="bx-bell"
+          initialState={isSubscribed}
+          onChange={(enabled) => (enabled ? subscribe() : unsubscribe())}
+          name="pushNotifications"
+          disabled={!isPushSupported}
         />
       </FormSection>
 

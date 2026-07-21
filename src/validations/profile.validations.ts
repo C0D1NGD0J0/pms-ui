@@ -47,11 +47,13 @@ const settingsSchema = z.object({
       messages: z.boolean().default(false),
       comments: z.boolean().default(false),
       announcements: z.boolean().default(false),
+      pushNotifications: z.boolean().default(false),
     })
     .default({
       messages: false,
       comments: false,
       announcements: false,
+      pushNotifications: false,
     }),
   gdprSettings: z
     .object({
