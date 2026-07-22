@@ -1,3 +1,4 @@
+import { addDays, format } from "date-fns";
 import {
   PaymentRecordStatus,
   PaymentRecordType,
@@ -8,11 +9,8 @@ import {
   isPaymentRetryable,
 } from "@utils/paymentWindowUtils";
 
-// Helpers to build ISO date strings relative to today
 function daysFromNow(n: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + n);
-  return d.toISOString().slice(0, 10);
+  return format(addDays(new Date(), n), "yyyy-MM-dd");
 }
 
 function makeRecord(
