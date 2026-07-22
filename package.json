@@ -18,7 +18,8 @@
     "lint:fix": "eslint \"./src/**/*.{js,jsx,ts,tsx}\" --fix",
     "lint:check": "eslint --config .eslintrc.json --cache --ext .ts,.tsx,.js,.jsx src/",
     "format": "prettier --write \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\""
+    "format:check": "prettier --check \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
+    "fix": "npm run lint:fix && npm run format"
   },
   "dependencies": {
     "@ant-design/icons": "6.1.0",

@@ -1,0 +1,466 @@
+@use "../abstract" as *;
+
+// ─── Room List Sidebar ──────────────────────────────────────────────────────
+
+.inspection-room-list {
+  background: hslaGen($white-color);
+  border-radius: $base-border-radius;
+  box-shadow: $box-shadow;
+  overflow: hidden;
+  position: sticky;
+  top: 5.6rem;
+  align-self: start;
+
+  &__header {
+    padding: $space-md;
+    font-size: $fs-sm;
+    font-weight: 600;
+    color: hslaGen($primary-color);
+    border-bottom: 1px solid hslaGen($light-grey-color, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__count {
+    font-size: $fs-xsm;
+    font-weight: 500;
+    color: hslaGen($grey-color);
+    background: hslaGen($background-color);
+    padding: 0.2rem 0.6rem;
+    border-radius: 1rem;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    cursor: pointer;
+    transition: background 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid hslaGen($light-grey-color, 0.2);
+
+    &:hover {
+      background: hslaGen($alice-blue-color);
+    }
+
+    &--active {
+      background: hslaGen($primary-color, 0.08);
+      border-left-color: hslaGen($primary-color);
+    }
+
+    &--done .inspection-room-list__icon {
+      background: hslaGen($success-color, 0.15);
+      color: hslaGen($success-color);
+    }
+  }
+
+  &__icon {
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: hslaGen($background-color);
+    color: hslaGen($grey-color);
+    flex-shrink: 0;
+  }
+
+  &__icon--done {
+    background: hslaGen($success-color, 0.15);
+    color: hslaGen($success-color);
+  }
+
+  &__info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__name {
+    font-size: $fs-sm;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: hslaGen($dark-grey-color);
+  }
+
+  &__item--active &__name {
+    color: hslaGen($primary-color);
+    font-weight: 600;
+  }
+
+  &__status {
+    font-size: $fs-xsm;
+    color: hslaGen($grey-color);
+  }
+}
+
+// ─── Room Detail Card ───────────────────────────────────────────────────────
+
+.inspection-room-detail {
+  background: hslaGen($white-color);
+  border-radius: $border-radius-lg;
+  box-shadow: $box-shadow;
+  overflow: hidden;
+
+  &__header {
+    padding: $space-md $space-lg;
+    border-bottom: 1px solid hslaGen($light-grey-color, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: hslaGen($off-white-color);
+  }
+
+  &__title {
+    font-size: $fs-lg;
+    font-weight: 600;
+    color: hslaGen($primary-color);
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin: 0;
+  }
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  &__nav-btn {
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    border: 1px solid hslaGen($light-grey-color);
+    background: hslaGen($white-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: hslaGen($grey-color);
+    padding: 0;
+    min-height: unset;
+
+    &:hover:not(:disabled) {
+      background: hslaGen($primary-color, 0.08);
+      color: hslaGen($primary-color);
+      border-color: hslaGen($primary-color);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  &__nav-label {
+    font-size: $fs-sm;
+    color: hslaGen($grey-color);
+    padding: 0 0.4rem;
+    min-width: 3.6rem;
+    text-align: center;
+  }
+
+  &__body {
+    padding: $space-lg;
+  }
+
+  &__condition-row {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-md;
+    margin-bottom: $space-lg;
+    background: hslaGen($primary-color, 0.06);
+    border-radius: $base-border-radius;
+    border: 1px solid hslaGen($primary-color, 0.12);
+  }
+
+  &__condition-label {
+    font-size: $fs-sm;
+    font-weight: 600;
+    color: hslaGen($primary-color);
+  }
+
+  &__notes {
+    margin-top: $space-lg;
+  }
+
+  &__notes-text {
+    font-size: $fs-sm;
+    color: hslaGen($grey-color);
+    font-style: italic;
+    padding: $space-sm 0;
+  }
+
+  &__photos {
+    margin-top: $space-lg;
+    padding-top: $space-md;
+    border-top: 1px solid hslaGen($light-grey-color, 0.3);
+  }
+
+  &__photos-grid {
+    display: flex;
+    gap: $space-sm;
+    flex-wrap: wrap;
+    margin-top: $space-sm;
+  }
+}
+
+// ─── Items Grid (2-col desktop, 1-col mobile) ──────────────────────────────
+
+.inspection-items-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $space-sm;
+
+  @include breakpoint($bp-md, max) {
+    grid-template-columns: 1fr;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $space-sm $space-md;
+    background: hslaGen($off-white-color);
+    border-radius: $base-border-radius;
+    border: 1px solid hslaGen($light-grey-color, 0.3);
+  }
+
+  &__name {
+    font-size: $fs-sm;
+    font-weight: 500;
+    color: hslaGen($dark-grey-color);
+  }
+}
+
+// ─── Photo Thumbnail ────────────────────────────────────────────────────────
+
+.inspection-photo-thumb {
+  width: 5.6rem;
+  height: 5.6rem;
+  border-radius: $base-border-radius;
+  background: hslaGen($grey-color, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: hslaGen($grey-color);
+  position: relative;
+
+  &__remove {
+    position: absolute;
+    top: -0.4rem;
+    right: -0.4rem;
+    width: 1.8rem;
+    height: 1.8rem;
+    min-height: unset;
+    border-radius: 50%;
+    background: hslaGen($danger-color);
+    color: hslaGen($white-color);
+    border: 2px solid hslaGen($white-color);
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+}
+
+// ─── Camera / Upload Buttons ────────────────────────────────────────────────
+
+.inspection-camera-btn,
+.inspection-upload-btn {
+  height: 5.6rem;
+  border-radius: $base-border-radius;
+  padding: $space-sm $space-md;
+  font-size: $fs-sm;
+  min-height: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+}
+
+.inspection-camera-btn {
+  background: hslaGen($primary-color, 0.08);
+  color: hslaGen($primary-color);
+  border: 2px dashed hslaGen($primary-color, 0.4);
+
+  &:hover {
+    background: hslaGen($primary-color, 0.14);
+  }
+}
+
+.inspection-upload-btn {
+  background: hslaGen($white-color);
+  color: hslaGen($grey-color);
+  border: 2px dashed hslaGen($light-grey-color);
+}
+
+// ─── Mobile Camera (prominent, full-width) ──────────────────────────────────
+
+.inspection-camera-btn--mobile {
+  width: 100%;
+  padding: $space-md;
+  font-size: $fs-md;
+  font-weight: 600;
+  border-radius: $border-radius-lg;
+  background: hslaGen($primary-color);
+  color: hslaGen($white-color);
+  border: none;
+  justify-content: center;
+  height: auto;
+  box-shadow: $box-shadow;
+}
+
+// ─── Overview Bar ───────────────────────────────────────────────────────────
+
+.inspection-overview-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: hslaGen($light-grey-color, 0.3);
+  border-radius: $border-radius-lg;
+  overflow: hidden;
+  margin-bottom: $space-lg;
+  box-shadow: $box-shadow;
+
+  &__item {
+    background: hslaGen($white-color);
+    padding: $space-md;
+    text-align: center;
+  }
+
+  &__value {
+    font-size: $fs-xlg;
+    font-weight: 700;
+    color: hslaGen($primary-color);
+  }
+
+  &__label {
+    font-size: $fs-xsm;
+    color: hslaGen($grey-color);
+    text-transform: uppercase;
+    letter-spacing: 0.03rem;
+  }
+}
+
+// ─── Pill Strip (mobile room selector) ──────────────────────────────────────
+
+.inspection-pill-strip {
+  &__pills {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding: $space-sm $space-md;
+    background: hslaGen($white-color);
+    border-bottom: 1px solid hslaGen($light-grey-color, 0.3);
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__pill {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem $space-md;
+    border-radius: 1.6rem;
+    font-size: $fs-xsm;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid hslaGen($light-grey-color, 0.6);
+    background: hslaGen($white-color);
+    color: hslaGen($grey-color);
+    white-space: nowrap;
+    font-family: inherit;
+    transition: all 0.15s;
+
+    &--active {
+      background: hslaGen($primary-color);
+      color: hslaGen($white-color);
+      border-color: hslaGen($primary-color);
+    }
+
+    &--done {
+      border-color: hslaGen($success-color, 0.5);
+      color: hslaGen($success-color);
+      background: hslaGen($success-color, 0.08);
+    }
+  }
+
+  &__progress {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    background: hslaGen($white-color);
+    font-size: $fs-xsm;
+    color: hslaGen($grey-color);
+  }
+
+  &__progress-bar {
+    flex: 1;
+    height: 0.4rem;
+    background: hslaGen($light-grey-color, 0.3);
+    border-radius: 0.2rem;
+    overflow: hidden;
+  }
+
+  &__progress-fill {
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      hslaGen($success-color),
+      hslaGen($primary-color)
+    );
+    border-radius: 0.2rem;
+    transition: width 0.3s ease;
+  }
+
+  &__progress-label {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}
+
+// ─── Room Layout (sidebar + detail, desktop) ────────────────────────────────
+
+.inspection-room-layout {
+  display: grid;
+  grid-template-columns: 24rem 1fr;
+  gap: $space-lg;
+
+  @include breakpoint($bp-md, max) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ─── Mobile Footer ──────────────────────────────────────────────────────────
+
+.inspection-mobile-footer {
+  display: flex;
+  gap: $space-sm;
+  padding: $space-md;
+  background: hslaGen($white-color);
+  border-top: 1px solid hslaGen($light-grey-color, 0.3);
+
+  .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
