@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline — PropertyDesk</title>
+    <link rel="icon" href="/icons/icon-192x192.png" />
+    <link
+      href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 2rem;
+        text-align: center;
+        font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+        background: #f5f5f5;
+        color: #124e66;
+      }
+
+      .icon {
+        font-size: 4rem;
+        color: #7d8da1;
+        margin-bottom: 1rem;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      p {
+        font-size: 1rem;
+        color: #7d8da1;
+        max-width: 30rem;
+        line-height: 1.6;
+      }
+
+      .btn {
+        margin-top: 1.5rem;
+        padding: 0.75rem 2rem;
+        background: #124e66;
+        color: #fff;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .btn:hover {
+        opacity: 0.85;
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+
+      .status {
+        margin-top: 1rem;
+        font-size: 0.85rem;
+        color: #7d8da1;
+        min-height: 1.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <i class="bx bx-wifi-off icon"></i>
+    <h1>You're Offline</h1>
+    <p>
+      It looks like you've lost your internet connection. Your data is safe —
+      check your connection and try again.
+    </p>
+    <button class="btn" onclick="tryReconnect()">Try Again</button>
+    <div class="status" id="status"></div>
+
+    <script>
+      function tryReconnect() {
+        var status = document.getElementById("status");
+        var btn = document.querySelector(".btn");
+
+        status.textContent = "Checking connection…";
+        btn.disabled = true;
+
+        // Ping a tiny resource to test real connectivity
+        fetch("/icons/icon-192x192.png", { cache: "no-store" })
+          .then(function (res) {
+            if (res.ok) {
+              status.textContent = "Back online! Reloading…";
+              window.location.reload();
+            } else {
+              throw new Error("not ok");
+            }
+          })
+          .catch(function () {
+            status.textContent = "Still offline. Please check your connection.";
+            btn.disabled = false;
+          });
+      }
+    </script>
+  </body>
+</html>

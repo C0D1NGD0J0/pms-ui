@@ -446,7 +446,10 @@
       "announcementsDescription": "Recevoir les annonces système",
       "sms": "Notifications SMS",
       "smsEnabled": "Recevoir les notifications importantes par SMS",
-      "smsDisabled": "Vérifiez votre numéro de téléphone pour activer les notifications SMS"
+      "smsDisabled": "Vérifiez votre numéro de téléphone pour activer les notifications SMS",
+      "push": "Notifications push",
+      "pushDescription": "Recevez des alertes pour les rappels de loyer, les mises à jour de maintenance et les annonces même lorsque l'application est fermée",
+      "pushUnsupported": "Les notifications push ne sont pas prises en charge dans ce navigateur"
     },
     "policies": {
       "sectionTitle": "Politiques et conditions",

@@ -24,6 +24,14 @@ export const AppBootstrap: React.FC<AppBootstrapProps> = ({ children }) => {
 
   useEffect(() => {
     registerServiceWorker();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        if (event.data?.type === "NOTIFICATION_CLICK" && event.data?.url) {
+          window.location.href = event.data.url;
+        }
+      });
+    }
   }, []);
 
   return (

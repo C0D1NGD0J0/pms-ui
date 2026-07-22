@@ -449,7 +449,10 @@
       "announcementsDescription": "Receive system announcements",
       "sms": "SMS Notifications",
       "smsEnabled": "Receive important notifications via SMS",
-      "smsDisabled": "Verify your phone number to enable SMS notifications"
+      "smsDisabled": "Verify your phone number to enable SMS notifications",
+      "push": "Push Notifications",
+      "pushDescription": "Receive alerts for rent reminders, maintenance updates, and announcements even when the app is closed",
+      "pushUnsupported": "Push notifications are not supported in this browser"
     },
     "policies": {
       "sectionTitle": "Policies & Terms",

@@ -65,6 +65,8 @@ export function useProfileEditForm({
             comments: profile.settings?.notifications?.comments || false,
             announcements:
               profile.settings?.notifications?.announcements || false,
+            pushNotifications:
+              profile.settings?.notifications?.pushNotifications || false,
           },
           gdprSettings: {
             dataRetentionPolicy:

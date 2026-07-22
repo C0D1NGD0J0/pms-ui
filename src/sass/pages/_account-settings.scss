@@ -180,6 +180,9 @@
   margin-bottom: 2rem;
 
   .toggle-label {
+    flex: 1;
+    min-width: 0;
+
     .toggle-title {
       display: flex;
       align-items: center;

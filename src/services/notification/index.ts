@@ -102,6 +102,32 @@ export class NotificationService {
       withCredentials: true,
     });
   }
+
+  async subscribePush(cuid: string, subscription: PushSubscriptionJSON) {
+    try {
+      const response = await axios.post(
+        `${this.baseURL}/${cuid}/push/subscribe`,
+        { subscription },
+        { withCredentials: true, formId: "push-subscribe" }
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async unsubscribePush(cuid: string, endpoint: string) {
+    try {
+      const response = await axios.post(
+        `${this.baseURL}/${cuid}/push/unsubscribe`,
+        { endpoint },
+        { withCredentials: true, formId: "push-unsubscribe" }
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
 }
 
 export const notificationService = new NotificationService();
