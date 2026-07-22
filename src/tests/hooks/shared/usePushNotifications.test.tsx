@@ -78,8 +78,7 @@ describe("usePushNotifications", () => {
 
   it("should report not supported when PushManager is missing", () => {
     const original = window.PushManager;
-    // @ts-expect-error — intentionally removing to test unsupported path
-    delete (window as any).PushManager;
+    delete (window as unknown as { PushManager?: unknown }).PushManager;
 
     const { result } = renderHook(() => usePushNotifications());
     expect(result.current.isSupported).toBe(false);
