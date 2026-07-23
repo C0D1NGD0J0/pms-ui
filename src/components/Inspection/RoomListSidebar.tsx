@@ -7,20 +7,13 @@ import {
   IInspectionRoom,
 } from "@interfaces/inspection.interface";
 
-import { CONDITION_STATUS_BADGE, getRoomIcon } from "./constants";
+import { CONDITION_STATUS_BADGE, getRoomIcon, isRoomDone } from "./constants";
 
 interface RoomListSidebarProps {
   rooms: IInspectionRoom[];
   activeIndex: number;
   onSelect: (index: number) => void;
   readOnly?: boolean;
-}
-
-function isRoomDone(room: IInspectionRoom): boolean {
-  return (
-    room.condition !== ConditionRating.NA ||
-    room.items.some((item) => item.condition !== ConditionRating.NA)
-  );
 }
 
 function getRoomStatus(room: IInspectionRoom): string {
@@ -51,6 +44,7 @@ export function RoomListSidebar({
   rooms,
   activeIndex,
   onSelect,
+  readOnly = false,
 }: RoomListSidebarProps) {
   const completedCount = rooms.filter(isRoomDone).length;
 
@@ -71,6 +65,7 @@ export function RoomListSidebar({
         let itemClass = "inspection-room-list__item";
         if (active) itemClass += " inspection-room-list__item--active";
         if (done) itemClass += " inspection-room-list__item--done";
+        if (readOnly) itemClass += " inspection-room-list__item--readonly";
 
         return (
           <button
@@ -79,6 +74,7 @@ export function RoomListSidebar({
             className={itemClass}
             onClick={() => onSelect(index)}
             aria-current={active ? "true" : undefined}
+            tabIndex={readOnly ? -1 : undefined}
           >
             <span
               className={`inspection-room-list__icon${done ? " inspection-room-list__icon--done" : ""}`}

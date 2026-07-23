@@ -173,8 +173,19 @@ export function RoomDetailCard({
           />
           <div className="inspection-room-detail__photos-grid">
             {room.media?.map((photo, photoIdx) => (
-              <div key={photoIdx} className="inspection-photo-thumb">
-                <Icon name="bx-image" size={22} />
+              <div
+                key={photo.url || photo.key || photoIdx}
+                className="inspection-photo-thumb"
+              >
+                {photo.url ? (
+                  <img
+                    src={photo.url}
+                    alt={photo.description || `Photo ${photoIdx + 1}`}
+                    className="inspection-photo-thumb__img"
+                  />
+                ) : (
+                  <Icon name="bx-image" size={22} />
+                )}
                 {!readOnly && onPhotoRemove && (
                   <Button
                     label=""

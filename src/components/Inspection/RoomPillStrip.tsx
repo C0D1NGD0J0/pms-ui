@@ -2,24 +2,14 @@
 
 import { Icon } from "@components/Icon";
 import React, { useEffect, useRef } from "react";
-import {
-  ConditionRating,
-  IInspectionRoom,
-} from "@interfaces/inspection.interface";
+import { IInspectionRoom } from "@interfaces/inspection.interface";
 
-import { getRoomIcon } from "./constants";
+import { getRoomIcon, isRoomDone } from "./constants";
 
 interface RoomPillStripProps {
   rooms: IInspectionRoom[];
   activeIndex: number;
   onSelect: (index: number) => void;
-}
-
-function isRoomDone(room: IInspectionRoom): boolean {
-  return (
-    room.condition !== ConditionRating.NA ||
-    room.items.some((item) => item.condition !== ConditionRating.NA)
-  );
 }
 
 export function RoomPillStrip({

@@ -2,6 +2,7 @@ import { StatusBadgeProps } from "@components/Badge/StatusBadge";
 import {
   InspectionStatus,
   ConditionRating,
+  IInspectionRoom,
   InspectionType,
 } from "@interfaces/inspection.interface";
 
@@ -41,11 +42,11 @@ export const INSPECTION_TYPE_LABELS: Record<InspectionType, string> = {
 // ─── Condition rating options (for CustomDropdown) ──────────────────────────
 
 export const CONDITION_RATING_OPTIONS = [
-  { value: ConditionRating.NA, label: "N/A" },
   { value: ConditionRating.EXCELLENT, label: "Excellent" },
   { value: ConditionRating.GOOD, label: "Good" },
   { value: ConditionRating.FAIR, label: "Fair" },
   { value: ConditionRating.POOR, label: "Poor" },
+  { value: ConditionRating.NA, label: "N/A" },
 ];
 
 // ─── Condition → StatusBadge mapping ─────────────────────────────────────────
@@ -89,4 +90,13 @@ export function getRoomIcon(roomName: string): string {
   }
 
   return "bx-door-open";
+}
+
+// ─── Room helpers ───────────────────────────────────────────────────────────
+
+export function isRoomDone(room: IInspectionRoom): boolean {
+  return (
+    room.condition !== ConditionRating.NA ||
+    room.items.some((item) => item.condition !== ConditionRating.NA)
+  );
 }
