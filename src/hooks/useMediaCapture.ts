@@ -69,7 +69,13 @@ export function useMediaCapture(
 
   const [files, setFiles] = useState<File[]>([]);
 
-  const acceptAttr = ACCEPT_MAP[mediaType];
+  // Filter out blocked types from the accept attribute so the file picker
+  // doesn't show options the hook will reject anyway
+  const effectiveAccept =
+    BLOCKED_TYPES.includes(mediaType) && mediaType !== "image"
+      ? ACCEPT_MAP["image"]
+      : ACCEPT_MAP[mediaType];
+  const acceptAttr = effectiveAccept;
 
   const handleFileChange = useCallback(
     (e: ChangeEvent<HTMLInputElement>) => {

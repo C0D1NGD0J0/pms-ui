@@ -187,9 +187,10 @@ describe("useMediaCapture", () => {
     expect(result.current.acceptAttr).toBe("image/*");
   });
 
-  it("returns correct acceptAttr for all mediaType", () => {
+  it("returns image-only acceptAttr when video is blocked", () => {
     const { result } = renderHook(() => useMediaCapture({ mediaType: "all" }));
-    expect(result.current.acceptAttr).toBe("image/*,video/*");
+    // "all" falls back to "image/*" because video is in BLOCKED_TYPES
+    expect(result.current.acceptAttr).toBe("image/*");
   });
 
   it("resets input value after file change for re-selection", () => {
