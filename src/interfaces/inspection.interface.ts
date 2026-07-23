@@ -23,6 +23,14 @@ export enum ConditionRating {
   NA = "na",
 }
 
+export enum InspectionMediaStatus {
+  PENDING = "pending",
+  PROCESSING = "processing",
+  ACTIVE = "active",
+  INACTIVE = "inactive",
+  DELETED = "deleted",
+}
+
 // ─── Subdocument interfaces ─────────────────────────────────────────────────
 
 export interface IInspectionItem {
@@ -34,7 +42,7 @@ export interface IInspectionItem {
 export interface IInspectionMedia {
   url: string;
   key?: string;
-  status: "pending" | "processing" | "active" | "inactive" | "deleted";
+  status: InspectionMediaStatus;
   uploadedAt: string;
   uploadedBy: string;
   description?: string;

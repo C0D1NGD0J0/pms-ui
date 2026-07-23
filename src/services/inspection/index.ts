@@ -1,155 +1,103 @@
 import axios from "@configs/axios";
+import { AxiosResponse } from "axios";
+import { IServerResponseWithPagination } from "@interfaces/utils.interface";
 import {
   IListInspectionsQuery,
   IDisputeInspection,
   ICreateInspection,
   IUpdateInspection,
+  IInspection,
 } from "@interfaces/inspection.interface";
 
+type InspectionResponse = AxiosResponse<{
+  success: boolean;
+  data: IInspection;
+  message?: string;
+}>;
+
+type InspectionListResponse = IServerResponseWithPagination<IInspection[]>;
+
 class InspectionService {
-  private axiosConfig = {};
   private readonly baseUrl = `/api/v1/inspections`;
 
-  constructor() {}
-
-  async listInspections(cuid: string, query?: IListInspectionsQuery) {
-    try {
-      const result = await axios.get(`${this.baseUrl}/${cuid}`, {
-        ...this.axiosConfig,
-        params: query,
-      });
-      return result;
-    } catch (error) {
-      console.error("Error listing inspections:", error);
-      throw error;
-    }
+  async listInspections(
+    cuid: string,
+    query?: IListInspectionsQuery
+  ): Promise<InspectionListResponse> {
+    return axios.get(`${this.baseUrl}/${cuid}`, { params: query });
   }
 
-  async getInspection(cuid: string, iuid: string) {
-    try {
-      const result = await axios.get(
-        `${this.baseUrl}/${cuid}/${iuid}`,
-        this.axiosConfig
-      );
-      return result;
-    } catch (error) {
-      console.error("Error getting inspection:", error);
-      throw error;
-    }
+  async getInspection(cuid: string, iuid: string): Promise<InspectionResponse> {
+    return axios.get(`${this.baseUrl}/${cuid}/${iuid}`);
   }
 
-  async createInspection(cuid: string, data: ICreateInspection) {
-    try {
-      const result = await axios.post(`${this.baseUrl}/${cuid}`, data, {
-        ...this.axiosConfig,
-        formId: "create-inspection",
-      });
-      return result;
-    } catch (error) {
-      console.error("Error creating inspection:", error);
-      throw error;
-    }
+  async createInspection(
+    cuid: string,
+    data: ICreateInspection
+  ): Promise<InspectionResponse> {
+    return axios.post(`${this.baseUrl}/${cuid}`, data, {
+      formId: "create-inspection",
+    });
   }
 
-  async updateInspection(cuid: string, iuid: string, data: IUpdateInspection) {
-    try {
-      const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/${iuid}`,
-        data,
-        this.axiosConfig
-      );
-      return result;
-    } catch (error) {
-      console.error("Error updating inspection:", error);
-      throw error;
-    }
+  async updateInspection(
+    cuid: string,
+    iuid: string,
+    data: IUpdateInspection
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}`, data);
   }
 
-  async submitInspection(cuid: string, iuid: string) {
-    try {
-      const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/${iuid}/submit`,
-        {},
-        this.axiosConfig
-      );
-      return result;
-    } catch (error) {
-      console.error("Error submitting inspection:", error);
-      throw error;
-    }
+  async uploadMedia(
+    cuid: string,
+    iuid: string,
+    files: File[]
+  ): Promise<InspectionResponse> {
+    const formData = new FormData();
+    files.forEach((file) => formData.append("media", file));
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
   }
 
-  async approveInspection(cuid: string, iuid: string) {
-    try {
-      const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/${iuid}/approve`,
-        {},
-        this.axiosConfig
-      );
-      return result;
-    } catch (error) {
-      console.error("Error approving inspection:", error);
-      throw error;
-    }
+  async submitInspection(
+    cuid: string,
+    iuid: string
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/submit`, {});
   }
 
-  async acknowledgeInspection(cuid: string, iuid: string) {
-    try {
-      const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/${iuid}/acknowledge`,
-        {},
-        this.axiosConfig
-      );
-      return result;
-    } catch (error) {
-      console.error("Error acknowledging inspection:", error);
-      throw error;
-    }
+  async approveInspection(
+    cuid: string,
+    iuid: string
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/approve`, {});
+  }
+
+  async acknowledgeInspection(
+    cuid: string,
+    iuid: string
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/acknowledge`, {});
   }
 
   async disputeInspection(
     cuid: string,
     iuid: string,
     data: IDisputeInspection
-  ) {
-    try {
-      const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/${iuid}/dispute`,
-        data,
-        this.axiosConfig
-      );
-      return result;
-    } catch (error) {
-      console.error("Error disputing inspection:", error);
-      throw error;
-    }
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/dispute`, data);
   }
 
-  async cancelInspection(cuid: string, iuid: string) {
-    try {
-      const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/${iuid}/cancel`,
-        {},
-        this.axiosConfig
-      );
-      return result;
-    } catch (error) {
-      console.error("Error cancelling inspection:", error);
-      throw error;
-    }
+  async cancelInspection(
+    cuid: string,
+    iuid: string
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/cancel`, {});
   }
 
-  async deleteInspection(cuid: string, iuid: string) {
-    try {
-      const result = await axios.delete(
-        `${this.baseUrl}/${cuid}/${iuid}`,
-        this.axiosConfig
-      );
-      return result;
-    } catch (error) {
-      console.error("Error deleting inspection:", error);
-      throw error;
-    }
+  async deleteInspection(cuid: string, iuid: string): Promise<AxiosResponse> {
+    return axios.delete(`${this.baseUrl}/${cuid}/${iuid}`);
   }
 }
 

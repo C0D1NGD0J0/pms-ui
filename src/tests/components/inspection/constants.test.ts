@@ -1,3 +1,4 @@
+import { IInspectionRoom } from "@interfaces/inspection.interface";
 import {
   InspectionStatus,
   ConditionRating,
@@ -10,6 +11,7 @@ import {
   CONDITION_STATUS_BADGE,
   INSPECTION_TYPE_LABELS,
   getRoomIcon,
+  isRoomDone,
 } from "@components/Inspection/constants";
 
 describe("Inspection Constants", () => {
@@ -130,6 +132,46 @@ describe("Inspection Constants", () => {
     it("returns fallback icon for unknown rooms", () => {
       expect(getRoomIcon("Utility Room")).toBe("bx-door-open");
       expect(getRoomIcon("Mudroom")).toBe("bx-door-open");
+    });
+  });
+
+  describe("isRoomDone", () => {
+    const makeRoom = (
+      condition: ConditionRating,
+      itemConditions: ConditionRating[] = []
+    ): IInspectionRoom => ({
+      name: "Test Room",
+      condition,
+      items: itemConditions.map((c, i) => ({
+        name: `Item ${i}`,
+        condition: c,
+      })),
+      media: [],
+    });
+
+    it("returns false when room and all items are N/A", () => {
+      expect(
+        isRoomDone(
+          makeRoom(ConditionRating.NA, [ConditionRating.NA, ConditionRating.NA])
+        )
+      ).toBe(false);
+    });
+
+    it("returns true when room condition is set", () => {
+      expect(
+        isRoomDone(makeRoom(ConditionRating.GOOD, [ConditionRating.NA]))
+      ).toBe(true);
+    });
+
+    it("returns true when any item condition is set", () => {
+      expect(
+        isRoomDone(
+          makeRoom(ConditionRating.NA, [
+            ConditionRating.NA,
+            ConditionRating.FAIR,
+          ])
+        )
+      ).toBe(true);
     });
   });
 });

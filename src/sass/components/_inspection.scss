@@ -55,9 +55,12 @@
       border-left-color: hslaGen($primary-color);
     }
 
-    &--done .inspection-room-list__icon {
-      background: hslaGen($success-color, 0.15);
-      color: hslaGen($success-color);
+    &--readonly {
+      cursor: default;
+
+      &:hover {
+        background: inherit;
+      }
     }
   }
 
@@ -254,6 +257,13 @@
   border-radius: $base-border-radius;
   background: hslaGen($grey-color, 0.15);
   display: flex;
+  overflow: hidden;
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   align-items: center;
   justify-content: center;
   color: hslaGen($grey-color);
