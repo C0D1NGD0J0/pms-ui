@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { render } from "@tests/utils/test-utils";
 import { RoomDetailCard } from "@components/Inspection/RoomDetailCard";
 import {
+  InspectionMediaStatus,
   ConditionRating,
   IInspectionRoom,
 } from "@interfaces/inspection.interface";
@@ -18,7 +19,7 @@ const mockRoom: IInspectionRoom = {
   media: [
     {
       url: "https://example.com/photo1.jpg",
-      status: "active",
+      status: InspectionMediaStatus.ACTIVE,
       uploadedAt: "2026-07-20T10:00:00Z",
       uploadedBy: "user1",
     },
