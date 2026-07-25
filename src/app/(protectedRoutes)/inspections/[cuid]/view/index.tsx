@@ -1,0 +1,375 @@
+import React, { useMemo } from "react";
+import { Icon } from "@components/Icon";
+import { formatDate } from "@utils/dateFormatter";
+import { PageHeader } from "@components/PageElements";
+import { TableColumn, Table } from "@components/Table";
+import { PanelsWrapper, Panel } from "@components/Panel";
+import { StatusBadge } from "@components/Badge/StatusBadge";
+import { InspectionType, IInspection } from "@interfaces/inspection.interface";
+import {
+  INSPECTION_STATUS_LABELS,
+  INSPECTION_STATUS_BADGE,
+  INSPECTION_TYPE_LABELS,
+  getInspectorName,
+  getPropertyTitle,
+  getTenantName,
+  getUnitNumber,
+} from "@components/Inspection";
+import {
+  CustomDropdown,
+  ToggleListItem,
+  ModalContent,
+  RichTextArea,
+  ModalHeader,
+  ModalFooter,
+  DatePicker,
+  FormField,
+  FormLabel,
+  Button,
+  Modal,
+} from "@components/FormElements";
+
+interface InspectionListViewProps {
+  inspections: IInspection[];
+  searchQuery: string;
+  typeFilter: string;
+  typeFilterOptions: { label: string; value: string }[];
+  isModalOpen: boolean;
+  scheduleType: string;
+  scheduleLease: string;
+  scheduleDate: string;
+  scheduleInspector: string;
+  scheduleNotes: string;
+  refundDeposit: boolean;
+  selectedLeaseInfo?: {
+    property: string;
+    unit: string;
+    tenant: string;
+    depositAmount?: number;
+  };
+  leaseOptions: { value: string; label: string }[];
+  inspectorOptions: { value: string; label: string }[];
+  sortDirection: "" | "asc" | "desc";
+  handleSearch: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleTypeFilter: (value: string) => void;
+  handleSortDirectionChange: () => void;
+  handleRowClick: (record: IInspection) => void;
+  handleOpenModal: () => void;
+  handleCloseModal: () => void;
+  handleSchedule: () => void;
+  setScheduleType: (value: string) => void;
+  setScheduleLease: (value: string) => void;
+  setScheduleDate: (value: string) => void;
+  setScheduleInspector: (value: string) => void;
+  setScheduleNotes: (value: string) => void;
+  setRefundDeposit: (value: boolean) => void;
+}
+
+const TYPE_OPTIONS = [
+  { value: InspectionType.MOVE_IN, label: "Move-In" },
+  { value: InspectionType.MOVE_OUT, label: "Move-Out" },
+  { value: InspectionType.ROUTINE, label: "Routine" },
+];
+
+export function InspectionListView({
+  inspections,
+  searchQuery,
+  typeFilter,
+  typeFilterOptions,
+  isModalOpen,
+  scheduleType,
+  scheduleLease,
+  scheduleDate,
+  scheduleInspector,
+  scheduleNotes,
+  refundDeposit,
+  selectedLeaseInfo,
+  leaseOptions,
+  inspectorOptions,
+  sortDirection,
+  handleSearch,
+  handleTypeFilter,
+  handleSortDirectionChange,
+  handleRowClick,
+  handleOpenModal,
+  handleCloseModal,
+  handleSchedule,
+  setScheduleType,
+  setScheduleLease,
+  setScheduleDate,
+  setScheduleInspector,
+  setScheduleNotes,
+  setRefundDeposit,
+}: InspectionListViewProps) {
+  const columns = useMemo<TableColumn<IInspection>[]>(
+    () => [
+      {
+        title: "Property",
+        dataIndex: "propertyId",
+        render: (_: unknown, record: IInspection) => getPropertyTitle(record),
+      },
+      {
+        title: "Unit",
+        dataIndex: "leaseId",
+        width: 80,
+        render: (_: unknown, record: IInspection) => getUnitNumber(record),
+      },
+      {
+        title: "Type",
+        dataIndex: "type",
+        render: (value: InspectionType) => (
+          <StatusBadge status="pending">
+            {INSPECTION_TYPE_LABELS[value]}
+          </StatusBadge>
+        ),
+      },
+      {
+        title: "Tenant",
+        dataIndex: "tenantId",
+        render: (_: unknown, record: IInspection) => getTenantName(record),
+      },
+      {
+        title: "Scheduled",
+        dataIndex: "scheduledDate",
+        render: (value: string) =>
+          formatDate(value, { displayFormat: "shortMonth" }),
+      },
+      {
+        title: "Status",
+        dataIndex: "status",
+        render: (value: string) => {
+          const status =
+            INSPECTION_STATUS_BADGE[
+              value as keyof typeof INSPECTION_STATUS_BADGE
+            ] || "inactive";
+          const label =
+            INSPECTION_STATUS_LABELS[
+              value as keyof typeof INSPECTION_STATUS_LABELS
+            ] || value;
+          return <StatusBadge status={status}>{label}</StatusBadge>;
+        },
+      },
+      {
+        title: "Inspector",
+        dataIndex: "inspectorId",
+        render: (_: unknown, record: IInspection) => getInspectorName(record),
+      },
+    ],
+    []
+  );
+
+  const headerButton = (
+    <Button
+      label="Schedule New"
+      className="btn btn-primary"
+      onClick={handleOpenModal}
+      icon={<Icon name="bx-plus" />}
+    />
+  );
+
+  return (
+    <div className="page-container">
+      <div className="page inspections">
+        <PageHeader
+          title="Inspections"
+          headerBtn={headerButton}
+          breadcrumbItems={[
+            { title: "Dashboard", href: "/dashboard" },
+            { title: "Inspections" },
+          ]}
+        />
+
+        <PanelsWrapper>
+          <Panel variant="alt-2">
+            <Table<IInspection>
+              columns={columns}
+              dataSource={inspections}
+              rowKey="iuid"
+              tableVariant="alt-2"
+              withHeader
+              searchOpts={{
+                isVisible: true,
+                value: searchQuery,
+                placeholder: "Search inspections...",
+                onChange: handleSearch,
+              }}
+              filterOpts={{
+                isVisible: true,
+                value: typeFilter,
+                options: typeFilterOptions,
+                filterPlaceholder: "Filter by type",
+                onFilterChange: handleTypeFilter,
+                sortDirection,
+                onSortDirectionChange: handleSortDirectionChange,
+              }}
+              emptyText="No inspections found"
+              pagination={{
+                pageSize: 10,
+                showSizeChanger: false,
+                showTotal: (total) =>
+                  `${total} inspection${total !== 1 ? "s" : ""}`,
+              }}
+              antTableProps={{
+                onRow: (record) => ({
+                  onClick: () => handleRowClick(record),
+                  style: { cursor: "pointer" },
+                }),
+              }}
+            />
+          </Panel>
+        </PanelsWrapper>
+
+        <Modal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          size="medium"
+          destroyOnHidden
+        >
+          <ModalHeader title="Schedule Inspection" onClose={handleCloseModal} />
+          <ModalContent>
+            {/* Section 1: Inspection Details */}
+            <div className="inspection-form-section">
+              <h4 className="inspection-form-section__title">
+                <Icon name="bx-clipboard" /> Inspection Details
+              </h4>
+
+              <FormField>
+                <FormLabel
+                  htmlFor="schedule-type"
+                  label="Inspection Type"
+                  required
+                />
+                <CustomDropdown
+                  id="schedule-type"
+                  options={TYPE_OPTIONS}
+                  value={scheduleType}
+                  onChange={setScheduleType}
+                  placeholder="Select type..."
+                  required
+                />
+              </FormField>
+
+              <FormField>
+                <FormLabel htmlFor="schedule-lease" label="Lease" required />
+                <CustomDropdown
+                  id="schedule-lease"
+                  options={leaseOptions}
+                  value={scheduleLease}
+                  onChange={setScheduleLease}
+                  placeholder="Select lease..."
+                  required
+                />
+              </FormField>
+
+              {selectedLeaseInfo && (
+                <div className="inspection-lease-info">
+                  <div className="inspection-lease-info__item">
+                    <span className="inspection-lease-info__label">
+                      Property
+                    </span>
+                    <span className="inspection-lease-info__value">
+                      {selectedLeaseInfo.property}
+                    </span>
+                  </div>
+                  <div className="inspection-lease-info__item">
+                    <span className="inspection-lease-info__label">Unit</span>
+                    <span className="inspection-lease-info__value">
+                      {selectedLeaseInfo.unit}
+                    </span>
+                  </div>
+                  <div className="inspection-lease-info__item">
+                    <span className="inspection-lease-info__label">Tenant</span>
+                    <span className="inspection-lease-info__value">
+                      {selectedLeaseInfo.tenant}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Section 2: Scheduling */}
+            <div className="inspection-form-section">
+              <h4 className="inspection-form-section__title">
+                <Icon name="bx-calendar" /> Scheduling
+              </h4>
+
+              <div className="inspection-form-row">
+                <FormField>
+                  <FormLabel
+                    htmlFor="schedule-date"
+                    label="Scheduled Date"
+                    required
+                  />
+                  <DatePicker
+                    id="schedule-date"
+                    name="scheduledDate"
+                    value={scheduleDate}
+                    onChange={setScheduleDate}
+                    placeholder="Select date..."
+                    disablePastDates
+                  />
+                </FormField>
+
+                <FormField>
+                  <FormLabel htmlFor="schedule-inspector" label="Inspector" />
+                  <CustomDropdown
+                    id="schedule-inspector"
+                    options={inspectorOptions}
+                    value={scheduleInspector}
+                    onChange={setScheduleInspector}
+                    placeholder="Select inspector..."
+                  />
+                </FormField>
+              </div>
+            </div>
+
+            {/* Section 3: Deposit Refund (move-out only) */}
+            {scheduleType === InspectionType.MOVE_OUT && (
+              <div className="inspection-form-section">
+                <ToggleListItem
+                  title="Refund security deposit on approval"
+                  description={
+                    selectedLeaseInfo?.depositAmount
+                      ? `Deposit amount: $${selectedLeaseInfo.depositAmount.toLocaleString()}`
+                      : "Select a lease to see deposit amount"
+                  }
+                  icon="bx-wallet"
+                  name="refundDeposit"
+                  initialState={refundDeposit}
+                  onChange={(val) => setRefundDeposit(val)}
+                />
+              </div>
+            )}
+
+            {/* Section 4: Notes */}
+            <div className="inspection-form-section">
+              <h4 className="inspection-form-section__title">
+                <Icon name="bx-note" /> Notes
+              </h4>
+              <RichTextArea
+                id="schedule-notes"
+                name="scheduleNotes"
+                value={scheduleNotes}
+                onChange={(e) => setScheduleNotes(e.target.value)}
+                placeholder="Add any notes about this inspection..."
+                rows={3}
+              />
+            </div>
+          </ModalContent>
+          <ModalFooter>
+            <Button
+              label="Cancel"
+              className="btn btn-secondary"
+              onClick={handleCloseModal}
+            />
+            <Button
+              label="Schedule"
+              className="btn btn-primary"
+              onClick={handleSchedule}
+            />
+          </ModalFooter>
+        </Modal>
+      </div>
+    </div>
+  );
+}
