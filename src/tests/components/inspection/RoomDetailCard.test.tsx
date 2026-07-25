@@ -38,7 +38,6 @@ describe("RoomDetailCard", () => {
     onNotesChange: jest.fn(),
     onCameraClick: jest.fn(),
     onUploadClick: jest.fn(),
-    onPhotoRemove: jest.fn(),
   };
 
   beforeEach(() => {
@@ -67,9 +66,9 @@ describe("RoomDetailCard", () => {
     expect(screen.getByText("Room Notes")).toBeInTheDocument();
   });
 
-  it("renders photos label with count", () => {
+  it("renders media label with count", () => {
     render(<RoomDetailCard {...defaultProps} />);
-    expect(screen.getByText("Photos (1)")).toBeInTheDocument();
+    expect(screen.getByText("Media (1)")).toBeInTheDocument();
   });
 
   it("disables prev button on first room", () => {
@@ -117,11 +116,6 @@ describe("RoomDetailCard", () => {
       expect(screen.queryByText("Capture")).not.toBeInTheDocument();
       expect(screen.queryByText("Upload")).not.toBeInTheDocument();
     });
-
-    it("does not render photo remove buttons", () => {
-      render(<RoomDetailCard {...defaultProps} readOnly />);
-      expect(screen.queryByLabelText("Remove photo 1")).not.toBeInTheDocument();
-    });
   });
 
   describe("edit mode", () => {
@@ -131,21 +125,10 @@ describe("RoomDetailCard", () => {
       expect(screen.getByText("Upload")).toBeInTheDocument();
     });
 
-    it("renders photo remove button", () => {
-      render(<RoomDetailCard {...defaultProps} />);
-      expect(screen.getByLabelText("Remove photo 1")).toBeInTheDocument();
-    });
-
     it("calls onCameraClick when capture is clicked", () => {
       render(<RoomDetailCard {...defaultProps} />);
       screen.getByText("Capture").closest("button")?.click();
       expect(defaultProps.onCameraClick).toHaveBeenCalledTimes(1);
-    });
-
-    it("calls onPhotoRemove with correct index", () => {
-      render(<RoomDetailCard {...defaultProps} />);
-      screen.getByLabelText("Remove photo 1").click();
-      expect(defaultProps.onPhotoRemove).toHaveBeenCalledWith(0);
     });
   });
 });

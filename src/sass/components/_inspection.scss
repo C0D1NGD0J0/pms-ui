@@ -12,7 +12,7 @@
   align-self: start;
 
   &__header {
-    padding: $space-md;
+    padding: $space-md $space-lg;
     font-size: $fs-sm;
     font-weight: 600;
     color: hslaGen($primary-color);
@@ -35,7 +35,7 @@
     display: flex;
     align-items: center;
     gap: $space-sm;
-    padding: $space-sm $space-md;
+    padding: $space-sm $space-lg;
     cursor: pointer;
     transition: background 0.15s;
     border: none;
@@ -89,7 +89,7 @@
   }
 
   &__name {
-    font-size: $fs-sm;
+    font-size: $fs-base;
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -103,9 +103,107 @@
   }
 
   &__status {
-    font-size: $fs-xsm;
+    font-size: $fs-sm;
     color: hslaGen($grey-color);
   }
+}
+
+// ─── Detail Sidebar ─────────────────────────────────────────────────────────
+
+.inspection-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+
+  .sidebar-panel {
+    padding: $space-lg;
+    border-radius: $border-radius-lg;
+    background: hslaGen($white-color);
+    box-shadow: 0 2px 10px hslaGen($black-color, 0.05);
+    border: 1px solid hslaGen($light-grey-color, 0.7);
+
+    &__header {
+      font-size: $fs-base;
+      font-weight: $fw-bold;
+      color: hslaGen($primary-color);
+      margin: 0 0 $space-md;
+      padding-bottom: $space-sm;
+      border-bottom: 2px solid hslaGen($primary-color, 0.1);
+      display: flex;
+      align-items: center;
+      gap: $space-sm;
+    }
+
+    &.sidebar-timeline {
+      max-height: 40rem;
+      overflow-y: auto;
+    }
+  }
+}
+
+.inspection-sidebar-info {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding-bottom: $space-md;
+    border-bottom: 1px solid hslaGen($light-grey-color, 0.5);
+
+    &:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: hslaGen($grey-color);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__value {
+    font-size: $fs-base;
+    color: hslaGen($primary-color);
+    line-height: 1.5;
+  }
+}
+
+.inspection-person-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  &__name {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: hslaGen($dark-grey-color);
+  }
+
+  &__email {
+    font-size: $fs-sm;
+    color: hslaGen($grey-color);
+  }
+
+  &__detail {
+    font-size: $fs-sm;
+    color: hslaGen($grey-color);
+    margin-top: $space-xs;
+  }
+}
+
+.inspection-dispute-text,
+.inspection-overall-notes {
+  font-size: $fs-base;
+  color: hslaGen($dark-grey-color);
+  line-height: 1.8;
+  padding: $space-md $space-lg;
+  margin: 0;
 }
 
 // ─── Room Detail Card ───────────────────────────────────────────────────────
@@ -117,7 +215,7 @@
   overflow: hidden;
 
   &__header {
-    padding: $space-md $space-lg;
+    padding: $space-lg $space-xl;
     border-bottom: 1px solid hslaGen($light-grey-color, 0.4);
     display: flex;
     align-items: center;
@@ -168,7 +266,7 @@
   }
 
   &__nav-label {
-    font-size: $fs-sm;
+    font-size: $fs-base;
     color: hslaGen($grey-color);
     padding: 0 0.4rem;
     min-width: 3.6rem;
@@ -176,40 +274,41 @@
   }
 
   &__body {
-    padding: $space-lg;
+    padding: $space-xl;
   }
 
   &__condition-row {
     display: flex;
     align-items: center;
     gap: $space-md;
-    padding: $space-md;
-    margin-bottom: $space-lg;
+    padding: $space-md $space-lg;
+    margin-bottom: $space-xl;
     background: hslaGen($primary-color, 0.06);
     border-radius: $base-border-radius;
     border: 1px solid hslaGen($primary-color, 0.12);
   }
 
   &__condition-label {
-    font-size: $fs-sm;
+    font-size: $fs-base;
     font-weight: 600;
     color: hslaGen($primary-color);
   }
 
   &__notes {
-    margin-top: $space-lg;
+    margin-top: $space-xl;
   }
 
   &__notes-text {
-    font-size: $fs-sm;
-    color: hslaGen($grey-color);
+    font-size: $fs-base;
+    color: hslaGen($dark-grey-color);
     font-style: italic;
     padding: $space-sm 0;
+    line-height: 1.7;
   }
 
   &__photos {
-    margin-top: $space-lg;
-    padding-top: $space-md;
+    margin-top: $space-xl;
+    padding-top: $space-lg;
     border-top: 1px solid hslaGen($light-grey-color, 0.3);
   }
 
@@ -219,6 +318,12 @@
     flex-wrap: wrap;
     margin-top: $space-sm;
   }
+
+  &__media-actions {
+    display: flex;
+    gap: $space-sm;
+    margin-top: $space-md;
+  }
 }
 
 // ─── Items Grid (2-col desktop, 1-col mobile) ──────────────────────────────
@@ -226,7 +331,7 @@
 .inspection-items-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: $space-sm;
+  gap: $space-md;
 
   @include breakpoint($bp-md, max) {
     grid-template-columns: 1fr;
@@ -236,14 +341,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: $space-sm $space-md;
+    padding: $space-md $space-lg;
     background: hslaGen($off-white-color);
     border-radius: $base-border-radius;
     border: 1px solid hslaGen($light-grey-color, 0.3);
   }
 
   &__name {
-    font-size: $fs-sm;
+    font-size: $fs-base;
     font-weight: 500;
     color: hslaGen($dark-grey-color);
   }
@@ -257,17 +362,17 @@
   border-radius: $base-border-radius;
   background: hslaGen($grey-color, 0.15);
   display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
+  color: hslaGen($grey-color);
+  position: relative;
 
   &__img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  align-items: center;
-  justify-content: center;
-  color: hslaGen($grey-color);
-  position: relative;
 
   &__remove {
     position: absolute;
@@ -343,12 +448,12 @@
   background: hslaGen($light-grey-color, 0.3);
   border-radius: $border-radius-lg;
   overflow: hidden;
-  margin-bottom: $space-lg;
+  margin-bottom: $space-xl;
   box-shadow: $box-shadow;
 
   &__item {
     background: hslaGen($white-color);
-    padding: $space-md;
+    padding: $space-lg $space-md;
     text-align: center;
   }
 
@@ -448,12 +553,169 @@
   }
 }
 
-// ─── Room Layout (sidebar + detail, desktop) ────────────────────────────────
+// ─── Schedule Form Sections ─────────────────────────────────────────────────
+
+.inspection-form-section {
+  padding-bottom: $space-lg;
+  margin-bottom: $space-lg;
+  border-bottom: 1px solid hslaGen($light-grey-color, 0.4);
+
+  &:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  &__title {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: hslaGen($primary-color);
+    margin: 0 0 $space-lg;
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+}
+
+.inspection-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-lg;
+
+  @include breakpoint($bp-sm, max) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.inspection-lease-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-sm;
+  padding: $space-md $space-lg;
+  background: hslaGen($off-white-color);
+  border: 1px solid hslaGen($light-grey-color, 0.4);
+  border-radius: $base-border-radius;
+  margin-top: $space-sm;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  &__label {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    color: hslaGen($grey-color);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &__value {
+    font-size: $fs-base;
+    font-weight: 500;
+    color: hslaGen($dark-grey-color);
+  }
+}
+
+// ─── In-Progress badge override (primary color) ────────────────────────────
+
+.inspection-detail,
+.page.inspections {
+  .status-badge-in-progress {
+    background: hslaGen($primary-color);
+    color: hslaGen($white-color);
+  }
+}
+
+// ─── Refund Deposit Toggle ──────────────────────────────────────────────────
+
+.inspection-refund-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-lg;
+  padding: $space-md $space-lg;
+  background: hslaGen($alice-blue-color);
+  border: 1px solid hslaGen($primary-color, 0.15);
+  border-radius: $base-border-radius;
+
+  .toggle-wrapper {
+    flex-shrink: 0;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+    flex: 1;
+
+    .form-label {
+      margin-bottom: 0;
+      text-transform: none;
+      font-size: $fs-sm;
+    }
+  }
+
+  &__amount {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: hslaGen($primary-color);
+  }
+}
+
+// ─── Notes Warning ──────────────────────────────────────────────────────────
+
+.inspection-notes-warning {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  font-size: $fs-sm;
+  font-weight: 500;
+  color: hslaGen($warning-color);
+  margin-top: $space-sm;
+}
+
+.inspection-refund-error {
+  display: block;
+  font-size: $fs-xsm;
+  font-weight: $fw-bold;
+  color: hslaGen($danger-color);
+  margin-top: $space-xs;
+}
+
+.inspection-refund-original {
+  display: block;
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: hslaGen($danger-color, 0.85);
+  margin-top: $space-sm;
+}
+
+// ─── Detail Page Layout (2-column: main + sidebar) ─────────────────────────
+
+.inspection-detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 30rem;
+  gap: $space-xl;
+
+  @include breakpoint($bp-md, max) {
+    grid-template-columns: 1fr;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xl;
+  }
+}
+
+// ─── Room Layout (room list + detail card) ──────────────────────────────────
 
 .inspection-room-layout {
   display: grid;
-  grid-template-columns: 24rem 1fr;
-  gap: $space-lg;
+  grid-template-columns: 22rem 1fr;
+  gap: $space-xl;
 
   @include breakpoint($bp-md, max) {
     grid-template-columns: 1fr;

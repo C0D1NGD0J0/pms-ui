@@ -4,6 +4,7 @@ import {
   ConditionRating,
   IInspectionRoom,
   InspectionType,
+  IInspection,
 } from "@interfaces/inspection.interface";
 
 // ─── Status → StatusBadge mapping ───────────────────────────────────────────
@@ -99,4 +100,67 @@ export function isRoomDone(room: IInspectionRoom): boolean {
     room.condition !== ConditionRating.NA ||
     room.items.some((item) => item.condition !== ConditionRating.NA)
   );
+}
+
+/**
+ * Returns true if a room has Fair/Poor ratings but no notes.
+ * Used to block submission until the user documents the issues.
+ */
+export function roomNeedsNotes(room: IInspectionRoom): boolean {
+  const hasFairOrPoor =
+    room.condition === ConditionRating.FAIR ||
+    room.condition === ConditionRating.POOR ||
+    room.items.some(
+      (i) =>
+        i.condition === ConditionRating.FAIR ||
+        i.condition === ConditionRating.POOR
+    );
+
+  return hasFairOrPoor && !room.notes?.trim();
+}
+
+// ─── Populated field accessors ──────────────────────────────────────────────
+// The API returns union types (string | populated object) depending on
+// whether the field was populated. These helpers safely extract values.
+
+export function getPropertyTitle(inspection: IInspection): string {
+  if (typeof inspection.propertyId === "object") {
+    return inspection.propertyId.title || "Unknown";
+  }
+  return "Unknown";
+}
+
+export function getUnitNumber(inspection: IInspection): string {
+  if (typeof inspection.leaseId === "object") {
+    return inspection.leaseId.propertyUnitId?.unitNumber || "—";
+  }
+  return "—";
+}
+
+export function getInspectorName(inspection: IInspection): string {
+  if (typeof inspection.inspectorId === "object") {
+    return `${inspection.inspectorId.firstName} ${inspection.inspectorId.lastName}`;
+  }
+  return "—";
+}
+
+export function getInspectorEmail(inspection: IInspection): string {
+  if (typeof inspection.inspectorId === "object") {
+    return inspection.inspectorId.email || "—";
+  }
+  return "—";
+}
+
+export function getTenantName(inspection: IInspection): string {
+  if (typeof inspection.tenantId === "object") {
+    return `${inspection.tenantId.firstName} ${inspection.tenantId.lastName}`;
+  }
+  return "—";
+}
+
+export function getTenantEmail(inspection: IInspection): string {
+  if (typeof inspection.tenantId === "object") {
+    return inspection.tenantId.email || "—";
+  }
+  return "—";
 }
