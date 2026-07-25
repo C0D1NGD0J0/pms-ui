@@ -92,6 +92,9 @@
       "notFound": "Page introuvable",
       "forbidden": "Vous n'avez pas la permission de voir cette page."
     },
+    "ai": {
+      "uploadDisclosure": "Les fichiers téléchargés peuvent être traités par l'IA et ne peuvent pas être automatiquement expurgés de leur contenu sensible."
+    },
     "time": {
       "today": "Aujourd'hui",
       "yesterday": "Hier",

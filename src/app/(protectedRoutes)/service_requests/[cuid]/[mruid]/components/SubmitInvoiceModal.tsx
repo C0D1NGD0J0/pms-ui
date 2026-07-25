@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
 import { SRLineItemsEditor } from "@components/ServiceRequest";
 import { useInvoiceForm } from "@maintenanceRequest/[mruid]/hooks";
@@ -50,6 +51,7 @@ export function SubmitInvoiceModal({
   workOrder,
   existingAttachment,
 }: SubmitInvoiceModalProps) {
+  const t = useTranslations();
   const { hasFeature } = useEntitlements();
   const { isTenant, isVendor } = useUnifiedPermissions();
   const isExternalUser = isTenant || isVendor;
@@ -226,6 +228,10 @@ export function SubmitInvoiceModal({
                   onChange={handleScanInvoice}
                   instructionText="JPG, PNG, WEBP or PDF"
                 />
+                <p className="mr-ai-disclosure">
+                  <Icon name="bx-info-circle" />
+                  {t("common.ai.uploadDisclosure")}
+                </p>
               </div>
             )
           ) : !isExternalUser ? (
