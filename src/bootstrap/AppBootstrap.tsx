@@ -32,6 +32,15 @@ export const AppBootstrap: React.FC<AppBootstrapProps> = ({ children }) => {
         }
       });
     }
+
+    // fade out the inline PWA splash screen
+    const splash = document.getElementById("pwa-splash");
+    if (splash) {
+      splash.style.opacity = "0";
+      setTimeout(() => {
+        if (splash.parentNode) splash.parentNode.removeChild(splash);
+      }, 700);
+    }
   }, []);
 
   return (

@@ -10,6 +10,8 @@
     "prebuild": "bash scripts/stamp-sw.sh",
     "build": "next build",
     "start": "next start",
+    "start:lan": "NEXT_PUBLIC_API_BASE_URL=http://$(ipconfig getifaddr en0):5001 npm run build && next start -H 0.0.0.0",
+    "start:lan:https": "export LAN_IP=$(ipconfig getifaddr en0) && NEXT_PUBLIC_API_BASE_URL=/proxy-api PROXY_API_TARGET=http://${LAN_IP}:5001 npm run build && node scripts/start-https.js",
     "test:watch": "jest --watch",
     "test:e2e": "playwright test",
     "typewatch": "tsc --noEmit --watch",
