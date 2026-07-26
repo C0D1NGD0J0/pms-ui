@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
-import { ChangeEvent, useState, useRef } from "react";
 import { useNotification } from "@hooks/useNotification";
 import { useMediaCapture } from "@hooks/useMediaCapture";
+import { ChangeEvent, useEffect, useState, useRef } from "react";
 import { roomNeedsNotes, isRoomDone } from "@components/Inspection";
 import { useIsMobile } from "@components/Accordion/components/useIsMobile";
 import {
@@ -119,7 +119,7 @@ function buildMockRooms(): IInspectionRoom[] {
 export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
   const router = useRouter();
   const isMobile = useIsMobile();
-  const { client } = useAuth();
+  const { client, user } = useAuth();
   const cuid = client?.cuid || "";
   const { message } = useNotification();
 
@@ -187,16 +187,6 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     });
   };
 
-  const handlePhotoRemove = (photoIndex: number) => {
-    setRooms((prev) => {
-      const next = [...prev];
-      const media = [...(next[activeRoomIndex].media || [])];
-      media.splice(photoIndex, 1);
-      next[activeRoomIndex] = { ...next[activeRoomIndex], media };
-      return next;
-    });
-  };
-
   const handleCameraClick = () => {
     cameraInputRef.current?.click();
   };
@@ -216,7 +206,7 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
         url: URL.createObjectURL(file),
         status: InspectionMediaStatus.PENDING,
         uploadedAt: new Date().toISOString(),
-        uploadedBy: "current-user",
+        uploadedBy: user?.uid || "",
         filename: file.name,
       }));
       const media = [...(next[activeRoomIndex].media || []), ...newMedia];
@@ -262,6 +252,17 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     );
   };
 
+  // Revoke blob URLs on unmount to prevent memory leaks
+  useEffect(() => {
+    return () => {
+      rooms.forEach((room) =>
+        room.media?.forEach((m) => {
+          if (m.url.startsWith("blob:")) URL.revokeObjectURL(m.url);
+        })
+      );
+    };
+  }, []);
+
   return {
     cuid,
     iuid,
@@ -286,7 +287,7 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     handleRoomConditionChange,
     handleItemConditionChange,
     handleNotesChange,
-    handlePhotoRemove,
+
     handleCameraClick,
     handleUploadClick,
     handleCameraCapture,

@@ -31,6 +31,13 @@ import {
 
 interface InspectionListViewProps {
   inspections: IInspection[];
+  totalCount: number;
+  isLoading: boolean;
+  pagination: {
+    page: number;
+    limit: number;
+    order?: "asc" | "desc" | "";
+  };
   searchQuery: string;
   typeFilter: string;
   typeFilterOptions: { label: string; value: string }[];
@@ -51,6 +58,7 @@ interface InspectionListViewProps {
   inspectorOptions: { value: string; label: string }[];
   sortDirection: "" | "asc" | "desc";
   handleSearch: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handlePageChange: (page: number, pageSize?: number) => void;
   handleTypeFilter: (value: string) => void;
   handleSortDirectionChange: () => void;
   handleRowClick: (record: IInspection) => void;
@@ -65,14 +73,15 @@ interface InspectionListViewProps {
   setRefundDeposit: (value: boolean) => void;
 }
 
-const TYPE_OPTIONS = [
-  { value: InspectionType.MOVE_IN, label: "Move-In" },
-  { value: InspectionType.MOVE_OUT, label: "Move-Out" },
-  { value: InspectionType.ROUTINE, label: "Routine" },
-];
+const SCHEDULE_TYPE_OPTIONS = Object.entries(INSPECTION_TYPE_LABELS).map(
+  ([value, label]) => ({ value, label })
+);
 
 export function InspectionListView({
   inspections,
+  totalCount,
+  isLoading,
+  pagination,
   searchQuery,
   typeFilter,
   typeFilterOptions,
@@ -88,6 +97,7 @@ export function InspectionListView({
   inspectorOptions,
   sortDirection,
   handleSearch,
+  handlePageChange,
   handleTypeFilter,
   handleSortDirectionChange,
   handleRowClick,
@@ -179,45 +189,48 @@ export function InspectionListView({
           ]}
         />
 
-        <PanelsWrapper>
-          <Panel variant="alt-2">
-            <Table<IInspection>
-              columns={columns}
-              dataSource={inspections}
-              rowKey="iuid"
-              tableVariant="alt-2"
-              withHeader
-              searchOpts={{
-                isVisible: true,
-                value: searchQuery,
-                placeholder: "Search inspections...",
-                onChange: handleSearch,
-              }}
-              filterOpts={{
-                isVisible: true,
-                value: typeFilter,
-                options: typeFilterOptions,
-                filterPlaceholder: "Filter by type",
-                onFilterChange: handleTypeFilter,
-                sortDirection,
-                onSortDirectionChange: handleSortDirectionChange,
-              }}
-              emptyText="No inspections found"
-              pagination={{
-                pageSize: 10,
-                showSizeChanger: false,
-                showTotal: (total) =>
-                  `${total} inspection${total !== 1 ? "s" : ""}`,
-              }}
-              antTableProps={{
-                onRow: (record) => ({
-                  onClick: () => handleRowClick(record),
-                  style: { cursor: "pointer" },
-                }),
-              }}
-            />
-          </Panel>
-        </PanelsWrapper>
+        <div className="flex-row">
+          <PanelsWrapper>
+            <Panel variant="alt-2">
+              <Table<IInspection>
+                columns={columns}
+                dataSource={inspections}
+                loading={isLoading}
+                rowKey="iuid"
+                tableVariant="alt-2"
+                showRowNumbers={true}
+                withHeader
+                searchOpts={{
+                  isVisible: true,
+                  value: searchQuery,
+                  placeholder: "Search inspections...",
+                  onChange: handleSearch,
+                }}
+                filterOpts={{
+                  isVisible: true,
+                  value: typeFilter,
+                  options: typeFilterOptions,
+                  onFilterChange: handleTypeFilter,
+                  sortDirection,
+                  onSortDirectionChange: handleSortDirectionChange,
+                }}
+                emptyText="No inspections found"
+                pagination={{
+                  current: pagination?.page || 1,
+                  pageSize: pagination?.limit || 10,
+                  total: totalCount,
+                  onChange: handlePageChange,
+                }}
+                antTableProps={{
+                  onRow: (record) => ({
+                    onClick: () => handleRowClick(record),
+                    style: { cursor: "pointer" },
+                  }),
+                }}
+              />
+            </Panel>
+          </PanelsWrapper>
+        </div>
 
         <Modal
           isOpen={isModalOpen}
@@ -241,7 +254,7 @@ export function InspectionListView({
                 />
                 <CustomDropdown
                   id="schedule-type"
-                  options={TYPE_OPTIONS}
+                  options={SCHEDULE_TYPE_OPTIONS}
                   value={scheduleType}
                   onChange={setScheduleType}
                   placeholder="Select type..."

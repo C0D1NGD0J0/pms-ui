@@ -79,22 +79,10 @@ export function useTenantDashboardLogic({
   const { paymentMethod, isLoading: isLoadingMethod } =
     useTenantPaymentMethod(cuid);
 
-  const nextDueDate = useMemo(() => {
-    if (!activeLease?.rentDueDay) return null;
-    const today = new Date();
-    const candidate = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      activeLease.rentDueDay
-    );
-    return candidate >= today
-      ? candidate
-      : new Date(
-          today.getFullYear(),
-          today.getMonth() + 1,
-          activeLease.rentDueDay
-        );
-  }, [activeLease]);
+  // Use the API-computed next payment date (respects lease endDate/terminationDate)
+  const nextDueDate = financialSummary?.nextPaymentDate
+    ? new Date(financialSummary.nextPaymentDate)
+    : null;
 
   // Only show the upcoming rent banner when rent is due within 7 days
   const showUpcomingBanner = useMemo(() => {

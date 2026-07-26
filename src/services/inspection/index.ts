@@ -69,9 +69,12 @@ class InspectionService {
 
   async approveInspection(
     cuid: string,
-    iuid: string
+    iuid: string,
+    refundAmount?: number
   ): Promise<InspectionResponse> {
-    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/approve`, {});
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/approve`, {
+      ...(refundAmount !== undefined && { refundAmount }),
+    });
   }
 
   async acknowledgeInspection(

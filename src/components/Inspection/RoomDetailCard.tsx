@@ -131,7 +131,7 @@ export function RoomDetailCard({
         {/* Items grid */}
         <div className="inspection-items-grid">
           {room.items.map((item, itemIdx) => (
-            <div key={item.name} className="inspection-items-grid__item">
+            <div key={itemIdx} className="inspection-items-grid__item">
               <span className="inspection-items-grid__name">{item.name}</span>
               {readOnly ? (
                 <StatusBadge

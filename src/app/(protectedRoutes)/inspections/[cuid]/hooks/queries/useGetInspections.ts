@@ -255,6 +255,10 @@ export const useGetInspections = (cuid: string) => {
     const searchTerm = params.searchTerm?.toLowerCase() || "";
     let filtered = [...MOCK_INSPECTIONS];
 
+    if (params.type) {
+      filtered = filtered.filter((i) => i.type === params.type);
+    }
+
     if (searchTerm) {
       filtered = filtered.filter((i) => {
         const property =
@@ -273,6 +277,14 @@ export const useGetInspections = (cuid: string) => {
           tenant.toLowerCase().includes(searchTerm) ||
           inspector.toLowerCase().includes(searchTerm)
         );
+      });
+    }
+
+    if (params.sortDirection) {
+      filtered.sort((a, b) => {
+        const dateA = new Date(a.scheduledDate).getTime();
+        const dateB = new Date(b.scheduledDate).getTime();
+        return params.sortDirection === "asc" ? dateA - dateB : dateB - dateA;
       });
     }
 

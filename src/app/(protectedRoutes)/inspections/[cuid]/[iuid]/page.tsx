@@ -19,11 +19,17 @@ function InspectionDetailPage({ params }: InspectionDetailPageProps) {
     return <Loading description="Loading inspection..." />;
   }
 
-  if (!logic.activeRoom) {
+  if (!logic.inspection || !logic.activeRoom) {
     return <Loading description="Loading rooms..." />;
   }
 
-  return <InspectionDetailView {...logic} />;
+  return (
+    <InspectionDetailView
+      {...logic}
+      inspection={logic.inspection}
+      activeRoom={logic.activeRoom}
+    />
+  );
 }
 
 export default withClientAccess(InspectionDetailPage, {

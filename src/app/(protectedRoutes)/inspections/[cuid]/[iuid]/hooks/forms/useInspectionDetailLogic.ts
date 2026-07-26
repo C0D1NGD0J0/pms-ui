@@ -97,9 +97,9 @@ export function useInspectionDetailLogic({
     cancelMutation.mutate({ iuid: inspection.iuid });
   };
 
-  const handleApprove = () => {
+  const handleApprove = (refundAmount?: number) => {
     if (!inspection) return;
-    approveMutation.mutate({ iuid: inspection.iuid });
+    approveMutation.mutate({ iuid: inspection.iuid, refundAmount });
   };
 
   const handleReject = (reason: string) => {
@@ -125,29 +125,10 @@ export function useInspectionDetailLogic({
     router.push(`/inspections/${cuid}/${iuid}/edit`);
   };
 
-  // Return a default empty inspection while loading to avoid breaking the view
-  const defaultInspection = {
-    _id: "",
-    iuid,
-    cuid,
-    type: "" as any,
-    status: "" as any,
-    scheduledDate: "",
-    rooms: [],
-    media: [],
-    createdBy: "",
-    createdAt: "",
-    updatedAt: "",
-    leaseId: "",
-    propertyId: "",
-    inspectorId: "",
-    tenantId: "",
-  };
-
   return {
     cuid,
     iuid,
-    inspection: inspection || defaultInspection,
+    inspection,
     isLoading,
     isError,
     activeRoom,

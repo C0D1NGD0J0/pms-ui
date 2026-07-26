@@ -7,8 +7,13 @@ export const useApproveInspection = (cuid: string) => {
   const { message } = useNotification();
 
   return useMutation({
-    mutationFn: ({ iuid }: { iuid: string }) =>
-      inspectionService.approveInspection(cuid, iuid),
+    mutationFn: ({
+      iuid,
+      refundAmount,
+    }: {
+      iuid: string;
+      refundAmount?: number;
+    }) => inspectionService.approveInspection(cuid, iuid, refundAmount),
     onSuccess: (_, variables) => {
       message.success("Inspection approved successfully");
       queryClient.invalidateQueries({

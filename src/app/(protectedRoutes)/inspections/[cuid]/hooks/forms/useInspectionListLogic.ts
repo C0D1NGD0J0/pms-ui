@@ -23,6 +23,10 @@ export function useInspectionListLogic() {
 
   const {
     inspections,
+    totalCount,
+    isLoading,
+    pagination,
+    handlePageChange,
     handleSearch: handleTableSearch,
     handleFilterChange,
     refetch,
@@ -61,10 +65,12 @@ export function useInspectionListLogic() {
   );
 
   const handleSortDirectionChange = useCallback(() => {
-    setSortDirection((prev) =>
-      prev === "" ? "asc" : prev === "asc" ? "desc" : ""
-    );
-  }, []);
+    setSortDirection((prev) => {
+      const next = prev === "" ? "asc" : prev === "asc" ? "desc" : "";
+      handleFilterChange("sortDirection", next);
+      return next;
+    });
+  }, [handleFilterChange]);
 
   const handleRowClick = useCallback(
     (record: IInspection) => {
@@ -107,6 +113,9 @@ export function useInspectionListLogic() {
   return {
     cuid,
     inspections,
+    totalCount,
+    isLoading,
+    pagination,
     searchQuery,
     typeFilter,
     sortDirection,
@@ -122,6 +131,7 @@ export function useInspectionListLogic() {
     leaseOptions,
     inspectorOptions,
     handleSearch,
+    handlePageChange,
     handleTypeFilter,
     handleSortDirectionChange,
     handleRowClick,
