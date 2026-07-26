@@ -8,10 +8,10 @@ const API_CACHE = `api-${CACHE_VERSION}`;
 const PRE_CACHE = ["/offline.html", "/icons/icon-192x192.png"];
 const MAX_STATIC_CACHE_ITEMS = 80;
 const MAX_API_CACHE_ITEMS = 30;
-const API_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
 // Only cache these API paths — everything else passes through uncached.
 const API_CACHE_ALLOW = [
+  "/api/v1/auth/",
   "/api/v1/properties/",
   "/api/v1/leases/",
   "/api/v1/maintenance_requests/",
@@ -40,30 +40,6 @@ async function trimCache(cacheName, maxItems) {
   }
 }
 
-async function safeCachePut(cacheName, request, response, maxItems) {
-  try {
-    const headers = new Headers(response.headers);
-    headers.set("x-sw-cached-at", Date.now().toString());
-    const stamped = new Response(await response.blob(), {
-      status: response.status,
-      statusText: response.statusText,
-      headers,
-    });
-    const cache = await caches.open(cacheName);
-    await cache.put(request, stamped);
-    await trimCache(cacheName, maxItems);
-    swLog(3, "cached", request.url);
-  } catch (err) {
-    swLog(2, "cache put failed", { url: request.url, error: err.message });
-  }
-}
-
-function isFresh(response) {
-  const cachedAt = parseInt(response.headers.get("x-sw-cached-at") || "0", 10);
-  if (!cachedAt) return true; // static assets without stamp — always fresh
-  return Date.now() - cachedAt < API_CACHE_TTL;
-}
-
 function isDevEnvironment(url) {
   return (
     url.hostname === "localhost" ||
@@ -72,23 +48,24 @@ function isDevEnvironment(url) {
   );
 }
 
+async function cachePut(cacheName, request, response, maxItems) {
+  try {
+    const cache = await caches.open(cacheName);
+    await cache.put(request, response);
+    await trimCache(cacheName, maxItems);
+    swLog(3, "cached", request.url);
+  } catch (err) {
+    swLog(2, "cache put failed", { url: request.url, error: err.message });
+  }
+}
+
 async function getCacheInfo() {
   const cacheNames = await caches.keys();
   const result = { version: CACHE_VERSION, caches: {} };
   for (const name of cacheNames) {
     const cache = await caches.open(name);
     const keys = await cache.keys();
-    const entries = [];
-    for (const key of keys) {
-      const resp = await cache.match(key);
-      const cachedAt = resp?.headers.get("x-sw-cached-at");
-      entries.push({
-        url: key.url,
-        cachedAt: cachedAt ? new Date(parseInt(cachedAt)).toISOString() : null,
-        fresh: resp ? isFresh(resp) : true,
-      });
-    }
-    result.caches[name] = { count: keys.length, entries };
+    result.caches[name] = { count: keys.length, urls: keys.map((k) => k.url) };
   }
   return result;
 }
@@ -143,10 +120,13 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== location.origin) return;
   if (request.headers.get("accept")?.includes("text/event-stream")) return;
 
+  // Let connectivity checks from offline.html hit the real network
+  if (url.searchParams.has("_sw_check")) return;
+
   // Never cache in development — stale chunks cause ChunkLoadError
   if (isDevEnvironment(url)) return;
 
-  // ── API: network-first, allowlist only, TTL-enforced fallback ───────────
+  // ── API: network-first, allowlist only ──────────────────────────────────
   if (url.pathname.startsWith("/api/")) {
     const isAllowed = API_CACHE_ALLOW.some((p) => url.pathname.includes(p));
     if (!isAllowed) return;
@@ -155,22 +135,16 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           if (response.ok) {
-            safeCachePut(
-              API_CACHE,
-              request,
-              response.clone(),
-              MAX_API_CACHE_ITEMS
-            );
+            cachePut(API_CACHE, request, response.clone(), MAX_API_CACHE_ITEMS);
           }
           return response;
         })
         .catch(async () => {
           const cached = await caches.match(request);
-          if (cached && isFresh(cached)) {
+          if (cached) {
             swLog(3, "serving cached (offline)", request.url);
             return cached;
           }
-          swLog(2, "no fresh cache", request.url);
           return new Response(JSON.stringify({ error: "offline" }), {
             status: 503,
             headers: { "Content-Type": "application/json" },
@@ -192,7 +166,7 @@ self.addEventListener("fetch", (event) => {
         const networkFetch = fetch(request)
           .then((response) => {
             if (response.ok) {
-              safeCachePut(
+              cachePut(
                 STATIC_CACHE,
                 request,
                 response.clone(),

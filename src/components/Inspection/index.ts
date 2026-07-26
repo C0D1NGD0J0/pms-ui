@@ -7,6 +7,13 @@ export {
   INSPECTION_STATUS_BADGE,
   INSPECTION_STATUS_LABELS,
   INSPECTION_TYPE_LABELS,
+  getInspectorEmail,
+  getInspectorName,
+  getPropertyTitle,
+  getTenantEmail,
+  getTenantName,
+  getUnitNumber,
   getRoomIcon,
   isRoomDone,
+  roomNeedsNotes,
 } from "./constants";

@@ -1,5 +1,6 @@
 import { authService } from "@services/auth";
 import { EventTypes } from "@services/events";
+import { clearSWCaches } from "@utils/registerSW";
 import { useAuthActions } from "@store/auth.store";
 import { useQueryClient } from "@tanstack/react-query";
 import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
@@ -15,6 +16,7 @@ export function useAuthEventStore() {
 
   useEvent(EventTypes.LOGIN_SUCCESS, (loginData: UserClient | null) => {
     if (loginData?.cuid) {
+      clearSWCaches();
       setAuthenticating(true);
       setClient(loginData);
     }
@@ -63,6 +65,7 @@ export function useAuthEventStore() {
 
   useEvent(EventTypes.LOGOUT, () => {
     queryClient.clear();
+    clearSWCaches();
     sessionStorage.removeItem("static-data-storage");
     sessionStorage.removeItem("auth-storage");
     logout();

@@ -92,6 +92,9 @@
       "notFound": "Page not found",
       "forbidden": "You don't have permission to view this page."
     },
+    "ai": {
+      "uploadDisclosure": "Uploaded files may be processed by AI and cannot be automatically redacted for sensitive content."
+    },
     "time": {
       "today": "Today",
       "yesterday": "Yesterday",

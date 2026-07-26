@@ -65,11 +65,26 @@ export interface IInspection {
   cuid: string;
   type: InspectionType;
   status: InspectionStatus;
-  leaseId: string;
-  propertyId: string;
-  propertyUnitId?: string;
-  inspectorId: string;
-  tenantId: string;
+  leaseId:
+    | string
+    | {
+        _id: string;
+        propertyUnitId?: { _id: string; unitNumber: string };
+      };
+  propertyId:
+    | string
+    | {
+        _id: string;
+        pid: string;
+        title: string;
+        address: Record<string, string>;
+      };
+  inspectorId:
+    | string
+    | { _id: string; firstName: string; lastName: string; email: string };
+  tenantId:
+    | string
+    | { _id: string; firstName: string; lastName: string; email: string };
   scheduledDate: string;
   completedDate?: string;
   submittedAt?: string;
@@ -78,21 +93,16 @@ export interface IInspection {
   disputeNotes?: string;
   overallCondition?: ConditionRating;
   overallNotes?: string;
+  refundInfo?: {
+    amount: number;
+    isRefunded: boolean;
+  };
   rooms: IInspectionRoom[];
   media: IInspectionMedia[];
   createdBy: string;
   deletedAt?: string;
   createdAt: string;
   updatedAt: string;
-  // Populated fields (from API)
-  property?: {
-    pid: string;
-    title: string;
-    address: Record<string, string>;
-  };
-  unit?: { unitNumber: string };
-  inspector?: { firstName: string; lastName: string; email: string };
-  tenant?: { firstName: string; lastName: string; email: string };
 }
 
 // ─── Service input types ────────────────────────────────────────────────────
@@ -100,10 +110,10 @@ export interface IInspection {
 export interface ICreateInspection {
   type: InspectionType;
   leaseId: string;
-  propertyUnitId?: string;
   inspectorId?: string;
   scheduledDate: string;
   overallNotes?: string;
+  refundDeposit?: boolean;
   rooms?: Partial<IInspectionRoom>[];
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { clearSWCaches } from "@utils/registerSW";
 import { useAuthActions } from "@store/auth.store";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -18,6 +19,7 @@ export function useLogout() {
   return async () => {
     await logout();
     queryClient.clear();
+    clearSWCaches();
     sessionStorage.removeItem("static-data-storage");
     sessionStorage.removeItem("auth-storage");
   };
