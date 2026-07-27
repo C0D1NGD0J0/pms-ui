@@ -151,7 +151,10 @@ const MOCK_INSPECTIONS: IInspection[] = [
     scheduledDate: "2026-07-08T13:00:00Z",
     completedDate: "2026-07-08T15:00:00Z",
     submittedAt: "2026-07-08T15:30:00Z",
-    disputeNotes: "Tenant disputes kitchen condition rating.",
+    disputeNotes: {
+      text: "Tenant disputes kitchen condition rating.",
+      html: "Tenant disputes kitchen condition rating.",
+    },
     overallCondition: ConditionRating.FAIR,
     rooms: [],
     media: [],

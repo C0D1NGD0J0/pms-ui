@@ -17,8 +17,10 @@ function buildMockInspection(cuid: string, iuid: string): IInspection {
     completedDate: "2026-07-14T14:30:00Z",
     submittedAt: "2026-07-14T15:00:00Z",
     overallCondition: ConditionRating.GOOD,
-    overallNotes:
-      "Property is in good overall condition. Minor wear noted in kitchen and bathroom. All appliances functional.",
+    overallNotes: {
+      text: "Property is in good overall condition. Minor wear noted in kitchen and bathroom. All appliances functional.",
+      html: "Property is in good overall condition. Minor wear noted in kitchen and bathroom. All appliances functional.",
+    },
     refundInfo: {
       amount: 2400,
       isRefunded: false,
@@ -27,7 +29,10 @@ function buildMockInspection(cuid: string, iuid: string): IInspection {
       {
         name: "Living Room",
         condition: ConditionRating.EXCELLENT,
-        notes: "Walls and flooring in excellent condition. No marks or damage.",
+        notes: {
+          text: "Walls and flooring in excellent condition. No marks or damage.",
+          html: "Walls and flooring in excellent condition. No marks or damage.",
+        },
         items: [
           { name: "Walls", condition: ConditionRating.EXCELLENT },
           { name: "Flooring", condition: ConditionRating.EXCELLENT },
@@ -40,7 +45,10 @@ function buildMockInspection(cuid: string, iuid: string): IInspection {
       {
         name: "Kitchen",
         condition: ConditionRating.GOOD,
-        notes: "Minor wear on countertop near sink. All appliances working.",
+        notes: {
+          text: "Minor wear on countertop near sink. All appliances working.",
+          html: "Minor wear on countertop near sink. All appliances working.",
+        },
         items: [
           { name: "Countertops", condition: ConditionRating.FAIR },
           { name: "Cabinets", condition: ConditionRating.GOOD },
@@ -54,7 +62,10 @@ function buildMockInspection(cuid: string, iuid: string): IInspection {
       {
         name: "Bathroom",
         condition: ConditionRating.FAIR,
-        notes: "Grout needs attention around tub. Faucet has minor drip.",
+        notes: {
+          text: "Grout needs attention around tub. Faucet has minor drip.",
+          html: "Grout needs attention around tub. Faucet has minor drip.",
+        },
         items: [
           { name: "Toilet", condition: ConditionRating.GOOD },
           { name: "Sink/Vanity", condition: ConditionRating.GOOD },
@@ -67,7 +78,10 @@ function buildMockInspection(cuid: string, iuid: string): IInspection {
       {
         name: "Bedroom",
         condition: ConditionRating.GOOD,
-        notes: "Closet door slightly off track. Otherwise in good shape.",
+        notes: {
+          text: "Closet door slightly off track. Otherwise in good shape.",
+          html: "Closet door slightly off track. Otherwise in good shape.",
+        },
         items: [
           { name: "Walls", condition: ConditionRating.GOOD },
           { name: "Flooring", condition: ConditionRating.GOOD },

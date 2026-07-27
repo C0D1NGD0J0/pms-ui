@@ -44,7 +44,10 @@ export const useRejectInspection = (cuid: string) => {
     }: {
       iuid: string;
       disputeNotes: string;
-    }) => inspectionService.disputeInspection(cuid, iuid, { disputeNotes }),
+    }) =>
+      inspectionService.disputeInspection(cuid, iuid, {
+        disputeNotes: { text: disputeNotes, html: disputeNotes },
+      }),
     onSuccess: (_, variables) => {
       message.success("Inspection rejected");
       queryClient.invalidateQueries({

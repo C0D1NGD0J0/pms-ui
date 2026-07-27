@@ -3,10 +3,8 @@
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { Panel } from "@components/Panel";
-import { formatDate } from "@utils/dateFormatter";
 import { PageHeader } from "@components/PageElements";
-import { StatusBadge } from "@components/Badge/StatusBadge";
-import { TimelineItem, Timeline } from "@components/Timeline/Timeline";
+import { TimelineItem } from "@components/Timeline/Timeline";
 import {
   InspectionStatus,
   IInspectionRoom,
@@ -24,17 +22,13 @@ import {
   Modal,
 } from "@components/FormElements";
 import {
-  INSPECTION_STATUS_LABELS,
-  INSPECTION_STATUS_BADGE,
+  getOverallConditionLabel,
   INSPECTION_TYPE_LABELS,
-  CONDITION_STATUS_BADGE,
-  getInspectorEmail,
-  getInspectorName,
+  InspectionOverviewBar,
+  InspectionInfoSidebar,
   getPropertyTitle,
   RoomListSidebar,
-  getTenantEmail,
   RoomDetailCard,
-  getTenantName,
   getUnitNumber,
 } from "@components/Inspection";
 
@@ -79,17 +73,16 @@ export function InspectionDetailView({
   handlePrev,
   handleNext,
 }: InspectionDetailViewProps) {
-  const statusBadgeStatus =
-    INSPECTION_STATUS_BADGE[inspection.status] || "inactive";
-  const statusLabel =
-    INSPECTION_STATUS_LABELS[inspection.status] || inspection.status;
   const typeLabel = INSPECTION_TYPE_LABELS[inspection.type] || inspection.type;
-
-  const overallConditionLabel = inspection.overallCondition
-    ? CONDITION_STATUS_BADGE[inspection.overallCondition].label
-    : "Not Rated";
-
+  const overallConditionLabel = getOverallConditionLabel(
+    inspection.overallCondition
+  );
   const subtitle = `${typeLabel} \u00B7 ${getPropertyTitle(inspection)}, Unit ${getUnitNumber(inspection)}`;
+
+  const photosCount = inspection.rooms.reduce(
+    (sum, r) => sum + (r.media?.length || 0),
+    0
+  );
 
   const [showApproveModal, setShowApproveModal] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
@@ -156,99 +149,6 @@ export function InspectionDetailView({
     </div>
   );
 
-  const sidebar = (
-    <div className="inspection-sidebar">
-      <div className="sidebar-panel">
-        <h4 className="sidebar-panel__header">
-          <Icon name="bx-info-circle" /> Details
-        </h4>
-        <div className="inspection-sidebar-info">
-          <div className="inspection-sidebar-info__item">
-            <span className="inspection-sidebar-info__label">Status</span>
-            <StatusBadge status={statusBadgeStatus}>{statusLabel}</StatusBadge>
-          </div>
-          <div className="inspection-sidebar-info__item">
-            <span className="inspection-sidebar-info__label">Type</span>
-            <span className="inspection-sidebar-info__value">{typeLabel}</span>
-          </div>
-          <div className="inspection-sidebar-info__item">
-            <span className="inspection-sidebar-info__label">Scheduled</span>
-            <span className="inspection-sidebar-info__value">
-              {formatDate(inspection.scheduledDate, {
-                displayFormat: "shortMonth",
-              })}
-            </span>
-          </div>
-          {inspection.completedDate && (
-            <div className="inspection-sidebar-info__item">
-              <span className="inspection-sidebar-info__label">Completed</span>
-              <span className="inspection-sidebar-info__value">
-                {formatDate(inspection.completedDate, {
-                  displayFormat: "shortMonth",
-                })}
-              </span>
-            </div>
-          )}
-          {inspection.refundInfo && (
-            <div className="inspection-sidebar-info__item">
-              <span className="inspection-sidebar-info__label">
-                Deposit Refund
-              </span>
-              <span className="inspection-sidebar-info__value">
-                {inspection.refundInfo.isRefunded
-                  ? `Refunded: $${inspection.refundInfo.amount.toLocaleString()}`
-                  : `Pending: $${inspection.refundInfo.amount.toLocaleString()}`}
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="sidebar-panel">
-        <h4 className="sidebar-panel__header">
-          <Icon name="bx-user" /> Inspector
-        </h4>
-        <div className="inspection-person-card">
-          <span className="inspection-person-card__name">
-            {getInspectorName(inspection)}
-          </span>
-          <span className="inspection-person-card__email">
-            {getInspectorEmail(inspection)}
-          </span>
-        </div>
-      </div>
-
-      <div className="sidebar-panel">
-        <h4 className="sidebar-panel__header">
-          <Icon name="bx-user-circle" /> Tenant
-        </h4>
-        <div className="inspection-person-card">
-          <span className="inspection-person-card__name">
-            {getTenantName(inspection)}
-          </span>
-          <span className="inspection-person-card__email">
-            {getTenantEmail(inspection)}
-          </span>
-          <span className="inspection-person-card__detail">
-            Acknowledged:{" "}
-            {inspection.tenantAcknowledgedAt
-              ? formatDate(inspection.tenantAcknowledgedAt, {
-                  displayFormat: "shortMonth",
-                })
-              : "Pending"}
-          </span>
-        </div>
-      </div>
-
-      <div className="sidebar-panel sidebar-timeline">
-        <h4 className="sidebar-panel__header">
-          <Icon name="bx-time" /> Timeline
-        </h4>
-        <Timeline items={timelineItems} />
-      </div>
-    </div>
-  );
-
   return (
     <div className="page-container">
       <div className="page inspection-detail">
@@ -263,33 +163,12 @@ export function InspectionDetailView({
           ]}
         />
 
-        <div className="inspection-overview-bar">
-          <div className="inspection-overview-bar__item">
-            <div className="inspection-overview-bar__value">{roomsCount}</div>
-            <div className="inspection-overview-bar__label">Rooms</div>
-          </div>
-          <div className="inspection-overview-bar__item">
-            <div className="inspection-overview-bar__value">{itemsRated}</div>
-            <div className="inspection-overview-bar__label">Items Rated</div>
-          </div>
-          <div className="inspection-overview-bar__item">
-            <div className="inspection-overview-bar__value">
-              {overallConditionLabel}
-            </div>
-            <div className="inspection-overview-bar__label">
-              Overall Condition
-            </div>
-          </div>
-          <div className="inspection-overview-bar__item">
-            <div className="inspection-overview-bar__value">
-              {inspection.rooms.reduce(
-                (sum, r) => sum + (r.media?.length || 0),
-                0
-              )}
-            </div>
-            <div className="inspection-overview-bar__label">Photos</div>
-          </div>
-        </div>
+        <InspectionOverviewBar
+          roomsCount={roomsCount}
+          itemsRated={itemsRated}
+          overallConditionLabel={overallConditionLabel}
+          photosCount={photosCount}
+        />
 
         <div className="inspection-detail-layout">
           <div className="inspection-detail-layout__main">
@@ -314,21 +193,26 @@ export function InspectionDetailView({
               inspection.disputeNotes && (
                 <Panel header={{ title: "Dispute" }}>
                   <p className="inspection-dispute-text">
-                    {inspection.disputeNotes}
+                    {inspection.disputeNotes.text}
                   </p>
                 </Panel>
               )}
 
-            {inspection.overallNotes && (
+            {inspection.overallNotes?.text && (
               <Panel header={{ title: "Overall Notes" }}>
                 <p className="inspection-overall-notes">
-                  {inspection.overallNotes}
+                  {inspection.overallNotes.text}
                 </p>
               </Panel>
             )}
           </div>
 
-          <div className="inspection-detail-layout__sidebar">{sidebar}</div>
+          <div className="inspection-detail-layout__sidebar">
+            <InspectionInfoSidebar
+              inspection={inspection}
+              timelineItems={timelineItems}
+            />
+          </div>
         </div>
 
         <Modal

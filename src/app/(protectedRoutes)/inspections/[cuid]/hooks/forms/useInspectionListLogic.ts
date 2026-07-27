@@ -98,7 +98,9 @@ export function useInspectionListLogic() {
         leaseId: scheduleForm.values.leaseId,
         scheduledDate: scheduleForm.values.scheduledDate,
         inspectorId: scheduleForm.values.inspectorId || undefined,
-        overallNotes: scheduleForm.values.notes || undefined,
+        overallNotes: scheduleForm.values.notes
+          ? { text: scheduleForm.values.notes, html: scheduleForm.values.notes }
+          : undefined,
         refundDeposit: scheduleForm.values.refundDeposit || undefined,
       },
       {
