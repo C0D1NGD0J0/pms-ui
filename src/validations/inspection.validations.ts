@@ -10,3 +10,35 @@ export const scheduleInspectionSchema = z.object({
 });
 
 export type ScheduleInspectionValues = z.infer<typeof scheduleInspectionSchema>;
+
+export const tenantDisputeSchema = z
+  .object({
+    responseType: z.enum(["acknowledge", "dispute"], {
+      required_error: "Please select a response",
+    }),
+    disputeNotes: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      if (data.responseType !== "dispute") return true;
+      const trimmed = (data.disputeNotes || "").trim();
+      return trimmed.length >= 10;
+    },
+    {
+      message: "Dispute notes must be at least 10 characters",
+      path: ["disputeNotes"],
+    }
+  )
+  .refine(
+    (data) => {
+      if (data.responseType !== "dispute") return true;
+      const trimmed = (data.disputeNotes || "").trim();
+      return trimmed.length <= 2000;
+    },
+    {
+      message: "Dispute notes cannot exceed 2000 characters",
+      path: ["disputeNotes"],
+    }
+  );
+
+export type TenantDisputeValues = z.infer<typeof tenantDisputeSchema>;

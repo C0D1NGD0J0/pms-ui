@@ -31,6 +31,13 @@ export enum InspectionMediaStatus {
   DELETED = "deleted",
 }
 
+// ─── Rich text subdocument (matches MR / property pattern) ─────────────────
+
+export interface IRichText {
+  text: string;
+  html?: string;
+}
+
 // ─── Subdocument interfaces ─────────────────────────────────────────────────
 
 export interface IInspectionItem {
@@ -52,7 +59,7 @@ export interface IInspectionMedia {
 export interface IInspectionRoom {
   name: string;
   condition: ConditionRating;
-  notes?: string;
+  notes?: IRichText;
   items: IInspectionItem[];
   media: IInspectionMedia[];
 }
@@ -90,9 +97,9 @@ export interface IInspection {
   submittedAt?: string;
   approvedAt?: string;
   tenantAcknowledgedAt?: string;
-  disputeNotes?: string;
+  disputeNotes?: IRichText;
   overallCondition?: ConditionRating;
-  overallNotes?: string;
+  overallNotes?: IRichText;
   refundInfo?: {
     amount: number;
     isRefunded: boolean;
@@ -112,19 +119,19 @@ export interface ICreateInspection {
   leaseId: string;
   inspectorId?: string;
   scheduledDate: string;
-  overallNotes?: string;
+  overallNotes?: IRichText;
   refundDeposit?: boolean;
   rooms?: Partial<IInspectionRoom>[];
 }
 
 export interface IUpdateInspection {
   overallCondition?: ConditionRating;
-  overallNotes?: string;
+  overallNotes?: IRichText;
   rooms?: IInspectionRoom[];
 }
 
 export interface IDisputeInspection {
-  disputeNotes: string;
+  disputeNotes: IRichText;
 }
 
 export interface IListInspectionsQuery {
