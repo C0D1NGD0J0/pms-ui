@@ -90,6 +90,12 @@ export const useMenuItems = () => {
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
+          path: `/tenants/${cuid}/${uid}/inspections`,
+          icon: "bx bx-search-alt",
+          label: "inspections",
+          visible: () => permissions.isTenant && !!uid && !!cuid,
+        },
+        {
           path: `/tenants/${cuid}/${uid}/guest-requests`,
           icon: "bx bx-user-check",
           label: "guestPasses",
