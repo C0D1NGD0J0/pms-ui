@@ -1,6 +1,12 @@
 export { RoomDetailCard } from "./RoomDetailCard";
 export { RoomListSidebar } from "./RoomListSidebar";
+export type { SidebarExtraItem } from "./RoomListSidebar";
 export { RoomPillStrip } from "./RoomPillStrip";
+export { InspectionInfoSidebar } from "./InspectionInfoSidebar";
+export {
+  InspectionOverviewBar,
+  getOverallConditionLabel,
+} from "./InspectionOverviewBar";
 export {
   CONDITION_RATING_OPTIONS,
   CONDITION_STATUS_BADGE,
@@ -16,4 +22,5 @@ export {
   getRoomIcon,
   isRoomDone,
   roomNeedsNotes,
+  buildMockRooms,
 } from "./constants";
