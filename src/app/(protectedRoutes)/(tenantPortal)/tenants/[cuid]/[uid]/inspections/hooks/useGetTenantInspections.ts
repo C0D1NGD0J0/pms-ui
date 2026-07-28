@@ -9,9 +9,9 @@ export const useGetTenantInspections = (cuid: string) => {
       limit: params.limit,
     });
 
-    const payload = res.data;
+    const payload = (res as any).data?.data ?? (res as any).data ?? res;
     return {
-      items: (payload as any).inspections ?? payload.items ?? [],
+      items: payload.inspections ?? payload.items ?? [],
       pagination: payload.pagination,
     };
   };
