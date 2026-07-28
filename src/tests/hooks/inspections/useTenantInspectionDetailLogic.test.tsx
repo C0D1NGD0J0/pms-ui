@@ -59,6 +59,88 @@ jest.mock("@components/Accordion/components/useIsMobile", () => ({
 
 jest.mock("@services/inspection", () => ({
   inspectionService: {
+    getInspection: jest.fn().mockResolvedValue({
+      data: {
+        success: true,
+        data: {
+          _id: "1",
+          iuid: "ins-001",
+          cuid: "client-1",
+          type: "move_in",
+          status: "scheduled",
+          scheduledDate: "2026-07-20T10:00:00Z",
+          overallCondition: undefined,
+          overallNotes: { text: "" },
+          rooms: [
+            {
+              name: "Living Room",
+              condition: "excellent",
+              notes: { text: "All good" },
+              items: [
+                { name: "Walls", condition: "excellent" },
+                { name: "Flooring", condition: "good" },
+              ],
+              media: [],
+            },
+            {
+              name: "Kitchen",
+              condition: "good",
+              notes: { text: "Minor wear" },
+              items: [
+                { name: "Countertops", condition: "fair" },
+                { name: "Cabinets", condition: "good" },
+              ],
+              media: [],
+            },
+            {
+              name: "Bedroom",
+              condition: "good",
+              notes: { text: "Closet off track" },
+              items: [
+                { name: "Walls", condition: "good" },
+                { name: "Closet", condition: "fair" },
+              ],
+              media: [],
+            },
+            {
+              name: "Bathroom",
+              condition: "fair",
+              notes: { text: "Grout needs work" },
+              items: [
+                { name: "Tub/Shower", condition: "fair" },
+                { name: "Tile", condition: "fair" },
+              ],
+              media: [],
+            },
+          ],
+          media: [],
+          createdBy: "staff-1",
+          createdAt: "2026-07-10T08:00:00Z",
+          updatedAt: "2026-07-10T08:00:00Z",
+          leaseId: {
+            _id: "lease-1",
+            propertyUnitId: { _id: "u1", unitNumber: "2B" },
+          },
+          propertyId: {
+            _id: "prop-1",
+            pid: "prop-1",
+            title: "Oakwood Apartments",
+          },
+          inspectorId: {
+            _id: "staff-1",
+            firstName: "James",
+            lastName: "Carter",
+            email: "james@example.com",
+          },
+          tenantId: {
+            _id: "tenant-1",
+            firstName: "John",
+            lastName: "Smith",
+            email: "john@example.com",
+          },
+        },
+      },
+    }),
     updateInspection: jest.fn(),
     submitInspection: jest.fn(),
     acknowledgeInspection: jest.fn(),

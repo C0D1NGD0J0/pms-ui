@@ -46,6 +46,42 @@ jest.mock("@hooks/useNotification", () => ({
 
 jest.mock("@services/inspection", () => ({
   inspectionService: {
+    getInspection: jest.fn().mockResolvedValue({
+      data: {
+        success: true,
+        data: {
+          _id: "1",
+          iuid: "ins-001",
+          cuid: "client-1",
+          type: "move_out",
+          status: "submitted",
+          scheduledDate: "2026-07-20T10:00:00Z",
+          createdAt: "2026-07-10T08:00:00Z",
+          updatedAt: "2026-07-20T14:00:00Z",
+          rooms: [
+            {
+              name: "Living Room",
+              condition: "good",
+              items: [{ name: "Walls", condition: "good" }],
+              media: [],
+            },
+            {
+              name: "Kitchen",
+              condition: "fair",
+              items: [{ name: "Countertops", condition: "fair" }],
+              media: [],
+            },
+            {
+              name: "Bedroom",
+              condition: "good",
+              items: [{ name: "Walls", condition: "good" }],
+              media: [],
+            },
+          ],
+          media: [],
+        },
+      },
+    }),
     approveInspection: jest.fn(),
     disputeInspection: jest.fn(),
     cancelInspection: jest.fn(),
