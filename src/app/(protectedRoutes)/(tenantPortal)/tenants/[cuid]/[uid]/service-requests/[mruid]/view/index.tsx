@@ -9,6 +9,7 @@ import { Button } from "@components/FormElements";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
+import { useExternalLink } from "@hooks/useExternalLink";
 import type { TimelineItem } from "@components/Timeline";
 import type { MediaItem } from "@components/ImageGallery";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
@@ -133,6 +134,7 @@ export function TenantSRDetailView({
   handleConfirmPay,
   handlePayWithCard,
 }: TenantSRDetailViewProps) {
+  const { openExternal, ExternalLinkModal } = useExternalLink();
   const noteColumns: TableColumn<NoteEntry>[] = useMemo(
     () => [
       {
@@ -334,7 +336,7 @@ export function TenantSRDetailView({
                         const url =
                           request.invoice!.attachmentUrl ||
                           request.invoice!.externalInvoiceUrl;
-                        if (url) window.open(url, "_blank");
+                        if (url) openExternal(url);
                       }}
                     />
                   )}
@@ -352,10 +354,7 @@ export function TenantSRDetailView({
                       className="btn btn-outline btn-sm"
                       icon={<Icon name="bx-receipt" />}
                       onClick={() =>
-                        window.open(
-                          request.invoice!.stripeReceiptUrl!,
-                          "_blank"
-                        )
+                        openExternal(request.invoice!.stripeReceiptUrl!)
                       }
                     />
                   )}
@@ -862,6 +861,8 @@ export function TenantSRDetailView({
           onSubmit={submitFeedback}
           isSubmitting={isSubmittingFeedback}
         />
+
+        {ExternalLinkModal}
       </div>
     </div>
   );
