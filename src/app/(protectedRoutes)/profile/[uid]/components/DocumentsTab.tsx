@@ -2,6 +2,7 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
 import { TableColumn, Table } from "@components/Table";
+import { useExternalLink } from "@hooks/useExternalLink";
 import { ListItem } from "@src/components/ListItem/ListItem";
 import { FormSection } from "@components/FormLayout/formSection";
 import {
@@ -76,6 +77,7 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
     },
   ];
 
+  const { openExternal, ExternalLinkModal } = useExternalLink();
   const documents = profileForm.values.documents?.items || [];
 
   const handleFormChange = (field: string, value: any) => {
@@ -131,8 +133,7 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
 
   const handleDownload = (document: DocumentFormValues) => {
     if (document.url) {
-      // Download document from server URL
-      window.open(document.url, "_blank");
+      openExternal(document.url);
     }
   };
 
@@ -298,6 +299,7 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
           tableVariant="default"
         />
       </FormSection>
+      {ExternalLinkModal}
     </div>
   );
 };

@@ -5,6 +5,7 @@ import { useEffect, useState, use } from "react";
 import { paymentService } from "@services/payment";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useCardPayment } from "@hooks/useCardPayment";
+import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 import { useSearchParams, useRouter } from "next/navigation";
 import { PaymentRecord } from "@interfaces/payment.interface";
@@ -101,13 +102,15 @@ export function useTenantPaymentDetailLogic({
     setConfirmPayment,
   } = useCardPayment(cuid, uid);
 
+  const { openExternal, ExternalLinkModal } = useExternalLink();
+
   const handleBack = () => router.push(`/tenants/${cuid}/${uid}/payments`);
 
   // Receipt URL is set by Stripe webhook (online payments) or by the background
   // PDF worker after a manual entry is recorded. Just open whatever URL is available.
   const handleDownloadReceipt = () => {
     const url = payment?.receipt?.url || payment?.invoiceDocument?.url;
-    if (url) window.open(url, "_blank");
+    if (url) openExternal(url);
   };
 
   const handlePay = () => setShowConfirm(true);
@@ -165,5 +168,6 @@ export function useTenantPaymentDetailLogic({
     handlePay,
     handleConfirmPay,
     handlePayWithCard: handlePayWithCardForThis,
+    ExternalLinkModal,
   };
 }

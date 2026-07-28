@@ -44,6 +44,9 @@ interface InspectionDetailViewProps {
   canCancel: boolean;
   canApprove: boolean;
   canReject: boolean;
+  canGenerateReport: boolean;
+  hasReport: boolean;
+  isGeneratingReport: boolean;
   handleBack: () => void;
   handleCancel: () => void;
   handleApprove: (refundAmount?: number) => void;
@@ -51,6 +54,8 @@ interface InspectionDetailViewProps {
   handleSelectRoom: (index: number) => void;
   handlePrev: () => void;
   handleNext: () => void;
+  handleGenerateReport: () => void;
+  ExternalLinkModal: React.ReactNode;
 }
 
 export function InspectionDetailView({
@@ -65,6 +70,9 @@ export function InspectionDetailView({
   canCancel,
   canApprove,
   canReject,
+  canGenerateReport,
+  hasReport,
+  isGeneratingReport,
   handleBack,
   handleCancel,
   handleApprove,
@@ -72,6 +80,8 @@ export function InspectionDetailView({
   handleSelectRoom,
   handlePrev,
   handleNext,
+  handleGenerateReport,
+  ExternalLinkModal,
 }: InspectionDetailViewProps) {
   const typeLabel = INSPECTION_TYPE_LABELS[inspection.type] || inspection.type;
   const overallConditionLabel = getOverallConditionLabel(
@@ -117,6 +127,15 @@ export function InspectionDetailView({
 
   const headerActions = (
     <div className="flex-row gap-xs">
+      {canGenerateReport && (
+        <Button
+          label={hasReport ? "Download Report" : "Generate Report"}
+          className="btn btn-outline"
+          icon={<Icon name={hasReport ? "bx-download" : "bx-file"} />}
+          onClick={handleGenerateReport}
+          disabled={isGeneratingReport}
+        />
+      )}
       {canCancel && (
         <Button
           label="Cancel"
@@ -326,6 +345,8 @@ export function InspectionDetailView({
             />
           </ModalFooter>
         </Modal>
+
+        {ExternalLinkModal}
       </div>
     </div>
   );
