@@ -1,5 +1,6 @@
 import axios from "@configs/axios";
 import { inspectionService } from "@services/inspection";
+import { InspectionType } from "@interfaces/inspection.interface";
 
 jest.mock("@configs/axios");
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -16,7 +17,7 @@ describe("InspectionService", () => {
       };
       mockedAxios.get.mockResolvedValue(mockResponse);
 
-      const query = { page: 1, limit: 10, type: "move_in" };
+      const query = { page: 1, limit: 10, type: InspectionType.MOVE_IN };
       const result = await inspectionService.listInspections("client-1", query);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
@@ -65,7 +66,7 @@ describe("InspectionService", () => {
       mockedAxios.post.mockResolvedValue(mockResponse);
 
       const createData = {
-        type: "move_in" as const,
+        type: InspectionType.MOVE_IN,
         leaseId: "lease-1",
         scheduledDate: "2026-08-01T10:00:00Z",
       };
