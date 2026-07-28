@@ -102,6 +102,22 @@ class InspectionService {
   async deleteInspection(cuid: string, iuid: string): Promise<AxiosResponse> {
     return axios.delete(`${this.baseUrl}/${cuid}/${iuid}`);
   }
+
+  async generateReport(
+    cuid: string,
+    iuid: string,
+    includePhotos = true
+  ): Promise<
+    AxiosResponse<{
+      success: boolean;
+      data: { url: string; filename: string; fileSize?: number };
+      message?: string;
+    }>
+  > {
+    return axios.get(`${this.baseUrl}/${cuid}/${iuid}/report`, {
+      params: { includePhotos },
+    });
+  }
 }
 
 export const inspectionService = new InspectionService();

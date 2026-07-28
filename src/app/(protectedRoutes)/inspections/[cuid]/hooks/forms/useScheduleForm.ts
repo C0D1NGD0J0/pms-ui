@@ -2,44 +2,16 @@
 
 import { useMemo } from "react";
 import { useForm } from "@mantine/form";
+import { useAuth } from "@store/auth.store";
+import { userService } from "@services/users";
+import { leaseService } from "@services/lease";
+import { useQuery } from "@tanstack/react-query";
+import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { zodResolver } from "mantine-form-zod-resolver";
 import {
   scheduleInspectionSchema,
   ScheduleInspectionValues,
 } from "@validations/inspection.validations";
-
-const MOCK_LEASE_OPTIONS = [
-  {
-    value: "lease-10",
-    label: "John Smith - 123 Oak St, Unit 2B",
-    property: "Oakwood Apartments",
-    unit: "2B",
-    tenant: "John Smith",
-    depositAmount: 2400,
-  },
-  {
-    value: "lease-11",
-    label: "Emily Davis - 456 Maple Ave, Unit 5A",
-    property: "Maple Ridge Condos",
-    unit: "5A",
-    tenant: "Emily Davis",
-    depositAmount: 1800,
-  },
-  {
-    value: "lease-12",
-    label: "Lisa Wilson - 789 Pine Rd, Unit 3C",
-    property: "Pine Valley Homes",
-    unit: "3C",
-    tenant: "Lisa Wilson",
-    depositAmount: 3200,
-  },
-];
-
-const MOCK_INSPECTOR_OPTIONS = [
-  { value: "staff-1", label: "James Carter" },
-  { value: "staff-2", label: "Sarah Miller" },
-  { value: "staff-3", label: "Mark Thompson" },
-];
 
 const defaultValues: ScheduleInspectionValues = {
   type: "",
@@ -51,14 +23,60 @@ const defaultValues: ScheduleInspectionValues = {
 };
 
 export function useScheduleForm() {
+  const { client } = useAuth();
+  const cuid = client?.cuid || "";
+
   const form = useForm<ScheduleInspectionValues>({
     initialValues: defaultValues,
     validate: zodResolver(scheduleInspectionSchema),
   });
 
+  const { data: leaseData } = useQuery({
+    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { status: "active" }),
+    queryFn: () =>
+      leaseService.getFilteredLeases(cuid, {
+        filter: { status: "active" },
+        pagination: { page: 1, limit: 100 },
+      }),
+    enabled: !!cuid,
+  });
+
+  const { data: staffData } = useQuery({
+    queryKey: ["inspection-inspectors", cuid],
+    queryFn: () =>
+      userService.getFilteredUsers(cuid, {
+        filter: { role: ["manager", "admin", "staff"] },
+        pagination: { page: 1, limit: 100 },
+      }),
+    enabled: !!cuid,
+  });
+
+  const leaseOptions = useMemo(() => {
+    const items = leaseData?.data?.items ?? [];
+    return items.map((lease: any) => ({
+      value: lease.luid || lease._id,
+      label: `${lease.tenantName || "Unknown"} — ${lease.propertyAddress || lease.property?.title || "Unknown"}${lease.unitNumber ? `, Unit ${lease.unitNumber}` : ""}`,
+      property: lease.propertyAddress || lease.property?.title || "",
+      unit: lease.unitNumber || "",
+      tenant: lease.tenantName || "",
+      depositAmount: lease.fees?.securityDeposit || 0,
+    }));
+  }, [leaseData]);
+
+  const inspectorOptions = useMemo(() => {
+    const items = staffData?.items ?? [];
+    return items.map((user: any) => ({
+      value: user.uid || user._id,
+      label:
+        `${user.firstName || ""} ${user.lastName || ""}`.trim() ||
+        user.displayName ||
+        user.email,
+    }));
+  }, [staffData]);
+
   const selectedLeaseInfo = useMemo(
-    () => MOCK_LEASE_OPTIONS.find((o) => o.value === form.values.leaseId),
-    [form.values.leaseId]
+    () => leaseOptions.find((o: any) => o.value === form.values.leaseId),
+    [form.values.leaseId, leaseOptions]
   );
 
   const resetForm = () => {
@@ -68,8 +86,8 @@ export function useScheduleForm() {
   return {
     form,
     selectedLeaseInfo,
-    leaseOptions: MOCK_LEASE_OPTIONS,
-    inspectorOptions: MOCK_INSPECTOR_OPTIONS,
+    leaseOptions,
+    inspectorOptions,
     resetForm,
   };
 }
