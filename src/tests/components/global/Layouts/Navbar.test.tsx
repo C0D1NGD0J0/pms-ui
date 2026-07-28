@@ -45,7 +45,7 @@ describe("Navbar Component", () => {
 
     render(<Navbar />);
 
-    expect(screen.getByText("LOGO")).toBeInTheDocument();
+    expect(screen.getByAltText("PropertyDesk")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Search here...")).toBeInTheDocument();
     expect(screen.getByRole("searchbox")).toBeInTheDocument();
   });
@@ -58,7 +58,7 @@ describe("Navbar Component", () => {
     render(<Navbar />);
 
     // Navbar should render with logo and search
-    expect(screen.getByText("LOGO")).toBeInTheDocument();
+    expect(screen.getByAltText("PropertyDesk")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Search here...")).toBeInTheDocument();
     // Auth-required items should not be visible
     expect(
@@ -219,7 +219,7 @@ describe("Navbar Component", () => {
 
     render(<Navbar />);
 
-    expect(screen.getByRole("link", { name: "LOGO" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "PropertyDesk" })).toHaveAttribute(
       "href",
       "/"
     );
