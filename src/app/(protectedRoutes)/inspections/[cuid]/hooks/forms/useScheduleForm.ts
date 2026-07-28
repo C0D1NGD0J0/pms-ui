@@ -52,7 +52,7 @@ export function useScheduleForm() {
   });
 
   const leaseOptions = useMemo(() => {
-    const items = leaseData?.data?.items ?? [];
+    const items = (leaseData as any)?.data?.items ?? [];
     return items.map((lease: any) => ({
       value: lease.luid || lease._id,
       label: `${lease.tenantName || "Unknown"} — ${lease.propertyAddress || lease.property?.title || "Unknown"}${lease.unitNumber ? `, Unit ${lease.unitNumber}` : ""}`,

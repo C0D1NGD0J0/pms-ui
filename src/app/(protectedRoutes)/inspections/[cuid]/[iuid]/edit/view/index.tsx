@@ -5,7 +5,7 @@ import { PageHeader } from "@components/PageElements";
 import {
   ConditionRating,
   IInspectionRoom,
-  InspectionType,
+  IInspection,
 } from "@interfaces/inspection.interface";
 import {
   CustomDropdown,
@@ -19,15 +19,19 @@ import {
   getOverallConditionLabel,
   INSPECTION_TYPE_LABELS,
   InspectionOverviewBar,
+  getPropertyTitle,
   RoomListSidebar,
   RoomDetailCard,
   RoomPillStrip,
+  getUnitNumber,
+  getTenantName,
 } from "@components/Inspection";
 
 interface InspectionFormViewProps {
   cuid: string;
   iuid: string;
   isMobile: boolean;
+  inspection?: IInspection;
   rooms: IInspectionRoom[];
   activeRoom: IInspectionRoom;
   activeRoomIndex: number;
@@ -38,10 +42,6 @@ interface InspectionFormViewProps {
   totalPhotos: number;
   overallCondition: string;
   overallNotes: string;
-  inspectionType: InspectionType;
-  propertyTitle: string;
-  unitNumber: string;
-  tenantName: string;
   handleRoomConditionChange: (condition: ConditionRating) => void;
   handleItemConditionChange: (
     itemIndex: number,
@@ -62,6 +62,7 @@ export function InspectionFormView({
   cuid,
   iuid,
   isMobile,
+  inspection,
   rooms,
   activeRoom,
   activeRoomIndex,
@@ -72,10 +73,6 @@ export function InspectionFormView({
   totalPhotos,
   overallCondition,
   overallNotes,
-  inspectionType,
-  propertyTitle,
-  unitNumber,
-  tenantName,
   handleRoomConditionChange,
   handleItemConditionChange,
   handleNotesChange,
@@ -88,7 +85,13 @@ export function InspectionFormView({
   setOverallCondition,
   setOverallNotes,
 }: InspectionFormViewProps) {
-  const typeLabel = INSPECTION_TYPE_LABELS[inspectionType] || inspectionType;
+  const inspectionType = inspection?.type;
+  const typeLabel = inspectionType
+    ? INSPECTION_TYPE_LABELS[inspectionType] || inspectionType
+    : "Inspection";
+  const propertyTitle = inspection ? getPropertyTitle(inspection) : "";
+  const unitNumber = inspection ? getUnitNumber(inspection) : "";
+  const tenantName = inspection ? getTenantName(inspection) : "";
   const subtitle = `${propertyTitle}, ${unitNumber} \u00B7 Tenant: ${tenantName}`;
 
   return (
