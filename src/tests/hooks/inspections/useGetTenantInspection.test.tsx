@@ -1,7 +1,53 @@
 import React from "react";
+import { inspectionService } from "@services/inspection";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import {
+  InspectionStatus,
+  ConditionRating,
+  InspectionType,
+} from "@interfaces/inspection.interface";
 import { useGetTenantInspection } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/inspections/[iuid]/hooks/queries/useGetTenantInspection";
+
+jest.mock("@services/inspection", () => ({
+  inspectionService: {
+    getInspection: jest.fn(),
+  },
+}));
+
+const mockInspection = {
+  _id: "1",
+  iuid: "ins-001",
+  cuid: "client-1",
+  type: InspectionType.MOVE_IN,
+  status: InspectionStatus.SCHEDULED,
+  scheduledDate: "2026-07-20T10:00:00Z",
+  rooms: [
+    {
+      name: "Living Room",
+      condition: ConditionRating.NA,
+      items: [{ name: "Walls", condition: ConditionRating.NA }],
+      media: [],
+    },
+  ],
+  media: [],
+  createdBy: "staff-1",
+  createdAt: "2026-07-10T08:00:00Z",
+  updatedAt: "2026-07-10T08:00:00Z",
+  propertyId: { _id: "prop-1", pid: "prop-1", title: "Oakwood Apartments" },
+  tenantId: {
+    _id: "t-1",
+    firstName: "John",
+    lastName: "Smith",
+    email: "john@example.com",
+  },
+  inspectorId: {
+    _id: "s-1",
+    firstName: "James",
+    lastName: "Carter",
+    email: "james@example.com",
+  },
+};
 
 const createWrapper = () => {
   const queryClient = new QueryClient({
@@ -13,6 +59,12 @@ const createWrapper = () => {
   QueryWrapper.displayName = "QueryWrapper";
   return QueryWrapper;
 };
+
+beforeEach(() => {
+  (inspectionService.getInspection as jest.Mock).mockResolvedValue({
+    data: { success: true, data: mockInspection },
+  });
+});
 
 describe("useGetTenantInspection", () => {
   it("returns a single inspection", async () => {
@@ -58,17 +110,16 @@ describe("useGetTenantInspection", () => {
     expect(result.current.isLoading).toBe(true);
   });
 
-  it("does not fetch when cuid is empty", async () => {
+  it("does not fetch when cuid is empty", () => {
     const { result } = renderHook(() => useGetTenantInspection("", "ins-001"), {
       wrapper: createWrapper(),
     });
 
-    // Should remain in non-loading state because enabled is false
     expect(result.current.isLoading).toBe(false);
     expect(result.current.data).toBeUndefined();
   });
 
-  it("does not fetch when iuid is empty", async () => {
+  it("does not fetch when iuid is empty", () => {
     const { result } = renderHook(
       () => useGetTenantInspection("client-1", ""),
       { wrapper: createWrapper() }

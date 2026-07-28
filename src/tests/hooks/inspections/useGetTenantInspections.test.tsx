@@ -1,32 +1,47 @@
 import React from "react";
+import { inspectionService } from "@services/inspection";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import {
+  InspectionStatus,
+  InspectionType,
+} from "@interfaces/inspection.interface";
 import { useGetTenantInspections } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/inspections/hooks/useGetTenantInspections";
 
-jest.mock("next/navigation", () => ({
-  useRouter: () => ({
-    push: jest.fn(),
-    replace: jest.fn(),
-    back: jest.fn(),
-    forward: jest.fn(),
-    refresh: jest.fn(),
-    prefetch: jest.fn(),
-    pathname: "/",
-  }),
-  usePathname: () => "/",
-  useParams: () => ({}),
-  useSearchParams: () => ({
-    get: jest.fn(),
-    getAll: jest.fn(),
-    has: jest.fn(),
-    forEach: jest.fn(),
-    entries: jest.fn(),
-    keys: jest.fn(),
-    values: jest.fn(),
-    toString: jest.fn(),
-    size: 0,
-  }),
+jest.mock("@services/inspection", () => ({
+  inspectionService: {
+    listInspections: jest.fn(),
+  },
 }));
+
+const mockListResponse = {
+  data: {
+    success: true,
+    data: {
+      items: [
+        {
+          _id: "1",
+          iuid: "ins-001",
+          cuid: "client-1",
+          type: InspectionType.MOVE_IN,
+          status: InspectionStatus.SCHEDULED,
+          scheduledDate: "2026-07-20T10:00:00Z",
+          rooms: [],
+          media: [],
+        },
+      ],
+      pagination: {
+        total: 1,
+        page: 1,
+        limit: 10,
+        totalPages: 1,
+        currentPage: 1,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
+    },
+  },
+};
 
 const createWrapper = () => {
   const queryClient = new QueryClient({
@@ -39,8 +54,14 @@ const createWrapper = () => {
   return QueryWrapper;
 };
 
+beforeEach(() => {
+  (inspectionService.listInspections as jest.Mock).mockResolvedValue(
+    mockListResponse
+  );
+});
+
 describe("useGetTenantInspections", () => {
-  it("returns mock inspection data", async () => {
+  it("returns inspection data", async () => {
     const { result } = renderHook(() => useGetTenantInspections("client-1"), {
       wrapper: createWrapper(),
     });
