@@ -159,7 +159,10 @@ describe("useInspectionFormLogic", () => {
       result.current.handleNotesChange("New notes for this room");
     });
 
-    expect(result.current.rooms[0].notes).toBe("New notes for this room");
+    expect(result.current.rooms[0].notes).toEqual({
+      text: "New notes for this room",
+      html: "New notes for this room",
+    });
   });
 
   it("canSubmit is false when rooms with Fair/Poor ratings have no notes", () => {
@@ -176,28 +179,13 @@ describe("useInspectionFormLogic", () => {
     expect(result.current.canSubmit).toBe(false);
   });
 
-  it("canSubmit is true when all Fair/Poor rooms have notes", () => {
+  it("canSubmit is true when all rooms are done and Fair/Poor rooms have notes", () => {
     const { result } = renderHook(() =>
       useInspectionFormLogic({ iuid: "ins-001" })
     );
 
-    // The mock data has rooms with Fair/Poor ratings already populated with notes.
-    // We need to ensure all rooms are "done" (not all N/A) and all Fair/Poor have notes.
-    // The mock buildMockRooms() provides rooms where:
-    //   - Rooms 0-3 have non-NA conditions with notes
-    //   - Rooms 4-6 are all NA (not done)
-    // So we need to mark the NA rooms as done too.
-    const naRoomIndices = [4, 5, 6];
-
-    for (const idx of naRoomIndices) {
-      act(() => {
-        result.current.handleSelectRoom(idx);
-      });
-      act(() => {
-        result.current.handleRoomConditionChange(ConditionRating.GOOD);
-      });
-    }
-
+    // All 4 mock rooms already have non-NA conditions with notes,
+    // so canSubmit should be true immediately.
     expect(result.current.canSubmit).toBe(true);
   });
 });

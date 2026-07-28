@@ -12,7 +12,7 @@ const makeRoom = (
 ): IInspectionRoom => ({
   name,
   condition,
-  notes: "",
+  notes: { text: "" },
   items: [{ name: "Walls", condition }],
   media: [],
 });

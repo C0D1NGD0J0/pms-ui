@@ -13,7 +13,7 @@ const makeRoom = (
 ): IInspectionRoom => ({
   name,
   condition,
-  notes: "",
+  notes: { text: "" },
   items: itemConditions.length
     ? itemConditions.map((c, i) => ({
         name: `Item ${i + 1}`,

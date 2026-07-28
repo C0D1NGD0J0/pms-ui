@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
 import { Icon } from "@components/Icon";
+import React, { ReactNode } from "react";
 import {
   ConditionRating,
   IInspectionRoom,
@@ -9,11 +9,19 @@ import {
 
 import { CONDITION_STATUS_BADGE, getRoomIcon, isRoomDone } from "./constants";
 
+export interface SidebarExtraItem {
+  label: string;
+  icon: ReactNode;
+  status?: string;
+  index: number;
+}
+
 interface RoomListSidebarProps {
   rooms: IInspectionRoom[];
   activeIndex: number;
   onSelect: (index: number) => void;
   readOnly?: boolean;
+  extraItem?: SidebarExtraItem;
 }
 
 function getRoomStatus(room: IInspectionRoom): string {
@@ -45,6 +53,7 @@ export function RoomListSidebar({
   activeIndex,
   onSelect,
   readOnly = false,
+  extraItem,
 }: RoomListSidebarProps) {
   const completedCount = rooms.filter(isRoomDone).length;
 
@@ -92,6 +101,30 @@ export function RoomListSidebar({
           </button>
         );
       })}
+
+      {extraItem && (
+        <>
+          <div className="inspection-room-list__divider" />
+          <button
+            type="button"
+            className={`inspection-room-list__item${activeIndex === extraItem.index ? " inspection-room-list__item--active" : ""}`}
+            onClick={() => onSelect(extraItem.index)}
+            aria-current={activeIndex === extraItem.index ? "true" : undefined}
+          >
+            <span className="inspection-room-list__icon">{extraItem.icon}</span>
+            <span className="inspection-room-list__info">
+              <span className="inspection-room-list__name">
+                {extraItem.label}
+              </span>
+              {extraItem.status && (
+                <span className="inspection-room-list__status">
+                  {extraItem.status}
+                </span>
+              )}
+            </span>
+          </button>
+        </>
+      )}
     </div>
   );
 }

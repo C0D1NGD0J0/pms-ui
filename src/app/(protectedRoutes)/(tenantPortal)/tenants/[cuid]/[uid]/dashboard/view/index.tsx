@@ -247,10 +247,10 @@ export function TenantDashboardView({
             disabled
           />
           <Button
-            label="Schedule Inspection"
-            icon={<Icon name="bx-calendar-event" />}
+            label="View Inspections"
+            icon={<Icon name="bx-search-alt" />}
             className="btn-warning"
-            disabled
+            onClick={() => router.push(`/tenants/${cuid}/${uid}/inspections`)}
           />
         </div>
 

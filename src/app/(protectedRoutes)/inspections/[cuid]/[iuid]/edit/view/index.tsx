@@ -1,6 +1,6 @@
+import React from "react";
 import { Panel } from "@components/Panel";
 import { Banner } from "@components/Banner";
-import React, { ChangeEvent, RefObject } from "react";
 import { PageHeader } from "@components/PageElements";
 import {
   ConditionRating,
@@ -16,7 +16,9 @@ import {
 } from "@components/FormElements";
 import {
   CONDITION_RATING_OPTIONS,
+  getOverallConditionLabel,
   INSPECTION_TYPE_LABELS,
+  InspectionOverviewBar,
   RoomListSidebar,
   RoomDetailCard,
   RoomPillStrip,
@@ -40,18 +42,13 @@ interface InspectionFormViewProps {
   propertyTitle: string;
   unitNumber: string;
   tenantName: string;
-  cameraInputRef: RefObject<HTMLInputElement | null>;
-  galleryInputRef: RefObject<HTMLInputElement | null>;
-  acceptAttr: string;
   handleRoomConditionChange: (condition: ConditionRating) => void;
   handleItemConditionChange: (
     itemIndex: number,
     condition: ConditionRating
   ) => void;
   handleNotesChange: (notes: string) => void;
-  handleCameraClick: () => void;
-  handleUploadClick: () => void;
-  handleCameraCapture: (e: ChangeEvent<HTMLInputElement>) => void;
+  handleFilesChange: (files: File | File[] | null) => void;
   handleSelectRoom: (index: number) => void;
   handlePrev: () => void;
   handleNext: () => void;
@@ -79,15 +76,10 @@ export function InspectionFormView({
   propertyTitle,
   unitNumber,
   tenantName,
-  cameraInputRef,
-  galleryInputRef,
-  acceptAttr,
   handleRoomConditionChange,
   handleItemConditionChange,
   handleNotesChange,
-  handleCameraClick,
-  handleUploadClick,
-  handleCameraCapture,
+  handleFilesChange,
   handleSelectRoom,
   handlePrev,
   handleNext,
@@ -121,24 +113,6 @@ export function InspectionFormView({
           title="Walk through each room and rate the condition of every item. Add photos as evidence."
         />
 
-        {/* Hidden file inputs */}
-        <input
-          ref={cameraInputRef}
-          type="file"
-          accept={acceptAttr}
-          capture="environment"
-          onChange={handleCameraCapture}
-          style={{ display: "none" }}
-        />
-        <input
-          ref={galleryInputRef}
-          type="file"
-          accept={acceptAttr}
-          multiple
-          onChange={handleCameraCapture}
-          style={{ display: "none" }}
-        />
-
         {isMobile ? (
           <>
             <RoomPillStrip
@@ -156,8 +130,7 @@ export function InspectionFormView({
               onRoomConditionChange={handleRoomConditionChange}
               onItemConditionChange={handleItemConditionChange}
               onNotesChange={handleNotesChange}
-              onCameraClick={handleCameraClick}
-              onUploadClick={handleUploadClick}
+              onFilesChange={handleFilesChange}
             />
 
             {allRoomsDone && (
@@ -220,36 +193,12 @@ export function InspectionFormView({
           </>
         ) : (
           <>
-            <div className="inspection-overview-bar">
-              <div className="inspection-overview-bar__item">
-                <div className="inspection-overview-bar__value">
-                  {rooms.length}
-                </div>
-                <div className="inspection-overview-bar__label">Rooms</div>
-              </div>
-              <div className="inspection-overview-bar__item">
-                <div className="inspection-overview-bar__value">
-                  {completedCount}
-                </div>
-                <div className="inspection-overview-bar__label">Completed</div>
-              </div>
-              <div className="inspection-overview-bar__item">
-                <div className="inspection-overview-bar__value">
-                  {totalPhotos}
-                </div>
-                <div className="inspection-overview-bar__label">Photos</div>
-              </div>
-              <div className="inspection-overview-bar__item">
-                <div className="inspection-overview-bar__value">
-                  {overallCondition
-                    ? CONDITION_RATING_OPTIONS.find(
-                        (o) => o.value === overallCondition
-                      )?.label || "-"
-                    : "-"}
-                </div>
-                <div className="inspection-overview-bar__label">Overall</div>
-              </div>
-            </div>
+            <InspectionOverviewBar
+              roomsCount={rooms.length}
+              itemsRated={completedCount}
+              overallConditionLabel={getOverallConditionLabel(overallCondition)}
+              photosCount={totalPhotos}
+            />
 
             <div className="inspection-room-layout">
               <RoomListSidebar
@@ -266,8 +215,7 @@ export function InspectionFormView({
                 onRoomConditionChange={handleRoomConditionChange}
                 onItemConditionChange={handleItemConditionChange}
                 onNotesChange={handleNotesChange}
-                onCameraClick={handleCameraClick}
-                onUploadClick={handleUploadClick}
+                onFilesChange={handleFilesChange}
               />
             </div>
 

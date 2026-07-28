@@ -2,11 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
-import { useNotification } from "@hooks/useNotification";
-import { useMediaCapture } from "@hooks/useMediaCapture";
-import { ChangeEvent, useEffect, useState, useRef } from "react";
-import { roomNeedsNotes, isRoomDone } from "@components/Inspection";
+import { useEffect, useState } from "react";
 import { useIsMobile } from "@components/Accordion/components/useIsMobile";
+import {
+  roomNeedsNotes,
+  buildMockRooms,
+  isRoomDone,
+} from "@components/Inspection";
 import {
   InspectionMediaStatus,
   ConditionRating,
@@ -20,108 +22,11 @@ interface InspectionFormLogicParams {
   iuid: string;
 }
 
-function buildMockRooms(): IInspectionRoom[] {
-  return [
-    {
-      name: "Living Room",
-      condition: ConditionRating.EXCELLENT,
-      notes: "All surfaces clean and undamaged.",
-      items: [
-        { name: "Walls", condition: ConditionRating.EXCELLENT },
-        { name: "Flooring", condition: ConditionRating.GOOD },
-        { name: "Windows", condition: ConditionRating.EXCELLENT },
-        { name: "Light Fixtures", condition: ConditionRating.GOOD },
-        { name: "Outlets", condition: ConditionRating.EXCELLENT },
-      ],
-      media: [],
-    },
-    {
-      name: "Kitchen",
-      condition: ConditionRating.GOOD,
-      notes: "Minor wear on countertops. Appliances functional.",
-      items: [
-        { name: "Countertops", condition: ConditionRating.FAIR },
-        { name: "Cabinets", condition: ConditionRating.GOOD },
-        { name: "Sink", condition: ConditionRating.GOOD },
-        { name: "Appliances", condition: ConditionRating.GOOD },
-        { name: "Flooring", condition: ConditionRating.GOOD },
-        { name: "Backsplash", condition: ConditionRating.EXCELLENT },
-      ],
-      media: [],
-    },
-    {
-      name: "Bathroom 1",
-      condition: ConditionRating.FAIR,
-      notes: "Grout needs resealing around tub.",
-      items: [
-        { name: "Toilet", condition: ConditionRating.GOOD },
-        { name: "Sink/Vanity", condition: ConditionRating.GOOD },
-        { name: "Tub/Shower", condition: ConditionRating.FAIR },
-        { name: "Tile", condition: ConditionRating.FAIR },
-        { name: "Mirror", condition: ConditionRating.EXCELLENT },
-      ],
-      media: [],
-    },
-    {
-      name: "Bedroom 1",
-      condition: ConditionRating.GOOD,
-      notes: "Closet door slightly off track.",
-      items: [
-        { name: "Walls", condition: ConditionRating.GOOD },
-        { name: "Flooring", condition: ConditionRating.GOOD },
-        { name: "Closet", condition: ConditionRating.FAIR },
-        { name: "Windows", condition: ConditionRating.EXCELLENT },
-        { name: "Light Fixtures", condition: ConditionRating.GOOD },
-      ],
-      media: [],
-    },
-    {
-      name: "Bedroom 2",
-      condition: ConditionRating.NA,
-      notes: "",
-      items: [
-        { name: "Walls", condition: ConditionRating.NA },
-        { name: "Flooring", condition: ConditionRating.NA },
-        { name: "Closet", condition: ConditionRating.NA },
-        { name: "Windows", condition: ConditionRating.NA },
-        { name: "Light Fixtures", condition: ConditionRating.NA },
-      ],
-      media: [],
-    },
-    {
-      name: "Bedroom 3",
-      condition: ConditionRating.NA,
-      notes: "",
-      items: [
-        { name: "Walls", condition: ConditionRating.NA },
-        { name: "Flooring", condition: ConditionRating.NA },
-        { name: "Closet", condition: ConditionRating.NA },
-        { name: "Windows", condition: ConditionRating.NA },
-        { name: "Light Fixtures", condition: ConditionRating.NA },
-      ],
-      media: [],
-    },
-    {
-      name: "Bathroom 2",
-      condition: ConditionRating.NA,
-      notes: "",
-      items: [
-        { name: "Toilet", condition: ConditionRating.NA },
-        { name: "Sink/Vanity", condition: ConditionRating.NA },
-        { name: "Tub/Shower", condition: ConditionRating.NA },
-        { name: "Tile", condition: ConditionRating.NA },
-      ],
-      media: [],
-    },
-  ];
-}
-
 export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
   const router = useRouter();
   const isMobile = useIsMobile();
   const { client, user } = useAuth();
   const cuid = client?.cuid || "";
-  const { message } = useNotification();
 
   const saveDraftMutation = useSaveInspectionDraft(cuid);
   const submitMutation = useSubmitInspection(cuid);
@@ -130,16 +35,6 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
   const [activeRoomIndex, setActiveRoomIndex] = useState(0);
   const [overallCondition, setOverallCondition] = useState("");
   const [overallNotes, setOverallNotes] = useState("");
-
-  const cameraInputRef = useRef<HTMLInputElement>(null);
-  const galleryInputRef = useRef<HTMLInputElement>(null);
-
-  const { handleFileChange, acceptAttr } = useMediaCapture({
-    mediaType: "image",
-    onReject: (reason: string) => {
-      message.error(reason || "File type not supported");
-    },
-  });
 
   const activeRoom = rooms[activeRoomIndex];
   const completedCount = rooms.filter(isRoomDone).length;
@@ -182,27 +77,22 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
   const handleNotesChange = (notes: string) => {
     setRooms((prev) => {
       const next = [...prev];
-      next[activeRoomIndex] = { ...next[activeRoomIndex], notes };
+      next[activeRoomIndex] = {
+        ...next[activeRoomIndex],
+        notes: { text: notes.replace(/<[^>]*>/g, "").trim(), html: notes },
+      };
       return next;
     });
   };
 
-  const handleCameraClick = () => {
-    cameraInputRef.current?.click();
-  };
-
-  const handleUploadClick = () => {
-    galleryInputRef.current?.click();
-  };
-
-  const handleCameraCapture = (e: ChangeEvent<HTMLInputElement>) => {
-    handleFileChange(e);
-    const files = e.target.files;
-    if (!files?.length) return;
+  const handleFilesChange = (files: File | File[] | null) => {
+    if (!files) return;
+    const fileList = Array.isArray(files) ? files : [files];
+    if (!fileList.length) return;
 
     setRooms((prev) => {
       const next = [...prev];
-      const newMedia = Array.from(files).map((file) => ({
+      const newMedia = fileList.map((file) => ({
         url: URL.createObjectURL(file),
         status: InspectionMediaStatus.PENDING,
         uploadedAt: new Date().toISOString(),
@@ -235,7 +125,12 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
       data: {
         rooms,
         overallCondition: (overallCondition as any) || undefined,
-        overallNotes: overallNotes || undefined,
+        overallNotes: overallNotes
+          ? {
+              text: overallNotes.replace(/<[^>]*>/g, "").trim(),
+              html: overallNotes,
+            }
+          : undefined,
       },
     });
   };
@@ -281,16 +176,10 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     propertyTitle,
     unitNumber,
     tenantName,
-    cameraInputRef,
-    galleryInputRef,
-    acceptAttr,
     handleRoomConditionChange,
     handleItemConditionChange,
     handleNotesChange,
-
-    handleCameraClick,
-    handleUploadClick,
-    handleCameraCapture,
+    handleFilesChange,
     handleSelectRoom,
     handlePrev,
     handleNext,
