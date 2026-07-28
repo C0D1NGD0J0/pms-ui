@@ -229,7 +229,14 @@ export const Navbar: React.FC = () => {
   return (
     <nav className="navbar">
       <div className="navbar-logo">
-        <Link href="/">LOGO</Link>
+        <Link href="/">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/imgs/logo-compact-dark.svg"
+            alt="PropertyDesk"
+            className="navbar-logo__img"
+          />
+        </Link>
       </div>
 
       <div className="navbar-search">
