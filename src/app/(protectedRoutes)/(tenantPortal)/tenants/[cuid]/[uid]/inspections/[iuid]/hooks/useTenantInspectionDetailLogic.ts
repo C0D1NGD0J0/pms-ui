@@ -217,19 +217,20 @@ export function useTenantInspectionDetailLogic({
     const fileList = Array.isArray(files) ? files : [files];
     if (!fileList.length) return;
 
+    const newMedia = fileList.map((file) => {
+      const url = URL.createObjectURL(file);
+      blobUrlsRef.current.push(url);
+      return {
+        url,
+        status: InspectionMediaStatus.PENDING,
+        uploadedAt: new Date().toISOString(),
+        uploadedBy: user?.uid || "",
+        filename: file.name,
+      };
+    });
+
     setRooms((prev) => {
       const next = [...prev];
-      const newMedia = fileList.map((file) => {
-        const url = URL.createObjectURL(file);
-        blobUrlsRef.current.push(url);
-        return {
-          url,
-          status: InspectionMediaStatus.PENDING,
-          uploadedAt: new Date().toISOString(),
-          uploadedBy: user?.uid || "",
-          filename: file.name,
-        };
-      });
       const media = [...(next[activeRoomIndex].media || []), ...newMedia];
       next[activeRoomIndex] = { ...next[activeRoomIndex], media };
       return next;
@@ -325,7 +326,6 @@ export function useTenantInspectionDetailLogic({
 
     // Move-in fill
     rooms,
-    completedCount,
     allRoomsDone,
     canSubmit,
     roomsMissingNotes,

@@ -21,11 +21,13 @@ import {
 interface InspectionInfoSidebarProps {
   inspection: IInspection;
   timelineItems: TimelineItem[];
+  showTenantInfo?: boolean;
 }
 
 export function InspectionInfoSidebar({
   inspection,
   timelineItems,
+  showTenantInfo = true,
 }: InspectionInfoSidebarProps) {
   const statusBadgeStatus =
     INSPECTION_STATUS_BADGE[inspection.status] || "inactive";
@@ -74,6 +76,9 @@ export function InspectionInfoSidebar({
               <span className="inspection-sidebar-info__value">
                 ${inspection.refundInfo.amount.toLocaleString()}
               </span>
+              {/* Business rule: approved + not refunded = deposit withheld.
+                  The backend does not track a separate "withheld" flag —
+                  approval without refund is the explicit PM decision to withhold. */}
               <StatusBadge
                 status={
                   inspection.refundInfo.isRefunded
@@ -108,27 +113,29 @@ export function InspectionInfoSidebar({
         </div>
       </div>
 
-      <div className="sidebar-panel">
-        <h4 className="sidebar-panel__header">
-          <Icon name="bx-user-circle" /> Tenant
-        </h4>
-        <div className="inspection-person-card">
-          <span className="inspection-person-card__name">
-            {getTenantName(inspection)}
-          </span>
-          <span className="inspection-person-card__email">
-            {getTenantEmail(inspection)}
-          </span>
-          <span className="inspection-person-card__detail">
-            Acknowledged:{" "}
-            {inspection.tenantAcknowledgedAt
-              ? formatDate(inspection.tenantAcknowledgedAt, {
-                  displayFormat: "shortMonth",
-                })
-              : "Pending"}
-          </span>
+      {showTenantInfo && (
+        <div className="sidebar-panel">
+          <h4 className="sidebar-panel__header">
+            <Icon name="bx-user-circle" /> Tenant
+          </h4>
+          <div className="inspection-person-card">
+            <span className="inspection-person-card__name">
+              {getTenantName(inspection)}
+            </span>
+            <span className="inspection-person-card__email">
+              {getTenantEmail(inspection)}
+            </span>
+            <span className="inspection-person-card__detail">
+              Acknowledged:{" "}
+              {inspection.tenantAcknowledgedAt
+                ? formatDate(inspection.tenantAcknowledgedAt, {
+                    displayFormat: "shortMonth",
+                  })
+                : "Pending"}
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="sidebar-panel sidebar-timeline">
         <h4 className="sidebar-panel__header">

@@ -253,4 +253,33 @@ describe("InspectionInfoSidebar", () => {
       2
     );
   });
+
+  it("hides tenant section when showTenantInfo is false", () => {
+    render(
+      <InspectionInfoSidebar
+        inspection={baseMockInspection}
+        timelineItems={mockTimelineItems}
+        showTenantInfo={false}
+      />
+    );
+
+    expect(screen.queryByText("Tenant")).not.toBeInTheDocument();
+    expect(screen.queryByText("John Smith")).not.toBeInTheDocument();
+    expect(screen.queryByText("john@example.com")).not.toBeInTheDocument();
+    // Inspector should still show
+    expect(screen.getByText("Inspector")).toBeInTheDocument();
+    expect(screen.getByText("James Carter")).toBeInTheDocument();
+  });
+
+  it("shows tenant section by default (showTenantInfo not provided)", () => {
+    render(
+      <InspectionInfoSidebar
+        inspection={baseMockInspection}
+        timelineItems={mockTimelineItems}
+      />
+    );
+
+    expect(screen.getByText("Tenant")).toBeInTheDocument();
+    expect(screen.getByText("John Smith")).toBeInTheDocument();
+  });
 });

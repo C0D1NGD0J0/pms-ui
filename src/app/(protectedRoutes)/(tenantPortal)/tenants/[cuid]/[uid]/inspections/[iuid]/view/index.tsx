@@ -373,6 +373,7 @@ export function TenantInspectionDetailView({
                   <InspectionInfoSidebar
                     inspection={inspection}
                     timelineItems={timelineItems}
+                    showTenantInfo={false}
                   />
                 </div>
               </div>
