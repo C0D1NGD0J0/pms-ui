@@ -137,12 +137,20 @@ describe("useExternalLink", () => {
   });
 
   it("treats CloudFront URLs as trusted", () => {
-    render(<TestComponent />);
-
     const { result } = renderHook(() => useExternalLink());
 
     act(() => {
       result.current.openExternal("https://d1234.cloudfront.net/file.pdf");
+    });
+
+    expect(mockWindowOpen).toHaveBeenCalled();
+  });
+
+  it("treats data: URIs as trusted", () => {
+    const { result } = renderHook(() => useExternalLink());
+
+    act(() => {
+      result.current.openExternal("data:text/plain;base64,SGVsbG8=");
     });
 
     expect(mockWindowOpen).toHaveBeenCalled();

@@ -114,8 +114,8 @@ class InspectionService {
       message?: string;
     }>
   > {
-    return axios.get(`${this.baseUrl}/${cuid}/${iuid}/report`, {
-      params: { includePhotos },
+    return axios.post(`${this.baseUrl}/${cuid}/${iuid}/report`, {
+      includePhotos,
     });
   }
 }

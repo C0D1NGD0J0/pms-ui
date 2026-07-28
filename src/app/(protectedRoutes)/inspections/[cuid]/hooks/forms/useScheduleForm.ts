@@ -31,6 +31,8 @@ export function useScheduleForm() {
     validate: zodResolver(scheduleInspectionSchema),
   });
 
+  // Ceiling of 100 covers most clients; migrate to useInfiniteSelectOptions
+  // if a client exceeds this limit in production.
   const { data: leaseData } = useQuery({
     queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { status: "active" }),
     queryFn: () =>

@@ -9,10 +9,11 @@ export const useGetTenantInspections = (cuid: string) => {
       limit: params.limit,
     });
 
+    // TODO: remove defensive fallback once API response shape is confirmed
     const payload = (res as any).data?.data ?? (res as any).data ?? res;
     return {
       items: payload.inspections ?? payload.items ?? [],
-      pagination: payload.pagination,
+      pagination: payload.pagination ?? null,
     };
   };
 
@@ -20,7 +21,7 @@ export const useGetTenantInspections = (cuid: string) => {
     items: IInspection[];
     pagination: any;
   }>({
-    queryKeys: ["/tenant-inspections", cuid],
+    queryKeys: ["tenant-inspections", cuid],
     fetchFn: fetchInspections,
     paginationConfig: {
       initialLimit: 10,
