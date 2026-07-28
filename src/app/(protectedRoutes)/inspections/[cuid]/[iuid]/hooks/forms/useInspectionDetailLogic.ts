@@ -102,8 +102,7 @@ export function useInspectionDetailLogic({
 
   const hasReport = !!(
     inspection?.reportDocument?.status === "active" &&
-    inspection.reportDocument.url &&
-    inspection.reportDocument.url !== "pending"
+    inspection.reportDocument.url
   );
 
   const handleBack = () => {

@@ -107,7 +107,7 @@ export const useGenerateInspectionReport = (cuid: string) => {
     }) => inspectionService.generateReport(cuid, iuid, includePhotos),
     onSuccess: (response, variables) => {
       const url = response.data?.data?.url;
-      if (!url || url === "pending") {
+      if (!url) {
         message.success(
           "Report is being generated. Refresh in a few moments to download."
         );

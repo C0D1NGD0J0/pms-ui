@@ -65,7 +65,7 @@ export interface IInspectionRoom {
 }
 
 export interface IInspectionReportDocument {
-  status: "active" | "inactive" | "failed";
+  status: "pending" | "active" | "inactive" | "failed";
   generatedAt: string;
   filename: string;
   error?: string;
