@@ -92,3 +92,36 @@ export const useCancelInspection = (cuid: string) => {
     },
   });
 };
+
+export const useGenerateInspectionReport = (cuid: string) => {
+  const queryClient = useQueryClient();
+  const { message } = useNotification();
+
+  return useMutation({
+    mutationFn: ({
+      iuid,
+      includePhotos = true,
+    }: {
+      iuid: string;
+      includePhotos?: boolean;
+    }) => inspectionService.generateReport(cuid, iuid, includePhotos),
+    onSuccess: (response, variables) => {
+      const url = response.data?.data?.url;
+      if (!url || url === "pending") {
+        message.success(
+          "Report is being generated. Refresh in a few moments to download."
+        );
+      }
+      queryClient.invalidateQueries({
+        queryKey: ["inspection", cuid, variables.iuid],
+      });
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to generate report"
+      );
+    },
+  });
+};
