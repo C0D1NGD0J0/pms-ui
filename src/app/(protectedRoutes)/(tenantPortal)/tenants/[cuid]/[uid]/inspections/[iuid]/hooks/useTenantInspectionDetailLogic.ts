@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import { roomNeedsNotes, isRoomDone } from "@components/Inspection";
 import { useIsMobile } from "@components/Accordion/components/useIsMobile";
@@ -52,6 +52,12 @@ export function getInspectionMode(
   return "read_only";
 }
 
+// ─── Strip HTML tags for plain text field ───────────────────────────────────
+
+function stripHtml(html: string): string {
+  return html.replace(/<[^>]*>/g, "").trim();
+}
+
 // ─── Hook ──────────────────────────────────────────────────────────────────
 
 interface TenantInspectionDetailLogicParams {
@@ -92,6 +98,9 @@ export function useTenantInspectionDetailLogic({
   const [activeRoomIndex, setActiveRoomIndex] = useState(0);
   const [overallCondition, setOverallCondition] = useState("");
   const [overallNotes, setOverallNotes] = useState("");
+
+  // Track blob URLs for cleanup (Fix #2: avoids stale closure)
+  const blobUrlsRef = useRef<string[]>([]);
 
   // Sync rooms from query data when it first loads
   useEffect(() => {
@@ -163,7 +172,6 @@ export function useTenantInspectionDetailLogic({
   };
 
   const handleNext = () => {
-    // In move_in_fill, allow navigating to rooms.length (overall assessment)
     const maxIndex =
       mode === "move_in_fill" ? rooms.length : displayRooms.length - 1;
     if (activeRoomIndex < maxIndex) {
@@ -193,12 +201,12 @@ export function useTenantInspectionDetailLogic({
     });
   };
 
-  const handleNotesChange = (notes: string) => {
+  const handleNotesChange = (html: string) => {
     setRooms((prev) => {
       const next = [...prev];
       next[activeRoomIndex] = {
         ...next[activeRoomIndex],
-        notes: { text: notes, html: notes },
+        notes: { text: stripHtml(html), html },
       };
       return next;
     });
@@ -211,13 +219,17 @@ export function useTenantInspectionDetailLogic({
 
     setRooms((prev) => {
       const next = [...prev];
-      const newMedia = fileList.map((file) => ({
-        url: URL.createObjectURL(file),
-        status: InspectionMediaStatus.PENDING,
-        uploadedAt: new Date().toISOString(),
-        uploadedBy: user?.uid || "",
-        filename: file.name,
-      }));
+      const newMedia = fileList.map((file) => {
+        const url = URL.createObjectURL(file);
+        blobUrlsRef.current.push(url);
+        return {
+          url,
+          status: InspectionMediaStatus.PENDING,
+          uploadedAt: new Date().toISOString(),
+          uploadedBy: user?.uid || "",
+          filename: file.name,
+        };
+      });
       const media = [...(next[activeRoomIndex].media || []), ...newMedia];
       next[activeRoomIndex] = { ...next[activeRoomIndex], media };
       return next;
@@ -231,7 +243,7 @@ export function useTenantInspectionDetailLogic({
         rooms,
         overallCondition: (overallCondition as ConditionRating) || undefined,
         overallNotes: overallNotes
-          ? { text: overallNotes, html: overallNotes }
+          ? { text: stripHtml(overallNotes), html: overallNotes }
           : undefined,
       },
     });
@@ -250,54 +262,43 @@ export function useTenantInspectionDetailLogic({
   };
 
   // ─── Move-out review handlers ─────────────────────────────────────────
-  const handleSubmitResponse = () => {
-    const validation = disputeForm.validate();
-    if (validation.hasErrors) return;
-
-    const { responseType, disputeNotes } = disputeForm.values;
-
-    if (responseType === "acknowledge") {
-      acknowledgeMutation.mutate(
-        { iuid },
-        {
-          onSuccess: () => {
-            router.push(`/tenants/${cuid}/${uid}/inspections`);
-          },
-        }
-      );
-    } else if (responseType === "dispute") {
-      disputeMutation.mutate(
-        {
-          iuid,
-          data: {
-            disputeNotes: {
-              text: (disputeNotes || "").trim(),
-              html: (disputeNotes || "").trim(),
+  const handleSubmitResponse = disputeForm.onSubmit(
+    ({ responseType, disputeNotes }) => {
+      if (responseType === "acknowledge") {
+        acknowledgeMutation.mutate(
+          { iuid },
+          {
+            onSuccess: () => {
+              router.push(`/tenants/${cuid}/${uid}/inspections`);
             },
+          }
+        );
+      } else if (responseType === "dispute") {
+        const html = (disputeNotes || "").trim();
+        disputeMutation.mutate(
+          {
+            iuid,
+            data: { disputeNotes: { text: stripHtml(html), html } },
           },
-        },
-        {
-          onSuccess: () => {
-            router.push(`/tenants/${cuid}/${uid}/inspections`);
-          },
-        }
-      );
+          {
+            onSuccess: () => {
+              router.push(`/tenants/${cuid}/${uid}/inspections`);
+            },
+          }
+        );
+      }
     }
-  };
+  );
 
   // ─── Navigation ───────────────────────────────────────────────────────
   const handleBack = () => {
     router.push(`/tenants/${cuid}/${uid}/inspections`);
   };
 
-  // ─── Cleanup blob URLs ────────────────────────────────────────────────
+  // ─── Cleanup blob URLs on unmount ─────────────────────────────────────
   useEffect(() => {
     return () => {
-      rooms.forEach((room) =>
-        room.media?.forEach((m) => {
-          if (m.url.startsWith("blob:")) URL.revokeObjectURL(m.url);
-        })
-      );
+      blobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     };
   }, []);
 

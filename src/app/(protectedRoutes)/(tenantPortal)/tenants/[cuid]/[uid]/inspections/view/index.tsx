@@ -58,7 +58,7 @@ export function TenantInspectionListView({
         title: "Type",
         dataIndex: "type",
         render: (value: InspectionType) => (
-          <StatusBadge status="pending">
+          <StatusBadge status="inactive">
             {INSPECTION_TYPE_LABELS[value]}
           </StatusBadge>
         ),

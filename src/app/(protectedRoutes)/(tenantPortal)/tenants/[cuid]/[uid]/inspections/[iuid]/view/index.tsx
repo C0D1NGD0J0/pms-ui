@@ -1,10 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { Panel } from "@components/Panel";
 import { Banner } from "@components/Banner";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
-import { AccordionContainer } from "@components/Accordion";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import { TenantDisputeValues } from "@validations/inspection.validations";
 import {
@@ -58,7 +57,6 @@ interface TenantInspectionDetailViewProps {
 
   // Move-in fill
   rooms: IInspectionRoom[];
-  completedCount: number;
   allRoomsDone: boolean;
   canSubmit: boolean;
   roomsMissingNotes: IInspectionRoom[];
@@ -108,7 +106,6 @@ export function TenantInspectionDetailView({
   handleNext,
   handleBack,
   rooms,
-  completedCount,
   allRoomsDone,
   canSubmit,
   roomsMissingNotes,
@@ -128,6 +125,8 @@ export function TenantInspectionDetailView({
 }: TenantInspectionDetailViewProps) {
   const typeLabel = INSPECTION_TYPE_LABELS[inspection.type] || inspection.type;
   const subtitle = `${typeLabel} \u00B7 ${getPropertyTitle(inspection)}, Unit ${getUnitNumber(inspection)}`;
+
+  const [bannerDismissed, setBannerDismissed] = useState(false);
 
   const overallConditionLabel = getOverallConditionLabel(
     mode === "move_in_fill" ? overallCondition : inspection.overallCondition
@@ -154,12 +153,17 @@ export function TenantInspectionDetailView({
             subtitle={subtitle}
             headerBtn={headerActions}
             breadcrumbItems={breadcrumbs}
+            withBreadcrumb={!isMobile}
           />
 
-          <Banner
-            type="info"
-            title="Walk through your new home room by room. Rate the condition of each item and add photos as evidence."
-          />
+          {!bannerDismissed && (
+            <Banner
+              type="info"
+              title="Walk through your new home room by room. Rate the condition of each item and add photos as evidence."
+              dismissible
+              onDismiss={() => setBannerDismissed(true)}
+            />
+          )}
 
           {roomsMissingNotes.length > 0 && (
             <Banner
@@ -180,9 +184,14 @@ export function TenantInspectionDetailView({
                 rooms={rooms}
                 activeIndex={activeRoomIndex}
                 onSelect={handleSelectRoom}
+                extraPill={{
+                  label: "Overall",
+                  icon: <Icon name="bx-bar-chart-alt-2" size={12} />,
+                  index: rooms.length,
+                }}
               />
 
-              {activeRoom && (
+              {activeRoomIndex < rooms.length && activeRoom ? (
                 <RoomDetailCard
                   room={activeRoom}
                   index={activeRoomIndex}
@@ -194,51 +203,44 @@ export function TenantInspectionDetailView({
                   onNotesChange={handleNotesChange}
                   onFilesChange={handleFilesChange}
                 />
-              )}
-
-              {allRoomsDone && (
-                <AccordionContainer
-                  items={[
-                    {
-                      id: "mobile-overall",
-                      label: "Overall Assessment",
-                      icon: <Icon name="bx-bar-chart-alt-2" />,
-                      content: (
-                        <>
-                          <FormField>
-                            <FormLabel
-                              htmlFor="mobile-overall-condition"
-                              label="Overall Condition"
-                            />
-                            <CustomDropdown
-                              id="mobile-overall-condition"
-                              options={CONDITION_RATING_OPTIONS}
-                              value={overallCondition}
-                              onChange={setOverallCondition}
-                              placeholder="Select overall condition..."
-                            />
-                          </FormField>
-                          <FormField>
-                            <FormLabel
-                              htmlFor="mobile-overall-notes"
-                              label="Overall Notes"
-                            />
-                            <RichTextArea
-                              id="mobile-overall-notes"
-                              name="overallNotes"
-                              value={overallNotes}
-                              onChange={(e) => setOverallNotes(e.target.value)}
-                              placeholder="Add overall assessment notes..."
-                            />
-                          </FormField>
-                        </>
-                      ),
-                    },
-                  ]}
-                  showSidebar={false}
-                  defaultActiveId="mobile-overall"
-                  ariaLabel="Overall assessment"
-                />
+              ) : (
+                <div className="inspection-room-detail">
+                  <div className="inspection-room-detail__header">
+                    <h3 className="inspection-room-detail__title">
+                      <Icon name="bx-bar-chart-alt-2" size={20} />
+                      Overall Assessment
+                    </h3>
+                  </div>
+                  <div className="inspection-room-detail__body">
+                    <FormField>
+                      <FormLabel
+                        htmlFor="mobile-overall-condition"
+                        label="Overall Condition"
+                        required={allRoomsDone}
+                      />
+                      <CustomDropdown
+                        id="mobile-overall-condition"
+                        options={CONDITION_RATING_OPTIONS}
+                        value={overallCondition}
+                        onChange={setOverallCondition}
+                        placeholder="Select overall condition..."
+                      />
+                    </FormField>
+                    <FormField>
+                      <FormLabel
+                        htmlFor="mobile-overall-notes"
+                        label="Overall Notes"
+                      />
+                      <RichTextArea
+                        id="mobile-overall-notes"
+                        name="overallNotes"
+                        value={overallNotes}
+                        onChange={(e) => setOverallNotes(e.target.value)}
+                        placeholder="Add overall assessment notes..."
+                      />
+                    </FormField>
+                  </div>
+                </div>
               )}
 
               <div className="inspection-mobile-footer">
@@ -251,7 +253,7 @@ export function TenantInspectionDetailView({
                 ) : (
                   <span />
                 )}
-                {activeRoomIndex < rooms.length - 1 ? (
+                {activeRoomIndex < rooms.length ? (
                   <Button
                     label="Next"
                     className="btn btn-primary"
@@ -271,7 +273,7 @@ export function TenantInspectionDetailView({
             <>
               <InspectionOverviewBar
                 roomsCount={rooms.length}
-                itemsRated={completedCount}
+                itemsRated={itemsRated}
                 overallConditionLabel={overallConditionLabel}
                 photosCount={totalPhotos}
               />
@@ -395,12 +397,17 @@ export function TenantInspectionDetailView({
             subtitle={subtitle}
             headerBtn={headerActions}
             breadcrumbItems={breadcrumbs}
+            withBreadcrumb={!isMobile}
           />
 
-          <Banner
-            type="warning"
-            title="Your property manager has completed this inspection. Review the findings below and submit your response."
-          />
+          {!bannerDismissed && (
+            <Banner
+              type="warning"
+              title="Your property manager has completed this inspection. Review the findings below and submit your response."
+              dismissible
+              onDismiss={() => setBannerDismissed(true)}
+            />
+          )}
 
           <InspectionOverviewBar
             roomsCount={displayRooms.length}
@@ -543,6 +550,7 @@ export function TenantInspectionDetailView({
           subtitle={subtitle}
           headerBtn={headerActions}
           breadcrumbItems={breadcrumbs}
+          withBreadcrumb={!isMobile}
         />
 
         <InspectionOverviewBar
