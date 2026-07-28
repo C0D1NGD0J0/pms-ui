@@ -93,16 +93,17 @@ describe("RoomDetailCard", () => {
       expect(screen.getByText("Minor scuff on counter")).toBeInTheDocument();
     });
 
-    it("does not render file upload area", () => {
-      render(<RoomDetailCard {...defaultProps} readOnly />);
-      expect(screen.queryByText(/Upload photos/i)).not.toBeInTheDocument();
+    it("does not render media toggle in read-only mode without media", () => {
+      const noMediaRoom = { ...mockRoom, media: [] };
+      render(<RoomDetailCard {...defaultProps} room={noMediaRoom} readOnly />);
+      expect(screen.queryByText(/^Media/)).not.toBeInTheDocument();
     });
   });
 
   describe("edit mode", () => {
-    it("renders file upload area", () => {
+    it("renders media toggle button", () => {
       render(<RoomDetailCard {...defaultProps} />);
-      expect(screen.getByText(/Upload photos/i)).toBeInTheDocument();
+      expect(screen.getByText(/^Media/)).toBeInTheDocument();
     });
   });
 });

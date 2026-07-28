@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useId } from "react";
 import { Icon } from "@components/Icon";
+import React, { useState, useId } from "react";
 import { StatusBadge } from "@components/Badge/StatusBadge";
 import { ImageGallery, MediaItem } from "@components/ImageGallery";
 import {
@@ -36,6 +36,89 @@ interface RoomDetailCardProps {
   ) => void;
   onNotesChange?: (notes: string) => void;
   onFilesChange?: (files: File | File[] | null) => void;
+}
+
+function MediaSection({
+  room,
+  index,
+  readOnly,
+  onFilesChange,
+}: {
+  room: IInspectionRoom;
+  index: number;
+  readOnly: boolean;
+  onFilesChange?: (files: File | File[] | null) => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const mediaCount = room.media?.length || 0;
+  const hasMedia = mediaCount > 0;
+
+  // Read-only with no media — don't show anything
+  if (readOnly && !hasMedia) return null;
+
+  // Read-only with media — always show gallery
+  if (readOnly) {
+    return (
+      <div className="inspection-room-detail__photos">
+        <FormLabel
+          htmlFor={`photos-${index}`}
+          label={`Media (${mediaCount})`}
+        />
+        <ImageGallery
+          layout="grid"
+          mediaItems={room.media.map(
+            (m): MediaItem => ({
+              url: m.url,
+              filename: m.filename,
+              type: m.url?.match(/\.(mp4|webm|mov)$/i) ? "video" : "image",
+              key: m.key,
+            })
+          )}
+        />
+      </div>
+    );
+  }
+
+  // Edit mode — collapsible
+  return (
+    <div className="inspection-room-detail__photos">
+      <button
+        type="button"
+        className="inspection-media-toggle"
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <Icon name="bx-camera" size={16} />
+        <span>Media{hasMedia ? ` (${mediaCount})` : ""}</span>
+        <Icon name={isOpen ? "bx-chevron-up" : "bx-chevron-down"} size={16} />
+      </button>
+
+      {isOpen && (
+        <div className="inspection-media-toggle__content">
+          {hasMedia && (
+            <ImageGallery
+              layout="grid"
+              mediaItems={room.media.map(
+                (m): MediaItem => ({
+                  url: m.url,
+                  filename: m.filename,
+                  type: m.url?.match(/\.(mp4|webm|mov)$/i) ? "video" : "image",
+                  key: m.key,
+                })
+              )}
+            />
+          )}
+          <FileInput
+            accept="image/*"
+            multiImage
+            fileType="image"
+            maxFiles={10}
+            onChange={(files) => onFilesChange?.(files)}
+            instructionText="Upload photos of this room. JPG, PNG or WEBP (max 5MB each)"
+          />
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function RoomDetailCard({
@@ -131,7 +214,7 @@ export function RoomDetailCard({
         {/* Items grid */}
         <div className="inspection-items-grid">
           {room.items.map((item, itemIdx) => (
-            <div key={itemIdx} className="inspection-items-grid__item">
+            <div key={item.name} className="inspection-items-grid__item">
               <span className="inspection-items-grid__name">{item.name}</span>
               {readOnly ? (
                 <StatusBadge
@@ -195,37 +278,12 @@ export function RoomDetailCard({
         </div>
 
         {/* Photos / Media */}
-        <div className="inspection-room-detail__photos">
-          <FormLabel
-            htmlFor={`photos-${index}`}
-            label={`Media${room.media?.length ? ` (${room.media.length})` : ""}`}
-          />
-
-          {room.media?.length > 0 && (
-            <ImageGallery
-              layout="grid"
-              mediaItems={room.media.map(
-                (m): MediaItem => ({
-                  url: m.url,
-                  filename: m.filename,
-                  type: m.url?.match(/\.(mp4|webm|mov)$/i) ? "video" : "image",
-                  key: m.key,
-                })
-              )}
-            />
-          )}
-
-          {!readOnly && (
-            <FileInput
-              accept="image/*"
-              multiImage
-              fileType="image"
-              maxFiles={10}
-              onChange={(files) => onFilesChange?.(files)}
-              instructionText="Upload photos of this room. JPG, PNG or WEBP (max 5MB each)"
-            />
-          )}
-        </div>
+        <MediaSection
+          room={room}
+          index={index}
+          readOnly={readOnly}
+          onFilesChange={onFilesChange}
+        />
       </div>
     </div>
   );
