@@ -91,6 +91,8 @@ jest.mock(
         errors: {},
         setFieldValue: jest.fn(),
         validate: jest.fn().mockReturnValue({ hasErrors: false }),
+        onSubmit: (handler: (v: Record<string, string>) => void) => () =>
+          handler({ responseType: "acknowledge", disputeNotes: "" }),
         reset: jest.fn(),
       },
       canSubmitResponse: true,

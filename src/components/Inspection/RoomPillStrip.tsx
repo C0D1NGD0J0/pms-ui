@@ -1,21 +1,29 @@
 "use client";
 
 import { Icon } from "@components/Icon";
-import React, { useEffect, useRef } from "react";
+import React, { ReactNode, useEffect, useRef } from "react";
 import { IInspectionRoom } from "@interfaces/inspection.interface";
 
 import { getRoomIcon, isRoomDone } from "./constants";
+
+export interface PillStripExtraPill {
+  label: string;
+  icon: ReactNode;
+  index: number;
+}
 
 interface RoomPillStripProps {
   rooms: IInspectionRoom[];
   activeIndex: number;
   onSelect: (index: number) => void;
+  extraPill?: PillStripExtraPill;
 }
 
 export function RoomPillStrip({
   rooms,
   activeIndex,
   onSelect,
+  extraPill,
 }: RoomPillStripProps) {
   const stripRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
@@ -64,6 +72,20 @@ export function RoomPillStrip({
             </button>
           );
         })}
+
+        {extraPill && (
+          <button
+            key="extra-pill"
+            ref={activeIndex === extraPill.index ? activeRef : undefined}
+            type="button"
+            className={`inspection-pill-strip__pill${activeIndex === extraPill.index ? " inspection-pill-strip__pill--active" : ""}`}
+            onClick={() => onSelect(extraPill.index)}
+            aria-current={activeIndex === extraPill.index ? "true" : undefined}
+          >
+            {extraPill.icon}
+            {extraPill.label}
+          </button>
+        )}
       </div>
 
       <div className="inspection-pill-strip__progress">

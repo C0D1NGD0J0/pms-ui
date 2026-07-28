@@ -114,6 +114,28 @@
   }
 }
 
+// ─── Mobile overflow guard ──────────────────────────────────────────────────
+
+.inspection-detail {
+  overflow-x: hidden;
+
+  @include breakpoint($bp-sm, max) {
+    .accordion-content-inner {
+      padding: $space-md;
+    }
+
+    .rich-text-editor {
+      div[contenteditable] {
+        min-height: 8rem;
+      }
+
+      .rsw-toolbar {
+        flex-wrap: wrap;
+      }
+    }
+  }
+}
+
 // ─── Panel Header (main content area panels — not sidebar) ─────────────────
 
 .inspection-panel-header {
@@ -237,6 +259,7 @@
   border-radius: $border-radius-lg;
   box-shadow: $box-shadow;
   overflow: hidden;
+  max-width: 100%;
 
   &__header {
     padding: $space-lg $space-xl;
@@ -245,6 +268,10 @@
     align-items: center;
     justify-content: space-between;
     background: hslaGen($off-white-color);
+
+    @include breakpoint($bp-sm, max) {
+      padding: $space-md;
+    }
   }
 
   &__title {
@@ -299,6 +326,10 @@
 
   &__body {
     padding: $space-xl;
+
+    @include breakpoint($bp-sm, max) {
+      padding: $space-md;
+    }
   }
 
   &__condition-row {
@@ -307,6 +338,10 @@
     background: hslaGen($primary-color, 0.06);
     border-radius: $base-border-radius;
     border: 1px solid hslaGen($primary-color, 0.12);
+
+    @include breakpoint($bp-sm, max) {
+      padding: $space-md;
+    }
 
     .form-field {
       padding-bottom: 0;
@@ -370,6 +405,10 @@
     background: hslaGen($off-white-color);
     border-radius: $base-border-radius;
     border: 1px solid hslaGen($light-grey-color, 0.3);
+
+    @include breakpoint($bp-sm, max) {
+      padding: $space-md;
+    }
   }
 
   &__name {
@@ -378,6 +417,43 @@
     color: hslaGen($grey-color);
     text-transform: uppercase;
     letter-spacing: 0.04em;
+  }
+}
+
+// ─── Media Toggle (collapsible media section) ──────────────────────────────
+
+.inspection-media-toggle {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  width: 100%;
+  padding: $space-md $space-lg;
+  border: 1px solid hslaGen($light-grey-color, 0.5);
+  border-radius: $base-border-radius;
+  background: hslaGen($off-white-color);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: $fs-base;
+  font-weight: 500;
+  color: hslaGen($primary-color);
+  transition: background 0.15s;
+
+  &:hover {
+    background: hslaGen($primary-color, 0.06);
+  }
+
+  span {
+    flex: 1;
+    text-align: left;
+  }
+
+  @include breakpoint($bp-sm, max) {
+    padding: $space-sm $space-md;
+    font-size: $fs-sm;
+  }
+
+  &__content {
+    margin-top: $space-md;
   }
 }
 
@@ -478,16 +554,28 @@
   margin-bottom: $space-xl;
   box-shadow: $box-shadow;
 
+  @include breakpoint($bp-sm, max) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   &__item {
     background: hslaGen($white-color);
     padding: $space-lg $space-md;
     text-align: center;
+
+    @include breakpoint($bp-sm, max) {
+      padding: $space-md $space-sm;
+    }
   }
 
   &__value {
     font-size: $fs-xlg;
     font-weight: 700;
     color: hslaGen($primary-color);
+
+    @include breakpoint($bp-sm, max) {
+      font-size: $fs-lg;
+    }
   }
 
   &__label {
@@ -760,6 +848,9 @@
   display: flex;
   gap: $space-sm;
   padding: $space-md;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
   background: hslaGen($white-color);
   border-top: 1px solid hslaGen($light-grey-color, 0.3);
 

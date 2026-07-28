@@ -79,7 +79,7 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
       const next = [...prev];
       next[activeRoomIndex] = {
         ...next[activeRoomIndex],
-        notes: { text: notes, html: notes },
+        notes: { text: notes.replace(/<[^>]*>/g, "").trim(), html: notes },
       };
       return next;
     });
@@ -126,7 +126,10 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
         rooms,
         overallCondition: (overallCondition as any) || undefined,
         overallNotes: overallNotes
-          ? { text: overallNotes, html: overallNotes }
+          ? {
+              text: overallNotes.replace(/<[^>]*>/g, "").trim(),
+              html: overallNotes,
+            }
           : undefined,
       },
     });

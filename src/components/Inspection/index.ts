@@ -2,6 +2,7 @@ export { RoomDetailCard } from "./RoomDetailCard";
 export { RoomListSidebar } from "./RoomListSidebar";
 export type { SidebarExtraItem } from "./RoomListSidebar";
 export { RoomPillStrip } from "./RoomPillStrip";
+export type { PillStripExtraPill } from "./RoomPillStrip";
 export { InspectionInfoSidebar } from "./InspectionInfoSidebar";
 export {
   InspectionOverviewBar,
