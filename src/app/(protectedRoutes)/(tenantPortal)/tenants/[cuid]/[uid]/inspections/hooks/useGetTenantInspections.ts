@@ -35,7 +35,7 @@ export const useGetTenantInspections = (cuid: string) => {
   return {
     ...tableData,
     inspections: tableData.data?.items || [],
-    totalCount: tableData.data?.pagination.total || 0,
+    totalCount: tableData.data?.pagination?.total || 0,
     handleSearch,
   };
 };
