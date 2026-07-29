@@ -2,20 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { roomNeedsNotes, isRoomDone } from "@components/Inspection";
 import { useIsMobile } from "@components/Accordion/components/useIsMobile";
-import {
-  roomNeedsNotes,
-  buildMockRooms,
-  isRoomDone,
-} from "@components/Inspection";
 import {
   InspectionMediaStatus,
   ConditionRating,
   IInspectionRoom,
-  InspectionType,
 } from "@interfaces/inspection.interface";
 
+import { useGetInspection } from "../../../hooks/queries";
 import { useSaveInspectionDraft, useSubmitInspection } from "../mutations";
 
 interface InspectionFormLogicParams {
@@ -28,27 +24,36 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
   const { client, user } = useAuth();
   const cuid = client?.cuid || "";
 
+  const { data: inspection, isLoading, isError } = useGetInspection(cuid, iuid);
+
   const saveDraftMutation = useSaveInspectionDraft(cuid);
   const submitMutation = useSubmitInspection(cuid);
 
-  const [rooms, setRooms] = useState<IInspectionRoom[]>(buildMockRooms);
+  const [roomsInitialized, setRoomsInitialized] = useState(false);
+  const [rooms, setRooms] = useState<IInspectionRoom[]>([]);
   const [activeRoomIndex, setActiveRoomIndex] = useState(0);
   const [overallCondition, setOverallCondition] = useState("");
   const [overallNotes, setOverallNotes] = useState("");
 
+  const blobUrlsRef = useRef<string[]>([]);
+
+  // Sync rooms from fetched inspection when data first loads
+  useEffect(() => {
+    if (inspection?.rooms && !roomsInitialized) {
+      setRooms(inspection.rooms);
+      setOverallCondition(inspection.overallCondition || "");
+      setOverallNotes(inspection.overallNotes?.text || "");
+      setRoomsInitialized(true);
+    }
+  }, [inspection, roomsInitialized]);
+
   const activeRoom = rooms[activeRoomIndex];
   const completedCount = rooms.filter(isRoomDone).length;
-  const allRoomsDone = completedCount === rooms.length;
+  const allRoomsDone = rooms.length > 0 && completedCount === rooms.length;
   const roomsMissingNotes = rooms.filter(roomNeedsNotes);
   const canSubmit = allRoomsDone && roomsMissingNotes.length === 0;
 
   const totalPhotos = rooms.reduce((sum, r) => sum + (r.media?.length || 0), 0);
-
-  // Mock inspection metadata
-  const inspectionType = InspectionType.MOVE_OUT;
-  const propertyTitle = "Oakwood Apartments";
-  const unitNumber = "2B";
-  const tenantName = "John Smith";
 
   const handleRoomConditionChange = (condition: ConditionRating) => {
     setRooms((prev) => {
@@ -90,15 +95,20 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     const fileList = Array.isArray(files) ? files : [files];
     if (!fileList.length) return;
 
-    setRooms((prev) => {
-      const next = [...prev];
-      const newMedia = fileList.map((file) => ({
-        url: URL.createObjectURL(file),
+    const newMedia = fileList.map((file) => {
+      const url = URL.createObjectURL(file);
+      blobUrlsRef.current.push(url);
+      return {
+        url,
         status: InspectionMediaStatus.PENDING,
         uploadedAt: new Date().toISOString(),
         uploadedBy: user?.uid || "",
         filename: file.name,
-      }));
+      };
+    });
+
+    setRooms((prev) => {
+      const next = [...prev];
       const media = [...(next[activeRoomIndex].media || []), ...newMedia];
       next[activeRoomIndex] = { ...next[activeRoomIndex], media };
       return next;
@@ -147,14 +157,10 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     );
   };
 
-  // Revoke blob URLs on unmount to prevent memory leaks
+  // Revoke blob URLs on unmount
   useEffect(() => {
     return () => {
-      rooms.forEach((room) =>
-        room.media?.forEach((m) => {
-          if (m.url.startsWith("blob:")) URL.revokeObjectURL(m.url);
-        })
-      );
+      blobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     };
   }, []);
 
@@ -162,6 +168,9 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     cuid,
     iuid,
     isMobile,
+    isLoading,
+    isError,
+    inspection,
     rooms,
     activeRoom,
     activeRoomIndex,
@@ -172,10 +181,6 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     totalPhotos,
     overallCondition,
     overallNotes,
-    inspectionType,
-    propertyTitle,
-    unitNumber,
-    tenantName,
     handleRoomConditionChange,
     handleItemConditionChange,
     handleNotesChange,

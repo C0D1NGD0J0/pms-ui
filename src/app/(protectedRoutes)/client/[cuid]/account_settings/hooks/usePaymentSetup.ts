@@ -1,9 +1,11 @@
 import { paymentService } from "@services/payment";
 import { useMutation } from "@tanstack/react-query";
+import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 
 export function usePaymentSetup(cuid: string) {
   const { openNotification } = useNotification();
+  const { openExternal, ExternalLinkModal } = useExternalLink();
 
   const createAccountMutation = useMutation({
     mutationFn: (data: { email: string; country: string }) =>
@@ -68,7 +70,7 @@ export function usePaymentSetup(cuid: string) {
 
   const handleViewDashboard = async () => {
     const result = await dashboardLinkMutation.mutateAsync();
-    window.open(result.data.url, "_blank", "noopener,noreferrer");
+    openExternal(result.data.url);
   };
 
   const isLoading =
@@ -82,5 +84,6 @@ export function usePaymentSetup(cuid: string) {
     isLoading,
     isUpdating: accountUpdateLinkMutation.isPending,
     isViewingDashboard: dashboardLinkMutation.isPending,
+    ExternalLinkModal,
   };
 }

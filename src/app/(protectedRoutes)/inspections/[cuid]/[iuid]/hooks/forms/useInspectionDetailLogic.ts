@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
+import { useExternalLink } from "@hooks/useExternalLink";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import {
   InspectionStatus,
@@ -11,6 +12,7 @@ import {
 
 import { useGetInspection } from "../queries";
 import {
+  useGenerateInspectionReport,
   useApproveInspection,
   useRejectInspection,
   useCancelInspection,
@@ -26,12 +28,14 @@ export function useInspectionDetailLogic({
   const router = useRouter();
   const { client } = useAuth();
   const cuid = client?.cuid || "";
+  const { openExternal, ExternalLinkModal } = useExternalLink();
 
   const { data: inspection, isLoading, isError } = useGetInspection(cuid, iuid);
 
   const approveMutation = useApproveInspection(cuid);
   const rejectMutation = useRejectInspection(cuid);
   const cancelMutation = useCancelInspection(cuid);
+  const reportMutation = useGenerateInspectionReport(cuid);
 
   const [activeRoomIndex, setActiveRoomIndex] = useState(0);
 
@@ -88,6 +92,19 @@ export function useInspectionDetailLogic({
     ? inspection.status === InspectionStatus.SUBMITTED
     : false;
 
+  const canGenerateReport = inspection
+    ? [
+        InspectionStatus.SUBMITTED,
+        InspectionStatus.APPROVED,
+        InspectionStatus.DISPUTED,
+      ].includes(inspection.status)
+    : false;
+
+  const hasReport = !!(
+    inspection?.reportDocument?.status === "active" &&
+    inspection.reportDocument.url
+  );
+
   const handleBack = () => {
     router.push(`/inspections/${cuid}`);
   };
@@ -125,6 +142,27 @@ export function useInspectionDetailLogic({
     router.push(`/inspections/${cuid}/${iuid}/edit`);
   };
 
+  const handleGenerateReport = () => {
+    if (!inspection) return;
+    if (hasReport) {
+      openExternal(inspection.reportDocument!.url);
+      return;
+    }
+    reportMutation.mutate(
+      { iuid: inspection.iuid },
+      {
+        onSuccess: (response) => {
+          const url = response.data?.data?.url;
+          if (url && url !== "pending") {
+            openExternal(url);
+          }
+        },
+      }
+    );
+  };
+
+  const isGeneratingReport = reportMutation.isPending;
+
   return {
     cuid,
     iuid,
@@ -139,6 +177,9 @@ export function useInspectionDetailLogic({
     canCancel,
     canApprove,
     canReject,
+    canGenerateReport,
+    hasReport,
+    isGeneratingReport,
     handleBack,
     handleCancel,
     handleApprove,
@@ -147,5 +188,7 @@ export function useInspectionDetailLogic({
     handlePrev,
     handleNext,
     handleEdit,
+    handleGenerateReport,
+    ExternalLinkModal,
   };
 }

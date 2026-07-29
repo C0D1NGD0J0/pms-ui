@@ -341,3 +341,53 @@
     margin: 0;
   }
 }
+
+// External link confirmation modal content
+.external-link-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-lg;
+  padding: $space-md 0;
+  text-align: center;
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 5.6rem;
+    height: 5.6rem;
+    border-radius: 50%;
+    background: themeColor('warning', 0.1);
+
+    i {
+      color: themeColor('warning');
+    }
+  }
+
+  &__message {
+    font-size: $fs-base;
+    color: themeColor('primary');
+    line-height: $base-line-height;
+    margin: 0;
+  }
+
+  &__url {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    background: themeColor('background');
+    border: 1px solid themeColor('light-grey');
+    border-radius: $border-radius-md;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    word-break: break-all;
+    max-width: 100%;
+
+    i {
+      flex-shrink: 0;
+      color: themeColor('grey');
+    }
+  }
+}

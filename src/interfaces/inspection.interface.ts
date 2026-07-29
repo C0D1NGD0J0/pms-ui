@@ -64,6 +64,16 @@ export interface IInspectionRoom {
   media: IInspectionMedia[];
 }
 
+export interface IInspectionReportDocument {
+  status: "pending" | "active" | "inactive" | "failed";
+  generatedAt: string;
+  filename: string;
+  error?: string;
+  size?: number;
+  url: string;
+  key: string;
+}
+
 // ─── Main document interface ────────────────────────────────────────────────
 
 export interface IInspection {
@@ -100,6 +110,7 @@ export interface IInspection {
   disputeNotes?: IRichText;
   overallCondition?: ConditionRating;
   overallNotes?: IRichText;
+  reportDocument?: IInspectionReportDocument;
   refundInfo?: {
     amount: number;
     isRefunded: boolean;

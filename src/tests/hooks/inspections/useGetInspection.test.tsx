@@ -1,7 +1,40 @@
 import React from "react";
+import { inspectionService } from "@services/inspection";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import {
+  InspectionStatus,
+  ConditionRating,
+  InspectionType,
+} from "@interfaces/inspection.interface";
 import { useGetInspection } from "@app/(protectedRoutes)/inspections/[cuid]/[iuid]/hooks/queries/useGetInspection";
+
+jest.mock("@services/inspection", () => ({
+  inspectionService: {
+    getInspection: jest.fn(),
+  },
+}));
+
+const mockInspection = {
+  _id: "1",
+  iuid: "ins-001",
+  cuid: "client-1",
+  type: InspectionType.MOVE_OUT,
+  status: InspectionStatus.SUBMITTED,
+  scheduledDate: "2026-07-20T10:00:00Z",
+  rooms: [
+    {
+      name: "Living Room",
+      condition: ConditionRating.GOOD,
+      items: [{ name: "Walls", condition: ConditionRating.GOOD }],
+      media: [],
+    },
+  ],
+  media: [],
+  createdBy: "staff-1",
+  createdAt: "2026-07-10T08:00:00Z",
+  updatedAt: "2026-07-10T08:00:00Z",
+};
 
 const createWrapper = () => {
   const queryClient = new QueryClient({
@@ -13,6 +46,12 @@ const createWrapper = () => {
   QueryWrapper.displayName = "QueryWrapper";
   return QueryWrapper;
 };
+
+beforeEach(() => {
+  (inspectionService.getInspection as jest.Mock).mockResolvedValue({
+    data: { success: true, data: mockInspection },
+  });
+});
 
 describe("useGetInspection", () => {
   it("returns a single inspection", async () => {
@@ -55,7 +94,6 @@ describe("useGetInspection", () => {
       { wrapper: createWrapper() }
     );
 
-    // On first render, the query should be in a loading state
     expect(result.current.isLoading).toBe(true);
   });
 });

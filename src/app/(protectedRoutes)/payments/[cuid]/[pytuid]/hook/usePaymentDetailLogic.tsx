@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
@@ -69,6 +70,7 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
   const router = useRouter();
   const permission = useUnifiedPermissions();
   const { openNotification } = useNotification();
+  const { openExternal, ExternalLinkModal } = useExternalLink();
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [showRefundForm, setShowRefundForm] = useState(false);
   const [refundAmount, setRefundAmount] = useState("");
@@ -139,7 +141,7 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
   // PDF worker after a manual entry is recorded. Just open whatever URL is available.
   const handleDownloadReceipt = () => {
     const url = payment?.receipt?.url || payment?.invoiceDocument?.url;
-    if (url) window.open(url, "_blank");
+    if (url) openExternal(url);
   };
 
   const breadcrumbItems = [
@@ -215,5 +217,6 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     showPayVendorModal,
     setShowPayVendorModal,
     handlePayVendor,
+    ExternalLinkModal,
   };
 }

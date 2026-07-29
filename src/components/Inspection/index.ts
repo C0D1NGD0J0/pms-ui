@@ -23,5 +23,4 @@ export {
   getRoomIcon,
   isRoomDone,
   roomNeedsNotes,
-  buildMockRooms,
 } from "./constants";

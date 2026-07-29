@@ -45,7 +45,60 @@ jest.mock("@hooks/useNotification", () => ({
 
 jest.mock("@services/inspection", () => ({
   inspectionService: {
+    listInspections: jest.fn().mockResolvedValue({
+      data: {
+        success: true,
+        data: {
+          items: [
+            {
+              _id: "1",
+              iuid: "ins-001",
+              type: "move_in",
+              status: "scheduled",
+              scheduledDate: "2026-07-20T10:00:00Z",
+              rooms: [],
+              media: [],
+            },
+          ],
+          pagination: { total: 1, page: 1, limit: 10 },
+        },
+      },
+    }),
     createInspection: jest.fn(),
+  },
+}));
+
+jest.mock("@services/lease", () => ({
+  leaseService: {
+    getFilteredLeases: jest.fn().mockResolvedValue({
+      data: {
+        items: [
+          {
+            _id: "lease-1",
+            luid: "lease-1",
+            tenantName: "John Smith",
+            propertyAddress: "123 Oak St",
+            unitNumber: "2B",
+            fees: { securityDeposit: 2400 },
+          },
+        ],
+      },
+    }),
+  },
+}));
+
+jest.mock("@services/users", () => ({
+  userService: {
+    getFilteredUsers: jest.fn().mockResolvedValue({
+      items: [
+        {
+          _id: "staff-1",
+          uid: "staff-1",
+          firstName: "James",
+          lastName: "Carter",
+        },
+      ],
+    }),
   },
 }));
 
@@ -188,13 +241,19 @@ describe("useInspectionListLogic", () => {
     expect(typeof result.current.setRefundDeposit).toBe("function");
   });
 
-  it("provides lease and inspector options", () => {
+  it("provides lease and inspector options", async () => {
     const { result } = renderHook(() => useInspectionListLogic(), {
       wrapper: createWrapper(),
     });
 
-    expect(result.current.leaseOptions.length).toBeGreaterThan(0);
-    expect(result.current.inspectorOptions.length).toBeGreaterThan(0);
+    await waitFor(() => {
+      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
+    });
+
+    await waitFor(() => {
+      expect(result.current.inspectorOptions.length).toBeGreaterThan(0);
+    });
+
     expect(result.current.leaseOptions[0]).toHaveProperty("value");
     expect(result.current.leaseOptions[0]).toHaveProperty("label");
   });

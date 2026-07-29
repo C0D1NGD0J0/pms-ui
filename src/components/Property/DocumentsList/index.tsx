@@ -2,6 +2,7 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
+import { useExternalLink } from "@hooks/useExternalLink";
 import { ListItem } from "@components/ListItem/ListItem";
 import { FormSection } from "@components/FormLayout/formSection";
 
@@ -40,6 +41,7 @@ export function DocumentsList({
   description = "View and manage property documents",
   showActions = true,
 }: DocumentsListProps) {
+  const { openExternal, ExternalLinkModal } = useExternalLink();
   // Determine available actions based on view type
   const canRemove = viewType === "landlord" && onRemove;
   const canUpload = viewType === "landlord" && onUpload;
@@ -62,7 +64,7 @@ export function DocumentsList({
 
   const handleDownload = (document: Document) => {
     if (document.url) {
-      window.open(document.url, "_blank");
+      openExternal(document.url);
     } else if (onDownload) {
       onDownload(document.id);
     }
@@ -188,6 +190,7 @@ export function DocumentsList({
           </div>
         )}
       </FormSection>
+      {ExternalLinkModal}
     </div>
   );
 }
