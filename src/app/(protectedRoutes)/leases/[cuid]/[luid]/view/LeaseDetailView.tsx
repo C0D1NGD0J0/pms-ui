@@ -25,6 +25,7 @@ import { RenewalConfirmationModal } from "@leases/components/RenewalConfirmation
 import {
   LeaseDetailResponse,
   LeaseDetailData,
+  LeaseStatusEnum,
 } from "@interfaces/lease.interface";
 
 interface LeaseDetailViewProps {
@@ -128,6 +129,16 @@ export function LeaseDetailView({
   const { hasFeature, showUpgradeModal } = useEntitlements();
   const t = useTranslations("leases");
   const tc = useTranslations("common.actions");
+
+  const daysUntilExpiry = lease?.duration?.endDate
+    ? Math.ceil(
+        (new Date(lease.duration.endDate).getTime() - Date.now()) / 86400000
+      )
+    : null;
+  const isExpiringSoon =
+    lease?.status === LeaseStatusEnum.ACTIVE &&
+    daysUntilExpiry != null &&
+    daysUntilExpiry <= 30;
 
   if (isLoading) {
     return <Loading description={t("fetchingDetails")} />;
@@ -276,6 +287,8 @@ export function LeaseDetailView({
               "N/A"
             }
             actions={leaseHeaderActions}
+            isExpiringSoon={isExpiringSoon}
+            daysUntilExpiry={daysUntilExpiry}
           />
         )
       )}
@@ -288,6 +301,8 @@ export function LeaseDetailView({
           securityDeposit={lease.fees.securityDeposit}
           currency={lease.fees.currency}
           rentDueDay={lease.fees.rentDueDay}
+          isExpiringSoon={isExpiringSoon}
+          daysUntilExpiry={daysUntilExpiry}
         />
       )}
 

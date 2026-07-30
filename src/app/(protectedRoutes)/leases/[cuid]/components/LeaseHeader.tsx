@@ -7,6 +7,8 @@ interface LeaseHeaderProps {
   propertyName: string;
   propertyAddress: string;
   actions?: React.ReactNode;
+  isExpiringSoon?: boolean;
+  daysUntilExpiry?: number | null;
 }
 
 export const LeaseHeader: React.FC<LeaseHeaderProps> = ({
@@ -15,6 +17,8 @@ export const LeaseHeader: React.FC<LeaseHeaderProps> = ({
   propertyName,
   propertyAddress,
   actions,
+  isExpiringSoon,
+  daysUntilExpiry,
 }) => {
   return (
     <div className="lease-header">
@@ -32,6 +36,16 @@ export const LeaseHeader: React.FC<LeaseHeaderProps> = ({
         <p className="lease-header__address">
           <Icon name="bx-map" /> {propertyAddress}
         </p>
+        {isExpiringSoon && (
+          <div className="lease-header__expiring-notice">
+            <Icon name="bx-error" />
+            <span>
+              {daysUntilExpiry != null && daysUntilExpiry <= 0
+                ? "This lease has expired"
+                : `This lease expires in ${daysUntilExpiry} day${daysUntilExpiry === 1 ? "" : "s"}`}
+            </span>
+          </div>
+        )}
       </div>
       {actions && <div className="lease-header__actions">{actions}</div>}
     </div>

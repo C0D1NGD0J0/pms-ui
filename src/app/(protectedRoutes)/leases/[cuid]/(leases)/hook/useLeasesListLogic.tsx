@@ -148,7 +148,7 @@ export function useLeasesListLogic() {
       {
         title: "Status",
         dataIndex: "status",
-        render: (status: string) => {
+        render: (status: string, record: LeaseListItem) => {
           let statusClass = "muted";
 
           switch (status) {
@@ -169,8 +169,27 @@ export function useLeasesListLogic() {
           }
 
           const displayStatus = status.replace(/_/g, " ");
+          const daysLeft = record.endDate
+            ? Math.ceil(
+                (new Date(record.endDate).getTime() - Date.now()) / 86400000
+              )
+            : null;
+          const expiringSoon =
+            record.status === LEASE_STATUS.ACTIVE &&
+            daysLeft != null &&
+            daysLeft >= 0 &&
+            daysLeft <= 30;
+
           return (
-            <span className={`status ${statusClass}`}>{displayStatus}</span>
+            <div className="status-cell">
+              <span className={`status ${statusClass}`}>{displayStatus}</span>
+              {expiringSoon && (
+                <span className="status-expiring-tag">
+                  <i className="bx bx-time-five" />
+                  {daysLeft <= 0 ? "Expired" : `${daysLeft}d left`}
+                </span>
+              )}
+            </div>
           );
         },
       },

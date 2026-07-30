@@ -239,6 +239,19 @@ export interface LeaseablePropertiesMetadata {
   filteredProperties?: FilteredProperty[];
 }
 
+// Populated property reference (when Mongoose populates `property.id`)
+export interface PopulatedLeaseProperty {
+  _id: string;
+  name: string;
+  address: {
+    fullAddress: string;
+    street?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+  };
+}
+
 // Lease List Interfaces
 export interface Lease {
   _id: string;
@@ -250,7 +263,7 @@ export interface Lease {
   tenantId: string;
   useInvitationIdAsTenantId?: boolean;
   property: {
-    id: string;
+    id: string | PopulatedLeaseProperty;
     unitId?: string;
     address: string;
     name?: string;
