@@ -240,8 +240,7 @@ export function useDashboardLogic(cuid: string) {
       staleTime: 5 * 60 * 1000,
     });
 
-  const expiringLeases: Lease[] =
-    (expiringLeasesData as { data?: Lease[] } | undefined)?.data ?? [];
+  const expiringLeases: Lease[] = expiringLeasesData?.data ?? [];
 
   // ── Static messages (messaging not yet implemented) ───────────────────────
 

@@ -5,6 +5,7 @@ import { useEvent } from "@hooks/event/useEvent";
 import { useCallback, useMemo, use } from "react";
 import { paymentService } from "@services/payment";
 import { useCardPayment } from "@hooks/useCardPayment";
+import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { useGetClientTenant } from "@users/tenants/hooks";
 import { EventTypes } from "@services/events/eventSystem";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
@@ -48,10 +49,7 @@ export function useTenantDashboardLogic({
   const activeLease = rawActiveLease
     ? (() => {
         const daysUntilExpiry = rawActiveLease.endDate
-          ? Math.ceil(
-              (new Date(rawActiveLease.endDate).getTime() - Date.now()) /
-                86400000
-            )
+          ? getDaysUntilExpiry(rawActiveLease.endDate)
           : null;
         return {
           ...rawActiveLease,

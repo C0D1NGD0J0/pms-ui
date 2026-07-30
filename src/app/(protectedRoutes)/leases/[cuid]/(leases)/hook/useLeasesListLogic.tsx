@@ -6,6 +6,7 @@ import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { LEASE_STATUS } from "@utils/constants";
 import { formatCurrency } from "@utils/currencyMapper";
+import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { renderTruncatedText } from "@src/components/Utils";
 import { LeaseListItem } from "@src/interfaces/lease.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
@@ -170,9 +171,7 @@ export function useLeasesListLogic() {
 
           const displayStatus = status.replace(/_/g, " ");
           const daysLeft = record.endDate
-            ? Math.ceil(
-                (new Date(record.endDate).getTime() - Date.now()) / 86400000
-              )
+            ? getDaysUntilExpiry(record.endDate)
             : null;
           const expiringSoon =
             record.status === LEASE_STATUS.ACTIVE &&

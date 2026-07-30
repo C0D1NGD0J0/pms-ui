@@ -8,6 +8,7 @@ import { Loading } from "@src/components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
 import { useEntitlements } from "@src/hooks/contexts";
+import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { Button, Modal } from "@components/FormElements";
 import { SidebarLayout } from "@components/SidebarLayout";
 import { LeaseHeader } from "@leases/components/LeaseHeader";
@@ -131,9 +132,7 @@ export function LeaseDetailView({
   const tc = useTranslations("common.actions");
 
   const daysUntilExpiry = lease?.duration?.endDate
-    ? Math.ceil(
-        (new Date(lease.duration.endDate).getTime() - Date.now()) / 86400000
-      )
+    ? getDaysUntilExpiry(lease.duration.endDate)
     : null;
   const isExpiringSoon =
     lease?.status === LeaseStatusEnum.ACTIVE &&
