@@ -33,6 +33,8 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   return (
     <div className={classes}>
       <button
+        type="button"
+        aria-expanded={isOpen}
         className="collapsible-section__header"
         onClick={() => setIsOpen(!isOpen)}
       >

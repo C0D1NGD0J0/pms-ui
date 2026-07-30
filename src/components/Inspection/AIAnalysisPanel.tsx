@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Badge } from "@components/Badge/Badge";
+import { formatDate } from "@utils/dateFormatter";
 import { IInspectionAIAnalysis } from "@interfaces/inspection.interface";
 
 interface AIAnalysisPanelProps {
@@ -32,8 +33,11 @@ export function AIAnalysisPanel({ aiAnalysis }: AIAnalysisPanelProps) {
       {flagCount > 0 && (
         <div className="inspection-ai-card__flags">
           <span className="inspection-ai-card__row-label">Risk Flags</span>
-          {aiAnalysis.riskFlags.map((flag, idx) => (
-            <div key={idx} className="inspection-ai-card__flag-item">
+          {aiAnalysis.riskFlags.map((flag) => (
+            <div
+              key={`${flag.type}-${flag.roomName}`}
+              className="inspection-ai-card__flag-item"
+            >
               <div className="inspection-ai-card__flag-header">
                 <Badge
                   variant={SEVERITY_VARIANT[flag.severity] || "secondary"}
@@ -57,10 +61,8 @@ export function AIAnalysisPanel({ aiAnalysis }: AIAnalysisPanelProps) {
       <div className="inspection-ai-card__meta">
         <span className="inspection-ai-card__meta-item">
           Analyzed:{" "}
-          {new Date(aiAnalysis.analyzedAt).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
+          {formatDate(aiAnalysis.analyzedAt, {
+            displayFormat: "shortMonth",
           })}
         </span>
       </div>

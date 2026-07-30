@@ -98,15 +98,8 @@ export const useAddInspectionNote = (cuid: string) => {
   const { message } = useNotification();
 
   return useMutation({
-    mutationFn: ({
-      iuid,
-      note,
-      html,
-    }: {
-      iuid: string;
-      note: string;
-      html?: string;
-    }) => inspectionService.addNote(cuid, iuid, { note, html }),
+    mutationFn: ({ iuid, note }: { iuid: string; note: string }) =>
+      inspectionService.addNote(cuid, iuid, { note }),
     onSuccess: (_, variables) => {
       message.success("Note added");
       queryClient.invalidateQueries({

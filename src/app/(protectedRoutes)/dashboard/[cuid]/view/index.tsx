@@ -243,7 +243,7 @@ export function DashboardView({
         key: "property",
         render: (_val, row) => {
           const { id, name, address } = row.property;
-          if (typeof id === "object") {
+          if (id !== null && typeof id === "object") {
             const populated = id as PopulatedLeaseProperty;
             return populated.name || populated.address?.fullAddress || "—";
           }
@@ -652,7 +652,7 @@ export function DashboardView({
         </Skeleton>
       </section>
 
-      {expiringLeases.length > 0 && (
+      {(expiringLeases.length > 0 || expiringLeasesLoading) && (
         <PanelsWrapper>
           <Panel className="dashboard-expiring-panel">
             <PanelHeader

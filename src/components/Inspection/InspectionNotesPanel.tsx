@@ -2,12 +2,13 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { formatDate } from "@utils/dateFormatter";
 import { IInspectionNote } from "@interfaces/inspection.interface";
 import { RichTextArea, FormField, Button } from "@components/FormElements";
 
 interface InspectionNotesPanelProps {
   notes: IInspectionNote[];
-  onAddNote: (note: string) => void;
+  onAddNote: (note: string, onSuccess: () => void) => void;
   isSubmitting: boolean;
 }
 
@@ -20,8 +21,7 @@ export function InspectionNotesPanel({
 
   const handleSubmit = () => {
     if (!newNote.trim()) return;
-    onAddNote(newNote.trim());
-    setNewNote("");
+    onAddNote(newNote.trim(), () => setNewNote(""));
   };
 
   return (
@@ -48,19 +48,18 @@ export function InspectionNotesPanel({
 
       {notes.length > 0 && (
         <div className="inspection-notes__list">
-          {notes.map((note, idx) => (
-            <div key={idx} className="inspection-notes__item">
+          {notes.map((note) => (
+            <div
+              key={`${note.authorId}-${note.timestamp}`}
+              className="inspection-notes__item"
+            >
               <div className="inspection-notes__item-header">
                 <span className="inspection-notes__author">
                   <Icon name="bx-user" /> {note.author}
                 </span>
                 <span className="inspection-notes__date">
-                  {new Date(note.timestamp).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                    hour: "numeric",
-                    minute: "2-digit",
+                  {formatDate(note.timestamp, {
+                    displayFormat: "shortMonth",
                   })}
                 </span>
               </div>

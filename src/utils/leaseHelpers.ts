@@ -247,6 +247,11 @@ export function canEditLease(
  * Calculate how many days late a payment is based on the lease's rent due day.
  * Returns 0 if rent is not yet past due.
  */
+export function getDaysUntilExpiry(endDate: string): number | null {
+  if (!endDate) return null;
+  return Math.ceil((new Date(endDate).getTime() - Date.now()) / 86_400_000);
+}
+
 export function calculateDaysLate(rentDueDay: number): number {
   const today = new Date();
   const dueThisMonth = new Date(

@@ -165,9 +165,9 @@ export function useInspectionDetailLogic({
 
   const isGeneratingReport = reportMutation.isPending;
 
-  const handleAddNote = (note: string) => {
+  const handleAddNote = (note: string, onSuccess?: () => void) => {
     if (!inspection) return;
-    noteMutation.mutate({ iuid: inspection.iuid, note });
+    noteMutation.mutate({ iuid: inspection.iuid, note }, { onSuccess });
   };
 
   const isAddingNote = noteMutation.isPending;

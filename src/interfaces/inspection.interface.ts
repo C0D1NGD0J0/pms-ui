@@ -77,15 +77,9 @@ export interface IInspectionAIRiskFlag {
 }
 
 export interface IInspectionAIAnalysis {
-  costInfo: {
-    estimatedCostUSD: number;
-    inputTokens: number;
-    outputTokens: number;
-  };
   riskFlags: IInspectionAIRiskFlag[];
   overallSummary: string;
   analyzedAt: string;
-  model: string;
 }
 
 export interface IInspectionNote {
