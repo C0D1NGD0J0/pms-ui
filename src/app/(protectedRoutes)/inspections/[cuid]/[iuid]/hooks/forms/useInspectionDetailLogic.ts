@@ -13,6 +13,7 @@ import {
 import { useGetInspection } from "../queries";
 import {
   useGenerateInspectionReport,
+  useAddInspectionNote,
   useApproveInspection,
   useRejectInspection,
   useCancelInspection,
@@ -36,6 +37,7 @@ export function useInspectionDetailLogic({
   const rejectMutation = useRejectInspection(cuid);
   const cancelMutation = useCancelInspection(cuid);
   const reportMutation = useGenerateInspectionReport(cuid);
+  const noteMutation = useAddInspectionNote(cuid);
 
   const [activeRoomIndex, setActiveRoomIndex] = useState(0);
 
@@ -163,6 +165,13 @@ export function useInspectionDetailLogic({
 
   const isGeneratingReport = reportMutation.isPending;
 
+  const handleAddNote = (note: string) => {
+    if (!inspection) return;
+    noteMutation.mutate({ iuid: inspection.iuid, note });
+  };
+
+  const isAddingNote = noteMutation.isPending;
+
   return {
     cuid,
     iuid,
@@ -189,6 +198,8 @@ export function useInspectionDetailLogic({
     handleNext,
     handleEdit,
     handleGenerateReport,
+    handleAddNote,
+    isAddingNote,
     ExternalLinkModal,
   };
 }
