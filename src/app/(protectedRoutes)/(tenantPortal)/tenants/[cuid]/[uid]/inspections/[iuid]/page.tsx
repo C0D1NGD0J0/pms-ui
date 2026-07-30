@@ -1,8 +1,8 @@
 "use client";
 
 import { use } from "react";
-import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
+import { EmptyState } from "@components/EmptyState";
 import { withTenantAccess } from "@hooks/permissionHOCs";
 
 import { TenantInspectionDetailView } from "./view";
@@ -24,9 +24,9 @@ function TenantInspectionDetailPage({
 
   if (logic.isError || !logic.inspection) {
     return (
-      <Banner
+      <EmptyState
         type="error"
-        title="Failed to load inspection"
+        title="Inspection Not Found"
         description="The inspection could not be found or an error occurred. Please try again."
       />
     );

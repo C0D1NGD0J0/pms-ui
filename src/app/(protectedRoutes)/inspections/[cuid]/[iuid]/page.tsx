@@ -2,6 +2,7 @@
 
 import React, { use } from "react";
 import { Loading } from "@components/Loading";
+import { EmptyState } from "@components/EmptyState";
 import { withClientAccess } from "@hooks/permissionHOCs";
 
 import { InspectionDetailView } from "./view";
@@ -19,8 +20,14 @@ function InspectionDetailPage({ params }: InspectionDetailPageProps) {
     return <Loading description="Loading inspection..." />;
   }
 
-  if (!logic.inspection || !logic.activeRoom) {
-    return <Loading description="Loading rooms..." />;
+  if (logic.isError || !logic.inspection) {
+    return (
+      <EmptyState
+        type="error"
+        title="Inspection Not Found"
+        description="The inspection could not be found or an error occurred. Please try again."
+      />
+    );
   }
 
   return (

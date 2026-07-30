@@ -93,6 +93,34 @@ export const useCancelInspection = (cuid: string) => {
   });
 };
 
+export const useAddInspectionNote = (cuid: string) => {
+  const queryClient = useQueryClient();
+  const { message } = useNotification();
+
+  return useMutation({
+    mutationFn: ({
+      iuid,
+      note,
+      html,
+    }: {
+      iuid: string;
+      note: string;
+      html?: string;
+    }) => inspectionService.addNote(cuid, iuid, { note, html }),
+    onSuccess: (_, variables) => {
+      message.success("Note added");
+      queryClient.invalidateQueries({
+        queryKey: ["inspection", cuid, variables.iuid],
+      });
+    },
+    onError: (error: any) => {
+      message.error(
+        error?.response?.data?.message || error?.message || "Failed to add note"
+      );
+    },
+  });
+};
+
 export const useGenerateInspectionReport = (cuid: string) => {
   const queryClient = useQueryClient();
   const { message } = useNotification();
