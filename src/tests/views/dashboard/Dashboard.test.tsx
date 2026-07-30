@@ -113,6 +113,8 @@ function makeBaseProps(
     staticMessages: [],
     hasGuestPassFeature: false,
     gpStats: null,
+    expiringLeases: [],
+    expiringLeasesLoading: false,
     ...overrides,
   };
 }
