@@ -103,6 +103,14 @@ class InspectionService {
     return axios.delete(`${this.baseUrl}/${cuid}/${iuid}`);
   }
 
+  async addNote(
+    cuid: string,
+    iuid: string,
+    data: { note: string; html?: string }
+  ): Promise<InspectionResponse> {
+    return axios.post(`${this.baseUrl}/${cuid}/${iuid}/notes`, data);
+  }
+
   async generateReport(
     cuid: string,
     iuid: string,

@@ -139,11 +139,11 @@
 // ─── Panel Header (main content area panels — not sidebar) ─────────────────
 
 .inspection-panel-header {
-  font-size: $fs-base;
+  font-size: $fs-md;
   font-weight: $fw-bold;
   color: hslaGen($primary-color);
   margin: 0 0 $space-md;
-  padding-bottom: $space-sm;
+  padding: $space-sm 0 $space-md;
   border-bottom: 2px solid hslaGen($primary-color, 0.1);
   display: flex;
   align-items: center;
@@ -169,11 +169,11 @@
     border: 1px solid hslaGen($light-grey-color, 0.7);
 
     &__header {
-      font-size: $fs-base;
+      font-size: $fs-md;
       font-weight: $fw-bold;
       color: hslaGen($primary-color);
       margin: 0 0 $space-md;
-      padding-bottom: $space-sm;
+      padding: $space-sm 0 $space-md;
       border-bottom: 2px solid hslaGen($primary-color, 0.1);
       display: flex;
       align-items: center;
@@ -243,8 +243,7 @@
   }
 }
 
-.inspection-dispute-text,
-.inspection-overall-notes {
+.inspection-dispute-text {
   font-size: $fs-base;
   color: hslaGen($dark-grey-color);
   line-height: 1.8;
@@ -579,7 +578,7 @@
   }
 
   &__label {
-    font-size: $fs-xsm;
+    font-size: $fs-sm;
     color: hslaGen($grey-color);
     text-transform: uppercase;
     letter-spacing: 0.03rem;
@@ -829,7 +828,6 @@
   }
 }
 
-
 // ─── Room Layout (room list + detail card) ──────────────────────────────────
 
 .inspection-room-layout {
@@ -932,5 +930,188 @@
     font-size: $fs-sm;
     color: hslaGen($grey-color);
     margin-left: auto;
+  }
+}
+
+// ─── AI Analysis Card ─────────────────────────────────────────────────────────
+.inspection-ai-card {
+  border-radius: var(--radius-lg);
+  box-shadow: $box-shadow-alt;
+  border: 1px solid hslaGen($primary-color, 0.25);
+  margin-bottom: $space-md;
+  overflow: hidden;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-sm $space-md;
+    background: hslaGen($primary-color);
+    color: hslaGen($white-color);
+  }
+
+  &__header-icon {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+
+  &__header-title {
+    flex: 1;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  &__flag-count {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    white-space: nowrap;
+  }
+
+  &__body {
+    padding: $space-md;
+    background: themeColor("card-bg");
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__summary {
+    font-size: $fs-sm;
+    color: hslaGen($dark-grey-color);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  &__row-label {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: hslaGen($grey-color);
+    margin-bottom: $space-xs;
+  }
+
+  &__flags {
+    display: flex;
+    gap: $space-md;
+    padding: $space-xs;
+    flex-direction: column;
+    border-top: 1px solid hslaGen($light-grey-color, 0.5);
+  }
+
+  &__flag-item {
+    padding: $space-xs;
+    border-radius: $border-radius-md;
+    background: hslaGen($light-grey-color, 0.15);
+  }
+
+  &__flag-header {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    margin-bottom: 0.25rem;
+  }
+
+  &__flag-type {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    color: themeColor("text-color");
+  }
+
+  &__flag-room {
+    margin-left: auto;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    color: hslaGen($primary-color);
+  }
+
+  &__flag-desc {
+    margin: 0;
+    line-height: 1.5;
+    font-size: $fs-sm;
+    padding: $space-sm;
+    color: hslaGen($dark-grey-color);
+  }
+
+  &__meta {
+    display: flex;
+    gap: $space-md;
+    padding-top: $space-xs;
+    border-top: 1px solid hslaGen($light-grey-color, 0.5);
+  }
+
+  &__meta-item {
+    font-size: $fs-xsm;
+    color: hslaGen($grey-color);
+  }
+}
+
+// ─── Notes Panel ──────────────────────────────────────────────────────────────
+.inspection-notes {
+  padding: $space-lg;
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    margin-top: $space-md;
+    padding: $space-sm $space-md 0;
+    border-top: 1px solid hslaGen($light-grey-color, 0.5);
+
+    // When list is direct child of collapsible content (no form above it)
+    .collapsible-section__content > & {
+      margin-top: 0;
+      border-top: none;
+      padding: $space-md;
+    }
+  }
+
+  &__item {
+    padding: $space-md $space-lg;
+    border-radius: $border-radius-md;
+    background: hslaGen($white-color);
+    border: 1px solid hslaGen($light-grey-color, 0.5);
+  }
+
+  &__item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: $space-xs;
+  }
+
+  &__author {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: hslaGen($primary-color);
+  }
+
+  &__date {
+    font-size: $fs-sm;
+    color: hslaGen($grey-color);
+  }
+
+  &__text {
+    font-size: $fs-base;
+    color: hslaGen($dark-grey-color);
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    padding-top: $space-sm;
+    border-top: 1px solid hslaGen($light-grey-color, 0.5);
+
+    .btn {
+      align-self: flex-end;
+    }
   }
 }

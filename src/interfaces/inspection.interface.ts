@@ -64,6 +64,38 @@ export interface IInspectionRoom {
   media: IInspectionMedia[];
 }
 
+export interface IInspectionAIRiskFlag {
+  type:
+    | "damage_detected"
+    | "dispute_risk"
+    | "missing_documentation"
+    | "photo_mismatch"
+    | "rating_inconsistency";
+  severity: "low" | "medium" | "high";
+  description: string;
+  roomName: string;
+}
+
+export interface IInspectionAIAnalysis {
+  costInfo: {
+    estimatedCostUSD: number;
+    inputTokens: number;
+    outputTokens: number;
+  };
+  riskFlags: IInspectionAIRiskFlag[];
+  overallSummary: string;
+  analyzedAt: string;
+  model: string;
+}
+
+export interface IInspectionNote {
+  authorId: string;
+  timestamp: string;
+  author: string;
+  html?: string;
+  note: string;
+}
+
 export interface IInspectionReportDocument {
   status: "pending" | "active" | "inactive" | "failed";
   generatedAt: string;
@@ -110,11 +142,13 @@ export interface IInspection {
   disputeNotes?: IRichText;
   overallCondition?: ConditionRating;
   overallNotes?: IRichText;
+  aiAnalysis?: IInspectionAIAnalysis;
   reportDocument?: IInspectionReportDocument;
   refundInfo?: {
     amount: number;
     isRefunded: boolean;
   };
+  notes?: IInspectionNote[];
   rooms: IInspectionRoom[];
   media: IInspectionMedia[];
   createdBy: string;
