@@ -196,6 +196,7 @@
   overflow: hidden;
 
   &.active {
+    overflow: visible;
     border-left-color: themeColor('primary');
     box-shadow: 0 2px 8px themeColor('primary', 0.1);
   }

@@ -180,8 +180,8 @@ export const AdditionalTermsTab = ({
         <h4 className="mb-2">Lease Document Inclusions</h4>
         <div className="toggle-container">
           <div className="toggle-label">
-            <h4>Include Management Fee</h4>
-            <p>Display the property management fee on the lease document</p>
+            <h4>{tl("additionalTerms.includeManagementFee")}</h4>
+            <p>{tl("additionalTerms.includeManagementFeeDesc")}</p>
           </div>
           <Toggle
             id="includeManagementFee"
@@ -194,8 +194,8 @@ export const AdditionalTermsTab = ({
         </div>
         <div className="toggle-container mt-2">
           <div className="toggle-label">
-            <h4>Include Parking Information</h4>
-            <p>Display parking availability and spaces on the lease document</p>
+            <h4>{tl("additionalTerms.includeParkingInfo")}</h4>
+            <p>{tl("additionalTerms.includeParkingInfoDesc")}</p>
           </div>
           <Toggle
             id="includeParkingInfo"
@@ -203,6 +203,43 @@ export const AdditionalTermsTab = ({
             initialState={leaseForm.values.includeParkingInfo || false}
             onChange={(checked) =>
               handleOnChange(checked, "includeParkingInfo")
+            }
+          />
+        </div>
+      </div>
+
+      {/* Inspection Settings */}
+      <div>
+        <h4 className="mb-2">{tl("additionalTerms.inspectionSettings")}</h4>
+        <div className="toggle-container mt-2">
+          <div className="toggle-label">
+            <h4>{tl("additionalTerms.autoScheduleMoveIn")}</h4>
+            <p>{tl("additionalTerms.autoScheduleMoveInDesc")}</p>
+          </div>
+          <Toggle
+            id="autoScheduleInspection.moveIn"
+            name="autoScheduleInspection.moveIn"
+            initialState={
+              leaseForm.values.autoScheduleInspection?.moveIn ?? true
+            }
+            onChange={(checked) =>
+              handleOnChange(checked, "autoScheduleInspection.moveIn")
+            }
+          />
+        </div>
+        <div className="toggle-container mt-2">
+          <div className="toggle-label">
+            <h4>{tl("additionalTerms.autoScheduleMoveOut")}</h4>
+            <p>{tl("additionalTerms.autoScheduleMoveOutDesc")}</p>
+          </div>
+          <Toggle
+            id="autoScheduleInspection.moveOut"
+            name="autoScheduleInspection.moveOut"
+            initialState={
+              leaseForm.values.autoScheduleInspection?.moveOut ?? false
+            }
+            onChange={(checked) =>
+              handleOnChange(checked, "autoScheduleInspection.moveOut")
             }
           />
         </div>

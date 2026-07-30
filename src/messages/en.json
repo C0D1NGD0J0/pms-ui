@@ -839,6 +839,17 @@
       "currentSummary": "Current Lease Summary",
       "newTerm": "New Term",
       "newRent": "New Rent"
+    },
+    "additionalTerms": {
+      "includeManagementFee": "Include Management Fee",
+      "includeManagementFeeDesc": "Display the property management fee on the lease document",
+      "includeParkingInfo": "Include Parking Information",
+      "includeParkingInfoDesc": "Display parking availability and spaces on the lease document",
+      "inspectionSettings": "Inspection Settings",
+      "autoScheduleMoveIn": "Auto-Schedule Move-In Inspection",
+      "autoScheduleMoveInDesc": "Automatically schedule a move-in inspection when the lease is signed and activated",
+      "autoScheduleMoveOut": "Auto-Schedule Move-Out Inspection",
+      "autoScheduleMoveOutDesc": "Automatically schedule a move-out inspection 7 days before the lease ends"
     }
   },
   "payments": {

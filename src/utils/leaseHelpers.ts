@@ -122,6 +122,10 @@ export function transformLeaseForEdit(
     includeParkingInfo: (rawLeaseData as any).includeParkingInfo ?? false,
     generateFirstPaymentOnActivation:
       (rawLeaseData as any).generateFirstPaymentOnActivation ?? false,
+    autoScheduleInspection: (rawLeaseData as any).autoScheduleInspection ?? {
+      moveIn: true,
+      moveOut: false,
+    },
   };
 }
 

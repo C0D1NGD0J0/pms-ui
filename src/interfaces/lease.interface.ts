@@ -132,6 +132,7 @@ export interface LeaseFormValues {
   includeManagementFee?: boolean;
   includeParkingInfo?: boolean;
   generateFirstPaymentOnActivation?: boolean;
+  autoScheduleInspection?: { moveIn: boolean; moveOut: boolean };
   [key: string]: any;
 }
 
@@ -186,6 +187,7 @@ export const defaultLeaseFormValues: LeaseFormValues = {
   includeManagementFee: false,
   includeParkingInfo: false,
   generateFirstPaymentOnActivation: false,
+  autoScheduleInspection: { moveIn: true, moveOut: false },
 };
 
 export interface CreateLeaseRequest extends Omit<LeaseFormValues, "property"> {
