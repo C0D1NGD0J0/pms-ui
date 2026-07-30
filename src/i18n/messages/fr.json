@@ -844,7 +844,10 @@
       "leaseEnd": "Fin du bail",
       "monthToMonth": "Mois par mois",
       "rentOverdue": "Loyer en retard",
-      "paymentDue": "Paiement dû"
+      "paymentDue": "Paiement dû",
+      "leaseExpiringSoon": "Bail expirant bientôt",
+      "leaseExpiringDesc": "Votre bail expire dans {days, plural, one {# jour} other {# jours}}. Veuillez contacter votre gestionnaire immobilier pour les options de renouvellement.",
+      "leaseExpiredDesc": "Votre bail a expiré. Veuillez contacter votre gestionnaire immobilier pour discuter de vos options."
     },
     "payments": {
       "title": "Mes paiements",

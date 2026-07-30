@@ -129,6 +129,23 @@
     margin-top: $space-sm;
   }
 
+  // ── Expiring Leases panel ─────────────────────────────────────────────────
+  .dashboard-expiring-panel__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.6rem;
+    margin-left: $space-sm;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    color: themeColor('white');
+    background: themeColor('danger');
+    border-radius: 9999px;
+    vertical-align: middle;
+  }
+
   .chart-legend {
     display: flex;
     flex-wrap: wrap;

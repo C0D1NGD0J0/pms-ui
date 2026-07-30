@@ -11,20 +11,37 @@
     display: flex;
     padding: 1rem;
     border-radius: $border-radius-md;
-    background-color: themeColor('off-white');
-    border-left: 4px solid themeColor('primary');
-    box-shadow: 0 2px 5px themeColor('black', 0.05);
+    background-color: themeColor("off-white");
+    border-left: 4px solid themeColor("primary");
+    box-shadow: 0 2px 5px themeColor("black", 0.05);
     @include hover-lift(-2px, 0.1);
   }
 
   &-icon {
-    @include icon-badge('primary', 3rem, circle);
+    @include icon-badge("primary", 3rem, circle);
     margin-right: 1rem;
-    i { font-size: $fs-lg; }
+    i {
+      font-size: $fs-lg;
+    }
 
-    &.warning { background-color: themeColor('warning', 0.1); i { color: themeColor('warning'); } }
-    &.success { background-color: themeColor('success', 0.1); i { color: themeColor('success'); } }
-    &.danger  { background-color: themeColor('danger', 0.1);  i { color: themeColor('danger'); } }
+    &.warning {
+      background-color: themeColor("warning", 0.1);
+      i {
+        color: themeColor("warning");
+      }
+    }
+    &.success {
+      background-color: themeColor("success", 0.1);
+      i {
+        color: themeColor("success");
+      }
+    }
+    &.danger {
+      background-color: themeColor("danger", 0.1);
+      i {
+        color: themeColor("danger");
+      }
+    }
   }
 
   &-content {
@@ -39,7 +56,7 @@
 
     h4 {
       margin: 0;
-      color: themeColor('primary');
+      color: themeColor("primary");
       font-weight: 600;
       font-size: 1.4rem;
     }
@@ -47,12 +64,12 @@
 
   &-date {
     font-size: 1.1rem;
-    color: themeColor('light-grey');
+    color: themeColor("light-grey");
   }
 
   &-text {
     margin: 0 0 0.5rem;
-    color: themeColor('primary');
+    color: themeColor("primary");
     font-size: 1.3rem;
     line-height: 1.5;
   }
@@ -66,8 +83,8 @@
     display: inline-block;
     padding: 0.2rem 0.8rem;
     border-radius: $border-radius-lg;
-    background-color: themeColor('primary', 0.1);
-    color: themeColor('primary');
+    background-color: themeColor("primary", 0.1);
+    color: themeColor("primary");
     font-size: 1.1rem;
     font-weight: 500;
   }
@@ -75,7 +92,7 @@
 
 // ── Profile Completion Nudge ───────────────────────────────────────────────
 .profile-completion-nudge {
-  @include alert-box('warning', 0.07, 0.3, 0, $border-radius-lg);
+  @include alert-box("warning", 0.07, 0.3, 0, $border-radius-lg);
   align-items: flex-start;
   justify-content: space-between;
 
@@ -93,14 +110,14 @@
 
   &__icon {
     font-size: $fs-md;
-    color: themeColor('warning');
+    color: themeColor("warning");
     flex-shrink: 0;
     margin-top: 0.1rem;
   }
 
   &__text {
     font-size: 1.3rem;
-    color: themeColor('dark-grey');
+    color: themeColor("dark-grey");
     line-height: 1.5;
   }
 
@@ -115,23 +132,23 @@
     padding: 0.4rem 1rem;
     font-size: $fs-sm;
     font-weight: $fw-bold;
-    color: themeColor('primary');
-    background: themeColor('primary', 0.08);
-    border: 0.1rem solid themeColor('primary', 0.2);
+    color: themeColor("primary");
+    background: themeColor("primary", 0.08);
+    border: 0.1rem solid themeColor("primary", 0.2);
     @include border-radius($border-radius-md);
     cursor: pointer;
     @include transition(all);
     white-space: nowrap;
 
     &:hover {
-      background: themeColor('primary', 0.15);
+      background: themeColor("primary", 0.15);
     }
   }
 }
 
 // ── Bank Setup Reminder Banner ─────────────────────────────────────────────
 .bank-setup-banner {
-  @include alert-box('primary', 0.06, 0.2, 0, $border-radius-lg);
+  @include alert-box("primary", 0.06, 0.2, 0, $border-radius-lg);
   align-items: center;
   justify-content: space-between;
 
@@ -150,13 +167,13 @@
 
   &__icon {
     font-size: $fs-lg;
-    color: themeColor('primary');
+    color: themeColor("primary");
     flex-shrink: 0;
   }
 
   &__text {
     font-size: 1.3rem;
-    color: themeColor('primary');
+    color: themeColor("primary");
     line-height: 1.4;
   }
 
@@ -171,8 +188,8 @@
     padding: 0.5rem 1.2rem;
     font-size: $fs-sm;
     font-weight: $fw-bold;
-    color: themeColor('white');
-    background: themeColor('primary');
+    color: themeColor("white");
+    background: themeColor("primary");
     border: none;
     @include border-radius($border-radius-md);
     cursor: pointer;
@@ -180,7 +197,7 @@
     white-space: nowrap;
 
     &:hover {
-      background: themeColor('blue-ink');
+      background: themeColor("blue-ink");
     }
   }
 
@@ -194,7 +211,7 @@
     background: none;
     border: none;
     cursor: pointer;
-    color: themeColor('grey');
+    color: themeColor("grey");
     @include transition(color);
 
     i {
@@ -203,7 +220,7 @@
     }
 
     &:hover {
-      color: themeColor('primary');
+      color: themeColor("primary");
     }
   }
 }
@@ -256,7 +273,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 1.6rem 2rem;
-    background-color: themeColor("primary", 0.05);
+    background-color: themeColor("primary", 0.08);
     border-radius: $border-radius-md;
     border-left: 4px solid themeColor("primary");
     margin-bottom: 2rem;
@@ -359,7 +376,7 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 0;
-    border: 1px solid themeColor("grey", 0.12);
+    border: 1px solid themeColor("grey", 0.2);
     border-radius: $border-radius-md;
     overflow: hidden;
 
@@ -373,14 +390,14 @@
     flex-direction: column;
     gap: 0.4rem;
     padding: 1.2rem 1.6rem;
-    border-bottom: 1px solid themeColor("grey", 0.12);
-    border-right: 1px solid themeColor("grey", 0.12);
+    border-bottom: 1px solid themeColor("grey", 0.2);
+    border-right: 1px solid themeColor("grey", 0.2);
 
     &:nth-child(even) {
       border-right: none;
     }
 
-    &:nth-last-child(-n+2):not(&--full) {
+    &:nth-last-child(-n + 2):not(&--full) {
       border-bottom: none;
     }
 
@@ -392,7 +409,7 @@
   }
 
   &__field-label {
-    font-size: 1.1rem;
+    font-size: $fs-sm;
     color: themeColor("grey");
     text-transform: uppercase;
     letter-spacing: 0.06rem;
@@ -402,26 +419,26 @@
     gap: 0.4rem;
 
     i {
-      font-size: 1.3rem;
+      font-size: $fs-base;
     }
   }
 
   &__field-value {
-    font-size: $fs-base;
-    color: themeColor("dark-grey");
-    font-weight: $fw-normal;
+    font-size: $fs-md;
+    color: themeColor("primary");
+    font-weight: 500;
   }
 
   &__expiry-warning {
-    display: flex;
-    align-items: center;
     gap: 0.6rem;
+    display: flex;
     font-size: $fs-sm;
-    color: themeColor("warning");
-    font-weight: $fw-bold;
+    align-items: center;
     padding: 1rem 1.6rem;
-    background-color: themeColor("warning", 0.08);
+    font-weight: $fw-bold;
+    color: themeColor("primary");
     border-radius: $border-radius-md;
+    background-color: themeColor("warning", 0.08);
 
     i {
       font-size: $fs-lg;

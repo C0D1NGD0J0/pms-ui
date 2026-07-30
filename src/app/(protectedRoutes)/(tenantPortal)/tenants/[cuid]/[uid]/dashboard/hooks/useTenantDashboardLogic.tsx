@@ -40,7 +40,30 @@ export function useTenantDashboardLogic({
   });
 
   const leases: LeaseListItem[] = leaseData?.items ?? [];
-  const activeLease = leases.find((l) => l.status === LeaseStatusEnum.ACTIVE);
+  const rawActiveLease = leases.find(
+    (l) => l.status === LeaseStatusEnum.ACTIVE
+  );
+
+  // The filtered leases API strips virtuals via projection, so compute client-side
+  const activeLease = rawActiveLease
+    ? (() => {
+        const daysUntilExpiry = rawActiveLease.endDate
+          ? Math.ceil(
+              (new Date(rawActiveLease.endDate).getTime() - Date.now()) /
+                86400000
+            )
+          : null;
+        return {
+          ...rawActiveLease,
+          daysUntilExpiry,
+          isExpiringSoon:
+            daysUntilExpiry != null &&
+            daysUntilExpiry >= 0 &&
+            daysUntilExpiry <= 30,
+        };
+      })()
+    : undefined;
+
   const metrics = tenant?.tenantMetrics;
 
   const { data: activeLeaseDetail } = useQuery({

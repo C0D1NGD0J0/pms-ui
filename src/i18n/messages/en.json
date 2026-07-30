@@ -1038,7 +1038,10 @@
       "leaseEnd": "Lease End",
       "monthToMonth": "Month-to-month",
       "rentOverdue": "Rent Overdue",
-      "paymentDue": "Payment Due"
+      "paymentDue": "Payment Due",
+      "leaseExpiringSoon": "Lease Expiring Soon",
+      "leaseExpiringDesc": "Your lease expires in {days, plural, one {# day} other {# days}}. Please contact your property manager about renewal options.",
+      "leaseExpiredDesc": "Your lease has expired. Please contact your property manager to discuss your options."
     },
     "payments": {
       "title": "My Payments",
