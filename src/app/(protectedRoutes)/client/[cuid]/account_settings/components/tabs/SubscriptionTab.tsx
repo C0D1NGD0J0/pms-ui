@@ -152,7 +152,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       isOverLimit,
       seatsOverLimit,
       usagePercentage: (currentSeats / totalAllowed) * 100,
-      currentMonthlyCost: (seatInfo?.additionalSeatCost || 0) / 100,
+      currentMonthlyCost:
+        ((seatInfo?.additionalSeatPriceCents || 0) * additionalSeats) / 100,
     };
   }, [currentPlan, subscription, seatInfo]);
 

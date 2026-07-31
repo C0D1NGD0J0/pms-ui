@@ -592,7 +592,6 @@ describe("SubscriptionTab", () => {
         subscription: {
           ...mockClientInfo.subscription!,
           currentSeats: 13, // Over the limit
-          additionalSeatsCount: 3, // Has additional seats but can't remove
         },
       };
 
@@ -632,7 +631,6 @@ describe("SubscriptionTab", () => {
         subscription: {
           ...mockClientInfo.subscription!,
           currentSeats: 12,
-          additionalSeatsCount: 2, // Has additional seats but over limit
         },
       };
 
