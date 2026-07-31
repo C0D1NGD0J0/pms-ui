@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
-import { Panel } from "@components/Panel";
 import { PageHeader } from "@components/PageElements";
 import { TimelineItem } from "@components/Timeline/Timeline";
+import { CollapsibleSection } from "@components/CollapsibleSection";
 import {
   InspectionStatus,
   IInspectionRoom,
@@ -26,7 +26,10 @@ import {
   INSPECTION_TYPE_LABELS,
   InspectionOverviewBar,
   InspectionInfoSidebar,
+  InspectionNotesPanel,
+  getInspectorName,
   getPropertyTitle,
+  AIAnalysisPanel,
   RoomListSidebar,
   RoomDetailCard,
   getUnitNumber,
@@ -55,6 +58,8 @@ interface InspectionDetailViewProps {
   handlePrev: () => void;
   handleNext: () => void;
   handleGenerateReport: () => void;
+  handleAddNote: (note: string) => void;
+  isAddingNote: boolean;
   ExternalLinkModal: React.ReactNode;
 }
 
@@ -81,6 +86,8 @@ export function InspectionDetailView({
   handlePrev,
   handleNext,
   handleGenerateReport,
+  handleAddNote,
+  isAddingNote,
   ExternalLinkModal,
 }: InspectionDetailViewProps) {
   const typeLabel = INSPECTION_TYPE_LABELS[inspection.type] || inspection.type;
@@ -208,22 +215,84 @@ export function InspectionDetailView({
               />
             </div>
 
+            {inspection.aiAnalysis && (
+              <CollapsibleSection
+                title="AI Analysis"
+                icon="bx-brain"
+                variant="ai"
+                badge={`${inspection.aiAnalysis.riskFlags.length} flags`}
+                defaultOpen={false}
+              >
+                <AIAnalysisPanel aiAnalysis={inspection.aiAnalysis} />
+              </CollapsibleSection>
+            )}
+
             {inspection.status === InspectionStatus.DISPUTED &&
               inspection.disputeNotes && (
-                <Panel header={{ title: "Dispute" }}>
+                <CollapsibleSection
+                  title="Dispute"
+                  icon="bx-error-circle"
+                  variant="dispute"
+                  defaultOpen={false}
+                >
                   <p className="inspection-dispute-text">
                     {inspection.disputeNotes.text}
                   </p>
-                </Panel>
+                </CollapsibleSection>
               )}
 
             {inspection.overallNotes?.text && (
-              <Panel header={{ title: "Overall Notes" }}>
-                <p className="inspection-overall-notes">
-                  {inspection.overallNotes.text}
-                </p>
-              </Panel>
+              <CollapsibleSection
+                title="Overall Notes"
+                icon="bx-note"
+                variant="notes"
+                defaultOpen={false}
+              >
+                <div className="inspection-notes__list">
+                  <div className="inspection-notes__item">
+                    <div className="inspection-notes__item-header">
+                      <span className="inspection-notes__author">
+                        <Icon name="bx-user" /> {getInspectorName(inspection)}
+                      </span>
+                      {inspection.completedDate && (
+                        <span className="inspection-notes__date">
+                          {new Date(
+                            inspection.completedDate
+                          ).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })}
+                        </span>
+                      )}
+                    </div>
+                    <p className="inspection-notes__text">
+                      {inspection.overallNotes.text}
+                    </p>
+                  </div>
+                </div>
+              </CollapsibleSection>
             )}
+
+            <CollapsibleSection
+              title="Internal Notes"
+              icon="bx-message-detail"
+              variant="internal"
+              badge={
+                (inspection.notes?.length ?? 0) > 0
+                  ? `${inspection.notes!.length}`
+                  : undefined
+              }
+              defaultOpen={(inspection.notes?.length ?? 0) > 0}
+            >
+              <div className="inspection-notes-inline">
+                <InspectionNotesPanel
+                  notes={inspection.notes || []}
+                  onAddNote={handleAddNote}
+                  isSubmitting={isAddingNote}
+                />
+              </div>
+            </CollapsibleSection>
           </div>
 
           <div className="inspection-detail-layout__sidebar">
@@ -305,7 +374,8 @@ export function InspectionDetailView({
           <ModalContent>
             <p style={{ marginBottom: "1.5rem", lineHeight: 1.7 }}>
               Please provide a reason for rejecting this inspection. The
-              inspector will be notified and can revise and resubmit.
+              inspector and tenant will be notified, and the inspector can
+              revise and resubmit.
             </p>
             <FormField>
               <FormLabel

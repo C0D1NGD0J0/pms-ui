@@ -368,6 +368,21 @@ export function TenantDashboardView({
           />
         )}
 
+        {activeLease?.isExpiringSoon && activeLease.daysUntilExpiry != null && (
+          <Banner
+            type="warning"
+            icon="bx-error"
+            title={t("leaseExpiringSoon")}
+            description={
+              activeLease.daysUntilExpiry <= 0
+                ? t("leaseExpiredDesc")
+                : t("leaseExpiringDesc", {
+                    days: activeLease.daysUntilExpiry,
+                  })
+            }
+          />
+        )}
+
         <PanelsWrapper>
           <Panel>
             <PanelHeader

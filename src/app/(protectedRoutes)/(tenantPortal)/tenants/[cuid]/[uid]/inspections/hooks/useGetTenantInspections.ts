@@ -9,7 +9,6 @@ export const useGetTenantInspections = (cuid: string) => {
       limit: params.limit,
     });
 
-    // TODO: remove defensive fallback once API response shape is confirmed
     const payload = (res as any).data?.data ?? (res as any).data ?? res;
     return {
       items: payload.inspections ?? payload.items ?? [],

@@ -1,3 +1,5 @@
+export { InspectionNotesPanel } from "./InspectionNotesPanel";
+export { AIAnalysisPanel } from "./AIAnalysisPanel";
 export { RoomDetailCard } from "./RoomDetailCard";
 export { RoomListSidebar } from "./RoomListSidebar";
 export type { SidebarExtraItem } from "./RoomListSidebar";

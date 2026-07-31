@@ -154,6 +154,7 @@ export const FinancialDetailsTab = ({
             hasError={!!leaseForm.errors["fees.rentDueDay"]}
             min="1"
             max="31"
+            disabled={isLimitedEdit}
           />
         </FormField>
         <FormField
@@ -221,7 +222,7 @@ export const FinancialDetailsTab = ({
             onBlur={lateFeeAmountInput.handleBlur}
             hasError={!!leaseForm.errors["fees.lateFeeAmount"]}
             value={lateFeeAmountInput.displayValue}
-            disabled={isPercentage}
+            disabled={isLimitedEdit || isPercentage}
           />
         </FormField>
         <FormField
@@ -243,6 +244,7 @@ export const FinancialDetailsTab = ({
             value={leaseForm.values.fees.lateFeeDays?.toString() || ""}
             hasError={!!leaseForm.errors["fees.lateFeeDays"]}
             min="1"
+            disabled={isLimitedEdit}
           />
         </FormField>
       </div>
@@ -262,6 +264,7 @@ export const FinancialDetailsTab = ({
             options={LATE_FEE_TYPE_OPTIONS}
             placeholder="Select late fee type"
             value={leaseForm.values.fees.lateFeeType || ""}
+            disabled={isLimitedEdit}
           />
         </FormField>
         <FormField
@@ -285,7 +288,7 @@ export const FinancialDetailsTab = ({
             min="0"
             max="100"
             step="0.01"
-            disabled={isFixed}
+            disabled={isLimitedEdit || isFixed}
           />
         </FormField>
       </div>

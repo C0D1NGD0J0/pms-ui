@@ -273,6 +273,12 @@ export const leaseSchema = z
     includeManagementFee: z.boolean().optional(),
     includeParkingInfo: z.boolean().optional(),
     generateFirstPaymentOnActivation: z.boolean().optional(),
+    autoScheduleInspection: z
+      .object({
+        moveIn: z.boolean().optional(),
+        moveOut: z.boolean().optional(),
+      })
+      .optional(),
   })
   .refine(
     (data) => {
@@ -546,6 +552,7 @@ export const leaseTabFields = {
     "internalNotes",
     "includeManagementFee",
     "includeParkingInfo",
+    "autoScheduleInspection",
   ],
   cotenants: ["coTenants"],
   documents: ["leaseDocument"],

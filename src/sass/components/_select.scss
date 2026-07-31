@@ -116,6 +116,20 @@
       }
     }
 
+    .select-search {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 0.6rem;
+      background: themeColor('card-bg');
+      border-bottom: 0.1rem solid themeColor('grey', 0.15);
+
+      .form-input {
+        width: 100%;
+        margin: 0;
+      }
+    }
+
     .select-option {
       padding: 0.9rem 1.2rem;
       cursor: pointer;

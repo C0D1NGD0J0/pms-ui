@@ -5,6 +5,7 @@ import { useEvent } from "@hooks/event/useEvent";
 import { useCallback, useMemo, use } from "react";
 import { paymentService } from "@services/payment";
 import { useCardPayment } from "@hooks/useCardPayment";
+import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { useGetClientTenant } from "@users/tenants/hooks";
 import { EventTypes } from "@services/events/eventSystem";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
@@ -40,7 +41,27 @@ export function useTenantDashboardLogic({
   });
 
   const leases: LeaseListItem[] = leaseData?.items ?? [];
-  const activeLease = leases.find((l) => l.status === LeaseStatusEnum.ACTIVE);
+  const rawActiveLease = leases.find(
+    (l) => l.status === LeaseStatusEnum.ACTIVE
+  );
+
+  // The filtered leases API strips virtuals via projection, so compute client-side
+  const activeLease = rawActiveLease
+    ? (() => {
+        const daysUntilExpiry = rawActiveLease.endDate
+          ? getDaysUntilExpiry(rawActiveLease.endDate)
+          : null;
+        return {
+          ...rawActiveLease,
+          daysUntilExpiry,
+          isExpiringSoon:
+            daysUntilExpiry != null &&
+            daysUntilExpiry >= 0 &&
+            daysUntilExpiry <= 30,
+        };
+      })()
+    : undefined;
+
   const metrics = tenant?.tenantMetrics;
 
   const { data: activeLeaseDetail } = useQuery({

@@ -378,6 +378,20 @@ tfoot {
     }
   }
 
+  .status-cell {
+    @include flex(row, flex-start, center, $space-sm);
+    flex-wrap: wrap;
+  }
+
+  .status-expiring-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: $fs-xsm;
+    color: themeColor("danger");
+    font-weight: $fw-bold;
+  }
+
   // Panel integration for table-alt-2
   &.panel-content-table {
     border: none !important;

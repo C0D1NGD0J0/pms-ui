@@ -32,7 +32,9 @@ import {
 import {
   MaintenanceLogTab,
   PaymentHistoryTab,
+  LeaseHistoryTab,
   ActiveLeasesTab,
+  InspectionsTab,
   ActiveLeaseTab,
   DocumentsTab,
 } from "../components";
@@ -150,13 +152,32 @@ export function PropertyDetailView({
           ]
         : []),
       {
+        id: "leases",
+        label: "Lease History",
+        icon: <Icon name="bx-history" />,
+        content: (
+          <LeaseHistoryTab cuid={cuid} leaseHistory={data?.leaseHistory} />
+        ),
+      },
+      {
         id: "maintenance",
-        label: "Maintenance Log",
+        label: "Service Requests",
         icon: <Icon name="bx-wrench" />,
         content: (
           <MaintenanceLogTab
             cuid={cuid}
             maintenanceHistory={data?.maintenanceHistory}
+          />
+        ),
+      },
+      {
+        id: "inspections",
+        label: "Inspections",
+        icon: <Icon name="bx-search-alt" />,
+        content: (
+          <InspectionsTab
+            cuid={cuid}
+            inspectionHistory={data?.inspectionHistory}
           />
         ),
       },
@@ -199,7 +220,19 @@ export function PropertyDetailView({
             "operations",
             "management",
           ]);
+        if (tab.id === "leases")
+          return permission.inDepartment([
+            "accounting",
+            "operations",
+            "management",
+          ]);
         if (tab.id === "maintenance")
+          return permission.inDepartment([
+            "maintenance",
+            "operations",
+            "management",
+          ]);
+        if (tab.id === "inspections")
           return permission.inDepartment([
             "maintenance",
             "operations",

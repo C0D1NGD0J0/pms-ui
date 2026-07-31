@@ -15,6 +15,10 @@ import { DEPARTMENT_NAV_ACCESS } from "@utils/permissions";
 import type { IDashboardStats } from "@interfaces/metrics.interface";
 import { IUserSubscription, ICurrentUser } from "@interfaces/auth.interface";
 import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interface";
+import type {
+  PopulatedLeaseProperty,
+  Lease,
+} from "@interfaces/lease.interface";
 import {
   PanelsWrapper,
   PanelContent,
@@ -84,6 +88,8 @@ export interface DashboardViewProps {
     used: number;
     unacknowledged: number;
   } | null;
+  expiringLeases: Lease[];
+  expiringLeasesLoading: boolean;
 }
 
 function initials(name: string) {
@@ -124,6 +130,8 @@ export function DashboardView({
   staticMessages,
   hasGuestPassFeature,
   gpStats,
+  expiringLeases,
+  expiringLeasesLoading,
 }: DashboardViewProps) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common.actions");
@@ -215,6 +223,56 @@ export function DashboardView({
       },
     ],
     [t]
+  );
+
+  const expiringLeaseColumns = useMemo<TableColumn<Lease>[]>(
+    () => [
+      {
+        title: "Lease #",
+        dataIndex: "leaseNumber",
+        key: "leaseNumber",
+        render: (_val, row) => (
+          <Link href={`/leases/${cuid}/${row.luid}`} className="table-link">
+            {row.leaseNumber}
+          </Link>
+        ),
+      },
+      {
+        title: "Property",
+        dataIndex: "property",
+        key: "property",
+        render: (_val, row) => {
+          const { id, name, address } = row.property;
+          if (id !== null && typeof id === "object") {
+            const populated = id as PopulatedLeaseProperty;
+            return populated.name || populated.address?.fullAddress || "—";
+          }
+          return name || address || "—";
+        },
+      },
+      {
+        title: "End Date",
+        dataIndex: "duration",
+        key: "endDate",
+        render: (_val, row) =>
+          formatDate(row.duration.endDate, { displayFormat: "shortMonth" }),
+      },
+      {
+        title: "Days Left",
+        dataIndex: "daysUntilExpiry",
+        key: "daysUntilExpiry",
+        render: (val) => {
+          const days = val as number | null | undefined;
+          if (days == null) return "—";
+          if (days <= 0)
+            return <StatusBadge status="error">Expired</StatusBadge>;
+          if (days <= 7)
+            return <StatusBadge status="error">{days}d</StatusBadge>;
+          return <StatusBadge status="warning">{days}d</StatusBadge>;
+        },
+      },
+    ],
+    [cuid]
   );
 
   // ── Staff personal view (department-aware) ────────────────────────────────
@@ -593,6 +651,45 @@ export function DashboardView({
           </CardGrid>
         </Skeleton>
       </section>
+
+      {(expiringLeases.length > 0 || expiringLeasesLoading) && (
+        <PanelsWrapper>
+          <Panel className="dashboard-expiring-panel">
+            <PanelHeader
+              headerTitleComponent={
+                <div className="dashboard-panel__header">
+                  <span>
+                    <Icon name="bx-time-five" /> Expiring Leases
+                    <span className="dashboard-expiring-panel__count">
+                      {expiringLeases.length}
+                    </span>
+                  </span>
+                  <Link
+                    href={`/leases/${cuid}`}
+                    className="dashboard-card__view-all"
+                  >
+                    {tc("viewAll")} <Icon name="bx-right-arrow-alt" />
+                  </Link>
+                </div>
+              }
+            />
+            <PanelContent>
+              <Skeleton
+                type="default"
+                active={expiringLeasesLoading}
+                loading={expiringLeasesLoading}
+              >
+                <Table
+                  columns={expiringLeaseColumns}
+                  dataSource={expiringLeases}
+                  rowKey="luid"
+                  pagination={false}
+                />
+              </Skeleton>
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
+      )}
 
       {isSuperAdmin && (
         <section className="dashboard-section">

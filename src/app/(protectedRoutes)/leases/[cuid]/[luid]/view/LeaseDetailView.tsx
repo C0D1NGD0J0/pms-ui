@@ -8,6 +8,7 @@ import { Loading } from "@src/components/Loading";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
 import { useEntitlements } from "@src/hooks/contexts";
+import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { Button, Modal } from "@components/FormElements";
 import { SidebarLayout } from "@components/SidebarLayout";
 import { LeaseHeader } from "@leases/components/LeaseHeader";
@@ -25,6 +26,7 @@ import { RenewalConfirmationModal } from "@leases/components/RenewalConfirmation
 import {
   LeaseDetailResponse,
   LeaseDetailData,
+  LeaseStatusEnum,
 } from "@interfaces/lease.interface";
 
 interface LeaseDetailViewProps {
@@ -128,6 +130,14 @@ export function LeaseDetailView({
   const { hasFeature, showUpgradeModal } = useEntitlements();
   const t = useTranslations("leases");
   const tc = useTranslations("common.actions");
+
+  const daysUntilExpiry = lease?.duration?.endDate
+    ? getDaysUntilExpiry(String(lease.duration.endDate))
+    : null;
+  const isExpiringSoon =
+    lease?.status === LeaseStatusEnum.ACTIVE &&
+    daysUntilExpiry != null &&
+    daysUntilExpiry <= 30;
 
   if (isLoading) {
     return <Loading description={t("fetchingDetails")} />;
@@ -276,6 +286,8 @@ export function LeaseDetailView({
               "N/A"
             }
             actions={leaseHeaderActions}
+            isExpiringSoon={isExpiringSoon}
+            daysUntilExpiry={daysUntilExpiry}
           />
         )
       )}
@@ -288,6 +300,8 @@ export function LeaseDetailView({
           securityDeposit={lease.fees.securityDeposit}
           currency={lease.fees.currency}
           rentDueDay={lease.fees.rentDueDay}
+          isExpiringSoon={isExpiringSoon}
+          daysUntilExpiry={daysUntilExpiry}
         />
       )}
 

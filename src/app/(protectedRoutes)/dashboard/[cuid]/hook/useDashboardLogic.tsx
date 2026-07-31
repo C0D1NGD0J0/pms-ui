@@ -1,15 +1,17 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { leaseService } from "@services/lease";
 import { useQuery } from "@tanstack/react-query";
 import { useEntitlements } from "@hooks/contexts";
 import { useTranslations, useLocale } from "next-intl";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { formatCurrency } from "@utils/currencyMapper";
 import { guestPassService } from "@services/guestPass";
-import { MAINTENANCE_QUERY_KEYS } from "@utils/constants";
+import type { Lease } from "@interfaces/lease.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { maintenanceService, rawToListItem } from "@services/maintenance";
+import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interface";
 
 import { useDashboardStats } from "./useDashboardStats";
@@ -228,6 +230,19 @@ export function useDashboardLogic(cuid: string) {
 
   const gpStats = gpStatsData?.data ?? null;
 
+  // ── Expiring leases (next 30 days) ────────────────────────────────────────
+
+  const { data: expiringLeasesData, isLoading: expiringLeasesLoading } =
+    useQuery({
+      queryKey: LEASE_QUERY_KEYS.getExpiringLeases(cuid, 30),
+      queryFn: () => leaseService.getExpiringLeases(cuid, 30),
+      enabled: !!cuid && !isStaff,
+      staleTime: 5 * 60 * 1000,
+    });
+
+  const expiringLeases: Lease[] =
+    (expiringLeasesData as { data?: Lease[] } | undefined)?.data ?? [];
+
   // ── Static messages (messaging not yet implemented) ───────────────────────
 
   const staticMessages = [
@@ -302,5 +317,7 @@ export function useDashboardLogic(cuid: string) {
     staticMessages,
     hasGuestPassFeature: hasFeature("guestPassService"),
     gpStats,
+    expiringLeases,
+    expiringLeasesLoading,
   };
 }

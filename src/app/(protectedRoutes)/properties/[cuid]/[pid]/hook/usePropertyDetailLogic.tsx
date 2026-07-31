@@ -14,6 +14,10 @@ const getIncludeParamsForTab = (tabId: string): string[] => {
       return ["payments"];
     case "maintenance":
       return ["maintenance"];
+    case "leases":
+      return ["leases"];
+    case "inspections":
+      return ["inspections"];
     case "documents":
     case "tenant":
     default:
