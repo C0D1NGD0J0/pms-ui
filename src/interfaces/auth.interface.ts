@@ -47,7 +47,8 @@ export interface ICurrentUser {
     vendorPayoutMode?: "express" | "platform_hold";
     tenantFeatures?: {
       smsNotifications: boolean;
-      visitorPass: boolean;
+      guestPass: boolean;
+      inspections: boolean;
       maintenanceRequests: boolean;
       onlinePayments: boolean;
       tenantPortalActive: boolean;

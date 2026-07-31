@@ -152,7 +152,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       isOverLimit,
       seatsOverLimit,
       usagePercentage: (currentSeats / totalAllowed) * 100,
-      currentMonthlyCost: (subscription.additionalSeatsCost || 0) / 100,
+      currentMonthlyCost:
+        ((seatInfo?.additionalSeatPriceCents || 0) * additionalSeats) / 100,
     };
   }, [currentPlan, subscription, seatInfo]);
 
@@ -342,8 +343,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
     propertiesLimit: currentPlan?.limits.maxProperties || 0,
     teamMembersUsed: currentSeats,
     teamMembersLimit: currentPlan?.seatPricing.includedSeats || 0,
-    nextPaymentAmount: subscription.amount
-      ? formatCurrency(subscription.amount, "USD")
+    nextPaymentAmount: subscription.totalMonthlyPrice
+      ? formatCurrency(subscription.totalMonthlyPrice, "USD")
       : formatCurrency(0, "USD"),
     nextPaymentDate: subscription.nextBillingDate
       ? new Date(subscription.nextBillingDate).toLocaleDateString("en-US", {

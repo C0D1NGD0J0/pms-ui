@@ -89,7 +89,8 @@
       "_note": "Comes from auth store — client.tenantFeatures",
       "onlinePayments": true,
       "maintenanceRequests": true,
-      "visitorPass": false,
+      "guestPass": false,
+      "inspections": true,
       "smsNotifications": true,
       "tenantPortalActive": true
     }

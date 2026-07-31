@@ -156,21 +156,16 @@ describe("SubscriptionTab", () => {
     },
     dataProcessingConsent: true,
     subscription: {
-      _id: "sub123",
-      id: "sub123",
       cuid: "TEST123",
       suid: "suid123",
       planName: "portfolio",
       status: "active",
       billingInterval: "monthly",
-      additionalSeatsCount: 0,
-      additionalSeatsCost: 0,
-      totalMonthlyPrice: 79,
+      totalMonthlyPrice: 7900,
       currentProperties: 12,
       currentUnits: 50,
       currentSeats: 8,
       nextBillingDate: "2025-02-15",
-      amount: 79,
       paymentMethod: {
         brand: "Visa",
         last4: "4242",
@@ -597,7 +592,6 @@ describe("SubscriptionTab", () => {
         subscription: {
           ...mockClientInfo.subscription!,
           currentSeats: 13, // Over the limit
-          additionalSeatsCount: 3, // Has additional seats but can't remove
         },
       };
 
@@ -637,7 +631,6 @@ describe("SubscriptionTab", () => {
         subscription: {
           ...mockClientInfo.subscription!,
           currentSeats: 12,
-          additionalSeatsCount: 2, // Has additional seats but over limit
         },
       };
 
