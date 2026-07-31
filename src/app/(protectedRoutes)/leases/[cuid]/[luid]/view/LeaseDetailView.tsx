@@ -132,7 +132,7 @@ export function LeaseDetailView({
   const tc = useTranslations("common.actions");
 
   const daysUntilExpiry = lease?.duration?.endDate
-    ? getDaysUntilExpiry(lease.duration.endDate)
+    ? getDaysUntilExpiry(String(lease.duration.endDate))
     : null;
   const isExpiringSoon =
     lease?.status === LeaseStatusEnum.ACTIVE &&
