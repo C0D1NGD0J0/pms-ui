@@ -215,7 +215,9 @@ describe("PropertyDetailPage", () => {
         // "Active Lease" appears both as a tab label and in the sidebar section heading
         const activeLeaseElements = screen.getAllByText("Active Lease");
         expect(activeLeaseElements.length).toBeGreaterThan(0);
-        expect(screen.getByText("Maintenance Log")).toBeInTheDocument();
+        expect(screen.getByText("Lease History")).toBeInTheDocument();
+        expect(screen.getByText("Service Requests")).toBeInTheDocument();
+        expect(screen.getByText("Inspections")).toBeInTheDocument();
         expect(screen.getByText("Payment History")).toBeInTheDocument();
         expect(screen.getByText("Documents")).toBeInTheDocument();
       });
