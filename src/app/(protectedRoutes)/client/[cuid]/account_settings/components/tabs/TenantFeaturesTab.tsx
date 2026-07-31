@@ -43,7 +43,13 @@ const FEATURE_CONFIG = [
       "Send tenants SMS alerts for important events. Requires SMS to be configured on your account.",
   },
   {
-    key: "visitorPass" as const,
+    key: "inspections" as const,
+    label: "Inspections",
+    description:
+      "Allow tenants to view inspection reports and respond to move-out inspection findings.",
+  },
+  {
+    key: "guestPass" as const,
     label: "Visitor Pass",
     description: "Allow tenants to generate and manage visitor passes.",
   },
@@ -60,7 +66,8 @@ const buildDefaults = (clientInfo: IClient): FeaturesState => ({
     clientInfo.settings.tenantFeatures?.maintenanceRequests ?? true,
   smsNotifications:
     clientInfo.settings.tenantFeatures?.smsNotifications ?? true,
-  visitorPass: clientInfo.settings.tenantFeatures?.visitorPass ?? true,
+  inspections: clientInfo.settings.tenantFeatures?.inspections ?? true,
+  guestPass: clientInfo.settings.tenantFeatures?.guestPass ?? true,
 });
 
 export const TenantFeaturesTab: React.FC<TenantFeaturesTabProps> = ({

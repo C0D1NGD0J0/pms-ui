@@ -44,7 +44,8 @@ export interface IClientNotificationPreferences {
 
 export interface ITenantFeatureSettings {
   smsNotifications: boolean;
-  visitorPass: boolean;
+  guestPass: boolean;
+  inspections: boolean;
   maintenanceRequests: boolean;
   onlinePayments: boolean;
   tenantPortalActive: boolean;
@@ -59,24 +60,27 @@ export interface IClientSettings {
 }
 
 export interface IClientSubscription {
-  id: string;
-  _id: string;
   subscriptionId: string;
   suid: string;
   cuid: string;
   planName: string;
   status: string;
   billingInterval: "monthly" | "annual";
-  amount: number;
+  totalMonthlyPrice: number;
   nextBillingDate: string;
   canceledAt: string | null;
   pendingDowngradeAt: string | null;
   currentSeats: number;
   currentProperties: number;
   currentUnits: number;
-  additionalSeatsCount: number;
-  additionalSeatsCost: number;
-  totalMonthlyPrice: number;
+  seatInfo?: {
+    includedSeats: number;
+    additionalSeats: number;
+    totalAvailable: number;
+    maxAdditionalSeats: number;
+    availableForPurchase: number;
+    additionalSeatCost: number;
+  };
   paymentMethod?: {
     brand: string;
     last4: string;
