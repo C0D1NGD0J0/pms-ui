@@ -9,12 +9,14 @@ export function usePropertyData(pid: string, include?: string[]) {
 
   const query = useQuery<ClientPropertyResponse>({
     enabled: !!pid && !!client?.cuid,
-    // Keep queryKey stable to prevent flicker, let staleTime handle freshness
-    queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(client?.cuid || "", pid),
+    queryKey: [
+      ...PROPERTY_QUERY_KEYS.getPropertyByPid(client?.cuid || "", pid),
+      ...(include || []),
+    ],
     queryFn: () =>
       propertyService.getClientProperty(client!.cuid, pid, include),
-    staleTime: 0, // Always fetch fresh data when include params change
-    gcTime: 5 * 60 * 1000, // Keep data cached for 5 minutes
+    staleTime: 2 * 60 * 1000, // 2 min — server-side Redis cache handles freshness (5 min TTL)
+    gcTime: 5 * 60 * 1000,
   });
 
   const hasPendingChanges = (): boolean => {

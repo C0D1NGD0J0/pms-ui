@@ -208,6 +208,8 @@ export type ClientPropertyResponse = {
   metrics?: IPropertyMetrics;
   paymentHistory?: Record<string, unknown>[];
   maintenanceHistory?: Record<string, unknown>[];
+  leaseHistory?: Record<string, unknown>[];
+  inspectionHistory?: Record<string, unknown>[];
 };
 
 export type PropertyFormValues = Omit<
