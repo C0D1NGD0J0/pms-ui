@@ -34,6 +34,7 @@ function TenantDashboardPage({ params }: TenantDashboardPageProps) {
       actionablePaymentBannerType={logic.actionablePaymentBannerType}
       showUpcomingBanner={logic.showUpcomingBanner}
       nextDueDate={logic.nextDueDate}
+      vacateRequest={logic.vacateRequest}
     />
   );
 }

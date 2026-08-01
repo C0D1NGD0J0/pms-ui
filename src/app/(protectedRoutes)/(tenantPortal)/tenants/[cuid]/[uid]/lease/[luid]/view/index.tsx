@@ -1,7 +1,8 @@
-import React from "react";
 import Link from "next/link";
+import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { ListItem } from "@components/ListItem";
@@ -10,6 +11,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
+import { Timeline } from "@components/Timeline/Timeline";
 import type {
   PaymentMethodData,
   PaymentListItem,
@@ -21,6 +23,10 @@ import {
   Panel,
 } from "@components/Panel";
 import type {
+  SubmitVacateRequestPayload,
+  OffboardingStatus,
+} from "@interfaces/offboarding.interface";
+import type {
   LeaseFinancialSummary,
   LeasePropertyDetail,
   LeaseUnitDetails,
@@ -28,6 +34,7 @@ import type {
   LeaseDetailData,
 } from "@interfaces/lease.interface";
 
+import { VacateRequestModal } from "../components/VacateRequestModal";
 import { PayConfirmModal } from "../../../payments/components/PayConfirmModal";
 import {
   STATUS_BADGE_MAP,
@@ -46,6 +53,8 @@ interface TenantLeaseDetailViewProps {
   leasePayments: PaymentListItem[];
   currentRent: PaymentListItem | null;
   canPayNow: boolean;
+  isInGracePeriod: boolean;
+  gracePeriodDaysRemaining: number;
   paymentMethod: PaymentMethodData | null;
   confirmPayment: PaymentListItem | null;
   setConfirmPayment: (p: PaymentListItem | null) => void;
@@ -54,6 +63,9 @@ interface TenantLeaseDetailViewProps {
   handlePayNow: () => void;
   handleConfirmPay: () => void;
   handlePayWithCard: (pytuid: string) => void;
+  onSubmitVacateRequest: (payload: SubmitVacateRequestPayload) => Promise<void>;
+  isSubmittingVacateRequest: boolean;
+  offboardingStatus: OffboardingStatus | null;
 }
 
 export function TenantLeaseDetailView({
@@ -67,6 +79,8 @@ export function TenantLeaseDetailView({
   financialSummary,
   currentRent,
   canPayNow,
+  isInGracePeriod,
+  gracePeriodDaysRemaining,
   paymentMethod,
   confirmPayment,
   setConfirmPayment,
@@ -75,10 +89,16 @@ export function TenantLeaseDetailView({
   handlePayNow,
   handleConfirmPay,
   handlePayWithCard,
+  onSubmitVacateRequest,
+  isSubmittingVacateRequest,
+  offboardingStatus,
 }: TenantLeaseDetailViewProps) {
   const t = useTranslations("tenantPortal.lease");
   const backHref = `/tenants/${cuid}/${uid}/lease`;
   const newRequestHref = `/tenants/${cuid}/${uid}/service-requests/new`;
+
+  const [showVacateModal, setShowVacateModal] = useState(false);
+  const vacateRequest = lease?.vacateRequest ?? null;
 
   if (isLoading) {
     return <Loading description={t("loading")} size="regular" />;
@@ -112,10 +132,12 @@ export function TenantLeaseDetailView({
     );
   }
 
-  const badge = STATUS_BADGE_MAP[lease.status as LeaseStatusEnum] ?? {
-    status: "inactive" as const,
-    label: lease.status,
-  };
+  const badge = isInGracePeriod
+    ? { status: "warning" as const, label: "Grace Period" }
+    : (STATUS_BADGE_MAP[lease.status as LeaseStatusEnum] ?? {
+        status: "inactive" as const,
+        label: lease.status,
+      });
 
   const leaseType = formatLeaseType(lease.type);
 
@@ -321,6 +343,16 @@ export function TenantLeaseDetailView({
         withBreadcrumb={false}
         headerBtn={
           <div className="tld-header-actions">
+            {lease.status === "active" &&
+              !vacateRequest &&
+              !isInGracePeriod && (
+                <Button
+                  label="Request to Vacate"
+                  icon={<Icon name="bx-log-out" />}
+                  className="btn-warning"
+                  onClick={() => setShowVacateModal(true)}
+                />
+              )}
             <Link href={newRequestHref} className="btn btn-primary">
               <Icon name="bx-plus" /> Service Request
             </Link>
@@ -344,6 +376,147 @@ export function TenantLeaseDetailView({
             />
           ))}
         </CardGrid>
+
+        {/* ── Grace period banner ───────────────────────────────────── */}
+        {isInGracePeriod && (
+          <Banner
+            type="warning"
+            icon="bx-time-five"
+            title="Lease in Grace Period"
+            description={
+              gracePeriodDaysRemaining > 0
+                ? `Your lease has ended. You have ${gracePeriodDaysRemaining} day${gracePeriodDaysRemaining !== 1 ? "s" : ""} remaining in your grace period before it is officially closed.`
+                : "Your lease grace period is ending soon. The lease will be officially closed shortly."
+            }
+          />
+        )}
+
+        {vacateRequest?.status === "pending" && (
+          <Banner
+            type="warning"
+            title="Vacate Request Pending"
+            icon="bx-time-five"
+            description={
+              <>
+                Your request to vacate by{" "}
+                {formatDate(vacateRequest.requestedMoveOutDate, {
+                  displayFormat: "shortMonth",
+                })}{" "}
+                is awaiting review from your property manager.
+                <br />
+                Submitted:{" "}
+                {formatDate(vacateRequest.submittedAt, {
+                  displayFormat: "shortMonth",
+                })}
+              </>
+            }
+          />
+        )}
+
+        {vacateRequest?.status === "rejected" && (
+          <Banner
+            type="error"
+            title="Vacate Request Declined"
+            icon="bx-x-circle"
+            description={
+              <>
+                Your request to vacate was declined.
+                {vacateRequest.decision?.rejectionReason && (
+                  <>
+                    <br />
+                    Reason: &ldquo;{vacateRequest.decision.rejectionReason}
+                    &rdquo;
+                  </>
+                )}
+              </>
+            }
+            actions={[
+              {
+                label: "Submit New Request",
+                onClick: () => setShowVacateModal(true),
+                variant: "primary",
+              },
+            ]}
+          />
+        )}
+
+        {vacateRequest?.status === "approved" && (
+          <>
+            <Banner
+              type="success"
+              title="Vacate Request Approved"
+              icon="bx-check-circle"
+              description={
+                <>
+                  Your move-out date is set for{" "}
+                  {formatDate(
+                    vacateRequest.decision?.adjustedMoveOutDate ||
+                      vacateRequest.requestedMoveOutDate,
+                    { displayFormat: "shortMonth" }
+                  )}
+                  . Your property manager will schedule a move-out inspection.
+                </>
+              }
+            />
+
+            {offboardingStatus && (
+              <PanelsWrapper>
+                <Panel>
+                  <PanelHeader header={{ title: "Move-Out Progress" }} />
+                  <PanelContent>
+                    <Timeline
+                      ariaLabel="Move-out progress"
+                      items={[
+                        {
+                          title: "Vacate request approved",
+                          date: offboardingStatus.terminationDate
+                            ? formatDate(offboardingStatus.terminationDate, {
+                                displayFormat: "shortMonth",
+                              })
+                            : "Completed",
+                          completed: true,
+                        },
+                        {
+                          title: "Lease termination scheduled",
+                          date: offboardingStatus.leaseTerminated
+                            ? "Completed"
+                            : "Pending",
+                          completed: offboardingStatus.leaseTerminated,
+                        },
+                        {
+                          title: "Move-out inspection",
+                          date: offboardingStatus.inspectionScheduledDate
+                            ? formatDate(
+                                offboardingStatus.inspectionScheduledDate,
+                                { displayFormat: "shortMonth" }
+                              )
+                            : "Pending",
+                          completed:
+                            offboardingStatus.inspectionStatus === "completed",
+                        },
+                        {
+                          title: "Security deposit refund",
+                          date:
+                            offboardingStatus.depositRefundStatus === "refunded"
+                              ? "Refunded"
+                              : offboardingStatus.depositRefundStatus ===
+                                  "not_applicable"
+                                ? "N/A"
+                                : "Pending",
+                          completed:
+                            offboardingStatus.depositRefundStatus ===
+                              "refunded" ||
+                            offboardingStatus.depositRefundStatus ===
+                              "not_applicable",
+                        },
+                      ]}
+                    />
+                  </PanelContent>
+                </Panel>
+              </PanelsWrapper>
+            )}
+          </>
+        )}
 
         <PanelsWrapper>
           <Panel>
@@ -558,6 +731,16 @@ export function TenantLeaseDetailView({
         }
         isProcessing={isPayingCharge}
         isRedirecting={isRedirecting}
+      />
+
+      <VacateRequestModal
+        isOpen={showVacateModal}
+        onClose={() => setShowVacateModal(false)}
+        isSubmitting={isSubmittingVacateRequest}
+        onSubmit={async (data) => {
+          await onSubmitVacateRequest(data);
+          setShowVacateModal(false);
+        }}
       />
     </div>
   );

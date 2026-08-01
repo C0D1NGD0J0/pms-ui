@@ -16,6 +16,7 @@ import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { DashboardHero } from "@components/DashboardHero";
 import type { PaymentMethodData } from "@interfaces/payment.interface";
+import type { VacateRequest } from "@interfaces/offboarding.interface";
 import { LEASE_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PanelsWrapper,
@@ -64,6 +65,7 @@ interface TenantDashboardViewProps {
         totalMaintenanceRequests?: number;
       }
     | undefined;
+  vacateRequest: VacateRequest | null;
 }
 
 export function TenantDashboardView({
@@ -87,6 +89,7 @@ export function TenantDashboardView({
   showUpcomingBanner,
   nextDueDate,
   metrics,
+  vacateRequest,
 }: TenantDashboardViewProps) {
   const router = useRouter();
   const { user } = useAuth();
@@ -131,11 +134,17 @@ export function TenantDashboardView({
     return <Loading description={t("loading")} size="regular" />;
   }
 
+  const isInGracePeriod = (activeLease as any)?.isInGracePeriod ?? false;
+  const gracePeriodDaysRemaining =
+    (activeLease as any)?.gracePeriodDaysRemaining ?? 0;
+
   const badge = activeLease
-    ? (STATUS_BADGE_MAP[activeLease.status] ?? {
-        status: "inactive" as const,
-        label: activeLease.status,
-      })
+    ? isInGracePeriod
+      ? { status: "warning" as const, label: "Grace Period" }
+      : (STATUS_BADGE_MAP[activeLease.status] ?? {
+          status: "inactive" as const,
+          label: activeLease.status,
+        })
     : null;
 
   const heroSubtitle =
@@ -147,6 +156,45 @@ export function TenantDashboardView({
     <div className="page tenant-portal-dashboard">
       <div className="page-content">
         <DashboardHero name={firstName} subtitle={heroSubtitle} />
+
+        {vacateRequest?.status === "approved" && activeLease && (
+          <Banner
+            type="success"
+            icon="bx-check-circle"
+            title="Move-Out Confirmed"
+            description={`Your move-out from ${activeLease.propertyName ?? activeLease.propertyAddress ?? "your unit"} is confirmed for ${formatDate(vacateRequest.decision?.adjustedMoveOutDate || vacateRequest.requestedMoveOutDate, { displayFormat: "shortMonth" })}.`}
+            actions={[
+              {
+                label: "View Details",
+                onClick: () =>
+                  router.push(
+                    `/tenants/${cuid}/${uid}/lease/${activeLease.luid}`
+                  ),
+                variant: "primary",
+              },
+            ]}
+          />
+        )}
+
+        {vacateRequest?.status === "pending" && activeLease && (
+          <Banner
+            type="warning"
+            icon="bx-log-out"
+            title="Vacate Request Pending"
+            description={`Your request to vacate by ${formatDate(vacateRequest.requestedMoveOutDate, { displayFormat: "shortMonth" })} is under review.`}
+            actions={[
+              {
+                label: "View Details",
+                onClick: () =>
+                  router.push(
+                    `/tenants/${cuid}/${uid}/lease/${activeLease.luid}`
+                  ),
+                variant: "primary",
+              },
+            ]}
+          />
+        )}
+
         {showBankBanner && (
           <div className="bank-setup-banner">
             <div className="bank-setup-banner__left">
@@ -368,20 +416,35 @@ export function TenantDashboardView({
           />
         )}
 
-        {activeLease?.isExpiringSoon && activeLease.daysUntilExpiry != null && (
+        {isInGracePeriod && (
           <Banner
             type="warning"
-            icon="bx-error"
-            title={t("leaseExpiringSoon")}
+            icon="bx-time-five"
+            title="Lease in Grace Period"
             description={
-              activeLease.daysUntilExpiry <= 0
-                ? t("leaseExpiredDesc")
-                : t("leaseExpiringDesc", {
-                    days: activeLease.daysUntilExpiry,
-                  })
+              gracePeriodDaysRemaining > 0
+                ? `Your lease has ended. You have ${gracePeriodDaysRemaining} day${gracePeriodDaysRemaining !== 1 ? "s" : ""} remaining in your grace period before it is officially closed.`
+                : "Your lease grace period is ending soon. The lease will be officially closed shortly."
             }
           />
         )}
+
+        {!isInGracePeriod &&
+          activeLease?.isExpiringSoon &&
+          activeLease.daysUntilExpiry != null && (
+            <Banner
+              type="warning"
+              icon="bx-error"
+              title={t("leaseExpiringSoon")}
+              description={
+                activeLease.daysUntilExpiry <= 0
+                  ? t("leaseExpiredDesc")
+                  : t("leaseExpiringDesc", {
+                      days: activeLease.daysUntilExpiry,
+                    })
+              }
+            />
+          )}
 
         <PanelsWrapper>
           <Panel>
@@ -517,7 +580,16 @@ export function TenantDashboardView({
                       </span>
                     </div>
 
-                    {activeLease.isExpiringSoon && (
+                    {isInGracePeriod && (
+                      <div className="tenant-lease-summary__field tenant-lease-summary__field--full">
+                        <span className="tenant-lease-summary__expiry-warning">
+                          <Icon name="bx-time-five" />
+                          Grace period — {gracePeriodDaysRemaining} day
+                          {gracePeriodDaysRemaining !== 1 ? "s" : ""} remaining
+                        </span>
+                      </div>
+                    )}
+                    {!isInGracePeriod && activeLease.isExpiringSoon && (
                       <div className="tenant-lease-summary__field tenant-lease-summary__field--full">
                         <span className="tenant-lease-summary__expiry-warning">
                           <Icon name="bx-error" />
