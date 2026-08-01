@@ -1,3 +1,4 @@
+import { differenceInDays } from "date-fns";
 import { UserRole } from "@utils/permissions";
 import {
   defaultLeaseFormValues,
@@ -249,7 +250,7 @@ export function canEditLease(
  */
 export function getDaysUntilExpiry(endDate: string): number | null {
   if (!endDate) return null;
-  return Math.ceil((new Date(endDate).getTime() - Date.now()) / 86_400_000);
+  return differenceInDays(new Date(endDate), new Date());
 }
 
 export function calculateDaysLate(rentDueDay: number): number {

@@ -12,6 +12,7 @@ import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
 import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 import {
+  LEASE_GRACE_PERIOD_DAYS,
   PAYMENT_QUERY_KEYS,
   LEASE_QUERY_KEYS,
   USER_QUERY_KEYS,
@@ -51,6 +52,13 @@ export function useTenantDashboardLogic({
         const daysUntilExpiry = rawActiveLease.endDate
           ? getDaysUntilExpiry(rawActiveLease.endDate)
           : null;
+        const isInGracePeriod =
+          daysUntilExpiry != null &&
+          daysUntilExpiry < 0 &&
+          Math.abs(daysUntilExpiry) <= LEASE_GRACE_PERIOD_DAYS;
+        const gracePeriodDaysRemaining = isInGracePeriod
+          ? Math.max(0, LEASE_GRACE_PERIOD_DAYS - Math.abs(daysUntilExpiry!))
+          : 0;
         return {
           ...rawActiveLease,
           daysUntilExpiry,
@@ -58,6 +66,8 @@ export function useTenantDashboardLogic({
             daysUntilExpiry != null &&
             daysUntilExpiry >= 0 &&
             daysUntilExpiry <= 30,
+          isInGracePeriod,
+          gracePeriodDaysRemaining,
         };
       })()
     : undefined;
@@ -200,5 +210,6 @@ export function useTenantDashboardLogic({
     isDashboardRedirecting,
     cuid,
     uid,
+    vacateRequest: (activeLeaseDetail as any)?.lease?.vacateRequest ?? null,
   };
 }
