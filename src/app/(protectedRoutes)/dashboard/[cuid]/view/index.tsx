@@ -30,7 +30,6 @@ import {
   MR_PRIORITY_LABEL,
   MR_STATUS_LABEL,
 } from "@utils/statusMaps";
-
 interface DashboardCard {
   id: string;
   label: string;
@@ -90,6 +89,10 @@ export interface DashboardViewProps {
   } | null;
   expiringLeases: Lease[];
   expiringLeasesLoading: boolean;
+  pendingVacateRequests: Lease[];
+  pendingVacateLoading: boolean;
+  activeOffboardings: Lease[];
+  activeOffboardingsLoading: boolean;
 }
 
 function initials(name: string) {
@@ -132,6 +135,10 @@ export function DashboardView({
   gpStats,
   expiringLeases,
   expiringLeasesLoading,
+  pendingVacateRequests,
+  pendingVacateLoading,
+  activeOffboardings,
+  activeOffboardingsLoading,
 }: DashboardViewProps) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common.actions");
@@ -654,7 +661,7 @@ export function DashboardView({
 
       {(expiringLeases.length > 0 || expiringLeasesLoading) && (
         <PanelsWrapper>
-          <Panel className="dashboard-expiring-panel">
+          <Panel className="dashboard-expiring-panel dashboard-accent-panel dashboard-accent-panel--expiring">
             <PanelHeader
               headerTitleComponent={
                 <div className="dashboard-panel__header">
@@ -801,12 +808,204 @@ export function DashboardView({
         </section>
       )}
 
+      {!isStaff &&
+        (pendingVacateRequests.length > 0 ||
+          activeOffboardings.length > 0 ||
+          pendingVacateLoading ||
+          activeOffboardingsLoading) && (
+          <PanelsWrapper>
+            <Panel className="offboarding-panel offboarding-panel--vacate">
+              <PanelHeader
+                headerTitleComponent={
+                  <div className="dashboard-panel__header">
+                    <span>
+                      <Icon name="bx-log-out" /> Pending Vacate Requests
+                      {pendingVacateRequests.length > 0 && (
+                        <span className="offboarding-panel__count offboarding-panel__count--warning">
+                          {pendingVacateRequests.length}
+                        </span>
+                      )}
+                    </span>
+                    <Link
+                      href={`/leases/${cuid}`}
+                      className="dashboard-card__view-all"
+                    >
+                      View All <Icon name="bx-right-arrow-alt" />
+                    </Link>
+                  </div>
+                }
+              />
+              <PanelContent>
+                <Skeleton
+                  type="default"
+                  active={pendingVacateLoading}
+                  loading={pendingVacateLoading}
+                >
+                  {pendingVacateRequests.length > 0 ? (
+                    <Table
+                      columns={[
+                        {
+                          title: "Tenant",
+                          dataIndex: "tenantId",
+                          key: "tenantName",
+                          render: (tenant: any) => {
+                            const info = tenant?.profile?.personalInfo;
+                            return info
+                              ? `${info.firstName} ${info.lastName}`
+                              : "—";
+                          },
+                        },
+                        {
+                          title: "Property",
+                          dataIndex: "property",
+                          key: "property",
+                          render: (prop: any) => {
+                            const name = prop?.id?.name ?? "";
+                            const unit = prop?.unitId?.unitNumber;
+                            return unit ? `${name}, ${unit}` : name;
+                          },
+                        },
+                        {
+                          title: "Move-Out",
+                          dataIndex: "vacateRequest",
+                          key: "moveOut",
+                          render: (vr: any) =>
+                            vr?.requestedMoveOutDate
+                              ? formatDate(vr.requestedMoveOutDate, {
+                                  displayFormat: "shortMonth",
+                                })
+                              : "—",
+                        },
+                        {
+                          title: "Action",
+                          dataIndex: "luid",
+                          key: "action",
+                          render: (luid: string) => (
+                            <Link
+                              href={`/leases/${cuid}/${luid}`}
+                              className="btn btn-sm btn-outline"
+                            >
+                              Review
+                            </Link>
+                          ),
+                        },
+                      ]}
+                      dataSource={pendingVacateRequests}
+                      rowKey="luid"
+                      pagination={false}
+                    />
+                  ) : (
+                    <EmptyState
+                      type="info"
+                      title="No pending vacate requests"
+                      description="Tenant vacate requests will appear here."
+                    />
+                  )}
+                </Skeleton>
+              </PanelContent>
+            </Panel>
+
+            <Panel className="offboarding-panel offboarding-panel--active">
+              <PanelHeader
+                headerTitleComponent={
+                  <div className="dashboard-panel__header">
+                    <span>
+                      <Icon name="bx-list-check" /> Active Offboardings
+                      {activeOffboardings.length > 0 && (
+                        <span className="offboarding-panel__count offboarding-panel__count--primary">
+                          {activeOffboardings.length}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                }
+              />
+              <PanelContent>
+                <Skeleton
+                  type="default"
+                  active={activeOffboardingsLoading}
+                  loading={activeOffboardingsLoading}
+                >
+                  {activeOffboardings.length > 0 ? (
+                    <Table
+                      columns={[
+                        {
+                          title: "Tenant",
+                          dataIndex: "tenantId",
+                          key: "tenantName",
+                          render: (tenant: any) => {
+                            const info = tenant?.profile?.personalInfo;
+                            return info
+                              ? `${info.firstName} ${info.lastName}`
+                              : "—";
+                          },
+                        },
+                        {
+                          title: "Property",
+                          dataIndex: "property",
+                          key: "property",
+                          render: (prop: any) => {
+                            const name = prop?.id?.name ?? "";
+                            const unit = prop?.unitId?.unitNumber;
+                            return unit ? `${name}, ${unit}` : name;
+                          },
+                        },
+                        {
+                          title: "Terminated",
+                          dataIndex: "duration",
+                          key: "terminationDate",
+                          render: (duration: any) =>
+                            duration?.terminationDate
+                              ? formatDate(duration.terminationDate, {
+                                  displayFormat: "shortMonth",
+                                })
+                              : "—",
+                        },
+                        {
+                          title: "Status",
+                          dataIndex: "status",
+                          key: "status",
+                          render: (status: string) => (
+                            <StatusBadge
+                              status={
+                                status === "terminated"
+                                  ? "in-progress"
+                                  : "pending"
+                              }
+                            >
+                              {status === "terminated"
+                                ? "In Progress"
+                                : "Pending"}
+                            </StatusBadge>
+                          ),
+                        },
+                      ]}
+                      dataSource={activeOffboardings}
+                      rowKey="luid"
+                      pagination={false}
+                    />
+                  ) : (
+                    <EmptyState
+                      type="info"
+                      title="No active offboardings"
+                      description="Active lease offboardings will appear here."
+                    />
+                  )}
+                </Skeleton>
+              </PanelContent>
+            </Panel>
+          </PanelsWrapper>
+        )}
+
       <PanelsWrapper>
-        <Panel>
+        <Panel className="dashboard-accent-panel dashboard-accent-panel--service">
           <PanelHeader
             headerTitleComponent={
               <div className="dashboard-panel__header">
-                <span>{t("sections.recentServiceRequests")}</span>
+                <span>
+                  <Icon name="bx-wrench" />{" "}
+                  {t("sections.recentServiceRequests")}
+                </span>
                 <Link
                   href={`/service_requests/${cuid}`}
                   className="dashboard-card__view-all"
@@ -842,11 +1041,14 @@ export function DashboardView({
           </PanelContent>
         </Panel>
 
-        <Panel>
+        <Panel className="dashboard-accent-panel dashboard-accent-panel--messages">
           <PanelHeader
             headerTitleComponent={
               <div className="dashboard-panel__header">
-                <span>{t("sections.recentMessages")}</span>
+                <span>
+                  <Icon name="bx-message-detail" />{" "}
+                  {t("sections.recentMessages")}
+                </span>
                 <span className="dashboard-card__view-all--muted">
                   {t("sections.comingSoon")}
                 </span>

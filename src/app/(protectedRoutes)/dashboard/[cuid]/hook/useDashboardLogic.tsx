@@ -243,6 +243,27 @@ export function useDashboardLogic(cuid: string) {
   const expiringLeases: Lease[] =
     (expiringLeasesData as { data?: Lease[] } | undefined)?.data ?? [];
 
+  const { data: pendingVacateData, isLoading: pendingVacateLoading } = useQuery(
+    {
+      queryKey: LEASE_QUERY_KEYS.getPendingVacateRequests(cuid),
+      queryFn: () => leaseService.getPendingVacateRequests(cuid),
+      enabled: !!cuid && !isStaff,
+      staleTime: 5 * 60 * 1000,
+    }
+  );
+  const pendingVacateRequests: Lease[] =
+    (pendingVacateData as { data?: Lease[] } | undefined)?.data ?? [];
+
+  const { data: activeOffboardingsData, isLoading: activeOffboardingsLoading } =
+    useQuery({
+      queryKey: LEASE_QUERY_KEYS.getActiveOffboardings(cuid),
+      queryFn: () => leaseService.getActiveOffboardings(cuid),
+      enabled: !!cuid && !isStaff,
+      staleTime: 5 * 60 * 1000,
+    });
+  const activeOffboardings: Lease[] =
+    (activeOffboardingsData as { data?: Lease[] } | undefined)?.data ?? [];
+
   // ── Static messages (messaging not yet implemented) ───────────────────────
 
   const staticMessages = [
@@ -319,5 +340,9 @@ export function useDashboardLogic(cuid: string) {
     gpStats,
     expiringLeases,
     expiringLeasesLoading,
+    pendingVacateRequests,
+    pendingVacateLoading,
+    activeOffboardings,
+    activeOffboardingsLoading,
   };
 }
