@@ -41,6 +41,8 @@ export const getStatusVariant = (status: PaymentRecordStatus): string => {
       return "muted";
     case PaymentRecordStatus.REFUNDED:
       return "info";
+    case PaymentRecordStatus.PENDING_REFUND:
+      return "warning";
     default:
       return "muted";
   }
@@ -77,6 +79,11 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
   const [refundReason, setRefundReason] = useState("");
 
   const [showPayVendorModal, setShowPayVendorModal] = useState(false);
+  const [showReleaseForm, setShowReleaseForm] = useState(false);
+  const [releaseReason, setReleaseReason] = useState("");
+  const [isManualRelease, setIsManualRelease] = useState(false);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewNotes, setReviewNotes] = useState("");
 
   const {
     payment,
@@ -87,6 +94,10 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     isRefunding,
     payVendor,
     isPayingVendor,
+    releaseDeposit,
+    isReleasingDeposit,
+    reviewPayment,
+    isReviewing,
   } = usePayment(cuid, pytuid);
 
   const handleBack = () => {
@@ -176,11 +187,45 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     !!payment.maintenanceRequestUid &&
     payment.vendorPayout?.status !== "paid";
 
+  const canReleaseDeposit =
+    !!payment &&
+    permission.canUpdatePayment() &&
+    payment.status === PaymentRecordStatus.PENDING_REFUND;
+
+  const canReview =
+    !!payment &&
+    permission.canUpdatePayment() &&
+    !!payment.managerReviewRequired;
+
   const handlePayVendor = async () => {
     if (!payment?.maintenanceRequestUid) return;
     try {
       await payVendor(payment.maintenanceRequestUid);
       setShowPayVendorModal(false);
+    } catch {
+      // error handled by mutation
+    }
+  };
+
+  const handleReleaseDeposit = async () => {
+    try {
+      await releaseDeposit({
+        reason: releaseReason.trim() || undefined,
+        isManualRelease,
+      });
+      setShowReleaseForm(false);
+      setReleaseReason("");
+      setIsManualRelease(false);
+    } catch {
+      // error handled by mutation
+    }
+  };
+
+  const handleReviewPayment = async () => {
+    try {
+      await reviewPayment({ notes: reviewNotes.trim() || undefined });
+      setShowReviewForm(false);
+      setReviewNotes("");
     } catch {
       // error handled by mutation
     }
@@ -218,5 +263,21 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     setShowPayVendorModal,
     handlePayVendor,
     ExternalLinkModal,
+    canReleaseDeposit,
+    isReleasingDeposit,
+    showReleaseForm,
+    setShowReleaseForm,
+    releaseReason,
+    setReleaseReason,
+    isManualRelease,
+    setIsManualRelease,
+    handleReleaseDeposit,
+    canReview,
+    isReviewing,
+    showReviewForm,
+    setShowReviewForm,
+    reviewNotes,
+    setReviewNotes,
+    handleReviewPayment,
   };
 }

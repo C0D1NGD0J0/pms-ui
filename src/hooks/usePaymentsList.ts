@@ -50,20 +50,25 @@ export function usePaymentsList(
   const [statusFilter, setStatusFilter] = useState<string>(
     tenantId ? "" : "all"
   );
+  const [pendingReview, setPendingReview] = useState(false);
   const [payingPytuid, setPayingPytuid] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 
   // ─── Query filters ───────────────────────────────────────────────────────
   const filters = useMemo(() => {
-    const f: Record<string, string | number | undefined> = { page, limit };
+    const f: Record<string, string | number | boolean | undefined> = {
+      page,
+      limit,
+    };
     const effectiveStatus =
       statusFilter && statusFilter !== "all" ? statusFilter : undefined;
     if (effectiveStatus) f.status = effectiveStatus;
     if (tenantId) f.tenantId = tenantId;
     if (luid) f.luid = luid;
     f.sortDirection = sortDirection;
+    f.pendingReview = pendingReview || undefined;
     return f;
-  }, [page, limit, statusFilter, tenantId, luid, sortDirection]);
+  }, [page, limit, statusFilter, tenantId, luid, sortDirection, pendingReview]);
 
   // ─── Query keys ──────────────────────────────────────────────────────────
   // Tenant portal uses its own key namespace so PM and tenant caches don't
@@ -198,6 +203,7 @@ export function usePaymentsList(
       { label: "Failed", value: PaymentRecordStatus.FAILED },
       { label: "Cancelled", value: PaymentRecordStatus.CANCELLED },
       { label: "Refunded", value: PaymentRecordStatus.REFUNDED },
+      { label: "Pending Refund", value: PaymentRecordStatus.PENDING_REFUND },
     ],
     []
   );
@@ -280,6 +286,8 @@ export function usePaymentsList(
     searchTerm,
     statusFilter,
     sortDirection,
+    pendingReview,
+    setPendingReview,
     handleSearchChange,
     /** Alias used by PM portal */
     handleFilterChange,

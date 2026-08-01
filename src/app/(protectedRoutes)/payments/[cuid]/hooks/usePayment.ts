@@ -128,6 +128,66 @@ export const usePayment = (cuid: string, pytuid: string) => {
     },
   });
 
+  const releaseDepositMutation = useMutation({
+    mutationFn: (data: { reason?: string; isManualRelease?: boolean }) =>
+      paymentService.releaseDeposit(cuid, pytuid, data),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
+        }),
+      ]);
+      openNotification(
+        "success",
+        "Deposit Released",
+        "The deposit refund has been released and will be processed shortly."
+      );
+    },
+    onError: (error: any) => {
+      queryClient.invalidateQueries({
+        queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+      });
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to release deposit. Please try again.";
+      openNotification("error", "Release Failed", message);
+    },
+  });
+
+  const reviewPaymentMutation = useMutation({
+    mutationFn: (data: { notes?: string }) =>
+      paymentService.reviewPayment(cuid, pytuid, data),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
+        }),
+      ]);
+      openNotification(
+        "success",
+        "Payment Confirmed",
+        "The payment has been reviewed and confirmed."
+      );
+    },
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to confirm payment. Please try again.";
+      openNotification("error", "Review Failed", message);
+    },
+  });
+
   return {
     payment: data ?? null,
     isLoading,
@@ -138,5 +198,9 @@ export const usePayment = (cuid: string, pytuid: string) => {
     isRefunding: refundMutation.isPending,
     payVendor: payVendorMutation.mutateAsync,
     isPayingVendor: payVendorMutation.isPending,
+    releaseDeposit: releaseDepositMutation.mutateAsync,
+    isReleasingDeposit: releaseDepositMutation.isPending,
+    reviewPayment: reviewPaymentMutation.mutateAsync,
+    isReviewing: reviewPaymentMutation.isPending,
   };
 };

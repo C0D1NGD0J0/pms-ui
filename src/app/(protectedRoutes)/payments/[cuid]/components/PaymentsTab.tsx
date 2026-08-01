@@ -35,6 +35,8 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
     handleSearchChange,
     handleFilterChange,
     handleSortDirectionChange,
+    pendingReview,
+    setPendingReview,
   } = usePaymentsList(cuid);
 
   const collectionStats = React.useMemo(() => {
@@ -100,6 +102,8 @@ export const PaymentsTab: React.FC<PaymentsTabProps> = ({
               }}
               handleSortByChange={handleFilterChange}
               handleSortDirectionChange={handleSortDirectionChange}
+              pendingReview={pendingReview}
+              onPendingReviewToggle={() => setPendingReview(!pendingReview)}
               cuid={cuid}
             />
           </Panel>
