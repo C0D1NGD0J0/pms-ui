@@ -175,8 +175,8 @@ export function useProfileEditForm({
       } else {
         openNotification("info", "No Changes", "No changes detected to save.");
       }
-    } catch (error) {
-      console.error("Error updating profile:", error);
+    } catch {
+      // Error already handled by updateProfileMutation onError
       if (client?.cuid) {
         queryClient.invalidateQueries({
           queryKey: USER_QUERY_KEYS.getUserProfile(client.cuid, targetUid),
