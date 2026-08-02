@@ -9,6 +9,7 @@ import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
+import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import type {
   LeaseStatusEnum,
@@ -157,7 +158,7 @@ export function TenantLeaseView({
             label="Active Lease"
             value={stats.active}
             icon={<Icon name="bx-file" />}
-            color={stats.active > 0 ? "success" : undefined}
+            color={stats.active > 0 ? "success" : "default"}
           />
           {activeLease && (
             <Card
@@ -167,21 +168,34 @@ export function TenantLeaseView({
                 activeLease.currency
               )}
               icon={<Icon name="bx-money" />}
+              color="primary"
             />
           )}
-          {activeLease && (
-            <Card
-              label="Lease Ends"
-              value={formatDate(activeLease.endDate, {
-                displayFormat: "numeric",
-              })}
-              icon={<Icon name="bx-calendar" />}
-            />
-          )}
+          {activeLease &&
+            (() => {
+              const days = getDaysUntilExpiry(activeLease.endDate);
+              const leaseEndColor =
+                days != null && days < 0
+                  ? "danger"
+                  : days != null && days <= 30
+                    ? "warning"
+                    : "info";
+              return (
+                <Card
+                  label="Lease Ends"
+                  value={formatDate(activeLease.endDate, {
+                    displayFormat: "numeric",
+                  })}
+                  icon={<Icon name="bx-calendar" />}
+                  color={leaseEndColor}
+                />
+              );
+            })()}
           <Card
             label="Previous Leases"
             value={stats.history}
             icon={<Icon name="bx-archive" />}
+            color={stats.history > 0 ? "info" : "default"}
           />
         </CardGrid>
 

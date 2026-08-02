@@ -1,4 +1,5 @@
 "use client";
+import DOMPurify from "dompurify";
 import { Icon } from "@components/Icon";
 import React, { useCallback, useState, useMemo } from "react";
 
@@ -155,7 +156,11 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
   if (!resolvedContent) {
     const fallback = fallbackContent ? (
-      <div dangerouslySetInnerHTML={{ __html: fallbackContent }} />
+      <div
+        dangerouslySetInnerHTML={{
+          __html: DOMPurify.sanitize(fallbackContent),
+        }}
+      />
     ) : (
       <div className="error-message">
         <p>No content provided</p>
@@ -235,7 +240,9 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           <div
             className="direct-content"
             style={{ height, width, overflow: "auto" }}
-            dangerouslySetInnerHTML={{ __html: resolvedContent }}
+            dangerouslySetInnerHTML={{
+              __html: DOMPurify.sanitize(resolvedContent),
+            }}
           />
         );
 

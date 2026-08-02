@@ -4,6 +4,7 @@ import { formatDistanceToNow } from "date-fns";
 import { Button } from "@components/FormElements";
 import { IUnifiedPermissions } from "@src/interfaces";
 import { Modal } from "@components/FormElements/Modal";
+import { useNotification } from "@hooks/useNotification";
 import { TextArea } from "@components/FormElements/TextArea";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
@@ -84,6 +85,7 @@ export const PendingChangesReviewModal: React.FC<
   const [showRejectForm, setShowRejectForm] = useState(false);
 
   const permission = useUnifiedPermissions();
+  const { openNotification } = useNotification();
 
   const handleApprove = async () => {
     try {
@@ -91,8 +93,14 @@ export const PendingChangesReviewModal: React.FC<
       setNotes("");
       setShowRejectForm(false);
       onSuccess();
-    } catch (error) {
-      console.error("Error approving changes:", error);
+    } catch (error: any) {
+      openNotification(
+        "error",
+        "Approval Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to approve changes. Please try again."
+      );
     }
   };
 
@@ -104,8 +112,14 @@ export const PendingChangesReviewModal: React.FC<
       setRejectReason("");
       setShowRejectForm(false);
       onSuccess();
-    } catch (error) {
-      console.error("Error rejecting changes:", error);
+    } catch (error: any) {
+      openNotification(
+        "error",
+        "Rejection Failed",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to reject changes. Please try again."
+      );
     }
   };
 
