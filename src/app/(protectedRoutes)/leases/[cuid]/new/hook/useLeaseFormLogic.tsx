@@ -103,8 +103,8 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
       };
 
       await createLeaseMutation.mutateAsync(leaseData);
-    } catch (error) {
-      console.error("Error creating lease:", error);
+    } catch {
+      // Error already handled by createLeaseMutation onError
     }
   }, [client, formManagement.leaseForm, createLeaseMutation, openNotification]);
 
