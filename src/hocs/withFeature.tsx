@@ -39,8 +39,8 @@ export function withFeature<P extends object>(
     const allowed = hasFeature(options.feature);
 
     if (!allowed) {
-      // If redirect URL is provided, redirect
-      if (options.redirectTo) {
+      // If redirect URL is provided, redirect (only allow internal paths)
+      if (options.redirectTo && options.redirectTo.startsWith("/")) {
         router.push(options.redirectTo);
         return null;
       }
