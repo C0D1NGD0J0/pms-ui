@@ -75,6 +75,22 @@ const defaultProps = {
   showPayVendorModal: false,
   setShowPayVendorModal: jest.fn(),
   handlePayVendor: jest.fn(),
+  canReleaseDeposit: false,
+  isReleasingDeposit: false,
+  showReleaseForm: false,
+  setShowReleaseForm: jest.fn(),
+  releaseReason: "",
+  setReleaseReason: jest.fn(),
+  isManualRelease: false,
+  setIsManualRelease: jest.fn(),
+  handleReleaseDeposit: jest.fn(),
+  canReview: false,
+  isReviewing: false,
+  showReviewForm: false,
+  setShowReviewForm: jest.fn(),
+  reviewNotes: "",
+  setReviewNotes: jest.fn(),
+  handleReviewPayment: jest.fn(),
 };
 
 describe("PaymentDetailView — Amount Breakdown", () => {

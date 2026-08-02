@@ -57,6 +57,7 @@ export interface IClientSettings {
   lang: string;
   vendorPayoutMode?: "express" | "platform_hold";
   tenantFeatures?: ITenantFeatureSettings;
+  requireDepositRefundApproval?: boolean;
 }
 
 export interface IClientSubscription {

@@ -11,12 +11,13 @@ import { ButtonSpinner } from "@components/ButtonSpinner";
 import { ExpandableCard } from "@components/ExpandableCard";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { FormInput, Button, Select } from "@components/FormElements";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { CURRENT_USER_QUERY_KEY, CLIENT_QUERY_KEYS } from "@src/utils";
 import { toIsoCountryCode, useGeolocation } from "@hooks/useGeolocation";
+import { FormInput, Button, Select, Toggle } from "@components/FormElements";
 
 import { usePaymentSetup } from "../../hooks/usePaymentSetup";
+import { useGetClientDetails } from "../../hooks/useGetClientDetails";
 
 interface PaymentTabProps {
   cuid: string;
@@ -65,6 +66,32 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
         "Failed to update payout mode";
       openNotification("error", "Update Failed", msg);
       setPayoutMode(currentPayoutMode);
+    },
+  });
+
+  const { data: clientDetails } = useGetClientDetails(cuid);
+
+  const depositRefundApprovalMutation = useMutation({
+    mutationFn: (val: boolean) =>
+      clientService.updatePaymentSettings(cuid, {
+        requireDepositRefundApproval: val,
+      }),
+    onSuccess: () => {
+      openNotification(
+        "success",
+        "Saved",
+        "Deposit refund approval setting updated"
+      );
+      queryClient.invalidateQueries({
+        queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid),
+      });
+    },
+    onError: (error: any) => {
+      const msg =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to update deposit refund approval setting";
+      openNotification("error", "Update Failed", msg);
     },
   });
 
@@ -633,6 +660,32 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                     transactions, and update bank details.
                   </span>
                 </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Deposit Refund Approval */}
+          <div className="subscription-section" style={{ marginTop: "1.5rem" }}>
+            <h5 className="section-label">DEPOSIT REFUND APPROVAL</h5>
+            <div className="plan-card">
+              <div className="toggle-container">
+                <div className="toggle-label">
+                  <h4>Require deposit refund approval</h4>
+                  <p>
+                    When enabled, deposit refunds are staged as &apos;Pending
+                    Refund&apos; and must be manually released by a manager or
+                    admin before funds are sent.
+                  </p>
+                </div>
+                <Toggle
+                  name="requireDepositRefundApproval"
+                  initialState={
+                    clientDetails?.settings?.requireDepositRefundApproval ??
+                    false
+                  }
+                  onChange={(val) => depositRefundApprovalMutation.mutate(val)}
+                  disabled={depositRefundApprovalMutation.isPending}
+                />
               </div>
             </div>
           </div>
