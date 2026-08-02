@@ -253,6 +253,20 @@ export function getDaysUntilExpiry(endDate: string): number | null {
   return differenceInDays(new Date(endDate), new Date());
 }
 
+export function getGracePeriodInfo(
+  daysUntilExpiry: number | null,
+  gracePeriodDays: number
+): { isInGracePeriod: boolean; gracePeriodDaysRemaining: number } {
+  const isInGracePeriod =
+    daysUntilExpiry != null &&
+    daysUntilExpiry < 0 &&
+    Math.abs(daysUntilExpiry) <= gracePeriodDays;
+  const gracePeriodDaysRemaining = isInGracePeriod
+    ? Math.max(0, gracePeriodDays - Math.abs(daysUntilExpiry!))
+    : 0;
+  return { isInGracePeriod, gracePeriodDaysRemaining };
+}
+
 export function calculateDaysLate(rentDueDay: number): number {
   const today = new Date();
   const dueThisMonth = new Date(

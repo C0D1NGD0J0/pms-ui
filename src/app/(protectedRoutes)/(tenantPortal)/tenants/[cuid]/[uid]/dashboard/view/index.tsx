@@ -134,9 +134,8 @@ export function TenantDashboardView({
     return <Loading description={t("loading")} size="regular" />;
   }
 
-  const isInGracePeriod = (activeLease as any)?.isInGracePeriod ?? false;
-  const gracePeriodDaysRemaining =
-    (activeLease as any)?.gracePeriodDaysRemaining ?? 0;
+  const isInGracePeriod = activeLease?.isInGracePeriod ?? false;
+  const gracePeriodDaysRemaining = activeLease?.gracePeriodDaysRemaining ?? 0;
 
   const badge = activeLease
     ? isInGracePeriod

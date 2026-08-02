@@ -15,8 +15,8 @@ import {
 interface VacateReviewModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onApprove: (data: { adjustedMoveOutDate?: string }) => void;
-  onReject: (data: { rejectionReason: string }) => void;
+  onApprove: (data: { adjustedMoveOutDate?: string }) => void | Promise<void>;
+  onReject: (data: { rejectionReason: string }) => void | Promise<void>;
   vacateRequest: VacateRequest;
   leaseNumber: string;
   propertyAddress: string;
@@ -40,19 +40,24 @@ export const VacateReviewModal: React.FC<VacateReviewModalProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
-  const handleApprove = () => {
-    onApprove({
+  const handleApprove = async () => {
+    if (rejectionReason.trim()) {
+      setRejectionReason("");
+    }
+    await onApprove({
       adjustedMoveOutDate: adjustedDate || undefined,
     });
+    handleClose();
   };
 
-  const handleReject = () => {
+  const handleReject = async () => {
     if (!rejectionReason.trim()) {
       setErrors({ rejectionReason: "Rejection reason is required" });
       setTouched({ rejectionReason: true });
       return;
     }
-    onReject({ rejectionReason });
+    await onReject({ rejectionReason });
+    handleClose();
   };
 
   const handleClose = () => {

@@ -1,6 +1,6 @@
 import { addMonths } from "date-fns";
-import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import React, { useState, useMemo } from "react";
 import { DatePicker } from "@components/FormElements/DatePicker";
 import {
   FormField,
@@ -28,7 +28,10 @@ export const VacateRequestModal: React.FC<VacateRequestModalProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
-  const minDateStr = addMonths(new Date(), 1).toISOString().split("T")[0];
+  const minDateStr = useMemo(
+    () => addMonths(new Date(), 1).toISOString().split("T")[0],
+    []
+  );
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};

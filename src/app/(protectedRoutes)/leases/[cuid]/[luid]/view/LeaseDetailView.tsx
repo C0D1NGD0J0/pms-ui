@@ -11,7 +11,6 @@ import { formatDate } from "@utils/dateFormatter";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
 import { useEntitlements } from "@src/hooks/contexts";
-import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { Button, Modal } from "@components/FormElements";
 import { Timeline } from "@components/Timeline/Timeline";
 import { SidebarLayout } from "@components/SidebarLayout";
@@ -23,6 +22,7 @@ import { LeasePreviewModal } from "@leases/components/LeasePreviewModal";
 import { VacateReviewModal } from "@leases/components/VacateReviewModal";
 import { LeaseOverviewCards } from "@leases/components/LeaseOverviewCards";
 import { PendingChangesBanner } from "@src/components/PendingChangesBanner";
+import { getDaysUntilExpiry, getGracePeriodInfo } from "@utils/leaseHelpers";
 import { TerminateLeaseModal } from "@leases/components/TerminateLeaseModal";
 import { SendForSignatureModal } from "@leases/components/SendForSignatureModal";
 import { ManualActivationModal } from "@leases/components/ManualActivationModal";
@@ -168,15 +168,10 @@ export function LeaseDetailView({
     daysUntilExpiry > 0 &&
     daysUntilExpiry <= 30;
 
-  // Grace period: lease is active but past its end date within the grace window
-  const isInGracePeriod =
-    lease?.status === LeaseStatusEnum.ACTIVE &&
-    daysUntilExpiry != null &&
-    daysUntilExpiry < 0 &&
-    Math.abs(daysUntilExpiry) <= LEASE_GRACE_PERIOD_DAYS;
-  const gracePeriodDaysRemaining = isInGracePeriod
-    ? Math.max(0, LEASE_GRACE_PERIOD_DAYS - Math.abs(daysUntilExpiry!))
-    : 0;
+  const { isInGracePeriod, gracePeriodDaysRemaining } =
+    lease?.status === LeaseStatusEnum.ACTIVE
+      ? getGracePeriodInfo(daysUntilExpiry, LEASE_GRACE_PERIOD_DAYS)
+      : { isInGracePeriod: false, gracePeriodDaysRemaining: 0 };
 
   if (isLoading) {
     return <Loading description={t("fetchingDetails")} />;
@@ -597,11 +592,9 @@ export function LeaseDetailView({
           isLoading={isVacateDecisionLoading}
           onApprove={async (data) => {
             await handleApproveVacateRequest(data);
-            setShowVacateReviewModal(false);
           }}
           onReject={async (data) => {
             await handleRejectVacateRequest(data);
-            setShowVacateReviewModal(false);
           }}
         />
       )}

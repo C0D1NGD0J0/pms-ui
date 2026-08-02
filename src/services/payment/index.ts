@@ -120,7 +120,7 @@ class PaymentService {
     return axios.post(
       `${this.baseUrl}/${cuid}/maintenance-charge/ensure`,
       { mruid, amountInCents },
-      { formId: `ensure-maintenance-charge-${mruid}` } as any
+      { formId: `ensure-maintenance-charge-${mruid}` }
     );
   }
 
@@ -367,7 +367,7 @@ class PaymentService {
     return axios.post(
       `${this.baseUrl}/${cuid}/${pytuid}/release-deposit`,
       data,
-      { formId: `release-deposit-${pytuid}` } as any
+      { formId: `release-deposit-${pytuid}` }
     );
   }
 
