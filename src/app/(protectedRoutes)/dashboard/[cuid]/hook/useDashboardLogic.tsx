@@ -13,6 +13,10 @@ import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { maintenanceService, rawToListItem } from "@services/maintenance";
 import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interface";
+import type {
+  PendingVacateRequest,
+  ActiveOffboarding,
+} from "@interfaces/offboarding.interface";
 
 import { useDashboardStats } from "./useDashboardStats";
 
@@ -123,6 +127,20 @@ export function useDashboardLogic(cuid: string) {
             0
           ? ("success" as const)
           : ("warning" as const),
+    },
+    {
+      id: "inspections",
+      label: t("cards.inspections"),
+      value: stats ? stats.inspections.activeCount : 0,
+      icon: <Icon name="bx-search-alt" />,
+      subText: stats
+        ? `${stats.inspections.scheduled ?? 0} scheduled`
+        : undefined,
+      href: `/inspections/${cuid}`,
+      color:
+        (stats?.inspections.activeCount ?? 0) === 0
+          ? ("success" as const)
+          : ("info" as const),
     },
     {
       id: "monthly-revenue",
@@ -251,8 +269,9 @@ export function useDashboardLogic(cuid: string) {
       staleTime: 5 * 60 * 1000,
     }
   );
-  const pendingVacateRequests: Lease[] =
-    (pendingVacateData as { data?: Lease[] } | undefined)?.data ?? [];
+  const pendingVacateRequests: PendingVacateRequest[] =
+    (pendingVacateData as { data?: PendingVacateRequest[] } | undefined)
+      ?.data ?? [];
 
   const { data: activeOffboardingsData, isLoading: activeOffboardingsLoading } =
     useQuery({
@@ -261,8 +280,9 @@ export function useDashboardLogic(cuid: string) {
       enabled: !!cuid && !isStaff,
       staleTime: 5 * 60 * 1000,
     });
-  const activeOffboardings: Lease[] =
-    (activeOffboardingsData as { data?: Lease[] } | undefined)?.data ?? [];
+  const activeOffboardings: ActiveOffboarding[] =
+    (activeOffboardingsData as { data?: ActiveOffboarding[] } | undefined)
+      ?.data ?? [];
 
   // ── Static messages (messaging not yet implemented) ───────────────────────
 

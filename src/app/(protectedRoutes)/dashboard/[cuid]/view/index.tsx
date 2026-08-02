@@ -30,6 +30,10 @@ import {
   MR_PRIORITY_LABEL,
   MR_STATUS_LABEL,
 } from "@utils/statusMaps";
+import type {
+  PendingVacateRequest,
+  ActiveOffboarding,
+} from "@interfaces/offboarding.interface";
 interface DashboardCard {
   id: string;
   label: string;
@@ -89,9 +93,9 @@ export interface DashboardViewProps {
   } | null;
   expiringLeases: Lease[];
   expiringLeasesLoading: boolean;
-  pendingVacateRequests: Lease[];
+  pendingVacateRequests: PendingVacateRequest[];
   pendingVacateLoading: boolean;
-  activeOffboardings: Lease[];
+  activeOffboardings: ActiveOffboarding[];
   activeOffboardingsLoading: boolean;
 }
 
@@ -339,6 +343,48 @@ export function DashboardView({
                       {stats?.maintenance.completed ?? 0}
                     </span>
                     <span className="tm-dashboard__stat-label">Completed</span>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {showMaintenance && stats?.inspections && (
+              <>
+                <div className="tm-dashboard__stat tm-dashboard__stat--active">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-search-alt" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {stats.inspections.scheduled}
+                    </span>
+                    <span className="tm-dashboard__stat-label">
+                      Scheduled Inspections
+                    </span>
+                  </div>
+                </div>
+                <div className="tm-dashboard__stat tm-dashboard__stat--invoice">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-loader-circle" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {stats.inspections.inProgress}
+                    </span>
+                    <span className="tm-dashboard__stat-label">
+                      In Progress
+                    </span>
+                  </div>
+                </div>
+                <div className="tm-dashboard__stat tm-dashboard__stat--done">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-check-circle" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {stats.inspections.approved}
+                    </span>
+                    <span className="tm-dashboard__stat-label">Approved</span>
                   </div>
                 </div>
               </>

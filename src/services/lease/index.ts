@@ -6,6 +6,8 @@ import { NestedQueryParams } from "@src/interfaces/common.interface";
 import type {
   SubmitVacateRequestPayload,
   DecideVacateRequestPayload,
+  PendingVacateRequest,
+  ActiveOffboarding,
   OffboardingStatus,
 } from "@interfaces/offboarding.interface";
 import {
@@ -360,7 +362,7 @@ class LeaseService {
 
   async getPendingVacateRequests(cuid: string) {
     try {
-      const result = await axios.get<IServerResponse<Lease[]>>(
+      const result = await axios.get<IServerResponse<PendingVacateRequest[]>>(
         `${this.baseUrl}/${cuid}/vacate-requests`,
         this.axiosConfig
       );
@@ -372,7 +374,7 @@ class LeaseService {
 
   async getActiveOffboardings(cuid: string) {
     try {
-      const result = await axios.get<IServerResponse<Lease[]>>(
+      const result = await axios.get<IServerResponse<ActiveOffboarding[]>>(
         `${this.baseUrl}/${cuid}/active-offboardings`,
         this.axiosConfig
       );
