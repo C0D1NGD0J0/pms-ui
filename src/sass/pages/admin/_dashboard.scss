@@ -9,8 +9,8 @@
 
   .dashboard-insights {
     display: grid;
-    gap: 1.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 260px));
 
     @include breakpoint($bp-sm, max) {
       grid-template-columns: repeat(2, 1fr);
@@ -121,6 +121,27 @@
   &--primary {
     background: themeColor('primary');
   }
+
+  @include breakpoint($bp-xs, max) {
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding: 0 0.4rem;
+    font-size: $fs-xsm;
+  }
+}
+
+// ─── Offboarding panels — mobile ────────────────────────────────────────────
+@include breakpoint($bp-sm, max) {
+  .offboarding-panel {
+    .panel-header__title {
+      font-size: $fs-sm;
+
+      i {
+        font-size: $fs-md;
+        margin-right: 0.3rem;
+      }
+    }
+  }
 }
 
 // ─── Dashboard accent panels (service requests, messages, etc.) ──────────────
@@ -189,6 +210,22 @@
       font-size: $fs-lg;
       margin-right: 0.5rem;
     }
+  }
+}
+
+// ─── Dashboard card "View All" link ────────────────────────────────────────────
+
+.dashboard-card__view-all {
+  font-size: $fs-xsm;
+  font-weight: $fw-bold;
+  color: themeColor('primary');
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+
+  &:hover {
+    text-decoration: underline;
   }
 }
 

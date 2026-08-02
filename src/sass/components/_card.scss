@@ -50,8 +50,8 @@
 .card {
   display: flex;
   align-items: flex-start;
-  gap: 1.4rem;
-  padding: $space-xl $space-xl $space-lg;
+  gap: 1rem;
+  padding: $space-md $space-lg $space-md;
   overflow: visible;
   position: relative;
   background: themeColor('card-bg');
@@ -71,7 +71,7 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 4px;
+    height: 3px;
     background: transparent;
     z-index: 1;
     border-radius: $border-radius-lg $border-radius-lg 0 0;
@@ -148,9 +148,9 @@
   // ── Icon container — rounded badge ────────────────────────────────────────
 
   &__icon-container {
-    @include icon-badge('primary', 5.2rem, rounded, 0.12);
-    margin-top: 0.6rem;
-    i { font-size: $fs-xlg; }
+    @include icon-badge('primary', 4rem, rounded, 0.12);
+    margin-top: 0.4rem;
+    i { font-size: $fs-lg; }
 
     &--primary  { background: themeColor('primary', 0.1);    i { color: themeColor('primary'); } }
     &--success  { background: themeColor('success', 0.12);   i { color: themeColor('success'); } }
@@ -169,9 +169,9 @@
 
   &__label {
     color: themeColor('grey');
-    font-size: $fs-sm;
+    font-size: $fs-xsm;
     font-weight: $fw-bold;
-    margin-bottom: $space-xs;
+    margin-bottom: 0.2rem;
     text-transform: uppercase;
     letter-spacing: 0.06rem;
     white-space: nowrap;
@@ -180,18 +180,18 @@
   }
 
   &__value {
-    font-size: $fs-xlg;
+    font-size: $fs-lg;
     font-weight: 700;
     line-height: 1.15;
     display: block;
-    margin-bottom: $space-xs;
+    margin-bottom: 0.2rem;
     color: themeColor('dark-grey');
   }
 
   &__sub-text {
-    font-size: $fs-sm;
+    font-size: $fs-xsm;
     color: themeColor('grey');
-    margin-top: $space-xs;
+    margin-top: 0.2rem;
   }
 
   &__trend {
@@ -219,9 +219,9 @@
   }
 
   &__description {
-    font-size: $fs-sm;
+    font-size: $fs-xsm;
     color: themeColor('grey');
-    margin-top: $space-sm;
+    margin-top: 0.3rem;
     line-height: 1.4;
 
     span {
