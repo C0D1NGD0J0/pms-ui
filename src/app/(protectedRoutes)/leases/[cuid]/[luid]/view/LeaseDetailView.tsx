@@ -1,28 +1,39 @@
 "use client";
 
+import { useState } from "react";
 import { Icon } from "@components/Icon";
 import { Link } from "@components/Link";
+import { Banner } from "@components/Banner";
 import { useTranslations } from "next-intl";
 import { TabContainer } from "@components/Tab";
 import { Loading } from "@src/components/Loading";
+import { formatDate } from "@utils/dateFormatter";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
 import { useEntitlements } from "@src/hooks/contexts";
-import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { Button, Modal } from "@components/FormElements";
+import { Timeline } from "@components/Timeline/Timeline";
 import { SidebarLayout } from "@components/SidebarLayout";
+import { LEASE_GRACE_PERIOD_DAYS } from "@utils/constants";
 import { LeaseHeader } from "@leases/components/LeaseHeader";
 import { LeaseSidebar } from "@leases/components/LeaseSidebar";
-import { PanelsWrapper, PanelContent, Panel } from "@components/Panel";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { LeasePreviewModal } from "@leases/components/LeasePreviewModal";
+import { VacateReviewModal } from "@leases/components/VacateReviewModal";
 import { LeaseOverviewCards } from "@leases/components/LeaseOverviewCards";
 import { PendingChangesBanner } from "@src/components/PendingChangesBanner";
+import { getDaysUntilExpiry, getGracePeriodInfo } from "@utils/leaseHelpers";
 import { TerminateLeaseModal } from "@leases/components/TerminateLeaseModal";
 import { SendForSignatureModal } from "@leases/components/SendForSignatureModal";
 import { ManualActivationModal } from "@leases/components/ManualActivationModal";
 import { PendingChangesReviewModal } from "@src/components/PendingChangesReviewModal";
 import { RenewalConfirmationModal } from "@leases/components/RenewalConfirmationModal";
+import {
+  PanelsWrapper,
+  PanelContent,
+  PanelHeader,
+  Panel,
+} from "@components/Panel";
 import {
   LeaseDetailResponse,
   LeaseDetailData,
@@ -79,6 +90,16 @@ interface LeaseDetailViewProps {
   isManualActivationLoading: boolean;
   isTerminateLoading: boolean;
   isCancelSignatureLoading: boolean;
+  offboardingStatus:
+    | import("@interfaces/offboarding.interface").OffboardingStatus
+    | null;
+  handleApproveVacateRequest: (data: {
+    adjustedMoveOutDate?: string;
+  }) => Promise<void>;
+  handleRejectVacateRequest: (data: {
+    rejectionReason: string;
+  }) => Promise<void>;
+  isVacateDecisionLoading: boolean;
 }
 
 export function LeaseDetailView({
@@ -126,18 +147,31 @@ export function LeaseDetailView({
   isManualActivationLoading,
   isTerminateLoading,
   isCancelSignatureLoading,
+  offboardingStatus,
+  handleApproveVacateRequest,
+  handleRejectVacateRequest,
+  isVacateDecisionLoading,
 }: LeaseDetailViewProps) {
   const { hasFeature, showUpgradeModal } = useEntitlements();
   const t = useTranslations("leases");
   const tc = useTranslations("common.actions");
 
+  const [showVacateReviewModal, setShowVacateReviewModal] = useState(false);
+  const vacateRequest = lease?.vacateRequest ?? null;
+  const isTerminatedStatus = lease?.status === LeaseStatusEnum.TERMINATED;
   const daysUntilExpiry = lease?.duration?.endDate
     ? getDaysUntilExpiry(String(lease.duration.endDate))
     : null;
   const isExpiringSoon =
     lease?.status === LeaseStatusEnum.ACTIVE &&
     daysUntilExpiry != null &&
+    daysUntilExpiry > 0 &&
     daysUntilExpiry <= 30;
+
+  const { isInGracePeriod, gracePeriodDaysRemaining } =
+    lease?.status === LeaseStatusEnum.ACTIVE
+      ? getGracePeriodInfo(daysUntilExpiry, LEASE_GRACE_PERIOD_DAYS)
+      : { isInGracePeriod: false, gracePeriodDaysRemaining: 0 };
 
   if (isLoading) {
     return <Loading description={t("fetchingDetails")} />;
@@ -287,6 +321,8 @@ export function LeaseDetailView({
             }
             actions={leaseHeaderActions}
             isExpiringSoon={isExpiringSoon}
+            isInGracePeriod={isInGracePeriod}
+            gracePeriodDaysRemaining={gracePeriodDaysRemaining}
             daysUntilExpiry={daysUntilExpiry}
           />
         )
@@ -303,6 +339,106 @@ export function LeaseDetailView({
           isExpiringSoon={isExpiringSoon}
           daysUntilExpiry={daysUntilExpiry}
         />
+      )}
+
+      {/* ── Pending vacate request banner ──────────────────────────── */}
+      {vacateRequest?.status === "pending" && lease && (
+        <Banner
+          type="warning"
+          title={`Vacate Request from ${lease.tenant?.fullname || "Tenant"}`}
+          icon="bx-log-out"
+          description={
+            <>
+              Tenant requested to vacate by{" "}
+              {formatDate(vacateRequest.requestedMoveOutDate, {
+                displayFormat: "shortMonth",
+              })}
+              . Reason: &ldquo;{vacateRequest.reason}&rdquo; | Submitted:{" "}
+              {formatDate(vacateRequest.submittedAt, {
+                displayFormat: "shortMonth",
+              })}
+            </>
+          }
+          actions={[
+            {
+              label: "Review Request",
+              onClick: () => setShowVacateReviewModal(true),
+              variant: "primary",
+            },
+          ]}
+        />
+      )}
+
+      {isTerminatedStatus && offboardingStatus && (
+        <PanelsWrapper>
+          <Panel>
+            <PanelHeader header={{ title: "Offboarding Progress" }} />
+            <PanelContent>
+              <Timeline
+                ariaLabel="Offboarding progress"
+                items={[
+                  {
+                    title: "Lease terminated",
+                    date: offboardingStatus.terminationDate
+                      ? formatDate(offboardingStatus.terminationDate, {
+                          displayFormat: "shortMonth",
+                        })
+                      : "Pending",
+                    completed: offboardingStatus.leaseTerminated,
+                  },
+                  {
+                    title: "Future payments cancelled",
+                    date: offboardingStatus.paymentsCancelled
+                      ? "Completed"
+                      : "Pending",
+                    completed: offboardingStatus.paymentsCancelled,
+                  },
+                  {
+                    title: "Termination email sent",
+                    date: offboardingStatus.notificationSent
+                      ? "Sent"
+                      : "Pending",
+                    completed: offboardingStatus.notificationSent,
+                  },
+                  {
+                    title: "Move-out inspection",
+                    date: offboardingStatus.inspectionScheduledDate
+                      ? formatDate(offboardingStatus.inspectionScheduledDate, {
+                          displayFormat: "shortMonth",
+                        })
+                      : "Pending",
+                    completed:
+                      offboardingStatus.inspectionStatus === "completed",
+                    desc: offboardingStatus.inspectionStatus
+                      ? `Status: ${offboardingStatus.inspectionStatus}`
+                      : undefined,
+                  },
+                  {
+                    title: "Security deposit refund",
+                    date:
+                      offboardingStatus.depositRefundStatus === "refunded"
+                        ? "Refunded"
+                        : offboardingStatus.depositRefundStatus ===
+                            "not_applicable"
+                          ? "N/A"
+                          : "Pending",
+                    completed:
+                      offboardingStatus.depositRefundStatus === "refunded" ||
+                      offboardingStatus.depositRefundStatus ===
+                        "not_applicable",
+                  },
+                  {
+                    title: "Tenant deactivation",
+                    date: offboardingStatus.tenantDeactivated
+                      ? "Deactivated"
+                      : "Pending",
+                    completed: offboardingStatus.tenantDeactivated,
+                  },
+                ]}
+              />
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
       )}
 
       <SidebarLayout
@@ -454,6 +590,28 @@ export function LeaseDetailView({
         luid={luid}
         canRenewLease={canRenewLease}
       />
+
+      {vacateRequest && lease && (
+        <VacateReviewModal
+          isOpen={showVacateReviewModal}
+          onClose={() => setShowVacateReviewModal(false)}
+          vacateRequest={vacateRequest}
+          leaseNumber={lease.leaseNumber}
+          propertyAddress={
+            lease.property?.address?.fullAddress ||
+            responseData?.property?.address?.fullAddress ||
+            "N/A"
+          }
+          tenantName={lease.tenant?.fullname || "Tenant"}
+          isLoading={isVacateDecisionLoading}
+          onApprove={async (data) => {
+            await handleApproveVacateRequest(data);
+          }}
+          onReject={async (data) => {
+            await handleRejectVacateRequest(data);
+          }}
+        />
+      )}
     </div>
   );
 }

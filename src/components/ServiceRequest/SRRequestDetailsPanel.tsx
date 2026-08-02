@@ -1,4 +1,5 @@
 import React from "react";
+import DOMPurify from "dompurify";
 import { StatusBadge } from "@components/Badge";
 import { PM_ROLES } from "@hooks/permissionHOCs";
 import { PriorityBadge } from "@components/Badge";
@@ -60,7 +61,9 @@ export function SRRequestDetailsPanel({
           <div className="mr-panel-body">
             <div
               className="mr-description"
-              dangerouslySetInnerHTML={{ __html: description }}
+              dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(description),
+              }}
             />
             <div className="info-grid">
               <div className="info-row">

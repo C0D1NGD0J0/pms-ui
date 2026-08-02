@@ -93,8 +93,8 @@ export function useAccountSettingsLogic(
   const handleSave = async () => {
     try {
       await triggerManualSave();
-    } catch (error) {
-      console.error("Save failed:", error);
+    } catch {
+      // Error already handled by useClientForm mutation onError
     }
   };
 

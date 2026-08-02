@@ -606,6 +606,16 @@ export const LEASE_QUERY_KEYS = {
     days,
   ],
   getLeaseTemplates: (cuid: string) => ["/getLeaseTemplates", cuid],
+  getPendingVacateRequests: (cuid: string) => [
+    "/getPendingVacateRequests",
+    cuid,
+  ],
+  getActiveOffboardings: (cuid: string) => ["/getActiveOffboardings", cuid],
+  getOffboardingStatus: (cuid: string, luid: string) => [
+    "/getOffboardingStatus",
+    cuid,
+    luid,
+  ],
 };
 export const INVITE_QUERY_KEYS = {
   validateInviteToken: (cuid: string, token: string) => [
@@ -907,11 +917,15 @@ export const LEASE_STATUS = {
   DRAFT: "draft",
   DRAFT_RENEWAL: "draft_renewal",
   ACTIVE: "active",
+  GRACE_PERIOD: "grace_period",
   PENDING_SIGNATURE: "pending_signature",
   TERMINATED: "terminated",
   EXPIRED: "expired",
   CANCELLED: "cancelled",
 } as const;
+
+/** Number of days after lease end date before it is officially marked expired */
+export const LEASE_GRACE_PERIOD_DAYS = 3;
 
 export const PAYMENT_STATUS = {
   PENDING: "pending",

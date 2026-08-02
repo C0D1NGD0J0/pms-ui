@@ -90,6 +90,7 @@ export enum PaymentRecordStatus {
   PAID = "paid",
   FAILED = "failed",
   CANCELLED = "cancelled",
+  PENDING_REFUND = "pending_refund",
   PROCESSING = "processing",
   REFUNDED = "refunded",
 }
@@ -199,6 +200,9 @@ export interface PaymentRecord {
     invoiceAmount?: number;
     invoiceCurrency?: string;
   };
+  managerReviewRequired?: boolean;
+  managerReview?: { reviewedBy?: string; reviewedAt?: string; notes?: string };
+  paymentSource?: "cron" | "pm_initiated" | "staff_initiated";
   metadata?: Record<string, any>;
   createdAt: string;
   updatedAt: string;
@@ -270,6 +274,7 @@ export interface PaymentListItem {
   currency?: string;
   lineItems?: { description: string; amountInCents: number }[];
   maintenanceRequestUid?: string;
+  managerReviewRequired?: boolean;
 }
 
 /**

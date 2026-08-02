@@ -163,8 +163,8 @@ export function useTenantEditForm({
       } else {
         message.info("No changes detected to save.");
       }
-    } catch (error) {
-      console.error("Error updating tenant:", error);
+    } catch {
+      // Error already handled by updateTenantMutation onError
     }
   };
 

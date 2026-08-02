@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { ROLES } from "@utils/constants";
@@ -389,7 +390,7 @@ export function TenantSRDetailView({
                       <div
                         className="tsr-description-text"
                         dangerouslySetInnerHTML={{
-                          __html: request.description.text,
+                          __html: DOMPurify.sanitize(request.description.text),
                         }}
                       />
                     </div>

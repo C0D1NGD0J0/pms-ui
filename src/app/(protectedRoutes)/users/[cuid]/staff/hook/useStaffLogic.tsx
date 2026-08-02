@@ -106,8 +106,8 @@ export function useStaffLogic(cuid: string) {
     try {
       await reconnectEmployeeMutation.mutateAsync();
       setSelectedEmployee(null);
-    } catch (error) {
-      console.error("Failed to reconnect employee:", error);
+    } catch {
+      // Error already handled by useReconnectEmployee mutation onError
     }
   };
 
@@ -117,8 +117,8 @@ export function useStaffLogic(cuid: string) {
       await removeEmployeeMutation.mutateAsync();
       setShowDeactivateModal(false);
       setSelectedEmployee(null);
-    } catch (error) {
-      console.error("Failed to remove employee:", error);
+    } catch {
+      // Error already handled by useRemoveEmployee mutation onError
       setShowDeactivateModal(false);
     }
   };

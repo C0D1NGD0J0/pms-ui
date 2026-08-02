@@ -115,6 +115,10 @@ function makeBaseProps(
     gpStats: null,
     expiringLeases: [],
     expiringLeasesLoading: false,
+    pendingVacateRequests: [],
+    pendingVacateLoading: false,
+    activeOffboardings: [],
+    activeOffboardingsLoading: false,
     ...overrides,
   };
 }

@@ -35,8 +35,8 @@ export function useLeaseRenewalLogic({ params }: UseLeaseRenewalLogicProps) {
       if (result.data?.luid) {
         router.push(`/leases/${cuid}/${result.data.luid}`);
       }
-    } catch (error) {
-      console.error("Failed to create renewal:", error);
+    } catch {
+      // Error already handled by useLeaseRenewal mutation onError
     }
   };
 

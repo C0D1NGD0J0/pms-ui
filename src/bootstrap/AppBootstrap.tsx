@@ -28,7 +28,14 @@ export const AppBootstrap: React.FC<AppBootstrapProps> = ({ children }) => {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.addEventListener("message", (event) => {
         if (event.data?.type === "NOTIFICATION_CLICK" && event.data?.url) {
-          window.location.href = event.data.url;
+          try {
+            const target = new URL(event.data.url, window.location.origin);
+            if (target.origin === window.location.origin) {
+              window.location.href = target.href;
+            }
+          } catch {
+            // Ignore malformed URLs
+          }
         }
       });
     }

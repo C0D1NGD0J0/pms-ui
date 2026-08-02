@@ -1,3 +1,4 @@
+import { differenceInDays } from "date-fns";
 import { UserRole } from "@utils/permissions";
 import {
   defaultLeaseFormValues,
@@ -249,7 +250,21 @@ export function canEditLease(
  */
 export function getDaysUntilExpiry(endDate: string): number | null {
   if (!endDate) return null;
-  return Math.ceil((new Date(endDate).getTime() - Date.now()) / 86_400_000);
+  return differenceInDays(new Date(endDate), new Date());
+}
+
+export function getGracePeriodInfo(
+  daysUntilExpiry: number | null,
+  gracePeriodDays: number
+): { isInGracePeriod: boolean; gracePeriodDaysRemaining: number } {
+  const isInGracePeriod =
+    daysUntilExpiry != null &&
+    daysUntilExpiry < 0 &&
+    Math.abs(daysUntilExpiry) <= gracePeriodDays;
+  const gracePeriodDaysRemaining = isInGracePeriod
+    ? Math.max(0, gracePeriodDays - Math.abs(daysUntilExpiry!))
+    : 0;
+  return { isInGracePeriod, gracePeriodDaysRemaining };
 }
 
 export function calculateDaysLate(rentDueDay: number): number {

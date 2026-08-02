@@ -5,13 +5,14 @@ import { useEvent } from "@hooks/event/useEvent";
 import { useCallback, useMemo, use } from "react";
 import { paymentService } from "@services/payment";
 import { useCardPayment } from "@hooks/useCardPayment";
-import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { useGetClientTenant } from "@users/tenants/hooks";
 import { EventTypes } from "@services/events/eventSystem";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
+import { getDaysUntilExpiry, getGracePeriodInfo } from "@utils/leaseHelpers";
 import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 import {
+  LEASE_GRACE_PERIOD_DAYS,
   PAYMENT_QUERY_KEYS,
   LEASE_QUERY_KEYS,
   USER_QUERY_KEYS,
@@ -51,6 +52,8 @@ export function useTenantDashboardLogic({
         const daysUntilExpiry = rawActiveLease.endDate
           ? getDaysUntilExpiry(rawActiveLease.endDate)
           : null;
+        const { isInGracePeriod, gracePeriodDaysRemaining } =
+          getGracePeriodInfo(daysUntilExpiry, LEASE_GRACE_PERIOD_DAYS);
         return {
           ...rawActiveLease,
           daysUntilExpiry,
@@ -58,6 +61,8 @@ export function useTenantDashboardLogic({
             daysUntilExpiry != null &&
             daysUntilExpiry >= 0 &&
             daysUntilExpiry <= 30,
+          isInGracePeriod,
+          gracePeriodDaysRemaining,
         };
       })()
     : undefined;
@@ -200,5 +205,6 @@ export function useTenantDashboardLogic({
     isDashboardRedirecting,
     cuid,
     uid,
+    vacateRequest: activeLeaseDetail?.lease?.vacateRequest ?? null,
   };
 }

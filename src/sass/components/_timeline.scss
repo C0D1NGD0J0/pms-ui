@@ -119,3 +119,37 @@
     @include border-radius($border-radius-lg);
   }
 }
+
+// ─── Mobile adjustments ─────────────────────────────────────────────────────
+@include breakpoint($bp-xs, max) {
+  .timeline {
+    padding-left: 2.8rem;
+
+    &::before {
+      left: 0.8rem;
+    }
+  }
+
+  .timeline-item {
+    margin-bottom: $space-lg;
+    gap: $space-sm;
+
+    &__dot {
+      left: -2.2rem;
+      width: 1.8rem;
+      height: 1.8rem;
+
+      i {
+        font-size: 0.9rem;
+      }
+    }
+
+    &__card {
+      padding: $space-sm $space-md;
+    }
+
+    &__title {
+      font-size: $fs-sm;
+    }
+  }
+}

@@ -42,10 +42,10 @@ html {
   // proportionally (fonts, spacing, component sizes).
   // Desktop PMs are unaffected — these breakpoints only fire on mobile/tablet.
   @include breakpoint($bp-sm, max) {
-    font-size: 56.25%; // 9px base — small tablets
+    font-size: 62.5%; // 10px base — small tablets
   }
   @include breakpoint($bp-xs, max) {
-    font-size: 50%; // 8px base — phones
+    font-size: 56.25%; // 9px base — phones
   }
 }
 

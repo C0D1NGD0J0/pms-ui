@@ -40,6 +40,8 @@ interface PaymentTableViewProps {
   };
   handleSortByChange: (value: string) => void;
   handleSortDirectionChange?: (direction: "asc" | "desc") => void;
+  pendingReview?: boolean;
+  onPendingReviewToggle?: () => void;
 }
 
 export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
@@ -52,6 +54,8 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
   searchOpts,
   handleSortByChange,
   handleSortDirectionChange,
+  pendingReview,
+  onPendingReviewToggle,
 }) => {
   const router = useRouter();
   const t = useTranslations("payments");
@@ -170,7 +174,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         dataIndex: "paymentType",
         key: "paymentType",
         width: 120,
-        render: (type: PaymentRecordType) => {
+        render: (type: PaymentRecordType, record: PaymentListItem) => {
           const labelMap: Record<string, string> = {
             [PaymentRecordType.RENT]: "Rent",
             [PaymentRecordType.MAINTENANCE]: "Maintenance",
@@ -179,13 +183,26 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
             [PaymentRecordType.DEPOSIT_REFUND]: "Refund",
           };
           return (
-            <StatusBadge
-              status={
-                type === PaymentRecordType.MAINTENANCE ? "warning" : "inactive"
-              }
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.25rem",
+              }}
             >
-              {labelMap[type] || type || "Rent"}
-            </StatusBadge>
+              <StatusBadge
+                status={
+                  type === PaymentRecordType.MAINTENANCE
+                    ? "warning"
+                    : "inactive"
+                }
+              >
+                {labelMap[type] || type || "Rent"}
+              </StatusBadge>
+              {record.managerReviewRequired && (
+                <StatusBadge status="warning">Needs Review</StatusBadge>
+              )}
+            </div>
           );
         },
       },
@@ -258,6 +275,18 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
     />
   );
 
+  const pendingReviewChip = onPendingReviewToggle ? (
+    <button
+      type="button"
+      className={`filter-chip${pendingReview ? " active" : ""}`}
+      onClick={onPendingReviewToggle}
+      title="Show payments requiring manager review"
+    >
+      <Icon name="bx-time-five" />
+      <span>Pending Review</span>
+    </button>
+  ) : null;
+
   return (
     <Table<PaymentPropertyGroup>
       columns={groupColumns}
@@ -268,6 +297,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
       withHeader
       headerTitle={t("pageTitle")}
       emptyText={emptyState}
+      customFilters={pendingReviewChip}
       searchOpts={{
         isVisible: true,
         placeholder: t("search"),
