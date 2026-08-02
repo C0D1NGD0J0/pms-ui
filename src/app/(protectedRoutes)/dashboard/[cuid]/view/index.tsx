@@ -892,32 +892,26 @@ export function DashboardView({
                       columns={[
                         {
                           title: "Tenant",
-                          dataIndex: "tenantId",
+                          dataIndex: "tenantName",
                           key: "tenantName",
-                          render: (tenant: any) => {
-                            const info = tenant?.profile?.personalInfo;
-                            return info
-                              ? `${info.firstName} ${info.lastName}`
-                              : "—";
-                          },
+                          render: (name: string) => name || "—",
                         },
                         {
                           title: "Property",
-                          dataIndex: "property",
+                          dataIndex: "propertyName",
                           key: "property",
-                          render: (prop: any) => {
-                            const name = prop?.id?.name ?? "";
-                            const unit = prop?.unitId?.unitNumber;
-                            return unit ? `${name}, ${unit}` : name;
-                          },
+                          render: (name: string, row: PendingVacateRequest) =>
+                            row.unitNumber
+                              ? `${name}, ${row.unitNumber}`
+                              : name || "—",
                         },
                         {
                           title: "Move-Out",
-                          dataIndex: "vacateRequest",
+                          dataIndex: "requestedMoveOutDate",
                           key: "moveOut",
-                          render: (vr: any) =>
-                            vr?.requestedMoveOutDate
-                              ? formatDate(vr.requestedMoveOutDate, {
+                          render: (date: string) =>
+                            date
+                              ? formatDate(date, {
                                   displayFormat: "shortMonth",
                                 })
                               : "—",
@@ -977,35 +971,23 @@ export function DashboardView({
                       columns={[
                         {
                           title: "Tenant",
-                          dataIndex: "tenantId",
+                          dataIndex: "tenantName",
                           key: "tenantName",
-                          render: (tenant: any) => {
-                            const info = tenant?.profile?.personalInfo;
-                            return info
-                              ? `${info.firstName} ${info.lastName}`
-                              : "—";
-                          },
+                          render: (name: string) => name || "—",
                         },
                         {
                           title: "Property",
-                          dataIndex: "property",
+                          dataIndex: "propertyName",
                           key: "property",
-                          render: (prop: any) => {
-                            const name = prop?.id?.name ?? "";
-                            const unit = prop?.unitId?.unitNumber;
-                            return unit ? `${name}, ${unit}` : name;
-                          },
+                          render: (name: string, row: ActiveOffboarding) =>
+                            row.unitNumber
+                              ? `${name}, ${row.unitNumber}`
+                              : name || "—",
                         },
                         {
-                          title: "Terminated",
-                          dataIndex: "duration",
-                          key: "terminationDate",
-                          render: (duration: any) =>
-                            duration?.terminationDate
-                              ? formatDate(duration.terminationDate, {
-                                  displayFormat: "shortMonth",
-                                })
-                              : "—",
+                          title: "Step",
+                          dataIndex: "currentStep",
+                          key: "step",
                         },
                         {
                           title: "Status",
@@ -1014,14 +996,18 @@ export function DashboardView({
                           render: (status: string) => (
                             <StatusBadge
                               status={
-                                status === "terminated"
+                                status === "in_progress"
                                   ? "in-progress"
-                                  : "pending"
+                                  : status === "completed"
+                                    ? "completed"
+                                    : "pending"
                               }
                             >
-                              {status === "terminated"
-                                ? "In Progress"
-                                : "Pending"}
+                              {status === "in_progress"
+                                ? "Active"
+                                : status === "completed"
+                                  ? "Done"
+                                  : "Pending"}
                             </StatusBadge>
                           ),
                         },

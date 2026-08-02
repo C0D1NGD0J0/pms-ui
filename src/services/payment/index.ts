@@ -378,7 +378,7 @@ class PaymentService {
   ): Promise<{ success: boolean; data: any }> {
     return axios.patch(`${this.baseUrl}/${cuid}/${pytuid}/review`, data, {
       formId: `review-payment-${pytuid}`,
-    } as any);
+    });
   }
 
   async createCardPaymentSession(

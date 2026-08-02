@@ -394,6 +394,13 @@ export function LeaseDetailView({
                     completed: offboardingStatus.paymentsCancelled,
                   },
                   {
+                    title: "Termination email sent",
+                    date: offboardingStatus.notificationSent
+                      ? "Sent"
+                      : "Pending",
+                    completed: offboardingStatus.notificationSent,
+                  },
+                  {
                     title: "Move-out inspection",
                     date: offboardingStatus.inspectionScheduledDate
                       ? formatDate(offboardingStatus.inspectionScheduledDate, {
@@ -419,6 +426,13 @@ export function LeaseDetailView({
                       offboardingStatus.depositRefundStatus === "refunded" ||
                       offboardingStatus.depositRefundStatus ===
                         "not_applicable",
+                  },
+                  {
+                    title: "Tenant deactivation",
+                    date: offboardingStatus.tenantDeactivated
+                      ? "Deactivated"
+                      : "Pending",
+                    completed: offboardingStatus.tenantDeactivated,
                   },
                 ]}
               />
