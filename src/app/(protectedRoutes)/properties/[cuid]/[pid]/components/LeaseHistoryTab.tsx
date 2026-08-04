@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
@@ -25,6 +26,7 @@ interface LeaseHistoryItem {
 interface LeaseHistoryTabProps {
   cuid: string;
   leaseHistory?: Record<string, unknown>[];
+  isLoading?: boolean;
 }
 
 function getTenantName(tenant: LeaseHistoryItem["tenantId"]): string {
@@ -35,8 +37,16 @@ function getTenantName(tenant: LeaseHistoryItem["tenantId"]): string {
   return name || tenant.email || "—";
 }
 
-export function LeaseHistoryTab({ cuid, leaseHistory }: LeaseHistoryTabProps) {
+export function LeaseHistoryTab({
+  cuid,
+  leaseHistory,
+  isLoading,
+}: LeaseHistoryTabProps) {
   const leases = (leaseHistory || []) as unknown as LeaseHistoryItem[];
+
+  if (isLoading && leases.length === 0) {
+    return <Loading size="bar" />;
+  }
 
   if (leases.length === 0) {
     return (
