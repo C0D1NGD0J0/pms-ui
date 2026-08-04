@@ -175,7 +175,7 @@ describe("InspectionInfoSidebar", () => {
   it("renders refund info when present", () => {
     const inspection = {
       ...baseMockInspection,
-      refundInfo: { amount: 1500, isRefunded: false },
+      refundInfo: { amount: 150000, isRefunded: false },
     };
 
     render(
@@ -186,7 +186,7 @@ describe("InspectionInfoSidebar", () => {
     );
 
     expect(screen.getByText("Security Deposit")).toBeInTheDocument();
-    expect(screen.getByText("$1,500")).toBeInTheDocument();
+    expect(screen.getByText(/\$.*1,500\.00/)).toBeInTheDocument();
     expect(screen.getByText("Pending Review")).toBeInTheDocument();
   });
 
@@ -211,7 +211,7 @@ describe("InspectionInfoSidebar", () => {
     const inspection = {
       ...baseMockInspection,
       status: InspectionStatus.APPROVED,
-      refundInfo: { amount: 1500, isRefunded: false },
+      refundInfo: { amount: 150000, isRefunded: false },
     };
 
     render(
