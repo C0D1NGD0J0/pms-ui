@@ -391,19 +391,14 @@ class LeaseService {
     luid: string,
     payload: SubmitRenewalRequestPayload
   ) {
-    try {
-      const result = await axios.post<IServerResponse<Lease>>(
-        `${this.baseUrl}/${cuid}/${luid}/renewal-request`,
-        payload,
-        {
-          ...this.axiosConfig,
-          formId: `submit-renewal-request-${luid}`,
-        }
-      );
-      return result;
-    } catch (error) {
-      throw error;
-    }
+    return axios.post<IServerResponse<Lease>>(
+      `${this.baseUrl}/${cuid}/${luid}/renewal-request`,
+      payload,
+      {
+        ...this.axiosConfig,
+        formId: `submit-renewal-request-${luid}`,
+      }
+    );
   }
 
   async decideRenewalRequest(
@@ -411,19 +406,14 @@ class LeaseService {
     luid: string,
     payload: DecideRenewalRequestPayload
   ) {
-    try {
-      const result = await axios.patch<IServerResponse<Lease>>(
-        `${this.baseUrl}/${cuid}/${luid}/renewal-request`,
-        payload,
-        {
-          ...this.axiosConfig,
-          formId: `decide-renewal-request-${luid}`,
-        }
-      );
-      return result;
-    } catch (error) {
-      throw error;
-    }
+    return axios.patch<IServerResponse<Lease>>(
+      `${this.baseUrl}/${cuid}/${luid}/renewal-request`,
+      payload,
+      {
+        ...this.axiosConfig,
+        formId: `decide-renewal-request-${luid}`,
+      }
+    );
   }
 
   async getOffboardingStatus(cuid: string, luid: string) {

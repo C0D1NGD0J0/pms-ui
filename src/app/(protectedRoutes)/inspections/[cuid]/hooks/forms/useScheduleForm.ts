@@ -6,12 +6,12 @@ import { useAuth } from "@store/auth.store";
 import { userService } from "@services/users";
 import { leaseService } from "@services/lease";
 import { useQuery } from "@tanstack/react-query";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { propertyService } from "@services/property";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { propertyUnitService } from "@services/propertyUnit";
 import { InspectionType } from "@interfaces/inspection.interface";
 import { differenceInDays, parseISO, addDays, format } from "date-fns";
+import { DEFAULT_GRACE_PERIOD_DAYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import {
   scheduleInspectionSchema,
   ScheduleInspectionValues,
@@ -114,7 +114,7 @@ export function useScheduleForm() {
       depositAmount: lease.fees?.securityDeposit || 0,
       endDate: lease.endDate || null,
       startDate: lease.startDate || null,
-      gracePeriodDays: lease.gracePeriodDays ?? 5,
+      gracePeriodDays: lease.gracePeriodDays ?? DEFAULT_GRACE_PERIOD_DAYS,
       managedByUid: lease.property?.managedByUid || null,
     }));
   }, [leaseData]);
@@ -150,7 +150,8 @@ export function useScheduleForm() {
     }
 
     const daysUntilExpiry = differenceInDays(parseISO(endDate), new Date());
-    const gracePeriodDays = selectedLeaseInfo.gracePeriodDays ?? 5;
+    const gracePeriodDays =
+      selectedLeaseInfo.gracePeriodDays ?? DEFAULT_GRACE_PERIOD_DAYS;
     const isNearExpiry = daysUntilExpiry <= 30;
     const isInGracePeriod =
       daysUntilExpiry < 0 && Math.abs(daysUntilExpiry) <= gracePeriodDays;
@@ -177,7 +178,7 @@ export function useScheduleForm() {
     if (!isValid) {
       form.setFieldValue("type", "");
     }
-  }, [availableTypeOptions]);
+  }, [availableTypeOptions, form.values.type]);
 
   // Auto-default inspector to property manager when a lease is selected
   useEffect(() => {
@@ -190,7 +191,11 @@ export function useScheduleForm() {
     if (managerExists) {
       form.setFieldValue("inspectorId", selectedLeaseInfo.managedByUid);
     }
-  }, [selectedLeaseInfo?.managedByUid, inspectorOptions]);
+  }, [
+    selectedLeaseInfo?.managedByUid,
+    inspectorOptions,
+    form.values.inspectorId,
+  ]);
 
   // Clear unit selection when property changes
   useEffect(() => {
@@ -230,7 +235,7 @@ export function useScheduleForm() {
     if (form.values.scheduledDate > maxDate) {
       form.setFieldValue("scheduledDate", "");
     }
-  }, [maxDate]);
+  }, [maxDate, form.values.scheduledDate]);
 
   const resetForm = () => {
     form.reset();

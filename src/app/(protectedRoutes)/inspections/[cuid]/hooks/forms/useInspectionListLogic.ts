@@ -99,7 +99,7 @@ export function useInspectionListLogic() {
 
   const handleSchedule = useCallback(() => {
     const validation = scheduleForm.validate();
-    if (validation.hasErrors) return;
+    if (validation.hasErrors || !scheduleForm.values.scheduledDate) return;
 
     createInspection.mutate(
       {

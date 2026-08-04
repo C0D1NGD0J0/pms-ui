@@ -292,14 +292,21 @@ describe("useScheduleForm", () => {
     });
   });
 
-  it("resetForm clears all values", () => {
+  it("resetForm clears all values", async () => {
     const { result } = renderHook(() => useScheduleForm(), {
       wrapper: createWrapper(),
     });
 
+    await waitFor(() => {
+      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("leaseId", "lease-10");
+    });
+
     act(() => {
       result.current.form.setFieldValue("type", "move_in");
-      result.current.form.setFieldValue("leaseId", "lease-10");
       result.current.form.setFieldValue("scheduledDate", "2026-08-01");
       result.current.form.setFieldValue("notes", "Some notes");
     });

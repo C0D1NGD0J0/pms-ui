@@ -12,6 +12,7 @@ import { PaymentRecordStatus } from "@interfaces/payment.interface";
 import { getDaysUntilExpiry, getGracePeriodInfo } from "@utils/leaseHelpers";
 import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 import {
+  DEFAULT_GRACE_PERIOD_DAYS,
   PAYMENT_QUERY_KEYS,
   LEASE_QUERY_KEYS,
   USER_QUERY_KEYS,
@@ -67,7 +68,7 @@ export function useTenantDashboardLogic({
         const { isInGracePeriod, gracePeriodDaysRemaining } =
           getGracePeriodInfo(
             daysUntilExpiry,
-            rawActiveLease.gracePeriodDays ?? 5
+            rawActiveLease.gracePeriodDays ?? DEFAULT_GRACE_PERIOD_DAYS
           );
         return {
           ...rawActiveLease,
