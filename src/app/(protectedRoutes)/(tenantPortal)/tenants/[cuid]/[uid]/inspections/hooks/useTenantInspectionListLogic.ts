@@ -3,9 +3,9 @@
 import { use } from "react";
 import { useRouter } from "next/navigation";
 import {
+  IInspectionListItem,
   InspectionStatus,
   InspectionType,
-  IInspection,
 } from "@interfaces/inspection.interface";
 
 import { useGetTenantInspections } from "./useGetTenantInspections";
@@ -20,7 +20,7 @@ export interface InspectionAction {
 }
 
 export function getActionForInspection(
-  inspection: IInspection
+  inspection: IInspectionListItem
 ): InspectionAction {
   if (
     inspection.type === InspectionType.MOVE_IN &&
@@ -57,7 +57,7 @@ export function useTenantInspectionListLogic({
 
   const searchQuery = (filters?.searchTerm as string) || "";
 
-  const handleRowClick = (record: IInspection) => {
+  const handleRowClick = (record: IInspectionListItem) => {
     router.push(`/tenants/${cuid}/${uid}/inspections/${record.iuid}`);
   };
 

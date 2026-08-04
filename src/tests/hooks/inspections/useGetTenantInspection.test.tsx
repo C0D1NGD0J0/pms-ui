@@ -34,15 +34,17 @@ const mockInspection = {
   createdBy: "staff-1",
   createdAt: "2026-07-10T08:00:00Z",
   updatedAt: "2026-07-10T08:00:00Z",
-  propertyId: { _id: "prop-1", pid: "prop-1", title: "Oakwood Apartments" },
+  propertyId: { _id: "prop-1", pid: "prop-1", name: "Oakwood Apartments" },
   tenantId: {
     _id: "t-1",
-    firstName: "John",
-    lastName: "Smith",
+    uid: "tenant-uid-1",
     email: "john@example.com",
+    profile: {
+      personalInfo: { firstName: "John", lastName: "Smith" },
+    },
   },
-  inspectorId: {
-    _id: "s-1",
+  inspectorUid: "staff-uid-1",
+  inspectorInfo: {
     firstName: "James",
     lastName: "Carter",
     email: "james@example.com",
@@ -140,8 +142,8 @@ describe("useGetTenantInspection", () => {
     });
 
     const inspection = result.current.data!;
-    expect(inspection.propertyId).toHaveProperty("title");
-    expect(inspection.tenantId).toHaveProperty("firstName");
-    expect(inspection.inspectorId).toHaveProperty("email");
+    expect(inspection.propertyId).toHaveProperty("name");
+    expect(inspection.tenantId).toHaveProperty("email");
+    expect(inspection.inspectorInfo).toHaveProperty("email");
   });
 });

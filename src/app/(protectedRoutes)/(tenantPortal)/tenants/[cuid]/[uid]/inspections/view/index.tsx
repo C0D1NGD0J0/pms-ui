@@ -6,13 +6,14 @@ import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { StatusBadge } from "@components/Badge/StatusBadge";
-import { InspectionType, IInspection } from "@interfaces/inspection.interface";
+import {
+  IInspectionListItem,
+  InspectionType,
+} from "@interfaces/inspection.interface";
 import {
   INSPECTION_STATUS_LABELS,
   INSPECTION_STATUS_BADGE,
   INSPECTION_TYPE_LABELS,
-  getPropertyTitle,
-  getUnitNumber,
 } from "@components/Inspection";
 
 import { getActionForInspection } from "../hooks";
@@ -20,7 +21,7 @@ import { getActionForInspection } from "../hooks";
 interface TenantInspectionListViewProps {
   cuid: string;
   uid: string;
-  inspections: IInspection[];
+  inspections: IInspectionListItem[];
   totalCount: number;
   isLoading: boolean;
   pagination: {
@@ -31,7 +32,7 @@ interface TenantInspectionListViewProps {
   searchQuery: string;
   handlePageChange: (page: number, pageSize?: number) => void;
   handleSearch: (search: string) => void;
-  handleRowClick: (record: IInspection) => void;
+  handleRowClick: (record: IInspectionListItem) => void;
 }
 
 export function TenantInspectionListView({
@@ -46,13 +47,13 @@ export function TenantInspectionListView({
   handleSearch,
   handleRowClick,
 }: TenantInspectionListViewProps) {
-  const columns = useMemo<TableColumn<IInspection>[]>(
+  const columns = useMemo<TableColumn<IInspectionListItem>[]>(
     () => [
       {
         title: "Property",
-        dataIndex: "propertyId",
-        render: (_: unknown, record: IInspection) =>
-          `${getPropertyTitle(record)}, Unit ${getUnitNumber(record)}`,
+        dataIndex: "propertyName",
+        render: (_: unknown, record: IInspectionListItem) =>
+          `${record.propertyName || "—"}, Unit ${record.unitNumber || "—"}`,
       },
       {
         title: "Type",
@@ -87,7 +88,7 @@ export function TenantInspectionListView({
       {
         title: "Action",
         dataIndex: "iuid",
-        render: (_: unknown, record: IInspection) => {
+        render: (_: unknown, record: IInspectionListItem) => {
           const action = getActionForInspection(record);
           return (
             <Button
@@ -120,7 +121,7 @@ export function TenantInspectionListView({
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
-              <Table<IInspection>
+              <Table<IInspectionListItem>
                 columns={columns}
                 dataSource={inspections}
                 loading={isLoading}

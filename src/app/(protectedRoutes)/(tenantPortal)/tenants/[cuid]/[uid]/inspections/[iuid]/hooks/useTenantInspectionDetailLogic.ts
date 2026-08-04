@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
+import { formatDate } from "@utils/dateFormatter";
 import { useEffect, useState, useRef } from "react";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import { roomNeedsNotes, isRoomDone } from "@components/Inspection";
@@ -11,6 +12,7 @@ import {
   InspectionStatus,
   ConditionRating,
   IInspectionRoom,
+  IInspectionItem,
   InspectionType,
   IInspection,
 } from "@interfaces/inspection.interface";
@@ -123,38 +125,46 @@ export function useTenantInspectionDetailLogic({
   const canSubmit =
     allRoomsDone && roomsMissingNotes.length === 0 && !!overallCondition;
   const totalPhotos = displayRooms.reduce(
-    (sum, r) => sum + (r.media?.length || 0),
+    (sum: number, r: IInspectionRoom) => sum + (r.media?.length || 0),
     0
   );
 
   const itemsRated = displayRooms.reduce(
-    (sum, room) =>
-      sum + room.items.filter((i) => i.condition !== ConditionRating.NA).length,
+    (sum: number, room: IInspectionRoom) =>
+      sum +
+      room.items.filter(
+        (i: IInspectionItem) => i.condition !== ConditionRating.NA
+      ).length,
     0
   );
+
+  const fmt = (d: string) =>
+    d ? formatDate(d, { displayFormat: "shortMonth" }) : "Pending";
 
   const timelineItems: TimelineItem[] = inspection
     ? [
         {
-          date: inspection.createdAt,
+          date: fmt(inspection.createdAt),
           title: "Inspection Scheduled",
-          desc: `Scheduled for ${inspection.scheduledDate}`,
+          desc: `Scheduled for ${fmt(inspection.scheduledDate)}`,
           completed: true,
         },
         {
-          date: inspection.scheduledDate,
+          date: fmt(inspection.scheduledDate),
           title: "Inspection Started",
           desc: "Walkthrough began",
           completed: inspection.status !== InspectionStatus.SCHEDULED,
         },
         {
-          date: inspection.submittedAt || "",
+          date: inspection.submittedAt
+            ? fmt(inspection.submittedAt)
+            : "Pending",
           title: "Report Submitted",
           desc: "Inspection report submitted",
           completed: !!inspection.submittedAt,
         },
         {
-          date: inspection.approvedAt || "",
+          date: inspection.approvedAt ? fmt(inspection.approvedAt) : "Pending",
           title: "Report Approved",
           desc: "Inspection approved",
           completed: !!inspection.approvedAt,

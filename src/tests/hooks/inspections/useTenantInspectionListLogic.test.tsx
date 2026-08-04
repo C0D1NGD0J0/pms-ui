@@ -1,21 +1,18 @@
 import {
+  IInspectionListItem,
   InspectionStatus,
   InspectionType,
-  IInspection,
 } from "@interfaces/inspection.interface";
 import { getActionForInspection } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/inspections/hooks/useTenantInspectionListLogic";
 
 describe("getActionForInspection", () => {
-  const baseInspection: Partial<IInspection> = {
-    _id: "1",
+  const baseInspection: Partial<IInspectionListItem> = {
     iuid: "ins-001",
-    cuid: "client-1",
-    rooms: [],
-    media: [],
     scheduledDate: "2026-07-20T10:00:00Z",
-    createdBy: "staff-1",
-    createdAt: "2026-07-10T08:00:00Z",
-    updatedAt: "2026-07-10T08:00:00Z",
+    propertyName: "Test Property",
+    unitNumber: "101",
+    tenantName: "John Smith",
+    inspectorName: "James Carter",
   };
 
   it("returns 'Start Inspection' for move_in + scheduled", () => {
@@ -23,7 +20,7 @@ describe("getActionForInspection", () => {
       ...baseInspection,
       type: InspectionType.MOVE_IN,
       status: InspectionStatus.SCHEDULED,
-    } as IInspection;
+    } as IInspectionListItem;
 
     const action = getActionForInspection(inspection);
 
@@ -36,7 +33,7 @@ describe("getActionForInspection", () => {
       ...baseInspection,
       type: InspectionType.MOVE_OUT,
       status: InspectionStatus.SUBMITTED,
-    } as IInspection;
+    } as IInspectionListItem;
 
     const action = getActionForInspection(inspection);
 
@@ -49,7 +46,7 @@ describe("getActionForInspection", () => {
       ...baseInspection,
       type: InspectionType.MOVE_IN,
       status: InspectionStatus.APPROVED,
-    } as IInspection;
+    } as IInspectionListItem;
 
     const action = getActionForInspection(inspection);
 
@@ -62,7 +59,7 @@ describe("getActionForInspection", () => {
       ...baseInspection,
       type: InspectionType.ROUTINE,
       status: InspectionStatus.SUBMITTED,
-    } as IInspection;
+    } as IInspectionListItem;
 
     const action = getActionForInspection(inspection);
 
@@ -75,7 +72,7 @@ describe("getActionForInspection", () => {
       ...baseInspection,
       type: InspectionType.MOVE_OUT,
       status: InspectionStatus.APPROVED,
-    } as IInspection;
+    } as IInspectionListItem;
 
     const action = getActionForInspection(inspection);
 
@@ -88,7 +85,7 @@ describe("getActionForInspection", () => {
       ...baseInspection,
       type: InspectionType.MOVE_IN,
       status: InspectionStatus.IN_PROGRESS,
-    } as IInspection;
+    } as IInspectionListItem;
 
     const action = getActionForInspection(inspection);
 
@@ -101,7 +98,7 @@ describe("getActionForInspection", () => {
       ...baseInspection,
       type: InspectionType.MOVE_OUT,
       status: InspectionStatus.DISPUTED,
-    } as IInspection;
+    } as IInspectionListItem;
 
     const action = getActionForInspection(inspection);
 
@@ -114,7 +111,7 @@ describe("getActionForInspection", () => {
       ...baseInspection,
       type: InspectionType.MOVE_IN,
       status: InspectionStatus.CANCELLED,
-    } as IInspection;
+    } as IInspectionListItem;
 
     const action = getActionForInspection(inspection);
 
