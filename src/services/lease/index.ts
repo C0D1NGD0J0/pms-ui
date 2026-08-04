@@ -3,13 +3,6 @@ import { buildNestedQuery } from "@src/utils/helpers";
 import { IServerResponse } from "@interfaces/utils.interface";
 import { prepareRequestData } from "@utils/formDataTransformer";
 import { NestedQueryParams } from "@src/interfaces/common.interface";
-import type {
-  SubmitVacateRequestPayload,
-  DecideVacateRequestPayload,
-  PendingVacateRequest,
-  ActiveOffboarding,
-  OffboardingStatus,
-} from "@interfaces/offboarding.interface";
 import {
   LeaseablePropertiesMetadata,
   LeaseDetailResponse,
@@ -19,6 +12,15 @@ import {
   LeaseStats,
   Lease,
 } from "@interfaces/lease.interface";
+import type {
+  SubmitRenewalRequestPayload,
+  DecideRenewalRequestPayload,
+  SubmitVacateRequestPayload,
+  DecideVacateRequestPayload,
+  PendingVacateRequest,
+  ActiveOffboarding,
+  OffboardingStatus,
+} from "@interfaces/offboarding.interface";
 
 class LeaseService {
   private axiosConfig = {};
@@ -379,6 +381,46 @@ class LeaseService {
         this.axiosConfig
       );
       return result.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async submitRenewalRequest(
+    cuid: string,
+    luid: string,
+    payload: SubmitRenewalRequestPayload
+  ) {
+    try {
+      const result = await axios.post<IServerResponse<Lease>>(
+        `${this.baseUrl}/${cuid}/${luid}/renewal-request`,
+        payload,
+        {
+          ...this.axiosConfig,
+          formId: `submit-renewal-request-${luid}`,
+        }
+      );
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async decideRenewalRequest(
+    cuid: string,
+    luid: string,
+    payload: DecideRenewalRequestPayload
+  ) {
+    try {
+      const result = await axios.patch<IServerResponse<Lease>>(
+        `${this.baseUrl}/${cuid}/${luid}/renewal-request`,
+        payload,
+        {
+          ...this.axiosConfig,
+          formId: `decide-renewal-request-${luid}`,
+        }
+      );
+      return result;
     } catch (error) {
       throw error;
     }

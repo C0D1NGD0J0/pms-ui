@@ -76,7 +76,10 @@ export function Table<T extends object>({
       statusLower.includes("sent") ||
       statusLower.includes("success") ||
       statusLower.includes("resolved") ||
-      statusLower.includes("confirmed")
+      statusLower.includes("confirmed") ||
+      statusLower.includes("paid") ||
+      statusLower.includes("completed") ||
+      statusLower.includes("approved")
     ) {
       statusClass = "success";
     } else if (
@@ -84,7 +87,11 @@ export function Table<T extends object>({
       statusLower.includes("maintenance") ||
       statusLower.includes("warning") ||
       statusLower.includes("low") ||
-      statusLower.includes("draft")
+      statusLower.includes("draft") ||
+      statusLower.includes("in_progress") ||
+      statusLower.includes("in progress") ||
+      statusLower.includes("medium") ||
+      statusLower.includes("scheduled")
     ) {
       statusClass = "warning";
     } else if (
@@ -94,9 +101,19 @@ export function Table<T extends object>({
       statusLower.includes("danger") ||
       statusLower.includes("open") ||
       statusLower.includes("revoked") ||
-      statusLower.includes("not renewing")
+      statusLower.includes("not renewing") ||
+      statusLower.includes("overdue") ||
+      statusLower.includes("high") ||
+      statusLower.includes("rejected")
     ) {
       statusClass = "danger";
+    } else if (
+      statusLower.includes("cancelled") ||
+      statusLower.includes("canceled") ||
+      statusLower.includes("closed") ||
+      statusLower.includes("expired")
+    ) {
+      statusClass = "muted";
     }
 
     return <span className={`status ${statusClass}`}>{status}</span>;

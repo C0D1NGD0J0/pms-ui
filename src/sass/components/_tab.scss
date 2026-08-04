@@ -8,34 +8,36 @@
   list-style: none;
   padding: 0.3rem;
   margin: 0 0 $space-md;
-  background: themeColor('grey', 0.1);
+  background: themeColor("grey", 0.1);
   border-radius: $border-radius-lg;
   gap: 0.2rem;
   scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
   .settings-tab {
     flex: 1;
     padding: 0.6rem 1.4rem;
     cursor: pointer;
-    font-weight: $fw-bold;
-    color: themeColor('grey');
+    font-weight: $fw-extra-bold;
+    color: themeColor("grey");
     border-radius: 999px;
     white-space: nowrap;
     text-align: center;
     transition: all 0.2s ease;
-    font-size: $fs-sm;
+    font-size: $fs-md;
 
     &:hover:not(.active) {
-      color: themeColor('primary');
-      background: themeColor('grey', 0.08);
+      color: themeColor("primary");
+      background: themeColor("grey", 0.08);
     }
 
     &.active {
-      background: themeColor('card-bg');
-      color: themeColor('primary');
-      font-weight: $fw-bold;
-      box-shadow: 0 1px 4px themeColor('black', 0.12);
+      font-weight: $fw-extra-bold;
+      color: themeColor("primary");
+      background: themeColor("card-bg");
+      box-shadow: 0 1px 4px themeColor("black", 0.12);
     }
 
     &.has-error {
@@ -48,7 +50,7 @@
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background-color: themeColor('danger');
+        background-color: themeColor("danger");
         display: inline-block;
       }
     }
@@ -59,17 +61,19 @@
 // Uses a rectangular pill container that spans 100% of the parent width.
 .profile-tabs {
   margin: 0;
-  padding: 0.3rem;
+  padding: $space-md;
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
   width: 100%;
   list-style: none;
-  background: themeColor('grey', 0.1);
+  background: themeColor("grey", 0.1);
   border-radius: $border-radius-lg;
   gap: 0.2rem;
   scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
   .settings-tab {
     flex: 1; // distribute tabs evenly across full width
@@ -77,7 +81,7 @@
     cursor: pointer;
     font-weight: $fw-bold;
     font-size: $fs-sm;
-    color: themeColor('grey');
+    color: themeColor("grey");
     border-radius: 999px;
     white-space: nowrap;
     text-align: center;
@@ -98,18 +102,18 @@
     }
 
     &:hover:not(.active) {
-      color: themeColor('primary');
-      background: themeColor('grey', 0.08);
+      color: themeColor("primary");
+      background: themeColor("grey", 0.08);
     }
 
     &.active {
-      background: themeColor('card-bg');
-      color: themeColor('primary');
+      background: themeColor("card-bg");
+      color: themeColor("primary");
       font-weight: $fw-bold;
-      box-shadow: 0 1px 4px themeColor('black', 0.12);
+      box-shadow: 0 1px 4px themeColor("black", 0.12);
 
       .tab-icon {
-        color: themeColor('primary');
+        color: themeColor("primary");
       }
     }
 
@@ -123,7 +127,7 @@
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background-color: themeColor('danger');
+        background-color: themeColor("danger");
         display: inline-block;
       }
     }
@@ -139,7 +143,7 @@
   }
 
   .tab-content {
-    background: themeColor('card-bg');
+    background: themeColor("card-bg");
     border-radius: 0 0 0.5rem 0.5rem;
     padding: 2rem;
     min-height: 400px;
@@ -159,7 +163,7 @@
   display: none;
   padding: 2rem;
   border-radius: 0 0 0.5rem 0.5rem;
-  background-color: themeColor('card-bg');
+  background-color: themeColor("card-bg");
 
   &.active {
     display: block;
