@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
+import { formatDate } from "@utils/dateFormatter";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import {
   InspectionStatus,
   ConditionRating,
+  IInspectionRoom,
+  IInspectionItem,
 } from "@interfaces/inspection.interface";
 
 import { useGetInspection } from "../queries";
@@ -46,33 +49,41 @@ export function useInspectionDetailLogic({
 
   const roomsCount = rooms.length;
   const itemsRated = rooms.reduce(
-    (sum, room) =>
-      sum + room.items.filter((i) => i.condition !== ConditionRating.NA).length,
+    (sum: number, room: IInspectionRoom) =>
+      sum +
+      room.items.filter(
+        (i: IInspectionItem) => i.condition !== ConditionRating.NA
+      ).length,
     0
   );
+
+  const fmt = (d: string) =>
+    d ? formatDate(d, { displayFormat: "shortMonth" }) : "Pending";
 
   const timelineItems: TimelineItem[] = inspection
     ? [
         {
-          date: inspection.createdAt,
+          date: fmt(inspection.createdAt),
           title: "Inspection Scheduled",
-          desc: `Scheduled for ${inspection.scheduledDate}`,
+          desc: `Scheduled for ${fmt(inspection.scheduledDate)}`,
           completed: true,
         },
         {
-          date: inspection.scheduledDate,
+          date: fmt(inspection.scheduledDate),
           title: "Inspection Started",
           desc: "Inspector began the walkthrough",
           completed: inspection.status !== InspectionStatus.SCHEDULED,
         },
         {
-          date: inspection.submittedAt || "",
+          date: inspection.submittedAt
+            ? fmt(inspection.submittedAt)
+            : "Pending",
           title: "Report Submitted",
           desc: "Inspection report submitted for review",
           completed: !!inspection.submittedAt,
         },
         {
-          date: inspection.approvedAt || "",
+          date: inspection.approvedAt ? fmt(inspection.approvedAt) : "Pending",
           title: "Report Approved",
           desc: "Inspection approved by management",
           completed: !!inspection.approvedAt,
@@ -80,10 +91,12 @@ export function useInspectionDetailLogic({
       ]
     : [];
 
-  const canCancel = inspection
+  const canEdit = inspection
     ? inspection.status === InspectionStatus.SCHEDULED ||
       inspection.status === InspectionStatus.IN_PROGRESS
     : false;
+
+  const canCancel = canEdit;
 
   const canApprove = inspection
     ? inspection.status === InspectionStatus.SUBMITTED ||
@@ -183,6 +196,7 @@ export function useInspectionDetailLogic({
     roomsCount,
     itemsRated,
     timelineItems,
+    canEdit,
     canCancel,
     canApprove,
     canReject,

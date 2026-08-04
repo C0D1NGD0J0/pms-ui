@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@components/Icon";
 import { Panel } from "@components/Panel";
 import { Banner } from "@components/Banner";
 import { PageHeader } from "@components/PageElements";
@@ -9,6 +10,7 @@ import {
 } from "@interfaces/inspection.interface";
 import {
   CustomDropdown,
+  RichTextArea,
   FormField,
   FormLabel,
   TextArea,
@@ -33,7 +35,7 @@ interface InspectionFormViewProps {
   isMobile: boolean;
   inspection?: IInspection;
   rooms: IInspectionRoom[];
-  activeRoom: IInspectionRoom;
+  activeRoom: IInspectionRoom | undefined;
   activeRoomIndex: number;
   completedCount: number;
   allRoomsDone: boolean;
@@ -109,6 +111,14 @@ export function InspectionFormView({
             },
             { title: "Edit" },
           ]}
+          headerBtn={
+            <a
+              href={`/inspections/${cuid}/${iuid}`}
+              className="btn btn-outline"
+            >
+              <Icon name="bx-arrow-back" /> Back
+            </a>
+          }
         />
 
         <Banner
@@ -124,19 +134,51 @@ export function InspectionFormView({
               onSelect={handleSelectRoom}
             />
 
-            <RoomDetailCard
-              room={activeRoom}
-              index={activeRoomIndex}
-              total={rooms.length}
-              onPrev={handlePrev}
-              onNext={handleNext}
-              onRoomConditionChange={handleRoomConditionChange}
-              onItemConditionChange={handleItemConditionChange}
-              onNotesChange={handleNotesChange}
-              onFilesChange={handleFilesChange}
-            />
+            {activeRoomIndex < rooms.length && activeRoom ? (
+              <RoomDetailCard
+                room={activeRoom}
+                index={activeRoomIndex}
+                total={rooms.length}
+                onPrev={handlePrev}
+                onNext={handleNext}
+                onRoomConditionChange={handleRoomConditionChange}
+                onItemConditionChange={handleItemConditionChange}
+                onNotesChange={handleNotesChange}
+                onFilesChange={handleFilesChange}
+              />
+            ) : (
+              <Panel header={{ title: "Overall Assessment" }}>
+                <FormField>
+                  <FormLabel
+                    htmlFor="mobile-overall-condition"
+                    label="Overall Condition"
+                  />
+                  <CustomDropdown
+                    id="mobile-overall-condition"
+                    options={CONDITION_RATING_OPTIONS}
+                    value={overallCondition}
+                    onChange={setOverallCondition}
+                    placeholder="Select overall condition..."
+                  />
+                </FormField>
+                <FormField>
+                  <FormLabel
+                    htmlFor="mobile-overall-notes"
+                    label="Overall Notes"
+                  />
+                  <TextArea
+                    id="mobile-overall-notes"
+                    name="overallNotes"
+                    value={overallNotes}
+                    onChange={(e) => setOverallNotes(e.target.value)}
+                    placeholder="Add overall assessment notes..."
+                    rows={4}
+                  />
+                </FormField>
+              </Panel>
+            )}
 
-            {allRoomsDone && (
+            {allRoomsDone && activeRoomIndex < rooms.length && (
               <Panel header={{ title: "All rooms complete" }}>
                 <FormField>
                   <FormLabel
@@ -208,46 +250,74 @@ export function InspectionFormView({
                 rooms={rooms}
                 activeIndex={activeRoomIndex}
                 onSelect={handleSelectRoom}
+                extraItem={{
+                  label: "Overall Assessment",
+                  icon: <Icon name="bx-bar-chart-alt-2" size={14} />,
+                  status: overallCondition
+                    ? CONDITION_RATING_OPTIONS.find(
+                        (o) => o.value === overallCondition
+                      )?.label
+                    : completedCount === rooms.length
+                      ? "Required"
+                      : "Not rated",
+                  index: rooms.length,
+                }}
               />
-              <RoomDetailCard
-                room={activeRoom}
-                index={activeRoomIndex}
-                total={rooms.length}
-                onPrev={handlePrev}
-                onNext={handleNext}
-                onRoomConditionChange={handleRoomConditionChange}
-                onItemConditionChange={handleItemConditionChange}
-                onNotesChange={handleNotesChange}
-                onFilesChange={handleFilesChange}
-              />
-            </div>
 
-            <Panel header={{ title: "Overall Assessment" }}>
-              <FormField>
-                <FormLabel
-                  htmlFor="overall-condition"
-                  label="Overall Condition"
+              {activeRoomIndex < rooms.length && activeRoom ? (
+                <RoomDetailCard
+                  room={activeRoom}
+                  index={activeRoomIndex}
+                  total={rooms.length}
+                  onPrev={handlePrev}
+                  onNext={handleNext}
+                  onRoomConditionChange={handleRoomConditionChange}
+                  onItemConditionChange={handleItemConditionChange}
+                  onNotesChange={handleNotesChange}
+                  onFilesChange={handleFilesChange}
                 />
-                <CustomDropdown
-                  id="overall-condition"
-                  options={CONDITION_RATING_OPTIONS}
-                  value={overallCondition}
-                  onChange={setOverallCondition}
-                  placeholder="Select overall condition..."
-                />
-              </FormField>
-              <FormField>
-                <FormLabel htmlFor="overall-notes" label="Overall Notes" />
-                <TextArea
-                  id="overall-notes"
-                  name="overallNotes"
-                  value={overallNotes}
-                  onChange={(e) => setOverallNotes(e.target.value)}
-                  placeholder="Add overall assessment notes..."
-                  rows={4}
-                />
-              </FormField>
-            </Panel>
+              ) : (
+                <div className="inspection-room-detail">
+                  <div className="inspection-room-detail__header">
+                    <h3 className="inspection-room-detail__title">
+                      <Icon name="bx-bar-chart-alt-2" size={20} />
+                      Overall Assessment
+                    </h3>
+                  </div>
+                  <div className="inspection-room-detail__body">
+                    <div className="inspection-form-row">
+                      <FormField>
+                        <FormLabel
+                          htmlFor="overall-condition"
+                          label="Overall Condition"
+                          required={completedCount === rooms.length}
+                        />
+                        <CustomDropdown
+                          id="overall-condition"
+                          options={CONDITION_RATING_OPTIONS}
+                          value={overallCondition}
+                          onChange={setOverallCondition}
+                          placeholder="Select overall condition..."
+                        />
+                      </FormField>
+                    </div>
+                    <FormField>
+                      <FormLabel
+                        htmlFor="overall-notes"
+                        label="Overall Notes"
+                      />
+                      <RichTextArea
+                        id="overall-notes"
+                        name="overallNotes"
+                        value={overallNotes}
+                        onChange={(e) => setOverallNotes(e.target.value)}
+                        placeholder="Add overall assessment notes..."
+                      />
+                    </FormField>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {roomsMissingNotes.length > 0 && (
               <Banner
@@ -262,7 +332,7 @@ export function InspectionFormView({
               />
             )}
 
-            <div className="form-actions">
+            <div className="form-actions inspection-form-actions">
               <Button
                 label="Save Draft"
                 className="btn btn-secondary"

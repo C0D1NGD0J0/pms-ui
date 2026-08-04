@@ -20,7 +20,7 @@ function InspectionEditPage({ params }: InspectionEditPageProps) {
     return <Loading description="Loading inspection form..." />;
   }
 
-  if (logic.isError || !logic.inspection || !logic.activeRoom) {
+  if (logic.isError || !logic.inspection) {
     return (
       <EmptyState
         type="error"
