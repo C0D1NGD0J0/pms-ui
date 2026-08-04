@@ -21,7 +21,12 @@
     "lint:check": "eslint --config .eslintrc.json --cache --ext .ts,.tsx,.js,.jsx src/",
     "format": "prettier --write \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
-    "fix": "npm run lint:fix && npm run format"
+    "fix": "npm run lint:fix && npm run format",
+    "demo:record": "npx playwright test --config e2e-demo/playwright.demo.config.ts",
+    "demo:record:admin": "npx playwright test --config e2e-demo/playwright.demo.config.ts --project setup-admin --project admin-scenes",
+    "demo:record:vendor": "npx playwright test --config e2e-demo/playwright.demo.config.ts --project setup-admin --project vendor-scenes",
+    "demo:record:tenant": "npx playwright test --config e2e-demo/playwright.demo.config.ts --project setup-tenant --project tenant-scenes",
+    "demo:collect": "bash e2e-demo/collect-videos.sh"
   },
   "dependencies": {
     "@ant-design/icons": "6.1.0",
