@@ -160,6 +160,12 @@ const useSSENotificationStore = create<NotificationState>()(
             ) {
               events.publish(EventTypes.MAINTENANCE_UPDATED, null);
             }
+            if (
+              incoming.some((n) => n.type === "inspection") ||
+              refreshType === "inspection"
+            ) {
+              events.publish(EventTypes.INSPECTION_UPDATED, null);
+            }
           });
 
           newPersonalSource.addEventListener("job-notification", (event) => {
@@ -220,6 +226,9 @@ const useSSENotificationStore = create<NotificationState>()(
               switch (data.resource) {
                 case "maintenance":
                   events.publish(EventTypes.MAINTENANCE_UPDATED, data);
+                  break;
+                case "inspection":
+                  events.publish(EventTypes.INSPECTION_UPDATED, data);
                   break;
                 case "lease":
                   events.publish(EventTypes.LEASE_UPDATED, data);
@@ -319,6 +328,9 @@ const useSSENotificationStore = create<NotificationState>()(
             if (incoming.some((n) => n.type === "maintenance")) {
               events.publish(EventTypes.MAINTENANCE_UPDATED, null);
             }
+            if (incoming.some((n) => n.type === "inspection")) {
+              events.publish(EventTypes.INSPECTION_UPDATED, null);
+            }
           });
 
           // Handle resource-event broadcasts sent to PM roles (e.g. ai-analysis-ready).
@@ -329,6 +341,9 @@ const useSSENotificationStore = create<NotificationState>()(
               const data = JSON.parse(event.data);
               if (data.resource === "maintenance") {
                 events.publish(EventTypes.MAINTENANCE_UPDATED, data);
+              }
+              if (data.resource === "inspection") {
+                events.publish(EventTypes.INSPECTION_UPDATED, data);
               }
             } catch {
               // malformed event — ignore

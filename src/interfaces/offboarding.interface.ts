@@ -63,6 +63,29 @@ export interface PendingVacateRequest {
   reason: string;
 }
 
+export interface RenewalRequest {
+  status: "pending" | "approved" | "rejected";
+  requestedTermMonths: number;
+  message?: string;
+  submittedAt: string;
+  holdUntil?: string;
+  decision?: {
+    decidedBy: string;
+    decidedAt: string;
+    rejectionReason?: string;
+  };
+}
+
+export interface SubmitRenewalRequestPayload {
+  requestedTermMonths: number;
+  message?: string;
+}
+
+export interface DecideRenewalRequestPayload {
+  approved: boolean;
+  rejectionReason?: string;
+}
+
 export interface ActiveOffboarding {
   luid: string;
   leaseNumber: string;
