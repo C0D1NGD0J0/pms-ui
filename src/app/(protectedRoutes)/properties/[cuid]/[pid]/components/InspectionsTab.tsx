@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
@@ -16,13 +17,19 @@ import {
 interface InspectionsTabProps {
   cuid: string;
   inspectionHistory?: Record<string, unknown>[];
+  isLoading?: boolean;
 }
 
 export function InspectionsTab({
   cuid,
   inspectionHistory,
+  isLoading,
 }: InspectionsTabProps) {
   const inspections = (inspectionHistory || []) as unknown as IInspection[];
+
+  if (isLoading && inspections.length === 0) {
+    return <Loading size="bar" />;
+  }
 
   if (inspections.length === 0) {
     return (

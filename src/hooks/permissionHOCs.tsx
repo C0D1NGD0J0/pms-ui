@@ -5,6 +5,7 @@
  */
 
 import { Icon } from "@components/Icon";
+import { Banner } from "@components/Banner";
 import { useAuth } from "@store/auth.store";
 import { Skeleton } from "@components/Skeleton";
 import { EmptyState } from "@components/EmptyState";
@@ -376,7 +377,7 @@ export function TenantPortalGuard({
 }) {
   const { user, isFetchingUser } = useCurrentUser();
   const { client } = useAuth();
-  const { isTenant } = useUnifiedPermissions();
+  const { isTenant, isPendingDeactivation } = useUnifiedPermissions();
   const { isMismatch } = useCuidSync(isTenant ? cuid : "");
 
   if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
@@ -402,7 +403,19 @@ export function TenantPortalGuard({
     );
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      {isPendingDeactivation && (
+        <Banner
+          type="warning"
+          icon="bx-lock"
+          title="Account Restricted"
+          description="Your lease has expired. You can view your account and respond to inspections. All other actions are disabled."
+        />
+      )}
+      {children}
+    </>
+  );
 }
 
 // ============================================================================

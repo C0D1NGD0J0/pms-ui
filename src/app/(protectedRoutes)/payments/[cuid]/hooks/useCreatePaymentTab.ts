@@ -128,7 +128,7 @@ export const useCreatePaymentTab = (
 
   const mapLeaseToOption = useCallback(
     (lease: any) => ({
-      label: `${lease.tenantName || "Unknown"} — ${lease.propertyAddress || "Unknown Property"}${lease.unitNumber ? ` · Unit ${lease.unitNumber}` : ""}`,
+      label: `${lease.tenant?.fullName || "Unknown"} — ${lease.propertyAddress || "Unknown Property"}${lease.unitNumber ? ` · Unit ${lease.unitNumber}` : ""}`,
       value: `lease:${lease.luid}`,
     }),
     []
@@ -450,7 +450,7 @@ export const useCreatePaymentTab = (
         leaseId: id,
         dueDate: parsedDue.toISOString(),
       };
-      if (lease?.tenantUid) payload.tenantId = lease.tenantUid;
+      if (lease?.tenant?.id) payload.tenantId = lease.tenant.id;
 
       if (
         paymentType === PaymentRecordType.RENT ||

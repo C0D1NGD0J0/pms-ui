@@ -1,4 +1,7 @@
-import type { VacateRequest } from "@interfaces/offboarding.interface";
+import type {
+  RenewalRequest,
+  VacateRequest,
+} from "@interfaces/offboarding.interface";
 
 export enum LeaseStatusEnum {
   DRAFT = "draft",
@@ -297,6 +300,7 @@ export interface Lease {
   createdAt: string;
   updatedAt: string;
   vacateRequest?: VacateRequest;
+  renewalRequest?: RenewalRequest;
   // Virtuals
   daysUntilExpiry?: number | null;
   durationMonths?: number | null;
@@ -310,7 +314,6 @@ export interface LeaseListItem {
   leaseNumber: string;
   status: LeaseStatusEnum;
   type: LeaseTypeEnum;
-  tenantName?: string;
   tenantEmail?: string;
   propertyAddress: string;
   propertyName?: string;
@@ -320,7 +323,6 @@ export interface LeaseListItem {
   currency: string;
   startDate: string;
   endDate: string;
-  tenantUid?: string;
   daysUntilExpiry?: number | null;
   isExpiringSoon?: boolean;
   isInGracePeriod?: boolean;
@@ -328,6 +330,18 @@ export interface LeaseListItem {
   gracePeriodDays?: number;
   rentDueDay?: number;
   acceptedPaymentMethod?: PaymentMethodEnum;
+  tenant?: {
+    id: string;
+    uid: string;
+    email: string;
+    fullName: string;
+  };
+  property?: {
+    pid: string;
+    name: string;
+    address: string;
+    managedByUid?: string;
+  };
 }
 
 export interface LeaseStats {
@@ -434,6 +448,7 @@ export interface LeaseDetailData {
   signatures?: Signature[];
   renewalMetadata?: RenewalMetadata;
   vacateRequest?: VacateRequest;
+  renewalRequest?: RenewalRequest;
   // Virtuals (computed by backend)
   daysUntilExpiry?: number | null;
   isExpiringSoon?: boolean;

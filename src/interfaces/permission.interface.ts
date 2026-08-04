@@ -363,4 +363,10 @@ export interface IUnifiedPermissions {
    * True if user is Manager level or above
    */
   isManagerOrAbove: boolean;
+
+  /**
+   * True if the tenant's account is pending deactivation (lease expired,
+   * restricted to read-only access and inspection responses).
+   */
+  isPendingDeactivation: boolean;
 }

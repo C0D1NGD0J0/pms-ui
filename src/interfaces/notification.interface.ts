@@ -9,6 +9,8 @@ export interface INotification {
     | "user"
     | "payment"
     | "maintenance"
+    | "inspection"
+    | "guestPass"
     | "lease"
     | "announcement"
     | "message"

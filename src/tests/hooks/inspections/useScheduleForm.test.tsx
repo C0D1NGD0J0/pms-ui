@@ -12,18 +12,40 @@ jest.mock("@store/auth.store", () => ({
 jest.mock("@services/lease", () => ({
   leaseService: {
     getFilteredLeases: jest.fn().mockResolvedValue({
-      data: {
-        items: [
-          {
-            _id: "lease-10",
-            luid: "lease-10",
-            tenantName: "John Smith",
-            propertyAddress: "123 Oak St",
-            unitNumber: "2B",
-            fees: { securityDeposit: 2400 },
+      items: [
+        {
+          _id: "lease-10",
+          luid: "lease-10",
+          tenantName: "John Smith",
+          propertyAddress: "123 Oak St",
+          unitNumber: "2B",
+          endDate: "2027-03-31",
+          startDate: "2026-04-01",
+          gracePeriodDays: 7,
+          fees: { securityDeposit: 2400 },
+          property: {
+            pid: "prop-1",
+            name: "Oak Property",
+            managedByUid: "staff-1",
           },
-        ],
-      },
+        },
+        {
+          _id: "lease-20",
+          luid: "lease-20",
+          tenantName: "Jane Doe",
+          propertyAddress: "456 Elm St",
+          unitNumber: "1A",
+          endDate: "2026-08-20",
+          startDate: "2025-09-01",
+          gracePeriodDays: 5,
+          fees: { securityDeposit: 1800 },
+          property: {
+            pid: "prop-2",
+            name: "Elm Property",
+            managedByUid: "staff-2",
+          },
+        },
+      ],
     }),
   },
 }));
@@ -38,6 +60,42 @@ jest.mock("@services/users", () => ({
           firstName: "James",
           lastName: "Carter",
         },
+        {
+          _id: "staff-2",
+          uid: "staff-2",
+          firstName: "Maria",
+          lastName: "Lopez",
+        },
+      ],
+    }),
+  },
+}));
+
+jest.mock("@services/property", () => ({
+  propertyService: {
+    getClientProperties: jest.fn().mockResolvedValue({
+      items: [
+        {
+          pid: "prop-1",
+          name: "Oak Property",
+          maxAllowedUnits: 4,
+        },
+        {
+          pid: "prop-2",
+          name: "Maple House",
+          maxAllowedUnits: 1,
+        },
+      ],
+    }),
+  },
+}));
+
+jest.mock("@services/propertyUnit", () => ({
+  propertyUnitService: {
+    getPropertyUnits: jest.fn().mockResolvedValue({
+      items: [
+        { puid: "unit-1A", unitNumber: "1A" },
+        { puid: "unit-2B", unitNumber: "2B" },
       ],
     }),
   },
@@ -63,6 +121,8 @@ describe("useScheduleForm", () => {
     expect(result.current.form.values).toEqual({
       type: "",
       leaseId: "",
+      propertyId: "",
+      propertyUnitId: "",
       scheduledDate: "",
       inspectorId: "",
       notes: "",
@@ -95,6 +155,9 @@ describe("useScheduleForm", () => {
 
     expect(result.current.leaseOptions[0]).toHaveProperty("value");
     expect(result.current.leaseOptions[0]).toHaveProperty("label");
+    expect(result.current.leaseOptions[0]).toHaveProperty("endDate");
+    expect(result.current.leaseOptions[0]).toHaveProperty("gracePeriodDays");
+    expect(result.current.leaseOptions[0]).toHaveProperty("managedByUid");
   });
 
   it("fetches inspector options from API", async () => {
@@ -137,14 +200,113 @@ describe("useScheduleForm", () => {
     expect(result.current.selectedLeaseInfo).toBeUndefined();
   });
 
-  it("resetForm clears all values", () => {
+  it("auto-defaults inspector to property manager when lease is selected", async () => {
     const { result } = renderHook(() => useScheduleForm(), {
       wrapper: createWrapper(),
     });
 
+    await waitFor(() => {
+      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
+      expect(result.current.inspectorOptions.length).toBeGreaterThan(0);
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("leaseId", "lease-10");
+    });
+
+    await waitFor(() => {
+      expect(result.current.form.values.inspectorId).toBe("staff-1");
+    });
+  });
+
+  it("computes maxDate for move-out as endDate + gracePeriodDays", async () => {
+    const { result } = renderHook(() => useScheduleForm(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
+    });
+
+    // Use lease-20 (endDate 2026-08-20, within 30 days) so move_out is valid
+    act(() => {
+      result.current.form.setFieldValue("leaseId", "lease-20");
+      result.current.form.setFieldValue("type", "move_out");
+    });
+
+    // endDate 2026-08-20 + 5 days = 2026-08-25
+    expect(result.current.maxDate).toBe("2026-08-25");
+  });
+
+  it("computes maxDate for routine as endDate", async () => {
+    const { result } = renderHook(() => useScheduleForm(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("leaseId", "lease-10");
+      result.current.form.setFieldValue("type", "routine");
+    });
+
+    expect(result.current.maxDate).toBe("2027-03-31");
+  });
+
+  it("returns null maxDate for move-in type", async () => {
+    const { result } = renderHook(() => useScheduleForm(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("leaseId", "lease-10");
+      result.current.form.setFieldValue("type", "move_in");
+    });
+
+    expect(result.current.maxDate).toBeNull();
+  });
+
+  it("clears scheduledDate when it falls outside new maxDate", async () => {
+    const { result } = renderHook(() => useScheduleForm(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("leaseId", "lease-10");
+      result.current.form.setFieldValue("scheduledDate", "2027-12-01");
+      result.current.form.setFieldValue("type", "routine");
+    });
+
+    await waitFor(() => {
+      expect(result.current.form.values.scheduledDate).toBe("");
+    });
+  });
+
+  it("resetForm clears all values", async () => {
+    const { result } = renderHook(() => useScheduleForm(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.leaseOptions.length).toBeGreaterThan(0);
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("leaseId", "lease-10");
+    });
+
     act(() => {
       result.current.form.setFieldValue("type", "move_in");
-      result.current.form.setFieldValue("leaseId", "lease-10");
       result.current.form.setFieldValue("scheduledDate", "2026-08-01");
       result.current.form.setFieldValue("notes", "Some notes");
     });
@@ -159,5 +321,108 @@ describe("useScheduleForm", () => {
     expect(result.current.form.values.leaseId).toBe("");
     expect(result.current.form.values.scheduledDate).toBe("");
     expect(result.current.form.values.notes).toBe("");
+  });
+
+  it("returns propertyOptions when properties are loaded", async () => {
+    const { result } = renderHook(() => useScheduleForm(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.propertyOptions.length).toBeGreaterThan(0);
+    });
+
+    expect(result.current.propertyOptions).toEqual([
+      { value: "prop-1", label: "Oak Property" },
+      { value: "prop-2", label: "Maple House" },
+    ]);
+  });
+
+  it("returns unitOptions when property is selected", async () => {
+    const { result } = renderHook(() => useScheduleForm(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.propertyOptions.length).toBeGreaterThan(0);
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("propertyId", "prop-1");
+    });
+
+    await waitFor(() => {
+      expect(result.current.unitOptions.length).toBeGreaterThan(0);
+    });
+
+    expect(result.current.unitOptions).toEqual([
+      { value: "unit-1A", label: "1A" },
+      { value: "unit-2B", label: "2B" },
+    ]);
+  });
+
+  it("showUnitField is true for multi-unit properties", async () => {
+    const { result } = renderHook(() => useScheduleForm(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.propertyOptions.length).toBeGreaterThan(0);
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("propertyId", "prop-1");
+    });
+
+    expect(result.current.showUnitField).toBe(true);
+  });
+
+  it("showUnitField is false for single-unit properties", async () => {
+    const { result } = renderHook(() => useScheduleForm(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.propertyOptions.length).toBeGreaterThan(0);
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("propertyId", "prop-2");
+    });
+
+    expect(result.current.showUnitField).toBe(false);
+  });
+
+  it("clears propertyUnitId when propertyId changes", async () => {
+    const { result } = renderHook(() => useScheduleForm(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.propertyOptions.length).toBeGreaterThan(0);
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("propertyId", "prop-1");
+    });
+
+    // Wait for the useEffect that clears propertyUnitId to settle
+    await waitFor(() => {
+      expect(result.current.form.values.propertyId).toBe("prop-1");
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("propertyUnitId", "unit-1A");
+    });
+
+    expect(result.current.form.values.propertyUnitId).toBe("unit-1A");
+
+    act(() => {
+      result.current.form.setFieldValue("propertyId", "prop-2");
+    });
+
+    await waitFor(() => {
+      expect(result.current.form.values.propertyUnitId).toBe("");
+    });
   });
 });

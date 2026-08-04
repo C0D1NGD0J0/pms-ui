@@ -23,6 +23,7 @@ import {
 
 interface TenantDetailViewProps {
   cuid: string;
+  uid: string;
   tenant: any;
   isLoading: boolean;
   isFetching: boolean;
@@ -44,6 +45,8 @@ interface TenantDetailViewProps {
 }
 
 export function TenantDetailView({
+  cuid,
+  uid,
   tenant,
   isLoading,
   isFetching,
@@ -91,18 +94,14 @@ export function TenantDetailView({
         id: "payments",
         label: "Payment History",
         icon: <Icon name="bx-dollar" />,
-        content: isFetching ? (
-          tabSkeleton
-        ) : (
-          <PaymentHistoryTab tenant={tenant} />
-        ),
+        content: <PaymentHistoryTab cuid={cuid} uid={uid} />,
         isHidden: !permission.canViewTenantFinancials(),
       },
       {
         id: "maintenance",
         label: "Maintenance",
         icon: <Icon name="bx-wrench" />,
-        content: isFetching ? tabSkeleton : <MaintenanceTab tenant={tenant} />,
+        content: <MaintenanceTab cuid={cuid} uid={uid} />,
       },
       {
         id: "contact",

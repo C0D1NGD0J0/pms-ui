@@ -3,13 +3,13 @@ $dark-grey-color: 0, 0%, 20%; // #333333
 $light-grey-color: 0, 0%, 80%; // #cccccc
 
 // Dark theme navy palette — hue follows the brand's blue-ink direction
-$dk-base:    215, 28%, 14%; // #172230 — page background
+$dk-base: 215, 28%, 14%; // #172230 — page background
 $dk-surface: 215, 26%, 18%; // #1f2d3d — cards, panels, inputs
-$dk-raised:  215, 26%, 22%; // #273749 — elevated surfaces (modals, dropdowns)
-$dk-chrome:  215, 32%, 10%; // #0f1a27 — navbar, sidebar, footer
-$dk-border:  215, 20%, 28%; // #374b61 — borders, dividers
-$dk-text:    210, 20%, 90%; // #dde5ef — primary text
-$dk-muted:   210, 14%, 58%; // #7e93aa — secondary/muted text
+$dk-raised: 215, 26%, 22%; // #273749 — elevated surfaces (modals, dropdowns)
+$dk-chrome: 215, 32%, 10%; // #0f1a27 — navbar, sidebar, footer
+$dk-border: 215, 20%, 28%; // #374b61 — borders, dividers
+$dk-text: 210, 20%, 90%; // #dde5ef — primary text
+$dk-muted: 210, 14%, 58%; // #7e93aa — secondary/muted text
 $light-gold-color: 48, 100%, 96%; // #fffbea
 $label-color: 0, 61%, 16%; // #421010
 
@@ -50,30 +50,30 @@ $base-border-thickness: 0.2rem !default;
 // Bridge variables below reference those custom properties so all component SCSS
 // using $base-border-radius etc. is automatically runtime-overridable by tenants.
 $radius: (
-  "sm":   0.2rem,
-  "md":   0.4rem,
+  "sm": 0.2rem,
+  "md": 0.4rem,
   "base": 0.5rem,
-  "lg":   0.8rem,
-  "xl":   1.2rem,
+  "lg": 0.8rem,
+  "xl": 1.2rem,
 );
 
 $base-border-radius: var(--radius-base) !default;
-$border-radius-sm:   var(--radius-sm) !default;
-$border-radius-md:   var(--radius-md) !default;
-$border-radius-lg:   var(--radius-lg) !default;
-$border-radius-xl:   var(--radius-xl) !default;
+$border-radius-sm: var(--radius-sm) !default;
+$border-radius-md: var(--radius-md) !default;
+$border-radius-lg: var(--radius-lg) !default;
+$border-radius-xl: var(--radius-xl) !default;
 
 // MOTION — source of truth for animation tokens.
 // _custom-properties.scss loops over this map to emit --motion-* CSS custom properties.
 // applyBrandToCss() (src/theme/brand.ts) overwrites these at runtime per tenant.
 $motion: (
-  "page-duration":  0.8s,
-  "page-distance":  28px,
-  "btn-duration":   0.15s,
-  "btn-lift":       -2px,
+  "page-duration": 0.8s,
+  "page-distance": 28px,
+  "btn-duration": 0.15s,
+  "btn-lift": -2px,
   "modal-duration": 0.7s,
-  "vt-duration":    0.3s,
-  "vt-slide":       60px,
+  "vt-duration": 0.3s,
+  "vt-slide": 60px,
 );
 
 // BOX-SHADOW
@@ -99,13 +99,13 @@ $colors: (
   "white": $white-color,
   "background": $background-color,
   "light-gold": $light-gold-color,
-  "navbar-bg":  $blue-ink-color,
+  "navbar-bg": $blue-ink-color,
   "sidebar-bg": $blue-ink-color,
-  "footer-bg":  $blue-ink-color,
-  "btn-bg":     $primary-color,
-  "btn-text":   $white-color,
-  "modal-bg":   $white-color,
-  "card-bg":    $white-color,
+  "footer-bg": $blue-ink-color,
+  "btn-bg": $primary-color,
+  "btn-text": $white-color,
+  "modal-bg": $white-color,
+  "card-bg": $white-color,
 );
 
 // RESPONSIVE BREAKPOINTS
@@ -115,11 +115,11 @@ $colors: (
 // MD  = tablet landscape / laptop (≤ 1024px)
 // LG  = desktop        (≤ 1200px)
 // XL  = wide monitors  (≤ 1440px)
-$bp-xs:  480px;
-$bp-sm:  768px;
-$bp-md:  1024px;
-$bp-lg:  1200px;
-$bp-xl:  1440px;
+$bp-xs: 480px;
+$bp-sm: 768px;
+$bp-md: 1024px;
+$bp-lg: 1200px;
+$bp-xl: 1440px;
 
 $breakpoints: (
   "xs": $bp-xs,
@@ -185,41 +185,42 @@ TYPOGRAPHY
 // _custom-properties.scss loops over this map to emit CSS custom properties
 // (--font-primary, --fs-base, --fw-bold, etc.).
 $typography: (
-  "font-primary":   "\"Roboto\", sans-serif",
-  "font-secondary": "\"Lato\", sans-serif",
-  "fs-base":        1.4rem,
-  "fs-sm":          1.2rem,
-  "fs-md":          1.6rem,
-  "fs-lg":          1.8rem,
-  "fs-xlg":         2.4rem,
-  "fw-normal":      400,
-  "fw-bold":        600,
-  "fw-light":       200,
-  "line-height":    1.7,
+  "font-primary": '"Roboto", sans-serif',
+  "font-secondary": '"Lato", sans-serif',
+  "fs-base": 1.6rem,
+  "fs-sm": 1.4rem,
+  "fs-xsm": 1.2rem,
+  "fs-md": 1.6rem,
+  "fs-lg": 1.8rem,
+  "fs-xlg": 2.4rem,
+  "fw-normal": 400,
+  "fw-bold": 600,
+  "fw-light": 200,
+  "line-height": 1.7,
   "letter-spacing": 0.1rem,
 );
 
 // Bridge variables — reference CSS custom properties so components are
 // automatically runtime-overridable without a file sweep.
-$fs-xsm: 1rem; // intentionally excluded from brand config (too granular)
-$fs-sm:  var(--fs-sm);
-$fs-md:  var(--fs-md);
-$fs-lg:  var(--fs-lg);
+$fs-xsm: 1.2rem; // intentionally excluded from brand config (too granular)
+$fs-sm: var(--fs-sm);
+$fs-md: var(--fs-md);
+$fs-lg: var(--fs-lg);
 $fs-xlg: var(--fs-xlg);
 $fs-base: var(--fs-base);
 
-$fw-thin:       100;
-$fw-light:      var(--fw-light);
-$fw-normal:     var(--fw-normal);
-$fw-bold:       var(--fw-bold);
+$fw-thin: 100;
+$fw-light: var(--fw-light);
+$fw-normal: var(--fw-normal);
+$fw-bold: var(--fw-bold);
 $fw-extra-bold: 800;
 
-$base-font-weight:    var(--fw-normal) !default;
-$base-line-height:    var(--line-height) !default;
-$base-font-size:      var(--fs-base) !default;
+$base-font-weight: var(--fw-normal) !default;
+$base-line-height: var(--line-height) !default;
+$base-font-size: var(--fs-base) !default;
 $base-letter-spacing: var(--letter-spacing) !default;
 
-$font-primary:   var(--font-primary);
+$font-primary: var(--font-primary);
 $font-secondary: var(--font-secondary);
 
 $form-input-bg: #fff;
@@ -341,7 +342,7 @@ $theme-colors-dark: (
   "danger": $danger-color,
 
   // Animation
-  "transition": 0.3s ease,
+  "transition": 0.3s ease
 );
 
 $theme-transition-duration: 0.3s;

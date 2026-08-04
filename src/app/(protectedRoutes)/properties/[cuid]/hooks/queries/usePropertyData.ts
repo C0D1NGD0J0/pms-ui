@@ -72,7 +72,8 @@ export function usePropertyData(pid: string, include?: string[]) {
 
   return {
     data: query.data,
-    isLoading: query.isLoading,
+    isLoading: query.isLoading && !query.data,
+    isFetching: query.isFetching,
     error: query.error,
     isError: query.isError,
     isSuccess: query.isSuccess,

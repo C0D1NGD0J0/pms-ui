@@ -54,6 +54,7 @@ export interface ICurrentUser {
       tenantPortalActive: boolean;
     };
     isFormerTenant?: boolean;
+    pendingDeactivation?: boolean;
   };
   clients: UserClient[];
   fullname: string | null;

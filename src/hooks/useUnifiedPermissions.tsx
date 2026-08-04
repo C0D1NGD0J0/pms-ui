@@ -482,6 +482,11 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
   const isStaffOrAbove = useMemo(() => hasRole(UserRole.STAFF), [hasRole]);
   const isManagerOrAbove = useMemo(() => hasRole(UserRole.MANAGER), [hasRole]);
 
+  const isPendingDeactivation = useMemo(
+    () => currentUser?.client?.pendingDeactivation === true,
+    [currentUser]
+  );
+
   return {
     can,
     canAccess,
@@ -564,6 +569,7 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     isVendor,
     isStaffOrAbove,
     isManagerOrAbove,
+    isPendingDeactivation,
   };
 };
 

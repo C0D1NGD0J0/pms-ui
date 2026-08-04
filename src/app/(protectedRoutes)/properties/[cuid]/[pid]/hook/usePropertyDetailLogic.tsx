@@ -45,7 +45,10 @@ export function usePropertyDetailLogic({
     () => getIncludeParamsForTab(activeTab),
     [activeTab]
   );
-  const { data, isLoading, error } = usePropertyData(pid, includeParams);
+  const { data, isLoading, isFetching, error } = usePropertyData(
+    pid,
+    includeParams
+  );
 
   const isMultiUnit = data?.property?.propertyType
     ? (propertyTypeRules[data.property.propertyType]?.isMultiUnit ?? false)
@@ -125,6 +128,7 @@ export function usePropertyDetailLogic({
     router,
     permission,
     isLoading,
+    isFetching,
     error,
     activeTab,
     setActiveTab,

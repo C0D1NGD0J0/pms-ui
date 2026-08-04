@@ -10,15 +10,26 @@
   .dashboard-insights {
     display: grid;
     gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 260px));
+    grid-template-columns: repeat(4, 1fr);
 
-    @include breakpoint($bp-sm, max) {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
+    &--3col {
+      grid-template-columns: repeat(3, 1fr);
     }
 
-    @include breakpoint("576px", max) {
+    @include breakpoint($bp-md, max) {
+      grid-template-columns: repeat(2, 1fr);
+
+      &--3col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @include breakpoint($bp-xs, max) {
       grid-template-columns: 1fr;
+
+      &--3col {
+        grid-template-columns: 1fr;
+      }
     }
   }
 

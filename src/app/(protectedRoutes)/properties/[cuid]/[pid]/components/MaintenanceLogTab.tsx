@@ -1,17 +1,20 @@
 "use client";
 import React from "react";
 import { useRouter } from "next/navigation";
+import { Loading } from "@components/Loading";
 import { EmptyState } from "@components/EmptyState";
 import { MaintenanceRecord, MaintenanceTable } from "@components/Property";
 
 interface MaintenanceLogTabProps {
   cuid: string;
   maintenanceHistory?: Record<string, unknown>[];
+  isLoading?: boolean;
 }
 
 export function MaintenanceLogTab({
   cuid,
   maintenanceHistory,
+  isLoading,
 }: MaintenanceLogTabProps) {
   const router = useRouter();
 
@@ -23,17 +26,38 @@ export function MaintenanceLogTab({
     issue: (r.title as string) ?? "Untitled",
     priority: (r.priority as string) ?? "medium",
     status: (r.status as string) ?? "open",
-    cost: r.estimatedCost ? `$${Number(r.estimatedCost).toFixed(2)}` : "—",
-    contractor:
-      r.assignedVendor && typeof r.assignedVendor === "object"
-        ? (((r.assignedVendor as Record<string, unknown>)
-            .businessName as string) ?? "—")
-        : "—",
+    cost: (() => {
+      const invoice = r.invoiceId as Record<string, unknown> | undefined;
+      const workOrder = r.workOrder as Record<string, unknown> | undefined;
+      // Use invoice amount for completed jobs, otherwise work order estimate
+      const amountCents = (
+        r.status === "completed" && invoice && typeof invoice === "object"
+          ? invoice.amountInCents
+          : workOrder?.estimatedCostInCents
+      ) as number | undefined;
+      if (!amountCents) return "—";
+      return `${(amountCents / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+    })(),
+    contractor: (() => {
+      const vendor = (r.vendorId ?? r.assignedVendor) as
+        | Record<string, unknown>
+        | undefined;
+      if (!vendor || typeof vendor !== "object") return "—";
+      const profile = vendor.profile as Record<string, unknown> | undefined;
+      const info = profile?.personalInfo as Record<string, unknown> | undefined;
+      if (info?.firstName)
+        return `${info.firstName} ${info.lastName ?? ""}`.trim();
+      return (vendor.businessName as string) ?? "—";
+    })(),
   }));
 
   const handleViewDetails = (id: string) => {
     router.push(`/service_requests/${cuid}/${id}`);
   };
+
+  if (isLoading && records.length === 0) {
+    return <Loading size="bar" />;
+  }
 
   if (records.length === 0) {
     return (

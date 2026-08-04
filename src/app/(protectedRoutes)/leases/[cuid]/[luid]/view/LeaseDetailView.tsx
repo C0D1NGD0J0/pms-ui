@@ -14,7 +14,7 @@ import { useEntitlements } from "@src/hooks/contexts";
 import { Button, Modal } from "@components/FormElements";
 import { Timeline } from "@components/Timeline/Timeline";
 import { SidebarLayout } from "@components/SidebarLayout";
-import { LEASE_GRACE_PERIOD_DAYS } from "@utils/constants";
+import { DEFAULT_GRACE_PERIOD_DAYS } from "@utils/constants";
 import { LeaseHeader } from "@leases/components/LeaseHeader";
 import { LeaseSidebar } from "@leases/components/LeaseSidebar";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
@@ -170,7 +170,10 @@ export function LeaseDetailView({
 
   const { isInGracePeriod, gracePeriodDaysRemaining } =
     lease?.status === LeaseStatusEnum.ACTIVE
-      ? getGracePeriodInfo(daysUntilExpiry, LEASE_GRACE_PERIOD_DAYS)
+      ? getGracePeriodInfo(
+          daysUntilExpiry,
+          lease?.fees?.lateFeeDays ?? DEFAULT_GRACE_PERIOD_DAYS
+        )
       : { isInGracePeriod: false, gracePeriodDaysRemaining: 0 };
 
   if (isLoading) {

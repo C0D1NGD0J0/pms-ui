@@ -46,7 +46,7 @@ export const useRecordPaymentForm = (
 
   const mapLeaseToOption = useCallback(
     (lease: any) => ({
-      label: `${lease.tenantName || "Unknown"} — ${lease.propertyAddress || "Unknown Property"}${lease.unitNumber ? ` · Unit ${lease.unitNumber}` : ""}`,
+      label: `${lease.tenant?.fullName || "Unknown"} — ${lease.propertyAddress || "Unknown Property"}${lease.unitNumber ? ` · Unit ${lease.unitNumber}` : ""}`,
       value: `lease:${lease.luid}`,
     }),
     []
@@ -134,8 +134,8 @@ export const useRecordPaymentForm = (
       const [, id] = values.leaseOrTenant.split(":");
       formData.append("leaseId", id);
       const lease = leases.find((l: any) => l.luid === id);
-      if (lease?.tenantUid) {
-        formData.append("tenantId", lease.tenantUid);
+      if (lease?.tenant?.id) {
+        formData.append("tenantId", lease.tenant.id);
       }
 
       formData.append("paymentType", values.paymentType);

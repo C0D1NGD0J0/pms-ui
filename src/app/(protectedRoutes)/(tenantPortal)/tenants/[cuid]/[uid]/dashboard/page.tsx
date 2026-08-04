@@ -19,6 +19,7 @@ function TenantDashboardPage({ params }: TenantDashboardPageProps) {
       cuid={logic.cuid}
       uid={logic.uid}
       activeLease={logic.activeLease}
+      mostRecentExpiredLease={logic.mostRecentExpiredLease}
       totalMonthlyRent={logic.totalMonthlyRent}
       financialSummary={logic.financialSummary}
       metrics={logic.metrics}
@@ -35,6 +36,9 @@ function TenantDashboardPage({ params }: TenantDashboardPageProps) {
       showUpcomingBanner={logic.showUpcomingBanner}
       nextDueDate={logic.nextDueDate}
       vacateRequest={logic.vacateRequest}
+      renewalRequest={logic.renewalRequest}
+      autoRenew={logic.autoRenew}
+      renewalTermMonths={logic.renewalTermMonths}
     />
   );
 }

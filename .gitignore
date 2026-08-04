@@ -149,6 +149,7 @@ src/**/*.csv
 /e2e/.auth/
 /e2e/report/
 /e2e/results/
+/e2e-demo/
 src/test-data/index.tsx
 
 /public/brands/

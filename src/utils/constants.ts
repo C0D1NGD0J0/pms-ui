@@ -924,8 +924,8 @@ export const LEASE_STATUS = {
   CANCELLED: "cancelled",
 } as const;
 
-/** Number of days after lease end date before it is officially marked expired */
-export const LEASE_GRACE_PERIOD_DAYS = 3;
+/** Fallback grace period when lease data is unavailable (matches backend default) */
+export const DEFAULT_GRACE_PERIOD_DAYS = 5;
 
 export const PAYMENT_STATUS = {
   PENDING: "pending",

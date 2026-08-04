@@ -46,6 +46,7 @@ interface PropertyDetailViewProps {
   router: AppRouterInstance;
   permission: ReturnType<typeof useUnifiedPermissions>;
   isLoading: boolean;
+  isFetching: boolean;
   error: unknown;
   activeTab: string;
   setActiveTab: (tab: string) => void;
@@ -75,6 +76,7 @@ export function PropertyDetailView({
   router,
   permission,
   isLoading,
+  isFetching,
   error,
   activeTab,
   setActiveTab,
@@ -156,7 +158,11 @@ export function PropertyDetailView({
         label: "Lease History",
         icon: <Icon name="bx-history" />,
         content: (
-          <LeaseHistoryTab cuid={cuid} leaseHistory={data?.leaseHistory} />
+          <LeaseHistoryTab
+            cuid={cuid}
+            leaseHistory={data?.leaseHistory}
+            isLoading={isFetching}
+          />
         ),
       },
       {
@@ -167,6 +173,7 @@ export function PropertyDetailView({
           <MaintenanceLogTab
             cuid={cuid}
             maintenanceHistory={data?.maintenanceHistory}
+            isLoading={isFetching}
           />
         ),
       },
@@ -178,6 +185,7 @@ export function PropertyDetailView({
           <InspectionsTab
             cuid={cuid}
             inspectionHistory={data?.inspectionHistory}
+            isLoading={isFetching}
           />
         ),
       },
@@ -188,7 +196,7 @@ export function PropertyDetailView({
         content: (
           <PaymentHistoryTab
             payments={data?.paymentHistory}
-            isLoading={isLoading}
+            isLoading={isFetching}
           />
         ),
       },
@@ -208,6 +216,7 @@ export function PropertyDetailView({
     isUnitsLoading,
     cuid,
     isLoading,
+    isFetching,
     singleUnitLease,
   ]);
 

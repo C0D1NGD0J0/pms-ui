@@ -14,7 +14,7 @@ export function PaymentHistoryTab({
   isLoading,
 }: PaymentHistoryTabProps) {
   if (isLoading) {
-    return <Loading description="Loading payment history..." />;
+    return <Loading size="bar" />;
   }
 
   if (!payments || payments.length === 0) {
@@ -30,7 +30,7 @@ export function PaymentHistoryTab({
   const formattedPayments: PaymentRecord[] = payments.map((payment: any) => ({
     id: payment._id ?? payment.id,
     date: new Date(payment.dueDate).toLocaleDateString(),
-    amount: formatCurrency(payment.amount ?? 0, payment.currency ?? "USD"),
+    amount: formatCurrency(payment.baseAmount ?? 0, payment.currency ?? "USD"),
     type: payment.paymentType ?? "Rent",
     method: payment.paymentMethod ?? "N/A",
     status: payment.status ?? "Unknown",

@@ -29,20 +29,22 @@ const baseMockInspection: IInspection = {
   propertyId: {
     _id: "prop-1",
     pid: "prop-1",
-    title: "Oakwood Apartments",
+    name: "Oakwood Apartments",
     address: { street: "123 Oak St" },
   },
-  inspectorId: {
-    _id: "staff-1",
+  inspectorUid: "staff-uid-1",
+  inspectorInfo: {
     firstName: "James",
     lastName: "Carter",
     email: "james@example.com",
   },
   tenantId: {
     _id: "tenant-1",
-    firstName: "John",
-    lastName: "Smith",
+    uid: "tenant-uid-1",
     email: "john@example.com",
+    profile: {
+      personalInfo: { firstName: "John", lastName: "Smith" },
+    },
   },
 };
 
@@ -134,8 +136,8 @@ describe("InspectionInfoSidebar", () => {
     );
 
     expect(screen.getByText("Tenant")).toBeInTheDocument();
-    expect(screen.getByText("John Smith")).toBeInTheDocument();
-    expect(screen.getByText("john@example.com")).toBeInTheDocument();
+    expect(screen.getByText(/John Smith/)).toBeInTheDocument();
+    expect(screen.getByText(/john@example\.com/)).toBeInTheDocument();
     expect(screen.getByText(/Pending/)).toBeInTheDocument();
   });
 
@@ -173,7 +175,7 @@ describe("InspectionInfoSidebar", () => {
   it("renders refund info when present", () => {
     const inspection = {
       ...baseMockInspection,
-      refundInfo: { amount: 1500, isRefunded: false },
+      refundInfo: { amount: 150000, isRefunded: false },
     };
 
     render(
@@ -184,7 +186,7 @@ describe("InspectionInfoSidebar", () => {
     );
 
     expect(screen.getByText("Security Deposit")).toBeInTheDocument();
-    expect(screen.getByText("$1,500")).toBeInTheDocument();
+    expect(screen.getByText(/\$.*1,500\.00/)).toBeInTheDocument();
     expect(screen.getByText("Pending Review")).toBeInTheDocument();
   });
 
@@ -209,7 +211,7 @@ describe("InspectionInfoSidebar", () => {
     const inspection = {
       ...baseMockInspection,
       status: InspectionStatus.APPROVED,
-      refundInfo: { amount: 1500, isRefunded: false },
+      refundInfo: { amount: 150000, isRefunded: false },
     };
 
     render(
@@ -264,8 +266,8 @@ describe("InspectionInfoSidebar", () => {
     );
 
     expect(screen.queryByText("Tenant")).not.toBeInTheDocument();
-    expect(screen.queryByText("John Smith")).not.toBeInTheDocument();
-    expect(screen.queryByText("john@example.com")).not.toBeInTheDocument();
+    expect(screen.queryByText(/John Smith/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/john@example\.com/)).not.toBeInTheDocument();
     // Inspector should still show
     expect(screen.getByText("Inspector")).toBeInTheDocument();
     expect(screen.getByText("James Carter")).toBeInTheDocument();
@@ -280,6 +282,6 @@ describe("InspectionInfoSidebar", () => {
     );
 
     expect(screen.getByText("Tenant")).toBeInTheDocument();
-    expect(screen.getByText("John Smith")).toBeInTheDocument();
+    expect(screen.getByText(/John Smith/)).toBeInTheDocument();
   });
 });

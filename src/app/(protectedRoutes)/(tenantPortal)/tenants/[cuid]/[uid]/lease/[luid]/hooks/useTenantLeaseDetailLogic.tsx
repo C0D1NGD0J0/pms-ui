@@ -10,11 +10,12 @@ import type { PaymentListItem } from "@interfaces/payment.interface";
 import { getDaysUntilExpiry, getGracePeriodInfo } from "@utils/leaseHelpers";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
-  LEASE_GRACE_PERIOD_DAYS,
+  DEFAULT_GRACE_PERIOD_DAYS,
   PAYMENT_QUERY_KEYS,
   LEASE_QUERY_KEYS,
 } from "@utils/constants";
 import type {
+  SubmitRenewalRequestPayload,
   SubmitVacateRequestPayload,
   OffboardingStatus,
 } from "@interfaces/offboarding.interface";
@@ -69,8 +70,17 @@ export function useTenantLeaseDetailLogic({
     : null;
   const { isInGracePeriod, gracePeriodDaysRemaining } =
     lease?.status === "active"
-      ? getGracePeriodInfo(daysUntilExpiry, LEASE_GRACE_PERIOD_DAYS)
+      ? getGracePeriodInfo(
+          daysUntilExpiry,
+          lease?.fees?.lateFeeDays ?? DEFAULT_GRACE_PERIOD_DAYS
+        )
       : { isInGracePeriod: false, gracePeriodDaysRemaining: 0 };
+
+  const isExpiringSoon =
+    lease?.status === "active" &&
+    daysUntilExpiry != null &&
+    daysUntilExpiry > 0 &&
+    daysUntilExpiry <= 90;
 
   const paymentsQueryKey = PAYMENT_QUERY_KEYS.getPayments(cuid, { luid });
 
@@ -140,6 +150,30 @@ export function useTenantLeaseDetailLogic({
     [submitVacateRequestMutation]
   );
 
+  const submitRenewalRequestMutation = useMutation({
+    mutationFn: (payload: SubmitRenewalRequestPayload) =>
+      leaseService.submitRenewalRequest(cuid, luid, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+      });
+      openNotification(
+        "success",
+        "Request Submitted",
+        "Your renewal request has been submitted for review."
+      );
+    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to submit renewal request."),
+  });
+
+  const handleSubmitRenewalRequest = useCallback(
+    async (payload: SubmitRenewalRequestPayload) => {
+      await submitRenewalRequestMutation.mutateAsync(payload);
+    },
+    [submitRenewalRequestMutation]
+  );
+
   const { data: offboardingStatusData } = useQuery({
     queryKey: LEASE_QUERY_KEYS.getOffboardingStatus(cuid, luid),
     queryFn: () => leaseService.getOffboardingStatus(cuid, luid),
@@ -162,6 +196,7 @@ export function useTenantLeaseDetailLogic({
     leasePayments,
     currentRent,
     canPayNow,
+    isExpiringSoon,
     isInGracePeriod,
     gracePeriodDaysRemaining,
     paymentMethod,
@@ -174,6 +209,11 @@ export function useTenantLeaseDetailLogic({
     handlePayWithCard,
     handleSubmitVacateRequest,
     isSubmittingVacateRequest: submitVacateRequestMutation.isPending,
+    handleSubmitRenewalRequest,
+    isSubmittingRenewalRequest: submitRenewalRequestMutation.isPending,
+    renewalRequest: lease?.renewalRequest ?? null,
+    autoRenew: lease?.renewalOptions?.autoRenew ?? false,
+    renewalTermMonths: lease?.renewalOptions?.renewalTermMonths ?? null,
     offboardingStatus,
   };
 }

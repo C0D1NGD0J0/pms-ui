@@ -5,7 +5,9 @@ exports[`Footer Component matches snapshot 1`] = `
   class="footer"
 >
   <p>
-    © 2025 Property Management Application
+    © 
+    2026
+     Property Management Application
   </p>
 </footer>
 `;

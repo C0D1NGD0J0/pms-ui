@@ -44,6 +44,7 @@ interface InspectionDetailViewProps {
   roomsCount: number;
   itemsRated: number;
   timelineItems: TimelineItem[];
+  canEdit: boolean;
   canCancel: boolean;
   canApprove: boolean;
   canReject: boolean;
@@ -51,6 +52,7 @@ interface InspectionDetailViewProps {
   hasReport: boolean;
   isGeneratingReport: boolean;
   handleBack: () => void;
+  handleEdit: () => void;
   handleCancel: () => void;
   handleApprove: (refundAmount?: number) => void;
   handleReject: (reason: string) => void;
@@ -72,6 +74,7 @@ export function InspectionDetailView({
   roomsCount,
   itemsRated,
   timelineItems,
+  canEdit,
   canCancel,
   canApprove,
   canReject,
@@ -79,6 +82,7 @@ export function InspectionDetailView({
   hasReport,
   isGeneratingReport,
   handleBack,
+  handleEdit,
   handleCancel,
   handleApprove,
   handleReject,
@@ -143,10 +147,19 @@ export function InspectionDetailView({
           disabled={isGeneratingReport}
         />
       )}
+      {canEdit && (
+        <Button
+          label="Edit"
+          className="btn btn-primary"
+          icon={<Icon name="bx-edit" />}
+          onClick={handleEdit}
+        />
+      )}
       {canCancel && (
         <Button
           label="Cancel"
-          className="btn btn-outline"
+          className="btn btn-danger"
+          icon={<Icon name="bx-x-circle" />}
           onClick={handleCancel}
         />
       )}
@@ -340,7 +353,10 @@ export function InspectionDetailView({
                 )}
                 <span className="inspection-refund-original">
                   Original deposit: $
-                  {inspection.refundInfo.amount.toLocaleString()}
+                  {(inspection.refundInfo.amount / 100).toLocaleString(
+                    undefined,
+                    { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                  )}
                 </span>
               </FormField>
             )}
