@@ -12,7 +12,6 @@ import { PaymentRecordStatus } from "@interfaces/payment.interface";
 import { getDaysUntilExpiry, getGracePeriodInfo } from "@utils/leaseHelpers";
 import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 import {
-  LEASE_GRACE_PERIOD_DAYS,
   PAYMENT_QUERY_KEYS,
   LEASE_QUERY_KEYS,
   USER_QUERY_KEYS,
@@ -46,6 +45,19 @@ export function useTenantDashboardLogic({
     (l) => l.status === LeaseStatusEnum.ACTIVE
   );
 
+  // Find the most recent expired/terminated lease (for post-expiry UX)
+  const mostRecentExpiredLease = useMemo(() => {
+    const expiredLeases = leases.filter(
+      (l) =>
+        l.status === LeaseStatusEnum.EXPIRED ||
+        l.status === LeaseStatusEnum.TERMINATED
+    );
+    if (expiredLeases.length === 0) return undefined;
+    return expiredLeases.sort(
+      (a, b) => new Date(b.endDate).getTime() - new Date(a.endDate).getTime()
+    )[0];
+  }, [leases]);
+
   // The filtered leases API strips virtuals via projection, so compute client-side
   const activeLease = rawActiveLease
     ? (() => {
@@ -53,7 +65,10 @@ export function useTenantDashboardLogic({
           ? getDaysUntilExpiry(rawActiveLease.endDate)
           : null;
         const { isInGracePeriod, gracePeriodDaysRemaining } =
-          getGracePeriodInfo(daysUntilExpiry, LEASE_GRACE_PERIOD_DAYS);
+          getGracePeriodInfo(
+            daysUntilExpiry,
+            rawActiveLease.gracePeriodDays ?? 5
+          );
         return {
           ...rawActiveLease,
           daysUntilExpiry,
@@ -206,5 +221,10 @@ export function useTenantDashboardLogic({
     cuid,
     uid,
     vacateRequest: activeLeaseDetail?.lease?.vacateRequest ?? null,
+    mostRecentExpiredLease,
+    renewalRequest: activeLeaseDetail?.lease?.renewalRequest ?? null,
+    autoRenew: activeLeaseDetail?.lease?.renewalOptions?.autoRenew ?? false,
+    renewalTermMonths:
+      activeLeaseDetail?.lease?.renewalOptions?.renewalTermMonths ?? null,
   };
 }
