@@ -1,9 +1,13 @@
 "use client";
 
+import { parseISO } from "date-fns";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { useCallback, useState } from "react";
-import { InspectionType, IInspection } from "@interfaces/inspection.interface";
+import {
+  IInspectionListItem,
+  InspectionType,
+} from "@interfaces/inspection.interface";
 
 import { useGetInspections } from "../queries";
 import { useCreateInspection } from "../mutations";
@@ -39,6 +43,11 @@ export function useInspectionListLogic() {
     selectedLeaseInfo,
     leaseOptions,
     inspectorOptions,
+    availableTypeOptions,
+    propertyOptions,
+    unitOptions,
+    showUnitField,
+    maxDate,
     resetForm,
   } = useScheduleForm();
 
@@ -73,7 +82,7 @@ export function useInspectionListLogic() {
   }, [handleFilterChange]);
 
   const handleRowClick = useCallback(
-    (record: IInspection) => {
+    (record: IInspectionListItem) => {
       router.push(`/inspections/${cuid}/${record.iuid}`);
     },
     [router, cuid]
@@ -95,8 +104,12 @@ export function useInspectionListLogic() {
     createInspection.mutate(
       {
         type: scheduleForm.values.type as InspectionType,
-        leaseId: scheduleForm.values.leaseId,
-        scheduledDate: scheduleForm.values.scheduledDate,
+        leaseId: scheduleForm.values.leaseId || undefined,
+        propertyId: scheduleForm.values.propertyId || undefined,
+        propertyUnitId: scheduleForm.values.propertyUnitId || undefined,
+        scheduledDate: parseISO(
+          scheduleForm.values.scheduledDate
+        ).toISOString(),
         inspectorId: scheduleForm.values.inspectorId || undefined,
         overallNotes: scheduleForm.values.notes
           ? { text: scheduleForm.values.notes, html: scheduleForm.values.notes }
@@ -124,7 +137,7 @@ export function useInspectionListLogic() {
     typeFilterOptions: TYPE_FILTER_OPTIONS,
     isModalOpen,
     scheduleType: scheduleForm.values.type,
-    scheduleLease: scheduleForm.values.leaseId,
+    scheduleLease: scheduleForm.values.leaseId || "",
     scheduleDate: scheduleForm.values.scheduledDate,
     scheduleInspector: scheduleForm.values.inspectorId || "",
     scheduleNotes: scheduleForm.values.notes || "",
@@ -132,6 +145,13 @@ export function useInspectionListLogic() {
     selectedLeaseInfo,
     leaseOptions,
     inspectorOptions,
+    availableTypeOptions,
+    propertyOptions,
+    unitOptions,
+    showUnitField,
+    maxDate,
+    schedulePropertyId: scheduleForm.values.propertyId || "",
+    schedulePropertyUnitId: scheduleForm.values.propertyUnitId || "",
     handleSearch,
     handlePageChange,
     handleTypeFilter,
@@ -152,5 +172,9 @@ export function useInspectionListLogic() {
       scheduleForm.setFieldValue("notes", value),
     setRefundDeposit: (value: boolean) =>
       scheduleForm.setFieldValue("refundDeposit", value),
+    setSchedulePropertyId: (value: string) =>
+      scheduleForm.setFieldValue("propertyId", value),
+    setSchedulePropertyUnitId: (value: string) =>
+      scheduleForm.setFieldValue("propertyUnitId", value),
   };
 }

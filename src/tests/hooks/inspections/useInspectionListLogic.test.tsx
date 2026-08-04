@@ -71,18 +71,24 @@ jest.mock("@services/inspection", () => ({
 jest.mock("@services/lease", () => ({
   leaseService: {
     getFilteredLeases: jest.fn().mockResolvedValue({
-      data: {
-        items: [
-          {
-            _id: "lease-1",
-            luid: "lease-1",
-            tenantName: "John Smith",
-            propertyAddress: "123 Oak St",
-            unitNumber: "2B",
-            fees: { securityDeposit: 2400 },
+      items: [
+        {
+          _id: "lease-1",
+          luid: "lease-1",
+          tenantName: "John Smith",
+          propertyAddress: "123 Oak St",
+          unitNumber: "2B",
+          endDate: "2027-03-31",
+          startDate: "2026-04-01",
+          gracePeriodDays: 7,
+          fees: { securityDeposit: 2400 },
+          property: {
+            pid: "prop-1",
+            name: "Oak Property",
+            managedByUid: "staff-1",
           },
-        ],
-      },
+        },
+      ],
     }),
   },
 }));

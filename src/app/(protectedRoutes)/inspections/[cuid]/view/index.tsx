@@ -5,15 +5,14 @@ import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { StatusBadge } from "@components/Badge/StatusBadge";
-import { InspectionType, IInspection } from "@interfaces/inspection.interface";
+import {
+  IInspectionListItem,
+  InspectionType,
+} from "@interfaces/inspection.interface";
 import {
   INSPECTION_STATUS_LABELS,
   INSPECTION_STATUS_BADGE,
   INSPECTION_TYPE_LABELS,
-  getInspectorName,
-  getPropertyTitle,
-  getTenantName,
-  getUnitNumber,
 } from "@components/Inspection";
 import {
   CustomDropdown,
@@ -30,7 +29,8 @@ import {
 } from "@components/FormElements";
 
 interface InspectionListViewProps {
-  inspections: IInspection[];
+  cuid: string;
+  inspections: IInspectionListItem[];
   totalCount: number;
   isLoading: boolean;
   pagination: {
@@ -56,12 +56,19 @@ interface InspectionListViewProps {
   };
   leaseOptions: { value: string; label: string }[];
   inspectorOptions: { value: string; label: string }[];
+  availableTypeOptions: { value: string; label: string }[];
+  propertyOptions: { value: string; label: string }[];
+  unitOptions: { value: string; label: string }[];
+  showUnitField: boolean;
+  maxDate: string | null;
+  schedulePropertyId: string;
+  schedulePropertyUnitId: string;
   sortDirection: "" | "asc" | "desc";
   handleSearch: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handlePageChange: (page: number, pageSize?: number) => void;
   handleTypeFilter: (value: string) => void;
   handleSortDirectionChange: () => void;
-  handleRowClick: (record: IInspection) => void;
+  handleRowClick: (record: IInspectionListItem) => void;
   handleOpenModal: () => void;
   handleCloseModal: () => void;
   handleSchedule: () => void;
@@ -71,13 +78,12 @@ interface InspectionListViewProps {
   setScheduleInspector: (value: string) => void;
   setScheduleNotes: (value: string) => void;
   setRefundDeposit: (value: boolean) => void;
+  setSchedulePropertyId: (value: string) => void;
+  setSchedulePropertyUnitId: (value: string) => void;
 }
 
-const SCHEDULE_TYPE_OPTIONS = Object.entries(INSPECTION_TYPE_LABELS).map(
-  ([value, label]) => ({ value, label })
-);
-
 export function InspectionListView({
+  cuid,
   inspections,
   totalCount,
   isLoading,
@@ -95,6 +101,13 @@ export function InspectionListView({
   selectedLeaseInfo,
   leaseOptions,
   inspectorOptions,
+  availableTypeOptions,
+  propertyOptions,
+  unitOptions,
+  showUnitField,
+  maxDate,
+  schedulePropertyId,
+  schedulePropertyUnitId,
   sortDirection,
   handleSearch,
   handlePageChange,
@@ -110,19 +123,21 @@ export function InspectionListView({
   setScheduleInspector,
   setScheduleNotes,
   setRefundDeposit,
+  setSchedulePropertyId,
+  setSchedulePropertyUnitId,
 }: InspectionListViewProps) {
-  const columns = useMemo<TableColumn<IInspection>[]>(
+  const columns = useMemo<TableColumn<IInspectionListItem>[]>(
     () => [
       {
         title: "Property",
-        dataIndex: "propertyId",
-        render: (_: unknown, record: IInspection) => getPropertyTitle(record),
+        dataIndex: "propertyName",
+        render: (value: string | null) => value || "—",
       },
       {
         title: "Unit",
-        dataIndex: "leaseId",
+        dataIndex: "unitNumber",
         width: 80,
-        render: (_: unknown, record: IInspection) => getUnitNumber(record),
+        render: (value: string | null) => value || "—",
       },
       {
         title: "Type",
@@ -135,8 +150,8 @@ export function InspectionListView({
       },
       {
         title: "Tenant",
-        dataIndex: "tenantId",
-        render: (_: unknown, record: IInspection) => getTenantName(record),
+        dataIndex: "tenantName",
+        render: (value: string | null) => value || "—",
       },
       {
         title: "Scheduled",
@@ -161,11 +176,41 @@ export function InspectionListView({
       },
       {
         title: "Inspector",
-        dataIndex: "inspectorId",
-        render: (_: unknown, record: IInspection) => getInspectorName(record),
+        dataIndex: "inspectorName",
+        render: (value: string | null) => value || "—",
+      },
+      {
+        title: "Action",
+        dataIndex: "iuid",
+        width: 120,
+        render: (_: string, record: IInspectionListItem) => {
+          const isEditable =
+            record.status === "scheduled" || record.status === "in_progress";
+          return (
+            <div
+              className="flex-row gap-xs"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <a
+                href={`/inspections/${cuid}/${record.iuid}`}
+                className="btn btn-sm btn-outline"
+              >
+                View
+              </a>
+              {isEditable && (
+                <a
+                  href={`/inspections/${cuid}/${record.iuid}/edit`}
+                  className="btn btn-sm btn-primary"
+                >
+                  Edit
+                </a>
+              )}
+            </div>
+          );
+        },
       },
     ],
-    []
+    [cuid]
   );
 
   const headerButton = (
@@ -192,7 +237,7 @@ export function InspectionListView({
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
-              <Table<IInspection>
+              <Table<IInspectionListItem>
                 columns={columns}
                 dataSource={inspections}
                 loading={isLoading}
@@ -254,7 +299,7 @@ export function InspectionListView({
                 />
                 <CustomDropdown
                   id="schedule-type"
-                  options={SCHEDULE_TYPE_OPTIONS}
+                  options={availableTypeOptions}
                   value={scheduleType}
                   onChange={setScheduleType}
                   placeholder="Select type..."
@@ -263,39 +308,57 @@ export function InspectionListView({
               </FormField>
 
               <FormField>
-                <FormLabel htmlFor="schedule-lease" label="Lease" required />
+                <FormLabel
+                  htmlFor="schedule-lease"
+                  label="Lease"
+                  required={scheduleType !== InspectionType.ROUTINE}
+                />
                 <CustomDropdown
                   id="schedule-lease"
                   options={leaseOptions}
                   value={scheduleLease}
                   onChange={setScheduleLease}
-                  placeholder="Select lease..."
-                  required
+                  placeholder={
+                    scheduleType === InspectionType.ROUTINE
+                      ? "Select lease (optional)"
+                      : "Select lease..."
+                  }
+                  required={scheduleType !== InspectionType.ROUTINE}
                 />
               </FormField>
 
-              {selectedLeaseInfo && (
-                <div className="inspection-lease-info">
-                  <div className="inspection-lease-info__item">
-                    <span className="inspection-lease-info__label">
-                      Property
-                    </span>
-                    <span className="inspection-lease-info__value">
-                      {selectedLeaseInfo.property}
-                    </span>
-                  </div>
-                  <div className="inspection-lease-info__item">
-                    <span className="inspection-lease-info__label">Unit</span>
-                    <span className="inspection-lease-info__value">
-                      {selectedLeaseInfo.unit}
-                    </span>
-                  </div>
-                  <div className="inspection-lease-info__item">
-                    <span className="inspection-lease-info__label">Tenant</span>
-                    <span className="inspection-lease-info__value">
-                      {selectedLeaseInfo.tenant}
-                    </span>
-                  </div>
+              {scheduleType === InspectionType.ROUTINE && !scheduleLease && (
+                <div className="inspection-form-row">
+                  <FormField>
+                    <FormLabel
+                      htmlFor="schedule-property"
+                      label="Property"
+                      required
+                    />
+                    <CustomDropdown
+                      id="schedule-property"
+                      options={propertyOptions}
+                      value={schedulePropertyId}
+                      onChange={(val) => {
+                        setSchedulePropertyId(val);
+                        setSchedulePropertyUnitId("");
+                      }}
+                      placeholder="Select property..."
+                      required
+                    />
+                  </FormField>
+                  {showUnitField && (
+                    <FormField>
+                      <FormLabel htmlFor="schedule-unit" label="Unit" />
+                      <CustomDropdown
+                        id="schedule-unit"
+                        options={unitOptions}
+                        value={schedulePropertyUnitId}
+                        onChange={setSchedulePropertyUnitId}
+                        placeholder="Select unit..."
+                      />
+                    </FormField>
+                  )}
                 </div>
               )}
             </div>
@@ -320,6 +383,7 @@ export function InspectionListView({
                     onChange={setScheduleDate}
                     placeholder="Select date..."
                     disablePastDates
+                    maxDate={maxDate}
                   />
                 </FormField>
 
