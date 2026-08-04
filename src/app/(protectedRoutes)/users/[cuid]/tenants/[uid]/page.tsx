@@ -17,6 +17,7 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
   return (
     <TenantDetailView
       cuid={cuid}
+      uid={uid}
       tenant={logic.tenant}
       isLoading={logic.isLoading}
       isFetching={logic.isFetching}
