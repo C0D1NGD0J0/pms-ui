@@ -125,7 +125,7 @@ export function roomNeedsNotes(room: IInspectionRoom): boolean {
 
 export function getPropertyTitle(inspection: IInspection): string {
   if (typeof inspection.propertyId === "object") {
-    return inspection.propertyId.title || "Unknown";
+    return inspection.propertyId.name || "Unknown";
   }
   return "Unknown";
 }
@@ -138,22 +138,23 @@ export function getUnitNumber(inspection: IInspection): string {
 }
 
 export function getInspectorName(inspection: IInspection): string {
-  if (typeof inspection.inspectorId === "object") {
-    return `${inspection.inspectorId.firstName} ${inspection.inspectorId.lastName}`;
+  if (inspection.inspectorInfo) {
+    return `${inspection.inspectorInfo.firstName} ${inspection.inspectorInfo.lastName}`;
   }
   return "—";
 }
 
 export function getInspectorEmail(inspection: IInspection): string {
-  if (typeof inspection.inspectorId === "object") {
-    return inspection.inspectorId.email || "—";
+  if (inspection.inspectorInfo) {
+    return inspection.inspectorInfo.email || "—";
   }
   return "—";
 }
 
 export function getTenantName(inspection: IInspection): string {
   if (typeof inspection.tenantId === "object") {
-    return `${inspection.tenantId.firstName} ${inspection.tenantId.lastName}`;
+    const info = inspection.tenantId.profile?.personalInfo;
+    if (info) return `${info.firstName} ${info.lastName}`;
   }
   return "—";
 }

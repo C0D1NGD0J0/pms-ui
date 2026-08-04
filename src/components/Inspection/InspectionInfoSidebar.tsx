@@ -74,7 +74,11 @@ export function InspectionInfoSidebar({
                 Security Deposit
               </span>
               <span className="inspection-sidebar-info__value">
-                ${inspection.refundInfo.amount.toLocaleString()}
+                $
+                {(inspection.refundInfo.amount / 100).toLocaleString(
+                  undefined,
+                  { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                )}
               </span>
               {/* Business rule: approved + not refunded = deposit withheld.
                   The backend does not track a separate "withheld" flag —
@@ -121,12 +125,13 @@ export function InspectionInfoSidebar({
           <div className="inspection-person-card">
             <span className="inspection-person-card__name">
               {getTenantName(inspection)}
-            </span>
-            <span className="inspection-person-card__email">
-              {getTenantEmail(inspection)}
+              {" · "}
+              <span className="inspection-person-card__email-inline">
+                {getTenantEmail(inspection)}
+              </span>
             </span>
             <span className="inspection-person-card__detail">
-              Acknowledged:{" "}
+              <strong>Acknowledged:</strong>{" "}
               {inspection.tenantAcknowledgedAt
                 ? formatDate(inspection.tenantAcknowledgedAt, {
                     displayFormat: "shortMonth",

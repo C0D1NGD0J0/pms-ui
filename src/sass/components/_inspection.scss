@@ -236,6 +236,12 @@
     color: hslaGen($grey-color);
   }
 
+  &__email-inline {
+    font-size: $fs-sm;
+    font-weight: $fw-normal;
+    color: hslaGen($grey-color);
+  }
+
   &__detail {
     font-size: $fs-sm;
     color: hslaGen($grey-color);
@@ -826,6 +832,14 @@
       margin-top: -$space-sm;
     }
   }
+}
+
+.inspection-form-actions {
+  display: flex;
+  gap: $space-md;
+  padding: $space-md 0;
+  margin-top: $space-md;
+  justify-content: flex-end;
 }
 
 // ─── Room Layout (room list + detail card) ──────────────────────────────────

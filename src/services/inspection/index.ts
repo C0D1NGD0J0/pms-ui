@@ -3,6 +3,7 @@ import { AxiosResponse } from "axios";
 import { IServerResponseWithPagination } from "@interfaces/utils.interface";
 import {
   IListInspectionsQuery,
+  IInspectionListItem,
   IDisputeInspection,
   ICreateInspection,
   IUpdateInspection,
@@ -15,7 +16,9 @@ type InspectionResponse = AxiosResponse<{
   message?: string;
 }>;
 
-type InspectionListResponse = IServerResponseWithPagination<IInspection[]>;
+type InspectionListResponse = IServerResponseWithPagination<
+  IInspectionListItem[]
+>;
 
 class InspectionService {
   private readonly baseUrl = `/api/v1/inspections`;

@@ -119,15 +119,21 @@ export interface IInspection {
     | {
         _id: string;
         pid: string;
-        title: string;
+        name: string;
         address: Record<string, string>;
       };
-  inspectorId:
-    | string
-    | { _id: string; firstName: string; lastName: string; email: string };
+  inspectorUid: string;
+  inspectorInfo?: { firstName: string; lastName: string; email: string } | null;
   tenantId:
     | string
-    | { _id: string; firstName: string; lastName: string; email: string };
+    | {
+        _id: string;
+        uid: string;
+        email: string;
+        profile?: {
+          personalInfo?: { firstName: string; lastName: string };
+        };
+      };
   scheduledDate: string;
   completedDate?: string;
   submittedAt?: string;
@@ -151,11 +157,24 @@ export interface IInspection {
   updatedAt: string;
 }
 
+export interface IInspectionListItem {
+  iuid: string;
+  type: InspectionType;
+  status: InspectionStatus;
+  scheduledDate: string;
+  propertyName: string | null;
+  unitNumber: string | null;
+  tenantName: string | null;
+  inspectorName: string | null;
+}
+
 // ─── Service input types ────────────────────────────────────────────────────
 
 export interface ICreateInspection {
   type: InspectionType;
-  leaseId: string;
+  leaseId?: string;
+  propertyId?: string;
+  propertyUnitId?: string;
   inspectorId?: string;
   scheduledDate: string;
   overallNotes?: IRichText;
