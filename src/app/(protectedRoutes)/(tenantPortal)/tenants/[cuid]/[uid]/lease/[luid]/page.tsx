@@ -25,6 +25,7 @@ function TenantLeaseDetailPage({ params }: TenantLeaseDetailPageProps) {
       leasePayments={logic.leasePayments}
       currentRent={logic.currentRent}
       canPayNow={logic.canPayNow}
+      isExpiringSoon={logic.isExpiringSoon}
       isInGracePeriod={logic.isInGracePeriod}
       gracePeriodDaysRemaining={logic.gracePeriodDaysRemaining}
       paymentMethod={logic.paymentMethod}
@@ -38,6 +39,11 @@ function TenantLeaseDetailPage({ params }: TenantLeaseDetailPageProps) {
       onSubmitVacateRequest={logic.handleSubmitVacateRequest}
       isSubmittingVacateRequest={logic.isSubmittingVacateRequest}
       offboardingStatus={logic.offboardingStatus}
+      renewalRequest={logic.renewalRequest}
+      autoRenew={logic.autoRenew}
+      renewalTermMonths={logic.renewalTermMonths}
+      onSubmitRenewalRequest={logic.handleSubmitRenewalRequest}
+      isSubmittingRenewalRequest={logic.isSubmittingRenewalRequest}
     />
   );
 }
