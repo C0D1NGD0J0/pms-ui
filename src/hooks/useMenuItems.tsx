@@ -94,6 +94,7 @@ export const useMenuItems = () => {
           icon: "bx bx-search-alt",
           label: "inspections",
           visible: () => permissions.isTenant && !!uid && !!cuid,
+          locked: !(currentUser?.client?.tenantFeatures?.inspections ?? true),
         },
         {
           path: `/tenants/${cuid}/${uid}/guest-requests`,
