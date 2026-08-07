@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ChangeEvent, useState } from "react";
 import { Button } from "@components/FormElements";
 import { IUnit } from "@interfaces/unit.interface";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { CsvUploadModal } from "@properties/components";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -73,6 +74,27 @@ export function PropertiesView({
   const tc = useTranslations("common.actions");
 
   const [searchValue, setSearchValue] = useState("");
+
+  const emptyState = (
+    <EmptyState
+      icon={{ name: "bx-building-house", variant: "boxicon" }}
+      title={t("noProperties")}
+      description={t("noPropertiesDesc")}
+      action={
+        permissions.isManagerOrAbove ? (
+          <Link
+            href={`/properties/${client?.cuid}/new`}
+            className="btn btn-primary btn-sm"
+            requiresCapacity="property"
+          >
+            <Icon name="bx-plus-circle" />
+            {t("addProperty")}
+          </Link>
+        ) : undefined
+      }
+    />
+  );
+
   if (!client?.cuid) {
     return <div className="page properties">No client selected.</div>;
   }
@@ -148,6 +170,7 @@ export function PropertiesView({
               }}
               rowKey="pid"
               withHeader
+              emptyText={emptyState}
             />
           </Panel>
         </PanelsWrapper>

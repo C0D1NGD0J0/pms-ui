@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { FormSection } from "@components/FormLayout";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
@@ -301,7 +302,13 @@ function SecurityView(
                   />
                 ) : undefined
               }
-              emptyText={t("empty.noExpected")}
+              emptyText={
+                <EmptyState
+                  icon={{ name: "bx-calendar-check", variant: "boxicon" }}
+                  title={t("empty.noExpected")}
+                  description="No visitors are expected today."
+                />
+              }
               pagination={{
                 pageSize: 10,
                 showSizeChanger: false,
@@ -616,11 +623,19 @@ function AdminView(
             )
           )}
           {Object.keys(passesByProperty).length === 0 && (
-            <div
-              style={{ padding: "2rem", textAlign: "center", color: "#888" }}
-            >
-              {t("empty.noPasses")}
-            </div>
+            <EmptyState
+              icon={{ name: "bx-id-card", variant: "boxicon" }}
+              title={t("empty.noPasses")}
+              description="Create a visitor pass to grant building access."
+              action={
+                <Button
+                  label={t("createPassAdmin")}
+                  className="btn btn-primary btn-sm"
+                  onClick={props.handleOpenCreateModal}
+                  icon={<Icon name="bx-plus" />}
+                />
+              }
+            />
           )}
         </>
       ),
@@ -634,7 +649,13 @@ function AdminView(
           dataSource={expectedVisitors}
           loading={props.isLoading}
           rowKey="vpuid"
-          emptyText={t("empty.noExpected")}
+          emptyText={
+            <EmptyState
+              icon={{ name: "bx-calendar-check", variant: "boxicon" }}
+              title={t("empty.noExpected")}
+              description="No visitors are expected today."
+            />
+          }
           pagination={{ pageSize: 10, showSizeChanger: false }}
         />
       ),

@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -13,6 +14,7 @@ import {
   INSPECTION_STATUS_LABELS,
   INSPECTION_STATUS_BADGE,
   INSPECTION_TYPE_LABELS,
+  INSPECTION_TYPE_BADGE,
 } from "@components/Inspection";
 import {
   CustomDropdown,
@@ -143,7 +145,7 @@ export function InspectionListView({
         title: "Type",
         dataIndex: "type",
         render: (value: InspectionType) => (
-          <StatusBadge status="pending">
+          <StatusBadge status={INSPECTION_TYPE_BADGE[value]}>
             {INSPECTION_TYPE_LABELS[value]}
           </StatusBadge>
         ),
@@ -182,27 +184,26 @@ export function InspectionListView({
       {
         title: "Action",
         dataIndex: "iuid",
-        width: 120,
+        width: 80,
         render: (_: string, record: IInspectionListItem) => {
           const isEditable =
             record.status === "scheduled" || record.status === "in_progress";
           return (
-            <div
-              className="flex-row gap-xs"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className="action-icons" onClick={(e) => e.stopPropagation()}>
               <a
                 href={`/inspections/${cuid}/${record.iuid}`}
-                className="btn btn-sm btn-outline"
+                className="action-icon view-icon"
+                title="View inspection"
               >
-                View
+                <Icon name="bx-show" />
               </a>
               {isEditable && (
                 <a
                   href={`/inspections/${cuid}/${record.iuid}/edit`}
-                  className="btn btn-sm btn-primary"
+                  className="action-icon edit-icon"
+                  title="Edit inspection"
                 >
-                  Edit
+                  <Icon name="bx-edit-alt" />
                 </a>
               )}
             </div>
@@ -219,6 +220,22 @@ export function InspectionListView({
       className="btn btn-primary"
       onClick={handleOpenModal}
       icon={<Icon name="bx-plus" />}
+    />
+  );
+
+  const emptyState = (
+    <EmptyState
+      icon={{ name: "bx-search-alt", variant: "boxicon" }}
+      title="No Inspections"
+      description="Schedule your first inspection to track property conditions."
+      action={
+        <Button
+          label="Schedule New"
+          className="btn btn-primary btn-sm"
+          onClick={handleOpenModal}
+          icon={<Icon name="bx-plus" />}
+        />
+      }
     />
   );
 
@@ -259,7 +276,7 @@ export function InspectionListView({
                   sortDirection,
                   onSortDirectionChange: handleSortDirectionChange,
                 }}
-                emptyText="No inspections found"
+                emptyText={emptyState}
                 pagination={{
                   current: pagination?.page || 1,
                   pageSize: pagination?.limit || 10,
@@ -293,22 +310,6 @@ export function InspectionListView({
 
               <FormField>
                 <FormLabel
-                  htmlFor="schedule-type"
-                  label="Inspection Type"
-                  required
-                />
-                <CustomDropdown
-                  id="schedule-type"
-                  options={availableTypeOptions}
-                  value={scheduleType}
-                  onChange={setScheduleType}
-                  placeholder="Select type..."
-                  required
-                />
-              </FormField>
-
-              <FormField>
-                <FormLabel
                   htmlFor="schedule-lease"
                   label="Lease"
                   required={scheduleType !== InspectionType.ROUTINE}
@@ -324,6 +325,22 @@ export function InspectionListView({
                       : "Select lease..."
                   }
                   required={scheduleType !== InspectionType.ROUTINE}
+                />
+              </FormField>
+
+              <FormField>
+                <FormLabel
+                  htmlFor="schedule-type"
+                  label="Inspection Type"
+                  required
+                />
+                <CustomDropdown
+                  id="schedule-type"
+                  options={availableTypeOptions}
+                  value={scheduleType}
+                  onChange={setScheduleType}
+                  placeholder="Select type..."
+                  required
                 />
               </FormField>
 
