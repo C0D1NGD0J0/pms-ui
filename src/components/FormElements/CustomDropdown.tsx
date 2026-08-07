@@ -138,7 +138,7 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
       }
     };
 
-    const handleClear = (e: React.MouseEvent) => {
+    const handleClear = (e: React.MouseEvent | React.KeyboardEvent) => {
       e.stopPropagation();
       onChange("");
       setIsOpen(false);
@@ -180,15 +180,21 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
           </span>
           <span className="selected-actions">
             {clearable && selectedOption && !disabled && (
-              <span
+              <button
+                type="button"
                 className="selected-clear"
                 onClick={handleClear}
-                role="button"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleClear(e);
+                  }
+                }}
                 aria-label="Clear selection"
-                tabIndex={-1}
+                tabIndex={0}
               >
                 <i className="bx bx-x"></i>
-              </span>
+              </button>
             )}
             <span className="selected-chevron" onClick={handleArrowClick}>
               <i

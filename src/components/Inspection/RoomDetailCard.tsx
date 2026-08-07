@@ -138,7 +138,7 @@ export function RoomDetailCard({
   const hasPrev = index > 0;
   const hasNext = index < total - 1;
   const notesId = `room-notes-${index}`;
-  console.log("RoomDetailCard render", { room, index, total, readOnly });
+
   const needsNotes =
     !readOnly &&
     (room.condition === ConditionRating.FAIR ||

@@ -2,6 +2,7 @@ import { StatusBadgeProps } from "@components/Badge/StatusBadge";
 import {
   InspectionStatus,
   ConditionRating,
+  IInspectionItem,
   IInspectionRoom,
   InspectionType,
   IInspection,
@@ -146,6 +147,32 @@ export function roomNeedsPhotos(room: IInspectionRoom): boolean {
  */
 export function roomAtPhotoLimit(room: IInspectionRoom): boolean {
   return (room.media?.length || 0) >= MAX_DAMAGE_PHOTOS;
+}
+
+// ─── Room condition auto-computation ────────────────────────────────────────
+
+const CONDITION_SCORE: Record<ConditionRating, number> = {
+  [ConditionRating.EXCELLENT]: 4,
+  [ConditionRating.GOOD]: 3,
+  [ConditionRating.FAIR]: 2,
+  [ConditionRating.POOR]: 1,
+  [ConditionRating.NA]: 0,
+};
+
+export function computeRoomCondition(
+  items: IInspectionItem[]
+): ConditionRating {
+  const rated = items.filter((i) => i.condition !== ConditionRating.NA);
+  if (rated.length === 0) return ConditionRating.NA;
+
+  const avg =
+    rated.reduce((sum, i) => sum + CONDITION_SCORE[i.condition], 0) /
+    rated.length;
+
+  if (avg >= 3.5) return ConditionRating.EXCELLENT;
+  if (avg >= 2.5) return ConditionRating.GOOD;
+  if (avg >= 1.5) return ConditionRating.FAIR;
+  return ConditionRating.POOR;
 }
 
 // ─── Populated field accessors ──────────────────────────────────────────────

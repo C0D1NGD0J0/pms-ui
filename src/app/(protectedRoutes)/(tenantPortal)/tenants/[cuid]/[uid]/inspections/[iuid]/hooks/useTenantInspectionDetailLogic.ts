@@ -5,37 +5,20 @@ import { useAuth } from "@store/auth.store";
 import { formatDate } from "@utils/dateFormatter";
 import { useEffect, useState, useRef } from "react";
 import { TimelineItem } from "@components/Timeline/Timeline";
-import { roomNeedsNotes, isRoomDone } from "@components/Inspection";
 import { useIsMobile } from "@components/Accordion/components/useIsMobile";
+import {
+  computeRoomCondition,
+  roomNeedsNotes,
+  isRoomDone,
+} from "@components/Inspection";
 import {
   InspectionMediaStatus,
   InspectionStatus,
   ConditionRating,
   IInspectionRoom,
-  IInspectionItem,
   InspectionType,
   IInspection,
 } from "@interfaces/inspection.interface";
-
-const CONDITION_SCORE: Record<ConditionRating, number> = {
-  [ConditionRating.EXCELLENT]: 4,
-  [ConditionRating.GOOD]: 3,
-  [ConditionRating.FAIR]: 2,
-  [ConditionRating.POOR]: 1,
-  [ConditionRating.NA]: 0,
-};
-
-function computeRoomCondition(items: IInspectionItem[]): ConditionRating {
-  const rated = items.filter((i) => i.condition !== ConditionRating.NA);
-  if (rated.length === 0) return ConditionRating.NA;
-  const avg =
-    rated.reduce((sum, i) => sum + CONDITION_SCORE[i.condition], 0) /
-    rated.length;
-  if (avg >= 3.5) return ConditionRating.EXCELLENT;
-  if (avg >= 2.5) return ConditionRating.GOOD;
-  if (avg >= 1.5) return ConditionRating.FAIR;
-  return ConditionRating.POOR;
-}
 
 import { useTenantDisputeForm } from "./forms";
 import { useGetTenantInspection } from "./queries";
@@ -151,10 +134,7 @@ export function useTenantInspectionDetailLogic({
 
   const itemsRated = displayRooms.reduce(
     (sum: number, room: IInspectionRoom) =>
-      sum +
-      room.items.filter(
-        (i: IInspectionItem) => i.condition !== ConditionRating.NA
-      ).length,
+      sum + room.items.filter((i) => i.condition !== ConditionRating.NA).length,
     0
   );
 

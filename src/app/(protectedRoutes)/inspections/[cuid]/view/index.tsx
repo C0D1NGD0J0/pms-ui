@@ -187,7 +187,9 @@ export function InspectionListView({
         width: 80,
         render: (_: string, record: IInspectionListItem) => {
           const isEditable =
-            record.status === "scheduled" || record.status === "in_progress";
+            record.status === "scheduled" ||
+            record.status === "in_progress" ||
+            record.status === "disputed";
           return (
             <div className="action-icons" onClick={(e) => e.stopPropagation()}>
               <a

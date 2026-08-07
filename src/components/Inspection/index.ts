@@ -28,5 +28,6 @@ export {
   roomNeedsNotes,
   roomNeedsPhotos,
   roomAtPhotoLimit,
+  computeRoomCondition,
   MAX_DAMAGE_PHOTOS,
 } from "./constants";

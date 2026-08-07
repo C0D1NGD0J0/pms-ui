@@ -5,6 +5,7 @@ import { useAuth } from "@store/auth.store";
 import { useEffect, useState, useRef } from "react";
 import { useIsMobile } from "@components/Accordion/components/useIsMobile";
 import {
+  computeRoomCondition,
   MAX_DAMAGE_PHOTOS,
   roomNeedsPhotos,
   roomNeedsNotes,
@@ -14,33 +15,9 @@ import {
   InspectionMediaStatus,
   InspectionStatus,
   ConditionRating,
-  IInspectionItem,
   IInspectionRoom,
   InspectionType,
 } from "@interfaces/inspection.interface";
-
-// Numeric scores for averaging item conditions into an overall room condition.
-const CONDITION_SCORE: Record<ConditionRating, number> = {
-  [ConditionRating.EXCELLENT]: 4,
-  [ConditionRating.GOOD]: 3,
-  [ConditionRating.FAIR]: 2,
-  [ConditionRating.POOR]: 1,
-  [ConditionRating.NA]: 0,
-};
-
-function computeRoomCondition(items: IInspectionItem[]): ConditionRating {
-  const rated = items.filter((i) => i.condition !== ConditionRating.NA);
-  if (rated.length === 0) return ConditionRating.NA;
-
-  const avg =
-    rated.reduce((sum, i) => sum + CONDITION_SCORE[i.condition], 0) /
-    rated.length;
-
-  if (avg >= 3.5) return ConditionRating.EXCELLENT;
-  if (avg >= 2.5) return ConditionRating.GOOD;
-  if (avg >= 1.5) return ConditionRating.FAIR;
-  return ConditionRating.POOR;
-}
 
 import { useGetInspection } from "../../../hooks/queries";
 import { useSaveInspectionDraft, useSubmitInspection } from "../mutations";

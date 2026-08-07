@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { useNotification } from "@hooks/useNotification";
 import { ToggleListItem } from "@components/FormElements";
@@ -56,6 +56,17 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({
 }) => {
   const { message } = useNotification();
   const notifications = tenantForm.values.notifications;
+
+  // Ensure locked categories are always true in form state,
+  // even for accounts created before this enforcement was added.
+  useEffect(() => {
+    if (notifications?.maintenance === false) {
+      tenantForm.setFieldValue("notifications.maintenance" as any, true);
+    }
+    if (notifications?.payments === false) {
+      tenantForm.setFieldValue("notifications.payments" as any, true);
+    }
+  }, []);
 
   const handleChannelToggle = (
     key: "emailNotifications" | "inAppNotifications",

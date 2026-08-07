@@ -9,6 +9,12 @@ import { InspectionStatus } from "@interfaces/inspection.interface";
 import { InspectionFormView } from "./view";
 import { useInspectionFormLogic } from "./hooks";
 
+const NON_EDITABLE_STATUSES = [
+  InspectionStatus.SUBMITTED,
+  InspectionStatus.APPROVED,
+  InspectionStatus.CANCELLED,
+];
+
 interface InspectionEditPageProps {
   params: Promise<{ cuid: string; iuid: string }>;
 }
@@ -31,13 +37,7 @@ function InspectionEditPage({ params }: InspectionEditPageProps) {
     );
   }
 
-  const nonEditableStatuses = [
-    InspectionStatus.SUBMITTED,
-    InspectionStatus.APPROVED,
-    InspectionStatus.CANCELLED,
-  ];
-
-  if (nonEditableStatuses.includes(logic.inspection.status)) {
+  if (NON_EDITABLE_STATUSES.includes(logic.inspection.status)) {
     return (
       <EmptyState
         type="error"
