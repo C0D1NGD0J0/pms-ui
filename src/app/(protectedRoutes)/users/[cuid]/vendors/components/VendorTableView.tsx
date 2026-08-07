@@ -2,8 +2,8 @@
 import { Icon } from "@components/Icon";
 import { Panel } from "@components/Panel";
 import { Button } from "@components/FormElements";
-import React, { ChangeEvent, useState } from "react";
 import { TableColumn, Table } from "@components/Table";
+import React, { ChangeEvent, ReactNode, useState } from "react";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { IPaginationQuery, FilterOption } from "@interfaces/utils.interface";
@@ -24,6 +24,7 @@ interface VendorTableViewProps {
   pagination: IPaginationQuery;
   totalCount: number;
   permissions: ReturnType<typeof useUnifiedPermissions>;
+  emptyText?: string | ReactNode;
 }
 
 export const VendorTableView: React.FC<VendorTableViewProps> = ({
@@ -42,6 +43,7 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
   pagination,
   totalCount,
   permissions,
+  emptyText,
 }) => {
   const [searchValue, setSearchValue] = useState("");
 
@@ -202,6 +204,7 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
         }}
         tableVariant="alt-2"
         rowKey="uid"
+        emptyText={emptyText}
       />
     </Panel>
   );

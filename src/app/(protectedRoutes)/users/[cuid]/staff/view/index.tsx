@@ -3,6 +3,7 @@ import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { ChartContainer } from "@components/Charts";
 import { PageHeader } from "@components/PageElements";
 import { FilteredUserTableData } from "@interfaces/user.interface";
@@ -99,6 +100,22 @@ export function StaffView({
     </div>
   );
 
+  const staffEmptyState = (
+    <EmptyState
+      icon={{ name: "bx-user-plus", variant: "boxicon" }}
+      title="No Employees"
+      description="Invite your first employee to get started."
+      action={
+        <Button
+          label="Add new employee"
+          className="btn btn-primary btn-sm"
+          onClick={onAddNewEmployee}
+          icon={<Icon name="bx-plus-circle" />}
+        />
+      }
+    />
+  );
+
   return (
     <div className="page-container">
       <div className="page add-users-page">
@@ -150,6 +167,7 @@ export function StaffView({
                 pagination={pagination}
                 totalCount={totalCount}
                 permissions={permission}
+                emptyText={staffEmptyState}
               />
             </Panel>
           </PanelsWrapper>
