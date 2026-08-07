@@ -1,7 +1,7 @@
 "use client";
-import { ChangeEvent, useState } from "react";
 import { Button } from "@components/FormElements";
 import { TableColumn, Table } from "@components/Table";
+import { ChangeEvent, ReactNode, useState } from "react";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { IPaginationQuery, FilterOption } from "@interfaces/utils.interface";
@@ -28,6 +28,7 @@ interface TenantTableViewProps {
   totalCount: number;
   headerTitle?: string;
   permissions: ReturnType<typeof useUnifiedPermissions>;
+  emptyText?: string | ReactNode;
 }
 
 export const TenantTableView: React.FC<TenantTableViewProps> = ({
@@ -45,6 +46,7 @@ export const TenantTableView: React.FC<TenantTableViewProps> = ({
   totalCount,
   permissions,
   headerTitle = "Tenant Directory",
+  emptyText,
 }) => {
   const [searchValue, setSearchValue] = useState("");
 
@@ -169,6 +171,7 @@ export const TenantTableView: React.FC<TenantTableViewProps> = ({
       }}
       tableVariant="alt-2"
       rowKey="uid"
+      emptyText={emptyText}
     />
   );
 };

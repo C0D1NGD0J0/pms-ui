@@ -93,10 +93,13 @@ export function useInspectionDetailLogic({
 
   const canEdit = inspection
     ? inspection.status === InspectionStatus.SCHEDULED ||
-      inspection.status === InspectionStatus.IN_PROGRESS
+      inspection.status === InspectionStatus.IN_PROGRESS ||
+      inspection.status === InspectionStatus.DISPUTED
     : false;
 
-  const canCancel = canEdit;
+  const canCancel =
+    inspection?.status === InspectionStatus.SCHEDULED ||
+    inspection?.status === InspectionStatus.IN_PROGRESS;
 
   const canApprove = inspection
     ? inspection.status === InspectionStatus.SUBMITTED ||
@@ -126,7 +129,10 @@ export function useInspectionDetailLogic({
 
   const handleCancel = () => {
     if (!inspection) return;
-    cancelMutation.mutate({ iuid: inspection.iuid });
+    cancelMutation.mutate(
+      { iuid: inspection.iuid },
+      { onSuccess: () => router.push(`/inspections/${cuid}`) }
+    );
   };
 
   const handleApprove = (refundAmount?: number) => {

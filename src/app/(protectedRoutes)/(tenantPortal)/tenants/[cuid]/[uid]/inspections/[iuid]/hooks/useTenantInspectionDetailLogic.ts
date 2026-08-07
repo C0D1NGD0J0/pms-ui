@@ -5,14 +5,17 @@ import { useAuth } from "@store/auth.store";
 import { formatDate } from "@utils/dateFormatter";
 import { useEffect, useState, useRef } from "react";
 import { TimelineItem } from "@components/Timeline/Timeline";
-import { roomNeedsNotes, isRoomDone } from "@components/Inspection";
 import { useIsMobile } from "@components/Accordion/components/useIsMobile";
+import {
+  computeRoomCondition,
+  roomNeedsNotes,
+  isRoomDone,
+} from "@components/Inspection";
 import {
   InspectionMediaStatus,
   InspectionStatus,
   ConditionRating,
   IInspectionRoom,
-  IInspectionItem,
   InspectionType,
   IInspection,
 } from "@interfaces/inspection.interface";
@@ -131,10 +134,7 @@ export function useTenantInspectionDetailLogic({
 
   const itemsRated = displayRooms.reduce(
     (sum: number, room: IInspectionRoom) =>
-      sum +
-      room.items.filter(
-        (i: IInspectionItem) => i.condition !== ConditionRating.NA
-      ).length,
+      sum + room.items.filter((i) => i.condition !== ConditionRating.NA).length,
     0
   );
 
@@ -206,7 +206,11 @@ export function useTenantInspectionDetailLogic({
       const next = [...prev];
       const items = [...next[activeRoomIndex].items];
       items[itemIndex] = { ...items[itemIndex], condition };
-      next[activeRoomIndex] = { ...next[activeRoomIndex], items };
+      next[activeRoomIndex] = {
+        ...next[activeRoomIndex],
+        items,
+        condition: computeRoomCondition(items),
+      };
       return next;
     });
   };

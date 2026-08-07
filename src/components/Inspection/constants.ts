@@ -2,6 +2,7 @@ import { StatusBadgeProps } from "@components/Badge/StatusBadge";
 import {
   InspectionStatus,
   ConditionRating,
+  IInspectionItem,
   IInspectionRoom,
   InspectionType,
   IInspection,
@@ -18,7 +19,7 @@ export const INSPECTION_STATUS_BADGE: Record<
   [InspectionStatus.SUBMITTED]: "warning",
   [InspectionStatus.APPROVED]: "success",
   [InspectionStatus.DISPUTED]: "error",
-  [InspectionStatus.CANCELLED]: "inactive",
+  [InspectionStatus.CANCELLED]: "error",
 };
 
 // ─── Status display labels ──────────────────────────────────────────────────
@@ -32,12 +33,21 @@ export const INSPECTION_STATUS_LABELS: Record<InspectionStatus, string> = {
   [InspectionStatus.CANCELLED]: "Cancelled",
 };
 
-// ─── Type display labels ────────────────────────────────────────────────────
+// ─── Type display labels + badge mapping ────────────────────────────────────
 
 export const INSPECTION_TYPE_LABELS: Record<InspectionType, string> = {
   [InspectionType.MOVE_IN]: "Move-In",
   [InspectionType.MOVE_OUT]: "Move-Out",
   [InspectionType.ROUTINE]: "Routine",
+};
+
+export const INSPECTION_TYPE_BADGE: Record<
+  InspectionType,
+  StatusBadgeProps["status"]
+> = {
+  [InspectionType.MOVE_IN]: "success",
+  [InspectionType.MOVE_OUT]: "active",
+  [InspectionType.ROUTINE]: "pending",
 };
 
 // ─── Condition rating options (for CustomDropdown) ──────────────────────────
@@ -107,16 +117,62 @@ export function isRoomDone(room: IInspectionRoom): boolean {
  * Used to block submission until the user documents the issues.
  */
 export function roomNeedsNotes(room: IInspectionRoom): boolean {
-  const hasFairOrPoor =
+  return roomHasDamage(room) && !room.notes?.text?.trim();
+}
+
+const MIN_DAMAGE_PHOTOS = 2;
+export const MAX_DAMAGE_PHOTOS = 4;
+
+function roomHasDamage(room: IInspectionRoom): boolean {
+  return (
     room.condition === ConditionRating.FAIR ||
     room.condition === ConditionRating.POOR ||
     room.items.some(
       (i) =>
         i.condition === ConditionRating.FAIR ||
         i.condition === ConditionRating.POOR
-    );
+    )
+  );
+}
 
-  return hasFairOrPoor && !room.notes?.text?.trim();
+/**
+ * Returns true if a room has damage (Fair/Poor) but fewer than 2 photos.
+ */
+export function roomNeedsPhotos(room: IInspectionRoom): boolean {
+  return roomHasDamage(room) && (room.media?.length || 0) < MIN_DAMAGE_PHOTOS;
+}
+
+/**
+ * Returns true if a room has reached the max photo limit (4).
+ */
+export function roomAtPhotoLimit(room: IInspectionRoom): boolean {
+  return (room.media?.length || 0) >= MAX_DAMAGE_PHOTOS;
+}
+
+// ─── Room condition auto-computation ────────────────────────────────────────
+
+const CONDITION_SCORE: Record<ConditionRating, number> = {
+  [ConditionRating.EXCELLENT]: 4,
+  [ConditionRating.GOOD]: 3,
+  [ConditionRating.FAIR]: 2,
+  [ConditionRating.POOR]: 1,
+  [ConditionRating.NA]: 0,
+};
+
+export function computeRoomCondition(
+  items: IInspectionItem[]
+): ConditionRating {
+  const rated = items.filter((i) => i.condition !== ConditionRating.NA);
+  if (rated.length === 0) return ConditionRating.NA;
+
+  const avg =
+    rated.reduce((sum, i) => sum + CONDITION_SCORE[i.condition], 0) /
+    rated.length;
+
+  if (avg >= 3.5) return ConditionRating.EXCELLENT;
+  if (avg >= 2.5) return ConditionRating.GOOD;
+  if (avg >= 1.5) return ConditionRating.FAIR;
+  return ConditionRating.POOR;
 }
 
 // ─── Populated field accessors ──────────────────────────────────────────────

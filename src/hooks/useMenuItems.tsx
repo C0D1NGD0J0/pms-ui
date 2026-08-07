@@ -10,6 +10,7 @@ import { useUnifiedPermissions } from "./useUnifiedPermissions";
 
 const NOTIF_TYPE_TO_LABELS: Record<string, string[]> = {
   maintenance: ["serviceRequests", "jobs"],
+  inspection: ["inspections"],
   payment: ["payments", "earnings"],
   lease: ["leases"],
   property: ["properties"],

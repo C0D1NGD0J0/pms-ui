@@ -6,6 +6,7 @@ import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Select } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
@@ -212,9 +213,29 @@ export function TenantLeaseView({
                 showRowNumbers
                 customFilters={filters}
                 emptyText={
-                  hasActiveFilter
-                    ? "No leases match the selected filter"
-                    : "No leases found for your account"
+                  hasActiveFilter ? (
+                    <EmptyState
+                      icon={{ name: "bx-filter-alt", variant: "boxicon" }}
+                      title="No Matching Leases"
+                      description="No leases match the selected filter."
+                      action={
+                        <button
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => setStatusFilter("")}
+                          type="button"
+                        >
+                          <Icon name="bx-x" />
+                          Clear Filter
+                        </button>
+                      }
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={{ name: "bx-file", variant: "boxicon" }}
+                      title="No Leases"
+                      description="No leases found for your account."
+                    />
+                  )
                 }
                 pagination={{
                   pageSize: 10,

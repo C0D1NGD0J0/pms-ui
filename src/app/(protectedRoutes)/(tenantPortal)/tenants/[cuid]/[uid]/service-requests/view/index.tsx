@@ -4,6 +4,7 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -242,9 +243,39 @@ export function TenantServiceRequestsView({
                 showRowNumbers
                 customFilters={filters}
                 emptyText={
-                  hasActiveFilters
-                    ? t("noMatchingRequests")
-                    : t("noRequestsYet")
+                  hasActiveFilters ? (
+                    <EmptyState
+                      icon={{ name: "bx-filter-alt", variant: "boxicon" }}
+                      title={t("noMatchingRequests")}
+                      description="Try adjusting your filters to find what you're looking for."
+                      action={
+                        <Button
+                          label="Clear Filters"
+                          className="btn btn-secondary btn-sm"
+                          onClick={handleClearFilters}
+                          icon={<Icon name="bx-x" />}
+                        />
+                      }
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={{ name: "bx-wrench", variant: "boxicon" }}
+                      title={t("noRequestsYet")}
+                      description="Submit a request when something needs fixing."
+                      action={
+                        hasActiveLease &&
+                        maintenanceEnabled &&
+                        !isFormerTenant ? (
+                          <Button
+                            label={t("newRequest")}
+                            className="btn btn-primary btn-sm"
+                            onClick={handleNewRequest}
+                            icon={<Icon name="bx-plus" />}
+                          />
+                        ) : undefined
+                      }
+                    />
+                  )
                 }
                 pagination={{
                   pageSize: 10,

@@ -1,5 +1,5 @@
-import { differenceInDays } from "date-fns";
 import { UserRole } from "@utils/permissions";
+import { differenceInCalendarDays, startOfToday, parse } from "date-fns";
 import {
   defaultLeaseFormValues,
   LeaseDetailData,
@@ -250,7 +250,8 @@ export function canEditLease(
  */
 export function getDaysUntilExpiry(endDate: string): number | null {
   if (!endDate) return null;
-  return differenceInDays(new Date(endDate), new Date());
+  const localEnd = parse(endDate.slice(0, 10), "yyyy-MM-dd", startOfToday());
+  return differenceInCalendarDays(localEnd, startOfToday());
 }
 
 export function getGracePeriodInfo(

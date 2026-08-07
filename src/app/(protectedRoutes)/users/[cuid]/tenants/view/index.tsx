@@ -2,6 +2,7 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { Loading } from "@src/components/Loading";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { ChartContainer } from "@components/Charts";
 import { PageHeader } from "@components/PageElements";
 import { DeactivateUserModal } from "@components/UserManagement";
@@ -73,6 +74,14 @@ export function TenantsView({
   onSortByChange,
   onSearch,
 }: TenantsViewProps) {
+  const tenantEmptyState = (
+    <EmptyState
+      icon={{ name: "bx-user-check", variant: "boxicon" }}
+      title="No Tenants"
+      description="Tenants are added when you assign them to a lease."
+    />
+  );
+
   return (
     <div className="page-container">
       <div className="page add-users-page">
@@ -126,6 +135,7 @@ export function TenantsView({
                 pagination={pagination}
                 totalCount={totalCount}
                 permissions={permission}
+                emptyText={tenantEmptyState}
               />
             </Panel>
           </PanelsWrapper>

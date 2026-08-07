@@ -438,6 +438,8 @@
   display: flex;
   height: 100dvh;
   overflow-y: auto;
+  scrollbar-width: none; // Firefox
+  &::-webkit-scrollbar { display: none; } // Chrome/Safari
   grid-area: sidebar;
   padding: 1rem 1.4rem;
   flex-direction: column;

@@ -88,6 +88,21 @@ const NotificationDropdown = ({
     [markAsRead]
   );
 
+  const handleNotificationClick = useCallback(
+    (notification: INotification) => {
+      const isTransient = notification.metadata?.isTransient === true;
+
+      if (!notification.isRead) {
+        handleMarkAsRead(notification.nuid, isTransient);
+      }
+
+      if (!isTransient && notification.actionUrl) {
+        router.push(notification.actionUrl);
+      }
+    },
+    [handleMarkAsRead, router]
+  );
+
   const handleMarkAllAsRead = useCallback(
     () => markAllAsRead(),
     [markAllAsRead]
@@ -150,11 +165,8 @@ const NotificationDropdown = ({
                 !notification.isRead ? "unread" : ""
               } ${getPriorityClass(notification.priority)} ${
                 isTransient ? "transient" : ""
-              }`}
-              onClick={() =>
-                !notification.isRead &&
-                handleMarkAsRead(notification.nuid, isTransient)
-              }
+              } ${!isTransient && notification.actionUrl ? "clickable" : ""}`}
+              onClick={() => handleNotificationClick(notification)}
             >
               <div className={`notif-icon notif-icon--${variant}`}>
                 <i className={icon} />
