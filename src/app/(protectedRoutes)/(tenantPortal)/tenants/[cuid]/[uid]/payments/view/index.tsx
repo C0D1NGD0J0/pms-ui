@@ -7,6 +7,7 @@ import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
@@ -353,7 +354,13 @@ export function TenantPaymentsView({
               headerTitle={t("paymentHistory")}
               showRowNumbers
               customFilters={filters}
-              emptyText={t("noPayments")}
+              emptyText={
+                <EmptyState
+                  icon={{ name: "bx-credit-card", variant: "boxicon" }}
+                  title={t("noPayments")}
+                  description="No payment records found for your account."
+                />
+              }
               pagination={{
                 pageSize: 10,
                 showSizeChanger: false,

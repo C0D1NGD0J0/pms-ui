@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -14,6 +15,7 @@ import {
   INSPECTION_STATUS_LABELS,
   INSPECTION_STATUS_BADGE,
   INSPECTION_TYPE_LABELS,
+  INSPECTION_TYPE_BADGE,
 } from "@components/Inspection";
 
 import { getActionForInspection } from "../hooks";
@@ -59,7 +61,7 @@ export function TenantInspectionListView({
         title: "Type",
         dataIndex: "type",
         render: (value: InspectionType) => (
-          <StatusBadge status="inactive">
+          <StatusBadge status={INSPECTION_TYPE_BADGE[value]}>
             {INSPECTION_TYPE_LABELS[value]}
           </StatusBadge>
         ),
@@ -136,7 +138,13 @@ export function TenantInspectionListView({
                   onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
                     handleSearch(e.target.value),
                 }}
-                emptyText="No inspections found"
+                emptyText={
+                  <EmptyState
+                    icon={{ name: "bx-search-alt", variant: "boxicon" }}
+                    title="No Inspections"
+                    description="No inspections have been scheduled for your units yet."
+                  />
+                }
                 pagination={{
                   current: pagination?.page || 1,
                   pageSize: pagination?.limit || 10,
