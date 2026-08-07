@@ -17,6 +17,26 @@ import {
   IInspection,
 } from "@interfaces/inspection.interface";
 
+const CONDITION_SCORE: Record<ConditionRating, number> = {
+  [ConditionRating.EXCELLENT]: 4,
+  [ConditionRating.GOOD]: 3,
+  [ConditionRating.FAIR]: 2,
+  [ConditionRating.POOR]: 1,
+  [ConditionRating.NA]: 0,
+};
+
+function computeRoomCondition(items: IInspectionItem[]): ConditionRating {
+  const rated = items.filter((i) => i.condition !== ConditionRating.NA);
+  if (rated.length === 0) return ConditionRating.NA;
+  const avg =
+    rated.reduce((sum, i) => sum + CONDITION_SCORE[i.condition], 0) /
+    rated.length;
+  if (avg >= 3.5) return ConditionRating.EXCELLENT;
+  if (avg >= 2.5) return ConditionRating.GOOD;
+  if (avg >= 1.5) return ConditionRating.FAIR;
+  return ConditionRating.POOR;
+}
+
 import { useTenantDisputeForm } from "./forms";
 import { useGetTenantInspection } from "./queries";
 import {
@@ -206,7 +226,11 @@ export function useTenantInspectionDetailLogic({
       const next = [...prev];
       const items = [...next[activeRoomIndex].items];
       items[itemIndex] = { ...items[itemIndex], condition };
-      next[activeRoomIndex] = { ...next[activeRoomIndex], items };
+      next[activeRoomIndex] = {
+        ...next[activeRoomIndex],
+        items,
+        condition: computeRoomCondition(items),
+      };
       return next;
     });
   };

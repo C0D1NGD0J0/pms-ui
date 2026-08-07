@@ -472,13 +472,19 @@ export function TenantDashboardView({
             <Banner
               type="warning"
               icon="bx-error"
-              title={t("leaseExpiringSoon")}
+              title={
+                activeLease.daysUntilExpiry < 0
+                  ? t("leaseExpired")
+                  : t("leaseExpiringSoon")
+              }
               description={
-                activeLease.daysUntilExpiry <= 0
+                activeLease.daysUntilExpiry < 0
                   ? t("leaseExpiredDesc")
-                  : t("leaseExpiringDesc", {
-                      days: activeLease.daysUntilExpiry,
-                    })
+                  : activeLease.daysUntilExpiry === 0
+                    ? t("leaseExpiresToday")
+                    : t("leaseExpiringDesc", {
+                        days: activeLease.daysUntilExpiry,
+                      })
               }
             />
           )}
@@ -630,9 +636,13 @@ export function TenantDashboardView({
                       <div className="tenant-lease-summary__field tenant-lease-summary__field--full">
                         <span className="tenant-lease-summary__expiry-warning">
                           <Icon name="bx-error" />
-                          {autoRenew
-                            ? `Lease expires in ${activeLease.daysUntilExpiry} days — auto-renewal enabled (${renewalTermMonths ?? 12} months)`
-                            : `Lease expires in ${activeLease.daysUntilExpiry} days`}
+                          {activeLease.daysUntilExpiry === 0
+                            ? autoRenew
+                              ? `Lease expires today — auto-renewal enabled (${renewalTermMonths ?? 12} months)`
+                              : "Lease expires today"
+                            : autoRenew
+                              ? `Lease expires in ${activeLease.daysUntilExpiry} ${activeLease.daysUntilExpiry === 1 ? "day" : "days"} — auto-renewal enabled (${renewalTermMonths ?? 12} months)`
+                              : `Lease expires in ${activeLease.daysUntilExpiry} ${activeLease.daysUntilExpiry === 1 ? "day" : "days"}`}
                         </span>
                       </div>
                     )}

@@ -4,6 +4,7 @@ import { use } from "react";
 import { Loading } from "@components/Loading";
 import { EmptyState } from "@components/EmptyState";
 import { withTenantAccess } from "@hooks/permissionHOCs";
+import { InspectionStatus } from "@interfaces/inspection.interface";
 
 import { TenantInspectionDetailView } from "./view";
 import { useTenantInspectionDetailLogic } from "./hooks";
@@ -28,6 +29,16 @@ function TenantInspectionDetailPage({
         type="error"
         title="Inspection Not Found"
         description="The inspection could not be found or an error occurred. Please try again."
+      />
+    );
+  }
+
+  if (logic.inspection.status === InspectionStatus.CANCELLED) {
+    return (
+      <EmptyState
+        type="info"
+        title="Inspection Cancelled"
+        description="This inspection has been cancelled by your property manager. No action is required."
       />
     );
   }
