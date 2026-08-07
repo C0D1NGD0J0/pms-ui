@@ -12,6 +12,7 @@ interface FileInputProps {
   maxFiles?: number;
   totalSizeAllowed?: number; // in MB
   onError?: (message: string) => void;
+  disabled?: boolean;
 }
 
 export function FileInput({
@@ -23,6 +24,7 @@ export function FileInput({
   maxFiles = 5,
   totalSizeAllowed,
   onError,
+  disabled = false,
 }: FileInputProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -91,6 +93,7 @@ export function FileInput({
   };
 
   const handleBrowseClick = () => {
+    if (disabled) return;
     if (fileInputRef.current) {
       fileInputRef.current.click();
     }
@@ -116,13 +119,16 @@ export function FileInput({
   };
 
   return (
-    <div className="file-input-container">
+    <div
+      className={`file-input-container${disabled ? " file-input-disabled" : ""}`}
+    >
       <input
         type="file"
         accept={accept}
         ref={fileInputRef}
         multiple={multiImage}
         onChange={handleFileChange}
+        disabled={disabled}
         style={{ display: "none" }}
       />
 
@@ -153,6 +159,7 @@ export function FileInput({
             label="Browse Files"
             onClick={handleBrowseClick}
             className="btn-outline"
+            disabled={disabled}
           />
         </div>
       ) : (
@@ -180,6 +187,7 @@ export function FileInput({
                     onClick={() => handleRemoveFile(index)}
                     className="btn-sm btn-rounded btn-primary"
                     icon={<Icon name="bx-x" />}
+                    disabled={disabled}
                   />
                 </div>
               ))}
@@ -188,7 +196,7 @@ export function FileInput({
                   label="Add More"
                   onClick={handleBrowseClick}
                   className="btn-outline btn-sm"
-                  disabled={selectedFiles.length >= maxFiles}
+                  disabled={disabled || selectedFiles.length >= maxFiles}
                 />
               </div>
             </div>
@@ -209,6 +217,7 @@ export function FileInput({
                 onClick={() => handleRemoveFile()}
                 className="btn-sm btn-rounded btn-primary"
                 icon={<Icon name="bx-x" />}
+                disabled={disabled}
               />
             </div>
           )}

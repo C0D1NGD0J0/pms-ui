@@ -143,6 +143,24 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         title={tn("sectionTitle")}
         description={tn("sectionDescription")}
       >
+        <ToggleListItem
+          title={tn("maintenance")}
+          description={tn("maintenanceDescription")}
+          icon="bx-wrench"
+          initialState={true}
+          onChange={() => {}}
+          name="settings.notifications.maintenance"
+          disabled
+        />
+        <ToggleListItem
+          title={tn("payments")}
+          description={tn("paymentsDescription")}
+          icon="bx-credit-card"
+          initialState={true}
+          onChange={() => {}}
+          name="settings.notifications.payments"
+          disabled
+        />
         {[
           {
             key: "messages",
@@ -161,6 +179,18 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             title: tn("announcements"),
             description: tn("announcementsDescription"),
             icon: "bx-bell",
+          },
+          {
+            key: "system",
+            title: tn("system"),
+            description: tn("systemDescription"),
+            icon: "bx-cog",
+          },
+          {
+            key: "propertyUpdates",
+            title: tn("propertyUpdates"),
+            description: tn("propertyUpdatesDescription"),
+            icon: "bx-home",
           },
         ].map((item) => (
           <ToggleListItem

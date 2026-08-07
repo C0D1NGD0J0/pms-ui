@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { formatCurrency } from "@utils/index";
 import { TabContainer } from "@components/Tab";
+import { useEntitlements } from "@hooks/contexts";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { PaymentStats } from "@interfaces/payment.interface";
@@ -32,6 +33,8 @@ export function PaymentsView({
   permission,
 }: PaymentsViewProps) {
   const t = useTranslations("payments");
+  const { hasFeature } = useEntitlements();
+  const hasReporting = hasFeature("reportingAnalytics");
 
   if (isLoading && !stats) {
     return (
@@ -78,6 +81,7 @@ export function PaymentsView({
       id: "expenses",
       label: t("expenses.title"),
       content: <ExpensesTab cuid={cuid} />,
+      isHidden: !hasReporting,
     },
     {
       id: "payouts",
@@ -90,6 +94,7 @@ export function PaymentsView({
     {
       id: "financial-reports",
       label: t("reports"),
+      isHidden: !hasReporting,
       content: (
         <FinancialReportsTab
           cuid={cuid}
