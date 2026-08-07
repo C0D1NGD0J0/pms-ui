@@ -13,6 +13,7 @@ interface GlobalErrorProps {
 // NOTE: global-error replaces the entire root layout including
 // NextIntlClientProvider, so useTranslations is NOT available here.
 // Strings are intentionally hardcoded as a last-resort fallback.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
     Sentry.captureException(error);
@@ -43,9 +44,12 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             </details>
           )}
           <div className="error-page__actions">
-            <button className="btn btn-primary" onClick={reset}>
+            <button
+              className="btn btn-primary"
+              onClick={() => window.location.reload()}
+            >
               <Icon name="bx-refresh" />
-              Try again
+              <span>Try again</span>
             </button>
           </div>
         </div>

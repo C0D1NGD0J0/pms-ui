@@ -3,17 +3,30 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
 import * as Sentry from "@sentry/nextjs";
-import React, { useEffect } from "react";
+import { Loading } from "@components/Loading";
+import React, { useEffect, useState } from "react";
 
 interface ErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function Error({ error, reset }: ErrorProps) {
+  const [isRetrying, setIsRetrying] = useState(false);
+
   useEffect(() => {
     Sentry.captureException(error);
   }, [error]);
+
+  const handleRetry = () => {
+    setIsRetrying(true);
+    window.location.reload();
+  };
+
+  if (isRetrying) {
+    return <Loading size="regular" description="Retrying..." />;
+  }
 
   return (
     <div className="error-page">
@@ -27,9 +40,9 @@ export default function Error({ error, reset }: ErrorProps) {
           the dashboard.
         </p>
         <div className="error-page__actions">
-          <button className="btn btn-primary" onClick={reset}>
+          <button className="btn btn-primary" onClick={handleRetry}>
             <Icon name="bx-refresh" />
-            Try again
+            <span>Try again</span>
           </button>
           <Link href="/dashboard" className="btn btn-outline">
             <Icon name="bx-home-alt" />

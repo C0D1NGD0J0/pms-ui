@@ -55,6 +55,7 @@ a.btn {
   &-primary {
     position: relative;
     overflow: hidden;
+    isolation: isolate;
     background: linear-gradient(
       135deg,
       themeColor("primary") 0%,
@@ -86,12 +87,6 @@ a.btn {
       &::after {
         opacity: 1;
       }
-    }
-
-    // Keep text/icons above the pseudo-element
-    > * {
-      position: relative;
-      z-index: 1;
     }
 
     i {

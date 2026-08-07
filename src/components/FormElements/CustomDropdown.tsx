@@ -25,6 +25,7 @@ interface CustomDropdownProps {
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
+  clearable?: boolean;
   className?: string;
   ariaLabel?: string;
   errorMsg?: string | React.ReactNode;
@@ -42,6 +43,7 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
       placeholder = "Select an option",
       required = false,
       disabled = false,
+      clearable = true,
       className = "",
       ariaLabel,
       errorMsg = false,
@@ -136,6 +138,12 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
       }
     };
 
+    const handleClear = (e: React.MouseEvent) => {
+      e.stopPropagation();
+      onChange("");
+      setIsOpen(false);
+    };
+
     // Reset highlighted index when opening dropdown
     useEffect(() => {
       if (isOpen) {
@@ -170,10 +178,23 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
           <span className="selected-value">
             {selectedOption ? resolveLabel(selectedOption) : placeholder}
           </span>
-          <span className="selected-chevron" onClick={handleArrowClick}>
-            <i
-              className={`bx ${isOpen ? "bxs-chevron-up" : "bxs-chevron-down"}`}
-            ></i>
+          <span className="selected-actions">
+            {clearable && selectedOption && !disabled && (
+              <span
+                className="selected-clear"
+                onClick={handleClear}
+                role="button"
+                aria-label="Clear selection"
+                tabIndex={-1}
+              >
+                <i className="bx bx-x"></i>
+              </span>
+            )}
+            <span className="selected-chevron" onClick={handleArrowClick}>
+              <i
+                className={`bx ${isOpen ? "bxs-chevron-up" : "bxs-chevron-down"}`}
+              ></i>
+            </span>
           </span>
         </div>
 
