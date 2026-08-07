@@ -17,6 +17,7 @@ import {
 } from "@components/FormElements";
 
 import {
+  MAX_DAMAGE_PHOTOS as MAX_ROOM_PHOTOS,
   CONDITION_RATING_OPTIONS,
   CONDITION_STATUS_BADGE,
   getRoomIcon,
@@ -111,9 +112,10 @@ function MediaSection({
             accept="image/*"
             multiImage
             fileType="image"
-            maxFiles={10}
+            maxFiles={MAX_ROOM_PHOTOS - mediaCount}
             onChange={(files) => onFilesChange?.(files)}
-            instructionText="Upload photos of this room. JPG, PNG or WEBP (max 5MB each)"
+            instructionText={`Upload photos of this room (${mediaCount}/${MAX_ROOM_PHOTOS}). JPG, PNG or WEBP (max 5MB each)`}
+            disabled={mediaCount >= MAX_ROOM_PHOTOS}
           />
         </div>
       )}
@@ -125,10 +127,9 @@ export function RoomDetailCard({
   room,
   index,
   total,
-  readOnly = false,
+  readOnly,
   onPrev,
   onNext,
-  onRoomConditionChange,
   onItemConditionChange,
   onNotesChange,
   onFilesChange,
@@ -137,7 +138,7 @@ export function RoomDetailCard({
   const hasPrev = index > 0;
   const hasNext = index < total - 1;
   const notesId = `room-notes-${index}`;
-
+  console.log("RoomDetailCard render", { room, index, total, readOnly });
   const needsNotes =
     !readOnly &&
     (room.condition === ConditionRating.FAIR ||
@@ -151,7 +152,6 @@ export function RoomDetailCard({
 
   return (
     <div className="inspection-room-detail">
-      {/* Header */}
       <div className="inspection-room-detail__header">
         <h3 className="inspection-room-detail__title">
           <Icon name={getRoomIcon(room.name)} size={20} />
@@ -183,31 +183,15 @@ export function RoomDetailCard({
       </div>
 
       <div className="inspection-room-detail__body">
-        {/* Room-level condition */}
         <div className="inspection-room-detail__condition-row">
           <FormField>
             <FormLabel
               htmlFor={`room-condition-${id}`}
               label="Room Condition"
             />
-            {readOnly ? (
-              <StatusBadge
-                status={CONDITION_STATUS_BADGE[room.condition].status}
-              >
-                {CONDITION_STATUS_BADGE[room.condition].label}
-              </StatusBadge>
-            ) : (
-              <CustomDropdown
-                id={`room-condition-${id}`}
-                options={CONDITION_RATING_OPTIONS}
-                value={room.condition}
-                onChange={(val) =>
-                  onRoomConditionChange?.(val as ConditionRating)
-                }
-                ariaLabel={`${room.name} overall condition`}
-                placeholder="Select condition..."
-              />
-            )}
+            <StatusBadge status={CONDITION_STATUS_BADGE[room.condition].status}>
+              {CONDITION_STATUS_BADGE[room.condition].label}
+            </StatusBadge>
           </FormField>
         </div>
 
@@ -281,7 +265,7 @@ export function RoomDetailCard({
         <MediaSection
           room={room}
           index={index}
-          readOnly={readOnly}
+          readOnly={readOnly ?? false}
           onFilesChange={onFilesChange}
         />
       </div>

@@ -33,6 +33,7 @@ interface InspectionFormViewProps {
   cuid: string;
   iuid: string;
   isMobile: boolean;
+  isReadOnly: boolean;
   inspection?: IInspection;
   rooms: IInspectionRoom[];
   activeRoom: IInspectionRoom | undefined;
@@ -41,6 +42,7 @@ interface InspectionFormViewProps {
   allRoomsDone: boolean;
   canSubmit: boolean;
   roomsMissingNotes: IInspectionRoom[];
+  roomsMissingPhotos: IInspectionRoom[];
   totalPhotos: number;
   overallCondition: string;
   overallNotes: string;
@@ -64,6 +66,7 @@ export function InspectionFormView({
   cuid,
   iuid,
   isMobile,
+  isReadOnly,
   inspection,
   rooms,
   activeRoom,
@@ -72,6 +75,7 @@ export function InspectionFormView({
   allRoomsDone,
   canSubmit,
   roomsMissingNotes,
+  roomsMissingPhotos,
   totalPhotos,
   overallCondition,
   overallNotes,
@@ -139,6 +143,7 @@ export function InspectionFormView({
                 room={activeRoom}
                 index={activeRoomIndex}
                 total={rooms.length}
+                readOnly={isReadOnly}
                 onPrev={handlePrev}
                 onNext={handleNext}
                 onRoomConditionChange={handleRoomConditionChange}
@@ -159,6 +164,7 @@ export function InspectionFormView({
                     value={overallCondition}
                     onChange={setOverallCondition}
                     placeholder="Select overall condition..."
+                    disabled={isReadOnly}
                   />
                 </FormField>
                 <FormField>
@@ -173,6 +179,7 @@ export function InspectionFormView({
                     onChange={(e) => setOverallNotes(e.target.value)}
                     placeholder="Add overall assessment notes..."
                     rows={4}
+                    disabled={isReadOnly}
                   />
                 </FormField>
               </Panel>
@@ -191,6 +198,7 @@ export function InspectionFormView({
                     value={overallCondition}
                     onChange={setOverallCondition}
                     placeholder="Select overall condition..."
+                    disabled={isReadOnly}
                   />
                 </FormField>
                 <FormField>
@@ -205,6 +213,7 @@ export function InspectionFormView({
                     onChange={(e) => setOverallNotes(e.target.value)}
                     placeholder="Add overall assessment notes..."
                     rows={4}
+                    disabled={isReadOnly}
                   />
                 </FormField>
               </Panel>
@@ -226,13 +235,15 @@ export function InspectionFormView({
                   className="btn btn-primary"
                   onClick={handleNext}
                 />
-              ) : (
+              ) : !isReadOnly ? (
                 <Button
                   label="Submit"
                   className="btn btn-primary"
                   onClick={handleSubmit}
                   disabled={!canSubmit}
                 />
+              ) : (
+                <span />
               )}
             </div>
           </>
@@ -271,6 +282,7 @@ export function InspectionFormView({
                   total={rooms.length}
                   onPrev={handlePrev}
                   onNext={handleNext}
+                  readOnly={isReadOnly}
                   onRoomConditionChange={handleRoomConditionChange}
                   onItemConditionChange={handleItemConditionChange}
                   onNotesChange={handleNotesChange}
@@ -298,6 +310,7 @@ export function InspectionFormView({
                           value={overallCondition}
                           onChange={setOverallCondition}
                           placeholder="Select overall condition..."
+                          disabled={isReadOnly}
                         />
                       </FormField>
                     </div>
@@ -312,6 +325,7 @@ export function InspectionFormView({
                         value={overallNotes}
                         onChange={(e) => setOverallNotes(e.target.value)}
                         placeholder="Add overall assessment notes..."
+                        disabled={isReadOnly}
                       />
                     </FormField>
                   </div>
@@ -332,19 +346,34 @@ export function InspectionFormView({
               />
             )}
 
-            <div className="form-actions inspection-form-actions">
-              <Button
-                label="Save Draft"
-                className="btn btn-secondary"
-                onClick={handleSaveDraft}
+            {roomsMissingPhotos.length > 0 && (
+              <Banner
+                type="warning"
+                title="Photos required"
+                description={
+                  roomsMissingPhotos.length === 1
+                    ? `${roomsMissingPhotos[0].name} has damage — please upload at least 2 photos.`
+                    : `${roomsMissingPhotos.length} rooms have damage — please upload at least 2 photos each: ${roomsMissingPhotos.map((r) => r.name).join(", ")}.`
+                }
+                icon="bx-camera"
               />
-              <Button
-                label="Submit Inspection"
-                className="btn btn-primary"
-                onClick={handleSubmit}
-                disabled={!canSubmit}
-              />
-            </div>
+            )}
+
+            {!isReadOnly && (
+              <div className="form-actions inspection-form-actions">
+                <Button
+                  label="Save Draft"
+                  className="btn btn-secondary"
+                  onClick={handleSaveDraft}
+                />
+                <Button
+                  label="Submit Inspection"
+                  className="btn btn-primary"
+                  onClick={handleSubmit}
+                  disabled={!canSubmit}
+                />
+              </div>
+            )}
           </>
         )}
       </div>

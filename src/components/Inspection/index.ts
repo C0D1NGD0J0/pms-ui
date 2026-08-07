@@ -16,6 +16,7 @@ export {
   INSPECTION_STATUS_BADGE,
   INSPECTION_STATUS_LABELS,
   INSPECTION_TYPE_LABELS,
+  INSPECTION_TYPE_BADGE,
   getInspectorEmail,
   getInspectorName,
   getPropertyTitle,
@@ -25,4 +26,7 @@ export {
   getRoomIcon,
   isRoomDone,
   roomNeedsNotes,
+  roomNeedsPhotos,
+  roomAtPhotoLimit,
+  MAX_DAMAGE_PHOTOS,
 } from "./constants";

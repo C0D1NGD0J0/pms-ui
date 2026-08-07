@@ -4,6 +4,7 @@ import React, { use } from "react";
 import { Loading } from "@components/Loading";
 import { EmptyState } from "@components/EmptyState";
 import { withClientAccess } from "@hooks/permissionHOCs";
+import { InspectionStatus } from "@interfaces/inspection.interface";
 
 import { InspectionFormView } from "./view";
 import { useInspectionFormLogic } from "./hooks";
@@ -26,6 +27,26 @@ function InspectionEditPage({ params }: InspectionEditPageProps) {
         type="error"
         title="Inspection Not Found"
         description="The inspection could not be found or an error occurred. Please try again."
+      />
+    );
+  }
+
+  const nonEditableStatuses = [
+    InspectionStatus.SUBMITTED,
+    InspectionStatus.APPROVED,
+    InspectionStatus.CANCELLED,
+  ];
+
+  if (nonEditableStatuses.includes(logic.inspection.status)) {
+    return (
+      <EmptyState
+        type="error"
+        title="Inspection Cannot Be Edited"
+        description={
+          logic.inspection.status === InspectionStatus.CANCELLED
+            ? "This inspection has been cancelled and can no longer be modified."
+            : "This inspection has been submitted for review and can no longer be edited."
+        }
       />
     );
   }

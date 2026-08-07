@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { Banner } from "@components/Banner";
 import { PageHeader } from "@components/PageElements";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import { CollapsibleSection } from "@components/CollapsibleSection";
@@ -201,6 +202,15 @@ export function InspectionDetailView({
             { title: `#INS-${iuid}` },
           ]}
         />
+
+        {inspection.status === InspectionStatus.CANCELLED && (
+          <Banner
+            type="error"
+            icon="bx-x-circle"
+            title="Inspection Cancelled"
+            description="This inspection has been cancelled and is no longer active."
+          />
+        )}
 
         <InspectionOverviewBar
           roomsCount={roomsCount}
