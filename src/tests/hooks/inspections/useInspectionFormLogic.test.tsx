@@ -80,7 +80,20 @@ jest.mock("@services/inspection", () => ({
                 { name: "Countertops", condition: ConditionRating.FAIR },
                 { name: "Cabinets", condition: ConditionRating.GOOD },
               ],
-              media: [],
+              media: [
+                {
+                  url: "photo1.jpg",
+                  status: "uploaded",
+                  uploadedAt: "2026-07-10",
+                  uploadedBy: "u1",
+                },
+                {
+                  url: "photo2.jpg",
+                  status: "uploaded",
+                  uploadedAt: "2026-07-10",
+                  uploadedBy: "u1",
+                },
+              ],
             },
             {
               name: "Bedroom",
@@ -90,7 +103,20 @@ jest.mock("@services/inspection", () => ({
                 { name: "Walls", condition: ConditionRating.GOOD },
                 { name: "Closet", condition: ConditionRating.FAIR },
               ],
-              media: [],
+              media: [
+                {
+                  url: "photo3.jpg",
+                  status: "uploaded",
+                  uploadedAt: "2026-07-10",
+                  uploadedBy: "u1",
+                },
+                {
+                  url: "photo4.jpg",
+                  status: "uploaded",
+                  uploadedAt: "2026-07-10",
+                  uploadedBy: "u1",
+                },
+              ],
             },
             {
               name: "Bathroom",
@@ -100,7 +126,20 @@ jest.mock("@services/inspection", () => ({
                 { name: "Tub/Shower", condition: ConditionRating.FAIR },
                 { name: "Tile", condition: ConditionRating.FAIR },
               ],
-              media: [],
+              media: [
+                {
+                  url: "photo5.jpg",
+                  status: "uploaded",
+                  uploadedAt: "2026-07-10",
+                  uploadedBy: "u1",
+                },
+                {
+                  url: "photo6.jpg",
+                  status: "uploaded",
+                  uploadedAt: "2026-07-10",
+                  uploadedBy: "u1",
+                },
+              ],
             },
           ],
           media: [],
