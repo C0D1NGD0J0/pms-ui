@@ -175,7 +175,7 @@ describe("InspectionInfoSidebar", () => {
   it("renders refund info when present", () => {
     const inspection = {
       ...baseMockInspection,
-      refundInfo: { amount: 150000, isRefunded: false },
+      refundInfo: { amount: 150000, currency: "cad", isRefunded: false },
     };
 
     render(
@@ -194,7 +194,7 @@ describe("InspectionInfoSidebar", () => {
     const inspection = {
       ...baseMockInspection,
       status: InspectionStatus.APPROVED,
-      refundInfo: { amount: 1500, isRefunded: true },
+      refundInfo: { amount: 1500, currency: "cad", isRefunded: true },
     };
 
     render(
@@ -211,7 +211,7 @@ describe("InspectionInfoSidebar", () => {
     const inspection = {
       ...baseMockInspection,
       status: InspectionStatus.APPROVED,
-      refundInfo: { amount: 150000, isRefunded: false },
+      refundInfo: { amount: 150000, currency: "cad", isRefunded: false },
     };
 
     render(
