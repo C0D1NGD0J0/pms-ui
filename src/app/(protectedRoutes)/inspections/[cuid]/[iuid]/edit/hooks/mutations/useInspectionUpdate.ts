@@ -1,3 +1,4 @@
+import { errorFormatter } from "@utils/helpers";
 import { inspectionService } from "@services/inspection";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -5,11 +6,18 @@ import { IUpdateInspection } from "@interfaces/inspection.interface";
 
 export const useSaveInspectionDraft = (cuid: string) => {
   const queryClient = useQueryClient();
-  const { message } = useNotification();
+  const { openNotification, message } = useNotification();
 
   return useMutation({
-    mutationFn: ({ iuid, data }: { iuid: string; data: IUpdateInspection }) =>
-      inspectionService.updateInspection(cuid, iuid, data),
+    mutationFn: ({
+      iuid,
+      data,
+      mediaFiles,
+    }: {
+      iuid: string;
+      data: IUpdateInspection;
+      mediaFiles?: { roomIndex: number; file: File }[];
+    }) => inspectionService.updateInspection(cuid, iuid, data, mediaFiles),
     onSuccess: (_, variables) => {
       message.success("Draft saved successfully");
       queryClient.invalidateQueries({
@@ -17,10 +25,13 @@ export const useSaveInspectionDraft = (cuid: string) => {
       });
     },
     onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
+      openNotification(
+        "error",
+        "Failed to Save Draft",
+        errorFormatter(error) ||
+          error?.response?.data?.message ||
           error?.message ||
-          "Failed to save draft"
+          "An unexpected error occurred. Please try again."
       );
     },
   });
@@ -28,7 +39,7 @@ export const useSaveInspectionDraft = (cuid: string) => {
 
 export const useSubmitInspection = (cuid: string) => {
   const queryClient = useQueryClient();
-  const { message } = useNotification();
+  const { openNotification, message } = useNotification();
 
   return useMutation({
     mutationFn: ({ iuid }: { iuid: string }) =>
@@ -43,10 +54,13 @@ export const useSubmitInspection = (cuid: string) => {
       });
     },
     onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
+      openNotification(
+        "error",
+        "Submission Failed",
+        errorFormatter(error) ||
+          error?.response?.data?.message ||
           error?.message ||
-          "Failed to submit inspection"
+          "Failed to submit inspection. Please try again."
       );
     },
   });

@@ -6,6 +6,9 @@ import {
   ParsedError,
 } from "@interfaces/index";
 
+export const stripHtml = (html: string): string =>
+  html.replace(/<[^>]*>/g, "").trim();
+
 export const validatePhoneNumber = (phoneNumber: string): boolean => {
   const phoneRegex =
     /^(?:(?:\+|00)([1-9]\d{0,2}))?[ .-]?(?:\(([0-9]{1,4})\)|([0-9]{1,4}))[ .-]?([0-9]{1,4})(?:[ .-]?([0-9]{1,4}))*$/;
