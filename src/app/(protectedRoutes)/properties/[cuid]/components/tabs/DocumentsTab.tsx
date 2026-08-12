@@ -15,38 +15,67 @@ interface Props {
 }
 
 export function DocumentsTab({ propertyForm: form }: Props) {
-  const handleFilesChange = (files: any) => {
-    // Handle both images and documents
-    form.setFieldValue("images", files);
-    form.setFieldValue("documents", files);
+  const handleImagesChange = (files: File | File[] | null) => {
+    const fileList = files ? (Array.isArray(files) ? files : [files]) : [];
+    // Raw File objects — prepareRequestData converts to FormData at submit time
+    form.setFieldValue(
+      "images",
+      fileList as unknown as typeof form.values.images
+    );
+  };
+
+  const handleDocumentsChange = (files: File | File[] | null) => {
+    const fileList = files ? (Array.isArray(files) ? files : [files]) : [];
+    form.setFieldValue(
+      "documents",
+      fileList as unknown as typeof form.values.documents
+    );
   };
 
   return (
     <>
       <div className="mb-4">
-        <h4 className="mb-2">Photos & Documents</h4>
+        <h4 className="mb-2">Property Photos</h4>
         <div className="form-fields">
           <FormField
             error={{
-              msg:
-                (form.errors.images as string) ||
-                (form.errors.documents as string) ||
-                "",
-              touched: form.isTouched("images") || form.isTouched("documents"),
+              msg: (form.errors.images as string) || "",
+              touched: form.isTouched("images"),
             }}
           >
-            <FormLabel htmlFor="propertyFiles" label="Upload Files" />
+            <FormLabel htmlFor="propertyImages" label="Upload Photos" />
             <FileInput
-              onChange={handleFilesChange}
-              accept="image/*,.pdf,.doc,.docx"
+              onChange={handleImagesChange}
+              accept="image/*"
               multiImage={true}
-              instructionText="Select property photos and documents"
-              maxFiles={30}
-              totalSizeAllowed={150}
+              fileType="image"
+              instructionText="JPG, PNG or WEBP (max 5MB each)"
+              maxFiles={10}
+              totalSizeAllowed={50}
             />
-            <p className="muted mt-1 text-small">
-              Upload property images and documents (JPG, PNG, PDF, DOC, DOCX)
-            </p>
+          </FormField>
+        </div>
+      </div>
+
+      <div className="mb-4">
+        <h4 className="mb-2">Documents</h4>
+        <div className="form-fields">
+          <FormField
+            error={{
+              msg: (form.errors.documents as string) || "",
+              touched: form.isTouched("documents"),
+            }}
+          >
+            <FormLabel htmlFor="propertyDocuments" label="Upload Documents" />
+            <FileInput
+              onChange={handleDocumentsChange}
+              accept=".pdf,.doc,.docx"
+              multiImage={true}
+              fileType="document"
+              instructionText="PDF, DOC or DOCX (max 20MB each)"
+              maxFiles={20}
+              totalSizeAllowed={100}
+            />
           </FormField>
         </div>
       </div>
