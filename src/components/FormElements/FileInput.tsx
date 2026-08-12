@@ -13,6 +13,7 @@ interface FileInputProps {
   totalSizeAllowed?: number; // in MB
   onError?: (message: string) => void;
   disabled?: boolean;
+  resetAfterChange?: boolean;
 }
 
 export function FileInput({
@@ -25,6 +26,7 @@ export function FileInput({
   totalSizeAllowed,
   onError,
   disabled = false,
+  resetAfterChange = false,
 }: FileInputProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -62,9 +64,15 @@ export function FileInput({
         return;
       }
 
-      setSelectedFiles(limitedFiles);
-      setTotalSize(newTotalSize);
       onChange(limitedFiles.length > 0 ? limitedFiles : null);
+      if (resetAfterChange) {
+        setSelectedFiles([]);
+        setTotalSize(0);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      } else {
+        setSelectedFiles(limitedFiles);
+        setTotalSize(newTotalSize);
+      }
     } else {
       // Handle single file
       const file = files[0] || null;
@@ -86,9 +94,15 @@ export function FileInput({
         return;
       }
 
-      setSelectedFiles(file ? [file] : []);
-      setTotalSize(newTotalSize);
       onChange(file);
+      if (resetAfterChange) {
+        setSelectedFiles([]);
+        setTotalSize(0);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      } else {
+        setSelectedFiles(file ? [file] : []);
+        setTotalSize(newTotalSize);
+      }
     }
   };
 

@@ -1,5 +1,5 @@
 import { Icon } from "@components/Icon";
-import React, { KeyboardEvent, useState } from "react";
+import React, { KeyboardEvent } from "react";
 
 type ToggleProps = {
   id?: string;
@@ -18,22 +18,13 @@ export const Toggle: React.FC<ToggleProps> = ({
   name,
   disabled = false,
 }) => {
-  const [isToggled, setIsToggled] = useState(initialState);
-
   const toggle = () => {
-    if (disabled) return; // Prevent toggling when disabled
-
-    const newState = !isToggled;
-    setIsToggled(newState);
-    if (onChange) {
-      onChange(newState, name);
-    }
+    if (disabled) return;
+    onChange(!initialState, name);
   };
 
-  // Specify the type for the keyboard event
   const handleKeyDown = (e: KeyboardEvent) => {
-    if (disabled) return; // Prevent keyboard toggling when disabled
-
+    if (disabled) return;
     if (e.key === "Enter" || e.key === " ") {
       toggle();
     }
@@ -43,14 +34,14 @@ export const Toggle: React.FC<ToggleProps> = ({
     <div className="toggle-wrapper">
       <div
         id={id}
-        className={`toggle ${isToggled ? "toggled" : ""} ${
+        className={`toggle ${initialState ? "toggled" : ""} ${
           disabled ? "disabled" : ""
         } ${className}`}
         onClick={toggle}
         onKeyDown={handleKeyDown}
         tabIndex={disabled ? -1 : 0}
         role="switch"
-        aria-checked={isToggled}
+        aria-checked={initialState}
         aria-disabled={disabled}
         data-name={name}
       >

@@ -1,7 +1,13 @@
 "use client";
 import dynamic from "next/dynamic";
 import { Icon } from "@components/Icon";
-import React, { ChangeEvent, FocusEvent, useState } from "react";
+import React, {
+  ChangeEvent,
+  FocusEvent,
+  useEffect,
+  useState,
+  useRef,
+} from "react";
 
 const Editor = dynamic(() => import("react-simple-wysiwyg"), {
   ssr: false,
@@ -134,9 +140,19 @@ export const RichTextArea: React.FC<RichTextAreaProps> = ({
   label,
 }) => {
   const [isTouched, setIsTouched] = useState(false);
+  const [localValue, setLocalValue] = useState(value || "");
+  const isFocusedRef = useRef(false);
+
+  // Sync from parent when not focused (e.g. switching rooms/records)
+  useEffect(() => {
+    if (!isFocusedRef.current) {
+      setLocalValue(value || "");
+    }
+  }, [value]);
 
   const handleChange = (e: any) => {
     const htmlValue = e.target.value;
+    setLocalValue(htmlValue);
 
     // Create a synthetic event that matches TextArea's onChange signature
     const syntheticEvent = {
@@ -149,13 +165,20 @@ export const RichTextArea: React.FC<RichTextAreaProps> = ({
     onChange(syntheticEvent);
   };
 
+  const handleFocus = () => {
+    isFocusedRef.current = true;
+  };
+
   const handleBlur = () => {
+    isFocusedRef.current = false;
     setIsTouched(true);
+    // Sync final value from parent in case it was transformed
+    setLocalValue(value || "");
     if (onBlur) {
       const syntheticEvent = {
         target: {
           name,
-          value,
+          value: localValue,
         },
       } as FocusEvent<HTMLTextAreaElement>;
       onBlur(syntheticEvent);
@@ -181,8 +204,9 @@ export const RichTextArea: React.FC<RichTextAreaProps> = ({
       )}
       <div className={editorClasses}>
         <Editor
-          value={value || ""}
+          value={localValue}
           onChange={handleChange}
+          onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder={placeholder}
           disabled={disabled || readOnly}
@@ -216,7 +240,7 @@ export const RichTextArea: React.FC<RichTextAreaProps> = ({
       </div>
       {maxLength && (
         <p className="muted mt-1 text-small text-right">
-          {value?.length || 0} / {maxLength} characters
+          {localValue?.length || 0} / {maxLength} characters
         </p>
       )}
       {disabled && (
