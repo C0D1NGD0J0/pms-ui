@@ -1,21 +1,16 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { stripHtml } from "@utils/helpers";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
-import { useEffect, useState, useRef } from "react";
+import { formatDate } from "@utils/dateFormatter";
+import { TimelineItem } from "@components/Timeline/Timeline";
+import { useInspectionRoomState } from "@components/Inspection";
 import { useIsMobile } from "@components/Accordion/components/useIsMobile";
 import {
-  computeRoomCondition,
-  MAX_DAMAGE_PHOTOS,
-  roomNeedsPhotos,
-  roomNeedsNotes,
-  isRoomDone,
-} from "@components/Inspection";
-import {
-  InspectionMediaStatus,
   InspectionStatus,
   ConditionRating,
-  IInspectionRoom,
   InspectionType,
 } from "@interfaces/inspection.interface";
 
@@ -36,170 +31,162 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
 
   const isTenant = user?.client?.role === "tenant";
   const isDisputed = inspection?.status === InspectionStatus.DISPUTED;
-  // Move-in/move-out always have a tenant; routine without a lease may not
   const isTenantInspection =
     inspection?.type === InspectionType.MOVE_IN ||
     inspection?.type === InspectionType.MOVE_OUT ||
     !!inspection?.tenantId;
 
-  // Tenants always edit their own inspections.
-  // PM/staff can only edit when:
-  //   - the inspection has no tenant (routine property-only), OR
-  //   - the inspection is disputed (PM revises during resolution)
-  // Default to read-only while inspection data is loading.
   const isReadOnly = !inspection
     ? true
     : isTenant
       ? false
       : isTenantInspection && !isDisputed;
 
+  const isDraft =
+    inspection?.status === InspectionStatus.SCHEDULED ||
+    inspection?.status === InspectionStatus.IN_PROGRESS;
+  const isTenantDraft = !isTenant && isTenantInspection && isDraft;
+
+  // Auto-redirect PM to detail view when tenant submits (status changes)
+  const prevStatusRef = useRef(inspection?.status);
+  useEffect(() => {
+    if (
+      prevStatusRef.current &&
+      inspection?.status &&
+      prevStatusRef.current !== inspection.status &&
+      inspection.status === InspectionStatus.SUBMITTED
+    ) {
+      router.push(`/inspections/${cuid}/${iuid}`);
+    }
+    prevStatusRef.current = inspection?.status;
+  }, [inspection?.status, cuid, iuid, router]);
+
   const saveDraftMutation = useSaveInspectionDraft(cuid);
   const submitMutation = useSubmitInspection(cuid);
 
-  const [roomsInitialized, setRoomsInitialized] = useState(false);
-  const [rooms, setRooms] = useState<IInspectionRoom[]>([]);
-  const [activeRoomIndex, setActiveRoomIndex] = useState(0);
-  const [overallCondition, setOverallCondition] = useState("");
-  const [overallNotes, setOverallNotes] = useState("");
+  const roomState = useInspectionRoomState({ inspection });
 
-  const blobUrlsRef = useRef<string[]>([]);
+  const fmt = (d: string) =>
+    d ? formatDate(d, { displayFormat: "shortMonth" }) : "Pending";
 
-  // Sync rooms from fetched inspection when data first loads
-  useEffect(() => {
-    if (inspection?.rooms && !roomsInitialized) {
-      setRooms(inspection.rooms);
-      setOverallCondition(inspection.overallCondition || "");
-      setOverallNotes(inspection.overallNotes?.text || "");
-      setRoomsInitialized(true);
-    }
-  }, [inspection, roomsInitialized]);
+  const timelineItems: TimelineItem[] = inspection
+    ? [
+        {
+          date: fmt(inspection.createdAt),
+          title: "Inspection Scheduled",
+          desc: `Scheduled for ${fmt(inspection.scheduledDate)}`,
+          completed: true,
+        },
+        {
+          date: fmt(inspection.scheduledDate),
+          title: "Inspection Started",
+          desc: "Inspector began the walkthrough",
+          completed: inspection.status !== InspectionStatus.SCHEDULED,
+        },
+        {
+          date: inspection.submittedAt
+            ? fmt(inspection.submittedAt)
+            : "Pending",
+          title: "Report Submitted",
+          desc: "Inspection report submitted for review",
+          completed: !!inspection.submittedAt,
+        },
+        {
+          date: [
+            InspectionStatus.PENDING_REVIEW,
+            InspectionStatus.APPROVED,
+            InspectionStatus.DISPUTED,
+          ].includes(inspection.status)
+            ? "Reviewed"
+            : "Pending",
+          title: "PM Review",
+          desc: "Property manager reviewed the findings",
+          completed: [
+            InspectionStatus.PENDING_REVIEW,
+            InspectionStatus.APPROVED,
+            InspectionStatus.DISPUTED,
+          ].includes(inspection.status),
+        },
+        {
+          date: inspection.approvedAt ? fmt(inspection.approvedAt) : "Pending",
+          title: "Approved",
+          desc: "Inspection finalized",
+          completed: !!inspection.approvedAt,
+        },
+      ]
+    : [];
 
-  const activeRoom = rooms[activeRoomIndex];
-  const completedCount = rooms.filter(isRoomDone).length;
-  const allRoomsDone = rooms.length > 0 && completedCount === rooms.length;
-  const roomsMissingNotes = rooms.filter(roomNeedsNotes);
-  const roomsMissingPhotos = rooms.filter(roomNeedsPhotos);
-  const canSubmit =
-    allRoomsDone &&
-    roomsMissingNotes.length === 0 &&
-    roomsMissingPhotos.length === 0;
-
-  const totalPhotos = rooms.reduce((sum, r) => sum + (r.media?.length || 0), 0);
-
-  const handleRoomConditionChange = (condition: ConditionRating) => {
-    setRooms((prev) => {
-      const next = [...prev];
-      next[activeRoomIndex] = {
-        ...next[activeRoomIndex],
-        condition,
-      };
-      return next;
-    });
-  };
-
-  const handleItemConditionChange = (
-    itemIndex: number,
-    condition: ConditionRating
-  ) => {
-    setRooms((prev) => {
-      const next = [...prev];
-      const items = [...next[activeRoomIndex].items];
-      items[itemIndex] = { ...items[itemIndex], condition };
-      next[activeRoomIndex] = {
-        ...next[activeRoomIndex],
-        items,
-        condition: computeRoomCondition(items),
-      };
-      return next;
-    });
-  };
-
-  const handleNotesChange = (notes: string) => {
-    setRooms((prev) => {
-      const next = [...prev];
-      next[activeRoomIndex] = {
-        ...next[activeRoomIndex],
-        notes: { text: notes.replace(/<[^>]*>/g, "").trim(), html: notes },
-      };
-      return next;
-    });
-  };
-
-  const handleFilesChange = (files: File | File[] | null) => {
-    if (!files) return;
-    const fileList = Array.isArray(files) ? files : [files];
-    if (!fileList.length) return;
-
-    const newMedia = fileList.map((file) => {
-      const url = URL.createObjectURL(file);
-      blobUrlsRef.current.push(url);
-      return {
-        url,
-        status: InspectionMediaStatus.PENDING,
-        uploadedAt: new Date().toISOString(),
-        uploadedBy: user?.uid || "",
-        filename: file.name,
-      };
-    });
-
-    setRooms((prev) => {
-      const next = [...prev];
-      const existing = next[activeRoomIndex].media || [];
-      const remaining = MAX_DAMAGE_PHOTOS - existing.length;
-      const media = [...existing, ...newMedia.slice(0, Math.max(0, remaining))];
-      next[activeRoomIndex] = { ...next[activeRoomIndex], media };
-      return next;
-    });
-  };
-
-  const handleSelectRoom = (index: number) => {
-    setActiveRoomIndex(index);
-  };
-
-  const handlePrev = () => {
-    if (activeRoomIndex > 0) setActiveRoomIndex(activeRoomIndex - 1);
-  };
-
-  const handleNext = () => {
-    if (activeRoomIndex < rooms.length - 1) {
-      setActiveRoomIndex(activeRoomIndex + 1);
-    }
+  const buildSaveData = () => {
+    const removed = roomState.getRemovedMedia();
+    return {
+      rooms: roomState.getRoomsForSave(),
+      overallCondition:
+        (roomState.overallCondition as ConditionRating) || undefined,
+      overallNotes: roomState.overallNotes
+        ? {
+            text: stripHtml(roomState.overallNotes),
+            html: roomState.overallNotes,
+          }
+        : undefined,
+      ...(removed.length > 0 && { mediaToRemove: removed }),
+    };
   };
 
   const handleSaveDraft = () => {
-    saveDraftMutation.mutate({
-      iuid,
-      data: {
-        rooms,
-        overallCondition: (overallCondition as any) || undefined,
-        overallNotes: overallNotes
-          ? {
-              text: overallNotes.replace(/<[^>]*>/g, "").trim(),
-              html: overallNotes,
-            }
-          : undefined,
+    const mediaFiles = roomState.getPendingFiles();
+    saveDraftMutation.mutate(
+      {
+        iuid,
+        data: buildSaveData(),
+        mediaFiles: mediaFiles.length > 0 ? mediaFiles : undefined,
       },
-    });
-  };
-
-  const handleSubmit = () => {
-    if (!canSubmit) return;
-    submitMutation.mutate(
-      { iuid },
       {
         onSuccess: () => {
-          router.push(`/inspections/${cuid}/${iuid}`);
+          roomState.clearPendingFiles();
+          roomState.clearRemovedMedia();
         },
       }
     );
   };
 
-  // Revoke blob URLs on unmount
-  useEffect(() => {
-    return () => {
-      blobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, []);
+  const handleSubmit = () => {
+    if (!roomState.canSubmit) return;
+
+    // Upload any pending files before submitting
+    const mediaFiles = roomState.getPendingFiles();
+    if (mediaFiles.length > 0) {
+      saveDraftMutation.mutate(
+        {
+          iuid,
+          data: buildSaveData(),
+          mediaFiles,
+        },
+        {
+          onSuccess: () => {
+            roomState.clearPendingFiles();
+            roomState.clearRemovedMedia();
+            submitMutation.mutate(
+              { iuid },
+              {
+                onSuccess: () => {
+                  router.push(`/inspections/${cuid}/${iuid}`);
+                },
+              }
+            );
+          },
+        }
+      );
+    } else {
+      submitMutation.mutate(
+        { iuid },
+        {
+          onSuccess: () => {
+            router.push(`/inspections/${cuid}/${iuid}`);
+          },
+        }
+      );
+    }
+  };
 
   return {
     cuid,
@@ -208,28 +195,11 @@ export function useInspectionFormLogic({ iuid }: InspectionFormLogicParams) {
     isLoading,
     isError,
     isReadOnly,
+    isTenantDraft,
     inspection,
-    rooms,
-    activeRoom,
-    activeRoomIndex,
-    completedCount,
-    allRoomsDone,
-    canSubmit,
-    roomsMissingNotes,
-    roomsMissingPhotos,
-    totalPhotos,
-    overallCondition,
-    overallNotes,
-    handleRoomConditionChange,
-    handleItemConditionChange,
-    handleNotesChange,
-    handleFilesChange,
-    handleSelectRoom,
-    handlePrev,
-    handleNext,
+    timelineItems,
+    ...roomState,
     handleSaveDraft,
     handleSubmit,
-    setOverallCondition,
-    setOverallNotes,
   };
 }
