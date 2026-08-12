@@ -17,6 +17,7 @@ export const INSPECTION_STATUS_BADGE: Record<
   [InspectionStatus.SCHEDULED]: "pending",
   [InspectionStatus.IN_PROGRESS]: "in-progress",
   [InspectionStatus.SUBMITTED]: "warning",
+  [InspectionStatus.PENDING_REVIEW]: "in-progress",
   [InspectionStatus.APPROVED]: "success",
   [InspectionStatus.DISPUTED]: "error",
   [InspectionStatus.CANCELLED]: "error",
@@ -28,6 +29,7 @@ export const INSPECTION_STATUS_LABELS: Record<InspectionStatus, string> = {
   [InspectionStatus.SCHEDULED]: "Scheduled",
   [InspectionStatus.IN_PROGRESS]: "In Progress",
   [InspectionStatus.SUBMITTED]: "Submitted",
+  [InspectionStatus.PENDING_REVIEW]: "Pending Review",
   [InspectionStatus.APPROVED]: "Approved",
   [InspectionStatus.DISPUTED]: "Disputed",
   [InspectionStatus.CANCELLED]: "Cancelled",
@@ -136,10 +138,13 @@ function roomHasDamage(room: IInspectionRoom): boolean {
 }
 
 /**
- * Returns true if a room has damage (Fair/Poor) but fewer than 2 photos.
+ * Returns true if a room is missing required photos.
+ * Every room needs at least 1 photo; damaged rooms (Fair/Poor) need 2+.
  */
 export function roomNeedsPhotos(room: IInspectionRoom): boolean {
-  return roomHasDamage(room) && (room.media?.length || 0) < MIN_DAMAGE_PHOTOS;
+  const photoCount = room.media?.length || 0;
+  if (photoCount === 0) return true;
+  return roomHasDamage(room) && photoCount < MIN_DAMAGE_PHOTOS;
 }
 
 /**
@@ -162,16 +167,26 @@ const CONDITION_SCORE: Record<ConditionRating, number> = {
 export function computeRoomCondition(
   items: IInspectionItem[]
 ): ConditionRating {
-  const rated = items.filter((i) => i.condition !== ConditionRating.NA);
+  const rated = items.filter(
+    (i) =>
+      i.condition &&
+      i.condition !== ConditionRating.NA &&
+      CONDITION_SCORE[i.condition] !== undefined
+  );
   if (rated.length === 0) return ConditionRating.NA;
 
   const avg =
     rated.reduce((sum, i) => sum + CONDITION_SCORE[i.condition], 0) /
     rated.length;
+  const minScore = Math.min(...rated.map((i) => CONDITION_SCORE[i.condition]));
 
-  if (avg >= 3.5) return ConditionRating.EXCELLENT;
-  if (avg >= 2.5) return ConditionRating.GOOD;
-  if (avg >= 1.5) return ConditionRating.FAIR;
+  // Cap: room condition cannot exceed one tier above the worst item
+  const maxAllowed = minScore + 1;
+  const effectiveAvg = Math.min(avg, maxAllowed);
+
+  if (effectiveAvg >= 3.5) return ConditionRating.EXCELLENT;
+  if (effectiveAvg >= 2.5) return ConditionRating.GOOD;
+  if (effectiveAvg >= 1.5) return ConditionRating.FAIR;
   return ConditionRating.POOR;
 }
 
