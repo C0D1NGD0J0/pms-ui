@@ -116,8 +116,14 @@ describe("InspectionService", () => {
       mockedAxios.patch.mockResolvedValue(mockResponse);
 
       const files = [
-        new File(["content1"], "photo1.jpg", { type: "image/jpeg" }),
-        new File(["content2"], "photo2.jpg", { type: "image/jpeg" }),
+        {
+          roomIndex: 0,
+          file: new File(["content1"], "photo1.jpg", { type: "image/jpeg" }),
+        },
+        {
+          roomIndex: 0,
+          file: new File(["content2"], "photo2.jpg", { type: "image/jpeg" }),
+        },
       ];
 
       const result = await inspectionService.uploadMedia(
@@ -128,16 +134,15 @@ describe("InspectionService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/inspections/client-1/ins-001",
-        expect.any(FormData),
-        { headers: { "Content-Type": "multipart/form-data" } }
+        expect.any(FormData)
       );
       expect(result).toEqual(mockResponse);
 
       const formData = mockedAxios.patch.mock.calls[0][1] as FormData;
       const entries = Array.from(formData.entries());
       expect(entries).toHaveLength(2);
-      expect(entries[0][0]).toBe("media");
-      expect(entries[1][0]).toBe("media");
+      expect(entries[0][0]).toBe("rooms[0][media][0][file]");
+      expect(entries[1][0]).toBe("rooms[0][media][1][file]");
     });
   });
 

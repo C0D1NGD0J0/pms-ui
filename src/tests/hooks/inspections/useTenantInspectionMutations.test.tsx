@@ -10,7 +10,7 @@ import {
 } from "@app/(protectedRoutes)/(tenantPortal)/tenants/[cuid]/[uid]/inspections/[iuid]/hooks/mutations/useTenantInspectionMutations";
 
 const mockSuccess = jest.fn();
-const mockError = jest.fn();
+const mockOpenNotification = jest.fn();
 
 jest.mock("@services/inspection", () => ({
   inspectionService: {
@@ -23,8 +23,8 @@ jest.mock("@services/inspection", () => ({
 
 jest.mock("@hooks/useNotification", () => ({
   useNotification: () => ({
-    message: { success: mockSuccess, error: mockError },
-    openNotification: jest.fn(),
+    message: { success: mockSuccess, error: jest.fn() },
+    openNotification: mockOpenNotification,
   }),
 }));
 
@@ -86,7 +86,8 @@ describe("useTenantSaveDraft", () => {
     expect(inspectionService.updateInspection).toHaveBeenCalledWith(
       TEST_CUID,
       "ins-001",
-      { rooms: [] }
+      { rooms: [] },
+      undefined
     );
   });
 
@@ -107,7 +108,11 @@ describe("useTenantSaveDraft", () => {
     });
 
     await waitFor(() => {
-      expect(mockError).toHaveBeenCalledWith("Server error");
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Failed to Save Draft",
+        expect.stringContaining("Server error")
+      );
     });
   });
 });
@@ -170,7 +175,11 @@ describe("useTenantSubmitInspection", () => {
     });
 
     await waitFor(() => {
-      expect(mockError).toHaveBeenCalledWith("Network error");
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Submission Failed",
+        expect.any(String)
+      );
     });
   });
 });
@@ -235,8 +244,10 @@ describe("useTenantAcknowledgeInspection", () => {
     });
 
     await waitFor(() => {
-      expect(mockError).toHaveBeenCalledWith(
-        "Failed to acknowledge inspection"
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Acknowledgment Failed",
+        expect.any(String)
       );
     });
   });
@@ -308,7 +319,11 @@ describe("useTenantDisputeInspection", () => {
     });
 
     await waitFor(() => {
-      expect(mockError).toHaveBeenCalledWith("Invalid dispute");
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Dispute Failed",
+        expect.stringContaining("Invalid dispute")
+      );
     });
   });
 });
