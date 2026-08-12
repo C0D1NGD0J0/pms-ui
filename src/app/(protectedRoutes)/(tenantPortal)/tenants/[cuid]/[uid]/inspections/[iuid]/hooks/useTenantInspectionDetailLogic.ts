@@ -117,6 +117,7 @@ export function useTenantInspectionDetailLogic({
 
   // ─── handleNext override (tenant has a Notes tab after rooms) ─────────
   const handleNext = () => {
+    // In fill mode, rooms.length (not length-1) is the Notes tab index
     const maxIndex =
       mode === "move_in_fill"
         ? roomState.rooms.length

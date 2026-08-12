@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import React, { useCallback, useMemo } from "react";
 import { Button } from "@src/components/FormElements";
+import { isSafeActionUrl } from "@utils/notificationUtils";
 import { INotification } from "@src/interfaces/notification.interface";
 
 interface INotificationDropdownProps {
@@ -43,14 +44,6 @@ const getIconMeta = (type: string): { icon: string; variant: string } => {
       return { icon: "bx-bell", variant: "primary" };
   }
 };
-
-const getSafeActionUrl = (url?: string): string | null =>
-  url &&
-  typeof url === "string" &&
-  url.startsWith("/") &&
-  !url.includes("[object")
-    ? url
-    : null;
 
 const getPriorityClass = (priority: string) => {
   switch (priority) {
@@ -106,9 +99,8 @@ const NotificationDropdown = ({
         handleMarkAsRead(notification.nuid, isTransient);
       }
 
-      const safeUrl = getSafeActionUrl(notification.actionUrl);
-      if (!isTransient && safeUrl) {
-        router.push(safeUrl);
+      if (!isTransient && isSafeActionUrl(notification.actionUrl)) {
+        router.push(notification.actionUrl);
       }
     },
     [handleMarkAsRead, router]
@@ -176,7 +168,7 @@ const NotificationDropdown = ({
                 !notification.isRead ? "unread" : ""
               } ${getPriorityClass(notification.priority)} ${
                 isTransient ? "transient" : ""
-              } ${!isTransient && getSafeActionUrl(notification.actionUrl) ? "clickable" : ""}`}
+              } ${!isTransient && isSafeActionUrl(notification.actionUrl) ? "clickable" : ""}`}
               onClick={() => handleNotificationClick(notification)}
             >
               <div className={`notif-icon notif-icon--${variant}`}>
@@ -200,9 +192,9 @@ const NotificationDropdown = ({
                   <span className="notif-body__time">
                     {formatTime(notification.createdAt)}
                   </span>
-                  {!isTransient && getSafeActionUrl(notification.actionUrl) && (
+                  {!isTransient && isSafeActionUrl(notification.actionUrl) && (
                     <Link
-                      href={getSafeActionUrl(notification.actionUrl)!}
+                      href={notification.actionUrl!}
                       className="notif-body__link"
                       onClick={(e) => e.stopPropagation()}
                     >

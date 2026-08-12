@@ -1,24 +1,5 @@
+import { canRunAIAnalysis } from "@components/Inspection";
 import { InspectionStatus } from "@interfaces/inspection.interface";
-
-/**
- * Extracted from useInspectionDetailLogic.ts — the derived boolean:
- *
- *   const canRunAIAnalysis =
- *     inspection &&
- *     !inspection.aiAnalysis &&
- *     [InspectionStatus.SUBMITTED, InspectionStatus.DISPUTED].includes(inspection.status);
- */
-function canRunAIAnalysis(
-  inspection: { aiAnalysis?: unknown; status: InspectionStatus } | null
-): boolean {
-  return !!(
-    inspection &&
-    !inspection.aiAnalysis &&
-    [InspectionStatus.SUBMITTED, InspectionStatus.DISPUTED].includes(
-      inspection.status
-    )
-  );
-}
 
 describe("canRunAIAnalysis", () => {
   it("returns true when aiAnalysis is falsy and status is SUBMITTED", () => {

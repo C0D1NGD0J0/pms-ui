@@ -180,7 +180,7 @@ export function computeRoomCondition(
     rated.length;
   const minScore = Math.min(...rated.map((i) => CONDITION_SCORE[i.condition]));
 
-  // Cap: room condition cannot exceed one tier above the worst item
+  // Cap: the worst-rated item anchors the room ceiling (e.g. any POOR item keeps the room at POOR)
   const maxAllowed = minScore + 1;
   const effectiveAvg = Math.min(avg, maxAllowed);
 
@@ -188,6 +188,18 @@ export function computeRoomCondition(
   if (effectiveAvg >= 2.5) return ConditionRating.GOOD;
   if (effectiveAvg >= 1.5) return ConditionRating.FAIR;
   return ConditionRating.POOR;
+}
+
+export function canRunAIAnalysis(
+  inspection: { aiAnalysis?: unknown; status: InspectionStatus } | null
+): boolean {
+  return !!(
+    inspection &&
+    !inspection.aiAnalysis &&
+    [InspectionStatus.SUBMITTED, InspectionStatus.DISPUTED].includes(
+      inspection.status
+    )
+  );
 }
 
 // ─── Populated field accessors ──────────────────────────────────────────────

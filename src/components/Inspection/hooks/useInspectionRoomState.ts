@@ -119,7 +119,14 @@ export function useInspectionRoomState({
     const fileList = Array.isArray(files) ? files : [files];
     if (!fileList.length) return;
 
-    const newMedia = fileList.map((file) => {
+    const capped = Math.max(
+      0,
+      MAX_DAMAGE_PHOTOS - (rooms[activeRoomIndex]?.media?.length || 0)
+    );
+    const accepted = fileList.slice(0, capped);
+    if (!accepted.length) return;
+
+    const newMedia = accepted.map((file) => {
       const url = URL.createObjectURL(file);
       blobUrlsRef.current.push(url);
       return {
@@ -129,12 +136,6 @@ export function useInspectionRoomState({
         filename: file.name,
       };
     });
-
-    const capped = Math.max(
-      0,
-      MAX_DAMAGE_PHOTOS - (rooms[activeRoomIndex]?.media?.length || 0)
-    );
-    const accepted = fileList.slice(0, capped);
 
     // Store File objects for S3 upload
     const existingFiles = pendingFilesRef.current.get(activeRoomIndex) || [];
@@ -146,7 +147,7 @@ export function useInspectionRoomState({
     setRooms((prev) => {
       const next = [...prev];
       const existing = next[activeRoomIndex].media || [];
-      const media = [...existing, ...newMedia.slice(0, capped)];
+      const media = [...existing, ...newMedia];
       next[activeRoomIndex] = { ...next[activeRoomIndex], media };
       return next;
     });

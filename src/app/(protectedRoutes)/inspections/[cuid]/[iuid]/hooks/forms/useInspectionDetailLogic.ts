@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { formatDate } from "@utils/dateFormatter";
 import { useExternalLink } from "@hooks/useExternalLink";
+import { canRunAIAnalysis } from "@components/Inspection";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import {
   InspectionStatus,
@@ -145,13 +146,7 @@ export function useInspectionDetailLogic({
     inspection.reportDocument.url
   );
 
-  // Show AI analysis button only when analysis is missing and status allows it
-  const canRunAIAnalysis =
-    inspection &&
-    !inspection.aiAnalysis &&
-    [InspectionStatus.SUBMITTED, InspectionStatus.DISPUTED].includes(
-      inspection.status
-    );
+  const showAIAnalysis = canRunAIAnalysis(inspection ?? null);
 
   const handleBack = () => {
     router.push(`/inspections/${cuid}`);
@@ -235,7 +230,7 @@ export function useInspectionDetailLogic({
     canReject,
     isPendingTenantResponse,
     canGenerateReport,
-    canRunAIAnalysis,
+    canRunAIAnalysis: showAIAnalysis,
     hasReport,
     isGeneratingReport,
     isRunningAIAnalysis,

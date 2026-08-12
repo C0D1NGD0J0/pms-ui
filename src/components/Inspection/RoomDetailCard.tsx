@@ -112,7 +112,10 @@ function MediaSection({
             <>
               <div className="inspection-media-grid">
                 {room.media.map((m, mediaIdx) => (
-                  <div key={mediaIdx} className="inspection-media-grid__item">
+                  <div
+                    key={m.key ?? m.url ?? mediaIdx}
+                    className="inspection-media-grid__item"
+                  >
                     <button
                       type="button"
                       className="inspection-media-grid__preview"

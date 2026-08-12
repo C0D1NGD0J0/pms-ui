@@ -183,6 +183,12 @@ export const buildNotificationActionUrl = (
   }
 };
 
+export const isSafeActionUrl = (url?: string): url is string =>
+  !!url &&
+  typeof url === "string" &&
+  url.startsWith("/") &&
+  !url.includes("[object");
+
 /**
  * Get computed action URL for notification (uses buildNotificationActionUrl or falls back to actionUrl)
  */
@@ -192,14 +198,7 @@ export const getNotificationActionUrl = (
 ): string | null => {
   const dynamicUrl = buildNotificationActionUrl(notification, userContext);
   if (dynamicUrl) return dynamicUrl;
-  const raw = notification.actionUrl;
-  if (
-    raw &&
-    typeof raw === "string" &&
-    raw.startsWith("/") &&
-    !raw.includes("[object")
-  ) {
-    return raw;
-  }
-  return null;
+  return isSafeActionUrl(notification.actionUrl)
+    ? notification.actionUrl
+    : null;
 };
