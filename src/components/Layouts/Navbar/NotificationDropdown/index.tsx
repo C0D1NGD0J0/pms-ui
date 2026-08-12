@@ -24,23 +24,33 @@ const formatTime = (createdAt: string) =>
 const getIconMeta = (type: string): { icon: string; variant: string } => {
   switch (type) {
     case "payment":
-      return { icon: "bx bx-credit-card", variant: "warning" };
+      return { icon: "bx-credit-card", variant: "warning" };
     case "property":
-      return { icon: "bx bx-home", variant: "primary" };
+      return { icon: "bx-home", variant: "primary" };
     case "maintenance":
-      return { icon: "bx bx-wrench", variant: "danger" };
+      return { icon: "bx-wrench", variant: "danger" };
+    case "inspection":
+      return { icon: "bx-search-alt", variant: "primary" };
     case "lease":
-      return { icon: "bx bx-file", variant: "success" };
+      return { icon: "bx-file", variant: "success" };
     case "system":
-      return { icon: "bx bx-cog", variant: "muted" };
+      return { icon: "bx-cog", variant: "muted" };
     case "user":
-      return { icon: "bx bx-user", variant: "primary" };
+      return { icon: "bx-user", variant: "primary" };
     case "announcement":
-      return { icon: "bx bx-megaphone", variant: "warning" };
+      return { icon: "bx-megaphone", variant: "warning" };
     default:
-      return { icon: "bx bx-bell", variant: "primary" };
+      return { icon: "bx-bell", variant: "primary" };
   }
 };
+
+const getSafeActionUrl = (url?: string): string | null =>
+  url &&
+  typeof url === "string" &&
+  url.startsWith("/") &&
+  !url.includes("[object")
+    ? url
+    : null;
 
 const getPriorityClass = (priority: string) => {
   switch (priority) {
@@ -96,8 +106,9 @@ const NotificationDropdown = ({
         handleMarkAsRead(notification.nuid, isTransient);
       }
 
-      if (!isTransient && notification.actionUrl) {
-        router.push(notification.actionUrl);
+      const safeUrl = getSafeActionUrl(notification.actionUrl);
+      if (!isTransient && safeUrl) {
+        router.push(safeUrl);
       }
     },
     [handleMarkAsRead, router]
@@ -165,11 +176,11 @@ const NotificationDropdown = ({
                 !notification.isRead ? "unread" : ""
               } ${getPriorityClass(notification.priority)} ${
                 isTransient ? "transient" : ""
-              } ${!isTransient && notification.actionUrl ? "clickable" : ""}`}
+              } ${!isTransient && getSafeActionUrl(notification.actionUrl) ? "clickable" : ""}`}
               onClick={() => handleNotificationClick(notification)}
             >
               <div className={`notif-icon notif-icon--${variant}`}>
-                <i className={icon} />
+                <Icon name={icon} />
               </div>
 
               <div className="notif-body">
@@ -189,9 +200,9 @@ const NotificationDropdown = ({
                   <span className="notif-body__time">
                     {formatTime(notification.createdAt)}
                   </span>
-                  {!isTransient && notification.actionUrl && (
+                  {!isTransient && getSafeActionUrl(notification.actionUrl) && (
                     <Link
-                      href={notification.actionUrl}
+                      href={getSafeActionUrl(notification.actionUrl)!}
                       className="notif-body__link"
                       onClick={(e) => e.stopPropagation()}
                     >

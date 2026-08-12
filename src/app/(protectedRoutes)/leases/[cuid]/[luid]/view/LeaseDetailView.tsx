@@ -22,7 +22,6 @@ import { LeasePreviewModal } from "@leases/components/LeasePreviewModal";
 import { VacateReviewModal } from "@leases/components/VacateReviewModal";
 import { LeaseOverviewCards } from "@leases/components/LeaseOverviewCards";
 import { PendingChangesBanner } from "@src/components/PendingChangesBanner";
-import { getDaysUntilExpiry, getGracePeriodInfo } from "@utils/leaseHelpers";
 import { TerminateLeaseModal } from "@leases/components/TerminateLeaseModal";
 import { SendForSignatureModal } from "@leases/components/SendForSignatureModal";
 import { ManualActivationModal } from "@leases/components/ManualActivationModal";
@@ -159,22 +158,12 @@ export function LeaseDetailView({
   const [showVacateReviewModal, setShowVacateReviewModal] = useState(false);
   const vacateRequest = lease?.vacateRequest ?? null;
   const isTerminatedStatus = lease?.status === LeaseStatusEnum.TERMINATED;
-  const daysUntilExpiry = lease?.duration?.endDate
-    ? getDaysUntilExpiry(String(lease.duration.endDate))
-    : null;
-  const isExpiringSoon =
-    lease?.status === LeaseStatusEnum.ACTIVE &&
-    daysUntilExpiry != null &&
-    daysUntilExpiry > 0 &&
-    daysUntilExpiry <= 30;
-
-  const { isInGracePeriod, gracePeriodDaysRemaining } =
-    lease?.status === LeaseStatusEnum.ACTIVE
-      ? getGracePeriodInfo(
-          daysUntilExpiry,
-          lease?.fees?.lateFeeDays ?? DEFAULT_GRACE_PERIOD_DAYS
-        )
-      : { isInGracePeriod: false, gracePeriodDaysRemaining: 0 };
+  const daysUntilExpiry = (lease as any)?.daysUntilExpiry ?? null;
+  const isExpiringSoon = (lease as any)?.isExpiringSoon ?? false;
+  const isInGracePeriod = (lease as any)?.isInGracePeriod ?? false;
+  const gracePeriodDaysRemaining = isInGracePeriod
+    ? Math.max(0, DEFAULT_GRACE_PERIOD_DAYS - Math.abs(daysUntilExpiry ?? 0))
+    : 0;
 
   if (isLoading) {
     return <Loading description={t("fetchingDetails")} />;

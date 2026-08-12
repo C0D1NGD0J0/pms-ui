@@ -162,7 +162,9 @@ export const buildNotificationActionUrl = (
       return `/service_requests/${cuid}/${mruid}`;
     }
     case "lease": {
-      const luid = metadata?.leaseId;
+      const luid =
+        metadata?.luid ||
+        (typeof metadata?.leaseId === "string" ? metadata.leaseId : null);
       if (!luid || !cuid) return null;
       if (isTenant && uid) return `/tenants/${cuid}/${uid}/lease/${luid}`;
       return `/leases/${cuid}/${luid}`;
@@ -190,5 +192,14 @@ export const getNotificationActionUrl = (
 ): string | null => {
   const dynamicUrl = buildNotificationActionUrl(notification, userContext);
   if (dynamicUrl) return dynamicUrl;
-  return notification.actionUrl || null;
+  const raw = notification.actionUrl;
+  if (
+    raw &&
+    typeof raw === "string" &&
+    raw.startsWith("/") &&
+    !raw.includes("[object")
+  ) {
+    return raw;
+  }
+  return null;
 };

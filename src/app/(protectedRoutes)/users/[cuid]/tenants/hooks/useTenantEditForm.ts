@@ -4,11 +4,8 @@ import { extractChanges } from "@utils/helpers";
 import { UseFormReturnType } from "@mantine/form";
 import { USER_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
+import { TenantFormValues } from "@validations/tenant.validations";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import {
-  defaultTenantNotifications,
-  TenantFormValues,
-} from "@validations/tenant.validations";
 
 import { useGetClientTenant } from "./tenantHooks";
 
@@ -90,26 +87,17 @@ export function useTenantEditForm({
             email: tenant.tenantInfo.emergencyContact?.email || "",
           },
         },
-        notifications: {
-          emailNotifications:
-            tenant.settings?.notifications?.emailNotifications ??
-            defaultTenantNotifications.emailNotifications,
-          inAppNotifications:
-            tenant.settings?.notifications?.inAppNotifications ??
-            defaultTenantNotifications.inAppNotifications,
-          maintenance:
-            tenant.settings?.notifications?.maintenance ??
-            defaultTenantNotifications.maintenance,
-          payments:
-            tenant.settings?.notifications?.payments ??
-            defaultTenantNotifications.payments,
-          system:
-            tenant.settings?.notifications?.system ??
-            defaultTenantNotifications.system,
-          announcements:
-            tenant.settings?.notifications?.announcements ??
-            defaultTenantNotifications.announcements,
-        },
+        notifications: (() => {
+          const n = tenant.profile?.settings?.notifications;
+          return {
+            emailNotifications: n?.emailNotifications ?? false,
+            inAppNotifications: n?.inAppNotifications ?? false,
+            maintenance: n?.maintenance ?? false,
+            payments: n?.payments ?? false,
+            system: n?.system ?? false,
+            announcements: n?.announcements ?? false,
+          };
+        })(),
       };
 
       tenantForm.setValues(formValues);

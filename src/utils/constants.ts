@@ -924,8 +924,8 @@ export const LEASE_STATUS = {
   CANCELLED: "cancelled",
 } as const;
 
-/** Fallback grace period when lease data is unavailable (matches backend default) */
-export const DEFAULT_GRACE_PERIOD_DAYS = 5;
+/** Fallback grace period when lease data is unavailable (matches backend LEASE_CONSTANTS.GRACE_PERIOD_DAYS) */
+export const DEFAULT_GRACE_PERIOD_DAYS = 3;
 
 export const PAYMENT_STATUS = {
   PENDING: "pending",
