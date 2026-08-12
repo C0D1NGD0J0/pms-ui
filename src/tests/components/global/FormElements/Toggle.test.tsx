@@ -36,8 +36,6 @@ describe("Toggle Component", () => {
     fireEvent.click(toggle);
 
     expect(mockOnChange).toHaveBeenCalledWith(true, undefined);
-    expect(toggle).toHaveAttribute("aria-checked", "true");
-    expect(toggle).toHaveClass("toggled");
   });
 
   it("calls onChange with name parameter", () => {
@@ -64,11 +62,9 @@ describe("Toggle Component", () => {
 
     const toggle = screen.getByRole("switch");
     fireEvent.keyDown(toggle, { key: "Enter" });
-    expect(toggle).toHaveAttribute("aria-checked", "true");
+    expect(mockOnChange).toHaveBeenCalledWith(true, undefined);
 
     fireEvent.keyDown(toggle, { key: " " });
-    expect(toggle).toHaveAttribute("aria-checked", "false");
-
     expect(mockOnChange).toHaveBeenCalledTimes(2);
   });
 

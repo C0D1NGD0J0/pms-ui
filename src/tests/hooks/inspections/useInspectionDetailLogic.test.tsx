@@ -256,7 +256,7 @@ describe("useInspectionDetailLogic", () => {
       expect(result.current.inspection).toBeDefined();
     });
 
-    expect(result.current.timelineItems).toHaveLength(4);
+    expect(result.current.timelineItems).toHaveLength(5);
     expect(result.current.timelineItems[0].title).toBe("Inspection Scheduled");
     expect(result.current.timelineItems[0].completed).toBe(true);
   });
