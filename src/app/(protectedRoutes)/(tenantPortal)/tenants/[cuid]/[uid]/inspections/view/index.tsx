@@ -9,6 +9,7 @@ import { PanelsWrapper, Panel } from "@components/Panel";
 import { StatusBadge } from "@components/Badge/StatusBadge";
 import {
   IInspectionListItem,
+  InspectionStatus,
   InspectionType,
 } from "@interfaces/inspection.interface";
 import {
@@ -19,6 +20,14 @@ import {
 } from "@components/Inspection";
 
 import { getActionForInspection } from "../hooks";
+
+interface PropertyGroup {
+  key: string;
+  propertyName: string;
+  inspections: IInspectionListItem[];
+  counts: Partial<Record<InspectionStatus, number>>;
+  total: number;
+}
 
 interface TenantInspectionListViewProps {
   cuid: string;
@@ -49,13 +58,74 @@ export function TenantInspectionListView({
   handleSearch,
   handleRowClick,
 }: TenantInspectionListViewProps) {
-  const columns = useMemo<TableColumn<IInspectionListItem>[]>(
+  const grouped = useMemo<PropertyGroup[]>(() => {
+    const map = new Map<string, PropertyGroup>();
+    for (const item of inspections) {
+      const key = item.propertyName || "Unknown Property";
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          propertyName: key,
+          inspections: [],
+          counts: {},
+          total: 0,
+        });
+      }
+      const group = map.get(key)!;
+      group.inspections.push(item);
+      group.counts[item.status] = (group.counts[item.status] ?? 0) + 1;
+      group.total++;
+    }
+    return Array.from(map.values());
+  }, [inspections]);
+
+  const groupColumns = useMemo<TableColumn<PropertyGroup>[]>(
     () => [
       {
         title: "Property",
         dataIndex: "propertyName",
-        render: (_: unknown, record: IInspectionListItem) =>
-          `${record.propertyName || "—"}, Unit ${record.unitNumber || "—"}`,
+        render: (value: string) => (
+          <span className="sr-property-group-name">{value}</span>
+        ),
+      },
+      {
+        title: "Inspections",
+        dataIndex: "total",
+        width: 120,
+        render: (value: number) => (
+          <span className="sr-group-count">
+            {value} {value === 1 ? "inspection" : "inspections"}
+          </span>
+        ),
+      },
+      {
+        title: "Status Summary",
+        dataIndex: "counts",
+        render: (counts: Partial<Record<InspectionStatus, number>>) => (
+          <div className="sr-group-status-pills">
+            {(Object.entries(counts) as [InspectionStatus, number][]).map(
+              ([status, count]) => (
+                <StatusBadge
+                  key={status}
+                  status={INSPECTION_STATUS_BADGE[status] ?? "inactive"}
+                >
+                  {count} {INSPECTION_STATUS_LABELS[status] ?? status}
+                </StatusBadge>
+              )
+            )}
+          </div>
+        ),
+      },
+    ],
+    []
+  );
+
+  const subColumns = useMemo<TableColumn<IInspectionListItem>[]>(
+    () => [
+      {
+        title: "Unit",
+        dataIndex: "unitNumber",
+        render: (value: string | null) => (value ? `Unit ${value}` : "—"),
       },
       {
         title: "Type",
@@ -123,13 +193,12 @@ export function TenantInspectionListView({
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
-              <Table<IInspectionListItem>
-                columns={columns}
-                dataSource={inspections}
+              <Table<PropertyGroup>
+                columns={groupColumns}
+                dataSource={grouped}
                 loading={isLoading}
-                rowKey="iuid"
+                rowKey="key"
                 tableVariant="alt-2"
-                showRowNumbers
                 withHeader
                 searchOpts={{
                   isVisible: true,
@@ -151,11 +220,24 @@ export function TenantInspectionListView({
                   total: totalCount,
                   onChange: handlePageChange,
                 }}
-                antTableProps={{
-                  onRow: (record) => ({
-                    onClick: () => handleRowClick(record),
-                    style: { cursor: "pointer" },
-                  }),
+                expandable={{
+                  expandedRowRender: (group) => (
+                    <Table<IInspectionListItem>
+                      columns={subColumns}
+                      dataSource={group.inspections}
+                      rowKey="iuid"
+                      tableVariant="alt-2"
+                      pagination={false}
+                      antTableProps={{
+                        onRow: (record) => ({
+                          onClick: () => handleRowClick(record),
+                          style: { cursor: "pointer" },
+                        }),
+                      }}
+                    />
+                  ),
+                  defaultExpandAllRows: grouped.length === 1,
+                  rowExpandable: (group) => group.inspections.length > 0,
                 }}
               />
             </Panel>

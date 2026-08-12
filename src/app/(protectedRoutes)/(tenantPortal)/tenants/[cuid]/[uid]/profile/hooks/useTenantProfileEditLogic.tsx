@@ -53,7 +53,8 @@ export function useTenantProfileEditLogic({
 
   const isPhoneVerified =
     tenantData?.settings?.phoneVerification?.verified || false;
-  const smsConsented = tenantData?.settings?.smsConsent?.consented || false;
+  const smsConsented =
+    tenantData?.profile?.settings?.smsConsent?.consented || false;
 
   const handleSMSConsentChange = useCallback(
     async (consented: boolean) => {

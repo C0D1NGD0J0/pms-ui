@@ -57,6 +57,7 @@ interface TenantLeaseDetailViewProps {
   leasePayments: PaymentListItem[];
   currentRent: PaymentListItem | null;
   canPayNow: boolean;
+  daysUntilExpiry: number | null;
   isExpiringSoon: boolean;
   isInGracePeriod: boolean;
   gracePeriodDaysRemaining: number;
@@ -91,6 +92,7 @@ export function TenantLeaseDetailView({
   financialSummary,
   currentRent,
   canPayNow,
+  daysUntilExpiry,
   isExpiringSoon,
   isInGracePeriod,
   gracePeriodDaysRemaining,
@@ -392,7 +394,8 @@ export function TenantLeaseDetailView({
             {lease.status === "active" &&
               !vacateRequest &&
               !isInGracePeriod &&
-              !isPendingDeactivation && (
+              !isPendingDeactivation &&
+              (daysUntilExpiry == null || daysUntilExpiry > 0) && (
                 <Button
                   label="Request to Vacate"
                   icon={<Icon name="bx-log-out" />}
@@ -400,11 +403,13 @@ export function TenantLeaseDetailView({
                   onClick={() => setShowVacateModal(true)}
                 />
               )}
-            {!isPendingDeactivation && !isInGracePeriod && (
-              <Link href={newRequestHref} className="btn btn-primary">
-                <Icon name="bx-plus" /> Service Request
-              </Link>
-            )}
+            {!isPendingDeactivation &&
+              !isInGracePeriod &&
+              (daysUntilExpiry == null || daysUntilExpiry > 0) && (
+                <Link href={newRequestHref} className="btn btn-primary">
+                  <Icon name="bx-plus" /> Service Request
+                </Link>
+              )}
             <Link href={backHref} className="btn btn-outline">
               <Icon name="bx-arrow-back" /> Back to Leases
             </Link>
@@ -429,16 +434,34 @@ export function TenantLeaseDetailView({
         {/* ── Grace period banner ───────────────────────────────────── */}
         {isInGracePeriod && (
           <Banner
-            type="warning"
+            type={gracePeriodDaysRemaining <= 1 ? "error" : "warning"}
             icon="bx-time-five"
             title="Lease in Grace Period"
             description={
               gracePeriodDaysRemaining > 0
-                ? `Your lease has ended. You have ${gracePeriodDaysRemaining} day${gracePeriodDaysRemaining !== 1 ? "s" : ""} remaining in your grace period before it is officially closed.`
-                : "Your lease grace period is ending soon. The lease will be officially closed shortly."
+                ? `Your lease has ended. You have ${gracePeriodDaysRemaining} day${gracePeriodDaysRemaining !== 1 ? "s" : ""} remaining in your grace period before it is officially closed. Please contact your property manager to discuss your options.`
+                : "Your lease grace period ends today. The lease will be officially closed shortly."
             }
           />
         )}
+
+        {/* ── Expiring today banner ─────────────────────────────────── */}
+        {!isInGracePeriod &&
+          daysUntilExpiry != null &&
+          daysUntilExpiry <= 7 &&
+          daysUntilExpiry > 0 &&
+          !vacateRequest && (
+            <Banner
+              type={daysUntilExpiry <= 3 ? "error" : "warning"}
+              icon="bx-error"
+              title="Lease Expiring Soon"
+              description={
+                daysUntilExpiry === 1
+                  ? "Your lease expires tomorrow. Please contact your property manager."
+                  : `Your lease expires in ${daysUntilExpiry} days. Please contact your property manager to discuss renewal or move-out options.`
+              }
+            />
+          )}
 
         {vacateRequest?.status === "pending" && (
           <Banner
@@ -582,7 +605,8 @@ export function TenantLeaseDetailView({
         )}
 
         {!autoRenew &&
-          (isExpiringSoon || isInGracePeriod) &&
+          isExpiringSoon &&
+          !isInGracePeriod &&
           !vacateRequest &&
           !renewalRequest &&
           !isPendingDeactivation && (
