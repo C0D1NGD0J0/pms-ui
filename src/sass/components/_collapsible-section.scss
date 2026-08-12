@@ -99,11 +99,11 @@
   }
 
   &--dispute {
-    border-color: hslaGen($warning-color, 0.3);
+    border-color: hslaGen($danger-color, 0.3);
 
     .collapsible-section__header {
-      background: hslaGen($warning-color, 0.08);
-      color: hslaGen($warning-color);
+      background: hslaGen($danger-color, 0.06);
+      color: hslaGen($danger-color);
     }
   }
 }

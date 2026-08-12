@@ -64,12 +64,19 @@ a.btn {
     border: none;
     color: themeColor("btn-text");
 
+    // Ensure text + icons render above the ::after hover overlay
+    > * {
+      position: relative;
+      z-index: 1;
+    }
+
     // Hover gradient overlay — fades in via opacity so the transition is smooth.
     // Gradients cannot be transitioned directly; swapping them causes an instant flash.
     &::after {
       content: "";
       position: absolute;
       inset: 0;
+      z-index: 0;
       border-radius: inherit;
       background: linear-gradient(
         135deg,
