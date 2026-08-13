@@ -38,6 +38,7 @@ interface TenantServiceRequestsViewProps {
   handleNewRequest: () => void;
   handleClearFilters: () => void;
   isFormerTenant: boolean;
+  isPendingDeactivation: boolean;
   maintenanceEnabled: boolean;
 }
 
@@ -57,6 +58,7 @@ export function TenantServiceRequestsView({
   handleNewRequest,
   handleClearFilters,
   isFormerTenant,
+  isPendingDeactivation,
   maintenanceEnabled,
 }: TenantServiceRequestsViewProps) {
   const t = useTranslations("tenantPortal.serviceRequests");
@@ -199,6 +201,7 @@ export function TenantServiceRequestsView({
                 icon={<Icon name="bx-plus" />}
                 disabled={
                   isFormerTenant ||
+                  isPendingDeactivation ||
                   !maintenanceEnabled ||
                   isLeaseCheckLoading ||
                   !hasActiveLease
@@ -265,7 +268,8 @@ export function TenantServiceRequestsView({
                       action={
                         hasActiveLease &&
                         maintenanceEnabled &&
-                        !isFormerTenant ? (
+                        !isFormerTenant &&
+                        !isPendingDeactivation ? (
                           <Button
                             label={t("newRequest")}
                             className="btn btn-primary btn-sm"

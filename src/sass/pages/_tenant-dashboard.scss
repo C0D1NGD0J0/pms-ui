@@ -466,6 +466,27 @@
   }
 }
 
+.tenant-lease-summary--expired {
+  gap: $space-md;
+  text-align: center;
+
+  .description {
+    display: block;
+  }
+
+  .tenant-lease-summary__actions {
+    display: flex;
+    gap: $space-sm;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .muted {
+    font-size: $fs-sm;
+    margin-top: 0;
+  }
+}
+
 /* Contact component styles */
 .contacts {
   &-container {

@@ -33,6 +33,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
   const { openNotification } = useNotification();
   const { user } = useCurrentUser();
   const queryClient = useQueryClient();
+  const isPendingDeactivation = user?.client?.pendingDeactivation ?? false;
 
   // Fetch active lease to get property/unit info
   const { data: leaseData } = useQuery({
@@ -182,7 +183,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
   }, []);
 
   const handleOpenCreateModal = useCallback(() => {
-    if (!activeLease) {
+    if (isPendingDeactivation || !activeLease) {
       openNotification(
         "error",
         "No Active Lease",
@@ -192,7 +193,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     }
     form.reset();
     setIsCreateModalOpen(true);
-  }, [form, activeLease, openNotification]);
+  }, [form, activeLease, isPendingDeactivation, openNotification]);
 
   const handleCloseCreateModal = useCallback(() => {
     form.reset();
@@ -250,5 +251,6 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     handleSubmitPass,
     handleCloseSuccessModal,
     handleRevoke,
+    isPendingDeactivation,
   };
 }

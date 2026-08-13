@@ -297,8 +297,10 @@ export function TenantDashboardView({
           />
         </CardGrid>
 
-        <div className="btn-group gap-sm">
-          {!isPendingDeactivation && !isInGracePeriod && (
+        <div
+          className={`btn-group gap-sm${!activeLease ? " btn-group--compact" : ""}`}
+        >
+          {!isPendingDeactivation && !isInGracePeriod && activeLease && (
             <Button
               label={t("newServiceRequest")}
               icon={<Icon name="bx-wrench" />}
@@ -308,7 +310,7 @@ export function TenantDashboardView({
               }
             />
           )}
-          {!isPendingDeactivation && !isInGracePeriod && (
+          {!isPendingDeactivation && !isInGracePeriod && activeLease && (
             <Button
               label={t("contactManager")}
               icon={<Icon name="bx-message-dots" />}
