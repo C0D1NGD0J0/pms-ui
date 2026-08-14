@@ -234,8 +234,8 @@ describe("useScheduleForm", () => {
       result.current.form.setFieldValue("type", "move_out");
     });
 
-    // endDate 2026-08-20 + 5 days = 2026-08-25
-    expect(result.current.maxDate).toBe("2026-08-25");
+    // endDate 2026-08-20 + 3 days (expiryGracePeriodDays) = 2026-08-23
+    expect(result.current.maxDate).toBe("2026-08-23");
   });
 
   it("computes maxDate for routine as endDate", async () => {
