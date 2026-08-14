@@ -357,8 +357,8 @@ describe("useGuestRequestsLogic — lockdown behavior", () => {
 
       expect(mockOpenNotification).toHaveBeenCalledWith(
         "error",
-        "No Active Lease",
-        "You need an active lease to create a guest pass."
+        "Account Restricted",
+        "Guest passes are unavailable while your account deactivation is pending."
       );
       expect(result.current.isCreateModalOpen).toBe(false);
     });
