@@ -183,7 +183,15 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
   }, []);
 
   const handleOpenCreateModal = useCallback(() => {
-    if (isPendingDeactivation || !activeLease) {
+    if (isPendingDeactivation) {
+      openNotification(
+        "error",
+        "Account Restricted",
+        "Guest passes are unavailable while your account deactivation is pending."
+      );
+      return;
+    }
+    if (!activeLease) {
       openNotification(
         "error",
         "No Active Lease",

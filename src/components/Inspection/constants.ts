@@ -180,7 +180,7 @@ export function computeRoomCondition(
     rated.length;
   const minScore = Math.min(...rated.map((i) => CONDITION_SCORE[i.condition]));
 
-  // Cap: the worst-rated item anchors the room ceiling (e.g. any POOR item keeps the room at POOR)
+  // Cap: a POOR item limits the room to FAIR at most (cannot reach GOOD or EXCELLENT)
   const maxAllowed = minScore + 1;
   const effectiveAvg = Math.min(avg, maxAllowed);
 

@@ -3,7 +3,6 @@
 import { useEffect, use } from "react";
 import { useAuth } from "@store/auth.store";
 import { leaseService } from "@services/lease";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { useCardPayment } from "@hooks/useCardPayment";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { usePaymentsList } from "@hooks/usePaymentsList";
@@ -11,6 +10,7 @@ import { useNotification } from "@hooks/useNotification";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
+import { DEFAULT_GRACE_PERIOD_DAYS, LEASE_QUERY_KEYS } from "@utils/constants";
 
 import { useTenantPaymentMethod } from "./useTenantPaymentMethod";
 
@@ -76,7 +76,8 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     (l) => l.status === LeaseStatusEnum.ACTIVE
   );
   const hasActiveLease = !!activeLease;
-  const gracePeriodDays = activeLease?.gracePeriodDays ?? 5;
+  const gracePeriodDays =
+    activeLease?.gracePeriodDays ?? DEFAULT_GRACE_PERIOD_DAYS;
 
   const {
     payments,
