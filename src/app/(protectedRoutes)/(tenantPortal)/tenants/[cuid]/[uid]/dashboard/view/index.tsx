@@ -15,7 +15,6 @@ import { bankSetupFlag } from "@utils/bankSetupFlag";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { DashboardHero } from "@components/DashboardHero";
-import { DEFAULT_GRACE_PERIOD_DAYS } from "@utils/constants";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import type { PaymentMethodData } from "@interfaces/payment.interface";
 import { LEASE_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
@@ -149,12 +148,8 @@ export function TenantDashboardView({
   }
 
   const isInGracePeriod = activeLease?.isInGracePeriod ?? false;
-  const gracePeriodDaysRemaining = isInGracePeriod
-    ? Math.max(
-        0,
-        DEFAULT_GRACE_PERIOD_DAYS - Math.abs(activeLease?.daysUntilExpiry ?? 0)
-      )
-    : 0;
+  const gracePeriodDaysRemaining =
+    (activeLease as any)?.expiryGracePeriodDaysRemaining ?? 0;
 
   const badge = activeLease
     ? isInGracePeriod

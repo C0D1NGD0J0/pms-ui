@@ -7,12 +7,8 @@ import { useCardPayment } from "@hooks/useCardPayment";
 import { useNotification } from "@hooks/useNotification";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import type { PaymentListItem } from "@interfaces/payment.interface";
+import { PAYMENT_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
-import {
-  DEFAULT_GRACE_PERIOD_DAYS,
-  PAYMENT_QUERY_KEYS,
-  LEASE_QUERY_KEYS,
-} from "@utils/constants";
 import type {
   SubmitRenewalRequestPayload,
   SubmitVacateRequestPayload,
@@ -66,9 +62,8 @@ export function useTenantLeaseDetailLogic({
 
   const daysUntilExpiry = (lease as any)?.daysUntilExpiry ?? null;
   const isInGracePeriod = (lease as any)?.isInGracePeriod ?? false;
-  const gracePeriodDaysRemaining = isInGracePeriod
-    ? Math.max(0, DEFAULT_GRACE_PERIOD_DAYS - Math.abs(daysUntilExpiry ?? 0))
-    : 0;
+  const gracePeriodDaysRemaining =
+    (lease as any)?.expiryGracePeriodDaysRemaining ?? 0;
   const isExpiringSoon = (lease as any)?.isExpiringSoon ?? false;
 
   const paymentsQueryKey = PAYMENT_QUERY_KEYS.getPayments(cuid, { luid });

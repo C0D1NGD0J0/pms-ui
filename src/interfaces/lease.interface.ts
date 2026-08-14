@@ -326,8 +326,9 @@ export interface LeaseListItem {
   daysUntilExpiry?: number | null;
   isExpiringSoon?: boolean;
   isInGracePeriod?: boolean;
-  gracePeriodDaysRemaining?: number;
   gracePeriodDays?: number;
+  expiryGracePeriodDays?: number;
+  expiryGracePeriodDaysRemaining?: number;
   rentDueDay?: number;
   acceptedPaymentMethod?: PaymentMethodEnum;
   tenant?: {

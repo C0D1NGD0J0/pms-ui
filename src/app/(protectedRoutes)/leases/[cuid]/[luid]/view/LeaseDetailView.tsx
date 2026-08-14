@@ -14,7 +14,6 @@ import { useEntitlements } from "@src/hooks/contexts";
 import { Button, Modal } from "@components/FormElements";
 import { Timeline } from "@components/Timeline/Timeline";
 import { SidebarLayout } from "@components/SidebarLayout";
-import { DEFAULT_GRACE_PERIOD_DAYS } from "@utils/constants";
 import { LeaseHeader } from "@leases/components/LeaseHeader";
 import { LeaseSidebar } from "@leases/components/LeaseSidebar";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
@@ -161,9 +160,8 @@ export function LeaseDetailView({
   const daysUntilExpiry = (lease as any)?.daysUntilExpiry ?? null;
   const isExpiringSoon = (lease as any)?.isExpiringSoon ?? false;
   const isInGracePeriod = (lease as any)?.isInGracePeriod ?? false;
-  const gracePeriodDaysRemaining = isInGracePeriod
-    ? Math.max(0, DEFAULT_GRACE_PERIOD_DAYS - Math.abs(daysUntilExpiry ?? 0))
-    : 0;
+  const gracePeriodDaysRemaining =
+    (lease as any)?.expiryGracePeriodDaysRemaining ?? 0;
 
   if (isLoading) {
     return <Loading description={t("fetchingDetails")} />;
