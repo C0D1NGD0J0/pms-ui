@@ -25,6 +25,7 @@ function TenantLeaseDetailPage({ params }: TenantLeaseDetailPageProps) {
       leasePayments={logic.leasePayments}
       currentRent={logic.currentRent}
       canPayNow={logic.canPayNow}
+      daysUntilExpiry={logic.daysUntilExpiry}
       isExpiringSoon={logic.isExpiringSoon}
       isInGracePeriod={logic.isInGracePeriod}
       gracePeriodDaysRemaining={logic.gracePeriodDaysRemaining}

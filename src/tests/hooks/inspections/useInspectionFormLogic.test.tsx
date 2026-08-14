@@ -70,7 +70,14 @@ jest.mock("@services/inspection", () => ({
                 { name: "Walls", condition: ConditionRating.EXCELLENT },
                 { name: "Flooring", condition: ConditionRating.GOOD },
               ],
-              media: [],
+              media: [
+                {
+                  url: "photo0.jpg",
+                  status: "active",
+                  uploadedAt: "2026-07-10",
+                  uploadedBy: "u1",
+                },
+              ],
             },
             {
               name: "Kitchen",

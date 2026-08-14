@@ -711,6 +711,14 @@ export function PaymentDetailView({
                           })}
                         </span>
                       </div>
+                      {payment.refundedBy && (
+                        <div className="detail-row">
+                          <span className="detail-label">Approved By</span>
+                          <span className="detail-value">
+                            {payment.refundedBy}
+                          </span>
+                        </div>
+                      )}
                       {payment.refundReason && (
                         <div className="detail-row">
                           <span className="detail-label">
@@ -718,6 +726,22 @@ export function PaymentDetailView({
                           </span>
                           <span className="detail-value">
                             {payment.refundReason}
+                          </span>
+                        </div>
+                      )}
+                      {payment.gatewayRefundId && (
+                        <div className="detail-row">
+                          <span className="detail-label">
+                            Transaction Reference
+                          </span>
+                          <span
+                            className="detail-value"
+                            style={{
+                              fontFamily: "monospace",
+                              fontSize: "0.85em",
+                            }}
+                          >
+                            {payment.gatewayRefundId}
                           </span>
                         </div>
                       )}

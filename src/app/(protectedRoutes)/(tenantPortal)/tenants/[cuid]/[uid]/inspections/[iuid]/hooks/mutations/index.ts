@@ -3,4 +3,5 @@ export {
   useTenantSubmitInspection,
   useTenantAcknowledgeInspection,
   useTenantDisputeInspection,
+  useTenantAddNote,
 } from "./useTenantInspectionMutations";

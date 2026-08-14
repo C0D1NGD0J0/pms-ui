@@ -210,11 +210,25 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         title: t("table.amount"),
         dataIndex: "baseAmount",
         key: "baseAmount",
-        render: (amount: number) => (
-          <span className="payment-amount">
-            {formatCurrency(amount, currency)}
-          </span>
-        ),
+        render: (amount: number, record: PaymentListItem) => {
+          const isRefunded = record.status === PaymentRecordStatus.REFUNDED;
+          const displayAmount = isRefunded
+            ? (record.refundAmount ?? amount)
+            : amount;
+          return (
+            <span
+              className="payment-amount"
+              style={
+                isRefunded
+                  ? { color: "var(--color-error, #dc2626)" }
+                  : undefined
+              }
+            >
+              {isRefunded ? "- " : ""}
+              {formatCurrency(displayAmount, currency)}
+            </span>
+          );
+        },
       },
       {
         title: t("table.dueDate"),

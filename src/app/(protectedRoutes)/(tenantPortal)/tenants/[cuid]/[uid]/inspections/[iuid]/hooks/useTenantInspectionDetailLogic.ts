@@ -1,18 +1,12 @@
 "use client";
 
+import { stripHtml } from "@utils/helpers";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@store/auth.store";
 import { formatDate } from "@utils/dateFormatter";
-import { useEffect, useState, useRef } from "react";
 import { TimelineItem } from "@components/Timeline/Timeline";
+import { useInspectionRoomState } from "@components/Inspection";
 import { useIsMobile } from "@components/Accordion/components/useIsMobile";
 import {
-  computeRoomCondition,
-  roomNeedsNotes,
-  isRoomDone,
-} from "@components/Inspection";
-import {
-  InspectionMediaStatus,
   InspectionStatus,
   ConditionRating,
   IInspectionRoom,
@@ -27,40 +21,40 @@ import {
   useTenantDisputeInspection,
   useTenantSubmitInspection,
   useTenantSaveDraft,
+  useTenantAddNote,
 } from "./mutations";
 
 // ─── Mode determination ────────────────────────────────────────────────────
 
 export type TenantInspectionMode =
   | "move_in_fill"
+  | "move_out_fill"
   | "move_out_review"
   | "read_only";
 
 export function getInspectionMode(
   inspection: IInspection
 ): TenantInspectionMode {
-  if (
-    inspection.type === InspectionType.MOVE_IN &&
-    (inspection.status === InspectionStatus.SCHEDULED ||
-      inspection.status === InspectionStatus.IN_PROGRESS)
-  ) {
+  const isFillable =
+    inspection.status === InspectionStatus.SCHEDULED ||
+    inspection.status === InspectionStatus.IN_PROGRESS;
+
+  if (inspection.type === InspectionType.MOVE_IN && isFillable) {
     return "move_in_fill";
+  }
+
+  if (inspection.type === InspectionType.MOVE_OUT && isFillable) {
+    return "move_out_fill";
   }
 
   if (
     inspection.type === InspectionType.MOVE_OUT &&
-    inspection.status === InspectionStatus.SUBMITTED
+    inspection.status === InspectionStatus.PENDING_REVIEW
   ) {
     return "move_out_review";
   }
 
   return "read_only";
-}
-
-// ─── Strip HTML tags for plain text field ───────────────────────────────────
-
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, "").trim();
 }
 
 // ─── Hook ──────────────────────────────────────────────────────────────────
@@ -78,7 +72,6 @@ export function useTenantInspectionDetailLogic({
 }: TenantInspectionDetailLogicParams) {
   const router = useRouter();
   const isMobile = useIsMobile();
-  const { user } = useAuth();
 
   const {
     data: inspection,
@@ -93,51 +86,48 @@ export function useTenantInspectionDetailLogic({
   const submitMutation = useTenantSubmitInspection(cuid);
   const acknowledgeMutation = useTenantAcknowledgeInspection(cuid);
   const disputeMutation = useTenantDisputeInspection(cuid);
+  const noteMutation = useTenantAddNote(cuid);
 
   // ─── Move-out review form (Mantine + Zod) ─────────────────────────────
   const { form: disputeForm, canSubmitResponse } = useTenantDisputeForm();
 
-  // ─── Room state (move_in_fill mode uses mutable copy) ──────────────────
-  const [roomsInitialized, setRoomsInitialized] = useState(false);
-  const [rooms, setRooms] = useState<IInspectionRoom[]>([]);
-  const [activeRoomIndex, setActiveRoomIndex] = useState(0);
-  const [overallCondition, setOverallCondition] = useState("");
-  const [overallNotes, setOverallNotes] = useState("");
+  // ─── Room state (shared with PM edit hook) ────────────────────────────
+  const roomState = useInspectionRoomState({ inspection });
 
-  // Track blob URLs for cleanup (Fix #2: avoids stale closure)
-  const blobUrlsRef = useRef<string[]>([]);
+  // ─── Derived display values ───────────────────────────────────────────
+  const isFillMode = mode === "move_in_fill" || mode === "move_out_fill";
+  const displayRooms = isFillMode ? roomState.rooms : inspection?.rooms || [];
+  const activeRoom = displayRooms[roomState.activeRoomIndex];
 
-  // Sync rooms from query data when it first loads
-  useEffect(() => {
-    if (inspection?.rooms && !roomsInitialized) {
-      setRooms(inspection.rooms);
-      setOverallCondition(inspection.overallCondition || "");
-      setOverallNotes(inspection.overallNotes?.text || "");
-      setRoomsInitialized(true);
+  const displayTotalPhotos = isFillMode
+    ? roomState.totalPhotos
+    : displayRooms.reduce(
+        (sum: number, r: IInspectionRoom) => sum + (r.media?.length || 0),
+        0
+      );
+
+  const displayItemsRated = isFillMode
+    ? roomState.itemsRated
+    : displayRooms.reduce(
+        (sum: number, room: IInspectionRoom) =>
+          sum +
+          room.items.filter((i) => i.condition !== ConditionRating.NA).length,
+        0
+      );
+
+  // ─── handleNext override (tenant has a Notes tab after rooms) ─────────
+  const handleNext = () => {
+    // In fill mode, rooms.length (not length-1) is the Notes tab index
+    const maxIndex =
+      mode === "move_in_fill"
+        ? roomState.rooms.length
+        : displayRooms.length - 1;
+    if (roomState.activeRoomIndex < maxIndex) {
+      roomState.handleSelectRoom(roomState.activeRoomIndex + 1);
     }
-  }, [inspection, roomsInitialized]);
+  };
 
-  // ─── Computed values ───────────────────────────────────────────────────
-  const displayRooms =
-    mode === "move_in_fill" ? rooms : inspection?.rooms || [];
-  const activeRoom = displayRooms[activeRoomIndex];
-
-  const completedCount = rooms.filter(isRoomDone).length;
-  const allRoomsDone = rooms.length > 0 && completedCount === rooms.length;
-  const roomsMissingNotes = rooms.filter(roomNeedsNotes);
-  const canSubmit =
-    allRoomsDone && roomsMissingNotes.length === 0 && !!overallCondition;
-  const totalPhotos = displayRooms.reduce(
-    (sum: number, r: IInspectionRoom) => sum + (r.media?.length || 0),
-    0
-  );
-
-  const itemsRated = displayRooms.reduce(
-    (sum: number, room: IInspectionRoom) =>
-      sum + room.items.filter((i) => i.condition !== ConditionRating.NA).length,
-    0
-  );
-
+  // ─── Timeline ─────────────────────────────────────────────────────────
   const fmt = (d: string) =>
     d ? formatDate(d, { displayFormat: "shortMonth" }) : "Pending";
 
@@ -164,116 +154,100 @@ export function useTenantInspectionDetailLogic({
           completed: !!inspection.submittedAt,
         },
         {
+          date: [
+            InspectionStatus.PENDING_REVIEW,
+            InspectionStatus.APPROVED,
+            InspectionStatus.DISPUTED,
+          ].includes(inspection.status)
+            ? "Reviewed"
+            : "Pending",
+          title: "PM Review",
+          desc: "Property manager reviewed the findings",
+          completed: [
+            InspectionStatus.PENDING_REVIEW,
+            InspectionStatus.APPROVED,
+            InspectionStatus.DISPUTED,
+          ].includes(inspection.status),
+        },
+        {
           date: inspection.approvedAt ? fmt(inspection.approvedAt) : "Pending",
-          title: "Report Approved",
-          desc: "Inspection approved",
+          title: "Approved",
+          desc: "Inspection finalized",
           completed: !!inspection.approvedAt,
         },
       ]
     : [];
 
-  // ─── Room navigation ──────────────────────────────────────────────────
-  const handleSelectRoom = (index: number) => {
-    setActiveRoomIndex(index);
-  };
-
-  const handlePrev = () => {
-    if (activeRoomIndex > 0) setActiveRoomIndex(activeRoomIndex - 1);
-  };
-
-  const handleNext = () => {
-    const maxIndex =
-      mode === "move_in_fill" ? rooms.length : displayRooms.length - 1;
-    if (activeRoomIndex < maxIndex) {
-      setActiveRoomIndex(activeRoomIndex + 1);
-    }
-  };
-
-  // ─── Move-in fill handlers ────────────────────────────────────────────
-  const handleRoomConditionChange = (condition: ConditionRating) => {
-    setRooms((prev) => {
-      const next = [...prev];
-      next[activeRoomIndex] = { ...next[activeRoomIndex], condition };
-      return next;
-    });
-  };
-
-  const handleItemConditionChange = (
-    itemIndex: number,
-    condition: ConditionRating
-  ) => {
-    setRooms((prev) => {
-      const next = [...prev];
-      const items = [...next[activeRoomIndex].items];
-      items[itemIndex] = { ...items[itemIndex], condition };
-      next[activeRoomIndex] = {
-        ...next[activeRoomIndex],
-        items,
-        condition: computeRoomCondition(items),
-      };
-      return next;
-    });
-  };
-
-  const handleNotesChange = (html: string) => {
-    setRooms((prev) => {
-      const next = [...prev];
-      next[activeRoomIndex] = {
-        ...next[activeRoomIndex],
-        notes: { text: stripHtml(html), html },
-      };
-      return next;
-    });
-  };
-
-  const handleFilesChange = (files: File | File[] | null) => {
-    if (!files) return;
-    const fileList = Array.isArray(files) ? files : [files];
-    if (!fileList.length) return;
-
-    const newMedia = fileList.map((file) => {
-      const url = URL.createObjectURL(file);
-      blobUrlsRef.current.push(url);
-      return {
-        url,
-        status: InspectionMediaStatus.PENDING,
-        uploadedAt: new Date().toISOString(),
-        uploadedBy: user?.uid || "",
-        filename: file.name,
-      };
-    });
-
-    setRooms((prev) => {
-      const next = [...prev];
-      const media = [...(next[activeRoomIndex].media || []), ...newMedia];
-      next[activeRoomIndex] = { ...next[activeRoomIndex], media };
-      return next;
-    });
+  // ─── Save / Submit handlers ───────────────────────────────────────────
+  const buildSaveData = () => {
+    const removed = roomState.getRemovedMedia();
+    return {
+      rooms: roomState.getRoomsForSave(),
+      overallCondition:
+        (roomState.overallCondition as ConditionRating) || undefined,
+      overallNotes: roomState.overallNotes
+        ? {
+            text: stripHtml(roomState.overallNotes),
+            html: roomState.overallNotes,
+          }
+        : undefined,
+      ...(removed.length > 0 && { mediaToRemove: removed }),
+    };
   };
 
   const handleSaveDraft = () => {
-    saveDraftMutation.mutate({
-      iuid,
-      data: {
-        rooms,
-        overallCondition: (overallCondition as ConditionRating) || undefined,
-        overallNotes: overallNotes
-          ? { text: stripHtml(overallNotes), html: overallNotes }
-          : undefined,
+    const mediaFiles = roomState.getPendingFiles();
+    saveDraftMutation.mutate(
+      {
+        iuid,
+        data: buildSaveData(),
+        mediaFiles: mediaFiles.length > 0 ? mediaFiles : undefined,
       },
-    });
-  };
-
-  const handleSubmitMoveIn = () => {
-    if (!canSubmit) return;
-    submitMutation.mutate(
-      { iuid },
       {
         onSuccess: () => {
-          router.push(`/tenants/${cuid}/${uid}/inspections`);
+          roomState.clearPendingFiles();
+          roomState.clearRemovedMedia();
         },
       }
     );
+  };
+
+  const handleSubmitMoveIn = () => {
+    if (!roomState.canSubmit) return;
+
+    const mediaFiles = roomState.getPendingFiles();
+    if (mediaFiles.length > 0) {
+      saveDraftMutation.mutate(
+        {
+          iuid,
+          data: buildSaveData(),
+          mediaFiles,
+        },
+        {
+          onSuccess: () => {
+            roomState.clearPendingFiles();
+            roomState.clearRemovedMedia();
+            submitMutation.mutate(
+              { iuid },
+              {
+                onSuccess: () => {
+                  router.push(`/tenants/${cuid}/${uid}/inspections`);
+                },
+              }
+            );
+          },
+        }
+      );
+    } else {
+      submitMutation.mutate(
+        { iuid },
+        {
+          onSuccess: () => {
+            router.push(`/tenants/${cuid}/${uid}/inspections`);
+          },
+        }
+      );
+    }
   };
 
   // ─── Move-out review handlers ─────────────────────────────────────────
@@ -305,17 +279,14 @@ export function useTenantInspectionDetailLogic({
     }
   );
 
-  // ─── Navigation ───────────────────────────────────────────────────────
+  // ─── Notes ────────────────────────────────────────────────────────────
+  const handleAddNote = (note: string, onSuccess?: () => void) => {
+    noteMutation.mutate({ iuid, note }, { onSuccess: () => onSuccess?.() });
+  };
+
   const handleBack = () => {
     router.push(`/tenants/${cuid}/${uid}/inspections`);
   };
-
-  // ─── Cleanup blob URLs on unmount ─────────────────────────────────────
-  useEffect(() => {
-    return () => {
-      blobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, []);
 
   return {
     // Common
@@ -328,33 +299,35 @@ export function useTenantInspectionDetailLogic({
     isError,
     isMobile,
     activeRoom,
-    activeRoomIndex,
+    activeRoomIndex: roomState.activeRoomIndex,
     displayRooms,
-    itemsRated,
-    totalPhotos,
+    itemsRated: displayItemsRated,
+    totalPhotos: displayTotalPhotos,
     timelineItems,
-    handleSelectRoom,
-    handlePrev,
+    handleSelectRoom: roomState.handleSelectRoom,
+    handlePrev: roomState.handlePrev,
     handleNext,
     handleBack,
 
-    // Move-in fill
-    rooms,
-    allRoomsDone,
-    canSubmit,
-    roomsMissingNotes,
-    overallCondition,
-    overallNotes,
-    handleRoomConditionChange,
-    handleItemConditionChange,
-    handleNotesChange,
-    handleFilesChange,
+    // Fill mode
+    rooms: roomState.rooms,
+    canSubmit: roomState.canSubmit,
+    roomsMissingNotes: roomState.roomsMissingNotes,
+    roomsMissingPhotos: roomState.roomsMissingPhotos,
+    overallCondition: roomState.overallCondition,
+    handleRoomConditionChange: roomState.handleRoomConditionChange,
+    handleItemConditionChange: roomState.handleItemConditionChange,
+    handleNotesChange: roomState.handleNotesChange,
+    handleFilesChange: roomState.handleFilesChange,
+    handleRemoveMedia: roomState.handleRemoveMedia,
     handleSaveDraft,
     handleSubmitMoveIn,
-    setOverallCondition,
-    setOverallNotes,
 
-    // Move-out review (Mantine form)
+    // Notes
+    handleAddNote,
+    isAddingNote: noteMutation.isPending,
+
+    // Move-out review
     disputeForm,
     canSubmitResponse,
     handleSubmitResponse,

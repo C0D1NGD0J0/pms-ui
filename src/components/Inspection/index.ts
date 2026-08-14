@@ -29,5 +29,7 @@ export {
   roomNeedsPhotos,
   roomAtPhotoLimit,
   computeRoomCondition,
+  canRunAIAnalysis,
   MAX_DAMAGE_PHOTOS,
 } from "./constants";
+export { useInspectionRoomState } from "./hooks/useInspectionRoomState";

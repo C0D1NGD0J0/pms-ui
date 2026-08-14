@@ -10,6 +10,7 @@ export enum InspectionStatus {
   SCHEDULED = "scheduled",
   IN_PROGRESS = "in_progress",
   SUBMITTED = "submitted",
+  PENDING_REVIEW = "pending_review",
   APPROVED = "approved",
   DISPUTED = "disputed",
   CANCELLED = "cancelled",
@@ -51,7 +52,7 @@ export interface IInspectionMedia {
   key?: string;
   status: InspectionMediaStatus;
   uploadedAt: string;
-  uploadedBy: string;
+  uploadedBy?: string;
   description?: string;
   filename?: string;
 }
@@ -146,6 +147,8 @@ export interface IInspection {
   reportDocument?: IInspectionReportDocument;
   refundInfo?: {
     amount: number;
+    proposedRefund?: number;
+    currency: string;
     isRefunded: boolean;
   };
   notes?: IInspectionNote[];
@@ -186,6 +189,7 @@ export interface IUpdateInspection {
   overallCondition?: ConditionRating;
   overallNotes?: IRichText;
   rooms?: IInspectionRoom[];
+  mediaToRemove?: { roomIndex: number; mediaIndex: number }[];
 }
 
 export interface IDisputeInspection {

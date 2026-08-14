@@ -161,6 +161,7 @@ jest.mock(
       mutate: jest.fn(),
       isPending: false,
     }),
+    useTenantAddNote: () => ({ mutate: jest.fn(), isPending: false }),
   })
 );
 

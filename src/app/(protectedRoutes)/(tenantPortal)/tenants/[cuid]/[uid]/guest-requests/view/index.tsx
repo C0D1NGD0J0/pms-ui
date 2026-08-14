@@ -87,6 +87,7 @@ interface GuestRequestsViewProps {
   handleSubmitPass: (e: React.FormEvent) => void;
   handleCloseSuccessModal: () => void;
   handleRevoke: (vpuid: string) => void;
+  isPendingDeactivation: boolean;
 }
 
 export function GuestRequestsView({
@@ -109,6 +110,7 @@ export function GuestRequestsView({
   handleSubmitPass,
   handleCloseSuccessModal,
   handleRevoke,
+  isPendingDeactivation,
 }: GuestRequestsViewProps) {
   const t = useTranslations("guestPass");
 
@@ -268,6 +270,7 @@ export function GuestRequestsView({
             className="btn-primary"
             label={t("createPass")}
             onClick={handleOpenCreateModal}
+            disabled={isPendingDeactivation}
           />
         }
       />
@@ -313,12 +316,14 @@ export function GuestRequestsView({
                     title={t("empty.noPasses")}
                     description="Create a visitor pass to grant building access."
                     action={
-                      <Button
-                        className="btn btn-primary btn-sm"
-                        label={t("createPass")}
-                        onClick={handleOpenCreateModal}
-                        icon={<Icon name="bx-plus" />}
-                      />
+                      !isPendingDeactivation ? (
+                        <Button
+                          className="btn btn-primary btn-sm"
+                          label={t("createPass")}
+                          onClick={handleOpenCreateModal}
+                          icon={<Icon name="bx-plus" />}
+                        />
+                      ) : undefined
                     }
                   />
                 }

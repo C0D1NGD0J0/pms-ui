@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import React, {
   KeyboardEvent,
@@ -193,13 +194,11 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
                 aria-label="Clear selection"
                 tabIndex={0}
               >
-                <i className="bx bx-x"></i>
+                <Icon name="bx-x" />
               </button>
             )}
             <span className="selected-chevron" onClick={handleArrowClick}>
-              <i
-                className={`bx ${isOpen ? "bxs-chevron-up" : "bxs-chevron-down"}`}
-              ></i>
+              <Icon name={isOpen ? "bxs-chevron-up" : "bxs-chevron-down"} />
             </span>
           </span>
         </div>
@@ -219,7 +218,7 @@ export const CustomDropdown = forwardRef<HTMLDivElement, CustomDropdownProps>(
                 tabIndex={-1}
               >
                 {option.icon && (
-                  <i className={`bx ${option.icon} option-icon`}></i>
+                  <Icon name={option.icon} className="option-icon" />
                 )}
                 {resolveLabel(option)}
               </li>

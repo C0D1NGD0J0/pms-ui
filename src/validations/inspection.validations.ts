@@ -49,3 +49,47 @@ export const tenantDisputeSchema = z
   );
 
 export type TenantDisputeValues = z.infer<typeof tenantDisputeSchema>;
+
+// ─── PM Review / Approve / Reject ──────────────────────────────────────────
+
+export const inspectionReviewSchema = z.object({
+  overallCondition: z.string().min(1, "Overall condition is required"),
+  assessmentNotes: z
+    .string()
+    .min(10, "Assessment notes must be at least 10 characters")
+    .max(2000, "Assessment notes cannot exceed 2000 characters"),
+  refundAmount: z
+    .number()
+    .min(0, "Refund amount cannot be negative")
+    .optional(),
+});
+
+export type InspectionReviewValues = z.infer<typeof inspectionReviewSchema>;
+
+export const defaultInspectionReviewValues: InspectionReviewValues = {
+  overallCondition: "",
+  assessmentNotes: "",
+  refundAmount: undefined,
+};
+
+export const inspectionApproveSchema = z.object({
+  refundAmount: z
+    .number()
+    .min(0, "Refund amount cannot be negative")
+    .optional(),
+});
+
+export type InspectionApproveValues = z.infer<typeof inspectionApproveSchema>;
+
+export const inspectionRejectSchema = z.object({
+  reason: z
+    .string()
+    .min(10, "Rejection reason must be at least 10 characters")
+    .max(2000, "Rejection reason cannot exceed 2000 characters"),
+});
+
+export type InspectionRejectValues = z.infer<typeof inspectionRejectSchema>;
+
+export const defaultInspectionRejectValues: InspectionRejectValues = {
+  reason: "",
+};

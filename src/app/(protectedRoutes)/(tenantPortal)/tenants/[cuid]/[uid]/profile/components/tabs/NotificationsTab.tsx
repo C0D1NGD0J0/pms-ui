@@ -134,7 +134,7 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({
             title={item.title}
             description={item.description}
             icon={item.icon}
-            initialState={notifications?.[item.key] ?? true}
+            initialState={notifications?.[item.key] ?? false}
             onChange={(newState) =>
               tenantForm.setFieldValue(
                 `notifications.${item.key}` as any,
@@ -144,21 +144,23 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({
             name={`notifications.${item.key}`}
           />
         ))}
-
-        <ToggleListItem
-          title="SMS Notifications"
-          description={
-            isPhoneVerified
-              ? "Receive important notifications via SMS"
-              : "Verify your phone number to enable SMS notifications"
-          }
-          icon="bx-message-square-dots"
-          initialState={smsConsented || false}
-          onChange={(newState) => onSMSConsentChange?.(newState)}
-          name="smsConsent"
-          disabled={!isPhoneVerified}
-        />
       </FormSection>
+
+      {isPhoneVerified && (
+        <FormSection
+          title="SMS Settings"
+          description="Manage SMS notifications and phone verification"
+        >
+          <ToggleListItem
+            title="SMS Notifications"
+            description="Receive important notifications via SMS"
+            icon="bx-message-square-dots"
+            initialState={smsConsented || false}
+            onChange={(newState) => onSMSConsentChange?.(newState)}
+            name="smsConsent"
+          />
+        </FormSection>
+      )}
     </div>
   );
 };

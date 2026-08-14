@@ -80,6 +80,19 @@ export function InspectionInfoSidebar({
                   { minimumFractionDigits: 2, maximumFractionDigits: 2 }
                 )}
               </span>
+              {inspection.refundInfo.proposedRefund !== undefined &&
+                inspection.refundInfo.proposedRefund !==
+                  inspection.refundInfo.amount && (
+                  <span className="inspection-sidebar-info__detail">
+                    Proposed refund: $
+                    {(
+                      inspection.refundInfo.proposedRefund / 100
+                    ).toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                )}
               {/* Business rule: approved + not refunded = deposit withheld.
                   The backend does not track a separate "withheld" flag —
                   approval without refund is the explicit PM decision to withhold. */}

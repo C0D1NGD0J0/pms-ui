@@ -9,10 +9,8 @@ import { useGetClientTenant } from "@users/tenants/hooks";
 import { EventTypes } from "@services/events/eventSystem";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { PaymentRecordStatus } from "@interfaces/payment.interface";
-import { getDaysUntilExpiry, getGracePeriodInfo } from "@utils/leaseHelpers";
 import { LeaseStatusEnum, LeaseListItem } from "@interfaces/lease.interface";
 import {
-  DEFAULT_GRACE_PERIOD_DAYS,
   PAYMENT_QUERY_KEYS,
   LEASE_QUERY_KEYS,
   USER_QUERY_KEYS,
@@ -59,29 +57,7 @@ export function useTenantDashboardLogic({
     )[0];
   }, [leases]);
 
-  // The filtered leases API strips virtuals via projection, so compute client-side
-  const activeLease = rawActiveLease
-    ? (() => {
-        const daysUntilExpiry = rawActiveLease.endDate
-          ? getDaysUntilExpiry(rawActiveLease.endDate)
-          : null;
-        const { isInGracePeriod, gracePeriodDaysRemaining } =
-          getGracePeriodInfo(
-            daysUntilExpiry,
-            rawActiveLease.gracePeriodDays ?? DEFAULT_GRACE_PERIOD_DAYS
-          );
-        return {
-          ...rawActiveLease,
-          daysUntilExpiry,
-          isExpiringSoon:
-            daysUntilExpiry != null &&
-            daysUntilExpiry >= 0 &&
-            daysUntilExpiry <= 30,
-          isInGracePeriod,
-          gracePeriodDaysRemaining,
-        };
-      })()
-    : undefined;
+  const activeLease = rawActiveLease ?? undefined;
 
   const metrics = tenant?.tenantMetrics;
 

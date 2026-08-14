@@ -148,7 +148,8 @@ export function TenantDashboardView({
   }
 
   const isInGracePeriod = activeLease?.isInGracePeriod ?? false;
-  const gracePeriodDaysRemaining = activeLease?.gracePeriodDaysRemaining ?? 0;
+  const gracePeriodDaysRemaining =
+    (activeLease as any)?.expiryGracePeriodDaysRemaining ?? 0;
 
   const badge = activeLease
     ? isInGracePeriod
@@ -291,8 +292,10 @@ export function TenantDashboardView({
           />
         </CardGrid>
 
-        <div className="btn-group gap-sm">
-          {!isPendingDeactivation && !isInGracePeriod && (
+        <div
+          className={`btn-group gap-sm${!activeLease ? " btn-group--compact" : ""}`}
+        >
+          {!isPendingDeactivation && !isInGracePeriod && activeLease && (
             <Button
               label={t("newServiceRequest")}
               icon={<Icon name="bx-wrench" />}
@@ -302,7 +305,7 @@ export function TenantDashboardView({
               }
             />
           )}
-          {!isPendingDeactivation && !isInGracePeriod && (
+          {!isPendingDeactivation && !isInGracePeriod && activeLease && (
             <Button
               label={t("contactManager")}
               icon={<Icon name="bx-message-dots" />}
@@ -470,7 +473,7 @@ export function TenantDashboardView({
           activeLease?.isExpiringSoon &&
           activeLease.daysUntilExpiry != null && (
             <Banner
-              type="warning"
+              type={activeLease.daysUntilExpiry <= 7 ? "error" : "warning"}
               icon="bx-error"
               title={
                 activeLease.daysUntilExpiry < 0
@@ -651,7 +654,7 @@ export function TenantDashboardView({
               ) : mostRecentExpiredLease ? (
                 <div className="tenant-lease-summary tenant-lease-summary--expired">
                   <Banner
-                    type="warning"
+                    type="error"
                     icon="bx-error-circle"
                     title="Lease Expired"
                     description={`Your lease at ${mostRecentExpiredLease.propertyName || mostRecentExpiredLease.propertyAddress} expired on ${formatDate(mostRecentExpiredLease.endDate, { displayFormat: "shortMonth" })}.`}

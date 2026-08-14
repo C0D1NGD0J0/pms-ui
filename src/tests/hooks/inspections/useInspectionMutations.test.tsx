@@ -9,7 +9,7 @@ import {
 } from "@app/(protectedRoutes)/inspections/[cuid]/[iuid]/hooks/mutations/useInspectionActions";
 
 const mockSuccess = jest.fn();
-const mockError = jest.fn();
+const mockOpenNotification = jest.fn();
 
 jest.mock("@services/inspection", () => ({
   inspectionService: {
@@ -21,8 +21,8 @@ jest.mock("@services/inspection", () => ({
 
 jest.mock("@hooks/useNotification", () => ({
   useNotification: () => ({
-    message: { success: mockSuccess, error: mockError },
-    openNotification: jest.fn(),
+    message: { success: mockSuccess, error: jest.fn() },
+    openNotification: mockOpenNotification,
   }),
 }));
 
@@ -123,7 +123,11 @@ describe("useApproveInspection", () => {
     });
 
     await waitFor(() => {
-      expect(mockError).toHaveBeenCalledWith("Not authorized");
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Approval Failed",
+        expect.stringContaining("Not authorized")
+      );
     });
   });
 
@@ -139,7 +143,11 @@ describe("useApproveInspection", () => {
     });
 
     await waitFor(() => {
-      expect(mockError).toHaveBeenCalledWith("Failed to approve inspection");
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Approval Failed",
+        expect.any(String)
+      );
     });
   });
 });
@@ -212,7 +220,11 @@ describe("useRejectInspection", () => {
     });
 
     await waitFor(() => {
-      expect(mockError).toHaveBeenCalledWith("Rejection failed");
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Rejection Failed",
+        expect.any(String)
+      );
     });
   });
 });
@@ -271,7 +283,11 @@ describe("useCancelInspection", () => {
     });
 
     await waitFor(() => {
-      expect(mockError).toHaveBeenCalledWith("Failed to cancel inspection");
+      expect(mockOpenNotification).toHaveBeenCalledWith(
+        "error",
+        "Cancellation Failed",
+        expect.any(String)
+      );
     });
   });
 });

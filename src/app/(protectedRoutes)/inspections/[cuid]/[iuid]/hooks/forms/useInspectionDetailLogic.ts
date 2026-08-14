@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { formatDate } from "@utils/dateFormatter";
 import { useExternalLink } from "@hooks/useExternalLink";
+import { canRunAIAnalysis } from "@components/Inspection";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import {
   InspectionStatus,
@@ -16,9 +17,8 @@ import {
 import { useGetInspection } from "../queries";
 import {
   useGenerateInspectionReport,
+  useTriggerAIAnalysis,
   useAddInspectionNote,
-  useApproveInspection,
-  useRejectInspection,
   useCancelInspection,
 } from "../mutations";
 
@@ -36,10 +36,9 @@ export function useInspectionDetailLogic({
 
   const { data: inspection, isLoading, isError } = useGetInspection(cuid, iuid);
 
-  const approveMutation = useApproveInspection(cuid);
-  const rejectMutation = useRejectInspection(cuid);
   const cancelMutation = useCancelInspection(cuid);
   const reportMutation = useGenerateInspectionReport(cuid);
+  const aiAnalysisMutation = useTriggerAIAnalysis(cuid);
   const noteMutation = useAddInspectionNote(cuid);
 
   const [activeRoomIndex, setActiveRoomIndex] = useState(0);
@@ -83,9 +82,25 @@ export function useInspectionDetailLogic({
           completed: !!inspection.submittedAt,
         },
         {
+          date: [
+            InspectionStatus.PENDING_REVIEW,
+            InspectionStatus.APPROVED,
+            InspectionStatus.DISPUTED,
+          ].includes(inspection.status)
+            ? "Reviewed"
+            : "Pending",
+          title: "PM Review",
+          desc: "Property manager reviewed the findings",
+          completed: [
+            InspectionStatus.PENDING_REVIEW,
+            InspectionStatus.APPROVED,
+            InspectionStatus.DISPUTED,
+          ].includes(inspection.status),
+        },
+        {
           date: inspection.approvedAt ? fmt(inspection.approvedAt) : "Pending",
-          title: "Report Approved",
-          desc: "Inspection approved by management",
+          title: "Approved",
+          desc: "Inspection finalized",
           completed: !!inspection.approvedAt,
         },
       ]
@@ -101,18 +116,26 @@ export function useInspectionDetailLogic({
     inspection?.status === InspectionStatus.SCHEDULED ||
     inspection?.status === InspectionStatus.IN_PROGRESS;
 
-  const canApprove = inspection
+  const canReview = inspection
     ? inspection.status === InspectionStatus.SUBMITTED ||
       inspection.status === InspectionStatus.DISPUTED
+    : false;
+
+  const canApprove = inspection
+    ? inspection.status === InspectionStatus.PENDING_REVIEW
     : false;
 
   const canReject = inspection
     ? inspection.status === InspectionStatus.SUBMITTED
     : false;
 
+  const isPendingTenantResponse =
+    inspection?.status === InspectionStatus.PENDING_REVIEW;
+
   const canGenerateReport = inspection
     ? [
         InspectionStatus.SUBMITTED,
+        InspectionStatus.PENDING_REVIEW,
         InspectionStatus.APPROVED,
         InspectionStatus.DISPUTED,
       ].includes(inspection.status)
@@ -122,6 +145,8 @@ export function useInspectionDetailLogic({
     inspection?.reportDocument?.status === "active" &&
     inspection.reportDocument.url
   );
+
+  const showAIAnalysis = canRunAIAnalysis(inspection ?? null);
 
   const handleBack = () => {
     router.push(`/inspections/${cuid}`);
@@ -133,16 +158,6 @@ export function useInspectionDetailLogic({
       { iuid: inspection.iuid },
       { onSuccess: () => router.push(`/inspections/${cuid}`) }
     );
-  };
-
-  const handleApprove = (refundAmount?: number) => {
-    if (!inspection) return;
-    approveMutation.mutate({ iuid: inspection.iuid, refundAmount });
-  };
-
-  const handleReject = (reason: string) => {
-    if (!inspection) return;
-    rejectMutation.mutate({ iuid: inspection.iuid, disputeNotes: reason });
   };
 
   const handleSelectRoom = (index: number) => {
@@ -184,6 +199,12 @@ export function useInspectionDetailLogic({
 
   const isGeneratingReport = reportMutation.isPending;
 
+  const handleRunAIAnalysis = () => {
+    if (!inspection) return;
+    aiAnalysisMutation.mutate({ iuid: inspection.iuid });
+  };
+  const isRunningAIAnalysis = aiAnalysisMutation.isPending;
+
   const handleAddNote = (note: string, onSuccess?: () => void) => {
     if (!inspection) return;
     noteMutation.mutate({ iuid: inspection.iuid, note }, { onSuccess });
@@ -204,15 +225,18 @@ export function useInspectionDetailLogic({
     timelineItems,
     canEdit,
     canCancel,
+    canReview,
     canApprove,
     canReject,
+    isPendingTenantResponse,
     canGenerateReport,
+    canRunAIAnalysis: showAIAnalysis,
     hasReport,
     isGeneratingReport,
+    isRunningAIAnalysis,
+    handleRunAIAnalysis,
     handleBack,
     handleCancel,
-    handleApprove,
-    handleReject,
     handleSelectRoom,
     handlePrev,
     handleNext,

@@ -177,8 +177,10 @@ export interface PaymentRecord {
   paidAt?: string;
   dueDate?: string;
   refundedAt?: string; // When refund was processed
+  refundedBy?: string; // User ID who approved the refund
   refundAmount?: number; // Refund amount in cents
   refundReason?: string; // Reason for refund
+  gatewayRefundId?: string; // Stripe refund ID (e.g., re_xxx)
   receipt?: {
     url?: string;
     filename?: string;
@@ -275,6 +277,8 @@ export interface PaymentListItem {
   lineItems?: { description: string; amountInCents: number }[];
   maintenanceRequestUid?: string;
   managerReviewRequired?: boolean;
+  refundAmount?: number;
+  refundedAt?: string;
 }
 
 /**

@@ -7,13 +7,8 @@ import { useCardPayment } from "@hooks/useCardPayment";
 import { useNotification } from "@hooks/useNotification";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import type { PaymentListItem } from "@interfaces/payment.interface";
-import { getDaysUntilExpiry, getGracePeriodInfo } from "@utils/leaseHelpers";
+import { PAYMENT_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
-import {
-  DEFAULT_GRACE_PERIOD_DAYS,
-  PAYMENT_QUERY_KEYS,
-  LEASE_QUERY_KEYS,
-} from "@utils/constants";
 import type {
   SubmitRenewalRequestPayload,
   SubmitVacateRequestPayload,
@@ -65,22 +60,11 @@ export function useTenantLeaseDetailLogic({
     (data as { financialSummary?: LeaseFinancialSummary } | undefined)
       ?.financialSummary ?? null;
 
-  const daysUntilExpiry = lease?.duration?.endDate
-    ? getDaysUntilExpiry(String(lease.duration.endDate))
-    : null;
-  const { isInGracePeriod, gracePeriodDaysRemaining } =
-    lease?.status === "active"
-      ? getGracePeriodInfo(
-          daysUntilExpiry,
-          lease?.fees?.lateFeeDays ?? DEFAULT_GRACE_PERIOD_DAYS
-        )
-      : { isInGracePeriod: false, gracePeriodDaysRemaining: 0 };
-
-  const isExpiringSoon =
-    lease?.status === "active" &&
-    daysUntilExpiry != null &&
-    daysUntilExpiry > 0 &&
-    daysUntilExpiry <= 90;
+  const daysUntilExpiry = (lease as any)?.daysUntilExpiry ?? null;
+  const isInGracePeriod = (lease as any)?.isInGracePeriod ?? false;
+  const gracePeriodDaysRemaining =
+    (lease as any)?.expiryGracePeriodDaysRemaining ?? 0;
+  const isExpiringSoon = (lease as any)?.isExpiringSoon ?? false;
 
   const paymentsQueryKey = PAYMENT_QUERY_KEYS.getPayments(cuid, { luid });
 
@@ -196,6 +180,7 @@ export function useTenantLeaseDetailLogic({
     leasePayments,
     currentRent,
     canPayNow,
+    daysUntilExpiry,
     isExpiringSoon,
     isInGracePeriod,
     gracePeriodDaysRemaining,

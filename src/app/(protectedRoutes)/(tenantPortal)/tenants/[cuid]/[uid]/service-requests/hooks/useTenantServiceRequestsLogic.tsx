@@ -16,6 +16,7 @@ export function useTenantServiceRequestsLogic({
   const router = useRouter();
   const { user } = useAuth();
   const isFormerTenant = user?.client?.isFormerTenant ?? false;
+  const isPendingDeactivation = user?.client?.pendingDeactivation ?? false;
   const maintenanceEnabled =
     user?.client?.tenantFeatures?.maintenanceRequests ?? true;
 
@@ -59,6 +60,7 @@ export function useTenantServiceRequestsLogic({
     handleNewRequest,
     handleClearFilters,
     isFormerTenant,
+    isPendingDeactivation,
     maintenanceEnabled,
   };
 }

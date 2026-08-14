@@ -47,6 +47,8 @@ interface TenantPaymentsViewProps {
   payingPytuid: string | null;
   handlePay: (pytuid: string) => void;
   isFormerTenant: boolean;
+  isPendingDeactivation: boolean;
+  hasActiveLease: boolean;
   onlinePaymentsEnabled: boolean;
   // confirm modal
   confirmPayment: PaymentListItem | null;
@@ -77,6 +79,8 @@ export function TenantPaymentsView({
   payingPytuid,
   handlePay,
   isFormerTenant,
+  isPendingDeactivation,
+  hasActiveLease,
   onlinePaymentsEnabled,
   confirmPayment,
   setConfirmPayment,
@@ -157,15 +161,17 @@ export function TenantPaymentsView({
         title: "",
         dataIndex: "pytuid",
         render: (_: string, record: PaymentListItem) => {
+          const isLocked =
+            isFormerTenant || isPendingDeactivation || !hasActiveLease;
           const canPay =
-            !isFormerTenant &&
+            !isLocked &&
             record.paymentType !== PaymentRecordType.LATE_FEE &&
             isPaymentActionable(record, gracePeriodDays);
 
-          const canRetry = !isFormerTenant && isPaymentRetryable(record);
+          const canRetry = !isLocked && isPaymentRetryable(record);
 
           const isMaxedOut =
-            !isFormerTenant &&
+            !isLocked &&
             record.status === PaymentRecordStatus.FAILED &&
             (record.failure?.retryCount ?? 0) >= MAX_PAYMENT_RETRIES;
 
@@ -254,6 +260,7 @@ export function TenantPaymentsView({
       cuid,
       uid,
       isFormerTenant,
+      isPendingDeactivation,
       onlinePaymentsEnabled,
       payingPytuid,
       handlePay,
@@ -313,7 +320,7 @@ export function TenantPaymentsView({
           />
         </CardGrid>
 
-        {firstOverdueRent && (
+        {firstOverdueRent && !isPendingDeactivation && hasActiveLease && (
           <Banner
             type="error"
             icon="bx-error-circle"

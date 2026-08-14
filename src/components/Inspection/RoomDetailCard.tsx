@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { Icon } from "@components/Icon";
 import React, { useState, useId } from "react";
+import { MediaLightbox } from "@components/MediaLightbox";
 import { StatusBadge } from "@components/Badge/StatusBadge";
 import { ImageGallery, MediaItem } from "@components/ImageGallery";
 import {
@@ -37,6 +39,7 @@ interface RoomDetailCardProps {
   ) => void;
   onNotesChange?: (notes: string) => void;
   onFilesChange?: (files: File | File[] | null) => void;
+  onRemoveMedia?: (mediaIndex: number) => void;
 }
 
 function MediaSection({
@@ -44,15 +47,25 @@ function MediaSection({
   index,
   readOnly,
   onFilesChange,
+  onRemoveMedia,
 }: {
   room: IInspectionRoom;
   index: number;
   readOnly: boolean;
   onFilesChange?: (files: File | File[] | null) => void;
+  onRemoveMedia?: (mediaIndex: number) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const mediaCount = room.media?.length || 0;
   const hasMedia = mediaCount > 0;
+
+  const mediaItems: MediaItem[] = (room.media || []).map((m) => ({
+    url: m.url,
+    filename: m.filename,
+    type: m.url?.match(/\.(mp4|webm|mov)$/i) ? "video" : ("image" as const),
+    key: m.key,
+  }));
 
   // Read-only with no media — don't show anything
   if (readOnly && !hasMedia) return null;
@@ -96,17 +109,52 @@ function MediaSection({
       {isOpen && (
         <div className="inspection-media-toggle__content">
           {hasMedia && (
-            <ImageGallery
-              layout="grid"
-              mediaItems={room.media.map(
-                (m): MediaItem => ({
-                  url: m.url,
-                  filename: m.filename,
-                  type: m.url?.match(/\.(mp4|webm|mov)$/i) ? "video" : "image",
-                  key: m.key,
-                })
-              )}
-            />
+            <>
+              <div className="inspection-media-grid">
+                {room.media.map((m, mediaIdx) => (
+                  <div
+                    key={m.key ?? m.url ?? mediaIdx}
+                    className="inspection-media-grid__item"
+                  >
+                    <button
+                      type="button"
+                      className="inspection-media-grid__preview"
+                      onClick={() => setLightboxIdx(mediaIdx)}
+                      aria-label={`View ${m.filename ?? `photo ${mediaIdx + 1}`}`}
+                    >
+                      {m.url?.match(/\.(mp4|webm|mov)$/i) ? (
+                        <video src={m.url} preload="metadata" />
+                      ) : (
+                        <Image
+                          src={m.url}
+                          alt={m.filename ?? `Photo ${mediaIdx + 1}`}
+                          fill
+                          sizes="80px"
+                          style={{ objectFit: "cover" }}
+                        />
+                      )}
+                    </button>
+                    {onRemoveMedia && (
+                      <button
+                        type="button"
+                        className="inspection-media-grid__delete"
+                        onClick={() => onRemoveMedia(mediaIdx)}
+                        aria-label={`Remove ${m.filename ?? `photo ${mediaIdx + 1}`}`}
+                      >
+                        <Icon name="bx-x" size={14} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <MediaLightbox
+                items={mediaItems}
+                activeIndex={lightboxIdx}
+                onClose={() => setLightboxIdx(null)}
+                onChange={setLightboxIdx}
+              />
+            </>
           )}
           <FileInput
             accept="image/*"
@@ -116,6 +164,7 @@ function MediaSection({
             onChange={(files) => onFilesChange?.(files)}
             instructionText={`Upload photos of this room (${mediaCount}/${MAX_ROOM_PHOTOS}). JPG, PNG or WEBP (max 5MB each)`}
             disabled={mediaCount >= MAX_ROOM_PHOTOS}
+            resetAfterChange
           />
         </div>
       )}
@@ -133,6 +182,7 @@ export function RoomDetailCard({
   onItemConditionChange,
   onNotesChange,
   onFilesChange,
+  onRemoveMedia,
 }: RoomDetailCardProps) {
   const id = useId();
   const hasPrev = index > 0;
@@ -267,6 +317,7 @@ export function RoomDetailCard({
           index={index}
           readOnly={readOnly ?? false}
           onFilesChange={onFilesChange}
+          onRemoveMedia={onRemoveMedia}
         />
       </div>
     </div>
