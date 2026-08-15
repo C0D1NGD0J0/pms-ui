@@ -14,7 +14,7 @@ const mockOpenNotification = jest.fn();
 jest.mock("@services/inspection", () => ({
   inspectionService: {
     approveInspection: jest.fn(),
-    disputeInspection: jest.fn(),
+    rejectInspection: jest.fn(),
     cancelInspection: jest.fn(),
   },
 }));
@@ -171,8 +171,8 @@ describe("useRejectInspection", () => {
     expect(result.current.isPending).toBe(false);
   });
 
-  it("calls inspectionService.disputeInspection with formatted notes", async () => {
-    (inspectionService.disputeInspection as jest.Mock).mockResolvedValue({
+  it("calls inspectionService.rejectInspection with formatted reason", async () => {
+    (inspectionService.rejectInspection as jest.Mock).mockResolvedValue({
       data: { success: true },
     });
 
@@ -191,11 +191,11 @@ describe("useRejectInspection", () => {
       expect(mockSuccess).toHaveBeenCalledWith("Inspection rejected");
     });
 
-    expect(inspectionService.disputeInspection).toHaveBeenCalledWith(
+    expect(inspectionService.rejectInspection).toHaveBeenCalledWith(
       TEST_CUID,
       "ins-001",
       {
-        disputeNotes: {
+        reason: {
           text: "Incomplete report",
           html: "Incomplete report",
         },
@@ -204,7 +204,7 @@ describe("useRejectInspection", () => {
   });
 
   it("shows error notification on failure", async () => {
-    (inspectionService.disputeInspection as jest.Mock).mockRejectedValue({
+    (inspectionService.rejectInspection as jest.Mock).mockRejectedValue({
       message: "Rejection failed",
     });
 

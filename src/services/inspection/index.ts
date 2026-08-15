@@ -126,6 +126,14 @@ class InspectionService {
     });
   }
 
+  async rejectInspection(
+    cuid: string,
+    iuid: string,
+    data: { reason: { text: string; html?: string } }
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/reject`, data);
+  }
+
   async acknowledgeInspection(
     cuid: string,
     iuid: string
