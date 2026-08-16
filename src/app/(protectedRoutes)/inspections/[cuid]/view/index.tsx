@@ -17,14 +17,6 @@ import {
   INSPECTION_TYPE_LABELS,
   INSPECTION_TYPE_BADGE,
 } from "@components/Inspection";
-
-interface PropertyGroup {
-  key: string;
-  propertyName: string;
-  inspections: IInspectionListItem[];
-  counts: Partial<Record<InspectionStatus, number>>;
-  total: number;
-}
 import {
   CustomDropdown,
   ToggleListItem,
@@ -38,6 +30,14 @@ import {
   Button,
   Modal,
 } from "@components/FormElements";
+
+interface PropertyGroup {
+  key: string;
+  propertyName: string;
+  inspections: IInspectionListItem[];
+  counts: Partial<Record<InspectionStatus, number>>;
+  total: number;
+}
 
 interface InspectionListViewProps {
   cuid: string;

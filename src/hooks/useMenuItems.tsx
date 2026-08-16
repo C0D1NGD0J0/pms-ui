@@ -61,7 +61,6 @@ export const useMenuItems = () => {
   const vendorUid = currentUser?.vendorInfo?.vuid ?? currentUser?.uid;
   const isPortalUser = permissions.isTenant || permissions.isVendor;
   const isPrimaryVendor = currentUser?.vendorInfo?.isPrimaryVendor === true;
-  console.log("isPrimaryVendor", currentUser);
   const menuSections: MenuSection[] = [
     {
       type: "main",
