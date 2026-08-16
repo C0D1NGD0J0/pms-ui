@@ -6,7 +6,6 @@ import React, { ChangeEvent } from "react";
 import { parseISO, format } from "date-fns";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@components/Skeleton";
-import { useTabsContext } from "@components/Tab";
 import { formatCurrency } from "@utils/currencyMapper";
 import {
   SearchableSelect,
@@ -29,6 +28,7 @@ import {
 
 interface CreatePaymentTabProps {
   cuid: string;
+  onNavigate?: (tab: string) => void;
 }
 
 const LeaseFeePreview = ({
@@ -88,10 +88,12 @@ const LeaseFeePreview = ({
   );
 };
 
-export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
+export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({
+  cuid,
+  onNavigate,
+}) => {
   const t = useTranslations("payments");
   const tc = useTranslations("common.actions");
-  const { setActiveTabId } = useTabsContext();
   const {
     form,
     template,
@@ -110,7 +112,7 @@ export const CreatePaymentTab: React.FC<CreatePaymentTabProps> = ({ cuid }) => {
     isLoadingMoreLeases,
     fetchNextLeases,
   } = useCreatePaymentTab(cuid, {
-    onSuccess: () => setActiveTabId("rent-payments"),
+    onSuccess: () => onNavigate?.("rent-payments"),
   });
 
   const isLastMonth = template === "last_month";

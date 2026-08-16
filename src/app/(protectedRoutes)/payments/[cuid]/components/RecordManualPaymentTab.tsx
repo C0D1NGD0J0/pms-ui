@@ -3,7 +3,6 @@
 import { Icon } from "@components/Icon";
 import React, { ChangeEvent } from "react";
 import { useTranslations } from "next-intl";
-import { useTabsContext } from "@components/Tab";
 import {
   PaymentRecordStatus,
   PaymentRecordType,
@@ -24,6 +23,7 @@ import { useRecordPaymentForm } from "../hooks/useRecordPaymentForm";
 
 interface RecordManualPaymentTabProps {
   cuid: string;
+  onNavigate?: (tab: string) => void;
 }
 
 const PAYMENT_TYPE_OPTIONS = [
@@ -50,10 +50,10 @@ const PAYMENT_STATUS_OPTIONS = [
 
 export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
   cuid,
+  onNavigate,
 }) => {
   const t = useTranslations("payments");
   const tc = useTranslations("common.actions");
-  const { setActiveTabId } = useTabsContext();
   const {
     form,
     status,
@@ -71,7 +71,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
     isLoadingMoreLeases,
     fetchNextLeases,
   } = useRecordPaymentForm(cuid, {
-    onSuccess: () => setActiveTabId("rent-payments"),
+    onSuccess: () => onNavigate?.("rent-payments"),
   });
 
   const values = form.values;
