@@ -1,6 +1,10 @@
 "use client";
 
-import { withClientAccess, PM_ROLES } from "@hooks/permissionHOCs";
+import {
+  withActiveSubscription,
+  withClientAccess,
+  PM_ROLES,
+} from "@hooks/permissionHOCs";
 
 import { CreatePropertyView } from "./view";
 import { usePropertyCreateLogic } from "../hooks";
@@ -10,7 +14,7 @@ function CreateProperty() {
   return <CreatePropertyView {...logic} />;
 }
 
-export default withClientAccess(CreateProperty, {
+export default withClientAccess(withActiveSubscription(CreateProperty), {
   allowedRoles: [...PM_ROLES],
   navKey: "properties.create",
 });

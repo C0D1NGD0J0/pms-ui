@@ -19,9 +19,10 @@ const getIncludeParamsForTab = (tabId: string): string[] => {
     case "inspections":
       return ["inspections"];
     case "documents":
+      return [];
     case "tenant":
     default:
-      return [];
+      return ["leases"];
   }
 };
 
@@ -73,6 +74,18 @@ export function usePropertyDetailLogic({
     }
   );
 
+  // Default to "Lease History" tab when property is vacant but has past leases
+  useEffect(() => {
+    if (
+      data?.property &&
+      data.property.occupancyStatus !== "occupied" &&
+      data.hasLeaseHistory &&
+      activeTab === "tenant"
+    ) {
+      setActiveTab("leases");
+    }
+  }, [data?.property?.occupancyStatus, data?.hasLeaseHistory]);
+
   useEffect(() => {
     if (showAllUnits && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
@@ -95,6 +108,13 @@ export function usePropertyDetailLogic({
     const lease = savedUnits[0]?.currentLease;
     return lease && typeof lease === "object" ? lease : null;
   }, [isMultiUnit, savedUnits]);
+
+  // Most recent past lease for vacant properties (API returns sorted by endDate DESC)
+  const lastLease = React.useMemo(() => {
+    if (data?.property?.occupancyStatus === "occupied") return null;
+    const leases = data?.leaseHistory as Record<string, unknown>[] | undefined;
+    return leases?.[0] ?? null;
+  }, [data?.property?.occupancyStatus, data?.leaseHistory]);
 
   const hasPendingChanges =
     Object.keys(data?.property?.pendingChanges || []).length > 0;
@@ -144,6 +164,7 @@ export function usePropertyDetailLogic({
     isFetchingNextPage,
     savedUnits,
     singleUnitLease,
+    lastLease,
     hasPendingChanges,
     handleViewChanges,
     closeChangesModal,
