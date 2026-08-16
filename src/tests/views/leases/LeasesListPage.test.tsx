@@ -79,6 +79,7 @@ describe("LeasesListPage", () => {
     handleSearch: jest.fn(),
     insightData: [],
     leaseColumns: [],
+    isSubscriptionActive: true,
   };
 
   beforeEach(() => {

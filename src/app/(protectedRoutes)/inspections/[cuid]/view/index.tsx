@@ -91,6 +91,7 @@ interface InspectionListViewProps {
   setRefundDeposit: (value: boolean) => void;
   setSchedulePropertyId: (value: string) => void;
   setSchedulePropertyUnitId: (value: string) => void;
+  isSubscriptionActive: boolean;
 }
 
 export function InspectionListView({
@@ -136,6 +137,7 @@ export function InspectionListView({
   setRefundDeposit,
   setSchedulePropertyId,
   setSchedulePropertyUnitId,
+  isSubscriptionActive,
 }: InspectionListViewProps) {
   const grouped = useMemo<PropertyGroup[]>(() => {
     const map = new Map<string, PropertyGroup>();
@@ -288,6 +290,7 @@ export function InspectionListView({
       className="btn btn-primary"
       onClick={handleOpenModal}
       icon={<Icon name="bx-plus" />}
+      disabled={!isSubscriptionActive}
     />
   );
 

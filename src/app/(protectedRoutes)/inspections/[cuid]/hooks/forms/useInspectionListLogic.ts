@@ -4,6 +4,7 @@ import { parseISO } from "date-fns";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { useCallback, useState } from "react";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
   IInspectionListItem,
   InspectionType,
@@ -24,6 +25,7 @@ export function useInspectionListLogic() {
   const { client } = useAuth();
   const cuid = client?.cuid || "";
   const router = useRouter();
+  const { isSubscriptionActive } = useUnifiedPermissions();
 
   const {
     inspections,
@@ -176,5 +178,6 @@ export function useInspectionListLogic() {
       scheduleForm.setFieldValue("propertyId", value),
     setSchedulePropertyUnitId: (value: string) =>
       scheduleForm.setFieldValue("propertyUnitId", value),
+    isSubscriptionActive,
   };
 }

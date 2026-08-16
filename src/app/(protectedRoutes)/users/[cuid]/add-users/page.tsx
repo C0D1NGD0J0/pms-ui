@@ -3,10 +3,13 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { PageHeader } from "@components/PageElements";
-import { withClientAccess } from "@hooks/permissionHOCs";
 import { CsvUploadModal } from "@components/CsvUploadModal";
 import { UsageIndicator } from "@components/UsageIndicator";
 import { withPageAccess } from "@src/components/PageAccessHOC";
+import {
+  withActiveSubscription,
+  withClientAccess,
+} from "@hooks/permissionHOCs";
 
 import { useAddUsersLogic } from "./hook";
 import { InvitationPreview } from "./components/InvitationPreview";
@@ -116,8 +119,10 @@ const InviteUsers: React.FC = () => {
 };
 
 export default withClientAccess(
-  withPageAccess(InviteUsers, {
-    requiredPermission: (p) => p.isStaffOrAbove,
-  }),
+  withActiveSubscription(
+    withPageAccess(InviteUsers, {
+      requiredPermission: (p) => p.isStaffOrAbove,
+    })
+  ),
   { navKey: "users.add" }
 );
