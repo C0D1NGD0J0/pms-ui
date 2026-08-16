@@ -102,16 +102,14 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
           title="Payment Processing"
           description="Setup online rent collection for your properties"
         >
-          <div className="plan-card__empty">
+          <div className="detail-empty-state">
             <Icon
               name="bx-lock-alt"
               size="3rem"
               style={{ marginBottom: "1rem" }}
             />
-            <h4 style={{ marginBottom: "0.5rem" }}>Access Restricted</h4>
-            <p style={{ margin: 0 }}>
-              Only account owners can manage payment processing setup.
-            </p>
+            <h3>Access Restricted</h3>
+            <p>Only account owners can manage payment processing setup.</p>
           </div>
         </FormSection>
       </div>
@@ -131,44 +129,37 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
           title="Payment Processing"
           description="Setup automated rent collection from your tenants"
         >
-          <div className="subscription-grid">
-            <div className="subscription-section">
-              <h5 className="section-label">PAYMENT SETUP</h5>
+          <div className="cards-grid cards-grid--2">
+            <div className="section">
+              <h5 className="section__title">PAYMENT SETUP</h5>
               <ExpandableCard collapsedHeight={180}>
-                <div className="plan-card">
+                <div className="settings-card">
                   <div
-                    style={{
-                      textAlign: "center",
-                      padding: "1.5rem 1rem",
-                    }}
+                    className="settings-card__body"
+                    style={{ textAlign: "center" }}
                   >
                     <div
+                      className="settings-card__icon settings-card__icon--primary"
                       style={{
                         width: "80px",
                         height: "80px",
                         margin: "0 auto 1.5rem",
-                        backgroundColor: "var(--primary-color)",
                         borderRadius: "50%",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
                       }}
                     >
-                      <Icon name="bx-credit-card" size="2.5rem" color="white" />
+                      <Icon name="bx-credit-card" size="2.5rem" />
                     </div>
 
                     <h3
-                      style={{ marginBottom: "0.75rem", fontSize: "1.25rem" }}
+                      className="settings-card__title"
+                      style={{ marginBottom: "0.75rem", textAlign: "center" }}
                     >
                       Enable Online Payments
                     </h3>
 
                     <p
-                      style={{
-                        marginBottom: "1.5rem",
-                        color: "var(--text-muted)",
-                        lineHeight: "1.6",
-                      }}
+                      className="settings-card__subtitle"
+                      style={{ marginBottom: "1.5rem", lineHeight: "1.6" }}
                     >
                       Connect your payment account to start collecting rent
                       automatically
@@ -318,32 +309,34 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
               </ExpandableCard>
             </div>
 
-            <div className="subscription-section">
-              <h5 className="section-label">BENEFITS</h5>
+            <div className="section">
+              <h5 className="section__title">BENEFITS</h5>
               <ExpandableCard collapsedHeight={180}>
-                <div className="plan-card">
-                  <ul className="features-list">
-                    <li className="feature-item">
-                      <Icon name="bx-check-circle" className="feature-icon" />
-                      <span>Automatic rent collection on due dates</span>
-                    </li>
-                    <li className="feature-item">
-                      <Icon name="bx-check-circle" className="feature-icon" />
-                      <span>Secure payment processing</span>
-                    </li>
-                    <li className="feature-item">
-                      <Icon name="bx-check-circle" className="feature-icon" />
-                      <span>Direct deposits to your bank account</span>
-                    </li>
-                    <li className="feature-item">
-                      <Icon name="bx-check-circle" className="feature-icon" />
-                      <span>Payment history and reporting</span>
-                    </li>
-                    <li className="feature-item">
-                      <Icon name="bx-check-circle" className="feature-icon" />
-                      <span>Late fee automation</span>
-                    </li>
-                  </ul>
+                <div className="settings-card">
+                  <div className="settings-card__body">
+                    <ul className="feature-list">
+                      <li>
+                        <Icon name="bx-check-circle" />
+                        <span>Automatic rent collection on due dates</span>
+                      </li>
+                      <li>
+                        <Icon name="bx-check-circle" />
+                        <span>Secure payment processing</span>
+                      </li>
+                      <li>
+                        <Icon name="bx-check-circle" />
+                        <span>Direct deposits to your bank account</span>
+                      </li>
+                      <li>
+                        <Icon name="bx-check-circle" />
+                        <span>Payment history and reporting</span>
+                      </li>
+                      <li>
+                        <Icon name="bx-check-circle" />
+                        <span>Late fee automation</span>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               </ExpandableCard>
             </div>
@@ -360,12 +353,15 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
           title="Payment Processing"
           description="Complete verification to start accepting payments"
         >
-          <div className="subscription-grid">
-            <div className="subscription-section">
-              <h5 className="section-label">VERIFICATION STATUS</h5>
+          <div className="cards-grid cards-grid--2">
+            <div className="section">
+              <h5 className="section__title">VERIFICATION STATUS</h5>
               <ExpandableCard collapsedHeight={150}>
-                <div className="plan-card">
-                  <div style={{ textAlign: "center", padding: "1.5rem 1rem" }}>
+                <div className="settings-card">
+                  <div
+                    className="settings-card__body"
+                    style={{ textAlign: "center" }}
+                  >
                     <Icon
                       name="bx-shield-quarter"
                       size="3rem"
@@ -411,28 +407,30 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
               </ExpandableCard>
             </div>
 
-            <div className="subscription-section">
-              <h5 className="section-label">REQUIRED INFORMATION</h5>
+            <div className="section">
+              <h5 className="section__title">REQUIRED INFORMATION</h5>
               <ExpandableCard collapsedHeight={150}>
-                <div className="plan-card">
-                  <ul className="features-list">
-                    <li className="feature-item">
-                      <Icon name="bx-buildings" className="feature-icon" />
-                      <span>Business information</span>
-                    </li>
-                    <li className="feature-item">
-                      <Icon name="bx-id-card" className="feature-icon" />
-                      <span>Tax ID (EIN or SSN)</span>
-                    </li>
-                    <li className="feature-item">
-                      <Icon name="bx-money" className="feature-icon" />
-                      <span>Bank account details</span>
-                    </li>
-                    <li className="feature-item">
-                      <Icon name="bx-user-check" className="feature-icon" />
-                      <span>Personal identification</span>
-                    </li>
-                  </ul>
+                <div className="settings-card">
+                  <div className="settings-card__body">
+                    <ul className="feature-list">
+                      <li>
+                        <Icon name="bx-buildings" />
+                        <span>Business information</span>
+                      </li>
+                      <li>
+                        <Icon name="bx-id-card" />
+                        <span>Tax ID (EIN or SSN)</span>
+                      </li>
+                      <li>
+                        <Icon name="bx-money" />
+                        <span>Bank account details</span>
+                      </li>
+                      <li>
+                        <Icon name="bx-user-check" />
+                        <span>Personal identification</span>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               </ExpandableCard>
             </div>
@@ -454,328 +452,284 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
           title="Payment Processing"
           description="Your payment account is active and ready"
         >
-          {/* Hero — uses payment-card class (has built-in gradient) + green override */}
+          {/* Hero — plan-hero with green gradient override */}
           <div
-            className="payment-card"
+            className="plan-hero"
             style={{
               background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)",
-              marginBottom: "1.5rem",
             }}
           >
-            <div className="payment-card__decoration payment-card__decoration--top" />
-            <div className="payment-card__decoration payment-card__decoration--bottom" />
-            <div className="payment-card__content">
-              <div className="payment-card__header">
-                <div
-                  style={{ display: "flex", alignItems: "center", gap: "1rem" }}
-                >
-                  <div className="plan-icon">
-                    <Icon name="bx-check-shield" />
-                  </div>
-                  <div>
-                    <p
-                      className="plan-label"
-                      style={{
-                        color: "rgba(255,255,255,0.75)",
-                        marginBottom: "0.25rem",
-                      }}
-                    >
-                      PAYMENT PROCESSOR
-                    </p>
-                    <h3
-                      className="plan-name"
-                      style={{ color: "white", fontSize: "1.4rem" }}
-                    >
-                      Payment Processing Active
-                    </h3>
-                  </div>
-                </div>
-                <span className="payment-card__badge">● LIVE</span>
-              </div>
-              <p style={{ color: "rgba(255,255,255,0.8)", margin: 0 }}>
-                Your account is verified and ready to collect rent online
-              </p>
+            <div className="plan-hero__icon">
+              <Icon name="bx-check-shield" />
+            </div>
+            <div className="plan-hero__info">
+              <h2>Payment Processing Active</h2>
+              <p>Your account is verified and ready to collect rent online</p>
+            </div>
+            <div className="plan-hero__actions">
+              <span className="status-badge active">LIVE</span>
             </div>
           </div>
 
           {/* Account details + Capabilities */}
-          <div className="subscription-grid" style={{ marginBottom: "1.5rem" }}>
+          <div className="cards-grid cards-grid--2">
             {/* Account info */}
-            <div className="subscription-section">
-              <h5 className="section-label">ACCOUNT DETAILS</h5>
-              <div className="plan-card">
-                <div className="billing-info">
-                  <div className="plan-card__header">
-                    <Icon name="bx-id-card" className="feature-icon" />
-                    <div className="plan-info">
-                      <span className="billing-info__label">
-                        Payout Account ID
-                      </span>
-                      <span
-                        className="billing-info__value"
-                        style={{ fontFamily: "monospace", fontSize: "0.95rem" }}
-                      >
-                        {accountId ?? "—"}
-                      </span>
-                    </div>
+            <div className="section">
+              <h5 className="section__title">ACCOUNT DETAILS</h5>
+              <div className="settings-card">
+                <div className="settings-card__body">
+                  <div className="kv-row">
+                    <span className="label">Payout Account ID</span>
+                    <span
+                      className="value"
+                      style={{ fontFamily: "monospace", fontSize: "0.95rem" }}
+                    >
+                      {accountId ?? "—"}
+                    </span>
                   </div>
-                </div>
 
-                {onboardedAt && (
-                  <div className="billing-info">
-                    <div className="plan-card__header">
-                      <Icon
-                        name="bx-calendar-check"
-                        className="feature-icon"
-                        style={{ color: "var(--success-color)" }}
-                      />
-                      <div className="plan-info">
-                        <span className="billing-info__label">Verified On</span>
-                        <span className="billing-info__value">
-                          {new Date(onboardedAt).toLocaleDateString(undefined, {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          })}
-                        </span>
-                      </div>
+                  {onboardedAt && (
+                    <div className="kv-row">
+                      <span className="label">Verified On</span>
+                      <span className="value">
+                        {new Date(onboardedAt).toLocaleDateString(undefined, {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}
+                      </span>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </div>
 
             {/* Capabilities */}
-            <div className="subscription-section">
-              <h5 className="section-label">CAPABILITIES</h5>
-              <div className="plan-card">
-                <ul className="features-list">
-                  <li className="feature-item">
-                    <Icon name="bx-check-shield" className="feature-icon" />
-                    <span>KYC Verified</span>
-                    <span
-                      className="badge badge--success"
-                      style={{ marginLeft: "auto" }}
-                    >
-                      Active
-                    </span>
-                  </li>
-                  <li className="feature-item">
-                    <Icon name="bx-credit-card" className="feature-icon" />
-                    <span>Charges Enabled</span>
-                    <span
-                      className="badge badge--success"
-                      style={{ marginLeft: "auto" }}
-                    >
-                      Active
-                    </span>
-                  </li>
-                  <li
-                    className={`feature-item${!payoutsEnabled ? " feature-item--excluded" : ""}`}
-                  >
-                    <Icon
-                      name="bx-transfer"
-                      className="feature-icon"
-                      style={
-                        !payoutsEnabled
-                          ? { color: "var(--warning-color)" }
-                          : undefined
-                      }
-                    />
-                    <span
-                      style={
-                        !payoutsEnabled
-                          ? {
-                              textDecoration: "none",
-                              color: "inherit",
-                              opacity: 1,
-                            }
-                          : undefined
-                      }
-                    >
-                      {payoutsEnabled ? "Payouts Enabled" : "Payouts Pending"}
-                    </span>
-                    <span
-                      className={`badge ${payoutsEnabled ? "badge--success" : "badge--primary"}`}
-                      style={
-                        !payoutsEnabled
-                          ? {
-                              marginLeft: "auto",
-                              background:
-                                "var(--warning-bg, rgba(234,179,8,0.12))",
-                              color: "var(--warning-color)",
-                              borderColor:
-                                "var(--warning-border, rgba(234,179,8,0.3))",
-                            }
-                          : { marginLeft: "auto" }
-                      }
-                    >
-                      {payoutsEnabled ? "Active" : "Pending"}
-                    </span>
-                  </li>
-                </ul>
+            <div className="section">
+              <h5 className="section__title">CAPABILITIES</h5>
+              <div className="settings-card">
+                <div className="settings-card__body">
+                  <ul className="feature-list">
+                    <li>
+                      <Icon name="bx-check-shield" />
+                      <span>KYC Verified</span>
+                      <span
+                        className="status-badge active"
+                        style={{ marginLeft: "auto" }}
+                      >
+                        Active
+                      </span>
+                    </li>
+                    <li>
+                      <Icon name="bx-credit-card" />
+                      <span>Charges Enabled</span>
+                      <span
+                        className="status-badge active"
+                        style={{ marginLeft: "auto" }}
+                      >
+                        Active
+                      </span>
+                    </li>
+                    <li className={!payoutsEnabled ? "off" : undefined}>
+                      <Icon
+                        name="bx-transfer"
+                        style={
+                          !payoutsEnabled
+                            ? { color: "var(--warning-color)" }
+                            : undefined
+                        }
+                      />
+                      <span
+                        style={
+                          !payoutsEnabled
+                            ? {
+                                textDecoration: "none",
+                                color: "inherit",
+                                opacity: 1,
+                              }
+                            : undefined
+                        }
+                      >
+                        {payoutsEnabled ? "Payouts Enabled" : "Payouts Pending"}
+                      </span>
+                      <span
+                        className={`status-badge ${payoutsEnabled ? "active" : "warning"}`}
+                        style={{ marginLeft: "auto" }}
+                      >
+                        {payoutsEnabled ? "Active" : "Pending"}
+                      </span>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Actions */}
-          <div className="subscription-section">
-            <h5 className="section-label">MANAGE ACCOUNT</h5>
-            <div className="plan-card">
-              <div
-                style={{
-                  display: "flex",
-                  gap: "1rem",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                }}
-              >
-                <Button
-                  label="View Payment Dashboard"
-                  className="btn-primary"
-                  onClick={handleViewDashboard}
-                  disabled={isViewingDashboard || isUpdating}
-                  loading={isViewingDashboard}
-                  icon={<Icon name="bx-line-chart" />}
-                />
-                <Button
-                  label="Update Account"
-                  className="btn-outline"
-                  onClick={handleUpdateAccount}
-                  disabled={isUpdating || isViewingDashboard}
-                  loading={isUpdating}
-                  icon={<Icon name="bx-edit-alt" />}
-                />
-                <p
-                  className="annual-billing-cta"
+          <div className="section">
+            <h5 className="section__title">MANAGE ACCOUNT</h5>
+            <div className="settings-card">
+              <div className="settings-card__body">
+                <div
                   style={{
-                    flex: 1,
-                    minWidth: "180px",
-                    padding: "0.75rem 1rem",
-                    margin: 0,
+                    display: "flex",
+                    gap: "1rem",
+                    flexWrap: "wrap",
+                    alignItems: "center",
                   }}
                 >
-                  <span className="cta-text">
+                  <Button
+                    label="View Payment Dashboard"
+                    className="btn-primary"
+                    onClick={handleViewDashboard}
+                    disabled={isViewingDashboard || isUpdating}
+                    loading={isViewingDashboard}
+                    icon={<Icon name="bx-line-chart" />}
+                  />
+                  <Button
+                    label="Update Account"
+                    className="btn-outline"
+                    onClick={handleUpdateAccount}
+                    disabled={isUpdating || isViewingDashboard}
+                    loading={isUpdating}
+                    icon={<Icon name="bx-edit-alt" />}
+                  />
+                  <p
+                    style={{
+                      flex: 1,
+                      minWidth: "180px",
+                      margin: 0,
+                      fontSize: "var(--fs-base)",
+                      color: "var(--text-muted)",
+                    }}
+                  >
                     Access your payment dashboard to manage payouts, view
                     transactions, and update bank details.
-                  </span>
-                </p>
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Deposit Refund Approval */}
-          <div className="subscription-section" style={{ marginTop: "1.5rem" }}>
-            <h5 className="section-label">DEPOSIT REFUND APPROVAL</h5>
-            <div className="plan-card">
-              <div className="toggle-container">
-                <div className="toggle-label">
-                  <h4>Require deposit refund approval</h4>
-                  <p>
-                    When enabled, deposit refunds are staged as &apos;Pending
-                    Refund&apos; and must be manually released by a manager or
-                    admin before funds are sent.
-                  </p>
+          <div className="section">
+            <h5 className="section__title">DEPOSIT REFUND APPROVAL</h5>
+            <div className="settings-card">
+              <div className="settings-card__body">
+                <div className="toggle-container">
+                  <div className="toggle-label">
+                    <h4>Require deposit refund approval</h4>
+                    <p>
+                      When enabled, deposit refunds are staged as &apos;Pending
+                      Refund&apos; and must be manually released by a manager or
+                      admin before funds are sent.
+                    </p>
+                  </div>
+                  <Toggle
+                    name="requireDepositRefundApproval"
+                    initialState={
+                      clientDetails?.settings?.requireDepositRefundApproval ??
+                      false
+                    }
+                    onChange={(val) =>
+                      depositRefundApprovalMutation.mutate(val)
+                    }
+                    disabled={depositRefundApprovalMutation.isPending}
+                  />
                 </div>
-                <Toggle
-                  name="requireDepositRefundApproval"
-                  initialState={
-                    clientDetails?.settings?.requireDepositRefundApproval ??
-                    false
-                  }
-                  onChange={(val) => depositRefundApprovalMutation.mutate(val)}
-                  disabled={depositRefundApprovalMutation.isPending}
-                />
               </div>
             </div>
           </div>
 
           {/* Vendor Payout Configuration */}
-          <div className="subscription-section" style={{ marginTop: "1.5rem" }}>
-            <h5 className="section-label">VENDOR PAYOUT CONFIGURATION</h5>
-            <div className="plan-card">
-              <div style={{ marginBottom: "1rem" }}>
-                <p
-                  style={{
-                    color: "var(--text-muted)",
-                    fontSize: "0.9rem",
-                    margin: "0 0 1rem",
-                  }}
-                >
-                  Choose how vendors receive payments for completed work.
-                </p>
-                <Select
-                  id="vendorPayoutMode"
-                  name="vendorPayoutMode"
-                  value={payoutMode}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                    const newMode = e.target.value as
-                      | "express"
-                      | "platform_hold";
-                    setPayoutMode(newMode);
-                    payoutModeMutation.mutate(newMode);
-                  }}
-                  disabled={payoutModeMutation.isPending}
-                  options={[
-                    {
-                      value: "platform_hold",
-                      label:
-                        "Platform Hold — You collect and distribute manually",
-                    },
-                    {
-                      value: "express",
-                      label: "Express — Vendors have their own payout accounts",
-                    },
-                  ]}
-                />
-                {payoutModeMutation.isPending && (
-                  <div
+          <div className="section">
+            <h5 className="section__title">VENDOR PAYOUT CONFIGURATION</h5>
+            <div className="settings-card">
+              <div className="settings-card__body">
+                <div style={{ marginBottom: "1rem" }}>
+                  <p
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "0.5rem",
-                      marginTop: "0.5rem",
+                      color: "var(--text-muted)",
+                      fontSize: "0.9rem",
+                      margin: "0 0 1rem",
                     }}
                   >
-                    <ButtonSpinner size="sm" />
-                    <span
+                    Choose how vendors receive payments for completed work.
+                  </p>
+                  <Select
+                    id="vendorPayoutMode"
+                    name="vendorPayoutMode"
+                    value={payoutMode}
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                      const newMode = e.target.value as
+                        | "express"
+                        | "platform_hold";
+                      setPayoutMode(newMode);
+                      payoutModeMutation.mutate(newMode);
+                    }}
+                    disabled={payoutModeMutation.isPending}
+                    options={[
+                      {
+                        value: "platform_hold",
+                        label:
+                          "Platform Hold — You collect and distribute manually",
+                      },
+                      {
+                        value: "express",
+                        label:
+                          "Express — Vendors have their own payout accounts",
+                      },
+                    ]}
+                  />
+                  {payoutModeMutation.isPending && (
+                    <div
                       style={{
-                        fontSize: "0.85rem",
-                        color: "var(--text-muted)",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.5rem",
+                        marginTop: "0.5rem",
                       }}
                     >
-                      Saving...
-                    </span>
-                  </div>
-                )}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  gap: "0.75rem",
-                  alignItems: "flex-start",
-                }}
-              >
-                <Icon
-                  name="bx-info-circle"
+                      <ButtonSpinner size="sm" />
+                      <span
+                        style={{
+                          fontSize: "0.85rem",
+                          color: "var(--text-muted)",
+                        }}
+                      >
+                        Saving...
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <div
                   style={{
-                    color: "var(--text-muted)",
-                    flexShrink: 0,
-                    marginTop: "2px",
-                  }}
-                />
-                <p
-                  style={{
-                    color: "var(--text-muted)",
-                    fontSize: "0.85rem",
-                    margin: 0,
-                    lineHeight: 1.5,
+                    display: "flex",
+                    gap: "0.75rem",
+                    alignItems: "flex-start",
                   }}
                 >
-                  {payoutMode === "express"
-                    ? "Vendors will be prompted to set up their own Stripe accounts during onboarding. Payments go directly to their accounts."
-                    : "All payments are collected into your account. You manage vendor payouts outside the platform."}
-                </p>
+                  <Icon
+                    name="bx-info-circle"
+                    style={{
+                      color: "var(--text-muted)",
+                      flexShrink: 0,
+                      marginTop: "2px",
+                    }}
+                  />
+                  <p
+                    style={{
+                      color: "var(--text-muted)",
+                      fontSize: "0.85rem",
+                      margin: 0,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {payoutMode === "express"
+                      ? "Vendors will be prompted to set up their own Stripe accounts during onboarding. Payments go directly to their accounts."
+                      : "All payments are collected into your account. You manage vendor payouts outside the platform."}
+                  </p>
+                </div>
               </div>
             </div>
           </div>

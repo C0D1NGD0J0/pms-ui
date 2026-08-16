@@ -143,6 +143,7 @@ const createMockPermissions = (
   isManagerOrAbove: false,
   isRootAdmin: false,
   isPendingDeactivation: false,
+  isSubscriptionActive: true,
   ...overrides,
 });
 
@@ -418,8 +419,10 @@ describe("SubscriptionTab", () => {
       );
 
       await waitFor(() => {
-        expect(screen.getByText("Subscription & Billing")).toBeInTheDocument();
-        expect(screen.getByText("Portfolio")).toBeInTheDocument();
+        // PlanHeroSection renders the plan name
+        expect(screen.getByText("Portfolio Plan")).toBeInTheDocument();
+        // BillingDetailsCard renders billing details
+        expect(screen.getByText("Billing Details")).toBeInTheDocument();
       });
     });
 
@@ -429,8 +432,9 @@ describe("SubscriptionTab", () => {
       );
 
       await waitFor(() => {
-        expect(screen.getByText("PLAN FEATURES")).toBeInTheDocument();
-        expect(screen.getByText("Portfolio")).toBeInTheDocument();
+        // PlanFeaturesCard shows "Plan Features" heading
+        expect(screen.getByText("Plan Features")).toBeInTheDocument();
+        expect(screen.getByText("Portfolio Plan")).toBeInTheDocument();
       });
 
       // Check for month text separately with case-insensitive match
@@ -458,7 +462,7 @@ describe("SubscriptionTab", () => {
       );
 
       await waitFor(() => {
-        // Check for last 4 digits of card in the payment method display
+        // PaymentMethodCard shows last 4 digits
         expect(screen.getByText(/4242/)).toBeInTheDocument();
       });
     });
@@ -469,7 +473,9 @@ describe("SubscriptionTab", () => {
       );
 
       await waitFor(() => {
-        expect(screen.getByText("CHANGE PLAN")).toBeInTheDocument();
+        // Change Plan appears in multiple places (hero, quick actions, section header)
+        const changePlanElements = screen.getAllByText("Change Plan");
+        expect(changePlanElements.length).toBeGreaterThanOrEqual(1);
         expect(screen.getByText("SELECT PLAN")).toBeInTheDocument();
       });
     });
@@ -522,13 +528,13 @@ describe("SubscriptionTab", () => {
       );
 
       await waitFor(() => {
-        // Should still render with fallback data
-        expect(screen.getByText("Subscription & Billing")).toBeInTheDocument();
+        // When plans data is empty, currentPlan is undefined, so Plan Not Found guard shows
+        expect(screen.getByText("Plan Not Found")).toBeInTheDocument();
       });
     });
   });
 
-  describe("Seat Management Over-Limit Scenarios", () => {
+  describe("Usage Overview", () => {
     beforeEach(() => {
       mockUseUnifiedPermissions.mockReturnValue(
         createMockPermissions({
@@ -549,125 +555,89 @@ describe("SubscriptionTab", () => {
       });
     });
 
-    it("should set isOverLimit flag when currentSeats > totalAllowed", async () => {
-      const clientOverLimit = {
-        ...mockClientInfo,
-        subscription: {
-          ...mockClientInfo.subscription!,
-          currentSeats: 12, // totalAllowed is 10 (includedSeats)
-        },
-      };
-
+    it("should display usage overview section with properties, units, and seats", async () => {
       renderWithQueryClient(
-        <SubscriptionTab clientInfo={clientOverLimit} inEditMode={false} />
+        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
       );
 
-      // The component should render without errors
       await waitFor(() => {
-        expect(screen.getByText("Team Seat Management")).toBeInTheDocument();
+        expect(screen.getByText("Usage Overview")).toBeInTheDocument();
+        expect(screen.getByText("Properties")).toBeInTheDocument();
+        expect(screen.getByText("Units")).toBeInTheDocument();
+        expect(screen.getByText("Team Seats")).toBeInTheDocument();
       });
     });
 
-    it("should calculate seatsOverLimit correctly", async () => {
-      const clientOverLimit = {
-        ...mockClientInfo,
-        subscription: {
-          ...mockClientInfo.subscription!,
-          currentSeats: 15, // 5 seats over the limit of 10
-        },
-      };
-
+    it("should display danger zone with cancel plan button", async () => {
       renderWithQueryClient(
-        <SubscriptionTab clientInfo={clientOverLimit} inEditMode={false} />
+        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
       );
 
       await waitFor(() => {
-        // Should show warning about 5 seats over limit
-        expect(screen.getByText(/5 seats over limit/i)).toBeInTheDocument();
+        expect(screen.getByText("Cancel Subscription")).toBeInTheDocument();
+        expect(screen.getByText("Cancel Plan")).toBeInTheDocument();
       });
     });
 
-    it("should return maxCanRemove as 0 when over limit", async () => {
-      const clientOverLimit = {
-        ...mockClientInfo,
-        subscription: {
-          ...mockClientInfo.subscription!,
-          currentSeats: 13, // Over the limit
-        },
-      };
-
+    it("should display quick actions bar", async () => {
       renderWithQueryClient(
-        <SubscriptionTab clientInfo={clientOverLimit} inEditMode={false} />
+        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
       );
 
       await waitFor(() => {
-        // Should show over limit warning
-        expect(screen.getByText(/over limit/i)).toBeInTheDocument();
+        const elements = screen.getAllByText("Manage Seats");
+        expect(elements.length).toBeGreaterThanOrEqual(1);
       });
     });
 
-    it("should display over-limit warning banner", async () => {
-      const clientOverLimit = {
-        ...mockClientInfo,
-        subscription: {
-          ...mockClientInfo.subscription!,
-          currentSeats: 12, // Over limit
-        },
-      };
-
+    it("should display payment and invoices section", async () => {
       renderWithQueryClient(
-        <SubscriptionTab clientInfo={clientOverLimit} inEditMode={false} />
+        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
       );
 
       await waitFor(() => {
-        // Should display error banner
-        expect(screen.getByText(/Over Seat Limit/i)).toBeInTheDocument();
-        expect(screen.getByText(/You must either:/i)).toBeInTheDocument();
+        expect(screen.getByText("Payment Method")).toBeInTheDocument();
+        expect(screen.getByText("Recent Invoices")).toBeInTheDocument();
       });
     });
 
-    it("should disable 'Remove Seats' button when over limit", async () => {
-      const clientOverLimit = {
+    it("should disable cancel plan button when subscription is inactive", async () => {
+      const inactiveClient = {
         ...mockClientInfo,
         subscription: {
           ...mockClientInfo.subscription!,
-          currentSeats: 12,
+          status: "inactive",
         },
       };
 
       renderWithQueryClient(
-        <SubscriptionTab clientInfo={clientOverLimit} inEditMode={false} />
+        <SubscriptionTab clientInfo={inactiveClient} inEditMode={false} />
       );
 
       await waitFor(() => {
-        // Check that Team Seat Management section exists
-        expect(screen.getByText("Team Seat Management")).toBeInTheDocument();
-        // The remove button should be disabled when over limit
-        const buttons = screen.queryAllByRole("button", {
-          name: /Remove Seats/i,
+        const cancelButton = screen.getByRole("button", {
+          name: /Cancel Plan/i,
         });
-        if (buttons.length > 0) {
-          expect(buttons[0]).toBeDisabled();
-        }
+        expect(cancelButton).toBeDisabled();
       });
     });
 
-    it("should show seat breakdown with warning icon and over-limit message", async () => {
-      const clientOverLimit = {
+    it("should show reactivate button in status banner when subscription is inactive", async () => {
+      const inactiveClient = {
         ...mockClientInfo,
         subscription: {
           ...mockClientInfo.subscription!,
-          currentSeats: 13, // 3 seats over limit of 10
+          status: "inactive",
         },
       };
 
       renderWithQueryClient(
-        <SubscriptionTab clientInfo={clientOverLimit} inEditMode={false} />
+        <SubscriptionTab clientInfo={inactiveClient} inEditMode={false} />
       );
 
       await waitFor(() => {
-        // Should show the warning emoji and over-limit count
-        expect(screen.getByText(/⚠️ 3 seats over limit/i)).toBeInTheDocument();
+        // Reactivate appears in StatusBanner when inactive
+        expect(screen.getByText("Reactivate Now")).toBeInTheDocument();
       });
     });
   });
