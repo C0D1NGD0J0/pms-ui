@@ -26,10 +26,6 @@ export function useVendorDetailLogic(cuid: string, vuid: string) {
     router.push(`/users/${cuid}/user-edit/${vuid}?type=vendor`);
   };
 
-  const handleCreateWorkOrder = () => {
-    // Work order creation requires the maintenance request feature (not yet built)
-  };
-
   const handleSendMessage = () => {
     // Messaging requires a messaging system (not yet built)
   };
@@ -64,7 +60,6 @@ export function useVendorDetailLogic(cuid: string, vuid: string) {
     vuid,
     handleBack,
     handleEdit,
-    handleCreateWorkOrder,
     handleSendMessage,
     handleTabChange,
   };

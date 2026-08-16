@@ -43,7 +43,6 @@ interface VendorsViewProps {
   removeVendorMutation: { isPending: boolean };
   onEditVendor: (vendor: FilteredUserTableData) => void;
   onViewVendorDetails: (vendor: FilteredUserTableData) => void;
-  onMessageVendor: (vendor: FilteredUserTableData) => void;
   onDeactivateVendor: (vendor: FilteredUserTableData) => void;
   onReconnectVendor: (vendor: FilteredUserTableData) => void;
   onConfirmDeactivate: () => void;
@@ -77,7 +76,6 @@ export function VendorsView({
   removeVendorMutation,
   onEditVendor,
   onViewVendorDetails,
-  onMessageVendor,
   onDeactivateVendor,
   onReconnectVendor,
   onConfirmDeactivate,
@@ -170,7 +168,6 @@ export function VendorsView({
                 handleSearch={onSearch}
                 isLoading={isLoading}
                 onEdit={onEditVendor}
-                onMessage={onMessageVendor}
                 onDeactivate={onDeactivateVendor}
                 onReconnect={onReconnectVendor}
                 onViewDetails={onViewVendorDetails}
