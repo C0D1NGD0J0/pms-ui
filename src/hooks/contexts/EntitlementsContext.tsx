@@ -5,6 +5,7 @@ import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { Modal } from "@components/FormElements";
 import { Button } from "@components/FormElements";
+import { SUBSCRIPTION_STATUS } from "@utils/constants";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useEntitlementsQuery } from "@hooks/useEntitlementsQuery";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -119,7 +120,8 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     const limits = usageData?.limits || DEFAULT_LIMITS;
     const usage = usageData?.usage || DEFAULT_USAGE;
     // plan status stays on currentUser (identity-adjacent)
-    const status = user?.subscription?.plan?.status || "inactive";
+    const status =
+      user?.subscription?.plan?.status || SUBSCRIPTION_STATUS.INACTIVE;
     const verification = usageData?.verification || null;
     const isAccountLocked =
       (verification?.gracePeriodExpired && !verification?.isVerified) || false;
@@ -136,7 +138,10 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
         return false;
       }
 
-      if (status === "inactive" || status === "expired") {
+      if (
+        status === SUBSCRIPTION_STATUS.INACTIVE ||
+        status === SUBSCRIPTION_STATUS.EXPIRED
+      ) {
         return false;
       }
       // pending_payment: redirect to onboarding handled by template.tsx
