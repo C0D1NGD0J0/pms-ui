@@ -57,15 +57,7 @@ export interface EmployeeDetailResponse {
       propertiesManaged: number;
       unitsManaged: number;
       tasksCompleted: number;
-      onTimeRate: string;
-      rating: string;
       activeTasks: number;
-    };
-    performance: {
-      taskCompletionRate: string;
-      tenantSatisfaction: string;
-      avgOccupancyRate: string;
-      avgResponseTime: string;
     };
     tags: string[];
   };
@@ -419,15 +411,7 @@ export interface IEmployeeDetailInfo {
     propertiesManaged: number;
     unitsManaged: number;
     tasksCompleted: number;
-    onTimeRate: string;
-    rating: string;
     activeTasks: number;
-  };
-  performance: {
-    taskCompletionRate: string;
-    tenantSatisfaction: string;
-    avgOccupancyRate: string;
-    avgResponseTime: string;
   };
   tags: string[];
 }

@@ -25,8 +25,6 @@ export function useStaffDetailLogic(cuid: string, uid: string) {
 
   const handleSendMessage = () => {};
 
-  const handleViewSchedule = () => {};
-
   const handleTabChange = (tabId: string) => {
     setActiveTab(tabId);
   };
@@ -59,7 +57,6 @@ export function useStaffDetailLogic(cuid: string, uid: string) {
     uid,
     handleBack,
     handleSendMessage,
-    handleViewSchedule,
     handleTabChange,
   };
 }

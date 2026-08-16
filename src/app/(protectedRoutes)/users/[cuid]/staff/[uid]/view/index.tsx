@@ -9,12 +9,10 @@ import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { EmployeeDetailResponse } from "@interfaces/user.interface";
 import {
-  PerformanceTab,
   MaintenanceTab,
   PropertiesTab,
   DocumentsTab,
   ContactTab,
-  TasksTab,
 } from "@components/UserDetail";
 
 import { OverviewTab } from "../../components/tabs";
@@ -33,7 +31,6 @@ interface StaffDetailViewProps {
   errorBreadcrumbItems: Array<{ title: string; href?: string }>;
   onBack: () => void;
   onSendMessage: () => void;
-  onViewSchedule: () => void;
   onTabChange: (tabId: string) => void;
 }
 
@@ -50,7 +47,6 @@ export function StaffDetailView({
   errorBreadcrumbItems,
   onBack,
   onSendMessage,
-  onViewSchedule,
   onTabChange,
 }: StaffDetailViewProps) {
   const tabItems: TabItem[] = useMemo(() => {
@@ -96,32 +92,6 @@ export function StaffDetailView({
           />
         ),
         isHidden: !isResourceOwner,
-      },
-      {
-        id: "performance",
-        label: "Performance",
-        icon: <Icon name="bx-trending-up" />,
-        content: (
-          <PerformanceTab
-            userType="employee"
-            metrics={{
-              taskCompletionRate:
-                employee.employeeInfo.performance.taskCompletionRate,
-              satisfaction:
-                employee.employeeInfo.performance.tenantSatisfaction,
-              occupancyRate: employee.employeeInfo.performance.avgOccupancyRate,
-              responseTime: employee.employeeInfo.performance.avgResponseTime,
-            }}
-            monthlyData={[]}
-          />
-        ),
-        isHidden: !isResourceOwner,
-      },
-      {
-        id: "tasks",
-        label: "Tasks",
-        icon: <Icon name="bx-task" />,
-        content: <TasksTab userType="employee" tasks={employee.tasks || []} />,
       },
       {
         id: "properties",
@@ -212,10 +182,8 @@ export function StaffDetailView({
   const statistics = {
     "Properties Managed": employee.employeeInfo.stats.propertiesManaged,
     "Units Managed": employee.employeeInfo.stats.unitsManaged,
-    "Tasks Completed": employee.employeeInfo.stats.tasksCompleted,
-    "On Time Rate": employee.employeeInfo.stats.onTimeRate,
-    Rating: employee.employeeInfo.stats.rating,
-    "Active Tasks": employee.employeeInfo.stats.activeTasks,
+    "Jobs Completed": employee.employeeInfo.stats.tasksCompleted,
+    "Active Jobs": employee.employeeInfo.stats.activeTasks,
   };
 
   return (
@@ -262,12 +230,7 @@ export function StaffDetailView({
             icon: <Icon name="bx-message" />,
             onClick: onSendMessage,
           }}
-          secondaryAction={{
-            isVisible: true,
-            label: "View Schedule",
-            icon: <Icon name="bx-calendar" />,
-            onClick: onViewSchedule,
-          }}
+          secondaryAction={null}
         />
 
         <div className="employee-tabs">
