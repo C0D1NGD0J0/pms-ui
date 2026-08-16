@@ -143,12 +143,7 @@ export function VendorProfileView({
             icon: <Icon name="bx-edit" />,
             onClick: handleEditProfile,
           }}
-          secondaryAction={{
-            label: "Back",
-            isVisible: false,
-            icon: <Icon name="bx-arrow-back" />,
-            onClick: () => {},
-          }}
+          secondaryAction={null}
         />
 
         <div className="employee-tabs">
