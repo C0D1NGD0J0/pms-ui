@@ -68,6 +68,17 @@
   line-height: 1.3;
 }
 
+// Metric Sublabel (secondary detail line, e.g. date ranges)
+.metric-sublabel {
+  font-size: $fs-xsm;
+  color: themeColor('grey');
+  margin-top: $space-xs;
+
+  .badge {
+    margin-left: $space-sm;
+  }
+}
+
 // Section Title (for tab sections)
 .detail-section-title {
   font-size: 1.4rem;

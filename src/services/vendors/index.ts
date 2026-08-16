@@ -233,6 +233,45 @@ class VendorService {
       throw error;
     }
   }
+  async getVendorReviews(
+    cuid: string,
+    vuid: string,
+    params?: { page?: number; limit?: number }
+  ) {
+    try {
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/vendor/${vuid}/reviews`,
+        {
+          ...this.axiosConfig,
+          params: {
+            page: params?.page || 1,
+            limit: params?.limit || 10,
+          },
+        }
+      );
+      return result as {
+        success: boolean;
+        data: {
+          reviews: Array<{
+            title: string;
+            subtitle: string;
+            rating: number;
+            reviewText: string;
+          }>;
+          averageRating: number;
+          pagination: {
+            page: number;
+            limit: number;
+            total: number;
+            totalPages: number;
+          };
+        };
+      };
+    } catch (error) {
+      console.error("Error getting vendor reviews:", error);
+      throw error;
+    }
+  }
 }
 
 export const vendorService = new VendorService();

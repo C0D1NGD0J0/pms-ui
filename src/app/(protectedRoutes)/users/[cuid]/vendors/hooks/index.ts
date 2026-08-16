@@ -3,6 +3,7 @@ export {
   useUpdateVendor,
   useGetVendors,
   useGetVendorStats,
+  useGetVendorReviews,
   useGetUserOrVendor,
   useGetVendorTeamMembers,
   useRemoveVendor,

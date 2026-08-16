@@ -21,17 +21,11 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
           <p>
             This tenant does not have any active lease information at this time.
           </p>
-          <p>
-            Lease details will be available once the lease management system is
-            implemented and leases are created.
-          </p>
         </div>
       </div>
     );
   }
 
-  // For now, show basic info about active leases
-  // Full lease details will come from Lease entity once implemented
   const activeLease = activeLeases[0];
 
   const leaseBasicInfo = [
@@ -140,18 +134,11 @@ export const LeaseDetailsTab: React.FC<LeaseDetailsTabProps> = ({ tenant }) => {
                       {formatCurrency(lease.rentAmount || 0)}/month
                       {lease.unitNumber ? ` • Unit ${lease.unitNumber}` : ""}
                     </span>
-                    <span
-                      style={{
-                        fontSize: "12px",
-                        color: "#666",
-                        marginTop: "0.25rem",
-                      }}
-                    >
+                    <span className="metric-sublabel">
                       {formatDate(lease.leaseStart, { displayFormat: "full" })}{" "}
                       - {formatDate(lease.leaseEnd, { displayFormat: "full" })}
                       <span
                         className={`badge ${lease.status === "active" ? "success" : "default"}`}
-                        style={{ marginLeft: "0.5rem" }}
                       >
                         {lease.status}
                       </span>

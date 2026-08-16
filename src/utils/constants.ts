@@ -674,6 +674,9 @@ export const VENDOR_QUERY_KEYS = {
     `/vendors/${cuid}/vendors/stats`,
     filterParams,
   ],
+  getVendorReviews: (cuid: string, vuid: string) => [
+    `/vendors/${cuid}/vendor/${vuid}/reviews`,
+  ],
 };
 export const CURRENT_USER_QUERY_KEY = ["currentUser"];
 
@@ -931,6 +934,24 @@ export const PAYMENT_STATUS = {
   FAILED: "failed",
   CANCELLED: "cancelled",
   REFUNDED: "refunded",
+} as const;
+
+export const SUBSCRIPTION_STATUS = {
+  ACTIVE: "active",
+  INACTIVE: "inactive",
+  PAST_DUE: "past_due",
+  PENDING_PAYMENT: "pending_payment",
+  EXPIRED: "expired",
+} as const;
+
+export const SUBSCRIPTION_UI = {
+  REQUIRED_TITLE: "Subscription Required",
+  REQUIRED_DESCRIPTION:
+    "This feature requires an active subscription. Please reactivate your plan to continue.",
+  INACTIVE_TITLE: "Subscription Inactive",
+  INACTIVE_DESCRIPTION:
+    "Your subscription is inactive. Some features are disabled. Reactivate your plan to restore full access.",
+  MANAGE_BILLING_LABEL: "Manage Billing",
 } as const;
 
 export const UNIT_STATUS = {
