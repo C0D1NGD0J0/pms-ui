@@ -7,7 +7,6 @@ interface PlanHeroSectionProps {
   description: string;
   price: string;
   billingInterval: string;
-  status: string;
 }
 
 export function PlanHeroSection({

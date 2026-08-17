@@ -493,7 +493,8 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
       currentUser?.subscription?.plan?.status || SUBSCRIPTION_STATUS.INACTIVE;
     return (
       status !== SUBSCRIPTION_STATUS.INACTIVE &&
-      status !== SUBSCRIPTION_STATUS.PENDING_PAYMENT
+      status !== SUBSCRIPTION_STATUS.PENDING_PAYMENT &&
+      status !== SUBSCRIPTION_STATUS.EXPIRED
     );
   }, [currentUser?.subscription?.plan?.status]);
 

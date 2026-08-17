@@ -269,31 +269,24 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
         destroyOnHidden={true}
         title={isSuperAdminOrAdmin ? "Upgrade Required" : "Limit Reached"}
       >
-        <div style={{ padding: "1.5rem", textAlign: "center" }}>
+        <div className="entitlements-modal__body">
           <Icon
             name="bx-lock-alt"
             size="4rem"
             color="var(--secondary-color)"
-            style={{ marginBottom: "1rem" }}
+            className="entitlements-modal__icon"
           />
 
-          <h3 style={{ marginBottom: "1rem" }}>{modalReason}</h3>
+          <h3 className="entitlements-modal__title">{modalReason}</h3>
 
           {isSuperAdminOrAdmin ? (
             <>
-              <p style={{ marginBottom: "2rem", lineHeight: "1.6" }}>
+              <p className="entitlements-modal__desc">
                 Upgrade your plan to unlock this feature and get access to more
                 resources, advanced features, and priority support.
               </p>
 
-              <div
-                style={{
-                  display: "flex",
-                  gap: "1rem",
-                  justifyContent: "center",
-                  flexWrap: "wrap",
-                }}
-              >
+              <div className="entitlements-modal__actions">
                 <Button
                   label="View Plans & Upgrade"
                   onClick={handleViewPlans}
@@ -308,31 +301,19 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
                 />
               </div>
 
-              <p
-                style={{
-                  marginTop: "1.5rem",
-                  fontSize: "0.9rem",
-                }}
-              >
+              <p className="entitlements-modal__footnote">
                 Have questions? Our team is here to help you choose the right
                 plan.
               </p>
             </>
           ) : (
             <>
-              <p style={{ marginBottom: "2rem", lineHeight: "1.6" }}>
+              <p className="entitlements-modal__desc">
                 Your organization has reached the limit for this resource.
                 Please contact your account administrator to upgrade the plan.
               </p>
 
-              <div
-                style={{
-                  display: "flex",
-                  gap: "1rem",
-                  justifyContent: "center",
-                  flexWrap: "wrap",
-                }}
-              >
+              <div className="entitlements-modal__actions">
                 <Button
                   label="Close"
                   onClick={handleCloseModal}
@@ -340,13 +321,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
                 />
               </div>
 
-              <p
-                style={{
-                  marginTop: "1.5rem",
-                  fontSize: "0.9rem",
-                  color: "var(--text-muted)",
-                }}
-              >
+              <p className="entitlements-modal__footnote entitlements-modal__footnote--muted">
                 Contact your super admin or account owner to discuss upgrading
                 your plan.
               </p>

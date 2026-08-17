@@ -71,14 +71,18 @@ export function PaymentMethodCard({
   const methodCount = (hasBank ? 1 : 0) + (hasCard ? 1 : 0);
   const canRemove = methodCount > 1;
 
+  if (isLoading) {
+    return (
+      <div className="pm-compact">
+        <div className="pm-compact__sub">Loading payment methods...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="pm-compact">
-      <div className="pm-compact__header">
-        <span className="pm-compact__title">
-          <Icon name="bx-lock-alt" />
-          Payment Methods
-        </span>
-        {!isLoading && methodCount > 0 && (
+      {methodCount > 0 && (
+        <div className="pm-compact__manage-row">
           <button
             className="pm-compact__manage"
             onClick={() => setIsManaging(!isManaging)}
@@ -87,69 +91,41 @@ export function PaymentMethodCard({
             {isManaging ? "Done" : "Manage"}{" "}
             <Icon name={isManaging ? "bx-check" : "bx-right-arrow-alt"} />
           </button>
-        )}
-      </div>
-
-      {isLoading ? (
-        <div className="pm-compact__item">
-          <span className="pm-compact__sub">Loading payment methods...</span>
         </div>
-      ) : (
-        <>
-          {/* Bank account */}
-          {hasBank ? (
-            <>
-              <div className="pm-compact__item">
-                <div className="pm-compact__icon pm-compact__icon--bank">
-                  <Icon name="bx-building" />
-                </div>
-                <div className="pm-compact__info">
-                  <div className="pm-compact__name">
-                    {formatBankLabel(paymentMethod!)}
-                    <span className="pm-compact__badge pm-compact__badge--primary">
-                      Primary
-                    </span>
-                  </div>
-                  <div className="pm-compact__sub">
-                    {paymentMethod!.accountType || "Checking"} &middot;
-                    Auto-debit enabled
-                    {paymentMethod?.type &&
-                      paymentMethod.type !== "card" &&
-                      ` · ${DEBIT_TYPE_LABELS[paymentMethod.type as StripePaymentMethodType] || paymentMethod.type}`}
-                  </div>
-                </div>
-                {isManaging ? (
-                  <Button
-                    label={canRemove ? "Remove" : "Required"}
-                    className={`pm-compact__action ${canRemove ? "pm-compact__action--danger" : ""}`}
-                    type="button"
-                    onClick={canRemove ? onRemove : undefined}
-                    disabled={!canRemove || isUpdating}
-                  />
-                ) : (
-                  <Button
-                    label={isUpdating ? "..." : "Update"}
-                    className="pm-compact__action"
-                    type="button"
-                    onClick={onUpdate}
-                    disabled={isUpdating}
-                  />
-                )}
-              </div>
-            </>
-          ) : (
-            <div className="pm-compact__item">
-              <div className="pm-compact__icon pm-compact__icon--empty">
-                <Icon name="bx-building" />
-              </div>
-              <div className="pm-compact__info">
-                <div className="pm-compact__name pm-compact__name--muted">
-                  No bank account on file
-                </div>
-                <div className="pm-compact__sub">
-                  Add a bank account to enable auto-debit payments
-                </div>
-              </div>
+      )}
+
+      <div className="pm-compact--grid">
+        {/* Bank account card */}
+        <div className="pm-compact__card panel">
+          <div className="pm-compact__card-header">
+            <span className="pm-compact__card-title">
+              <Icon name="bx-building" />
+              Bank Account
+              {hasBank && (
+                <span className="pm-compact__badge pm-compact__badge--primary">
+                  Primary
+                </span>
+              )}
+            </span>
+            {hasBank ? (
+              isManaging ? (
+                <Button
+                  label={canRemove ? "Remove" : "Required"}
+                  className={`pm-compact__action ${canRemove ? "pm-compact__action--danger" : ""}`}
+                  type="button"
+                  onClick={canRemove ? onRemove : undefined}
+                  disabled={!canRemove || isUpdating}
+                />
+              ) : (
+                <Button
+                  label={isUpdating ? "..." : "Update"}
+                  className="pm-compact__action"
+                  type="button"
+                  onClick={onUpdate}
+                  disabled={isUpdating}
+                />
+              )
+            ) : (
               <Button
                 label={isUpdating ? "..." : "Add"}
                 className="pm-compact__action pm-compact__action--primary"
@@ -157,27 +133,49 @@ export function PaymentMethodCard({
                 onClick={onUpdate}
                 disabled={isUpdating}
               />
-            </div>
-          )}
-
-          {/* Card */}
-          {hasCard && paymentMethod?.card ? (
-            <div className="pm-compact__item">
-              <div className="pm-compact__icon pm-compact__icon--card">
-                <Icon name="bx-credit-card" />
-              </div>
-              <div className="pm-compact__info">
+            )}
+          </div>
+          <div className="pm-compact__card-body">
+            {hasBank ? (
+              <>
                 <div className="pm-compact__name">
-                  {formatCardLabel(paymentMethod.card)}
-                  <span className="pm-compact__badge pm-compact__badge--backup">
-                    Backup
-                  </span>
+                  {formatBankLabel(paymentMethod!)}
                 </div>
                 <div className="pm-compact__sub">
-                  Charged if bank payment fails
+                  {paymentMethod!.accountType || "Checking"} &middot; Auto-debit
+                  enabled
+                  {paymentMethod?.type &&
+                    paymentMethod.type !== "card" &&
+                    ` · ${DEBIT_TYPE_LABELS[paymentMethod.type as StripePaymentMethodType] || paymentMethod.type}`}
                 </div>
-              </div>
-              {isManaging ? (
+              </>
+            ) : (
+              <>
+                <div className="pm-compact__name pm-compact__name--muted">
+                  No bank account on file
+                </div>
+                <div className="pm-compact__sub">
+                  Add a bank account to enable auto-debit payments
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Card */}
+        <div className="pm-compact__card panel">
+          <div className="pm-compact__card-header">
+            <span className="pm-compact__card-title">
+              <Icon name="bx-credit-card" />
+              Backup Card
+              {hasCard && (
+                <span className="pm-compact__badge pm-compact__badge--backup">
+                  Backup
+                </span>
+              )}
+            </span>
+            {hasCard && paymentMethod?.card ? (
+              isManaging ? (
                 <Button
                   label={canRemove ? "Remove" : "Required"}
                   className={`pm-compact__action ${canRemove ? "pm-compact__action--danger" : ""}`}
@@ -193,21 +191,40 @@ export function PaymentMethodCard({
                   onClick={onAddCard}
                   disabled={isUpdating}
                 />
-              )}
-            </div>
-          ) : (
-            <button
-              className="pm-compact__add"
-              onClick={!isUpdating ? onAddCard : undefined}
-              disabled={isUpdating}
-              type="button"
-            >
-              <Icon name="bx-plus" />
-              Add a backup card in case bank payment fails
-            </button>
-          )}
-        </>
-      )}
+              )
+            ) : (
+              <Button
+                label={isUpdating ? "..." : "Add Card"}
+                className="pm-compact__action pm-compact__action--primary"
+                type="button"
+                onClick={onAddCard}
+                disabled={isUpdating}
+              />
+            )}
+          </div>
+          <div className="pm-compact__card-body">
+            {hasCard && paymentMethod?.card ? (
+              <>
+                <div className="pm-compact__name">
+                  {formatCardLabel(paymentMethod.card)}
+                </div>
+                <div className="pm-compact__sub">
+                  Charged if bank payment fails
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="pm-compact__name pm-compact__name--muted">
+                  No backup card on file
+                </div>
+                <div className="pm-compact__sub">
+                  Add a card in case bank payment fails
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

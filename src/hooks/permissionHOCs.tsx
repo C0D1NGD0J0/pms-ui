@@ -125,7 +125,7 @@ export const withPermissionCheck = <P extends object>(
     if (options.permissions) {
       const { can, canAll, canAny } = options.permissions;
 
-      if (can && !permissions.can(can[0])) {
+      if (can && !permissions.canAll(can)) {
         if (options.fallback) {
           const Fallback = options.fallback;
           return <Fallback />;

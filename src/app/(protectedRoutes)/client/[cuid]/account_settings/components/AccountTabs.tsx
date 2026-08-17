@@ -138,7 +138,7 @@ export function AccountTabs({
       case "subscription":
         return (
           <SubscriptionTab
-            {...tabProps}
+            clientInfo={clientInfo}
             currentProperties={clientInfo.clientStats.totalProperties}
             currentSeats={clientInfo.clientStats.totalUsers}
           />

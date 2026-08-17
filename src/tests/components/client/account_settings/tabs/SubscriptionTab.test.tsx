@@ -328,9 +328,7 @@ describe("SubscriptionTab", () => {
         refetch: jest.fn(),
       });
 
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       expect(screen.getByText("Access Restricted")).toBeInTheDocument();
       expect(
@@ -365,10 +363,7 @@ describe("SubscriptionTab", () => {
       };
 
       renderWithQueryClient(
-        <SubscriptionTab
-          clientInfo={clientWithoutSubscription}
-          inEditMode={false}
-        />
+        <SubscriptionTab clientInfo={clientWithoutSubscription} />
       );
 
       expect(screen.getByText("No Active Subscription")).toBeInTheDocument();
@@ -395,9 +390,7 @@ describe("SubscriptionTab", () => {
         refetch: jest.fn(),
       });
 
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       expect(
         screen.getAllByText(/Loading subscription plans/)[0]
@@ -427,9 +420,7 @@ describe("SubscriptionTab", () => {
     });
 
     it("should render subscription details for super-admin", async () => {
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
         // PlanHeroSection renders the plan name
@@ -440,9 +431,7 @@ describe("SubscriptionTab", () => {
     });
 
     it("should display current plan information", async () => {
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
         // PlanFeaturesCard shows "Plan Features" heading
@@ -458,9 +447,7 @@ describe("SubscriptionTab", () => {
     });
 
     it("should display plan features from server data", async () => {
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
         expect(screen.getByText("Up to 25 properties")).toBeInTheDocument();
@@ -470,9 +457,7 @@ describe("SubscriptionTab", () => {
     });
 
     it("should display payment method information", async () => {
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
         // PaymentMethodCard shows last 4 digits
@@ -481,9 +466,7 @@ describe("SubscriptionTab", () => {
     });
 
     it("should display change plan section", async () => {
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
         // Change Plan appears in multiple places (hero, quick actions, section header)
@@ -516,9 +499,7 @@ describe("SubscriptionTab", () => {
         refetch: jest.fn(),
       });
 
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
         // Should display plans from server data - look for plan selector
@@ -536,9 +517,7 @@ describe("SubscriptionTab", () => {
         refetch: jest.fn(),
       });
 
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
         // When plans data is empty, currentPlan is undefined, so Plan Not Found guard shows
@@ -569,9 +548,7 @@ describe("SubscriptionTab", () => {
     });
 
     it("should display usage overview section with properties, units, and seats", async () => {
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
         expect(screen.getByText("Usage Overview")).toBeInTheDocument();
@@ -582,9 +559,7 @@ describe("SubscriptionTab", () => {
     });
 
     it("should display danger zone with cancel plan button", async () => {
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
         expect(screen.getByText("Cancel Subscription")).toBeInTheDocument();
@@ -593,9 +568,7 @@ describe("SubscriptionTab", () => {
     });
 
     it("should display quick actions bar", async () => {
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
         const elements = screen.getAllByText("Manage Seats");
@@ -604,9 +577,7 @@ describe("SubscriptionTab", () => {
     });
 
     it("should display payment and invoices section", async () => {
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={mockClientInfo} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
         expect(screen.getByText("Payment Method")).toBeInTheDocument();
@@ -623,9 +594,7 @@ describe("SubscriptionTab", () => {
         },
       };
 
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={inactiveClient} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={inactiveClient} />);
 
       await waitFor(() => {
         const cancelButton = screen.getByRole("button", {
@@ -644,9 +613,7 @@ describe("SubscriptionTab", () => {
         },
       };
 
-      renderWithQueryClient(
-        <SubscriptionTab clientInfo={inactiveClient} inEditMode={false} />
-      );
+      renderWithQueryClient(<SubscriptionTab clientInfo={inactiveClient} />);
 
       await waitFor(() => {
         // Reactivate appears in StatusBanner when inactive

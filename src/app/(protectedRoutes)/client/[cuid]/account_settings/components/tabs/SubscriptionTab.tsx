@@ -38,7 +38,6 @@ import {
 
 interface SubscriptionTabProps {
   clientInfo: IClient;
-  inEditMode: boolean;
   currentProperties?: number;
   currentSeats?: number;
 }
@@ -432,7 +431,6 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             : currentPlanDetails.monthlyPrice
         }
         billingInterval={subscription.billingInterval}
-        status={subscription.status}
       />
 
       <QuickActionsBar actions={quickActions} />

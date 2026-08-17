@@ -31,18 +31,13 @@ function ProgressItem({
   const isComplete = done >= total && total > 0;
 
   return (
-    <div
-      className="kv-row"
-      style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
-    >
+    <div className="kv-row closure-status__progress-item">
       <Icon
         name={isComplete ? "bx-check-circle" : "bx-loader-alt"}
         color={isComplete ? "var(--success-color)" : "var(--warning-color)"}
         size="1.25rem"
       />
-      <span className="label" style={{ flex: 1 }}>
-        {label}
-      </span>
+      <span className="label closure-status__progress-label">{label}</span>
       <span className="value">
         {done}/{total}
       </span>
@@ -64,16 +59,14 @@ export function ClosureStatusSection({ data }: ClosureStatusSectionProps) {
   return (
     <div className="status-banner status-banner--danger">
       <Icon name="bx-block" className="icon" size="1.5rem" />
-      <div className="status-banner__content" style={{ width: "100%" }}>
+      <div className="status-banner__content closure-status__content">
         <div className="status-banner__title">Account Closed</div>
-        <div className="status-banner__desc" style={{ marginBottom: "1rem" }}>
+        <div className="status-banner__desc closure-status__desc">
           This account was closed on {closedDate}.
           {data.closureReason && ` Reason: ${data.closureReason}`}
         </div>
 
-        <div
-          style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}
-        >
+        <div className="closure-status__progress-list">
           <ProgressItem
             label="Leases terminated"
             done={data.leases.terminated + data.leases.completed}
@@ -91,13 +84,7 @@ export function ClosureStatusSection({ data }: ClosureStatusSectionProps) {
           />
         </div>
 
-        <p
-          style={{
-            marginTop: "1rem",
-            fontSize: "0.85rem",
-            color: "var(--text-muted)",
-          }}
-        >
+        <p className="closure-status__footer-note">
           Contact support to reactivate your account.
         </p>
       </div>
