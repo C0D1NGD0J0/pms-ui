@@ -11,7 +11,6 @@ interface BillingDetailsCardProps {
   extraSeatsCost: string;
   extraSeatsCount: number;
   totalMonthly: string;
-  onReactivate: () => void;
   onSync: () => void;
 }
 

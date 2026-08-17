@@ -7,3 +7,5 @@ export { InvoicesCard } from "./InvoicesCard";
 export { DangerZoneSection } from "./DangerZoneSection";
 export { QuickActionsBar } from "./QuickActionsBar";
 export { StatusBanner } from "./StatusBanner";
+export { ClosureConfirmModal } from "./ClosureConfirmModal";
+export { ClosureStatusSection } from "./ClosureStatusSection";

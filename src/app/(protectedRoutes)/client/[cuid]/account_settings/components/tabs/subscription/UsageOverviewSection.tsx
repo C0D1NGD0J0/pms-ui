@@ -132,14 +132,6 @@ export function UsageOverviewSection({
           />
         ))}
       </div>
-      {false && onPurchaseSeats && seats.used >= seats.limit && (
-        <Button
-          className="btn btn-ghost btn-sm"
-          label="Purchase More Seats"
-          icon={<Icon name="bx-plus" />}
-          onClick={onPurchaseSeats}
-        />
-      )}
     </div>
   );
 }

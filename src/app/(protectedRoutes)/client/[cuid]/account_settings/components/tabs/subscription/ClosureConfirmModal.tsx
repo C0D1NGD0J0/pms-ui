@@ -36,17 +36,15 @@ export function ClosureConfirmModal({
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="Close Account">
-      <div className="settings-card__body" style={{ textAlign: "center" }}>
+      <div className="settings-card__body closure-confirm__hero">
         <Icon
           name="bx-error-circle"
           size="4rem"
           color="var(--danger-color)"
-          style={{ marginBottom: "1rem" }}
+          className="closure-confirm__icon"
         />
-        <h3 style={{ marginBottom: "1rem", color: "var(--danger-color)" }}>
-          This action is permanent
-        </h3>
-        <p style={{ lineHeight: "1.6" }}>
+        <h3 className="closure-confirm__title">This action is permanent</h3>
+        <p className="closure-confirm__desc">
           Closing your account will immediately terminate all active leases,
           disconnect all staff and vendors, and suspend your account.
         </p>
@@ -56,7 +54,7 @@ export function ClosureConfirmModal({
         <Icon name="bx-error" className="icon" size="1.25rem" />
         <div className="status-banner__content">
           <strong>What will happen:</strong>
-          <ul style={{ margin: "0.5rem 0 0 1.5rem", paddingLeft: 0 }}>
+          <ul className="closure-confirm__list">
             <li>All active leases will be terminated</li>
             <li>Move-out inspections will be auto-scheduled</li>
             <li>Security deposit refunds will be processed</li>
@@ -69,7 +67,7 @@ export function ClosureConfirmModal({
       </div>
 
       <div className="settings-card__body">
-        <div style={{ marginBottom: "1rem" }}>
+        <div className="closure-confirm__field">
           <label className="form-label">Reason for closing (optional)</label>
           <FormInput
             name="reason"
@@ -96,7 +94,7 @@ export function ClosureConfirmModal({
         </div>
       </div>
 
-      <div className="btn-group" style={{ padding: "0 1rem 1rem" }}>
+      <div className="btn-group closure-confirm__actions">
         <Button
           label="Cancel"
           className="btn-outline"

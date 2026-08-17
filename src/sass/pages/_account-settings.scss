@@ -1126,4 +1126,40 @@
   font-weight: $fw-bold;
 }
 
+// ============================================================
+// Closure Confirm Modal
+// ============================================================
+
+.closure-confirm {
+  &__hero {
+    text-align: center;
+  }
+
+  &__icon {
+    margin-bottom: $space-md;
+  }
+
+  &__title {
+    margin-bottom: $space-md;
+    color: themeColor("danger");
+  }
+
+  &__desc {
+    line-height: 1.6;
+  }
+
+  &__list {
+    margin: $space-sm 0 0 $space-lg;
+    padding-left: 0;
+  }
+
+  &__field {
+    margin-bottom: $space-md;
+  }
+
+  &__actions {
+    padding: 0 $space-md $space-md;
+  }
+}
+
 // DO NOT ADD MORE LEGACY CLASSES — use SettingsLayout components instead

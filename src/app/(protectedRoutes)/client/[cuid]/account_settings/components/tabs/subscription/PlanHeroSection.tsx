@@ -8,8 +8,6 @@ interface PlanHeroSectionProps {
   price: string;
   billingInterval: string;
   status: string;
-  onReactivate: () => void;
-  onChangePlan: () => void;
 }
 
 export function PlanHeroSection({
