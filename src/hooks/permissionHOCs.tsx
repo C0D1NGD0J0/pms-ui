@@ -260,7 +260,8 @@ export const withActiveSubscription = <P extends object>(
 
     if (
       status === SUBSCRIPTION_STATUS.INACTIVE ||
-      status === SUBSCRIPTION_STATUS.PENDING_PAYMENT
+      status === SUBSCRIPTION_STATUS.PENDING_PAYMENT ||
+      status === SUBSCRIPTION_STATUS.EXPIRED
     ) {
       return (
         <EmptyState

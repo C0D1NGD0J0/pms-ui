@@ -140,11 +140,11 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
 
       if (
         status === SUBSCRIPTION_STATUS.INACTIVE ||
-        status === SUBSCRIPTION_STATUS.EXPIRED
+        status === SUBSCRIPTION_STATUS.EXPIRED ||
+        status === SUBSCRIPTION_STATUS.PENDING_PAYMENT
       ) {
         return false;
       }
-      // pending_payment: redirect to onboarding handled by template.tsx
       // past_due: grace period active — allow creation, banner shown globally
 
       const resourceMap: Record<
