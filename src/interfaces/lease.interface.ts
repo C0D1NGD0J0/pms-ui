@@ -96,7 +96,7 @@ export interface RenewalOptions {
   requireApproval?: boolean;
 }
 
-export interface TenantInfo {
+export interface LeaseTenantInfo {
   id?: string;
   email?: string;
   firstName?: string;
@@ -122,7 +122,7 @@ export interface InternalNote {
 
 export interface LeaseFormValues {
   property: LeaseProperty;
-  tenantInfo: TenantInfo;
+  tenantInfo: LeaseTenantInfo;
   duration: LeaseDuration;
   fees: LeaseFees;
   type: LeaseTypeEnum;
@@ -201,7 +201,7 @@ export interface CreateLeaseRequest extends Omit<LeaseFormValues, "property"> {
 
 export interface LeasePreviewRequest {
   property: LeaseProperty;
-  tenantInfo: TenantInfo;
+  tenantInfo: LeaseTenantInfo;
   duration: LeaseDuration;
   fees: LeaseFees;
   type: LeaseTypeEnum;

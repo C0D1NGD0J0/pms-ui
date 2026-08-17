@@ -259,6 +259,7 @@ export function ServiceRequestsView({
       className="btn btn-primary"
       onClick={handleNewRequest}
       icon={<Icon name="bx-plus" />}
+      disabled={!permissions.isSubscriptionActive}
     />
   ) : null;
 

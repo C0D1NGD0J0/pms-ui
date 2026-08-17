@@ -38,6 +38,7 @@ interface LeasesListViewProps {
     color?: "default" | "success" | "warning" | "danger" | "revenue";
   }>;
   leaseColumns: TableColumn<LeaseListItem>[];
+  isSubscriptionActive: boolean;
 }
 
 export function LeasesListView({
@@ -54,6 +55,7 @@ export function LeasesListView({
   handleSearch,
   insightData,
   leaseColumns,
+  isSubscriptionActive,
 }: LeasesListViewProps) {
   const [searchValue, setSearchValue] = useState("");
   const t = useTranslations("leases");
@@ -85,18 +87,20 @@ export function LeasesListView({
       <PageHeader
         title={t("pageTitle")}
         headerBtn={
-          <Link
-            href={`/leases/${cuid}/new`}
-            className="btn btn-primary"
-            trackingData={{
-              event: "add_lease_click",
-              category: "lease",
-              label: "leases_list_page",
-            }}
-          >
-            <Icon name="bx-plus" />
-            {t("newLease")}
-          </Link>
+          isSubscriptionActive ? (
+            <Link
+              href={`/leases/${cuid}/new`}
+              className="btn btn-primary"
+              trackingData={{
+                event: "add_lease_click",
+                category: "lease",
+                label: "leases_list_page",
+              }}
+            >
+              <Icon name="bx-plus" />
+              {t("newLease")}
+            </Link>
+          ) : undefined
         }
       />
 

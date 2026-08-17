@@ -19,7 +19,6 @@ interface VendorTableViewProps {
   onEdit: (vendor: FilteredUserTableData) => void;
   onDeactivate: (vendor: FilteredUserTableData) => void;
   onReconnect: (vendor: FilteredUserTableData) => void;
-  onMessage: (vendor: FilteredUserTableData) => void;
   onViewDetails: (vendor: FilteredUserTableData) => void;
   pagination: IPaginationQuery;
   totalCount: number;
@@ -38,7 +37,6 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
   onEdit,
   onDeactivate,
   onReconnect,
-  onMessage,
   onViewDetails,
   pagination,
   totalCount,
@@ -133,14 +131,6 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
               onClick={() => onEdit(record)}
               title="Edit vendor information"
               label="Edit"
-            />
-          )}
-          {record.isConnected && (
-            <Button
-              className="btn-sm btn-secondary"
-              onClick={() => onMessage(record)}
-              title="Send message to vendor"
-              label="Message"
             />
           )}
           {permissions.canRemoveUser() &&

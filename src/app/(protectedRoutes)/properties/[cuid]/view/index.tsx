@@ -111,6 +111,7 @@ export function PropertiesView({
                 onClick={openCsvModal}
                 icon={<Icon name="bx-upload" />}
                 className="btn btn-secondary mr-2"
+                disabled={!permissions.isSubscriptionActive}
               />
 
               <Link

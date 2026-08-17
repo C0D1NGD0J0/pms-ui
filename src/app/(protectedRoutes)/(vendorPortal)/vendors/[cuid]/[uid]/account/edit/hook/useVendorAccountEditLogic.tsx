@@ -97,6 +97,7 @@ export function useVendorAccountEditLogic(cuid: string, uid: string) {
     isLoading,
     initialized,
     formData,
+    fieldErrors: {} as Record<string, string>,
     activeSection,
     setActiveSection,
     isSaving: updateMutation.isPending,

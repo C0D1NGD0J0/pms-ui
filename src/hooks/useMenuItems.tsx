@@ -61,7 +61,6 @@ export const useMenuItems = () => {
   const vendorUid = currentUser?.vendorInfo?.vuid ?? currentUser?.uid;
   const isPortalUser = permissions.isTenant || permissions.isVendor;
   const isPrimaryVendor = currentUser?.vendorInfo?.isPrimaryVendor === true;
-  console.log("isPrimaryVendor", currentUser);
   const menuSections: MenuSection[] = [
     {
       type: "main",
@@ -134,12 +133,6 @@ export const useMenuItems = () => {
           label: "serviceRequests",
           visible: () =>
             permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
-        },
-        {
-          path: `/vendors/${cuid}/${vendorUid}/messages`,
-          icon: "bx bx-message-square-dots",
-          label: "messages",
-          visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/team-members`,

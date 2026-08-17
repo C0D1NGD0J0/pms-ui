@@ -1,6 +1,9 @@
 "use client";
 
-import { withClientAccess } from "@hooks/permissionHOCs";
+import {
+  withActiveSubscription,
+  withClientAccess,
+} from "@hooks/permissionHOCs";
 
 import { LeaseFormView } from "./view";
 import { useLeaseFormLogic } from "./hook";
@@ -17,4 +20,6 @@ function CreateLease({ params }: CreateLeaseProps) {
   return <LeaseFormView {...logicProps} />;
 }
 
-export default withClientAccess(CreateLease, { navKey: "leases.create" });
+export default withClientAccess(withActiveSubscription(CreateLease), {
+  navKey: "leases.create",
+});

@@ -17,14 +17,6 @@ import {
   INSPECTION_TYPE_LABELS,
   INSPECTION_TYPE_BADGE,
 } from "@components/Inspection";
-
-interface PropertyGroup {
-  key: string;
-  propertyName: string;
-  inspections: IInspectionListItem[];
-  counts: Partial<Record<InspectionStatus, number>>;
-  total: number;
-}
 import {
   CustomDropdown,
   ToggleListItem,
@@ -38,6 +30,14 @@ import {
   Button,
   Modal,
 } from "@components/FormElements";
+
+interface PropertyGroup {
+  key: string;
+  propertyName: string;
+  inspections: IInspectionListItem[];
+  counts: Partial<Record<InspectionStatus, number>>;
+  total: number;
+}
 
 interface InspectionListViewProps {
   cuid: string;
@@ -91,6 +91,7 @@ interface InspectionListViewProps {
   setRefundDeposit: (value: boolean) => void;
   setSchedulePropertyId: (value: string) => void;
   setSchedulePropertyUnitId: (value: string) => void;
+  isSubscriptionActive: boolean;
 }
 
 export function InspectionListView({
@@ -136,6 +137,7 @@ export function InspectionListView({
   setRefundDeposit,
   setSchedulePropertyId,
   setSchedulePropertyUnitId,
+  isSubscriptionActive,
 }: InspectionListViewProps) {
   const grouped = useMemo<PropertyGroup[]>(() => {
     const map = new Map<string, PropertyGroup>();
@@ -288,6 +290,7 @@ export function InspectionListView({
       className="btn btn-primary"
       onClick={handleOpenModal}
       icon={<Icon name="bx-plus" />}
+      disabled={!isSubscriptionActive}
     />
   );
 

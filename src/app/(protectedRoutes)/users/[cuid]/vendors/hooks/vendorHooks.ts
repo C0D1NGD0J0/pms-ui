@@ -426,3 +426,18 @@ export const useGetVendorTeamMembers = (
     statusOptions: COMMON_STATUS_OPTIONS,
   };
 };
+
+export const useGetVendorReviews = (cuid: string, vuid: string) => {
+  const { data, isLoading } = useQuery({
+    queryKey: VENDOR_QUERY_KEYS.getVendorReviews(cuid, vuid),
+    queryFn: () => vendorService.getVendorReviews(cuid, vuid),
+    enabled: !!cuid && !!vuid,
+  });
+
+  return {
+    reviews: data?.data?.reviews || [],
+    averageRating: data?.data?.averageRating || 0,
+    reviewCount: data?.data?.pagination?.total || 0,
+    isLoading,
+  };
+};

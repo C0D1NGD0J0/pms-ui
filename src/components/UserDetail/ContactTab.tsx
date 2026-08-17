@@ -17,7 +17,7 @@ interface ContactInfo {
     phone: string;
     relationship: string;
   };
-  manager: {
+  manager?: {
     name: string;
     phone: string;
     email: string;
@@ -95,7 +95,7 @@ export const ContactTab: React.FC<ContactTabProps> = ({
           </div>
         )}
 
-        {contactInfo?.manager.email && (
+        {contactInfo?.manager?.email && (
           <div className="contact-card">
             <h4>{getManagerTitle()}</h4>
             <div className="contact-item">

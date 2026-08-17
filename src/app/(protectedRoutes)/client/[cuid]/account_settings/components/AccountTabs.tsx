@@ -3,16 +3,10 @@ import React, { useMemo } from "react";
 import { IClient } from "@src/interfaces";
 import { Form } from "@components/FormElements";
 import { UseFormReturnType } from "@mantine/form";
+import { SUBSCRIPTION_STATUS } from "@utils/constants";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useEntitlements } from "@hooks/contexts/EntitlementsContext";
-import { TabContainer, TabListItem, TabList } from "@components/Tab/components";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
-import {
-  PanelsWrapper,
-  PanelContent,
-  PanelHeader,
-  Panel,
-} from "@components/Panel";
 
 import { CompanyTab } from "./tabs/CompanyTab";
 import { ProfileTab } from "./tabs/ProfileTab";
@@ -22,6 +16,7 @@ import { AdminUsersTab } from "./tabs/AdminUsersTab";
 import { PreferencesTab } from "./tabs/PreferencesTab";
 import { SubscriptionTab } from "./tabs/SubscriptionTab";
 import { TenantFeaturesTab } from "./tabs/TenantFeaturesTab";
+import { AccountSettingsSidebar } from "./AccountSettingsSidebar";
 
 interface AccountTabsProps {
   inEditMode: boolean;
@@ -40,55 +35,77 @@ export function AccountTabs({
   clientInfo,
   activeTab,
   onTabChange,
-  hasTabErrors,
   onTenantFeaturesDirtyChange,
   tenantFeaturesSaveRef,
 }: AccountTabsProps) {
   const { isSuperAdmin, isAdmin } = useUnifiedPermissions();
   const { hasFeature } = useEntitlements();
 
+  const subscriptionStatus =
+    clientInfo.subscription?.status || SUBSCRIPTION_STATUS.INACTIVE;
+  const hasSubscriptionAlert =
+    subscriptionStatus === SUBSCRIPTION_STATUS.INACTIVE ||
+    subscriptionStatus === SUBSCRIPTION_STATUS.PENDING_PAYMENT;
+
   const tabs = useMemo(
     () => [
       {
         key: "profile",
-        tabLabel: "Profile",
+        label: "Profile",
+        icon: "bx-user",
+        group: "Account",
         isVisible: true,
       },
-
       {
         key: "company",
-        tabLabel: "Company",
+        label: "Company",
+        icon: "bx-building",
+        group: "Account",
         isVisible: clientInfo.accountType.isEnterpriseAccount,
       },
       {
         key: "preferences",
-        tabLabel: "Preferences",
+        label: "Preferences",
+        icon: "bx-cog",
+        group: "Account",
         isVisible: true,
       },
       {
+        key: "admin-users",
+        label: "Admin Users",
+        icon: "bx-group",
+        group: "Account",
+        isVisible: isAdmin,
+      },
+      {
+        key: "tenant-features",
+        label: "Tenant Features",
+        icon: "bx-slider-alt",
+        group: "Account",
+        isVisible: isAdmin,
+      },
+      {
         key: "subscription",
-        tabLabel: "Subscription",
+        label: "Subscription",
+        icon: "bx-package",
+        group: "Billing",
         isVisible: isSuperAdmin,
+        hasAlert: hasSubscriptionAlert,
+        alertVariant: "danger" as const,
       },
       {
         key: "payment",
-        tabLabel: "Payment",
+        label: "Payment",
+        icon: "bx-credit-card",
+        group: "Billing",
         isVisible: isSuperAdmin,
       },
       {
         key: "sms-usage",
-        tabLabel: "SMS Usage",
+        label: "SMS Usage",
+        icon: "bx-message-square-dots",
+        group: "Tools",
         isVisible: isSuperAdmin && hasFeature("smsService"),
-      },
-      {
-        key: "tenant-features",
-        tabLabel: "Tenant Features",
-        isVisible: isAdmin,
-      },
-      {
-        key: "admin-users",
-        tabLabel: "Admin Users",
-        isVisible: isAdmin,
       },
     ],
     [
@@ -96,6 +113,7 @@ export function AccountTabs({
       isSuperAdmin,
       isAdmin,
       hasFeature,
+      hasSubscriptionAlert,
     ]
   );
 
@@ -120,7 +138,7 @@ export function AccountTabs({
       case "subscription":
         return (
           <SubscriptionTab
-            {...tabProps}
+            clientInfo={clientInfo}
             currentProperties={clientInfo.clientStats.totalProperties}
             currentSeats={clientInfo.clientStats.totalUsers}
           />
@@ -145,39 +163,17 @@ export function AccountTabs({
   };
 
   return (
-    <div className="client-account__tabs">
-      <PanelsWrapper>
-        <Panel>
-          <PanelHeader
-            headerTitleComponent={
-              <TabContainer
-                onChange={handleTabChange}
-                defaultTab={activeTab}
-                scrollOnChange={false}
-              >
-                <TabList>
-                  {tabs.map((tab) => {
-                    if (!tab.isVisible) return null;
-                    return (
-                      <TabListItem
-                        id={tab.key}
-                        key={tab.key}
-                        label={tab.tabLabel}
-                        hasError={hasTabErrors(tab.key)}
-                      />
-                    );
-                  })}
-                </TabList>
-              </TabContainer>
-            }
-          />
-          <Form id="client-form" onSubmit={() => ""} disabled={inEditMode}>
-            <PanelContent className="tab-content active">
-              {renderActiveTabContent(activeTab)}
-            </PanelContent>
-          </Form>
-        </Panel>
-      </PanelsWrapper>
+    <div className="settings-layout">
+      <AccountSettingsSidebar
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        tabs={tabs}
+      />
+      <main className="settings-main">
+        <Form id="client-form" onSubmit={() => ""} disabled={inEditMode}>
+          {renderActiveTabContent(activeTab)}
+        </Form>
+      </main>
     </div>
   );
 }

@@ -43,6 +43,12 @@ jest.mock("@hooks/useNotification", () => ({
   }),
 }));
 
+jest.mock("@hooks/useUnifiedPermissions", () => ({
+  useUnifiedPermissions: () => ({
+    isSubscriptionActive: true,
+  }),
+}));
+
 jest.mock("@services/inspection", () => ({
   inspectionService: {
     listInspections: jest.fn().mockResolvedValue({

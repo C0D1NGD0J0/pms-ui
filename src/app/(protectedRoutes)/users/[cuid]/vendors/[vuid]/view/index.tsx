@@ -9,7 +9,7 @@ import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
 import { DocumentsTab, ContactTab } from "@components/UserDetail";
 
-import { useGetVendor } from "../../hooks";
+import { useGetVendorReviews, useGetVendor } from "../../hooks";
 import {
   VendorUsersTab,
   OverviewTab,
@@ -50,6 +50,13 @@ export function VendorDetailView({
   onSendMessage,
   onTabChange,
 }: VendorDetailViewProps) {
+  const {
+    reviews,
+    averageRating,
+    reviewCount,
+    isLoading: reviewsLoading,
+  } = useGetVendorReviews(cuid, vuid);
+
   const getVendorFieldProperties = (
     path: string,
     fallback: any = "N/A"
@@ -92,7 +99,7 @@ export function VendorDetailView({
         id: "reviews",
         label: "Reviews",
         icon: <Icon name="bx-star" />,
-        content: <ReviewsTab reviews={[]} />,
+        content: <ReviewsTab reviews={reviews} isLoading={reviewsLoading} />,
       },
       {
         id: "documents",
@@ -201,10 +208,6 @@ export function VendorDetailView({
           "0"
         ),
         Rating: `${getVendorFieldProperties("vendorInfo.stats.rating", "0")} / 5`,
-        "On Time Rate": getVendorFieldProperties(
-          "vendorInfo.stats.onTimeRate",
-          "N/A"
-        ),
         "Response Time": getVendorFieldProperties(
           "vendorInfo.stats.responseTime",
           "N/A"
@@ -298,13 +301,8 @@ export function VendorDetailView({
             onClick: onSendMessage,
           }}
           showRating={{
-            rating: parseFloat(
-              getVendorFieldProperties(
-                "vendorInfo.stats.rating",
-                "0"
-              ).toString()
-            ),
-            reviewCount: 0,
+            rating: averageRating,
+            reviewCount: reviewCount,
           }}
         />
 

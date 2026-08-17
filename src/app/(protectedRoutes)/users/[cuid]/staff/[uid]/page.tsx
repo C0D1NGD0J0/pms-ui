@@ -28,7 +28,6 @@ function EmployeeDetailPage({ params }: EmployeeDetailPageProps) {
       errorBreadcrumbItems={logic.errorBreadcrumbItems}
       onBack={logic.handleBack}
       onSendMessage={logic.handleSendMessage}
-      onViewSchedule={logic.handleViewSchedule}
       onTabChange={logic.handleTabChange}
     />
   );

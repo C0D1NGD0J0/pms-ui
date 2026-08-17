@@ -1,5 +1,8 @@
 "use client";
-import { withClientAccess } from "@hooks/permissionHOCs";
+import {
+  withActiveSubscription,
+  withClientAccess,
+} from "@hooks/permissionHOCs";
 
 import { EditPropertyView } from "./view";
 import { usePropertyEditLogic } from "./hook";
@@ -13,4 +16,6 @@ function EditProperty({ params }: EditPropertyProps) {
   return <EditPropertyView {...logic} />;
 }
 
-export default withClientAccess(EditProperty, { navKey: "properties.create" });
+export default withClientAccess(withActiveSubscription(EditProperty), {
+  navKey: "properties.create",
+});

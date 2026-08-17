@@ -204,7 +204,6 @@ describe("VendorTableView", () => {
     handleSearch: jest.fn(),
     isLoading: false,
     onEdit: jest.fn(),
-    onMessage: jest.fn(),
     onDeactivate: jest.fn(),
     onReconnect: jest.fn(),
     onViewDetails: jest.fn(),
@@ -385,44 +384,6 @@ describe("VendorTableView", () => {
     });
   });
 
-  describe("Message Button", () => {
-    it("should show Message button for connected vendors regardless of admin status", () => {
-      render(<VendorTableView {...defaultProps} />);
-
-      const messageButtons = screen.getAllByText("Message");
-      expect(messageButtons).toHaveLength(2); // vendor-1 and vendor-3
-    });
-
-    it("should show Message button for non-admin users on connected vendors", () => {
-      render(
-        <VendorTableView {...defaultProps} permissions={nonAdminPermissions} />
-      );
-
-      // Message is not permission-gated — all connected vendors get Message
-      const messageButtons = screen.getAllByText("Message");
-      expect(messageButtons).toHaveLength(2);
-    });
-
-    it("should NOT show Message button for disconnected vendors", () => {
-      const disconnectedVendor = [mockVendors[1]]; // vendor-2 is disconnected
-
-      render(
-        <VendorTableView {...defaultProps} vendors={disconnectedVendor} />
-      );
-
-      expect(screen.queryByText("Message")).not.toBeInTheDocument();
-    });
-
-    it("should call onMessage when Message button is clicked", () => {
-      render(<VendorTableView {...defaultProps} />);
-
-      const messageButtons = screen.getAllByText("Message");
-      fireEvent.click(messageButtons[0]);
-
-      expect(defaultProps.onMessage).toHaveBeenCalledWith(mockVendors[0]);
-    });
-  });
-
   describe("View Button", () => {
     it("should show View button for all vendors", () => {
       render(<VendorTableView {...defaultProps} />);
@@ -463,7 +424,6 @@ describe("VendorTableView", () => {
       render(<VendorTableView {...defaultProps} vendors={connectedVendor} />);
 
       expect(screen.getByText("Edit")).toBeInTheDocument();
-      expect(screen.getByText("Message")).toBeInTheDocument();
       expect(screen.getByText("Remove")).toBeInTheDocument();
       expect(screen.queryByText("Reconnect")).not.toBeInTheDocument();
     });
@@ -478,11 +438,10 @@ describe("VendorTableView", () => {
       expect(screen.getByText("Reconnect")).toBeInTheDocument();
       expect(screen.getByText("View")).toBeInTheDocument();
       expect(screen.queryByText("Edit")).not.toBeInTheDocument();
-      expect(screen.queryByText("Message")).not.toBeInTheDocument();
       expect(screen.queryByText("Remove")).not.toBeInTheDocument();
     });
 
-    it("should show only View and Message for connected vendor (non-admin)", () => {
+    it("should show only View for connected vendor (non-admin)", () => {
       const connectedVendor = [mockVendors[0]];
 
       render(
@@ -494,7 +453,6 @@ describe("VendorTableView", () => {
       );
 
       expect(screen.getByText("View")).toBeInTheDocument();
-      expect(screen.getByText("Message")).toBeInTheDocument();
       expect(screen.queryByText("Edit")).not.toBeInTheDocument();
       expect(screen.queryByText("Remove")).not.toBeInTheDocument();
       expect(screen.queryByText("Reconnect")).not.toBeInTheDocument();
@@ -538,7 +496,6 @@ describe("VendorTableView", () => {
 
       expect(screen.queryByText("Remove")).not.toBeInTheDocument();
       expect(screen.queryByText("Edit")).not.toBeInTheDocument();
-      expect(screen.queryByText("Message")).not.toBeInTheDocument();
       const reconnectButtons = screen.getAllByText("Reconnect");
       expect(reconnectButtons).toHaveLength(3);
     });

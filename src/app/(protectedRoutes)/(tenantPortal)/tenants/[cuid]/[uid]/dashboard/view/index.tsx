@@ -305,14 +305,6 @@ export function TenantDashboardView({
               }
             />
           )}
-          {!isPendingDeactivation && !isInGracePeriod && activeLease && (
-            <Button
-              label={t("contactManager")}
-              icon={<Icon name="bx-message-dots" />}
-              className="btn-primary"
-              disabled
-            />
-          )}
           <Button
             label="View Inspections"
             icon={<Icon name="bx-search-alt" />}

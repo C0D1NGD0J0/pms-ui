@@ -206,31 +206,32 @@ export function useLeasesListLogic() {
                 <Icon name="bx-show" />
               </Link>
             )}
-            {permissions.isManagerOrAbove && (
-              <>
-                <Link
-                  href={`/leases/${cuid}/${luid}/edit`}
-                  className="action-icon edit-icon"
-                  title="Edit Lease"
-                >
-                  <Icon name="bx-edit" />
-                </Link>
-                {record.status === LEASE_STATUS.ACTIVE && (
+            {permissions.isManagerOrAbove &&
+              permissions.isSubscriptionActive && (
+                <>
                   <Link
-                    href={`/leases/${cuid}/new?duplicate=${luid}`}
-                    className="action-icon duplicate-icon"
-                    title="Duplicate Lease"
+                    href={`/leases/${cuid}/${luid}/edit`}
+                    className="action-icon edit-icon"
+                    title="Edit Lease"
                   >
-                    <Icon name="bx-copy" />
+                    <Icon name="bx-edit" />
                   </Link>
-                )}
-              </>
-            )}
+                  {record.status === LEASE_STATUS.ACTIVE && (
+                    <Link
+                      href={`/leases/${cuid}/new?duplicate=${luid}`}
+                      className="action-icon duplicate-icon"
+                      title="Duplicate Lease"
+                    >
+                      <Icon name="bx-copy" />
+                    </Link>
+                  )}
+                </>
+              )}
           </div>
         ),
       },
     ],
-    [cuid, permissions.isManagerOrAbove]
+    [cuid, permissions.isManagerOrAbove, permissions.isSubscriptionActive]
   );
 
   return {
@@ -247,5 +248,6 @@ export function useLeasesListLogic() {
     handleSearch,
     insightData,
     leaseColumns,
+    isSubscriptionActive: permissions.isSubscriptionActive,
   };
 }

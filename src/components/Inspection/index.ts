@@ -27,7 +27,6 @@ export {
   isRoomDone,
   roomNeedsNotes,
   roomNeedsPhotos,
-  roomAtPhotoLimit,
   computeRoomCondition,
   canRunAIAnalysis,
   MAX_DAMAGE_PHOTOS,

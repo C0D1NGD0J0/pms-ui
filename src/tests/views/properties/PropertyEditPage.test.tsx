@@ -26,6 +26,7 @@ jest.mock("react", () => {
 jest.mock("@hooks/permissionHOCs", () => ({
   withClientAccess: (Component: React.ComponentType) => Component,
   withPermissionCheck: (Component: React.ComponentType) => Component,
+  withActiveSubscription: (Component: React.ComponentType) => Component,
 }));
 jest.mock("@properties/hooks");
 jest.mock("@hooks/useUnifiedPermissions");

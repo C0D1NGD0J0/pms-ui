@@ -25,12 +25,6 @@ export const TenantContactTab: React.FC<TenantContactTabProps> = ({
             relationship: tenant.tenantInfo.emergencyContact.relationship,
           }
         : undefined,
-      manager: {
-        name: "Property Management",
-        phone: "",
-        email: "",
-        title: "Property Manager",
-      },
     }}
   />
 );
