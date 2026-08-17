@@ -84,7 +84,7 @@ export function usePropertyDetailLogic({
     ) {
       setActiveTab("leases");
     }
-  }, [data?.property?.occupancyStatus, data?.hasLeaseHistory]);
+  }, [data?.property?.occupancyStatus, data?.hasLeaseHistory, activeTab]);
 
   useEffect(() => {
     if (showAllUnits && hasNextPage && !isFetchingNextPage) {
@@ -112,7 +112,9 @@ export function usePropertyDetailLogic({
   // Most recent past lease for vacant properties (API returns sorted by endDate DESC)
   const lastLease = React.useMemo(() => {
     if (data?.property?.occupancyStatus === "occupied") return null;
-    const leases = data?.leaseHistory as Record<string, unknown>[] | undefined;
+    const leases = data?.leaseHistory as
+      | Array<Record<string, unknown>>
+      | undefined;
     return leases?.[0] ?? null;
   }, [data?.property?.occupancyStatus, data?.leaseHistory]);
 

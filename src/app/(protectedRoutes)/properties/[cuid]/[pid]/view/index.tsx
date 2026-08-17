@@ -43,6 +43,23 @@ import {
   DocumentsTab,
 } from "../components";
 
+interface LastLeaseSummary {
+  luid?: string;
+  leaseNumber?: string;
+  status?: LeaseStatusEnum;
+  duration?: { startDate?: string; endDate?: string };
+  fees?: { rentAmount?: number; currency?: string };
+  tenantId?: {
+    email?: string;
+    profile?: {
+      personalInfo?: {
+        firstName?: string;
+        lastName?: string;
+      };
+    };
+  };
+}
+
 interface PropertyDetailViewProps {
   cuid: string;
   pid: string;
@@ -65,7 +82,7 @@ interface PropertyDetailViewProps {
   isFetchingNextPage: boolean;
   savedUnits: IUnit[];
   singleUnitLease: ILease | null;
-  lastLease: Record<string, unknown> | null;
+  lastLease: LastLeaseSummary | null;
   hasPendingChanges: boolean;
   handleViewChanges: () => void;
   closeChangesModal: () => void;
@@ -382,23 +399,8 @@ export function PropertyDetailView({
                   "management",
                 ])) &&
               (() => {
-                const lease = lastLease as {
-                  luid?: string;
-                  leaseNumber?: string;
-                  status?: LeaseStatusEnum;
-                  duration?: { startDate?: string; endDate?: string };
-                  fees?: { rentAmount?: number; currency?: string };
-                  tenantId?: {
-                    email?: string;
-                    profile?: {
-                      personalInfo?: {
-                        firstName?: string;
-                        lastName?: string;
-                      };
-                    };
-                  };
-                };
-                if (!lease.luid) return null;
+                if (!lastLease.luid) return null;
+                const lease = lastLease;
 
                 const tenantFirst =
                   lease.tenantId?.profile?.personalInfo?.firstName || "";

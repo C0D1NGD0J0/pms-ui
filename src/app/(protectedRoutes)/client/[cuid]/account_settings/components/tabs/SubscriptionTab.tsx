@@ -5,12 +5,16 @@ import { Loading } from "@components/Loading";
 import React, { useState, useMemo } from "react";
 import { KvRow } from "@components/SettingsLayout";
 import { IClient } from "@interfaces/client.interface";
+import { useNotification } from "@hooks/useNotification";
+import { useErrorHandler } from "@hooks/useErrorHandler";
+import { subscriptionService } from "@services/subscription";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useManageSeats } from "@subscription/hooks/useManageSeats";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { getCurrencyInfo, formatCurrency } from "@utils/currencyMapper";
 import { Checkbox, Button, Select, Modal } from "@components/FormElements";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useCancelSubscription } from "@subscription/hooks/useCancelSubscription";
 import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
 import {
@@ -20,6 +24,8 @@ import {
 
 import {
   UsageOverviewSection,
+  ClosureStatusSection,
+  ClosureConfirmModal,
   BillingDetailsCard,
   PaymentMethodCard,
   DangerZoneSection,
@@ -52,6 +58,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   const { syncFromStripe } = useSubscriptionSync();
   const { data: usageData } = useEntitlementsUsage(clientInfo.cuid);
   const { mutate: manageSeats, isPending: isManagingSeats } = useManageSeats();
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
 
   const subscription = clientInfo.subscription;
   const currentPlanName = subscription?.planName || "professional";
@@ -60,11 +69,41 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
     subscription?.billingInterval === "annual"
   );
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showClosureModal, setShowClosureModal] = useState(false);
   const [seatsToAdd, setSeatsToAdd] = useState(1);
   const [showManageSeatsModal, setShowManageSeatsModal] = useState(false);
   const [seatAction, setSeatAction] = useState<"purchase" | "remove">(
     "purchase"
   );
+
+  // Account closure
+  const { data: closureStatusData } = useQuery({
+    queryKey: ["closureStatus", clientInfo.cuid],
+    queryFn: () => subscriptionService.getClosureStatus(clientInfo.cuid),
+    enabled: isSuperAdmin,
+    staleTime: 30_000,
+  });
+
+  const closureMutation = useMutation({
+    mutationFn: (reason?: string) =>
+      subscriptionService.closeAccount(clientInfo.cuid, reason),
+    onSuccess: (response: any) => {
+      openNotification(
+        "success",
+        "Account Closed",
+        response?.message || "Your account has been closed."
+      );
+      setShowClosureModal(false);
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      queryClient.invalidateQueries({ queryKey: ["clientInfo"] });
+      queryClient.invalidateQueries({
+        queryKey: ["closureStatus", clientInfo.cuid],
+      });
+    },
+    onError: (error: any) => {
+      handleMutationError(error, "Failed to close account");
+    },
+  });
 
   const PLAN_ICONS: Record<string, string> = {
     essential: "bx-user",
@@ -379,6 +418,10 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         onReactivate={handlePaymentInit}
       />
 
+      {closureStatusData?.isClosed && (
+        <ClosureStatusSection data={closureStatusData} />
+      )}
+
       <PlanHeroSection
         planName={subscriptionData.currentPlan}
         planIcon={PLAN_ICONS[subscription.planName] || "bx-briefcase"}
@@ -390,8 +433,6 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         }
         billingInterval={subscription.billingInterval}
         status={subscription.status}
-        onReactivate={handlePaymentInit}
-        onChangePlan={scrollToChangePlan}
       />
 
       <QuickActionsBar actions={quickActions} />
@@ -462,7 +503,6 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
               (subscription.totalMonthlyPrice || 0) / 100,
               "USD"
             )}
-            onReactivate={handlePaymentInit}
             onSync={() => syncFromStripe(clientInfo.cuid)}
           />
         </div>
@@ -605,6 +645,21 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         isDisabled={subscription.status === "inactive"}
         onCancel={handleCancelClick}
         isCanceling={isCancelingSubscription}
+        onCloseAccount={() => setShowClosureModal(true)}
+        isAccountClosed={closureStatusData?.isClosed}
+      />
+
+      {/* Account Closure Modal */}
+      <ClosureConfirmModal
+        isOpen={showClosureModal}
+        onClose={() => setShowClosureModal(false)}
+        onConfirm={(reason) => closureMutation.mutate(reason)}
+        isLoading={closureMutation.isPending}
+        companyName={
+          clientInfo.displayName ||
+          clientInfo.companyProfile?.tradingName ||
+          "your company"
+        }
       />
 
       {/* Cancel Subscription Modal */}

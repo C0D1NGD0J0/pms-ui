@@ -1,11 +1,22 @@
 import "@testing-library/jest-dom";
 import { IClient } from "@interfaces/client.interface";
+import { NotificationProvider } from "@hooks/useNotification";
 import { waitFor, render, screen } from "@testing-library/react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
 import { SubscriptionTab } from "@app/(protectedRoutes)/client/[cuid]/account_settings/components/tabs/SubscriptionTab";
+
+jest.mock("next/navigation", () => ({
+  useRouter: jest.fn(() => ({
+    push: jest.fn(),
+    replace: jest.fn(),
+    back: jest.fn(),
+  })),
+  usePathname: jest.fn(() => "/"),
+  useSearchParams: jest.fn(() => new URLSearchParams()),
+}));
 
 jest.mock("@hooks/useUnifiedPermissions");
 jest.mock("@app/(auth)/register/hook/queries/useGetSubscriptionPlans");
@@ -73,7 +84,9 @@ const renderWithQueryClient = (component: React.ReactElement) => {
   });
 
   return render(
-    <QueryClientProvider client={queryClient}>{component}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <NotificationProvider>{component}</NotificationProvider>
+    </QueryClientProvider>
   );
 };
 

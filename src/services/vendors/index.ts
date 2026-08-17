@@ -2,6 +2,25 @@ import axios from "@configs/axios";
 import { IFilteredVendorsParams } from "@src/interfaces";
 import { IListResponseWithPagination } from "@interfaces/user.interface";
 
+interface VendorReviewsResponse {
+  success: boolean;
+  data: {
+    reviews: Array<{
+      title: string;
+      subtitle: string;
+      rating: number;
+      reviewText: string;
+    }>;
+    averageRating: number;
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+  };
+}
+
 class VendorService {
   private axiosConfig = {};
   private readonly baseUrl = `/api/v1/vendors`;
@@ -249,24 +268,7 @@ class VendorService {
           },
         }
       );
-      return result as {
-        success: boolean;
-        data: {
-          reviews: Array<{
-            title: string;
-            subtitle: string;
-            rating: number;
-            reviewText: string;
-          }>;
-          averageRating: number;
-          pagination: {
-            page: number;
-            limit: number;
-            total: number;
-            totalPages: number;
-          };
-        };
-      };
+      return result as VendorReviewsResponse;
     } catch (error) {
       console.error("Error getting vendor reviews:", error);
       throw error;
