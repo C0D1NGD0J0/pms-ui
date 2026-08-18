@@ -12,6 +12,7 @@ interface DocumentData {
   icon: string;
   status: "valid" | "expiring" | "expired";
   expiryDate?: string;
+  url?: string;
 }
 
 interface DocumentsTabProps {
@@ -103,12 +104,16 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
     {
       title: "Actions",
       dataIndex: "id",
-      render: () => (
+      render: (_: string, record: DocumentData) => (
         <Button
           className="btn btn-sm btn-outline-primary"
           label="Download"
           icon={<Icon name="bx-download" />}
-          onClick={() => {}}
+          onClick={() => {
+            if (record.url)
+              window.open(record.url, "_blank", "noopener,noreferrer");
+          }}
+          disabled={!record.url}
         />
       ),
     },

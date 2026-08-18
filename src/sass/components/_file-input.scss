@@ -281,3 +281,20 @@
 .file-input-container .selected-files .selected-file {
   animation: fadeInUp 0.3s ease-out;
 }
+
+.file-input-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+
+  .file-upload-area {
+    border-color: themeColor('grey', 0.3);
+    background-color: themeColor('grey', 0.05);
+    cursor: not-allowed;
+
+    &:hover {
+      border-color: themeColor('grey', 0.3);
+      background-color: themeColor('grey', 0.05);
+    }
+  }
+}

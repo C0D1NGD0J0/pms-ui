@@ -24,6 +24,8 @@ function TenantPaymentsPage({ params }: TenantPaymentsPageProps) {
       payingPytuid={logic.payingPytuid}
       handlePay={logic.handlePay}
       isFormerTenant={logic.isFormerTenant}
+      isPendingDeactivation={logic.isPendingDeactivation}
+      hasActiveLease={logic.hasActiveLease}
       onlinePaymentsEnabled={logic.onlinePaymentsEnabled}
       confirmPayment={logic.confirmPayment}
       setConfirmPayment={logic.setConfirmPayment}

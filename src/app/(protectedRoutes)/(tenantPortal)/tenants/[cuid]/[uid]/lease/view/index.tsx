@@ -6,9 +6,11 @@ import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Select } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
+import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import type {
   LeaseStatusEnum,
@@ -157,7 +159,7 @@ export function TenantLeaseView({
             label="Active Lease"
             value={stats.active}
             icon={<Icon name="bx-file" />}
-            color={stats.active > 0 ? "success" : undefined}
+            color={stats.active > 0 ? "success" : "default"}
           />
           {activeLease && (
             <Card
@@ -167,21 +169,34 @@ export function TenantLeaseView({
                 activeLease.currency
               )}
               icon={<Icon name="bx-money" />}
+              color="primary"
             />
           )}
-          {activeLease && (
-            <Card
-              label="Lease Ends"
-              value={formatDate(activeLease.endDate, {
-                displayFormat: "numeric",
-              })}
-              icon={<Icon name="bx-calendar" />}
-            />
-          )}
+          {activeLease &&
+            (() => {
+              const days = getDaysUntilExpiry(activeLease.endDate);
+              const leaseEndColor =
+                days != null && days < 0
+                  ? "danger"
+                  : days != null && days <= 30
+                    ? "warning"
+                    : "info";
+              return (
+                <Card
+                  label="Lease Ends"
+                  value={formatDate(activeLease.endDate, {
+                    displayFormat: "numeric",
+                  })}
+                  icon={<Icon name="bx-calendar" />}
+                  color={leaseEndColor}
+                />
+              );
+            })()}
           <Card
             label="Previous Leases"
             value={stats.history}
             icon={<Icon name="bx-archive" />}
+            color={stats.history > 0 ? "info" : "default"}
           />
         </CardGrid>
 
@@ -198,9 +213,29 @@ export function TenantLeaseView({
                 showRowNumbers
                 customFilters={filters}
                 emptyText={
-                  hasActiveFilter
-                    ? "No leases match the selected filter"
-                    : "No leases found for your account"
+                  hasActiveFilter ? (
+                    <EmptyState
+                      icon={{ name: "bx-filter-alt", variant: "boxicon" }}
+                      title="No Matching Leases"
+                      description="No leases match the selected filter."
+                      action={
+                        <button
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => setStatusFilter("")}
+                          type="button"
+                        >
+                          <Icon name="bx-x" />
+                          Clear Filter
+                        </button>
+                      }
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={{ name: "bx-file", variant: "boxicon" }}
+                      title="No Leases"
+                      description="No leases found for your account."
+                    />
+                  )
                 }
                 pagination={{
                   pageSize: 10,

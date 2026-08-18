@@ -2,8 +2,8 @@
 import { Icon } from "@components/Icon";
 import { Panel } from "@components/Panel";
 import { Button } from "@components/FormElements";
-import React, { ChangeEvent, useState } from "react";
 import { TableColumn, Table } from "@components/Table";
+import React, { ChangeEvent, ReactNode, useState } from "react";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { IPaginationQuery, FilterOption } from "@interfaces/utils.interface";
@@ -19,11 +19,11 @@ interface VendorTableViewProps {
   onEdit: (vendor: FilteredUserTableData) => void;
   onDeactivate: (vendor: FilteredUserTableData) => void;
   onReconnect: (vendor: FilteredUserTableData) => void;
-  onMessage: (vendor: FilteredUserTableData) => void;
   onViewDetails: (vendor: FilteredUserTableData) => void;
   pagination: IPaginationQuery;
   totalCount: number;
   permissions: ReturnType<typeof useUnifiedPermissions>;
+  emptyText?: string | ReactNode;
 }
 
 export const VendorTableView: React.FC<VendorTableViewProps> = ({
@@ -37,11 +37,11 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
   onEdit,
   onDeactivate,
   onReconnect,
-  onMessage,
   onViewDetails,
   pagination,
   totalCount,
   permissions,
+  emptyText,
 }) => {
   const [searchValue, setSearchValue] = useState("");
 
@@ -133,14 +133,6 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
               label="Edit"
             />
           )}
-          {record.isConnected && (
-            <Button
-              className="btn-sm btn-secondary"
-              onClick={() => onMessage(record)}
-              title="Send message to vendor"
-              label="Message"
-            />
-          )}
           {permissions.canRemoveUser() &&
             (record.isConnected ? (
               <Button
@@ -202,6 +194,7 @@ export const VendorTableView: React.FC<VendorTableViewProps> = ({
         }}
         tableVariant="alt-2"
         rowKey="uid"
+        emptyText={emptyText}
       />
     </Panel>
   );

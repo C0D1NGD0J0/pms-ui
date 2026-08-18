@@ -40,7 +40,25 @@ export function useTenantDashboardLogic({
   });
 
   const leases: LeaseListItem[] = leaseData?.items ?? [];
-  const activeLease = leases.find((l) => l.status === LeaseStatusEnum.ACTIVE);
+  const rawActiveLease = leases.find(
+    (l) => l.status === LeaseStatusEnum.ACTIVE
+  );
+
+  // Find the most recent expired/terminated lease (for post-expiry UX)
+  const mostRecentExpiredLease = useMemo(() => {
+    const expiredLeases = leases.filter(
+      (l) =>
+        l.status === LeaseStatusEnum.EXPIRED ||
+        l.status === LeaseStatusEnum.TERMINATED
+    );
+    if (expiredLeases.length === 0) return undefined;
+    return expiredLeases.sort(
+      (a, b) => new Date(b.endDate).getTime() - new Date(a.endDate).getTime()
+    )[0];
+  }, [leases]);
+
+  const activeLease = rawActiveLease ?? undefined;
+
   const metrics = tenant?.tenantMetrics;
 
   const { data: activeLeaseDetail } = useQuery({
@@ -79,22 +97,10 @@ export function useTenantDashboardLogic({
   const { paymentMethod, isLoading: isLoadingMethod } =
     useTenantPaymentMethod(cuid);
 
-  const nextDueDate = useMemo(() => {
-    if (!activeLease?.rentDueDay) return null;
-    const today = new Date();
-    const candidate = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      activeLease.rentDueDay
-    );
-    return candidate >= today
-      ? candidate
-      : new Date(
-          today.getFullYear(),
-          today.getMonth() + 1,
-          activeLease.rentDueDay
-        );
-  }, [activeLease]);
+  // Use the API-computed next payment date (respects lease endDate/terminationDate)
+  const nextDueDate = financialSummary?.nextPaymentDate
+    ? new Date(financialSummary.nextPaymentDate)
+    : null;
 
   // Only show the upcoming rent banner when rent is due within 7 days
   const showUpcomingBanner = useMemo(() => {
@@ -191,5 +197,11 @@ export function useTenantDashboardLogic({
     isDashboardRedirecting,
     cuid,
     uid,
+    vacateRequest: activeLeaseDetail?.lease?.vacateRequest ?? null,
+    mostRecentExpiredLease,
+    renewalRequest: activeLeaseDetail?.lease?.renewalRequest ?? null,
+    autoRenew: activeLeaseDetail?.lease?.renewalOptions?.autoRenew ?? false,
+    renewalTermMonths:
+      activeLeaseDetail?.lease?.renewalOptions?.renewalTermMonths ?? null,
   };
 }

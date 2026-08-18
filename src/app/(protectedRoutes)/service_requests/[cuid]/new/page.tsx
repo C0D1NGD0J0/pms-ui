@@ -1,7 +1,10 @@
 "use client";
 
 import React from "react";
-import { withClientAccess } from "@hooks/permissionHOCs";
+import {
+  withActiveSubscription,
+  withClientAccess,
+} from "@hooks/permissionHOCs";
 
 import { NewServiceRequestView } from "./view";
 import { useServiceRequestNewLogic } from "../hooks";
@@ -16,6 +19,6 @@ function NewServiceRequestPage({ params }: NewServiceRequestPageProps) {
   return <NewServiceRequestView {...logic} />;
 }
 
-export default withClientAccess(NewServiceRequestPage, {
+export default withClientAccess(withActiveSubscription(NewServiceRequestPage), {
   navKey: "service_requests",
 });

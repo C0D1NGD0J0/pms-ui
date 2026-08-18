@@ -64,7 +64,17 @@ export function ImageGallery({
       <div className="sidebar-section">
         {title && <h4>{title}</h4>}
         <div className="sidebar-gallery">
-          <div className="sidebar-gallery-main">
+          <div
+            className="sidebar-gallery-main"
+            role="button"
+            tabIndex={0}
+            style={{ cursor: "pointer" }}
+            onClick={() => setLightboxIdx(activeImageIndex)}
+            onKeyDown={(e) =>
+              e.key === "Enter" && setLightboxIdx(activeImageIndex)
+            }
+            aria-label={`View ${activeItem.filename ?? "media"}`}
+          >
             {isVideo ? (
               <video
                 src={activeItem.url}
@@ -121,6 +131,13 @@ export function ImageGallery({
             </div>
           )}
         </div>
+
+        <MediaLightbox
+          items={items}
+          activeIndex={lightboxIdx}
+          onClose={() => setLightboxIdx(null)}
+          onChange={setLightboxIdx}
+        />
       </div>
     );
   }

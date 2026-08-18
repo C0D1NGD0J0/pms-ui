@@ -1,6 +1,22 @@
+function isMobileOrTablet(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return (
+    /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 0 && /Macintosh/i.test(navigator.userAgent))
+  );
+}
+
+export async function clearSWCaches(): Promise<void> {
+  if (typeof window === "undefined" || typeof caches === "undefined") return;
+
+  const names = await caches.keys();
+  await Promise.all(names.map((name) => caches.delete(name)));
+}
+
 export async function registerServiceWorker(): Promise<void> {
   if (typeof window === "undefined") return;
   if (!("serviceWorker" in navigator)) return;
+  if (!isMobileOrTablet()) return;
 
   try {
     const registration = await navigator.serviceWorker.register("/sw.js", {

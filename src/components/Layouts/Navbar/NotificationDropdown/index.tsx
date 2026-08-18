@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import React, { useCallback, useMemo } from "react";
 import { Button } from "@src/components/FormElements";
+import { isSafeActionUrl } from "@utils/notificationUtils";
 import { INotification } from "@src/interfaces/notification.interface";
 
 interface INotificationDropdownProps {
@@ -24,21 +25,23 @@ const formatTime = (createdAt: string) =>
 const getIconMeta = (type: string): { icon: string; variant: string } => {
   switch (type) {
     case "payment":
-      return { icon: "bx bx-credit-card", variant: "warning" };
+      return { icon: "bx-credit-card", variant: "warning" };
     case "property":
-      return { icon: "bx bx-home", variant: "primary" };
+      return { icon: "bx-home", variant: "primary" };
     case "maintenance":
-      return { icon: "bx bx-wrench", variant: "danger" };
+      return { icon: "bx-wrench", variant: "danger" };
+    case "inspection":
+      return { icon: "bx-search-alt", variant: "primary" };
     case "lease":
-      return { icon: "bx bx-file", variant: "success" };
+      return { icon: "bx-file", variant: "success" };
     case "system":
-      return { icon: "bx bx-cog", variant: "muted" };
+      return { icon: "bx-cog", variant: "muted" };
     case "user":
-      return { icon: "bx bx-user", variant: "primary" };
+      return { icon: "bx-user", variant: "primary" };
     case "announcement":
-      return { icon: "bx bx-megaphone", variant: "warning" };
+      return { icon: "bx-megaphone", variant: "warning" };
     default:
-      return { icon: "bx bx-bell", variant: "primary" };
+      return { icon: "bx-bell", variant: "primary" };
   }
 };
 
@@ -86,6 +89,21 @@ const NotificationDropdown = ({
       if (!isTransient) markAsRead(nuid);
     },
     [markAsRead]
+  );
+
+  const handleNotificationClick = useCallback(
+    (notification: INotification) => {
+      const isTransient = notification.metadata?.isTransient === true;
+
+      if (!notification.isRead) {
+        handleMarkAsRead(notification.nuid, isTransient);
+      }
+
+      if (!isTransient && isSafeActionUrl(notification.actionUrl)) {
+        router.push(notification.actionUrl);
+      }
+    },
+    [handleMarkAsRead, router]
   );
 
   const handleMarkAllAsRead = useCallback(
@@ -150,14 +168,11 @@ const NotificationDropdown = ({
                 !notification.isRead ? "unread" : ""
               } ${getPriorityClass(notification.priority)} ${
                 isTransient ? "transient" : ""
-              }`}
-              onClick={() =>
-                !notification.isRead &&
-                handleMarkAsRead(notification.nuid, isTransient)
-              }
+              } ${!isTransient && isSafeActionUrl(notification.actionUrl) ? "clickable" : ""}`}
+              onClick={() => handleNotificationClick(notification)}
             >
               <div className={`notif-icon notif-icon--${variant}`}>
-                <i className={icon} />
+                <Icon name={icon} />
               </div>
 
               <div className="notif-body">
@@ -177,9 +192,9 @@ const NotificationDropdown = ({
                   <span className="notif-body__time">
                     {formatTime(notification.createdAt)}
                   </span>
-                  {!isTransient && notification.actionUrl && (
+                  {!isTransient && isSafeActionUrl(notification.actionUrl) && (
                     <Link
-                      href={notification.actionUrl}
+                      href={notification.actionUrl!}
                       className="notif-body__link"
                       onClick={(e) => e.stopPropagation()}
                     >

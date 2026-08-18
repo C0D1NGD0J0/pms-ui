@@ -42,6 +42,20 @@ export default async function RootLayout({
           href="https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css"
           rel="stylesheet"
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function(){
+                if(document.getElementById('pwa-splash'))return;
+                var s=document.createElement('div');
+                s.id='pwa-splash';
+                s.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:#f5f5f5;transition:opacity 0.3s ease';
+                s.innerHTML='<img src="/icons/icon-192x192.png" width="80" height="80" style="border-radius:0.8rem" alt=""><p style="color:#124e66;font-family:Roboto,sans-serif;font-size:0.9rem;font-weight:600">PropertyDesk</p>';
+                document.body.prepend(s);
+              })();
+            `,
+          }}
+        />
       </head>
       <body suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={messages}>

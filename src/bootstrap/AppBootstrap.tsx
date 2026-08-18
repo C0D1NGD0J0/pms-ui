@@ -28,9 +28,25 @@ export const AppBootstrap: React.FC<AppBootstrapProps> = ({ children }) => {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.addEventListener("message", (event) => {
         if (event.data?.type === "NOTIFICATION_CLICK" && event.data?.url) {
-          window.location.href = event.data.url;
+          try {
+            const target = new URL(event.data.url, window.location.origin);
+            if (target.origin === window.location.origin) {
+              window.location.href = target.href;
+            }
+          } catch {
+            // Ignore malformed URLs
+          }
         }
       });
+    }
+
+    // fade out the inline PWA splash screen
+    const splash = document.getElementById("pwa-splash");
+    if (splash) {
+      splash.style.opacity = "0";
+      setTimeout(() => {
+        if (splash.parentNode) splash.parentNode.removeChild(splash);
+      }, 700);
     }
   }, []);
 

@@ -120,7 +120,7 @@ class PaymentService {
     return axios.post(
       `${this.baseUrl}/${cuid}/maintenance-charge/ensure`,
       { mruid, amountInCents },
-      { formId: `ensure-maintenance-charge-${mruid}` } as any
+      { formId: `ensure-maintenance-charge-${mruid}` }
     );
   }
 
@@ -138,6 +138,7 @@ class PaymentService {
       luid?: string;
       maintenanceRequestUid?: string;
       sortDirection?: "asc" | "desc";
+      pendingReview?: boolean;
     }
   ): Promise<PaymentListResponse> {
     const queryParams = new URLSearchParams();
@@ -159,6 +160,8 @@ class PaymentService {
       );
     if (filters?.sortDirection)
       queryParams.append("sortDirection", filters.sortDirection);
+    if (filters?.pendingReview !== undefined)
+      queryParams.append("pendingReview", String(filters.pendingReview));
 
     const url = `${this.baseUrl}/${cuid}${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
 
@@ -354,6 +357,28 @@ class PaymentService {
     return axios.get(
       `${this.baseUrl}/${cuid}/vendor-earnings${query ? `?${query}` : ""}`
     );
+  }
+
+  async releaseDeposit(
+    cuid: string,
+    pytuid: string,
+    data: { reason?: string; isManualRelease?: boolean } = {}
+  ): Promise<{ success: boolean; data: any }> {
+    return axios.post(
+      `${this.baseUrl}/${cuid}/${pytuid}/release-deposit`,
+      data,
+      { formId: `release-deposit-${pytuid}` }
+    );
+  }
+
+  async reviewPayment(
+    cuid: string,
+    pytuid: string,
+    data: { notes?: string } = {}
+  ): Promise<{ success: boolean; data: any }> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${pytuid}/review`, data, {
+      formId: `review-payment-${pytuid}`,
+    });
   }
 
   async createCardPaymentSession(

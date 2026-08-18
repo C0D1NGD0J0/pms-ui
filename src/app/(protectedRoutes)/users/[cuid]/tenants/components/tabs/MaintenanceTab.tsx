@@ -1,111 +1,112 @@
+"use client";
+
 import React from "react";
+import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/index";
+import { Loading } from "@components/Loading";
 import { TableColumn, Table } from "@components/Table";
-
-interface MaintenanceRequest {
-  requestId: string;
-  date: Date;
-  type: string;
-  status: "pending" | "in_progress" | "completed";
-  description: string;
-  priority: "low" | "medium" | "high" | "urgent";
-}
+import { PriorityBadge, StatusBadge } from "@components/Badge";
+import { useMaintenanceRequests } from "@hooks/useMaintenanceRequests";
+import { MR_STATUS_BADGE_MAP, MR_STATUS_LABEL } from "@utils/statusMaps";
+import type {
+  MaintenanceListItem,
+  MRPriority,
+  MRStatus,
+} from "@interfaces/maintenanceRequest.interface";
 
 interface MaintenanceTabProps {
-  tenant: any;
+  cuid: string;
+  uid: string;
 }
 
-export const MaintenanceTab: React.FC<MaintenanceTabProps> = ({ tenant }) => {
-  // Access maintenance requests from nested tenantInfo
-  const maintenanceRequests: MaintenanceRequest[] =
-    tenant.tenantInfo?.maintenanceRequests || [];
+export const MaintenanceTab: React.FC<MaintenanceTabProps> = ({
+  cuid,
+  uid,
+}) => {
+  const {
+    requests,
+    stats,
+    isLoading,
+    statusFilter,
+    handleStatusFilter,
+    searchQuery,
+    handleSearch,
+  } = useMaintenanceRequests(cuid, { tenantId: uid });
 
-  const totalRequests = tenant.tenantMetrics?.totalMaintenanceRequests || 0;
-  const completedRequests = maintenanceRequests.filter(
-    (r) => r.status === "completed"
-  ).length;
-  const inProgressRequests = maintenanceRequests.filter(
-    (r) => r.status === "in_progress"
-  ).length;
-  const pendingRequests = maintenanceRequests.filter(
-    (r) => r.status === "pending"
-  ).length;
-
-  const maintenanceColumns: TableColumn<MaintenanceRequest>[] = [
+  const maintenanceColumns: TableColumn<MaintenanceListItem>[] = [
     {
-      title: "Request",
-      dataIndex: "type",
-      render: (_, record) => (
-        <div>
-          <div className="table-primary-text">{record.type}</div>
-          <div className="table-secondary-text">{record.description}</div>
-        </div>
+      title: "Ref #",
+      dataIndex: "mruid",
+      render: (value: string) => <span className="sr-ref-chip">{value}</span>,
+    },
+    {
+      title: "Title",
+      dataIndex: "title",
+      render: (value: string) => (
+        <span className="table-primary-text">{value}</span>
       ),
     },
     {
       title: "Priority",
       dataIndex: "priority",
-      render: (priority: string) => {
-        const priorityConfig: Record<
-          string,
-          { className: string; label: string }
-        > = {
-          urgent: { className: "danger", label: "Urgent" },
-          high: { className: "danger", label: "High" },
-          medium: { className: "warning", label: "Medium" },
-          low: { className: "success", label: "Low" },
-        };
-        const config = priorityConfig[priority] || {
-          className: "default",
-          label: priority,
-        };
-        return (
-          <span className={`badge ${config.className}`}>{config.label}</span>
-        );
+      render: (value: MRPriority) => {
+        const label = value.charAt(0).toUpperCase() + value.slice(1);
+        return <PriorityBadge priority={value}>{label}</PriorityBadge>;
       },
     },
     {
       title: "Status",
       dataIndex: "status",
-      render: (status: string) => {
-        const statusConfig: Record<
-          string,
-          { className: string; label: string }
-        > = {
-          completed: { className: "success", label: "Completed" },
-          in_progress: { className: "warning", label: "In Progress" },
-          pending: { className: "default", label: "Pending" },
-        };
-        const config = statusConfig[status] || {
-          className: "default",
-          label: status,
-        };
-        return (
-          <span className={`badge ${config.className}`}>{config.label}</span>
-        );
+      render: (value: MRStatus) => {
+        const status = MR_STATUS_BADGE_MAP[value] ?? "inactive";
+        const label = MR_STATUS_LABEL[value] ?? value;
+        return <StatusBadge status={status}>{label}</StatusBadge>;
       },
     },
     {
-      title: "Request Date",
-      dataIndex: "date",
-      render: (date: Date) => formatDate(date, { displayFormat: "shortMonth" }),
+      title: "Property",
+      dataIndex: "propertyAddress",
+      render: (value: string) => (
+        <span className="table-secondary-text">{value}</span>
+      ),
     },
     {
-      title: "Request ID",
-      dataIndex: "requestId",
-      render: (id: string) => (
-        <code style={{ fontSize: "12px", color: "#666" }}>{id}</code>
+      title: "Submitted",
+      dataIndex: "createdAt",
+      render: (value: string) =>
+        formatDate(value, { displayFormat: "relative" }),
+    },
+    {
+      title: "Actions",
+      dataIndex: "mruid",
+      key: "actions",
+      render: (_: string, record: MaintenanceListItem) => (
+        <div className="action-icons">
+          <Link
+            href={`/service_requests/${cuid}/${record.mruid}`}
+            className="action-icon view-icon"
+            title="View request"
+          >
+            <Icon name="bx-show" />
+          </Link>
+        </div>
       ),
     },
   ];
 
   const maintenanceMetrics = [
-    { label: "Total Requests", value: totalRequests },
-    { label: "Completed", value: completedRequests },
-    { label: "In Progress", value: inProgressRequests },
-    { label: "Pending", value: pendingRequests },
+    { label: "Total Requests", value: stats?.total ?? 0 },
+    { label: "Completed", value: stats?.completed ?? 0 },
+    { label: "In Progress", value: stats?.inProgress ?? 0 },
+    { label: "Pending", value: stats?.pending ?? 0 },
   ];
+
+  if (isLoading) {
+    return (
+      <Loading description="Loading maintenance requests..." size="regular" />
+    );
+  }
 
   return (
     <div className="user-detail-tab">
@@ -120,11 +121,31 @@ export const MaintenanceTab: React.FC<MaintenanceTabProps> = ({ tenant }) => {
       </div>
 
       <h3 className="detail-section-title">Maintenance Requests</h3>
-      {maintenanceRequests.length > 0 ? (
+
+      <div className="table-filter-row">
+        <input
+          type="text"
+          className="form-input form-input--sm"
+          placeholder="Search requests..."
+          value={searchQuery}
+          onChange={handleSearch}
+        />
+        {["", "pending", "in_progress", "completed"].map((s) => (
+          <button
+            key={s}
+            className={`btn btn-sm ${statusFilter === s ? "btn-primary" : "btn-default"}`}
+            onClick={() => handleStatusFilter(s)}
+          >
+            {s === "" ? "All" : (MR_STATUS_LABEL[s as MRStatus] ?? s)}
+          </button>
+        ))}
+      </div>
+
+      {requests.length > 0 ? (
         <Table
           columns={maintenanceColumns}
-          dataSource={maintenanceRequests}
-          rowKey="requestId"
+          dataSource={requests}
+          rowKey="mruid"
           pagination={false}
           tableVariant="default"
         />
@@ -132,7 +153,6 @@ export const MaintenanceTab: React.FC<MaintenanceTabProps> = ({ tenant }) => {
         <div className="detail-empty-state">
           <Icon name="bx-wrench" />
           <p>No maintenance requests</p>
-          <p>Maintenance requests will appear here once they are created.</p>
         </div>
       )}
     </div>

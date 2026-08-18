@@ -15,8 +15,13 @@ import { bankSetupFlag } from "@utils/bankSetupFlag";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { DashboardHero } from "@components/DashboardHero";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import type { PaymentMethodData } from "@interfaces/payment.interface";
 import { LEASE_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
+import type {
+  RenewalRequest,
+  VacateRequest,
+} from "@interfaces/offboarding.interface";
 import {
   PanelsWrapper,
   PanelContent,
@@ -42,6 +47,7 @@ interface TenantDashboardViewProps {
   cuid: string;
   uid: string;
   activeLease: LeaseListItem | undefined;
+  mostRecentExpiredLease: LeaseListItem | undefined;
   totalMonthlyRent: number;
   financialSummary: LeaseFinancialSummary | null;
   firstActionablePayment: PaymentListItem | null | undefined;
@@ -64,6 +70,10 @@ interface TenantDashboardViewProps {
         totalMaintenanceRequests?: number;
       }
     | undefined;
+  vacateRequest: VacateRequest | null;
+  renewalRequest: RenewalRequest | null;
+  autoRenew: boolean;
+  renewalTermMonths: number | null;
 }
 
 export function TenantDashboardView({
@@ -72,6 +82,7 @@ export function TenantDashboardView({
   cuid,
   uid,
   activeLease,
+  mostRecentExpiredLease,
   totalMonthlyRent,
   financialSummary,
   firstActionablePayment,
@@ -87,10 +98,15 @@ export function TenantDashboardView({
   showUpcomingBanner,
   nextDueDate,
   metrics,
+  vacateRequest,
+  renewalRequest,
+  autoRenew,
+  renewalTermMonths,
 }: TenantDashboardViewProps) {
   const router = useRouter();
   const { user } = useAuth();
   const { openNotification } = useNotification();
+  const { isPendingDeactivation } = useUnifiedPermissions();
   const t = useTranslations("tenantPortal.dashboard");
   const onlinePaymentsEnabled =
     user?.client?.tenantFeatures?.onlinePayments ?? true;
@@ -131,11 +147,17 @@ export function TenantDashboardView({
     return <Loading description={t("loading")} size="regular" />;
   }
 
+  const isInGracePeriod = activeLease?.isInGracePeriod ?? false;
+  const gracePeriodDaysRemaining =
+    (activeLease as any)?.expiryGracePeriodDaysRemaining ?? 0;
+
   const badge = activeLease
-    ? (STATUS_BADGE_MAP[activeLease.status] ?? {
-        status: "inactive" as const,
-        label: activeLease.status,
-      })
+    ? isInGracePeriod
+      ? { status: "warning" as const, label: "Grace Period" }
+      : (STATUS_BADGE_MAP[activeLease.status] ?? {
+          status: "inactive" as const,
+          label: activeLease.status,
+        })
     : null;
 
   const heroSubtitle =
@@ -147,7 +169,46 @@ export function TenantDashboardView({
     <div className="page tenant-portal-dashboard">
       <div className="page-content">
         <DashboardHero name={firstName} subtitle={heroSubtitle} />
-        {showBankBanner && (
+
+        {vacateRequest?.status === "approved" && activeLease && (
+          <Banner
+            type="success"
+            icon="bx-check-circle"
+            title="Move-Out Confirmed"
+            description={`Your move-out from ${activeLease.propertyName ?? activeLease.propertyAddress ?? "your unit"} is confirmed for ${formatDate(vacateRequest.decision?.adjustedMoveOutDate || vacateRequest.requestedMoveOutDate, { displayFormat: "shortMonth" })}.`}
+            actions={[
+              {
+                label: "View Details",
+                onClick: () =>
+                  router.push(
+                    `/tenants/${cuid}/${uid}/lease/${activeLease.luid}`
+                  ),
+                variant: "primary",
+              },
+            ]}
+          />
+        )}
+
+        {vacateRequest?.status === "pending" && activeLease && (
+          <Banner
+            type="warning"
+            icon="bx-log-out"
+            title="Vacate Request Pending"
+            description={`Your request to vacate by ${formatDate(vacateRequest.requestedMoveOutDate, { displayFormat: "shortMonth" })} is under review.`}
+            actions={[
+              {
+                label: "View Details",
+                onClick: () =>
+                  router.push(
+                    `/tenants/${cuid}/${uid}/lease/${activeLease.luid}`
+                  ),
+                variant: "primary",
+              },
+            ]}
+          />
+        )}
+
+        {showBankBanner && !isPendingDeactivation && (
           <div className="bank-setup-banner">
             <div className="bank-setup-banner__left">
               <Icon name="bx-bank" className="bank-setup-banner__icon" />
@@ -231,69 +292,88 @@ export function TenantDashboardView({
           />
         </CardGrid>
 
-        <div className="btn-group gap-sm">
+        <div
+          className={`btn-group gap-sm${!activeLease ? " btn-group--compact" : ""}`}
+        >
+          {!isPendingDeactivation && !isInGracePeriod && activeLease && (
+            <Button
+              label={t("newServiceRequest")}
+              icon={<Icon name="bx-wrench" />}
+              className="btn-success"
+              onClick={() =>
+                router.push(`/tenants/${cuid}/${uid}/service-requests/new`)
+              }
+            />
+          )}
           <Button
-            label={t("newServiceRequest")}
-            icon={<Icon name="bx-wrench" />}
-            className="btn-success"
-            onClick={() =>
-              router.push(`/tenants/${cuid}/${uid}/service-requests/new`)
-            }
-          />
-          <Button
-            label={t("contactManager")}
-            icon={<Icon name="bx-message-dots" />}
-            className="btn-primary"
-            disabled
-          />
-          <Button
-            label="Schedule Inspection"
-            icon={<Icon name="bx-calendar-event" />}
+            label="View Inspections"
+            icon={<Icon name="bx-search-alt" />}
             className="btn-warning"
-            disabled
+            onClick={() => router.push(`/tenants/${cuid}/${uid}/inspections`)}
           />
+          {!isPendingDeactivation &&
+            !autoRenew &&
+            !vacateRequest &&
+            !renewalRequest &&
+            activeLease &&
+            (activeLease.isExpiringSoon || isInGracePeriod) && (
+              <Button
+                label="Request Renewal"
+                icon={<Icon name="bx-refresh" />}
+                className="btn-outline"
+                onClick={() =>
+                  router.push(
+                    `/tenants/${cuid}/${uid}/lease/${activeLease.luid}`
+                  )
+                }
+              />
+            )}
         </div>
 
-        {showUpcomingBanner && nextDueDate && activeLease && (
-          <Banner
-            type="warning"
-            icon="bx-calendar-event"
-            title={t("upcomingRent")}
-            description={
-              <>
-                Your monthly rent of{" "}
-                <strong>
-                  {formatCurrency(totalMonthlyRent, activeLease.currency)}
-                </strong>{" "}
-                is due on{" "}
-                {formatDate(nextDueDate.toISOString(), {
-                  displayFormat: "shortMonth",
-                })}
-                . The actual charge may include additional fees.
-                {activeLease.acceptedPaymentMethod ===
-                PaymentMethodEnum.AUTO_DEBIT
-                  ? paymentMethod?.hasPaymentMethod
-                    ? ` Your linked account (••••${paymentMethod.last4}) will be charged automatically.`
-                    : " Set up your bank account to enable autopay."
-                  : " Please arrange payment with your property manager."}
-              </>
-            }
-            actions={
-              activeLease.acceptedPaymentMethod ===
-                PaymentMethodEnum.AUTO_DEBIT && !paymentMethod?.hasPaymentMethod
-                ? [
-                    {
-                      label: "Set Up Now",
-                      onClick: handleSetupPayment,
-                      variant: "primary" as const,
-                    },
-                  ]
-                : []
-            }
-          />
-        )}
+        {showUpcomingBanner &&
+          nextDueDate &&
+          activeLease &&
+          !isPendingDeactivation && (
+            <Banner
+              type="warning"
+              icon="bx-calendar-event"
+              title={t("upcomingRent")}
+              description={
+                <>
+                  Your monthly rent of{" "}
+                  <strong>
+                    {formatCurrency(totalMonthlyRent, activeLease.currency)}
+                  </strong>{" "}
+                  is due on{" "}
+                  {formatDate(nextDueDate.toISOString(), {
+                    displayFormat: "shortMonth",
+                  })}
+                  . The actual charge may include additional fees.
+                  {activeLease.acceptedPaymentMethod ===
+                  PaymentMethodEnum.AUTO_DEBIT
+                    ? paymentMethod?.hasPaymentMethod
+                      ? ` Your linked account (••••${paymentMethod.last4}) will be charged automatically.`
+                      : " Set up your bank account to enable autopay."
+                    : " Please arrange payment with your property manager."}
+                </>
+              }
+              actions={
+                activeLease.acceptedPaymentMethod ===
+                  PaymentMethodEnum.AUTO_DEBIT &&
+                !paymentMethod?.hasPaymentMethod
+                  ? [
+                      {
+                        label: "Set Up Now",
+                        onClick: handleSetupPayment,
+                        variant: "primary" as const,
+                      },
+                    ]
+                  : []
+              }
+            />
+          )}
 
-        {firstActionablePayment && (
+        {firstActionablePayment && !isPendingDeactivation && (
           <Banner
             type={actionablePaymentBannerType}
             icon="bx-credit-card"
@@ -367,6 +447,42 @@ export function TenantDashboardView({
             ]}
           />
         )}
+
+        {isInGracePeriod && (
+          <Banner
+            type="warning"
+            icon="bx-time-five"
+            title="Lease in Grace Period"
+            description={
+              gracePeriodDaysRemaining > 0
+                ? `Your lease has ended. You have ${gracePeriodDaysRemaining} day${gracePeriodDaysRemaining !== 1 ? "s" : ""} remaining in your grace period before it is officially closed.`
+                : "Your lease grace period is ending soon. The lease will be officially closed shortly."
+            }
+          />
+        )}
+
+        {!isInGracePeriod &&
+          activeLease?.isExpiringSoon &&
+          activeLease.daysUntilExpiry != null && (
+            <Banner
+              type={activeLease.daysUntilExpiry <= 7 ? "error" : "warning"}
+              icon="bx-error"
+              title={
+                activeLease.daysUntilExpiry < 0
+                  ? t("leaseExpired")
+                  : t("leaseExpiringSoon")
+              }
+              description={
+                activeLease.daysUntilExpiry < 0
+                  ? t("leaseExpiredDesc")
+                  : activeLease.daysUntilExpiry === 0
+                    ? t("leaseExpiresToday")
+                    : t("leaseExpiringDesc", {
+                        days: activeLease.daysUntilExpiry,
+                      })
+              }
+            />
+          )}
 
         <PanelsWrapper>
           <Panel>
@@ -502,16 +618,57 @@ export function TenantDashboardView({
                       </span>
                     </div>
 
-                    {activeLease.isExpiringSoon && (
+                    {isInGracePeriod && (
+                      <div className="tenant-lease-summary__field tenant-lease-summary__field--full">
+                        <span className="tenant-lease-summary__expiry-warning">
+                          <Icon name="bx-time-five" />
+                          Grace period — {gracePeriodDaysRemaining} day
+                          {gracePeriodDaysRemaining !== 1 ? "s" : ""} remaining
+                        </span>
+                      </div>
+                    )}
+                    {!isInGracePeriod && activeLease.isExpiringSoon && (
                       <div className="tenant-lease-summary__field tenant-lease-summary__field--full">
                         <span className="tenant-lease-summary__expiry-warning">
                           <Icon name="bx-error" />
-                          Lease expires in {activeLease.daysUntilExpiry} days —
-                          contact your property manager
+                          {activeLease.daysUntilExpiry === 0
+                            ? autoRenew
+                              ? `Lease expires today — auto-renewal enabled (${renewalTermMonths ?? 12} months)`
+                              : "Lease expires today"
+                            : autoRenew
+                              ? `Lease expires in ${activeLease.daysUntilExpiry} ${activeLease.daysUntilExpiry === 1 ? "day" : "days"} — auto-renewal enabled (${renewalTermMonths ?? 12} months)`
+                              : `Lease expires in ${activeLease.daysUntilExpiry} ${activeLease.daysUntilExpiry === 1 ? "day" : "days"}`}
                         </span>
                       </div>
                     )}
                   </div>
+                </div>
+              ) : mostRecentExpiredLease ? (
+                <div className="tenant-lease-summary tenant-lease-summary--expired">
+                  <Banner
+                    type="error"
+                    icon="bx-error-circle"
+                    title="Lease Expired"
+                    description={`Your lease at ${mostRecentExpiredLease.propertyName || mostRecentExpiredLease.propertyAddress} expired on ${formatDate(mostRecentExpiredLease.endDate, { displayFormat: "shortMonth" })}.`}
+                  />
+                  <div className="tenant-lease-summary__actions">
+                    <Link
+                      href={`/tenants/${cuid}/${uid}/lease/${mostRecentExpiredLease.luid}`}
+                      className="btn btn-primary"
+                    >
+                      View Lease Details
+                    </Link>
+                    <Link
+                      href={`/tenants/${cuid}/${uid}/payments`}
+                      className="btn btn-outline"
+                    >
+                      Payment History
+                    </Link>
+                  </div>
+                  <p className="muted">
+                    Your property manager has been notified. Please contact them
+                    for next steps.
+                  </p>
                 </div>
               ) : (
                 <div className="detail-empty-state">
@@ -523,6 +680,36 @@ export function TenantDashboardView({
             </PanelContent>
           </Panel>
         </PanelsWrapper>
+
+        {/* ── Renewal status banners ─────────────────────────────── */}
+        {renewalRequest?.status === "pending" && (
+          <Banner
+            type="warning"
+            icon="bx-time-five"
+            title="Renewal Request Pending"
+            description={`Your renewal request for ${renewalRequest.requestedTermMonths} month${renewalRequest.requestedTermMonths !== 1 ? "s" : ""} is being reviewed.`}
+          />
+        )}
+        {renewalRequest?.status === "approved" && (
+          <Banner
+            type="success"
+            icon="bx-check-circle"
+            title="Renewal Approved"
+            description="Your renewal has been approved! A new lease is being prepared."
+          />
+        )}
+        {renewalRequest?.status === "rejected" && (
+          <Banner
+            type="error"
+            icon="bx-x-circle"
+            title="Renewal Request Declined"
+            description={
+              renewalRequest.decision?.rejectionReason
+                ? `Reason: "${renewalRequest.decision.rejectionReason}"`
+                : "Your renewal request was declined. Contact your property manager."
+            }
+          />
+        )}
       </div>
 
       <PayConfirmModal

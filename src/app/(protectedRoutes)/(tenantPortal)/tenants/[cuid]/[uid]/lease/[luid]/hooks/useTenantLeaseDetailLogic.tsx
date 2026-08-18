@@ -2,12 +2,18 @@
 
 import { useCallback, use } from "react";
 import { leaseService } from "@services/lease";
-import { useQuery } from "@tanstack/react-query";
 import { paymentService } from "@services/payment";
-import { LEASE_QUERY_KEYS } from "@utils/constants";
-import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useCardPayment } from "@hooks/useCardPayment";
+import { useNotification } from "@hooks/useNotification";
+import { useErrorHandler } from "@hooks/useErrorHandler";
 import type { PaymentListItem } from "@interfaces/payment.interface";
+import { PAYMENT_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import type {
+  SubmitRenewalRequestPayload,
+  SubmitVacateRequestPayload,
+  OffboardingStatus,
+} from "@interfaces/offboarding.interface";
 import {
   LeaseFinancialSummary,
   LeasePropertyDetail,
@@ -31,6 +37,9 @@ export function useTenantLeaseDetailLogic({
   params,
 }: TenantLeaseDetailLogicParams) {
   const { cuid, uid, luid } = use(params);
+  const queryClient = useQueryClient();
+  const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
 
   const { data, isLoading, isError } = useQuery({
     enabled: !!cuid && !!luid,
@@ -50,6 +59,12 @@ export function useTenantLeaseDetailLogic({
   const financialSummary =
     (data as { financialSummary?: LeaseFinancialSummary } | undefined)
       ?.financialSummary ?? null;
+
+  const daysUntilExpiry = (lease as any)?.daysUntilExpiry ?? null;
+  const isInGracePeriod = (lease as any)?.isInGracePeriod ?? false;
+  const gracePeriodDaysRemaining =
+    (lease as any)?.expiryGracePeriodDaysRemaining ?? 0;
+  const isExpiringSoon = (lease as any)?.isExpiringSoon ?? false;
 
   const paymentsQueryKey = PAYMENT_QUERY_KEYS.getPayments(cuid, { luid });
 
@@ -95,6 +110,63 @@ export function useTenantLeaseDetailLogic({
     if (currentRent) cardHandlePayNow(currentRent);
   }, [currentRent, cardHandlePayNow]);
 
+  const submitVacateRequestMutation = useMutation({
+    mutationFn: (payload: SubmitVacateRequestPayload) =>
+      leaseService.submitVacateRequest(cuid, luid, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+      });
+      openNotification(
+        "success",
+        "Request Submitted",
+        "Your vacate request has been submitted for review."
+      );
+    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to submit vacate request."),
+  });
+
+  const handleSubmitVacateRequest = useCallback(
+    async (payload: SubmitVacateRequestPayload) => {
+      await submitVacateRequestMutation.mutateAsync(payload);
+    },
+    [submitVacateRequestMutation]
+  );
+
+  const submitRenewalRequestMutation = useMutation({
+    mutationFn: (payload: SubmitRenewalRequestPayload) =>
+      leaseService.submitRenewalRequest(cuid, luid, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+      });
+      openNotification(
+        "success",
+        "Request Submitted",
+        "Your renewal request has been submitted for review."
+      );
+    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to submit renewal request."),
+  });
+
+  const handleSubmitRenewalRequest = useCallback(
+    async (payload: SubmitRenewalRequestPayload) => {
+      await submitRenewalRequestMutation.mutateAsync(payload);
+    },
+    [submitRenewalRequestMutation]
+  );
+
+  const { data: offboardingStatusData } = useQuery({
+    queryKey: LEASE_QUERY_KEYS.getOffboardingStatus(cuid, luid),
+    queryFn: () => leaseService.getOffboardingStatus(cuid, luid),
+    enabled: !!cuid && !!luid && lease?.status === "terminated",
+  });
+  const offboardingStatus =
+    (offboardingStatusData as { data?: OffboardingStatus } | undefined)?.data ??
+    null;
+
   return {
     cuid,
     uid,
@@ -108,6 +180,10 @@ export function useTenantLeaseDetailLogic({
     leasePayments,
     currentRent,
     canPayNow,
+    daysUntilExpiry,
+    isExpiringSoon,
+    isInGracePeriod,
+    gracePeriodDaysRemaining,
     paymentMethod,
     confirmPayment,
     setConfirmPayment,
@@ -116,5 +192,13 @@ export function useTenantLeaseDetailLogic({
     handlePayNow,
     handleConfirmPay,
     handlePayWithCard,
+    handleSubmitVacateRequest,
+    isSubmittingVacateRequest: submitVacateRequestMutation.isPending,
+    handleSubmitRenewalRequest,
+    isSubmittingRenewalRequest: submitRenewalRequestMutation.isPending,
+    renewalRequest: lease?.renewalRequest ?? null,
+    autoRenew: lease?.renewalOptions?.autoRenew ?? false,
+    renewalTermMonths: lease?.renewalOptions?.renewalTermMonths ?? null,
+    offboardingStatus,
   };
 }

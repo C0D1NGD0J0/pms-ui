@@ -1,5 +1,6 @@
 "use client";
 
+import DOMPurify from "dompurify";
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { RichTextArea, Button, Modal } from "@components/FormElements";
@@ -177,7 +178,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
                 <div
                   className="note-card-content"
                   dangerouslySetInnerHTML={{
-                    __html: note.html || note.content,
+                    __html: DOMPurify.sanitize(note.html || note.content),
                   }}
                 />
               </div>

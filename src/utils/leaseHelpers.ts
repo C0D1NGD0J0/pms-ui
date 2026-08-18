@@ -1,4 +1,5 @@
 import { UserRole } from "@utils/permissions";
+import { differenceInCalendarDays, startOfToday, parse } from "date-fns";
 import {
   defaultLeaseFormValues,
   LeaseDetailData,
@@ -122,6 +123,10 @@ export function transformLeaseForEdit(
     includeParkingInfo: (rawLeaseData as any).includeParkingInfo ?? false,
     generateFirstPaymentOnActivation:
       (rawLeaseData as any).generateFirstPaymentOnActivation ?? false,
+    autoScheduleInspection: (rawLeaseData as any).autoScheduleInspection ?? {
+      moveIn: true,
+      moveOut: false,
+    },
   };
 }
 
@@ -243,6 +248,26 @@ export function canEditLease(
  * Calculate how many days late a payment is based on the lease's rent due day.
  * Returns 0 if rent is not yet past due.
  */
+export function getDaysUntilExpiry(endDate: string): number | null {
+  if (!endDate) return null;
+  const localEnd = parse(endDate.slice(0, 10), "yyyy-MM-dd", startOfToday());
+  return differenceInCalendarDays(localEnd, startOfToday());
+}
+
+export function getGracePeriodInfo(
+  daysUntilExpiry: number | null,
+  gracePeriodDays: number
+): { isInGracePeriod: boolean; gracePeriodDaysRemaining: number } {
+  const isInGracePeriod =
+    daysUntilExpiry != null &&
+    daysUntilExpiry < 0 &&
+    Math.abs(daysUntilExpiry) <= gracePeriodDays;
+  const gracePeriodDaysRemaining = isInGracePeriod
+    ? Math.max(0, gracePeriodDays - Math.abs(daysUntilExpiry!))
+    : 0;
+  return { isInGracePeriod, gracePeriodDaysRemaining };
+}
+
 export function calculateDaysLate(rentDueDay: number): number {
   const today = new Date();
   const dueThisMonth = new Date(

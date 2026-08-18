@@ -90,6 +90,7 @@ export enum PaymentRecordStatus {
   PAID = "paid",
   FAILED = "failed",
   CANCELLED = "cancelled",
+  PENDING_REFUND = "pending_refund",
   PROCESSING = "processing",
   REFUNDED = "refunded",
 }
@@ -176,8 +177,10 @@ export interface PaymentRecord {
   paidAt?: string;
   dueDate?: string;
   refundedAt?: string; // When refund was processed
+  refundedBy?: string; // User ID who approved the refund
   refundAmount?: number; // Refund amount in cents
   refundReason?: string; // Reason for refund
+  gatewayRefundId?: string; // Stripe refund ID (e.g., re_xxx)
   receipt?: {
     url?: string;
     filename?: string;
@@ -199,6 +202,9 @@ export interface PaymentRecord {
     invoiceAmount?: number;
     invoiceCurrency?: string;
   };
+  managerReviewRequired?: boolean;
+  managerReview?: { reviewedBy?: string; reviewedAt?: string; notes?: string };
+  paymentSource?: "cron" | "pm_initiated" | "staff_initiated";
   metadata?: Record<string, any>;
   createdAt: string;
   updatedAt: string;
@@ -270,6 +276,9 @@ export interface PaymentListItem {
   currency?: string;
   lineItems?: { description: string; amountInCents: number }[];
   maintenanceRequestUid?: string;
+  managerReviewRequired?: boolean;
+  refundAmount?: number;
+  refundedAt?: string;
 }
 
 /**

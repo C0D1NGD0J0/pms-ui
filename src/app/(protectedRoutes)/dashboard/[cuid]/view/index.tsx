@@ -15,6 +15,10 @@ import { DEPARTMENT_NAV_ACCESS } from "@utils/permissions";
 import type { IDashboardStats } from "@interfaces/metrics.interface";
 import { IUserSubscription, ICurrentUser } from "@interfaces/auth.interface";
 import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interface";
+import type {
+  PopulatedLeaseProperty,
+  Lease,
+} from "@interfaces/lease.interface";
 import {
   PanelsWrapper,
   PanelContent,
@@ -26,7 +30,10 @@ import {
   MR_PRIORITY_LABEL,
   MR_STATUS_LABEL,
 } from "@utils/statusMaps";
-
+import type {
+  PendingVacateRequest,
+  ActiveOffboarding,
+} from "@interfaces/offboarding.interface";
 interface DashboardCard {
   id: string;
   label: string;
@@ -84,6 +91,12 @@ export interface DashboardViewProps {
     used: number;
     unacknowledged: number;
   } | null;
+  expiringLeases: Lease[];
+  expiringLeasesLoading: boolean;
+  pendingVacateRequests: PendingVacateRequest[];
+  pendingVacateLoading: boolean;
+  activeOffboardings: ActiveOffboarding[];
+  activeOffboardingsLoading: boolean;
 }
 
 function initials(name: string) {
@@ -124,6 +137,12 @@ export function DashboardView({
   staticMessages,
   hasGuestPassFeature,
   gpStats,
+  expiringLeases,
+  expiringLeasesLoading,
+  pendingVacateRequests,
+  pendingVacateLoading,
+  activeOffboardings,
+  activeOffboardingsLoading,
 }: DashboardViewProps) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common.actions");
@@ -217,6 +236,56 @@ export function DashboardView({
     [t]
   );
 
+  const expiringLeaseColumns = useMemo<TableColumn<Lease>[]>(
+    () => [
+      {
+        title: "Lease #",
+        dataIndex: "leaseNumber",
+        key: "leaseNumber",
+        render: (_val, row) => (
+          <Link href={`/leases/${cuid}/${row.luid}`} className="table-link">
+            {row.leaseNumber}
+          </Link>
+        ),
+      },
+      {
+        title: "Property",
+        dataIndex: "property",
+        key: "property",
+        render: (_val, row) => {
+          const { id, name, address } = row.property;
+          if (id !== null && typeof id === "object") {
+            const populated = id as PopulatedLeaseProperty;
+            return populated.name || populated.address?.fullAddress || "—";
+          }
+          return name || address || "—";
+        },
+      },
+      {
+        title: "End Date",
+        dataIndex: "duration",
+        key: "endDate",
+        render: (_val, row) =>
+          formatDate(row.duration.endDate, { displayFormat: "shortMonth" }),
+      },
+      {
+        title: "Days Left",
+        dataIndex: "daysUntilExpiry",
+        key: "daysUntilExpiry",
+        render: (val) => {
+          const days = val as number | null | undefined;
+          if (days == null) return "—";
+          if (days <= 0)
+            return <StatusBadge status="error">Expired</StatusBadge>;
+          if (days <= 7)
+            return <StatusBadge status="error">{days}d</StatusBadge>;
+          return <StatusBadge status="warning">{days}d</StatusBadge>;
+        },
+      },
+    ],
+    [cuid]
+  );
+
   // ── Staff personal view (department-aware) ────────────────────────────────
   if (isStaff) {
     const firstName = user?.displayName?.split(" ")[0] || "there";
@@ -274,6 +343,48 @@ export function DashboardView({
                       {stats?.maintenance.completed ?? 0}
                     </span>
                     <span className="tm-dashboard__stat-label">Completed</span>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {showMaintenance && stats?.inspections && (
+              <>
+                <div className="tm-dashboard__stat tm-dashboard__stat--active">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-search-alt" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {stats.inspections.scheduled}
+                    </span>
+                    <span className="tm-dashboard__stat-label">
+                      Scheduled Inspections
+                    </span>
+                  </div>
+                </div>
+                <div className="tm-dashboard__stat tm-dashboard__stat--invoice">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-loader-circle" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {stats.inspections.inProgress}
+                    </span>
+                    <span className="tm-dashboard__stat-label">
+                      In Progress
+                    </span>
+                  </div>
+                </div>
+                <div className="tm-dashboard__stat tm-dashboard__stat--done">
+                  <div className="tm-dashboard__stat-icon">
+                    <Icon name="bx-check-circle" />
+                  </div>
+                  <div className="tm-dashboard__stat-body">
+                    <span className="tm-dashboard__stat-value">
+                      {stats.inspections.approved}
+                    </span>
+                    <span className="tm-dashboard__stat-label">Approved</span>
                   </div>
                 </div>
               </>
@@ -594,6 +705,45 @@ export function DashboardView({
         </Skeleton>
       </section>
 
+      {(expiringLeases.length > 0 || expiringLeasesLoading) && (
+        <PanelsWrapper>
+          <Panel className="dashboard-expiring-panel dashboard-accent-panel dashboard-accent-panel--expiring">
+            <PanelHeader
+              headerTitleComponent={
+                <div className="dashboard-panel__header">
+                  <span>
+                    <Icon name="bx-time-five" /> Expiring Leases
+                    <span className="dashboard-expiring-panel__count">
+                      {expiringLeases.length}
+                    </span>
+                  </span>
+                  <Link
+                    href={`/leases/${cuid}`}
+                    className="dashboard-card__view-all"
+                  >
+                    {tc("viewAll")} <Icon name="bx-right-arrow-alt" />
+                  </Link>
+                </div>
+              }
+            />
+            <PanelContent>
+              <Skeleton
+                type="default"
+                active={expiringLeasesLoading}
+                loading={expiringLeasesLoading}
+              >
+                <Table
+                  columns={expiringLeaseColumns}
+                  dataSource={expiringLeases}
+                  rowKey="luid"
+                  pagination={false}
+                />
+              </Skeleton>
+            </PanelContent>
+          </Panel>
+        </PanelsWrapper>
+      )}
+
       {isSuperAdmin && (
         <section className="dashboard-section">
           <CardGrid className="dashboard-insights dashboard-insights--3col">
@@ -704,12 +854,190 @@ export function DashboardView({
         </section>
       )}
 
+      {!isStaff &&
+        (pendingVacateRequests.length > 0 ||
+          activeOffboardings.length > 0 ||
+          pendingVacateLoading ||
+          activeOffboardingsLoading) && (
+          <PanelsWrapper>
+            <Panel className="offboarding-panel offboarding-panel--vacate">
+              <PanelHeader
+                headerTitleComponent={
+                  <div className="dashboard-panel__header">
+                    <span>
+                      <Icon name="bx-log-out" /> Pending Vacate Requests
+                      {pendingVacateRequests.length > 0 && (
+                        <span className="offboarding-panel__count offboarding-panel__count--warning">
+                          {pendingVacateRequests.length}
+                        </span>
+                      )}
+                    </span>
+                    <Link
+                      href={`/leases/${cuid}`}
+                      className="dashboard-card__view-all"
+                    >
+                      View All <Icon name="bx-right-arrow-alt" />
+                    </Link>
+                  </div>
+                }
+              />
+              <PanelContent>
+                <Skeleton
+                  type="default"
+                  active={pendingVacateLoading}
+                  loading={pendingVacateLoading}
+                >
+                  {pendingVacateRequests.length > 0 ? (
+                    <Table
+                      columns={[
+                        {
+                          title: "Tenant",
+                          dataIndex: "tenantName",
+                          key: "tenantName",
+                          render: (name: string) => name || "—",
+                        },
+                        {
+                          title: "Property",
+                          dataIndex: "propertyName",
+                          key: "property",
+                          render: (name: string, row: PendingVacateRequest) =>
+                            row.unitNumber
+                              ? `${name}, ${row.unitNumber}`
+                              : name || "—",
+                        },
+                        {
+                          title: "Move-Out",
+                          dataIndex: "requestedMoveOutDate",
+                          key: "moveOut",
+                          render: (date: string) =>
+                            date
+                              ? formatDate(date, {
+                                  displayFormat: "shortMonth",
+                                })
+                              : "—",
+                        },
+                        {
+                          title: "Action",
+                          dataIndex: "luid",
+                          key: "action",
+                          render: (luid: string) => (
+                            <Link
+                              href={`/leases/${cuid}/${luid}`}
+                              className="btn btn-sm btn-outline"
+                            >
+                              Review
+                            </Link>
+                          ),
+                        },
+                      ]}
+                      dataSource={pendingVacateRequests}
+                      rowKey="luid"
+                      pagination={false}
+                    />
+                  ) : (
+                    <EmptyState
+                      type="info"
+                      title="No pending vacate requests"
+                      description="Tenant vacate requests will appear here."
+                    />
+                  )}
+                </Skeleton>
+              </PanelContent>
+            </Panel>
+
+            <Panel className="offboarding-panel offboarding-panel--active">
+              <PanelHeader
+                headerTitleComponent={
+                  <div className="dashboard-panel__header">
+                    <span>
+                      <Icon name="bx-list-check" /> Active Offboardings
+                      {activeOffboardings.length > 0 && (
+                        <span className="offboarding-panel__count offboarding-panel__count--primary">
+                          {activeOffboardings.length}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                }
+              />
+              <PanelContent>
+                <Skeleton
+                  type="default"
+                  active={activeOffboardingsLoading}
+                  loading={activeOffboardingsLoading}
+                >
+                  {activeOffboardings.length > 0 ? (
+                    <Table
+                      columns={[
+                        {
+                          title: "Tenant",
+                          dataIndex: "tenantName",
+                          key: "tenantName",
+                          render: (name: string) => name || "—",
+                        },
+                        {
+                          title: "Property",
+                          dataIndex: "propertyName",
+                          key: "property",
+                          render: (name: string, row: ActiveOffboarding) =>
+                            row.unitNumber
+                              ? `${name}, ${row.unitNumber}`
+                              : name || "—",
+                        },
+                        {
+                          title: "Step",
+                          dataIndex: "currentStep",
+                          key: "step",
+                        },
+                        {
+                          title: "Status",
+                          dataIndex: "status",
+                          key: "status",
+                          render: (status: string) => (
+                            <StatusBadge
+                              status={
+                                status === "in_progress"
+                                  ? "in-progress"
+                                  : status === "completed"
+                                    ? "completed"
+                                    : "pending"
+                              }
+                            >
+                              {status === "in_progress"
+                                ? "Active"
+                                : status === "completed"
+                                  ? "Done"
+                                  : "Pending"}
+                            </StatusBadge>
+                          ),
+                        },
+                      ]}
+                      dataSource={activeOffboardings}
+                      rowKey="luid"
+                      pagination={false}
+                    />
+                  ) : (
+                    <EmptyState
+                      type="info"
+                      title="No active offboardings"
+                      description="Active lease offboardings will appear here."
+                    />
+                  )}
+                </Skeleton>
+              </PanelContent>
+            </Panel>
+          </PanelsWrapper>
+        )}
+
       <PanelsWrapper>
-        <Panel>
+        <Panel className="dashboard-accent-panel dashboard-accent-panel--service">
           <PanelHeader
             headerTitleComponent={
               <div className="dashboard-panel__header">
-                <span>{t("sections.recentServiceRequests")}</span>
+                <span>
+                  <Icon name="bx-wrench" />{" "}
+                  {t("sections.recentServiceRequests")}
+                </span>
                 <Link
                   href={`/service_requests/${cuid}`}
                   className="dashboard-card__view-all"
@@ -745,11 +1073,14 @@ export function DashboardView({
           </PanelContent>
         </Panel>
 
-        <Panel>
+        <Panel className="dashboard-accent-panel dashboard-accent-panel--messages">
           <PanelHeader
             headerTitleComponent={
               <div className="dashboard-panel__header">
-                <span>{t("sections.recentMessages")}</span>
+                <span>
+                  <Icon name="bx-message-detail" />{" "}
+                  {t("sections.recentMessages")}
+                </span>
                 <span className="dashboard-card__view-all--muted">
                   {t("sections.comingSoon")}
                 </span>

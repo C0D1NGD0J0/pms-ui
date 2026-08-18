@@ -226,6 +226,7 @@ describe("PropertiesListPage", () => {
     const isManagerOrAbove = overrides.permissions?.isManagerOrAbove ?? true;
     const mockPermissions = overrides.permissions ?? {
       isManagerOrAbove: true,
+      isSubscriptionActive: true,
       isOwner: jest.fn().mockReturnValue(true),
     };
 
@@ -275,6 +276,7 @@ describe("PropertiesListPage", () => {
 
     mockUseUnifiedPermissions.mockReturnValue({
       isManagerOrAbove: true,
+      isSubscriptionActive: true,
       isOwner: jest.fn().mockReturnValue(true),
     } as any);
 

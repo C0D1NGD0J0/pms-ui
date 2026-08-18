@@ -20,6 +20,7 @@ import React, { useCallback, useEffect, useState, use } from "react";
 import { LeaseDetailsTab } from "@leases/components/LeaseDetailsTab";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { PropertyTenantTab } from "@leases/components/PropertyTenantTab";
+import type { OffboardingStatus } from "@interfaces/offboarding.interface";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
 import { PaymentsTab } from "../../components/PaymentsTab";
@@ -266,6 +267,55 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
       handleMutationError(error, "Failed to cancel signature request."),
   });
 
+  const decideVacateRequestMutation = useMutation({
+    mutationFn: (data: {
+      approved: boolean;
+      adjustedMoveOutDate?: string;
+      rejectionReason?: string;
+    }) => leaseService.decideVacateRequest(cuid, luid, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: LEASE_QUERY_KEYS.getLeaseByLuid(cuid, luid),
+      });
+      openNotification(
+        "success",
+        "Vacate Request Updated",
+        "The vacate request decision has been saved."
+      );
+    },
+    onError: (error) =>
+      handleMutationError(error, "Failed to process vacate request."),
+  });
+
+  const { data: offboardingStatusData } = useQuery({
+    queryKey: LEASE_QUERY_KEYS.getOffboardingStatus(cuid, luid),
+    queryFn: () => leaseService.getOffboardingStatus(cuid, luid),
+    enabled: !!cuid && !!luid && lease?.status === LEASE_STATUS.TERMINATED,
+  });
+  const offboardingStatus =
+    (offboardingStatusData as { data?: OffboardingStatus } | undefined)?.data ??
+    null;
+
+  const handleApproveVacateRequest = useCallback(
+    async (data: { adjustedMoveOutDate?: string }) => {
+      await decideVacateRequestMutation.mutateAsync({
+        approved: true,
+        adjustedMoveOutDate: data.adjustedMoveOutDate,
+      });
+    },
+    [decideVacateRequestMutation]
+  );
+
+  const handleRejectVacateRequest = useCallback(
+    async (data: { rejectionReason: string }) => {
+      await decideVacateRequestMutation.mutateAsync({
+        approved: false,
+        rejectionReason: data.rejectionReason,
+      });
+    },
+    [decideVacateRequestMutation]
+  );
+
   const handleManualActivation = useCallback(
     async (notes?: string) => {
       await manualActivationMutation.mutateAsync({ notes });
@@ -420,5 +470,9 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
     isCancelSignatureLoading: cancelSignatureMutation.isPending,
     isApproveLoading: approveLeaseChangesMutation.isPending,
     isRejectLoading: rejectLeaseChangesMutation.isPending,
+    offboardingStatus,
+    handleApproveVacateRequest,
+    handleRejectVacateRequest,
+    isVacateDecisionLoading: decideVacateRequestMutation.isPending,
   };
 }

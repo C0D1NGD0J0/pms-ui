@@ -606,6 +606,16 @@ export const LEASE_QUERY_KEYS = {
     days,
   ],
   getLeaseTemplates: (cuid: string) => ["/getLeaseTemplates", cuid],
+  getPendingVacateRequests: (cuid: string) => [
+    "/getPendingVacateRequests",
+    cuid,
+  ],
+  getActiveOffboardings: (cuid: string) => ["/getActiveOffboardings", cuid],
+  getOffboardingStatus: (cuid: string, luid: string) => [
+    "/getOffboardingStatus",
+    cuid,
+    luid,
+  ],
 };
 export const INVITE_QUERY_KEYS = {
   validateInviteToken: (cuid: string, token: string) => [
@@ -663,6 +673,9 @@ export const VENDOR_QUERY_KEYS = {
   getVendorStats: (cuid: string, filterParams?: unknown) => [
     `/vendors/${cuid}/vendors/stats`,
     filterParams,
+  ],
+  getVendorReviews: (cuid: string, vuid: string) => [
+    `/vendors/${cuid}/vendor/${vuid}/reviews`,
   ],
 };
 export const CURRENT_USER_QUERY_KEY = ["currentUser"];
@@ -907,6 +920,7 @@ export const LEASE_STATUS = {
   DRAFT: "draft",
   DRAFT_RENEWAL: "draft_renewal",
   ACTIVE: "active",
+  GRACE_PERIOD: "grace_period",
   PENDING_SIGNATURE: "pending_signature",
   TERMINATED: "terminated",
   EXPIRED: "expired",
@@ -920,6 +934,24 @@ export const PAYMENT_STATUS = {
   FAILED: "failed",
   CANCELLED: "cancelled",
   REFUNDED: "refunded",
+} as const;
+
+export const SUBSCRIPTION_STATUS = {
+  ACTIVE: "active",
+  INACTIVE: "inactive",
+  PAST_DUE: "past_due",
+  PENDING_PAYMENT: "pending_payment",
+  EXPIRED: "expired",
+} as const;
+
+export const SUBSCRIPTION_UI = {
+  REQUIRED_TITLE: "Subscription Required",
+  REQUIRED_DESCRIPTION:
+    "This feature requires an active subscription. Please reactivate your plan to continue.",
+  INACTIVE_TITLE: "Subscription Inactive",
+  INACTIVE_DESCRIPTION:
+    "Your subscription is inactive. Some features are disabled. Reactivate your plan to restore full access.",
+  MANAGE_BILLING_LABEL: "Manage Billing",
 } as const;
 
 export const UNIT_STATUS = {

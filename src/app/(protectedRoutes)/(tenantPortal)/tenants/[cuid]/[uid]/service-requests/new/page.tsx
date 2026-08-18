@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { withTenantAccess } from "@hooks/permissionHOCs";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
 import { TenantServiceRequestNewView } from "./view";
 import { useTenantServiceRequestNewLogic } from "../hooks";
@@ -14,9 +15,10 @@ function TenantNewServiceRequestPage({
   params,
 }: TenantNewServiceRequestPageProps) {
   const router = useRouter();
+  const { isPendingDeactivation } = useUnifiedPermissions();
   const logic = useTenantServiceRequestNewLogic({ params });
 
-  if (logic.isFormerTenant) {
+  if (logic.isFormerTenant || isPendingDeactivation) {
     router.replace(logic.backUrl);
     return null;
   }

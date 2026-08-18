@@ -162,7 +162,9 @@ export const buildNotificationActionUrl = (
       return `/service_requests/${cuid}/${mruid}`;
     }
     case "lease": {
-      const luid = metadata?.leaseId;
+      const luid =
+        metadata?.luid ||
+        (typeof metadata?.leaseId === "string" ? metadata.leaseId : null);
       if (!luid || !cuid) return null;
       if (isTenant && uid) return `/tenants/${cuid}/${uid}/lease/${luid}`;
       return `/leases/${cuid}/${luid}`;
@@ -181,6 +183,12 @@ export const buildNotificationActionUrl = (
   }
 };
 
+export const isSafeActionUrl = (url?: string): url is string =>
+  !!url &&
+  typeof url === "string" &&
+  url.startsWith("/") &&
+  !url.includes("[object");
+
 /**
  * Get computed action URL for notification (uses buildNotificationActionUrl or falls back to actionUrl)
  */
@@ -190,5 +198,7 @@ export const getNotificationActionUrl = (
 ): string | null => {
   const dynamicUrl = buildNotificationActionUrl(notification, userContext);
   if (dynamicUrl) return dynamicUrl;
-  return notification.actionUrl || null;
+  return isSafeActionUrl(notification.actionUrl)
+    ? notification.actionUrl
+    : null;
 };

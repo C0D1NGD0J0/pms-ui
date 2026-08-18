@@ -144,9 +144,33 @@
     color: hslaGen($primary-color);
   }
 
+  .selected-actions {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    gap: 0.2rem;
+  }
+
+  .selected-clear {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: $fs-lg;
+    cursor: pointer;
+    color: hslaGen($grey-color);
+    background: none;
+    border: none;
+    padding: 0;
+    border-radius: 50%;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: hslaGen($danger-color);
+    }
+  }
+
   .selected-chevron {
     top: 0.25rem;
-    margin-left: auto;
     font-size: $fs-lg;
     position: relative;
   }

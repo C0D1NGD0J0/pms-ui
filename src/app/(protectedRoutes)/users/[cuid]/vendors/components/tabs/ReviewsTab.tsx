@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { Loading } from "@components/Loading";
 import { ListItem } from "@components/ListItem";
 
 export interface VendorReview {
@@ -13,9 +14,17 @@ export interface VendorReview {
 
 interface ReviewsTabProps {
   reviews?: VendorReview[];
+  isLoading?: boolean;
 }
 
-export const ReviewsTab: React.FC<ReviewsTabProps> = ({ reviews = [] }) => {
+export const ReviewsTab: React.FC<ReviewsTabProps> = ({
+  reviews = [],
+  isLoading = false,
+}) => {
+  if (isLoading) {
+    return <Loading description="Loading reviews..." size="regular" />;
+  }
+
   return (
     <div className="reviews-tab">
       <h3 className="tab-section-title">Customer Reviews</h3>

@@ -6,7 +6,7 @@ import React, { useEffect } from "react";
 
 export default function Error({
   error,
-  reset,
+  reset, // eslint-disable-line @typescript-eslint/no-unused-vars
 }: {
   error: Error & { digest?: string };
   reset: () => void;
@@ -27,9 +27,12 @@ export default function Error({
           the dashboard.
         </p>
         <div className="error-page__actions">
-          <button className="btn btn-primary" onClick={reset}>
+          <button
+            className="btn btn-primary"
+            onClick={() => window.location.reload()}
+          >
             <Icon name="bx-refresh" />
-            Try again
+            <span>Try again</span>
           </button>
           <Link href="/dashboard" className="btn btn-outline">
             <Icon name="bx-home-alt" />

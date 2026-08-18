@@ -80,9 +80,6 @@ export function useVendorsLogic(cuid: string) {
     router.push(`/users/${cuid}/vendors/${vendor.vendorInfo?.vuid}`);
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleMessageVendor = (_vendor: FilteredUserTableData) => {};
-
   const handleDeactivateVendor = (vendor: FilteredUserTableData) => {
     const isPrimaryVendor = vendor.vendorInfo?.isPrimaryVendor || false;
     const warnings: string[] = [];
@@ -190,7 +187,6 @@ export function useVendorsLogic(cuid: string) {
     removeVendorMutation,
     handleEditVendor,
     handleViewVendorDetails,
-    handleMessageVendor,
     handleDeactivateVendor,
     handleReconnectVendor,
     handleConfirmDeactivate,

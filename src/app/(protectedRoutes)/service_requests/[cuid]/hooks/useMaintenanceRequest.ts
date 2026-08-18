@@ -43,8 +43,12 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     enabled: !!cuid && !!mruid,
     throwOnError: false,
     meta: {
-      onError: (err: unknown) =>
-        console.error("[maintenance] detail query failed:", err),
+      onError: () =>
+        openNotification(
+          "error",
+          "Failed to Load Request",
+          "Unable to load service request details. Please try again."
+        ),
     },
   });
 

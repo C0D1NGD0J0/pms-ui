@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
 import * as Sentry from "@sentry/nextjs";
-import React, { useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { Loading } from "@components/Loading";
+import React, { useEffect, useState } from "react";
 import {
   ModernAuthLayout,
   AuthBrandPanel,
@@ -16,12 +17,23 @@ interface ErrorProps {
   reset: () => void;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function Error({ error, reset }: ErrorProps) {
   const t = useTranslations("errors.page");
+  const [isRetrying, setIsRetrying] = useState(false);
 
   useEffect(() => {
     Sentry.captureException(error);
   }, [error]);
+
+  const handleRetry = () => {
+    setIsRetrying(true);
+    window.location.reload();
+  };
+
+  if (isRetrying) {
+    return <Loading size="regular" description="Retrying..." />;
+  }
 
   return (
     <ModernAuthLayout
@@ -59,9 +71,9 @@ export default function Error({ error, reset }: ErrorProps) {
             </details>
           )}
           <div className="error-page__actions">
-            <button className="btn btn-primary" onClick={reset}>
+            <button className="btn btn-primary" onClick={handleRetry}>
               <Icon name="bx-refresh" />
-              {t("tryAgain")}
+              <span>{t("tryAgain")}</span>
             </button>
             <Link href="/dashboard" className="btn btn-outline">
               <Icon name="bx-home-alt" />

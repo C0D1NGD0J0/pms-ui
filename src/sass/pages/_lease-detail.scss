@@ -60,6 +60,18 @@
         justify-content: flex-start;
       }
     }
+
+    &__expiring-notice {
+      @include flex(row, flex-start, center, $space-sm);
+      background: themeColor("warning", 0.15);
+      color: themeColor("warning");
+      padding: $space-sm $space-md;
+      @include border-radius($border-radius-md);
+      font-size: $fs-sm;
+      font-weight: $fw-bold;
+      margin-top: $space-md;
+      width: fit-content;
+    }
   }
 
   .lease-status-badge {
@@ -114,6 +126,10 @@
         themeColor("warning") 0%,
         #ff9900 100%
       );
+    }
+
+    &.grace_period {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
     }
   }
 

@@ -1,90 +1,108 @@
+"use client";
+
 import React from "react";
 import { Icon } from "@components/Icon";
+import { Loading } from "@components/Loading";
+import { StatusBadge } from "@components/Badge";
 import { TableColumn, Table } from "@components/Table";
+import { usePaymentsList } from "@hooks/usePaymentsList";
 import { formatCurrency, formatDate } from "@utils/index";
-
-interface PaymentRecord {
-  date: Date;
-  amount: number;
-  type: "rent" | "fee" | "deposit";
-  status: "paid" | "late" | "pending";
-  dueDate: Date;
-}
+import { PAYMENT_STATUS_BADGE_MAP } from "@utils/statusMaps";
+import {
+  PaymentRecordType,
+  PaymentListItem,
+} from "@interfaces/payment.interface";
 
 interface PaymentHistoryTabProps {
-  tenant: any;
+  cuid: string;
+  uid: string;
 }
 
+const TYPE_LABEL: Record<string, string> = {
+  [PaymentRecordType.RENT]: "Rent",
+  [PaymentRecordType.MAINTENANCE]: "Maintenance",
+  [PaymentRecordType.LATE_FEE]: "Late Fee",
+  [PaymentRecordType.SECURITY_DEPOSIT]: "Deposit",
+  [PaymentRecordType.DEPOSIT_REFUND]: "Refund",
+};
+
 export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
-  tenant,
+  cuid,
+  uid,
 }) => {
-  // Access payment history from nested tenantInfo
-  const paymentHistory: PaymentRecord[] =
-    tenant.tenantInfo?.paymentHistory || [];
+  const {
+    payments,
+    stats,
+    isLoading,
+    pagination,
+    statusFilter,
+    filterOptions,
+    handleFilterChange,
+  } = usePaymentsList(cuid, { tenantId: uid });
 
-  // Calculate summary stats from tenant metrics and payment history
-  const totalPaid = tenant.tenantMetrics?.totalRentPaid || 0;
-  const onTimeRate = tenant.tenantMetrics?.onTimePaymentRate || 0;
-  const avgDelay = tenant.tenantMetrics?.averagePaymentDelay || 0;
-
-  const paymentColumns: TableColumn<PaymentRecord>[] = [
-    {
-      title: "Date",
-      dataIndex: "date",
-      render: (date: Date) => (
-        <strong>{formatDate(date, { displayFormat: "shortMonth" })}</strong>
-      ),
-    },
+  const paymentColumns: TableColumn<PaymentListItem>[] = [
     {
       title: "Type",
-      dataIndex: "type",
-      render: (type: string) => (
-        <span style={{ textTransform: "capitalize" }}>{type}</span>
+      dataIndex: "paymentType",
+      render: (type: PaymentRecordType) => (
+        <StatusBadge
+          status={
+            type === PaymentRecordType.MAINTENANCE ? "warning" : "inactive"
+          }
+        >
+          {TYPE_LABEL[type] || type || "Rent"}
+        </StatusBadge>
       ),
     },
     {
       title: "Amount",
-      dataIndex: "amount",
+      dataIndex: "baseAmount",
       render: (amount: number) => (
-        <span className="price">{formatCurrency(amount)}</span>
+        <span className="payment-amount">{formatCurrency(amount)}</span>
       ),
     },
     {
       title: "Due Date",
       dataIndex: "dueDate",
-      render: (date: Date) => formatDate(date, { displayFormat: "shortMonth" }),
+      key: "dueDateCol",
+      render: (date: string) =>
+        date ? formatDate(date, { displayFormat: "shortMonth" }) : "-",
     },
     {
       title: "Status",
       dataIndex: "status",
       render: (status: string) => {
-        const statusConfig: Record<
-          string,
-          { className: string; label: string }
-        > = {
-          paid: { className: "success", label: "Paid" },
-          late: { className: "warning", label: "Paid Late" },
-          pending: { className: "warning", label: "Pending" },
-        };
-
-        const config = statusConfig[status] || {
-          className: "default",
+        const badge = PAYMENT_STATUS_BADGE_MAP[status] ?? {
+          status: "inactive" as const,
           label: status,
         };
-
-        return (
-          <span className={`badge ${config.className}`}>{config.label}</span>
-        );
+        return <StatusBadge status={badge.status}>{badge.label}</StatusBadge>;
       },
     },
   ];
 
   const paymentMetrics = [
-    { label: "Total Paid", value: formatCurrency(totalPaid) },
-    { label: "Total Payments", value: paymentHistory.length.toString() },
-    { label: "On-Time Rate", value: `${onTimeRate}%` },
-    { label: "Avg Payment Delay", value: `${avgDelay} days` },
+    {
+      label: "Total Collected",
+      value: formatCurrency(stats?.collected ?? 0),
+    },
+    {
+      label: "Expected Revenue",
+      value: formatCurrency(stats?.expectedRevenue ?? 0),
+    },
+    {
+      label: "Pending",
+      value: formatCurrency(stats?.pending ?? 0),
+    },
+    {
+      label: "Overdue",
+      value: formatCurrency(stats?.overdue ?? 0),
+    },
   ];
+
+  if (isLoading) {
+    return <Loading description="Loading payment history..." size="regular" />;
+  }
 
   return (
     <div className="user-detail-tab">
@@ -99,22 +117,33 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
       </div>
 
       <h3 className="detail-section-title">Payment History</h3>
-      {paymentHistory.length > 0 ? (
+
+      {filterOptions.length > 0 && (
+        <div className="table-filter-row">
+          {filterOptions.map((opt) => (
+            <button
+              key={opt.value}
+              className={`btn btn-sm ${statusFilter === opt.value ? "btn-primary" : "btn-default"}`}
+              onClick={() => handleFilterChange(opt.value)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {payments.length > 0 ? (
         <Table
           columns={paymentColumns}
-          dataSource={paymentHistory}
-          rowKey="id"
-          pagination={false}
+          dataSource={payments}
+          rowKey="pytuid"
+          pagination={pagination}
           tableVariant="default"
         />
       ) : (
         <div className="detail-empty-state">
           <Icon name="bx-dollar" />
           <p>No payment history available</p>
-          <p>
-            Payment records will appear here once the payment system is
-            integrated.
-          </p>
         </div>
       )}
     </div>

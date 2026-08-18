@@ -1,3 +1,8 @@
+import type {
+  RenewalRequest,
+  VacateRequest,
+} from "@interfaces/offboarding.interface";
+
 export enum LeaseStatusEnum {
   DRAFT = "draft",
   DRAFT_RENEWAL = "draft_renewal",
@@ -91,7 +96,7 @@ export interface RenewalOptions {
   requireApproval?: boolean;
 }
 
-export interface TenantInfo {
+export interface LeaseTenantInfo {
   id?: string;
   email?: string;
   firstName?: string;
@@ -117,7 +122,7 @@ export interface InternalNote {
 
 export interface LeaseFormValues {
   property: LeaseProperty;
-  tenantInfo: TenantInfo;
+  tenantInfo: LeaseTenantInfo;
   duration: LeaseDuration;
   fees: LeaseFees;
   type: LeaseTypeEnum;
@@ -132,6 +137,7 @@ export interface LeaseFormValues {
   includeManagementFee?: boolean;
   includeParkingInfo?: boolean;
   generateFirstPaymentOnActivation?: boolean;
+  autoScheduleInspection?: { moveIn: boolean; moveOut: boolean };
   [key: string]: any;
 }
 
@@ -186,6 +192,7 @@ export const defaultLeaseFormValues: LeaseFormValues = {
   includeManagementFee: false,
   includeParkingInfo: false,
   generateFirstPaymentOnActivation: false,
+  autoScheduleInspection: { moveIn: true, moveOut: false },
 };
 
 export interface CreateLeaseRequest extends Omit<LeaseFormValues, "property"> {
@@ -194,7 +201,7 @@ export interface CreateLeaseRequest extends Omit<LeaseFormValues, "property"> {
 
 export interface LeasePreviewRequest {
   property: LeaseProperty;
-  tenantInfo: TenantInfo;
+  tenantInfo: LeaseTenantInfo;
   duration: LeaseDuration;
   fees: LeaseFees;
   type: LeaseTypeEnum;
@@ -239,6 +246,19 @@ export interface LeaseablePropertiesMetadata {
   filteredProperties?: FilteredProperty[];
 }
 
+// Populated property reference (when Mongoose populates `property.id`)
+export interface PopulatedLeaseProperty {
+  _id: string;
+  name: string;
+  address: {
+    fullAddress: string;
+    street?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+  };
+}
+
 // Lease List Interfaces
 export interface Lease {
   _id: string;
@@ -250,7 +270,7 @@ export interface Lease {
   tenantId: string;
   useInvitationIdAsTenantId?: boolean;
   property: {
-    id: string;
+    id: string | PopulatedLeaseProperty;
     unitId?: string;
     address: string;
     name?: string;
@@ -279,6 +299,8 @@ export interface Lease {
   approvalStatus: string;
   createdAt: string;
   updatedAt: string;
+  vacateRequest?: VacateRequest;
+  renewalRequest?: RenewalRequest;
   // Virtuals
   daysUntilExpiry?: number | null;
   durationMonths?: number | null;
@@ -292,7 +314,6 @@ export interface LeaseListItem {
   leaseNumber: string;
   status: LeaseStatusEnum;
   type: LeaseTypeEnum;
-  tenantName?: string;
   tenantEmail?: string;
   propertyAddress: string;
   propertyName?: string;
@@ -302,12 +323,26 @@ export interface LeaseListItem {
   currency: string;
   startDate: string;
   endDate: string;
-  tenantUid?: string;
   daysUntilExpiry?: number | null;
   isExpiringSoon?: boolean;
+  isInGracePeriod?: boolean;
   gracePeriodDays?: number;
+  expiryGracePeriodDays?: number;
+  expiryGracePeriodDaysRemaining?: number;
   rentDueDay?: number;
   acceptedPaymentMethod?: PaymentMethodEnum;
+  tenant?: {
+    id: string;
+    uid: string;
+    email: string;
+    fullName: string;
+  };
+  property?: {
+    pid: string;
+    name: string;
+    address: string;
+    managedByUid?: string;
+  };
 }
 
 export interface LeaseStats {
@@ -413,6 +448,12 @@ export interface LeaseDetailData {
   tenant?: LeaseTenantDetail;
   signatures?: Signature[];
   renewalMetadata?: RenewalMetadata;
+  vacateRequest?: VacateRequest;
+  renewalRequest?: RenewalRequest;
+  // Virtuals (computed by backend)
+  daysUntilExpiry?: number | null;
+  isExpiringSoon?: boolean;
+  isActive?: boolean;
 }
 
 export type LeasePendingChanges = {

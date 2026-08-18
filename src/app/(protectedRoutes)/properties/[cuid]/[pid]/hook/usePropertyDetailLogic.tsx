@@ -14,10 +14,15 @@ const getIncludeParamsForTab = (tabId: string): string[] => {
       return ["payments"];
     case "maintenance":
       return ["maintenance"];
+    case "leases":
+      return ["leases"];
+    case "inspections":
+      return ["inspections"];
     case "documents":
+      return [];
     case "tenant":
     default:
-      return [];
+      return ["leases"];
   }
 };
 
@@ -41,7 +46,10 @@ export function usePropertyDetailLogic({
     () => getIncludeParamsForTab(activeTab),
     [activeTab]
   );
-  const { data, isLoading, error } = usePropertyData(pid, includeParams);
+  const { data, isLoading, isFetching, error } = usePropertyData(
+    pid,
+    includeParams
+  );
 
   const isMultiUnit = data?.property?.propertyType
     ? (propertyTypeRules[data.property.propertyType]?.isMultiUnit ?? false)
@@ -66,6 +74,18 @@ export function usePropertyDetailLogic({
     }
   );
 
+  // Default to "Lease History" tab when property is vacant but has past leases
+  useEffect(() => {
+    if (
+      data?.property &&
+      data.property.occupancyStatus !== "occupied" &&
+      data.hasLeaseHistory &&
+      activeTab === "tenant"
+    ) {
+      setActiveTab("leases");
+    }
+  }, [data?.property?.occupancyStatus, data?.hasLeaseHistory, activeTab]);
+
   useEffect(() => {
     if (showAllUnits && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
@@ -88,6 +108,15 @@ export function usePropertyDetailLogic({
     const lease = savedUnits[0]?.currentLease;
     return lease && typeof lease === "object" ? lease : null;
   }, [isMultiUnit, savedUnits]);
+
+  // Most recent past lease for vacant properties (API returns sorted by endDate DESC)
+  const lastLease = React.useMemo(() => {
+    if (data?.property?.occupancyStatus === "occupied") return null;
+    const leases = data?.leaseHistory as
+      | Array<Record<string, unknown>>
+      | undefined;
+    return leases?.[0] ?? null;
+  }, [data?.property?.occupancyStatus, data?.leaseHistory]);
 
   const hasPendingChanges =
     Object.keys(data?.property?.pendingChanges || []).length > 0;
@@ -121,6 +150,7 @@ export function usePropertyDetailLogic({
     router,
     permission,
     isLoading,
+    isFetching,
     error,
     activeTab,
     setActiveTab,
@@ -136,6 +166,7 @@ export function usePropertyDetailLogic({
     isFetchingNextPage,
     savedUnits,
     singleUnitLease,
+    lastLease,
     hasPendingChanges,
     handleViewChanges,
     closeChangesModal,

@@ -72,6 +72,22 @@ interface PaymentDetailViewProps {
   showPayVendorModal: boolean;
   setShowPayVendorModal: (v: boolean) => void;
   handlePayVendor: () => void;
+  canReleaseDeposit: boolean | null | undefined;
+  isReleasingDeposit: boolean;
+  showReleaseForm: boolean;
+  setShowReleaseForm: (v: boolean) => void;
+  releaseReason: string;
+  setReleaseReason: (v: string) => void;
+  isManualRelease: boolean;
+  setIsManualRelease: (v: boolean) => void;
+  handleReleaseDeposit: () => void;
+  canReview: boolean | null | undefined;
+  isReviewing: boolean;
+  showReviewForm: boolean;
+  setShowReviewForm: (v: boolean) => void;
+  reviewNotes: string;
+  setReviewNotes: (v: string) => void;
+  handleReviewPayment: () => void;
 }
 
 export function PaymentDetailView({
@@ -103,6 +119,22 @@ export function PaymentDetailView({
   showPayVendorModal,
   setShowPayVendorModal,
   handlePayVendor,
+  canReleaseDeposit,
+  isReleasingDeposit,
+  showReleaseForm,
+  setShowReleaseForm,
+  releaseReason,
+  setReleaseReason,
+  isManualRelease,
+  setIsManualRelease,
+  handleReleaseDeposit,
+  canReview,
+  isReviewing,
+  showReviewForm,
+  setShowReviewForm,
+  reviewNotes,
+  setReviewNotes,
+  handleReviewPayment,
 }: PaymentDetailViewProps) {
   const t = useTranslations("payments");
   const tc = useTranslations("common.actions");
@@ -182,6 +214,24 @@ export function PaymentDetailView({
                   disabled={isRefunding}
                 />
               )}
+              {canReleaseDeposit && !showReleaseForm && !showCancelConfirm && (
+                <Button
+                  label="Release Deposit Refund"
+                  className="btn btn-warning"
+                  onClick={() => setShowReleaseForm(true)}
+                  icon={<Icon name="bx-export" />}
+                  disabled={isReleasingDeposit}
+                />
+              )}
+              {canReview && !showReviewForm && !showCancelConfirm && (
+                <Button
+                  label="Review & Confirm"
+                  className="btn btn-primary"
+                  onClick={() => setShowReviewForm(true)}
+                  icon={<Icon name="bx-check-shield" />}
+                  disabled={isReviewing}
+                />
+              )}
               {canCancel && !showCancelConfirm && !showRefundForm && (
                 <Button
                   label={t("detail.cancelPayment")}
@@ -227,6 +277,18 @@ export function PaymentDetailView({
             </div>
           }
         />
+
+        {payment?.managerReviewRequired && (
+          <div className="flex-row">
+            <div className="alert alert--warning">
+              <Icon name="bx-info-circle" />
+              <span>
+                This payment was recorded by a staff member and requires manager
+                review before it is confirmed.
+              </span>
+            </div>
+          </div>
+        )}
 
         {showRefundForm && payment && (
           <div className="flex-row">
@@ -284,6 +346,131 @@ export function PaymentDetailView({
                           setRefundReason("");
                         }}
                         disabled={isRefunding}
+                        icon={<Icon name="bx-x" />}
+                      />
+                    </div>
+                  </div>
+                </PanelContent>
+              </Panel>
+            </PanelsWrapper>
+          </div>
+        )}
+
+        {showReleaseForm && payment && (
+          <div className="flex-row">
+            <PanelsWrapper>
+              <Panel variant="alt-2">
+                <PanelHeader header={{ title: "Release Deposit Refund" }} />
+                <PanelContent>
+                  <div className="resource-form">
+                    <FormField>
+                      <FormLabel
+                        htmlFor="releaseReason"
+                        label="Reason (optional)"
+                      />
+                      <TextArea
+                        id="releaseReason"
+                        name="releaseReason"
+                        placeholder="Enter reason for releasing deposit..."
+                        value={releaseReason}
+                        onChange={(e) => setReleaseReason(e.target.value)}
+                        rows={3}
+                        disabled={isReleasingDeposit}
+                      />
+                    </FormField>
+                    <FormField>
+                      <div
+                        className="flex-row gap-sm"
+                        style={{ alignItems: "center" }}
+                      >
+                        <input
+                          id="isManualRelease"
+                          type="checkbox"
+                          checked={isManualRelease}
+                          onChange={(e) => setIsManualRelease(e.target.checked)}
+                          disabled={isReleasingDeposit}
+                        />
+                        <FormLabel
+                          htmlFor="isManualRelease"
+                          label="Refund was processed outside the app (cash, bank transfer, etc.)"
+                        />
+                      </div>
+                      {isManualRelease && (
+                        <p className="form-help-text">
+                          No Stripe transaction will be created. This records
+                          the refund in the system only.
+                        </p>
+                      )}
+                    </FormField>
+                    <div className="flex-row gap-sm">
+                      <Button
+                        label="Release Refund"
+                        className="btn btn-danger"
+                        onClick={handleReleaseDeposit}
+                        disabled={isReleasingDeposit}
+                        loading={isReleasingDeposit}
+                        loadingText="Releasing..."
+                        icon={<Icon name="bx-check" />}
+                      />
+                      <Button
+                        label={tc("cancel")}
+                        className="btn btn-default"
+                        onClick={() => {
+                          setShowReleaseForm(false);
+                          setReleaseReason("");
+                          setIsManualRelease(false);
+                        }}
+                        disabled={isReleasingDeposit}
+                        icon={<Icon name="bx-x" />}
+                      />
+                    </div>
+                  </div>
+                </PanelContent>
+              </Panel>
+            </PanelsWrapper>
+          </div>
+        )}
+
+        {showReviewForm && payment && (
+          <div className="flex-row">
+            <PanelsWrapper>
+              <Panel variant="alt-2">
+                <PanelHeader header={{ title: "Review & Confirm Payment" }} />
+                <PanelContent>
+                  <div className="resource-form">
+                    <FormField>
+                      <FormLabel
+                        htmlFor="reviewNotes"
+                        label="Notes (optional)"
+                      />
+                      <TextArea
+                        id="reviewNotes"
+                        name="reviewNotes"
+                        placeholder="Enter any notes about this review..."
+                        value={reviewNotes}
+                        onChange={(e) => setReviewNotes(e.target.value)}
+                        rows={3}
+                        disabled={isReviewing}
+                      />
+                    </FormField>
+                    <div className="flex-row gap-sm">
+                      <Button
+                        label="Confirm Payment"
+                        className="btn btn-primary"
+                        onClick={handleReviewPayment}
+                        disabled={isReviewing}
+                        loading={isReviewing}
+                        loadingText="Confirming..."
+                        icon={<Icon name="bx-check" />}
+                      />
+                      <Button
+                        label={tc("cancel")}
+                        className="btn btn-default"
+                        onClick={() => {
+                          setShowReviewForm(false);
+                          setReviewNotes("");
+                        }}
+                        disabled={isReviewing}
                         icon={<Icon name="bx-x" />}
                       />
                     </div>
@@ -524,6 +711,14 @@ export function PaymentDetailView({
                           })}
                         </span>
                       </div>
+                      {payment.refundedBy && (
+                        <div className="detail-row">
+                          <span className="detail-label">Approved By</span>
+                          <span className="detail-value">
+                            {payment.refundedBy}
+                          </span>
+                        </div>
+                      )}
                       {payment.refundReason && (
                         <div className="detail-row">
                           <span className="detail-label">
@@ -531,6 +726,22 @@ export function PaymentDetailView({
                           </span>
                           <span className="detail-value">
                             {payment.refundReason}
+                          </span>
+                        </div>
+                      )}
+                      {payment.gatewayRefundId && (
+                        <div className="detail-row">
+                          <span className="detail-label">
+                            Transaction Reference
+                          </span>
+                          <span
+                            className="detail-value"
+                            style={{
+                              fontFamily: "monospace",
+                              fontSize: "0.85em",
+                            }}
+                          >
+                            {payment.gatewayRefundId}
                           </span>
                         </div>
                       )}

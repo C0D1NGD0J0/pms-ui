@@ -6,7 +6,9 @@ describe("Footer Component", () => {
     render(<Footer />);
 
     expect(
-      screen.getByText("© 2025 Property Management Application")
+      screen.getByText(
+        `© ${new Date().getFullYear()} Property Management Application`
+      )
     ).toBeInTheDocument();
   });
 
@@ -27,7 +29,7 @@ describe("Footer Component", () => {
     expect(footer).toBeInTheDocument();
     expect(paragraph).toBeInTheDocument();
     expect(paragraph).toHaveTextContent(
-      "© 2025 Property Management Application"
+      `© ${new Date().getFullYear()} Property Management Application`
     );
   });
 

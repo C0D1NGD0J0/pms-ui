@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
+import { StatusBadge } from "@components/Badge";
+import { formatDate } from "@utils/dateFormatter";
 import { TabItem } from "@components/Tab/interface";
 import { Button } from "@src/components/FormElements";
 import { PageHeader } from "@components/PageElements";
@@ -10,6 +12,8 @@ import { ImageGallery } from "@components/ImageGallery";
 import { TabContainer } from "@components/Tab/components";
 import { SidebarLayout } from "@components/SidebarLayout";
 import { ILease, IUnit } from "@interfaces/unit.interface";
+import { LEASE_STATUS_BADGE_MAP } from "@utils/statusMaps";
+import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { dollarsToCents, formatCurrency } from "@utils/index";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
@@ -32,10 +36,29 @@ import {
 import {
   MaintenanceLogTab,
   PaymentHistoryTab,
+  LeaseHistoryTab,
   ActiveLeasesTab,
+  InspectionsTab,
   ActiveLeaseTab,
   DocumentsTab,
 } from "../components";
+
+interface LastLeaseSummary {
+  luid?: string;
+  leaseNumber?: string;
+  status?: LeaseStatusEnum;
+  duration?: { startDate?: string; endDate?: string };
+  fees?: { rentAmount?: number; currency?: string };
+  tenantId?: {
+    email?: string;
+    profile?: {
+      personalInfo?: {
+        firstName?: string;
+        lastName?: string;
+      };
+    };
+  };
+}
 
 interface PropertyDetailViewProps {
   cuid: string;
@@ -44,6 +67,7 @@ interface PropertyDetailViewProps {
   router: AppRouterInstance;
   permission: ReturnType<typeof useUnifiedPermissions>;
   isLoading: boolean;
+  isFetching: boolean;
   error: unknown;
   activeTab: string;
   setActiveTab: (tab: string) => void;
@@ -58,6 +82,7 @@ interface PropertyDetailViewProps {
   isFetchingNextPage: boolean;
   savedUnits: IUnit[];
   singleUnitLease: ILease | null;
+  lastLease: LastLeaseSummary | null;
   hasPendingChanges: boolean;
   handleViewChanges: () => void;
   closeChangesModal: () => void;
@@ -73,6 +98,7 @@ export function PropertyDetailView({
   router,
   permission,
   isLoading,
+  isFetching,
   error,
   activeTab,
   setActiveTab,
@@ -87,6 +113,7 @@ export function PropertyDetailView({
   isFetchingNextPage,
   savedUnits,
   singleUnitLease,
+  lastLease,
   hasPendingChanges,
   handleViewChanges,
   closeChangesModal,
@@ -150,13 +177,38 @@ export function PropertyDetailView({
           ]
         : []),
       {
+        id: "leases",
+        label: "Lease History",
+        icon: <Icon name="bx-history" />,
+        content: (
+          <LeaseHistoryTab
+            cuid={cuid}
+            leaseHistory={data?.leaseHistory}
+            isLoading={isFetching}
+          />
+        ),
+      },
+      {
         id: "maintenance",
-        label: "Maintenance Log",
+        label: "Service Requests",
         icon: <Icon name="bx-wrench" />,
         content: (
           <MaintenanceLogTab
             cuid={cuid}
             maintenanceHistory={data?.maintenanceHistory}
+            isLoading={isFetching}
+          />
+        ),
+      },
+      {
+        id: "inspections",
+        label: "Inspections",
+        icon: <Icon name="bx-search-alt" />,
+        content: (
+          <InspectionsTab
+            cuid={cuid}
+            inspectionHistory={data?.inspectionHistory}
+            isLoading={isFetching}
           />
         ),
       },
@@ -167,7 +219,7 @@ export function PropertyDetailView({
         content: (
           <PaymentHistoryTab
             payments={data?.paymentHistory}
-            isLoading={isLoading}
+            isLoading={isFetching}
           />
         ),
       },
@@ -187,6 +239,7 @@ export function PropertyDetailView({
     isUnitsLoading,
     cuid,
     isLoading,
+    isFetching,
     singleUnitLease,
   ]);
 
@@ -199,7 +252,19 @@ export function PropertyDetailView({
             "operations",
             "management",
           ]);
+        if (tab.id === "leases")
+          return permission.inDepartment([
+            "accounting",
+            "operations",
+            "management",
+          ]);
         if (tab.id === "maintenance")
+          return permission.inDepartment([
+            "maintenance",
+            "operations",
+            "management",
+          ]);
+        if (tab.id === "inspections")
           return permission.inDepartment([
             "maintenance",
             "operations",
@@ -324,9 +389,101 @@ export function PropertyDetailView({
       <SidebarLayout
         sidebar={
           <PropertySidebar>
+            {/* Previous lease summary for vacant properties */}
+            {!isOccupied &&
+              lastLease &&
+              (!permission.isStaff ||
+                permission.inDepartment([
+                  "accounting",
+                  "operations",
+                  "management",
+                ])) &&
+              (() => {
+                if (!lastLease.luid) return null;
+                const lease = lastLease;
+
+                const tenantFirst =
+                  lease.tenantId?.profile?.personalInfo?.firstName || "";
+                const tenantLast =
+                  lease.tenantId?.profile?.personalInfo?.lastName || "";
+                const tenantName =
+                  `${tenantFirst} ${tenantLast}`.trim() ||
+                  lease.tenantId?.email ||
+                  "—";
+                const leaseDetailHref = `/leases/${cuid}/${lease.luid}`;
+                const badge = LEASE_STATUS_BADGE_MAP[
+                  lease.status as LeaseStatusEnum
+                ] ?? {
+                  status: "inactive" as const,
+                  label: lease.status || "Unknown",
+                };
+
+                return (
+                  <div className="sidebar-section">
+                    <h4>Previous Lease</h4>
+                    <div className="sidebar-lease-card">
+                      <div className="sidebar-lease-row">
+                        <span className="sidebar-lease-label">Last Tenant</span>
+                        <span className="sidebar-lease-value">
+                          {tenantName}
+                        </span>
+                      </div>
+                      <div className="sidebar-lease-row">
+                        <span className="sidebar-lease-label">Lease #</span>
+                        <Link
+                          href={leaseDetailHref}
+                          className="sidebar-lease-value link-primary"
+                        >
+                          {lease.leaseNumber || lease.luid}
+                        </Link>
+                      </div>
+                      <div className="sidebar-lease-row">
+                        <span className="sidebar-lease-label">Status</span>
+                        <StatusBadge status={badge.status}>
+                          {badge.label}
+                        </StatusBadge>
+                      </div>
+                      {lease.duration?.startDate && lease.duration?.endDate && (
+                        <div className="sidebar-lease-row">
+                          <span className="sidebar-lease-label">Period</span>
+                          <span className="sidebar-lease-value">
+                            {formatDate(lease.duration.startDate, {
+                              displayFormat: "shortMonth",
+                            })}{" "}
+                            —{" "}
+                            {formatDate(lease.duration.endDate, {
+                              displayFormat: "shortMonth",
+                            })}
+                          </span>
+                        </div>
+                      )}
+                      {lease.fees?.rentAmount && lease.fees.rentAmount > 0 && (
+                        <div className="sidebar-lease-row">
+                          <span className="sidebar-lease-label">Rent</span>
+                          <span className="sidebar-lease-value">
+                            {formatCurrency(
+                              lease.fees.rentAmount,
+                              lease.fees.currency ?? "USD"
+                            )}
+                            /mo
+                          </span>
+                        </div>
+                      )}
+                      <Link
+                        href={leaseDetailHref}
+                        className="btn btn-sm btn-outline sidebar-lease-btn"
+                      >
+                        <Icon name="bx-file" />
+                        View Lease Details
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })()}
+
             <ImageGallery
               images={data.property.images}
-              title={t("propertyDetails")}
+              title="Property Gallery"
             />
             {(data.unitInfo?.currentUnits ?? 0) > 0 && isMultiUnit && (
               <UnitsList

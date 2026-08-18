@@ -12,6 +12,15 @@ import {
   LeaseStats,
   Lease,
 } from "@interfaces/lease.interface";
+import type {
+  SubmitRenewalRequestPayload,
+  DecideRenewalRequestPayload,
+  SubmitVacateRequestPayload,
+  DecideVacateRequestPayload,
+  PendingVacateRequest,
+  ActiveOffboarding,
+  OffboardingStatus,
+} from "@interfaces/offboarding.interface";
 
 class LeaseService {
   private axiosConfig = {};
@@ -308,6 +317,111 @@ class LeaseService {
           totalCount: number;
         }>
       >(`${this.baseUrl}/${cuid}/templates`, this.axiosConfig);
+      return result.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+  async submitVacateRequest(
+    cuid: string,
+    luid: string,
+    payload: SubmitVacateRequestPayload
+  ) {
+    try {
+      const result = await axios.post<IServerResponse<Lease>>(
+        `${this.baseUrl}/${cuid}/${luid}/vacate-request`,
+        payload,
+        {
+          ...this.axiosConfig,
+          formId: `submit-vacate-request-${luid}`,
+        }
+      );
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async decideVacateRequest(
+    cuid: string,
+    luid: string,
+    payload: DecideVacateRequestPayload
+  ) {
+    try {
+      const result = await axios.patch<IServerResponse<Lease>>(
+        `${this.baseUrl}/${cuid}/${luid}/vacate-request`,
+        payload,
+        {
+          ...this.axiosConfig,
+          formId: `decide-vacate-request-${luid}`,
+        }
+      );
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async getPendingVacateRequests(cuid: string) {
+    try {
+      const result = await axios.get<IServerResponse<PendingVacateRequest[]>>(
+        `${this.baseUrl}/${cuid}/vacate-requests`,
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async getActiveOffboardings(cuid: string) {
+    try {
+      const result = await axios.get<IServerResponse<ActiveOffboarding[]>>(
+        `${this.baseUrl}/${cuid}/active-offboardings`,
+        this.axiosConfig
+      );
+      return result.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async submitRenewalRequest(
+    cuid: string,
+    luid: string,
+    payload: SubmitRenewalRequestPayload
+  ) {
+    return axios.post<IServerResponse<Lease>>(
+      `${this.baseUrl}/${cuid}/${luid}/renewal-request`,
+      payload,
+      {
+        ...this.axiosConfig,
+        formId: `submit-renewal-request-${luid}`,
+      }
+    );
+  }
+
+  async decideRenewalRequest(
+    cuid: string,
+    luid: string,
+    payload: DecideRenewalRequestPayload
+  ) {
+    return axios.patch<IServerResponse<Lease>>(
+      `${this.baseUrl}/${cuid}/${luid}/renewal-request`,
+      payload,
+      {
+        ...this.axiosConfig,
+        formId: `decide-renewal-request-${luid}`,
+      }
+    );
+  }
+
+  async getOffboardingStatus(cuid: string, luid: string) {
+    try {
+      const result = await axios.get<IServerResponse<OffboardingStatus>>(
+        `${this.baseUrl}/${cuid}/${luid}/offboarding-status`,
+        this.axiosConfig
+      );
       return result.data;
     } catch (error) {
       throw error;

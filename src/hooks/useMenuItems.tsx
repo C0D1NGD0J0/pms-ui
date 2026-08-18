@@ -10,6 +10,7 @@ import { useUnifiedPermissions } from "./useUnifiedPermissions";
 
 const NOTIF_TYPE_TO_LABELS: Record<string, string[]> = {
   maintenance: ["serviceRequests", "jobs"],
+  inspection: ["inspections"],
   payment: ["payments", "earnings"],
   lease: ["leases"],
   property: ["properties"],
@@ -60,7 +61,6 @@ export const useMenuItems = () => {
   const vendorUid = currentUser?.vendorInfo?.vuid ?? currentUser?.uid;
   const isPortalUser = permissions.isTenant || permissions.isVendor;
   const isPrimaryVendor = currentUser?.vendorInfo?.isPrimaryVendor === true;
-
   const menuSections: MenuSection[] = [
     {
       type: "main",
@@ -88,6 +88,13 @@ export const useMenuItems = () => {
           icon: "bx bx-wallet",
           label: "payments",
           visible: () => permissions.isTenant && !!uid && !!cuid,
+        },
+        {
+          path: `/tenants/${cuid}/${uid}/inspections`,
+          icon: "bx bx-search-alt",
+          label: "inspections",
+          visible: () => permissions.isTenant && !!uid && !!cuid,
+          locked: !(currentUser?.client?.tenantFeatures?.inspections ?? true),
         },
         {
           path: `/tenants/${cuid}/${uid}/guest-requests`,
@@ -126,12 +133,6 @@ export const useMenuItems = () => {
           label: "serviceRequests",
           visible: () =>
             permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
-        },
-        {
-          path: `/vendors/${cuid}/${vendorUid}/messages`,
-          icon: "bx bx-message-square-dots",
-          label: "messages",
-          visible: () => permissions.isVendor && !!vendorUid && !!cuid,
         },
         {
           path: `/vendors/${cuid}/${vendorUid}/team-members`,
@@ -285,6 +286,7 @@ export const useMenuItems = () => {
   };
 
   const getVisibleMenuSections = (): MenuSection[] => {
+    if (!currentUser?.client.cuid) return [];
     return menuSections
       .map((section) => ({
         ...section,

@@ -2,6 +2,7 @@
 
 import { vendorService } from "@services/vendors";
 import { useMutation } from "@tanstack/react-query";
+import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 
 interface UseVendorPayoutActionsProps {
@@ -16,6 +17,7 @@ export function useVendorPayoutActions({
   uid,
 }: UseVendorPayoutActionsProps) {
   const { openNotification } = useNotification();
+  const { openExternal, ExternalLinkModal } = useExternalLink();
 
   const initiateOnboardingMutation = useMutation({
     mutationFn: async () => {
@@ -55,7 +57,7 @@ export function useVendorPayoutActions({
     mutationFn: () => vendorService.getPayoutDashboardLink(cuid, vuid),
     onSuccess: (res) => {
       if (res.data?.url) {
-        window.open(res.data.url, "_blank");
+        openExternal(res.data.url);
       } else {
         openNotification(
           "error",
@@ -78,5 +80,6 @@ export function useVendorPayoutActions({
     isInitiating: initiateOnboardingMutation.isPending,
     openDashboard: openDashboardMutation.mutate,
     isDashboardLoading: openDashboardMutation.isPending,
+    ExternalLinkModal,
   };
 }

@@ -1,7 +1,8 @@
-import React from "react";
 import Link from "next/link";
+import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { Banner } from "@components/Banner";
 import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { ListItem } from "@components/ListItem";
@@ -10,6 +11,8 @@ import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
+import { Timeline } from "@components/Timeline/Timeline";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import type {
   PaymentMethodData,
   PaymentListItem,
@@ -21,6 +24,12 @@ import {
   Panel,
 } from "@components/Panel";
 import type {
+  SubmitRenewalRequestPayload,
+  SubmitVacateRequestPayload,
+  OffboardingStatus,
+  RenewalRequest,
+} from "@interfaces/offboarding.interface";
+import type {
   LeaseFinancialSummary,
   LeasePropertyDetail,
   LeaseUnitDetails,
@@ -28,6 +37,8 @@ import type {
   LeaseDetailData,
 } from "@interfaces/lease.interface";
 
+import { VacateRequestModal } from "../components/VacateRequestModal";
+import { RenewalRequestModal } from "../components/RenewalRequestModal";
 import { PayConfirmModal } from "../../../payments/components/PayConfirmModal";
 import {
   STATUS_BADGE_MAP,
@@ -46,6 +57,10 @@ interface TenantLeaseDetailViewProps {
   leasePayments: PaymentListItem[];
   currentRent: PaymentListItem | null;
   canPayNow: boolean;
+  daysUntilExpiry: number | null;
+  isExpiringSoon: boolean;
+  isInGracePeriod: boolean;
+  gracePeriodDaysRemaining: number;
   paymentMethod: PaymentMethodData | null;
   confirmPayment: PaymentListItem | null;
   setConfirmPayment: (p: PaymentListItem | null) => void;
@@ -54,6 +69,16 @@ interface TenantLeaseDetailViewProps {
   handlePayNow: () => void;
   handleConfirmPay: () => void;
   handlePayWithCard: (pytuid: string) => void;
+  onSubmitVacateRequest: (payload: SubmitVacateRequestPayload) => Promise<void>;
+  isSubmittingVacateRequest: boolean;
+  offboardingStatus: OffboardingStatus | null;
+  renewalRequest: RenewalRequest | null;
+  autoRenew: boolean;
+  renewalTermMonths: number | null;
+  onSubmitRenewalRequest: (
+    payload: SubmitRenewalRequestPayload
+  ) => Promise<void>;
+  isSubmittingRenewalRequest: boolean;
 }
 
 export function TenantLeaseDetailView({
@@ -67,6 +92,10 @@ export function TenantLeaseDetailView({
   financialSummary,
   currentRent,
   canPayNow,
+  daysUntilExpiry,
+  isExpiringSoon,
+  isInGracePeriod,
+  gracePeriodDaysRemaining,
   paymentMethod,
   confirmPayment,
   setConfirmPayment,
@@ -75,10 +104,23 @@ export function TenantLeaseDetailView({
   handlePayNow,
   handleConfirmPay,
   handlePayWithCard,
+  onSubmitVacateRequest,
+  isSubmittingVacateRequest,
+  offboardingStatus,
+  renewalRequest,
+  autoRenew,
+  renewalTermMonths,
+  onSubmitRenewalRequest,
+  isSubmittingRenewalRequest,
 }: TenantLeaseDetailViewProps) {
   const t = useTranslations("tenantPortal.lease");
+  const { isPendingDeactivation } = useUnifiedPermissions();
   const backHref = `/tenants/${cuid}/${uid}/lease`;
   const newRequestHref = `/tenants/${cuid}/${uid}/service-requests/new`;
+
+  const [showVacateModal, setShowVacateModal] = useState(false);
+  const [showRenewalModal, setShowRenewalModal] = useState(false);
+  const vacateRequest = lease?.vacateRequest ?? null;
 
   if (isLoading) {
     return <Loading description={t("loading")} size="regular" />;
@@ -112,22 +154,35 @@ export function TenantLeaseDetailView({
     );
   }
 
-  const badge = STATUS_BADGE_MAP[lease.status as LeaseStatusEnum] ?? {
-    status: "inactive" as const,
-    label: lease.status,
-  };
+  const badge = isInGracePeriod
+    ? { status: "warning" as const, label: "Grace Period" }
+    : (STATUS_BADGE_MAP[lease.status as LeaseStatusEnum] ?? {
+        status: "inactive" as const,
+        label: lease.status,
+      });
 
   const leaseType = formatLeaseType(lease.type);
 
+  const primaryColor =
+    "hsla(var(--color-primary-h), var(--color-primary-s), var(--color-primary-l), 1)";
+  const warningColor =
+    "hsla(var(--color-warning-h), var(--color-warning-s), var(--color-warning-l), 1)";
+  const successColor =
+    "hsla(var(--color-success-h), var(--color-success-s), var(--color-success-l), 1)";
+
   const overviewItems = [
     {
-      icon: "bx-badge-check",
+      icon: <Icon name="bx-badge-check" color={primaryColor} />,
       label: "Status",
       value: <StatusBadge status={badge.status}>{badge.label}</StatusBadge>,
     },
-    { icon: "bx-file", label: "Lease Type", value: leaseType },
     {
-      icon: "bx-pen",
+      icon: <Icon name="bx-file" color={primaryColor} />,
+      label: "Lease Type",
+      value: leaseType,
+    },
+    {
+      icon: <Icon name="bx-pen" color={primaryColor} />,
       label: "Signing Method",
       value:
         lease.signingMethod
@@ -137,7 +192,7 @@ export function TenantLeaseDetailView({
     ...(lease.duration.moveInDate
       ? [
           {
-            icon: "bx-door-open",
+            icon: <Icon name="bx-door-open" color={primaryColor} />,
             label: "Move-in Date",
             value: formatDate(lease.duration.moveInDate as string, {
               displayFormat: "shortMonth",
@@ -149,14 +204,14 @@ export function TenantLeaseDetailView({
 
   const financialItems = [
     {
-      icon: "bx-calendar",
+      icon: <Icon name="bx-calendar" color={warningColor} />,
       label: "Rent Due",
       value: `Day ${lease.fees.rentDueDay} of each month`,
     },
     ...(lease.fees.lateFeeAmount
       ? [
           {
-            icon: "bx-error",
+            icon: <Icon name="bx-error" color={warningColor} />,
             label: "Late Fee",
             value: formatCurrency(
               lease.fees.lateFeeAmount,
@@ -168,7 +223,7 @@ export function TenantLeaseDetailView({
     ...(lease.fees.acceptedPaymentMethod
       ? [
           {
-            icon: "bx-credit-card",
+            icon: <Icon name="bx-credit-card" color={warningColor} />,
             label: "Payment Method",
             value: lease.fees.acceptedPaymentMethod
               .replace(/_/g, " ")
@@ -179,14 +234,18 @@ export function TenantLeaseDetailView({
   ];
 
   const propertyItems = [
-    { icon: "bx-buildings", label: "Property", value: property?.name ?? "—" },
     {
-      icon: "bx-map-pin",
+      icon: <Icon name="bx-buildings" color={successColor} />,
+      label: "Property",
+      value: property?.name ?? "—",
+    },
+    {
+      icon: <Icon name="bx-map-pin" color={successColor} />,
       label: "Address",
       value: property?.address?.fullAddress ?? "—",
     },
     {
-      icon: "bx-home",
+      icon: <Icon name="bx-home" color={successColor} />,
       label: "Type",
       value:
         property?.propertyType
@@ -194,12 +253,18 @@ export function TenantLeaseDetailView({
           .replace(/\b\w/g, (c) => c.toUpperCase()) ?? "—",
     },
     ...(unit?.unitNumber
-      ? [{ icon: "bx-door-open", label: "Unit", value: unit.unitNumber }]
+      ? [
+          {
+            icon: <Icon name="bx-door-open" color={successColor} />,
+            label: "Unit",
+            value: unit.unitNumber,
+          },
+        ]
       : []),
     ...((unit?.specifications?.bedrooms ?? 0) > 0
       ? [
           {
-            icon: "bx-bed",
+            icon: <Icon name="bx-bed" color={successColor} />,
             label: "Bedrooms",
             value: String(unit?.specifications?.bedrooms),
           },
@@ -208,7 +273,7 @@ export function TenantLeaseDetailView({
     ...((unit?.specifications?.bathrooms ?? 0) > 0
       ? [
           {
-            icon: "bx-bath",
+            icon: <Icon name="bx-bath" color={successColor} />,
             label: "Bathrooms",
             value: String(unit?.specifications?.bathrooms),
           },
@@ -221,7 +286,7 @@ export function TenantLeaseDetailView({
     label: string;
     value: string;
     icon: React.ReactNode;
-    color?: "primary" | "success" | "warning" | "danger";
+    color?: "primary" | "success" | "warning" | "danger" | "info";
     trend?: { value: string; direction: "up" | "down" | "neutral" };
   };
 
@@ -250,6 +315,7 @@ export function TenantLeaseDetailView({
               financialSummary.managementFeeRaw!,
               lease.fees.currency
             ),
+            color: "warning",
             icon: <Icon name="bx-building" />,
           },
         ] as SummaryCard[])
@@ -263,6 +329,7 @@ export function TenantLeaseDetailView({
               financialSummary.petFeeRaw!,
               lease.fees.currency
             ),
+            color: "warning",
             icon: <Icon name="bx-cat" />,
           },
         ] as SummaryCard[])
@@ -271,6 +338,7 @@ export function TenantLeaseDetailView({
       key: "security-deposit",
       label: "Security Deposit",
       value: formatCurrency(lease.fees.securityDeposit, lease.fees.currency),
+      color: "success",
       icon: <Icon name="bx-shield" />,
     },
     ...(financialSummary && (financialSummary.petDepositRaw ?? 0) > 0
@@ -294,6 +362,7 @@ export function TenantLeaseDetailView({
             displayFormat: "shortMonth",
           })
         : "—",
+      color: "info",
       icon: <Icon name="bx-calendar-check" />,
     },
     {
@@ -304,6 +373,7 @@ export function TenantLeaseDetailView({
             displayFormat: "shortMonth",
           })
         : "Month-to-month",
+      color: "danger",
       icon: <Icon name="bx-calendar-x" />,
     },
   ];
@@ -321,9 +391,25 @@ export function TenantLeaseDetailView({
         withBreadcrumb={false}
         headerBtn={
           <div className="tld-header-actions">
-            <Link href={newRequestHref} className="btn btn-primary">
-              <Icon name="bx-plus" /> Service Request
-            </Link>
+            {lease.status === "active" &&
+              !vacateRequest &&
+              !isInGracePeriod &&
+              !isPendingDeactivation &&
+              (daysUntilExpiry == null || daysUntilExpiry > 0) && (
+                <Button
+                  label="Request to Vacate"
+                  icon={<Icon name="bx-log-out" />}
+                  className="btn-warning"
+                  onClick={() => setShowVacateModal(true)}
+                />
+              )}
+            {!isPendingDeactivation &&
+              !isInGracePeriod &&
+              (daysUntilExpiry == null || daysUntilExpiry > 0) && (
+                <Link href={newRequestHref} className="btn btn-primary">
+                  <Icon name="bx-plus" /> Service Request
+                </Link>
+              )}
             <Link href={backHref} className="btn btn-outline">
               <Icon name="bx-arrow-back" /> Back to Leases
             </Link>
@@ -345,9 +431,263 @@ export function TenantLeaseDetailView({
           ))}
         </CardGrid>
 
+        {/* ── Grace period banner ───────────────────────────────────── */}
+        {isInGracePeriod && (
+          <Banner
+            type={gracePeriodDaysRemaining <= 1 ? "error" : "warning"}
+            icon="bx-time-five"
+            title="Lease in Grace Period"
+            description={
+              gracePeriodDaysRemaining > 0
+                ? `Your lease has ended. You have ${gracePeriodDaysRemaining} day${gracePeriodDaysRemaining !== 1 ? "s" : ""} remaining in your grace period before it is officially closed. Please contact your property manager to discuss your options.`
+                : "Your lease grace period ends today. The lease will be officially closed shortly."
+            }
+          />
+        )}
+
+        {/* ── Expiring today banner ─────────────────────────────────── */}
+        {!isInGracePeriod &&
+          daysUntilExpiry != null &&
+          daysUntilExpiry <= 7 &&
+          daysUntilExpiry > 0 &&
+          !vacateRequest && (
+            <Banner
+              type={daysUntilExpiry <= 3 ? "error" : "warning"}
+              icon="bx-error"
+              title="Lease Expiring Soon"
+              description={
+                daysUntilExpiry === 1
+                  ? "Your lease expires tomorrow. Please contact your property manager."
+                  : `Your lease expires in ${daysUntilExpiry} days. Please contact your property manager to discuss renewal or move-out options.`
+              }
+            />
+          )}
+
+        {vacateRequest?.status === "pending" && (
+          <Banner
+            type="warning"
+            title="Vacate Request Pending"
+            icon="bx-time-five"
+            description={
+              <>
+                Your request to vacate by{" "}
+                {formatDate(vacateRequest.requestedMoveOutDate, {
+                  displayFormat: "shortMonth",
+                })}{" "}
+                is awaiting review from your property manager.
+                <br />
+                Submitted:{" "}
+                {formatDate(vacateRequest.submittedAt, {
+                  displayFormat: "shortMonth",
+                })}
+              </>
+            }
+          />
+        )}
+
+        {vacateRequest?.status === "rejected" && (
+          <Banner
+            type="error"
+            title="Vacate Request Declined"
+            icon="bx-x-circle"
+            description={
+              <>
+                Your request to vacate was declined.
+                {vacateRequest.decision?.rejectionReason && (
+                  <>
+                    <br />
+                    Reason: &ldquo;{vacateRequest.decision.rejectionReason}
+                    &rdquo;
+                  </>
+                )}
+              </>
+            }
+            actions={
+              isPendingDeactivation
+                ? []
+                : [
+                    {
+                      label: "Submit New Request",
+                      onClick: () => setShowVacateModal(true),
+                      variant: "primary",
+                    },
+                  ]
+            }
+          />
+        )}
+
+        {vacateRequest?.status === "approved" && (
+          <>
+            <Banner
+              type="success"
+              title="Vacate Request Approved"
+              icon="bx-check-circle"
+              description={
+                <>
+                  Your move-out date is set for{" "}
+                  {formatDate(
+                    vacateRequest.decision?.adjustedMoveOutDate ||
+                      vacateRequest.requestedMoveOutDate,
+                    { displayFormat: "shortMonth" }
+                  )}
+                  . Your property manager will schedule a move-out inspection.
+                </>
+              }
+            />
+
+            {offboardingStatus && (
+              <PanelsWrapper>
+                <Panel>
+                  <PanelHeader header={{ title: "Move-Out Progress" }} />
+                  <PanelContent>
+                    <Timeline
+                      ariaLabel="Move-out progress"
+                      items={[
+                        {
+                          title: "Vacate request approved",
+                          date: offboardingStatus.terminationDate
+                            ? formatDate(offboardingStatus.terminationDate, {
+                                displayFormat: "shortMonth",
+                              })
+                            : "Completed",
+                          completed: true,
+                        },
+                        {
+                          title: "Lease termination scheduled",
+                          date: offboardingStatus.leaseTerminated
+                            ? "Completed"
+                            : "Pending",
+                          completed: offboardingStatus.leaseTerminated,
+                        },
+                        {
+                          title: "Move-out inspection",
+                          date: offboardingStatus.inspectionScheduledDate
+                            ? formatDate(
+                                offboardingStatus.inspectionScheduledDate,
+                                { displayFormat: "shortMonth" }
+                              )
+                            : "Pending",
+                          completed:
+                            offboardingStatus.inspectionStatus === "completed",
+                        },
+                        {
+                          title: "Security deposit refund",
+                          date:
+                            offboardingStatus.depositRefundStatus === "refunded"
+                              ? "Refunded"
+                              : offboardingStatus.depositRefundStatus ===
+                                  "not_applicable"
+                                ? "N/A"
+                                : "Pending",
+                          completed:
+                            offboardingStatus.depositRefundStatus ===
+                              "refunded" ||
+                            offboardingStatus.depositRefundStatus ===
+                              "not_applicable",
+                        },
+                      ]}
+                    />
+                  </PanelContent>
+                </Panel>
+              </PanelsWrapper>
+            )}
+          </>
+        )}
+
+        {/* ── Renewal banners ──────────────────────────────────────── */}
+        {autoRenew && (isExpiringSoon || isInGracePeriod) && (
+          <Banner
+            type="info"
+            icon="bx-refresh"
+            title="Auto-Renewal Enabled"
+            description={`Your lease is set to auto-renew for ${renewalTermMonths ?? 12} month${(renewalTermMonths ?? 12) !== 1 ? "s" : ""}.`}
+          />
+        )}
+
+        {!autoRenew &&
+          isExpiringSoon &&
+          !isInGracePeriod &&
+          !vacateRequest &&
+          !renewalRequest &&
+          !isPendingDeactivation && (
+            <Banner
+              type="info"
+              icon="bx-calendar-event"
+              title="Lease Expiring Soon"
+              description="Your lease is expiring soon. Request a renewal from your property manager."
+              actions={[
+                {
+                  label: "Request Renewal",
+                  onClick: () => setShowRenewalModal(true),
+                  variant: "primary",
+                },
+              ]}
+            />
+          )}
+
+        {renewalRequest?.status === "pending" && (
+          <Banner
+            type="warning"
+            icon="bx-time-five"
+            title="Renewal Request Pending"
+            description={`Your renewal request for ${renewalRequest.requestedTermMonths} month${renewalRequest.requestedTermMonths !== 1 ? "s" : ""} is being reviewed by your property manager.`}
+          />
+        )}
+
+        {renewalRequest?.status === "approved" && (
+          <Banner
+            type="success"
+            icon="bx-check-circle"
+            title="Renewal Approved"
+            description="Your renewal has been approved! A new lease is being prepared."
+          />
+        )}
+
+        {renewalRequest?.status === "rejected" && (
+          <Banner
+            type="error"
+            icon="bx-x-circle"
+            title="Renewal Request Declined"
+            description={
+              <>
+                Your renewal request was declined.
+                {renewalRequest.decision?.rejectionReason && (
+                  <>
+                    <br />
+                    Reason: &ldquo;{renewalRequest.decision.rejectionReason}
+                    &rdquo;
+                  </>
+                )}
+                <br />
+                Contact your property manager for more information.
+              </>
+            }
+          />
+        )}
+
+        {/* ── Expired / Terminated lease banner ────────────────────── */}
+        {(lease.status === "expired" || lease.status === "terminated") && (
+          <Banner
+            type="warning"
+            icon="bx-info-circle"
+            title="Lease Ended"
+            description="This lease has ended. The information below is for your records."
+          />
+        )}
+
         <PanelsWrapper>
           <Panel>
-            <PanelHeader header={{ title: t("paymentStatus") }} />
+            <PanelHeader
+              header={{ title: t("paymentStatus") }}
+              customFilters={
+                <Link
+                  href={`/tenants/${cuid}/${uid}/payments`}
+                  className="btn btn-outline btn-sm"
+                >
+                  <Icon name="bx-history" /> Payment History
+                </Link>
+              }
+            />
             <PanelContent>
               <div className="info-list">
                 {(() => {
@@ -452,74 +792,106 @@ export function TenantLeaseDetailView({
                   );
                 })()}
               </div>
-              <div className="mr-panel-actions">
-                {canPayNow && (
+              {canPayNow && !isPendingDeactivation && (
+                <div className="mr-panel-actions">
                   <Button
                     label="Pay Now"
                     className="btn btn-primary btn-sm"
                     icon={<Icon name="bx-credit-card" />}
                     onClick={handlePayNow}
                   />
-                )}
-                <Link
-                  href={`/tenants/${cuid}/${uid}/payments`}
-                  className="btn btn-outline btn-sm"
-                >
-                  <Icon name="bx-history" /> Payment History
-                </Link>
-              </div>
+                </div>
+              )}
             </PanelContent>
           </Panel>
         </PanelsWrapper>
 
         <PanelsWrapper>
-          <Panel>
-            <PanelHeader header={{ title: t("leaseOverview") }} />
+          <Panel className="tld-accent-panel tld-accent-panel--overview">
+            <PanelHeader
+              headerTitleComponent={
+                <span>
+                  <Icon name="bx-file" /> {t("leaseOverview")}
+                </span>
+              }
+            />
             <PanelContent>
               <div className="info-list">
                 {overviewItems.map((item) => (
-                  <ListItem
-                    key={item.label}
-                    variant="info"
-                    icon={item.icon}
-                    title={item.label}
-                    subtitle={item.value}
-                  />
+                  <div key={item.label} className="list-item list-item--info">
+                    <div className="list-item__content">
+                      <div className="list-item__icon">{item.icon}</div>
+                      <div className="list-item__details">
+                        <div className="list-item__info">
+                          <span className="list-item__label">
+                            {item.label}:
+                          </span>
+                          <span className="list-item__value">{item.value}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 ))}
               </div>
             </PanelContent>
           </Panel>
 
-          <Panel>
-            <PanelHeader header={{ title: t("financialTerms") }} />
+          <Panel className="tld-accent-panel tld-accent-panel--financial">
+            <PanelHeader
+              headerTitleComponent={
+                <span>
+                  <Icon name="bx-dollar-circle" /> {t("financialTerms")}
+                </span>
+              }
+            />
             <PanelContent>
               <div className="info-list">
                 {financialItems.map((item) => (
-                  <ListItem
-                    key={item.label}
-                    variant="info"
-                    icon={item.icon}
-                    title={item.label}
-                    subtitle={item.value}
-                  />
+                  <div key={item.label} className="list-item list-item--info">
+                    <div className="list-item__content">
+                      <div className="list-item__icon">{item.icon}</div>
+                      <div className="list-item__details">
+                        <div className="list-item__info">
+                          <span className="list-item__label">
+                            {item.label}:
+                          </span>
+                          <span className="list-item__value">{item.value}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 ))}
               </div>
             </PanelContent>
           </Panel>
 
           {property && (
-            <Panel>
-              <PanelHeader header={{ title: t("propertyAndUnit") }} />
+            <Panel className="tld-accent-panel tld-accent-panel--property">
+              <PanelHeader
+                headerTitleComponent={
+                  <span>
+                    <Icon name="bx-buildings" /> {t("propertyAndUnit")}
+                  </span>
+                }
+              />
               <PanelContent>
                 <div className="info-list">
                   {propertyItems.map((item) => (
-                    <ListItem
-                      key={item.label}
-                      variant="info"
-                      icon={item.icon}
-                      title={item.label}
-                      subtitle={item.value}
-                    />
+                    <div key={item.label} className="list-item list-item--info">
+                      <div className="list-item__content">
+                        <div className="list-item__icon">{item.icon}</div>
+                        <div className="list-item__details">
+                          <div className="list-item__info">
+                            <span className="list-item__label">
+                              {item.label}:
+                            </span>
+                            <span className="list-item__value">
+                              {item.value}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </PanelContent>
@@ -558,6 +930,26 @@ export function TenantLeaseDetailView({
         }
         isProcessing={isPayingCharge}
         isRedirecting={isRedirecting}
+      />
+
+      <VacateRequestModal
+        isOpen={showVacateModal}
+        onClose={() => setShowVacateModal(false)}
+        isSubmitting={isSubmittingVacateRequest}
+        onSubmit={async (data) => {
+          await onSubmitVacateRequest(data);
+          setShowVacateModal(false);
+        }}
+      />
+
+      <RenewalRequestModal
+        isOpen={showRenewalModal}
+        onClose={() => setShowRenewalModal(false)}
+        isSubmitting={isSubmittingRenewalRequest}
+        onSubmit={async (data) => {
+          await onSubmitRenewalRequest(data);
+          setShowRenewalModal(false);
+        }}
       />
     </div>
   );

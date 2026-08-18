@@ -118,8 +118,8 @@ export function usePropertyEditForm({
         queryKey: PROPERTY_QUERY_KEYS.getPropertyByPid(client?.cuid || "", pid),
       });
       router.push(`/properties/${client?.cuid}`);
-    } catch (error) {
-      console.error("Error updating property:", error);
+    } catch {
+      // Error already handled by updatePropertyMutation onError
     }
   };
 

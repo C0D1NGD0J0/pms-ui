@@ -24,6 +24,7 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
   const searchParams = useSearchParams();
   const { user } = useAuth();
   const isFormerTenant = user?.client?.isFormerTenant ?? false;
+  const isPendingDeactivation = user?.client?.pendingDeactivation ?? false;
   const onlinePaymentsEnabled =
     user?.client?.tenantFeatures?.onlinePayments ?? true;
   const { openNotification } = useNotification();
@@ -71,9 +72,11 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
       leaseService.getFilteredLeases(cuid, { filter: { tenantId: uid } }),
     throwOnError: false,
   });
-  const gracePeriodDays =
-    leaseData?.items?.find((l) => l.status === LeaseStatusEnum.ACTIVE)
-      ?.gracePeriodDays ?? 5;
+  const activeLease = leaseData?.items?.find(
+    (l) => l.status === LeaseStatusEnum.ACTIVE
+  );
+  const hasActiveLease = !!activeLease;
+  const gracePeriodDays = activeLease?.gracePeriodDays ?? 3;
 
   const {
     payments,
@@ -167,6 +170,8 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
     payingPytuid,
     handlePay,
     isFormerTenant,
+    isPendingDeactivation,
+    hasActiveLease,
     onlinePaymentsEnabled,
     // modal
     confirmPayment,

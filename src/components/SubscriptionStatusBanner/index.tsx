@@ -3,6 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Banner } from "@components/Banner";
+import { SUBSCRIPTION_STATUS, SUBSCRIPTION_UI } from "@utils/constants";
 
 interface SubscriptionStatusBannerProps {
   status: "inactive" | "expired" | "past_due";
@@ -16,17 +17,19 @@ export function SubscriptionStatusBanner({
   billingUrl,
 }: SubscriptionStatusBannerProps) {
   const router = useRouter();
-  const isInactive = status === "inactive" || status === "expired";
+  const isInactive =
+    status === SUBSCRIPTION_STATUS.INACTIVE ||
+    status === SUBSCRIPTION_STATUS.EXPIRED;
 
   if (isInactive) {
     return (
       <Banner
         type="error"
         icon="bx-error-circle"
-        title="Subscription Inactive"
+        title={SUBSCRIPTION_UI.INACTIVE_TITLE}
         description={
           isSuperAdmin
-            ? "Your subscription is inactive. Some features are disabled. Reactivate your plan to restore full access."
+            ? SUBSCRIPTION_UI.INACTIVE_DESCRIPTION
             : "Your organisation's subscription is inactive. Please contact your account owner to reactivate."
         }
         dismissible={false}
@@ -34,7 +37,7 @@ export function SubscriptionStatusBanner({
           isSuperAdmin
             ? [
                 {
-                  label: "Manage Billing",
+                  label: SUBSCRIPTION_UI.MANAGE_BILLING_LABEL,
                   onClick: () => router.push(billingUrl),
                   variant: "primary",
                 },

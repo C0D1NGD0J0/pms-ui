@@ -1,9 +1,9 @@
 "use client";
 import { Button } from "@components/FormElements";
-import React, { ChangeEvent, useState } from "react";
 import { TableColumn, Table } from "@components/Table";
 import { FilterOption } from "@interfaces/common.interface";
 import { IPaginationQuery } from "@interfaces/utils.interface";
+import React, { ChangeEvent, ReactNode, useState } from "react";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 
@@ -23,6 +23,7 @@ interface EmployeeTableViewProps {
   totalCount: number;
   headerTitle?: string;
   permissions: ReturnType<typeof useUnifiedPermissions>;
+  emptyText?: string | ReactNode;
 }
 
 export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
@@ -41,6 +42,7 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
   totalCount,
   permissions,
   headerTitle = "Employee Directory",
+  emptyText,
 }) => {
   const [searchValue, setSearchValue] = useState("");
 
@@ -197,6 +199,7 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
       }}
       tableVariant="alt-2"
       rowKey="uid"
+      emptyText={emptyText}
     />
   );
 };

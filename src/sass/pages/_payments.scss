@@ -215,240 +215,6 @@
       line-height: 1.6;
     }
   }
-
-  // Collection Overview panel title with icon
-  .collection-overview-title {
-    gap: 1rem;
-    display: flex;
-    align-items: center;
-
-    i {
-      font-size: 2rem;
-      color: themeColor('primary');
-    }
-
-    h4 {
-      margin: 0;
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: themeColor('dark-grey');
-    }
-  }
-
-  // Quick Actions Section
-  .quick-actions-section {
-    margin: 3rem 0 2rem;
-
-    .section-title {
-      font-size: $fs-lg;
-      font-weight: 600;
-      margin-bottom: 1.5rem;
-      color: themeColor('dark-grey');
-    }
-
-    .quick-actions-grid {
-      gap: 1.5rem;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-
-      @include breakpoint($bp-sm, max) {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      @include breakpoint($bp-xs, max) {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-      }
-
-      .insight-card {
-        cursor: pointer;
-        min-height: 120px;
-
-        &__content {
-          .insight-card__title {
-            font-size: 1.4rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-          }
-
-          .insight-card__description {
-            font-size: $fs-sm;
-            color: themeColor('grey');
-          }
-        }
-
-        &:hover {
-          transform: translateY(-5px);
-          box-shadow: 0 0.8rem 1.5rem themeColor('black', 0.15);
-        }
-      }
-    }
-  }
-
-  // Chart panel - make it take 60% width
-  .chart-panel {
-    max-width: 60%;
-
-    @include breakpoint($bp-sm, max) {
-      max-width: 100%;
-    }
-  }
-}
-
-// Payment-specific insight card styling
-.payments-page {
-  .insights {
-    margin: 2rem 0 3rem;
-  }
-
-  .insight-card {
-    flex-direction: row;
-    padding: 2rem;
-    border: none;
-    border-left: 4px solid;
-
-    @include breakpoint($bp-sm, max) {
-      padding: 1.2rem;
-    }
-
-    &--clickable {
-      cursor: pointer;
-      @include hover-lift(-3px, 0.1);
-    }
-
-    // Icon container variants
-    &__icon-container {
-      display: flex;
-      width: 5.5rem;
-      height: 5.5rem;
-      margin-right: 1.5rem;
-      flex-shrink: 0;
-      align-items: center;
-      justify-content: center;
-      border-radius: $border-radius-md;
-
-      i {
-        font-size: 2.8rem;
-      }
-
-      &--revenue {
-        background: themeColor('primary', 0.1);
-
-        i {
-          color: themeColor('primary');
-        }
-      }
-
-      &--success {
-        background: themeColor('success', 0.12);
-
-        i {
-          color: themeColor('success');
-        }
-      }
-
-      &--warning {
-        background: themeColor('secondary', 0.12);
-
-        i {
-          color: themeColor('secondary');
-        }
-      }
-
-      &--danger {
-        background: themeColor('danger', 0.1);
-
-        i {
-          color: themeColor('danger');
-        }
-      }
-    }
-
-    &__content {
-      flex: 1;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-
-      .insight-card__title {
-        color: themeColor('grey');
-        font-size: 1.1rem;
-        font-weight: 500;
-        margin-bottom: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05rem;
-      }
-
-      .insight-card__value {
-        font-size: $fs-xlg;
-        font-weight: 700;
-        line-height: 1;
-        margin-bottom: 0.6rem;
-        color: themeColor('dark-grey');
-      }
-
-      .insight-card__trend {
-        display: flex;
-        font-size: $fs-sm;
-        align-items: center;
-        gap: 0.5rem;
-
-        .trend-up,
-        .trend-down {
-          display: flex;
-          align-items: center;
-          font-weight: 500;
-
-          i {
-            font-size: 1.4rem;
-            margin-right: 0.2rem;
-          }
-        }
-
-        .trend-up {
-          color: themeColor('success');
-        }
-
-        .trend-down {
-          color: themeColor('danger');
-        }
-
-        .trend-period {
-          font-size: 1.1rem;
-          color: themeColor('grey');
-        }
-      }
-
-      .insight-card__description {
-        font-size: 1.1rem;
-        color: themeColor('grey');
-        margin-top: 0.3rem;
-      }
-    }
-
-    // Variant colors for left border
-    &--revenue {
-      border-left-color: themeColor('primary');
-    }
-
-    &--success {
-      border-left-color: themeColor('success');
-    }
-
-    &--warning {
-      border-left-color: themeColor('secondary');
-    }
-
-    &--danger {
-      border-left-color: themeColor('danger');
-    }
-
-    // Remove default ::after element for payment cards
-    &::after {
-      display: none;
-    }
-  }
 }
 
 // Collection Overview Panel - Modern Design
@@ -833,20 +599,6 @@
   }
 }
 
-.table-property-info {
-  .property-name {
-    font-weight: 600;
-    font-size: 1.3rem;
-    color: themeColor('dark-grey');
-    margin-bottom: 0.2rem;
-  }
-
-  .property-address {
-    font-size: $fs-sm;
-    color: themeColor('grey');
-  }
-}
-
 .payment-amount {
   font-weight: 700;
   font-size: 1.4rem;
@@ -873,24 +625,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.payment-type {
-  text-transform: capitalize;
-  font-weight: 500;
-}
-
-.payment-method {
-  text-transform: capitalize;
-  padding: 0.4rem 0.8rem;
-  border-radius: $base-border-radius;
-  background: themeColor('grey', 0.1);
-  font-size: $fs-sm;
-  font-weight: 500;
-}
-
-.payment-method-empty {
-  color: themeColor('grey', 0.5);
 }
 
 // Table action buttons
@@ -921,29 +655,6 @@
   }
 }
 
-// Property info in table
-.table-property-info {
-  .property-name {
-    font-weight: 500;
-    color: themeColor('dark-grey');
-  }
-
-  .property-unit {
-    font-size: $fs-sm;
-    color: themeColor('primary');
-    margin-top: 0.1rem;
-  }
-}
-
-// Tabbed payments layout
-.payments-tabs-wrapper {
-  margin-top: 1.5rem;
-
-  .tabs-container {
-    width: 100%;
-  }
-}
-
 .payments-empty-state {
   display: flex;
   flex-direction: column;
@@ -971,83 +682,6 @@
     max-width: 28rem;
     line-height: 1.6;
     margin-bottom: 1.5rem;
-  }
-}
-
-// Expense category badge
-.expense-category-badge {
-  display: inline-block;
-  padding: 0.2rem 0.7rem;
-  border-radius: 2rem;
-  border: 1px solid currentColor;
-  font-size: $fs-sm;
-  font-weight: 500;
-  text-transform: capitalize;
-}
-
-// Financial reports tab
-.financial-summary-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  align-items: stretch;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-
-  @include breakpoint($bp-lg, max) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.financial-summary-card {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.25rem 1.5rem;
-  height: 100%;
-  border-radius: $base-border-radius;
-  background: themeColor('white');
-  border: 1px solid themeColor('grey', 0.15);
-
-  &__icon {
-    @include icon-badge('primary', 3rem, circle);
-    font-size: 1.75rem;
-  }
-
-  &__body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-
-  &__label {
-    font-size: $fs-sm;
-    color: themeColor('grey', 0.7);
-  }
-
-  &__value {
-    font-size: $fs-md;
-    font-weight: 700;
-    color: themeColor('dark-grey');
-  }
-
-  &--success .financial-summary-card__icon {
-    background: themeColor('success', 0.1);
-    color: themeColor('success');
-  }
-
-  &--danger .financial-summary-card__icon {
-    background: themeColor('danger', 0.1);
-    color: themeColor('danger');
-  }
-
-  &--revenue .financial-summary-card__icon {
-    background: themeColor('primary', 0.1);
-    color: themeColor('primary');
-  }
-
-  &--info .financial-summary-card__icon {
-    background: themeColor('grey', 0.1);
-    color: themeColor('dark-grey');
   }
 }
 
@@ -1320,104 +954,56 @@
 
 // ─── Tenant Portal: Payment Method Card ──────────────────────────────────────
 // ── Payment Methods — Compact List ───────────────────────────────────────────
+// ── Payment Method Cards (Tenant Portal) ────────────────────────────────────
 .pm-compact {
-  background: themeColor('white');
-  border: 1px solid themeColor('light-grey', 0.6);
-  border-radius: $border-radius-lg;
-  overflow: hidden;
   margin-bottom: $space-lg;
 
-  &__header {
-    padding: $space-lg $space-xl;
-    @include flex(row, space-between, center);
-    border-bottom: 1px solid themeColor('light-grey', 0.3);
-  }
+  // Two-column grid layout
+  &--grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
 
-  &__title {
-    font-size: $fs-md;
-    font-weight: $fw-bold;
-    color: themeColor('primary');
-    @include flex(row, flex-start, center, $space-sm);
-
-    i {
-      font-size: $fs-lg;
-      color: themeColor('grey');
+    @include breakpoint($bp-sm, max) {
+      grid-template-columns: 1fr;
     }
   }
 
-  &__manage {
-    font-size: $fs-sm;
-    color: themeColor('primary');
-    font-weight: $fw-bold;
-    cursor: pointer;
-    background: none;
-    border: none;
-    @include flex(row, flex-start, center, $space-xs);
-    @include transition(color, 0.15s, ease);
+  // Individual method card (uses .panel for base surface styling)
+  &__card {
+    overflow: hidden;
 
-    &:hover {
-      text-decoration: underline;
+    &-header {
+      padding: $space-md $space-lg;
+      @include flex(row, space-between, center);
+      border-bottom: 1px solid themeColor('light-grey', 0.2);
     }
 
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-  }
-
-  &__item {
-    padding: $space-lg $space-xl;
-    @include flex(row, flex-start, center, $space-lg);
-    border-bottom: 1px solid themeColor('light-grey', 0.2);
-    @include transition(background, 0.15s, ease);
-
-    &:last-child {
-      border-bottom: none;
-    }
-
-    &:hover {
-      background: themeColor('off-white');
-    }
-  }
-
-  &__icon {
-    width: 4.2rem;
-    height: 4.2rem;
-    border-radius: $border-radius-md;
-    @include flex(row, center, center);
-    font-size: 2rem;
-    flex-shrink: 0;
-
-    &--bank {
-      background: themeColor('success', 0.1);
-      color: themeColor('success');
-    }
-
-    &--card {
-      background: themeColor('primary', 0.1);
+    &-title {
+      font-size: $fs-base;
+      font-weight: $fw-bold;
       color: themeColor('primary');
+      @include flex(row, flex-start, center, $space-sm);
+
+      i {
+        font-size: $fs-lg;
+        color: themeColor('primary');
+      }
     }
 
-    &--empty {
-      background: themeColor('light-grey', 0.3);
-      color: themeColor('grey');
+    &-body {
+      padding: $space-md $space-lg;
     }
-  }
-
-  &__info {
-    flex: 1;
-    min-width: 0;
   }
 
   &__name {
     font-size: $fs-base;
     font-weight: $fw-bold;
-    color: themeColor('primary');
-    @include flex(row, flex-start, center, $space-sm);
-    flex-wrap: wrap;
+    color: themeColor('dark-grey');
 
     &--muted {
       color: themeColor('grey');
+      font-weight: $fw-normal;
     }
   }
 
@@ -1484,56 +1070,29 @@
     }
   }
 
-  &__add {
-    padding: $space-lg $space-xl;
-    @include flex(row, flex-start, center, $space-sm);
-    color: themeColor('primary');
+  &__manage-row {
+    text-align: right;
+  }
+
+  &__manage {
     font-size: $fs-sm;
+    color: themeColor('primary');
     font-weight: $fw-bold;
     cursor: pointer;
-    border: none;
-    border-top: 1px solid themeColor('light-grey', 0.3);
     background: none;
-    width: 100%;
-    @include transition(background, 0.15s, ease);
+    border: none;
+    @include flex(row, flex-end, center, $space-xs);
+    @include transition(color, 0.15s, ease);
+    margin-left: auto;
 
     &:hover {
-      background: themeColor('alice-blue');
+      text-decoration: underline;
     }
 
     &:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
-  }
-
-  &__mandate {
-    padding: $space-md $space-xl;
-    @include flex(row, flex-start, center, $space-md);
-    background: themeColor('success', 0.05);
-    border-top: 1px solid themeColor('success', 0.1);
-
-    > i {
-      font-size: $fs-lg;
-      color: themeColor('success');
-      flex-shrink: 0;
-    }
-  }
-
-  &__mandate-info {
-    @include flex(column, flex-start, flex-start, 2px);
-  }
-
-  &__mandate-title {
-    font-size: $fs-sm;
-    font-weight: $fw-bold;
-    color: themeColor('success');
-  }
-
-  &__mandate-sub {
-    font-size: $fs-xsm;
-    color: themeColor('grey');
-    line-height: 1.4;
   }
 }
 

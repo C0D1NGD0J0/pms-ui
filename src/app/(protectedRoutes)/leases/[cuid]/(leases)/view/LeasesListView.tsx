@@ -5,6 +5,7 @@ import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -37,6 +38,7 @@ interface LeasesListViewProps {
     color?: "default" | "success" | "warning" | "danger" | "revenue";
   }>;
   leaseColumns: TableColumn<LeaseListItem>[];
+  isSubscriptionActive: boolean;
 }
 
 export function LeasesListView({
@@ -53,27 +55,52 @@ export function LeasesListView({
   handleSearch,
   insightData,
   leaseColumns,
+  isSubscriptionActive,
 }: LeasesListViewProps) {
   const [searchValue, setSearchValue] = useState("");
   const t = useTranslations("leases");
+
+  const emptyState = (
+    <EmptyState
+      icon={{ name: "bx-file", variant: "boxicon" }}
+      title={t("noLeases")}
+      description="Create your first lease to start managing tenants."
+      action={
+        <Link
+          href={`/leases/${cuid}/new`}
+          className="btn btn-primary btn-sm"
+          trackingData={{
+            event: "add_lease_click",
+            category: "lease",
+            label: "leases_empty_state",
+          }}
+        >
+          <Icon name="bx-plus" />
+          {t("newLease")}
+        </Link>
+      }
+    />
+  );
 
   return (
     <div className="page leases">
       <PageHeader
         title={t("pageTitle")}
         headerBtn={
-          <Link
-            href={`/leases/${cuid}/new`}
-            className="btn btn-primary"
-            trackingData={{
-              event: "add_lease_click",
-              category: "lease",
-              label: "leases_list_page",
-            }}
-          >
-            <Icon name="bx-plus" />
-            {t("newLease")}
-          </Link>
+          isSubscriptionActive ? (
+            <Link
+              href={`/leases/${cuid}/new`}
+              className="btn btn-primary"
+              trackingData={{
+                event: "add_lease_click",
+                category: "lease",
+                label: "leases_list_page",
+              }}
+            >
+              <Icon name="bx-plus" />
+              {t("newLease")}
+            </Link>
+          ) : undefined
         }
       />
 
@@ -132,6 +159,7 @@ export function LeasesListView({
               rowKey="luid"
               withHeader
               headerTitle={t("portfolio")}
+              emptyText={emptyState}
             />
           </Panel>
         </PanelsWrapper>

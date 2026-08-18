@@ -53,11 +53,25 @@ export interface IDashboardMaintenanceStats {
   byCategory: Record<string, number>;
 }
 
+export interface IDashboardInspectionStats {
+  activeCount: number;
+  avgCompletionDays: number;
+  byType: Record<string, number>;
+  inProgress: number;
+  scheduled: number;
+  submitted: number;
+  cancelled: number;
+  approved: number;
+  rejected: number;
+  disputed: number;
+}
+
 export interface IDashboardStats {
   leases: IDashboardLeaseStats;
   payments: IDashboardPaymentStats;
   properties: IDashboardPropertyStats;
   users: IDashboardUserStats;
   maintenance: IDashboardMaintenanceStats;
+  inspections: IDashboardInspectionStats;
   generatedAt: string;
 }

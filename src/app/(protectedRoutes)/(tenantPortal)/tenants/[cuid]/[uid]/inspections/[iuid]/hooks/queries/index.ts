@@ -1,0 +1,1 @@
+export { useGetTenantInspection } from "./useGetTenantInspection";

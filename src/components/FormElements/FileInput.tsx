@@ -12,6 +12,8 @@ interface FileInputProps {
   maxFiles?: number;
   totalSizeAllowed?: number; // in MB
   onError?: (message: string) => void;
+  disabled?: boolean;
+  resetAfterChange?: boolean;
 }
 
 export function FileInput({
@@ -23,6 +25,8 @@ export function FileInput({
   maxFiles = 5,
   totalSizeAllowed,
   onError,
+  disabled = false,
+  resetAfterChange = false,
 }: FileInputProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -60,9 +64,15 @@ export function FileInput({
         return;
       }
 
-      setSelectedFiles(limitedFiles);
-      setTotalSize(newTotalSize);
       onChange(limitedFiles.length > 0 ? limitedFiles : null);
+      if (resetAfterChange) {
+        setSelectedFiles([]);
+        setTotalSize(0);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      } else {
+        setSelectedFiles(limitedFiles);
+        setTotalSize(newTotalSize);
+      }
     } else {
       // Handle single file
       const file = files[0] || null;
@@ -84,13 +94,20 @@ export function FileInput({
         return;
       }
 
-      setSelectedFiles(file ? [file] : []);
-      setTotalSize(newTotalSize);
       onChange(file);
+      if (resetAfterChange) {
+        setSelectedFiles([]);
+        setTotalSize(0);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      } else {
+        setSelectedFiles(file ? [file] : []);
+        setTotalSize(newTotalSize);
+      }
     }
   };
 
   const handleBrowseClick = () => {
+    if (disabled) return;
     if (fileInputRef.current) {
       fileInputRef.current.click();
     }
@@ -116,13 +133,16 @@ export function FileInput({
   };
 
   return (
-    <div className="file-input-container">
+    <div
+      className={`file-input-container${disabled ? " file-input-disabled" : ""}`}
+    >
       <input
         type="file"
         accept={accept}
         ref={fileInputRef}
         multiple={multiImage}
         onChange={handleFileChange}
+        disabled={disabled}
         style={{ display: "none" }}
       />
 
@@ -153,6 +173,7 @@ export function FileInput({
             label="Browse Files"
             onClick={handleBrowseClick}
             className="btn-outline"
+            disabled={disabled}
           />
         </div>
       ) : (
@@ -180,6 +201,7 @@ export function FileInput({
                     onClick={() => handleRemoveFile(index)}
                     className="btn-sm btn-rounded btn-primary"
                     icon={<Icon name="bx-x" />}
+                    disabled={disabled}
                   />
                 </div>
               ))}
@@ -188,7 +210,7 @@ export function FileInput({
                   label="Add More"
                   onClick={handleBrowseClick}
                   className="btn-outline btn-sm"
-                  disabled={selectedFiles.length >= maxFiles}
+                  disabled={disabled || selectedFiles.length >= maxFiles}
                 />
               </div>
             </div>
@@ -209,6 +231,7 @@ export function FileInput({
                 onClick={() => handleRemoveFile()}
                 className="btn-sm btn-rounded btn-primary"
                 icon={<Icon name="bx-x" />}
+                disabled={disabled}
               />
             </div>
           )}

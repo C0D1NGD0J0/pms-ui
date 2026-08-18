@@ -22,14 +22,6 @@ import type { useVendorDashboardLogic } from "../hooks/useVendorDashboardLogic";
 
 type VendorDashboardLogic = ReturnType<typeof useVendorDashboardLogic>;
 
-function initials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
 export function VendorDashboardView({
   isLoading,
   stats,
@@ -47,7 +39,6 @@ export function VendorDashboardView({
   myCompletedJobs,
   recentAssignments,
   myInvoiceCount,
-  messages,
 }: VendorDashboardLogic) {
   if (isLoading) {
     return <Loading description="Loading your dashboard..." size="regular" />;
@@ -148,58 +139,6 @@ export function VendorDashboardView({
                           {formatDate(job.createdAt, {
                             displayFormat: "relative",
                           })}
-                        </span>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {/* Messages — full width */}
-            <div className="tm-dashboard__section tm-dashboard__section--full">
-              <div className="tm-dashboard__section-header">
-                <span className="tm-dashboard__section-title">
-                  <Icon name="bx-message-square-dots" />
-                  Messages
-                </span>
-                {(messages ?? []).filter((m) => m.unread).length > 0 && (
-                  <span className="tm-dashboard__section-badge">
-                    {(messages ?? []).filter((m) => m.unread).length} unread
-                  </span>
-                )}
-              </div>
-              <div className="tm-dashboard__section-body">
-                {(messages ?? []).length === 0 ? (
-                  <div className="tm-dashboard__empty">
-                    <Icon name="bx-message" />
-                    <p>No messages</p>
-                  </div>
-                ) : (
-                  (messages ?? []).map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={`tm-dashboard__msg${msg.unread ? " tm-dashboard__msg--unread" : ""}`}
-                    >
-                      <div className="tm-dashboard__msg-avatar-wrap">
-                        <div className="tm-dashboard__msg-avatar">
-                          {initials(msg.sender)}
-                        </div>
-                        {msg.unread && (
-                          <div className="tm-dashboard__msg-dot" />
-                        )}
-                      </div>
-                      <div className="tm-dashboard__msg-body">
-                        <div className="tm-dashboard__msg-top">
-                          <span className="tm-dashboard__msg-sender">
-                            {msg.sender}
-                          </span>
-                          <span className="tm-dashboard__msg-time">
-                            {msg.timestamp}
-                          </span>
-                        </div>
-                        <span className="tm-dashboard__msg-preview">
-                          {msg.preview}
                         </span>
                       </div>
                     </div>

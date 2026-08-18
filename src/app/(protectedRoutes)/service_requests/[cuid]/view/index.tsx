@@ -3,6 +3,7 @@ import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -258,6 +259,7 @@ export function ServiceRequestsView({
       className="btn btn-primary"
       onClick={handleNewRequest}
       icon={<Icon name="bx-plus" />}
+      disabled={!permissions.isSubscriptionActive}
     />
   ) : null;
 
@@ -380,9 +382,37 @@ export function ServiceRequestsView({
                 withHeader
                 customFilters={filters}
                 emptyText={
-                  hasActiveFilters
-                    ? "No requests match the selected filters"
-                    : "No service requests yet"
+                  hasActiveFilters ? (
+                    <EmptyState
+                      icon={{ name: "bx-filter-alt", variant: "boxicon" }}
+                      title="No Matching Requests"
+                      description="No requests match the selected filters. Try adjusting your criteria."
+                      action={
+                        <Button
+                          label="Clear Filters"
+                          className="btn btn-secondary btn-sm"
+                          onClick={clearFilters}
+                          icon={<Icon name="bx-x" />}
+                        />
+                      }
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={{ name: "bx-wrench", variant: "boxicon" }}
+                      title="No Service Requests"
+                      description="Create a request when maintenance is needed."
+                      action={
+                        !permissions.isVendor ? (
+                          <Button
+                            label="New Request"
+                            className="btn btn-primary btn-sm"
+                            onClick={handleNewRequest}
+                            icon={<Icon name="bx-plus" />}
+                          />
+                        ) : undefined
+                      }
+                    />
+                  )
                 }
                 pagination={{
                   pageSize: 10,

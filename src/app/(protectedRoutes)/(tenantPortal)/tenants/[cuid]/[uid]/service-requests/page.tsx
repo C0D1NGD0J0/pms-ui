@@ -29,6 +29,7 @@ function TenantServiceRequestsPage({ params }: TenantServiceRequestsPageProps) {
       handleNewRequest={logic.handleNewRequest}
       handleClearFilters={logic.handleClearFilters}
       isFormerTenant={logic.isFormerTenant}
+      isPendingDeactivation={logic.isPendingDeactivation}
       maintenanceEnabled={logic.maintenanceEnabled}
     />
   );

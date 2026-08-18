@@ -231,7 +231,9 @@ class AxiosService implements IAxiosService {
           originalRequest?.url === "/api/v1/auth/refresh_token" &&
           error.response?.status === 401
         ) {
-          console.warn("Refresh token expired, logging out");
+          if (process.env.NODE_ENV === "development") {
+            console.warn("Refresh token expired, logging out");
+          }
           handleAuthFailure();
         }
 

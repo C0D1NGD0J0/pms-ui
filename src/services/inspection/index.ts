@@ -1,0 +1,195 @@
+import axios from "@configs/axios";
+import { AxiosResponse } from "axios";
+import { IServerResponseWithPagination } from "@interfaces/utils.interface";
+import {
+  IListInspectionsQuery,
+  IInspectionListItem,
+  IDisputeInspection,
+  ICreateInspection,
+  IUpdateInspection,
+  IInspection,
+} from "@interfaces/inspection.interface";
+
+type InspectionResponse = AxiosResponse<{
+  success: boolean;
+  data: IInspection;
+  message?: string;
+}>;
+
+type InspectionListResponse = IServerResponseWithPagination<
+  IInspectionListItem[]
+>;
+
+class InspectionService {
+  private readonly baseUrl = `/api/v1/inspections`;
+
+  async listInspections(
+    cuid: string,
+    query?: IListInspectionsQuery
+  ): Promise<InspectionListResponse> {
+    return axios.get(`${this.baseUrl}/${cuid}`, { params: query });
+  }
+
+  async getInspection(cuid: string, iuid: string): Promise<InspectionResponse> {
+    return axios.get(`${this.baseUrl}/${cuid}/${iuid}`);
+  }
+
+  async createInspection(
+    cuid: string,
+    data: ICreateInspection
+  ): Promise<InspectionResponse> {
+    return axios.post(`${this.baseUrl}/${cuid}`, data, {
+      formId: "create-inspection",
+    });
+  }
+
+  async updateInspection(
+    cuid: string,
+    iuid: string,
+    data: IUpdateInspection,
+    mediaFiles?: { roomIndex: number; file: File }[]
+  ): Promise<InspectionResponse> {
+    if (mediaFiles && mediaFiles.length > 0) {
+      const formData = new FormData();
+      if (data.rooms) formData.append("rooms", JSON.stringify(data.rooms));
+      if (data.overallCondition)
+        formData.append("overallCondition", data.overallCondition);
+      if (data.overallNotes)
+        formData.append("overallNotes", JSON.stringify(data.overallNotes));
+      if (data.mediaToRemove?.length)
+        formData.append("mediaToRemove", JSON.stringify(data.mediaToRemove));
+
+      // Group files by room index for room-targeted uploads
+      const byRoom = new Map<number, File[]>();
+      mediaFiles.forEach(({ roomIndex, file }) => {
+        const list = byRoom.get(roomIndex) || [];
+        list.push(file);
+        byRoom.set(roomIndex, list);
+      });
+      byRoom.forEach((files, roomIndex) => {
+        files.forEach((file, fileIdx) => {
+          formData.append(`rooms[${roomIndex}][media][${fileIdx}][file]`, file);
+        });
+      });
+
+      return axios.patch(`${this.baseUrl}/${cuid}/${iuid}`, formData);
+    }
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}`, data);
+  }
+
+  async uploadMedia(
+    cuid: string,
+    iuid: string,
+    files: { roomIndex: number; file: File }[]
+  ): Promise<InspectionResponse> {
+    const formData = new FormData();
+    const byRoom = new Map<number, File[]>();
+    files.forEach(({ roomIndex, file }) => {
+      const list = byRoom.get(roomIndex) || [];
+      list.push(file);
+      byRoom.set(roomIndex, list);
+    });
+    byRoom.forEach((roomFiles, roomIndex) => {
+      roomFiles.forEach((file, fileIdx) => {
+        formData.append(`rooms[${roomIndex}][media][${fileIdx}][file]`, file);
+      });
+    });
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}`, formData);
+  }
+
+  async submitInspection(
+    cuid: string,
+    iuid: string
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/submit`, {});
+  }
+
+  async reviewInspection(
+    cuid: string,
+    iuid: string,
+    data: {
+      overallCondition?: string;
+      overallNotes?: { text: string; html?: string };
+      refundAmount?: number;
+    }
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/review`, data);
+  }
+
+  async approveInspection(
+    cuid: string,
+    iuid: string,
+    refundAmount?: number
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/approve`, {
+      ...(refundAmount !== undefined && { refundAmount }),
+    });
+  }
+
+  async rejectInspection(
+    cuid: string,
+    iuid: string,
+    data: { reason: { text: string; html?: string } }
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/reject`, data);
+  }
+
+  async acknowledgeInspection(
+    cuid: string,
+    iuid: string
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/acknowledge`, {});
+  }
+
+  async disputeInspection(
+    cuid: string,
+    iuid: string,
+    data: IDisputeInspection
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/dispute`, data);
+  }
+
+  async cancelInspection(
+    cuid: string,
+    iuid: string
+  ): Promise<InspectionResponse> {
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/cancel`, {});
+  }
+
+  async deleteInspection(cuid: string, iuid: string): Promise<AxiosResponse> {
+    return axios.delete(`${this.baseUrl}/${cuid}/${iuid}`);
+  }
+
+  async addNote(
+    cuid: string,
+    iuid: string,
+    data: { note: string; html?: string }
+  ): Promise<InspectionResponse> {
+    return axios.post(`${this.baseUrl}/${cuid}/${iuid}/notes`, data);
+  }
+
+  async generateReport(
+    cuid: string,
+    iuid: string,
+    includePhotos = true
+  ): Promise<
+    AxiosResponse<{
+      success: boolean;
+      data: { url: string; filename: string; fileSize?: number };
+      message?: string;
+    }>
+  > {
+    return axios.post(`${this.baseUrl}/${cuid}/${iuid}/report`, {
+      includePhotos,
+    });
+  }
+
+  async triggerAIAnalysis(
+    cuid: string,
+    iuid: string
+  ): Promise<InspectionResponse> {
+    return axios.post(`${this.baseUrl}/${cuid}/${iuid}/ai-analysis`, {});
+  }
+}
+
+export const inspectionService = new InspectionService();

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+import { SUBSCRIPTION_STATUS } from "@utils/constants";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import {
   getAccessibleNavigation as getAccessibleNavigationItems,
@@ -482,6 +483,21 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
   const isStaffOrAbove = useMemo(() => hasRole(UserRole.STAFF), [hasRole]);
   const isManagerOrAbove = useMemo(() => hasRole(UserRole.MANAGER), [hasRole]);
 
+  const isPendingDeactivation = useMemo(
+    () => currentUser?.client?.pendingDeactivation === true,
+    [currentUser]
+  );
+
+  const isSubscriptionActive = useMemo(() => {
+    const status =
+      currentUser?.subscription?.plan?.status || SUBSCRIPTION_STATUS.INACTIVE;
+    return (
+      status !== SUBSCRIPTION_STATUS.INACTIVE &&
+      status !== SUBSCRIPTION_STATUS.PENDING_PAYMENT &&
+      status !== SUBSCRIPTION_STATUS.EXPIRED
+    );
+  }, [currentUser?.subscription?.plan?.status]);
+
   return {
     can,
     canAccess,
@@ -564,6 +580,8 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     isVendor,
     isStaffOrAbove,
     isManagerOrAbove,
+    isPendingDeactivation,
+    isSubscriptionActive,
   };
 };
 

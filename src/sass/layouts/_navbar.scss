@@ -14,6 +14,23 @@
   justify-content: space-between;
   background: themeColor("navbar-bg", 1);
 
+  &-logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    &__img {
+      height: 2.8rem;
+      width: auto;
+    }
+
+    @include breakpoint($bp-sm, max) {
+      &__img {
+        height: 2.2rem;
+      }
+    }
+  }
+
   &-menu {
     gap: 2rem;
     display: flex;
@@ -419,8 +436,10 @@
   z-index: 1;
   width: 100%;
   display: flex;
-  align-self: start;
-  max-height: 100dvh;
+  height: 100dvh;
+  overflow-y: auto;
+  scrollbar-width: none; // Firefox
+  &::-webkit-scrollbar { display: none; } // Chrome/Safari
   grid-area: sidebar;
   padding: 1rem 1.4rem;
   flex-direction: column;
@@ -431,7 +450,7 @@
 
   .sidebar-toggle {
     left: 20rem;
-    top: -1.5rem;
+    top: 0.5rem;
     width: 3rem;
     z-index: 100;
     height: 3rem;

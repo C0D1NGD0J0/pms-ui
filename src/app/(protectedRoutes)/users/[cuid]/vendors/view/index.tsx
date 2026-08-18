@@ -2,6 +2,7 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { ChartContainer } from "@components/Charts";
 import { PageHeader } from "@components/PageElements";
 import { StatsDistribution } from "@interfaces/common.interface";
@@ -42,7 +43,6 @@ interface VendorsViewProps {
   removeVendorMutation: { isPending: boolean };
   onEditVendor: (vendor: FilteredUserTableData) => void;
   onViewVendorDetails: (vendor: FilteredUserTableData) => void;
-  onMessageVendor: (vendor: FilteredUserTableData) => void;
   onDeactivateVendor: (vendor: FilteredUserTableData) => void;
   onReconnectVendor: (vendor: FilteredUserTableData) => void;
   onConfirmDeactivate: () => void;
@@ -76,7 +76,6 @@ export function VendorsView({
   removeVendorMutation,
   onEditVendor,
   onViewVendorDetails,
-  onMessageVendor,
   onDeactivateVendor,
   onReconnectVendor,
   onConfirmDeactivate,
@@ -98,6 +97,22 @@ export function VendorsView({
         icon={<Icon name="bx-plus-circle" />}
       />
     </div>
+  );
+
+  const vendorEmptyState = (
+    <EmptyState
+      icon={{ name: "bx-hard-hat", variant: "boxicon" }}
+      title="No Vendors"
+      description="Add your first vendor to manage service providers."
+      action={
+        <Button
+          label="Add new vendor"
+          className="btn btn-primary btn-sm"
+          onClick={onAddNewVendor}
+          icon={<Icon name="bx-plus-circle" />}
+        />
+      }
+    />
   );
 
   return (
@@ -153,13 +168,13 @@ export function VendorsView({
                 handleSearch={onSearch}
                 isLoading={isLoading}
                 onEdit={onEditVendor}
-                onMessage={onMessageVendor}
                 onDeactivate={onDeactivateVendor}
                 onReconnect={onReconnectVendor}
                 onViewDetails={onViewVendorDetails}
                 pagination={pagination}
                 totalCount={totalCount}
                 permissions={permission}
+                emptyText={vendorEmptyState}
               />
             </Panel>
           </PanelsWrapper>

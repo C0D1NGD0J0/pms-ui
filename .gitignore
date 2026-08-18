@@ -1,6 +1,9 @@
 # Logs
 logs
 *.log
+
+# Self-signed certs for local HTTPS testing
+.certs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -146,6 +149,7 @@ src/**/*.csv
 /e2e/.auth/
 /e2e/report/
 /e2e/results/
+/e2e-demo/
 src/test-data/index.tsx
 
 /public/brands/

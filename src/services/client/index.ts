@@ -74,6 +74,18 @@ class ClientService {
     );
     return result.data as { url: string; sessionId: string };
   }
+
+  async updatePaymentSettings(
+    cuid: string,
+    data: { requireDepositRefundApproval: boolean }
+  ) {
+    const result = await axios.patch(
+      `${this.baseUrl}/${cuid}/client_details`,
+      { settings: data },
+      { ...this.axiosConfig, formId: "update-payment-settings" }
+    );
+    return result.data;
+  }
 }
 
 export const clientService = new ClientService();

@@ -6,6 +6,7 @@ import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { LEASE_STATUS } from "@utils/constants";
 import { formatCurrency } from "@utils/currencyMapper";
+import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { renderTruncatedText } from "@src/components/Utils";
 import { LeaseListItem } from "@src/interfaces/lease.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
@@ -148,7 +149,7 @@ export function useLeasesListLogic() {
       {
         title: "Status",
         dataIndex: "status",
-        render: (status: string) => {
+        render: (status: string, record: LeaseListItem) => {
           let statusClass = "muted";
 
           switch (status) {
@@ -169,8 +170,25 @@ export function useLeasesListLogic() {
           }
 
           const displayStatus = status.replace(/_/g, " ");
+          const daysLeft = record.endDate
+            ? getDaysUntilExpiry(record.endDate)
+            : null;
+          const expiringSoon =
+            record.status === LEASE_STATUS.ACTIVE &&
+            daysLeft != null &&
+            daysLeft >= 0 &&
+            daysLeft <= 30;
+
           return (
-            <span className={`status ${statusClass}`}>{displayStatus}</span>
+            <div className="status-cell">
+              <span className={`status ${statusClass}`}>{displayStatus}</span>
+              {expiringSoon && (
+                <span className="status-expiring-tag">
+                  <i className="bx bx-time-five" />
+                  {daysLeft <= 0 ? "Expired" : `${daysLeft}d left`}
+                </span>
+              )}
+            </div>
           );
         },
       },
@@ -188,31 +206,32 @@ export function useLeasesListLogic() {
                 <Icon name="bx-show" />
               </Link>
             )}
-            {permissions.isManagerOrAbove && (
-              <>
-                <Link
-                  href={`/leases/${cuid}/${luid}/edit`}
-                  className="action-icon edit-icon"
-                  title="Edit Lease"
-                >
-                  <Icon name="bx-edit" />
-                </Link>
-                {record.status === LEASE_STATUS.ACTIVE && (
+            {permissions.isManagerOrAbove &&
+              permissions.isSubscriptionActive && (
+                <>
                   <Link
-                    href={`/leases/${cuid}/new?duplicate=${luid}`}
-                    className="action-icon duplicate-icon"
-                    title="Duplicate Lease"
+                    href={`/leases/${cuid}/${luid}/edit`}
+                    className="action-icon edit-icon"
+                    title="Edit Lease"
                   >
-                    <Icon name="bx-copy" />
+                    <Icon name="bx-edit" />
                   </Link>
-                )}
-              </>
-            )}
+                  {record.status === LEASE_STATUS.ACTIVE && (
+                    <Link
+                      href={`/leases/${cuid}/new?duplicate=${luid}`}
+                      className="action-icon duplicate-icon"
+                      title="Duplicate Lease"
+                    >
+                      <Icon name="bx-copy" />
+                    </Link>
+                  )}
+                </>
+              )}
           </div>
         ),
       },
     ],
-    [cuid, permissions.isManagerOrAbove]
+    [cuid, permissions.isManagerOrAbove, permissions.isSubscriptionActive]
   );
 
   return {
@@ -229,5 +248,6 @@ export function useLeasesListLogic() {
     handleSearch,
     insightData,
     leaseColumns,
+    isSubscriptionActive: permissions.isSubscriptionActive,
   };
 }

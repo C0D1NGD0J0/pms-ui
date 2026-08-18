@@ -120,8 +120,8 @@ export function useInvitationEdit() {
     try {
       const sanitizedData = sanitizeInvitationFormData(values);
       await updateInvitationMutation.mutateAsync({ iuid, data: sanitizedData });
-    } catch (error) {
-      console.error("Error updating invitation:", error);
+    } catch {
+      // Error already handled by updateInvitationMutation onError
     }
   };
 
@@ -156,8 +156,8 @@ export function useInvitationForm() {
     try {
       const sanitizedData = sanitizeInvitationFormData(values);
       await sendInvitationMutation.mutateAsync(sanitizedData);
-    } catch (error) {
-      console.error("Error sending invitation:", error);
+    } catch {
+      // Error already handled by sendInvitationMutation onError
     }
   };
 

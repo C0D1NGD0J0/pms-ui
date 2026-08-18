@@ -17,11 +17,15 @@ type LoginType = "password" | "otp";
 
 function getSafeReturnUrl(raw: string | null): string | null {
   if (!raw) return null;
-  const decoded = decodeURIComponent(raw);
-  if (decoded.startsWith("/") && !decoded.startsWith("//")) {
-    return decoded;
+  try {
+    const decoded = decodeURIComponent(raw);
+    const url = new URL(decoded, window.location.origin);
+    return url.origin === window.location.origin
+      ? url.pathname + url.search
+      : null;
+  } catch {
+    return null;
   }
-  return null;
 }
 
 export function useLoginLogic() {

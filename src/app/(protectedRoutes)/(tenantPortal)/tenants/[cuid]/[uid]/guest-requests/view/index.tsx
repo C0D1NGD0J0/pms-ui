@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { FormSection } from "@components/FormLayout";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
@@ -86,6 +87,7 @@ interface GuestRequestsViewProps {
   handleSubmitPass: (e: React.FormEvent) => void;
   handleCloseSuccessModal: () => void;
   handleRevoke: (vpuid: string) => void;
+  isPendingDeactivation: boolean;
 }
 
 export function GuestRequestsView({
@@ -108,6 +110,7 @@ export function GuestRequestsView({
   handleSubmitPass,
   handleCloseSuccessModal,
   handleRevoke,
+  isPendingDeactivation,
 }: GuestRequestsViewProps) {
   const t = useTranslations("guestPass");
 
@@ -267,6 +270,7 @@ export function GuestRequestsView({
             className="btn-primary"
             label={t("createPass")}
             onClick={handleOpenCreateModal}
+            disabled={isPendingDeactivation}
           />
         }
       />
@@ -307,7 +311,21 @@ export function GuestRequestsView({
                 headerTitle={t("title")}
                 customFilters={filters}
                 emptyText={
-                  hasActiveFilters ? t("empty.noPasses") : t("empty.noPasses")
+                  <EmptyState
+                    icon={{ name: "bx-id-card", variant: "boxicon" }}
+                    title={t("empty.noPasses")}
+                    description="Create a visitor pass to grant building access."
+                    action={
+                      !isPendingDeactivation ? (
+                        <Button
+                          className="btn btn-primary btn-sm"
+                          label={t("createPass")}
+                          onClick={handleOpenCreateModal}
+                          icon={<Icon name="bx-plus" />}
+                        />
+                      ) : undefined
+                    }
+                  />
                 }
                 pagination={{
                   pageSize: 10,

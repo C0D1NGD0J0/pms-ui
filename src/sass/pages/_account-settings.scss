@@ -1,5 +1,25 @@
 @use "../abstract/index" as *;
 
+// ============================================================
+// Account Settings — Page wrapper
+// ============================================================
+
+.client-account {
+  // Space between AccountTabs (settings-layout) and the save/cancel buttons
+  > .btn-group {
+    margin-top: $space-xl;
+  }
+
+  // Space between the AccountOverview cards and the settings layout
+  > .settings-layout {
+    margin-top: $space-lg;
+  }
+}
+
+// ============================================================
+// Account Settings — General (profile, security, verification)
+// ============================================================
+
 .profile-image-upload {
   gap: 3rem;
   display: flex;
@@ -10,7 +30,7 @@
     height: 5rem;
     border-radius: 50%;
     overflow: hidden;
-    border: 2px solid themeColor('grey', 0.3);
+    border: 2px solid themeColor("grey", 0.3);
 
     img {
       width: 100%;
@@ -42,7 +62,7 @@
   }
   h3 {
     font-size: $fs-lg;
-    color: themeColor('primary');
+    color: themeColor("primary");
   }
 }
 
@@ -65,116 +85,17 @@
   h4 {
     font-size: $fs-md;
     margin-bottom: 1.5rem;
-    color: themeColor('primary');
+    color: themeColor("primary");
   }
 }
 
 // Billing Section
-.subscription-info {
-  background-color: themeColor('off-white');
-  border-radius: 0.8rem;
-  padding: 2rem;
-  margin-bottom: 2rem;
-}
-
-.subscription-details {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 2rem;
-
-  .subscription-plan {
-    h4 {
-      font-size: $fs-md;
-      margin-bottom: 0.5rem;
-    }
-  }
-
-  .subscription-actions {
-    display: flex;
-    gap: 1rem;
-  }
-}
-
-.plan-features {
-  margin-top: 2rem;
-
-  h4 {
-    font-size: 1.4rem;
-    margin-bottom: 1rem;
-  }
-
-  ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(25rem, 1fr));
-    gap: 1rem;
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-}
-
-.payment-methods {
-  background-color: themeColor('off-white');
-  border-radius: 0.8rem;
-  padding: 2rem;
-}
-
-.current-payment-method {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  .card-info {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-
-    i {
-      font-size: 3rem;
-      color: themeColor('grey');
-    }
-  }
-
-  .payment-actions {
-    display: flex;
-    gap: 1rem;
-  }
-}
-
-// Security Section
-.password-hints {
-  background-color: themeColor('off-white');
-  border-radius: 0.8rem;
-  padding: 1.5rem;
-  margin: 1.5rem 0;
-
-  p {
-    margin-bottom: 1rem;
-    font-weight: 500;
-  }
-
-  ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(25rem, 1fr));
-    gap: 0.5rem;
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-}
 
 .toggle-container {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: themeColor('off-white');
+  background-color: themeColor("off-white");
   border-radius: 0.8rem;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -190,7 +111,7 @@
 
       i {
         font-size: $fs-lg;
-        color: themeColor('primary');
+        color: themeColor("primary");
       }
     }
 
@@ -200,47 +121,18 @@
     }
 
     p {
-      color: themeColor('grey');
-    }
-  }
-}
-
-.mfa-settings {
-  background-color: themeColor('off-white');
-  border-radius: 0.8rem;
-  padding: 2rem;
-  margin-top: 2rem;
-
-  h4 {
-    font-size: $fs-md;
-    margin-bottom: 1.5rem;
-  }
-
-  .form-actions {
-    justify-content: flex-start;
-  }
-}
-
-.sessions-table {
-  .device-info {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-
-    i {
-      font-size: 2rem;
-      color: themeColor('primary');
+      color: themeColor("grey");
     }
   }
 }
 
 .text-danger {
-  color: themeColor('danger');
+  color: themeColor("danger");
 }
 
 // Identity Verification Card
 .verification-card {
-  border: 1px solid themeColor('light-grey');
+  border: 1px solid themeColor("light-grey");
   border-radius: $border-radius-lg;
   padding: $space-lg $space-xl;
 
@@ -271,46 +163,50 @@
     border-radius: $border-radius-xl;
     margin-bottom: $space-md;
 
-    i { font-size: $fs-sm; }
+    i {
+      font-size: $fs-sm;
+    }
 
     &--success {
-      color: themeColor('success');
-      background: themeColor('success', 0.1);
+      color: themeColor("success");
+      background: themeColor("success", 0.1);
     }
 
     &--warning {
-      color: themeColor('secondary');
-      background: themeColor('secondary', 0.12);
+      color: themeColor("secondary");
+      background: themeColor("secondary", 0.12);
     }
 
     &--danger {
-      color: themeColor('danger');
-      background: themeColor('danger', 0.08);
+      color: themeColor("danger");
+      background: themeColor("danger", 0.08);
     }
 
     &--muted {
-      color: themeColor('grey');
-      background: themeColor('grey', 0.1);
+      color: themeColor("grey");
+      background: themeColor("grey", 0.1);
     }
 
     &--info {
-      color: themeColor('primary');
-      background: themeColor('alice-blue');
+      color: themeColor("primary");
+      background: themeColor("alice-blue");
     }
   }
 
   &__body {
-    color: themeColor('grey');
+    color: themeColor("grey");
     font-size: $fs-base;
     margin-bottom: $space-md;
 
-    p { margin: 0; }
+    p {
+      margin: 0;
+    }
   }
 
   &__document {
     margin-top: $space-sm;
     font-size: $fs-sm;
-    color: themeColor('grey');
+    color: themeColor("grey");
   }
 
   &__actions {
@@ -322,43 +218,63 @@
   }
 
   &--verified {
-    border-color: themeColor('success', 0.4);
-    background: themeColor('success', 0.05);
+    border-color: themeColor("success", 0.4);
+    background: themeColor("success", 0.05);
 
-    .verification-card__header i { color: themeColor('success'); }
-    .verification-card__header h4 { color: themeColor('success'); }
+    .verification-card__header i {
+      color: themeColor("success");
+    }
+    .verification-card__header h4 {
+      color: themeColor("success");
+    }
   }
 
   &--pending {
-    border-color: themeColor('primary', 0.3);
-    background: themeColor('alice-blue');
+    border-color: themeColor("primary", 0.3);
+    background: themeColor("alice-blue");
 
-    .verification-card__header i { color: themeColor('primary'); }
-    .verification-card__header h4 { color: themeColor('primary'); }
+    .verification-card__header i {
+      color: themeColor("primary");
+    }
+    .verification-card__header h4 {
+      color: themeColor("primary");
+    }
   }
 
   &--warning {
-    border-color: themeColor('secondary', 0.5);
-    background: themeColor('secondary', 0.06);
+    border-color: themeColor("secondary", 0.5);
+    background: themeColor("secondary", 0.06);
 
-    .verification-card__header i { color: themeColor('secondary'); }
-    .verification-card__header h4 { color: themeColor('secondary'); }
+    .verification-card__header i {
+      color: themeColor("secondary");
+    }
+    .verification-card__header h4 {
+      color: themeColor("secondary");
+    }
   }
 
   &--error {
-    border-color: themeColor('danger', 0.35);
-    background: themeColor('danger', 0.04);
+    border-color: themeColor("danger", 0.35);
+    background: themeColor("danger", 0.04);
 
-    .verification-card__header i { color: themeColor('danger'); }
-    .verification-card__header h4 { color: themeColor('danger'); }
+    .verification-card__header i {
+      color: themeColor("danger");
+    }
+    .verification-card__header h4 {
+      color: themeColor("danger");
+    }
   }
 
   &--unverified {
-    border-color: themeColor('grey', 0.3);
-    background: themeColor('off-white');
+    border-color: themeColor("grey", 0.3);
+    background: themeColor("off-white");
 
-    .verification-card__header i { color: themeColor('grey'); }
-    .verification-card__header h4 { color: themeColor('primary'); }
+    .verification-card__header i {
+      color: themeColor("grey");
+    }
+    .verification-card__header h4 {
+      color: themeColor("primary");
+    }
   }
 }
 
@@ -368,24 +284,958 @@
     background-color: transparent;
     width: 2rem;
     height: 2rem;
-    border: 0.2rem solid themeColor('grey');
+    border: 0.2rem solid themeColor("grey");
     border-radius: 0.3rem;
     cursor: pointer;
     position: relative;
 
     &:checked {
-      background-color: themeColor('primary');
-      border-color: themeColor('primary');
+      background-color: themeColor("primary");
+      border-color: themeColor("primary");
 
       &::after {
-        content: "✓";
+        content: "\2713";
         position: absolute;
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        color: themeColor('white');
+        color: themeColor("white");
         font-size: $fs-sm;
       }
     }
   }
 }
+
+// ============================================================
+// Account Settings — Redesigned Subscription & Billing (Option D)
+// ============================================================
+
+// --- Layout ---
+.settings-layout {
+  display: flex;
+  gap: 0;
+  min-height: 60vh;
+  background: themeColor("card-bg");
+  border-radius: $base-border-radius;
+  border: 1px solid themeColor("light-grey");
+  overflow: hidden;
+}
+
+// Sidebar — matches Option D mockup exactly
+.settings-sidebar {
+  top: 6rem;
+  flex: 0 0 250px;
+  position: sticky;
+  overflow-y: auto;
+  padding: $space-xl 0;
+  align-self: flex-start;
+  background: themeColor("card-bg");
+
+  &__header {
+    margin-bottom: $space-sm;
+    padding: 0 $space-lg $space-lg;
+    border-bottom: 1px solid themeColor("light-grey", 0.4);
+
+    h2 {
+      margin: 0;
+      font-size: $fs-base;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+    }
+
+    p {
+      font-size: $fs-sm;
+      margin-top: $space-xs;
+      font-weight: $fw-normal;
+      color: themeColor("grey");
+    }
+  }
+
+  .nav-group {
+    margin-bottom: $space-lg;
+
+    &__title {
+      font-size: $fs-sm;
+      padding: 0 $space-lg;
+      font-weight: $fw-bold;
+      margin: 0 0 $space-xs;
+      text-transform: uppercase;
+      color: themeColor("primary");
+      letter-spacing: $base-letter-spacing;
+    }
+  }
+
+  .nav-item {
+    width: 100%;
+    border: none;
+    display: flex;
+    gap: $space-sm;
+    cursor: pointer;
+    background: none;
+    text-align: left;
+    align-items: center;
+    text-decoration: none;
+    color: themeColor("grey");
+    transition: all 0.15s ease;
+    padding: $space-md $space-lg;
+    border-left: 3px solid transparent;
+
+    i {
+      width: $space-xl;
+      text-align: center;
+      font-size: $fs-md;
+      color: themeColor("primary", 0.6);
+    }
+
+    &:hover {
+      background: themeColor("background");
+      color: themeColor("primary");
+
+      i {
+        color: themeColor("primary");
+      }
+    }
+
+    &--active {
+      border-left-color: themeColor("primary");
+      background: themeColor("primary", 0.08);
+      color: themeColor("primary");
+      font-weight: $fw-bold;
+
+      i {
+        color: themeColor("primary");
+      }
+    }
+  }
+
+  .dot {
+    flex-shrink: 0;
+    width: $space-sm;
+    margin-left: auto;
+    height: $space-sm;
+    border-radius: 50%;
+    background: themeColor("success");
+
+    &--danger {
+      background: themeColor("danger");
+    }
+
+    &--warning {
+      background: themeColor("warning");
+    }
+  }
+
+  @include breakpoint($bp-lg, max) {
+    flex: none;
+    width: 100%;
+    height: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid themeColor("light-grey");
+    padding: 0;
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+
+    // Hide scrollbar but keep scroll
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    &__header {
+      display: none;
+    }
+
+    .nav-group {
+      display: contents;
+      margin-bottom: 0;
+
+      &__title {
+        display: none;
+      }
+    }
+
+    .nav-item {
+      border-left: none;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      padding: $space-sm $space-md;
+      flex-shrink: 0;
+
+      i {
+        display: none;
+      }
+
+      &--active {
+        border-left: none;
+        border-bottom-color: themeColor("primary");
+        background: transparent;
+      }
+    }
+
+    .dot {
+      width: $space-xs;
+      height: $space-xs;
+    }
+  }
+}
+
+
+.settings-main {
+  flex: 1;
+  padding: $space-xl;
+  min-width: 0;
+  min-height: 60vh;
+  background: themeColor("card-bg");
+
+  @include breakpoint($bp-lg, max) {
+    padding: $space-lg;
+  }
+}
+
+// --- Cards Grid ---
+.cards-grid {
+  display: grid;
+  gap: $space-lg;
+  margin-bottom: $space-lg;
+
+  &--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  &--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @include breakpoint($bp-md, max) {
+    &--2,
+    &--3 {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// --- Section ---
+.section {
+  margin-bottom: $space-xl;
+
+  &__header {
+    margin-bottom: $space-md;
+  }
+
+  &__title {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor("dark-grey");
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+
+    i {
+      color: themeColor("primary");
+    }
+  }
+
+  &__subtitle {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin-top: $space-xs;
+  }
+}
+
+// --- Status Banner ---
+.status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-md;
+  padding: $space-md $space-lg;
+  border-radius: $base-border-radius;
+  margin-bottom: $space-xl;
+  border: 1px solid transparent;
+
+  i.icon {
+    font-size: $fs-lg;
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+  }
+
+  &__content {
+    flex: 1;
+  }
+
+  &__title {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    margin: 0 0 $space-xs;
+  }
+
+  &__desc {
+    font-size: $fs-sm;
+    margin: 0;
+    opacity: 0.85;
+  }
+
+  &--danger {
+    background: themeColor("danger", 0.08);
+    border-color: themeColor("danger", 0.2);
+
+    i.icon {
+      color: themeColor("danger");
+    }
+  }
+
+  &--warning {
+    background: themeColor("warning", 0.1);
+    border-color: themeColor("warning", 0.25);
+
+    i.icon {
+      color: themeColor("warning");
+    }
+  }
+
+  &--success {
+    background: themeColor("success", 0.08);
+    border-color: themeColor("success", 0.2);
+
+    i.icon {
+      color: themeColor("success");
+    }
+  }
+}
+
+// --- Plan Hero ---
+.plan-hero {
+  background: linear-gradient(
+    135deg,
+    hslaGen($primary-color) 0%,
+    hslaGen($blue-ink-color) 100%
+  );
+  border-radius: $border-radius-lg;
+  padding: $space-xl;
+  color: hslaGen($white-color);
+  display: flex;
+  align-items: center;
+  gap: $space-xl;
+  margin-bottom: $space-xl;
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: -2rem;
+    right: -2rem;
+    width: 10rem;
+    height: 10rem;
+    border-radius: 50%;
+    background: hslaGen($white-color, 0.06);
+    pointer-events: none;
+  }
+
+  &__icon {
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: $border-radius-lg;
+    background: hslaGen($white-color, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    i {
+      font-size: $fs-xlg;
+      color: hslaGen($white-color);
+    }
+  }
+
+  &__info {
+    flex: 1;
+
+    h2 {
+      font-size: $fs-xlg;
+      font-weight: $fw-extra-bold;
+      margin: 0 0 $space-xs;
+    }
+
+    p {
+      font-size: $fs-base;
+      margin: 0;
+      opacity: 0.85;
+    }
+  }
+
+  &__price {
+    text-align: right;
+    flex-shrink: 0;
+
+    .amount {
+      font-size: 2.8rem;
+      font-weight: $fw-extra-bold;
+      line-height: 1;
+    }
+
+    .period {
+      font-size: $fs-sm;
+      opacity: 0.7;
+      display: block;
+      margin-top: $space-xs;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-sm;
+    flex-shrink: 0;
+  }
+
+  @include breakpoint($bp-sm, max) {
+    flex-direction: column;
+    text-align: center;
+
+    &__price {
+      text-align: center;
+    }
+
+    &__actions {
+      flex-direction: row;
+      justify-content: center;
+    }
+  }
+}
+
+.btn-hero {
+  padding: $space-sm $space-lg;
+  border-radius: $base-border-radius;
+  font-size: $fs-base;
+  font-weight: $fw-bold;
+  cursor: pointer;
+  border: 2px solid hslaGen($white-color, 0.4);
+  background: transparent;
+  color: hslaGen($white-color);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    background: hslaGen($white-color, 0.1);
+    border-color: hslaGen($white-color, 0.6);
+  }
+
+  &--primary {
+    background: hslaGen($white-color);
+    color: hslaGen($primary-color);
+    border-color: hslaGen($white-color);
+
+    &:hover {
+      background: hslaGen($white-color, 0.9);
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+    border-color: hslaGen($white-color, 0.3);
+    color: hslaGen($white-color);
+
+    &:hover {
+      background: hslaGen($white-color, 0.08);
+    }
+  }
+}
+
+// --- Quick Actions ---
+.quick-actions {
+  display: flex;
+  gap: $space-md;
+  margin-bottom: $space-xl;
+  flex-wrap: wrap;
+}
+
+.quick-action {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-sm $space-lg;
+  background: themeColor("card-bg");
+  border: 1px solid themeColor("light-grey");
+  border-radius: $base-border-radius;
+  font-size: $fs-base;
+  color: themeColor("dark-grey");
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+  text-decoration: none;
+
+  i {
+    font-size: $fs-md;
+    color: themeColor("primary");
+  }
+
+  &:hover {
+    border-color: themeColor("primary", 0.4);
+    box-shadow: 0 0.2rem 0.6rem themeColor("primary", 0.08);
+  }
+}
+
+// --- Settings Card ---
+.settings-card {
+  background: themeColor("card-bg");
+  border: 1px solid themeColor("light-grey");
+  border-radius: $base-border-radius;
+  margin-bottom: $space-lg;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 0.2rem 0.8rem themeColor("black", 0.06);
+  }
+
+  &--highlight {
+    border-color: themeColor("primary");
+    border-width: 2px;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-lg;
+    border-bottom: 1px solid themeColor("light-grey");
+  }
+
+  &__icon {
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: $border-radius-md;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    i {
+      font-size: $fs-lg;
+      color: themeColor("white");
+    }
+
+    &--primary {
+      background: themeColor("primary");
+    }
+    &--success {
+      background: themeColor("success");
+    }
+    &--warning {
+      background: themeColor("warning");
+    }
+    &--danger {
+      background: themeColor("danger");
+    }
+  }
+
+  &__title {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    margin: 0;
+    flex: 1;
+  }
+
+  &__subtitle {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin-top: $space-xs;
+  }
+
+  &__badge {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    padding: $space-xs $space-md;
+    border-radius: $base-border-radius;
+    display: inline-flex;
+    align-items: center;
+    gap: $space-xs;
+  }
+
+  &__body {
+    padding: $space-lg;
+  }
+
+  &__footer {
+    padding: $space-md $space-lg;
+    background: themeColor("background");
+    border-top: 1px solid themeColor("light-grey");
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+}
+
+// --- Usage Bars ---
+.usage-bar {
+  margin-bottom: $space-md;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: $space-xs;
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    font-weight: $fw-bold;
+  }
+
+  &__track {
+    width: 100%;
+    height: 0.6rem;
+    border-radius: $base-border-radius;
+    background: themeColor("light-grey", 0.4);
+    overflow: hidden;
+  }
+
+  &__fill {
+    height: 100%;
+    border-radius: $base-border-radius;
+    transition: width 0.4s ease;
+
+    &--success {
+      background: themeColor("success");
+    }
+    &--warning {
+      background: themeColor("warning");
+    }
+    &--danger {
+      background: themeColor("danger");
+    }
+  }
+}
+
+// --- Key-Value Rows ---
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $space-sm 0;
+  border-bottom: 1px solid themeColor("light-grey", 0.5);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .label {
+    font-size: $fs-base;
+    color: themeColor("grey");
+  }
+
+  .value {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+}
+
+// --- Feature List ---
+.feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    font-size: $fs-base;
+    color: themeColor("dark-grey");
+
+    i {
+      font-size: $fs-md;
+      color: themeColor("success");
+      flex-shrink: 0;
+    }
+
+    &.off {
+      text-decoration: line-through;
+      color: themeColor("grey");
+      opacity: 0.6;
+
+      i {
+        color: themeColor("grey");
+      }
+    }
+  }
+}
+
+// --- Payment Card Visual ---
+.pay-card {
+  background: linear-gradient(
+    135deg,
+    hslaGen($blue-ink-color) 0%,
+    hslaGen($primary-color) 100%
+  );
+  border-radius: $border-radius-lg;
+  padding: $space-xl;
+  color: hslaGen($white-color);
+  position: relative;
+  overflow: hidden;
+  box-shadow: $box-shadow;
+  max-width: 36rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -$space-xl;
+    right: -$space-xl;
+    width: 8rem;
+    height: 8rem;
+    border-radius: 50%;
+    background: hslaGen($white-color, 0.08);
+    pointer-events: none;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -$space-xl;
+    left: -$space-lg;
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+    background: hslaGen($white-color, 0.05);
+    pointer-events: none;
+  }
+
+  &__brand {
+    font-size: $fs-lg;
+    font-weight: $fw-bold;
+    margin-bottom: $space-lg;
+    position: relative;
+    z-index: 1;
+  }
+
+  &__num {
+    font-size: $fs-lg;
+    font-family: monospace;
+    letter-spacing: 0.2rem;
+    margin-bottom: $space-lg;
+    position: relative;
+    z-index: 1;
+  }
+
+  &__meta {
+    display: flex;
+    gap: $space-xl;
+    position: relative;
+    z-index: 1;
+  }
+
+  &__meta-label {
+    font-size: $fs-xsm;
+    opacity: 0.7;
+    display: block;
+    margin-bottom: $space-xs;
+
+    & + span {
+      font-size: $fs-sm;
+      font-family: monospace;
+    }
+  }
+}
+
+// --- Invoice Table ---
+.settings-invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: $space-md;
+    text-align: left;
+    font-size: $fs-base;
+    border-bottom: 1px solid themeColor("light-grey", 0.5);
+  }
+
+  th {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("grey");
+    text-transform: uppercase;
+    letter-spacing: $base-letter-spacing;
+    background: themeColor("background");
+  }
+
+  td {
+    color: themeColor("dark-grey");
+  }
+
+  tbody tr {
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: themeColor("background");
+    }
+  }
+}
+
+// --- Danger Zone ---
+.danger-zone {
+  border: 1px solid themeColor("danger", 0.3);
+  border-radius: $base-border-radius;
+  padding: $space-lg;
+  display: flex;
+  align-items: center;
+  gap: $space-lg;
+  background: themeColor("danger", 0.03);
+
+  &__text {
+    flex: 1;
+
+    h4 {
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      color: themeColor("danger");
+      margin: 0 0 $space-xs;
+    }
+
+    p {
+      font-size: $fs-sm;
+      color: themeColor("grey");
+      margin: 0;
+    }
+  }
+}
+
+// ============================================================
+// Minimal legacy — guard state empty card + billing note
+// ============================================================
+
+.plan-card__empty {
+  padding: $space-xl;
+  text-align: center;
+}
+
+.billing-savings-note {
+  font-size: $fs-xsm;
+  color: themeColor("success");
+  margin: $space-sm 0 0 $space-xl;
+  font-weight: $fw-bold;
+}
+
+// ============================================================
+// Closure Confirm Modal
+// ============================================================
+
+.closure-confirm {
+  &__hero {
+    text-align: center;
+  }
+
+  &__icon {
+    margin-bottom: $space-md;
+  }
+
+  &__title {
+    margin-bottom: $space-md;
+    color: themeColor("danger");
+  }
+
+  &__desc {
+    line-height: 1.6;
+  }
+
+  &__list {
+    margin: $space-sm 0 0 $space-lg;
+    padding-left: 0;
+  }
+
+  &__field {
+    margin-bottom: $space-md;
+  }
+
+  &__actions {
+    padding: 0 $space-md $space-md;
+  }
+}
+
+// ============================================================
+// Closure Status Section
+// ============================================================
+
+.closure-status {
+  &__content {
+    width: 100%;
+  }
+
+  &__desc {
+    margin-bottom: $space-md;
+  }
+
+  &__progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__progress-item {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  &__progress-label {
+    flex: 1;
+  }
+
+  &__footer-note {
+    margin-top: $space-md;
+    font-size: $fs-xsm;
+    color: themeColor("muted");
+  }
+}
+
+// ============================================================
+// Entitlements Upgrade Modal
+// ============================================================
+
+.entitlements-modal {
+  &__body {
+    padding: $space-lg;
+    text-align: center;
+  }
+
+  &__icon {
+    margin-bottom: $space-md;
+  }
+
+  &__title {
+    margin-bottom: $space-md;
+  }
+
+  &__desc {
+    margin-bottom: $space-xl;
+    line-height: 1.6;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-md;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  &__footnote {
+    margin-top: $space-lg;
+    font-size: $fs-sm;
+
+    &--muted {
+      color: themeColor("muted");
+    }
+  }
+}
+
+// DO NOT ADD MORE LEGACY CLASSES — use SettingsLayout components instead

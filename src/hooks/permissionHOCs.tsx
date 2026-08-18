@@ -5,18 +5,22 @@
  */
 
 import { Icon } from "@components/Icon";
+import { Link } from "@components/Link";
+import { Banner } from "@components/Banner";
 import { useAuth } from "@store/auth.store";
 import { Skeleton } from "@components/Skeleton";
 import { EmptyState } from "@components/EmptyState";
 import { ForbiddenPage } from "@components/ForbiddenPage";
 import React, { ComponentType, useEffect, use } from "react";
 import { usePathname, useRouter, redirect } from "next/navigation";
+import { SUBSCRIPTION_STATUS, SUBSCRIPTION_UI } from "@utils/constants";
 import { canStaffAccessNav, NavigationKey, UserRole } from "@utils/permissions";
 
 import { useCuidSync } from "./useCuidSync";
 import { useCurrentUser } from "./useCurrentUser";
 import { useNotification } from "./useNotification";
 import { useUnifiedPermissions } from "./useUnifiedPermissions";
+import { useEntitlements } from "./contexts/EntitlementsContext";
 
 // ============================================================================
 // HOC 1: withPermissionCheck - Unified Permission Checking
@@ -121,7 +125,7 @@ export const withPermissionCheck = <P extends object>(
     if (options.permissions) {
       const { can, canAll, canAny } = options.permissions;
 
-      if (can && !permissions.can(can[0])) {
+      if (can && !permissions.canAll(can)) {
         if (options.fallback) {
           const Fallback = options.fallback;
           return <Fallback />;
@@ -230,6 +234,58 @@ export const withOnboardingCheck = <
   };
 
   WrappedComponent.displayName = `withOnboardingCheck(${
+    Component.displayName || Component.name
+  })`;
+  return WrappedComponent;
+};
+
+// ============================================================================
+// HOC 4: withActiveSubscription - Subscription Gate
+// ============================================================================
+
+/**
+ * HOC that blocks access to create/edit pages when the subscription is
+ * inactive or pending_payment.  Renders an EmptyState with a link to
+ * manage billing instead of the wrapped component.
+ *
+ * Must be composed inside withClientAccess:
+ * export default withClientAccess(withActiveSubscription(PageComponent))
+ */
+export const withActiveSubscription = <P extends object>(
+  Component: ComponentType<P>
+) => {
+  const WrappedComponent = (props: P) => {
+    const { status } = useEntitlements();
+    const { client } = useAuth();
+
+    if (
+      status === SUBSCRIPTION_STATUS.INACTIVE ||
+      status === SUBSCRIPTION_STATUS.PENDING_PAYMENT ||
+      status === SUBSCRIPTION_STATUS.EXPIRED
+    ) {
+      return (
+        <EmptyState
+          type="info"
+          icon={{ name: "bx-error", variant: "boxicon" }}
+          title={SUBSCRIPTION_UI.REQUIRED_TITLE}
+          description={SUBSCRIPTION_UI.REQUIRED_DESCRIPTION}
+          action={
+            <Link
+              href={`/client/${client?.cuid}/account_settings?activeTab=subscription`}
+              className="btn btn-primary btn-sm"
+            >
+              <Icon name="bx-credit-card" />
+              {SUBSCRIPTION_UI.MANAGE_BILLING_LABEL}
+            </Link>
+          }
+        />
+      );
+    }
+
+    return <Component {...props} />;
+  };
+
+  WrappedComponent.displayName = `withActiveSubscription(${
     Component.displayName || Component.name
   })`;
   return WrappedComponent;
@@ -376,7 +432,7 @@ export function TenantPortalGuard({
 }) {
   const { user, isFetchingUser } = useCurrentUser();
   const { client } = useAuth();
-  const { isTenant } = useUnifiedPermissions();
+  const { isTenant, isPendingDeactivation } = useUnifiedPermissions();
   const { isMismatch } = useCuidSync(isTenant ? cuid : "");
 
   if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
@@ -402,7 +458,19 @@ export function TenantPortalGuard({
     );
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      {isPendingDeactivation && (
+        <Banner
+          type="warning"
+          icon="bx-lock"
+          title="Account Restricted"
+          description="Your lease has expired. You can view your account and respond to inspections. All other actions are disabled."
+        />
+      )}
+      {children}
+    </>
+  );
 }
 
 // ============================================================================

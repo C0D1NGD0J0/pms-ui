@@ -363,4 +363,16 @@ export interface IUnifiedPermissions {
    * True if user is Manager level or above
    */
   isManagerOrAbove: boolean;
+
+  /**
+   * True if the tenant's account is pending deactivation (lease expired,
+   * restricted to read-only access and inspection responses).
+   */
+  isPendingDeactivation: boolean;
+
+  /**
+   * True when the subscription status is neither "inactive" nor
+   * "pending_payment". Use to disable create/edit actions in list views.
+   */
+  isSubscriptionActive: boolean;
 }

@@ -79,6 +79,7 @@ describe("LeasesListPage", () => {
     handleSearch: jest.fn(),
     insightData: [],
     leaseColumns: [],
+    isSubscriptionActive: true,
   };
 
   beforeEach(() => {
@@ -116,17 +117,20 @@ describe("LeasesListPage", () => {
 
       render(<LeasesPage />, { wrapper });
 
-      const newLeaseLink = screen.getByRole("link", { name: /new lease/i });
-      expect(newLeaseLink).toBeInTheDocument();
-      expect(newLeaseLink).toHaveAttribute("href", "/leases/client-123/new");
+      const newLeaseLinks = screen.getAllByRole("link", { name: /new lease/i });
+      expect(newLeaseLinks[0]).toBeInTheDocument();
+      expect(newLeaseLinks[0]).toHaveAttribute(
+        "href",
+        "/leases/client-123/new"
+      );
     });
 
     it("should use Link component instead of next/link for entitlements", () => {
       render(<LeasesPage />, { wrapper });
 
-      // Custom Link component handles capacity checks
-      const newLeaseLink = screen.getByRole("link", { name: /new lease/i });
-      expect(newLeaseLink).toBeInTheDocument();
+      // Custom Link component handles capacity checks — header + empty state CTA both render
+      const newLeaseLinks = screen.getAllByRole("link", { name: /new lease/i });
+      expect(newLeaseLinks[0]).toBeInTheDocument();
     });
   });
 

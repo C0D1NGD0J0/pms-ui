@@ -1,9 +1,9 @@
-import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { formatCurrency } from "@utils/index";
-import { TabContainer } from "@components/Tab";
+import React, { useState, useMemo } from "react";
+import { useEntitlements } from "@hooks/contexts";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { PaymentStats } from "@interfaces/payment.interface";
@@ -12,6 +12,7 @@ import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { PayoutsTab } from "../components/PayoutsTab";
 import { PaymentsTab } from "../components/PaymentsTab";
 import { ExpensesTab } from "../components/ExpensesTab";
+import { PaymentsSidebar } from "../components/PaymentsSidebar";
 import { CreatePaymentTab } from "../components/CreatePaymentTab";
 import { FinancialReportsTab } from "../components/FinancialReportsTab";
 import { RecordManualPaymentTab } from "../components/RecordManualPaymentTab";
@@ -32,6 +33,59 @@ export function PaymentsView({
   permission,
 }: PaymentsViewProps) {
   const t = useTranslations("payments");
+  const { hasFeature } = useEntitlements();
+  const hasReporting = hasFeature("reportingAnalytics");
+  const [activeTab, setActiveTab] = useState("rent-payments");
+
+  const tabs = useMemo(
+    () => [
+      {
+        key: "rent-payments",
+        label: t("pageTitle"),
+        icon: "bx-money",
+        group: "Collection",
+        isVisible: true,
+      },
+      {
+        key: "create-payment",
+        label: t("requestPayment"),
+        icon: "bx-send",
+        group: "Collection",
+        isVisible: permission.isManagerOrAbove,
+      },
+      {
+        key: "record-payment",
+        label: t("recordPayment"),
+        icon: "bx-edit",
+        group: "Collection",
+        isVisible: permission.isManagerOrAbove,
+      },
+      {
+        key: "expenses",
+        label: t("expenses.title"),
+        icon: "bx-wallet",
+        group: "Finance",
+        isVisible: hasReporting,
+      },
+      {
+        key: "payouts",
+        label: t("payouts.title"),
+        icon: "bx-transfer",
+        group: "Finance",
+        isVisible:
+          permission.isSuperAdmin ||
+          permission.inDepartment(["accounting", "finance"]),
+      },
+      {
+        key: "financial-reports",
+        label: t("reports"),
+        icon: "bx-line-chart",
+        group: "Finance",
+        isVisible: hasReporting,
+      },
+    ],
+    [t, permission, hasReporting]
+  );
 
   if (isLoading && !stats) {
     return (
@@ -56,51 +110,32 @@ export function PaymentsView({
     );
   }
 
-  const tabItems = [
-    {
-      id: "rent-payments",
-      label: t("pageTitle"),
-      content: <PaymentsTab cuid={cuid} currency={currency} stats={stats} />,
-    },
-    {
-      id: "create-payment",
-      label: t("requestPayment"),
-      content: <CreatePaymentTab cuid={cuid} />,
-      isHidden: !permission.isManagerOrAbove,
-    },
-    {
-      id: "record-payment",
-      label: t("recordPayment"),
-      content: <RecordManualPaymentTab cuid={cuid} />,
-      isHidden: !permission.isManagerOrAbove,
-    },
-    {
-      id: "expenses",
-      label: t("expenses.title"),
-      content: <ExpensesTab cuid={cuid} />,
-    },
-    {
-      id: "payouts",
-      label: t("payouts.title"),
-      content: <PayoutsTab cuid={cuid} />,
-      isHidden:
-        !permission.isSuperAdmin &&
-        !permission.inDepartment(["accounting", "finance"]),
-    },
-    {
-      id: "financial-reports",
-      label: t("reports"),
-      content: (
-        <FinancialReportsTab
-          cuid={cuid}
-          canViewPlatformFees={
-            permission.isSuperAdmin ||
-            permission.inDepartment(["accounting", "finance"])
-          }
-        />
-      ),
-    },
-  ];
+  const renderActiveTab = () => {
+    switch (activeTab) {
+      case "rent-payments":
+        return <PaymentsTab cuid={cuid} currency={currency} stats={stats} />;
+      case "create-payment":
+        return <CreatePaymentTab cuid={cuid} onNavigate={setActiveTab} />;
+      case "record-payment":
+        return <RecordManualPaymentTab cuid={cuid} onNavigate={setActiveTab} />;
+      case "expenses":
+        return <ExpensesTab cuid={cuid} />;
+      case "payouts":
+        return <PayoutsTab cuid={cuid} />;
+      case "financial-reports":
+        return (
+          <FinancialReportsTab
+            cuid={cuid}
+            canViewPlatformFees={
+              permission.isSuperAdmin ||
+              permission.inDepartment(["accounting", "finance"])
+            }
+          />
+        );
+      default:
+        return <PaymentsTab cuid={cuid} currency={currency} stats={stats} />;
+    }
+  };
 
   return (
     <div className="page-container">
@@ -142,12 +177,13 @@ export function PaymentsView({
           />
         </CardGrid>
 
-        <div className="payments-tabs-wrapper">
-          <TabContainer
-            tabItems={tabItems}
-            defaultTab="rent-payments"
-            scrollOnChange={false}
+        <div className="settings-layout">
+          <PaymentsSidebar
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            tabs={tabs}
           />
+          <main className="settings-main">{renderActiveTab()}</main>
         </div>
       </div>
     </div>

@@ -3,19 +3,33 @@
 // ─── Dashboard Layout ─────────────────────────────────────────────────────────
 
 .admin-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xl;
+
   .dashboard-insights {
     display: grid;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    grid-template-columns: repeat(4, 1fr);
 
-    @include breakpoint($bp-sm, max) {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
+    &--3col {
+      grid-template-columns: repeat(3, 1fr);
     }
 
-    @include breakpoint("576px", max) {
+    @include breakpoint($bp-md, max) {
+      grid-template-columns: repeat(2, 1fr);
+
+      &--3col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @include breakpoint($bp-xs, max) {
       grid-template-columns: 1fr;
+
+      &--3col {
+        grid-template-columns: 1fr;
+      }
     }
   }
 
@@ -40,6 +54,189 @@
     &--full {
       grid-template-columns: 1fr;
     }
+  }
+}
+
+// ─── Offboarding panels ────────────────────────────────────────────────────────
+
+.offboarding-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid themeColor('grey', 0.15);
+
+  // Coloured left accent bar
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: $border-radius-lg 0 0 $border-radius-lg;
+  }
+
+  &--vacate {
+    &::before {
+      background: themeColor('warning');
+    }
+
+    .panel-header {
+      background: themeColor('warning', 0.06);
+      border-bottom: 1px solid themeColor('warning', 0.15);
+    }
+
+    .panel-header__title i {
+      color: themeColor('warning');
+      font-size: $fs-lg;
+      margin-right: 0.5rem;
+    }
+  }
+
+  &--active {
+    &::before {
+      background: themeColor('primary');
+    }
+
+    .panel-header {
+      background: themeColor('primary', 0.04);
+      border-bottom: 1px solid themeColor('primary', 0.12);
+    }
+
+    .panel-header__title i {
+      color: themeColor('primary');
+      font-size: $fs-lg;
+      margin-right: 0.5rem;
+    }
+  }
+}
+
+// Count badge — shared shape, colour variants
+.offboarding-panel__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.6rem;
+  margin-left: $space-sm;
+  font-size: $fs-xsm;
+  font-weight: $fw-bold;
+  color: themeColor('white');
+  border-radius: 9999px;
+  vertical-align: middle;
+
+  &--warning {
+    background: themeColor('warning');
+  }
+
+  &--primary {
+    background: themeColor('primary');
+  }
+
+  @include breakpoint($bp-xs, max) {
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding: 0 0.4rem;
+    font-size: $fs-xsm;
+  }
+}
+
+// ─── Offboarding panels — mobile ────────────────────────────────────────────
+@include breakpoint($bp-sm, max) {
+  .offboarding-panel {
+    .panel-header__title {
+      font-size: $fs-sm;
+
+      i {
+        font-size: $fs-md;
+        margin-right: 0.3rem;
+      }
+    }
+  }
+}
+
+// ─── Dashboard accent panels (service requests, messages, etc.) ──────────────
+
+.dashboard-accent-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid themeColor('grey', 0.15);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: $border-radius-lg 0 0 $border-radius-lg;
+  }
+
+  &--service {
+    &::before {
+      background: themeColor('danger');
+    }
+
+    .panel-header {
+      background: themeColor('danger', 0.04);
+      border-bottom: 1px solid themeColor('danger', 0.12);
+    }
+
+    .panel-header__title i {
+      color: themeColor('danger');
+      font-size: $fs-lg;
+      margin-right: 0.5rem;
+    }
+  }
+
+  &--messages {
+    &::before {
+      background: themeColor('blue-ink');
+    }
+
+    .panel-header {
+      background: themeColor('blue-ink', 0.04);
+      border-bottom: 1px solid themeColor('blue-ink', 0.12);
+    }
+
+    .panel-header__title i {
+      color: themeColor('blue-ink');
+      font-size: $fs-lg;
+      margin-right: 0.5rem;
+    }
+  }
+
+  &--expiring {
+    &::before {
+      background: themeColor('danger');
+    }
+
+    .panel-header {
+      background: themeColor('danger', 0.04);
+      border-bottom: 1px solid themeColor('danger', 0.12);
+    }
+
+    .panel-header__title i {
+      color: themeColor('danger');
+      font-size: $fs-lg;
+      margin-right: 0.5rem;
+    }
+  }
+}
+
+// ─── Dashboard card "View All" link ────────────────────────────────────────────
+
+.dashboard-card__view-all {
+  font-size: $fs-xsm;
+  font-weight: $fw-bold;
+  color: themeColor('primary');
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+
+  &:hover {
+    text-decoration: underline;
   }
 }
 
@@ -127,6 +324,23 @@
   // ── Legend ──────────────────────────────────────────────────────────────────
   .chart-container {
     margin-top: $space-sm;
+  }
+
+  // ── Expiring Leases panel ─────────────────────────────────────────────────
+  .dashboard-expiring-panel__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.6rem;
+    margin-left: $space-sm;
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    color: themeColor('white');
+    background: themeColor('danger');
+    border-radius: 9999px;
+    vertical-align: middle;
   }
 
   .chart-legend {
