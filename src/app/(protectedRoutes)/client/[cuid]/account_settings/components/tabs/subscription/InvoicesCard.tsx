@@ -51,7 +51,7 @@ export function InvoicesCard({ invoices, currency }: InvoicesCardProps) {
                   <td>
                     {formatDate(inv.paidAt, { displayFormat: "shortMonth" })}
                   </td>
-                  <td>{formatCurrency(inv.amountPaid / 100, currency)}</td>
+                  <td>{formatCurrency(Math.round(inv.amountPaid * 100), currency)}</td>
                   <td>
                     <span className="status-badge completed">Paid</span>
                   </td>

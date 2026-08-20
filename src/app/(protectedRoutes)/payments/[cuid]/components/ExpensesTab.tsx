@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { formatCurrency } from "@utils/index";
 import { Loading } from "@components/Loading";
@@ -44,6 +45,7 @@ const getPropertyName = (propertyId: ExpenseItem["propertyId"]): string => {
 
 export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
   const t = useTranslations("payments");
+  const router = useRouter();
   const [showModal, setShowModal] = useState(false);
 
   const { expenses, isLoading } = useExpenses(cuid);
@@ -108,7 +110,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
       key: "amount",
       render: (amount: number) => (
         <span className="payment-amount">
-          {formatCurrency(amount / 100, currency)}
+          {formatCurrency(amount, currency)}
         </span>
       ),
     },
@@ -117,6 +119,23 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
       dataIndex: "paymentMethod",
       key: "paymentMethod",
       render: (method: string) => formatCategory(method),
+    },
+    {
+      title: "",
+      dataIndex: "expuid",
+      key: "actions",
+      render: (_: string, record: ExpenseItem) => (
+        <button
+          className="table-action-btn"
+          title="View expense"
+          onClick={(e) => {
+            e.stopPropagation();
+            router.push(`/payments/${cuid}/expenses/${record.expuid}`);
+          }}
+        >
+          <Icon name="bx-chevron-right" />
+        </button>
+      ),
     },
   ];
 

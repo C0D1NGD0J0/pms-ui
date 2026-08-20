@@ -5,6 +5,7 @@ import { Loading } from "@components/Loading";
 import React, { useState, useMemo } from "react";
 import { KvRow } from "@components/SettingsLayout";
 import { IClient } from "@interfaces/client.interface";
+import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { subscriptionService } from "@services/subscription";
@@ -12,7 +13,6 @@ import { FormSection } from "@components/FormLayout/formSection";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useManageSeats } from "@subscription/hooks/useManageSeats";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { getCurrencyInfo, formatCurrency } from "@utils/currencyMapper";
 import { Checkbox, Button, Select, Modal } from "@components/FormElements";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useCancelSubscription } from "@subscription/hooks/useCancelSubscription";
@@ -241,8 +241,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
     if (!seatDetails)
       return { costChange: 0, newMonthly: 0, currentMonthly: 0 };
 
-    const currentMonthly = (subscription?.totalMonthlyPrice || 0) / 100;
-    const costChange = seatsToAdd * seatDetails.pricePerSeat;
+    const currentMonthly = subscription?.totalMonthlyPrice || 0;
+    const costChange = seatsToAdd * seatDetails.pricePerSeatCents;
     const newMonthly =
       seatAction === "purchase"
         ? currentMonthly + costChange
@@ -399,7 +399,6 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   const extraSeatsCostCents = seatDetails
     ? seatDetails.additionalSeats * seatDetails.pricePerSeatCents
     : 0;
-
   return (
     <>
       <StatusBanner
@@ -494,11 +493,11 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                   )
                 : null
             }
-            baseCost={formatCurrency(baseCostCents / 100, "USD")}
-            extraSeatsCost={formatCurrency(extraSeatsCostCents / 100, "USD")}
+            baseCost={formatCurrency(baseCostCents, "USD")}
+            extraSeatsCost={formatCurrency(extraSeatsCostCents, "USD")}
             extraSeatsCount={seatDetails?.additionalSeats || 0}
             totalMonthly={formatCurrency(
-              (subscription.totalMonthlyPrice || 0) / 100,
+              subscription.totalMonthlyPrice || 0,
               "USD"
             )}
             onSync={() => syncFromStripe(clientInfo.cuid)}
@@ -591,6 +590,19 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             )}
 
             {subscription.status !== "inactive" &&
+              subscription.status !== "pending_payment" && (
+                <Button
+                  label={
+                    isCancelingSubscription ? "Canceling..." : "Cancel Plan"
+                  }
+                  className="btn-outline btn-danger btn-sm"
+                  onClick={handleCancelClick}
+                  disabled={isCancelingSubscription}
+                  icon={<Icon name="bx-error" />}
+                />
+              )}
+
+            {subscription.status !== "inactive" &&
               (selectedPlan !== currentPlanName ||
                 subscription.status === "pending_payment") && (
                 <Button
@@ -640,9 +652,6 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       </div>
 
       <DangerZoneSection
-        isDisabled={subscription.status === "inactive"}
-        onCancel={handleCancelClick}
-        isCanceling={isCancelingSubscription}
         onCloseAccount={() => setShowClosureModal(true)}
         isAccountClosed={closureStatusData?.isClosed}
       />
@@ -650,6 +659,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       {/* Account Closure Modal */}
       <ClosureConfirmModal
         isOpen={showClosureModal}
+        cuid={clientInfo.cuid}
         onClose={() => setShowClosureModal(false)}
         onConfirm={(reason) => closureMutation.mutate(reason)}
         isLoading={closureMutation.isPending}
@@ -765,18 +775,17 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             <div className="settings-card__body">
               <KvRow
                 label="Current monthly total"
-                value={`${getCurrencyInfo("USD").symbol}${calculateNewCost().currentMonthly.toFixed(2)}`}
+                value={formatCurrency(calculateNewCost().currentMonthly, "USD")}
               />
               <KvRow
-                label={`${seatAction === "purchase" ? "+" : "-"} ${seatsToAdd} seat${seatsToAdd !== 1 ? "s" : ""} × ${getCurrencyInfo("USD").symbol}${seatDetails?.pricePerSeat.toFixed(2)}`}
-                value={`${seatAction === "purchase" ? "+" : "-"}${getCurrencyInfo("USD").symbol}${calculateNewCost().costChange.toFixed(2)}/mo`}
+                label={`${seatAction === "purchase" ? "+" : "-"} ${seatsToAdd} seat${seatsToAdd !== 1 ? "s" : ""} × ${formatCurrency(seatDetails?.pricePerSeatCents || 0, "USD")}`}
+                value={`${seatAction === "purchase" ? "+" : "-"}${formatCurrency(calculateNewCost().costChange, "USD")}/mo`}
               />
               <KvRow
                 label="New monthly total"
                 value={
                   <strong>
-                    {getCurrencyInfo("USD").symbol}
-                    {calculateNewCost().newMonthly.toFixed(2)}
+                    {formatCurrency(calculateNewCost().newMonthly, "USD")}
                   </strong>
                 }
               />
