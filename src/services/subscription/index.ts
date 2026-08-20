@@ -301,6 +301,35 @@ class SubscriptionService {
     }
   }
 
+  async closurePreflightCheck(cuid: string) {
+    try {
+      const result = await axios.get<{
+        success: boolean;
+        data: {
+          canProceed: boolean;
+          warnings: Array<{
+            type: string;
+            message: string;
+            count: number;
+            totalCents: number;
+          }>;
+        };
+      }>(`/api/v1/leases/${cuid}/closure-preflight`, this.axiosConfig);
+      return result.data as {
+        canProceed: boolean;
+        warnings: Array<{
+          type: string;
+          message: string;
+          count: number;
+          totalCents: number;
+        }>;
+      };
+    } catch (error) {
+      console.error("Error running closure preflight:", error);
+      throw error;
+    }
+  }
+
   async getClosureStatus(cuid: string) {
     try {
       const result = await axios.get<{

@@ -83,6 +83,7 @@ export function useInitSubscriptionPayment(
           queryKey: ["clientDetails", variables.cuid],
         });
         queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+        queryClient.invalidateQueries({ queryKey: ["entitlements"] });
 
         if (customOnSuccess) {
           customOnSuccess(undefined);
@@ -115,6 +116,8 @@ export function useSubscriptionSync() {
       queryClient.invalidateQueries({
         queryKey: CLIENT_QUERY_KEYS.getClientBycuid(cuid),
       });
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      queryClient.invalidateQueries({ queryKey: ["entitlements"] });
       openNotification(
         "success",
         "Synced",
