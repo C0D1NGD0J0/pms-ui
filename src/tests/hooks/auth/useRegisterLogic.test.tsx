@@ -175,6 +175,8 @@ describe("useRegisterLogic Hook", () => {
       },
       phoneNumber: "+1234567890",
       displayName: "John Doe",
+      termsAccepted: true as const,
+      dataProcessingConsent: true as const,
       companyProfile: {
         tradingName: "",
         legalEntityName: "",

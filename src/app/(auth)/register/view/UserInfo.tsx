@@ -8,6 +8,7 @@ import {
   LocationAutocomplete,
   FieldActionButton,
   AuthIconInput,
+  Checkbox,
 } from "@components/FormElements";
 
 export default function UserInfo({
@@ -140,6 +141,39 @@ export default function UserInfo({
         {onChangePlan && (
           <FieldActionButton onClick={onChangePlan} label="Change Plan" />
         )}
+      </div>
+
+      <div className="auth-consent-group">
+        <div>
+          <Checkbox
+            id="termsAccepted"
+            name="termsAccepted"
+            checked={formContext.values.termsAccepted}
+            onChange={(e) => onChange(e, "termsAccepted" as keyof ISignupForm)}
+            label="I agree to the Terms of Service and Privacy Policy"
+          />
+          {formContext.errors.termsAccepted && (
+            <p className="form-field-error">
+              {formContext.errors.termsAccepted}
+            </p>
+          )}
+        </div>
+        <div>
+          <Checkbox
+            id="dataProcessingConsent"
+            name="dataProcessingConsent"
+            checked={formContext.values.dataProcessingConsent}
+            onChange={(e) =>
+              onChange(e, "dataProcessingConsent" as keyof ISignupForm)
+            }
+            label="I consent to the processing of my personal data as described in the Privacy Policy"
+          />
+          {formContext.errors.dataProcessingConsent && (
+            <p className="form-field-error">
+              {formContext.errors.dataProcessingConsent}
+            </p>
+          )}
+        </div>
       </div>
     </>
   );
