@@ -242,9 +242,7 @@ export function ExpenseDetailView({
                   </div>
                   <div className="detail-row">
                     <span className="detail-label">Created By</span>
-                    <span className="detail-value">
-                      {createdByName || "—"}
-                    </span>
+                    <span className="detail-value">{createdByName || "—"}</span>
                   </div>
                   <div className="detail-row">
                     <span className="detail-label">Created</span>
@@ -280,9 +278,7 @@ export function ExpenseDetailView({
                     ) : expense.notes?.text ? (
                       <p>{expense.notes.text}</p>
                     ) : (
-                      <p style={{ color: "var(--grey-400, #999)" }}>
-                        No notes
-                      </p>
+                      <p style={{ color: "var(--grey-400, #999)" }}>No notes</p>
                     )}
                   </div>
 

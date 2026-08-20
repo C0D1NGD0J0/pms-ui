@@ -85,7 +85,6 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
         notes: expense.notes?.text || "",
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, expense?.expuid]);
 
   const amountInput = useFormattedInput({
@@ -133,9 +132,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
       description: v.description,
       vendor: v.vendor || undefined,
       paymentMethod: v.paymentMethod,
-      notes: v.notes
-        ? { html: `<p>${v.notes}</p>`, text: v.notes }
-        : undefined,
+      notes: v.notes ? { html: `<p>${v.notes}</p>`, text: v.notes } : undefined,
     });
   };
 
@@ -148,7 +145,11 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
     <Modal isOpen={isOpen} onClose={handleClose} size="medium" destroyOnHidden>
       <Modal.Header title="Edit Expense" onClose={handleClose} />
       <Modal.Content>
-        <form id="edit-expense-form" className="resource-form" onSubmit={handleSubmit}>
+        <form
+          id="edit-expense-form"
+          className="resource-form"
+          onSubmit={handleSubmit}
+        >
           <div className="form-row-2">
             <FormField
               error={{
