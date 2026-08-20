@@ -221,7 +221,7 @@ describe("SelectLeaseOrTenant Component", () => {
   });
 
   describe("Error Handling", () => {
-    it("should display error message when provided", async () => {
+    it("should display error message when required fields are missing", async () => {
       renderComponent();
 
       // Trigger validation by submitting without filling required fields
@@ -231,8 +231,9 @@ describe("SelectLeaseOrTenant Component", () => {
       fireEvent.click(submitButton);
 
       await waitFor(() => {
+        // leaseOrTenant is optional; required fields like paidAt and baseAmount show errors
         expect(
-          screen.getByText(/please select a lease or tenant/i)
+          screen.getByText(/payment date is required/i)
         ).toBeInTheDocument();
       });
     });

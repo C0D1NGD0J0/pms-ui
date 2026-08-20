@@ -113,9 +113,6 @@ describe("RecordManualPaymentTab", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/please select a lease or tenant/i)
-      ).toBeInTheDocument();
-      expect(
         screen.getByText(/amount must be greater than 0/i)
       ).toBeInTheDocument();
       expect(screen.getByText(/payment date is required/i)).toBeInTheDocument();
@@ -258,9 +255,8 @@ describe("RecordManualPaymentTab", () => {
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/please select a lease or tenant/i)
-      ).toBeInTheDocument();
+      // Required fields (paidAt, baseAmount) will fail validation
+      expect(screen.getByText(/payment date is required/i)).toBeInTheDocument();
     });
 
     expect(mockPaymentService.recordManualPayment).not.toHaveBeenCalled();
