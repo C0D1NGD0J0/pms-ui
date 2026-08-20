@@ -312,6 +312,8 @@
       "serviceRequests": "Service Requests",
       "inspections": "Inspections",
       "monthlyRevenue": "Monthly Revenue",
+      "monthExpenses": "Month Expenses",
+      "netIncome": "Net Income",
       "activeLeases": "Active Leases",
       "occupancyRate": "Occupancy Rate",
       "pendingPayments": "Pending Payments",
