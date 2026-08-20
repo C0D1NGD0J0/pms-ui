@@ -1,17 +1,29 @@
-import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { Loading } from "@components/Loading";
+import { useQuery } from "@tanstack/react-query";
+import React, { useEffect, useState } from "react";
+import { subscriptionService } from "@services/subscription";
 import { FormInput, Button, Modal } from "@components/FormElements";
 
 interface ClosureConfirmModalProps {
   isOpen: boolean;
+  cuid: string;
   onClose: () => void;
   onConfirm: (reason?: string) => void;
   isLoading: boolean;
   companyName: string;
 }
 
+const WARNING_ICONS: Record<string, string> = {
+  outstanding_payments: "bx-money",
+  unpaid_vendor_invoices: "bx-receipt",
+  security_deposits: "bx-shield",
+  active_leases: "bx-file",
+};
+
 export function ClosureConfirmModal({
   isOpen,
+  cuid,
   onClose,
   onConfirm,
   isLoading,
@@ -19,18 +31,44 @@ export function ClosureConfirmModal({
 }: ClosureConfirmModalProps) {
   const [reason, setReason] = useState("");
   const [confirmText, setConfirmText] = useState("");
+  const [acknowledged, setAcknowledged] = useState(false);
 
-  const isConfirmed = confirmText.toLowerCase() === companyName.toLowerCase();
+  const {
+    data: preflight,
+    isLoading: isPreflightLoading,
+    error: preflightError,
+  } = useQuery({
+    queryKey: ["closure-preflight", cuid],
+    queryFn: () => subscriptionService.closurePreflightCheck(cuid),
+    enabled: isOpen && !!cuid,
+    staleTime: 0,
+  });
+
+  const warnings = preflight?.warnings ?? [];
+  const hasWarnings = warnings.length > 0;
+  const isConfirmed =
+    confirmText.toLowerCase() === companyName.toLowerCase() &&
+    (!hasWarnings || acknowledged);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setReason("");
+      setConfirmText("");
+      setAcknowledged(false);
+    }
+  }, [isOpen]);
 
   const handleConfirm = () => {
     onConfirm(reason || undefined);
     setReason("");
     setConfirmText("");
+    setAcknowledged(false);
   };
 
   const handleClose = () => {
     setReason("");
     setConfirmText("");
+    setAcknowledged(false);
     onClose();
   };
 
@@ -50,6 +88,39 @@ export function ClosureConfirmModal({
         </p>
       </div>
 
+      {/* Pre-flight warnings */}
+      {isPreflightLoading ? (
+        <div className="settings-card__body">
+          <Loading description="Running pre-closure checks..." size="regular" />
+        </div>
+      ) : preflightError ? (
+        <div className="status-banner status-banner--danger">
+          <Icon name="bx-error" className="icon" size="1.25rem" />
+          <div className="status-banner__content">
+            <strong>Could not verify account state.</strong>
+            <p>Please try again or contact support.</p>
+          </div>
+        </div>
+      ) : hasWarnings ? (
+        <div className="status-banner status-banner--warning">
+          <Icon name="bx-info-circle" className="icon" size="1.25rem" />
+          <div className="status-banner__content">
+            <strong>Please review before proceeding:</strong>
+            <ul className="closure-confirm__list">
+              {warnings.map((w: { type: string; message: string }) => (
+                <li key={w.type}>
+                  <Icon
+                    name={WARNING_ICONS[w.type] || "bx-error"}
+                    size="1rem"
+                  />{" "}
+                  {w.message}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+
       <div className="status-banner status-banner--danger">
         <Icon name="bx-error" className="icon" size="1.25rem" />
         <div className="status-banner__content">
@@ -67,6 +138,24 @@ export function ClosureConfirmModal({
       </div>
 
       <div className="settings-card__body">
+        {hasWarnings && !isPreflightLoading && (
+          <div className="closure-confirm__field">
+            <label className="checkbox-wrapper">
+              <input
+                type="checkbox"
+                checked={acknowledged}
+                onChange={(e) => setAcknowledged(e.target.checked)}
+              />
+              <span className="checkbox-label-wrapper">
+                <span className="checkbox-label">
+                  I understand the financial implications listed above and wish
+                  to proceed
+                </span>
+              </span>
+            </label>
+          </div>
+        )}
+
         <div className="closure-confirm__field">
           <label className="form-label">Reason for closing (optional)</label>
           <FormInput
@@ -106,7 +195,7 @@ export function ClosureConfirmModal({
           label="Close Account Permanently"
           className="btn-danger"
           onClick={handleConfirm}
-          disabled={!isConfirmed || isLoading}
+          disabled={!isConfirmed || isLoading || isPreflightLoading}
           loading={isLoading}
           loadingText="Closing account..."
           icon={<Icon name="bx-trash" />}
