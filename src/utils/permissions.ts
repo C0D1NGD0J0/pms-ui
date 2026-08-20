@@ -84,6 +84,13 @@ export const RESOURCE_PERMISSIONS = {
   "report.update": UserRole.STAFF,
   "report.delete": UserRole.MANAGER,
 
+  // Expense permissions
+  "expense.create": UserRole.MANAGER,
+  "expense.read": UserRole.STAFF,
+  "expense.update": UserRole.MANAGER,
+  "expense.delete": UserRole.MANAGER,
+  "expense.list": UserRole.STAFF,
+
   // Client settings
   "client.read": UserRole.STAFF,
   "client.update": UserRole.ADMIN,

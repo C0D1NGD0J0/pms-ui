@@ -6,6 +6,7 @@ import { GlobalBanners } from "@components/GlobalBanners";
 import { EntitlementsProvider } from "@hooks/contexts/index";
 import { StaffAccessGuard } from "@components/guards/StaffAccessGuard";
 import { PortalUserRedirect, OnboardingGuard } from "@hooks/permissionHOCs";
+import { SuspendedAccountGuard } from "@components/guards/SuspendedAccountGuard";
 import {
   AppShellTopBar,
   BottomTabNav,
@@ -33,14 +34,16 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       <EntitlementsProvider>
         <PortalUserRedirect>
           <OnboardingGuard>
-            <div className="app-shell">
-              <GlobalBanners />
-              <AppShellTopBar />
-              <div className="app-shell__content">
-                <MainContent>{children}</MainContent>
+            <SuspendedAccountGuard>
+              <div className="app-shell">
+                <GlobalBanners />
+                <AppShellTopBar />
+                <div className="app-shell__content">
+                  <MainContent>{children}</MainContent>
+                </div>
+                <BottomTabNav />
               </div>
-              <BottomTabNav />
-            </div>
+            </SuspendedAccountGuard>
           </OnboardingGuard>
         </PortalUserRedirect>
       </EntitlementsProvider>
@@ -51,19 +54,21 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     <EntitlementsProvider>
       <PortalUserRedirect>
         <OnboardingGuard>
-          <StaffAccessGuard>
-            <div className="grid-container">
-              <div className="global-banner-container">
-                <GlobalBanners />
+          <SuspendedAccountGuard>
+            <StaffAccessGuard>
+              <div className="grid-container">
+                <div className="global-banner-container">
+                  <GlobalBanners />
+                </div>
+                <Navbar />
+                <main className="main">
+                  <Sidebar />
+                  <MainContent>{children}</MainContent>
+                </main>
+                <Footer />
               </div>
-              <Navbar />
-              <main className="main">
-                <Sidebar />
-                <MainContent>{children}</MainContent>
-              </main>
-              <Footer />
-            </div>
-          </StaffAccessGuard>
+            </StaffAccessGuard>
+          </SuspendedAccountGuard>
         </OnboardingGuard>
       </PortalUserRedirect>
     </EntitlementsProvider>
