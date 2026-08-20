@@ -7,7 +7,7 @@
 
   .select-trigger {
     width: 100%;
-    padding: 1.1rem 1.2rem;
+    padding: 1rem 1.2rem;
     padding-right: 3.5rem;
     background-color: themeColor('card-bg');
     color: themeColor('dark-grey');
@@ -328,9 +328,9 @@
     .select-trigger {
       background-color: themeColor('card-bg');
       border-color: themeColor('grey', 0.3);
-      padding: 1rem 1.2rem;
+      padding: 0.8rem;
       padding-right: 3.5rem;
-      height: 4rem;
+      height: 3.5rem;
     }
   }
 }

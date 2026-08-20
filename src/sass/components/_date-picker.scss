@@ -14,8 +14,8 @@
     user-select: none;
     gap: $space-xs;
 
-    // Override form-input underline-only style to match Select component
-    padding: 1.1rem 1.2rem 0.8rem 1.2rem;
+    // Match form-input floating-label padding
+    padding: 1rem 1.2rem;
     border: 0.15rem solid themeColor("grey", 0.3);
     border-radius: 0.6rem;
     background-color: themeColor("card-bg");
@@ -288,5 +288,13 @@
   &:disabled {
     opacity: 0.3;
     cursor: not-allowed;
+  }
+}
+
+// Match form-input height inside resource forms
+.resource-form {
+  .date-picker__trigger {
+    padding: 0.8rem;
+    height: 3.5rem;
   }
 }
