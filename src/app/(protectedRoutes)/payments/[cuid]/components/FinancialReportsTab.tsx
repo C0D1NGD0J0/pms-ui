@@ -62,7 +62,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
       expenseService.listExpenses(cuid, {
         from: ytdFrom,
         to: ytdTo,
-        limit: 1000,
+        limit: 100,
       }),
     enabled: !!cuid,
     throwOnError: false,

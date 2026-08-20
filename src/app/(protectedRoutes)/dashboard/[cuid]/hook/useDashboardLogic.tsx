@@ -131,14 +131,14 @@ export function useDashboardLogic(cuid: string) {
     {
       id: "inspections",
       label: t("cards.inspections"),
-      value: stats ? stats.inspections.activeCount : 0,
+      value: stats?.inspections?.activeCount ?? 0,
       icon: <Icon name="bx-search-alt" />,
-      subText: stats
+      subText: stats?.inspections
         ? `${stats.inspections.scheduled ?? 0} scheduled`
         : undefined,
       href: `/inspections/${cuid}`,
       color:
-        (stats?.inspections.activeCount ?? 0) === 0
+        (stats?.inspections?.activeCount ?? 0) === 0
           ? ("success" as const)
           : ("info" as const),
     },
@@ -157,6 +157,29 @@ export function useDashboardLogic(cuid: string) {
           : (stats?.payments.overdueCount ?? 0) > 0
             ? ("warning" as const)
             : ("revenue" as const),
+    },
+    {
+      id: "month-expenses",
+      label: t("cards.monthExpenses"),
+      value: stats ? formatCurrency(stats.expenses?.monthExpenses ?? 0) : "—",
+      icon: <Icon name="bx-wallet" />,
+      subText: stats
+        ? `${stats.expenses?.totalCount ?? 0} total records`
+        : undefined,
+      href: `/payments/${cuid}`,
+      color: "warning" as const,
+    },
+    {
+      id: "net-income",
+      label: t("cards.netIncome"),
+      value: stats ? formatCurrency(stats.expenses?.netIncome ?? 0) : "—",
+      icon: <Icon name="bx-trending-up" />,
+      subText: stats ? "Revenue minus expenses" : undefined,
+      href: `/payments/${cuid}`,
+      color:
+        (stats?.expenses?.netIncome ?? 0) < 0
+          ? ("danger" as const)
+          : ("success" as const),
     },
   ];
 

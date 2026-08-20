@@ -2,13 +2,15 @@ import { useForm } from "@mantine/form";
 import { useAuth } from "@store/auth.store";
 import { leaseService } from "@services/lease";
 import { paymentService } from "@services/payment";
+import { propertyService } from "@services/property";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { getCurrencyInfo } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
+import { propertyUnitService } from "@services/propertyUnit";
 import React, { ChangeEvent, useCallback, useState } from "react";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import {
   PaymentRecordStatus,
   PaymentRecordType,
@@ -18,6 +20,8 @@ import {
   RecordManualPaymentFormValues,
   recordManualPaymentSchema,
 } from "@validations/payment.validations";
+
+export type EntryMode = "lease" | "property";
 
 export const useRecordPaymentForm = (
   cuid: string,
@@ -43,6 +47,10 @@ export const useRecordPaymentForm = (
   const [status, setStatus] = useState<PaymentRecordStatus>(
     PaymentRecordStatus.PAID
   );
+  // Entry mode: select from active leases or directly from properties
+  const [entryMode, setEntryMode] = useState<EntryMode>("lease");
+
+  // ── Lease mode data ─────────────────────────────────────────────────────
 
   const mapLeaseToOption = useCallback(
     (lease: any) => ({
@@ -67,11 +75,72 @@ export const useRecordPaymentForm = (
       }),
     mapToOption: mapLeaseToOption,
     groupBy: () => "Active Leases",
-    enabled: !!cuid,
+    enabled: !!cuid && entryMode === "lease",
   });
+
+  // ── Property mode data ──────────────────────────────────────────────────
+
+  const selectedPropertyId = form.values.propertyId;
+
+  const { data: propertiesData, isLoading: isLoadingProperties } = useQuery({
+    queryKey: ["record-payment-properties", cuid],
+    queryFn: async () => {
+      const res = await propertyService.getClientProperties(cuid);
+      return res?.items || [];
+    },
+    enabled: !!cuid && entryMode === "property",
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { data: unitsData } = useQuery({
+    queryKey: ["record-payment-units", cuid, selectedPropertyId],
+    queryFn: async () => {
+      const res = await propertyUnitService.getPropertyUnits(
+        cuid,
+        selectedPropertyId!
+      );
+      return res?.items || [];
+    },
+    enabled: !!cuid && !!selectedPropertyId && entryMode === "property",
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const propertyOptions = (propertiesData ?? []).map((p: any) => ({
+    value: p.pid,
+    label: p.name,
+  }));
+
+  const selectedProperty = (propertiesData ?? []).find(
+    (p: any) => p.pid === selectedPropertyId
+  );
+
+  const showUnitField =
+    entryMode === "property" &&
+    !!selectedPropertyId &&
+    !!selectedProperty &&
+    selectedProperty.maxAllowedUnits > 1;
+
+  const unitOptions = (unitsData ?? []).map((u: any) => ({
+    value: u.puid,
+    label: u.unitNumber,
+  }));
 
   const totalAmount =
     (form.values.baseAmount || 0) + (form.values.processingFee || 0);
+
+  // ── Mode switching ──────────────────────────────────────────────────────
+
+  const handleEntryModeChange = useCallback(
+    (mode: EntryMode) => {
+      setEntryMode(mode);
+      // Clear mode-specific fields when switching
+      form.setFieldValue("leaseOrTenant", "");
+      form.setFieldValue("propertyId", "");
+      form.setFieldValue("unitId", "");
+      form.setFieldValue("tenantId", "");
+    },
+    [form]
+  );
 
   // ── Mutation ──────────────────────────────────────────────────────────────
 
@@ -131,11 +200,24 @@ export const useRecordPaymentForm = (
       const values = form.values;
       const formData = new FormData();
 
-      const [, id] = values.leaseOrTenant.split(":");
-      formData.append("leaseId", id);
-      const lease = leases.find((l: any) => l.luid === id);
-      if (lease?.tenant?.id) {
-        formData.append("tenantId", lease.tenant.id);
+      if (entryMode === "lease") {
+        const [, id] = (values.leaseOrTenant || "").split(":");
+        formData.append("leaseId", id);
+        const lease = leases.find((l: any) => l.luid === id);
+        if (lease?.tenant?.id) {
+          formData.append("tenantId", lease.tenant.id);
+        }
+      } else {
+        // Property mode
+        if (values.propertyId) {
+          formData.append("propertyId", values.propertyId);
+        }
+        if (values.unitId) {
+          formData.append("unitId", values.unitId);
+        }
+        if (values.tenantId) {
+          formData.append("tenantId", values.tenantId);
+        }
       }
 
       formData.append("paymentType", values.paymentType);
@@ -168,7 +250,7 @@ export const useRecordPaymentForm = (
 
       recordPayment(formData);
     },
-    [form, leases, status, receiptFile, recordPayment]
+    [form, leases, status, receiptFile, recordPayment, entryMode]
   );
 
   const handleReset = useCallback(() => {
@@ -181,8 +263,14 @@ export const useRecordPaymentForm = (
     form,
     status,
     setStatus,
+    entryMode,
+    handleEntryModeChange,
     receiptFile,
     groupedOptions,
+    propertyOptions,
+    unitOptions,
+    showUnitField,
+    isLoadingProperties,
     totalAmount,
     currencySymbol,
     isRecording,

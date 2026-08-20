@@ -1,6 +1,6 @@
 export interface ExpenseItem {
   expuid: string;
-  clientId: string;
+  cuid: string;
   propertyId:
     | {
         _id: string;
@@ -17,9 +17,16 @@ export interface ExpenseItem {
   description: string;
   vendor?: string;
   paymentMethod: string;
-  notes?: string;
+  notes?: { html: string; text: string };
+  receipt?: {
+    url: string;
+    filename: string;
+    key: string;
+    uploadedAt: string;
+    uploadedBy: string;
+  };
   createdBy?: string | { _id: string; name?: string; email?: string };
-  isDeleted: boolean;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -49,19 +56,22 @@ export interface CreateExpensePayload {
   description: string;
   vendor?: string;
   paymentMethod: string;
-  notes?: string;
+  notes?: { html: string; text: string };
 }
 
 export interface PnLSummary {
   period: { from: string; to: string };
-  income: {
-    total: number;
-    byProperty: Array<{ propertyId: string; name: string; amount: number }>;
-  };
-  expenses: {
-    total: number;
-    byCategory: Array<{ category: string; amount: number }>;
-    byProperty: Array<{ propertyId: string; name: string; amount: number }>;
-  };
-  netIncome: number;
+  byCurrency: Array<{
+    currency: string;
+    income: {
+      total: number;
+      byProperty: Array<{ propertyId: string; name: string; amount: number }>;
+    };
+    expenses: {
+      total: number;
+      byCategory: Array<{ category: string; amount: number }>;
+      byProperty: Array<{ propertyId: string; name: string; amount: number }>;
+    };
+    netIncome: number;
+  }>;
 }

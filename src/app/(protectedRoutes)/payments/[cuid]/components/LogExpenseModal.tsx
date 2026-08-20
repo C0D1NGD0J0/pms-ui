@@ -94,7 +94,11 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
     <Modal isOpen={isOpen} onClose={handleClose} size="medium" destroyOnHidden>
       <Modal.Header title="Log Expense" onClose={handleClose} />
       <Modal.Content>
-        <form id="log-expense-form" onSubmit={handleSubmit}>
+        <form
+          id="log-expense-form"
+          className="resource-form"
+          onSubmit={handleSubmit}
+        >
           <div className="form-fields">
             <FormField
               error={{
