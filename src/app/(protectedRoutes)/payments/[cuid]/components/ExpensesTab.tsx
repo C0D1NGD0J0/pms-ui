@@ -54,7 +54,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
   const categoryData = useMemo(() => {
     const totals: Record<string, number> = {};
     expenses.forEach((exp) => {
-      totals[exp.category] = (totals[exp.category] || 0) + exp.amount / 100;
+      totals[exp.category] = (totals[exp.category] || 0) + exp.amount;
     });
     const total = Object.values(totals).reduce((s, v) => s + v, 0);
     return Object.entries(totals).map(([name, value]) => ({
@@ -65,7 +65,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
   }, [expenses]);
 
   const totalExpenses = useMemo(
-    () => expenses.reduce((s, e) => s + e.amount / 100, 0),
+    () => expenses.reduce((s, e) => s + e.amount, 0),
     [expenses]
   );
 
