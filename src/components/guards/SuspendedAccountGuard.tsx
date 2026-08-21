@@ -4,6 +4,7 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { useAuth } from "@store/auth.store";
 import { useLogout } from "@hooks/useLogout";
+import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 
 const SUPPORT_EMAIL = "support@propertydesk.com";
@@ -20,16 +21,12 @@ export function SuspendedAccountGuard({
 
   const isSuspended = user?.client?.suspension?.isActive === true;
   const closedAt = user?.client?.suspension?.at
-    ? new Date(user.client.suspension.at).toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
+    ? formatDate(user.client.suspension.at, { displayFormat: "full" })
     : null;
 
   // Find the first non-suspended account to switch to
   const alternateAccount = user?.clients?.find(
-    (c) => c.cuid !== user.client?.cuid && c.isConnected
+    (c) => c.cuid !== user.client?.cuid && c.isConnected && !c.isSuspended
   );
 
   if (!isSuspended) {

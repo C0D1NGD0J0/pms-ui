@@ -2,13 +2,14 @@
 
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import { leaseService } from "@services/lease";
 import React, { useState, useMemo } from "react";
+import { formatDate } from "@utils/dateFormatter";
 import { KvRow } from "@components/SettingsLayout";
 import { IClient } from "@interfaces/client.interface";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { useErrorHandler } from "@hooks/useErrorHandler";
-import { subscriptionService } from "@services/subscription";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useManageSeats } from "@subscription/hooks/useManageSeats";
@@ -62,7 +63,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   const { handleMutationError } = useErrorHandler();
 
   const subscription = clientInfo.subscription;
-  const currentPlanName = subscription?.planName || "professional";
+  const currency =
+    subscription?.billingHistory?.[0]?.currency?.toUpperCase() || "USD";
+  const currentPlanName = subscription?.planName || "growth";
   const [selectedPlan, setSelectedPlan] = useState(currentPlanName);
   const [isAnnualBilling, setIsAnnualBilling] = useState(
     subscription?.billingInterval === "annual"
@@ -78,14 +81,14 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   // Account closure
   const { data: closureStatusData } = useQuery({
     queryKey: ["closureStatus", clientInfo.cuid],
-    queryFn: () => subscriptionService.getClosureStatus(clientInfo.cuid),
+    queryFn: () => leaseService.getClosureStatus(clientInfo.cuid),
     enabled: isSuperAdmin,
     staleTime: 30_000,
   });
 
   const closureMutation = useMutation({
     mutationFn: (reason?: string) =>
-      subscriptionService.closeAccount(clientInfo.cuid, reason),
+      leaseService.closeAccount(clientInfo.cuid, reason),
     onSuccess: (response: any) => {
       openNotification(
         "success",
@@ -284,13 +287,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           description="Your current subscription plan"
         >
           <div className="plan-card__empty">
-            <Icon
-              name="bx-lock-alt"
-              size="3rem"
-              style={{ marginBottom: "1rem" }}
-            />
-            <h4 style={{ marginBottom: "0.5rem" }}>Access Restricted</h4>
-            <p style={{ margin: 0 }}>
+            <Icon name="bx-lock-alt" size="3rem" />
+            <h4>Access Restricted</h4>
+            <p>
               Only account owners can manage subscription and billing details.
             </p>
           </div>
@@ -307,15 +306,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           description="Your current subscription plan"
         >
           <div className="plan-card__empty">
-            <Icon
-              name="bx-credit-card"
-              size="3rem"
-              style={{ marginBottom: "1rem" }}
-            />
-            <h4 style={{ marginBottom: "0.5rem" }}>No Active Subscription</h4>
-            <p style={{ marginBottom: "1.5rem" }}>
-              Set up a subscription to access all premium features.
-            </p>
+            <Icon name="bx-credit-card" size="3rem" />
+            <h4>No Active Subscription</h4>
+            <p>Set up a subscription to access all premium features.</p>
             <Button
               label="Subscribe Now"
               className="btn-primary"
@@ -338,14 +331,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           description="Unable to load subscription details"
         >
           <div className="plan-card__empty">
-            <Icon
-              name="bx-error"
-              size="3rem"
-              color="var(--danger-color)"
-              style={{ marginBottom: "1rem" }}
-            />
-            <h4 style={{ marginBottom: "0.5rem" }}>Plan Not Found</h4>
-            <p style={{ margin: 0 }}>
+            <Icon name="bx-error" size="3rem" color="var(--danger-color)" />
+            <h4>Plan Not Found</h4>
+            <p>
               Unable to load subscription plan details. Please contact support.
             </p>
           </div>
@@ -364,11 +352,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       subscription.status.charAt(0).toUpperCase() +
       subscription.status.slice(1),
     renewalDate: subscription.nextBillingDate
-      ? new Date(subscription.nextBillingDate).toLocaleDateString("en-US", {
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-        })
+      ? formatDate(subscription.nextBillingDate, { displayFormat: "full" })
       : "N/A",
     paymentMethod: subscription.paymentMethod
       ? {
@@ -407,11 +391,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         planName={subscriptionData.currentPlan}
         expiredDate={
           subscription.canceledAt
-            ? new Date(subscription.canceledAt).toLocaleDateString("en-US", {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })
+            ? formatDate(subscription.canceledAt, { displayFormat: "full" })
             : undefined
         }
         onReactivate={handlePaymentInit}
@@ -484,22 +464,17 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             }
             nextBillingDate={
               subscription.nextBillingDate
-                ? new Date(subscription.nextBillingDate).toLocaleDateString(
-                    "en-US",
-                    {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    }
-                  )
+                ? formatDate(subscription.nextBillingDate, {
+                    displayFormat: "shortMonth",
+                  })
                 : null
             }
-            baseCost={formatCurrency(baseCostCents, "USD")}
-            extraSeatsCost={formatCurrency(extraSeatsCostCents, "USD")}
+            baseCost={formatCurrency(baseCostCents, currency)}
+            extraSeatsCost={formatCurrency(extraSeatsCostCents, currency)}
             extraSeatsCount={seatDetails?.additionalSeats || 0}
             totalMonthly={formatCurrency(
               subscription.totalMonthlyPrice || 0,
-              "USD"
+              currency
             )}
             onSync={() => syncFromStripe(clientInfo.cuid)}
           />
@@ -520,7 +495,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         </div>
         <div className="settings-card">
           <div className="settings-card__body">
-            <div className="settings-card__body">
+            <div>
               <label className="form-label">SELECT PLAN</label>
               <Select
                 id="plan-select"
@@ -553,7 +528,17 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
                   label={
                     <span className="checkbox-text">
                       <Icon name="bx-calendar-check" size="1rem" />
-                      Annual Billing (Save 20%)
+                      Annual Billing
+                      {selectedPlanData?.pricing?.monthly?.priceInCents &&
+                      selectedPlanData?.pricing?.annual?.priceInCents
+                        ? ` (Save ${Math.round(
+                            (1 -
+                              selectedPlanData.pricing.annual.priceInCents /
+                                12 /
+                                selectedPlanData.pricing.monthly.priceInCents) *
+                              100
+                          )}%)`
+                        : ""}
                     </span>
                   }
                 />
@@ -646,9 +631,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             brand={subscriptionData.paymentMethod?.brand}
             last4={subscriptionData.paymentMethod?.last4}
             onUpdate={handlePaymentInit}
-            onRemove={() => {}}
           />
-          <InvoicesCard invoices={billingHistory} currency="USD" />
+          <InvoicesCard invoices={billingHistory} currency={currency} />
         </div>
       </div>
 
@@ -677,17 +661,17 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         onClose={() => setShowCancelModal(false)}
         title="Cancel Subscription"
       >
-        <div className="settings-card__body" style={{ textAlign: "center" }}>
+        <div className="cancel-modal__hero">
           <Icon
             name="bx-error-circle"
             size="4rem"
             color="var(--danger-color)"
-            style={{ marginBottom: "1rem" }}
+            className="cancel-modal__icon"
           />
-          <h3 style={{ marginBottom: "1rem", color: "var(--danger-color)" }}>
+          <h3 className="cancel-modal__title">
             Are you sure you want to cancel?
           </h3>
-          <p style={{ lineHeight: "1.6" }}>
+          <p className="cancel-modal__desc">
             Your account will remain active until the end of your current
             billing cycle on <strong>{subscriptionData.renewalDate}</strong>.
             After that, you&apos;ll lose access to all premium features.
@@ -698,7 +682,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           <Icon name="bx-info-circle" className="icon" size="1.25rem" />
           <div className="status-banner__content">
             <strong>What happens next:</strong>
-            <ul style={{ margin: "0.5rem 0 0 1.5rem", paddingLeft: 0 }}>
+            <ul className="cancel-modal__list">
               <li>Your subscription will be canceled immediately</li>
               <li>
                 You can continue using premium features until{" "}
@@ -710,7 +694,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           </div>
         </div>
 
-        <div className="btn-group" style={{ padding: "0 1rem 1rem" }}>
+        <div className="btn-group cancel-modal__actions">
           <Button
             label="Keep Subscription"
             className="btn-outline"
@@ -739,7 +723,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         }
       >
         <div className="settings-card__body">
-          <div style={{ marginBottom: "1.5rem" }}>
+          <div className="manage-seats__field">
             <label className="form-label">
               How many seats to {seatAction === "purchase" ? "add" : "remove"}?
             </label>
@@ -762,31 +746,34 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
               }}
               className="form-input"
             />
-            <p className="section__subtitle" style={{ marginTop: "0.2rem" }}>
+            <p className="section__subtitle manage-seats__hint">
               {seatAction === "purchase"
                 ? `Maximum: ${seatDetails?.availableForPurchase} additional seats`
                 : `Maximum: ${seatDetails?.maxCanRemove} seats (cannot remove seats in use)`}
             </p>
           </div>
 
-          <div className="settings-card" style={{ marginBottom: "1.5rem" }}>
+          <div className="settings-card manage-seats__breakdown">
             <div className="settings-card__header">
               <h3 className="settings-card__title">Pricing Breakdown</h3>
             </div>
             <div className="settings-card__body">
               <KvRow
                 label="Current monthly total"
-                value={formatCurrency(seatCostBreakdown.currentMonthly, "USD")}
+                value={formatCurrency(
+                  seatCostBreakdown.currentMonthly,
+                  currency
+                )}
               />
               <KvRow
-                label={`${seatAction === "purchase" ? "+" : "-"} ${seatsToAdd} seat${seatsToAdd !== 1 ? "s" : ""} × ${formatCurrency(seatDetails?.pricePerSeatCents || 0, "USD")}`}
-                value={`${seatAction === "purchase" ? "+" : "-"}${formatCurrency(seatCostBreakdown.costChange, "USD")}/mo`}
+                label={`${seatAction === "purchase" ? "+" : "-"} ${seatsToAdd} seat${seatsToAdd !== 1 ? "s" : ""} × ${formatCurrency(seatDetails?.pricePerSeatCents || 0, currency)}`}
+                value={`${seatAction === "purchase" ? "+" : "-"}${formatCurrency(seatCostBreakdown.costChange, currency)}/mo`}
               />
               <KvRow
                 label="New monthly total"
                 value={
                   <strong>
-                    {formatCurrency(seatCostBreakdown.newMonthly, "USD")}
+                    {formatCurrency(seatCostBreakdown.newMonthly, currency)}
                   </strong>
                 }
               />
@@ -797,7 +784,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             <Icon name="bx-info-circle" className="icon" size="1.25rem" />
             <div className="status-banner__content">
               <strong>Billing Information:</strong>
-              <ul style={{ margin: "0.5rem 0 0 1.5rem", paddingLeft: 0 }}>
+              <ul className="manage-seats__info-list">
                 <li>
                   Your card will be{" "}
                   {seatAction === "purchase" ? "charged" : "credited"}{" "}

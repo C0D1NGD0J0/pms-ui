@@ -25,7 +25,15 @@ export interface ExpenseItem {
     uploadedAt: string;
     uploadedBy: string;
   };
-  createdBy?: string | { _id: string; name?: string; email?: string };
+  createdBy?:
+    | string
+    | {
+        _id: string;
+        email?: string;
+        profile?: {
+          personalInfo?: { firstName?: string; lastName?: string };
+        };
+      };
   deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;

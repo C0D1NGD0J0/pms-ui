@@ -109,7 +109,6 @@ export function useExpenseDetailLogic({ params }: ExpenseDetailLogicParams) {
     handleBack,
     handleDelete,
     handleViewReceipt,
-    permission,
     ExternalLinkModal,
   };
 }

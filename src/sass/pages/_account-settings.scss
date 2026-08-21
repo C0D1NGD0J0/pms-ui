@@ -1117,6 +1117,22 @@
 .plan-card__empty {
   padding: $space-xl;
   text-align: center;
+
+  .bx {
+    margin-bottom: $space-md;
+  }
+
+  h4 {
+    margin-bottom: $space-sm;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .btn {
+    margin-top: $space-lg;
+  }
 }
 
 .billing-savings-note {
@@ -1235,6 +1251,61 @@
     &--muted {
       color: themeColor("muted");
     }
+  }
+}
+
+// ============================================================
+// Cancel Subscription Modal
+// ============================================================
+
+.cancel-modal {
+  &__hero {
+    text-align: center;
+  }
+
+  &__icon {
+    margin-bottom: $space-md;
+  }
+
+  &__title {
+    margin-bottom: $space-md;
+    color: themeColor("danger");
+  }
+
+  &__desc {
+    line-height: 1.6;
+  }
+
+  &__list {
+    margin: $space-sm 0 0 $space-lg;
+    padding-left: 0;
+  }
+
+  &__actions {
+    padding: 0 $space-md $space-md;
+  }
+}
+
+// ============================================================
+// Manage Seats Modal
+// ============================================================
+
+.manage-seats {
+  &__field {
+    margin-bottom: $space-lg;
+  }
+
+  &__hint {
+    margin-top: $space-xs;
+  }
+
+  &__breakdown {
+    margin-bottom: $space-lg;
+  }
+
+  &__info-list {
+    margin: $space-sm 0 0 $space-lg;
+    padding-left: 0;
   }
 }
 

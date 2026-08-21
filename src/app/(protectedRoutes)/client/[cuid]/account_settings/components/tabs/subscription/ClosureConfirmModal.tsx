@@ -1,8 +1,8 @@
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
+import { leaseService } from "@services/lease";
 import { useQuery } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
-import { subscriptionService } from "@services/subscription";
 import { FormInput, Button, Modal } from "@components/FormElements";
 
 interface ClosureConfirmModalProps {
@@ -39,7 +39,7 @@ export function ClosureConfirmModal({
     error: preflightError,
   } = useQuery({
     queryKey: ["closure-preflight", cuid],
-    queryFn: () => subscriptionService.closurePreflightCheck(cuid),
+    queryFn: () => leaseService.closurePreflightCheck(cuid),
     enabled: isOpen && !!cuid,
     staleTime: 0,
   });

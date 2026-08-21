@@ -3,6 +3,7 @@
 import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { Button } from "@components/FormElements";
+import type { ExpenseItem } from "@src/interfaces";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency, formatDate } from "@utils/index";
 import {
@@ -26,7 +27,7 @@ const PAYMENT_METHOD_LABELS: Record<string, string> = {
 interface ExpenseDetailViewProps {
   cuid: string;
   expuid: string;
-  expense: any;
+  expense: ExpenseItem | null;
   isLoading: boolean;
   isDeleting: boolean;
   showEditModal: boolean;
@@ -40,7 +41,6 @@ interface ExpenseDetailViewProps {
   handleBack: () => void;
   handleDelete: () => void;
   handleViewReceipt: () => void;
-  permission: any;
   ExternalLinkModal: React.ReactNode;
 }
 

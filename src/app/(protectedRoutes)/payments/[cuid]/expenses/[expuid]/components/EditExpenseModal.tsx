@@ -85,7 +85,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
         notes: expense.notes?.text || "",
       });
     }
-  }, [isOpen, expense?.expuid]);
+  }, [isOpen, expense?.expuid, expense?.updatedAt]);
 
   const amountInput = useFormattedInput({
     value: form.values.amount,
