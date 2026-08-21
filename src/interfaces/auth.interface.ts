@@ -55,6 +55,11 @@ export interface ICurrentUser {
     };
     isFormerTenant?: boolean;
     pendingDeactivation?: boolean;
+    suspension?: {
+      isActive: boolean;
+      reason?: string;
+      at?: string;
+    };
   };
   clients: UserClient[];
   fullname: string | null;

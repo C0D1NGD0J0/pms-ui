@@ -110,7 +110,6 @@ function makeBaseProps(
     cuid: TEST_CUID,
     recentMRs: [],
     recentMRsLoading: false,
-    staticMessages: [],
     hasGuestPassFeature: false,
     gpStats: null,
     expiringLeases: [],

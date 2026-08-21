@@ -73,6 +73,14 @@ export const SignupSchema = z
         validatePhoneNumber,
         "Please specify a valid phone number (include the international prefix)."
       ),
+    termsAccepted: z.literal(true, {
+      errorMap: () => ({ message: "You must accept the Terms of Service" }),
+    }),
+    dataProcessingConsent: z.literal(true, {
+      errorMap: () => ({
+        message: "You must consent to data processing to create an account",
+      }),
+    }),
   })
   .refine((data) => data.password === data.cpassword, {
     message: "Passwords don't match",

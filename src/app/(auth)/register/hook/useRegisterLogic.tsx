@@ -82,6 +82,8 @@ export function useRegisterLogic() {
       phoneNumber: "",
       displayName: "",
       companyProfile: undefined,
+      termsAccepted: false as unknown as true,
+      dataProcessingConsent: false as unknown as true,
     },
     validate: zodResolver(SignupSchema) as any,
   });
@@ -134,7 +136,11 @@ export function useRegisterLogic() {
       form.setFieldValue(field, e);
       return;
     } else if (typeof e !== "string") {
-      form.setFieldValue(e.target.name, e.target.value);
+      const value =
+        e.target.type === "checkbox"
+          ? (e.target as HTMLInputElement).checked
+          : e.target.value;
+      form.setFieldValue(field || e.target.name, value);
     }
   };
 

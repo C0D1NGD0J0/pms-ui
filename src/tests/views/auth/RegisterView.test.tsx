@@ -47,6 +47,8 @@ const defaultFormValues: ISignupForm = {
   },
   phoneNumber: "",
   displayName: "",
+  termsAccepted: true as const,
+  dataProcessingConsent: true as const,
   companyProfile: {
     tradingName: "",
     legalEntityName: "",

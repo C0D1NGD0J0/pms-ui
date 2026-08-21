@@ -230,10 +230,13 @@ export interface CreateRentPaymentRequest {
 export interface RecordManualPaymentRequest {
   paymentType: PaymentRecordType;
   paymentMethod: PaymentMethod;
-  amount: number; // Amount in cents
+  baseAmount: number; // Amount in cents
+  processingFee?: number; // Fee in cents
   paidAt: string; // ISO date string
   tenantId: string; // Tenant User ID
   leaseId?: string; // Optional lease ID
+  propertyId?: string; // Property pid — used when no lease
+  unitId?: string; // Unit puid — used when no lease
   description?: string;
   receipt?: {
     url: string;

@@ -19,7 +19,10 @@ import {
   Select,
 } from "@components/FormElements";
 
-import { useRecordPaymentForm } from "../hooks/useRecordPaymentForm";
+import {
+  useRecordPaymentForm,
+  type EntryMode,
+} from "../hooks/useRecordPaymentForm";
 
 interface RecordManualPaymentTabProps {
   cuid: string;
@@ -48,6 +51,11 @@ const PAYMENT_STATUS_OPTIONS = [
   { label: "Cancelled", value: PaymentRecordStatus.CANCELLED },
 ];
 
+const ENTRY_MODE_OPTIONS: { label: string; value: EntryMode }[] = [
+  { label: "Select Lease", value: "lease" },
+  { label: "Select Property", value: "property" },
+];
+
 export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
   cuid,
   onNavigate,
@@ -58,8 +66,14 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
     form,
     status,
     setStatus,
+    entryMode,
+    handleEntryModeChange,
     receiptFile,
     groupedOptions,
+    propertyOptions,
+    unitOptions,
+    showUnitField,
+    isLoadingProperties,
     totalAmount,
     currencySymbol,
     isRecording,
@@ -84,34 +98,137 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
       </div>
 
       <form onSubmit={handleSubmit}>
+        {/* Entry mode toggle */}
         <div className="form-fields">
-          <FormField
-            error={{
-              msg: (form.errors.leaseOrTenant as string) ?? "",
-              touched:
-                form.isTouched("leaseOrTenant") || !!form.errors.leaseOrTenant,
-            }}
-          >
-            <FormLabel
-              htmlFor="leaseOrTenant"
-              label={t("create.lease")}
-              required
-            />
-            <SearchableSelect
-              id="leaseOrTenant"
-              name="leaseOrTenant"
-              value={values.leaseOrTenant}
-              onChange={(val) => form.setFieldValue("leaseOrTenant", val)}
-              grouped
-              groupedOptions={groupedOptions}
-              placeholder={t("create.searchLeases")}
+          <FormField error={{ msg: "", touched: false }}>
+            <FormLabel htmlFor="entryMode" label="Link payment to" required />
+            <Select
+              id="entryMode"
+              name="entryMode"
+              value={entryMode}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                handleEntryModeChange(e.target.value as EntryMode)
+              }
+              options={ENTRY_MODE_OPTIONS}
               disabled={isRecording}
-              onLoadMore={fetchNextLeases}
-              hasMore={hasMoreLeases}
-              isLoadingMore={isLoadingMoreLeases}
             />
           </FormField>
         </div>
+
+        {/* Lease mode: searchable lease select */}
+        {entryMode === "lease" && (
+          <div className="form-fields">
+            <FormField
+              error={{
+                msg: (form.errors.leaseOrTenant as string) ?? "",
+                touched:
+                  form.isTouched("leaseOrTenant") ||
+                  !!form.errors.leaseOrTenant,
+              }}
+            >
+              <FormLabel
+                htmlFor="leaseOrTenant"
+                label={t("create.lease")}
+                required
+              />
+              <SearchableSelect
+                id="leaseOrTenant"
+                name="leaseOrTenant"
+                value={values.leaseOrTenant ?? ""}
+                onChange={(val) => form.setFieldValue("leaseOrTenant", val)}
+                grouped
+                groupedOptions={groupedOptions}
+                placeholder={t("create.searchLeases")}
+                disabled={isRecording}
+                onLoadMore={fetchNextLeases}
+                hasMore={hasMoreLeases}
+                isLoadingMore={isLoadingMoreLeases}
+              />
+            </FormField>
+          </div>
+        )}
+
+        {/* Property mode: property + unit + tenant selects */}
+        {entryMode === "property" && (
+          <>
+            <div className="form-fields">
+              <FormField
+                error={{
+                  msg: (form.errors.propertyId as string) ?? "",
+                  touched:
+                    form.isTouched("propertyId") || !!form.errors.propertyId,
+                }}
+              >
+                <FormLabel htmlFor="propertyId" label="Property" required />
+                <Select
+                  id="propertyId"
+                  name="propertyId"
+                  value={values.propertyId ?? ""}
+                  onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+                    form.setFieldValue("propertyId", e.target.value);
+                    form.setFieldValue("unitId", "");
+                  }}
+                  options={propertyOptions}
+                  disabled={isRecording || isLoadingProperties}
+                  placeholder={
+                    isLoadingProperties
+                      ? "Loading properties..."
+                      : "Select a property"
+                  }
+                  searchable
+                />
+              </FormField>
+            </div>
+
+            {showUnitField && (
+              <div className="form-fields">
+                <FormField error={{ msg: "", touched: false }}>
+                  <FormLabel htmlFor="unitId" label="Unit" />
+                  <Select
+                    id="unitId"
+                    name="unitId"
+                    value={values.unitId ?? ""}
+                    onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                      form.setFieldValue("unitId", e.target.value)
+                    }
+                    options={unitOptions}
+                    disabled={isRecording}
+                    placeholder="Select a unit"
+                  />
+                </FormField>
+              </div>
+            )}
+
+            <div className="form-fields">
+              <FormField
+                error={{
+                  msg: (form.errors.tenantId as string) ?? "",
+                  touched: form.isTouched("tenantId") || !!form.errors.tenantId,
+                }}
+              >
+                <FormLabel htmlFor="tenantId" label="Tenant ID" required />
+                <FormInput
+                  type="text"
+                  id="tenantId"
+                  name="tenantId"
+                  value={values.tenantId ?? ""}
+                  onChange={(e) =>
+                    form.setFieldValue("tenantId", e.target.value)
+                  }
+                  placeholder="Enter tenant user ID"
+                  disabled={isRecording}
+                  hasError={
+                    (!!form.errors.tenantId && form.isTouched("tenantId")) ||
+                    !!form.errors.tenantId
+                  }
+                />
+                <small className="field-hint">
+                  The tenant this payment is associated with
+                </small>
+              </FormField>
+            </div>
+          </>
+        )}
 
         <div className="form-row-2">
           <FormField

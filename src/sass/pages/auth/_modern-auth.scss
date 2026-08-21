@@ -318,6 +318,28 @@
   gap: 1.5rem;
 }
 
+// Auth Consent Checkboxes
+.auth-consent-group {
+  margin-top: $space-md;
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+
+  .checkbox-wrapper {
+    align-items: flex-start;
+
+    .checkbox-label {
+      font-size: $fs-sm;
+      line-height: 1.5;
+      text-transform: none;
+    }
+  }
+
+  .form-field-error {
+    font-size: $fs-xsm;
+  }
+}
+
 // Auth Icon Input
 .auth-icon-input {
   position: relative;

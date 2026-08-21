@@ -285,6 +285,27 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     [can]
   );
 
+  // === EXPENSE HELPER METHODS ===
+  const canViewExpenses = useCallback(
+    (context?: PermissionContext) => can("expense.read", context),
+    [can]
+  );
+
+  const canCreateExpense = useCallback(
+    (context?: PermissionContext) => can("expense.create", context),
+    [can]
+  );
+
+  const canEditExpense = useCallback(
+    (context?: PermissionContext) => can("expense.update", context),
+    [can]
+  );
+
+  const canDeleteExpense = useCallback(
+    (context?: PermissionContext) => can("expense.delete", context),
+    [can]
+  );
+
   // === PAYMENT HELPER METHODS ===
   const canViewPayments = useCallback(
     (context?: PermissionContext) => can("payment.read", context),
@@ -549,6 +570,11 @@ export const useUnifiedPermissions = (): IUnifiedPermissions => {
     canViewReports,
     canEditReport,
     canDeleteReport,
+
+    canViewExpenses,
+    canCreateExpense,
+    canEditExpense,
+    canDeleteExpense,
 
     canViewPayments,
     canCreatePayment,

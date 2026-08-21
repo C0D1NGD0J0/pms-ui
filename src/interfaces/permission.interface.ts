@@ -215,6 +215,11 @@ export interface IUnifiedPermissions {
    */
   canDeleteReport: (context?: PermissionContext) => boolean;
 
+  canViewExpenses: (context?: PermissionContext) => boolean;
+  canCreateExpense: (context?: PermissionContext) => boolean;
+  canEditExpense: (context?: PermissionContext) => boolean;
+  canDeleteExpense: (context?: PermissionContext) => boolean;
+
   /**
    * Check if user can edit a specific field
    * @param resource - Resource name (e.g., "property", "user")

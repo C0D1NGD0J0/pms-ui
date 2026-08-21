@@ -8,6 +8,7 @@ import {
   LocationAutocomplete,
   FieldActionButton,
   AuthIconInput,
+  Checkbox,
 } from "@components/FormElements";
 
 export default function UserInfo({
@@ -140,6 +141,58 @@ export default function UserInfo({
         {onChangePlan && (
           <FieldActionButton onClick={onChangePlan} label="Change Plan" />
         )}
+      </div>
+
+      <div className="auth-consent-group">
+        <div>
+          <Checkbox
+            id="termsAccepted"
+            name="termsAccepted"
+            checked={formContext.values.termsAccepted}
+            onChange={(e) => onChange(e, "termsAccepted" as keyof ISignupForm)}
+            label={
+              <>
+                I agree to the{" "}
+                <a href="/terms" target="_blank" rel="noopener noreferrer">
+                  Terms of Service
+                </a>{" "}
+                and{" "}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                  Privacy Policy
+                </a>
+              </>
+            }
+          />
+          {formContext.errors.termsAccepted && (
+            <p className="form-field-error">
+              {formContext.errors.termsAccepted}
+            </p>
+          )}
+        </div>
+        <div>
+          <Checkbox
+            id="dataProcessingConsent"
+            name="dataProcessingConsent"
+            checked={formContext.values.dataProcessingConsent}
+            onChange={(e) =>
+              onChange(e, "dataProcessingConsent" as keyof ISignupForm)
+            }
+            label={
+              <>
+                I consent to the processing of my personal data as described in
+                the{" "}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                  Privacy Policy
+                </a>
+              </>
+            }
+          />
+          {formContext.errors.dataProcessingConsent && (
+            <p className="form-field-error">
+              {formContext.errors.dataProcessingConsent}
+            </p>
+          )}
+        </div>
       </div>
     </>
   );

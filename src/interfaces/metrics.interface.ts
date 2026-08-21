@@ -66,9 +66,22 @@ export interface IDashboardInspectionStats {
   disputed: number;
 }
 
+export interface IDashboardExpenseStats {
+  byCurrency: Array<{
+    currency: string;
+    totalExpenses: number;
+    monthExpenses: number;
+  }>;
+  monthExpenses: number;
+  totalExpenses: number;
+  totalCount: number;
+  netIncomeByCurrency: Array<{ currency: string; netIncome: number }>;
+}
+
 export interface IDashboardStats {
   leases: IDashboardLeaseStats;
   payments: IDashboardPaymentStats;
+  expenses: IDashboardExpenseStats;
   properties: IDashboardPropertyStats;
   users: IDashboardUserStats;
   maintenance: IDashboardMaintenanceStats;

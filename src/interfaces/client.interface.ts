@@ -2,6 +2,7 @@ export type UserClient = {
   cuid: string;
   displayName: string;
   isConnected: boolean;
+  isSuspended?: boolean;
 };
 
 export interface IClientAccountType {

@@ -391,3 +391,19 @@
     }
   }
 }
+
+// Tighter spacing for resource forms inside modals
+.modal-content .resource-form {
+  .form-row-2 {
+    gap: $space-md;
+    margin-bottom: 0;
+  }
+
+  .form-fields {
+    gap: $space-sm;
+  }
+
+  .form-field {
+    padding-bottom: $space-sm;
+  }
+}

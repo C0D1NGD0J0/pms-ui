@@ -51,6 +51,18 @@ jest.mock("@components/FormElements", () => ({
       {label}
     </button>
   ),
+  Checkbox: ({ id, name, checked, onChange, label }: any) => (
+    <label>
+      <input
+        type="checkbox"
+        id={id}
+        name={name}
+        checked={checked}
+        onChange={onChange}
+      />
+      {label}
+    </label>
+  ),
   LocationAutocomplete: ({ label, value, onChange, name, error }: any) => (
     <div>
       {label && <label>{label}</label>}
@@ -83,6 +95,8 @@ function UserInfoWrapper() {
       },
       phoneNumber: "",
       displayName: "",
+      termsAccepted: true as const,
+      dataProcessingConsent: true as const,
       companyProfile: {
         tradingName: "",
         legalEntityName: "",

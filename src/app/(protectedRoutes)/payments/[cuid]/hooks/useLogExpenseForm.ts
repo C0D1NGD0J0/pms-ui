@@ -38,7 +38,9 @@ export const useLogExpenseForm = (
         description: values.description,
         vendor: values.vendor || undefined,
         paymentMethod: values.paymentMethod,
-        notes: values.notes || undefined,
+        notes: values.notes
+          ? { html: `<p>${values.notes}</p>`, text: values.notes }
+          : undefined,
       }),
     onSuccess: async () => {
       await queryClient.refetchQueries({

@@ -181,3 +181,57 @@ code {
 .show {
   display: block !important;
 }
+
+// Suspended / closed account full-page block
+.suspended-account {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: $space-xl;
+  background: themeColor("background");
+
+  &__card {
+    max-width: 48rem;
+    text-align: center;
+    padding: $space-xl * 2;
+    background: themeColor("card-bg");
+    border-radius: $border-radius-lg;
+    border: 1px solid themeColor("danger", 0.2);
+    box-shadow: 0 0.4rem 1.2rem themeColor("black", 0.08);
+  }
+
+  &__icon {
+    font-size: 4rem;
+    color: themeColor("danger");
+    margin-bottom: $space-lg;
+  }
+
+  &__title {
+    font-size: $fs-xlg;
+    font-weight: $fw-bold;
+    color: themeColor("danger");
+    margin-bottom: $space-md;
+  }
+
+  &__desc {
+    font-size: $fs-base;
+    color: themeColor("grey");
+    line-height: 1.6;
+    margin-bottom: $space-lg;
+  }
+
+  &__reason {
+    font-size: $fs-sm;
+    color: themeColor("muted");
+    font-style: italic;
+    margin-bottom: $space-lg;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-md;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}

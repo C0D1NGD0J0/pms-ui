@@ -47,7 +47,14 @@ export function useAccountSettingsLogic(
   const searchParams = useSearchParams();
   const { cuid } = use(params);
   const { subscriptionInfo } = useSSENotifications();
-  const { closePaymentModal } = useSSENotificationActions();
+  const { closePaymentModal: dismissModal } = useSSENotificationActions();
+
+  const closePaymentModal = () => {
+    dismissModal();
+    queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+    queryClient.invalidateQueries({ queryKey: ["clientInfo"] });
+    queryClient.invalidateQueries({ queryKey: ["closureStatus", cuid] });
+  };
 
   const queryTab = searchParams.get("activeTab");
   const [activeTab, setActiveTab] = useState(queryTab || "profile");

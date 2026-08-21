@@ -687,9 +687,15 @@
 
 .financial-charts-row {
   display: grid;
-  align-items: initial;
+  align-items: stretch;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
+
+  // Force children (PanelsWrapper > Panel) to fill the grid cell height
+  .panels-wrapper,
+  .panel {
+    height: 100%;
+  }
 
   @include breakpoint($bp-sm, max) {
     grid-template-columns: 1fr;

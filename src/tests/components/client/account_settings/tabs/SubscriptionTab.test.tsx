@@ -135,6 +135,10 @@ const createMockPermissions = (
   canDeletePayment: jest.fn(),
   canExportPayments: jest.fn(),
   canRequestPayout: jest.fn(),
+  canViewExpenses: jest.fn(),
+  canCreateExpense: jest.fn(),
+  canEditExpense: jest.fn(),
+  canDeleteExpense: jest.fn(),
   canRemoveUser: jest.fn(),
   canDeactivateTenant: jest.fn(),
   canViewTenantFinancials: jest.fn(),
@@ -558,11 +562,11 @@ describe("SubscriptionTab", () => {
       });
     });
 
-    it("should display danger zone with cancel plan button", async () => {
+    it("should display cancel plan button in change plan section", async () => {
       renderWithQueryClient(<SubscriptionTab clientInfo={mockClientInfo} />);
 
       await waitFor(() => {
-        expect(screen.getByText("Cancel Subscription")).toBeInTheDocument();
+        expect(screen.getByText("Change Plan")).toBeInTheDocument();
         expect(screen.getByText("Cancel Plan")).toBeInTheDocument();
       });
     });
@@ -585,7 +589,7 @@ describe("SubscriptionTab", () => {
       });
     });
 
-    it("should disable cancel plan button when subscription is inactive", async () => {
+    it("should hide cancel plan button when subscription is inactive", async () => {
       const inactiveClient = {
         ...mockClientInfo,
         subscription: {
@@ -597,10 +601,9 @@ describe("SubscriptionTab", () => {
       renderWithQueryClient(<SubscriptionTab clientInfo={inactiveClient} />);
 
       await waitFor(() => {
-        const cancelButton = screen.getByRole("button", {
-          name: /Cancel Plan/i,
-        });
-        expect(cancelButton).toBeDisabled();
+        expect(
+          screen.queryByRole("button", { name: /Cancel Plan/i })
+        ).not.toBeInTheDocument();
       });
     });
 
