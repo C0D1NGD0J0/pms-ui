@@ -172,12 +172,16 @@ export function useDashboardLogic(cuid: string) {
     {
       id: "net-income",
       label: t("cards.netIncome"),
-      value: stats ? formatCurrency(stats.expenses?.netIncome ?? 0) : "—",
+      value: stats
+        ? formatCurrency(
+            stats.expenses?.netIncomeByCurrency?.[0]?.netIncome ?? 0
+          )
+        : "—",
       icon: <Icon name="bx-trending-up" />,
       subText: stats ? "Revenue minus expenses" : undefined,
       href: `/payments/${cuid}`,
       color:
-        (stats?.expenses?.netIncome ?? 0) < 0
+        (stats?.expenses?.netIncomeByCurrency?.[0]?.netIncome ?? 0) < 0
           ? ("danger" as const)
           : ("success" as const),
     },
@@ -307,51 +311,6 @@ export function useDashboardLogic(cuid: string) {
     (activeOffboardingsData as { data?: ActiveOffboarding[] } | undefined)
       ?.data ?? [];
 
-  // ── Static messages (messaging not yet implemented) ───────────────────────
-
-  const staticMessages = [
-    {
-      id: "1",
-      from: "Sarah Johnson",
-      subject: "Lease renewal inquiry",
-      preview: "Hi, I wanted to ask about renewing my lease...",
-      date: "2026-05-06",
-      unread: true,
-    },
-    {
-      id: "2",
-      from: "Marcus Williams",
-      subject: "Maintenance follow-up",
-      preview: "Just checking in on the plumbing repair status...",
-      date: "2026-05-05",
-      unread: true,
-    },
-    {
-      id: "3",
-      from: "Priya Patel",
-      subject: "Move-out notice",
-      preview: "I am writing to give 30 days notice of my intent...",
-      date: "2026-05-04",
-      unread: false,
-    },
-    {
-      id: "4",
-      from: "David Chen",
-      subject: "Parking spot request",
-      preview: "Would it be possible to reserve an additional...",
-      date: "2026-05-03",
-      unread: false,
-    },
-    {
-      id: "5",
-      from: "Emily Torres",
-      subject: "Payment confirmation",
-      preview: "Just confirming my rent payment was received...",
-      date: "2026-05-02",
-      unread: false,
-    },
-  ];
-
   const subscription = user?.subscription ?? null;
   const { paymentFlow } = useEntitlements();
   const paymentProcessor = isSuperAdmin
@@ -378,7 +337,6 @@ export function useDashboardLogic(cuid: string) {
     leaseHealthCards,
     recentMRs,
     recentMRsLoading,
-    staticMessages,
     hasGuestPassFeature: hasFeature("guestPassService"),
     gpStats,
     expiringLeases,

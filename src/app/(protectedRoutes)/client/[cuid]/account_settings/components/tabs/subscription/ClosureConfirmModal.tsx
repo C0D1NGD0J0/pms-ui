@@ -60,15 +60,9 @@ export function ClosureConfirmModal({
 
   const handleConfirm = () => {
     onConfirm(reason || undefined);
-    setReason("");
-    setConfirmText("");
-    setAcknowledged(false);
   };
 
   const handleClose = () => {
-    setReason("");
-    setConfirmText("");
-    setAcknowledged(false);
     onClose();
   };
 
@@ -107,7 +101,7 @@ export function ClosureConfirmModal({
           <div className="status-banner__content">
             <strong>Please review before proceeding:</strong>
             <ul className="closure-confirm__list">
-              {warnings.map((w: { type: string; message: string }) => (
+              {warnings.map((w) => (
                 <li key={w.type}>
                   <Icon
                     name={WARNING_ICONS[w.type] || "bx-error"}

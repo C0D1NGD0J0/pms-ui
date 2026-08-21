@@ -75,7 +75,7 @@ export interface IDashboardExpenseStats {
   monthExpenses: number;
   totalExpenses: number;
   totalCount: number;
-  netIncome: number;
+  netIncomeByCurrency: Array<{ currency: string; netIncome: number }>;
 }
 
 export interface IDashboardStats {

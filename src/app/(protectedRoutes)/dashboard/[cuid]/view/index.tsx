@@ -83,7 +83,6 @@ export interface DashboardViewProps {
   cuid: string;
   recentMRs: MaintenanceListItem[];
   recentMRsLoading: boolean;
-  staticMessages: StaticMessage[];
   hasGuestPassFeature: boolean;
   gpStats: {
     active: number;
@@ -97,14 +96,6 @@ export interface DashboardViewProps {
   pendingVacateLoading: boolean;
   activeOffboardings: ActiveOffboarding[];
   activeOffboardingsLoading: boolean;
-}
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
 }
 
 function ViewAllLink({ href }: { href: string }) {
@@ -134,7 +125,6 @@ export function DashboardView({
   cuid,
   recentMRs,
   recentMRsLoading,
-  staticMessages,
   hasGuestPassFeature,
   gpStats,
   expiringLeases,
@@ -580,50 +570,12 @@ export function DashboardView({
                     <Icon name="bx-message-square-dots" />
                     {t("sections.recentMessages")}
                   </span>
-                  {staticMessages.filter((m) => m.unread).length > 0 && (
-                    <span className="tm-dashboard__section-badge">
-                      {staticMessages.filter((m) => m.unread).length} unread
-                    </span>
-                  )}
                 </div>
                 <div className="tm-dashboard__section-body">
-                  {staticMessages.length === 0 ? (
-                    <div className="tm-dashboard__empty">
-                      <Icon name="bx-message" />
-                      <p>No messages</p>
-                    </div>
-                  ) : (
-                    staticMessages.map((msg) => (
-                      <div
-                        key={msg.id}
-                        className={`tm-dashboard__msg${msg.unread ? " tm-dashboard__msg--unread" : ""}`}
-                      >
-                        <div className="tm-dashboard__msg-avatar-wrap">
-                          <div className="tm-dashboard__msg-avatar">
-                            {initials(msg.from)}
-                          </div>
-                          {msg.unread && (
-                            <div className="tm-dashboard__msg-dot" />
-                          )}
-                        </div>
-                        <div className="tm-dashboard__msg-body">
-                          <div className="tm-dashboard__msg-top">
-                            <span className="tm-dashboard__msg-sender">
-                              {msg.from}
-                            </span>
-                            <span className="tm-dashboard__msg-time">
-                              {formatDate(msg.date, {
-                                displayFormat: "relative",
-                              })}
-                            </span>
-                          </div>
-                          <span className="tm-dashboard__msg-preview">
-                            {msg.preview}
-                          </span>
-                        </div>
-                      </div>
-                    ))
-                  )}
+                  <div className="tm-dashboard__empty">
+                    <Icon name="bx-message" />
+                    <p>No messages</p>
+                  </div>
                 </div>
               </div>
             )}
@@ -1090,7 +1042,7 @@ export function DashboardView({
           <PanelContent>
             <Table
               columns={messageColumns}
-              dataSource={staticMessages}
+              dataSource={[]}
               rowKey="id"
               pagination={false}
             />

@@ -6,6 +6,8 @@ import { useAuth } from "@store/auth.store";
 import { useLogout } from "@hooks/useLogout";
 import { Button } from "@components/FormElements";
 
+const SUPPORT_EMAIL = "support@propertydesk.com";
+
 interface SuspendedAccountGuardProps {
   children: React.ReactNode;
 }
@@ -13,11 +15,10 @@ interface SuspendedAccountGuardProps {
 export function SuspendedAccountGuard({
   children,
 }: SuspendedAccountGuardProps) {
-  const { user, client } = useAuth();
+  const { user } = useAuth();
   const logout = useLogout();
 
   const isSuspended = user?.client?.suspension?.isActive === true;
-  const hasOtherAccounts = (user?.clients?.length ?? 0) > 1;
   const closedAt = user?.client?.suspension?.at
     ? new Date(user.client.suspension.at).toLocaleDateString("en-US", {
         month: "long",
@@ -25,6 +26,11 @@ export function SuspendedAccountGuard({
         year: "numeric",
       })
     : null;
+
+  // Find the first non-suspended account to switch to
+  const alternateAccount = user?.clients?.find(
+    (c) => c.cuid !== user.client?.cuid && c.isConnected
+  );
 
   if (!isSuspended) {
     return <>{children}</>;
@@ -52,13 +58,13 @@ export function SuspendedAccountGuard({
         )}
 
         <div className="suspended-account__actions">
-          {hasOtherAccounts && (
+          {alternateAccount && (
             <Button
               label="Switch Account"
               className="btn-primary"
               icon={<Icon name="bx-transfer" />}
               onClick={() => {
-                window.location.href = `/client/${client?.cuid}/account_settings`;
+                window.location.href = `/client/${alternateAccount.cuid}/account_settings`;
               }}
             />
           )}
@@ -67,7 +73,7 @@ export function SuspendedAccountGuard({
             className="btn-outline"
             icon={<Icon name="bx-support" />}
             onClick={() => {
-              window.location.href = "mailto:support@example.com";
+              window.location.href = `mailto:${SUPPORT_EMAIL}?subject=Account%20Closure%20Inquiry`;
             }}
           />
           <Button

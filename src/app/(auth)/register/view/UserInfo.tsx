@@ -150,7 +150,18 @@ export default function UserInfo({
             name="termsAccepted"
             checked={formContext.values.termsAccepted}
             onChange={(e) => onChange(e, "termsAccepted" as keyof ISignupForm)}
-            label="I agree to the Terms of Service and Privacy Policy"
+            label={
+              <>
+                I agree to the{" "}
+                <a href="/terms" target="_blank" rel="noopener noreferrer">
+                  Terms of Service
+                </a>{" "}
+                and{" "}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                  Privacy Policy
+                </a>
+              </>
+            }
           />
           {formContext.errors.termsAccepted && (
             <p className="form-field-error">
@@ -166,7 +177,15 @@ export default function UserInfo({
             onChange={(e) =>
               onChange(e, "dataProcessingConsent" as keyof ISignupForm)
             }
-            label="I consent to the processing of my personal data as described in the Privacy Policy"
+            label={
+              <>
+                I consent to the processing of my personal data as described in
+                the{" "}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                  Privacy Policy
+                </a>
+              </>
+            }
           />
           {formContext.errors.dataProcessingConsent && (
             <p className="form-field-error">

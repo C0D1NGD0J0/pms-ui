@@ -237,7 +237,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
     );
   };
 
-  const calculateNewCost = () => {
+  // All values in cents — totalMonthlyPrice and pricePerSeatCents are both stored in cents
+  const seatCostBreakdown = useMemo(() => {
     if (!seatDetails)
       return { costChange: 0, newMonthly: 0, currentMonthly: 0 };
 
@@ -249,7 +250,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         : currentMonthly - costChange;
 
     return { costChange, newMonthly, currentMonthly };
-  };
+  }, [subscription?.totalMonthlyPrice, seatDetails, seatsToAdd, seatAction]);
 
   const handleCancelClick = () => {
     setShowCancelModal(true);
@@ -775,17 +776,17 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
             <div className="settings-card__body">
               <KvRow
                 label="Current monthly total"
-                value={formatCurrency(calculateNewCost().currentMonthly, "USD")}
+                value={formatCurrency(seatCostBreakdown.currentMonthly, "USD")}
               />
               <KvRow
                 label={`${seatAction === "purchase" ? "+" : "-"} ${seatsToAdd} seat${seatsToAdd !== 1 ? "s" : ""} × ${formatCurrency(seatDetails?.pricePerSeatCents || 0, "USD")}`}
-                value={`${seatAction === "purchase" ? "+" : "-"}${formatCurrency(calculateNewCost().costChange, "USD")}/mo`}
+                value={`${seatAction === "purchase" ? "+" : "-"}${formatCurrency(seatCostBreakdown.costChange, "USD")}/mo`}
               />
               <KvRow
                 label="New monthly total"
                 value={
                   <strong>
-                    {formatCurrency(calculateNewCost().newMonthly, "USD")}
+                    {formatCurrency(seatCostBreakdown.newMonthly, "USD")}
                   </strong>
                 }
               />

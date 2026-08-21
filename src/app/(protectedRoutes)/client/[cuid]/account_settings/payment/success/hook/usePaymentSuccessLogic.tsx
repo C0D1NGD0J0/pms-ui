@@ -24,7 +24,7 @@ export function usePaymentSuccessLogic(
     queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     queryClient.invalidateQueries({ queryKey: ["entitlements"] });
     refreshUser();
-  }, [cuid]);
+  }, [cuid, queryClient, syncFromStripe, refreshUser]);
 
   const isVerified =
     !!user?.paymentProcessor?.chargesEnabled &&
