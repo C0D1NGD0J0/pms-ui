@@ -173,7 +173,7 @@
     transform: translateY(-4px);
     opacity: 0;
     visibility: hidden;
-    transition: all 0.2s ease;
+    transition: all $transition-normal;
 
     &.show {
       display: block;
@@ -200,7 +200,7 @@
 
     li {
       text-align: left;
-      transition: all 0.15s ease;
+      transition: all $transition-fast;
       border-radius: $border-radius-md;
       margin: 0.2rem 0.4rem;
 
@@ -225,7 +225,7 @@
         text-decoration: none;
         border-radius: $border-radius-md;
         align-items: center;
-        transition: all 0.15s ease;
+        transition: all $transition-fast;
         color: themeColor("primary", 1) !important;
 
         text-transform: none;
@@ -234,7 +234,7 @@
         i {
           font-size: 1.4rem;
           color: themeColor("grey", 1);
-          transition: all 0.15s ease;
+          transition: all $transition-fast;
         }
 
         &:hover {
@@ -395,7 +395,7 @@
     height: 3rem;
     object-fit: cover;
     border-radius: 50%;
-    transition: transform 0.3s ease;
+    transition: transform $transition-slow;
     border: 0.2rem solid themeColor("white", 1);
     margin-left: 0.4rem;
   }
@@ -764,7 +764,7 @@
           width: 1.5rem;
           position: absolute;
           border-radius: 50%;
-          transition: transform 0.3s ease;
+          transition: transform $transition-slow;
           background-color: themeColor("blue-ink");
         }
       }
@@ -797,7 +797,7 @@
 
     .dropdown-icon {
       font-size: 2.4rem;
-      transition: transform 0.3s ease;
+      transition: transform $transition-slow;
       margin-left: 0.5rem; // Add space between text and icon
     }
 
@@ -809,7 +809,7 @@
       overflow: hidden;
       max-height: 0;
       opacity: 0;
-      transition: all 0.3s ease;
+      transition: all $transition-slow;
     }
 
     &.open-dd {
@@ -885,7 +885,7 @@
     z-index: 1001;
     padding-top: 6rem;
     transform: translateX(-100%);
-    transition: transform 0.3s ease;
+    transition: transform $transition-slow;
     overflow-y: auto;
 
     // Hide the desktop collapse toggle — irrelevant on mobile

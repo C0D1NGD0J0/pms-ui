@@ -3,13 +3,13 @@ $dark-grey-color: 0, 0%, 20%; // #333333
 $light-grey-color: 0, 0%, 80%; // #cccccc
 
 // Dark theme navy palette — hue follows the brand's blue-ink direction
-$dk-base: 215, 28%, 14%; // #172230 — page background
-$dk-surface: 215, 26%, 18%; // #1f2d3d — cards, panels, inputs
-$dk-raised: 215, 26%, 22%; // #273749 — elevated surfaces (modals, dropdowns)
-$dk-chrome: 215, 32%, 10%; // #0f1a27 — navbar, sidebar, footer
-$dk-border: 215, 20%, 28%; // #374b61 — borders, dividers
-$dk-text: 210, 20%, 90%; // #dde5ef — primary text
-$dk-muted: 210, 14%, 58%; // #7e93aa — secondary/muted text
+$dark-bg: 215, 28%, 14%; // #172230 — page background
+$dark-surface: 215, 26%, 18%; // #1f2d3d — cards, panels, inputs
+$dark-elevated: 215, 26%, 22%; // #273749 — elevated surfaces (modals, dropdowns)
+$dark-chrome: 215, 32%, 10%; // #0f1a27 — navbar, sidebar, footer
+$dark-border: 215, 20%, 28%; // #374b61 — borders, dividers
+$dark-text: 210, 20%, 90%; // #dde5ef — primary text
+$dark-muted: 210, 14%, 58%; // #7e93aa — secondary/muted text
 $light-gold-color: 48, 100%, 96%; // #fffbea
 $label-color: 0, 61%, 16%; // #421010
 
@@ -288,53 +288,53 @@ $theme-colors-light: (
 
 $theme-colors-dark: (
   // Base colors
-  "background": $dk-base,
-  "primary-text": $dk-text,
-  "secondary-text": $dk-muted,
-  "muted": $dk-muted,
+  "background": $dark-bg,
+  "primary-text": $dark-text,
+  "secondary-text": $dark-muted,
+  "muted": $dark-muted,
   "link-text": $white-color,
 
   // Layout components
-  "navbar-bg": $dk-chrome,
-  "sidebar-bg": $dk-chrome,
-  "footer-bg": $dk-chrome,
+  "navbar-bg": $dark-chrome,
+  "sidebar-bg": $dark-chrome,
+  "footer-bg": $dark-chrome,
 
   // Cards and panels
-  "card-bg": $dk-surface,
-  "card-border": $dk-border,
-  "panel-bg": $dk-surface,
-  "panel-border": $dk-border,
+  "card-bg": $dark-surface,
+  "card-border": $dark-border,
+  "panel-bg": $dark-surface,
+  "panel-border": $dark-border,
 
   // Form elements
-  "input-bg": $dk-surface,
-  "input-border": $dk-border,
-  "input-text": $dk-text,
-  "input-placeholder": $dk-muted,
+  "input-bg": $dark-surface,
+  "input-border": $dark-border,
+  "input-text": $dark-text,
+  "input-placeholder": $dark-muted,
   "input-focus-border": $secondary-color,
 
   // Buttons
   "button-primary-bg": $primary-color,
   "button-primary-text": $white-color,
-  "button-secondary-bg": $dk-raised,
-  "button-secondary-text": $dk-text,
-  "button-secondary-border": $dk-border,
+  "button-secondary-bg": $dark-elevated,
+  "button-secondary-text": $dark-text,
+  "button-secondary-border": $dark-border,
 
   // Tables
-  "table-header-bg": $dk-chrome,
-  "table-header-text": $dk-text,
-  "table-row-bg": $dk-surface,
-  "table-row-alt-bg": $dk-base,
-  "table-border": $dk-border,
+  "table-header-bg": $dark-chrome,
+  "table-header-text": $dark-text,
+  "table-row-bg": $dark-surface,
+  "table-row-alt-bg": $dark-bg,
+  "table-border": $dark-border,
 
   // Interactive states
-  "hover-bg": $dk-raised,
-  "active-bg": $dk-border,
+  "hover-bg": $dark-elevated,
+  "active-bg": $dark-border,
   "focus-outline": $secondary-color,
 
   // Utilities
-  "border-color": $dk-border,
-  "shadow-color": $dk-chrome,
-  "divider-color": $dk-border,
+  "border-color": $dark-border,
+  "shadow-color": $dark-chrome,
+  "divider-color": $dark-border,
 
   // Status colors
   "success": $success-color,

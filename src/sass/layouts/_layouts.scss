@@ -8,7 +8,7 @@
   margin: 0 auto;
   box-sizing: border-box;
   padding: 0 $base-grid-h-gutter;
-  max-width: clamp(100%, $base-grid-width, 100%);
+  max-width: min(100%, $base-grid-width);
 }
 
 // Base grid container
@@ -189,6 +189,7 @@
 .main-content {
   min-width: 0;
   overflow-x: hidden;
+  container-type: inline-size; // Enables @container queries for all page components
 }
 
 // ─── Route transition ─────────────────────────────────────────────────────────
