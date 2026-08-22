@@ -25,7 +25,7 @@
     border-radius: 999px;
     white-space: nowrap;
     text-align: center;
-    transition: all 0.2s ease;
+    transition: all $transition-normal;
     font-size: $fs-sm;
 
     &:hover:not(.active) {
@@ -85,7 +85,7 @@
     border-radius: 999px;
     white-space: nowrap;
     text-align: center;
-    transition: all 0.2s ease;
+    transition: all $transition-normal;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -168,5 +168,34 @@
   &.active {
     display: block;
     animation: fadeIn 0.3s ease-in-out;
+  }
+}
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .profile-tabs,
+  .tabs-container-profile .tab-content,
+  .tab-content {
+    border: 1px solid hslaGen($dark-border, 0.6);
+  }
+
+  .settings-tab.active {
+    background: hslaGen($primary-color, 0.12) !important;
+  }
+
+  .profile-tabs .settings-tab {
+    color: hslaGen($dark-muted);
+
+    &.active {
+      color: hslaGen($dark-text);
+    }
+  }
+
+  .settings-tabs .settings-tab {
+    color: hslaGen($dark-muted);
+
+    &.active {
+      color: hslaGen($dark-text);
+    }
   }
 }

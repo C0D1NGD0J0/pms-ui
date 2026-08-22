@@ -54,10 +54,7 @@
   padding: $space-md $space-lg $space-md;
   overflow: visible;
   position: relative;
-  background: themeColor('card-bg');
-  border: 1px solid themeColor('grey', 0.15);
-  border-radius: $border-radius-lg;
-  box-shadow: 0 2px 8px themeColor('black', 0.04);
+  @include surface("default");
   @include hover-lift();
 
   // ── Colour stripe (pseudo-element approach) ───────────────────────────────
@@ -268,10 +265,7 @@
   .analytics-card {
     flex: 1;
     padding: 2rem;
-    background: themeColor('card-bg');
-    border: 1px solid themeColor('grey', 0.15);
-    border-radius: $border-radius-md;
-    box-shadow: 0 1px 3px themeColor('black', 0.05);
+    @include surface("default");
 
     @include breakpoint($bp-sm, max) {
       padding: 1.5rem;
@@ -285,6 +279,54 @@
         font-weight: 600;
         color: themeColor('dark-grey');
       }
+    }
+  }
+}
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .card::after {
+    background: hslaGen($primary-color) !important;
+  }
+
+  .card {
+    border: 1px solid hslaGen($dark-border, 0.6);
+
+    // Text — ensure readability on dark surfaces
+    &__value {
+      color: hslaGen($dark-text);
+    }
+
+    &__label {
+      color: hslaGen($dark-muted);
+    }
+
+    &__sub-text,
+    &__description {
+      color: hslaGen($dark-muted);
+
+      span {
+        color: hslaGen($dark-muted);
+      }
+    }
+
+    // Icon containers — boost contrast on dark backgrounds
+    &__icon-container {
+      &--primary  { background: hslaGen($primary-color, 0.2);    i { color: hslaGen($primary-color); } }
+      &--success  { background: hslaGen($success-color, 0.18);   i { color: hslaGen($success-color); } }
+      &--warning  { background: hslaGen($warning-color, 0.22);   i { color: hslaGen($warning-color); } }
+      &--danger   { background: hslaGen($danger-color, 0.15);    i { color: hslaGen($danger-color); } }
+      &--revenue  { background: hslaGen($secondary-color, 0.2);  i { color: hslaGen($secondary-color); } }
+      &--info     { background: hslaGen($primary-color, 0.2);    i { color: hslaGen($primary-color); } }
+    }
+  }
+
+  .analytics-card {
+    background: hslaGen($dark-surface);
+    border-color: hslaGen($dark-border, 0.6);
+
+    .analytics-header h4 {
+      color: hslaGen($dark-text);
     }
   }
 }
