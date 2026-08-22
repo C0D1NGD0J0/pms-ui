@@ -1,0 +1,242 @@
+@use "../abstract/index" as *;
+
+// ─── Payout Card - Dark Teal Design ─────────────────────────────────────────
+
+.payout-card-dark {
+  padding: 2.5rem;
+  border-radius: $border-radius-md;
+  background: linear-gradient(
+    135deg,
+    themeColor('primary') 0%,
+    themeColor('blue-ink') 100%
+  );
+  color: themeColor('white');
+  box-shadow: 0 0.4rem 1.5rem themeColor('black', 0.2);
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  &__title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: themeColor('white', 0.9);
+    margin: 0;
+  }
+
+  &__badge {
+    padding: 0.5rem 1.2rem;
+    border-radius: $base-border-radius;
+    background: themeColor('white', 0.2);
+    font-size: $fs-sm;
+    font-weight: 600;
+    color: themeColor('white');
+  }
+
+  &__amount {
+    font-size: 3.6rem;
+    font-weight: 700;
+    color: themeColor('white');
+    margin-bottom: 2rem;
+    line-height: 1;
+  }
+
+  &__breakdown {
+    margin-bottom: 2.5rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid themeColor('white', 0.1);
+    border-bottom: 1px solid themeColor('white', 0.1);
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    font-size: 1.3rem;
+    color: themeColor('white', 0.85);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    span:last-child {
+      font-weight: 600;
+      color: themeColor('white');
+    }
+  }
+
+  &__button {
+    width: 100%;
+    background: themeColor('secondary') !important;
+    border: none !important;
+    padding: 1.4rem 2rem !important;
+    font-size: 1.4rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 1.5rem;
+    transition: all $transition-normal;
+
+    &:hover {
+      background: themeColor('secondary', 0.85) !important;
+      transform: translateY(-1px);
+    }
+
+    i {
+      font-size: $fs-md;
+      color: themeColor('white');
+    }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: $fs-sm;
+    color: themeColor('white', 0.75);
+
+    i {
+      font-size: 1.4rem;
+    }
+  }
+}
+
+// ─── Payouts Tab ─────────────────────────────────────────────────────────────
+
+.payouts-tab {
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+
+  &__balances {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: $space-md;
+
+    @include breakpoint($bp-sm, max) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__balance-card {
+    padding: $space-lg;
+    background: themeColor('white');
+    border: 1px solid themeColor('light-grey');
+    border-radius: $base-border-radius;
+    border-left: 4px solid themeColor('primary');
+
+    &--pending {
+      border-left-color: themeColor('secondary');
+    }
+  }
+
+  &__balance-label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor('grey');
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 $space-sm;
+  }
+
+  &__balance-amount {
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: themeColor('dark-grey');
+    line-height: 1.1;
+    margin: 0 0 $space-xs;
+  }
+
+  &__balance-currency {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    margin: 0;
+  }
+
+  &__balance-note {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    margin: $space-xs 0 0;
+  }
+
+  &__history {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__history-title {
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+    margin: 0;
+  }
+
+  &__error {
+    font-size: $fs-sm;
+    color: themeColor('danger');
+    margin: 0;
+  }
+
+  &__status {
+    @include pill-badge("primary", 0.1, inline-block);
+
+    &--paid       { @include pill-badge("success"); }
+    &--pending    { @include pill-badge("secondary", 0.12); }
+    &--in_transit { @include pill-badge("primary"); }
+    &--canceled   { @include pill-badge("grey", 0.12); }
+    &--failed     { @include pill-badge("danger"); }
+  }
+
+  &__load-more {
+    align-self: center;
+    margin-top: $space-sm;
+  }
+
+  &__schedule {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__schedule-form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__schedule-row {
+    display: flex;
+    gap: $space-md;
+    flex-wrap: wrap;
+
+    @include breakpoint($bp-sm, max) {
+      flex-direction: column;
+    }
+  }
+
+  &__schedule-field {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+    flex: 1;
+    min-width: 18rem;
+  }
+
+  &__schedule-info {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin: 0;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+
+    i {
+      font-size: $fs-md;
+      color: themeColor('primary');
+      flex-shrink: 0;
+    }
+  }
+}

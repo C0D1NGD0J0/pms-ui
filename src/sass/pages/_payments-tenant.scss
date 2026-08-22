@@ -1,0 +1,145 @@
+@use "../abstract/index" as *;
+
+// ─── Tenant Portal: Payment Method Cards ────────────────────────────────────
+// ── Payment Methods — Compact List ──────────────────────────────────────────
+
+.pm-compact {
+  margin-bottom: $space-lg;
+
+  // Two-column grid layout
+  &--grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+
+    @include breakpoint($bp-sm, max) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // Individual method card (uses .panel for base surface styling)
+  &__card {
+    overflow: hidden;
+
+    &-header {
+      padding: $space-md $space-lg;
+      @include flex(row, space-between, center);
+      border-bottom: 1px solid themeColor('light-grey', 0.2);
+    }
+
+    &-title {
+      font-size: $fs-base;
+      font-weight: $fw-bold;
+      color: themeColor('primary');
+      @include flex(row, flex-start, center, $space-sm);
+
+      i {
+        font-size: $fs-lg;
+        color: themeColor('primary');
+      }
+    }
+
+    &-body {
+      padding: $space-md $space-lg;
+    }
+  }
+
+  &__name {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor('dark-grey');
+
+    &--muted {
+      color: themeColor('grey');
+      font-weight: $fw-normal;
+    }
+  }
+
+  &__sub {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    margin-top: 2px;
+  }
+
+  &__badge {
+    font-size: $fs-xsm;
+    font-weight: $fw-bold;
+    padding: 2px $space-sm;
+    border-radius: 10px;
+
+    &--primary {
+      background: themeColor('success', 0.1);
+      color: themeColor('success');
+      border: 1px solid themeColor('success', 0.25);
+    }
+
+    &--backup {
+      background: themeColor('primary', 0.08);
+      color: themeColor('primary');
+      border: 1px solid themeColor('primary', 0.2);
+    }
+  }
+
+  &__action {
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    cursor: pointer;
+    padding: $space-sm $space-md;
+    border-radius: $border-radius-md;
+    border: 1px solid themeColor('light-grey');
+    background: themeColor('white');
+    @include transition(all, 0.15s, ease);
+    flex-shrink: 0;
+
+    &:hover {
+      border-color: themeColor('primary');
+      color: themeColor('primary');
+    }
+
+    &--primary {
+      border-color: themeColor('primary');
+      color: themeColor('primary');
+      font-weight: $fw-bold;
+    }
+
+    &--danger {
+      border-color: themeColor('danger', 0.4);
+      color: themeColor('danger');
+
+      &:hover {
+        border-color: themeColor('danger');
+        background: themeColor('danger', 0.05);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__manage-row {
+    text-align: right;
+  }
+
+  &__manage {
+    font-size: $fs-sm;
+    color: themeColor('primary');
+    font-weight: $fw-bold;
+    cursor: pointer;
+    background: none;
+    border: none;
+    @include flex(row, flex-end, center, $space-xs);
+    @include transition(color, 0.15s, ease);
+    margin-left: auto;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}

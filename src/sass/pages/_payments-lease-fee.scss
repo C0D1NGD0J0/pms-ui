@@ -1,0 +1,92 @@
+@use "../abstract/index" as *;
+
+// ── Lease fee preview card (Create Payment Tab) ─────────────────────────────
+
+.lease-fee-preview {
+  border: 1px solid themeColor('primary', 0.2);
+  border-radius: $border-radius-lg;
+  background: themeColor('alice-blue');
+  padding: $space-md $space-lg;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin-bottom: $space-md;
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+    font-size: $fs-sm;
+
+    i { font-size: $fs-lg; }
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: $fs-sm;
+    padding: $space-xs 0;
+
+    &--total {
+      font-weight: $fw-bold;
+      font-size: $fs-base;
+      color: themeColor('primary');
+      padding-top: $space-sm;
+    }
+  }
+
+  &__label {
+    color: themeColor('grey');
+
+    .lease-fee-preview__row--total & {
+      color: themeColor('primary');
+    }
+  }
+
+  &__amount {
+    font-weight: $fw-bold;
+    color: themeColor('primary');
+  }
+
+  &__divider {
+    height: 1px;
+    background: themeColor('primary', 0.15);
+    margin: $space-sm 0;
+  }
+
+  &__note {
+    margin-top: $space-sm;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    line-height: 1.5;
+
+    i { margin-right: $space-xs; color: themeColor('primary', 0.6); }
+  }
+
+  &__manual-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-sm;
+    margin-top: $space-md;
+    padding: $space-sm $space-md;
+    background: themeColor('warning', 0.1);
+    border: 1px solid themeColor('warning', 0.3);
+    border-radius: $border-radius-md;
+    font-size: $fs-sm;
+    color: themeColor('grey');
+    line-height: 1.5;
+
+    i {
+      flex-shrink: 0;
+      font-size: $fs-lg;
+      color: themeColor('secondary');
+      margin-top: 0.1rem;
+    }
+  }
+}
