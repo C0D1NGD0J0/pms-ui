@@ -1,0 +1,503 @@
+@use "../abstract/index" as *;
+
+// Tab Content Styles
+.tab-section-title {
+  font-size: 1.4rem;
+  color: themeColor('primary');
+  margin-bottom: 1.5rem;
+}
+
+// All tab content containers
+.employee-overview,
+.employee-properties,
+.employee-tasks,
+.employee-performance,
+.employee-documents,
+.employee-contact {
+  padding: 1.5rem 0;
+
+  // Add consistent spacing for first child
+  > *:first-child {
+    margin-top: 0;
+  }
+
+  // Add consistent spacing for last child
+  > *:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// Overview Tab
+.employee-overview {
+  .info-section {
+    margin-bottom: 2rem;
+
+    h4 {
+      font-size: 1.4rem;
+      color: themeColor('primary');
+      margin-bottom: 1rem;
+    }
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+
+    i {
+      font-size: $fs-lg;
+      color: themeColor('primary');
+      margin-top: 0.2rem;
+    }
+  }
+
+  .info-content {
+    flex: 1;
+  }
+
+  .info-label {
+    font-size: 1.1rem;
+    color: themeColor('grey');
+    margin-bottom: 0.2rem;
+  }
+
+  .info-value {
+    font-size: 1.3rem;
+    color: themeColor('dark-grey');
+    font-weight: 500;
+  }
+
+  .skills-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .about-text {
+    font-size: 1.3rem;
+    line-height: 1.6;
+    color: themeColor('dark-grey');
+  }
+}
+
+// Performance Tab
+// DEPRECATED: These classes are maintained for backward compatibility.
+// New code should use generic classes from _user-details.scss:
+// .employee-performance → .user-detail-tab
+// .performance-grid → .metrics-grid
+// .performance-card → .metric-card
+// .performance-value → .metric-value
+// .performance-label → .metric-label
+.employee-performance {
+  padding: 1.5rem 0;
+
+  > *:first-child {
+    margin-top: 0;
+  }
+
+  > *:last-child {
+    margin-bottom: 0;
+  }
+
+  .performance-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .performance-card {
+    padding: 1.5rem;
+    background: themeColor('grey', 0.05);
+    border-radius: 0.5rem;
+    text-align: center;
+    border: 1px solid themeColor('grey', 0.1);
+    @include hover-lift(-2px, 0.08);
+
+    &:hover {
+      background: themeColor('grey', 0.08);
+    }
+  }
+
+  .performance-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: themeColor('primary');
+    display: block;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+
+  .performance-label {
+    font-size: 1.1rem;
+    color: themeColor('grey');
+    line-height: 1.3;
+  }
+
+  .performance-trend-title {
+    font-size: 1.4rem;
+    color: themeColor('primary');
+    margin-top: 2rem;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+  }
+}
+
+// Documents Tab
+.employee-documents {
+  .document-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .document-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem;
+    background: themeColor('grey', 0.05);
+    border-radius: 0.5rem;
+    transition: all $transition-slow;
+
+    &:hover {
+      background: themeColor('grey', 0.1);
+    }
+  }
+
+  .document-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .document-icon {
+    width: 3rem;
+    height: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: themeColor('primary');
+    color: themeColor('white');
+    border-radius: 0.3rem;
+  }
+
+  .document-details {
+    h5 {
+      font-size: 1.3rem;
+      color: themeColor('dark-grey');
+      margin-bottom: 0.2rem;
+    }
+
+    span {
+      font-size: 1.1rem;
+      color: themeColor('grey');
+    }
+  }
+
+  .document-action {
+    color: themeColor('primary');
+    font-size: $fs-lg;
+    cursor: pointer;
+    transition: opacity $transition-slow;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}
+
+// Contact Tab (Employee)
+.employee-contact {
+  .info-section {
+    margin-bottom: 2.5rem;
+
+    h4 {
+      font-size: 1.4rem;
+      color: themeColor('primary');
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid themeColor('primary');
+    }
+  }
+
+  .contact-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .contact-card {
+    padding: 2rem;
+    background: themeColor('grey', 0.05);
+    border-radius: 0.5rem;
+    border: 1px solid themeColor('grey', 0.1);
+
+    h4 {
+      font-size: 1.4rem;
+      color: themeColor('primary');
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid themeColor('grey', 0.2);
+    }
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    i {
+      font-size: $fs-lg;
+      color: themeColor('primary');
+      margin-top: 0.2rem;
+      flex-shrink: 0;
+    }
+  }
+
+  .contact-info {
+    flex: 1;
+  }
+
+  .contact-label {
+    font-size: 1rem;
+    color: themeColor('grey');
+    font-weight: 500;
+    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .contact-value {
+    font-size: 1.3rem;
+    color: themeColor('dark-grey');
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  // Info items for contact
+  .info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: themeColor('grey', 0.03);
+    border-radius: 0.5rem;
+    border: 1px solid themeColor('grey', 0.1);
+    transition: all $transition-slow;
+
+    &:hover {
+      background: themeColor('grey', 0.08);
+      border-color: themeColor('primary');
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px themeColor('black', 0.1);
+    }
+
+    i {
+      font-size: $fs-lg;
+      color: themeColor('primary');
+      margin-top: 0.2rem;
+      flex-shrink: 0;
+    }
+  }
+
+  .info-content {
+    flex: 1;
+  }
+
+  .info-label {
+    font-size: 1rem;
+    color: themeColor('grey');
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .info-value {
+    font-size: 1.3rem;
+    color: themeColor('dark-grey');
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+// UserDetail Components Styles
+.overview-tab,
+.properties-tab,
+.tasks-tab,
+.performance-tab,
+.documents-tab,
+.contact-tab {
+  padding: 1rem 0;
+
+  .info-section {
+    margin-bottom: 2rem;
+
+    h4 {
+      font-size: 1.4rem;
+      color: themeColor('primary');
+      margin-bottom: 1rem;
+    }
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+
+    i {
+      font-size: $fs-lg;
+      color: themeColor('primary');
+      margin-top: 0.2rem;
+    }
+  }
+
+  .info-content {
+    flex: 1;
+  }
+
+  .info-label {
+    font-size: 1.1rem;
+    color: themeColor('grey');
+    margin-bottom: 0.2rem;
+  }
+
+  .info-value {
+    font-size: 1.3rem;
+    color: themeColor('dark-grey');
+    font-weight: 500;
+  }
+
+  .about-text {
+    font-size: 1.3rem;
+    line-height: 1.6;
+    color: themeColor('dark-grey');
+  }
+}
+
+// Skill badges
+.skill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.8rem;
+  background: themeColor('primary', 0.1);
+  border-radius: 0.3rem;
+  font-size: 1rem;
+  color: themeColor('primary');
+  margin-right: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+// Priority badge — chained class variants used by TasksTab (legacy pattern).
+// Base shape/layout is defined in _badge.scss; only color overrides here.
+.priority-badge {
+  &.high {
+    background: themeColor('danger', 0.1);
+    color: themeColor('danger');
+  }
+
+  &.medium {
+    background: themeColor('warning', 0.15);
+    color: themeColor('secondary');
+  }
+
+  &.low {
+    background: themeColor('primary', 0.08);
+    color: themeColor('primary');
+  }
+}
+
+// Responsive Design — employee tab container queries
+@container (max-width: 76.8rem) {
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .performance-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  // Contact tab responsive
+  .employee-contact {
+    .contact-info-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .contact-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .contact-card {
+      padding: 1.5rem;
+    }
+
+    .contact-item {
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+
+      i {
+        font-size: $fs-md;
+      }
+    }
+
+    .info-item {
+      padding: 1.2rem;
+
+      i {
+        font-size: $fs-md;
+      }
+    }
+
+    .contact-label,
+    .info-label {
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    .contact-value,
+    .info-value {
+      font-size: $fs-sm;
+    }
+
+    .info-section {
+      margin-bottom: 2rem;
+
+      h4 {
+        font-size: 1.3rem;
+      }
+    }
+  }
+}
