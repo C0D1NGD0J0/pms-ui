@@ -145,45 +145,46 @@ export function useDashboardLogic(cuid: string) {
     {
       id: "monthly-revenue",
       label: t("cards.monthlyRevenue"),
-      value: stats ? formatCurrency(stats.payments.monthRevenue) : "—",
+      value: stats
+        ? stats.payments.monthRevenue > 0
+          ? formatCurrency(stats.payments.monthRevenue)
+          : "—"
+        : "—",
       icon: <Icon name="bx-dollar-circle" />,
       subText: stats
-        ? t("sub.overdue", { count: stats.payments.overdueCount })
+        ? stats.payments.monthRevenue > 0
+          ? t("sub.overdue", { count: stats.payments.overdueCount })
+          : t("sub.noRevenueThisMonth")
         : undefined,
       href: `/payments/${cuid}`,
       color:
-        (stats?.payments.overdueCount ?? 0) > 5
-          ? ("danger" as const)
-          : (stats?.payments.overdueCount ?? 0) > 0
-            ? ("warning" as const)
-            : ("revenue" as const),
+        stats?.payments.monthRevenue === 0
+          ? ("default" as const)
+          : (stats?.payments.overdueCount ?? 0) > 5
+            ? ("danger" as const)
+            : (stats?.payments.overdueCount ?? 0) > 0
+              ? ("warning" as const)
+              : ("revenue" as const),
     },
     {
       id: "month-expenses",
       label: t("cards.monthExpenses"),
-      value: stats ? formatCurrency(stats.expenses?.monthExpenses ?? 0) : "—",
+      value: stats
+        ? (stats.expenses?.totalCount ?? 0) > 0
+          ? formatCurrency(stats.expenses?.monthExpenses ?? 0)
+          : "—"
+        : "—",
       icon: <Icon name="bx-wallet" />,
       subText: stats
-        ? `${stats.expenses?.totalCount ?? 0} total records`
+        ? (stats.expenses?.totalCount ?? 0) > 0
+          ? `${stats.expenses!.totalCount} total records`
+          : t("sub.noExpensesLogged")
         : undefined,
       href: `/payments/${cuid}`,
-      color: "warning" as const,
-    },
-    {
-      id: "net-income",
-      label: t("cards.netIncome"),
-      value: stats
-        ? formatCurrency(
-            stats.expenses?.netIncomeByCurrency?.[0]?.netIncome ?? 0
-          )
-        : "—",
-      icon: <Icon name="bx-trending-up" />,
-      subText: stats ? "Revenue minus expenses" : undefined,
-      href: `/payments/${cuid}`,
       color:
-        (stats?.expenses?.netIncomeByCurrency?.[0]?.netIncome ?? 0) < 0
-          ? ("danger" as const)
-          : ("success" as const),
+        (stats?.expenses?.totalCount ?? 0) === 0
+          ? ("default" as const)
+          : ("warning" as const),
     },
   ];
 

@@ -23,6 +23,7 @@ interface PaymentsViewProps {
   currency: string;
   isLoading: boolean;
   permission: IUnifiedPermissions;
+  monthExpenses: number | null;
 }
 
 export function PaymentsView({
@@ -31,6 +32,7 @@ export function PaymentsView({
   currency,
   isLoading,
   permission,
+  monthExpenses,
 }: PaymentsViewProps) {
   const t = useTranslations("payments");
   const { hasFeature } = useEntitlements();
@@ -175,6 +177,15 @@ export function PaymentsView({
             color="danger"
             description={t("stats.requiresAttention")}
           />
+          {monthExpenses !== null && (
+            <Card
+              label={t("stats.monthExpenses")}
+              value={formatCurrency(monthExpenses, currency)}
+              icon={<Icon name="bx-wallet" />}
+              color="warning"
+              description={t("stats.thisMonthExpenses")}
+            />
+          )}
         </CardGrid>
 
         <div className="settings-layout">

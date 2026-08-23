@@ -183,13 +183,46 @@ export const useRecordPaymentForm = (
     },
   });
 
+  // ── Receipt scanning ─────────────────────────────────────────────────────
+
+  const { mutate: scanReceipt, isPending: isScanning } = useMutation({
+    mutationFn: (file: File) => paymentService.scanReceipt(cuid, file),
+    onSuccess: (res: any) => {
+      const extracted = res?.data?.extracted;
+      if (!extracted || extracted.confidence < 0.3) return;
+
+      if (extracted.amountInCents) {
+        form.setFieldValue("baseAmount", extracted.amountInCents / 100);
+      }
+      if (extracted.description) {
+        form.setFieldValue("description", extracted.description);
+      }
+      if (extracted.invoiceDate) {
+        form.setFieldValue("paidAt", extracted.invoiceDate);
+      }
+      openNotification(
+        "success",
+        "Receipt Scanned",
+        `Extracted ${extracted.vendorName ? `from ${extracted.vendorName} — ` : ""}$${(extracted.amountInCents / 100).toFixed(2)} (${Math.round(extracted.confidence * 100)}% confidence)`
+      );
+    },
+    onError: () => {
+      // Scan failed silently — user can still fill manually
+    },
+  });
+
   // ── Handlers ──────────────────────────────────────────────────────────────
 
-  const handleFileChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) {
-      setReceiptFile(e.target.files[0]);
-    }
-  }, []);
+  const handleFileChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      if (e.target.files?.[0]) {
+        const file = e.target.files[0];
+        setReceiptFile(file);
+        scanReceipt(file);
+      }
+    },
+    [scanReceipt]
+  );
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
@@ -274,6 +307,7 @@ export const useRecordPaymentForm = (
     totalAmount,
     currencySymbol,
     isRecording,
+    isScanning,
     handleFileChange,
     handleSubmit,
     handleReset,

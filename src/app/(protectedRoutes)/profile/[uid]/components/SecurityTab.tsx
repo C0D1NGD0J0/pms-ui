@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { useAuth } from "@store/auth.store";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout/formSection";
 import { ProfileFormValues } from "@validations/profile.validations";
@@ -10,6 +11,8 @@ import {
   Button,
 } from "@components/FormElements";
 
+import { AccountDeletionModal } from "./AccountDeletionModal";
+
 interface SecurityTabProps {
   profileForm: UseFormReturnType<ProfileFormValues>;
   handleNestedChange: (section: string, field: string, value: any) => void;
@@ -19,6 +22,11 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
   profileForm,
   handleNestedChange,
 }) => {
+  const { user } = useAuth();
+  const cuid = user?.client?.cuid || "";
+  const uid = user?.uid || "";
+  const [isDeletionModalOpen, setIsDeletionModalOpen] = useState(false);
+
   const [securityForm, setSecurityForm] = React.useState({
     currentPassword: "",
     newEmail: profileForm.values.personalInfo.email || "",
@@ -226,12 +234,20 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({
         <div className="form-actions">
           <Button
             type="button"
-            label="Delete Account"
+            label="Request Account Deletion"
             className="btn btn-danger"
             icon={<Icon name="bx-trash" />}
+            onClick={() => setIsDeletionModalOpen(true)}
           />
         </div>
       </FormSection>
+
+      <AccountDeletionModal
+        isOpen={isDeletionModalOpen}
+        onClose={() => setIsDeletionModalOpen(false)}
+        cuid={cuid}
+        uid={uid}
+      />
     </div>
   );
 };

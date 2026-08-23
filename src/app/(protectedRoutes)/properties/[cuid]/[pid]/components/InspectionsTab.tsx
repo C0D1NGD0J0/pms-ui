@@ -14,20 +14,20 @@ import {
   getInspectorName,
 } from "@components/Inspection";
 
+import { usePropertyData } from "../../hooks";
+
 interface InspectionsTabProps {
   cuid: string;
-  inspectionHistory?: Record<string, unknown>[];
-  isLoading?: boolean;
+  pid: string;
 }
 
-export function InspectionsTab({
-  cuid,
-  inspectionHistory,
-  isLoading,
-}: InspectionsTabProps) {
-  const inspections = (inspectionHistory || []) as unknown as IInspection[];
+export function InspectionsTab({ cuid, pid }: InspectionsTabProps) {
+  const { data, isFetching } = usePropertyData(pid, ["inspections"]);
 
-  if (isLoading && inspections.length === 0) {
+  const inspections = (data?.inspectionHistory ||
+    []) as unknown as IInspection[];
+
+  if (isFetching && inspections.length === 0) {
     return <Loading size="bar" />;
   }
 

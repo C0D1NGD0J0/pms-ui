@@ -8,23 +8,11 @@ import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 
 import { useGetPropertyUnits, usePropertyData } from "../../hooks";
 
-const getIncludeParamsForTab = (tabId: string): string[] => {
-  switch (tabId) {
-    case "payments":
-      return ["payments"];
-    case "maintenance":
-      return ["maintenance"];
-    case "leases":
-      return ["leases"];
-    case "inspections":
-      return ["inspections"];
-    case "documents":
-      return [];
-    case "tenant":
-    default:
-      return ["leases"];
-  }
-};
+// Base includes for the property detail page — sidebar and default tab
+// need lease data. Tab-specific data (maintenance, payments, inspections)
+// is fetched independently by each tab component to avoid full-page
+// re-renders on tab switch.
+const BASE_INCLUDES = ["leases"];
 
 interface UsePropertyDetailLogicProps {
   params: Promise<{ cuid: string; pid: string }>;
@@ -42,13 +30,9 @@ export function usePropertyDetailLogic({
   const [isUnitModalOpen, setIsUnitModalOpen] = useState(false);
   const [showAllUnits, setShowAllUnits] = useState(false);
 
-  const includeParams = React.useMemo(
-    () => getIncludeParamsForTab(activeTab),
-    [activeTab]
-  );
   const { data, isLoading, isFetching, error } = usePropertyData(
     pid,
-    includeParams
+    BASE_INCLUDES
   );
 
   const isMultiUnit = data?.property?.propertyType

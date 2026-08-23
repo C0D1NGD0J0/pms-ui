@@ -4,16 +4,18 @@ import { EmptyState } from "@components/EmptyState";
 import { formatCurrency } from "@utils/currencyMapper";
 import { PaymentRecord, PaymentTable } from "@components/Property";
 
+import { usePropertyData } from "../../hooks";
+
 interface PaymentHistoryTabProps {
-  payments?: any[];
-  isLoading?: boolean;
+  pid: string;
 }
 
-export function PaymentHistoryTab({
-  payments,
-  isLoading,
-}: PaymentHistoryTabProps) {
-  if (isLoading) {
+export function PaymentHistoryTab({ pid }: PaymentHistoryTabProps) {
+  const { data, isFetching } = usePropertyData(pid, ["payments"]);
+
+  const payments = data?.paymentHistory;
+
+  if (isFetching && !payments?.length) {
     return <Loading size="bar" />;
   }
 
