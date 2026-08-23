@@ -875,3 +875,99 @@
     }
   }
 }
+
+// ── Dark mode overrides ────────────────────────────────────────────────────
+[data-theme="dark"] {
+  // Issue 4: Property sidebar — background, borders, and labels
+  .property-sidebar {
+    background: hslaGen($dark-surface);
+    border-left-color: hslaGen($dark-border);
+
+    .sidebar-section {
+      border-bottom-color: hslaGen($dark-border);
+
+      h4 {
+        color: hslaGen($dark-text);
+      }
+    }
+
+    .unit-card,
+    .manager-card,
+    .sidebar-lease-card {
+      background: hslaGen($dark-elevated);
+      border-color: hslaGen($dark-border);
+    }
+
+    .sidebar-lease-label {
+      color: hslaGen($dark-muted);
+    }
+
+    .sidebar-lease-value {
+      color: hslaGen($dark-text);
+    }
+
+    .sidebar-lease-btn {
+      background-color: hslaGen($dark-surface);
+      border-color: hslaGen($dark-border);
+      color: hslaGen($dark-text);
+
+      &:hover {
+        background-color: hslaGen($dark-elevated);
+        color: hslaGen($dark-text);
+      }
+
+      i {
+        color: hslaGen($dark-text);
+      }
+    }
+
+    .unit-number {
+      color: hslaGen($dark-text);
+    }
+
+    .unit-details {
+      color: hslaGen($dark-muted);
+    }
+
+    .unit-rent {
+      color: hslaGen($dark-text);
+    }
+
+    .unit-card:hover {
+      background: hslaGen($dark-surface);
+    }
+
+    .units-search__input {
+      background-color: hslaGen($dark-elevated);
+      border-color: hslaGen($dark-border);
+      color: hslaGen($dark-text);
+
+      &:focus {
+        border-color: hslaGen($primary-color);
+        background-color: hslaGen($dark-elevated);
+        box-shadow: 0 0 0 3px hslaGen($primary-color, 0.15);
+      }
+
+      &::placeholder {
+        color: hslaGen($dark-muted);
+      }
+    }
+
+    .manager-stats {
+      background: hslaGen($dark-elevated);
+      border-color: hslaGen($dark-border);
+    }
+
+    .manager-details {
+      h5 {
+        color: hslaGen($dark-text);
+      }
+    }
+  }
+
+  // Property amenity tags on info tab
+  .property-amenity-tag {
+    background: hslaGen($dark-elevated);
+    border-color: hslaGen($dark-border);
+  }
+}

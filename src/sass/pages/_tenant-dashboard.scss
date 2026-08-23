@@ -251,11 +251,11 @@
     color: themeColor("primary");
     font-weight: $fw-bold;
     text-decoration: none;
-    transition: opacity 0.15s ease;
+    transition: opacity $transition-fast;
 
     i {
       font-size: $fs-md;
-      transition: transform 0.15s ease;
+      transition: transform $transition-fast;
     }
 
     &:hover {

@@ -37,10 +37,7 @@
     display: grid;
     gap: 1.5rem;
     padding: $space-xl;
-    background: themeColor('card-bg');
-    border-radius: $border-radius-lg;
-    border: 1px solid themeColor('grey', 0.1);
-    box-shadow: 0 2px 8px themeColor('black', 0.04);
+    @include surface("default");
 
     &--dual {
       grid-template-columns: repeat(2, 1fr);
@@ -273,10 +270,7 @@
 
 .dashboard-panel {
   overflow: hidden;
-  border-radius: $border-radius-lg;
-  background: themeColor('card-bg');
-  box-shadow: 0 2px 12px themeColor('black', 0.06);
-  border: 1px solid themeColor('grey', 0.12);
+  @include surface("default");
 
   // Panel header — matches the style inside .panels .panel
   .panel-header {
