@@ -308,6 +308,7 @@
       "serviceRequests": "Service Requests",
       "inspections": "Inspections",
       "monthlyRevenue": "Monthly Revenue",
+      "monthExpenses": "Month Expenses",
       "activeLeases": "Active Leases",
       "occupancyRate": "Occupancy Rate",
       "pendingPayments": "Pending Payments",
@@ -336,7 +337,9 @@
       "upToDate": "Up to date",
       "daysUntilDowngrade": "{count}d until downgrade",
       "paymentNeeded": "Payment needed",
-      "noIssues": "No issues"
+      "noIssues": "No issues",
+      "noRevenueThisMonth": "No revenue this month",
+      "noExpensesLogged": "No expenses logged"
     },
     "sections": {
       "maintenancePriority": "Maintenance by Priority",
@@ -911,7 +914,9 @@
       "overdue": "Overdue",
       "requiresAttention": "Requires attention",
       "collectionOverview": "Collection Overview",
-      "noCollectionData": "No collection data available"
+      "noCollectionData": "No collection data available",
+      "monthExpenses": "Month Expenses",
+      "thisMonthExpenses": "Expenses this month"
     },
     "create": {
       "estimatedInvoice": "Estimated Invoice",
