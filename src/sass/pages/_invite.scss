@@ -82,7 +82,7 @@
         font-weight: $fw-normal;
         font-size: $fs-sm;
         margin-bottom: 0.5rem;
-        transition: all 0.3s ease;
+        transition: all $transition-slow;
 
         &.active {
           background: themeColor('primary');

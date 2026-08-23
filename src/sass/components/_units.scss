@@ -5,7 +5,7 @@
   border-radius: 6px;
   margin-bottom: 20px;
   border: 1px solid themeColor('light-grey', 0.6);
-  transition: box-shadow 0.3s ease;
+  transition: box-shadow $transition-slow;
   background-color: themeColor('white');
 
   &:hover {
@@ -62,7 +62,7 @@
   text-align: center;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all $transition-slow;
 
   &:hover {
     border-color: themeColor('primary', 0.6);

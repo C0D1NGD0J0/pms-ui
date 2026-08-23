@@ -82,7 +82,7 @@
     border: 1px solid themeColor('light-grey', 0.3);
     border-radius: $base-border-radius;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all $transition-normal;
     background-color: themeColor('white');
     position: relative;
 
