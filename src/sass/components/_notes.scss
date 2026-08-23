@@ -21,7 +21,7 @@
   border-radius: 0.4rem;
   border: 1px solid themeColor('grey', 0.3);
   background-color: themeColor('light-grey', 0.1);
-  transition: all 0.2s ease;
+  transition: all $transition-normal;
 
   &--editing {
     border: 2px solid themeColor('primary', 0.8);

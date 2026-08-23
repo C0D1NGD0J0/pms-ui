@@ -60,7 +60,7 @@
   font-weight: $fw-bold;
   transition: $transition;
   color: themeColor("danger", 0.9);
-  font-size: clamp($fs-xsm, 8px, $fs-xsm);
+  font-size: $fs-xsm;
   background-color: themeColor("white", 1);
 }
 
@@ -163,7 +163,7 @@
     box-shadow: 0 2px 0 0 themeColor("primary", 0.3);
   }
   &.touched-invalid {
-    transition: all 0.2s ease-in-out;
+    transition: all $transition-normal;
     border-bottom: 2px solid themeColor("danger", 0.7);
   }
 
@@ -231,7 +231,7 @@
     justify-content: center;
     border: 2px dashed themeColor("light-grey");
     background-color: themeColor("off-white");
-    transition: border-color 0.2s ease;
+    transition: border-color $transition-normal;
 
     &:hover {
       border-color: themeColor("primary", 0.5);
@@ -735,11 +735,11 @@
   .form-input[type="time"],
   .form-input[type="date"] {
     &::-webkit-datetime-edit-fields-wrapper {
-      color: hslaGen($dk-text);
+      color: hslaGen($dark-text);
     }
 
     &::-webkit-datetime-edit-text {
-      color: hslaGen($dk-muted);
+      color: hslaGen($dark-muted);
     }
 
     &::-webkit-datetime-edit-hour-field,
@@ -748,13 +748,43 @@
     &::-webkit-datetime-edit-day-field,
     &::-webkit-datetime-edit-month-field,
     &::-webkit-datetime-edit-year-field {
-      color: hslaGen($dk-text);
+      color: hslaGen($dark-text);
 
       &:focus {
         background-color: hslaGen($secondary-color, 0.15);
-        color: hslaGen($dk-text);
+        color: hslaGen($dark-text);
       }
     }
+  }
+
+  .form-input_checkbox:checked {
+    background-color: hslaGen($primary-color) !important;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline-color: hslaGen($secondary-color, 0.6);
+    border-color: hslaGen($secondary-color, 0.6) !important;
+  }
+
+  .form-input {
+    background: hslaGen($dark-surface);
+    color: hslaGen($dark-text);
+    border-bottom-color: hslaGen($dark-border, 0.7);
+
+    &::placeholder {
+      color: hslaGen($dark-muted, 0.7);
+    }
+
+    &:focus {
+      border-bottom-color: hslaGen($secondary-color, 0.8);
+      box-shadow: 0 2px 0 0 hslaGen($secondary-color, 0.25);
+    }
+  }
+
+  .form-field-error {
+    background-color: hslaGen($dark-surface);
   }
 }
 
@@ -785,18 +815,18 @@
   border-radius: 0.4rem;
   background-color: themeColor("grey", 0.05);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all $transition-normal;
 
   i {
     font-size: 1.5rem;
     color: themeColor("primary", 0.6);
-    transition: color 0.2s ease;
+    transition: color $transition-normal;
   }
 
   span {
     font-size: $fs-base;
     color: themeColor("primary", 0.7);
-    transition: color 0.2s ease;
+    transition: color $transition-normal;
   }
 
   &:hover {
@@ -858,7 +888,7 @@
   background-color: themeColor("danger", 0.1);
   color: themeColor("danger");
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all $transition-normal;
   flex-shrink: 0;
 
   i {

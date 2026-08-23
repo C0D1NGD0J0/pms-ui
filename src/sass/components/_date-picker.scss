@@ -298,3 +298,87 @@
     height: 3.5rem;
   }
 }
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .date-picker-cell.is-selected {
+    background-color: hslaGen($primary-color) !important;
+  }
+
+  .date-picker-panel {
+    background: hslaGen($dark-elevated);
+    border-color: hslaGen($dark-border, 0.7);
+
+    &__header {
+      border-bottom-color: hslaGen($dark-border, 0.5);
+
+      button {
+        color: hslaGen($dark-muted);
+
+        &:hover {
+          background: hslaGen($dark-surface);
+          color: hslaGen($dark-text);
+        }
+      }
+    }
+
+    &__month-label {
+      color: hslaGen($dark-text);
+    }
+
+    &__weekdays span {
+      color: hslaGen($dark-muted);
+    }
+
+    &__footer {
+      border-top-color: hslaGen($dark-border, 0.5);
+    }
+  }
+
+  .date-picker-cell {
+    color: hslaGen($white-color);
+
+    &:hover:not(:disabled):not(.is-selected) {
+      background: hslaGen($dark-border, 0.4);
+    }
+
+    &.is-today {
+      color: hslaGen($secondary-color);
+      outline-color: hslaGen($secondary-color, 0.4);
+    }
+
+    &.is-other-month {
+      color: hslaGen($dark-muted, 0.5);
+    }
+
+    &.is-selected {
+      background: hslaGen($primary-color);
+      color: hslaGen($white-color);
+    }
+
+    &:disabled {
+      color: hslaGen($dark-muted, 0.3);
+    }
+  }
+
+  .date-picker-sub-cell {
+    color: hslaGen($white-color);
+
+    &.is-current {
+      outline-color: hslaGen($secondary-color, 0.5);
+    }
+
+    &.is-selected {
+      background: hslaGen($primary-color);
+      color: hslaGen($white-color);
+    }
+  }
+
+  .date-picker__value {
+    color: hslaGen($dark-text);
+
+    &--placeholder {
+      color: hslaGen($dark-muted, 0.7);
+    }
+  }
+}

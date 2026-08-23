@@ -176,3 +176,15 @@
 .metric-card:not([class*="__"]) {
   @extend .metric-card__basic;
 }
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .metric-card {
+    border: 1px solid hslaGen($dark-border, 0.6);
+    background: hslaGen($dark-surface);
+  }
+
+  .insight-card {
+    border: 1px solid hslaGen($dark-border, 0.6);
+  }
+}

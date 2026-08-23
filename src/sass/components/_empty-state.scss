@@ -51,12 +51,12 @@
     align-items: center;
     justify-content: center;
     color: themeColor('primary', 0.7);
-    transition: color 0.3s ease;
+    transition: color $transition-slow;
 
     i {
       font-size: 4rem;
       color: themeColor('primary', 0.7);
-      transition: color 0.3s ease;
+      transition: color $transition-slow;
     }
   }
 
