@@ -390,6 +390,54 @@ class UsersService {
       throw error;
     }
   }
+  // ── DSAR (Data Subject Access Requests) ────────────────────────
+
+  async dsarPreflight(cuid: string, uid: string) {
+    try {
+      const result = await axios.get<{
+        success: boolean;
+        data: {
+          eligible: boolean;
+          blockers: Array<{
+            type: string;
+            message: string;
+            count?: number;
+          }>;
+          userEmail: string;
+        };
+      }>(`${this.baseUrl}/${cuid}/dsar/${uid}/preflight`, this.axiosConfig);
+      return result.data;
+    } catch (error) {
+      console.error("Error running DSAR preflight:", error);
+      throw error;
+    }
+  }
+
+  async dsarExport(cuid: string, uid: string) {
+    try {
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/dsar/${uid}/export`,
+        { ...this.axiosConfig, responseType: "blob" }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error exporting user data:", error);
+      throw error;
+    }
+  }
+
+  async dsarAnonymise(cuid: string, uid: string) {
+    try {
+      const result = await axios.delete<{
+        success: boolean;
+        message: string;
+      }>(`${this.baseUrl}/${cuid}/dsar/${uid}/anonymise`, this.axiosConfig);
+      return result;
+    } catch (error) {
+      console.error("Error anonymising user data:", error);
+      throw error;
+    }
+  }
 }
 
 export const userService = new UsersService();

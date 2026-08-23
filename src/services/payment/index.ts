@@ -393,6 +393,26 @@ class PaymentService {
       { formId: `card-checkout-${pytuid}` }
     );
   }
+  async scanReceipt(
+    cuid: string,
+    file: File
+  ): Promise<{
+    success: boolean;
+    data: {
+      extracted: {
+        amountInCents: number;
+        description: string;
+        vendorName?: string;
+        invoiceDate?: string;
+        currency: string;
+        confidence: number;
+      };
+    };
+  }> {
+    const formData = new FormData();
+    formData.append("receipt", file);
+    return axios.post(`${this.baseUrl}/${cuid}/scan-receipt`, formData);
+  }
 }
 
 export const paymentService = new PaymentService();

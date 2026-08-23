@@ -20,7 +20,6 @@ const TenantDetailPage = ({ params }: TenantDetailPageProps) => {
       uid={uid}
       tenant={logic.tenant}
       isLoading={logic.isLoading}
-      isFetching={logic.isFetching}
       activeTab={logic.activeTab}
       showDeactivateModal={logic.showDeactivateModal}
       isAdmin={logic.isAdmin}

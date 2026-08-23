@@ -26,7 +26,6 @@ interface TenantDetailViewProps {
   uid: string;
   tenant: any;
   isLoading: boolean;
-  isFetching: boolean;
   activeTab: string;
   showDeactivateModal: boolean;
   isAdmin: boolean;
@@ -49,7 +48,6 @@ export function TenantDetailView({
   uid,
   tenant,
   isLoading,
-  isFetching,
   activeTab,
   showDeactivateModal,
   isAdmin,
@@ -75,20 +73,18 @@ export function TenantDetailView({
   const tabItems: TabItem[] = useMemo(() => {
     if (!tenant) return [];
 
-    const tabSkeleton = <Skeleton type="card" paragraph={{ rows: 4 }} />;
-
     return [
       {
         id: "overview",
         label: "Overview",
         icon: <Icon name="bx-user" />,
-        content: isFetching ? tabSkeleton : <OverviewTab tenant={tenant} />,
+        content: <OverviewTab tenant={tenant} />,
       },
       {
         id: "lease",
         label: "Lease Details",
         icon: <Icon name="bx-file-blank" />,
-        content: isFetching ? tabSkeleton : <LeaseDetailsTab tenant={tenant} />,
+        content: <LeaseDetailsTab tenant={tenant} />,
       },
       {
         id: "payments",
@@ -107,25 +103,17 @@ export function TenantDetailView({
         id: "contact",
         label: "Contact",
         icon: <Icon name="bx-phone" />,
-        content: isFetching ? (
-          tabSkeleton
-        ) : (
-          <TenantContactTab tenant={tenant} />
-        ),
+        content: <TenantContactTab tenant={tenant} />,
       },
       {
         id: "documents",
         label: "Documents",
         icon: <Icon name="bx-file" />,
-        content: isFetching ? (
-          tabSkeleton
-        ) : (
-          <TenantDocumentsTab tenant={tenant} />
-        ),
+        content: <TenantDocumentsTab tenant={tenant} />,
         isHidden: !permission.canViewTenantDocuments(),
       },
     ];
-  }, [tenant, permission, isFetching]);
+  }, [tenant, permission]);
 
   if (isLoading && !tenant) {
     return <Loading description="Loading tenant details..." size="regular" />;
