@@ -160,7 +160,7 @@
         align-items: center;
         justify-content: center;
         border-radius: $border-radius-sm;
-        transition: background-color 0.2s ease;
+        transition: background-color $transition-normal;
 
         &:hover {
           background-color: themeColor("black", 0.1);

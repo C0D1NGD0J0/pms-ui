@@ -171,7 +171,7 @@
       color: themeColor('warning', 0.9);
       font-size: $fs-xsm;
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: background $transition-fast;
 
       &:hover { background: themeColor('warning', 0.12); }
     }
@@ -202,7 +202,7 @@
     padding: 1.2rem 1.6rem;
     border-bottom: 1px solid themeColor('light-grey', 0.35);
     cursor: default;
-    transition: background 0.15s ease;
+    transition: background $transition-fast;
     position: relative;
 
     &:last-child { border-bottom: none; }
@@ -307,7 +307,7 @@
       font-weight: $fw-bold;
       color: themeColor('primary', 0.85);
       text-decoration: none;
-      transition: color 0.15s ease;
+      transition: color $transition-fast;
 
       &:hover { color: themeColor('primary', 1); }
 

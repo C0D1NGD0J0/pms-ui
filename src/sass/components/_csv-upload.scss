@@ -180,7 +180,7 @@
   border: 2px dashed themeColor('light-grey');
   border-radius: $border-radius-lg;
   padding: 2rem;
-  transition: border-color 0.2s;
+  transition: border-color $transition-normal;
 
   &:hover {
     border-color: themeColor('primary');

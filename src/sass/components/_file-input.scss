@@ -18,7 +18,7 @@
     border: 2px dashed themeColor('primary', 0.35);
     border-radius: $border-radius-lg;
     background-color: themeColor('primary', 0.04);
-    transition: all 0.25s ease;
+    transition: all $transition-normal;
     cursor: pointer;
 
     &:hover {
@@ -66,7 +66,7 @@
         border-radius: 0.5rem;
         background-color: themeColor('white');
         box-shadow: 0 2px 4px themeColor('black', 0.05);
-        transition: all 0.3s ease;
+        transition: all $transition-slow;
         position: relative;
 
         &:hover {
@@ -137,7 +137,7 @@
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: all $transition-normal;
 
           &:hover {
             background-color: themeColor('danger');

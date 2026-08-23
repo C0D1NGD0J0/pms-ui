@@ -63,7 +63,7 @@
     color: themeColor("primary");
     font-size: $fs-base;
     border-radius: $border-radius-md;
-    transition: background 0.15s ease;
+    transition: background $transition-fast;
     width: 100%;
     background: none;
     border: none;

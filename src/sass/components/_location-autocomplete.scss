@@ -29,7 +29,7 @@
     font-size: $fs-sm;
     cursor: pointer;
     color: themeColor("primary");
-    transition: background 0.15s ease;
+    transition: background $transition-fast;
 
     &:hover {
       background: themeColor("alice-blue");
