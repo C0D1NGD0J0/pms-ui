@@ -4,7 +4,12 @@ import { useCallback } from "react";
 import { useForm } from "@mantine/form";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { CURRENCY_INPUT_REGEX } from "@utils/constants";
-import { useFormattedInput } from "@hooks/useFormattedInput";
+import {
+  useFormattedInput,
+  formatCentsDisplay,
+  parseCentsInput,
+  validateCurrencyInput,
+} from "@hooks/useFormattedInput";
 import { InspectionType, IInspection } from "@interfaces/inspection.interface";
 import {
   defaultInspectionReviewValues,
@@ -56,9 +61,9 @@ export function useInspectionReviewForm(
     value: reviewForm.values.refundAmount ?? 0,
     onChange: (cents: number) =>
       reviewForm.setFieldValue("refundAmount", cents),
-    formatForDisplay: (cents) => ((cents ?? 0) / 100).toFixed(2),
-    parseFromInput: (str) => Math.round(parseFloat(str || "0") * 100),
-    validateInput: (str) => str === "" || CURRENCY_INPUT_REGEX.test(str),
+    formatForDisplay: formatCentsDisplay,
+    parseFromInput: parseCentsInput,
+    validateInput: validateCurrencyInput,
   });
 
   const refundError =
@@ -108,9 +113,9 @@ export function useInspectionReviewForm(
     value: approveForm.values.refundAmount ?? 0,
     onChange: (cents: number) =>
       approveForm.setFieldValue("refundAmount", cents),
-    formatForDisplay: (cents) => ((cents ?? 0) / 100).toFixed(2),
-    parseFromInput: (str) => Math.round(parseFloat(str || "0") * 100),
-    validateInput: (str) => str === "" || CURRENCY_INPUT_REGEX.test(str),
+    formatForDisplay: formatCentsDisplay,
+    parseFromInput: parseCentsInput,
+    validateInput: validateCurrencyInput,
   });
 
   const approveRefundError =

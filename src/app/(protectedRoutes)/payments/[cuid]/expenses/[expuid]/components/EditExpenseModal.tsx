@@ -4,9 +4,14 @@ import { useForm } from "@mantine/form";
 import { expenseService } from "@services/expense";
 import React, { ChangeEvent, useEffect } from "react";
 import { useNotification } from "@hooks/useNotification";
-import { useFormattedInput } from "@hooks/useFormattedInput";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import type { CreateExpensePayload, ExpenseItem } from "@src/interfaces";
+import {
+  formatCurrencyDisplay,
+  validateCurrencyInput,
+  parseCurrencyInput,
+  useFormattedInput,
+} from "@hooks/useFormattedInput";
 import {
   DatePicker,
   FormField,
@@ -90,10 +95,9 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
   const amountInput = useFormattedInput({
     value: form.values.amount,
     onChange: (dollars: number) => form.setFieldValue("amount", dollars),
-    formatForDisplay: (val: number | undefined | null) =>
-      val ? val.toFixed(2) : "",
-    parseFromInput: (str: string) => parseFloat(str) || 0,
-    validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
+    formatForDisplay: formatCurrencyDisplay,
+    parseFromInput: parseCurrencyInput,
+    validateInput: validateCurrencyInput,
   });
 
   const { mutate: updateExpense, isPending: isUpdating } = useMutation({
