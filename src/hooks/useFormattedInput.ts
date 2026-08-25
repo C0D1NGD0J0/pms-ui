@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 
 interface UseFormattedInputProps<T> {
   value: T | undefined | null;
@@ -94,12 +94,13 @@ export function useFormattedInput<T>({
 // Usage (cents — form stores cents, display shows dollars):
 //   useFormattedInput({ ...currencyInputPropsCents(form, "refundAmount") })
 
-/** Format a dollar value with thousand separators: 4500 → "4,500.00" */
+/** Format a dollar value with thousand separators: 4500 → "4,500.00".
+ *  Returns "" for null/undefined so blank forms show a placeholder, not "0.00". */
 export const formatCurrencyDisplay = (
   val: number | undefined | null
 ): string => {
-  const num = val ?? 0;
-  return num.toLocaleString("en-US", {
+  if (val === null || val === undefined) return "";
+  return val.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -123,23 +124,3 @@ export const formatCentsDisplay = (
 /** Parse a dollar string to cents: "4,500.00" → 450000 */
 export const parseCentsInput = (str: string): number =>
   Math.round(parseCurrencyInput(str) * 100);
-
-/**
- * Pre-built props for useFormattedInput with dollar values.
- * Provides formatForDisplay, parseFromInput, and validateInput.
- */
-export function useCurrencyInput(
-  value: number | undefined | null,
-  onChange: (dollars: number) => void
-) {
-  return useMemo(
-    () => ({
-      value: value ?? 0,
-      onChange,
-      formatForDisplay: formatCurrencyDisplay,
-      parseFromInput: parseCurrencyInput,
-      validateInput: validateCurrencyInput,
-    }),
-    [value, onChange]
-  );
-}

@@ -74,7 +74,9 @@ export function AccountDeletionModal({
       const a = document.createElement("a");
       a.href = url;
       a.download = `my-data-export-${Date.now()}.json`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
       openNotification(
         "success",
@@ -160,12 +162,12 @@ export function AccountDeletionModal({
                 <strong>Account deletion is currently blocked:</strong>
                 <ul className="account-deletion__list">
                   {blockers.map((b) => (
-                    <li key={b.type}>
+                    <li key={b?.type ?? "unknown"}>
                       <Icon
-                        name={BLOCKER_ICONS[b.type] || "bx-error"}
+                        name={BLOCKER_ICONS[b?.type] || "bx-error"}
                         size="1rem"
                       />{" "}
-                      {b.message}
+                      {b?.message ?? "Unknown issue"}
                     </li>
                   ))}
                 </ul>

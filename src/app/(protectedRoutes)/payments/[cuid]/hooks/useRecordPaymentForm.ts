@@ -185,11 +185,15 @@ export const useRecordPaymentForm = (
 
   // ── Receipt scanning ─────────────────────────────────────────────────────
 
+  /** Minimum confidence score (0–1) for auto-filling scanned receipt data. */
+  const SCAN_CONFIDENCE_THRESHOLD = 0.3;
+
   const { mutate: scanReceipt, isPending: isScanning } = useMutation({
     mutationFn: (file: File) => paymentService.scanReceipt(cuid, file),
     onSuccess: (res: any) => {
       const extracted = res?.data?.extracted;
-      if (!extracted || extracted.confidence < 0.3) return;
+      if (!extracted || extracted.confidence < SCAN_CONFIDENCE_THRESHOLD)
+        return;
 
       if (extracted.amountInCents) {
         form.setFieldValue("baseAmount", extracted.amountInCents / 100);
@@ -207,7 +211,11 @@ export const useRecordPaymentForm = (
       );
     },
     onError: () => {
-      // Scan failed silently — user can still fill manually
+      openNotification(
+        "warning",
+        "Scan Unavailable",
+        "Receipt could not be scanned. Please fill in the details manually."
+      );
     },
   });
 

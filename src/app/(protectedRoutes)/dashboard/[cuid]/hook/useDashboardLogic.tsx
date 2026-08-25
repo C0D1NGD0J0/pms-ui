@@ -147,7 +147,7 @@ export function useDashboardLogic(cuid: string) {
       label: t("cards.monthlyRevenue"),
       value: stats
         ? stats.payments.monthRevenue > 0
-          ? formatCurrency(stats.payments.monthRevenue)
+          ? formatCurrency(stats.payments.monthRevenue, stats.primaryCurrency)
           : "—"
         : "—",
       icon: <Icon name="bx-dollar-circle" />,
@@ -171,7 +171,10 @@ export function useDashboardLogic(cuid: string) {
       label: t("cards.monthExpenses"),
       value: stats
         ? (stats.expenses?.totalCount ?? 0) > 0
-          ? formatCurrency(stats.expenses?.monthExpenses ?? 0)
+          ? formatCurrency(
+              stats.expenses?.monthExpenses ?? 0,
+              stats.primaryCurrency
+            )
           : "—"
         : "—",
       icon: <Icon name="bx-wallet" />,

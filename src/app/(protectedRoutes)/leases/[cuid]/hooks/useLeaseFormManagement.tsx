@@ -550,7 +550,7 @@ export function useLeaseFormManagement({
     ) {
       leaseForm.setFieldValue("fees.rentDueDay", suggestedDay);
     }
-  }, [startDate, leaseType, mode]);
+  }, [startDate, leaseType, mode, leaseForm.values.fees.rentDueDay]);
 
   useEffect(() => {
     if (mode !== FORM_MODE.CREATE || !startDate || !endDate) return;
@@ -595,7 +595,15 @@ export function useLeaseFormManagement({
         noticePeriod
       );
     }
-  }, [startDate, endDate, mode]);
+  }, [
+    startDate,
+    endDate,
+    mode,
+    leaseForm.values.renewalOptions?.noticePeriodDays,
+    leaseForm.values.renewalOptions?.renewalTermMonths,
+    leaseForm.values.renewalOptions?.daysBeforeExpiryToGenerateRenewal,
+    leaseForm.values.renewalOptions?.daysBeforeExpiryToAutoSendSignature,
+  ]);
 
   // Compute hint text for auto-filled fields (pure derivation, no state)
   const getAutoFillHint = useCallback(
@@ -642,7 +650,16 @@ export function useLeaseFormManagement({
           return null;
       }
     },
-    [mode, startDate, leaseType, leaseForm.values]
+    [
+      mode,
+      startDate,
+      leaseType,
+      leaseForm.values.fees.rentDueDay,
+      leaseForm.values.renewalOptions?.noticePeriodDays,
+      leaseForm.values.renewalOptions?.renewalTermMonths,
+      leaseForm.values.renewalOptions?.daysBeforeExpiryToGenerateRenewal,
+      leaseForm.values.renewalOptions?.daysBeforeExpiryToAutoSendSignature,
+    ]
   );
 
   const accordionItems: AccordionItem[] = useMemo(

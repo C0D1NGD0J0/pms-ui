@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, use } from "react";
-import { startOfMonth } from "date-fns";
 import { useAuth } from "@store/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { paymentService } from "@services/payment";
 import { expenseService } from "@services/expense";
+import { startOfMonth, endOfMonth } from "date-fns";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
@@ -27,7 +27,10 @@ export function usePaymentsLogic({ params }: PaymentsLogicParams) {
 
   const monthRange = useMemo(() => {
     const now = new Date();
-    return { from: startOfMonth(now).toISOString(), to: now.toISOString() };
+    return {
+      from: startOfMonth(now).toISOString(),
+      to: endOfMonth(now).toISOString(),
+    };
   }, []);
 
   const { data: pnlData } = useQuery({
