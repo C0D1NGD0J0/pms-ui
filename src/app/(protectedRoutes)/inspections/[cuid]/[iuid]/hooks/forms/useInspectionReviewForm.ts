@@ -3,14 +3,13 @@
 import { useCallback } from "react";
 import { useForm } from "@mantine/form";
 import { zodResolver } from "mantine-form-zod-resolver";
-import { CURRENCY_INPUT_REGEX } from "@utils/constants";
-import {
-  useFormattedInput,
-  formatCentsDisplay,
-  parseCentsInput,
-  validateCurrencyInput,
-} from "@hooks/useFormattedInput";
 import { InspectionType, IInspection } from "@interfaces/inspection.interface";
+import {
+  validateCurrencyInput,
+  formatCentsDisplay,
+  useFormattedInput,
+  parseCentsInput,
+} from "@hooks/useFormattedInput";
 import {
   defaultInspectionReviewValues,
   defaultInspectionRejectValues,

@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { useEvent } from "@hooks/event/useEvent";
 import { expenseService } from "@services/expense";
+import { EventTypes } from "@services/events/eventSystem";
 import type { CreateExpensePayload } from "@src/interfaces";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
@@ -17,6 +19,16 @@ export function useExpenses(cuid: string) {
   const queryClient = useQueryClient();
 
   const filters = { page, limit: 20, category: categoryFilter };
+
+  // Invalidate expense list on SSE metrics:update (triggered by expense CRUD events)
+  useEvent(
+    EventTypes.METRICS_UPDATED,
+    useCallback(() => {
+      queryClient.invalidateQueries({
+        queryKey: EXPENSE_QUERY_KEYS.base(cuid),
+      });
+    }, [queryClient, cuid])
+  );
 
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: EXPENSE_QUERY_KEYS.list(cuid, filters),

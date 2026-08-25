@@ -2,7 +2,10 @@ import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { TimelineItem, Timeline } from "@components/Timeline";
-import { LeaseTimeline } from "@src/interfaces/lease.interface";
+import {
+  LeaseStatusEnum,
+  LeaseTimeline,
+} from "@src/interfaces/lease.interface";
 
 export interface QuickAction {
   icon: string;
@@ -15,12 +18,14 @@ export interface QuickAction {
 
 interface LeaseSidebarProps {
   timeline: LeaseTimeline;
+  leaseStatus: LeaseStatusEnum;
   renewalNoticeDays?: number;
   quickActions?: QuickAction[];
 }
 
 export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
   timeline,
+  leaseStatus,
   renewalNoticeDays = 60,
   quickActions = [],
 }) => {
@@ -33,10 +38,16 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
     renewalNoticeDate.setDate(endDate!.getDate() - renewalNoticeDays);
   }
 
-  // Determine completion status based on isActive flag and dates
-  const leaseHasStarted = timeline.isActive && today >= startDate;
+  // A lease that reached activation at some point (active, expired, terminated)
+  const leaseWasActivated = [
+    LeaseStatusEnum.ACTIVE,
+    LeaseStatusEnum.EXPIRED,
+    LeaseStatusEnum.TERMINATED,
+  ].includes(leaseStatus);
+
+  const leaseHasStarted = leaseWasActivated && today >= startDate;
   const tenantHasMovedIn = Boolean(
-    timeline.isActive && moveInDate && today >= moveInDate
+    leaseWasActivated && moveInDate && today >= moveInDate
   );
 
   const timelineItems: TimelineItem[] = [
@@ -54,7 +65,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
             desc: timeline.isActive
               ? `${timeline.daysRemaining} days remaining`
               : "End of lease term",
-            completed: timeline.isActive && today >= endDate,
+            completed: leaseWasActivated && today >= endDate,
           },
           ...(renewalNoticeDate
             ? [
@@ -65,10 +76,10 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
                     year: "numeric",
                   }),
                   title: "Renewal Decision",
-                  desc: timeline.isActive
+                  desc: leaseWasActivated
                     ? `Notice required by (${renewalNoticeDays} days)`
                     : "Pending lease activation",
-                  completed: timeline.isActive && today >= renewalNoticeDate,
+                  completed: leaseWasActivated && today >= renewalNoticeDate,
                 },
               ]
             : []),
@@ -85,7 +96,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
             title: "Move-in Date",
             desc: tenantHasMovedIn
               ? "Tenant moved in"
-              : timeline.isActive
+              : leaseWasActivated
                 ? "Scheduled move-in"
                 : "Awaiting lease activation",
             completed: tenantHasMovedIn,
@@ -99,7 +110,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
         year: "numeric",
       }),
       title: "Lease Start Date",
-      desc: timeline.isActive
+      desc: leaseWasActivated
         ? "Lease is active"
         : today >= startDate
           ? "Awaiting activation"

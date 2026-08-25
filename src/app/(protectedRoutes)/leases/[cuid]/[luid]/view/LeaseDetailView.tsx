@@ -261,19 +261,21 @@ export function LeaseDetailView({
         withBreadcrumb={true}
         headerBtn={
           <div className="flex-row gap-xs">
-            {permissions.isManagerOrAbove && lease && (
-              <Link
-                href={
-                  lease.status === "draft_renewal"
-                    ? `/leases/${cuid}/${luid}/renew`
-                    : `/leases/${cuid}/${luid}/edit`
-                }
-                className="btn btn-outline"
-              >
-                <Icon name="bx-edit" />
-                {tc("edit")}
-              </Link>
-            )}
+            {permissions.isManagerOrAbove &&
+              lease &&
+              (!isReadOnlyStatus || permissions.isSuperAdmin) && (
+                <Link
+                  href={
+                    lease.status === "draft_renewal"
+                      ? `/leases/${cuid}/${luid}/renew`
+                      : `/leases/${cuid}/${luid}/edit`
+                  }
+                  className="btn btn-outline"
+                >
+                  <Icon name="bx-edit" />
+                  {tc("edit")}
+                </Link>
+              )}
             <Button
               className="btn btn-default"
               label={tc("back")}
@@ -436,6 +438,7 @@ export function LeaseDetailView({
           responseData && lease ? (
             <LeaseSidebar
               timeline={responseData.timeline}
+              leaseStatus={lease.status}
               renewalNoticeDays={lease.renewalOptions?.noticePeriodDays}
               quickActions={quickActions}
             />
