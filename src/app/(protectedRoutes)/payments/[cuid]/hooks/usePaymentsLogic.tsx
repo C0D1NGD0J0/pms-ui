@@ -25,6 +25,8 @@ export function usePaymentsLogic({ params }: PaymentsLogicParams) {
     throwOnError: false,
   });
 
+  // Full current month — startOfMonth to endOfMonth so the range is stable
+  // across midnight and the query key doesn't churn.
   const monthRange = useMemo(() => {
     const now = new Date();
     return {
@@ -34,7 +36,7 @@ export function usePaymentsLogic({ params }: PaymentsLogicParams) {
   }, []);
 
   const { data: pnlData } = useQuery({
-    queryKey: ["pnl-summary", cuid, monthRange.from],
+    queryKey: ["pnl-summary", cuid, monthRange.from, monthRange.to],
     queryFn: () =>
       expenseService.getPnLSummary(cuid, monthRange.from, monthRange.to),
     enabled: !!cuid,

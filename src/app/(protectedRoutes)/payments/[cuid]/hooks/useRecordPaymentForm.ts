@@ -11,6 +11,9 @@ import { propertyUnitService } from "@services/propertyUnit";
 import React, { ChangeEvent, useCallback, useState } from "react";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+/** Minimum confidence score (0–1) for auto-filling scanned receipt data. */
+const SCAN_CONFIDENCE_THRESHOLD = 0.3;
+
 import {
   PaymentRecordStatus,
   PaymentRecordType,
@@ -51,7 +54,6 @@ export const useRecordPaymentForm = (
   const [entryMode, setEntryMode] = useState<EntryMode>("lease");
 
   // ── Lease mode data ─────────────────────────────────────────────────────
-
   const mapLeaseToOption = useCallback(
     (lease: any) => ({
       label: `${lease.tenant?.fullName || "Unknown"} — ${lease.propertyAddress || "Unknown Property"}${lease.unitNumber ? ` · Unit ${lease.unitNumber}` : ""}`,
@@ -79,7 +81,6 @@ export const useRecordPaymentForm = (
   });
 
   // ── Property mode data ──────────────────────────────────────────────────
-
   const selectedPropertyId = form.values.propertyId;
 
   const { data: propertiesData, isLoading: isLoadingProperties } = useQuery({
@@ -129,7 +130,6 @@ export const useRecordPaymentForm = (
     (form.values.baseAmount || 0) + (form.values.processingFee || 0);
 
   // ── Mode switching ──────────────────────────────────────────────────────
-
   const handleEntryModeChange = useCallback(
     (mode: EntryMode) => {
       setEntryMode(mode);
@@ -141,8 +141,6 @@ export const useRecordPaymentForm = (
     },
     [form]
   );
-
-  // ── Mutation ──────────────────────────────────────────────────────────────
 
   const { mutate: recordPayment, isPending: isRecording } = useMutation({
     mutationFn: (formData: FormData) =>
@@ -184,10 +182,6 @@ export const useRecordPaymentForm = (
   });
 
   // ── Receipt scanning ─────────────────────────────────────────────────────
-
-  /** Minimum confidence score (0–1) for auto-filling scanned receipt data. */
-  const SCAN_CONFIDENCE_THRESHOLD = 0.3;
-
   const { mutate: scanReceipt, isPending: isScanning } = useMutation({
     mutationFn: (file: File) => paymentService.scanReceipt(cuid, file),
     onSuccess: (res: any) => {
@@ -218,8 +212,6 @@ export const useRecordPaymentForm = (
       );
     },
   });
-
-  // ── Handlers ──────────────────────────────────────────────────────────────
 
   const handleFileChange = useCallback(
     (e: ChangeEvent<HTMLInputElement>) => {
