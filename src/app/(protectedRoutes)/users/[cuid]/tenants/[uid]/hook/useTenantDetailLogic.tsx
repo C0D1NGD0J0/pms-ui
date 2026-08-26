@@ -4,21 +4,10 @@ import { useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useDeactivateTenant, useGetClientTenant } from "@users/tenants/hooks";
 
-const getIncludeParamsForTab = (tabId: string): string[] => {
-  switch (tabId) {
-    case "overview":
-      return [];
-    case "lease":
-    case "documents":
-      return ["lease"];
-    case "payments":
-    case "maintenance":
-    case "contact":
-      return [];
-    default:
-      return ["all"];
-  }
-};
+// Always include lease data — needed by the lease and documents tabs.
+// Using a static value keeps the query key stable across tab switches,
+// preventing full-page re-fetches when the user changes tabs.
+const BASE_INCLUDES = ["lease"];
 
 export function useTenantDetailLogic(cuid: string, uid: string) {
   const router = useRouter();
@@ -27,11 +16,10 @@ export function useTenantDetailLogic(cuid: string, uid: string) {
   const permission = useUnifiedPermissions();
   const { isAdmin } = permission;
 
-  const includeParams = getIncludeParamsForTab(activeTab);
   const { tenant, isLoading, isFetching } = useGetClientTenant(
     cuid,
     uid,
-    includeParams
+    BASE_INCLUDES
   );
   const deactivateTenantMutation = useDeactivateTenant(cuid, uid);
 

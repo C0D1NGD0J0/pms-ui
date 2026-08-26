@@ -96,7 +96,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s;
+    transition: background $transition-fast;
     z-index: 1;
 
     i {
@@ -122,7 +122,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s;
+    transition: background $transition-fast;
     z-index: 1;
 
     i {

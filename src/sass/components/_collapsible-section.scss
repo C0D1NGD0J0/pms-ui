@@ -42,7 +42,7 @@
   }
 
   &__chevron {
-    transition: transform 0.2s ease;
+    transition: transform $transition-normal;
     font-size: 1.2rem;
     color: hslaGen($grey-color);
   }

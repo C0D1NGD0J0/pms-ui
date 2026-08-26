@@ -376,7 +376,7 @@
     align-items: center;
     text-decoration: none;
     color: themeColor("grey");
-    transition: all 0.15s ease;
+    transition: all $transition-fast;
     padding: $space-md $space-lg;
     border-left: 3px solid transparent;
 
@@ -786,7 +786,7 @@
   border-radius: $base-border-radius;
   margin-bottom: $space-lg;
   overflow: hidden;
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow $transition-normal;
 
   &:hover {
     box-shadow: 0 0.2rem 0.8rem themeColor("black", 0.06);
@@ -1074,7 +1074,7 @@
   }
 
   tbody tr {
-    transition: background-color 0.15s ease;
+    transition: background-color $transition-fast;
 
     &:hover {
       background: themeColor("background");

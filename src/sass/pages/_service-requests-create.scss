@@ -1,0 +1,415 @@
+@use "../abstract/index" as *;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Page 2 — Create (new service request)
+// ══════════════════════════════════════════════════════════════════════════════
+
+.new-service-request-page {
+  .accordion-content-inner {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+  }
+}
+
+// Pre-filled lease info block (tenant new request form)
+.sr-lease-readonly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: $space-md;
+  padding: $space-md $space-lg;
+  background: themeColor("background");
+  border: 1px solid themeColor("light-grey");
+  border-left: 3px solid themeColor("primary");
+  border-radius: $border-radius-md;
+
+  &__icon {
+    font-size: $fs-md;
+    color: themeColor("primary");
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 10rem;
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__value {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
+  &__note {
+    width: 100%;
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    font-style: italic;
+    margin: 0;
+    padding-top: $space-xs;
+    border-top: 1px solid themeColor("light-grey");
+  }
+}
+
+// Banner shown when SR is assigned/in_progress — limits editable fields
+.sr-edit-restriction-banner {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  background: themeColor("primary", 0.07);
+  border-left: 4px solid $primary-color;
+  border-radius: $border-radius-md;
+  margin-bottom: $space-md;
+  color: $dark-grey-color;
+  font-size: $fs-sm;
+
+  i {
+    font-size: $fs-md;
+    color: $primary-color;
+    flex-shrink: 0;
+  }
+}
+
+// Two-column field rows (Property+Unit, Category+Priority)
+.sr-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: $space-lg;
+}
+
+// Label + input wrapper
+.sr-field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+
+  .sr-field-hint {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin-top: $space-xs;
+  }
+
+  .sr-field-error {
+    font-size: $fs-sm;
+    color: themeColor("danger");
+    animation: fadeIn 0.15s ease-out;
+  }
+}
+
+// Permission-to-enter row (card style, toggle on right)
+.sr-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  padding: $space-md;
+  background: themeColor("off-white");
+  border: 1px solid themeColor("light-grey");
+  border-radius: $base-border-radius;
+
+  .sr-toggle-label {
+    font-weight: $fw-bold;
+    font-size: $fs-sm;
+    color: themeColor("primary");
+    margin: 0;
+  }
+
+  .sr-toggle-desc {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin: $space-xs 0 0;
+  }
+}
+
+// Priority hint box (2-col grid inside Request Details section)
+.sr-priority-hint {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $space-xs $space-md;
+  padding: $space-sm $space-md;
+  background: themeColor("off-white");
+  border-left: 3px solid themeColor("primary", 0.4);
+  border-radius: $base-border-radius;
+  font-size: $fs-sm;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.sr-priority-hint-item {
+  display: flex;
+  gap: $space-xs;
+  align-items: baseline;
+
+  strong {
+    min-width: 5rem;
+    color: themeColor("primary");
+  }
+
+  span {
+    color: themeColor("grey");
+  }
+}
+
+.availability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-sm;
+}
+
+.availability-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-xs;
+  padding: $space-sm $space-md;
+  border: 1.5px solid themeColor("light-grey");
+  border-radius: $border-radius-lg;
+  cursor: pointer;
+  user-select: none;
+  font-size: $fs-sm;
+  color: themeColor("grey");
+  background: themeColor("card-bg");
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
+
+  &.selected {
+    border-color: themeColor("primary");
+    background: themeColor("primary", 0.08);
+    color: themeColor("primary");
+    font-weight: $fw-bold;
+    transform: scale(0.97);
+  }
+
+  &:hover:not(.selected) {
+    border-color: themeColor("grey", 0.6);
+    background: themeColor("off-white");
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.sr-media-section {
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+}
+
+.sr-media-block {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+
+  > label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+  }
+}
+
+.sr-media-hint {
+  font-size: $fs-sm;
+  color: themeColor("grey");
+  font-weight: $fw-normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.sr-media-error {
+  font-size: $fs-sm;
+  color: themeColor("danger");
+  animation: fadeIn 0.15s ease-out;
+}
+
+// Inline existing-media grid (edit form — thumbnails with delete button)
+.sr-media-label {
+  font-size: $fs-sm;
+  font-weight: $fw-normal;
+  color: themeColor("grey");
+  margin-bottom: $space-xs;
+}
+
+.sr-existing-media-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+}
+
+.sr-existing-media-item {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: $border-radius-md;
+  overflow: hidden;
+  border: 1px solid themeColor("light-grey");
+  background: themeColor("off-white");
+  flex-shrink: 0;
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__video {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    gap: 4px;
+    padding: $space-xs;
+
+    i {
+      font-size: 1.5rem;
+      color: themeColor("grey");
+    }
+
+    span {
+      font-size: 0.65rem;
+      color: themeColor("grey");
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+  }
+
+  &__preview {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+
+    &:focus-visible {
+      outline: 2px solid themeColor("primary");
+      outline-offset: 2px;
+    }
+  }
+
+  &__delete {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: themeColor("black", 0.6);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: themeColor("white");
+    font-size: 0.8rem;
+    padding: 0;
+    line-height: 1;
+    transition: background $transition-fast;
+
+    &:hover {
+      background: themeColor("danger");
+    }
+  }
+}
+
+// Inline file chips (image/video names with remove button)
+.sr-image-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+  margin-top: $space-xs;
+}
+
+.sr-image-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  padding: $space-xs $space-sm;
+  font-size: $fs-sm;
+  background: themeColor("off-white");
+  border: 1px solid themeColor("light-grey");
+  border-radius: $border-radius-md;
+  color: themeColor("primary");
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    color: themeColor("grey");
+
+    &:hover {
+      color: themeColor("danger");
+    }
+  }
+}
+
+// Gallery preview (fades in when first item added)
+.sr-gallery-preview {
+  margin-top: $space-sm;
+  animation: fadeIn 0.2s ease-out;
+}
+
+// Video player in gallery main view
+.sr-gallery-video {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  max-height: 28rem;
+  border-radius: $base-border-radius;
+  background: themeColor("black");
+}
+
+// Video thumbnail in gallery strip (play-icon overlay)
+.sr-gallery-thumb-video {
+  position: relative;
+
+  i {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: $fs-xlg;
+    color: themeColor("white");
+    text-shadow: 0 0 8px themeColor("black", 0.6);
+    pointer-events: none;
+  }
+}
+
+@include breakpoint($bp-sm, max) {
+  .availability-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sr-priority-hint {
+    grid-template-columns: 1fr;
+  }
+}

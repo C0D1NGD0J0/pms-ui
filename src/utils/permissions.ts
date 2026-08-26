@@ -405,3 +405,33 @@ export const canStaffAccessNav = (
   if (!department) return false;
   return DEPARTMENT_NAV_ACCESS[department]?.includes(key) ?? false;
 };
+
+/**
+ * Tab → departments that can view it.
+ * Used by property detail, unit detail, and other pages with tab-based RBAC.
+ * Components pass these to `permission.inDepartment()` instead of hardcoding.
+ *
+ * Tabs not listed here are visible to all staff (e.g., "overview", "details", "tenant").
+ */
+export const TAB_DEPARTMENT_ACCESS: Record<string, string[]> = {
+  tenants: ["accounting", "operations", "management"],
+  leases: ["accounting", "operations", "management"],
+  lease: ["accounting", "operations", "management"],
+  maintenance: ["maintenance", "operations", "management"],
+  inspections: ["maintenance", "operations", "management"],
+  payments: ["accounting", "operations", "management"],
+  documents: ["operations", "management"],
+};
+
+/** Tabs visible to all staff regardless of department */
+const UNRESTRICTED_TABS = ["overview", "details", "tenant"];
+
+/**
+ * Check if a tab requires department-gating for staff users.
+ * Returns the department list to pass to `inDepartment()`, or null if the tab
+ * is unrestricted (visible to all staff).
+ */
+export const getTabDepartments = (tabId: string): string[] | null => {
+  if (UNRESTRICTED_TABS.includes(tabId)) return null;
+  return TAB_DEPARTMENT_ACCESS[tabId] ?? null;
+};

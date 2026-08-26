@@ -234,6 +234,26 @@ export function canEditLease(
       };
     }
 
+    if (lease.status === LeaseStatusEnum.EXPIRED) {
+      if (
+        userRole === UserRole.SUPER_ADMIN ||
+        userRole === UserRole.ROOT_ADMIN
+      ) {
+        return {
+          canProceed: true,
+          limitedEdit: true,
+          reason:
+            "Expired lease: only internal notes and documents can be edited. Core terms are locked.",
+        };
+      }
+      return {
+        canProceed: false,
+        reason:
+          "Cannot edit expired lease. Only super administrators can make limited changes.",
+        action: "error",
+      };
+    }
+
     return {
       canProceed: false,
       reason: `Cannot edit ${lease.status} lease. Only draft and draft_renewal leases can be edited.`,

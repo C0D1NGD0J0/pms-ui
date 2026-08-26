@@ -1,22 +1,23 @@
 "use client";
+
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { EmptyState } from "@components/EmptyState";
 import { MaintenanceRecord, MaintenanceTable } from "@components/Property";
 
+import { usePropertyData } from "../../hooks";
+
 interface MaintenanceLogTabProps {
   cuid: string;
-  maintenanceHistory?: Record<string, unknown>[];
-  isLoading?: boolean;
+  pid: string;
 }
 
-export function MaintenanceLogTab({
-  cuid,
-  maintenanceHistory,
-  isLoading,
-}: MaintenanceLogTabProps) {
+export function MaintenanceLogTab({ cuid, pid }: MaintenanceLogTabProps) {
   const router = useRouter();
+  const { data, isFetching } = usePropertyData(pid, ["maintenance"]);
+
+  const maintenanceHistory = data?.maintenanceHistory;
 
   const records: MaintenanceRecord[] = (maintenanceHistory ?? []).map((r) => ({
     id: ((r.mruid ?? r._id ?? r.id) as string) || "",
@@ -55,7 +56,7 @@ export function MaintenanceLogTab({
     router.push(`/service_requests/${cuid}/${id}`);
   };
 
-  if (isLoading && records.length === 0) {
+  if (isFetching && records.length === 0) {
     return <Loading size="bar" />;
   }
 

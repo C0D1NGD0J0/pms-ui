@@ -4,6 +4,7 @@ import React from "react";
 import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import { userService } from "@services/users";
+import { differenceInMonths } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { AccordionItem } from "@components/Accordion";
 import { useEntitlements } from "@src/hooks/contexts";
@@ -18,6 +19,7 @@ import {
   LeaseableProperty,
   LeaseDocumentItem,
   LeaseFormValues,
+  LeaseTypeEnum,
   UtilityEnum,
 } from "@interfaces/lease.interface";
 
@@ -525,6 +527,141 @@ export function useLeaseFormManagement({
     }
   }, [mode, leaseForm.values]);
 
+  // ── Smart defaults — auto-fill downstream fields from Lease Terms ─────────
+  // Same pattern as the property → rent/deposit auto-fill above.
+  // Only applies in CREATE mode; EDIT mode preserves existing data.
+  const { startDate, endDate } = leaseForm.values.duration;
+  const leaseType = leaseForm.values.type;
+
+  useEffect(() => {
+    if (mode !== FORM_MODE.CREATE || !startDate) return;
+    const start = new Date(startDate);
+    if (isNaN(start.getTime())) return;
+
+    // Fixed-term → 1st of month (industry standard)
+    // Month-to-month → same day as lease start
+    const suggestedDay =
+      leaseType === LeaseTypeEnum.MONTH_TO_MONTH ? start.getDate() : 1;
+
+    // Only set if still at the initial default
+    if (
+      leaseForm.values.fees.rentDueDay ===
+      defaultLeaseFormValues.fees.rentDueDay
+    ) {
+      leaseForm.setFieldValue("fees.rentDueDay", suggestedDay);
+    }
+  }, [startDate, leaseType, mode, leaseForm.values.fees.rentDueDay]);
+
+  useEffect(() => {
+    if (mode !== FORM_MODE.CREATE || !startDate || !endDate) return;
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return;
+
+    const months = differenceInMonths(end, start);
+    if (months <= 0) return;
+
+    const noticePeriod = months <= 12 ? 30 : months <= 24 ? 60 : 90;
+    const defaults = defaultLeaseFormValues.renewalOptions;
+
+    // Only set fields still at their initial default (0)
+    if (
+      leaseForm.values.renewalOptions?.noticePeriodDays ===
+      defaults?.noticePeriodDays
+    ) {
+      leaseForm.setFieldValue("renewalOptions.noticePeriodDays", noticePeriod);
+    }
+    if (
+      leaseForm.values.renewalOptions?.renewalTermMonths ===
+      defaults?.renewalTermMonths
+    ) {
+      leaseForm.setFieldValue("renewalOptions.renewalTermMonths", months);
+    }
+    if (
+      leaseForm.values.renewalOptions?.daysBeforeExpiryToGenerateRenewal ===
+      defaults?.daysBeforeExpiryToGenerateRenewal
+    ) {
+      leaseForm.setFieldValue(
+        "renewalOptions.daysBeforeExpiryToGenerateRenewal",
+        noticePeriod + 15
+      );
+    }
+    if (
+      leaseForm.values.renewalOptions?.daysBeforeExpiryToAutoSendSignature ===
+      defaults?.daysBeforeExpiryToAutoSendSignature
+    ) {
+      leaseForm.setFieldValue(
+        "renewalOptions.daysBeforeExpiryToAutoSendSignature",
+        noticePeriod
+      );
+    }
+  }, [
+    startDate,
+    endDate,
+    mode,
+    leaseForm.values.renewalOptions?.noticePeriodDays,
+    leaseForm.values.renewalOptions?.renewalTermMonths,
+    leaseForm.values.renewalOptions?.daysBeforeExpiryToGenerateRenewal,
+    leaseForm.values.renewalOptions?.daysBeforeExpiryToAutoSendSignature,
+  ]);
+
+  // Compute hint text for auto-filled fields (pure derivation, no state)
+  const getAutoFillHint = useCallback(
+    (field: string): string | null => {
+      if (mode !== FORM_MODE.CREATE) return null;
+
+      switch (field) {
+        case "fees.rentDueDay": {
+          if (!startDate) return null;
+          const expectedDay =
+            leaseType === LeaseTypeEnum.MONTH_TO_MONTH
+              ? new Date(startDate).getDate()
+              : 1;
+          if (leaseForm.values.fees.rentDueDay !== expectedDay) return null;
+          return leaseType === LeaseTypeEnum.MONTH_TO_MONTH
+            ? "Based on lease start date"
+            : "Default: 1st of the month";
+        }
+        case "renewalOptions.noticePeriodDays":
+          return leaseForm.values.renewalOptions?.noticePeriodDays ===
+            defaultLeaseFormValues.renewalOptions?.noticePeriodDays
+            ? null
+            : "Based on lease duration";
+        case "renewalOptions.renewalTermMonths":
+          return leaseForm.values.renewalOptions?.renewalTermMonths ===
+            defaultLeaseFormValues.renewalOptions?.renewalTermMonths
+            ? null
+            : "Matches original lease duration";
+        case "renewalOptions.daysBeforeExpiryToGenerateRenewal":
+          return leaseForm.values.renewalOptions
+            ?.daysBeforeExpiryToGenerateRenewal ===
+            defaultLeaseFormValues.renewalOptions
+              ?.daysBeforeExpiryToGenerateRenewal
+            ? null
+            : "Notice period + 15 day buffer";
+        case "renewalOptions.daysBeforeExpiryToAutoSendSignature":
+          return leaseForm.values.renewalOptions
+            ?.daysBeforeExpiryToAutoSendSignature ===
+            defaultLeaseFormValues.renewalOptions
+              ?.daysBeforeExpiryToAutoSendSignature
+            ? null
+            : "Matches notice period";
+        default:
+          return null;
+      }
+    },
+    [
+      mode,
+      startDate,
+      leaseType,
+      leaseForm.values.fees.rentDueDay,
+      leaseForm.values.renewalOptions?.noticePeriodDays,
+      leaseForm.values.renewalOptions?.renewalTermMonths,
+      leaseForm.values.renewalOptions?.daysBeforeExpiryToGenerateRenewal,
+      leaseForm.values.renewalOptions?.daysBeforeExpiryToAutoSendSignature,
+    ]
+  );
+
   const accordionItems: AccordionItem[] = useMemo(
     () => [
       {
@@ -598,6 +735,7 @@ export function useLeaseFormManagement({
             leaseForm={leaseForm}
             handleOnChange={handleOnChange}
             isLimitedEdit={isLimitedEdit}
+            getAutoFillHint={getAutoFillHint}
           />
         ),
       },
@@ -629,6 +767,7 @@ export function useLeaseFormManagement({
                 <RenewalOptionsTab
                   leaseForm={leaseForm}
                   handleOnChange={handleOnChange}
+                  getAutoFillHint={getAutoFillHint}
                 />
               ),
             },

@@ -1,0 +1,177 @@
+@use "../abstract/index" as *;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Feedback Modal — TenantFeedbackModal
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Intro banner
+.tsr-feedback-intro {
+  @include alert-box("primary", 0.05, 0, 3px);
+  align-items: flex-start;
+  margin-bottom: $space-lg;
+
+  &__icon {
+    @include icon-badge("primary", 3.6rem, circle);
+    font-size: $fs-lg;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: $fs-base;
+    color: themeColor("dark-grey");
+    line-height: 1.6;
+    padding-top: 0.5rem;
+  }
+}
+
+// Star rating container
+.tsr-feedback-rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-sm;
+  margin-bottom: $space-lg;
+}
+
+// Star row
+.tsr-feedback-stars {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+// Individual star button
+.tsr-feedback-star {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: $border-radius-sm;
+  transition:
+    transform 0.12s ease,
+    color 0.12s ease;
+  color: themeColor("light-grey");
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  i {
+    font-size: 3.4rem;
+    display: block;
+    transition: inherit;
+  }
+
+  &--active {
+    color: themeColor("secondary");
+
+    i {
+      filter: drop-shadow(0 0 4px themeColor("secondary", 0.5));
+    }
+  }
+
+  &:hover:not(:disabled) {
+    transform: scale(1.12);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Rating label ("Excellent", "Good", etc.)
+.tsr-feedback-label {
+  font-size: $fs-md;
+  font-weight: $fw-bold;
+  color: themeColor("secondary");
+  min-height: 2.4rem;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+
+  &--visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Low-rating contextual nudge
+.tsr-feedback-nudge {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  background: themeColor("warning", 0.07);
+  border: 1px solid themeColor("warning", 0.25);
+  border-radius: $border-radius-sm;
+  font-size: $fs-sm;
+  color: themeColor("dark-grey");
+  margin-bottom: $space-md;
+  animation: fadeIn 0.2s ease-out;
+
+  i {
+    flex-shrink: 0;
+    font-size: $fs-md;
+    color: themeColor("warning");
+    margin-top: 0.1rem;
+  }
+}
+
+// Comment block
+.tsr-feedback-comment {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  margin-bottom: $space-sm;
+
+  &__label {
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: default;
+  }
+
+  &__optional {
+    font-weight: $fw-normal;
+    text-transform: none;
+    letter-spacing: 0;
+    color: themeColor("grey");
+    font-size: $fs-sm;
+  }
+
+  &__count {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    text-align: right;
+    margin-top: $space-xs;
+  }
+}
+
+// Inline validation error
+.tsr-feedback-error {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  font-size: $fs-sm;
+  color: themeColor("danger");
+  padding: $space-xs $space-sm;
+  background: themeColor("danger", 0.05);
+  border: 1px solid themeColor("danger", 0.2);
+  border-radius: $border-radius-sm;
+  animation: fadeIn 0.15s ease-out;
+
+  i {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+}

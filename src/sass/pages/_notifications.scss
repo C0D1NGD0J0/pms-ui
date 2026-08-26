@@ -166,7 +166,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  transition: background-color 0.2s ease;
+  transition: background-color $transition-normal;
 
   i {
     font-size: 1.4rem;
@@ -207,7 +207,7 @@
   background-color: themeColor('white');
   color: themeColor('dark-grey');
   box-shadow: 0 1px 3px themeColor('black', 0.1);
-  transition: all 0.2s ease;
+  transition: all $transition-normal;
 
   &:hover {
     box-shadow: 0 2px 5px themeColor('black', 0.15);

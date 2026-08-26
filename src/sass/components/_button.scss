@@ -56,48 +56,53 @@ a.btn {
     position: relative;
     overflow: hidden;
     isolation: isolate;
+    // Use hslaGen() (compiled values) instead of themeColor() so the gradient
+    // doesn't get remapped to near-white in dark mode.
     background: linear-gradient(
       135deg,
-      themeColor("primary") 0%,
-      themeColor("blue-ink") 100%
+      hslaGen($primary-color) 0%,
+      hslaGen($blue-ink-color) 100%
     );
     border: none;
-    color: themeColor("btn-text");
-
-    // Ensure text + icons render above the ::after hover overlay
-    > * {
-      position: relative;
-      z-index: 1;
-    }
+    color: hslaGen($white-color);
 
     // Hover gradient overlay — fades in via opacity so the transition is smooth.
-    // Gradients cannot be transitioned directly; swapping them causes an instant flash.
+    // z-index: -1 keeps it behind ALL content (text nodes + child elements)
+    // without needing > * { z-index: 1 } which misses bare text nodes.
     &::after {
       content: "";
       position: absolute;
       inset: 0;
-      z-index: 0;
+      z-index: -1;
       border-radius: inherit;
       background: linear-gradient(
         135deg,
-        themeColor("blue-ink") 0%,
-        themeColor("primary") 100%
+        hslaGen($blue-ink-color) 0%,
+        hslaGen($primary-color) 100%
       );
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity $transition-normal;
       pointer-events: none;
     }
 
     &:hover {
-      box-shadow: 0 6px 16px themeColor("primary", 0.35);
+      box-shadow: 0 6px 16px hslaGen($primary-color, 0.35);
 
       &::after {
         opacity: 1;
       }
     }
 
+    // Anchor tags — lock color across all pseudo-states
+    &:hover,
+    &:focus,
+    &:visited,
+    &:active {
+      color: hslaGen($white-color);
+    }
+
     i {
-      color: themeColor("btn-text");
+      color: hslaGen($white-color);
     }
   }
 
@@ -265,7 +270,7 @@ a.btn {
     align-items: center;
     justify-content: center;
     background: transparent;
-    transition: all 0.3s ease;
+    transition: all $transition-slow;
     color: themeColor("dark-grey");
 
     i {
@@ -414,4 +419,123 @@ a.btn {
   cursor: pointer;
   font-weight: bold;
   background: transparent;
+}
+
+// ── Dark mode — all button variants ──
+[data-theme="dark"] {
+  // .btn-primary uses hslaGen() in light mode (compiled values, not remapped)
+  // so no gradient override needed here. Only re-pin the employee variant bg.
+  .btn-employee.primary {
+    background-color: hslaGen($primary-color) !important;
+  }
+
+  .btn-secondary {
+    background-color: hslaGen($secondary-color);
+    color: hslaGen($dark-bg);
+
+    &:hover {
+      background-color: hslaGen($secondary-color, 0.85);
+    }
+  }
+
+  .btn-default {
+    background-color: hslaGen($dark-elevated);
+    border-color: hslaGen($dark-border);
+    color: hslaGen($dark-text);
+
+    &:hover {
+      background-color: hslaGen($dark-surface);
+      border-color: hslaGen($dark-muted, 0.5);
+      color: hslaGen($dark-text);
+    }
+
+    i { color: hslaGen($dark-text); }
+  }
+
+  .btn-outline {
+    background-color: hslaGen($dark-elevated);
+    border-color: hslaGen($dark-border);
+    color: hslaGen($dark-text);
+
+    &:hover {
+      background-color: hslaGen($dark-surface);
+      color: hslaGen($dark-text);
+    }
+
+    i { color: hslaGen($dark-text); }
+
+    &-ghost {
+      background-color: transparent;
+      border-color: hslaGen($dark-border);
+      color: hslaGen($dark-text);
+
+      &:hover {
+        background-color: hslaGen($dark-elevated);
+        color: hslaGen($dark-text);
+      }
+
+      i { color: hslaGen($dark-text); }
+    }
+
+    &-danger {
+      border-color: hslaGen($danger-color);
+      color: hslaGen($danger-color);
+      background-color: hslaGen($danger-color, 0.1);
+
+      &:hover {
+        background-color: hslaGen($danger-color, 0.18);
+        color: hslaGen($danger-color);
+      }
+
+      i { color: hslaGen($danger-color); }
+    }
+
+    &-warning {
+      background-color: hslaGen($warning-color, 0.15);
+      color: hslaGen($warning-color);
+
+      &:hover {
+        background-color: hslaGen($warning-color, 0.25);
+        color: hslaGen($warning-color);
+      }
+    }
+  }
+
+  .btn-warning {
+    background-color: hslaGen($warning-color, 0.2);
+    border-color: hslaGen($warning-color, 0.4);
+    color: hslaGen($warning-color);
+
+    &:hover {
+      background-color: hslaGen($warning-color, 0.3);
+      color: hslaGen($warning-color);
+    }
+  }
+
+  .btn-text {
+    color: hslaGen($dark-text);
+
+    &:hover {
+      color: hslaGen($primary-color);
+    }
+
+    &:link,
+    &:visited {
+      color: hslaGen($dark-text);
+    }
+  }
+
+  .btn-danger {
+    background-color: hslaGen($danger-color);
+    color: hslaGen($white-color);
+
+    &:hover {
+      color: hslaGen($white-color);
+    }
+  }
+
+  .btn-success {
+    background-color: hslaGen($success-color);
+    color: hslaGen($white-color);
+  }
 }

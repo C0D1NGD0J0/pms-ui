@@ -209,7 +209,7 @@ SEMANTIC PREVIEW CONTENT STYLES
   border: 1px solid themeColor('grey', 0.12);
   border-radius: $border-radius-md;
   overflow: hidden;
-  transition: border-color 0.2s ease;
+  transition: border-color $transition-normal;
 
   &:hover {
     border-color: themeColor('primary', 0.2);
@@ -312,7 +312,7 @@ SEMANTIC PREVIEW CONTENT STYLES
     themeColor('secondary', 1)
   );
   border-radius: 3px;
-  transition: width 0.3s ease;
+  transition: width $transition-slow;
 }
 
 .progress-text {

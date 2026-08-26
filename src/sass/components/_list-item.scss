@@ -7,7 +7,7 @@
   padding: 0.8rem 1rem;
   justify-content: space-between;
   border-radius: $border-radius-md;
-  transition: background 0.15s ease;
+  transition: background $transition-fast;
 
   &:hover {
     background: themeColor("primary", 0.04);
@@ -101,7 +101,7 @@
     font-size: $fs-lg;
     cursor: pointer;
     opacity: 0;
-    transition: opacity 0.15s ease;
+    transition: opacity $transition-fast;
 
     &:disabled {
       cursor: default;
@@ -150,6 +150,26 @@
     .list-item__value {
       font-size: 1.3rem;
       color: themeColor("grey");
+    }
+  }
+}
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .list-item__icon {
+    background-color: hslaGen($primary-color) !important;
+  }
+
+  .list-item--info,
+  .list-item--document {
+    border: 1px solid hslaGen($dark-border, 0.6);
+  }
+
+  .list-item {
+    border-bottom: 1px solid hslaGen($dark-border, 0.4);
+
+    &:last-child {
+      border-bottom: none;
     }
   }
 }

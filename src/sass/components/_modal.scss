@@ -74,7 +74,7 @@
       align-items: center;
       justify-content: center;
       color: themeColor('grey');
-      transition: color 0.2s;
+      transition: color $transition-normal;
 
       &:hover {
         color: themeColor('dark-grey');
@@ -188,7 +188,7 @@
     border: 1px solid themeColor('light-grey', 1);
     border-radius: $border-radius-md;
     background-color: themeColor('white', 1);
-    transition: all 0.2s ease;
+    transition: all $transition-normal;
 
     &:not(:last-child) {
       margin-bottom: $space-md;
@@ -405,5 +405,12 @@
 
   .form-field {
     padding-bottom: $space-sm;
+  }
+}
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .modal-content {
+    border: 1px solid hslaGen($dark-border, 0.6);
   }
 }

@@ -3,7 +3,12 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { ChangeEvent, useMemo } from "react";
 import { propertyService } from "@services/property";
-import { useFormattedInput } from "@hooks/useFormattedInput";
+import {
+  formatCurrencyDisplay,
+  validateCurrencyInput,
+  parseCurrencyInput,
+  useFormattedInput,
+} from "@hooks/useFormattedInput";
 import {
   DatePicker,
   FormField,
@@ -63,10 +68,9 @@ export const LogExpenseModal: React.FC<LogExpenseModalProps> = ({
   const amountInput = useFormattedInput({
     value: values.amount,
     onChange: (dollars: number) => form.setFieldValue("amount", dollars),
-    formatForDisplay: (val: number | undefined | null) =>
-      val ? val.toFixed(2) : "",
-    parseFromInput: (str: string) => parseFloat(str) || 0,
-    validateInput: (str: string) => str === "" || /^\d*\.?\d{0,2}$/.test(str),
+    formatForDisplay: formatCurrencyDisplay,
+    parseFromInput: parseCurrencyInput,
+    validateInput: validateCurrencyInput,
   });
 
   const { data: propertiesData } = useQuery({

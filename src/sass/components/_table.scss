@@ -1,31 +1,25 @@
 @use "../abstract/index" as *;
 
-// Table actions styling
+// Table actions styling (no antd conflict — keep at root)
 .table-actions,
 .action-icons {
   display: flex;
   gap: 0.5rem;
   align-items: center;
   white-space: nowrap;
-  padding-right: 1rem; // Add spacing from table edge
+  padding-right: 1rem;
 
   .btn {
     flex-shrink: 0;
 
     &-sm {
-      height: 2rem; // Ensure consistent height
+      height: 2rem;
       min-height: 2rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
   }
-}
-
-/* Global reset for Ant Design table styles */
-.ant-table-wrapper,
-.custom-table-wrapper {
-  all: unset !important;
 }
 
 // Prevent layout shift when row count changes between filter states
@@ -48,199 +42,210 @@
   overflow: visible !important;
 }
 
+// Table container
 .table-container {
-  width: 100% !important;
+  width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   container-type: inline-size;
 
   // Compact cell padding on narrow containers
   @container (max-width: 50rem) {
-    table th,
-    .custom-th {
-      padding: 0.6rem 0.4rem !important;
-      font-size: 0.9rem !important;
+    .custom-table-wrapper .custom-th {
+      padding: 0.6rem 0.4rem;
+      font-size: 0.9rem;
     }
 
-    tbody tr td,
-    .custom-td {
-      padding: 0.8rem 0.4rem !important;
+    .custom-table-wrapper .custom-td {
+      padding: 0.8rem 0.4rem;
     }
   }
 }
-/* Override Ant Design specific table styles */
-.ant-table {
-  background: transparent !important;
-  border: none !important;
-}
 
-.ant-table-container {
-  border: none !important;
-  border-radius: 0.6rem !important;
-}
-
-.ant-table-thead > tr > th,
-.ant-table-tbody > tr > td {
-  background: transparent !important;
-  border: none !important;
-}
-
-table,
-.panel-content-table table,
-.custom-table {
-  width: 100% !important;
-  height: inherit !important;
-  text-align: left !important;
-  position: relative !important;
-  color: themeColor("primary") !important;
-  table-layout: auto !important;
-  border-radius: $border-radius-lg !important;
-  border-collapse: collapse !important;
-  transition:
-    background-color 0.3s ease,
-    box-shadow 0.3s ease !important;
-  background-color: themeColor("card-bg") !important;
-  box-shadow: 0 2px 12px themeColor("black", 0.06) !important;
-  border: 1px solid themeColor("grey", 0.12) !important;
-}
-
-table thead,
-.panel-content-table table thead,
-.custom-thead {
-  font-weight: $fw-bold !important;
-  background-color: themeColor("card-bg") !important;
-  border-bottom: 1px solid themeColor("grey", 0.15) !important;
-}
-
-table th,
-.panel-content-table table th,
-.custom-th {
-  padding: 1rem 0.7rem !important;
-  font-size: $fs-sm !important;
-  font-weight: $fw-bold !important;
-  letter-spacing: 0.03rem !important;
-  white-space: nowrap !important;
-  text-transform: none !important;
-  color: themeColor("grey") !important;
-}
-
-table tbody tr,
-.panel-content-table table tbody tr,
-.custom-tbody .custom-tr {
-  height: 4rem !important;
-  padding: 2rem 0 !important;
-  border-bottom: 1px solid themeColor("light-grey") !important;
-}
-
-table tbody tr:last-child,
-.panel-content-table table tbody tr:last-child,
-.custom-tbody .custom-tr:last-child {
-  border-bottom: none !important;
-}
-
-tbody tr td,
-.panel-content-table tbody tr td,
-.custom-tbody .custom-tr .custom-td {
-  font-weight: 300 !important;
-  padding: 1.5rem 0.7rem !important;
-  font-size: clamp(1.2rem, 1rem, 1.4rem) !important;
-}
-
-/* Fix alignment when scrolling is enabled */
-.ant-table-header table,
-.ant-table-body table {
-  table-layout: fixed !important;
-}
-
-tbody td i,
-.panel-content-table tbody td i,
-.custom-tbody .custom-td i {
-  font-size: 2rem !important;
-}
-
-table tbody tr:nth-child(even),
-.panel-content-table table tbody tr:nth-child(even),
-.custom-tbody .custom-tr:nth-child(even) {
-  background-color: themeColor("off-white", 0.5) !important;
-}
-
-table tbody tr:hover,
-.panel-content-table table tbody tr:hover,
-.custom-tbody .custom-tr:hover {
-  background-color: themeColor("primary", 0.04) !important;
-  transition: background-color 0.2s ease !important;
-}
-
-/* Row Selection Styles */
-.ant-table-row-selected,
-.ant-table-tbody .ant-table-row-selected td {
-  background-color: themeColor("primary", 0.1) !important;
-}
-
-/* Checkbox column */
-.ant-table-selection-column {
-  padding: 1rem !important;
-  text-align: center !important;
-}
-
-/* Checkbox styles */
-.ant-checkbox-wrapper {
-  display: inline-flex !important;
-  align-items: center !important;
-  cursor: pointer !important;
-}
-
-.ant-checkbox {
-  position: relative !important;
-  top: 0 !important;
-  margin-right: 8px !important;
-  border: 1.5px solid themeColor("primary") !important;
-  border-radius: $border-radius-md !important;
-  width: 16px !important;
-  height: 16px !important;
-  background-color: themeColor("white") !important;
-}
-
-.ant-checkbox-checked {
-  background-color: themeColor("primary") !important;
-
-  .ant-checkbox-inner {
-    border-color: themeColor("primary") !important;
-    background-color: themeColor("primary") !important;
+// ── Antd overrides + custom table styling ──
+// Scoped under .custom-table-wrapper for specificity over antd CSS-in-JS
+.custom-table-wrapper {
+  // Reset antd backgrounds/borders
+  .ant-table {
+    background: transparent;
+    border: none;
   }
-}
 
-/* Bulk actions container */
-.bulk-actions {
-  display: flex !important;
-  align-items: center !important;
-  padding: 0.8rem 1rem !important;
-  background-color: themeColor("light-grey", 0.2) !important;
-  border-radius: 0.6rem !important;
-  margin-bottom: 1rem !important;
-  box-shadow: 0px 2px 4px themeColor("black", 0.05) !important;
+  .ant-table-container {
+    border: none;
+    border-radius: 0.6rem;
+  }
 
-  .btn-text {
-    color: themeColor("primary") !important;
-    background: transparent !important;
-    border: none !important;
-    cursor: pointer !important;
-    font-weight: 500 !important;
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr > td {
+    background: transparent;
+    border: none;
+  }
+
+  // Fix alignment when scrolling is enabled
+  .ant-table-header table,
+  .ant-table-body table {
+    table-layout: fixed;
+  }
+
+  // Row selection styles
+  .ant-table-row-selected,
+  .ant-table-tbody .ant-table-row-selected td {
+    background-color: themeColor("primary", 0.1);
+  }
+
+  // Checkbox column
+  .ant-table-selection-column {
+    padding: 1rem;
+    text-align: center;
+  }
+
+  // Checkbox styles
+  .ant-checkbox-wrapper {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .ant-checkbox {
+    position: relative;
+    top: 0;
+    margin-right: 8px;
+    border: 1.5px solid themeColor("primary");
+    border-radius: $border-radius-md;
+    width: 16px;
+    height: 16px;
+    background-color: themeColor("white");
+  }
+
+  .ant-checkbox-checked {
+    background-color: themeColor("primary");
+
+    .ant-checkbox-inner {
+      border-color: themeColor("primary");
+      background-color: themeColor("primary");
+    }
+  }
+
+  // Expand icons
+  .ant-table-row-expand-icon-cell {
+    width: 36px;
+    padding-right: 0;
+  }
+
+  .ant-table-row-expand-icon {
+    border-radius: 4px;
+    background: transparent;
+    color: themeColor("grey");
+    border: 1.5px solid themeColor("grey", 0.35);
 
     &:hover {
-      text-decoration: underline !important;
+      border-color: themeColor("primary", 0.6);
+      color: themeColor("primary");
     }
   }
 
-  .ml-2 {
-    margin-left: 0.5rem !important;
+  .ant-table-expanded-row > .ant-table-cell {
+    background: themeColor("off-white");
+    padding: 0 0 12px 36px;
+  }
+
+  // Custom table base styling
+  .custom-table {
+    width: 100%;
+    height: inherit;
+    text-align: left;
+    position: relative;
+    color: themeColor("primary");
+    table-layout: auto;
+    border-radius: $border-radius-lg;
+    border-collapse: collapse;
+    transition:
+      background-color 0.3s ease,
+      box-shadow 0.3s ease;
+    background-color: themeColor("card-bg");
+    box-shadow: 0 2px 12px themeColor("black", 0.06);
+    border: 1px solid themeColor("grey", 0.12);
+  }
+
+  .custom-thead {
+    font-weight: $fw-bold;
+    background-color: themeColor("card-bg");
+    border-bottom: 1px solid themeColor("grey", 0.15);
+  }
+
+  .custom-th {
+    padding: 1rem 0.7rem;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    letter-spacing: 0.03rem;
+    white-space: nowrap;
+    text-transform: none;
+    color: themeColor("grey");
+  }
+
+  .custom-tbody .custom-tr {
+    height: 4rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid themeColor("light-grey");
+  }
+
+  .custom-tbody .custom-tr:last-child {
+    border-bottom: none;
+  }
+
+  .custom-tbody .custom-tr .custom-td {
+    font-weight: 300;
+    padding: 1.5rem 0.7rem;
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.4rem);
+  }
+
+  .custom-tbody .custom-td i {
+    font-size: 2rem;
+  }
+
+  .custom-tbody .custom-tr:nth-child(even) {
+    background-color: themeColor("off-white", 0.5);
+  }
+
+  .custom-tbody .custom-tr:hover {
+    background-color: themeColor("primary", 0.04);
+    transition: background-color $transition-normal;
+  }
+
+  // Bulk actions container
+  .bulk-actions {
+    display: flex;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    background-color: themeColor("light-grey", 0.2);
+    border-radius: 0.6rem;
+    margin-bottom: 1rem;
+    box-shadow: 0px 2px 4px themeColor("black", 0.05);
+
+    .btn-text {
+      color: themeColor("primary");
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    .ml-2 {
+      margin-left: 0.5rem;
+    }
+  }
+
+  .mb-3 {
+    margin-bottom: 1rem;
   }
 }
 
-.mb-3 {
-  margin-bottom: 1rem !important;
-}
-
+// Pagination (inside tfoot, already no !important)
 tfoot {
   background-color: themeColor("light-grey", 0.1);
   .pagination-alt {
@@ -284,7 +289,7 @@ tfoot {
         height: 100%;
         background-color: themeColor("dark-grey");
         opacity: 0;
-        transition: opacity 0.2s ease;
+        transition: opacity $transition-normal;
         z-index: -1;
       }
 
@@ -317,7 +322,7 @@ tfoot {
   }
 }
 
-/* Status badge styles — shared across all table variants */
+// Status badges (global — keep !important for now, Phase 4 will BEM-ify these)
 .status {
   padding: 0.375rem 0.75rem !important;
   border-radius: 9999px !important;
@@ -353,42 +358,42 @@ tfoot {
   }
 }
 
-/* Table Alt-2 Variant - Dashboard Style */
+// Table Alt-2 variant (our own class, no antd conflict)
 .table-alt-2 {
-  width: 100% !important;
-  overflow: hidden !important;
-  border-collapse: collapse !important;
-  background: themeColor("white") !important;
-  border-radius: $border-radius-xl !important;
-  border: 1px solid themeColor("grey", 0.2) !important;
-  box-shadow: 0 4px 6px themeColor("black", 0.05) !important;
+  width: 100%;
+  overflow: hidden;
+  border-collapse: collapse;
+  background: themeColor("white");
+  border-radius: $border-radius-xl;
+  border: 1px solid themeColor("grey", 0.2);
+  box-shadow: 0 4px 6px themeColor("black", 0.05);
 
   th {
-    padding: 1rem 1.5rem !important;
-    text-align: left !important;
-    font-weight: 600 !important;
-    color: themeColor("dark-grey") !important;
-    background-color: themeColor("off-white") !important;
-    border-bottom: 1px solid themeColor("grey", 0.2) !important;
-    font-size: $fs-base !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.05em !important;
+    padding: 1rem 1.5rem;
+    text-align: left;
+    font-weight: 600;
+    color: themeColor("dark-grey");
+    background-color: themeColor("off-white");
+    border-bottom: 1px solid themeColor("grey", 0.2);
+    font-size: $fs-base;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 
   td {
-    font-size: $fs-base !important;
-    padding: 1rem 1.5rem !important;
-    color: themeColor("dark-grey") !important;
-    border-bottom: 1px solid themeColor("grey", 0.1) !important;
+    font-size: $fs-base;
+    padding: 1rem 1.5rem;
+    color: themeColor("dark-grey");
+    border-bottom: 1px solid themeColor("grey", 0.1);
   }
 
   tbody tr:hover {
-    background-color: themeColor("off-white") !important;
-    transition: background-color 0.2s ease !important;
+    background-color: themeColor("off-white");
+    transition: background-color $transition-normal;
   }
 
   tbody tr:last-child td {
-    border-bottom: none !important;
+    border-bottom: none;
   }
 
   .status-cell {
@@ -406,9 +411,9 @@ tfoot {
 
   // Panel integration for table-alt-2
   &.panel-content-table {
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
   }
 }
 
@@ -421,86 +426,141 @@ tfoot {
 
 // Dark mode overrides — row dividers and hover that reference non-remapped tokens
 [data-theme="dark"] {
-  table tbody tr,
-  .panel-content-table table tbody tr,
-  .custom-tbody .custom-tr {
-    border-bottom-color: hslaGen($dk-border, 0.5) !important;
-  }
+  .custom-table-wrapper {
+    .custom-tbody .custom-tr {
+      border-bottom-color: hslaGen($dark-border, 0.5);
+    }
 
-  table tbody tr:hover,
-  .panel-content-table table tbody tr:hover,
-  .custom-tbody .custom-tr:hover {
-    background-color: hslaGen($dk-raised) !important;
+    .custom-tbody .custom-tr:hover {
+      background-color: hslaGen($dark-elevated);
+    }
+
+    // Links inside table cells — readable in dark mode, all states
+    .custom-td a,
+    .custom-td a:link,
+    .custom-td a:visited {
+      color: hslaGen($dark-text);
+    }
+
+    .custom-td a:hover,
+    .custom-td a:focus {
+      color: hslaGen($primary-color);
+    }
   }
 
   tfoot {
-    background-color: hslaGen($dk-chrome, 0.6);
+    background-color: hslaGen($dark-chrome, 0.6);
 
     .pagination a {
-      background-color: hslaGen($dk-surface);
-      color: hslaGen($dk-text);
+      background-color: hslaGen($dark-surface);
+      color: hslaGen($dark-text);
       box-shadow: none;
+      border: 1px solid hslaGen($dark-border, 0.5);
+
+      &::before {
+        background-color: hslaGen($dark-elevated);
+      }
+
+      &:hover:not(.active) {
+        color: hslaGen($dark-text);
+        background-color: hslaGen($dark-elevated);
+        box-shadow: none;
+      }
 
       &.active {
-        background-color: hslaGen($dk-raised);
+        background-color: hslaGen($dark-elevated);
+        border-color: hslaGen($dark-muted, 0.4);
+        color: hslaGen($dark-text);
       }
 
       &:first-child,
       &:last-child {
         background-color: transparent;
+        border-color: transparent;
 
         &:hover {
-          background-color: hslaGen($dk-border, 0.3);
+          background-color: hslaGen($dark-border, 0.3);
         }
       }
     }
   }
 
-  // table-alt-2 has hardcoded Tailwind palette values that don't respond to
-  // dark mode; override them all here with the dark navy surface tokens.
   .table-alt-2 {
-    background: hslaGen($dk-surface) !important;
-    border-color: hslaGen($dk-border, 0.6) !important;
+    background: hslaGen($dark-surface) !important;
+    border-color: hslaGen($dark-border, 0.6) !important;
 
     th {
-      color: hslaGen($dk-muted) !important;
-      background-color: hslaGen($dk-chrome) !important;
-      border-bottom-color: hslaGen($dk-border, 0.7) !important;
+      color: hslaGen($dark-muted) !important;
+      background-color: hslaGen($dark-chrome) !important;
+      border-bottom-color: hslaGen($dark-border, 0.7) !important;
     }
 
     td {
-      color: hslaGen($dk-text) !important;
-      border-bottom-color: hslaGen($dk-border, 0.4) !important;
+      color: hslaGen($dark-text) !important;
+      border-bottom-color: hslaGen($dark-border, 0.4) !important;
+
+      // Issue 1: Ensure links inside table cells are readable in dark mode
+      a {
+        color: hslaGen($dark-text) !important;
+
+        &:hover,
+        &:focus {
+          color: hslaGen($dark-muted) !important;
+        }
+
+        &:visited {
+          color: hslaGen($dark-text) !important;
+        }
+      }
     }
 
     tbody tr:hover {
-      background-color: hslaGen($dk-raised) !important;
+      background-color: hslaGen($dark-elevated) !important;
+    }
+
+    // Occupancy status badges — boost contrast on dark surfaces
+    .status-badge {
+      &-inactive {
+        background: hslaGen($dark-muted, 0.2) !important;
+        color: hslaGen($dark-text, 0.85) !important;
+      }
+
+      &-warning {
+        background: hslaGen($warning-color, 0.2) !important;
+      }
+    }
+  }
+
+  // .status badges (used in default table variant) — dark mode contrast
+  .status {
+    &.success {
+      background: hslaGen($success-color, 0.2) !important;
+      color: hslaGen($success-color) !important;
+    }
+
+    &.warning {
+      background: hslaGen($warning-color, 0.22) !important;
+      color: hslaGen($warning-color) !important;
+    }
+
+    &.primary {
+      background: hslaGen($primary-color, 0.2) !important;
+      color: hslaGen($primary-color) !important;
+    }
+
+    &.muted {
+      background: hslaGen($dark-border, 0.5) !important;
+      color: hslaGen($dark-text) !important;
+    }
+
+    &.danger {
+      background: hslaGen($danger-color, 0.18) !important;
+      color: hslaGen($danger-color) !important;
     }
   }
 }
 
-.ant-table-row-expand-icon-cell {
-  width: 36px;
-  padding-right: 0 !important;
-}
-
-.ant-table-row-expand-icon {
-  border-radius: 4px !important;
-  background: transparent !important;
-  color: themeColor("grey") !important;
-  border: 1.5px solid themeColor("grey", 0.35) !important;
-
-  &:hover {
-    border-color: themeColor("primary", 0.6) !important;
-    color: themeColor("primary") !important;
-  }
-}
-
-.ant-table-expanded-row > .ant-table-cell {
-  background: themeColor("off-white") !important;
-  padding: 0 0 12px 36px !important;
-}
-
+// SR-specific (keep untouched)
 .sr-property-group-name {
   font-weight: 600;
 }

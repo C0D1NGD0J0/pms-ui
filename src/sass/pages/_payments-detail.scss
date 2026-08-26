@@ -1,0 +1,163 @@
+@use "../abstract/index" as *;
+
+// ─── Payment Detail Page ─────────────────────────────────────────────────────
+
+.payment-detail-page {
+  .detail-grid {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 0;
+
+    &--bordered {
+      margin-top: $space-lg;
+      padding-top: $space-lg;
+      border-top: 1px solid themeColor("grey", 0.1);
+    }
+  }
+
+  .detail-link {
+    color: themeColor("primary");
+    text-decoration: underline;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 2rem;
+    border-bottom: 1px solid themeColor('grey', 0.1);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &--total {
+      margin-top: 0.5rem;
+      padding-top: 1.4rem;
+      border-top: 2px solid themeColor('grey', 0.15);
+      border-bottom: none;
+    }
+  }
+
+  .detail-label {
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: themeColor('grey');
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .detail-value {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: themeColor('dark-grey');
+    text-align: right;
+    max-width: 60%;
+    word-break: break-word;
+
+    &--mono {
+      font-family: monospace;
+      font-size: $fs-sm;
+      background: themeColor('grey', 0.08);
+      padding: 0.3rem 0.8rem;
+      border-radius: $base-border-radius;
+      color: themeColor('dark-grey', 0.8);
+    }
+
+    &--total {
+      font-size: $fs-lg;
+      font-weight: 700;
+      color: themeColor('success');
+    }
+
+    &--deduction {
+      color: themeColor('danger');
+    }
+  }
+
+  // Status badge in detail row
+  .status {
+    padding: 0.4rem 1.2rem;
+    border-radius: 2rem;
+    font-size: $fs-sm;
+    font-weight: 600;
+    text-transform: capitalize;
+
+    &.success {
+      color: themeColor('success');
+      background: themeColor('success', 0.12);
+    }
+
+    &.warning {
+      color: themeColor('secondary');
+      background: themeColor('secondary', 0.12);
+    }
+
+    &.danger {
+      color: themeColor('danger');
+      background: themeColor('danger', 0.1);
+    }
+
+    &.muted {
+      color: themeColor('grey');
+      background: themeColor('grey', 0.1);
+    }
+  }
+
+  // Tenant panel - larger avatar + info
+  .table-user-info {
+    padding: 2rem;
+    gap: 1.5rem;
+
+    .table-user-avatar {
+      width: 5rem;
+      height: 5rem;
+      border-radius: 50%;
+      flex-shrink: 0;
+
+      .avatar-placeholder {
+        font-size: $fs-lg;
+      }
+    }
+
+    .table-user-name {
+      font-size: $fs-md;
+    }
+
+    .table-user-email {
+      font-size: 1.3rem;
+      margin-top: 0.3rem;
+    }
+  }
+
+  // Refund section
+  .refund-section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid themeColor('grey', 0.15);
+
+    .refund-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: themeColor('warning');
+      margin-bottom: 1rem;
+      padding: 0 2rem;
+
+      i {
+        font-size: $fs-md;
+      }
+    }
+  }
+
+  // Notes
+  .payment-notes {
+    padding: 2rem;
+    font-size: 1.4rem;
+    line-height: 1.7;
+    color: themeColor('dark-grey', 0.8);
+    margin: 0;
+  }
+}

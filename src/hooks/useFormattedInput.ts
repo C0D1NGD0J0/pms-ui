@@ -84,3 +84,43 @@ export function useFormattedInput<T>({
     handleFocus,
   };
 }
+
+// ── Currency formatting helpers ───────────────────────────────────────────────
+// Reusable format/parse/validate for any currency input using useFormattedInput.
+//
+// Usage (dollars — form stores dollar value):
+//   useFormattedInput({ ...currencyInputProps(leaseForm, "fees.rentAmount") })
+//
+// Usage (cents — form stores cents, display shows dollars):
+//   useFormattedInput({ ...currencyInputPropsCents(form, "refundAmount") })
+
+/** Format a dollar value with thousand separators: 4500 → "4,500.00".
+ *  Returns "" for null/undefined so blank forms show a placeholder, not "0.00". */
+export const formatCurrencyDisplay = (
+  val: number | undefined | null
+): string => {
+  if (val === null || val === undefined) return "";
+  return val.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
+/** Parse a formatted string back to a number, stripping commas: "4,500.00" → 4500 */
+export const parseCurrencyInput = (str: string): number =>
+  parseFloat(str.replace(/,/g, "")) || 0;
+
+/** Allow digits, commas, and up to 2 decimal places */
+export const validateCurrencyInput = (str: string): boolean =>
+  str === "" || /^[\d,]*\.?\d{0,2}$/.test(str);
+
+/** Format cents as dollars with thousand separators: 450000 → "4,500.00" */
+export const formatCentsDisplay = (
+  cents: number | undefined | null
+): string => {
+  return formatCurrencyDisplay((cents ?? 0) / 100);
+};
+
+/** Parse a dollar string to cents: "4,500.00" → 450000 */
+export const parseCentsInput = (str: string): number =>
+  Math.round(parseCurrencyInput(str) * 100);

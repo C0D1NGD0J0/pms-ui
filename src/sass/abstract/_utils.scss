@@ -312,3 +312,81 @@ $utils: (
     }
   }
 }
+
+// ── Logical property spacing (inline/block) ─────────────────────────────────
+// px-* = padding-inline (horizontal), py-* = padding-inline (vertical)
+$spacing-scale: (
+  "0": 0,
+  "1": $base-padding,
+  "2": $base-padding * 2,
+  "3": $base-padding * 4,
+  "4": $base-padding * 6,
+);
+
+@each $k, $v in $spacing-scale {
+  .px-#{$k} { padding-inline: $v; }
+  .py-#{$k} { padding-block: $v; }
+  .mx-#{$k} { margin-inline: $v; }
+  .my-#{$k} { margin-block: $v; }
+}
+
+// Centering
+.mx-auto { margin-inline: auto; }
+
+// ── Text alignment ──────────────────────────────────────────────────────────
+.text-center { text-align: center; }
+.text-left   { text-align: left; }
+// .text-right already defined above
+
+// ── Font size utilities ─────────────────────────────────────────────────────
+.font-xs  { font-size: $fs-xsm; }
+.font-sm  { font-size: $fs-sm; }
+.font-md  { font-size: $fs-md; }
+.font-lg  { font-size: $fs-lg; }
+.font-xl  { font-size: $fs-xlg; }
+
+// ── Text truncation ─────────────────────────────────────────────────────────
+.truncate {
+  @include text-truncate;
+}
+
+// ── Semantic color utilities (text + background) ────────────────────────────
+@each $name, $val in $colors {
+  .text-#{$name} { color: themeColor($name); }
+  .bg-#{$name}   { background-color: themeColor($name); }
+}
+
+// Subtle background tints (10% opacity)
+.bg-primary-subtle { background-color: themeColor("primary", 0.1); }
+.bg-success-subtle { background-color: themeColor("success", 0.1); }
+.bg-warning-subtle { background-color: themeColor("warning", 0.1); }
+.bg-danger-subtle  { background-color: themeColor("danger", 0.1); }
+
+// ── Fluid spacing utilities ─────────────────────────────────────────────────
+.p-fluid  { padding: clamp(0.5rem, 2vw, 1.5rem); }
+.px-fluid { padding-inline: clamp(0.5rem, 2vw, 1.5rem); }
+.py-fluid { padding-block: clamp(0.5rem, 1.5vw, 1rem); }
+
+// ── Flex row shorthand ──────────────────────────────────────────────────────
+.flex-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.flex-wrap { flex-wrap: wrap; }
+.flex-1    { flex: 1; }
+.flex-shrink-0 { flex-shrink: 0; }
+
+// ── Visibility ──────────────────────────────────────────────────────────────
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

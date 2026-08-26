@@ -26,7 +26,7 @@
   border-radius: $border-radius-lg;
   background: themeColor("card-bg");
   box-shadow: 0 2px 12px themeColor("black", 0.06);
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow $transition-normal;
 
   &-header {
     display: flex;
@@ -333,5 +333,23 @@
       border-radius: 0 !important;
       box-shadow: none !important;
     }
+  }
+}
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .panel,
+  .panel.panel-alt-2 {
+    border: 1px solid hslaGen($dark-border, 0.6);
+  }
+
+  .sort-direction-btn,
+  .search-btn {
+    color: hslaGen($dark-text);
+  }
+
+  .panel-header__title h4,
+  .panel-header__title h3 {
+    color: hslaGen($dark-text);
   }
 }

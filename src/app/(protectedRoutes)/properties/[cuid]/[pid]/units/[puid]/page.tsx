@@ -8,6 +8,7 @@ import React, { useState, useMemo } from "react";
 import { Button } from "@components/FormElements";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
+import { getTabDepartments } from "@utils/permissions";
 import { withClientAccess } from "@hooks/permissionHOCs";
 import { TabContainer } from "@components/Tab/components";
 import { UserProfileHeader } from "@components/UserManagement";
@@ -75,22 +76,8 @@ const UnitDetailPage = ({ params }: UnitDetailPageProps) => {
 
   const visibleTabs = permission.isStaff
     ? tabItems.filter((tab) => {
-        if (tab.id === "overview") return true;
-        if (tab.id === "details") return true;
-        if (tab.id === "inspections") return true;
-        if (tab.id === "lease")
-          return permission.inDepartment([
-            "accounting",
-            "operations",
-            "management",
-          ]);
-        if (tab.id === "payments")
-          return permission.inDepartment([
-            "accounting",
-            "operations",
-            "management",
-          ]);
-        return false;
+        const depts = getTabDepartments(tab.id);
+        return depts === null || permission.inDepartment(depts);
       })
     : tabItems;
 

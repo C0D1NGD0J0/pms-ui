@@ -573,6 +573,7 @@ export interface LeaseTimeline {
 
 export interface LeaseUserPermissions {
   canEdit: boolean;
+  limitedEdit?: boolean;
   canDelete: boolean;
   canTerminate: boolean;
   canActivate: boolean;

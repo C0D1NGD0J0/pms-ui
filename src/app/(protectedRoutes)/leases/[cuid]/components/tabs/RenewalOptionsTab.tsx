@@ -16,9 +16,14 @@ interface Props {
     (values: LeaseFormValues) => LeaseFormValues
   >;
   handleOnChange: (e: any, field?: string) => void;
+  getAutoFillHint?: (field: string) => string | null;
 }
 
-export const RenewalOptionsTab = ({ leaseForm, handleOnChange }: Props) => {
+export const RenewalOptionsTab = ({
+  leaseForm,
+  handleOnChange,
+  getAutoFillHint,
+}: Props) => {
   const autoRenew = leaseForm.values.renewalOptions?.autoRenew || false;
 
   return (
@@ -102,6 +107,11 @@ export const RenewalOptionsTab = ({ leaseForm, handleOnChange }: Props) => {
                     max="365"
                   />
                 </Tooltip>
+                {getAutoFillHint?.("renewalOptions.noticePeriodDays") && (
+                  <span className="field-hint">
+                    {getAutoFillHint("renewalOptions.noticePeriodDays")}
+                  </span>
+                )}
               </FormField>
               <FormField
                 error={{
@@ -139,6 +149,11 @@ export const RenewalOptionsTab = ({ leaseForm, handleOnChange }: Props) => {
                     max="60"
                   />
                 </Tooltip>
+                {getAutoFillHint?.("renewalOptions.renewalTermMonths") && (
+                  <span className="field-hint">
+                    {getAutoFillHint("renewalOptions.renewalTermMonths")}
+                  </span>
+                )}
               </FormField>
             </div>
           </div>
@@ -189,6 +204,15 @@ export const RenewalOptionsTab = ({ leaseForm, handleOnChange }: Props) => {
                     max="365"
                   />
                 </Tooltip>
+                {getAutoFillHint?.(
+                  "renewalOptions.daysBeforeExpiryToGenerateRenewal"
+                ) && (
+                  <span className="field-hint">
+                    {getAutoFillHint(
+                      "renewalOptions.daysBeforeExpiryToGenerateRenewal"
+                    )}
+                  </span>
+                )}
               </FormField>
               <FormField
                 error={{
@@ -228,6 +252,15 @@ export const RenewalOptionsTab = ({ leaseForm, handleOnChange }: Props) => {
                     max="365"
                   />
                 </Tooltip>
+                {getAutoFillHint?.(
+                  "renewalOptions.daysBeforeExpiryToAutoSendSignature"
+                ) && (
+                  <span className="field-hint">
+                    {getAutoFillHint(
+                      "renewalOptions.daysBeforeExpiryToAutoSendSignature"
+                    )}
+                  </span>
+                )}
               </FormField>
             </div>
           </div>

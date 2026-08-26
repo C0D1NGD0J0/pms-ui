@@ -1,0 +1,207 @@
+@use "../abstract/index" as *;
+
+// Chart styling
+.analytics-cards {
+  display: grid;
+  gap: 2rem;
+
+  .analytics-card {
+    .chart-container {
+      margin-bottom: 1.5rem;
+
+      .chart-content {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 2rem;
+      }
+
+      .chart-wrapper {
+        flex: 2;
+        min-width: 0;
+      }
+
+      .chart-legend {
+        flex: 1;
+        min-width: 150px;
+      }
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        font-size: 1.1rem;
+
+        .legend-color {
+          width: 1.2rem;
+          height: 1.2rem;
+          border-radius: 0.2rem;
+          display: inline-block;
+        }
+      }
+    }
+  }
+}
+
+// Chart tooltips
+.chart-tooltip {
+  background: themeColor('white');
+  border: 1px solid themeColor('grey', 0.2);
+  border-radius: 0.3rem;
+  padding: 0.8rem;
+  box-shadow: 0 0.2rem 0.5rem themeColor('black', 0.1);
+  font-size: 1.1rem;
+
+  .tooltip-label {
+    font-weight: 600;
+    color: themeColor('primary');
+    margin-bottom: 0.3rem;
+  }
+
+  .tooltip-value {
+    color: themeColor('dark-grey');
+    margin: 0;
+  }
+}
+
+// Donut chart center text
+.donut-center {
+  font-size: 2rem;
+  font-weight: 700;
+  fill: themeColor('primary');
+}
+
+// Chart Container Styles
+.chart-container {
+  width: 100%;
+
+  .chart-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: themeColor('primary');
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .chart-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .chart-wrapper {
+    flex: 1;
+    min-height: 200px;
+  }
+
+  // Loading state
+  .chart-loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    color: themeColor('grey');
+
+    .loading-spinner {
+      font-size: 2rem;
+      color: themeColor('primary');
+      margin-bottom: 1rem;
+    }
+
+    p {
+      font-size: 1.1rem;
+      margin: 0;
+    }
+  }
+
+  // Empty state
+  .empty-chart-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    color: themeColor('grey');
+    background: themeColor('grey', 0.05);
+    border-radius: 0.5rem;
+    border: 2px dashed themeColor('grey', 0.2);
+
+    i {
+      font-size: 3rem;
+      color: themeColor('grey');
+      margin-bottom: 1rem;
+      opacity: 0.6;
+    }
+
+    p {
+      font-size: $fs-sm;
+      margin: 0;
+      font-weight: 500;
+    }
+  }
+
+  // Legend
+  .chart-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 1.1rem;
+
+      .legend-color {
+        width: 1.2rem;
+        height: 1.2rem;
+        border-radius: 0.2rem;
+        display: inline-block;
+        flex-shrink: 0;
+      }
+
+      .legend-text {
+        color: themeColor('dark-grey');
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+// Responsive design for charts — container query responds to panel/section width, not viewport
+@container (max-width: 76.8rem) {
+  .analytics-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-container {
+    .chart-content {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 1rem;
+    }
+
+    .chart-wrapper {
+      min-height: 250px;
+      width: 100%;
+    }
+
+    .chart-legend {
+      .legend-item {
+        font-size: 1rem;
+        gap: 0.6rem;
+
+        .legend-color {
+          width: 1rem;
+          height: 1rem;
+        }
+      }
+    }
+  }
+}

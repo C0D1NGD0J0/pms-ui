@@ -1,0 +1,162 @@
+@use "../abstract/index" as *;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Page 1 — List
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Clear-all filters button — shared across PM and tenant SR pages
+.sr-clear-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: none;
+  border-radius: 50%;
+  background: themeColor("grey", 0.12);
+  color: themeColor("grey");
+  cursor: pointer;
+  flex-shrink: 0;
+  @include transition(all, 0.2s, ease);
+
+  i {
+    font-size: $fs-lg;
+  }
+
+  &:hover {
+    background: themeColor("danger", 0.1);
+    color: themeColor("danger");
+  }
+}
+
+.service-requests-page {
+  .sr-title-cell {
+    display: block;
+    max-width: 22rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: $fs-base;
+    color: themeColor("primary");
+
+    &.sr-title-clickable {
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: themeColor("primary", 0.3);
+      text-underline-offset: 3px;
+
+      &:hover {
+        text-decoration-color: themeColor("primary");
+      }
+    }
+  }
+}
+
+.service-requests-page,
+.tenant-portal-service-requests,
+.vendor-portal-service-requests {
+  .panel-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-md;
+    background: themeColor("off-white");
+    border-bottom: 1px solid themeColor("light-grey");
+
+    .sr-filter-select {
+      min-width: 14rem;
+    }
+
+    .sr-search-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 18rem;
+
+      .sr-search-icon {
+        position: absolute;
+        left: 0.9rem;
+        font-size: 1.5rem;
+        color: themeColor("grey");
+        pointer-events: none;
+      }
+
+      .sr-search-input {
+        width: 100%;
+        padding: 0.5rem 1rem 0.5rem 2.8rem;
+        font-size: $fs-sm;
+        border-radius: 999px;
+        border: 1px solid themeColor("grey", 0.4);
+        background: themeColor("card-bg");
+        color: themeColor("dark-grey");
+        @include transition(all, 0.3s, ease);
+
+        &:focus {
+          outline: none;
+          border-color: themeColor("primary", 0.6);
+          box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+        }
+
+        &::placeholder {
+          color: themeColor("grey");
+        }
+      }
+    }
+
+    // Legacy class kept for backwards compat (admin SR page)
+    .sr-search-input {
+      flex: 1;
+      min-width: 18rem;
+    }
+
+    .sr-filters-clear {
+      margin-left: auto;
+      font-size: $fs-sm;
+      color: themeColor("grey");
+      cursor: pointer;
+      white-space: nowrap;
+      background: none;
+      border: none;
+      padding: $space-xs $space-sm;
+      border-radius: $border-radius-sm;
+
+      &:hover {
+        color: themeColor("primary");
+        background: themeColor("background");
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+    }
+  }
+}
+
+@include breakpoint($bp-sm, max) {
+  .service-requests-page,
+  .tenant-portal-service-requests,
+  .vendor-portal-service-requests {
+    .panel-filters {
+      .sr-filter-select {
+        flex: 1;
+        min-width: 12rem;
+      }
+
+      .sr-search-input {
+        width: 100%;
+        flex: 1 1 100%;
+      }
+
+      .sr-filters-clear {
+        margin-left: 0;
+      }
+    }
+
+    .sr-title-cell {
+      max-width: 15rem;
+    }
+  }
+}

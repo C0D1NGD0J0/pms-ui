@@ -13,7 +13,7 @@
     font-size: 1.4rem;
     color: themeColor('white');
     opacity: 0.7;
-    transition: opacity 0.3s ease;
+    transition: opacity $transition-slow;
 
     &.active {
       opacity: 1;
@@ -28,7 +28,7 @@
     border-radius: 1.3rem;
     position: relative;
     cursor: pointer;
-    transition: background 0.3s ease;
+    transition: background $transition-slow;
 
     &::after {
       content: "";
@@ -39,7 +39,7 @@
       border-radius: 50%;
       top: 0.3rem;
       left: 0.3rem;
-      transition: transform 0.3s ease;
+      transition: transform $transition-slow;
     }
 
     &.annual {
@@ -78,7 +78,7 @@
   padding: 3rem 2.5rem;
   text-align: center;
   position: relative;
-  transition: all 0.3s ease;
+  transition: all $transition-slow;
   box-shadow: 0 0.8rem 3rem themeColor('dark-grey', 0.1);
 
   &:hover {
@@ -267,7 +267,7 @@
     font-weight: 600;
     text-decoration: none;
     border-radius: 0.6rem;
-    transition: all 0.3s ease;
+    transition: all $transition-slow;
     text-transform: uppercase;
     letter-spacing: 0.05rem;
     cursor: pointer;

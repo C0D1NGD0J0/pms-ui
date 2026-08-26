@@ -34,7 +34,7 @@
     font-size: $fs-xsm;
     font-weight: $fw-normal;
     letter-spacing: 0.02rem;
-    transition: color 0.2s ease;
+    transition: color $transition-normal;
     background: none;
     border: none;
     cursor: pointer;

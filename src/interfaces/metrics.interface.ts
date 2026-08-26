@@ -86,5 +86,6 @@ export interface IDashboardStats {
   users: IDashboardUserStats;
   maintenance: IDashboardMaintenanceStats;
   inspections: IDashboardInspectionStats;
+  primaryCurrency: string;
   generatedAt: string;
 }

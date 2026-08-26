@@ -21,7 +21,7 @@
     box-shadow: 0 4px 16px themeColor('black', 0.12);
     pointer-events: none;
     opacity: 1;
-    transition: opacity 0.2s ease-in-out;
+    transition: opacity $transition-normal;
 
     // Bold title if first child is a strong/b
     strong {
@@ -118,10 +118,10 @@
 [data-theme="dark"] {
   .custom-tooltip {
     &__content {
-      background-color: hslaGen($dk-raised);
-      color: hslaGen($dk-text);
-      border-color: hslaGen($dk-border, 0.6);
-      box-shadow: 0 4px 16px hslaGen($dk-chrome, 0.5);
+      background-color: hslaGen($dark-elevated);
+      color: hslaGen($dark-text);
+      border-color: hslaGen($dark-border, 0.6);
+      box-shadow: 0 4px 16px hslaGen($dark-chrome, 0.5);
 
       strong {
         color: hslaGen($secondary-color);
@@ -129,8 +129,8 @@
     }
 
     &__arrow {
-      background: hslaGen($dk-raised);
-      border-color: hslaGen($dk-border, 0.6);
+      background: hslaGen($dark-elevated);
+      border-color: hslaGen($dark-border, 0.6);
     }
   }
 }

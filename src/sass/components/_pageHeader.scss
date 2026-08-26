@@ -61,7 +61,7 @@
 
     a {
       color: themeColor('grey');
-      transition: color 0.3s;
+      transition: color $transition-slow;
       &:hover {
         color: themeColor('primary');
       }

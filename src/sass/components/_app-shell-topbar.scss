@@ -52,7 +52,7 @@
     cursor: pointer;
     padding: $space-sm;
     border-radius: $border-radius-md;
-    transition: background 0.2s ease;
+    transition: background $transition-normal;
 
     i {
       font-size: 2.2rem;

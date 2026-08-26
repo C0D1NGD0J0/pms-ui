@@ -77,6 +77,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
     totalAmount,
     currencySymbol,
     isRecording,
+    isScanning,
     handleFileChange,
     handleSubmit,
     handleReset,
@@ -479,7 +480,9 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               )}
             </div>
             <small className="field-hint">
-              Upload receipt image or PDF (max 5MB)
+              {isScanning
+                ? "Scanning receipt with AI..."
+                : "Upload receipt image or PDF (max 5MB) — AI will auto-fill fields"}
             </small>
           </FormField>
         </div>

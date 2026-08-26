@@ -137,7 +137,7 @@
   background: themeColor('grey', 0.05);
   border-radius: 0.5rem;
   border: 1px solid themeColor('grey', 0.1);
-  transition: all 0.3s ease;
+  transition: all $transition-slow;
 
   &:hover {
     background: themeColor('grey', 0.08);

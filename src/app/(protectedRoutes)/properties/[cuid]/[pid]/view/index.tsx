@@ -8,6 +8,7 @@ import { formatDate } from "@utils/dateFormatter";
 import { TabItem } from "@components/Tab/interface";
 import { Button } from "@src/components/FormElements";
 import { PageHeader } from "@components/PageElements";
+import { getTabDepartments } from "@utils/permissions";
 import { ImageGallery } from "@components/ImageGallery";
 import { TabContainer } from "@components/Tab/components";
 import { SidebarLayout } from "@components/SidebarLayout";
@@ -192,36 +193,19 @@ export function PropertyDetailView({
         id: "maintenance",
         label: "Service Requests",
         icon: <Icon name="bx-wrench" />,
-        content: (
-          <MaintenanceLogTab
-            cuid={cuid}
-            maintenanceHistory={data?.maintenanceHistory}
-            isLoading={isFetching}
-          />
-        ),
+        content: <MaintenanceLogTab cuid={cuid} pid={pid} />,
       },
       {
         id: "inspections",
         label: "Inspections",
         icon: <Icon name="bx-search-alt" />,
-        content: (
-          <InspectionsTab
-            cuid={cuid}
-            inspectionHistory={data?.inspectionHistory}
-            isLoading={isFetching}
-          />
-        ),
+        content: <InspectionsTab cuid={cuid} pid={pid} />,
       },
       {
         id: "payments",
         label: "Payment History",
         icon: <Icon name="bx-credit-card" />,
-        content: (
-          <PaymentHistoryTab
-            payments={data?.paymentHistory}
-            isLoading={isFetching}
-          />
-        ),
+        content: <PaymentHistoryTab pid={pid} />,
       },
       {
         id: "documents",
@@ -238,47 +222,14 @@ export function PropertyDetailView({
     savedUnits,
     isUnitsLoading,
     cuid,
-    isLoading,
-    isFetching,
+    pid,
     singleUnitLease,
   ]);
 
   const visibleTabs = permission.isStaff
     ? tabItems.filter((tab) => {
-        if (tab.id === "tenant") return true;
-        if (tab.id === "tenants")
-          return permission.inDepartment([
-            "accounting",
-            "operations",
-            "management",
-          ]);
-        if (tab.id === "leases")
-          return permission.inDepartment([
-            "accounting",
-            "operations",
-            "management",
-          ]);
-        if (tab.id === "maintenance")
-          return permission.inDepartment([
-            "maintenance",
-            "operations",
-            "management",
-          ]);
-        if (tab.id === "inspections")
-          return permission.inDepartment([
-            "maintenance",
-            "operations",
-            "management",
-          ]);
-        if (tab.id === "payments")
-          return permission.inDepartment([
-            "accounting",
-            "operations",
-            "management",
-          ]);
-        if (tab.id === "documents")
-          return permission.inDepartment(["operations", "management"]);
-        return false;
+        const depts = getTabDepartments(tab.id);
+        return depts === null || permission.inDepartment(depts);
       })
     : tabItems;
 

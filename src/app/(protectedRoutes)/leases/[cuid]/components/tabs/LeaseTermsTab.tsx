@@ -133,7 +133,7 @@ export const LeaseTermsTab = ({
             />
             {!hasTemplates && (
               <Tooltip
-                content="Available on Growth and Portfolio plans. Upgrade to choose from the full template library."
+                content="Available on the Portfolio plan. Upgrade to access the full template library."
                 placement="right"
               >
                 <Icon name="bx-lock-alt" className="lease-term-lock-icon" />

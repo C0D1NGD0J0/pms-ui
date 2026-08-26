@@ -1,0 +1,38 @@
+@use "../abstract/index" as *;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Service Requests — shared tokens
+// ══════════════════════════════════════════════════════════════════════════════
+
+.sr-ref-chip {
+  display: inline-block;
+  padding: $space-xs $space-sm;
+  font-family: monospace;
+  font-size: $fs-xsm;
+  letter-spacing: 0.5px;
+  color: themeColor("white");
+  background: themeColor("primary");
+  border-radius: $border-radius-md;
+  border: 1px solid themeColor("light-grey");
+  cursor: default;
+  user-select: all;
+  white-space: nowrap;
+}
+
+.sr-unassigned {
+  font-size: $fs-sm;
+  font-style: italic;
+  color: themeColor("grey");
+}
+
+.sr-view-link {
+  font-size: $fs-sm;
+  font-weight: $fw-bold;
+  color: themeColor("primary");
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    color: themeColor("blue-ink");
+  }
+}

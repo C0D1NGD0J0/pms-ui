@@ -10,7 +10,7 @@
     margin-bottom: $fs-xlg;
     display: flex;
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
     gap: $space-xl;
 
     @include breakpoint($bp-sm, max) {
