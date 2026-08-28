@@ -1,0 +1,110 @@
+@use "../abstract/variables" as *;
+@use "../abstract/mixins" as *;
+
+// ============================================================
+// Driver.js Tour Overrides — themed to match PMS design system
+// ============================================================
+
+.driver-popover {
+  background: hslaGen($white-color);
+  color: hslaGen($dark-grey-color);
+  border-radius: $border-radius-lg;
+  font-family: $font-primary;
+  box-shadow: 0 4px 24px hslaGen($black-color, 0.12);
+  max-width: 360px;
+  padding: $space-lg;
+
+  &-title {
+    font-size: $fs-lg;
+    font-weight: $fw-bold;
+    color: hslaGen($blue-ink-color);
+    margin-bottom: $space-sm;
+  }
+
+  &-description {
+    font-size: $fs-base;
+    color: hslaGen($grey-color);
+    line-height: 1.6;
+  }
+
+  &-progress-text {
+    font-size: $fs-xsm;
+    color: hslaGen($grey-color);
+  }
+
+  &-navigation-btns {
+    gap: $space-sm;
+  }
+
+  &-prev-btn {
+    color: hslaGen($grey-color);
+    border: 1px solid hslaGen($light-grey-color);
+    border-radius: $border-radius-md;
+    padding: $space-sm $space-md;
+    font-family: $font-primary;
+    font-size: $fs-base;
+    cursor: pointer;
+
+    &:hover {
+      background: hslaGen($background-color);
+    }
+  }
+
+  &-next-btn,
+  &-close-btn {
+    background: hslaGen($primary-color);
+    color: hslaGen($white-color);
+    border: none;
+    border-radius: $border-radius-md;
+    padding: $space-sm $space-md;
+    font-family: $font-primary;
+    font-size: $fs-base;
+    cursor: pointer;
+
+    &:hover {
+      background: hslaGen($primary-color, 0.9);
+    }
+  }
+
+  &-arrow {
+    border-color: hslaGen($white-color);
+  }
+}
+
+// Dark mode
+[data-theme="dark"] {
+  .driver-popover {
+    background: hslaGen($dark-surface);
+    color: hslaGen($dark-text);
+    box-shadow: 0 4px 24px hslaGen($black-color, 0.4);
+
+    &-title {
+      color: hslaGen($dark-text);
+    }
+
+    &-description {
+      color: hslaGen($dark-muted);
+    }
+
+    &-progress-text {
+      color: hslaGen($dark-muted);
+    }
+
+    &-prev-btn {
+      color: hslaGen($dark-muted);
+      border-color: hslaGen($dark-border);
+
+      &:hover {
+        background: hslaGen($dark-elevated);
+      }
+    }
+
+    &-arrow {
+      border-color: hslaGen($dark-surface);
+    }
+  }
+}
+
+.driver-overlay {
+  background: hslaGen($black-color, 0.5) !important;
+}
