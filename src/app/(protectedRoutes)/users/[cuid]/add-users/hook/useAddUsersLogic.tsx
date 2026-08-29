@@ -1,5 +1,7 @@
 "use client";
+import { TourId } from "@src/tours";
 import { useAuth } from "@store/index";
+import { useTour } from "@hooks/useTour";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useEntitlements } from "@hooks/contexts";
@@ -12,6 +14,7 @@ import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { IInvitationTableData } from "@interfaces/invitation.interface";
 import { SEAT_CONSUMING_ROLES, INVITATION_STATUS } from "@utils/constants";
 import { InvitationFormValues } from "@src/validations/invitation.validations";
+import { useGetClientPropertyManagers } from "@properties/hooks/queries/useGetClientPropertyManagers";
 
 import {
   useInvitationFormBase,
@@ -40,6 +43,16 @@ export function useAddUsersLogic() {
   const permission = useUnifiedPermissions();
   const { notifications } = useSSENotifications();
   const { canCreate, showUpgradeModal } = useEntitlements();
+  const cuid = client?.cuid || "";
+
+  const { propertyManagers: adminOptions } = useGetClientPropertyManagers(
+    cuid,
+    { role: "admin" }
+  );
+  const { propertyManagers: managerOptions } = useGetClientPropertyManagers(
+    cuid,
+    { role: "manager" }
+  );
 
   const {
     filterOptions,
@@ -64,6 +77,8 @@ export function useAddUsersLogic() {
   } = useInvitationPreview();
 
   const formBase = useInvitationFormBase();
+
+  useTour(TourId.USER_MANAGEMENT, { waitForSelector: ".page-header" });
 
   useEffect(() => {
     const latestNotification = notifications[0];
@@ -417,6 +432,8 @@ export function useAddUsersLogic() {
     isSubmittingForm: isEditMode ? isUpdating : isSubmitting,
     editingInvitation,
     formBase,
+    adminOptions,
+    managerOptions,
     showPreview,
     isTemplateLoading,
     templateError,

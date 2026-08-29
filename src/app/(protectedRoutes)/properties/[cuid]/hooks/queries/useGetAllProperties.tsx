@@ -1,3 +1,5 @@
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { propertyService } from "@services/property";
 import { useTableData } from "@components/Table/hook";
 import { PROPERTY_SORT_OPTIONS, CLIENT_QUERY_KEYS } from "@utils/constants";
@@ -30,11 +32,16 @@ export const useGetAllProperties = (cuid: string) => {
     tableData.handleFilterChange("searchTerm", search);
   };
 
+  const properties = tableData.data?.items || [];
+  const totalCount = tableData.data?.pagination.total || 0;
+
+  useTour(TourId.PROPERTIES, { waitForSelector: ".page-header" });
+
   return {
     ...tableData,
     filterOptions: PROPERTY_SORT_OPTIONS,
-    properties: tableData.data?.items || [],
-    totalCount: tableData.data?.pagination.total || 0,
+    properties,
+    totalCount,
     handleSearch,
   };
 };

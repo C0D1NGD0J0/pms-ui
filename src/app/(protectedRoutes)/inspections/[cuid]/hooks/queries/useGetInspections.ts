@@ -1,4 +1,6 @@
 import { useCallback } from "react";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useEvent } from "@hooks/event/useEvent";
 import { useTableData } from "@components/Table/hook";
 import { useQueryClient } from "@tanstack/react-query";
@@ -45,6 +47,8 @@ export const useGetInspections = (cuid: string) => {
   const handleSearch = (search: string) => {
     tableData.handleFilterChange("searchTerm", search);
   };
+
+  useTour(TourId.INSPECTIONS, { waitForSelector: ".page-header" });
 
   return {
     ...tableData,
