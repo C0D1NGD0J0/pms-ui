@@ -144,6 +144,7 @@ export function useTour(tourId: TourId, options: UseTourOptions = {}) {
     tourId,
     setActiveTour,
     markCompleted,
+    t,
   ]);
 
   const resetTour = useCallback(() => {

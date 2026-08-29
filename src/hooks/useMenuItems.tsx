@@ -136,6 +136,7 @@ export const useMenuItems = () => {
           path: `/vendors/${cuid}/${vendorUid}/service-requests`,
           icon: "bx bx-wrench",
           label: "serviceRequests",
+          tourId: "nav-service-requests",
           visible: () =>
             permissions.isVendor && !!vendorUid && !!cuid && isPrimaryVendor,
         },

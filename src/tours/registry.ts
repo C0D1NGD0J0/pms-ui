@@ -217,7 +217,7 @@ export const TOUR_REGISTRY: TourConfig[] = [
   // Visitor requests
   {
     id: TourId.VISITOR_REQUESTS,
-    roles: ["pm"],
+    roles: ["pm", "staff"],
     version: 1,
     loader: () => import("./steps/visitor-requests"),
   },
