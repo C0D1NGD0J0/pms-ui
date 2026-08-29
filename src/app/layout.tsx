@@ -47,10 +47,13 @@ export default async function RootLayout({
             __html: `
               (function(){
                 if(document.getElementById('pwa-splash'))return;
+                var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches;
+                var bg=d?'#172230':'#f5f5f5';
+                var fg=d?'#dde5ef':'#124e66';
                 var s=document.createElement('div');
                 s.id='pwa-splash';
-                s.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:#f5f5f5;transition:opacity 0.3s ease';
-                s.innerHTML='<img src="/icons/icon-192x192.png" width="80" height="80" style="border-radius:0.8rem" alt=""><p style="color:#124e66;font-family:Roboto,sans-serif;font-size:0.9rem;font-weight:600">PropertyDesk</p>';
+                s.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:'+bg+';transition:opacity 0.3s ease';
+                s.innerHTML='<img src="/icons/icon-192x192.png" width="80" height="80" style="border-radius:0.8rem" alt=""><p style="color:'+fg+';font-family:Roboto,sans-serif;font-size:0.9rem;font-weight:600">PropertyDesk</p>';
                 document.body.prepend(s);
               })();
             `,
