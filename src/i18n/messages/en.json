@@ -1306,5 +1306,533 @@
     },
     "live": "Live updates active",
     "liveShort": "Live"
+  },
+  "tours": {
+    "pm-dashboard": {
+      "0": {
+        "title": "Your Command Center",
+        "description": "This is your dashboard — a real-time overview of your entire property portfolio."
+      },
+      "1": {
+        "title": "Portfolio Metrics",
+        "description": "These cards show your key numbers: total properties, units, active leases, and occupancy rate."
+      },
+      "2": {
+        "title": "Expiring Leases",
+        "description": "Stay ahead of renewals. Leases expiring in the next 30 days appear here so you can act early."
+      },
+      "3": {
+        "title": "Maintenance Overview",
+        "description": "Track open service requests and response times. Click to see the full maintenance queue."
+      },
+      "4": {
+        "title": "Manage Users",
+        "description": "Invite and manage tenants, vendors, and staff from here. Each role has its own portal."
+      },
+      "5": {
+        "title": "Theme & Settings",
+        "description": "Toggle between light and dark mode. Visit your profile for more preferences."
+      }
+    },
+    "staff-dashboard": {
+      "0": {
+        "title": "Welcome to Your Dashboard",
+        "description": "This is your personal workspace, tailored to your department and role."
+      },
+      "1": {
+        "title": "Your Stats at a Glance",
+        "description": "These cards show the metrics that matter most to your department — open tickets, pending tasks, and completion rates."
+      },
+      "2": {
+        "title": "Your Assigned Work",
+        "description": "Recent jobs and tasks assigned to you appear here. Click any item to view details and take action."
+      },
+      "3": {
+        "title": "Your Account",
+        "description": "Access your profile, payments, and settings from here. Use the sidebar above to navigate features available to your department."
+      }
+    },
+    "properties": {
+      "0": {
+        "title": "Properties Are Your Foundation",
+        "description": "Everything starts here — add your buildings and units before creating leases or inviting tenants."
+      },
+      "1": {
+        "title": "Add Your First Property",
+        "description": "Click here to add a property. You can enter address, units, amenities, and assign a property manager."
+      },
+      "2": {
+        "title": "Next: Create a Lease",
+        "description": "Once your property is set up, head to Leases to assign tenants and set rent terms."
+      }
+    },
+    "lease-payments": {
+      "0": {
+        "title": "Lease Management",
+        "description": "Leases connect tenants to your properties. Create, renew, and track all agreements from here."
+      },
+      "1": {
+        "title": "Create Your First Lease",
+        "description": "Click here to draft a new lease — select a property, assign a tenant, set rent and deposit amounts."
+      },
+      "2": {
+        "title": "Track Payments",
+        "description": "Once a lease is active, rent payments are tracked automatically. Visit Payments to record transactions and view history."
+      },
+      "3": {
+        "title": "Maintenance Requests",
+        "description": "Tenants can submit service requests once they have an active lease. You can also create requests on their behalf."
+      }
+    },
+    "service-requests": {
+      "0": {
+        "title": "Maintenance Hub",
+        "description": "All service requests from tenants land here. Track issues from report to resolution."
+      },
+      "1": {
+        "title": "Create a Request",
+        "description": "Submit a service request on behalf of a tenant, or log an issue you've discovered during an inspection."
+      },
+      "2": {
+        "title": "Status Overview",
+        "description": "See open, in-progress, and completed requests at a glance. Pending invoices from vendors appear here too."
+      },
+      "3": {
+        "title": "Filter Requests",
+        "description": "Narrow down by status, priority, or category. Combine filters to find exactly what you need."
+      },
+      "4": {
+        "title": "Quick Search",
+        "description": "Search by title or reference number to jump straight to a specific request."
+      },
+      "5": {
+        "title": "Requests by Property",
+        "description": "Requests are grouped by property. Expand a row to see individual requests, their priority, status, and assigned vendor."
+      },
+      "6": {
+        "title": "Inspections",
+        "description": "Schedule property inspections to document conditions. Issues found can be turned into service requests."
+      }
+    },
+    "inspections": {
+      "0": {
+        "title": "Property Inspections",
+        "description": "Schedule and manage move-in, move-out, and routine inspections. Document conditions with photos and notes."
+      },
+      "1": {
+        "title": "Schedule an Inspection",
+        "description": "Click here to schedule a new inspection — choose the type, select a lease, assign an inspector, and set a date."
+      },
+      "2": {
+        "title": "Track Progress",
+        "description": "View inspections by status: scheduled, in progress, or completed. Click any inspection for the full room-by-room report."
+      },
+      "3": {
+        "title": "Quick Access",
+        "description": "You can always return to inspections from the sidebar. Tenants can also complete their own inspections from their portal."
+      }
+    },
+    "tenant-welcome": {
+      "0": {
+        "title": "Welcome to Your Tenant Portal",
+        "description": "This is your home base — manage your lease, payments, and maintenance requests all in one place."
+      },
+      "1": {
+        "title": "View Your Lease",
+        "description": "Check your lease details, terms, and attached documents anytime."
+      },
+      "2": {
+        "title": "Payments",
+        "description": "See your balance, view payment history, and make rent payments directly from here."
+      },
+      "3": {
+        "title": "Service Requests",
+        "description": "Report maintenance issues anytime. Track the status of your requests and communicate with your property manager."
+      },
+      "4": {
+        "title": "Inspections",
+        "description": "Complete move-in and move-out inspections from here. Document the condition of your unit with photos and notes."
+      }
+    },
+    "user-management": {
+      "0": {
+        "title": "Grow Your Team",
+        "description": "Invite tenants, staff members, and service vendors to collaborate on your properties."
+      },
+      "1": {
+        "title": "Pending Invitations",
+        "description": "Track the status of sent invitations — see who has accepted, who is still pending, and resend if needed."
+      },
+      "2": {
+        "title": "Invite Users",
+        "description": "Click here to invite tenants, staff, or vendors. Send individual invites or upload a CSV for bulk onboarding."
+      }
+    },
+    "account-settings": {
+      "0": {
+        "title": "Account Settings",
+        "description": "Manage your organization's profile, preferences, team access, and billing from here."
+      },
+      "1": {
+        "title": "Settings Navigation",
+        "description": "Use the sidebar to switch between sections — Profile, Preferences, Admin Users, Tenant Features, Subscription, and more."
+      },
+      "2": {
+        "title": "Settings Details",
+        "description": "Each section opens here. Changes are auto-saved as you go — watch the status bar at the top for confirmation."
+      }
+    },
+    "payments": {
+      "0": {
+        "title": "Payment Management",
+        "description": "Track rent collections, request payments, record manual entries, and view financial reports."
+      },
+      "1": {
+        "title": "Payment Sections",
+        "description": "Navigate between Rent Payments, Request Payment, Record Payment, Expenses, Payouts, and Financial Reports."
+      },
+      "2": {
+        "title": "Payment Details",
+        "description": "View and manage payment data for the selected section. Filter by date, status, or property to find what you need."
+      }
+    },
+    "staff-list": {
+      "0": {
+        "title": "Employee Management",
+        "description": "View and manage all staff members and managers in your organization."
+      },
+      "1": {
+        "title": "Add an Employee",
+        "description": "Invite a new staff member or manager. They'll receive an email to set up their account."
+      },
+      "2": {
+        "title": "Team Overview",
+        "description": "See your total headcount, department breakdown, and the split between staff and managers."
+      },
+      "3": {
+        "title": "Employee Directory",
+        "description": "Browse your team, filter by department or role, and click any row to view their full profile."
+      }
+    },
+    "tenants-list": {
+      "0": {
+        "title": "Tenant Management",
+        "description": "View all tenants across your properties. Track lease status, occupancy, and rental income."
+      },
+      "1": {
+        "title": "Tenant Metrics",
+        "description": "Key stats at a glance — total tenants, active leases, occupancy rate, and average monthly rent."
+      },
+      "2": {
+        "title": "Tenant Directory",
+        "description": "Browse all tenants, filter by status, and click any row to view their lease, payments, and history."
+      }
+    },
+    "vendors-list": {
+      "0": {
+        "title": "Vendor Management",
+        "description": "Manage your service providers — plumbers, electricians, contractors, and more."
+      },
+      "1": {
+        "title": "Add a Vendor",
+        "description": "Invite a new vendor to your organization. They'll get their own portal to manage assigned jobs and invoices."
+      },
+      "2": {
+        "title": "Vendor Overview",
+        "description": "See your total vendors, business types, services offered, and how many are currently active."
+      },
+      "3": {
+        "title": "Vendor Directory",
+        "description": "Browse all vendors, view their specialties, and click any row to see their profile, team, and job history."
+      }
+    },
+    "property-detail": {
+      "0": {
+        "title": "Property Overview",
+        "description": "View all details about this property — units, leases, maintenance history, and documents."
+      },
+      "1": {
+        "title": "Quick Info Sidebar",
+        "description": "The sidebar shows active lease details, assigned staff, and key property stats at a glance."
+      },
+      "2": {
+        "title": "Explore Tabs",
+        "description": "Switch between tabs to view units, lease history, service requests, inspections, payments, and documents."
+      }
+    },
+    "lease-detail": {
+      "0": {
+        "title": "Lease Details",
+        "description": "View the full lease agreement — terms, tenant info, payment history, and attached documents."
+      },
+      "1": {
+        "title": "Lease Tabs",
+        "description": "Switch between Details, Property & Tenant, Financial terms, Payments, Documents, and Activity timeline."
+      },
+      "2": {
+        "title": "Lease Actions",
+        "description": "Edit the lease, preview the document, send for signature, or manage renewals and terminations."
+      }
+    },
+    "sr-detail": {
+      "0": {
+        "title": "Request Overview",
+        "description": "See the request title, status, priority, category, and property at a glance."
+      },
+      "1": {
+        "title": "Take Action",
+        "description": "Assign a vendor, mark work as done, finalize the request, or edit details from here."
+      },
+      "2": {
+        "title": "Request Tabs",
+        "description": "Switch between the Overview, attached Media, and Work Order & Invoice details."
+      },
+      "3": {
+        "title": "Property & Timeline",
+        "description": "View the property info, tenant details, access instructions, and a full timeline of every action taken."
+      }
+    },
+    "staff-detail": {
+      "0": {
+        "title": "Employee Profile",
+        "description": "View this employee's role, department, status, and key stats like assigned properties and completed tasks."
+      },
+      "1": {
+        "title": "Profile Tabs",
+        "description": "Switch between Overview, Contact info, assigned Properties, Maintenance history, and Documents."
+      }
+    },
+    "tenant-detail": {
+      "0": {
+        "title": "Tenant Profile",
+        "description": "View this tenant's status, lease info, and key stats like payment history and open requests."
+      },
+      "1": {
+        "title": "Tenant Details",
+        "description": "Switch between Overview, Lease Details, Payment History, Maintenance requests, Contact info, and Documents."
+      },
+      "2": {
+        "title": "Tenant Actions",
+        "description": "Deactivate the tenant, resend their invite, or navigate back to the tenant list."
+      }
+    },
+    "vendor-detail": {
+      "0": {
+        "title": "Vendor Profile",
+        "description": "View this vendor's business info, status, and performance stats like completed jobs and ratings."
+      },
+      "1": {
+        "title": "Vendor Details",
+        "description": "Switch between Overview, Team Members, Projects, Reviews, Documents, and Contact info."
+      },
+      "2": {
+        "title": "Vendor Actions",
+        "description": "Edit the vendor's profile or navigate back to the vendor list."
+      }
+    },
+    "inspection-detail": {
+      "0": {
+        "title": "Inspection Report",
+        "description": "Review the full inspection — room-by-room condition assessments, photos, and notes."
+      },
+      "1": {
+        "title": "Inspection Actions",
+        "description": "Complete the review, approve or reject the inspection, generate a report, or run AI analysis."
+      },
+      "2": {
+        "title": "Room Navigation",
+        "description": "Browse rooms on the left, view condition details and photos on the right. Rate items and add notes for each room."
+      },
+      "3": {
+        "title": "Inspection Info",
+        "description": "Property details, inspector info, scheduled dates, and a timeline of the inspection progress."
+      }
+    },
+    "tenant-payments": {
+      "0": {
+        "title": "Your Payments",
+        "description": "View your rent history, upcoming payments, and make payments directly from here."
+      },
+      "1": {
+        "title": "Payment History",
+        "description": "See all your past and upcoming payments. Click any row to view the full invoice and pay online."
+      }
+    },
+    "tenant-service-requests": {
+      "0": {
+        "title": "Your Service Requests",
+        "description": "Track all your maintenance requests — from submission to resolution."
+      },
+      "1": {
+        "title": "Report an Issue",
+        "description": "Click here to submit a new maintenance request. Add photos and a description so your property manager can respond quickly."
+      },
+      "2": {
+        "title": "Request History",
+        "description": "View all your requests, their current status, and any updates from your property manager."
+      }
+    },
+    "tenant-inspections": {
+      "0": {
+        "title": "Your Inspections",
+        "description": "View scheduled and completed inspections for your unit. Complete move-in and move-out inspections from here."
+      },
+      "1": {
+        "title": "Inspection List",
+        "description": "See all inspections, their type, and status. Click any row to view the full room-by-room report or complete a pending inspection."
+      }
+    },
+    "tenant-lease": {
+      "0": {
+        "title": "Your Leases",
+        "description": "View all your lease agreements — active and past. Click any lease to see the full details."
+      },
+      "1": {
+        "title": "Lease Summary",
+        "description": "Quick stats showing your active leases, monthly rent, and when your current lease ends."
+      },
+      "2": {
+        "title": "Make Payments",
+        "description": "Head to Payments to view your balance and make rent payments."
+      }
+    },
+    "tenant-sr-detail": {
+      "0": {
+        "title": "Your Service Request",
+        "description": "Track the status of your maintenance request. Add notes, upload photos, and communicate with your property manager."
+      },
+      "1": {
+        "title": "Request Details & Notes",
+        "description": "View the request details, any notes from your property manager, and the work timeline."
+      },
+      "2": {
+        "title": "Add Notes or Cancel",
+        "description": "Add a note to provide more details, or cancel the request if the issue is resolved."
+      }
+    },
+    "tenant-inspection": {
+      "0": {
+        "title": "Your Inspection",
+        "description": "Complete your move-in or move-out inspection by documenting the condition of each room."
+      },
+      "1": {
+        "title": "Room by Room",
+        "description": "Select a room from the list, rate its condition, take photos, and add notes. Complete all rooms to submit."
+      }
+    },
+    "tenant-payment-detail": {
+      "0": {
+        "title": "Payment Details",
+        "description": "View the full breakdown of this payment — amount, fees, status, and payment method."
+      },
+      "1": {
+        "title": "Payment Breakdown",
+        "description": "See the base rent, any fees or taxes, and your total due. The timeline below shows the payment history."
+      }
+    },
+    "tenant-guest-passes": {
+      "0": {
+        "title": "Guest Passes",
+        "description": "Create access codes for your visitors. Security will validate the code when they arrive."
+      },
+      "1": {
+        "title": "Invite a Visitor",
+        "description": "Click here to generate a guest pass. You can send the code via SMS or email."
+      },
+      "2": {
+        "title": "Your Passes",
+        "description": "View all your guest passes — active, used, and expired. Click any row for full details."
+      }
+    },
+    "vendor-sr-detail": {
+      "0": {
+        "title": "Service Request Assignment",
+        "description": "This request has been assigned to you. Review the details, submit a work order, and track progress."
+      },
+      "1": {
+        "title": "Request & Property Info",
+        "description": "View the issue description, property details, access instructions, and any attached photos."
+      },
+      "2": {
+        "title": "Take Action",
+        "description": "Mark work as done, submit your invoice, or view the work order details."
+      }
+    },
+    "vendor-dashboard": {
+      "0": {
+        "title": "Your Dashboard",
+        "description": "See your key stats at a glance — active jobs, completed work, earnings, and ratings."
+      },
+      "1": {
+        "title": "Recent Activity",
+        "description": "View your latest assignments, upcoming jobs, and recent payments all in one place."
+      },
+      "2": {
+        "title": "Service Requests",
+        "description": "Head here to view all assigned jobs, submit work orders, and manage invoices."
+      }
+    },
+    "vendor-payments": {
+      "0": {
+        "title": "Earnings & Payments",
+        "description": "Track your revenue, view payment history, and monitor your payout status."
+      },
+      "1": {
+        "title": "Earnings Overview",
+        "description": "See your total earnings, pending payments, and completed payouts at a glance."
+      },
+      "2": {
+        "title": "Payment History",
+        "description": "View all your invoices and payments. Click any row to see the full details."
+      }
+    },
+    "vendor-service-requests": {
+      "0": {
+        "title": "Your Assignments",
+        "description": "View all service requests assigned to you. Filter by status to find active, pending, or completed jobs."
+      },
+      "1": {
+        "title": "Job List",
+        "description": "Browse your assignments, check priorities, and click any row to view details, submit work orders, or send invoices."
+      }
+    },
+    "vendor-team-members": {
+      "0": {
+        "title": "Team Members",
+        "description": "Manage your technicians and crew. Add team members so you can assign them to specific jobs."
+      },
+      "1": {
+        "title": "Your Team",
+        "description": "View all team members, their contact info, and status. Add or remove members as your team changes."
+      }
+    },
+    "vendor-jobs": {
+      "0": {
+        "title": "Job History",
+        "description": "View all jobs assigned to you and your team — past, current, and upcoming."
+      },
+      "1": {
+        "title": "All Jobs",
+        "description": "Filter by status to see active, completed, or cancelled jobs. Click any row for the full service request."
+      }
+    },
+    "visitor-requests": {
+      "0": {
+        "title": "Visitor Requests",
+        "description": "Manage guest passes for your properties. Create, track, and validate visitor access codes."
+      },
+      "1": {
+        "title": "Create a Guest Pass",
+        "description": "Generate a one-time access code for a visitor. Send it via SMS or email — security staff can validate it on arrival."
+      },
+      "2": {
+        "title": "Pass Overview",
+        "description": "See how many passes are active, pending, used, or expired across all your properties."
+      },
+      "3": {
+        "title": "Guest Pass List",
+        "description": "Browse all passes grouped by property, view expected visitors for today, or validate a code manually."
+      }
+    }
   }
 }
