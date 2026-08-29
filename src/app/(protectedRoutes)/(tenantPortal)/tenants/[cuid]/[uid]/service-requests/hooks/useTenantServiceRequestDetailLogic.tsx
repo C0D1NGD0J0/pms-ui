@@ -1,5 +1,7 @@
 "use client";
 
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
@@ -177,6 +179,8 @@ export function useTenantServiceRequestDetailLogic({
       );
     },
   });
+
+  useTour(TourId.TENANT_SR_DETAIL, { waitForSelector: ".page-header" });
 
   return {
     uid,

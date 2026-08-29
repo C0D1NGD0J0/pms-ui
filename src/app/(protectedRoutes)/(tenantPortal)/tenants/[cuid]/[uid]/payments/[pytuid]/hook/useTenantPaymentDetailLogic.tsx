@@ -1,5 +1,7 @@
 "use client";
 
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
 import { useEffect, useState, use } from "react";
 import { paymentService } from "@services/payment";
@@ -143,6 +145,8 @@ export function useTenantPaymentDetailLogic({
     !!payment &&
     payment.status === PaymentRecordStatus.FAILED &&
     (payment.failure?.retryCount ?? 0) >= MAX_PAYMENT_RETRIES;
+
+  useTour(TourId.TENANT_PAYMENT_DETAIL, { waitForSelector: ".page-header" });
 
   return {
     cuid,

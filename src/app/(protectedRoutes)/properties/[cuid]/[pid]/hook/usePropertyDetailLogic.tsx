@@ -1,4 +1,6 @@
 "use client";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useRouter } from "next/navigation";
 import { IUnit } from "@interfaces/unit.interface";
 import { propertyTypeRules } from "@utils/constants";
@@ -126,6 +128,8 @@ export function usePropertyDetailLogic({
     setIsUnitModalOpen(false);
     setSelectedUnit(null);
   };
+
+  useTour(TourId.PROPERTY_DETAIL, { waitForSelector: ".page-header" });
 
   return {
     cuid,

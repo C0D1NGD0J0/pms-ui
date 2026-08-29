@@ -1,5 +1,7 @@
 "use client";
 
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useRouter } from "next/navigation";
 import { useState, useMemo, use } from "react";
 import type { MediaItem } from "@components/ImageGallery";
@@ -149,6 +151,8 @@ export function useServiceRequestDetailLogic({
     : false;
   const handleEditRequest = () =>
     router.push(`/service_requests/${cuid}/${mruid}/edit`);
+
+  useTour(TourId.SR_DETAIL, { waitForSelector: ".page-header" });
 
   return {
     cuid,

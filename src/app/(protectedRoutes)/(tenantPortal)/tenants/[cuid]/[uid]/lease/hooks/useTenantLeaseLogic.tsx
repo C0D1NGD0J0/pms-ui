@@ -1,5 +1,7 @@
 "use client";
 
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useState, useMemo, use } from "react";
 import { leaseService } from "@services/lease";
 import { useQuery } from "@tanstack/react-query";
@@ -57,6 +59,8 @@ export function useTenantLeaseLogic({ params }: TenantLeaseLogicParams) {
   };
 
   const hasActiveFilter = !!statusFilter;
+
+  useTour(TourId.TENANT_LEASE, { waitForSelector: ".page-header" });
 
   return {
     cuid,

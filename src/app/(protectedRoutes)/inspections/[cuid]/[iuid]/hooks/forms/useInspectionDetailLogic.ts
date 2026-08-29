@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { formatDate } from "@utils/dateFormatter";
@@ -211,6 +213,8 @@ export function useInspectionDetailLogic({
   };
 
   const isAddingNote = noteMutation.isPending;
+
+  useTour(TourId.INSPECTION_DETAIL, { waitForSelector: ".page-header" });
 
   return {
     cuid,

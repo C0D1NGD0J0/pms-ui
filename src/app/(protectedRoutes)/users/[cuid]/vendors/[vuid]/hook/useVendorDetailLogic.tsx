@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
@@ -27,7 +29,8 @@ export function useVendorDetailLogic(cuid: string, vuid: string) {
   };
 
   const handleSendMessage = () => {
-    // Messaging requires a messaging system (not yet built)
+    const email = vendor?.profile?.email;
+    if (email) window.location.href = `mailto:${email}`;
   };
 
   const handleTabChange = (tabId: string) => {
@@ -47,6 +50,8 @@ export function useVendorDetailLogic(cuid: string, vuid: string) {
     { title: "Vendors", href: `/users/${cuid}/vendors` },
     { title: "Vendor Details" },
   ];
+
+  useTour(TourId.VENDOR_DETAIL, { waitForSelector: ".employee-header" });
 
   return {
     vendor,
