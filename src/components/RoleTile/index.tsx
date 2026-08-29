@@ -17,12 +17,14 @@ export const RoleTile: React.FC<RoleTileProps> = ({
   icon,
   isSelected,
   onClick,
+  value,
   className = "",
   disabled = false,
 }) => {
   return (
     <div
       className={`role-tile ${isSelected ? "selected" : ""} ${disabled ? "disabled" : ""} ${className}`}
+      data-role={value}
       onClick={disabled ? undefined : onClick}
       style={{
         cursor: disabled ? "not-allowed" : "pointer",

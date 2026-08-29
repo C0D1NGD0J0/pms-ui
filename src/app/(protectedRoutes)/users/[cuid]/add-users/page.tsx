@@ -61,6 +61,8 @@ const InviteUsers: React.FC = () => {
           isSubmitting={logic.isSubmittingForm}
           currentUserRole={logic.user?.client?.role}
           editingInvitation={logic.editingInvitation ?? undefined}
+          adminOptions={logic.adminOptions}
+          managerOptions={logic.managerOptions}
         />
       )}
 

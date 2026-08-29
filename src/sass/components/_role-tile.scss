@@ -8,14 +8,28 @@
   margin-bottom: 1.5rem;
 }
 
+// Role accent colours — map role value to an existing theme colour
+$role-accents: (
+  "manager": $primary-color,
+  "staff": $blue-ink-color,
+  "tenant": $success-color,
+  "vendor": $warning-color,
+  "maintenance": $warning-color,
+  "operations": $blue-ink-color,
+  "accounting": $success-color,
+  "security": $danger-color,
+);
+
 .role-tile {
   background: themeColor('white');
   border: 1px solid themeColor('grey', 0.25);
+  border-top: 3px solid themeColor('grey', 0.2);
   border-radius: $border-radius-lg;
   padding: 1.5rem;
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease,
+    background-color 0.2s ease;
   position: relative;
   min-height: 140px;
   display: flex;
@@ -24,17 +38,47 @@
   align-items: center;
   overflow: hidden;
 
+  // Per-role accent: top border + icon colour
+  @each $role, $color in $role-accents {
+    &[data-role="#{$role}"] {
+      border-top-color: hslaGen($color);
+
+      .role-tile-icon {
+        color: hslaGen($color, 0.7);
+      }
+
+      &:hover {
+        border-color: hslaGen($color, 0.5);
+        border-top-color: hslaGen($color);
+        box-shadow: 0 4px 14px hslaGen($color, 0.12);
+
+        .role-tile-icon {
+          color: hslaGen($color);
+        }
+      }
+
+      &.selected {
+        border-color: hslaGen($color);
+        background-color: hslaGen($color, 0.04);
+        box-shadow: 0 0 0 2px hslaGen($color, 0.25);
+
+        &::after {
+          background: hslaGen($color);
+        }
+
+        .role-tile-icon {
+          color: hslaGen($color);
+          transform: scale(1.15);
+        }
+      }
+    }
+  }
+
   &:hover {
-    border-color: themeColor('primary', 0.5);
-    box-shadow: 0 4px 14px themeColor('primary', 0.12);
     transform: translateY(-1px);
   }
 
   &.selected {
-    border-color: themeColor('primary');
-    background-color: themeColor('primary', 0.04);
-    box-shadow: 0 0 0 2px themeColor('primary', 0.25);
-
     // Checkmark overlay badge — top-right corner
     &::after {
       content: "\2713";
@@ -44,7 +88,6 @@
       width: 1.8rem;
       height: 1.8rem;
       border-radius: 50%;
-      background: themeColor('primary');
       color: themeColor('white');
       font-size: 1.1rem;
       font-weight: $fw-bold;
@@ -57,14 +100,8 @@
 
   &-icon {
     font-size: 2.2rem;
-    color: themeColor('grey', 0.6);
     margin-bottom: 0.75rem;
     transition: color 0.2s ease, transform 0.2s ease;
-  }
-
-  &.selected &-icon {
-    color: themeColor('primary');
-    transform: scale(1.15);
   }
 
   &-title {

@@ -1508,7 +1508,6 @@ export const DEPARTMENT_FORM_OPTIONS: FilterOption[] = [
     label: "Security",
     labelKey: "options.departments.security",
   },
-  { value: "other", label: "Other", labelKey: "options.departments.other" },
 ];
 
 // Employee role options for forms (staff / manager / conditionally admin)

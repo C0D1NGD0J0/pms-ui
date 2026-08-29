@@ -1,12 +1,11 @@
 "use client";
 import React from "react";
+import { Select } from "@components/FormElements";
 import { FormSection } from "@components/FormLayout";
-import { Checkbox, Select } from "@components/FormElements";
 import { FormInput, FormLabel, FormField } from "@components/FormElements";
 import {
   EMPLOYEE_FORM_ROLE_OPTIONS,
   DEPARTMENT_FORM_OPTIONS,
-  PERMISSION_MODULES,
 } from "@utils/constants";
 
 import { EmployeeForm } from "./types";
@@ -14,27 +13,6 @@ import { EmployeeForm } from "./types";
 export interface ManagerOption {
   value: string;
   label: string;
-}
-
-// Derives the best department from a set of checked permission IDs.
-// Priority: billing/reports → accounting, maintenance → maintenance,
-// users/properties/tenants → management (broadest), otherwise operations.
-function deriveDepartment(perms: string[]): string {
-  if (
-    perms.includes(PERMISSION_MODULES.BILLING) ||
-    perms.includes(PERMISSION_MODULES.REPORTS)
-  )
-    return "accounting";
-  if (perms.includes(PERMISSION_MODULES.MAINTENANCE) && perms.length === 1)
-    return "maintenance";
-  if (
-    perms.includes(PERMISSION_MODULES.USERS) ||
-    perms.includes(PERMISSION_MODULES.PROPERTIES) ||
-    perms.includes(PERMISSION_MODULES.TENANTS)
-  )
-    return "management";
-  if (perms.length > 0) return "operations";
-  return "";
 }
 
 interface EmployeeDetailsTabProps {
@@ -47,6 +25,8 @@ interface EmployeeDetailsTabProps {
   allowAdminRole?: boolean;
   /** When false, employeeId and startDate fields are read-only (super-admin only). */
   allowSensitiveFields?: boolean;
+  /** When true, department and permissions are hidden (Manager role). */
+  hideRoleScoping?: boolean;
   currentRole?: string;
   pendingRole?: string;
   onRoleChange?: (role: string) => void;
@@ -59,6 +39,7 @@ export const EmployeeDetailsTab = ({
   allowRoleChange = false,
   allowAdminRole = false,
   allowSensitiveFields = true,
+  hideRoleScoping = false,
   currentRole,
   pendingRole,
   onRoleChange,
@@ -74,28 +55,6 @@ export const EmployeeDetailsTab = ({
     const employeeInfo = getEmployeeInfo();
     const value = employeeInfo[field];
     return typeof value === "string" ? value : "";
-  };
-
-  const getPermissions = (): string[] => {
-    const employeeInfo = getEmployeeInfo();
-    const permissions = employeeInfo.permissions;
-    return Array.isArray(permissions)
-      ? permissions.filter((p): p is string => typeof p === "string")
-      : [];
-  };
-
-  // When a permission checkbox is toggled, sync both the permissions array
-  // AND the department field to the best matching department so the backend
-  // actually enforces the access (permissions.json derives access from department).
-  const handlePermissionChange = (id: string, checked: boolean) => {
-    const current = getPermissions();
-    const next = checked ? [...current, id] : current.filter((p) => p !== id);
-    setEmployeeField("permissions", next);
-
-    // Derive the best department from the updated set and always sync it,
-    // including clearing it when all permissions are unchecked.
-    const dept = deriveDepartment(next);
-    setEmployeeField("department", dept);
   };
 
   const getStartDate = (): string => {
@@ -159,22 +118,30 @@ export const EmployeeDetailsTab = ({
         </FormField>
       </div>
 
+      {!hideRoleScoping && (
+        <div className="form-fields">
+          <FormField>
+            <FormLabel htmlFor="department" label="Department" />
+            <Select
+              id="department"
+              name="department"
+              value={getFieldValue("department")}
+              onChange={(
+                value: string | React.ChangeEvent<HTMLSelectElement>
+              ) =>
+                setEmployeeField(
+                  "department",
+                  typeof value === "string" ? value : value.target.value
+                )
+              }
+              options={DEPARTMENT_FORM_OPTIONS}
+              disabled
+            />
+          </FormField>
+        </div>
+      )}
+
       <div className="form-fields">
-        <FormField>
-          <FormLabel htmlFor="department" label="Department" />
-          <Select
-            id="department"
-            name="department"
-            value={getFieldValue("department")}
-            onChange={(value: string | React.ChangeEvent<HTMLSelectElement>) =>
-              setEmployeeField(
-                "department",
-                typeof value === "string" ? value : value.target.value
-              )
-            }
-            options={DEPARTMENT_FORM_OPTIONS}
-          />
-        </FormField>
         <FormField>
           <FormLabel htmlFor="reportsTo" label="Reports To" />
           {managers ? (
@@ -257,34 +224,6 @@ export const EmployeeDetailsTab = ({
           </FormField>
         </div>
       )}
-
-      <div className="form-fields">
-        <FormField fullWidth>
-          <FormLabel htmlFor="permissions" label="Permissions" />
-          <div className="services-grid">
-            {[
-              { id: PERMISSION_MODULES.PROPERTIES, label: "Properties" },
-              { id: PERMISSION_MODULES.TENANTS, label: "Tenants" },
-              { id: PERMISSION_MODULES.MAINTENANCE, label: "Maintenance" },
-              { id: PERMISSION_MODULES.REPORTS, label: "Reports" },
-              { id: PERMISSION_MODULES.BILLING, label: "Billing" },
-              { id: PERMISSION_MODULES.USERS, label: "User Management" },
-            ].map((permission) => (
-              <div key={permission.id} className="service-item">
-                <Checkbox
-                  id={`perm-${permission.id}`}
-                  name="employeeInfo.permissions"
-                  checked={getPermissions().includes(permission.id)}
-                  onChange={(e) =>
-                    handlePermissionChange(permission.id, e.target.checked)
-                  }
-                  label={permission.label}
-                />
-              </div>
-            ))}
-          </div>
-        </FormField>
-      </div>
     </FormSection>
   );
 };
