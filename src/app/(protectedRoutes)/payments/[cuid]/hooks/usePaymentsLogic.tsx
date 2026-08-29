@@ -1,6 +1,8 @@
 "use client";
 
+import { TourId } from "@src/tours";
 import { useMemo, use } from "react";
+import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { paymentService } from "@services/payment";
@@ -48,6 +50,8 @@ export function usePaymentsLogic({ params }: PaymentsLogicParams) {
 
   const stats = (statsData as any)?.data || null;
   const currency = (client as any)?.settings?.currency || "USD";
+
+  useTour(TourId.PAYMENTS, { waitForSelector: ".settings-sidebar" });
 
   return {
     cuid,

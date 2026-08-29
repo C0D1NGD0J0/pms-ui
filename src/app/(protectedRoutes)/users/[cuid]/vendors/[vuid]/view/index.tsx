@@ -297,7 +297,7 @@ export function VendorDetailView({
             isVisible: true,
             label: "Send Message",
             icon: <Icon name="bx-message" />,
-            isDisabled: true,
+            isDisabled: false,
             onClick: onSendMessage,
           }}
           showRating={{

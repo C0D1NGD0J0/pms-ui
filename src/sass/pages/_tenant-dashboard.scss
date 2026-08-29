@@ -603,3 +603,14 @@
     }
   }
 }
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .bank-setup-banner__cta {
+    background: hslaGen($primary-color);
+
+    &:hover {
+      background: hslaGen($blue-ink-color);
+    }
+  }
+}

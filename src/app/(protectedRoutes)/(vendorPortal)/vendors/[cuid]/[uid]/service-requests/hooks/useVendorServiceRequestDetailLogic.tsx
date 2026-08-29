@@ -1,5 +1,7 @@
 "use client";
 
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { useEvent } from "@hooks/event/useEvent";
@@ -367,6 +369,8 @@ export function useVendorServiceRequestDetailLogic(
       : backUrl;
     router.push(backurl);
   };
+
+  useTour(TourId.VENDOR_SR_DETAIL, { waitForSelector: ".page-header" });
 
   return {
     cuid,

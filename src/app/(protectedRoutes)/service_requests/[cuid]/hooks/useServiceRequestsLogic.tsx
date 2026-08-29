@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useMaintenanceRequests } from "@hooks/useMaintenanceRequests";
@@ -44,6 +46,8 @@ export function useServiceRequestsLogic({
   const handleNewRequest = () => {
     router.push(`/service_requests/${cuid}/new`);
   };
+
+  useTour(TourId.SERVICE_REQUESTS, { waitForSelector: ".page-header" });
 
   return {
     cuid,

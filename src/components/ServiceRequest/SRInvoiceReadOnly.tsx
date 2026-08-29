@@ -46,7 +46,7 @@ export function SRInvoiceReadOnly({
 }: SRInvoiceReadOnlyProps) {
   return (
     <PanelsWrapper>
-      <Panel variant="alt-2">
+      <Panel variant="alt-2" expandable>
         <PanelHeader
           headerTitleComponent={
             <div className="mr-panel-header-row">

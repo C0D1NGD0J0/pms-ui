@@ -18,7 +18,7 @@ export interface Manager {
 
 export interface PropertyManagerProps {
   manager: Manager;
-  onMessage?: () => void;
+  onMessage?: () => void; // v1.2: in-app messaging — currently opens mailto
   onCall?: () => void;
 }
 
@@ -28,7 +28,14 @@ export function PropertyManager({
   onCall,
 }: PropertyManagerProps) {
   const hasStats = manager.stats && manager.stats.length > 0;
-  const hasActions = onMessage || onCall;
+  const handleMessage =
+    onMessage ??
+    (() => {
+      if (manager.contact.email) {
+        window.location.href = `mailto:${manager.contact.email}`;
+      }
+    });
+  const hasActions = onCall || manager.contact.email;
 
   return (
     <div className="sidebar-section">
@@ -59,12 +66,12 @@ export function PropertyManager({
         )}
         {hasActions && (
           <div className="manager-actions">
-            {onMessage && (
+            {manager.contact.email && (
               <Button
                 className="btn btn-sm btn-outline"
-                label="Message"
-                icon={<Icon name="bx-message" />}
-                onClick={onMessage}
+                label="Email"
+                icon={<Icon name="bx-envelope" />}
+                onClick={handleMessage}
               />
             )}
             {onCall && (

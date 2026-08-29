@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { useDeactivateTenant, useGetClientTenant } from "@users/tenants/hooks";
@@ -28,7 +30,8 @@ export function useTenantDetailLogic(cuid: string, uid: string) {
   };
 
   const handleSendMessage = () => {
-    // Not implemented
+    const email = tenant?.profile?.email;
+    if (email) window.location.href = `mailto:${email}`;
   };
 
   const handleViewPayments = () => {
@@ -76,6 +79,8 @@ export function useTenantDetailLogic(cuid: string, uid: string) {
     { title: "Tenants", href: `/users/${cuid}/tenants` },
     { title: "Tenant Details" },
   ];
+
+  useTour(TourId.TENANT_DETAIL, { waitForSelector: ".employee-header" });
 
   return {
     tenant,

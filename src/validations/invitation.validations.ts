@@ -31,15 +31,20 @@ export const sanitizeInvitationFormData = (data: any) => {
       }
     });
 
-    const hasValidEmployeeData = Object.values(sanitized.employeeInfo).some(
-      (value) =>
-        value !== undefined &&
-        value !== null &&
-        value !== "" &&
-        (Array.isArray(value) ? value.length > 0 : true)
-    );
-    if (!hasValidEmployeeData) {
-      sanitized.employeeInfo = undefined;
+    // Keep employeeInfo for staff roles even if mostly empty —
+    // the superRefine enforces jobTitle + department for these roles.
+    const isStaffRole = ["manager", "staff", "admin"].includes(sanitized.role);
+    if (!isStaffRole) {
+      const hasValidEmployeeData = Object.values(sanitized.employeeInfo).some(
+        (value) =>
+          value !== undefined &&
+          value !== null &&
+          value !== "" &&
+          (Array.isArray(value) ? value.length > 0 : true)
+      );
+      if (!hasValidEmployeeData) {
+        sanitized.employeeInfo = undefined;
+      }
     }
   }
 

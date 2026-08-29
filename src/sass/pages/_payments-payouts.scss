@@ -190,6 +190,39 @@
     &--failed     { @include pill-badge("danger"); }
   }
 
+  .table-container {
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+
+      th,
+      td {
+        padding: $space-sm $space-md;
+        text-align: left;
+        font-size: $fs-base;
+        white-space: nowrap;
+      }
+
+      th {
+        font-weight: $fw-bold;
+        color: themeColor("grey");
+        font-size: $fs-sm;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border-bottom: 2px solid themeColor("light-grey");
+      }
+
+      td {
+        color: themeColor("dark-grey");
+        border-bottom: 1px solid themeColor("light-grey", 0.5);
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+    }
+  }
+
   &__load-more {
     align-self: center;
     margin-top: $space-sm;

@@ -1020,14 +1020,14 @@
   }
 
   &__summary {
-    font-size: $fs-sm;
+    font-size: $fs-base;
     color: hslaGen($dark-grey-color);
     line-height: 1.6;
     margin: 0;
   }
 
   &__row-label {
-    font-size: $fs-xsm;
+    font-size: $fs-sm;
     font-weight: $fw-bold;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1057,14 +1057,14 @@
   }
 
   &__flag-type {
-    font-size: $fs-xsm;
+    font-size: $fs-sm;
     font-weight: $fw-bold;
     color: themeColor("text-color");
   }
 
   &__flag-room {
     margin-left: auto;
-    font-size: $fs-xsm;
+    font-size: $fs-sm;
     font-weight: $fw-bold;
     color: hslaGen($primary-color);
   }
@@ -1072,7 +1072,7 @@
   &__flag-desc {
     margin: 0;
     line-height: 1.5;
-    font-size: $fs-sm;
+    font-size: $fs-base;
     padding: $space-sm;
     color: hslaGen($dark-grey-color);
   }

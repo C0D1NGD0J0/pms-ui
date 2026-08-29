@@ -1,4 +1,6 @@
 "use client";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { invitationService } from "@services/invite";
@@ -157,6 +159,8 @@ export function useStaffLogic(cuid: string) {
       setIsSubmittingInvite(false);
     }
   };
+
+  useTour(TourId.STAFF_LIST, { waitForSelector: ".page-header" });
 
   return {
     employees,

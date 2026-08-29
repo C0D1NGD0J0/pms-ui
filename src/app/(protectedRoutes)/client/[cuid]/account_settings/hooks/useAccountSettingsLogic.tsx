@@ -1,5 +1,7 @@
 "use client";
 
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useRef, use } from "react";
@@ -114,6 +116,8 @@ export function useAccountSettingsLogic(
   const handleTenantFeaturesSave = async () => {
     await tenantFeaturesSaveRef.current?.();
   };
+
+  useTour(TourId.ACCOUNT_SETTINGS, { waitForSelector: ".settings-sidebar" });
 
   return {
     cuid,

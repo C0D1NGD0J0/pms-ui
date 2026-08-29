@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useRouter } from "next/navigation";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 
@@ -23,7 +25,10 @@ export function useStaffDetailLogic(cuid: string, uid: string) {
     router.back();
   };
 
-  const handleSendMessage = () => {};
+  const handleSendMessage = () => {
+    const email = employee?.profile?.email;
+    if (email) window.location.href = `mailto:${email}`;
+  };
 
   const handleTabChange = (tabId: string) => {
     setActiveTab(tabId);
@@ -42,6 +47,8 @@ export function useStaffDetailLogic(cuid: string, uid: string) {
     { title: "Staff", href: `/users/${cuid}/staff` },
     { title: "Employee Details" },
   ];
+
+  useTour(TourId.STAFF_DETAIL, { waitForSelector: ".employee-header" });
 
   return {
     employee,

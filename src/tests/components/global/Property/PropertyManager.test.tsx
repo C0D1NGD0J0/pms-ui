@@ -55,16 +55,14 @@ describe("PropertyManager Component", () => {
       />
     );
 
-    expect(screen.getByRole("button", { name: "Message" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Email" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Call" })).toBeInTheDocument();
   });
 
-  it("does not render action buttons without callbacks", () => {
+  it("renders Email button even without callbacks when email exists", () => {
     render(<PropertyManager manager={mockManager} />);
 
-    expect(
-      screen.queryByRole("button", { name: "Message" })
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Email" })).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Call" })
     ).not.toBeInTheDocument();
@@ -74,19 +72,17 @@ describe("PropertyManager Component", () => {
     const mockOnMessage = jest.fn();
     render(<PropertyManager manager={mockManager} onMessage={mockOnMessage} />);
 
-    expect(screen.getByRole("button", { name: "Message" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Email" })).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Call" })
     ).not.toBeInTheDocument();
   });
 
-  it("renders only Call button when only onCall provided", () => {
+  it("renders both Email and Call buttons when onCall provided", () => {
     const mockOnCall = jest.fn();
     render(<PropertyManager manager={mockManager} onCall={mockOnCall} />);
 
-    expect(
-      screen.queryByRole("button", { name: "Message" })
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Email" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Call" })).toBeInTheDocument();
   });
 
@@ -94,7 +90,7 @@ describe("PropertyManager Component", () => {
     const mockOnMessage = jest.fn();
     render(<PropertyManager manager={mockManager} onMessage={mockOnMessage} />);
 
-    const messageButton = screen.getByRole("button", { name: "Message" });
+    const messageButton = screen.getByRole("button", { name: "Email" });
     fireEvent.click(messageButton);
 
     expect(mockOnMessage).toHaveBeenCalledTimes(1);
@@ -168,7 +164,7 @@ describe("PropertyManager Component", () => {
       />
     );
 
-    const messageIcon = container.querySelector(".bx-message");
+    const messageIcon = container.querySelector(".bx-envelope");
     const phoneIcons = container.querySelectorAll(".bx-phone");
 
     expect(messageIcon).toBeInTheDocument();

@@ -716,3 +716,10 @@
     }
   }
 }
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .tsr-add-note-btn {
+    background: hslaGen($primary-color);
+  }
+}

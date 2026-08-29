@@ -460,6 +460,11 @@
         themeColor("secondary", 0.2),
         themeColor("primary", 0.3)
       );
+
+      .timeline {
+        max-height: none;
+        overflow-y: visible;
+      }
     }
   }
 
@@ -533,4 +538,11 @@
   cursor: help;
   font-size: 0.85em;
   margin-bottom: 0.4rem;
+}
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .lease-show .tenant-card__avatar {
+    background: linear-gradient(135deg, hslaGen($primary-color) 0%, #0d3a4d 100%);
+  }
 }

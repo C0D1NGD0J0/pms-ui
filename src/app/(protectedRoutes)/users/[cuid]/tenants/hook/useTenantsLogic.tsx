@@ -1,4 +1,6 @@
 "use client";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { calcPercentage } from "@utils/index";
@@ -172,6 +174,8 @@ export function useTenantsLogic(cuid: string) {
       setModalErrorMessage("");
     }
   };
+
+  useTour(TourId.TENANTS_LIST, { waitForSelector: ".page-header" });
 
   return {
     tenants,

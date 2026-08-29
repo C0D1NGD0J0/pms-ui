@@ -304,7 +304,7 @@ export function useInvitationFormBase({
           defaultInvitationValues.employeeInfo
         );
       } else {
-        // Staff roles (manager, staff, admin)
+        // Staff roles (manager, staff)
         invitationForm.setFieldValue(
           "vendorInfo",
           defaultInvitationValues.vendorInfo
@@ -313,6 +313,11 @@ export function useInvitationFormBase({
           "tenantInfo",
           defaultInvitationValues.tenantInfo
         );
+        // Clear department when switching to manager (managers don't need one)
+        if (role === "manager") {
+          invitationForm.setFieldValue("employeeInfo.department", "");
+          invitationForm.setFieldValue("employeeInfo.permissions", []);
+        }
       }
 
       // populate with default data for all roles
@@ -322,6 +327,20 @@ export function useInvitationFormBase({
     },
     [invitationForm, populateWithDefaultData]
   );
+
+  const handleDepartmentSelect = useCallback(
+    (dept: string) => {
+      invitationForm.setFieldValue("employeeInfo.department", dept);
+    },
+    [invitationForm]
+  );
+
+  const selectedDepartment =
+    (
+      invitationForm.values as {
+        employeeInfo?: { department?: string };
+      }
+    ).employeeInfo?.department || "";
 
   const handleMessageCountChange = useCallback((count: number) => {
     setMessageCount(count);
@@ -401,6 +420,8 @@ export function useInvitationFormBase({
     getTabLabel,
     handleTabChange,
     handleRoleSelect,
+    handleDepartmentSelect,
+    selectedDepartment,
     handleMessageCountChange,
     handleShowInviteMessageToggle,
     resetForm,

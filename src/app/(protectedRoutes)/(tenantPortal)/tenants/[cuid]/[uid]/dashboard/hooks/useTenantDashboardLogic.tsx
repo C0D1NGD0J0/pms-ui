@@ -1,5 +1,7 @@
 "use client";
 
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { leaseService } from "@services/lease";
 import { useEvent } from "@hooks/event/useEvent";
 import { useCallback, useMemo, use } from "react";
@@ -162,6 +164,8 @@ export function useTenantDashboardLogic({
   const handleDashboardPayWithCard = () => {
     if (confirmPayment) handlePayWithCard(confirmPayment.pytuid);
   };
+
+  useTour(TourId.TENANT_WELCOME, { waitForSelector: ".page-header" });
 
   const actionablePaymentBannerType =
     firstActionablePayment !== null &&

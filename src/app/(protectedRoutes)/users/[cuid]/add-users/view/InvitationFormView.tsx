@@ -1,8 +1,7 @@
 "use client";
-import React from "react";
 import { Icon } from "@components/Icon";
-import { IUnifiedPermissions } from "@src/interfaces";
-import { Button, Form } from "@components/FormElements";
+import React, { useEffect } from "react";
+import { FormSection } from "@components/FormLayout";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import { InvitationFormValues } from "@validations/invitation.validations";
 import {
@@ -15,6 +14,15 @@ import {
   IInvitationTableData,
   IInvitationFormData,
 } from "@interfaces/invitation.interface";
+import {
+  FormInput,
+  FormLabel,
+  FormField,
+  TextArea,
+  Checkbox,
+  Button,
+  Form,
+} from "@components/FormElements";
 
 import { useInvitationFormBase } from "../hooks";
 import {
@@ -32,10 +40,11 @@ interface InvitationFormViewProps {
   isRoleLocked?: boolean;
   editingInvitation?: IInvitationTableData;
   currentUserRole?: string;
-  permission: IUnifiedPermissions;
   onSubmit: (values: InvitationFormValues) => void;
   formBase: ReturnType<typeof useInvitationFormBase>;
   onSaveDraft: (values: InvitationFormValues) => void;
+  adminOptions?: { value: string; label: string }[];
+  managerOptions?: { value: string; label: string }[];
 }
 
 export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
@@ -46,12 +55,14 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
   onPreview,
   isSubmitting = false,
   isRoleLocked = false,
-  permission,
   editingInvitation,
+  adminOptions,
+  managerOptions,
 }) => {
   const {
     activeTab,
     selectedRole,
+    selectedDepartment,
     messageCount,
     showInviteMessage,
     invitationForm,
@@ -60,9 +71,20 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
     getTabLabel,
     handleTabChange,
     handleRoleSelect,
+    handleDepartmentSelect,
     handleMessageCountChange,
     handleShowInviteMessageToggle,
   } = formBase;
+
+  // Restore invite message state when editing an existing invitation
+  useEffect(() => {
+    if (invitationForm.values.metadata?.inviteMessage) {
+      handleShowInviteMessageToggle(true);
+      handleMessageCountChange(
+        invitationForm.values.metadata.inviteMessage.length
+      );
+    }
+  }, []);
 
   const tabs = [
     {
@@ -73,18 +95,9 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
         <RoleSelectionTab
           formData={invitationForm}
           selectedRole={selectedRole}
-          messageCount={messageCount}
-          showInviteMessage={showInviteMessage}
+          selectedDepartment={selectedDepartment}
           onRoleSelect={handleRoleSelect}
-          onFieldChange={(field, value) =>
-            invitationForm.setFieldValue(
-              field as keyof InvitationFormValues,
-              value
-            )
-          }
-          onMessageCountChange={handleMessageCountChange}
-          onShowInviteMessageToggle={handleShowInviteMessageToggle}
-          permission={permission}
+          onDepartmentSelect={handleDepartmentSelect}
           isRoleLocked={isRoleLocked}
           editingInvitation={editingInvitation}
         />
@@ -96,6 +109,161 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
       isVisible: isTabVisible("details"),
       content: (
         <>
+          <FormSection
+            title="Contact Information"
+            description="Enter the essential contact details for the invitation"
+          >
+            <div className="form-fields">
+              <FormField
+                error={{
+                  msg: (invitationForm.errors["inviteeEmail"] as string) || "",
+                  touched: invitationForm.isTouched("inviteeEmail"),
+                }}
+              >
+                <FormLabel htmlFor="inviteeEmail" label="Email Address *" />
+                <FormInput
+                  required
+                  type="email"
+                  id="inviteeEmail"
+                  name="inviteeEmail"
+                  placeholder="Enter email address"
+                  value={invitationForm.values.inviteeEmail}
+                  onChange={(e) =>
+                    invitationForm.setFieldValue("inviteeEmail", e.target.value)
+                  }
+                />
+              </FormField>
+            </div>
+
+            <div className="form-fields">
+              <FormField
+                error={{
+                  msg:
+                    (invitationForm.errors[
+                      "personalInfo.firstName"
+                    ] as string) || "",
+                  touched: invitationForm.isTouched("personalInfo.firstName"),
+                }}
+              >
+                <FormLabel htmlFor="firstName" label="First Name *" />
+                <FormInput
+                  id="firstName"
+                  type="text"
+                  name="firstName"
+                  placeholder="Enter first name"
+                  value={invitationForm.values.personalInfo.firstName}
+                  onChange={(e) =>
+                    invitationForm.setFieldValue(
+                      "personalInfo.firstName",
+                      e.target.value
+                    )
+                  }
+                  required
+                />
+              </FormField>
+              <FormField
+                error={{
+                  msg:
+                    (invitationForm.errors[
+                      "personalInfo.lastName"
+                    ] as string) || "",
+                  touched: invitationForm.isTouched("personalInfo.lastName"),
+                }}
+              >
+                <FormLabel htmlFor="lastName" label="Last Name *" />
+                <FormInput
+                  id="lastName"
+                  type="text"
+                  name="lastName"
+                  placeholder="Enter last name"
+                  value={invitationForm.values.personalInfo.lastName}
+                  onChange={(e) =>
+                    invitationForm.setFieldValue(
+                      "personalInfo.lastName",
+                      e.target.value
+                    )
+                  }
+                  required
+                />
+              </FormField>
+            </div>
+
+            <div className="form-fields">
+              <FormField
+                error={{
+                  msg:
+                    (invitationForm.errors[
+                      "personalInfo.phoneNumber"
+                    ] as string) || "",
+                  touched: invitationForm.isTouched("personalInfo.phoneNumber"),
+                }}
+              >
+                <FormLabel htmlFor="phoneNumber" label="Phone Number" />
+                <FormInput
+                  id="phoneNumber"
+                  type="tel"
+                  name="phoneNumber"
+                  placeholder="+1 (555) 123-4567"
+                  value={invitationForm.values.personalInfo.phoneNumber || ""}
+                  onChange={(e) =>
+                    invitationForm.setFieldValue(
+                      "personalInfo.phoneNumber",
+                      e.target.value
+                    )
+                  }
+                />
+              </FormField>
+            </div>
+
+            <div className="form-fields">
+              <FormField>
+                <Checkbox
+                  id="showInviteMessage"
+                  name="showInviteMessage"
+                  label="Add personal message to invitation"
+                  checked={showInviteMessage}
+                  onChange={(e) =>
+                    handleShowInviteMessageToggle(e.target.checked)
+                  }
+                />
+              </FormField>
+            </div>
+
+            {showInviteMessage && (
+              <div className="form-fields">
+                <FormField
+                  error={{
+                    msg:
+                      (invitationForm.errors[
+                        "metadata.inviteMessage"
+                      ] as string) || "",
+                    touched: invitationForm.isTouched("metadata.inviteMessage"),
+                  }}
+                >
+                  <FormLabel htmlFor="inviteMessage" label="Personal Message" />
+                  <TextArea
+                    id="inviteMessage"
+                    name="inviteMessage"
+                    rows={5}
+                    placeholder="Add a personal message to the invitation (optional)"
+                    value={invitationForm.values.metadata?.inviteMessage || ""}
+                    onChange={(e: any) => {
+                      invitationForm.setFieldValue(
+                        "metadata.inviteMessage",
+                        e.target.value
+                      );
+                      handleMessageCountChange(e.target.value.length);
+                    }}
+                    maxLength={500}
+                  />
+                  <small style={{ color: "#7d8da1", fontSize: "12px" }}>
+                    {messageCount}/500 characters
+                  </small>
+                </FormField>
+              </div>
+            )}
+          </FormSection>
+
           {selectedRole === "vendor" && (
             <VendorInvitationTab
               form={invitationForm}
@@ -120,6 +288,10 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
               <EmployeeDetailsTab
                 form={invitationForm}
                 collapsableSections={false}
+                hideRoleScoping={selectedRole === "manager"}
+                managers={
+                  selectedRole === "manager" ? adminOptions : managerOptions
+                }
               />
             )}
         </>

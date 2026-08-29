@@ -5,6 +5,7 @@ import { ChangeEvent, useState } from "react";
 import { ISignupForm } from "@interfaces/index";
 import { UseFormReturnType } from "@mantine/form";
 import { Button, Form } from "@components/FormElements";
+import { type SubscriptionPlan, type BillingInterval } from "@utils/constants";
 import {
   ModernAuthLayout,
   AuthBrandPanel,
@@ -34,14 +35,15 @@ interface RegisterViewProps {
   handleSubmit: (values: ISignupForm) => void;
   selectedPlan: string | null;
   handleSelectPlan: (
-    plan: "essential" | "growth" | "portfolio",
+    plan: SubscriptionPlan,
     pricingId: string | null,
     lookUpKey: string | null,
-    billingInterval: "monthly" | "annual"
+    billingInterval: BillingInterval
   ) => void;
   plansData: any;
   isLoadingPlans: boolean;
   isPlansError: boolean;
+  preselectedInterval?: BillingInterval;
 }
 
 export function RegisterView({
@@ -60,6 +62,7 @@ export function RegisterView({
   plansData,
   isLoadingPlans,
   isPlansError,
+  preselectedInterval,
 }: RegisterViewProps) {
   const t = useTranslations("auth");
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
@@ -124,6 +127,7 @@ export function RegisterView({
           isLoadingPlans={isLoadingPlans}
           isPlansError={isPlansError}
           accountType={accountType}
+          initialInterval={preselectedInterval}
         />
       </div>
     );

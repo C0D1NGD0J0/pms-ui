@@ -1,6 +1,8 @@
 "use client";
 
+import { TourId } from "@src/tours";
 import { Icon } from "@components/Icon";
+import { useTour } from "@hooks/useTour";
 import { leaseService } from "@services/lease";
 import { useQuery } from "@tanstack/react-query";
 import { useEntitlements } from "@hooks/contexts";
@@ -28,6 +30,11 @@ export function useDashboardLogic(cuid: string) {
   const { getUsageInfo, status: subStatus, hasFeature } = useEntitlements();
 
   const { data: stats, isLoading, isError } = useDashboardStats(cuid);
+
+  // Guided tours — staff and PM see different dashboards
+  useTour(isStaff ? TourId.STAFF_DASHBOARD : TourId.PM_DASHBOARD, {
+    waitForSelector: isStaff ? ".tm-dashboard__stats" : ".dashboard-insights",
+  });
 
   const today = new Date();
   const hour = today.getHours();

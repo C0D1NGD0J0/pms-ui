@@ -1309,4 +1309,18 @@
   }
 }
 
+// ── Dark mode ──
+[data-theme="dark"] {
+  .checkbox-wrapper .form-field_checkbox:checked {
+    background-color: hslaGen($primary-color);
+    border-color: hslaGen($primary-color);
+  }
+
+  .settings-card__icon {
+    &--primary {
+      background: hslaGen($primary-color);
+    }
+  }
+}
+
 // DO NOT ADD MORE LEGACY CLASSES — use SettingsLayout components instead

@@ -944,6 +944,27 @@ export const SUBSCRIPTION_STATUS = {
   EXPIRED: "expired",
 } as const;
 
+export const SUBSCRIPTION_PLANS = {
+  ESSENTIAL: "essential",
+  GROWTH: "growth",
+  PORTFOLIO: "portfolio",
+} as const;
+
+export type SubscriptionPlan =
+  (typeof SUBSCRIPTION_PLANS)[keyof typeof SUBSCRIPTION_PLANS];
+
+export const VALID_PLAN_NAMES = Object.values(SUBSCRIPTION_PLANS);
+
+export const BILLING_INTERVALS = {
+  MONTHLY: "monthly",
+  ANNUAL: "annual",
+} as const;
+
+export type BillingInterval =
+  (typeof BILLING_INTERVALS)[keyof typeof BILLING_INTERVALS];
+
+export const VALID_BILLING_INTERVALS = Object.values(BILLING_INTERVALS);
+
 export const SUBSCRIPTION_UI = {
   REQUIRED_TITLE: "Subscription Required",
   REQUIRED_DESCRIPTION:
@@ -1508,7 +1529,6 @@ export const DEPARTMENT_FORM_OPTIONS: FilterOption[] = [
     label: "Security",
     labelKey: "options.departments.security",
   },
-  { value: "other", label: "Other", labelKey: "options.departments.other" },
 ];
 
 // Employee role options for forms (staff / manager / conditionally admin)

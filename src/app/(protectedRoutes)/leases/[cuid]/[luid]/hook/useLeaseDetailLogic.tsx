@@ -1,6 +1,8 @@
 "use client";
 
+import { TourId } from "@src/tours";
 import { Icon } from "@components/Icon";
+import { useTour } from "@hooks/useTour";
 import { EventTypes } from "@services/events";
 import { leaseService } from "@services/lease";
 import { useEvent } from "@hooks/event/useEvent";
@@ -380,6 +382,7 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
             <FinancialTab
               financialSummary={responseData.financialSummary}
               leasePayments={leasePayments}
+              leaseStatus={lease?.status}
             />
           ),
         },
@@ -422,6 +425,8 @@ export function useLeaseDetailLogic({ params }: UseLeaseDetailLogicProps) {
         },
       ]
     : [];
+
+  useTour(TourId.LEASE_DETAIL, { waitForSelector: ".page-header" });
 
   return {
     cuid,

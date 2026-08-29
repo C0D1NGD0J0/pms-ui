@@ -884,3 +884,11 @@
     }
   }
 }
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .vendor-services .services-table-header,
+  .vendor-projects .projects-table-header {
+    background: hslaGen($primary-color);
+  }
+}

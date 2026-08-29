@@ -416,12 +416,12 @@
       box-shadow 0.25s ease;
 
     &.toggled {
-      background-color: themeColor("primary");
-      box-shadow: inset 0 1px 4px themeColor("primary", 0.3);
+      background-color: themeColor("success");
+      box-shadow: inset 0 1px 4px themeColor("success", 0.3);
 
       .toggle-handle {
         left: 2.75rem;
-        box-shadow: 0 2px 6px themeColor("primary", 0.4);
+        box-shadow: 0 2px 6px themeColor("success", 0.4);
       }
     }
 
@@ -457,8 +457,32 @@
 
   &:has(.toggle.toggled)::after {
     content: "On";
-    background: themeColor("primary", 0.1);
-    color: themeColor("primary");
+    background: themeColor("success", 0.1);
+    color: themeColor("success");
+  }
+}
+
+// ── Toggle dark mode ──
+[data-theme="dark"] {
+  .toggle-container {
+    .toggle {
+      background-color: hslaGen($dark-border);
+      box-shadow: inset 0 1px 4px hslaGen($dark-chrome, 0.4);
+
+      &.toggled {
+        background-color: hslaGen($success-color);
+      }
+    }
+
+    &::after {
+      background: hslaGen($dark-border, 0.5);
+      color: hslaGen($dark-muted);
+    }
+
+    &:has(.toggle.toggled)::after {
+      background: hslaGen($success-color, 0.15);
+      color: hslaGen($success-color);
+    }
   }
 }
 

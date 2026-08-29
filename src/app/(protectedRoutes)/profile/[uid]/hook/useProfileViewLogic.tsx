@@ -60,7 +60,12 @@ export function useProfileViewLogic(params: Promise<{ uid: string }>) {
   };
 
   const handlePrimaryAction = () => {
-    if (isOwnProfile) router.push(`/profile/${uid}/edit`);
+    if (isOwnProfile) {
+      router.push(`/profile/${uid}/edit`);
+    } else {
+      const email = data?.personalInfo?.email;
+      if (email) window.location.href = `mailto:${email}`;
+    }
   };
 
   const handleBack = () => router.back();

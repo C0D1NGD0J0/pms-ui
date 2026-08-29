@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { TourId } from "@src/tours";
 import { useAuth } from "@src/store";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { useTour } from "@hooks/useTour";
 import { LEASE_STATUS } from "@utils/constants";
 import { formatCurrency } from "@utils/currencyMapper";
 import { getDaysUntilExpiry } from "@utils/leaseHelpers";
@@ -233,6 +235,8 @@ export function useLeasesListLogic() {
     ],
     [cuid, permissions.isManagerOrAbove, permissions.isSubscriptionActive]
   );
+
+  useTour(TourId.LEASE_PAYMENTS, { waitForSelector: ".page-header" });
 
   return {
     cuid,

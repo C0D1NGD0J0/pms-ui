@@ -1,5 +1,7 @@
 "use client";
 
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { stripHtml } from "@utils/helpers";
 import { useRouter } from "next/navigation";
 import { formatDate } from "@utils/dateFormatter";
@@ -287,6 +289,10 @@ export function useTenantInspectionDetailLogic({
   const handleBack = () => {
     router.push(`/tenants/${cuid}/${uid}/inspections`);
   };
+
+  useTour(TourId.TENANT_INSPECTION, {
+    waitForSelector: ".inspection-detail-layout",
+  });
 
   return {
     // Common

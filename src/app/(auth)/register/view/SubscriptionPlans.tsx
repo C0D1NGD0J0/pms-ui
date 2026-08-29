@@ -5,18 +5,20 @@ import { Icon } from "@components/Icon";
 import { Loading } from "@components/Loading";
 import { EmptyState } from "@components/EmptyState";
 import { IServerSubscriptionPlan } from "@interfaces/subscription.interface";
+import { type SubscriptionPlan, type BillingInterval } from "@utils/constants";
 
 interface PlanSelectionProps {
   onSelectPlan: (
-    plan: "essential" | "growth" | "portfolio",
+    plan: SubscriptionPlan,
     pricingId: string | null,
     lookUpKey: string | null,
-    billingInterval: "monthly" | "annual"
+    billingInterval: BillingInterval
   ) => void;
   plansData?: IServerSubscriptionPlan[];
   isLoadingPlans?: boolean;
   isPlansError?: boolean;
   accountType?: "business" | "individual" | null;
+  initialInterval?: BillingInterval;
 }
 
 const PLAN_ICONS: Record<string, string> = {
@@ -31,8 +33,9 @@ export default function SubscriptionPlans({
   isLoadingPlans,
   isPlansError,
   accountType,
+  initialInterval,
 }: PlanSelectionProps) {
-  const [isAnnual, setIsAnnual] = useState(false);
+  const [isAnnual, setIsAnnual] = useState(initialInterval === "annual");
 
   if (isLoadingPlans) {
     return (
@@ -245,9 +248,11 @@ export default function SubscriptionPlans({
             const selectedPricing = isAnnual
               ? plan.pricing.annual
               : plan.pricing.monthly;
-            const billingInterval = isAnnual ? "annual" : "monthly";
+            const billingInterval: BillingInterval = isAnnual
+              ? "annual"
+              : "monthly";
             onSelectPlan(
-              plan.planName as "essential" | "growth" | "portfolio",
+              plan.planName as SubscriptionPlan,
               selectedPricing.priceId,
               selectedPricing.lookUpKey,
               billingInterval

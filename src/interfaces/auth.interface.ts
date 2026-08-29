@@ -38,6 +38,7 @@ export interface ICurrentUser {
     theme?: "light" | "dark";
     lang?: string;
     timezone?: string;
+    completedTours?: string[];
   };
   client: {
     cuid: string;

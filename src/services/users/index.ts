@@ -438,6 +438,28 @@ class UsersService {
       throw error;
     }
   }
+  // ── Guided Tours ───────────────────────────────────────────────
+
+  async completeTour(cuid: string, tourId: string) {
+    try {
+      await axios.post(
+        `${this.baseUrl}/${cuid}/tours/complete`,
+        { tourId },
+        this.axiosConfig
+      );
+    } catch (error) {
+      console.error("Error saving tour completion:", error);
+    }
+  }
+
+  async resetTours(cuid: string) {
+    try {
+      await axios.delete(`${this.baseUrl}/${cuid}/tours`, this.axiosConfig);
+    } catch (error) {
+      console.error("Error resetting tours:", error);
+      throw error;
+    }
+  }
 }
 
 export const userService = new UsersService();
