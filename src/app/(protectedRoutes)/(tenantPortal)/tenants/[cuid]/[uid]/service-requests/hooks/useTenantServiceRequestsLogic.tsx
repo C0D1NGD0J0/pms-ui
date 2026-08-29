@@ -1,6 +1,8 @@
 "use client";
 
 import React, { use } from "react";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { useMaintenanceRequests } from "@hooks/useMaintenanceRequests";
@@ -43,6 +45,8 @@ export function useTenantServiceRequestsLogic({
       target: { value: "" },
     } as React.ChangeEvent<HTMLInputElement>);
   };
+
+  useTour(TourId.TENANT_SERVICE_REQUESTS, { waitForSelector: ".page-header" });
 
   return {
     cuid,

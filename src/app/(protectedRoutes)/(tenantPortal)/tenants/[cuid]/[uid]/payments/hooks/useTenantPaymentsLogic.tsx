@@ -1,6 +1,8 @@
 "use client";
 
+import { TourId } from "@src/tours";
 import { useEffect, use } from "react";
+import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
 import { leaseService } from "@services/lease";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
@@ -158,6 +160,8 @@ export function useTenantPaymentsLogic({ params }: TenantPaymentsLogicParams) {
       },
     });
   };
+
+  useTour(TourId.TENANT_PAYMENTS, { waitForSelector: ".page-header" });
 
   return {
     cuid,
