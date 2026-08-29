@@ -10,7 +10,6 @@ import { useNotification } from "@hooks/useNotification";
 import { CsvUploadConfig } from "@components/CsvUploadModal";
 import { useSSENotifications } from "@store/sseNotification.store";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { IInvitationTableData } from "@interfaces/invitation.interface";
 import { SEAT_CONSUMING_ROLES, INVITATION_STATUS } from "@utils/constants";
 import { InvitationFormValues } from "@src/validations/invitation.validations";
@@ -40,7 +39,6 @@ export function useAddUsersLogic() {
   const { confirm, message } = useNotification();
   const queryClient = useQueryClient();
   const { client, user } = useAuth();
-  const permission = useUnifiedPermissions();
   const { notifications } = useSSENotifications();
   const { canCreate, showUpgradeModal } = useEntitlements();
   const cuid = client?.cuid || "";
@@ -421,7 +419,6 @@ export function useAddUsersLogic() {
   return {
     client,
     user,
-    permission,
     filterOptions,
     invitations,
     totalCount,

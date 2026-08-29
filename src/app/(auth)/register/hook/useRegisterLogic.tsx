@@ -7,8 +7,8 @@ import { zodResolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { SignupSchema } from "@validations/auth.validations";
-import { ChangeEvent, useEffect, useState, useRef } from "react";
 import { IServerSubscriptionPlan } from "@interfaces/subscription.interface";
+import { ChangeEvent, useCallback, useEffect, useState, useRef } from "react";
 import {
   type SubscriptionPlan,
   type BillingInterval,
@@ -22,34 +22,6 @@ export interface RegisterConfig {
   preselectedPlan?: SubscriptionPlan | null;
   preselectedInterval?: BillingInterval;
 }
-
-// Commented out for production - only for testing
-// const defaultTestUser = {
-//   firstName: "John",
-//   lastName: "Dangote",
-//   email: "john.dangote@example.com",
-//   password: "Password",
-//   cpassword: "Password",
-//   location: "Lagos, Nigeria",
-//   accountType: {
-//     planId: "",
-//     lookUpKey: undefined,
-//     planName: "" as "essential" | "growth" | "portfolio",
-//     isEnterpriseAccount: false,
-//     category: "individual" as const,
-//     billingInterval: "monthly" as const,
-//   },
-//   phoneNumber: "2348105301122",
-//   displayName: "John Dangote",
-//   companyProfile: {
-//     tradingName: "Dangote Realty Group",
-//     legalEntityName: "Dangote Realty Group LLC",
-//     website: "https://www.dangoterealty.com",
-//     companyEmail: "contact@dangoterealty.com",
-//     companyPhone: "2348105301122",
-//     companyAddress: "123 Business Street, Lagos, Nigeria",
-//   },
-// };
 
 export function useRegisterLogic(config?: RegisterConfig) {
   const { handleMutationError } = useErrorHandler();
@@ -101,31 +73,36 @@ export function useRegisterLogic(config?: RegisterConfig) {
     validate: zodResolver(SignupSchema) as any,
   });
 
-  const autoSelectPlan = (
-    planName: SubscriptionPlan,
-    acctType: "business" | "individual"
-  ): boolean => {
-    const matched = plansData?.find(
-      (p: IServerSubscriptionPlan) => p.planName === planName
-    );
-    if (!matched) return false;
+  const autoSelectPlan = useCallback(
+    (
+      planName: SubscriptionPlan,
+      acctType: "business" | "individual"
+    ): boolean => {
+      const matched = plansData?.find(
+        (p: IServerSubscriptionPlan) => p.planName === planName
+      );
+      if (!matched) return false;
 
-    const interval = config?.preselectedInterval ?? "monthly";
-    const pricing =
-      interval === "annual" ? matched.pricing.annual : matched.pricing.monthly;
+      const interval = config?.preselectedInterval ?? "monthly";
+      const pricing =
+        interval === "annual"
+          ? matched.pricing.annual
+          : matched.pricing.monthly;
 
-    setSelectedPlan(planName);
-    form.setFieldValue("accountType", {
-      planId: pricing.priceId || "",
-      planName,
-      category: acctType,
-      lookUpKey: pricing.lookUpKey || undefined,
-      isEnterpriseAccount: acctType === "business",
-      billingInterval: interval,
-    });
-    setCurrentStep(2);
-    return true;
-  };
+      setSelectedPlan(planName);
+      form.setFieldValue("accountType", {
+        planId: pricing.priceId || "",
+        planName,
+        category: acctType,
+        lookUpKey: pricing.lookUpKey || undefined,
+        isEnterpriseAccount: acctType === "business",
+        billingInterval: interval,
+      });
+      setCurrentStep(2);
+      return true;
+    },
+    [plansData, config?.preselectedInterval, form]
+  );
 
   useEffect(() => {
     if (
@@ -148,7 +125,7 @@ export function useRegisterLogic(config?: RegisterConfig) {
     // growth: wait for user to pick account type in Step 0
 
     hasAppliedPreselection.current = true;
-  }, [plansData]);
+  }, [plansData, config?.preselectedPlan, autoSelectPlan]);
 
   const handleSelectAccountType = (type: "business" | "individual") => {
     setAccountType(type);

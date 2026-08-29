@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
@@ -184,20 +184,33 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
 function ResetToursPanel() {
   const { user } = useAuth();
   const { openNotification } = useNotification();
+  const [isResetting, setIsResetting] = useState(false);
   const cuid = user?.client?.cuid;
 
   const handleReset = async () => {
-    for (const tour of TOUR_REGISTRY) {
-      tourStorage.remove(tourStorageKey(tour.id, tour.version));
+    setIsResetting(true);
+    try {
+      for (const tour of TOUR_REGISTRY) {
+        tourStorage.remove(tourStorageKey(tour.id, tour.version));
+      }
+      if (cuid) {
+        await userService.resetTours(cuid);
+      }
+      openNotification(
+        "success",
+        "Tours Reset",
+        "Guided tours will appear again on your next visit."
+      );
+    } catch (error: unknown) {
+      const msg =
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message ||
+        (error as Error)?.message ||
+        "Failed to reset tours";
+      openNotification("error", "Reset Failed", msg);
+    } finally {
+      setIsResetting(false);
     }
-    if (cuid) {
-      await userService.resetTours(cuid);
-    }
-    openNotification(
-      "success",
-      "Tours Reset",
-      "Guided tours will appear again on your next visit."
-    );
   };
 
   return (
@@ -211,6 +224,8 @@ function ResetToursPanel() {
             className="btn btn-outline btn-sm"
             icon={<Icon name="bx-revision" />}
             onClick={handleReset}
+            loading={isResetting}
+            disabled={isResetting}
           />
         </div>
       </PanelContent>

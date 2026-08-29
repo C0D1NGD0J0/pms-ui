@@ -1,7 +1,8 @@
 "use client";
 
-import "driver.js/dist/driver.css";
 import storage from "@utils/storage";
+import "driver.js/dist/driver.css";
+import type { Driver } from "driver.js";
 import type { TourRole } from "@src/tours";
 import { useAuth } from "@store/auth.store";
 import { userService } from "@services/users";
@@ -32,7 +33,7 @@ export function useTour(tourId: TourId, options: UseTourOptions = {}) {
 
   const { user } = useAuth();
   const { activeTourId, setActiveTour } = useTourStore();
-  const driverRef = useRef<any>(null);
+  const driverRef = useRef<Driver | null>(null);
   const observerRef = useRef<MutationObserver | null>(null);
   const sidebarWasCollapsed = useRef(false);
   const startedRef = useRef(false);
@@ -114,9 +115,7 @@ export function useTour(tourId: TourId, options: UseTourOptions = {}) {
           },
         })),
         onDestroyStarted: () => {
-          if (!driverInstance.hasNextStep()) {
-            driverInstance.destroy();
-          }
+          driverInstance.destroy();
           markCompleted();
         },
       });

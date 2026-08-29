@@ -54,7 +54,6 @@ const InviteUsers: React.FC = () => {
           onSubmit={logic.onSubmit}
           formBase={logic.formBase}
           onCancel={logic.onCancel}
-          permission={logic.permission}
           onPreview={logic.onPreview}
           onSaveDraft={logic.onSaveDraft}
           isRoleLocked={logic.isRoleLocked}

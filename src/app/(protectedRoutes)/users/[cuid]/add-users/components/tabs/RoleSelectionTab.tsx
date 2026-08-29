@@ -3,7 +3,6 @@ import React from "react";
 import { RoleTile } from "@components/RoleTile";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout";
-import { IUnifiedPermissions } from "@interfaces/index";
 import {
   IInvitationFormData,
   IUserRole,
@@ -13,7 +12,6 @@ interface RoleSelectionTabProps {
   formData: UseFormReturnType<IInvitationFormData>;
   selectedRole: IUserRole | null;
   selectedDepartment: string;
-  permission: IUnifiedPermissions;
   isRoleLocked?: boolean;
   onRoleSelect: (role: IUserRole) => void;
   onDepartmentSelect: (dept: string) => void;

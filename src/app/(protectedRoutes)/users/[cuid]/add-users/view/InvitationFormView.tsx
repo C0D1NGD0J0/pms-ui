@@ -2,7 +2,6 @@
 import { Icon } from "@components/Icon";
 import React, { useEffect } from "react";
 import { FormSection } from "@components/FormLayout";
-import { IUnifiedPermissions } from "@src/interfaces";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import { InvitationFormValues } from "@validations/invitation.validations";
 import {
@@ -41,7 +40,6 @@ interface InvitationFormViewProps {
   isRoleLocked?: boolean;
   editingInvitation?: IInvitationTableData;
   currentUserRole?: string;
-  permission: IUnifiedPermissions;
   onSubmit: (values: InvitationFormValues) => void;
   formBase: ReturnType<typeof useInvitationFormBase>;
   onSaveDraft: (values: InvitationFormValues) => void;
@@ -57,7 +55,6 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
   onPreview,
   isSubmitting = false,
   isRoleLocked = false,
-  permission,
   editingInvitation,
   adminOptions,
   managerOptions,
@@ -101,7 +98,6 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
           selectedDepartment={selectedDepartment}
           onRoleSelect={handleRoleSelect}
           onDepartmentSelect={handleDepartmentSelect}
-          permission={permission}
           isRoleLocked={isRoleLocked}
           editingInvitation={editingInvitation}
         />
