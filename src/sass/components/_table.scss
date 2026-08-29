@@ -446,6 +446,15 @@ tfoot {
     .custom-td a:focus {
       color: hslaGen($primary-color);
     }
+
+    .ant-checkbox-checked {
+      background-color: hslaGen($primary-color);
+
+      .ant-checkbox-inner {
+        border-color: hslaGen($primary-color);
+        background-color: hslaGen($primary-color);
+      }
+    }
   }
 
   tfoot {
@@ -482,6 +491,83 @@ tfoot {
           background-color: hslaGen($dark-border, 0.3);
         }
       }
+    }
+  }
+
+  // Ant Design pagination — dark mode
+  .ant-pagination {
+    .ant-pagination-item {
+      background: hslaGen($dark-elevated);
+      border-color: hslaGen($dark-border);
+
+      a {
+        color: hslaGen($dark-text);
+      }
+
+      &-active {
+        background: hslaGen($primary-color, 0.2);
+        border-color: hslaGen($primary-color);
+
+        a {
+          color: hslaGen($dark-text);
+          font-weight: 600;
+        }
+      }
+
+      &:hover:not(.ant-pagination-item-active) {
+        background: hslaGen($dark-border, 0.6);
+        border-color: hslaGen($dark-muted);
+      }
+    }
+
+    .ant-pagination-prev,
+    .ant-pagination-next {
+      .ant-pagination-item-link {
+        color: hslaGen($dark-text);
+        background: hslaGen($dark-elevated);
+        border-color: hslaGen($dark-border);
+      }
+
+      &:hover .ant-pagination-item-link {
+        color: hslaGen($dark-text);
+        background: hslaGen($dark-border, 0.6);
+        border-color: hslaGen($dark-muted);
+      }
+
+      &.ant-pagination-disabled .ant-pagination-item-link {
+        color: hslaGen($dark-muted, 0.5);
+        background: hslaGen($dark-surface);
+        border-color: hslaGen($dark-border, 0.4);
+      }
+    }
+
+    .ant-pagination-options {
+      .ant-select-selector {
+        background: hslaGen($dark-elevated);
+        border-color: hslaGen($dark-border);
+        color: hslaGen($dark-text);
+      }
+    }
+
+    .ant-pagination-total-text {
+      color: hslaGen($dark-muted);
+    }
+  }
+
+  // Action icons in table cells
+  .action-icons {
+    a,
+    button {
+      color: hslaGen($dark-text);
+    }
+
+    i {
+      color: hslaGen($dark-muted);
+    }
+
+    a:hover i,
+    button:hover i {
+      color: hslaGen($dark-text);
     }
   }
 

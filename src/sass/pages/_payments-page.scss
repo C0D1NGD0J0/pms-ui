@@ -373,3 +373,11 @@
     color: themeColor('primary');
   }
 }
+
+// ── Dark mode ──
+[data-theme="dark"] {
+  .expense-summary-row__pct {
+    background: hslaGen($dark-border);
+    color: hslaGen($dark-text);
+  }
+}

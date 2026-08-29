@@ -6,6 +6,7 @@ import { StatusBadge } from "@components/Badge";
 import { EmptyState } from "@components/EmptyState";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency, formatDate } from "@utils/index";
+import { renderTruncatedText } from "@src/components/Utils";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PaymentRecordStatus,
@@ -97,8 +98,11 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         title: t("table.property"),
         dataIndex: "property",
         render: (value: string) => (
-          <span className="pmt-group-name">{value}</span>
+          <span className="pmt-group-name">
+            {renderTruncatedText(value, "150px")}
+          </span>
         ),
+        // renderTruncatedText(value, "150px"),
       },
       {
         title: t("pageTitle"),
