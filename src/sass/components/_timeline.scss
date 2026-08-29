@@ -6,6 +6,8 @@
   padding-bottom: $space-sm;
   list-style: none;
   margin: 0;
+  max-height: 50rem;
+  overflow-y: auto;
 
   // Connector line
   &::before {

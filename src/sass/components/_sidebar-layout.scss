@@ -29,13 +29,9 @@
     position: sticky;
     top: $space-lg;
     align-self: start;
-    max-height: max-content;
-    overflow-y: auto;
 
     @include breakpoint($bp-sm, max) {
       position: static;
-      max-height: none;
-      overflow: visible;
       order: 1;
     }
   }

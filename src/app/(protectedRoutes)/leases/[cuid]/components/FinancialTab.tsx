@@ -5,11 +5,15 @@ import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { ExpandableCard } from "@components/ExpandableCard";
 import type { PaymentListItem } from "@interfaces/payment.interface";
-import { LeaseFinancialSummary } from "@src/interfaces/lease.interface";
+import {
+  LeaseFinancialSummary,
+  LeaseStatusEnum,
+} from "@src/interfaces/lease.interface";
 
 interface FinancialTabProps {
   financialSummary: LeaseFinancialSummary;
   leasePayments?: PaymentListItem[];
+  leaseStatus?: LeaseStatusEnum;
 }
 
 function getDaySuffix(day: number): string {
@@ -106,9 +110,16 @@ function PaymentStatusBadge({
   return <StatusBadge status={badge}>{label}</StatusBadge>;
 }
 
+const INACTIVE_LEASE_STATUSES = new Set([
+  LeaseStatusEnum.EXPIRED,
+  LeaseStatusEnum.TERMINATED,
+  LeaseStatusEnum.CANCELLED,
+]);
+
 export const FinancialTab: React.FC<FinancialTabProps> = ({
   financialSummary,
   leasePayments = [],
+  leaseStatus,
 }) => {
   const currencyCode = financialSummary.currency || "USD";
 
@@ -209,8 +220,13 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
   const currentMonthStatus = currentMonthResult?.status ?? null;
 
   const showFirstPaymentBanner = isProRated;
+  const isLeaseInactive = leaseStatus
+    ? INACTIVE_LEASE_STATUSES.has(leaseStatus)
+    : false;
   const showUpcomingRent =
-    moveInPassed && (!isProRated || firstPaymentStatus === "paid");
+    moveInPassed &&
+    !isLeaseInactive &&
+    (!isProRated || firstPaymentStatus === "paid");
 
   const firstPaymentDateDisplay = moveInDate
     ? moveInDate.toLocaleDateString("en-US", {
