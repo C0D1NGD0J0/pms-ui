@@ -24,6 +24,7 @@ export interface MenuItem {
   visible?: boolean | ((user: ICurrentUser | null | undefined) => boolean);
   onClick?: (e: React.MouseEvent) => void;
   locked?: boolean;
+  tourId?: string;
 }
 
 export interface MenuSection {
@@ -75,24 +76,28 @@ export const useMenuItems = () => {
           path: `/tenants/${cuid}/${uid}/lease`,
           icon: "bx bx-book-open",
           label: "leases",
+          tourId: "nav-lease",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
           path: `/tenants/${cuid}/${uid}/service-requests`,
           icon: "bx bx-wrench",
           label: "serviceRequests",
+          tourId: "nav-service-requests",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
           path: `/tenants/${cuid}/${uid}/payments`,
           icon: "bx bx-wallet",
           label: "payments",
+          tourId: "nav-payments",
           visible: () => permissions.isTenant && !!uid && !!cuid,
         },
         {
           path: `/tenants/${cuid}/${uid}/inspections`,
           icon: "bx bx-search-alt",
           label: "inspections",
+          tourId: "nav-inspections",
           visible: () => permissions.isTenant && !!uid && !!cuid,
           locked: !(currentUser?.client?.tenantFeatures?.inspections ?? true),
         },
@@ -163,18 +168,21 @@ export const useMenuItems = () => {
           path: `/properties/${currentUser?.client.cuid}`,
           icon: "bx bx-building-house",
           label: "properties",
+          tourId: "nav-properties",
           visible: () => permissions.canAccess("properties"),
         },
         {
           path: `/leases/${currentUser?.client.cuid}`,
           icon: "bx bx-book-open",
           label: "leases",
+          tourId: "nav-leases",
           visible: () => permissions.canAccess("leases"),
         },
         {
           path: `/service_requests/${currentUser?.client.cuid}`,
           icon: "bx bx-wrench",
           label: "serviceRequests",
+          tourId: "nav-service-requests",
           visible: () =>
             !isPortalUser && permissions.canAccess("service_requests"),
           locked: !hasFeature("maintenanceRequestService"),
@@ -191,12 +199,13 @@ export const useMenuItems = () => {
           path: `/messages/${currentUser?.client.cuid}`,
           icon: "bx bx-message-square-dots",
           label: "messages",
-          visible: () => !isPortalUser && permissions.canAccess("messages"),
+          visible: () => false, // v1.2: in-app messaging
         },
         {
           path: `/inspections/${currentUser?.client.cuid}`,
           icon: "bx bx-search-alt",
           label: "inspections",
+          tourId: "nav-inspections",
           locked: !hasFeature("inspectionService"),
           visible: () => !isPortalUser && permissions.canAccess("inspections"),
         },
@@ -211,25 +220,25 @@ export const useMenuItems = () => {
         {
           path: `/users/${currentUser?.client.cuid}/tenants`,
           icon: "bx bx-group",
-          label: "tenants",
+          label: "Tenants",
           visible: () => permissions.canAccess("users.tenants"),
         },
         {
           path: `/users/${currentUser?.client.cuid}/vendors`,
           icon: "bx bx-building",
-          label: "vendors",
+          label: "Vendors",
           visible: () => permissions.canAccess("users.vendors"),
         },
         {
           path: `/users/${currentUser?.client.cuid}/staff`,
           icon: "bx bx-id-card",
-          label: "employees",
+          label: "Employees",
           visible: () => permissions.canAccess("users.employees"),
         },
         {
           path: `/users/${currentUser?.client.cuid}/add-users`,
           icon: "bx bx-plus",
-          label: "addUsers",
+          label: "Add Users",
           visible: () => permissions.canAccess("users.add"),
         },
       ],
@@ -249,6 +258,7 @@ export const useMenuItems = () => {
           path: `/payments/${currentUser?.client.cuid}`,
           icon: "bx bx-wallet",
           label: "payments",
+          tourId: "nav-payments",
           visible: () => !isPortalUser && permissions.canAccess("wallet"),
         },
         {

@@ -40,8 +40,8 @@
   }
 
   &-active {
-    background: themeColor("primary");
-    color: themeColor("white");
+    background: themeColor("success", 0.12);
+    color: themeColor("success");
   }
 
   &-completed,
@@ -337,6 +337,29 @@
     &.neutral {
       background: hslaGen($dark-border, 0.5);
       color: hslaGen($dark-text);
+    }
+  }
+
+  .employee-tag {
+    &-skill {
+      background: hslaGen($primary-color, 0.25);
+      color: hslaGen($dark-text);
+    }
+
+    &-employment {
+      background: hslaGen($dark-border, 0.5);
+      color: hslaGen($dark-text);
+    }
+
+    &-achievement,
+    &-department {
+      background: hslaGen($warning-color, 0.25);
+      color: hslaGen($warning-color);
+    }
+
+    &-permission {
+      background: hslaGen($success-color, 0.2);
+      color: hslaGen($success-color);
     }
   }
 }

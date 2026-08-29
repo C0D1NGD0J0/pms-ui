@@ -114,12 +114,7 @@ export function SRInvoiceTable({ invoices, onView }: SRInvoiceTableProps) {
       title: "Action",
       dataIndex: "index",
       render: (_: number, record: InvoiceRow) => (
-        <Icon
-          name="bx-show"
-          size="2rem"
-          color="#000"
-          onClick={() => onView(record)}
-        />
+        <Icon name="bx-show" size="2rem" onClick={() => onView(record)} />
       ),
     },
   ];

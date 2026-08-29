@@ -294,11 +294,11 @@
 
     // Text — ensure readability on dark surfaces
     &__value {
-      color: hslaGen($dark-text);
+      color: hslaGen($white-color);
     }
 
     &__label {
-      color: hslaGen($dark-muted);
+      color: hslaGen($dark-text);
     }
 
     &__sub-text,

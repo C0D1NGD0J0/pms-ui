@@ -51,14 +51,15 @@ interface DashboardCard {
     | "info";
 }
 
-interface StaticMessage {
-  id: string;
-  from: string;
-  subject: string;
-  preview: string;
-  date: string;
-  unread: boolean;
-}
+// v1.2: in-app messaging
+// interface StaticMessage {
+//   id: string;
+//   from: string;
+//   subject: string;
+//   preview: string;
+//   date: string;
+//   unread: boolean;
+// }
 
 export interface DashboardViewProps {
   user: ICurrentUser | null | undefined;
@@ -193,38 +194,39 @@ export function DashboardView({
     [cuid, t]
   );
 
-  const messageColumns = useMemo<TableColumn<StaticMessage>[]>(
-    () => [
-      {
-        title: t("table.from"),
-        dataIndex: "from",
-        key: "from",
-        render: (_val, row) => (
-          <span style={{ fontWeight: row.unread ? 600 : undefined }}>
-            {row.from}
-          </span>
-        ),
-      },
-      {
-        title: t("table.subject"),
-        dataIndex: "subject",
-        key: "subject",
-        render: (_val, row) => (
-          <span style={{ fontWeight: row.unread ? 600 : undefined }}>
-            {row.subject}
-          </span>
-        ),
-      },
-      {
-        title: t("table.date"),
-        dataIndex: "date",
-        key: "date",
-        render: (_val, row) =>
-          formatDate(row.date, { displayFormat: "shortMonth" }),
-      },
-    ],
-    [t]
-  );
+  // v1.2: in-app messaging
+  // const messageColumns = useMemo<TableColumn<StaticMessage>[]>(
+  //   () => [
+  //     {
+  //       title: t("table.from"),
+  //       dataIndex: "from",
+  //       key: "from",
+  //       render: (_val, row) => (
+  //         <span style={{ fontWeight: row.unread ? 600 : undefined }}>
+  //           {row.from}
+  //         </span>
+  //       ),
+  //     },
+  //     {
+  //       title: t("table.subject"),
+  //       dataIndex: "subject",
+  //       key: "subject",
+  //       render: (_val, row) => (
+  //         <span style={{ fontWeight: row.unread ? 600 : undefined }}>
+  //           {row.subject}
+  //         </span>
+  //       ),
+  //     },
+  //     {
+  //       title: t("table.date"),
+  //       dataIndex: "date",
+  //       key: "date",
+  //       render: (_val, row) =>
+  //         formatDate(row.date, { displayFormat: "shortMonth" }),
+  //     },
+  //   ],
+  //   [t]
+  // );
 
   const expiringLeaseColumns = useMemo<TableColumn<Lease>[]>(
     () => [
@@ -287,7 +289,7 @@ export function DashboardView({
     const showVisitorPasses =
       deptAccess.includes("visitor_requests") && hasGuestPassFeature;
     const showPayments = deptAccess.includes("payments");
-    const showMessages = deptAccess.includes("messages");
+    const showMessages = false; // v1.2: in-app messaging
 
     return (
       <div className="page">
@@ -1025,6 +1027,7 @@ export function DashboardView({
           </PanelContent>
         </Panel>
 
+        {/* v1.2: in-app messaging
         <Panel className="dashboard-accent-panel dashboard-accent-panel--messages">
           <PanelHeader
             headerTitleComponent={
@@ -1048,6 +1051,7 @@ export function DashboardView({
             />
           </PanelContent>
         </Panel>
+        */}
       </PanelsWrapper>
     </div>
   );

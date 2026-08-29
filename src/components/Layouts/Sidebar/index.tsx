@@ -170,6 +170,7 @@ export const Sidebar = () => {
                 className={`sidebar__navbar-item ${
                   isActive(item.path) ? "active" : ""
                 }`}
+                {...(item.tourId && { "data-tour-id": item.tourId })}
               >
                 <span>
                   <i className={`${item.icon} icon`}></i>
@@ -250,6 +251,7 @@ export const Sidebar = () => {
                   className={`sidebar__navbar-item ${
                     isActive(item.path) ? "active" : ""
                   }`}
+                  {...(item.tourId && { "data-tour-id": item.tourId })}
                 >
                   <span>
                     <i className={`${item.icon} icon`}></i>

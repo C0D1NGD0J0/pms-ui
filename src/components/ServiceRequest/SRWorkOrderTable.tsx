@@ -80,12 +80,7 @@ export function SRWorkOrderTable({ request, onView }: SRWorkOrderTableProps) {
       title: "Action",
       dataIndex: "isCurrent",
       render: (_: boolean, record: WorkOrderRow) => (
-        <Icon
-          name="bx-show"
-          size="2rem"
-          color="#000"
-          onClick={() => onView(record)}
-        />
+        <Icon name="bx-show" size="2rem" onClick={() => onView(record)} />
       ),
     },
   ];
