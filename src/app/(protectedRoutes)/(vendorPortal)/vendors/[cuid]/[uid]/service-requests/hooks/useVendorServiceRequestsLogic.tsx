@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import type { RawMRListItem } from "@services/maintenance";
 import type {
   MaintenanceListItem,
@@ -65,6 +67,8 @@ export function useVendorServiceRequestsLogic(cuid: string, uid: string) {
     setStatusFilter("");
     setSearchQuery("");
   };
+
+  useTour(TourId.VENDOR_SERVICE_REQUESTS, { waitForSelector: ".page-header" });
 
   return {
     cuid,

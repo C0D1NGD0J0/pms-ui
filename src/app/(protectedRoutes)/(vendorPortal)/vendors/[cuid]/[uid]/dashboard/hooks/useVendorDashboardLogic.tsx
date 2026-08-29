@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { useGetVendor } from "@users/vendors/hooks";
@@ -103,6 +105,8 @@ export function useVendorDashboardLogic(cuid: string, uid: string) {
 
   const firstName =
     user?.fullname?.split(" ")[0] || user?.displayName || "Vendor";
+
+  useTour(TourId.VENDOR_DASHBOARD, { waitForSelector: ".tm-dashboard__stats" });
 
   return {
     vendor,

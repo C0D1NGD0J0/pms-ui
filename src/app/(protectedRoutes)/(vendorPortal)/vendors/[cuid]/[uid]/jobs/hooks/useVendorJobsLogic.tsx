@@ -1,5 +1,7 @@
 "use client";
 
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useState, useMemo } from "react";
 import { useAuth } from "@store/auth.store";
 import { useQuery } from "@tanstack/react-query";
@@ -80,6 +82,8 @@ export function useVendorJobsLogic(cuid: string, uid: string) {
       ? scopedRows.filter((r) => r.status === statusFilter)
       : scopedRows;
   }, [allRows, statusFilter, isPrimaryVendor, techSub]);
+
+  useTour(TourId.VENDOR_JOBS, { waitForSelector: ".page-header" });
 
   return { rows, isLoading, statusFilter, setStatusFilter, isPrimaryVendor };
 }
