@@ -1,15 +1,27 @@
 import { useForm } from "@mantine/form";
 import { useRouter } from "next/navigation";
 import { authService } from "@services/auth";
-import { ChangeEvent, useState } from "react";
 import { ISignupForm } from "@interfaces/index";
 import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
 import { useNotification } from "@hooks/useNotification";
 import { SignupSchema } from "@validations/auth.validations";
+import { ChangeEvent, useEffect, useState, useRef } from "react";
+import { IServerSubscriptionPlan } from "@interfaces/subscription.interface";
+import {
+  type SubscriptionPlan,
+  type BillingInterval,
+  SUBSCRIPTION_PLANS,
+  VALID_PLAN_NAMES,
+} from "@utils/constants";
 
 import { useGetSubscriptionPlans } from "./queries/useGetSubscriptionPlans";
+
+export interface RegisterConfig {
+  preselectedPlan?: SubscriptionPlan | null;
+  preselectedInterval?: BillingInterval;
+}
 
 // Commented out for production - only for testing
 // const defaultTestUser = {
@@ -39,7 +51,7 @@ import { useGetSubscriptionPlans } from "./queries/useGetSubscriptionPlans";
 //   },
 // };
 
-export function useRegisterLogic() {
+export function useRegisterLogic(config?: RegisterConfig) {
   const { handleMutationError } = useErrorHandler();
   const { mutateAsync, isPending } = useMutation({
     mutationFn: authService.signup,
@@ -54,6 +66,7 @@ export function useRegisterLogic() {
     isError: isPlansError,
   } = useGetSubscriptionPlans();
   const router = useRouter();
+  const hasAppliedPreselection = useRef(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [accountType, setAccountType] = useState<
     "business" | "individual" | null
@@ -88,16 +101,75 @@ export function useRegisterLogic() {
     validate: zodResolver(SignupSchema) as any,
   });
 
+  const autoSelectPlan = (
+    planName: SubscriptionPlan,
+    acctType: "business" | "individual"
+  ): boolean => {
+    const matched = plansData?.find(
+      (p: IServerSubscriptionPlan) => p.planName === planName
+    );
+    if (!matched) return false;
+
+    const interval = config?.preselectedInterval ?? "monthly";
+    const pricing =
+      interval === "annual" ? matched.pricing.annual : matched.pricing.monthly;
+
+    setSelectedPlan(planName);
+    form.setFieldValue("accountType", {
+      planId: pricing.priceId || "",
+      planName,
+      category: acctType,
+      lookUpKey: pricing.lookUpKey || undefined,
+      isEnterpriseAccount: acctType === "business",
+      billingInterval: interval,
+    });
+    setCurrentStep(2);
+    return true;
+  };
+
+  useEffect(() => {
+    if (
+      hasAppliedPreselection.current ||
+      !config?.preselectedPlan ||
+      !plansData?.length
+    )
+      return;
+
+    const plan = config.preselectedPlan;
+    if (!(VALID_PLAN_NAMES as readonly string[]).includes(plan)) return;
+
+    if (plan === SUBSCRIPTION_PLANS.ESSENTIAL) {
+      setAccountType("individual");
+      autoSelectPlan(plan, "individual");
+    } else if (plan === SUBSCRIPTION_PLANS.PORTFOLIO) {
+      setAccountType("business");
+      autoSelectPlan(plan, "business");
+    }
+    // growth: wait for user to pick account type in Step 0
+
+    hasAppliedPreselection.current = true;
+  }, [plansData]);
+
   const handleSelectAccountType = (type: "business" | "individual") => {
     setAccountType(type);
+
+    if (config?.preselectedPlan && plansData?.length) {
+      const plan = config.preselectedPlan;
+      const isValid = !(
+        (type === "business" && plan === SUBSCRIPTION_PLANS.ESSENTIAL) ||
+        (type === "individual" && plan === SUBSCRIPTION_PLANS.PORTFOLIO)
+      );
+      if (isValid && autoSelectPlan(plan, type)) return;
+    }
+
     setCurrentStep(1);
   };
 
   const handleSelectPlan = (
-    plan: "essential" | "growth" | "portfolio",
+    plan: SubscriptionPlan,
     pricingId: string | null,
     lookUpKey: string | null,
-    billingInterval: "monthly" | "annual"
+    billingInterval: BillingInterval
   ) => {
     setSelectedPlan(plan);
     form.setFieldValue("accountType", {
@@ -182,5 +254,6 @@ export function useRegisterLogic() {
     plansData,
     isLoadingPlans,
     isPlansError,
+    preselectedInterval: config?.preselectedInterval,
   };
 }
