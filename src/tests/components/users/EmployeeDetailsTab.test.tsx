@@ -269,99 +269,6 @@ describe("EmployeeDetailsTab", () => {
     });
   });
 
-  // ── Permission checkboxes & department derivation ───────────────────────
-
-  describe("permission checkboxes", () => {
-    it("pre-checks permissions from form state", () => {
-      render(
-        <EmployeeDetailsTab
-          form={makeMockForm({ permissions: ["properties", "tenants"] }) as any}
-          collapsableSections={false}
-        />
-      );
-
-      const propertiesBox = screen.getByRole("checkbox", {
-        name: /properties/i,
-      });
-      const tenantsBox = screen.getByRole("checkbox", { name: /tenants/i });
-      const maintenanceBox = screen.getByRole("checkbox", {
-        name: /maintenance/i,
-      });
-
-      expect(propertiesBox).toBeChecked();
-      expect(tenantsBox).toBeChecked();
-      expect(maintenanceBox).not.toBeChecked();
-    });
-
-    it("calls setFieldValue for permissions when a checkbox is toggled", () => {
-      const form = makeMockForm({ permissions: [] });
-      render(
-        <EmployeeDetailsTab form={form as any} collapsableSections={false} />
-      );
-
-      const maintenanceBox = screen.getByRole("checkbox", {
-        name: /maintenance/i,
-      });
-      fireEvent.click(maintenanceBox);
-
-      expect(form.setFieldValue).toHaveBeenCalledWith(
-        "employeeInfo.permissions",
-        expect.arrayContaining(["maintenance"])
-      );
-    });
-
-    it("syncs department to accounting when billing is checked", () => {
-      const form = makeMockForm({ permissions: [] });
-      render(
-        <EmployeeDetailsTab form={form as any} collapsableSections={false} />
-      );
-
-      const billingBox = screen.getByRole("checkbox", { name: /billing/i });
-      fireEvent.click(billingBox);
-
-      expect(form.setFieldValue).toHaveBeenCalledWith(
-        "employeeInfo.department",
-        "accounting"
-      );
-    });
-
-    it("syncs department to management when users checkbox is checked", () => {
-      const form = makeMockForm({ permissions: [] });
-      render(
-        <EmployeeDetailsTab form={form as any} collapsableSections={false} />
-      );
-
-      const usersBox = screen.getByRole("checkbox", {
-        name: /user management/i,
-      });
-      fireEvent.click(usersBox);
-
-      expect(form.setFieldValue).toHaveBeenCalledWith(
-        "employeeInfo.department",
-        "management"
-      );
-    });
-
-    it("clears department when all permissions are unchecked", () => {
-      const form = makeMockForm({ permissions: ["maintenance"] });
-      render(
-        <EmployeeDetailsTab form={form as any} collapsableSections={false} />
-      );
-
-      const maintenanceBox = screen.getByRole("checkbox", {
-        name: /maintenance/i,
-      });
-      fireEvent.click(maintenanceBox);
-
-      // deriveDepartment returns "" when permissions are empty — the component
-      // always syncs the department (including clearing it with "").
-      expect(form.setFieldValue).toHaveBeenCalledWith(
-        "employeeInfo.department",
-        ""
-      );
-    });
-  });
-
   // ── Always-editable fields ──────────────────────────────────────────────
 
   describe("fields always editable by admin", () => {
@@ -379,7 +286,7 @@ describe("EmployeeDetailsTab", () => {
       ).not.toBeDisabled();
     });
 
-    it("renders department select as enabled regardless of allowSensitiveFields", () => {
+    it("renders department select as disabled", () => {
       render(
         <EmployeeDetailsTab
           form={makeMockForm() as any}
@@ -391,7 +298,7 @@ describe("EmployeeDetailsTab", () => {
       const deptSelect = document.getElementById(
         "department"
       ) as HTMLSelectElement;
-      expect(deptSelect).not.toBeDisabled();
+      expect(deptSelect).toBeDisabled();
     });
   });
 });

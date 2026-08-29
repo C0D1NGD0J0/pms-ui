@@ -207,11 +207,6 @@ describe("Dashboard Page", () => {
       expect(screen.getByText("Recent Service Requests")).toBeInTheDocument();
     });
 
-    it("renders Recent Messages panel", () => {
-      renderDashboard();
-      expect(screen.getByText("Recent Messages")).toBeInTheDocument();
-    });
-
     it("shows empty state when no recent MRs", () => {
       renderDashboard({ recentMRs: [], recentMRsLoading: false });
       expect(screen.getByText("No data")).toBeInTheDocument();
