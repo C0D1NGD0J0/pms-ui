@@ -2,21 +2,30 @@ import type { TourStep } from "../types";
 
 export const steps: TourStep[] = [
   {
-    element: ".page-header",
+    element: ".mr-request-header",
     popover: {
-      title: "Service Request Details",
+      title: "Request Overview",
       description:
-        "Track this request from submission to resolution — assign vendors, approve work orders, and process invoices.",
+        "See the request title, status, priority, category, and property at a glance.",
       side: "bottom",
-      align: "start",
+    },
+  },
+  {
+    element: ".mr-request-header__actions",
+    popover: {
+      title: "Take Action",
+      description:
+        "Assign a vendor, mark work as done, finalize the request, or edit details from here.",
+      side: "bottom",
+      align: "end",
     },
   },
   {
     element: ".tabs-container",
     popover: {
-      title: "Overview, Media & Work Orders",
+      title: "Request Tabs",
       description:
-        "Switch between the request overview, attached photos/files, and the work order & invoice tab.",
+        "Switch between the Overview, attached Media, and Work Order & Invoice details.",
       side: "bottom",
     },
   },
@@ -25,7 +34,7 @@ export const steps: TourStep[] = [
     popover: {
       title: "Property & Timeline",
       description:
-        "The sidebar shows the property info, tenant details, and a full timeline of every action taken on this request.",
+        "View the property info, tenant details, access instructions, and a full timeline of every action taken.",
       side: "left",
     },
   },
