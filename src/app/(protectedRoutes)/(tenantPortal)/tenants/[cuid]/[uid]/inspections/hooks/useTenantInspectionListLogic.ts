@@ -1,6 +1,8 @@
 "use client";
 
 import { use } from "react";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useRouter } from "next/navigation";
 import {
   IInspectionListItem,
@@ -60,6 +62,8 @@ export function useTenantInspectionListLogic({
   const handleRowClick = (record: IInspectionListItem) => {
     router.push(`/tenants/${cuid}/${uid}/inspections/${record.iuid}`);
   };
+
+  useTour(TourId.TENANT_INSPECTIONS, { waitForSelector: ".page-header" });
 
   return {
     cuid,

@@ -24,14 +24,29 @@ export enum TourId {
   TENANT_DETAIL = "tenant-detail",
   VENDOR_DETAIL = "vendor-detail",
 
+  // Tenant listing pages
+  TENANT_PAYMENTS = "tenant-payments",
+  TENANT_SERVICE_REQUESTS = "tenant-service-requests",
+  TENANT_INSPECTIONS = "tenant-inspections",
+
   // Tenant detail pages
   TENANT_LEASE = "tenant-lease",
   TENANT_SR_DETAIL = "tenant-sr-detail",
   TENANT_INSPECTION = "tenant-inspection",
   TENANT_PAYMENT_DETAIL = "tenant-payment-detail",
 
-  // Vendor detail pages
+  TENANT_GUEST_PASSES = "tenant-guest-passes",
+
+  // Vendor portal pages
   VENDOR_SR_DETAIL = "vendor-sr-detail",
+  VENDOR_DASHBOARD = "vendor-dashboard",
+  VENDOR_PAYMENTS = "vendor-payments",
+  VENDOR_SERVICE_REQUESTS = "vendor-service-requests",
+  VENDOR_TEAM_MEMBERS = "vendor-team-members",
+  VENDOR_JOBS = "vendor-jobs",
+
+  // Visitor requests
+  VISITOR_REQUESTS = "visitor-requests",
 }
 
 export type TourRole = "pm" | "staff" | "tenant" | "vendor";

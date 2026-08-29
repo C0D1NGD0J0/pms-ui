@@ -5,6 +5,7 @@ import "driver.js/dist/driver.css";
 import type { Driver } from "driver.js";
 import type { TourRole } from "@src/tours";
 import { useAuth } from "@store/auth.store";
+import { useTranslations } from "next-intl";
 import { userService } from "@services/users";
 import { useTourStore } from "@store/tour.store";
 import { useCallback, useEffect, useState, useRef } from "react";
@@ -32,6 +33,7 @@ export function useTour(tourId: TourId, options: UseTourOptions = {}) {
   const { autoStart = true, waitForSelector, delay = 600 } = options;
 
   const { user } = useAuth();
+  const t = useTranslations("tours");
   const { activeTourId, setActiveTour } = useTourStore();
   const driverRef = useRef<Driver | null>(null);
   const observerRef = useRef<MutationObserver | null>(null);
@@ -105,15 +107,21 @@ export function useTour(tourId: TourId, options: UseTourOptions = {}) {
         stagePadding: 8,
         stageRadius: 8,
         popoverClass: "pms-tour-popover",
-        steps: steps.map((s) => ({
-          element: s.element,
-          popover: {
-            title: s.popover.title,
-            description: s.popover.description,
-            side: s.popover.side,
-            align: s.popover.align,
-          },
-        })),
+        steps: steps.map((s, i) => {
+          const key = `${tourId}.${i}`;
+          const hasKey = t.has(`${key}.title`);
+          return {
+            element: s.element,
+            popover: {
+              title: hasKey ? t(`${key}.title`) : s.popover.title,
+              description: hasKey
+                ? t(`${key}.description`)
+                : s.popover.description,
+              side: s.popover.side,
+              align: s.popover.align,
+            },
+          };
+        }),
         onDestroyStarted: () => {
           driverInstance.destroy();
           markCompleted();
@@ -136,6 +144,7 @@ export function useTour(tourId: TourId, options: UseTourOptions = {}) {
     tourId,
     setActiveTour,
     markCompleted,
+    t,
   ]);
 
   const resetTour = useCallback(() => {

@@ -1,6 +1,8 @@
 "use client";
 
+import { TourId } from "@src/tours";
 import { useForm } from "@mantine/form";
+import { useTour } from "@hooks/useTour";
 import { leaseService } from "@services/lease";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
 import { guestPassService } from "@services/guestPass";
@@ -235,6 +237,8 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
     { value: GuestPassStatus.EXPIRED, label: "Expired" },
     { value: GuestPassStatus.REVOKED, label: "Revoked" },
   ];
+
+  useTour(TourId.TENANT_GUEST_PASSES, { waitForSelector: ".page-header" });
 
   return {
     cuid,

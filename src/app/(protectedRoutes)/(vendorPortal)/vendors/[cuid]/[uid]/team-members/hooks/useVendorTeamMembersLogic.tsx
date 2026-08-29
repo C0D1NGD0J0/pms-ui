@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
 import { useNotification } from "@hooks/useNotification";
 import {
@@ -101,6 +103,8 @@ export function useVendorTeamMembersLogic(cuid: string, uid: string) {
       { onSuccess: () => setTogglingMember(null) }
     );
   };
+
+  useTour(TourId.VENDOR_TEAM_MEMBERS, { waitForSelector: ".page-header" });
 
   return {
     teamMembers,

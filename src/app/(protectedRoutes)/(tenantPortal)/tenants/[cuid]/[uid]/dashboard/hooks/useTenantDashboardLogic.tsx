@@ -165,7 +165,7 @@ export function useTenantDashboardLogic({
     if (confirmPayment) handlePayWithCard(confirmPayment.pytuid);
   };
 
-  useTour(TourId.TENANT_WELCOME, { waitForSelector: ".page-header" });
+  useTour(TourId.TENANT_WELCOME, { waitForSelector: ".tm-dashboard__hero" });
 
   const actionablePaymentBannerType =
     firstActionablePayment !== null &&

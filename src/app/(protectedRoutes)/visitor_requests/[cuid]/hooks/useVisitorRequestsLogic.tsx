@@ -1,6 +1,8 @@
 "use client";
 
+import { TourId } from "@src/tours";
 import { useForm } from "@mantine/form";
+import { useTour } from "@hooks/useTour";
 import { propertyService } from "@services/property";
 import { guestPassService } from "@services/guestPass";
 import { zodResolver } from "mantine-form-zod-resolver";
@@ -473,6 +475,8 @@ export function useVisitorRequestsLogic({
     { value: GuestPassStatus.EXPIRED, label: "Expired" },
     { value: GuestPassStatus.REVOKED, label: "Revoked" },
   ];
+
+  useTour(TourId.VISITOR_REQUESTS, { waitForSelector: ".page-header" });
 
   return {
     cuid,

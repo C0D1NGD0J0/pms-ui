@@ -124,6 +124,26 @@ export const TOUR_REGISTRY: TourConfig[] = [
     loader: () => import("./steps/inspection-detail"),
   },
 
+  // Tenant listing pages
+  {
+    id: TourId.TENANT_PAYMENTS,
+    roles: ["tenant"],
+    version: 1,
+    loader: () => import("./steps/tenant-payments"),
+  },
+  {
+    id: TourId.TENANT_SERVICE_REQUESTS,
+    roles: ["tenant"],
+    version: 1,
+    loader: () => import("./steps/tenant-service-requests"),
+  },
+  {
+    id: TourId.TENANT_INSPECTIONS,
+    roles: ["tenant"],
+    version: 1,
+    loader: () => import("./steps/tenant-inspections"),
+  },
+
   // Tenant detail pages
   {
     id: TourId.TENANT_LEASE,
@@ -149,6 +169,12 @@ export const TOUR_REGISTRY: TourConfig[] = [
     version: 1,
     loader: () => import("./steps/tenant-payment-detail"),
   },
+  {
+    id: TourId.TENANT_GUEST_PASSES,
+    roles: ["tenant"],
+    version: 1,
+    loader: () => import("./steps/tenant-guest-passes"),
+  },
 
   // Vendor detail pages
   {
@@ -156,6 +182,44 @@ export const TOUR_REGISTRY: TourConfig[] = [
     roles: ["vendor"],
     version: 1,
     loader: () => import("./steps/vendor-sr-detail"),
+  },
+  {
+    id: TourId.VENDOR_DASHBOARD,
+    roles: ["vendor"],
+    version: 1,
+    loader: () => import("./steps/vendor-dashboard"),
+  },
+  {
+    id: TourId.VENDOR_PAYMENTS,
+    roles: ["vendor"],
+    version: 1,
+    loader: () => import("./steps/vendor-payments"),
+  },
+  {
+    id: TourId.VENDOR_SERVICE_REQUESTS,
+    roles: ["vendor"],
+    version: 1,
+    loader: () => import("./steps/vendor-service-requests"),
+  },
+  {
+    id: TourId.VENDOR_TEAM_MEMBERS,
+    roles: ["vendor"],
+    version: 1,
+    loader: () => import("./steps/vendor-team-members"),
+  },
+  {
+    id: TourId.VENDOR_JOBS,
+    roles: ["vendor"],
+    version: 1,
+    loader: () => import("./steps/vendor-jobs"),
+  },
+
+  // Visitor requests
+  {
+    id: TourId.VISITOR_REQUESTS,
+    roles: ["pm", "staff"],
+    version: 1,
+    loader: () => import("./steps/visitor-requests"),
   },
 ];
 

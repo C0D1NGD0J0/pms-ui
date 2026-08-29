@@ -1,5 +1,7 @@
 "use client";
 
+import { TourId } from "@src/tours";
+import { useTour } from "@hooks/useTour";
 import { useEffect, useState } from "react";
 import { useAuth } from "@store/auth.store";
 import { formatCurrency } from "@utils/currencyMapper";
@@ -86,6 +88,8 @@ export function useVendorPaymentsLogic(cuid: string, uid: string) {
     completedJobs: 0,
     expectedEarningsInCents: 0,
   };
+
+  useTour(TourId.VENDOR_PAYMENTS, { waitForSelector: ".page-header" });
 
   return {
     cuid,

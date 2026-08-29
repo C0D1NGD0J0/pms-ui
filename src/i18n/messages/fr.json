@@ -954,5 +954,533 @@
       "expirationDate": "Date d'expiration",
       "insuranceCertificate": "Certificat d'assurance"
     }
+  },
+  "tours": {
+    "pm-dashboard": {
+      "0": {
+        "title": "Votre centre de commande",
+        "description": "Voici votre tableau de bord — une vue en temps réel de l'ensemble de votre portefeuille immobilier."
+      },
+      "1": {
+        "title": "Indicateurs du portefeuille",
+        "description": "Ces cartes affichent vos chiffres clés : nombre de propriétés, unités, baux actifs et taux d'occupation."
+      },
+      "2": {
+        "title": "Baux expirants",
+        "description": "Anticipez les renouvellements. Les baux expirant dans les 30 prochains jours apparaissent ici."
+      },
+      "3": {
+        "title": "Aperçu de la maintenance",
+        "description": "Suivez les demandes de service ouvertes et les délais de réponse. Cliquez pour voir la file d'attente complète."
+      },
+      "4": {
+        "title": "Gérer les utilisateurs",
+        "description": "Invitez et gérez les locataires, fournisseurs et employés ici. Chaque rôle a son propre portail."
+      },
+      "5": {
+        "title": "Thème et paramètres",
+        "description": "Basculez entre le mode clair et sombre. Visitez votre profil pour plus de préférences."
+      }
+    },
+    "staff-dashboard": {
+      "0": {
+        "title": "Bienvenue sur votre tableau de bord",
+        "description": "Voici votre espace de travail personnel, adapté à votre département et votre rôle."
+      },
+      "1": {
+        "title": "Vos statistiques en un coup d'œil",
+        "description": "Ces cartes affichent les indicateurs les plus importants pour votre département — tickets ouverts, tâches en attente et taux de complétion."
+      },
+      "2": {
+        "title": "Vos tâches assignées",
+        "description": "Les travaux et tâches récemment assignés apparaissent ici. Cliquez sur un élément pour voir les détails et agir."
+      },
+      "3": {
+        "title": "Votre compte",
+        "description": "Accédez à votre profil, paiements et paramètres ici. Utilisez la barre latérale pour naviguer."
+      }
+    },
+    "properties": {
+      "0": {
+        "title": "Les propriétés sont votre fondation",
+        "description": "Tout commence ici — ajoutez vos bâtiments et unités avant de créer des baux ou d'inviter des locataires."
+      },
+      "1": {
+        "title": "Ajoutez votre première propriété",
+        "description": "Cliquez ici pour ajouter une propriété. Vous pouvez entrer l'adresse, les unités, les commodités et assigner un gestionnaire."
+      },
+      "2": {
+        "title": "Prochaine étape : créer un bail",
+        "description": "Une fois votre propriété configurée, rendez-vous dans Baux pour assigner des locataires et définir les conditions de loyer."
+      }
+    },
+    "lease-payments": {
+      "0": {
+        "title": "Gestion des baux",
+        "description": "Les baux relient les locataires à vos propriétés. Créez, renouvelez et suivez tous les contrats ici."
+      },
+      "1": {
+        "title": "Créez votre premier bail",
+        "description": "Cliquez ici pour rédiger un nouveau bail — sélectionnez une propriété, assignez un locataire, définissez le loyer et le dépôt."
+      },
+      "2": {
+        "title": "Suivre les paiements",
+        "description": "Une fois un bail actif, les paiements de loyer sont suivis automatiquement. Visitez Paiements pour enregistrer les transactions."
+      },
+      "3": {
+        "title": "Demandes de maintenance",
+        "description": "Les locataires peuvent soumettre des demandes de service une fois qu'ils ont un bail actif. Vous pouvez aussi créer des demandes en leur nom."
+      }
+    },
+    "service-requests": {
+      "0": {
+        "title": "Centre de maintenance",
+        "description": "Toutes les demandes de service des locataires arrivent ici. Suivez les problèmes du signalement à la résolution."
+      },
+      "1": {
+        "title": "Créer une demande",
+        "description": "Soumettez une demande de service au nom d'un locataire, ou signalez un problème découvert lors d'une inspection."
+      },
+      "2": {
+        "title": "Aperçu des statuts",
+        "description": "Voyez les demandes ouvertes, en cours et terminées en un coup d'œil. Les factures en attente des fournisseurs apparaissent aussi."
+      },
+      "3": {
+        "title": "Filtrer les demandes",
+        "description": "Affinez par statut, priorité ou catégorie. Combinez les filtres pour trouver exactement ce que vous cherchez."
+      },
+      "4": {
+        "title": "Recherche rapide",
+        "description": "Recherchez par titre ou numéro de référence pour accéder directement à une demande spécifique."
+      },
+      "5": {
+        "title": "Demandes par propriété",
+        "description": "Les demandes sont regroupées par propriété. Dépliez une ligne pour voir les demandes individuelles, leur priorité et statut."
+      },
+      "6": {
+        "title": "Inspections",
+        "description": "Planifiez des inspections de propriété pour documenter les conditions. Les problèmes trouvés peuvent être convertis en demandes de service."
+      }
+    },
+    "inspections": {
+      "0": {
+        "title": "Inspections de propriété",
+        "description": "Planifiez et gérez les inspections d'entrée, de sortie et de routine. Documentez les conditions avec photos et notes."
+      },
+      "1": {
+        "title": "Planifier une inspection",
+        "description": "Cliquez ici pour planifier une nouvelle inspection — choisissez le type, sélectionnez un bail, assignez un inspecteur et fixez une date."
+      },
+      "2": {
+        "title": "Suivre la progression",
+        "description": "Consultez les inspections par statut : planifiée, en cours ou terminée. Cliquez pour voir le rapport pièce par pièce."
+      },
+      "3": {
+        "title": "Accès rapide",
+        "description": "Vous pouvez toujours revenir aux inspections depuis la barre latérale. Les locataires peuvent aussi compléter leurs propres inspections."
+      }
+    },
+    "tenant-welcome": {
+      "0": {
+        "title": "Bienvenue sur votre portail locataire",
+        "description": "Voici votre espace — gérez votre bail, vos paiements et vos demandes de maintenance en un seul endroit."
+      },
+      "1": {
+        "title": "Consulter votre bail",
+        "description": "Vérifiez les détails de votre bail, les conditions et les documents joints à tout moment."
+      },
+      "2": {
+        "title": "Paiements",
+        "description": "Consultez votre solde, l'historique des paiements et payez votre loyer directement ici."
+      },
+      "3": {
+        "title": "Demandes de service",
+        "description": "Signalez des problèmes de maintenance à tout moment. Suivez le statut de vos demandes et communiquez avec votre gestionnaire."
+      },
+      "4": {
+        "title": "Inspections",
+        "description": "Complétez les inspections d'entrée et de sortie ici. Documentez l'état de votre logement avec photos et notes."
+      }
+    },
+    "user-management": {
+      "0": {
+        "title": "Développez votre équipe",
+        "description": "Invitez des locataires, employés et fournisseurs de services pour collaborer sur vos propriétés."
+      },
+      "1": {
+        "title": "Invitations en attente",
+        "description": "Suivez le statut des invitations envoyées — voyez qui a accepté, qui est en attente, et renvoyez si nécessaire."
+      },
+      "2": {
+        "title": "Inviter des utilisateurs",
+        "description": "Cliquez ici pour inviter des locataires, employés ou fournisseurs. Envoyez des invitations individuelles ou importez un CSV."
+      }
+    },
+    "account-settings": {
+      "0": {
+        "title": "Paramètres du compte",
+        "description": "Gérez le profil de votre organisation, les préférences, l'accès de l'équipe et la facturation ici."
+      },
+      "1": {
+        "title": "Navigation des paramètres",
+        "description": "Utilisez la barre latérale pour basculer entre les sections — Profil, Préférences, Utilisateurs admin, Fonctionnalités locataire, Abonnement, et plus."
+      },
+      "2": {
+        "title": "Détails des paramètres",
+        "description": "Chaque section s'ouvre ici. Les modifications sont sauvegardées automatiquement — surveillez la barre de statut en haut."
+      }
+    },
+    "payments": {
+      "0": {
+        "title": "Gestion des paiements",
+        "description": "Suivez les encaissements de loyer, demandez des paiements, enregistrez des entrées manuelles et consultez les rapports financiers."
+      },
+      "1": {
+        "title": "Sections de paiement",
+        "description": "Naviguez entre Paiements de loyer, Demander un paiement, Enregistrer un paiement, Dépenses, Versements et Rapports financiers."
+      },
+      "2": {
+        "title": "Détails des paiements",
+        "description": "Consultez et gérez les données de paiement pour la section sélectionnée. Filtrez par date, statut ou propriété."
+      }
+    },
+    "staff-list": {
+      "0": {
+        "title": "Gestion des employés",
+        "description": "Consultez et gérez tous les membres du personnel et gestionnaires de votre organisation."
+      },
+      "1": {
+        "title": "Ajouter un employé",
+        "description": "Invitez un nouveau membre du personnel ou gestionnaire. Ils recevront un courriel pour configurer leur compte."
+      },
+      "2": {
+        "title": "Aperçu de l'équipe",
+        "description": "Voyez l'effectif total, la répartition par département et la proportion entre personnel et gestionnaires."
+      },
+      "3": {
+        "title": "Répertoire des employés",
+        "description": "Parcourez votre équipe, filtrez par département ou rôle, et cliquez sur une ligne pour voir le profil complet."
+      }
+    },
+    "tenants-list": {
+      "0": {
+        "title": "Gestion des locataires",
+        "description": "Consultez tous les locataires de vos propriétés. Suivez le statut des baux, l'occupation et les revenus locatifs."
+      },
+      "1": {
+        "title": "Indicateurs locataires",
+        "description": "Statistiques clés en un coup d'œil — total des locataires, baux actifs, taux d'occupation et loyer mensuel moyen."
+      },
+      "2": {
+        "title": "Répertoire des locataires",
+        "description": "Parcourez tous les locataires, filtrez par statut, et cliquez sur une ligne pour voir leur bail, paiements et historique."
+      }
+    },
+    "vendors-list": {
+      "0": {
+        "title": "Gestion des fournisseurs",
+        "description": "Gérez vos prestataires de services — plombiers, électriciens, entrepreneurs et plus encore."
+      },
+      "1": {
+        "title": "Ajouter un fournisseur",
+        "description": "Invitez un nouveau fournisseur dans votre organisation. Il recevra son propre portail pour gérer les travaux et factures."
+      },
+      "2": {
+        "title": "Aperçu des fournisseurs",
+        "description": "Voyez le nombre total de fournisseurs, types d'entreprise, services offerts et combien sont actuellement actifs."
+      },
+      "3": {
+        "title": "Répertoire des fournisseurs",
+        "description": "Parcourez tous les fournisseurs, leurs spécialités, et cliquez pour voir leur profil, équipe et historique."
+      }
+    },
+    "property-detail": {
+      "0": {
+        "title": "Aperçu de la propriété",
+        "description": "Consultez tous les détails de cette propriété — unités, baux, historique de maintenance et documents."
+      },
+      "1": {
+        "title": "Barre latérale d'information",
+        "description": "La barre latérale affiche les détails du bail actif, le personnel assigné et les statistiques clés de la propriété."
+      },
+      "2": {
+        "title": "Explorer les onglets",
+        "description": "Basculez entre les onglets pour voir les unités, l'historique des baux, les demandes de service, inspections, paiements et documents."
+      }
+    },
+    "lease-detail": {
+      "0": {
+        "title": "Détails du bail",
+        "description": "Consultez le contrat de bail complet — conditions, informations locataire, historique de paiement et documents joints."
+      },
+      "1": {
+        "title": "Onglets du bail",
+        "description": "Basculez entre Détails, Propriété et locataire, Conditions financières, Paiements, Documents et Chronologie d'activité."
+      },
+      "2": {
+        "title": "Actions du bail",
+        "description": "Modifiez le bail, prévisualisez le document, envoyez pour signature, ou gérez les renouvellements et résiliations."
+      }
+    },
+    "sr-detail": {
+      "0": {
+        "title": "Aperçu de la demande",
+        "description": "Consultez le titre, le statut, la priorité, la catégorie et la propriété de la demande en un coup d'œil."
+      },
+      "1": {
+        "title": "Agir",
+        "description": "Assignez un fournisseur, marquez le travail comme terminé, finalisez la demande ou modifiez les détails."
+      },
+      "2": {
+        "title": "Onglets de la demande",
+        "description": "Basculez entre l'Aperçu, les Médias joints et les détails du Bon de travail et de la Facture."
+      },
+      "3": {
+        "title": "Propriété et chronologie",
+        "description": "Consultez les informations de la propriété, les détails du locataire, les instructions d'accès et la chronologie complète."
+      }
+    },
+    "staff-detail": {
+      "0": {
+        "title": "Profil de l'employé",
+        "description": "Consultez le rôle, le département, le statut et les statistiques clés de cet employé."
+      },
+      "1": {
+        "title": "Onglets du profil",
+        "description": "Basculez entre Aperçu, Contact, Propriétés assignées, Historique de maintenance et Documents."
+      }
+    },
+    "tenant-detail": {
+      "0": {
+        "title": "Profil du locataire",
+        "description": "Consultez le statut, les informations de bail et les statistiques clés de ce locataire."
+      },
+      "1": {
+        "title": "Détails du locataire",
+        "description": "Basculez entre Aperçu, Détails du bail, Historique de paiement, Maintenance, Contact et Documents."
+      },
+      "2": {
+        "title": "Actions locataire",
+        "description": "Désactivez le locataire, renvoyez l'invitation ou retournez à la liste des locataires."
+      }
+    },
+    "vendor-detail": {
+      "0": {
+        "title": "Profil du fournisseur",
+        "description": "Consultez les informations commerciales, le statut et les statistiques de performance de ce fournisseur."
+      },
+      "1": {
+        "title": "Détails du fournisseur",
+        "description": "Basculez entre Aperçu, Membres de l'équipe, Projets, Avis, Documents et Contact."
+      },
+      "2": {
+        "title": "Actions fournisseur",
+        "description": "Modifiez le profil du fournisseur ou retournez à la liste des fournisseurs."
+      }
+    },
+    "inspection-detail": {
+      "0": {
+        "title": "Rapport d'inspection",
+        "description": "Examinez l'inspection complète — évaluations pièce par pièce, photos et notes."
+      },
+      "1": {
+        "title": "Actions d'inspection",
+        "description": "Terminez l'examen, approuvez ou rejetez l'inspection, générez un rapport ou lancez l'analyse IA."
+      },
+      "2": {
+        "title": "Navigation par pièce",
+        "description": "Parcourez les pièces à gauche, consultez les détails et photos à droite. Évaluez les éléments et ajoutez des notes."
+      },
+      "3": {
+        "title": "Informations d'inspection",
+        "description": "Détails de la propriété, informations de l'inspecteur, dates prévues et chronologie de la progression."
+      }
+    },
+    "tenant-payments": {
+      "0": {
+        "title": "Vos paiements",
+        "description": "Consultez votre historique de loyer, les paiements à venir et payez directement ici."
+      },
+      "1": {
+        "title": "Historique des paiements",
+        "description": "Consultez tous vos paiements passés et à venir. Cliquez sur une ligne pour voir la facture complète et payer en ligne."
+      }
+    },
+    "tenant-service-requests": {
+      "0": {
+        "title": "Vos demandes de service",
+        "description": "Suivez toutes vos demandes de maintenance — de la soumission à la résolution."
+      },
+      "1": {
+        "title": "Signaler un problème",
+        "description": "Cliquez ici pour soumettre une nouvelle demande. Ajoutez des photos et une description pour que votre gestionnaire puisse répondre rapidement."
+      },
+      "2": {
+        "title": "Historique des demandes",
+        "description": "Consultez toutes vos demandes, leur statut actuel et les mises à jour de votre gestionnaire."
+      }
+    },
+    "tenant-inspections": {
+      "0": {
+        "title": "Vos inspections",
+        "description": "Consultez les inspections planifiées et terminées pour votre logement. Complétez les inspections d'entrée et de sortie ici."
+      },
+      "1": {
+        "title": "Liste des inspections",
+        "description": "Consultez toutes les inspections, leur type et statut. Cliquez pour voir le rapport complet ou compléter une inspection en attente."
+      }
+    },
+    "tenant-lease": {
+      "0": {
+        "title": "Vos baux",
+        "description": "Consultez tous vos contrats de bail — actifs et passés. Cliquez sur un bail pour voir les détails complets."
+      },
+      "1": {
+        "title": "Résumé du bail",
+        "description": "Statistiques rapides montrant vos baux actifs, le loyer mensuel et la date de fin de votre bail actuel."
+      },
+      "2": {
+        "title": "Effectuer des paiements",
+        "description": "Rendez-vous dans Paiements pour consulter votre solde et payer votre loyer."
+      }
+    },
+    "tenant-sr-detail": {
+      "0": {
+        "title": "Votre demande de service",
+        "description": "Suivez le statut de votre demande de maintenance. Ajoutez des notes, téléchargez des photos et communiquez avec votre gestionnaire."
+      },
+      "1": {
+        "title": "Détails et notes",
+        "description": "Consultez les détails de la demande, les notes de votre gestionnaire et la chronologie des travaux."
+      },
+      "2": {
+        "title": "Ajouter des notes ou annuler",
+        "description": "Ajoutez une note pour fournir plus de détails, ou annulez la demande si le problème est résolu."
+      }
+    },
+    "tenant-inspection": {
+      "0": {
+        "title": "Votre inspection",
+        "description": "Complétez votre inspection d'entrée ou de sortie en documentant l'état de chaque pièce."
+      },
+      "1": {
+        "title": "Pièce par pièce",
+        "description": "Sélectionnez une pièce, évaluez son état, prenez des photos et ajoutez des notes. Complétez toutes les pièces pour soumettre."
+      }
+    },
+    "tenant-payment-detail": {
+      "0": {
+        "title": "Détails du paiement",
+        "description": "Consultez la ventilation complète de ce paiement — montant, frais, statut et méthode de paiement."
+      },
+      "1": {
+        "title": "Ventilation du paiement",
+        "description": "Consultez le loyer de base, les frais ou taxes éventuels et votre total dû. La chronologie ci-dessous montre l'historique."
+      }
+    },
+    "tenant-guest-passes": {
+      "0": {
+        "title": "Passes visiteurs",
+        "description": "Créez des codes d'accès pour vos visiteurs. La sécurité validera le code à leur arrivée."
+      },
+      "1": {
+        "title": "Inviter un visiteur",
+        "description": "Cliquez ici pour générer un pass visiteur. Vous pouvez envoyer le code par SMS ou courriel."
+      },
+      "2": {
+        "title": "Vos passes",
+        "description": "Consultez tous vos passes visiteurs — actifs, utilisés et expirés. Cliquez sur une ligne pour les détails."
+      }
+    },
+    "vendor-sr-detail": {
+      "0": {
+        "title": "Demande de service assignée",
+        "description": "Cette demande vous a été assignée. Examinez les détails, soumettez un bon de travail et suivez la progression."
+      },
+      "1": {
+        "title": "Informations de la demande",
+        "description": "Consultez la description du problème, les détails de la propriété, les instructions d'accès et les photos jointes."
+      },
+      "2": {
+        "title": "Agir",
+        "description": "Marquez le travail comme terminé, soumettez votre facture ou consultez les détails du bon de travail."
+      }
+    },
+    "vendor-dashboard": {
+      "0": {
+        "title": "Votre tableau de bord",
+        "description": "Consultez vos statistiques clés en un coup d'œil — travaux actifs, travaux terminés, revenus et évaluations."
+      },
+      "1": {
+        "title": "Activité récente",
+        "description": "Consultez vos dernières assignations, travaux à venir et paiements récents en un seul endroit."
+      },
+      "2": {
+        "title": "Demandes de service",
+        "description": "Rendez-vous ici pour voir tous les travaux assignés, soumettre des bons de travail et gérer les factures."
+      }
+    },
+    "vendor-payments": {
+      "0": {
+        "title": "Revenus et paiements",
+        "description": "Suivez vos revenus, consultez l'historique des paiements et surveillez le statut de vos versements."
+      },
+      "1": {
+        "title": "Aperçu des revenus",
+        "description": "Consultez vos revenus totaux, paiements en attente et versements effectués en un coup d'œil."
+      },
+      "2": {
+        "title": "Historique des paiements",
+        "description": "Consultez toutes vos factures et paiements. Cliquez sur une ligne pour voir les détails complets."
+      }
+    },
+    "vendor-service-requests": {
+      "0": {
+        "title": "Vos assignations",
+        "description": "Consultez toutes les demandes de service qui vous sont assignées. Filtrez par statut pour trouver les travaux actifs, en attente ou terminés."
+      },
+      "1": {
+        "title": "Liste des travaux",
+        "description": "Parcourez vos assignations, vérifiez les priorités et cliquez pour voir les détails, soumettre des bons de travail ou envoyer des factures."
+      }
+    },
+    "vendor-team-members": {
+      "0": {
+        "title": "Membres de l'équipe",
+        "description": "Gérez vos techniciens et votre équipe. Ajoutez des membres pour les assigner à des travaux spécifiques."
+      },
+      "1": {
+        "title": "Votre équipe",
+        "description": "Consultez tous les membres, leurs coordonnées et statut. Ajoutez ou supprimez des membres selon l'évolution de votre équipe."
+      }
+    },
+    "vendor-jobs": {
+      "0": {
+        "title": "Historique des travaux",
+        "description": "Consultez tous les travaux assignés à vous et votre équipe — passés, actuels et à venir."
+      },
+      "1": {
+        "title": "Tous les travaux",
+        "description": "Filtrez par statut pour voir les travaux actifs, terminés ou annulés. Cliquez sur une ligne pour la demande de service complète."
+      }
+    },
+    "visitor-requests": {
+      "0": {
+        "title": "Demandes de visiteurs",
+        "description": "Gérez les passes visiteurs pour vos propriétés. Créez, suivez et validez les codes d'accès."
+      },
+      "1": {
+        "title": "Créer un pass visiteur",
+        "description": "Générez un code d'accès unique pour un visiteur. Envoyez-le par SMS ou courriel — la sécurité le validera à l'arrivée."
+      },
+      "2": {
+        "title": "Aperçu des passes",
+        "description": "Consultez le nombre de passes actifs, en attente, utilisés ou expirés pour toutes vos propriétés."
+      },
+      "3": {
+        "title": "Liste des passes",
+        "description": "Parcourez tous les passes regroupés par propriété, consultez les visiteurs attendus aujourd'hui ou validez un code manuellement."
+      }
+    }
   }
 }
