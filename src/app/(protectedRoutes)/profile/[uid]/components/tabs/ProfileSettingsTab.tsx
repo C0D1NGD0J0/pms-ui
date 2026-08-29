@@ -1,8 +1,14 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { useAuth } from "@store/auth.store";
+import { userService } from "@services/users";
+import { Button } from "@components/FormElements";
+import { useNotification } from "@hooks/useNotification";
 import { ListItem } from "@components/ListItem/ListItem";
+import { tourStorageKey, TOUR_REGISTRY, tourStorage } from "@src/tours";
 import {
   PanelsWrapper,
   PanelContent,
@@ -169,6 +175,45 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
           </div>
         </PanelContent>
       </Panel>
+
+      <ResetToursPanel />
     </PanelsWrapper>
   );
 };
+
+function ResetToursPanel() {
+  const { user } = useAuth();
+  const { openNotification } = useNotification();
+  const cuid = user?.client?.cuid;
+
+  const handleReset = async () => {
+    for (const tour of TOUR_REGISTRY) {
+      tourStorage.remove(tourStorageKey(tour.id, tour.version));
+    }
+    if (cuid) {
+      await userService.resetTours(cuid);
+    }
+    openNotification(
+      "success",
+      "Tours Reset",
+      "Guided tours will appear again on your next visit."
+    );
+  };
+
+  return (
+    <Panel>
+      <PanelHeader header={{ title: "Guided Tours" }} />
+      <PanelContent>
+        <div className="info-list">
+          <p>Reset guided tours to see them again when you visit each page.</p>
+          <Button
+            label="Reset All Tours"
+            className="btn btn-outline btn-sm"
+            icon={<Icon name="bx-revision" />}
+            onClick={handleReset}
+          />
+        </div>
+      </PanelContent>
+    </Panel>
+  );
+}

@@ -162,12 +162,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           disabled
         />
         {[
-          {
-            key: "messages",
-            title: tn("messages"),
-            description: tn("messagesDescription"),
-            icon: "bx-message-dots",
-          },
+          // v1.2: in-app messaging
+          // {
+          //   key: "messages",
+          //   title: tn("messages"),
+          //   description: tn("messagesDescription"),
+          //   icon: "bx-message-dots",
+          // },
           {
             key: "comments",
             title: tn("comments"),
