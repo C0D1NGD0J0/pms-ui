@@ -1523,10 +1523,21 @@
       "customSections": "Sections personnalisées",
       "customSectionsDesc": "Choisissez parmi 9 sections pour inclure uniquement les données dont vous avez besoin."
     },
-    "recentReports": {
-      "title": "Rapports récents",
-      "noReports": "Aucun rapport",
-      "noReportsDesc": "Générez votre premier rapport pour commencer."
+    "financialReportsData": {
+      "title": "Rapports financiers",
+      "loading": "Chargement des rapports...",
+      "noData": "Aucune donnée financière",
+      "noDataDesc": "Aucun enregistrement pour générer des rapports.",
+      "totalIncomeYTD": "Revenu total (cumul annuel)",
+      "totalExpensesYTD": "Dépenses totales (cumul annuel)",
+      "netIncomeYTD": "Revenu net (cumul annuel)",
+      "profitMargin": "Marge bénéficiaire",
+      "incomeVsExpenses": "Revenus vs Dépenses (6 derniers mois)",
+      "incomeByType": "Revenus par type",
+      "expenseBreakdown": "Répartition des dépenses",
+      "incomeByProperty": "Revenus par propriété",
+      "noIncomeData": "Aucune donnée de revenus",
+      "noExpenseData": "Aucune donnée de dépenses"
     }
   }
 }

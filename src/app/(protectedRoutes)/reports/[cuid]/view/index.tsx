@@ -55,7 +55,7 @@ export function ReportsView({ cuid, permission }: ReportsViewProps) {
   if (!hasReporting || !permission.canViewReports()) {
     return (
       <div className="page-container">
-        <div className="page payments-page">
+        <div className="page">
           <PageHeader title={t("pageTitle")} />
           <div className="access-denied">
             <Icon name="bx-lock-alt" />
@@ -69,20 +69,11 @@ export function ReportsView({ cuid, permission }: ReportsViewProps) {
 
   const renderActiveTab = () => {
     switch (activeTab) {
-      case "financial-reports":
-        return (
-          <FinancialReportsTab
-            cuid={cuid}
-            canViewPlatformFees={
-              permission.isSuperAdmin ||
-              permission.inDepartment(["accounting", "finance"])
-            }
-          />
-        );
       case "generate":
-        return <GenerateReportTab cuid={cuid} />;
+        return <GenerateReportTab />;
       case "schedule":
-        return <ScheduleTab cuid={cuid} />;
+        return <ScheduleTab />;
+      case "financial-reports":
       default:
         return (
           <FinancialReportsTab
@@ -98,7 +89,7 @@ export function ReportsView({ cuid, permission }: ReportsViewProps) {
 
   return (
     <div className="page-container">
-      <div className="page payments-page">
+      <div className="page">
         <PageHeader title={t("pageTitle")} />
 
         <div className="settings-layout">

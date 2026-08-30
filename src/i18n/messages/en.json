@@ -1875,10 +1875,27 @@
       "customSections": "Custom Sections",
       "customSectionsDesc": "Choose from 9 report sections to include only the data you need."
     },
-    "recentReports": {
-      "title": "Recent Reports",
-      "noReports": "No Reports Yet",
-      "noReportsDesc": "Generate your first report to get started."
+    "financialReportsData": {
+      "title": "Financial Reports",
+      "loading": "Loading financial reports...",
+      "noData": "No Financial Data Available",
+      "noDataDesc": "There are no payment records to generate reports from.",
+      "totalIncomeYTD": "Total Income (YTD)",
+      "totalExpensesYTD": "Total Expenses (YTD)",
+      "netIncomeYTD": "Net Income (YTD)",
+      "profitMargin": "Profit Margin",
+      "incomeVsExpenses": "Income vs Expenses (Last 6 Months)",
+      "incomeByType": "Income by Type",
+      "expenseBreakdown": "Expense Breakdown",
+      "incomeByProperty": "Income by Property",
+      "noIncomeData": "No Income Data",
+      "noExpenseData": "No Expense Data",
+      "totalCollected": "Application Fees Collected",
+      "stripeFees": "Stripe Gateway Fees",
+      "netPlatformRevenue": "Net Platform Revenue",
+      "pmNetPayout": "PM Net Payouts",
+      "platformFeeBreakdown": "Platform Fee Breakdown (YTD)",
+      "paidTransactions": "Paid Transactions"
     }
   }
 }

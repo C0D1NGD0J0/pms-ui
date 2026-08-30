@@ -8,11 +8,7 @@ import {
   Panel,
 } from "@components/Panel";
 
-interface ScheduleTabProps {
-  cuid: string;
-}
-
-export const ScheduleTab: React.FC<ScheduleTabProps> = () => {
+export const ScheduleTab: React.FC = () => {
   const t = useTranslations("reports");
 
   return (

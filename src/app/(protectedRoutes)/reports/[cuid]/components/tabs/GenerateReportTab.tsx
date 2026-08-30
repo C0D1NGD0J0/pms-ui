@@ -8,11 +8,7 @@ import {
   Panel,
 } from "@components/Panel";
 
-interface GenerateReportTabProps {
-  cuid: string;
-}
-
-export const GenerateReportTab: React.FC<GenerateReportTabProps> = () => {
+export const GenerateReportTab: React.FC = () => {
   const t = useTranslations("reports");
 
   return (
