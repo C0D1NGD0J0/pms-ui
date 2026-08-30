@@ -721,7 +721,11 @@ export const MAINTENANCE_QUERY_KEYS = {
 };
 
 export const REPORT_QUERY_KEYS = {
-  listReports: (cuid: string, page?: number) => ["/reports", cuid, page],
+  listReports: (cuid: string, page?: number) => [
+    "/reports",
+    cuid,
+    ...(page !== undefined ? [page] : []),
+  ],
   reportStatus: (cuid: string, reportId: string) => [
     "/report-status",
     cuid,

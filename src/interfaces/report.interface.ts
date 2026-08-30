@@ -82,9 +82,10 @@ export interface ReportListResponse {
     reports: IReportListItem[];
     pagination: {
       total: number;
-      skip: number;
-      limit: number;
-      pages: number;
+      perPage: number;
+      totalPages: number;
+      currentPage: number;
+      hasMoreResource: boolean;
     };
   };
   message?: string;
@@ -115,6 +116,14 @@ export interface ScheduleUpsertResponse {
   success: boolean;
   data: {
     scheduleId: string;
+  };
+  message?: string;
+}
+
+export interface DeleteScheduleResponse {
+  success: boolean;
+  data: {
+    deactivated: boolean;
   };
   message?: string;
 }

@@ -60,7 +60,13 @@ describe("ReportService", () => {
         success: true,
         data: {
           reports: [],
-          pagination: { total: 0, skip: 0, limit: 10, pages: 0 },
+          pagination: {
+            total: 0,
+            perPage: 10,
+            totalPages: 0,
+            currentPage: 1,
+            hasMoreResource: false,
+          },
         },
       };
       mockedAxios.get.mockResolvedValue(mockResponse);

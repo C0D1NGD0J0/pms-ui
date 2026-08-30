@@ -1,6 +1,7 @@
 import axios from "@configs/axios";
 import {
   ReportStatusApiResponse,
+  DeleteScheduleResponse,
   ReportGenerateResponse,
   ReportScheduleResponse,
   ScheduleUpsertResponse,
@@ -18,7 +19,7 @@ class ReportService {
   ): Promise<ReportGenerateResponse> {
     return axios.post(`${this.baseUrl}/${cuid}/generate`, data, {
       formId: "generate-report",
-    } as any);
+    });
   }
 
   async getReportStatus(
@@ -46,19 +47,17 @@ class ReportService {
   ): Promise<ScheduleUpsertResponse> {
     return axios.post(`${this.baseUrl}/${cuid}/schedule`, data, {
       formId: "upsert-report-schedule",
-    } as any);
+    });
   }
 
   async getSchedule(cuid: string): Promise<ReportScheduleResponse> {
     return axios.get(`${this.baseUrl}/${cuid}/schedule`);
   }
 
-  async deleteSchedule(
-    cuid: string
-  ): Promise<{ success: boolean; data: { deactivated: boolean } }> {
+  async deleteSchedule(cuid: string): Promise<DeleteScheduleResponse> {
     return axios.delete(`${this.baseUrl}/${cuid}/schedule`, {
       formId: "delete-report-schedule",
-    } as any);
+    });
   }
 }
 

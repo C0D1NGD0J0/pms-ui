@@ -4,11 +4,16 @@ import {
   REPORT_SECTIONS,
 } from "@interfaces/report.interface";
 
+const isoDateString = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format (YYYY-MM-DD)")
+  .optional();
+
 export const generateReportSchema = z
   .object({
     period: z.enum(["last_30_days", "last_90_days", "custom"]),
-    startDate: z.string().optional(),
-    endDate: z.string().optional(),
+    startDate: isoDateString,
+    endDate: isoDateString,
     propertyId: z.string().optional(),
     sections: z
       .array(z.enum(REPORT_SECTIONS))
