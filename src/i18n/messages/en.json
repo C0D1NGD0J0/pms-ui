@@ -1855,6 +1855,20 @@
     },
     "schedule": {
       "title": "Schedule",
+      "activeTitle": "Active Schedule",
+      "createTitle": "Create Schedule",
+      "editTitle": "Edit Schedule",
+      "frequencyLabel": "Frequency",
+      "sectionsLabel": "Sections",
+      "nextRunLabel": "Next Run",
+      "recipientsLabel": "Recipients",
+      "activeToggle": "Active",
+      "edit": "Edit",
+      "deactivate": "Deactivate",
+      "cancel": "Cancel",
+      "save": "Save Schedule",
+      "update": "Update Schedule",
+      "loading": "Loading schedule...",
       "automated": "Automated Reports",
       "automatedDesc": "Set up recurring report generation on a monthly or quarterly basis.",
       "frequency": "Frequency Options",
@@ -1868,6 +1882,26 @@
       "generate": "Generate"
     },
     "generate": {
+      "formTitle": "Generate New Report",
+      "period": "Report Period",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "property": "Property",
+      "allProperties": "All Properties",
+      "sections": "Report Sections",
+      "emailRecipients": "Email Recipients",
+      "emailRecipientsPlaceholder": "Type email and press Enter...",
+      "submit": "Generate Report",
+      "progressTitle": "Generation Progress",
+      "status": "Status",
+      "downloadLabel": "Report Ready",
+      "download": "Download",
+      "errorLabel": "Error",
+      "errorFallback": "Report generation failed. Please try again.",
+      "dismiss": "Dismiss",
+      "recentReports": "Recent Reports",
+      "noReports": "No Reports Generated",
+      "noReportsDesc": "Your generated reports will appear here.",
       "pdfReport": "PDF Reports",
       "pdfReportDesc": "Generate comprehensive PDF reports covering financials, leases, maintenance, and more.",
       "emailDelivery": "Email Delivery",
@@ -1896,6 +1930,14 @@
       "pmNetPayout": "PM Net Payouts",
       "platformFeeBreakdown": "Platform Fee Breakdown (YTD)",
       "paidTransactions": "Paid Transactions"
+    },
+    "table": {
+      "date": "Date",
+      "period": "Period",
+      "status": "Status",
+      "sections": "Sections",
+      "sectionsSuffix": "sections",
+      "actions": "Actions"
     }
   }
 }

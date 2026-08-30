@@ -70,9 +70,9 @@ export function ReportsView({ cuid, permission }: ReportsViewProps) {
   const renderActiveTab = () => {
     switch (activeTab) {
       case "generate":
-        return <GenerateReportTab />;
+        return <GenerateReportTab cuid={cuid} />;
       case "schedule":
-        return <ScheduleTab />;
+        return <ScheduleTab cuid={cuid} />;
       case "financial-reports":
       default:
         return (
