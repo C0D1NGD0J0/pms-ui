@@ -1854,12 +1854,31 @@
       "inspections": "Inspections"
     },
     "schedule": {
-      "title": "Schedule"
+      "title": "Schedule",
+      "automated": "Automated Reports",
+      "automatedDesc": "Set up recurring report generation on a monthly or quarterly basis.",
+      "frequency": "Frequency Options",
+      "frequencyDesc": "Choose between monthly or quarterly delivery schedules.",
+      "delivery": "Auto Delivery",
+      "deliveryDesc": "Reports are generated and emailed automatically on schedule."
     },
     "sidebarSubtitle": "Analytics & Generation",
     "groups": {
       "analytics": "Analytics",
       "generate": "Generate"
+    },
+    "generate": {
+      "pdfReport": "PDF Reports",
+      "pdfReportDesc": "Generate comprehensive PDF reports covering financials, leases, maintenance, and more.",
+      "emailDelivery": "Email Delivery",
+      "emailDeliveryDesc": "Send completed reports directly to up to 10 email recipients.",
+      "customSections": "Custom Sections",
+      "customSectionsDesc": "Choose from 9 report sections to include only the data you need."
+    },
+    "recentReports": {
+      "title": "Recent Reports",
+      "noReports": "No Reports Yet",
+      "noReportsDesc": "Generate your first report to get started."
     }
   }
 }

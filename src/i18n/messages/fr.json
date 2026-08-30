@@ -1502,12 +1502,31 @@
       "inspections": "Inspections"
     },
     "schedule": {
-      "title": "Planification"
+      "title": "Planification",
+      "automated": "Rapports automatisés",
+      "automatedDesc": "Configurez la génération récurrente de rapports sur une base mensuelle ou trimestrielle.",
+      "frequency": "Options de fréquence",
+      "frequencyDesc": "Choisissez entre une livraison mensuelle ou trimestrielle.",
+      "delivery": "Livraison automatique",
+      "deliveryDesc": "Les rapports sont générés et envoyés automatiquement selon le calendrier."
     },
     "sidebarSubtitle": "Analyses et génération",
     "groups": {
       "analytics": "Analyses",
       "generate": "Génération"
+    },
+    "generate": {
+      "pdfReport": "Rapports PDF",
+      "pdfReportDesc": "Générez des rapports PDF complets couvrant les finances, les baux, la maintenance et plus encore.",
+      "emailDelivery": "Livraison par courriel",
+      "emailDeliveryDesc": "Envoyez les rapports terminés directement à un maximum de 10 destinataires.",
+      "customSections": "Sections personnalisées",
+      "customSectionsDesc": "Choisissez parmi 9 sections pour inclure uniquement les données dont vous avez besoin."
+    },
+    "recentReports": {
+      "title": "Rapports récents",
+      "noReports": "Aucun rapport",
+      "noReportsDesc": "Générez votre premier rapport pour commencer."
     }
   }
 }
