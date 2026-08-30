@@ -888,7 +888,7 @@
       "availableBalance": "Available Balance",
       "pendingBalance": "Pending Balance",
       "fundsProcessing": "Funds being processed, not yet available",
-      "settlementNote": "Funds typically settle in 2\u20137 business days",
+      "settlementNote": "Funds typically settle in 2–7 business days",
       "payoutSchedule": "Payout Schedule",
       "scheduleNote": "Payouts are processed automatically on a weekly basis. Settled funds are transferred to your bank account every Monday.",
       "payoutHistory": "Payout History",
@@ -1833,6 +1833,69 @@
         "title": "Guest Pass List",
         "description": "Browse all passes grouped by property, view expected visitors for today, or validate a code manually."
       }
+    }
+  },
+  "reports": {
+    "pageTitle": "Reports",
+    "financialReports": "Financial Reports",
+    "generateReport": "Generate Report",
+    "comingSoon": "This feature will be available soon.",
+    "accessRestricted": "Access Restricted",
+    "accessRestrictedDesc": "You don't have permission to view reports. This feature requires the Portfolio plan.",
+    "sections": {
+      "executive_summary": "Executive Summary",
+      "financial_overview": "Financial Overview",
+      "payment_analysis": "Payment Analysis",
+      "lease_occupancy": "Lease & Occupancy",
+      "maintenance": "Maintenance",
+      "expenses": "Expenses",
+      "tenants": "Tenants",
+      "vendors": "Vendors",
+      "inspections": "Inspections"
+    },
+    "schedule": {
+      "title": "Schedule",
+      "automated": "Automated Reports",
+      "automatedDesc": "Set up recurring report generation on a monthly or quarterly basis.",
+      "frequency": "Frequency Options",
+      "frequencyDesc": "Choose between monthly or quarterly delivery schedules.",
+      "delivery": "Auto Delivery",
+      "deliveryDesc": "Reports are generated and emailed automatically on schedule."
+    },
+    "sidebarSubtitle": "Analytics & Generation",
+    "groups": {
+      "analytics": "Analytics",
+      "generate": "Generate"
+    },
+    "generate": {
+      "pdfReport": "PDF Reports",
+      "pdfReportDesc": "Generate comprehensive PDF reports covering financials, leases, maintenance, and more.",
+      "emailDelivery": "Email Delivery",
+      "emailDeliveryDesc": "Send completed reports directly to up to 10 email recipients.",
+      "customSections": "Custom Sections",
+      "customSectionsDesc": "Choose from 9 report sections to include only the data you need."
+    },
+    "financialReportsData": {
+      "title": "Financial Reports",
+      "loading": "Loading financial reports...",
+      "noData": "No Financial Data Available",
+      "noDataDesc": "There are no payment records to generate reports from.",
+      "totalIncomeYTD": "Total Income (YTD)",
+      "totalExpensesYTD": "Total Expenses (YTD)",
+      "netIncomeYTD": "Net Income (YTD)",
+      "profitMargin": "Profit Margin",
+      "incomeVsExpenses": "Income vs Expenses (Last 6 Months)",
+      "incomeByType": "Income by Type",
+      "expenseBreakdown": "Expense Breakdown",
+      "incomeByProperty": "Income by Property",
+      "noIncomeData": "No Income Data",
+      "noExpenseData": "No Expense Data",
+      "totalCollected": "Application Fees Collected",
+      "stripeFees": "Stripe Gateway Fees",
+      "netPlatformRevenue": "Net Platform Revenue",
+      "pmNetPayout": "PM Net Payouts",
+      "platformFeeBreakdown": "Platform Fee Breakdown (YTD)",
+      "paidTransactions": "Paid Transactions"
     }
   }
 }

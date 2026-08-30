@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { expenseService } from "@services/expense";
 import { EmptyState } from "@components/EmptyState";
 import { usePaymentsList } from "@hooks/usePaymentsList";
+import { startOfYear, subMonths, format } from "date-fns";
 import type { ExpenseItem } from "@interfaces/expense.interface";
 import { DEFAULT_COLOR_ARRAY, ChartContainer } from "@components/Charts";
 import {
@@ -43,14 +44,14 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
   cuid,
   canViewPlatformFees = false,
 }) => {
-  const t = useTranslations("payments");
-  const { ytdFrom, ytdTo } = useMemo(
-    () => ({
-      ytdFrom: `${new Date().getFullYear()}-01-01`,
-      ytdTo: new Date().toISOString().slice(0, 10),
-    }),
-    []
-  );
+  const t = useTranslations("reports");
+  const { ytdFrom, ytdTo } = useMemo(() => {
+    const now = new Date();
+    return {
+      ytdFrom: format(startOfYear(now), "yyyy-MM-dd"),
+      ytdTo: format(now, "yyyy-MM-dd"),
+    };
+  }, []);
 
   const { payments, isLoading: isLoadingPayments } = usePaymentsList(cuid, {
     limit: 1000,
@@ -77,15 +78,16 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
     const now = new Date();
 
     for (let i = 5; i >= 0; i--) {
-      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      const key = format(subMonths(now, i), "yyyy-MM");
       monthMap[key] = { income: 0, expenses: 0 };
     }
 
     payments.forEach((payment: any) => {
       if (payment.status !== "paid") return;
-      const paymentDate = new Date(payment.paidAt || payment.dueDate);
-      const key = `${paymentDate.getFullYear()}-${String(paymentDate.getMonth() + 1).padStart(2, "0")}`;
+      const key = format(
+        new Date(payment.paidAt || payment.dueDate),
+        "yyyy-MM"
+      );
       if (!monthMap[key]) return;
       const amount = calcPaymentAmount(
         payment.baseAmount,
@@ -98,25 +100,19 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
       }
     });
 
-    // Add real operating expenses to monthly buckets
     expenses.forEach((expense) => {
-      const expenseDate = new Date(expense.date);
-      const key = `${expenseDate.getFullYear()}-${String(expenseDate.getMonth() + 1).padStart(2, "0")}`;
+      const key = format(new Date(expense.date), "yyyy-MM");
       if (monthMap[key]) monthMap[key].expenses += expense.amount;
     });
 
     return Object.keys(monthMap)
       .sort()
-      .map((key) => {
-        const [year, month] = key.split("-");
-        const date = new Date(parseInt(year), parseInt(month) - 1, 1);
-        return {
-          name: date.toLocaleDateString("en-US", { month: "short" }),
-          income: monthMap[key].income,
-          expenses: monthMap[key].expenses,
-          value: monthMap[key].income,
-        };
-      });
+      .map((key) => ({
+        name: format(new Date(key + "-01"), "MMM"),
+        income: monthMap[key].income,
+        expenses: monthMap[key].expenses,
+        value: monthMap[key].income,
+      }));
   }, [payments, expenses]);
 
   // Income breakdown by payment type (all paid inflows)
@@ -213,25 +209,25 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
 
     return [
       {
-        label: t("financialReports.totalIncomeYTD"),
+        label: t("financialReportsData.totalIncomeYTD"),
         value: totalIncome,
         icon: "bx-trending-up",
         variant: "success",
       },
       {
-        label: t("financialReports.totalExpensesYTD"),
+        label: t("financialReportsData.totalExpensesYTD"),
         value: totalExpenses,
         icon: "bx-trending-down",
         variant: "danger",
       },
       {
-        label: t("financialReports.netIncomeYTD"),
+        label: t("financialReportsData.netIncomeYTD"),
         value: netProfit,
         icon: "bx-dollar-circle",
         variant: "revenue",
       },
       {
-        label: t("financialReports.profitMargin"),
+        label: t("financialReportsData.profitMargin"),
         value: null,
         display: `${profitMargin}%`,
         icon: "bx-pie-chart-alt-2",
@@ -274,7 +270,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
     return (
       <div className="loading-container">
         <Icon name="bx-loader-alt" spin />
-        <p>{t("financialReports.loading")}</p>
+        <p>{t("financialReportsData.loading")}</p>
       </div>
     );
   }
@@ -283,8 +279,8 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
     return (
       <EmptyState
         icon={{ name: "bx-chart", variant: "boxicon" }}
-        title={t("financialReports.noData")}
-        description={t("financialReports.noDataDesc")}
+        title={t("financialReportsData.noData")}
+        description={t("financialReportsData.noDataDesc")}
       />
     );
   }
@@ -295,7 +291,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
       <div className="flex-row">
         <PanelsWrapper>
           <Panel variant="alt-2">
-            <PanelHeader header={{ title: t("financialReports.title") }} />
+            <PanelHeader header={{ title: t("financialReportsData.title") }} />
             <PanelContent>
               <div className="detail-grid">
                 {summaryStats.map((stat) => (
@@ -317,7 +313,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         <PanelsWrapper>
           <Panel variant="alt-2">
             <PanelHeader
-              header={{ title: t("financialReports.incomeVsExpenses") }}
+              header={{ title: t("financialReportsData.incomeVsExpenses") }}
             />
             <PanelContent>
               <ChartContainer
@@ -344,7 +340,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         <PanelsWrapper>
           <Panel variant="alt-2">
             <PanelHeader
-              header={{ title: t("financialReports.incomeByType") }}
+              header={{ title: t("financialReportsData.incomeByType") }}
             />
             <PanelContent>
               {incomeBreakdown.length > 0 ? (
@@ -371,8 +367,8 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
               ) : (
                 <EmptyState
                   icon={{ name: "bx-receipt", variant: "boxicon" }}
-                  title={t("financialReports.noIncomeData")}
-                  description={t("financialReports.noIncomeData")}
+                  title={t("financialReportsData.noIncomeData")}
+                  description={t("financialReportsData.noIncomeData")}
                 />
               )}
             </PanelContent>
@@ -382,7 +378,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         <PanelsWrapper>
           <Panel variant="alt-2">
             <PanelHeader
-              header={{ title: t("financialReports.expenseBreakdown") }}
+              header={{ title: t("financialReportsData.expenseBreakdown") }}
             />
             <PanelContent>
               {expenseBreakdown.length > 0 ? (
@@ -409,8 +405,8 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
               ) : (
                 <EmptyState
                   icon={{ name: "bx-wallet", variant: "boxicon" }}
-                  title={t("financialReports.noExpenseData")}
-                  description={t("financialReports.noExpenseData")}
+                  title={t("financialReportsData.noExpenseData")}
+                  description={t("financialReportsData.noExpenseData")}
                 />
               )}
             </PanelContent>
@@ -423,7 +419,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
         <PanelsWrapper>
           <Panel variant="alt-2">
             <PanelHeader
-              header={{ title: t("financialReports.incomeByProperty") }}
+              header={{ title: t("financialReportsData.incomeByProperty") }}
             />
             <PanelContent>
               {propertyIncome.length > 0 ? (
@@ -455,19 +451,21 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
           <PanelsWrapper>
             <Panel variant="alt-2">
               <PanelHeader
-                header={{ title: t("financialReports.platformFeeBreakdown") }}
+                header={{
+                  title: t("financialReportsData.platformFeeBreakdown"),
+                }}
               />
               <PanelContent>
                 <div className="detail-grid">
                   <div className="detail-row">
                     <span className="detail-label">
-                      {t("financialReports.paidTransactions")}
+                      {t("financialReportsData.paidTransactions")}
                     </span>
                     <span className="detail-value">{feeStats.paidCount}</span>
                   </div>
                   <div className="detail-row">
                     <span className="detail-label">
-                      {t("financialReports.totalCollected")}
+                      {t("financialReportsData.totalCollected")}
                     </span>
                     <span className="detail-value detail-value--deduction">
                       -{formatCurrency(feeStats.totalApplicationFees, "USD")}
@@ -475,7 +473,7 @@ export const FinancialReportsTab: React.FC<FinancialReportsTabProps> = ({
                   </div>
                   <div className="detail-row detail-row--total">
                     <span className="detail-label">
-                      {t("financialReports.pmNetPayout")}
+                      {t("financialReportsData.pmNetPayout")}
                     </span>
                     <span className="detail-value detail-value--total">
                       {formatCurrency(feeStats.pmNetPayout, "USD")}

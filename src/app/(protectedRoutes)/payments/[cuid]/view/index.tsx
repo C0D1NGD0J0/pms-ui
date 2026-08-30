@@ -14,7 +14,6 @@ import { PaymentsTab } from "../components/PaymentsTab";
 import { ExpensesTab } from "../components/ExpensesTab";
 import { PaymentsSidebar } from "../components/PaymentsSidebar";
 import { CreatePaymentTab } from "../components/CreatePaymentTab";
-import { FinancialReportsTab } from "../components/FinancialReportsTab";
 import { RecordManualPaymentTab } from "../components/RecordManualPaymentTab";
 
 interface PaymentsViewProps {
@@ -78,13 +77,6 @@ export function PaymentsView({
           permission.isSuperAdmin ||
           permission.inDepartment(["accounting", "finance"]),
       },
-      {
-        key: "financial-reports",
-        label: t("reports"),
-        icon: "bx-line-chart",
-        group: "Finance",
-        isVisible: hasReporting,
-      },
     ],
     [t, permission, hasReporting]
   );
@@ -124,16 +116,6 @@ export function PaymentsView({
         return <ExpensesTab cuid={cuid} />;
       case "payouts":
         return <PayoutsTab cuid={cuid} />;
-      case "financial-reports":
-        return (
-          <FinancialReportsTab
-            cuid={cuid}
-            canViewPlatformFees={
-              permission.isSuperAdmin ||
-              permission.inDepartment(["accounting", "finance"])
-            }
-          />
-        );
       default:
         return <PaymentsTab cuid={cuid} currency={currency} stats={stats} />;
     }

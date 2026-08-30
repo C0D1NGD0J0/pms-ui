@@ -1482,5 +1482,62 @@
         "description": "Parcourez tous les passes regroupés par propriété, consultez les visiteurs attendus aujourd'hui ou validez un code manuellement."
       }
     }
+  },
+  "reports": {
+    "pageTitle": "Rapports",
+    "financialReports": "Rapports financiers",
+    "generateReport": "Générer un rapport",
+    "comingSoon": "Cette fonctionnalité sera bientôt disponible.",
+    "accessRestricted": "Accès restreint",
+    "accessRestrictedDesc": "Vous n'avez pas la permission de consulter les rapports. Cette fonctionnalité nécessite le plan Portfolio.",
+    "sections": {
+      "executive_summary": "Résumé exécutif",
+      "financial_overview": "Aperçu financier",
+      "payment_analysis": "Analyse des paiements",
+      "lease_occupancy": "Baux et occupation",
+      "maintenance": "Maintenance",
+      "expenses": "Dépenses",
+      "tenants": "Locataires",
+      "vendors": "Fournisseurs",
+      "inspections": "Inspections"
+    },
+    "schedule": {
+      "title": "Planification",
+      "automated": "Rapports automatisés",
+      "automatedDesc": "Configurez la génération récurrente de rapports sur une base mensuelle ou trimestrielle.",
+      "frequency": "Options de fréquence",
+      "frequencyDesc": "Choisissez entre une livraison mensuelle ou trimestrielle.",
+      "delivery": "Livraison automatique",
+      "deliveryDesc": "Les rapports sont générés et envoyés automatiquement selon le calendrier."
+    },
+    "sidebarSubtitle": "Analyses et génération",
+    "groups": {
+      "analytics": "Analyses",
+      "generate": "Génération"
+    },
+    "generate": {
+      "pdfReport": "Rapports PDF",
+      "pdfReportDesc": "Générez des rapports PDF complets couvrant les finances, les baux, la maintenance et plus encore.",
+      "emailDelivery": "Livraison par courriel",
+      "emailDeliveryDesc": "Envoyez les rapports terminés directement à un maximum de 10 destinataires.",
+      "customSections": "Sections personnalisées",
+      "customSectionsDesc": "Choisissez parmi 9 sections pour inclure uniquement les données dont vous avez besoin."
+    },
+    "financialReportsData": {
+      "title": "Rapports financiers",
+      "loading": "Chargement des rapports...",
+      "noData": "Aucune donnée financière",
+      "noDataDesc": "Aucun enregistrement pour générer des rapports.",
+      "totalIncomeYTD": "Revenu total (cumul annuel)",
+      "totalExpensesYTD": "Dépenses totales (cumul annuel)",
+      "netIncomeYTD": "Revenu net (cumul annuel)",
+      "profitMargin": "Marge bénéficiaire",
+      "incomeVsExpenses": "Revenus vs Dépenses (6 derniers mois)",
+      "incomeByType": "Revenus par type",
+      "expenseBreakdown": "Répartition des dépenses",
+      "incomeByProperty": "Revenus par propriété",
+      "noIncomeData": "Aucune donnée de revenus",
+      "noExpenseData": "Aucune donnée de dépenses"
+    }
   }
 }

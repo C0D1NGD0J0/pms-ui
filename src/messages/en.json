@@ -884,7 +884,7 @@
       "availableBalance": "Available Balance",
       "pendingBalance": "Pending Balance",
       "fundsProcessing": "Funds being processed, not yet available",
-      "settlementNote": "Funds typically settle in 2\u20137 business days",
+      "settlementNote": "Funds typically settle in 2–7 business days",
       "payoutSchedule": "Payout Schedule",
       "scheduleNote": "Payouts are processed automatically on a weekly basis. Settled funds are transferred to your bank account every Monday.",
       "payoutHistory": "Payout History",
