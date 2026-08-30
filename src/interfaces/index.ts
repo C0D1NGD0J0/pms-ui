@@ -11,3 +11,4 @@ export * from "./permission.interface";
 export * from "./expense.interface";
 export * from "./subscription.interface";
 export * from "./maintenanceRequest.interface";
+export * from "./report.interface";

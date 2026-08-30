@@ -166,7 +166,14 @@ class AuthService {
         accessToken: string;
         refreshToken: string;
         activeAccount: { cuid: string; clientDisplayName: string };
-      }>(`${this.baseUrl}/switch_client_account`, { clientId: cuid });
+      }>(
+        `${this.baseUrl}/switch_client_account`,
+        { clientId: cuid },
+        {
+          ...this.axiosConfig,
+          formId: "switch-client-account",
+        }
+      );
       return res;
     } catch (error) {
       throw error;
@@ -184,7 +191,14 @@ class AuthService {
           baseAmount?: number;
           currency?: string;
         };
-      }>(`${this.baseUrl}/${cuid}/charge_first_payment`);
+      }>(
+        `${this.baseUrl}/${cuid}/charge_first_payment`,
+        {},
+        {
+          ...this.axiosConfig,
+          formId: "charge-first-payment",
+        }
+      );
       return res.data;
     } catch (error) {
       throw error;
@@ -209,7 +223,8 @@ class AuthService {
   removePaymentMethod = async (cuid: string) => {
     try {
       const res = await axios.delete<{ success: boolean; data: null }>(
-        `${this.baseUrl}/${cuid}/payment_method`
+        `${this.baseUrl}/${cuid}/payment_method`,
+        { ...this.axiosConfig, formId: "remove-payment-method" }
       );
       return res.data;
     } catch (error) {
