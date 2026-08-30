@@ -448,7 +448,7 @@ class UsersService {
       await axios.post(
         `${this.baseUrl}/${cuid}/tours/complete`,
         { tourId },
-        this.axiosConfig
+        { ...this.axiosConfig, formId: `complete-tour-${tourId}` }
       );
     } catch (error) {
       console.error("Error saving tour completion:", error);

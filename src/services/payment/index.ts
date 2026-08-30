@@ -231,7 +231,13 @@ class PaymentService {
       data:
         | { status: "ready"; url: string }
         | { status: "queued"; jobId: string | number };
-    }>(`${this.baseUrl}/${cuid}/${pytuid}/invoice`, {});
+    }>(
+      `${this.baseUrl}/${cuid}/${pytuid}/invoice`,
+      {},
+      {
+        formId: `request-invoice-${pytuid}`,
+      }
+    );
     return (result as any).data;
   }
 
@@ -261,7 +267,13 @@ class PaymentService {
     cuid: string,
     data: { interval: "daily" | "weekly" | "monthly"; weeklyAnchor?: string }
   ): Promise<{ success: boolean; data: null; message?: string }> {
-    return axios.patch(`${this.baseUrl}/${cuid}/payout-account/schedule`, data);
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/payout-account/schedule`,
+      data,
+      {
+        formId: "update-payout-schedule",
+      }
+    );
   }
 
   async getPayoutHistory(
@@ -411,7 +423,9 @@ class PaymentService {
   }> {
     const formData = new FormData();
     formData.append("receipt", file);
-    return axios.post(`${this.baseUrl}/${cuid}/scan-receipt`, formData);
+    return axios.post(`${this.baseUrl}/${cuid}/scan-receipt`, formData, {
+      formId: "scan-receipt",
+    });
   }
 }
 

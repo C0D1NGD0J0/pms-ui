@@ -605,7 +605,8 @@ describe("Payment Service", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/payout-account/schedule",
-        { interval: "weekly", weeklyAnchor: "friday" }
+        { interval: "weekly", weeklyAnchor: "friday" },
+        { formId: "update-payout-schedule" }
       );
       expect(result).toEqual(mockResponse);
     });
@@ -621,7 +622,8 @@ describe("Payment Service", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/payments/test-cuid/payout-account/schedule",
-        { interval: "daily" }
+        { interval: "daily" },
+        { formId: "update-payout-schedule" }
       );
     });
 

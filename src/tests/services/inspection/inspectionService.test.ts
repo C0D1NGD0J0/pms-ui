@@ -102,7 +102,8 @@ describe("InspectionService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/inspections/client-1/ins-001",
-        updateData
+        updateData,
+        { formId: "update-inspection-ins-001" }
       );
       expect(result).toEqual(mockResponse);
     });
@@ -134,7 +135,8 @@ describe("InspectionService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/inspections/client-1/ins-001",
-        expect.any(FormData)
+        expect.any(FormData),
+        { formId: "upload-inspection-media-ins-001" }
       );
       expect(result).toEqual(mockResponse);
 
@@ -160,7 +162,8 @@ describe("InspectionService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/inspections/client-1/ins-001/submit",
-        {}
+        {},
+        { formId: "submit-inspection-ins-001" }
       );
       expect(result).toEqual(mockResponse);
     });
@@ -175,7 +178,8 @@ describe("InspectionService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/inspections/client-1/ins-001/approve",
-        {}
+        {},
+        { formId: "approve-inspection-ins-001" }
       );
     });
 
@@ -187,7 +191,8 @@ describe("InspectionService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/inspections/client-1/ins-001/approve",
-        { refundAmount: 500 }
+        { refundAmount: 500 },
+        { formId: "approve-inspection-ins-001" }
       );
     });
   });
@@ -201,7 +206,8 @@ describe("InspectionService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/inspections/client-1/ins-001/acknowledge",
-        {}
+        {},
+        { formId: "acknowledge-inspection-ins-001" }
       );
     });
   });
@@ -226,7 +232,8 @@ describe("InspectionService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/inspections/client-1/ins-001/dispute",
-        disputeData
+        disputeData,
+        { formId: "dispute-inspection-ins-001" }
       );
     });
   });
@@ -240,7 +247,8 @@ describe("InspectionService", () => {
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
         "/api/v1/inspections/client-1/ins-001/cancel",
-        {}
+        {},
+        { formId: "cancel-inspection-ins-001" }
       );
     });
   });
