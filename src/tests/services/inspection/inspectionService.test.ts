@@ -256,7 +256,8 @@ describe("InspectionService", () => {
       );
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
-        "/api/v1/inspections/client-1/ins-001"
+        "/api/v1/inspections/client-1/ins-001",
+        { formId: "delete-inspection-ins-001" }
       );
       expect(result).toEqual(mockResponse);
     });

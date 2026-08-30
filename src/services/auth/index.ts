@@ -209,7 +209,8 @@ class AuthService {
   removePaymentMethod = async (cuid: string) => {
     try {
       const res = await axios.delete<{ success: boolean; data: null }>(
-        `${this.baseUrl}/${cuid}/payment_method`
+        `${this.baseUrl}/${cuid}/payment_method`,
+        { ...this.axiosConfig, formId: "remove-payment-method" }
       );
       return res.data;
     } catch (error) {

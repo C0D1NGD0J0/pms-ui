@@ -84,8 +84,9 @@ class GuestPassService {
       success: boolean;
       data: IGuestPass;
       message?: string;
-    }>(`${this.baseUrl}/${cuid}/${vpuid}`, undefined, {
+    }>(`${this.baseUrl}/${cuid}/${vpuid}`, {
       data: { reason },
+      formId: `revoke-guest-pass-${vpuid}`,
     } as any);
   }
 

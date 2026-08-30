@@ -99,7 +99,10 @@ class SubscriptionService {
           canceledAt: string;
           planName: string;
         };
-      }>(`${this.baseUrl}/${cuid}/cancel-subscription`, this.axiosConfig);
+      }>(`${this.baseUrl}/${cuid}/cancel-subscription`, {
+        ...this.axiosConfig,
+        formId: "cancel-subscription",
+      });
       return result.data;
     } catch (error) {
       console.error("Error canceling subscription:", error);

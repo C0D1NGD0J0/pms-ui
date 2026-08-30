@@ -431,7 +431,10 @@ class UsersService {
       const result = await axios.delete<{
         success: boolean;
         message: string;
-      }>(`${this.baseUrl}/${cuid}/dsar/${uid}/anonymise`, this.axiosConfig);
+      }>(`${this.baseUrl}/${cuid}/dsar/${uid}/anonymise`, {
+        ...this.axiosConfig,
+        formId: `dsar-anonymise-${uid}`,
+      });
       return result;
     } catch (error) {
       console.error("Error anonymising user data:", error);
@@ -454,7 +457,10 @@ class UsersService {
 
   async resetTours(cuid: string) {
     try {
-      await axios.delete(`${this.baseUrl}/${cuid}/tours`, this.axiosConfig);
+      await axios.delete(`${this.baseUrl}/${cuid}/tours`, {
+        ...this.axiosConfig,
+        formId: "reset-tours",
+      });
     } catch (error) {
       console.error("Error resetting tours:", error);
       throw error;
