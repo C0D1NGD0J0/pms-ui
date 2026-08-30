@@ -888,7 +888,7 @@
       "availableBalance": "Available Balance",
       "pendingBalance": "Pending Balance",
       "fundsProcessing": "Funds being processed, not yet available",
-      "settlementNote": "Funds typically settle in 2\u20137 business days",
+      "settlementNote": "Funds typically settle in 2–7 business days",
       "payoutSchedule": "Payout Schedule",
       "scheduleNote": "Payouts are processed automatically on a weekly basis. Settled funds are transferred to your bank account every Monday.",
       "payoutHistory": "Payout History",
@@ -1833,6 +1833,33 @@
         "title": "Guest Pass List",
         "description": "Browse all passes grouped by property, view expected visitors for today, or validate a code manually."
       }
+    }
+  },
+  "reports": {
+    "pageTitle": "Reports",
+    "financialReports": "Financial Reports",
+    "generateReport": "Generate Report",
+    "comingSoon": "This feature will be available soon.",
+    "accessRestricted": "Access Restricted",
+    "accessRestrictedDesc": "You don't have permission to view reports. This feature requires the Portfolio plan.",
+    "sections": {
+      "executive_summary": "Executive Summary",
+      "financial_overview": "Financial Overview",
+      "payment_analysis": "Payment Analysis",
+      "lease_occupancy": "Lease & Occupancy",
+      "maintenance": "Maintenance",
+      "expenses": "Expenses",
+      "tenants": "Tenants",
+      "vendors": "Vendors",
+      "inspections": "Inspections"
+    },
+    "schedule": {
+      "title": "Schedule"
+    },
+    "sidebarSubtitle": "Analytics & Generation",
+    "groups": {
+      "analytics": "Analytics",
+      "generate": "Generate"
     }
   }
 }

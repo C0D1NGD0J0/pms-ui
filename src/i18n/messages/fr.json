@@ -1482,5 +1482,32 @@
         "description": "Parcourez tous les passes regroupés par propriété, consultez les visiteurs attendus aujourd'hui ou validez un code manuellement."
       }
     }
+  },
+  "reports": {
+    "pageTitle": "Rapports",
+    "financialReports": "Rapports financiers",
+    "generateReport": "Générer un rapport",
+    "comingSoon": "Cette fonctionnalité sera bientôt disponible.",
+    "accessRestricted": "Accès restreint",
+    "accessRestrictedDesc": "Vous n'avez pas la permission de consulter les rapports. Cette fonctionnalité nécessite le plan Portfolio.",
+    "sections": {
+      "executive_summary": "Résumé exécutif",
+      "financial_overview": "Aperçu financier",
+      "payment_analysis": "Analyse des paiements",
+      "lease_occupancy": "Baux et occupation",
+      "maintenance": "Maintenance",
+      "expenses": "Dépenses",
+      "tenants": "Locataires",
+      "vendors": "Fournisseurs",
+      "inspections": "Inspections"
+    },
+    "schedule": {
+      "title": "Planification"
+    },
+    "sidebarSubtitle": "Analyses et génération",
+    "groups": {
+      "analytics": "Analyses",
+      "generate": "Génération"
+    }
   }
 }
