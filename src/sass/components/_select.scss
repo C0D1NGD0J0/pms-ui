@@ -7,10 +7,11 @@
 
   .select-trigger {
     width: 100%;
+    margin-top: 0.4rem;
     padding: 1rem 1.2rem;
     padding-right: 3.5rem;
-    background-color: themeColor('card-bg');
-    color: themeColor('dark-grey');
+    background-color: themeColor("card-bg");
+    color: themeColor("dark-grey");
     font-size: 1.4rem;
     font-family: inherit;
     font-weight: $fw-normal;
@@ -19,23 +20,23 @@
     @include transition(all, 0.2s, ease-in-out);
     @include flex(row, space-between, center);
     text-align: left;
-    border: 0.15rem solid themeColor('grey', 0.3);
+    border: 0.15rem solid themeColor("grey", 0.3);
     border-radius: 0.6rem;
 
     &:focus {
       outline: none;
-      border-color: themeColor('primary');
-      @include box-shadow(0 0 0 0.3rem themeColor('primary', 0.1));
+      border-color: themeColor("primary");
+      @include box-shadow(0 0 0 0.3rem themeColor("primary", 0.1));
     }
 
     &:hover:not(:disabled) {
-      border-color: themeColor('primary', 0.5);
+      border-color: themeColor("primary", 0.5);
     }
 
     &:disabled {
       opacity: 0.6;
       cursor: not-allowed;
-      background-color: themeColor('off-white');
+      background-color: themeColor("off-white");
     }
 
     .select-value {
@@ -48,7 +49,7 @@
     .select-arrow {
       margin-left: 0.8rem;
       @include transition(transform, 0.2s, ease-in-out);
-      color: themeColor('grey');
+      color: themeColor("grey");
       display: flex;
       align-items: center;
 
@@ -59,27 +60,27 @@
   }
 
   &.no-value .select-trigger .select-value {
-    color: themeColor('grey', 0.6);
+    color: themeColor("grey", 0.6);
   }
 
   &.has-value .select-trigger .select-value {
-    color: themeColor('dark-grey');
+    color: themeColor("dark-grey");
     font-style: normal;
   }
 
   &.open .select-trigger {
-    border-color: themeColor('primary');
-    @include box-shadow(0 0 0 0.3rem themeColor('primary', 0.1));
+    border-color: themeColor("primary");
+    @include box-shadow(0 0 0 0.3rem themeColor("primary", 0.1));
 
     .select-arrow {
-      color: themeColor('primary');
+      color: themeColor("primary");
       transform: rotate(180deg);
     }
   }
 
   &.invalid .select-trigger {
-    border-color: themeColor('danger');
-    @include box-shadow(0 0 0 0.3rem themeColor('danger', 0.1));
+    border-color: themeColor("danger");
+    @include box-shadow(0 0 0 0.3rem themeColor("danger", 0.1));
   }
 
   .select-options {
@@ -88,10 +89,10 @@
     left: 0;
     right: 0;
     z-index: 1100;
-    background: themeColor('card-bg');
-    border: 0.1rem solid themeColor('grey', 0.2);
+    background: themeColor("card-bg");
+    border: 0.1rem solid themeColor("grey", 0.2);
     border-radius: 0.6rem;
-    @include box-shadow(0 0.4rem 1.2rem themeColor('dark-grey', 0.15));
+    @include box-shadow(0 0.4rem 1.2rem themeColor("dark-grey", 0.15));
     max-height: 24rem;
     overflow-y: auto;
     list-style: none;
@@ -103,16 +104,16 @@
     }
 
     &::-webkit-scrollbar-track {
-      background: themeColor('off-white');
+      background: themeColor("off-white");
       border-radius: 0.6rem;
     }
 
     &::-webkit-scrollbar-thumb {
-      background: themeColor('grey', 0.5);
+      background: themeColor("grey", 0.5);
       border-radius: 0.6rem;
 
       &:hover {
-        background: themeColor('grey', 0.7);
+        background: themeColor("grey", 0.7);
       }
     }
 
@@ -121,8 +122,8 @@
       top: 0;
       z-index: 1;
       padding: 0.6rem;
-      background: themeColor('card-bg');
-      border-bottom: 0.1rem solid themeColor('grey', 0.15);
+      background: themeColor("card-bg");
+      border-bottom: 0.1rem solid themeColor("grey", 0.15);
 
       .form-input {
         width: 100%;
@@ -136,26 +137,26 @@
       @include transition(all, 0.15s, ease-in-out);
       font-size: 1.4rem;
       font-weight: $fw-normal;
-      color: themeColor('dark-grey');
+      color: themeColor("dark-grey");
       border: none;
-      background-color: themeColor('card-bg');
+      background-color: themeColor("card-bg");
       display: flex;
       align-items: center;
       justify-content: space-between;
 
       &:hover:not(.disabled) {
-        background-color: themeColor('primary', 0.08);
-        color: themeColor('primary');
+        background-color: themeColor("primary", 0.08);
+        color: themeColor("primary");
       }
 
       &.focused:not(.disabled) {
-        background-color: themeColor('primary', 0.08);
-        color: themeColor('primary');
+        background-color: themeColor("primary", 0.08);
+        color: themeColor("primary");
       }
 
       &.selected {
-        background-color: themeColor('primary', 0.12);
-        color: themeColor('primary');
+        background-color: themeColor("primary", 0.12);
+        color: themeColor("primary");
         font-weight: 500;
 
         &::after {
@@ -169,7 +170,7 @@
       &.disabled {
         opacity: 0.5;
         cursor: not-allowed;
-        color: themeColor('grey', 0.5);
+        color: themeColor("grey", 0.5);
       }
     }
   }
@@ -252,70 +253,70 @@
   &.panel-alt-2 {
     .custom-select-wrapper {
       .select-trigger {
-        background-color: themeColor('card-bg');
-        border-color: themeColor('grey', 0.3);
-        color: themeColor('dark-grey');
+        background-color: themeColor("card-bg");
+        border-color: themeColor("grey", 0.3);
+        color: themeColor("dark-grey");
         padding: 0.7rem 0.9rem;
         padding-right: 2.8rem;
         border-radius: 0.6rem;
 
         &:hover:not(:disabled) {
-          border-color: themeColor('primary', 0.4);
+          border-color: themeColor("primary", 0.4);
         }
 
         &:focus {
-          border-color: themeColor('primary');
-          @include box-shadow(0 0 0 0.3rem themeColor('primary', 0.1));
+          border-color: themeColor("primary");
+          @include box-shadow(0 0 0 0.3rem themeColor("primary", 0.1));
         }
 
         .select-value {
-          color: themeColor('dark-grey');
+          color: themeColor("dark-grey");
         }
 
         .select-arrow {
-          color: themeColor('grey');
+          color: themeColor("grey");
         }
       }
 
       &.no-value .select-trigger .select-value {
-        color: themeColor('grey', 0.6);
+        color: themeColor("grey", 0.6);
         font-style: normal;
       }
 
       &.has-value .select-trigger .select-value {
-        color: themeColor('dark-grey');
+        color: themeColor("dark-grey");
         font-style: normal;
       }
 
       &.open .select-trigger {
-        border-color: themeColor('primary');
+        border-color: themeColor("primary");
 
         .select-arrow {
-          color: themeColor('primary');
+          color: themeColor("primary");
         }
       }
 
       .select-options {
-        background: themeColor('card-bg');
-        border: 0.1rem solid themeColor('grey', 0.2);
-        @include box-shadow(0 0.4rem 1.2rem themeColor('dark-grey', 0.12));
+        background: themeColor("card-bg");
+        border: 0.1rem solid themeColor("grey", 0.2);
+        @include box-shadow(0 0.4rem 1.2rem themeColor("dark-grey", 0.12));
 
         .select-option {
-          color: themeColor('dark-grey');
+          color: themeColor("dark-grey");
 
           &:hover:not(.disabled) {
-            background-color: themeColor('off-white');
-            color: themeColor('primary');
+            background-color: themeColor("off-white");
+            color: themeColor("primary");
           }
 
           &.focused:not(.disabled) {
-            background-color: themeColor('off-white');
-            color: themeColor('primary');
+            background-color: themeColor("off-white");
+            color: themeColor("primary");
           }
 
           &.selected {
-            background-color: themeColor('primary', 0.1);
-            color: themeColor('primary');
+            background-color: themeColor("primary", 0.1);
+            color: themeColor("primary");
           }
         }
       }
@@ -326,8 +327,8 @@
 .resource-form {
   .custom-select-wrapper {
     .select-trigger {
-      background-color: themeColor('card-bg');
-      border-color: themeColor('grey', 0.3);
+      background-color: themeColor("card-bg");
+      border-color: themeColor("grey", 0.3);
       padding: 0.8rem;
       padding-right: 3.5rem;
       height: 3.5rem;
@@ -361,7 +362,7 @@ form[inert] .custom-select-wrapper {
   .select-trigger {
     opacity: 0.6;
     cursor: not-allowed;
-    background-color: themeColor('off-white');
+    background-color: themeColor("off-white");
   }
 
   .select-arrow i:not(.bx-lock-alt) {
@@ -372,6 +373,6 @@ form[inert] .custom-select-wrapper {
     content: "\ea12"; // Boxicons lock icon unicode
     font-family: "boxicons" !important;
     font-size: 2rem;
-    color: themeColor('grey', 0.6);
+    color: themeColor("grey", 0.6);
   }
 }

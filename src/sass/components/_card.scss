@@ -68,18 +68,18 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 3px;
+    height: 4px;
     background: transparent;
     z-index: 1;
     border-radius: $border-radius-lg $border-radius-lg 0 0;
   }
 
-  &--primary::before  { background: themeColor('primary'); }
-  &--success::before  { background: themeColor('success'); }
-  &--warning::before  { background: themeColor('warning'); }
-  &--danger::before   { background: themeColor('danger'); }
-  &--revenue::before  { background: themeColor('secondary'); }
-  &--info::before     { background: themeColor('blue-ink'); }
+  &--primary  { border-left: 3px solid themeColor('primary', 0.7);   &::before { background: themeColor('primary'); } }
+  &--success  { border-left: 3px solid themeColor('success', 0.7);   &::before { background: themeColor('success'); } }
+  &--warning  { border-left: 3px solid themeColor('warning', 0.7);   &::before { background: themeColor('warning'); } }
+  &--danger   { border-left: 3px solid themeColor('danger', 0.6);    &::before { background: themeColor('danger'); } }
+  &--revenue  { border-left: 3px solid themeColor('secondary', 0.7); &::before { background: themeColor('secondary'); } }
+  &--info     { border-left: 3px solid themeColor('blue-ink', 0.6);  &::before { background: themeColor('blue-ink'); } }
 
   // ── Variants ──────────────────────────────────────────────────────────────
 

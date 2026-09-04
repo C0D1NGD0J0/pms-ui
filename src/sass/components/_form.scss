@@ -267,6 +267,150 @@
   column-gap: 1.5rem;
 }
 
+.checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.8rem 1.6rem;
+
+  @include breakpoint($bp-sm, max) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Section tile selector — icon-based toggle buttons for report section picks
+.section-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin-top: 0.4rem;
+
+  @include breakpoint($bp-md, max) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include breakpoint($bp-sm, max) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.section-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem 1.2rem;
+  border: 1.5px solid themeColor("grey", 0.22);
+  border-radius: $border-radius-md;
+  background: themeColor("card-bg");
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s ease, background 0.15s ease,
+    box-shadow 0.15s ease;
+  text-align: left;
+  width: 100%;
+  position: relative;
+
+  &__icon {
+    font-size: 1.8rem;
+    color: themeColor("grey");
+    flex-shrink: 0;
+    transition: color 0.15s ease;
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    font-weight: $fw-normal;
+    color: themeColor("primary-text");
+    line-height: 1.3;
+    transition: color 0.15s ease, font-weight 0.15s ease;
+
+    body[data-theme="dark"] & {
+      color: hslaGen($white-color);
+    }
+  }
+
+  // Color variants — icon tint when unselected
+  &--primary  .section-tile__icon { color: hslaGen($primary-color); }
+  &--success  .section-tile__icon { color: hslaGen($success-color); }
+  &--info     .section-tile__icon { color: hslaGen($primary-color); } // use primary instead of blue-ink (too dark for dark mode)
+  &--warning  .section-tile__icon { color: hslaGen($warning-color); }
+  &--danger   .section-tile__icon { color: hslaGen($danger-color); }
+  &--secondary .section-tile__icon { color: hslaGen($secondary-color); }
+
+  // Selected state — checkmark + bold label, color-specific border/bg/icon
+  &--selected {
+    // Checkmark indicator
+    &::after {
+      content: "\ea52"; // bx-check
+      font-family: "boxicons" !important;
+      position: absolute;
+      top: 0.4rem;
+      right: 0.6rem;
+      font-size: 1.4rem;
+      color: hslaGen($white-color);
+      border-radius: 50%;
+      width: 1.8rem;
+      height: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .section-tile__label { font-weight: $fw-bold; }
+
+    // Default selected (primary)
+    border-color: hslaGen($primary-color, 0.6);
+    background: hslaGen($primary-color, 0.12);
+    &::after { background: hslaGen($primary-color); }
+    .section-tile__icon { color: hslaGen($primary-color); }
+  }
+
+  &--success#{&}--selected {
+    border-color: hslaGen($success-color, 0.5);
+    background: hslaGen($success-color, 0.12);
+    &::after { background: hslaGen($success-color); }
+    .section-tile__icon { color: hslaGen($success-color); }
+  }
+
+  &--info#{&}--selected {
+    border-color: hslaGen($primary-color, 0.5);
+    background: hslaGen($primary-color, 0.12);
+    &::after { background: hslaGen($primary-color); }
+    .section-tile__icon { color: hslaGen($primary-color); }
+  }
+
+  &--warning#{&}--selected {
+    border-color: hslaGen($warning-color, 0.5);
+    background: hslaGen($warning-color, 0.12);
+    &::after { background: hslaGen($warning-color); }
+    .section-tile__icon { color: hslaGen($warning-color); }
+  }
+
+  &--danger#{&}--selected {
+    border-color: hslaGen($danger-color, 0.5);
+    background: hslaGen($danger-color, 0.1);
+    &::after { background: hslaGen($danger-color); }
+    .section-tile__icon { color: hslaGen($danger-color); }
+  }
+
+  &--secondary#{&}--selected {
+    border-color: hslaGen($secondary-color, 0.5);
+    background: hslaGen($secondary-color, 0.12);
+    &::after { background: hslaGen($secondary-color); }
+    .section-tile__icon { color: hslaGen($secondary-color); }
+  }
+
+  &:hover:not(.section-tile--selected):not(:disabled) {
+    border-color: themeColor("grey", 0.4);
+    background: themeColor("grey", 0.05);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
 // AUTH FORM
 .auth-form {
   width: 100%;
@@ -337,24 +481,33 @@
     margin-bottom: 1rem;
   }
 
+  & .form-input-wrapper {
+    display: block;
+  }
+
   & .form-input,
   & .form-input_select {
     margin-top: 0.4rem;
-    border-radius: 0.3rem;
     color: themeColor("primary");
-    border: 1px solid themeColor("grey", 0.3);
+    border: 0.15rem solid themeColor("grey", 0.3);
+    border-radius: 0.6rem;
   }
 
   & .form-input {
     width: 100%;
     outline: none;
     height: 3.5rem;
-    padding: 0.8rem;
+    padding: 0.8rem 1.2rem;
     position: relative;
-    font-size: $fs-base;
-    border-radius: 0.2rem;
+    font-size: 1.4rem;
     color: themeColor("primary");
-    background-color: $form-input-bg;
+    border-radius: 0.6rem;
+    background-color: themeColor("card-bg");
+
+    &:focus {
+      border-color: themeColor("primary");
+      box-shadow: 0 0 0 0.3rem themeColor("primary", 0.1);
+    }
   }
 
   & input[type="email"] {
@@ -931,6 +1084,40 @@
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+}
+
+// ── Form Banner (inline status messages inside forms) ─────────────────────
+.form-banner {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  border-radius: $border-radius-md;
+  font-size: $fs-sm;
+  margin-bottom: $space-md;
+
+  i {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+
+  &--warning {
+    color: themeColor("warning");
+    background: themeColor("warning", 0.08);
+    border: 0.1rem solid themeColor("warning", 0.2);
+  }
+
+  &--info {
+    color: themeColor("primary");
+    background: themeColor("primary", 0.06);
+    border: 0.1rem solid themeColor("primary", 0.15);
+  }
+
+  &--subtle {
+    color: themeColor("primary-text");
+    background: themeColor("primary", 0.06);
+    border: 0.1rem solid themeColor("primary", 0.12);
   }
 }
 
