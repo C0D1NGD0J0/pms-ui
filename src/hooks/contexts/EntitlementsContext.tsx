@@ -41,6 +41,13 @@ interface PaymentFlowInfo {
   daysUntilDowngrade: number | null;
 }
 
+interface ReportGenerationUsage {
+  countThisPeriod: number;
+  quota: number;
+  remaining: number;
+  percentUsed: number;
+}
+
 interface EntitlementsContextValue {
   entitlements: Record<string, boolean>;
   limits: { properties: number; units: number; seats: number };
@@ -51,6 +58,7 @@ interface EntitlementsContextValue {
   isAccountLocked: boolean;
   paymentFlow: PaymentFlowInfo | null;
   entitlementsLoading: boolean;
+  reportGenerationUsage: ReportGenerationUsage | null;
 
   // Helpers
   hasFeature: (feature: string) => boolean;
@@ -125,6 +133,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     const verification = usageData?.verification || null;
     const isAccountLocked =
       (verification?.gracePeriodExpired && !verification?.isVerified) || false;
+    const reportGenerationUsage = usageData?.reportGenerationUsage || null;
 
     // Helper: Check if user has a specific feature
     const hasFeature = (feature: string): boolean => {
@@ -224,6 +233,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
       isAccountLocked,
       paymentFlow,
       entitlementsLoading,
+      reportGenerationUsage,
       hasFeature,
       canCreate,
       isLimitReached,

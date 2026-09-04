@@ -160,6 +160,12 @@ class SubscriptionService {
             overageCount: number;
             projectedOverageCents: number;
           };
+          reportGenerationUsage?: {
+            countThisPeriod: number;
+            quota: number;
+            remaining: number;
+            percentUsed: number;
+          };
         };
       }>(`${this.baseUrl}/${cuid}/plan-usage`, this.axiosConfig);
       return result.data;

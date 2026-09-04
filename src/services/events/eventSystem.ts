@@ -17,6 +17,7 @@ export enum EventTypes {
   MAINTENANCE_UPDATED = "MAINTENANCE_UPDATED",
   INSPECTION_UPDATED = "INSPECTION_UPDATED",
   METRICS_UPDATED = "METRICS_UPDATED",
+  REPORT_READY = "REPORT_READY",
 }
 
 export type EventSystemHandler<T = any> = (data: T) => void;
