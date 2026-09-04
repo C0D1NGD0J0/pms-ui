@@ -24,7 +24,11 @@ import type {
 
 // ── Hook ──────────────────────────────────────────────────────────────────────
 
-export function useMaintenanceRequest(cuid: string, mruid: string) {
+export function useMaintenanceRequest(
+  cuid: string,
+  mruid: string,
+  options?: { assignModalOpen?: boolean }
+) {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const { handleMutationError } = useErrorHandler();
@@ -104,7 +108,7 @@ export function useMaintenanceRequest(cuid: string, mruid: string) {
     queryFn: (page) =>
       vendorService.getFilteredVendors(cuid, { limit: 25, page }),
     mapToOption: mapVendorToOption,
-    enabled: !!cuid,
+    enabled: !!cuid && !!options?.assignModalOpen,
   });
 
   const invalidateSingle = () =>

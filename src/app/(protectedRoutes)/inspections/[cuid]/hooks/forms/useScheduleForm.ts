@@ -28,7 +28,7 @@ const defaultValues: ScheduleInspectionValues = {
   refundDeposit: false,
 };
 
-export function useScheduleForm() {
+export function useScheduleForm(isOpen = false) {
   const { client } = useAuth();
   const cuid = client?.cuid || "";
 
@@ -46,7 +46,7 @@ export function useScheduleForm() {
         filter: { status: "active" },
         pagination: { page: 1, limit: 100 },
       }),
-    enabled: !!cuid,
+    enabled: !!cuid && isOpen,
   });
 
   const { data: staffData } = useQuery({
@@ -56,7 +56,7 @@ export function useScheduleForm() {
         filter: { role: ["super-admin", "manager", "admin", "staff"] },
         pagination: { page: 1, limit: 100 },
       }),
-    enabled: !!cuid,
+    enabled: !!cuid && isOpen,
   });
 
   const { data: propertiesData } = useQuery({
@@ -65,7 +65,7 @@ export function useScheduleForm() {
       const res = await propertyService.getClientProperties(cuid);
       return res?.items || [];
     },
-    enabled: !!cuid,
+    enabled: !!cuid && isOpen,
     staleTime: 5 * 60 * 1000,
   });
 

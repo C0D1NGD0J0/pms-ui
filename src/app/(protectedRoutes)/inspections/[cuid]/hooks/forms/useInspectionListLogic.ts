@@ -40,6 +40,11 @@ export function useInspectionListLogic() {
 
   const createInspection = useCreateInspection(cuid);
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [sortDirection, setSortDirection] = useState<"" | "asc" | "desc">("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const {
     form: scheduleForm,
     selectedLeaseInfo,
@@ -51,12 +56,7 @@ export function useInspectionListLogic() {
     showUnitField,
     maxDate,
     resetForm,
-  } = useScheduleForm();
-
-  const [searchQuery, setSearchQuery] = useState("");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [sortDirection, setSortDirection] = useState<"" | "asc" | "desc">("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  } = useScheduleForm(isModalOpen);
 
   const handleSearch = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
