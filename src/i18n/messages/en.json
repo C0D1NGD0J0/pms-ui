@@ -1850,6 +1850,11 @@
     "comingSoon": "This feature will be available soon.",
     "accessRestricted": "Access Restricted",
     "accessRestrictedDesc": "You don't have permission to view reports. This feature requires the Portfolio plan.",
+    "periods": {
+      "last_30_days": "Last 30 Days",
+      "last_90_days": "Last 90 Days",
+      "custom": "Custom Range"
+    },
     "sections": {
       "executive_summary": "Executive Summary",
       "financial_overview": "Financial Overview",
@@ -1873,6 +1878,9 @@
       "activeToggle": "Active",
       "edit": "Edit",
       "deactivate": "Deactivate",
+      "deactivateConfirm": "This will stop all scheduled report generation.",
+      "deactivateCancel": "Cancel",
+      "deactivateConfirmBtn": "Yes, Deactivate",
       "cancel": "Cancel",
       "save": "Save Schedule",
       "update": "Update Schedule",

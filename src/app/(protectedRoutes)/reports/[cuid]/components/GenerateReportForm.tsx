@@ -36,7 +36,7 @@ import {
 } from "@validations/report.validations";
 
 import { useGenerateReport } from "../hooks/mutations/useGenerateReport";
-import { PERIOD_OPTIONS, SECTION_COLORS, SECTION_ICONS } from "../constants";
+import { SECTION_COLORS, PERIOD_VALUES, SECTION_ICONS } from "../constants";
 
 interface GenerateReportFormProps {
   cuid: string;
@@ -57,6 +57,15 @@ export const GenerateReportForm: React.FC<GenerateReportFormProps> = ({
   });
 
   const { generate, isGenerating } = useGenerateReport(cuid);
+
+  const periodOptions = useMemo(
+    () =>
+      PERIOD_VALUES.map((v) => ({
+        label: t(`periods.${v}` as any),
+        value: v,
+      })),
+    [t]
+  );
 
   const { data: propertiesData } = useQuery({
     queryKey: ["report-properties", cuid],
@@ -215,7 +224,7 @@ export const GenerateReportForm: React.FC<GenerateReportFormProps> = ({
                     id="period"
                     name="period"
                     value={values.period}
-                    options={PERIOD_OPTIONS}
+                    options={periodOptions}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                       form.setFieldValue("period", e.target.value as any)
                     }

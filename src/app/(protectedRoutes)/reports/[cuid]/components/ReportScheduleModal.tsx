@@ -53,6 +53,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
   const t = useTranslations("reports");
   const [isEditing, setIsEditing] = useState(false);
   const [emailInputStr, setEmailInputStr] = useState("");
+  const [confirmDeactivate, setConfirmDeactivate] = useState(false);
 
   const { schedule, isLoading } = useReportSchedule(cuid);
   const { upsertSchedule, isUpserting, deleteSchedule, isDeleting } =
@@ -218,6 +219,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
             {/* Create / Edit form */}
             {showForm && (
               <form
+                id="schedule-form"
                 className="resource-form"
                 onSubmit={handleSubmit}
                 style={{ padding: 0 }}
@@ -369,14 +371,44 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
               icon={<Icon name="bx-edit" />}
               onClick={() => setIsEditing(true)}
             />
-            <Button
-              label={t("schedule.deactivate")}
-              className="btn btn-danger btn-sm"
-              icon={<Icon name="bx-x" />}
-              onClick={() => deleteSchedule(undefined, { onSuccess: onClose })}
-              disabled={isDeleting}
-              loading={isDeleting}
-            />
+            {confirmDeactivate ? (
+              <>
+                <span
+                  className="form-banner form-banner--warning"
+                  style={{ margin: 0, flex: 1 }}
+                >
+                  {t("schedule.deactivateConfirm")}
+                </span>
+                <Button
+                  label={t("schedule.deactivateCancel")}
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setConfirmDeactivate(false)}
+                  disabled={isDeleting}
+                />
+                <Button
+                  label={t("schedule.deactivateConfirmBtn")}
+                  className="btn btn-danger btn-sm"
+                  icon={<Icon name="bx-x" />}
+                  onClick={() =>
+                    deleteSchedule(undefined, {
+                      onSuccess: () => {
+                        setConfirmDeactivate(false);
+                        onClose();
+                      },
+                    })
+                  }
+                  disabled={isDeleting}
+                  loading={isDeleting}
+                />
+              </>
+            ) : (
+              <Button
+                label={t("schedule.deactivate")}
+                className="btn btn-danger btn-sm"
+                icon={<Icon name="bx-x" />}
+                onClick={() => setConfirmDeactivate(true)}
+              />
+            )}
           </>
         )}
 
@@ -407,9 +439,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
               icon={<Icon name="bx-calendar-check" />}
               disabled={isUpserting}
               loading={isUpserting}
-              onClick={() =>
-                handleSubmit({ preventDefault: () => {} } as React.FormEvent)
-              }
+              form="schedule-form"
             />
           </>
         )}

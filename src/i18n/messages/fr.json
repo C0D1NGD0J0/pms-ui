@@ -1498,6 +1498,11 @@
     "comingSoon": "Cette fonctionnalité sera bientôt disponible.",
     "accessRestricted": "Accès restreint",
     "accessRestrictedDesc": "Vous n'avez pas la permission de consulter les rapports. Cette fonctionnalité nécessite le plan Portfolio.",
+    "periods": {
+      "last_30_days": "30 derniers jours",
+      "last_90_days": "90 derniers jours",
+      "custom": "Plage personnalisée"
+    },
     "sections": {
       "executive_summary": "Résumé exécutif",
       "financial_overview": "Aperçu financier",
@@ -1521,6 +1526,9 @@
       "activeToggle": "Actif",
       "edit": "Modifier",
       "deactivate": "Désactiver",
+      "deactivateConfirm": "Cela arrêtera toute génération automatique de rapports.",
+      "deactivateCancel": "Annuler",
+      "deactivateConfirmBtn": "Oui, désactiver",
       "cancel": "Annuler",
       "save": "Enregistrer la planification",
       "update": "Mettre à jour la planification",

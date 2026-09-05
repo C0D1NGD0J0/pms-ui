@@ -1,16 +1,10 @@
 import type { ReportStatus } from "@interfaces/report.interface";
 
-export const PERIOD_OPTIONS = [
-  { label: "Last 30 Days", value: "last_30_days" },
-  { label: "Last 90 Days", value: "last_90_days" },
-  { label: "Custom Range", value: "custom" },
-];
-
-export const PERIOD_LABELS: Record<string, string> = {
-  last_30_days: "Last 30 Days",
-  last_90_days: "Last 90 Days",
-  custom: "Custom Range",
-};
+export const PERIOD_VALUES = [
+  "last_30_days",
+  "last_90_days",
+  "custom",
+] as const;
 
 export const STATUS_MAP: Record<
   ReportStatus,

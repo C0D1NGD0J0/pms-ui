@@ -22,7 +22,7 @@ import {
   Panel,
 } from "@components/Panel";
 
-import { PERIOD_LABELS, STATUS_MAP } from "../constants";
+import { STATUS_MAP } from "../constants";
 import { useReportsList } from "../hooks/queries/useReportsList";
 import { useDeleteReport } from "../hooks/mutations/useDeleteReport";
 
@@ -100,7 +100,7 @@ export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
     {
       title: t("table.period"),
       dataIndex: "period",
-      render: (val: string) => PERIOD_LABELS[val] ?? val,
+      render: (val: string) => t(`periods.${val}` as any),
     },
     {
       title: t("table.status"),

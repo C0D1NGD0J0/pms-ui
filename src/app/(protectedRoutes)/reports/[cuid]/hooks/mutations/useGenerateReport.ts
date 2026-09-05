@@ -83,7 +83,14 @@ export function useGenerateReport(cuid: string) {
         );
       }
     }
-  }, [reportStatus?.status]);
+  }, [
+    reportStatus?.status,
+    clearPolling,
+    queryClient,
+    cuid,
+    openNotification,
+    t,
+  ]);
 
   const { mutate: generate, isPending: isGenerating } = useMutation({
     mutationFn: (values: GenerateReportFormValues) =>
