@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { reportService } from "@services/report";
 import { REPORT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
@@ -8,6 +9,7 @@ import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import type { GenerateReportFormValues } from "@validations/report.validations";
 
 export function useGenerateReport(cuid: string) {
+  const t = useTranslations("reports.notifications");
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
   const [pollingReportId, setPollingReportId] = useState<string | null>(null);
@@ -72,17 +74,12 @@ export function useGenerateReport(cuid: string) {
       clearPolling();
 
       if (reportStatus.status === "completed") {
-        openNotification(
-          "success",
-          "Report Ready",
-          "Your report has been generated. Download it from the table below."
-        );
+        openNotification("success", t("reportReady"), t("reportReadyDesc"));
       } else {
         openNotification(
           "error",
-          "Report Generation Failed",
-          reportStatus.failedReason ||
-            "Report generation failed. Please try again."
+          t("generationFailed"),
+          reportStatus.failedReason || t("generationFailedDesc")
         );
       }
     }
@@ -106,19 +103,15 @@ export function useGenerateReport(cuid: string) {
       queryClient.invalidateQueries({
         queryKey: REPORT_QUERY_KEYS.listReports(cuid),
       });
-      openNotification(
-        "info",
-        "Report Queued",
-        "Your report is being generated. You will be notified when it's ready."
-      );
+      openNotification("info", t("reportQueued"), t("reportQueuedDesc"));
     },
     onError: (error: any) => {
       openNotification(
         "error",
-        "Failed to Generate Report",
+        t("generateFailed"),
         error?.response?.data?.message ||
           error?.message ||
-          "Report generation failed. Please try again."
+          t("generateFailedDesc")
       );
     },
   });

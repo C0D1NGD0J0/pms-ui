@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { reportService } from "@services/report";
 import { EmptyState } from "@components/EmptyState";
 import { TableColumn, Table } from "@components/Table";
+import { useNotification } from "@hooks/useNotification";
 import { Button, Modal } from "@components/FormElements";
 import { PreviewModal } from "@components/DocumentPreview";
 import { StatusBadge } from "@components/Badge/StatusBadge";
@@ -21,6 +22,7 @@ import {
   Panel,
 } from "@components/Panel";
 
+import { PERIOD_LABELS, STATUS_MAP } from "../constants";
 import { useReportsList } from "../hooks/queries/useReportsList";
 import { useDeleteReport } from "../hooks/mutations/useDeleteReport";
 
@@ -28,26 +30,11 @@ interface RecentReportsTableProps {
   cuid: string;
 }
 
-const PERIOD_LABELS: Record<string, string> = {
-  last_30_days: "Last 30 Days",
-  last_90_days: "Last 90 Days",
-  custom: "Custom Range",
-};
-
-const STATUS_MAP: Record<
-  ReportStatus,
-  "active" | "pending" | "completed" | "in-progress" | "error" | "warning"
-> = {
-  pending: "pending",
-  processing: "in-progress",
-  completed: "completed",
-  failed: "error",
-};
-
 export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
   cuid,
 }) => {
   const t = useTranslations("reports");
+  const { openNotification } = useNotification();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
@@ -67,7 +54,14 @@ export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
 
   const handleDownload = async (reportId: string) => {
     const url = await fetchPresignedUrl(reportId);
-    if (!url) return;
+    if (!url) {
+      openNotification(
+        "error",
+        t("notifications.downloadFailed"),
+        t("notifications.downloadFailedDesc")
+      );
+      return;
+    }
     const a = document.createElement("a");
     a.href = url;
     a.download = "";
@@ -78,7 +72,15 @@ export const RecentReportsTable: React.FC<RecentReportsTableProps> = ({
 
   const handlePreview = async (reportId: string) => {
     const url = await fetchPresignedUrl(reportId);
-    if (url) setPreviewUrl(url);
+    if (!url) {
+      openNotification(
+        "error",
+        t("notifications.previewFailed"),
+        t("notifications.previewFailedDesc")
+      );
+      return;
+    }
+    setPreviewUrl(url);
   };
 
   const handleConfirmDelete = () => {

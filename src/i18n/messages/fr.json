@@ -1614,6 +1614,32 @@
       "nextRunDesc": "Prochaine génération estimée",
       "never": "Jamais",
       "notScheduled": "Non planifié"
+    },
+    "notifications": {
+      "reportQueued": "Rapport en file d'attente",
+      "reportQueuedDesc": "Votre rapport est en cours de génération. Vous serez notifié lorsqu'il sera prêt.",
+      "reportReady": "Rapport prêt",
+      "reportReadyDesc": "Votre rapport a été généré. Téléchargez-le depuis le tableau ci-dessous.",
+      "generationFailed": "Échec de la génération",
+      "generationFailedDesc": "La génération du rapport a échoué. Veuillez réessayer.",
+      "generateFailed": "Échec de la génération du rapport",
+      "generateFailedDesc": "La génération du rapport a échoué. Veuillez réessayer.",
+      "deleteSuccess": "Rapport supprimé",
+      "deleteSuccessDesc": "Le rapport a été définitivement supprimé.",
+      "deleteFailed": "Échec de la suppression",
+      "deleteFailedDesc": "Impossible de supprimer le rapport. Veuillez réessayer.",
+      "downloadFailed": "Échec du téléchargement",
+      "downloadFailedDesc": "Impossible de récupérer le fichier du rapport. Le lien a peut-être expiré.",
+      "previewFailed": "Échec de l'aperçu",
+      "previewFailedDesc": "Impossible de charger l'aperçu du rapport. Le lien a peut-être expiré.",
+      "scheduleSaved": "Planification enregistrée",
+      "scheduleSavedDesc": "La planification du rapport a été mise à jour.",
+      "scheduleFailedSave": "Échec de l'enregistrement",
+      "scheduleFailedSaveDesc": "Impossible d'enregistrer la planification du rapport.",
+      "scheduleDeactivated": "Planification désactivée",
+      "scheduleDeactivatedDesc": "La planification du rapport a été supprimée.",
+      "scheduleFailedDeactivate": "Échec de la désactivation",
+      "scheduleFailedDeactivateDesc": "Impossible de désactiver la planification."
     }
   }
 }

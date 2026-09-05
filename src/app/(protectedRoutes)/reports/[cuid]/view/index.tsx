@@ -123,7 +123,7 @@ export function ReportsView({ cuid, permission }: ReportsViewProps) {
           />
         </CardGrid>
 
-        <GenerateReportForm cuid={cuid} />
+        <GenerateReportForm cuid={cuid} meta={meta} />
         <RecentReportsTable cuid={cuid} />
 
         {permission.canCreateReport() && (

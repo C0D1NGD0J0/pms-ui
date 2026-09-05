@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { propertyService } from "@services/property";
 import { zodResolver } from "mantine-form-zod-resolver";
+import type { IReportMeta } from "@interfaces/report.interface";
 import { SELECTABLE_SECTIONS } from "@interfaces/report.interface";
 import {
   PanelsWrapper,
@@ -34,43 +35,17 @@ import {
   generateReportSchema,
 } from "@validations/report.validations";
 
-import { useReportsList } from "../hooks/queries/useReportsList";
 import { useGenerateReport } from "../hooks/mutations/useGenerateReport";
+import { PERIOD_OPTIONS, SECTION_COLORS, SECTION_ICONS } from "../constants";
 
 interface GenerateReportFormProps {
   cuid: string;
+  meta: IReportMeta | null;
 }
-
-const PERIOD_OPTIONS = [
-  { label: "Last 30 Days", value: "last_30_days" },
-  { label: "Last 90 Days", value: "last_90_days" },
-  { label: "Custom Range", value: "custom" },
-];
-
-const SECTION_ICONS: Record<string, string> = {
-  financial_overview: "bx-bar-chart-alt-2",
-  payment_analysis: "bx-credit-card",
-  lease_occupancy: "bx-home",
-  maintenance: "bx-wrench",
-  expenses: "bx-wallet",
-  tenants: "bx-user-circle",
-  vendors: "bx-store",
-  inspections: "bx-clipboard",
-};
-
-const SECTION_COLORS: Record<string, string> = {
-  financial_overview: "success",
-  payment_analysis: "info",
-  lease_occupancy: "warning",
-  maintenance: "danger",
-  expenses: "secondary",
-  tenants: "primary",
-  vendors: "success",
-  inspections: "info",
-};
 
 export const GenerateReportForm: React.FC<GenerateReportFormProps> = ({
   cuid,
+  meta,
 }) => {
   const t = useTranslations("reports");
   const [emailInputStr, setEmailInputStr] = useState("");
@@ -82,7 +57,6 @@ export const GenerateReportForm: React.FC<GenerateReportFormProps> = ({
   });
 
   const { generate, isGenerating } = useGenerateReport(cuid);
-  const { meta } = useReportsList(cuid);
 
   const { data: propertiesData } = useQuery({
     queryKey: ["report-properties", cuid],
@@ -133,7 +107,7 @@ export const GenerateReportForm: React.FC<GenerateReportFormProps> = ({
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [cooldownSeconds > 0]);
+  }, [cooldownSeconds]);
 
   const formatCountdown = useCallback((seconds: number) => {
     const m = Math.floor(seconds / 60);

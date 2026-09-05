@@ -28,6 +28,7 @@ import {
   Modal,
 } from "@components/FormElements";
 
+import { SECTION_COLORS, SECTION_ICONS } from "../constants";
 import { useReportSchedule } from "../hooks/queries/useReportSchedule";
 import { useReportScheduleMutations } from "../hooks/mutations/useReportScheduleMutations";
 
@@ -42,28 +43,6 @@ const FREQUENCY_OPTIONS = [
   { label: "Monthly", value: "monthly" },
   { label: "Quarterly", value: "quarterly" },
 ];
-
-const SECTION_ICONS: Record<string, string> = {
-  financial_overview: "bx-bar-chart-alt-2",
-  payment_analysis: "bx-credit-card",
-  lease_occupancy: "bx-home",
-  maintenance: "bx-wrench",
-  expenses: "bx-wallet",
-  tenants: "bx-user-circle",
-  vendors: "bx-store",
-  inspections: "bx-clipboard",
-};
-
-const SECTION_COLORS: Record<string, string> = {
-  financial_overview: "success",
-  payment_analysis: "info",
-  lease_occupancy: "warning",
-  maintenance: "danger",
-  expenses: "secondary",
-  tenants: "primary",
-  vendors: "success",
-  inspections: "info",
-};
 
 export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
   cuid,
@@ -428,7 +407,9 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
               icon={<Icon name="bx-calendar-check" />}
               disabled={isUpserting}
               loading={isUpserting}
-              onClick={handleSubmit as any}
+              onClick={() =>
+                handleSubmit({ preventDefault: () => {} } as React.FormEvent)
+              }
             />
           </>
         )}

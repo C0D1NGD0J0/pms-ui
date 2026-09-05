@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { reportService } from "@services/report";
 import { REPORT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
@@ -5,6 +6,7 @@ import { useQueryClient, useMutation } from "@tanstack/react-query";
 import type { UpsertSchedulePayload } from "@interfaces/report.interface";
 
 export function useReportScheduleMutations(cuid: string) {
+  const t = useTranslations("reports.notifications");
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
 
@@ -15,15 +17,15 @@ export function useReportScheduleMutations(cuid: string) {
       await queryClient.invalidateQueries({
         queryKey: REPORT_QUERY_KEYS.schedule(cuid),
       });
-      openNotification("success", "Schedule saved", "Report schedule updated.");
+      openNotification("success", t("scheduleSaved"), t("scheduleSavedDesc"));
     },
     onError: (error: any) => {
       openNotification(
         "error",
-        "Failed to save schedule",
+        t("scheduleFailedSave"),
         error?.response?.data?.message ||
           error?.message ||
-          "Could not save the report schedule."
+          t("scheduleFailedSaveDesc")
       );
     },
   });
@@ -36,17 +38,17 @@ export function useReportScheduleMutations(cuid: string) {
       });
       openNotification(
         "success",
-        "Schedule deactivated",
-        "The report schedule has been removed."
+        t("scheduleDeactivated"),
+        t("scheduleDeactivatedDesc")
       );
     },
     onError: (error: any) => {
       openNotification(
         "error",
-        "Failed to deactivate schedule",
+        t("scheduleFailedDeactivate"),
         error?.response?.data?.message ||
           error?.message ||
-          "Could not deactivate the schedule."
+          t("scheduleFailedDeactivateDesc")
       );
     },
   });

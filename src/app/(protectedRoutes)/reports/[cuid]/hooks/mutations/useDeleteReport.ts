@@ -1,9 +1,11 @@
+import { useTranslations } from "next-intl";
 import { reportService } from "@services/report";
 import { REPORT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 export function useDeleteReport(cuid: string) {
+  const t = useTranslations("reports.notifications");
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
 
@@ -14,19 +16,15 @@ export function useDeleteReport(cuid: string) {
       queryClient.invalidateQueries({
         queryKey: REPORT_QUERY_KEYS.listReports(cuid),
       });
-      openNotification(
-        "success",
-        "Report Deleted",
-        "The report has been permanently removed."
-      );
+      openNotification("success", t("deleteSuccess"), t("deleteSuccessDesc"));
     },
     onError: (error: any) => {
       openNotification(
         "error",
-        "Delete Failed",
+        t("deleteFailed"),
         error?.response?.data?.message ||
           error?.message ||
-          "Could not delete the report. Please try again."
+          t("deleteFailedDesc")
       );
     },
   });

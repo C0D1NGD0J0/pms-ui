@@ -1972,6 +1972,32 @@
       "nextRunDesc": "Estimated next scheduled generation",
       "never": "Never",
       "notScheduled": "Not Scheduled"
+    },
+    "notifications": {
+      "reportQueued": "Report Queued",
+      "reportQueuedDesc": "Your report is being generated. You will be notified when it's ready.",
+      "reportReady": "Report Ready",
+      "reportReadyDesc": "Your report has been generated. Download it from the table below.",
+      "generationFailed": "Report Generation Failed",
+      "generationFailedDesc": "Report generation failed. Please try again.",
+      "generateFailed": "Failed to Generate Report",
+      "generateFailedDesc": "Report generation failed. Please try again.",
+      "deleteSuccess": "Report Deleted",
+      "deleteSuccessDesc": "The report has been permanently removed.",
+      "deleteFailed": "Delete Failed",
+      "deleteFailedDesc": "Could not delete the report. Please try again.",
+      "downloadFailed": "Download Failed",
+      "downloadFailedDesc": "Could not retrieve the report file. The link may have expired.",
+      "previewFailed": "Preview Failed",
+      "previewFailedDesc": "Could not load the report preview. The link may have expired.",
+      "scheduleSaved": "Schedule Saved",
+      "scheduleSavedDesc": "Report schedule has been updated.",
+      "scheduleFailedSave": "Failed to Save Schedule",
+      "scheduleFailedSaveDesc": "Could not save the report schedule.",
+      "scheduleDeactivated": "Schedule Deactivated",
+      "scheduleDeactivatedDesc": "The report schedule has been removed.",
+      "scheduleFailedDeactivate": "Failed to Deactivate Schedule",
+      "scheduleFailedDeactivateDesc": "Could not deactivate the schedule."
     }
   }
 }
