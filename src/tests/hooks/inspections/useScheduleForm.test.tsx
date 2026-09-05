@@ -114,7 +114,7 @@ const createWrapper = () => {
 
 describe("useScheduleForm", () => {
   it("returns form with initial values", () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -131,7 +131,7 @@ describe("useScheduleForm", () => {
   });
 
   it("form validates required fields", () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -145,7 +145,7 @@ describe("useScheduleForm", () => {
   });
 
   it("fetches lease options from API", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -161,7 +161,7 @@ describe("useScheduleForm", () => {
   });
 
   it("fetches inspector options from API", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -174,7 +174,7 @@ describe("useScheduleForm", () => {
   });
 
   it("selectedLeaseInfo returns info when a lease is selected", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -193,7 +193,7 @@ describe("useScheduleForm", () => {
   });
 
   it("selectedLeaseInfo is undefined when no lease is selected", () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -201,7 +201,7 @@ describe("useScheduleForm", () => {
   });
 
   it("auto-defaults inspector to property manager when lease is selected", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -220,7 +220,7 @@ describe("useScheduleForm", () => {
   });
 
   it("computes maxDate for move-out as endDate + gracePeriodDays", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -239,7 +239,7 @@ describe("useScheduleForm", () => {
   });
 
   it("computes maxDate for routine as endDate", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -256,7 +256,7 @@ describe("useScheduleForm", () => {
   });
 
   it("returns null maxDate for move-in type", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -273,7 +273,7 @@ describe("useScheduleForm", () => {
   });
 
   it("clears scheduledDate when it falls outside new maxDate", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -293,7 +293,7 @@ describe("useScheduleForm", () => {
   });
 
   it("resetForm clears all values", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -324,7 +324,7 @@ describe("useScheduleForm", () => {
   });
 
   it("returns propertyOptions when properties are loaded", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -339,7 +339,7 @@ describe("useScheduleForm", () => {
   });
 
   it("returns unitOptions when property is selected", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -362,7 +362,7 @@ describe("useScheduleForm", () => {
   });
 
   it("showUnitField is true for multi-unit properties", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -378,7 +378,7 @@ describe("useScheduleForm", () => {
   });
 
   it("showUnitField is false for single-unit properties", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
@@ -394,7 +394,7 @@ describe("useScheduleForm", () => {
   });
 
   it("clears propertyUnitId when propertyId changes", async () => {
-    const { result } = renderHook(() => useScheduleForm(), {
+    const { result } = renderHook(() => useScheduleForm(true), {
       wrapper: createWrapper(),
     });
 
