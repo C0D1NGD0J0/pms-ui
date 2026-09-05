@@ -76,6 +76,7 @@ jest.mock("@src/hooks/contexts", () => ({
   useEntitlements: jest.fn(() => ({
     hasFeature: jest.fn().mockReturnValue(true),
     canCreate: jest.fn().mockReturnValue(true),
+    reportGenerationUsage: null,
     showUpgradeModal: jest.fn(),
     isLimitReached: jest.fn().mockReturnValue(false),
   })),

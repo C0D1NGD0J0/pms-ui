@@ -20,6 +20,7 @@ describe("ReportService", () => {
       const payload = {
         period: "last_30_days" as const,
         sections: ["executive_summary" as const, "financial_overview" as const],
+        propertyId: "prop-123",
       };
 
       const result = await reportService.generateReport("client-1", payload);
@@ -103,6 +104,7 @@ describe("ReportService", () => {
         frequency: "monthly" as const,
         sections: ["executive_summary" as const],
         emailRecipients: ["admin@test.com"],
+        propertyId: "prop-123",
       };
 
       const result = await reportService.upsertSchedule("client-1", payload);
@@ -155,6 +157,24 @@ describe("ReportService", () => {
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/reports/client-1/schedule",
         { formId: "delete-report-schedule" }
+      );
+      expect(result).toEqual(mockResponse);
+    });
+  });
+
+  describe("deleteReport", () => {
+    it("sends DELETE request with cuid, reportId, and formId", async () => {
+      const mockResponse = {
+        success: true,
+        data: { deleted: true },
+      };
+      mockedAxios.delete.mockResolvedValue(mockResponse);
+
+      const result = await reportService.deleteReport("client-1", "rpt-001");
+
+      expect(mockedAxios.delete).toHaveBeenCalledWith(
+        "/api/v1/reports/client-1/rpt-001",
+        { formId: "delete-report" }
       );
       expect(result).toEqual(mockResponse);
     });

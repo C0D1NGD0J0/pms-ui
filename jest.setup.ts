@@ -5,7 +5,7 @@ import { TextEncoder, TextDecoder } from "util";
 // resolves the key (with namespace prefix stripped) so assertions can match
 // against the translation key or the English default.
 jest.mock("next-intl", () => {
-  const messages = require("./src/messages/en.json");
+  const messages = require("./src/i18n/messages/en.json");
 
   function resolve(obj: Record<string, unknown>, path: string): string {
     const parts = path.split(".");
