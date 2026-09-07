@@ -25,7 +25,9 @@
     "demo:capture": "npx playwright test --config demo-video/capture.config.ts",
     "demo:studio": "cd demo-video && npx remotion studio src/index.ts",
     "demo:render": "cd demo-video && npx remotion render src/index.ts MarketingVideo out/marketing-video.mp4 --codec h264 --crf 18",
-    "demo:render:preview": "cd demo-video && npx remotion render src/index.ts MarketingVideo out/preview.mp4 --codec h264 --scale 0.5"
+    "demo:render:preview": "cd demo-video && npx remotion render src/index.ts MarketingVideo out/preview.mp4 --codec h264 --scale 0.5",
+    "demo:voiceover": "cd demo-video && npx dotenv -e ../.env -- npx tsx scripts/voiceover.ts",
+    "demo:clips": "cd demo-video && bash scripts/extract-clips.sh"
   },
   "dependencies": {
     "@ant-design/icons": "6.1.0",
