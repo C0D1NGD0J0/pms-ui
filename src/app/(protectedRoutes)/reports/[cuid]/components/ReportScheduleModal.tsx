@@ -218,6 +218,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
             {/* Create / Edit form */}
             {showForm && (
               <form
+                id="schedule-form"
                 className="resource-form"
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -437,12 +438,12 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
             )}
             <Button
               type="submit"
+              formId="schedule-form"
               label={schedule ? t("schedule.update") : t("schedule.save")}
               className="btn btn-primary"
               icon={<Icon name="bx-calendar-check" />}
               disabled={isUpserting}
               loading={isUpserting}
-              onClick={handleSubmit}
             />
           </>
         )}
