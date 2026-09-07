@@ -171,45 +171,57 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
           <>
             {/* Active schedule summary */}
             {schedule && !isEditing && (
-              <div className="detail-grid">
-                <div className="detail-row">
-                  <span className="detail-label">
+              <div className="info-grid">
+                <div className="info-row">
+                  <div className="info-label">
                     {t("schedule.frequencyLabel")}
-                  </span>
-                  <span className="detail-value">
+                  </div>
+                  <div className="info-value">
                     {schedule.frequency.charAt(0).toUpperCase() +
                       schedule.frequency.slice(1)}
-                  </span>
+                  </div>
                 </div>
 
-                <div className="detail-row">
-                  <span className="detail-label">
+                <div className="info-row">
+                  <div className="info-label">{t("generate.property")}</div>
+                  <div className="info-value">
+                    {propertyOptions.find(
+                      (p: { value: string }) => p.value === schedule.propertyId
+                    )?.label ?? schedule.propertyId}
+                  </div>
+                </div>
+
+                <div className="info-row">
+                  <div className="info-label">
                     {t("schedule.sectionsLabel")}
-                  </span>
-                  <span className="detail-value">
-                    {schedule.sections.length} {t("table.sectionsSuffix")}
-                  </span>
+                  </div>
+                  <div className="info-value">
+                    {schedule.sections
+                      .filter((s) => s !== "executive_summary")
+                      .map((s) => t(`sections.${s}` as any))
+                      .join(", ")}
+                  </div>
                 </div>
 
                 {schedule.nextRunAt && (
-                  <div className="detail-row">
-                    <span className="detail-label">
+                  <div className="info-row">
+                    <div className="info-label">
                       {t("schedule.nextRunLabel")}
-                    </span>
-                    <span className="detail-value">
+                    </div>
+                    <div className="info-value">
                       {format(new Date(schedule.nextRunAt), "MMM d, yyyy")}
-                    </span>
+                    </div>
                   </div>
                 )}
 
                 {schedule.emailRecipients.length > 0 && (
-                  <div className="detail-row">
-                    <span className="detail-label">
+                  <div className="info-row">
+                    <div className="info-label">
                       {t("schedule.recipientsLabel")}
-                    </span>
-                    <span className="detail-value">
+                    </div>
+                    <div className="info-value">
                       {schedule.emailRecipients.join(", ")}
-                    </span>
+                    </div>
                   </div>
                 )}
               </div>
