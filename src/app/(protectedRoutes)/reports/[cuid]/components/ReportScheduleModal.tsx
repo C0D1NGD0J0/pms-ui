@@ -103,8 +103,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
     }
   }, [isOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = () => {
     const validation = form.validate();
     if (validation.hasErrors) return;
     const values = form.values;
@@ -114,7 +113,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
         sections: ["executive_summary", ...values.sections],
         emailRecipients: values.emailRecipients ?? [],
         propertyId: values.propertyId,
-        isActive: values.isActive,
+        isActive: isEditing ? values.isActive : true,
       },
       {
         onSuccess: () => {
@@ -219,9 +218,11 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
             {/* Create / Edit form */}
             {showForm && (
               <form
-                id="schedule-form"
                 className="resource-form"
-                onSubmit={handleSubmit}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSubmit();
+                }}
                 style={{ padding: 0 }}
               >
                 {/* Frequency + Property side by side */}
@@ -340,21 +341,23 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
                     />
                   </FormField>
 
-                  <FormField>
-                    <FormLabel
-                      htmlFor="modal-scheduleIsActive"
-                      label={t("schedule.activeToggle")}
-                    />
-                    <Toggle
-                      id="modal-scheduleIsActive"
-                      name="modal-scheduleIsActive"
-                      initialState={values.isActive}
-                      onChange={(newState) =>
-                        form.setFieldValue("isActive", newState)
-                      }
-                      disabled={isUpserting}
-                    />
-                  </FormField>
+                  {isEditing && (
+                    <FormField>
+                      <FormLabel
+                        htmlFor="modal-scheduleIsActive"
+                        label={t("schedule.activeToggle")}
+                      />
+                      <Toggle
+                        id="modal-scheduleIsActive"
+                        name="modal-scheduleIsActive"
+                        initialState={values.isActive}
+                        onChange={(newState) =>
+                          form.setFieldValue("isActive", newState)
+                        }
+                        disabled={isUpserting}
+                      />
+                    </FormField>
+                  )}
                 </div>
               </form>
             )}
@@ -439,7 +442,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
               icon={<Icon name="bx-calendar-check" />}
               disabled={isUpserting}
               loading={isUpserting}
-              form="schedule-form"
+              onClick={handleSubmit}
             />
           </>
         )}
