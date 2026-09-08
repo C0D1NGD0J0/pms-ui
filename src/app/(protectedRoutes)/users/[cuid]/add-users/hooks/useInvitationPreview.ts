@@ -1,6 +1,7 @@
 import { useAuth } from "@store/index";
 import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { formatDate } from "@utils/dateFormatter";
 import { IUserRole } from "@interfaces/invitation.interface";
 import { emailTemplateService } from "@services/email_template";
 import { InvitationFormValues } from "@validations/invitation.validations";
@@ -67,12 +68,13 @@ export function useInvitationPreview() {
       if (selectedRole !== "vendor" && formData.employeeInfo?.startDate) {
         try {
           if (typeof formData.employeeInfo.startDate === "string") {
-            startDateFormatted = new Date(
-              formData.employeeInfo.startDate
-            ).toLocaleDateString();
+            startDateFormatted = formatDate(formData.employeeInfo.startDate, {
+              displayFormat: "shortMonth",
+            });
           } else if (formData.employeeInfo.startDate instanceof Date) {
-            startDateFormatted =
-              formData.employeeInfo.startDate.toLocaleDateString();
+            startDateFormatted = formatDate(formData.employeeInfo.startDate, {
+              displayFormat: "shortMonth",
+            });
           }
         } catch {}
       }

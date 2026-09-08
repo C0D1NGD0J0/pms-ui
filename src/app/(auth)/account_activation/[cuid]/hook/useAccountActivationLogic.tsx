@@ -6,6 +6,7 @@ import { useEffect, useState, use } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
+import { toDateInputString } from "@utils/dateFormatter";
 import { useSearchParams, useRouter } from "next/navigation";
 import { IAccountActivationForm } from "@interfaces/auth.interface";
 import { AccountActivationSchema } from "@validations/auth.validations";
@@ -27,7 +28,7 @@ export function useAccountActivationLogic({
   const token = searchParams.get("t");
   const { cuid } = use(params);
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = toDateInputString();
 
   const { mutateAsync, isPending } = useMutation({
     mutationFn: (

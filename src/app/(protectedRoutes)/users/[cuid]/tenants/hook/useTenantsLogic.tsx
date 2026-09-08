@@ -4,6 +4,7 @@ import { useTour } from "@hooks/useTour";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { calcPercentage } from "@utils/index";
+import { getApiErrorMessage } from "@utils/helpers";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
@@ -148,7 +149,7 @@ export function useTenantsLogic(cuid: string) {
       setSelectedTenant(null);
       setModalErrorMessage("");
     } catch (error: any) {
-      const errorMessage = error?.response?.data?.message || error?.message;
+      const errorMessage = getApiErrorMessage(error);
 
       if (errorMessage?.includes("active lease")) {
         setModalErrorMessage(errorMessage);
