@@ -170,6 +170,7 @@ const createMockEntitlements = (
   canCreate: jest.fn().mockReturnValue(true),
   isLimitReached: jest.fn().mockReturnValue(false),
   getUsageInfo: jest.fn(),
+  reportGenerationUsage: null,
   showUpgradeModal: jest.fn(),
 });
 

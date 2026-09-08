@@ -239,6 +239,9 @@ const useSSENotificationStore = create<NotificationState>()(
                 case "payment":
                   events.publish(EventTypes.PAYMENT_METHOD_UPDATED, data);
                   break;
+                case "report":
+                  events.publish(EventTypes.REPORT_READY, data);
+                  break;
                 case "subscription":
                   if (data.action === "REFETCH_CURRENT_USER") {
                     get().actions.handleSubscriptionUpdate(data);

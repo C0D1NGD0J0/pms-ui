@@ -263,6 +263,10 @@
 
     .panel-content {
       padding: 0;
+
+      &:has(.resource-form) {
+        padding: $space-xl;
+      }
     }
 
     .panel-header__menu {

@@ -7,6 +7,7 @@ import {
   ScheduleUpsertResponse,
   GenerateReportPayload,
   UpsertSchedulePayload,
+  DeleteReportResponse,
   ReportListResponse,
 } from "@src/interfaces";
 
@@ -57,6 +58,15 @@ class ReportService {
   async deleteSchedule(cuid: string): Promise<DeleteScheduleResponse> {
     return axios.delete(`${this.baseUrl}/${cuid}/schedule`, {
       formId: "delete-report-schedule",
+    });
+  }
+
+  async deleteReport(
+    cuid: string,
+    reportId: string
+  ): Promise<DeleteReportResponse> {
+    return axios.delete(`${this.baseUrl}/${cuid}/${reportId}`, {
+      formId: "delete-report",
     });
   }
 }

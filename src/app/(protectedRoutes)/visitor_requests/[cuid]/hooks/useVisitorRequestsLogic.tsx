@@ -164,7 +164,8 @@ export function useVisitorRequestsLogic({
   const { data: propertiesData } = useQuery({
     queryKey: ["guest-pass-properties", cuid],
     queryFn: () => propertyService.getClientProperties(cuid),
-    enabled: !!cuid && (isAdminOrManager || !isSecurityStaff),
+    enabled:
+      !!cuid && isCreateModalOpen && (isAdminOrManager || !isSecurityStaff),
     staleTime: 5 * 60 * 1000,
   });
 

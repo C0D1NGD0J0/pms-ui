@@ -253,9 +253,14 @@ describe("useInspectionListLogic", () => {
     expect(typeof result.current.setRefundDeposit).toBe("function");
   });
 
-  it("provides lease and inspector options", async () => {
+  it("provides lease and inspector options when modal is open", async () => {
     const { result } = renderHook(() => useInspectionListLogic(), {
       wrapper: createWrapper(),
+    });
+
+    // Open the schedule modal to trigger data fetching
+    act(() => {
+      result.current.handleOpenModal();
     });
 
     await waitFor(() => {

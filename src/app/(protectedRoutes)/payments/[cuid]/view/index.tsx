@@ -7,6 +7,7 @@ import { useEntitlements } from "@hooks/contexts";
 import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
 import { PaymentStats } from "@interfaces/payment.interface";
+import { AccessRestricted } from "@components/AccessRestricted";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 
 import { PayoutsTab } from "../components/PayoutsTab";
@@ -14,6 +15,7 @@ import { PaymentsTab } from "../components/PaymentsTab";
 import { ExpensesTab } from "../components/ExpensesTab";
 import { PaymentsSidebar } from "../components/PaymentsSidebar";
 import { CreatePaymentTab } from "../components/CreatePaymentTab";
+import { FinancialReportsTab } from "../components/FinancialReportsTab";
 import { RecordManualPaymentTab } from "../components/RecordManualPaymentTab";
 
 interface PaymentsViewProps {
@@ -77,6 +79,13 @@ export function PaymentsView({
           permission.isSuperAdmin ||
           permission.inDepartment(["accounting", "finance"]),
       },
+      {
+        key: "financial-reports",
+        label: t("financialReports.title"),
+        icon: "bx-line-chart",
+        group: "Analytics",
+        isVisible: hasReporting,
+      },
     ],
     [t, permission, hasReporting]
   );
@@ -94,11 +103,7 @@ export function PaymentsView({
       <div className="page-container">
         <div className="page payments-page">
           <PageHeader title={t("paymentManagement")} />
-          <div className="access-denied">
-            <Icon name="bx-lock-alt" />
-            <h3>{t("accessRestricted")}</h3>
-            <p>{t("accessRestrictedDesc")}</p>
-          </div>
+          <AccessRestricted reason="permission" />
         </div>
       </div>
     );
@@ -116,6 +121,16 @@ export function PaymentsView({
         return <ExpensesTab cuid={cuid} />;
       case "payouts":
         return <PayoutsTab cuid={cuid} />;
+      case "financial-reports":
+        return (
+          <FinancialReportsTab
+            cuid={cuid}
+            canViewPlatformFees={
+              permission.isSuperAdmin ||
+              permission.inDepartment(["accounting", "finance"])
+            }
+          />
+        );
       default:
         return <PaymentsTab cuid={cuid} currency={currency} stats={stats} />;
     }

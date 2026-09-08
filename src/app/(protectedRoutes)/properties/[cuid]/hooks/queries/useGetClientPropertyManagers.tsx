@@ -31,6 +31,7 @@ export const useGetClientPropertyManagers = (
       );
       return resp;
     },
+    enabled: !!cuid,
   });
 
   const updateQueryParams = (

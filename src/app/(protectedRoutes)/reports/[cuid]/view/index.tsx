@@ -1,18 +1,20 @@
 "use client";
 
+import { format } from "date-fns";
 import { Icon } from "@components/Icon";
+import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import React, { useState, useMemo } from "react";
 import { useEntitlements } from "@hooks/contexts";
+import { CardGrid, Card } from "@components/Cards";
 import { PageHeader } from "@components/PageElements";
+import { AccessRestricted } from "@components/AccessRestricted";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 
-import { ReportsSidebar } from "../components/ReportsSidebar";
-import {
-  FinancialReportsTab,
-  GenerateReportTab,
-  ScheduleTab,
-} from "../components/tabs";
+import { useReportsList } from "../hooks/queries/useReportsList";
+import { GenerateReportForm } from "../components/GenerateReportForm";
+import { RecentReportsTable } from "../components/RecentReportsTable";
+import { useReportSchedule } from "../hooks/queries/useReportSchedule";
+import { ReportScheduleModal } from "../components/ReportScheduleModal";
 
 interface ReportsViewProps {
   cuid: string;
@@ -23,83 +25,115 @@ export function ReportsView({ cuid, permission }: ReportsViewProps) {
   const t = useTranslations("reports");
   const { hasFeature } = useEntitlements();
   const hasReporting = hasFeature("reportingAnalytics");
-  const [activeTab, setActiveTab] = useState("financial-reports");
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
 
-  const tabs = useMemo(
-    () => [
-      {
-        key: "financial-reports",
-        label: t("financialReports"),
-        icon: "bx-line-chart",
-        group: t("groups.analytics"),
-        isVisible: true,
-      },
-      {
-        key: "generate",
-        label: t("generateReport"),
-        icon: "bx-file",
-        group: t("groups.generate"),
-        isVisible: permission.canCreateReport(),
-      },
-      {
-        key: "schedule",
-        label: t("schedule.title"),
-        icon: "bx-calendar",
-        group: t("groups.generate"),
-        isVisible: permission.canCreateReport(),
-      },
-    ],
-    [t, permission]
-  );
+  const { reports, pagination, meta } = useReportsList(cuid);
+  const { schedule } = useReportSchedule(cuid);
+
+  const lastReport = reports[0];
+  const lastGeneratedLabel = lastReport?.createdAt
+    ? format(new Date(lastReport.createdAt), "MMM d, yyyy")
+    : t("cards.never");
+
+  const scheduleLabel = schedule?.isActive
+    ? schedule.frequency.charAt(0).toUpperCase() + schedule.frequency.slice(1)
+    : t("cards.notScheduled");
+
+  const nextRunLabel =
+    schedule?.isActive && schedule.nextRunAt
+      ? format(new Date(schedule.nextRunAt), "MMM d, yyyy")
+      : "—";
 
   if (!hasReporting || !permission.canViewReports()) {
     return (
       <div className="page-container">
         <div className="page">
           <PageHeader title={t("pageTitle")} />
-          <div className="access-denied">
-            <Icon name="bx-lock-alt" />
-            <h3>{t("accessRestricted")}</h3>
-            <p>{t("accessRestrictedDesc")}</p>
-          </div>
+          <AccessRestricted reason={!hasReporting ? "feature" : "permission"} />
         </div>
       </div>
     );
   }
 
-  const renderActiveTab = () => {
-    switch (activeTab) {
-      case "generate":
-        return <GenerateReportTab />;
-      case "schedule":
-        return <ScheduleTab />;
-      case "financial-reports":
-      default:
-        return (
-          <FinancialReportsTab
-            cuid={cuid}
-            canViewPlatformFees={
-              permission.isSuperAdmin ||
-              permission.inDepartment(["accounting", "finance"])
-            }
-          />
-        );
-    }
-  };
-
   return (
     <div className="page-container">
       <div className="page">
-        <PageHeader title={t("pageTitle")} />
+        <PageHeader
+          title={t("pageTitle")}
+          headerBtn={
+            permission.canCreateReport() ? (
+              <button
+                type="button"
+                className={
+                  schedule?.isActive ? "btn btn-secondary" : "btn btn-outline"
+                }
+                onClick={() => setScheduleModalOpen(true)}
+              >
+                <Icon name="bx-calendar" />
+                {schedule?.isActive
+                  ? t("schedule.manageSchedule")
+                  : t("schedule.createTitle")}
+              </button>
+            ) : undefined
+          }
+        />
 
-        <div className="settings-layout">
-          <ReportsSidebar
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            tabs={tabs}
+        <CardGrid>
+          {meta ? (
+            <Card
+              label={t("cards.monthlyQuota")}
+              value={`${meta.usedThisMonth} / ${meta.maxReportsPerMonth}`}
+              icon={<Icon name="bx-bar-chart" />}
+              color={
+                meta.usedThisMonth >= meta.maxReportsPerMonth
+                  ? "danger"
+                  : "primary"
+              }
+              description={t("cards.monthlyQuotaDesc")}
+            />
+          ) : (
+            <Card
+              label={t("cards.totalReports")}
+              value={pagination?.total ?? reports.length}
+              icon={<Icon name="bx-file" />}
+              color="primary"
+              description={t("cards.totalReportsDesc")}
+            />
+          )}
+          <Card
+            label={t("cards.lastGenerated")}
+            value={lastGeneratedLabel}
+            icon={<Icon name="bx-time-five" />}
+            color="info"
+            description={t("cards.lastGeneratedDesc")}
           />
-          <main className="settings-main">{renderActiveTab()}</main>
-        </div>
+          <Card
+            label={t("cards.schedule")}
+            value={scheduleLabel}
+            icon={<Icon name="bx-calendar" />}
+            color="success"
+            description={t("cards.scheduleDesc")}
+          />
+          <Card
+            label={t("cards.nextRun")}
+            value={nextRunLabel}
+            icon={<Icon name="bx-alarm" />}
+            color="warning"
+            description={t("cards.nextRunDesc")}
+          />
+        </CardGrid>
+
+        <GenerateReportForm cuid={cuid} meta={meta} />
+        <RecentReportsTable cuid={cuid} />
+
+        {permission.canCreateReport() && (
+          <ReportScheduleModal
+            cuid={cuid}
+            isOpen={scheduleModalOpen}
+            onClose={() => setScheduleModalOpen(false)}
+            meta={meta ?? undefined}
+          />
+        )}
       </div>
     </div>
   );

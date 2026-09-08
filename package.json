@@ -22,11 +22,12 @@
     "format": "prettier --write \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
     "fix": "npm run lint:fix && npm run format",
-    "demo:record": "npx playwright test --config e2e-demo/playwright.demo.config.ts",
-    "demo:record:admin": "npx playwright test --config e2e-demo/playwright.demo.config.ts --project setup-admin --project admin-scenes",
-    "demo:record:vendor": "npx playwright test --config e2e-demo/playwright.demo.config.ts --project setup-admin --project vendor-scenes",
-    "demo:record:tenant": "npx playwright test --config e2e-demo/playwright.demo.config.ts --project setup-tenant --project tenant-scenes",
-    "demo:collect": "bash e2e-demo/collect-videos.sh"
+    "demo:capture": "npx playwright test --config demo-video/capture.config.ts",
+    "demo:studio": "cd demo-video && npx remotion studio src/index.ts",
+    "demo:render": "cd demo-video && npx remotion render src/index.ts MarketingVideo out/marketing-video.mp4 --codec h264 --crf 18",
+    "demo:render:preview": "cd demo-video && npx remotion render src/index.ts MarketingVideo out/preview.mp4 --codec h264 --scale 0.5",
+    "demo:voiceover": "cd demo-video && npx dotenv -e ../.env -- npx tsx scripts/voiceover.ts",
+    "demo:clips": "cd demo-video && bash scripts/extract-clips.sh"
   },
   "dependencies": {
     "@ant-design/icons": "6.1.0",

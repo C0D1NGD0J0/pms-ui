@@ -351,6 +351,29 @@
     }
   }
 
+  &__header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  &__toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: $space-xs;
+    color: themeColor("grey");
+    border-radius: $border-radius-sm;
+    transition: color $transition-fast, background $transition-fast;
+
+    i { font-size: $fs-lg; }
+
+    &:hover {
+      color: themeColor("primary");
+      background: themeColor("primary", 0.08);
+    }
+  }
+
   .nav-group {
     margin-bottom: $space-lg;
 
@@ -478,6 +501,28 @@
     .dot {
       width: $space-xs;
       height: $space-xs;
+    }
+  }
+
+  // ── Collapsed state ──────────────────────────────────────────────
+  &--collapsed {
+    flex: 0 0 5.6rem;
+    transition: flex-basis 0.2s ease;
+
+    .settings-sidebar__header {
+      padding: 0 $space-sm $space-lg;
+
+      h2, p { display: none; }
+    }
+
+    .nav-group__title { display: none; }
+
+    .nav-item {
+      justify-content: center;
+      padding: $space-md $space-sm;
+
+      .nav-item__label { display: none; }
+      .dot { display: none; }
     }
   }
 }

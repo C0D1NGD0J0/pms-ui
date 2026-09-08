@@ -18,20 +18,36 @@ export const REPORT_SECTIONS = [
 
 export type ReportSection = (typeof REPORT_SECTIONS)[number];
 
+/** Sections users can toggle — executive_summary is always included automatically */
+export const SELECTABLE_SECTIONS = REPORT_SECTIONS.filter(
+  (s) => s !== "executive_summary"
+);
+
 export const MAX_REPORT_EMAIL_RECIPIENTS = 10;
 
 // ── API Response Types ──────────────────────────────────────────────────────
 
+export interface IReportMeta {
+  maxReportsPerMonth: number;
+  maxReportSections: number;
+  maxReportEmails: number;
+  usedThisMonth: number;
+  cooldownActive: boolean;
+  cooldownRemaining: number;
+}
+
 export interface IReportListItem {
-  reportId: string;
+  _id: string;
+  reportId?: string;
   status: ReportStatus;
   period: ReportPeriod;
   startDate: string;
   endDate: string;
   sections: ReportSection[];
   emailRecipients?: string[];
-  propertyId?: string;
+  propertyId: string;
   failedReason?: string;
+  aiSummary?: string;
   createdAt: string;
   completedAt?: string;
 }
@@ -48,7 +64,7 @@ export interface IReportSchedule {
   frequency: ScheduleFrequency;
   sections: ReportSection[];
   emailRecipients: string[];
-  propertyId?: string;
+  propertyId: string;
   nextRunAt: string;
   isActive: boolean;
   createdAt: string;
@@ -61,7 +77,7 @@ export interface GenerateReportPayload {
   period: ReportPeriod;
   startDate?: string;
   endDate?: string;
-  propertyId?: string;
+  propertyId: string;
   sections?: ReportSection[];
   emailRecipients?: string[];
 }
@@ -70,7 +86,7 @@ export interface UpsertSchedulePayload {
   frequency: ScheduleFrequency;
   sections?: ReportSection[];
   emailRecipients?: string[];
-  propertyId?: string;
+  propertyId: string;
   isActive?: boolean;
 }
 
@@ -87,6 +103,7 @@ export interface ReportListResponse {
       currentPage: number;
       hasMoreResource: boolean;
     };
+    meta?: IReportMeta;
   };
   message?: string;
 }
@@ -124,6 +141,14 @@ export interface DeleteScheduleResponse {
   success: boolean;
   data: {
     deactivated: boolean;
+  };
+  message?: string;
+}
+
+export interface DeleteReportResponse {
+  success: boolean;
+  data: {
+    deleted: boolean;
   };
   message?: string;
 }
