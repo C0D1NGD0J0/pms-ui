@@ -5,6 +5,7 @@ import { Icon } from "@components/Icon";
 import { Banner } from "@components/Banner";
 import { formatDate } from "@utils/dateFormatter";
 import { PageHeader } from "@components/PageElements";
+import { centsToDollars } from "@utils/currencyMapper";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import { CollapsibleSection } from "@components/CollapsibleSection";
 import {
@@ -436,11 +437,7 @@ export function InspectionDetailView({
                   </span>
                 )}
                 <span className="inspection-refund-original">
-                  Original deposit:{" "}
-                  {(depositMaxCents / 100).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                  Original deposit: {centsToDollars(depositMaxCents)}
                 </span>
               </FormField>
             )}
@@ -677,11 +674,7 @@ export function InspectionDetailView({
                   <span className="inspection-refund-error">{refundError}</span>
                 )}
                 <span className="inspection-refund-original">
-                  Original deposit:{" "}
-                  {(depositMaxCents / 100).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                  Original deposit: {centsToDollars(depositMaxCents)}
                 </span>
               </FormField>
             )}

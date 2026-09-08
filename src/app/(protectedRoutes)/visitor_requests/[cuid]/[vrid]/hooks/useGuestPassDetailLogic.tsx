@@ -2,6 +2,7 @@
 
 import { useCallback, use } from "react";
 import { useRouter } from "next/navigation";
+import { getApiErrorMessage } from "@utils/helpers";
 import { guestPassService } from "@services/guestPass";
 import { useNotification } from "@hooks/useNotification";
 import type { IGuestPass } from "@interfaces/guestPass.interface";
@@ -46,9 +47,7 @@ export function useGuestPassDetailLogic({
       openNotification(
         "error",
         "Error",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to revoke pass"
+        getApiErrorMessage(error, "Failed to revoke pass")
       );
     },
   });

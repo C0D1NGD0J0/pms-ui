@@ -1,12 +1,12 @@
 "use client";
 
 import { useForm } from "@mantine/form";
-import { parseError } from "@utils/helpers";
 import { CLIENT_QUERY_KEYS } from "@src/utils";
 import { clientService } from "@services/client";
 import { IClient } from "@interfaces/client.interface";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
+import { validateForm, parseError } from "@utils/helpers";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import {
@@ -121,15 +121,15 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
       return;
     }
 
-    const validationResult = form.validate();
-    if (validationResult.hasErrors) {
-      openNotification(
-        "error",
+    if (
+      !validateForm(
+        form,
+        openNotification,
         "Validation Error",
         "Please fix the errors before saving"
-      );
+      )
+    )
       return;
-    }
 
     return manualSaveMutation.mutateAsync(form.values);
   }, [hasUnsavedChanges, form, manualSaveMutation, openNotification]);

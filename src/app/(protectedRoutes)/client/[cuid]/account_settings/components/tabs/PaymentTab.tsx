@@ -2,13 +2,14 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
-import { obfuscate } from "@utils/helpers";
 import { Loading } from "@components/Loading";
 import { clientService } from "@services/client";
+import { formatDate } from "@utils/dateFormatter";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useNotification } from "@hooks/useNotification";
 import { ButtonSpinner } from "@components/ButtonSpinner";
 import { ExpandableCard } from "@components/ExpandableCard";
+import { getApiErrorMessage, obfuscate } from "@utils/helpers";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -60,11 +61,11 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
       queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
     },
     onError: (error: any) => {
-      const msg =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to update payout mode";
-      openNotification("error", "Update Failed", msg);
+      openNotification(
+        "error",
+        "Update Failed",
+        getApiErrorMessage(error, "Failed to update payout mode")
+      );
       setPayoutMode(currentPayoutMode);
     },
   });
@@ -87,11 +88,14 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
       });
     },
     onError: (error: any) => {
-      const msg =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to update deposit refund approval setting";
-      openNotification("error", "Update Failed", msg);
+      openNotification(
+        "error",
+        "Update Failed",
+        getApiErrorMessage(
+          error,
+          "Failed to update deposit refund approval setting"
+        )
+      );
     },
   });
 
@@ -492,11 +496,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                     <div className="kv-row">
                       <span className="label">Verified On</span>
                       <span className="value">
-                        {new Date(onboardedAt).toLocaleDateString(undefined, {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
+                        {formatDate(onboardedAt, { displayFormat: "full" })}
                       </span>
                     </div>
                   )}
