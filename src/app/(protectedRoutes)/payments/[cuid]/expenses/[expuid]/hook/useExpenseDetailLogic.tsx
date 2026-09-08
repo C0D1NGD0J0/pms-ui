@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { expenseService } from "@services/expense";
 import type { ExpenseItem } from "@src/interfaces";
+import { getApiErrorMessage } from "@utils/helpers";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -65,7 +66,7 @@ export function useExpenseDetailLogic({ params }: ExpenseDetailLogicParams) {
       openNotification(
         "error",
         "Delete Failed",
-        error?.response?.data?.message || "Failed to delete expense."
+        getApiErrorMessage(error, "Failed to delete expense.")
       );
     },
   });

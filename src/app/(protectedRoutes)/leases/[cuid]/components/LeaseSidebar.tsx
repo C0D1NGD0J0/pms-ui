@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { formatDate } from "@utils/dateFormatter";
 import { TimelineItem, Timeline } from "@components/Timeline";
 import {
   LeaseStatusEnum,
@@ -54,11 +55,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
     ...(endDate
       ? [
           {
-            date: endDate.toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            }),
+            date: formatDate(endDate, { displayFormat: "shortMonth" }),
             title: timeline.isExpiringSoon
               ? "Lease Ending Soon"
               : "Lease End Date",
@@ -70,10 +67,8 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
           ...(renewalNoticeDate
             ? [
                 {
-                  date: renewalNoticeDate.toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
+                  date: formatDate(renewalNoticeDate, {
+                    displayFormat: "shortMonth",
                   }),
                   title: "Renewal Decision",
                   desc: leaseWasActivated
@@ -88,11 +83,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
     ...(moveInDate
       ? [
           {
-            date: moveInDate.toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            }),
+            date: formatDate(moveInDate, { displayFormat: "shortMonth" }),
             title: "Move-in Date",
             desc: tenantHasMovedIn
               ? "Tenant moved in"
@@ -104,11 +95,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
         ]
       : []),
     {
-      date: startDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
+      date: formatDate(startDate, { displayFormat: "shortMonth" }),
       title: "Lease Start Date",
       desc: leaseWasActivated
         ? "Lease is active"
@@ -118,11 +105,7 @@ export const LeaseSidebar: React.FC<LeaseSidebarProps> = ({
       completed: leaseHasStarted,
     },
     {
-      date: new Date(timeline.created).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
+      date: formatDate(timeline.created, { displayFormat: "shortMonth" }),
       title: "Lease Created",
       desc: "Agreement drafted",
       completed: true,

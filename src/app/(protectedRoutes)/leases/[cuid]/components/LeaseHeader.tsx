@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { humanize } from "@utils/helpers";
 
 interface LeaseHeaderProps {
   luid: string;
@@ -25,9 +26,7 @@ export const LeaseHeader: React.FC<LeaseHeaderProps> = ({
   daysUntilExpiry,
 }) => {
   const displayStatus = isInGracePeriod ? "grace_period" : status;
-  const displayLabel = isInGracePeriod
-    ? "Grace Period"
-    : status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const displayLabel = isInGracePeriod ? "Grace Period" : humanize(status);
 
   return (
     <div className="lease-header">

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { formatCurrency } from "@utils/index";
 import { Loading } from "@components/Loading";
 import React, { useState, useMemo } from "react";
+import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import type { ExpenseItem } from "@src/interfaces";
 import { EmptyState } from "@components/EmptyState";
@@ -80,11 +81,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({ cuid }) => {
       dataIndex: "date",
       key: "date",
       render: (date: string) =>
-        new Date(date).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        }),
+        formatDate(date, { displayFormat: "shortMonth" }),
     },
     {
       title: t("table.description"),

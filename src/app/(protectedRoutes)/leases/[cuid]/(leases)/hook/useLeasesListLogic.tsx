@@ -7,6 +7,7 @@ import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { useTour } from "@hooks/useTour";
 import { LEASE_STATUS } from "@utils/constants";
+import { formatDate } from "@utils/dateFormatter";
 import { formatCurrency } from "@utils/currencyMapper";
 import { getDaysUntilExpiry } from "@utils/leaseHelpers";
 import { renderTruncatedText } from "@src/components/Utils";
@@ -130,7 +131,7 @@ export function useLeasesListLogic() {
           return dateA - dateB;
         },
         render: (startDate: any) => {
-          return new Date(startDate).toLocaleDateString();
+          return formatDate(startDate, { displayFormat: "shortMonth" });
         },
       },
       {
@@ -138,7 +139,7 @@ export function useLeasesListLogic() {
         dataIndex: "endDate",
         key: "endDate",
         render: (endDate: string) => {
-          return new Date(endDate).toLocaleDateString();
+          return formatDate(endDate, { displayFormat: "shortMonth" });
         },
       },
       {

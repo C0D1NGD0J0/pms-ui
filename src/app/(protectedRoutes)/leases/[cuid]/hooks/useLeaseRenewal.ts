@@ -1,4 +1,5 @@
 import { leaseService } from "@services/lease";
+import { getApiErrorMessage } from "@utils/helpers";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import {
@@ -34,12 +35,11 @@ export function useLeaseRenewal(cuid: string, luid: string) {
       );
     },
     onError: (error: any) => {
-      const errorMessage =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to create lease renewal";
-
-      openNotification("error", "Renewal Failed", errorMessage);
+      openNotification(
+        "error",
+        "Renewal Failed",
+        getApiErrorMessage(error, "Failed to create lease renewal")
+      );
     },
   });
 }

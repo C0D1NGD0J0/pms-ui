@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import { IInvitationDocument } from "@src/interfaces";
 
@@ -17,11 +18,7 @@ export const InvitationDetails: React.FC<InvitationDetailsProps> = ({
   const formatStartDate = (dateString?: string | Date) => {
     if (!dateString) return null;
     const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+    return formatDate(date, { displayFormat: "full" });
   };
   return (
     <>
