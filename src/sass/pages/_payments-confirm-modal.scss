@@ -43,7 +43,7 @@
     letter-spacing: 0.05em;
     color: themeColor('primary');
     background: themeColor('primary', 0.09);
-    padding: 0.3rem 1rem;
+    padding: $space-xs $space-md;
     border-radius: 2rem;
   }
 
@@ -63,7 +63,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.7rem 0;
+    padding: $space-sm 0;
     font-size: $fs-sm;
     color: themeColor('dark-grey');
     border-bottom: 1px solid themeColor('grey', 0.1);
@@ -75,7 +75,7 @@
     &--total {
       border-top: 2px solid themeColor('grey', 0.2);
       border-bottom: none;
-      padding-top: 0.9rem;
+      padding-top: $space-sm;
       margin-top: 0.2rem;
       font-weight: $fw-bold;
       font-size: $fs-base;
@@ -129,7 +129,7 @@
   }
 
   &__method-check {
-    font-size: 2rem;
+    font-size: $fs-lg;
     color: themeColor('success');
     flex-shrink: 0;
   }
@@ -169,7 +169,7 @@
     color: themeColor('grey');
     text-align: center;
     text-decoration: underline;
-    padding: 0.4rem;
+    padding: $base-padding;
     transition: color $transition-fast;
 
     &:hover {
@@ -195,7 +195,7 @@
 
   &__type-badge {
     display: inline-block;
-    padding: 0.2rem 0.8rem;
+    padding: $space-xs $space-sm;
     background: themeColor('primary', 0.1);
     color: themeColor('primary');
     border-radius: $border-radius-lg;
@@ -231,7 +231,7 @@
   }
 
   &__amount-value {
-    font-size: 2.8rem;
+    font-size: $fs-xlg;
     font-weight: $fw-extra-bold;
     color: themeColor('primary');
     line-height: 1.1;
@@ -255,7 +255,7 @@
 
     &--total {
       margin-top: 0.4rem;
-      padding-top: 0.6rem;
+      padding-top: $space-sm;
       border-top: 1px solid themeColor('light-grey', 0.5);
       font-weight: $fw-bold;
       color: themeColor('primary');
@@ -298,7 +298,7 @@
     font-size: 1.1rem;
     color: themeColor('grey');
     background: themeColor('light-grey', 0.3);
-    padding: 0.1rem 0.5rem;
+    padding: $space-xs $space-sm;
     border-radius: $border-radius-sm;
   }
 

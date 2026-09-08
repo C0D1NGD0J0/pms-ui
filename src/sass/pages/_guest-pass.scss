@@ -157,7 +157,7 @@
     border: 2px solid themeColor("light-grey");
     border-radius: $border-radius-md;
     text-align: center;
-    font-size: 2.2rem;
+    font-size: $fs-lg;
     font-weight: $fw-bold;
     font-family: "SF Mono", "Fira Code", monospace;
     outline: none;
@@ -176,7 +176,7 @@
     @include breakpoint($bp-sm, max) {
       width: 4rem;
       height: 4.6rem;
-      font-size: 1.8rem;
+      font-size: $fs-lg;
     }
   }
 }
@@ -287,7 +287,7 @@
   padding: $space-md 0;
 
   &__icon {
-    font-size: 4.8rem;
+    font-size: $fs-xlg;
     color: themeColor("success");
     margin-bottom: $space-sm;
   }
@@ -309,7 +309,7 @@
 
   &__digits {
     font-family: "SF Mono", "Fira Code", monospace;
-    font-size: 3.6rem;
+    font-size: $fs-xlg;
     font-weight: $fw-bold;
     letter-spacing: 8px;
   }
@@ -361,7 +361,7 @@
 // ══════════════════════════════════════════════════════════════════════════════
 
 .gp-ack {
-  font-size: 1.8rem;
+  font-size: $fs-lg;
   cursor: pointer;
   @include transition(color, 0.15s, ease);
 
@@ -481,7 +481,7 @@
 
   &__code {
     font-family: "SF Mono", "Fira Code", monospace;
-    font-size: 3.2rem;
+    font-size: $fs-xlg;
     font-weight: $fw-bold;
     letter-spacing: 6px;
   }

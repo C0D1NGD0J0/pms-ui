@@ -9,25 +9,25 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 6rem 2rem;
+    padding: $space-xl $space-xl;
     text-align: center;
     color: themeColor('dark-grey', 0.6);
 
     i {
-      font-size: 5rem;
+      font-size: $fs-xlg;
       margin-bottom: 1.5rem;
       color: themeColor('danger', 0.5);
     }
 
     h3 {
-      font-size: 2rem;
+      font-size: $fs-lg;
       font-weight: 600;
       margin-bottom: 1rem;
       color: themeColor('dark-grey');
     }
 
     p {
-      font-size: 1.4rem;
+      font-size: $fs-base;
       max-width: 40rem;
       line-height: 1.6;
     }
@@ -36,7 +36,7 @@
 
 // Collection Overview Panel - Modern Design
 .collection-overview-modern {
-  padding: 1.5rem 2rem;
+  padding: $space-lg $space-xl;
 
   .collection-stat-modern {
     margin-bottom: 1.5rem;
@@ -66,7 +66,7 @@
     }
 
     &__label {
-      font-size: 1.4rem;
+      font-size: $fs-base;
       font-weight: 600;
       color: themeColor('dark-grey');
     }
@@ -78,13 +78,13 @@
     }
 
     &__amount {
-      font-size: 1.5rem;
+      font-size: $fs-base;
       font-weight: 700;
       color: themeColor('dark-grey');
     }
 
     &__count {
-      font-size: 1.3rem;
+      font-size: $fs-sm;
       font-weight: 400;
       color: themeColor('grey');
     }
@@ -132,7 +132,7 @@
       background: themeColor('primary', 0.2);
       color: themeColor('primary');
       font-weight: 700;
-      font-size: 1.4rem;
+      font-size: $fs-base;
     }
   }
 
@@ -141,7 +141,7 @@
 
     .table-user-name {
       font-weight: 600;
-      font-size: 1.4rem;
+      font-size: $fs-base;
       color: themeColor('dark-grey');
       margin-bottom: 0.2rem;
     }
@@ -155,7 +155,7 @@
 
 .payment-amount {
   font-weight: 700;
-  font-size: 1.4rem;
+  font-size: $fs-base;
   color: themeColor('success');
 }
 
@@ -214,12 +214,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4rem 2rem;
+  padding: $space-xl $space-xl;
   text-align: center;
   color: themeColor('grey', 0.6);
 
   i {
-    font-size: 3rem;
+    font-size: $fs-xlg;
     margin-bottom: 1rem;
     color: themeColor('grey', 0.4);
   }
@@ -273,14 +273,14 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding: 0.25rem 0;
+  padding: $space-xs 0;
 }
 
 .expense-summary-row {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.85rem 1rem;
+  padding: $space-sm $space-md;
   border-radius: $base-border-radius;
   background: themeColor('grey', 0.04);
   border-left: 3px solid transparent;
@@ -330,7 +330,7 @@
     color: themeColor('white');
     background: themeColor('grey', 0.5);
     border-radius: 2rem;
-    padding: 0.1rem 0.5rem;
+    padding: $space-xs $space-sm;
     min-width: 2.2rem;
     text-align: center;
   }
@@ -353,7 +353,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.85rem 1rem;
+  padding: $space-sm $space-md;
   margin-top: 0.25rem;
   border-radius: $base-border-radius;
   background: themeColor('primary', 0.06);
