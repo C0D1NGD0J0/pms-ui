@@ -125,7 +125,7 @@
 
     .card__tooltip-trigger {
       color: themeColor('grey', 0.5);
-      font-size: 1.4rem;
+      font-size: $fs-base;
       line-height: 1;
       cursor: default;
       display: block;
@@ -264,11 +264,11 @@
 
   .analytics-card {
     flex: 1;
-    padding: 2rem;
+    padding: $space-xl;
     @include surface("default");
 
     @include breakpoint($bp-sm, max) {
-      padding: 1.5rem;
+      padding: $space-lg;
     }
 
     .analytics-header {

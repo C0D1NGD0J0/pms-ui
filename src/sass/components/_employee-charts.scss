@@ -53,7 +53,7 @@
   background: themeColor('white');
   border: 1px solid themeColor('grey', 0.2);
   border-radius: 0.3rem;
-  padding: 0.8rem;
+  padding: $space-sm;
   box-shadow: 0 0.2rem 0.5rem themeColor('black', 0.1);
   font-size: 1.1rem;
 
@@ -71,7 +71,7 @@
 
 // Donut chart center text
 .donut-center {
-  font-size: 2rem;
+  font-size: $fs-lg;
   font-weight: 700;
   fill: themeColor('primary');
 }
@@ -81,7 +81,7 @@
   width: 100%;
 
   .chart-title {
-    font-size: 1.4rem;
+    font-size: $fs-base;
     font-weight: 600;
     color: themeColor('primary');
     margin-bottom: 1.5rem;
@@ -109,7 +109,7 @@
     color: themeColor('grey');
 
     .loading-spinner {
-      font-size: 2rem;
+      font-size: $fs-lg;
       color: themeColor('primary');
       margin-bottom: 1rem;
     }
@@ -133,7 +133,7 @@
     border: 2px dashed themeColor('grey', 0.2);
 
     i {
-      font-size: 3rem;
+      font-size: $fs-xlg;
       color: themeColor('grey');
       margin-bottom: 1rem;
       opacity: 0.6;

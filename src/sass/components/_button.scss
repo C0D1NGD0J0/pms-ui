@@ -13,7 +13,7 @@ a.btn {
   justify-content: center;
   align-items: center;
   text-decoration: none;
-  padding: 0.75rem 1.8rem;
+  padding: $space-sm $space-lg;
   min-height: 3.6rem; // ~36px desktop, ensures touch-friendly sizing
   border-radius: 999px;
   transition:
@@ -186,7 +186,7 @@ a.btn {
   }
 
   &-sm {
-    padding: 0.5rem 1rem;
+    padding: $space-sm $space-md;
     font-size: $fs-xsm;
     min-height: 2rem; // Ensure consistent height for small buttons
 
@@ -196,12 +196,12 @@ a.btn {
   }
 
   &-md {
-    padding: 0.8rem 2.8rem;
+    padding: $space-sm $space-xl;
     font-size: $fs-sm;
   }
 
   &-lg {
-    padding: 1.5rem 2rem;
+    padding: $space-lg $space-xl;
     font-size: $fs-lg;
   }
 
@@ -215,7 +215,7 @@ a.btn {
   &-rounded {
     display: flex;
     align-items: center;
-    padding: 0.5rem 1.5rem;
+    padding: $space-sm $space-lg;
     justify-content: center;
     border-radius: 999px !important;
   }
@@ -407,7 +407,7 @@ a.btn {
     > .btn {
       width: 100%;
       justify-content: center;
-      padding: 1rem 1.8rem;
+      padding: $space-md $space-lg;
       font-size: $fs-base;
     }
   }
