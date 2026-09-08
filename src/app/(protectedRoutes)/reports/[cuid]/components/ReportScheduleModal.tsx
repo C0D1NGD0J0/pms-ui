@@ -100,6 +100,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
       setIsEditing(false);
       setEmailInputStr("");
       form.reset();
+      setConfirmDeactivate(false);
     }
   }, [isOpen]);
 
@@ -224,6 +225,17 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
                     </div>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* Deactivate confirmation message */}
+            {schedule && !isEditing && confirmDeactivate && (
+              <div
+                className="form-banner form-banner--danger"
+                style={{ marginTop: "1.5rem" }}
+              >
+                <Icon name="bx-error" />
+                <span>{t("schedule.deactivateConfirm")}</span>
               </div>
             )}
 
@@ -379,7 +391,7 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
       </Modal.Content>
       <Modal.Footer>
         {/* Summary view actions */}
-        {schedule && !isEditing && (
+        {schedule && !isEditing && !confirmDeactivate && (
           <>
             <Button
               label={t("schedule.edit")}
@@ -387,44 +399,39 @@ export const ReportScheduleModal: React.FC<ReportScheduleModalProps> = ({
               icon={<Icon name="bx-edit" />}
               onClick={() => setIsEditing(true)}
             />
-            {confirmDeactivate ? (
-              <>
-                <span
-                  className="form-banner form-banner--warning"
-                  style={{ margin: 0, flex: 1 }}
-                >
-                  {t("schedule.deactivateConfirm")}
-                </span>
-                <Button
-                  label={t("schedule.deactivateCancel")}
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => setConfirmDeactivate(false)}
-                  disabled={isDeleting}
-                />
-                <Button
-                  label={t("schedule.deactivateConfirmBtn")}
-                  className="btn btn-danger btn-sm"
-                  icon={<Icon name="bx-x" />}
-                  onClick={() =>
-                    deleteSchedule(undefined, {
-                      onSuccess: () => {
-                        setConfirmDeactivate(false);
-                        onClose();
-                      },
-                    })
-                  }
-                  disabled={isDeleting}
-                  loading={isDeleting}
-                />
-              </>
-            ) : (
-              <Button
-                label={t("schedule.deactivate")}
-                className="btn btn-danger btn-sm"
-                icon={<Icon name="bx-x" />}
-                onClick={() => setConfirmDeactivate(true)}
-              />
-            )}
+            <Button
+              label={t("schedule.deactivate")}
+              className="btn btn-danger btn-sm"
+              icon={<Icon name="bx-x" />}
+              onClick={() => setConfirmDeactivate(true)}
+            />
+          </>
+        )}
+
+        {/* Deactivate confirmation */}
+        {schedule && !isEditing && confirmDeactivate && (
+          <>
+            <Button
+              label={t("schedule.deactivateCancel")}
+              className="btn btn-outline btn-sm"
+              onClick={() => setConfirmDeactivate(false)}
+              disabled={isDeleting}
+            />
+            <Button
+              label={t("schedule.deactivateConfirmBtn")}
+              className="btn btn-danger btn-sm"
+              icon={<Icon name="bx-x" />}
+              onClick={() =>
+                deleteSchedule(undefined, {
+                  onSuccess: () => {
+                    setConfirmDeactivate(false);
+                    onClose();
+                  },
+                })
+              }
+              disabled={isDeleting}
+              loading={isDeleting}
+            />
           </>
         )}
 
