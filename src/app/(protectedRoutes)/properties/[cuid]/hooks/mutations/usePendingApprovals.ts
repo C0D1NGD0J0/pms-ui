@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "@utils/helpers";
 import { propertyService } from "@services/property";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -19,9 +20,7 @@ export const useApproveProperty = (cuid: string) => {
       });
     },
     onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message || "Failed to approve property"
-      );
+      message.error(getApiErrorMessage(error, "Failed to approve property"));
     },
   });
 };
@@ -50,7 +49,7 @@ export const useRejectProperty = (cuid: string) => {
     },
     onError: (error: any) => {
       message.error(
-        error?.response?.data?.message || "Failed to reject property changes"
+        getApiErrorMessage(error, "Failed to reject property changes")
       );
     },
   });
@@ -75,9 +74,7 @@ export const useBulkApproveProperties = (cuid: string) => {
       });
     },
     onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message || "Failed to approve properties"
-      );
+      message.error(getApiErrorMessage(error, "Failed to approve properties"));
     },
   });
 };
@@ -106,9 +103,7 @@ export const useBulkRejectProperties = (cuid: string) => {
       });
     },
     onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message || "Failed to reject properties"
-      );
+      message.error(getApiErrorMessage(error, "Failed to reject properties"));
     },
   });
 };

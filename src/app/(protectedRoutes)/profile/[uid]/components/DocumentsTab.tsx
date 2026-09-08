@@ -1,6 +1,7 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { UseFormReturnType } from "@mantine/form";
+import { formatDate } from "@utils/dateFormatter";
 import { TableColumn, Table } from "@components/Table";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { ListItem } from "@src/components/ListItem/ListItem";
@@ -147,11 +148,11 @@ export const DocumentsTab: React.FC<DocumentsTabProps> = ({
     const subtitle = document.filename
       ? `${document.filename} • ${
           document.uploadedAt
-            ? new Date(document.uploadedAt).toLocaleDateString()
+            ? formatDate(document.uploadedAt, { displayFormat: "shortMonth" })
             : "Recently uploaded"
         }`
       : document.expiryDate
-        ? `Expires: ${new Date(document.expiryDate).toLocaleDateString()}`
+        ? `Expires: ${formatDate(document.expiryDate, { displayFormat: "shortMonth" })}`
         : "No additional info";
 
     return {

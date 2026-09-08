@@ -12,6 +12,7 @@ import { renderTruncatedText } from "@src/components/Utils";
 import { PriorityBadge, StatusBadge } from "@components/Badge";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import type { MaintenanceRequest } from "@hooks/useMaintenanceRequests";
+import { type PropertyGroup, groupByProperty } from "@utils/groupByProperty";
 import type {
   MaintenanceListItem,
   MRPriority,
@@ -28,14 +29,6 @@ import {
   MAINTENANCE_PRIORITY_OPTIONS,
   MAINTENANCE_STATUS_OPTIONS,
 } from "@utils/constants";
-
-interface PropertyGroup {
-  key: string;
-  propertyAddress: string;
-  requests: MaintenanceRequest[];
-  counts: Partial<Record<MRStatus, number>>;
-  total: number;
-}
 
 interface ServiceRequestsViewProps {
   cuid: string;
@@ -80,32 +73,23 @@ export function ServiceRequestsView({
   clearFilters,
   handleNewRequest,
 }: ServiceRequestsViewProps) {
-  const grouped = useMemo<PropertyGroup[]>(() => {
-    const map = new Map<string, PropertyGroup>();
-    for (const r of requests) {
-      const key = r.propertyAddress || "Unknown Property";
-      if (!map.has(key)) {
-        map.set(key, {
-          key,
-          propertyAddress: key,
-          requests: [],
-          counts: {},
-          total: 0,
-        });
-      }
-      const group = map.get(key)!;
-      group.requests.push(r);
-      group.counts[r.status] = (group.counts[r.status] ?? 0) + 1;
-      group.total++;
-    }
-    return Array.from(map.values());
-  }, [requests]);
+  const grouped = useMemo(
+    () =>
+      groupByProperty(
+        requests,
+        (r) => r.propertyAddress,
+        (r) => r.status
+      ),
+    [requests]
+  );
 
-  const groupColumns = useMemo<TableColumn<PropertyGroup>[]>(
+  const groupColumns = useMemo<
+    TableColumn<PropertyGroup<MaintenanceRequest>>[]
+  >(
     () => [
       {
         title: "Property",
-        dataIndex: "propertyAddress",
+        dataIndex: "propertyLabel",
         render: (value: string) => (
           <span className="sr-property-group-name">{value}</span>
         ),
@@ -373,7 +357,7 @@ export function ServiceRequestsView({
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
-              <Table<PropertyGroup>
+              <Table<PropertyGroup<MaintenanceRequest>>
                 columns={groupColumns}
                 dataSource={grouped}
                 loading={isLoading}
@@ -424,14 +408,14 @@ export function ServiceRequestsView({
                   expandedRowRender: (group) => (
                     <Table<MaintenanceRequest>
                       columns={subColumns}
-                      dataSource={group.requests}
+                      dataSource={group.items}
                       rowKey="mruid"
                       tableVariant="alt-2"
                       pagination={false}
                     />
                   ),
                   defaultExpandAllRows: grouped.length === 1,
-                  rowExpandable: (group) => group.requests.length > 0,
+                  rowExpandable: (group) => group.items.length > 0,
                 }}
               />
             </Panel>

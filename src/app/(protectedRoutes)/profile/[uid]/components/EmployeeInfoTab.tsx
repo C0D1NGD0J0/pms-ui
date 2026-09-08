@@ -1,4 +1,5 @@
 import React from "react";
+import { toDateInputString } from "@utils/dateFormatter";
 import { FormSection } from "@components/FormLayout/formSection";
 import { FormField, FormInput, FormLabel } from "@components/FormElements";
 
@@ -78,7 +79,7 @@ export const EmployeeInfoTab: React.FC<EmployeeInfoTabProps> = ({
               type="date"
               value={
                 formData.employeeInfo.startDate
-                  ? formData.employeeInfo.startDate.toISOString().split("T")[0]
+                  ? toDateInputString(formData.employeeInfo.startDate)
                   : ""
               }
               onChange={(e) =>

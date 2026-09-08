@@ -3,6 +3,7 @@
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
+import { centsToDollars } from "@utils/currencyMapper";
 import { SRLineItemsEditor } from "@components/ServiceRequest";
 import { useInvoiceForm } from "@maintenanceRequest/[mruid]/hooks";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -118,7 +119,7 @@ export function SubmitInvoiceModal({
             <Banner
               type="info"
               icon="bx-check-shield"
-              title={`Linked to approved work order — $${(workOrder!.estimatedCostInCents / 100).toFixed(2)} estimated`}
+              title={`Linked to approved work order — $${centsToDollars(workOrder!.estimatedCostInCents)} estimated`}
               description="Invoice amount may differ from the estimate if actual costs changed."
             />
           )}

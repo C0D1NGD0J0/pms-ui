@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { reportService } from "@services/report";
+import { getApiErrorMessage } from "@utils/helpers";
 import { REPORT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -22,9 +23,7 @@ export function useDeleteReport(cuid: string) {
       openNotification(
         "error",
         t("deleteFailed"),
-        error?.response?.data?.message ||
-          error?.message ||
-          t("deleteFailedDesc")
+        getApiErrorMessage(error, t("deleteFailedDesc"))
       );
     },
   });

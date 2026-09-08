@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { reportService } from "@services/report";
+import { getApiErrorMessage } from "@utils/helpers";
 import { REPORT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
 import { useCallback, useEffect, useState, useRef } from "react";
@@ -116,9 +117,7 @@ export function useGenerateReport(cuid: string) {
       openNotification(
         "error",
         t("generateFailed"),
-        error?.response?.data?.message ||
-          error?.message ||
-          t("generateFailedDesc")
+        getApiErrorMessage(error, t("generateFailedDesc"))
       );
     },
   });
