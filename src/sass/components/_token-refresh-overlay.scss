@@ -23,7 +23,7 @@
   .token_refresh_overlay_content {
     background-color: themeColor('white');
     border-radius: 0.75rem;
-    padding: 2rem;
+    padding: $space-xl;
     box-shadow: 0 10px 25px themeColor('black', 0.15);
     border: 1px solid themeColor('grey', 0.2);
     text-align: center;
@@ -116,7 +116,7 @@
   .token_refresh_overlay {
     .token_refresh_overlay_content {
       margin: 1rem;
-      padding: 1.5rem;
+      padding: $space-lg;
       min-width: auto;
       max-width: calc(100vw - 2rem);
     }

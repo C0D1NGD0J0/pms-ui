@@ -7,7 +7,7 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.75rem 1rem;
+    padding: $space-sm $space-md;
     background-color: themeColor('primary', 0.1);
     border: 1px solid themeColor('primary', 0.2);
     border-radius: 0.375rem;
@@ -36,7 +36,7 @@
   }
 
   .token_refresh_error {
-    padding: 0.75rem 1rem;
+    padding: $space-sm $space-md;
     background-color: themeColor('danger', 0.1);
     border: 1px solid themeColor('danger', 0.2);
     border-radius: 0.375rem;

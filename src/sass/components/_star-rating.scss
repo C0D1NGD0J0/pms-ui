@@ -18,9 +18,9 @@
   }
 
   // ── Size modifiers ──────────────────────────
-  &--sm &__star { font-size: 1.4rem; }
-  &--md &__star { font-size: 2.4rem; }
-  &--lg &__star { font-size: 3.4rem; }
+  &--sm &__star { font-size: $fs-base; }
+  &--md &__star { font-size: $fs-xlg; }
+  &--lg &__star { font-size: $fs-xlg; }
 
   // ── Interactive mode ────────────────────────
   &--interactive &__stars {
@@ -31,7 +31,7 @@
     background: none;
     border: none;
     cursor: pointer;
-    padding: 0.4rem;
+    padding: $base-padding;
     border-radius: $border-radius-sm;
     line-height: 1;
     display: flex;

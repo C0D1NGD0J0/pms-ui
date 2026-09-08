@@ -8,11 +8,11 @@
   .select-trigger {
     width: 100%;
     margin-top: 0.4rem;
-    padding: 1rem 1.2rem;
-    padding-right: 3.5rem;
+    padding: $space-md $space-md;
+    padding-right: $space-xl;
     background-color: themeColor("card-bg");
     color: themeColor("dark-grey");
-    font-size: 1.4rem;
+    font-size: $fs-base;
     font-family: inherit;
     font-weight: $fw-normal;
     line-height: 1.5;
@@ -54,7 +54,7 @@
       align-items: center;
 
       i {
-        font-size: 2rem;
+        font-size: $fs-lg;
       }
     }
   }
@@ -96,7 +96,7 @@
     max-height: 24rem;
     overflow-y: auto;
     list-style: none;
-    padding: 0.4rem 0;
+    padding: $base-padding 0;
     margin: 0;
 
     &::-webkit-scrollbar {
@@ -121,7 +121,7 @@
       position: sticky;
       top: 0;
       z-index: 1;
-      padding: 0.6rem;
+      padding: $space-sm;
       background: themeColor("card-bg");
       border-bottom: 0.1rem solid themeColor("grey", 0.15);
 
@@ -132,10 +132,10 @@
     }
 
     .select-option {
-      padding: 0.9rem 1.2rem;
+      padding: $space-sm $space-md;
       cursor: pointer;
       @include transition(all, 0.15s, ease-in-out);
-      font-size: 1.4rem;
+      font-size: $fs-base;
       font-weight: $fw-normal;
       color: themeColor("dark-grey");
       border: none;
@@ -185,8 +185,8 @@
     .select-trigger {
       border: 1px solid themeColor("grey", 0.35);
       border-radius: $border-radius-md;
-      padding: 1rem 1.2rem;
-      padding-right: 3.5rem;
+      padding: $space-md $space-md;
+      padding-right: $space-xl;
 
       &:focus {
         border-color: themeColor("primary");
@@ -230,10 +230,10 @@
 .panel {
   .custom-select-wrapper {
     .select-trigger {
-      font-size: 1.3rem;
+      font-size: $fs-sm;
       min-width: 12rem;
-      padding: 0.8rem 1rem;
-      padding-right: 3rem;
+      padding: $space-sm $space-md;
+      padding-right: $space-xl;
       border-radius: 0.5rem;
     }
 
@@ -243,8 +243,8 @@
 
     .select-options {
       .select-option {
-        padding: 0.7rem 1rem;
-        font-size: 1.3rem;
+        padding: $space-sm $space-md;
+        font-size: $fs-sm;
       }
     }
   }
@@ -256,8 +256,8 @@
         background-color: themeColor("card-bg");
         border-color: themeColor("grey", 0.3);
         color: themeColor("dark-grey");
-        padding: 0.7rem 0.9rem;
-        padding-right: 2.8rem;
+        padding: $space-sm $space-sm;
+        padding-right: $space-xl;
         border-radius: 0.6rem;
 
         &:hover:not(:disabled) {
@@ -329,8 +329,8 @@
     .select-trigger {
       background-color: themeColor("card-bg");
       border-color: themeColor("grey", 0.3);
-      padding: 0.8rem;
-      padding-right: 3.5rem;
+      padding: $space-sm;
+      padding-right: $space-xl;
       height: 3.5rem;
     }
   }
@@ -340,8 +340,8 @@
   .custom-select-wrapper {
     .select-trigger {
       font-size: $fs-md; // Prevent automatic zoom on iOS Safari (inputs < 16px font-size trigger zoom)
-      padding: 1rem 1.2rem;
-      padding-right: 3.5rem;
+      padding: $space-md $space-md;
+      padding-right: $space-xl;
     }
   }
 }
@@ -372,7 +372,7 @@ form[inert] .custom-select-wrapper {
   .select-arrow::after {
     content: "\ea12"; // Boxicons lock icon unicode
     font-family: "boxicons" !important;
-    font-size: 2rem;
+    font-size: $fs-lg;
     color: themeColor("grey", 0.6);
   }
 }
