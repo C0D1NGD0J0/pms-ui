@@ -15,6 +15,12 @@ interface DateFormatterOptions {
   locale?: string;
 }
 
+/** Returns YYYY-MM-DD string suitable for HTML date inputs */
+export const toDateInputString = (date?: Date | string | null): string => {
+  const d = date ? new Date(date) : new Date();
+  return d.toISOString().split("T")[0];
+};
+
 export const formatDate = (
   date: string | Date | null | undefined,
   options: DateFormatterOptions

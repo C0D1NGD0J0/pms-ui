@@ -6,6 +6,31 @@ import {
   ParsedError,
 } from "@interfaces/index";
 
+/** Extract human-readable message from API error, with fallback */
+export const getApiErrorMessage = (
+  error: any,
+  fallback = "An unexpected error occurred"
+): string => error?.response?.data?.message || error?.message || fallback;
+
+/** Validates a Mantine form and shows notification on error. Returns true if valid. */
+export const validateForm = (
+  form: { validate: () => { hasErrors: boolean } },
+  openNotification: (type: "error", title: string, msg: string) => void,
+  errorTitle = "Validation Error",
+  errorMessage = "Please fill in all required fields correctly."
+): boolean => {
+  const { hasErrors } = form.validate();
+  if (hasErrors) {
+    openNotification("error", errorTitle, errorMessage);
+    return false;
+  }
+  return true;
+};
+
+/** Converts SNAKE_CASE or snake_case to Title Case ("pending_review" → "Pending Review") */
+export const humanize = (str: string): string =>
+  str.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
 export const stripHtml = (html: string): string =>
   html.replace(/<[^>]*>/g, "").trim();
 

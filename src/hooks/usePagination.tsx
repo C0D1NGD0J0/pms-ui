@@ -73,13 +73,32 @@ export const useTablePagination = (config: PaginationConfig = {}) => {
     }));
   }, []);
 
+  const handleSearch = useCallback(
+    (search: string) => {
+      handleFilterChange("search", search);
+    },
+    [handleFilterChange]
+  );
+
+  const handleStatusFilter = useCallback(
+    (status: string) => {
+      handleFilterChange("status", status);
+    },
+    [handleFilterChange]
+  );
+
   return {
     pagination,
     filters,
+    // Aliases for common access patterns
+    sort: (pagination.order || "") as "asc" | "desc" | "",
+    search: (filters.search as string) || "",
     handlePageChange,
     handleLimitChange,
     handleSortByChange,
     handleFilterChange,
     handleSortDirectionChange,
+    handleSearch,
+    handleStatusFilter,
   };
 };
