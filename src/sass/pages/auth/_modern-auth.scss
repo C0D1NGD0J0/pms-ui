@@ -52,7 +52,7 @@
   flex: 0 0 50%;
   @include auth-brand-gradient;
   color: themeColor('white');
-  padding: 4rem 3rem;
+  padding: $space-xl $space-xl;
   overflow: hidden;
   flex-direction: column;
   justify-content: center;
@@ -89,7 +89,7 @@
   }
 
   &__icon {
-    font-size: 6rem;
+    font-size: $fs-xlg;
     margin-bottom: 2rem;
     color: themeColor('secondary');
   }
@@ -102,7 +102,7 @@
   }
 
   &__title {
-    font-size: 3.2rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     margin-bottom: 1.5rem;
     line-height: 1.2;
@@ -148,7 +148,7 @@
 
     &-value {
       display: block;
-      font-size: 3rem;
+      font-size: $fs-xlg;
       font-weight: 700;
       color: themeColor('secondary');
       margin-bottom: 0.5rem;
@@ -156,7 +156,7 @@
 
     &-label {
       display: block;
-      font-size: 1.4rem;
+      font-size: $fs-base;
       opacity: 0.8;
     }
   }
@@ -175,7 +175,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3rem 2rem;
+  padding: $space-xl $space-xl;
   background: themeColor('white');
   overflow-y: auto;
 
@@ -194,7 +194,7 @@
   }
 
   &__title {
-    font-size: 2.8rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     color: themeColor('primary');
     margin-bottom: 1rem;
@@ -211,7 +211,7 @@
 
   &__footer {
     text-align: center;
-    font-size: 1.4rem;
+    font-size: $fs-base;
     color: themeColor('grey');
 
     a {
@@ -240,7 +240,7 @@
   }
 
   &__mobile-name {
-    font-size: 2rem;
+    font-size: $fs-lg;
     font-weight: 700;
     color: themeColor('primary');
     letter-spacing: -0.03em;
@@ -269,19 +269,19 @@
   flex-direction: column;
   align-items: center;
   gap: 2.4rem;
-  padding: 2.4rem 0 1rem;
+  padding: $space-xl 0 $space-md;
   width: 100%;
   text-align: center;
 
   &__icon {
     display: block;
-    font-size: 8rem;
+    font-size: $fs-xlg;
     color: themeColor('danger');
     line-height: 1;
   }
 
   &__title {
-    font-size: 2.8rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     color: themeColor('primary');
     margin: 0;
@@ -348,7 +348,7 @@
   &__label {
     display: block;
     margin-bottom: 0.6rem;
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     font-weight: 600;
     color: themeColor('black');
   }
@@ -367,9 +367,9 @@
     border: none;
     color: themeColor('primary');
     cursor: pointer;
-    font-size: 1.4rem;
+    font-size: $fs-base;
     font-weight: 500;
-    padding: 0.25rem 0.5rem;
+    padding: $space-xs $space-sm;
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -400,8 +400,8 @@
 
   &__field {
     width: 100%;
-    padding: 1.1rem 1.2rem 1.1rem 4rem;
-    font-size: 1.4rem;
+    padding: $space-md $space-md $space-md $space-xl;
+    font-size: $fs-base;
     border: 0.15rem solid themeColor('grey', 0.3);
     @include border-radius(0.6rem);
     background: themeColor('off-white');
@@ -422,7 +422,7 @@
     }
 
     &--with-right-icon {
-      padding-right: 4rem;
+      padding-right: $space-xl;
     }
   }
 
@@ -442,7 +442,7 @@
   &__error {
     display: block;
     margin-top: 0.5rem;
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor('danger');
   }
 }
@@ -485,7 +485,7 @@
   }
 
   &__label {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     font-weight: 600;
 
     &--weak {
@@ -509,12 +509,12 @@
 // Password Requirements Checklist
 .password-requirements {
   margin-top: 1.5rem;
-  padding: 1.5rem;
+  padding: $space-lg;
   background: themeColor('off-white');
   @include border-radius(0.8rem);
 
   &__title {
-    font-size: 1.4rem;
+    font-size: $fs-base;
     font-weight: 600;
     color: themeColor('primary');
     margin-bottom: 1rem;
@@ -529,7 +529,7 @@
   &__item {
     display: flex;
     align-items: center;
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor('grey');
     margin-bottom: 0.8rem;
 
@@ -558,7 +558,7 @@
     text-align: center;
     margin: 2rem 0;
     color: themeColor('grey');
-    font-size: 1.4rem;
+    font-size: $fs-base;
 
     &::before,
     &::after {
@@ -608,8 +608,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1.2rem;
-    font-size: 1.5rem;
+    padding: $space-md;
+    font-size: $fs-base;
     font-weight: 600;
     border: 0.2rem solid themeColor('grey', 0.3);
     @include border-radius(0.8rem);
@@ -624,7 +624,7 @@
 
     i {
       margin-right: 0.8rem;
-      font-size: 2rem;
+      font-size: $fs-lg;
     }
 
     &--google {
@@ -648,7 +648,7 @@
 // Auth Button
 .auth-button {
   width: 100%;
-  padding: 1.4rem;
+  padding: $space-md;
   font-size: $fs-md;
   font-weight: 600;
   color: themeColor('white');
@@ -703,10 +703,10 @@
 // Success State
 .auth-success {
   text-align: center;
-  padding: 3rem 0;
+  padding: $space-xl 0;
 
   &__icon {
-    font-size: 8rem;
+    font-size: $fs-xlg;
     color: themeColor('success');
     margin-bottom: 2rem;
     animation: auth-success-scale 0.5s ease-out;
@@ -744,7 +744,7 @@
 .account-type-selection {
   max-width: 52rem;
   margin: 0 auto;
-  padding: 4rem 2rem;
+  padding: $space-xl $space-xl;
 
   &__login {
     display: flex;
@@ -752,7 +752,7 @@
     align-items: center;
     gap: 1rem;
     margin-bottom: 3rem;
-    font-size: 1.4rem;
+    font-size: $fs-base;
     color: themeColor('grey');
   }
 
@@ -781,7 +781,7 @@
   }
 
   &__title {
-    font-size: 2.6rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     color: themeColor('primary');
     margin-bottom: 0.8rem;
@@ -858,7 +858,7 @@
     height: 4.8rem;
     border-radius: 1.2rem;
     @include flex(row, center, center);
-    font-size: 2.4rem;
+    font-size: $fs-xlg;
     margin-bottom: $space-lg;
   }
 
@@ -909,7 +909,7 @@
     margin-bottom: $space-md;
 
     i {
-      font-size: 2rem;
+      font-size: $fs-lg;
       flex-shrink: 0;
     }
   }
@@ -988,7 +988,7 @@
   .auth-form-panel {
     flex: 1;
     width: 100%;
-    padding: 2rem 1.5rem;
+    padding: $space-xl $space-lg;
 
     &__title {
       font-size: $fs-xlg;
@@ -1005,7 +1005,7 @@
   }
 
   .auth-icon-input__field {
-    padding: 1.2rem 1.2rem 1.2rem 4rem;
+    padding: $space-md $space-md $space-md $space-xl;
   }
 
   .social-login__buttons {
@@ -1018,10 +1018,10 @@
   }
 
   .account-type-selection {
-    padding: 2rem 1.5rem;
+    padding: $space-xl $space-lg;
 
     &__title {
-      font-size: 2.8rem;
+      font-size: $fs-xlg;
     }
 
     &__subtitle {
@@ -1030,14 +1030,14 @@
   }
 
   .account-type-card {
-    padding: 3rem 2rem;
+    padding: $space-xl $space-xl;
 
     &__icon {
-      font-size: 5rem;
+      font-size: $fs-xlg;
     }
 
     &__name {
-      font-size: 2rem;
+      font-size: $fs-lg;
     }
   }
 }
