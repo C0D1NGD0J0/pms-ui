@@ -3,6 +3,7 @@ import { Icon } from "@components/Icon";
 import { Panel } from "@components/Panel";
 import { Banner } from "@components/Banner";
 import { UseFormReturnType } from "@mantine/form";
+import { centsToDollars } from "@utils/currencyMapper";
 import { TimelineItem } from "@components/Timeline/Timeline";
 import { TenantDisputeValues } from "@validations/inspection.validations";
 import { IInspectionRoom, IInspection } from "@interfaces/inspection.interface";
@@ -157,16 +158,7 @@ export function ReviewModeView({
                   <span className="inspection-room-detail__condition-label">
                     Security Deposit Refund:
                   </span>
-                  <span>
-                    $
-                    {(inspection.refundInfo.amount / 100).toLocaleString(
-                      undefined,
-                      {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }
-                    )}
-                  </span>
+                  <span>${centsToDollars(inspection.refundInfo.amount)}</span>
                 </div>
               )}
             </Panel>

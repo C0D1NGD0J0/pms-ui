@@ -5,6 +5,7 @@ import { useForm } from "@mantine/form";
 import { useTour } from "@hooks/useTour";
 import { leaseService } from "@services/lease";
 import { LEASE_QUERY_KEYS } from "@utils/constants";
+import { getApiErrorMessage } from "@utils/helpers";
 import { guestPassService } from "@services/guestPass";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { zodResolver } from "mantine-form-zod-resolver";
@@ -136,9 +137,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
       openNotification(
         "error",
         "Error",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to create guest pass"
+        getApiErrorMessage(error, "Failed to create guest pass")
       );
     },
   });
@@ -160,9 +159,7 @@ export function useGuestRequestsLogic({ params }: UseGuestRequestsLogicParams) {
       openNotification(
         "error",
         "Error",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to revoke pass"
+        getApiErrorMessage(error, "Failed to revoke pass")
       );
     },
   });

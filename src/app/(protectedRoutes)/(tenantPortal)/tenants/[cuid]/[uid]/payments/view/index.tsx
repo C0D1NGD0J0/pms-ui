@@ -1,6 +1,7 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { humanize } from "@utils/helpers";
 import { Banner } from "@components/Banner";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
@@ -32,9 +33,6 @@ import {
 
 import { PayConfirmModal } from "../components/PayConfirmModal";
 import { PaymentMethodCard } from "../components/PaymentMethodCard";
-
-const formatType = (type: string) =>
-  type.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 interface TenantPaymentsViewProps {
   cuid: string;
@@ -117,7 +115,7 @@ export function TenantPaymentsView({
       {
         title: "Type",
         dataIndex: "paymentType",
-        render: (value: string) => formatType(value),
+        render: (value: string) => humanize(value),
       },
       {
         title: "Amount",
@@ -325,7 +323,7 @@ export function TenantPaymentsView({
             type="error"
             icon="bx-error-circle"
             title="Rent Payment Overdue"
-            description={`${formatCurrency(firstOverdueRent.baseAmount, currency)} was due on ${new Date(firstOverdueRent.dueDate).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}. Pay now to avoid late fees.`}
+            description={`${formatCurrency(firstOverdueRent.baseAmount, currency)} was due on ${formatDate(firstOverdueRent.dueDate, { displayFormat: "full" })}. Pay now to avoid late fees.`}
             actions={
               onlinePaymentsEnabled
                 ? [

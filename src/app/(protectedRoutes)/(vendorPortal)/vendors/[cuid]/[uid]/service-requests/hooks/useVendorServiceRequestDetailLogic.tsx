@@ -5,6 +5,7 @@ import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { useEvent } from "@hooks/event/useEvent";
+import { getApiErrorMessage } from "@utils/helpers";
 import { useCallback, useState, useMemo } from "react";
 import { useNotification } from "@hooks/useNotification";
 import { EventTypes } from "@services/events/eventSystem";
@@ -174,9 +175,7 @@ export function useVendorServiceRequestDetailLogic(
       openNotification(
         "error",
         "Accept Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to accept assignment."
+        getApiErrorMessage(error, "Failed to accept assignment.")
       );
     },
   });
@@ -212,9 +211,7 @@ export function useVendorServiceRequestDetailLogic(
       openNotification(
         "error",
         "Decline Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to decline assignment."
+        getApiErrorMessage(error, "Failed to decline assignment.")
       );
     },
   });
@@ -242,9 +239,7 @@ export function useVendorServiceRequestDetailLogic(
       openNotification(
         "error",
         "Release Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to release assignment."
+        getApiErrorMessage(error, "Failed to release assignment.")
       );
     },
   });
@@ -266,9 +261,7 @@ export function useVendorServiceRequestDetailLogic(
       openNotification(
         "error",
         "Submission Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to submit work order."
+        getApiErrorMessage(error, "Failed to submit work order.")
       );
     },
   });
@@ -294,9 +287,7 @@ export function useVendorServiceRequestDetailLogic(
       openNotification(
         "error",
         "Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to mark work as done."
+        getApiErrorMessage(error, "Failed to mark work as done.")
       );
     },
   });
@@ -322,9 +313,7 @@ export function useVendorServiceRequestDetailLogic(
       openNotification(
         "error",
         "Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to submit invoice."
+        getApiErrorMessage(error, "Failed to submit invoice.")
       );
     },
   });
