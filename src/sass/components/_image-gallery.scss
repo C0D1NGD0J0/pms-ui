@@ -64,7 +64,7 @@
     pointer-events: none;
 
     i {
-      font-size: 4rem;
+      font-size: $fs-xlg;
       color: hslaGen($white-color);
       filter: drop-shadow(0 2px 6px hslaGen($black-color, 0.6));
     }
@@ -126,7 +126,7 @@
     z-index: 1;
 
     i {
-      font-size: 3rem;
+      font-size: $fs-xlg;
     }
 
     &:hover {

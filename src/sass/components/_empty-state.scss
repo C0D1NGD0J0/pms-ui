@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   min-height: 100%;
-  padding: 3rem 2rem;
+  padding: $space-xl $space-xl;
   text-align: center;
 
   &__content {
@@ -54,21 +54,21 @@
     transition: color $transition-slow;
 
     i {
-      font-size: 4rem;
+      font-size: $fs-xlg;
       color: themeColor('primary', 0.7);
       transition: color $transition-slow;
     }
   }
 
   &__title {
-    font-size: 2rem;
+    font-size: $fs-lg;
     font-weight: 600;
     margin-bottom: 1rem;
     color: themeColor('black', 0.9);
   }
 
   &__description {
-    font-size: 1.4rem;
+    font-size: $fs-base;
     color: themeColor('grey', 0.8);
     margin-bottom: 2rem;
     line-height: 1.6;

@@ -202,7 +202,7 @@ code {
   }
 
   &__icon {
-    font-size: 4rem;
+    font-size: $fs-xlg;
     color: themeColor("danger");
     margin-bottom: $space-lg;
   }

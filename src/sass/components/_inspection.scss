@@ -27,7 +27,7 @@
     font-weight: 500;
     color: hslaGen($grey-color);
     background: hslaGen($background-color);
-    padding: 0.2rem 0.6rem;
+    padding: $space-xs $space-sm;
     border-radius: 1rem;
   }
 
@@ -428,7 +428,7 @@
   &__nav-label {
     font-size: $fs-base;
     color: hslaGen($grey-color);
-    padding: 0 0.4rem;
+    padding: 0 $base-padding;
     min-width: 3.6rem;
     text-align: center;
   }
@@ -993,7 +993,7 @@
   }
 
   &__header-icon {
-    font-size: 1.6rem;
+    font-size: $fs-md;
     flex-shrink: 0;
   }
 
@@ -1164,7 +1164,7 @@
   line-height: 1.7;
 
   &__icon {
-    font-size: 4rem;
+    font-size: $fs-xlg;
     color: themeColor("danger");
     margin-bottom: $space-sm;
   }
@@ -1208,7 +1208,7 @@
   border: 1px dashed themeColor("light-grey");
 
   &__icon {
-    font-size: 4rem;
+    font-size: $fs-xlg;
     color: themeColor("secondary");
     margin-bottom: $space-md;
   }
