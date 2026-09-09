@@ -1,5 +1,6 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { formatDate } from "@utils/dateFormatter";
 
 interface ClosureStatusData {
   isClosed: boolean;
@@ -49,11 +50,7 @@ export function ClosureStatusSection({ data }: ClosureStatusSectionProps) {
   if (!data.isClosed) return null;
 
   const closedDate = data.closedAt
-    ? new Date(data.closedAt).toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
+    ? formatDate(data.closedAt, { displayFormat: "full" })
     : "Unknown";
 
   return (

@@ -20,7 +20,7 @@
     font-size: $fs-base;
     color: themeColor("dark-grey");
     line-height: 1.6;
-    padding-top: 0.5rem;
+    padding-top: $space-sm;
   }
 }
 
@@ -45,7 +45,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  padding: 0.4rem;
+  padding: $base-padding;
   border-radius: $border-radius-sm;
   transition:
     transform 0.12s ease,
@@ -57,7 +57,7 @@
   justify-content: center;
 
   i {
-    font-size: 3.4rem;
+    font-size: $fs-xlg;
     display: block;
     transition: inherit;
   }
@@ -171,7 +171,7 @@
   animation: fadeIn 0.15s ease-out;
 
   i {
-    font-size: 1.4rem;
+    font-size: $fs-base;
     flex-shrink: 0;
   }
 }

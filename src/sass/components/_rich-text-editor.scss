@@ -8,7 +8,7 @@
   div[contenteditable] {
     width: 100%;
     outline: none;
-    padding: 1.2rem;
+    padding: $space-md;
     resize: vertical;
     min-height: 12rem;
     font-size: $fs-base;
@@ -37,7 +37,7 @@
     // BtnBulletList / BtnNumberedList toolbar buttons to render correctly.
     ul,
     ol {
-      padding-left: 2.4rem;
+      padding-left: $space-xl;
       margin: 0.5rem 0;
     }
 
@@ -65,7 +65,7 @@
   // Toolbar styling
   > div:first-child {
     margin-bottom: 0.5rem;
-    padding: 0.5rem;
+    padding: $space-sm;
     border-radius: 0.4rem;
     background: themeColor("off-white");
     border: 1px solid themeColor("grey", 0.2);
@@ -74,7 +74,7 @@
     gap: 0.2rem;
 
     button {
-      padding: 0.4rem 0.6rem;
+      padding: $base-padding $space-sm;
       margin-right: 0.25rem;
       border: none;
       background: transparent;

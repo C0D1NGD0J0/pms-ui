@@ -7,7 +7,7 @@
 .csv-template {
   margin-top: 1rem;
   border-top: 1px solid themeColor('light-grey', 0.6);
-  padding-top: 1rem;
+  padding-top: $space-md;
 
   p {
     display: flex;
@@ -16,7 +16,7 @@
 
     i {
       color: themeColor('primary');
-      font-size: 1.25rem;
+      font-size: $fs-sm;
     }
 
     a {
@@ -40,7 +40,7 @@
   .validation-summary {
     background-color: themeColor('primary', 0.05);
     border-radius: $border-radius-lg;
-    padding: 1rem;
+    padding: $space-md;
     margin-bottom: 1.5rem;
 
     h3 {
@@ -67,7 +67,7 @@
     }
 
     .stat-value {
-      font-size: 1.25rem;
+      font-size: $fs-sm;
       font-weight: 600;
       color: themeColor('primary');
     }
@@ -82,7 +82,7 @@
 .processing-errors {
   background-color: themeColor('warning', 0.05);
   border-left: 3px solid themeColor('warning');
-  padding: 1rem;
+  padding: $space-md;
   border-radius: $border-radius-md;
 
   h4 {
@@ -97,7 +97,7 @@
     margin: 0;
 
     .error-item {
-      padding: 0.5rem 0;
+      padding: $space-sm 0;
       border-bottom: 1px dashed themeColor('warning', 0.2);
       font-size: 0.875rem;
 
@@ -115,7 +115,7 @@
 
 .processing-results {
   text-align: center;
-  padding: 1.5rem 0;
+  padding: $space-lg 0;
 
   .result-icon {
     width: 64px;
@@ -141,7 +141,7 @@
   }
 
   h3 {
-    font-size: 1.25rem;
+    font-size: $fs-sm;
     margin-bottom: 1.5rem;
   }
 
@@ -155,7 +155,7 @@
 
 .validating-indicator {
   text-align: center;
-  padding: 2rem 0;
+  padding: $space-xl 0;
 
   i {
     font-size: 32px;
@@ -179,7 +179,7 @@
 .file-input-container {
   border: 2px dashed themeColor('light-grey');
   border-radius: $border-radius-lg;
-  padding: 2rem;
+  padding: $space-xl;
   transition: border-color $transition-normal;
 
   &:hover {
@@ -217,7 +217,7 @@
 
       i {
         color: themeColor('primary');
-        font-size: 1.5rem;
+        font-size: $fs-base;
       }
 
       .file-name {

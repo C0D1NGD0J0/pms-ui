@@ -2,7 +2,7 @@
 
 // Tab Content Styles
 .tab-section-title {
-  font-size: 1.4rem;
+  font-size: $fs-base;
   color: themeColor('primary');
   margin-bottom: 1.5rem;
 }
@@ -14,7 +14,7 @@
 .employee-performance,
 .employee-documents,
 .employee-contact {
-  padding: 1.5rem 0;
+  padding: $space-lg 0;
 
   // Add consistent spacing for first child
   > *:first-child {
@@ -33,7 +33,7 @@
     margin-bottom: 2rem;
 
     h4 {
-      font-size: 1.4rem;
+      font-size: $fs-base;
       color: themeColor('primary');
       margin-bottom: 1rem;
     }
@@ -68,7 +68,7 @@
   }
 
   .info-value {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor('dark-grey');
     font-weight: 500;
   }
@@ -80,7 +80,7 @@
   }
 
   .about-text {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     line-height: 1.6;
     color: themeColor('dark-grey');
   }
@@ -95,7 +95,7 @@
 // .performance-value → .metric-value
 // .performance-label → .metric-label
 .employee-performance {
-  padding: 1.5rem 0;
+  padding: $space-lg 0;
 
   > *:first-child {
     margin-top: 0;
@@ -113,7 +113,7 @@
   }
 
   .performance-card {
-    padding: 1.5rem;
+    padding: $space-lg;
     background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
     text-align: center;
@@ -126,7 +126,7 @@
   }
 
   .performance-value {
-    font-size: 2rem;
+    font-size: $fs-lg;
     font-weight: 700;
     color: themeColor('primary');
     display: block;
@@ -141,7 +141,7 @@
   }
 
   .performance-trend-title {
-    font-size: 1.4rem;
+    font-size: $fs-base;
     color: themeColor('primary');
     margin-top: 2rem;
     margin-bottom: 1.5rem;
@@ -160,7 +160,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1rem;
+    padding: $space-md;
     background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
     transition: all $transition-slow;
@@ -189,7 +189,7 @@
 
   .document-details {
     h5 {
-      font-size: 1.3rem;
+      font-size: $fs-sm;
       color: themeColor('dark-grey');
       margin-bottom: 0.2rem;
     }
@@ -218,11 +218,11 @@
     margin-bottom: 2.5rem;
 
     h4 {
-      font-size: 1.4rem;
+      font-size: $fs-base;
       color: themeColor('primary');
       font-weight: 600;
       margin-bottom: 1.5rem;
-      padding-bottom: 0.5rem;
+      padding-bottom: $space-sm;
       border-bottom: 2px solid themeColor('primary');
     }
   }
@@ -241,17 +241,17 @@
   }
 
   .contact-card {
-    padding: 2rem;
+    padding: $space-xl;
     background: themeColor('grey', 0.05);
     border-radius: 0.5rem;
     border: 1px solid themeColor('grey', 0.1);
 
     h4 {
-      font-size: 1.4rem;
+      font-size: $fs-base;
       color: themeColor('primary');
       font-weight: 600;
       margin-bottom: 1.5rem;
-      padding-bottom: 0.5rem;
+      padding-bottom: $space-sm;
       border-bottom: 1px solid themeColor('grey', 0.2);
     }
   }
@@ -288,7 +288,7 @@
   }
 
   .contact-value {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor('dark-grey');
     font-weight: 500;
     line-height: 1.4;
@@ -299,7 +299,7 @@
     display: flex;
     align-items: flex-start;
     gap: 1rem;
-    padding: 1.5rem;
+    padding: $space-lg;
     background: themeColor('grey', 0.03);
     border-radius: 0.5rem;
     border: 1px solid themeColor('grey', 0.1);
@@ -334,7 +334,7 @@
   }
 
   .info-value {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor('dark-grey');
     font-weight: 600;
     line-height: 1.4;
@@ -348,13 +348,13 @@
 .performance-tab,
 .documents-tab,
 .contact-tab {
-  padding: 1rem 0;
+  padding: $space-md 0;
 
   .info-section {
     margin-bottom: 2rem;
 
     h4 {
-      font-size: 1.4rem;
+      font-size: $fs-base;
       color: themeColor('primary');
       margin-bottom: 1rem;
     }
@@ -389,13 +389,13 @@
   }
 
   .info-value {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor('dark-grey');
     font-weight: 500;
   }
 
   .about-text {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     line-height: 1.6;
     color: themeColor('dark-grey');
   }
@@ -406,7 +406,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.3rem 0.8rem;
+  padding: $space-xs $space-sm;
   background: themeColor('primary', 0.1);
   border-radius: 0.3rem;
   font-size: 1rem;
@@ -461,7 +461,7 @@
     }
 
     .contact-card {
-      padding: 1.5rem;
+      padding: $space-lg;
     }
 
     .contact-item {
@@ -474,7 +474,7 @@
     }
 
     .info-item {
-      padding: 1.2rem;
+      padding: $space-md;
 
       i {
         font-size: $fs-md;
@@ -496,7 +496,7 @@
       margin-bottom: 2rem;
 
       h4 {
-        font-size: 1.3rem;
+        font-size: $fs-sm;
       }
     }
   }

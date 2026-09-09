@@ -9,6 +9,7 @@ import { USER_QUERY_KEYS } from "@utils/constants";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { AccordionItem } from "@components/Accordion/interface";
+import { getApiErrorMessage, validateForm } from "@utils/helpers";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useGetProfileInfo } from "@app/(protectedRoutes)/profile/hooks";
 import React, {
@@ -95,9 +96,7 @@ export function useVendorProfileEditLogic(cuid: string, uid: string) {
       openNotification(
         "error",
         "Update Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update profile"
+        getApiErrorMessage(error, "Failed to update profile")
       );
     },
   });
@@ -105,15 +104,15 @@ export function useVendorProfileEditLogic(cuid: string, uid: string) {
   const isSubmitting = updateProfileMutation.isPending;
 
   const handleUpdate = async () => {
-    const validation = form.validate();
-    if (validation.hasErrors) {
-      openNotification(
-        "error",
+    if (
+      !validateForm(
+        form,
+        openNotification,
         "Validation Error",
         "Please fix the form errors before saving."
-      );
+      )
+    )
       return;
-    }
 
     try {
       await updateProfileMutation.mutateAsync({

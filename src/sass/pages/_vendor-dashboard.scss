@@ -53,12 +53,12 @@
   }
 
   &__hero-name {
-    font-size: 2.4rem;
+    font-size: $fs-xlg;
     font-weight: $fw-extra-bold;
     line-height: 1.2;
 
     @include breakpoint($bp-sm, max) {
-      font-size: 1.8rem;
+      font-size: $fs-lg;
     }
   }
 
@@ -79,7 +79,7 @@
     }
 
     &__hero-name {
-      font-size: 2rem;
+      font-size: $fs-lg;
     }
 
     &__hero-sub {
@@ -160,7 +160,7 @@
     @include icon-badge("primary", 3.8rem, circle, 0.1);
     flex-shrink: 0;
 
-    i { font-size: 1.7rem; }
+    i { font-size: $fs-md; }
 
     .tm-dashboard__stat--active  & { background: hslaGen($secondary-color, 0.25); color: hslaGen($secondary-color); }
     .tm-dashboard__stat--done    & { background: hslaGen($success-color, 0.22);   color: hslaGen($success-color); }
@@ -175,7 +175,7 @@
   }
 
   &__stat-value {
-    font-size: 2.2rem;
+    font-size: $fs-lg;
     font-weight: $fw-extra-bold;
     color: themeColor("primary-text");
     line-height: 1;
@@ -240,7 +240,7 @@
     color: themeColor("primary-text");
 
     i {
-      font-size: 1.6rem;
+      font-size: $fs-md;
       color: hslaGen($primary-color);
     }
   }
@@ -248,7 +248,7 @@
   &__section-badge {
     font-size: $fs-xsm;
     font-weight: $fw-bold;
-    padding: 0.2rem 0.8rem;
+    padding: $space-xs $space-sm;
     border-radius: 2rem;
     background: hslaGen($primary-color);
     color: hslaGen($white-color);
@@ -268,7 +268,7 @@
     padding: $space-xl;
     color: themeColor("muted");
 
-    i { font-size: 2.4rem; opacity: 0.4; }
+    i { font-size: $fs-xlg; opacity: 0.4; }
 
     p {
       font-size: $fs-sm;
@@ -294,7 +294,7 @@
   &__job-icon {
     @include icon-badge("primary", 3.2rem, circle, 0.12);
     flex-shrink: 0;
-    i { font-size: 1.4rem; }
+    i { font-size: $fs-base; }
   }
 
   &__job-body {

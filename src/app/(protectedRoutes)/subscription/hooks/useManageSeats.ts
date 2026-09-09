@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "@utils/helpers";
 import { useNotification } from "@hooks/useNotification";
 import { subscriptionService } from "@services/subscription";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -37,7 +38,7 @@ export function useManageSeats() {
       );
     },
     onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || error?.message;
+      const errorMessage = getApiErrorMessage(error, "Failed to manage seats");
 
       if (
         errorMessage?.includes("Cannot remove") &&
@@ -45,7 +46,7 @@ export function useManageSeats() {
       ) {
         message.error(errorMessage);
       } else {
-        message.error(errorMessage || "Failed to manage seats");
+        message.error(errorMessage);
       }
     },
   });

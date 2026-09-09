@@ -5,7 +5,7 @@
   .lease-header {
     background: themeColor("blue-ink");
     color: themeColor("white");
-    padding: 2rem;
+    padding: $space-xl;
     @include border-radius($border-radius-lg);
     margin-bottom: $fs-xlg;
     display: flex;
@@ -25,25 +25,25 @@
     }
 
     &__title {
-      font-size: 2.8rem;
+      font-size: $fs-xlg;
       font-weight: $fw-bold;
       margin-bottom: $space-md;
       @include flex(row, flex-start, center, 1.2rem);
       flex-wrap: wrap;
 
       @include breakpoint($bp-sm, max) {
-        font-size: 2rem;
+        font-size: $fs-lg;
       }
     }
 
     &__property,
     &__address {
-      font-size: 1.5rem;
+      font-size: $fs-base;
       opacity: 0.9;
       margin-bottom: $space-sm;
 
       @include breakpoint($bp-sm, max) {
-        font-size: 1.3rem;
+        font-size: $fs-sm;
       }
 
       i {
@@ -78,7 +78,7 @@
     @include flex(row, flex-start, center, 0.6rem);
     padding: $space-sm 1.6rem;
     @include border-radius(5rem);
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     font-weight: $fw-bold;
     background: themeColor("white", 0.2);
     backdrop-filter: blur(10px);
@@ -198,7 +198,7 @@
     row-gap: 1.2rem;
 
     .info-row {
-      padding-bottom: 1rem;
+      padding-bottom: $space-md;
 
       &--full {
         grid-column: 1 / -1;
@@ -215,7 +215,7 @@
   display: grid;
   grid-template-columns: 220px 1fr;
   gap: 2rem;
-  padding-bottom: 1.5rem;
+  padding-bottom: $space-lg;
   border-bottom: 1px solid themeColor("grey", 0.15);
 
   &:last-child {
@@ -236,15 +236,15 @@
 .info-label {
   font-weight: 600;
   color: themeColor("grey");
-  font-size: 1.3rem;
+  font-size: $fs-sm;
 }
 
 .info-value {
   color: themeColor("dark-grey");
-  font-size: 1.3rem;
+  font-size: $fs-sm;
 
   &.highlight-value {
-    font-size: 2rem;
+    font-size: $fs-lg;
     color: themeColor("success");
     font-weight: $fw-bold;
   }
@@ -301,7 +301,7 @@
     }
 
     &__contact {
-      font-size: 1.3rem;
+      font-size: $fs-sm;
       color: themeColor("grey");
       @include flex(row, flex-start, center, 0.6rem);
       margin-bottom: $space-xs;
@@ -344,7 +344,7 @@
       );
       color: themeColor("white");
       @include flex-center;
-      font-size: 2rem;
+      font-size: $fs-lg;
       flex-shrink: 0;
     }
 
@@ -394,7 +394,7 @@
 
   .activity-item {
     @include flex(row, flex-start, flex-start, $base-font-size);
-    padding-bottom: 1.6rem;
+    padding-bottom: $space-lg;
     border-bottom: 1px solid themeColor("alice-blue");
 
     &:last-child {
@@ -448,7 +448,7 @@
       @include flex(row, flex-start, center, $space-md);
 
       i {
-        font-size: 2rem;
+        font-size: $fs-lg;
       }
     }
 
@@ -474,7 +474,7 @@
 
   .quick-action-btn {
     @include flex(row, space-between, center);
-    padding: 0.8rem 1.2rem;
+    padding: $space-sm $space-md;
     @include border-radius($border-radius-xl);
     font-size: $fs-sm;
     font-weight: $fw-normal;

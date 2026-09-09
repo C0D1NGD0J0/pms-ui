@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@components/Icon";
+import { humanize } from "@utils/helpers";
 import { Button } from "@components/FormElements";
 import type {
   StripePaymentMethodType,
@@ -32,9 +33,7 @@ function formatBankLabel(pm: PaymentMethodData): string {
   if (pm.bankName) {
     parts.push(pm.bankName.charAt(0).toUpperCase() + pm.bankName.slice(1));
   } else if (pm.type) {
-    parts.push(
-      pm.type.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
-    );
+    parts.push(humanize(pm.type));
   } else {
     parts.push("Bank account");
   }

@@ -43,7 +43,7 @@
 
   &__chevron {
     transition: transform $transition-normal;
-    font-size: 1.2rem;
+    font-size: $fs-sm;
     color: hslaGen($grey-color);
   }
 
@@ -68,7 +68,7 @@
     .collapsible-section__badge {
       background: hslaGen($primary-color, 0.12);
       color: hslaGen($primary-color);
-      padding: 0.2rem 0.8rem;
+      padding: $space-xs $space-sm;
       border-radius: 1rem;
     }
   }
@@ -93,7 +93,7 @@
     .collapsible-section__badge {
       background: hslaGen($blue-ink-color, 0.12);
       color: hslaGen($blue-ink-color);
-      padding: 0.2rem 0.8rem;
+      padding: $space-xs $space-sm;
       border-radius: 1rem;
     }
   }

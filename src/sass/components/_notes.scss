@@ -17,7 +17,7 @@
 }
 
 .note-card {
-  padding: 1rem;
+  padding: $space-md;
   border-radius: 0.4rem;
   border: 1px solid themeColor('grey', 0.3);
   background-color: themeColor('light-grey', 0.1);
@@ -73,11 +73,11 @@
 
 .notes-empty-state {
   text-align: center;
-  padding: 2rem;
+  padding: $space-xl;
   color: themeColor('grey');
 
   i {
-    font-size: 3rem;
+    font-size: $fs-xlg;
     margin-bottom: 1rem;
     display: block;
     color: themeColor('grey', 0.5);

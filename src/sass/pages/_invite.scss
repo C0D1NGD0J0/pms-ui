@@ -3,7 +3,7 @@
 .invite-page {
   .summary-value {
     background: themeColor('off-white', 0.5);
-    padding: 0.75rem;
+    padding: $space-sm;
     border-radius: $border-radius-sm;
     border: 1px solid themeColor('grey', 0.2);
     font-size: $fs-sm;
@@ -15,7 +15,7 @@
   .form-actions {
     gap: 1rem;
     display: flex;
-    padding: 1rem 0;
+    padding: $space-md 0;
     align-items: center;
     justify-content: flex-end;
     border-top: 1px solid themeColor('grey', 0.2);
@@ -34,10 +34,10 @@
 .invitation-workflow {
   max-width: 600px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: $space-xl;
 
   @include breakpoint($bp-sm, max) {
-    padding: 1rem;
+    padding: $space-md;
   }
 
   .step-indicator {
@@ -64,10 +64,10 @@
       position: relative;
       z-index: 2;
       background: themeColor('white');
-      padding: 0 1rem;
+      padding: 0 $space-md;
 
       @include breakpoint($bp-sm, max) {
-        padding: 0 0.5rem;
+        padding: 0 $space-sm;
       }
 
       .step-number {
@@ -154,7 +154,7 @@
 // Loading States
 .loading-state {
   text-align: center;
-  padding: 2rem;
+  padding: $space-xl;
 
   .loading-spinner {
     width: 3rem;

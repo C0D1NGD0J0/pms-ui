@@ -9,7 +9,7 @@
     position: absolute;
     z-index: 9999;
     width: fit-content;
-    padding: 0.6rem 0.9rem;
+    padding: $space-sm $space-sm;
     background-color: themeColor('white');
     color: themeColor('dark-grey');
     border: 1px solid themeColor('grey', 0.18);

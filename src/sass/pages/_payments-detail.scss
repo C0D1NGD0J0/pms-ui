@@ -6,7 +6,7 @@
   .detail-grid {
     display: flex;
     flex-direction: column;
-    padding: 0.5rem 0;
+    padding: $space-sm 0;
 
     &--bordered {
       margin-top: $space-lg;
@@ -24,7 +24,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1.2rem 2rem;
+    padding: $space-md $space-xl;
     border-bottom: 1px solid themeColor('grey', 0.1);
 
     &:last-child {
@@ -33,14 +33,14 @@
 
     &--total {
       margin-top: 0.5rem;
-      padding-top: 1.4rem;
+      padding-top: $space-md;
       border-top: 2px solid themeColor('grey', 0.15);
       border-bottom: none;
     }
   }
 
   .detail-label {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     font-weight: 500;
     color: themeColor('grey');
     text-transform: uppercase;
@@ -48,7 +48,7 @@
   }
 
   .detail-value {
-    font-size: 1.4rem;
+    font-size: $fs-base;
     font-weight: 600;
     color: themeColor('dark-grey');
     text-align: right;
@@ -59,7 +59,7 @@
       font-family: monospace;
       font-size: $fs-sm;
       background: themeColor('grey', 0.08);
-      padding: 0.3rem 0.8rem;
+      padding: $space-xs $space-sm;
       border-radius: $base-border-radius;
       color: themeColor('dark-grey', 0.8);
     }
@@ -77,7 +77,7 @@
 
   // Status badge in detail row
   .status {
-    padding: 0.4rem 1.2rem;
+    padding: $base-padding $space-md;
     border-radius: 2rem;
     font-size: $fs-sm;
     font-weight: 600;
@@ -106,7 +106,7 @@
 
   // Tenant panel - larger avatar + info
   .table-user-info {
-    padding: 2rem;
+    padding: $space-xl;
     gap: 1.5rem;
 
     .table-user-avatar {
@@ -125,7 +125,7 @@
     }
 
     .table-user-email {
-      font-size: 1.3rem;
+      font-size: $fs-sm;
       margin-top: 0.3rem;
     }
   }
@@ -133,14 +133,14 @@
   // Refund section
   .refund-section {
     margin-top: 1.5rem;
-    padding-top: 1.5rem;
+    padding-top: $space-lg;
     border-top: 1px solid themeColor('grey', 0.15);
 
     .refund-header {
       display: flex;
       align-items: center;
       gap: 0.8rem;
-      font-size: 1.3rem;
+      font-size: $fs-sm;
       font-weight: 600;
       color: themeColor('warning');
       margin-bottom: 1rem;
@@ -154,8 +154,8 @@
 
   // Notes
   .payment-notes {
-    padding: 2rem;
-    font-size: 1.4rem;
+    padding: $space-xl;
+    font-size: $fs-base;
     line-height: 1.7;
     color: themeColor('dark-grey', 0.8);
     margin: 0;

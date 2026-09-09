@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { UseFormReturnType } from "@mantine/form";
 import { useEntitlements } from "@src/hooks/contexts";
 import { LEASE_TYPE_OPTIONS } from "@utils/constants";
+import { toDateInputString } from "@utils/dateFormatter";
 import { useLeaseTemplates } from "@leases/hooks/useLeaseTemplates";
 import { LeaseFormValues, LeaseTypeEnum } from "@interfaces/lease.interface";
 import {
@@ -74,15 +75,11 @@ export const LeaseTermsTab = ({
   const duration = isFixedTerm ? calculateDuration() : null;
 
   const startDateStr = leaseForm.values.duration.startDate
-    ? typeof leaseForm.values.duration.startDate === "string"
-      ? leaseForm.values.duration.startDate
-      : leaseForm.values.duration.startDate.toISOString().split("T")[0]
+    ? toDateInputString(leaseForm.values.duration.startDate)
     : null;
 
   const endDateStr = leaseForm.values.duration.endDate
-    ? typeof leaseForm.values.duration.endDate === "string"
-      ? leaseForm.values.duration.endDate
-      : leaseForm.values.duration.endDate.toISOString().split("T")[0]
+    ? toDateInputString(leaseForm.values.duration.endDate)
     : null;
 
   const minEndDateStr = startDateStr
@@ -92,7 +89,7 @@ export const LeaseTermsTab = ({
           leaseForm.values.type === LeaseTypeEnum.MONTH_TO_MONTH
             ? addMonths(start, 1)
             : addDays(start, 90);
-        return min.toISOString().split("T")[0];
+        return toDateInputString(min);
       })()
     : null;
 
@@ -178,11 +175,7 @@ export const LeaseTermsTab = ({
             disabled={isLimitedEdit}
             value={
               leaseForm.values.duration.startDate
-                ? typeof leaseForm.values.duration.startDate === "string"
-                  ? leaseForm.values.duration.startDate
-                  : leaseForm.values.duration.startDate
-                      .toISOString()
-                      .split("T")[0]
+                ? toDateInputString(leaseForm.values.duration.startDate)
                 : null
             }
           />
@@ -215,11 +208,7 @@ export const LeaseTermsTab = ({
             disabled={isLimitedEdit}
             value={
               leaseForm.values.duration.endDate
-                ? typeof leaseForm.values.duration.endDate === "string"
-                  ? leaseForm.values.duration.endDate
-                  : leaseForm.values.duration.endDate
-                      .toISOString()
-                      .split("T")[0]
+                ? toDateInputString(leaseForm.values.duration.endDate)
                 : null
             }
           />
@@ -244,11 +233,7 @@ export const LeaseTermsTab = ({
             disabled={isLimitedEdit}
             value={
               leaseForm.values.duration.moveInDate
-                ? typeof leaseForm.values.duration.moveInDate === "string"
-                  ? leaseForm.values.duration.moveInDate
-                  : leaseForm.values.duration.moveInDate
-                      .toISOString()
-                      .split("T")[0]
+                ? toDateInputString(leaseForm.values.duration.moveInDate)
                 : null
             }
           />

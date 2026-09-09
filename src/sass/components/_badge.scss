@@ -8,7 +8,7 @@
   align-items: center;
   display: inline-flex;
   border-radius: 999px;
-  padding: 0.3rem 0.8rem;
+  padding: $space-xs $space-sm;
   letter-spacing: 0.01em;
   text-transform: lowercase;
 
@@ -25,7 +25,7 @@
   }
 
   &-small {
-    padding: 0.2rem 0.6rem;
+    padding: $space-xs $space-sm;
     font-size: $fs-xsm;
 
     &::before {
@@ -192,7 +192,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.3rem 0.8rem;
+  padding: $space-xs $space-sm;
   border-radius: 999px;
   font-size: $fs-xsm;
   font-weight: $fw-bold;
@@ -212,7 +212,7 @@
   }
 
   &-small {
-    padding: 0.2rem 0.6rem;
+    padding: $space-xs $space-sm;
     font-size: $fs-xsm;
 
     &::before {

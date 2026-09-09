@@ -1,5 +1,6 @@
 import { useAuth } from "@store/index";
 import { useMutation } from "@tanstack/react-query";
+import { getApiErrorMessage } from "@utils/helpers";
 import { propertyService } from "@services/property";
 import { useNotification } from "@hooks/useNotification";
 import { PropertyFormValues } from "@interfaces/property.interface";
@@ -14,9 +15,10 @@ export function usePropertyCreateForm() {
       openNotification(
         "error",
         "Property Creation Failed",
-        error?.response?.data?.message ||
-          error?.message ||
+        getApiErrorMessage(
+          error,
           "Failed to create property. Please try again."
+        )
       );
     },
   });

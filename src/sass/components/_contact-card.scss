@@ -21,7 +21,7 @@
   &-card-header {
     display: flex;
     align-items: center;
-    padding: 1.2rem;
+    padding: $space-md;
     background-color: themeColor('grey', 0.1);
     border-bottom: 1px solid themeColor('light-grey', 0.2);
   }
@@ -38,7 +38,7 @@
   &-title {
     h4 {
       margin: 0;
-      font-size: 1.5rem;
+      font-size: $fs-base;
       font-weight: 600;
       color: themeColor('primary');
     }
@@ -51,7 +51,7 @@
   }
 
   &-card-content {
-    padding: 1.2rem;
+    padding: $space-md;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -74,7 +74,7 @@
     }
 
     span {
-      font-size: 1.3rem;
+      font-size: $fs-sm;
       color: themeColor('primary');
     }
   }

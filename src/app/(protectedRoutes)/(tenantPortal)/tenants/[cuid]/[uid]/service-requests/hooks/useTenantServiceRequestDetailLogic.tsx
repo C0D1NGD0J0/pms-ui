@@ -3,6 +3,7 @@
 import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
+import { getApiErrorMessage } from "@utils/helpers";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import type { TimelineItem } from "@components/Timeline";
@@ -173,9 +174,7 @@ export function useTenantServiceRequestDetailLogic({
       openNotification(
         "error",
         "Submission Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to submit feedback."
+        getApiErrorMessage(error, "Failed to submit feedback.")
       );
     },
   });

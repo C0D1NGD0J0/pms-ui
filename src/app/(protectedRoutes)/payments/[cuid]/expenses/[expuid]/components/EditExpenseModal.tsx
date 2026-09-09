@@ -2,6 +2,7 @@
 
 import { useForm } from "@mantine/form";
 import { expenseService } from "@services/expense";
+import { getApiErrorMessage } from "@utils/helpers";
 import React, { ChangeEvent, useEffect } from "react";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -121,7 +122,7 @@ export const EditExpenseModal: React.FC<EditExpenseModalProps> = ({
       openNotification(
         "error",
         "Update Failed",
-        error?.response?.data?.message || "Failed to update expense."
+        getApiErrorMessage(error, "Failed to update expense.")
       );
     },
   });

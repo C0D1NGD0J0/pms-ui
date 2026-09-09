@@ -5,6 +5,7 @@ import { useLogout } from "@hooks/useLogout";
 import { Loading } from "@components/Loading";
 import { userService } from "@services/users";
 import React, { useEffect, useState } from "react";
+import { getApiErrorMessage } from "@utils/helpers";
 import { useNotification } from "@hooks/useNotification";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { FormInput, Button, Modal } from "@components/FormElements";
@@ -88,7 +89,7 @@ export function AccountDeletionModal({
       openNotification(
         "error",
         "Export Failed",
-        error?.response?.data?.message || "Failed to export your data."
+        getApiErrorMessage(error, "Failed to export your data.")
       );
     },
   });
@@ -107,7 +108,7 @@ export function AccountDeletionModal({
       openNotification(
         "error",
         "Deletion Failed",
-        error?.response?.data?.message || "Failed to delete your account."
+        getApiErrorMessage(error, "Failed to delete your account.")
       );
     },
   });

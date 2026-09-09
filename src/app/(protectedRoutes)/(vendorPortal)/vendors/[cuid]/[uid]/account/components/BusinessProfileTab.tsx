@@ -5,6 +5,7 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@components/FormElements";
+import { formatCurrency } from "@utils/currencyMapper";
 import { ListItem } from "@components/ListItem/ListItem";
 import { renderTruncatedText } from "@src/components/Utils";
 import { VendorDetailResponse } from "@interfaces/user.interface";
@@ -115,7 +116,7 @@ export const BusinessProfileTab: React.FC<BusinessProfileTabProps> = ({
       icon: "bx-dollar",
       label: "Coverage",
       value: vendorInfo?.insuranceInfo?.coverageAmount
-        ? `$${Number(vendorInfo.insuranceInfo.coverageAmount).toLocaleString()}`
+        ? formatCurrency(vendorInfo.insuranceInfo.coverageAmount)
         : "N/A",
     },
   ];

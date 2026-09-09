@@ -9,7 +9,7 @@
 
   &-item {
     display: flex;
-    padding: 1rem;
+    padding: $space-md;
     border-radius: $border-radius-md;
     background-color: themeColor("off-white");
     border-left: 4px solid themeColor("primary");
@@ -58,7 +58,7 @@
       margin: 0;
       color: themeColor("primary");
       font-weight: 600;
-      font-size: 1.4rem;
+      font-size: $fs-base;
     }
   }
 
@@ -70,7 +70,7 @@
   &-text {
     margin: 0 0 0.5rem;
     color: themeColor("primary");
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     line-height: 1.5;
   }
 
@@ -81,7 +81,7 @@
 
   &-tag {
     display: inline-block;
-    padding: 0.2rem 0.8rem;
+    padding: $space-xs $space-sm;
     border-radius: $border-radius-lg;
     background-color: themeColor("primary", 0.1);
     color: themeColor("primary");
@@ -116,7 +116,7 @@
   }
 
   &__text {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor("dark-grey");
     line-height: 1.5;
   }
@@ -129,7 +129,7 @@
   }
 
   &__tab-link {
-    padding: 0.4rem 1rem;
+    padding: $base-padding $space-md;
     font-size: $fs-sm;
     font-weight: $fw-bold;
     color: themeColor("primary");
@@ -172,7 +172,7 @@
   }
 
   &__text {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor("primary");
     line-height: 1.4;
   }
@@ -185,7 +185,7 @@
   }
 
   &__cta {
-    padding: 0.5rem 1.2rem;
+    padding: $space-sm $space-md;
     font-size: $fs-sm;
     font-weight: $fw-bold;
     color: themeColor("white");
@@ -272,7 +272,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1.6rem 2rem;
+    padding: $space-lg $space-xl;
     background-color: themeColor("primary", 0.08);
     border-radius: $border-radius-md;
     border-left: 4px solid themeColor("primary");
@@ -300,13 +300,13 @@
   }
 
   &__rent-amount {
-    font-size: 2.8rem;
+    font-size: $fs-xlg;
     font-weight: $fw-bold;
     color: themeColor("primary");
     line-height: 1.1;
 
     @include breakpoint($bp-sm, max) {
-      font-size: 2.2rem;
+      font-size: $fs-lg;
     }
 
     &::after {
@@ -324,7 +324,7 @@
     flex-direction: column;
     gap: 0.2rem;
     margin-top: 0.8rem;
-    padding-top: 0.8rem;
+    padding-top: $space-sm;
     border-top: 1px solid themeColor("primary", 0.15);
   }
 
@@ -389,7 +389,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    padding: 1.2rem 1.6rem;
+    padding: $space-md $space-lg;
     border-bottom: 1px solid themeColor("grey", 0.2);
     border-right: 1px solid themeColor("grey", 0.2);
 
@@ -434,7 +434,7 @@
     display: flex;
     font-size: $fs-sm;
     align-items: center;
-    padding: 1rem 1.6rem;
+    padding: $space-md $space-lg;
     font-weight: $fw-bold;
     color: themeColor("primary");
     border-radius: $border-radius-md;
@@ -513,7 +513,7 @@
     }
 
     .tenant-lease-summary__rent-amount {
-      font-size: 2.4rem;
+      font-size: $fs-xlg;
     }
 
     .tenant-lease-summary__field-label {

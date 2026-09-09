@@ -3,6 +3,7 @@ import { useForm } from "@mantine/form";
 import { useEffect, useState } from "react";
 import { userService } from "@services/users";
 import { USER_QUERY_KEYS } from "@utils/constants";
+import { getApiErrorMessage } from "@utils/helpers";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -210,9 +211,7 @@ export function useUserProfileEditForm({
       openNotification(
         "error",
         "Update Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          `Failed to update ${userType}`
+        getApiErrorMessage(error, `Failed to update ${userType}`)
       );
     },
   });
@@ -236,9 +235,7 @@ export function useUserProfileEditForm({
       openNotification(
         "error",
         "Role Update Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update role"
+        getApiErrorMessage(error, "Failed to update role")
       );
     },
   });

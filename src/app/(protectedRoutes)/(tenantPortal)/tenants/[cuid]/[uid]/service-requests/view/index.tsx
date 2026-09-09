@@ -1,6 +1,7 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
+import { humanize } from "@utils/helpers";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
@@ -18,9 +19,6 @@ import type {
   MRPriority,
   MRStatus,
 } from "@interfaces/maintenanceRequest.interface";
-
-const formatCategory = (cat: string) =>
-  cat.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 interface TenantServiceRequestsViewProps {
   cuid: string;
@@ -83,7 +81,7 @@ export function TenantServiceRequestsView({
         title: "Category",
         dataIndex: "category",
         render: (value: string) => {
-          return formatCategory(value);
+          return humanize(value);
         },
       },
       {

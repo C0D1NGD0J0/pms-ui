@@ -11,6 +11,7 @@ import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { getApiErrorMessage } from "@utils/helpers";
 import { bankSetupFlag } from "@utils/bankSetupFlag";
 import { formatCurrency } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
@@ -136,9 +137,7 @@ export function TenantDashboardView({
       openNotification(
         "error",
         "Payment Setup Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to set up payment. Please try again."
+        getApiErrorMessage(error, "Failed to set up payment. Please try again.")
       );
     }
   };

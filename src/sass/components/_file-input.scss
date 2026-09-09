@@ -14,7 +14,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 2.5rem 2rem;
+    padding: $space-xl $space-xl;
     border: 2px dashed themeColor('primary', 0.35);
     border-radius: $border-radius-lg;
     background-color: themeColor('primary', 0.04);
@@ -27,7 +27,7 @@
     }
 
     i {
-      font-size: 3.2rem;
+      font-size: $fs-xlg;
       color: themeColor('primary', 0.7);
       margin-bottom: 1rem;
     }
@@ -61,7 +61,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 1rem;
+        padding: $space-md;
         border: 1px solid themeColor('grey', 0.3);
         border-radius: 0.5rem;
         background-color: themeColor('white');
@@ -97,7 +97,7 @@
           margin-bottom: 0.75rem;
 
           i {
-            font-size: 2rem;
+            font-size: $fs-lg;
             color: themeColor('grey', 0.6);
           }
         }
@@ -172,7 +172,7 @@
     .selected-file {
       display: flex;
       align-items: center;
-      padding: 1rem;
+      padding: $space-md;
       border: 1px solid themeColor('grey', 0.3);
       border-radius: 0.5rem;
       background-color: themeColor('white');
@@ -201,7 +201,7 @@
         margin-right: 1rem;
 
         i {
-          font-size: 1.5rem;
+          font-size: $fs-base;
           color: themeColor('grey', 0.6);
         }
       }
@@ -237,7 +237,7 @@
         gap: 0.75rem;
 
         .file-item {
-          padding: 0.75rem;
+          padding: $space-sm;
 
           .file-preview img,
           .file-icon {

@@ -5,18 +5,18 @@
   display: flex;
   flex-wrap: wrap;
   grid-area: footer;
-  padding: 2rem 4rem;
+  padding: $space-xl $space-xl;
   align-items: center;
   color: themeColor('white', 1);
   box-shadow: $box-shadow-alt-reverse;
   background-color: themeColor('footer-bg', 1);
 
   @include breakpoint($bp-sm, max) {
-    padding: 2rem 2rem;
+    padding: $space-xl $space-xl;
   }
 
   @include breakpoint($bp-xs, max) {
-    padding: 1.5rem 1rem;
+    padding: $space-lg $space-md;
   }
 
   p {

@@ -169,7 +169,7 @@
   .tsr-avail-chip {
     display: inline-flex;
     align-items: center;
-    padding: 0.3rem 1rem;
+    padding: $space-xs $space-md;
     font-size: $fs-sm;
     border: 1px solid themeColor("primary", 0.35);
     background: themeColor("primary", 0.06);
@@ -192,7 +192,7 @@
     }
 
     &__icon {
-      font-size: 2rem;
+      font-size: $fs-lg;
       color: themeColor("success");
       flex-shrink: 0;
       margin-top: 0.1rem;
@@ -240,7 +240,7 @@
   }
 
   .tsr-invoice-amount {
-    font-size: 2.8rem;
+    font-size: $fs-xlg;
     font-weight: $fw-bold;
     color: themeColor("primary");
     line-height: 1;
@@ -292,7 +292,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2rem;
+      font-size: $fs-lg;
       flex-shrink: 0;
     }
 
@@ -369,7 +369,7 @@
     margin: 0 0 $space-sm;
 
     i {
-      font-size: 1.5rem;
+      font-size: $fs-base;
       color: themeColor("primary");
     }
   }
@@ -419,7 +419,7 @@
       color: themeColor("primary");
 
       i {
-        font-size: 2.8rem;
+        font-size: $fs-xlg;
       }
 
       span {
@@ -457,7 +457,7 @@
     display: inline-flex;
     align-items: center;
     gap: $space-xs;
-    padding: 0.6rem 1.4rem;
+    padding: $space-sm $space-md;
     font-size: $fs-sm;
     font-weight: $fw-bold;
     color: themeColor("white");
@@ -493,7 +493,7 @@
   .tsr-note-role {
     display: inline-flex;
     align-items: center;
-    padding: 0.15rem 0.7rem;
+    padding: $space-xs $space-sm;
     border-radius: $border-radius-lg;
     font-size: $fs-xsm;
     font-weight: $fw-bold;
@@ -597,7 +597,7 @@
       font-size: $fs-sm;
       color: themeColor("grey");
       white-space: nowrap;
-      padding-top: 0.3rem;
+      padding-top: $space-xs;
     }
 
     &__body {
@@ -689,7 +689,7 @@
 
   .tsr-vendor-avatar {
     @include icon-badge("primary", 4.4rem, circle);
-    font-size: 2rem;
+    font-size: $fs-lg;
   }
 
   .tsr-vendor-info {
@@ -712,7 +712,7 @@
     gap: $space-xs;
 
     i {
-      font-size: 1.3rem;
+      font-size: $fs-sm;
     }
   }
 }

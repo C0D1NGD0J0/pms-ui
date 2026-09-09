@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { reportService } from "@services/report";
+import { getApiErrorMessage } from "@utils/helpers";
 import { REPORT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -23,9 +24,7 @@ export function useReportScheduleMutations(cuid: string) {
       openNotification(
         "error",
         t("scheduleFailedSave"),
-        error?.response?.data?.message ||
-          error?.message ||
-          t("scheduleFailedSaveDesc")
+        getApiErrorMessage(error, t("scheduleFailedSaveDesc"))
       );
     },
   });
@@ -46,9 +45,7 @@ export function useReportScheduleMutations(cuid: string) {
       openNotification(
         "error",
         t("scheduleFailedDeactivate"),
-        error?.response?.data?.message ||
-          error?.message ||
-          t("scheduleFailedDeactivateDesc")
+        getApiErrorMessage(error, t("scheduleFailedDeactivateDesc"))
       );
     },
   });

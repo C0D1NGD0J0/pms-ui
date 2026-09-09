@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { paymentService } from "@services/payment";
+import { getApiErrorMessage } from "@utils/helpers";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 
@@ -97,9 +98,7 @@ export function usePayoutSchedule(cuid: string) {
       openNotification(
         "error",
         "Update Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update payout schedule."
+        getApiErrorMessage(error, "Failed to update payout schedule.")
       );
     },
   });

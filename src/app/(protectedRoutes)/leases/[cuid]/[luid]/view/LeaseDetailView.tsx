@@ -7,7 +7,6 @@ import { Banner } from "@components/Banner";
 import { useTranslations } from "next-intl";
 import { TabContainer } from "@components/Tab";
 import { Loading } from "@src/components/Loading";
-import { formatDate } from "@utils/dateFormatter";
 import { TabItem } from "@components/Tab/interface";
 import { PageHeader } from "@components/PageElements";
 import { useEntitlements } from "@src/hooks/contexts";
@@ -16,6 +15,7 @@ import { Timeline } from "@components/Timeline/Timeline";
 import { SidebarLayout } from "@components/SidebarLayout";
 import { LeaseHeader } from "@leases/components/LeaseHeader";
 import { LeaseSidebar } from "@leases/components/LeaseSidebar";
+import { toDateInputString, formatDate } from "@utils/dateFormatter";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { LeasePreviewModal } from "@leases/components/LeasePreviewModal";
 import { VacateReviewModal } from "@leases/components/VacateReviewModal";
@@ -484,16 +484,12 @@ export function LeaseDetailView({
             onConfirm={handleTerminateLease}
             leaseStartDate={
               lease.duration?.startDate
-                ? typeof lease.duration.startDate === "string"
-                  ? lease.duration.startDate
-                  : lease.duration.startDate.toISOString().split("T")[0]
+                ? toDateInputString(lease.duration.startDate)
                 : ""
             }
             leaseEndDate={
               lease.duration?.endDate
-                ? typeof lease.duration.endDate === "string"
-                  ? lease.duration.endDate
-                  : lease.duration.endDate.toISOString().split("T")[0]
+                ? toDateInputString(lease.duration.endDate)
                 : ""
             }
             securityDeposit={lease.fees?.securityDeposit || 0}

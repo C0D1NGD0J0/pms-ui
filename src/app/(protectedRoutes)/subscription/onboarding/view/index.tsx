@@ -14,7 +14,7 @@ import {
   useSSENotifications,
 } from "@store/sseNotification.store";
 
-const PAYMENT_PROCESSING_KEY = "pms_payment_processing";
+const PAYMENT_PROCESSING_KEY = "payment_processing";
 
 interface OnboardingViewProps {
   user: any;
@@ -77,9 +77,7 @@ export function OnboardingView({
   // doesn't immediately redirect us back to onboarding while the webhook processes.
   useEffect(() => {
     if (!returningFromPayment) return;
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem(PAYMENT_PROCESSING_KEY, "true");
-    }
+    storage.set(PAYMENT_PROCESSING_KEY, true);
     queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     queryClient.invalidateQueries({ queryKey: ["clientInfo"] });
   }, [returningFromPayment, queryClient]);
@@ -92,9 +90,7 @@ export function OnboardingView({
   const subscriptionIsActive = user?.subscription?.plan?.status === "active";
   useEffect(() => {
     if (subscriptionIsActive) {
-      if (typeof window !== "undefined") {
-        sessionStorage.removeItem(PAYMENT_PROCESSING_KEY);
-      }
+      storage.remove(PAYMENT_PROCESSING_KEY);
       const timer = setTimeout(() => {
         router.push(dashboardHref);
       }, 500);
@@ -155,9 +151,7 @@ export function OnboardingView({
         style={{ marginTop: "1rem" }}
         onClick={() => {
           storage.set("onboarding_dismissed", true);
-          if (typeof window !== "undefined") {
-            sessionStorage.removeItem(PAYMENT_PROCESSING_KEY);
-          }
+          storage.remove(PAYMENT_PROCESSING_KEY);
           window.location.href = dashboardHref;
         }}
       >

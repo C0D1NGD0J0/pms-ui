@@ -1,6 +1,7 @@
 import { useForm } from "@mantine/form";
 import React, { useCallback } from "react";
 import { expenseService } from "@services/expense";
+import { getApiErrorMessage } from "@utils/helpers";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -58,9 +59,7 @@ export const useLogExpenseForm = (
       openNotification(
         "error",
         "Failed to Log Expense",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to log expense. Please try again."
+        getApiErrorMessage(error, "Failed to log expense. Please try again.")
       );
     },
   });

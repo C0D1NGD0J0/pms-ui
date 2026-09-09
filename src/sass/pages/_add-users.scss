@@ -3,7 +3,7 @@
 .add-users-page {
   .summary-value {
     background: themeColor('off-white', 0.5);
-    padding: 0.75rem;
+    padding: $space-sm;
     border-radius: $border-radius-sm;
     border: 1px solid themeColor('grey', 0.2);
     font-size: $fs-sm;
@@ -15,7 +15,7 @@
   .form-actions {
     gap: 1rem;
     display: flex;
-    padding: 1rem 0;
+    padding: $space-md 0;
     align-items: center;
     justify-content: flex-end;
     border-top: 1px solid themeColor('grey', 0.2);
@@ -33,7 +33,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    padding: $space-sm $space-sm;
     background: themeColor('off-white', 0.3);
     border-radius: $border-radius-sm;
     border: 1px solid themeColor('grey', 0.2);
@@ -61,7 +61,7 @@
     background: themeColor('off-white', 0.3);
     border: 1px solid themeColor('grey', 0.2);
     border-radius: $border-radius-md;
-    padding: 1rem;
+    padding: $space-md;
     margin-top: 0.5rem;
 
     h4 {
@@ -76,7 +76,7 @@
     background: themeColor('off-white', 0.3);
     border: 1px solid themeColor('grey', 0.2);
     border-radius: $border-radius-md;
-    padding: 1rem;
+    padding: $space-md;
     margin-top: 0.5rem;
 
     h4 {
@@ -103,7 +103,7 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.5rem 0.75rem;
+      padding: $space-sm $space-sm;
       background: themeColor('off-white', 0.3);
       border-radius: $border-radius-sm;
       border: 1px solid themeColor('grey', 0.2);
