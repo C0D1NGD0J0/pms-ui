@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 240" fill="none">
+  <style>
+    @keyframes glow { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.03); } }
+    @keyframes sway { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+    .house { animation: glow 3s ease-in-out infinite; transform-origin: 75px 150px; }
+    .building { animation: glow 3s ease-in-out infinite; animation-delay: 1.5s; transform-origin: 195px 140px; }
+    .person { animation: sway 2.5s ease-in-out infinite; }
+  </style>
+
+  <!-- Small house (Individual) -->
+  <g class="house">
+    <path d="M30 130 L75 90 L120 130" stroke="white" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+    <rect x="40" y="130" width="70" height="60" rx="3" stroke="white" stroke-width="1.5" stroke-opacity="0.6"/>
+    <rect x="60" y="150" width="22" height="40" rx="2" stroke="white" stroke-width="1.2" stroke-opacity="0.5"/>
+    <circle cx="77" cy="172" r="2" fill="white" fill-opacity="0.5"/>
+    <rect x="48" y="140" width="14" height="12" rx="1.5" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+    <line x1="55" y1="140" x2="55" y2="152" stroke="white" stroke-width="0.8" stroke-opacity="0.3"/>
+    <line x1="48" y1="146" x2="62" y2="146" stroke="white" stroke-width="0.8" stroke-opacity="0.3"/>
+  </g>
+
+  <line x1="133" y1="150" x2="147" y2="150" stroke="white" stroke-width="1" stroke-opacity="0.3" stroke-dasharray="3 3"/>
+
+  <!-- Office building (Business) -->
+  <g class="building">
+    <rect x="160" y="85" width="70" height="105" rx="4" stroke="white" stroke-width="2" stroke-opacity="0.7"/>
+    <rect x="170" y="97" width="10" height="10" rx="1" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+    <rect x="185" y="97" width="10" height="10" rx="1" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+    <rect x="200" y="97" width="10" height="10" rx="1" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+    <rect x="170" y="115" width="10" height="10" rx="1" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+    <rect x="185" y="115" width="10" height="10" rx="1" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+    <rect x="200" y="115" width="10" height="10" rx="1" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+    <rect x="170" y="133" width="10" height="10" rx="1" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+    <rect x="185" y="133" width="10" height="10" rx="1" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+    <rect x="200" y="133" width="10" height="10" rx="1" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+    <rect x="183" y="155" width="24" height="35" rx="2" stroke="white" stroke-width="1.2" stroke-opacity="0.5"/>
+    <circle cx="200" cy="175" r="2" fill="white" fill-opacity="0.4"/>
+  </g>
+
+  <line x1="20" y1="192" x2="260" y2="192" stroke="white" stroke-width="1" stroke-opacity="0.2"/>
+
+  <!-- Person (subtle sway) -->
+  <g class="person">
+    <circle cx="140" cy="210" r="6" stroke="white" stroke-width="1.2" stroke-opacity="0.5"/>
+    <line x1="140" y1="216" x2="140" y2="232" stroke="white" stroke-width="1.2" stroke-opacity="0.5"/>
+    <line x1="132" y1="222" x2="140" y2="219" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+    <line x1="148" y1="222" x2="140" y2="219" stroke="white" stroke-width="1" stroke-opacity="0.4"/>
+  </g>
+</svg>
