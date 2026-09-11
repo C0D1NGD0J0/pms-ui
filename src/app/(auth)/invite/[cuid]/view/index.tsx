@@ -177,6 +177,13 @@ export function InvitationAcceptanceView({
             <span>Get started in minutes</span>
           </li>
         </ul>
+        <object
+          type="image/svg+xml"
+          data="/assets/auth/register-form.svg"
+          className="auth-brand-panel__illustration"
+        >
+          Invite illustration
+        </object>
       </AuthBrandPanel>
     );
   };

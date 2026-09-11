@@ -18,7 +18,6 @@ interface AccountActivationViewProps {
   isPending: boolean;
   handleSubmit: (values: IAccountActivationForm) => void;
   token: string | null;
-  today: string;
   email: string;
   setEmail: (email: string) => void;
   emailError: string;
@@ -35,7 +34,6 @@ export function AccountActivationView({
   isPending,
   handleSubmit,
   token,
-  today,
   email,
   setEmail,
   emailError,
@@ -111,6 +109,13 @@ export function AccountActivationView({
           <Icon name="bx-shield-check" className="auth-brand-panel__icon" />
           <h1 className="auth-brand-panel__title">{t("title")}</h1>
           <p className="auth-brand-panel__subtitle">{t("subtitle")}</p>
+          <object
+            type="image/svg+xml"
+            data="/assets/auth/activate.svg"
+            className="auth-brand-panel__illustration"
+          >
+            Activation illustration
+          </object>
         </AuthBrandPanel>
       }
     >
@@ -120,21 +125,26 @@ export function AccountActivationView({
       >
         {isSuccess ? (
           <div className="auth-success-panel">
-            <Icon name="bx-check-circle" className="success-icon" />
-            <h2>{t("successTitle")}</h2>
-            <p>{t("successMessage")}</p>
-            <div className="btn-group">
-              <Link href="/login" className="btn btn-primary">
-                {t("signIn")}
-              </Link>
+            <div className="auth-success-panel__icon-wrapper">
+              <Icon
+                name="bx-check-circle"
+                className="auth-success-panel__icon"
+              />
             </div>
+            <h2 className="auth-success-panel__title">{t("successTitle")}</h2>
+            <p className="auth-success-panel__message">{t("successMessage")}</p>
+            <p className="auth-success-panel__redirect">
+              Redirecting to login...
+            </p>
+            <Link href="/login" className="btn btn-primary btn-full">
+              <Icon name="bx-log-in" /> {t("signIn")}
+            </Link>
           </div>
         ) : (
           <>
             <ConsentForm
               form={form}
               isPending={isPending}
-              today={today}
               onSubmit={handleSubmit}
             />
 

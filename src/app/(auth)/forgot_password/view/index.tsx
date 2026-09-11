@@ -35,6 +35,13 @@ export function ForgotPasswordView({
               Don&apos;t worry, it happens to everyone
             </p>
             <p className="auth-brand-panel__description">{t("subtitle")}</p>
+            <object
+              type="image/svg+xml"
+              data="/assets/auth/forgot-password.svg"
+              className="auth-brand-panel__illustration"
+            >
+              Forgot password illustration
+            </object>
           </AuthBrandPanel>
         }
       >

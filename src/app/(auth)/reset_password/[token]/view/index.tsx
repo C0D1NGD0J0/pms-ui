@@ -58,6 +58,13 @@ export function ResetPasswordView({
                 <span>Add numbers for extra security</span>
               </li>
             </ul>
+            <object
+              type="image/svg+xml"
+              data="/assets/auth/reset-password.svg"
+              className="auth-brand-panel__illustration"
+            >
+              Reset password illustration
+            </object>
           </AuthBrandPanel>
         }
       >

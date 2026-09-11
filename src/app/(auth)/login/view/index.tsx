@@ -71,17 +71,21 @@ export function LoginView({
             />
             <h1 className="auth-brand-panel__title">{t("brand.name")}</h1>
             <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
-            <p className="auth-brand-panel__description">
-              {t("brand.description")}
-            </p>
-            <ul className="auth-brand-panel__features">
+            <ul className="auth-brand-panel__highlights">
               {BRAND_FEATURE_KEYS.map(({ icon, key }) => (
-                <li key={icon} className="auth-brand-panel__feature">
+                <li key={icon}>
                   <Icon name={icon} />
-                  <span>{t(`brand.features.${key}`)}</span>
+                  {t(`brand.features.${key}`)}
                 </li>
               ))}
             </ul>
+            <object
+              type="image/svg+xml"
+              data="/assets/auth/login.svg"
+              className="auth-brand-panel__illustration"
+            >
+              Login illustration
+            </object>
           </AuthBrandPanel>
         }
       >

@@ -204,8 +204,9 @@ export function useRegisterLogic(config?: RegisterConfig) {
       const response = await mutateAsync(formData);
       openNotification(
         "success",
-        "Registration successful",
-        response.msg || "Registration successful"
+        "Account Created",
+        response.msg ||
+          "Check your email for an activation link to verify your account."
       );
       form.reset();
       router.replace("/login");
