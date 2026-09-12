@@ -2,7 +2,6 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
-import { StatusBadge } from "@components/Badge";
 import { Skeleton } from "@components/Skeleton";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
@@ -10,21 +9,19 @@ import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
+import { renderTruncatedText } from "@components/Utils";
+import { PanelsWrapper, Panel } from "@components/Panel";
 import { DashboardHero } from "@components/DashboardHero";
 import { DEPARTMENT_NAV_ACCESS } from "@utils/permissions";
+import { PriorityBadge, StatusBadge } from "@components/Badge";
 import type { IDashboardStats } from "@interfaces/metrics.interface";
+import type { IInspectionListItem } from "@interfaces/inspection.interface";
 import { IUserSubscription, ICurrentUser } from "@interfaces/auth.interface";
 import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interface";
 import type {
   PopulatedLeaseProperty,
   Lease,
 } from "@interfaces/lease.interface";
-import {
-  PanelsWrapper,
-  PanelContent,
-  PanelHeader,
-  Panel,
-} from "@components/Panel";
 import {
   MR_STATUS_BADGE_MAP,
   MR_PRIORITY_LABEL,
@@ -34,6 +31,12 @@ import type {
   PendingVacateRequest,
   ActiveOffboarding,
 } from "@interfaces/offboarding.interface";
+import {
+  INSPECTION_STATUS_LABELS,
+  INSPECTION_STATUS_BADGE,
+  INSPECTION_TYPE_LABELS,
+  INSPECTION_TYPE_BADGE,
+} from "@components/Inspection/constants";
 interface DashboardCard {
   id: string;
   label: string;
@@ -93,6 +96,8 @@ export interface DashboardViewProps {
   } | null;
   expiringLeases: Lease[];
   expiringLeasesLoading: boolean;
+  upcomingInspections: IInspectionListItem[];
+  upcomingInspectionsLoading: boolean;
   pendingVacateRequests: PendingVacateRequest[];
   pendingVacateLoading: boolean;
   activeOffboardings: ActiveOffboarding[];
@@ -130,6 +135,8 @@ export function DashboardView({
   gpStats,
   expiringLeases,
   expiringLeasesLoading,
+  upcomingInspections,
+  upcomingInspectionsLoading,
   pendingVacateRequests,
   pendingVacateLoading,
   activeOffboardings,
@@ -149,7 +156,7 @@ export function DashboardView({
             href={`/service_requests/${cuid}/${row.mruid}`}
             className="table-link"
           >
-            {row.title}
+            {renderTruncatedText(row.title, "180px")}
           </Link>
         ),
       },
@@ -179,9 +186,13 @@ export function DashboardView({
         title: t("table.priority"),
         dataIndex: "priority",
         key: "priority",
-        render: (_val, row) =>
-          MR_PRIORITY_LABEL[row.priority as keyof typeof MR_PRIORITY_LABEL] ??
-          row.priority,
+        render: (_val, row) => {
+          const priority = row.priority.toLowerCase();
+          const label =
+            MR_PRIORITY_LABEL[priority as keyof typeof MR_PRIORITY_LABEL] ??
+            row.priority;
+          return <PriorityBadge priority={priority}>{label}</PriorityBadge>;
+        },
       },
       {
         title: t("table.submitted"),
@@ -246,11 +257,12 @@ export function DashboardView({
         key: "property",
         render: (_val, row) => {
           const { id, name, address } = row.property;
+          let label = name || address || "—";
           if (id !== null && typeof id === "object") {
             const populated = id as PopulatedLeaseProperty;
-            return populated.name || populated.address?.fullAddress || "—";
+            label = populated.name || populated.address?.fullAddress || "—";
           }
-          return name || address || "—";
+          return renderTruncatedText(label, "150px");
         },
       },
       {
@@ -276,6 +288,158 @@ export function DashboardView({
       },
     ],
     [cuid]
+  );
+
+  const inspectionColumns = useMemo<TableColumn<IInspectionListItem>[]>(
+    () => [
+      {
+        title: t("table.type"),
+        dataIndex: "type",
+        key: "type",
+        render: (_val, row) => (
+          <StatusBadge
+            status={
+              INSPECTION_TYPE_BADGE[
+                row.type as keyof typeof INSPECTION_TYPE_BADGE
+              ] ?? "pending"
+            }
+          >
+            {INSPECTION_TYPE_LABELS[
+              row.type as keyof typeof INSPECTION_TYPE_LABELS
+            ] ?? row.type}
+          </StatusBadge>
+        ),
+      },
+      {
+        title: t("table.property"),
+        dataIndex: "propertyName",
+        key: "propertyName",
+        render: (_val, row) => {
+          const label = row.propertyName || "—";
+          const full = row.unitNumber ? `${label}, ${row.unitNumber}` : label;
+          return renderTruncatedText(full, "150px");
+        },
+      },
+      {
+        title: t("table.status"),
+        dataIndex: "status",
+        key: "status",
+        render: (_val, row) => (
+          <StatusBadge
+            status={
+              INSPECTION_STATUS_BADGE[
+                row.status as keyof typeof INSPECTION_STATUS_BADGE
+              ] ?? "pending"
+            }
+          >
+            {INSPECTION_STATUS_LABELS[
+              row.status as keyof typeof INSPECTION_STATUS_LABELS
+            ] ?? row.status}
+          </StatusBadge>
+        ),
+      },
+      {
+        title: t("table.scheduled"),
+        dataIndex: "scheduledDate",
+        key: "scheduledDate",
+        render: (_val, row) =>
+          formatDate(row.scheduledDate, { displayFormat: "shortMonth" }),
+      },
+    ],
+    [t]
+  );
+
+  const vacateColumns = useMemo<TableColumn<PendingVacateRequest>[]>(
+    () => [
+      {
+        title: t("table.tenant"),
+        dataIndex: "tenantName",
+        key: "tenantName",
+        render: (name: string) => renderTruncatedText(name || "—", "120px"),
+      },
+      {
+        title: t("table.property"),
+        dataIndex: "propertyName",
+        key: "property",
+        render: (name: string, row: PendingVacateRequest) => {
+          const full = row.unitNumber
+            ? `${name}, ${row.unitNumber}`
+            : name || "—";
+          return renderTruncatedText(full, "150px");
+        },
+      },
+      {
+        title: t("table.moveOut"),
+        dataIndex: "requestedMoveOutDate",
+        key: "moveOut",
+        render: (date: string) =>
+          date ? formatDate(date, { displayFormat: "shortMonth" }) : "—",
+      },
+      {
+        title: t("table.action"),
+        dataIndex: "luid",
+        key: "action",
+        render: (luid: string) => (
+          <Link
+            href={`/leases/${cuid}/${luid}`}
+            className="btn btn-sm btn-outline"
+          >
+            {tc("review")}
+          </Link>
+        ),
+      },
+    ],
+    [cuid, t, tc]
+  );
+
+  const offboardingColumns = useMemo<TableColumn<ActiveOffboarding>[]>(
+    () => [
+      {
+        title: t("table.tenant"),
+        dataIndex: "tenantName",
+        key: "tenantName",
+        render: (name: string) => renderTruncatedText(name || "—", "120px"),
+      },
+      {
+        title: t("table.property"),
+        dataIndex: "propertyName",
+        key: "property",
+        render: (name: string, row: ActiveOffboarding) => {
+          const full = row.unitNumber
+            ? `${name}, ${row.unitNumber}`
+            : name || "—";
+          return renderTruncatedText(full, "150px");
+        },
+      },
+      {
+        title: t("table.step"),
+        dataIndex: "currentStep",
+        key: "step",
+      },
+      {
+        title: t("table.status"),
+        dataIndex: "status",
+        key: "status",
+        render: (status: string) => (
+          <StatusBadge
+            status={
+              status === "in_progress"
+                ? "in-progress"
+                : status === "completed"
+                  ? "completed"
+                  : "pending"
+            }
+          >
+            {status === "in_progress"
+              ? "Active"
+              : status === "completed"
+                ? "Done"
+                : "Pending"}
+          </StatusBadge>
+        ),
+      },
+    ],
+    [t]
   );
 
   // ── Staff personal view (department-aware) ────────────────────────────────
@@ -661,39 +825,24 @@ export function DashboardView({
 
       {(expiringLeases.length > 0 || expiringLeasesLoading) && (
         <PanelsWrapper>
-          <Panel className="dashboard-expiring-panel dashboard-accent-panel dashboard-accent-panel--expiring">
-            <PanelHeader
-              headerTitleComponent={
-                <div className="dashboard-panel__header">
-                  <span>
-                    <Icon name="bx-time-five" /> Expiring Leases
-                    <span className="dashboard-expiring-panel__count">
-                      {expiringLeases.length}
-                    </span>
-                  </span>
-                  <Link
-                    href={`/leases/${cuid}`}
-                    className="dashboard-card__view-all"
-                  >
-                    {tc("viewAll")} <Icon name="bx-right-arrow-alt" />
-                  </Link>
-                </div>
+          <Panel variant="alt-2">
+            <Table
+              tableVariant="alt-2"
+              columns={expiringLeaseColumns}
+              dataSource={expiringLeases}
+              rowKey="luid"
+              loading={expiringLeasesLoading}
+              withHeader
+              headerTitle={t("sections.expiringLeases")}
+              pagination={false}
+              emptyText={
+                <EmptyState
+                  type="info"
+                  title={t("sections.noData")}
+                  description={t("sections.noExpiringLeases")}
+                />
               }
             />
-            <PanelContent>
-              <Skeleton
-                type="default"
-                active={expiringLeasesLoading}
-                loading={expiringLeasesLoading}
-              >
-                <Table
-                  columns={expiringLeaseColumns}
-                  dataSource={expiringLeases}
-                  rowKey="luid"
-                  pagination={false}
-                />
-              </Skeleton>
-            </PanelContent>
           </Panel>
         </PanelsWrapper>
       )}
@@ -814,244 +963,88 @@ export function DashboardView({
           pendingVacateLoading ||
           activeOffboardingsLoading) && (
           <PanelsWrapper>
-            <Panel className="offboarding-panel offboarding-panel--vacate">
-              <PanelHeader
-                headerTitleComponent={
-                  <div className="dashboard-panel__header">
-                    <span>
-                      <Icon name="bx-log-out" /> Pending Vacate Requests
-                      {pendingVacateRequests.length > 0 && (
-                        <span className="offboarding-panel__count offboarding-panel__count--warning">
-                          {pendingVacateRequests.length}
-                        </span>
-                      )}
-                    </span>
-                    <Link
-                      href={`/leases/${cuid}`}
-                      className="dashboard-card__view-all"
-                    >
-                      View All <Icon name="bx-right-arrow-alt" />
-                    </Link>
-                  </div>
+            <Panel variant="alt-2">
+              <Table
+                tableVariant="alt-2"
+                columns={vacateColumns}
+                dataSource={pendingVacateRequests}
+                rowKey="luid"
+                loading={pendingVacateLoading}
+                withHeader
+                headerTitle={t("sections.pendingVacateRequests")}
+                pagination={false}
+                emptyText={
+                  <EmptyState
+                    type="info"
+                    title={t("sections.noVacateRequests")}
+                    description={t("sections.noVacateRequestsDesc")}
+                  />
                 }
               />
-              <PanelContent>
-                <Skeleton
-                  type="default"
-                  active={pendingVacateLoading}
-                  loading={pendingVacateLoading}
-                >
-                  {pendingVacateRequests.length > 0 ? (
-                    <Table
-                      columns={[
-                        {
-                          title: "Tenant",
-                          dataIndex: "tenantName",
-                          key: "tenantName",
-                          render: (name: string) => name || "—",
-                        },
-                        {
-                          title: "Property",
-                          dataIndex: "propertyName",
-                          key: "property",
-                          render: (name: string, row: PendingVacateRequest) =>
-                            row.unitNumber
-                              ? `${name}, ${row.unitNumber}`
-                              : name || "—",
-                        },
-                        {
-                          title: "Move-Out",
-                          dataIndex: "requestedMoveOutDate",
-                          key: "moveOut",
-                          render: (date: string) =>
-                            date
-                              ? formatDate(date, {
-                                  displayFormat: "shortMonth",
-                                })
-                              : "—",
-                        },
-                        {
-                          title: "Action",
-                          dataIndex: "luid",
-                          key: "action",
-                          render: (luid: string) => (
-                            <Link
-                              href={`/leases/${cuid}/${luid}`}
-                              className="btn btn-sm btn-outline"
-                            >
-                              Review
-                            </Link>
-                          ),
-                        },
-                      ]}
-                      dataSource={pendingVacateRequests}
-                      rowKey="luid"
-                      pagination={false}
-                    />
-                  ) : (
-                    <EmptyState
-                      type="info"
-                      title="No pending vacate requests"
-                      description="Tenant vacate requests will appear here."
-                    />
-                  )}
-                </Skeleton>
-              </PanelContent>
             </Panel>
 
-            <Panel className="offboarding-panel offboarding-panel--active">
-              <PanelHeader
-                headerTitleComponent={
-                  <div className="dashboard-panel__header">
-                    <span>
-                      <Icon name="bx-list-check" /> Active Offboardings
-                      {activeOffboardings.length > 0 && (
-                        <span className="offboarding-panel__count offboarding-panel__count--primary">
-                          {activeOffboardings.length}
-                        </span>
-                      )}
-                    </span>
-                  </div>
+            <Panel variant="alt-2">
+              <Table
+                tableVariant="alt-2"
+                columns={offboardingColumns}
+                dataSource={activeOffboardings}
+                rowKey="luid"
+                loading={activeOffboardingsLoading}
+                withHeader
+                headerTitle={t("sections.activeOffboardings")}
+                pagination={false}
+                emptyText={
+                  <EmptyState
+                    type="info"
+                    title={t("sections.noOffboardings")}
+                    description={t("sections.noOffboardingsDesc")}
+                  />
                 }
               />
-              <PanelContent>
-                <Skeleton
-                  type="default"
-                  active={activeOffboardingsLoading}
-                  loading={activeOffboardingsLoading}
-                >
-                  {activeOffboardings.length > 0 ? (
-                    <Table
-                      columns={[
-                        {
-                          title: "Tenant",
-                          dataIndex: "tenantName",
-                          key: "tenantName",
-                          render: (name: string) => name || "—",
-                        },
-                        {
-                          title: "Property",
-                          dataIndex: "propertyName",
-                          key: "property",
-                          render: (name: string, row: ActiveOffboarding) =>
-                            row.unitNumber
-                              ? `${name}, ${row.unitNumber}`
-                              : name || "—",
-                        },
-                        {
-                          title: "Step",
-                          dataIndex: "currentStep",
-                          key: "step",
-                        },
-                        {
-                          title: "Status",
-                          dataIndex: "status",
-                          key: "status",
-                          render: (status: string) => (
-                            <StatusBadge
-                              status={
-                                status === "in_progress"
-                                  ? "in-progress"
-                                  : status === "completed"
-                                    ? "completed"
-                                    : "pending"
-                              }
-                            >
-                              {status === "in_progress"
-                                ? "Active"
-                                : status === "completed"
-                                  ? "Done"
-                                  : "Pending"}
-                            </StatusBadge>
-                          ),
-                        },
-                      ]}
-                      dataSource={activeOffboardings}
-                      rowKey="luid"
-                      pagination={false}
-                    />
-                  ) : (
-                    <EmptyState
-                      type="info"
-                      title="No active offboardings"
-                      description="Active lease offboardings will appear here."
-                    />
-                  )}
-                </Skeleton>
-              </PanelContent>
             </Panel>
           </PanelsWrapper>
         )}
 
       <PanelsWrapper>
-        <Panel className="dashboard-accent-panel dashboard-accent-panel--service">
-          <PanelHeader
-            headerTitleComponent={
-              <div className="dashboard-panel__header">
-                <span>
-                  <Icon name="bx-wrench" />{" "}
-                  {t("sections.recentServiceRequests")}
-                </span>
-                <Link
-                  href={`/service_requests/${cuid}`}
-                  className="dashboard-card__view-all"
-                >
-                  {tc("viewAll")} <Icon name="bx-right-arrow-alt" />
-                </Link>
-              </div>
+        <Panel variant="alt-2">
+          <Table
+            tableVariant="alt-2"
+            columns={mrColumns}
+            dataSource={recentMRs}
+            rowKey="mruid"
+            loading={recentMRsLoading}
+            withHeader
+            headerTitle={t("sections.recentServiceRequests")}
+            pagination={false}
+            emptyText={
+              <EmptyState
+                type="info"
+                title={t("sections.noData")}
+                description={t("sections.noServiceRequestsYet")}
+              />
             }
           />
-          <PanelContent>
-            <Skeleton
-              type="default"
-              active={recentMRsLoading}
-              loading={recentMRsLoading}
-            >
-              {recentMRs.length > 0 ? (
-                <Table
-                  columns={mrColumns}
-                  dataSource={recentMRs}
-                  rowKey="mruid"
-                  pagination={false}
-                />
-              ) : (
-                !recentMRsLoading && (
-                  <EmptyState
-                    type="info"
-                    title={t("sections.noData")}
-                    description={t("sections.noServiceRequestsYet")}
-                  />
-                )
-              )}
-            </Skeleton>
-          </PanelContent>
         </Panel>
 
-        {/* v1.2: in-app messaging
-        <Panel className="dashboard-accent-panel dashboard-accent-panel--messages">
-          <PanelHeader
-            headerTitleComponent={
-              <div className="dashboard-panel__header">
-                <span>
-                  <Icon name="bx-message-detail" />{" "}
-                  {t("sections.recentMessages")}
-                </span>
-                <span className="dashboard-card__view-all--muted">
-                  {t("sections.comingSoon")}
-                </span>
-              </div>
+        <Panel variant="alt-2">
+          <Table
+            tableVariant="alt-2"
+            columns={inspectionColumns}
+            dataSource={upcomingInspections}
+            rowKey="iuid"
+            loading={upcomingInspectionsLoading}
+            withHeader
+            headerTitle={t("sections.upcomingInspections")}
+            pagination={false}
+            emptyText={
+              <EmptyState
+                type="info"
+                title={t("sections.noData")}
+                description={t("sections.noUpcomingInspections")}
+              />
             }
           />
-          <PanelContent>
-            <Table
-              columns={messageColumns}
-              dataSource={[]}
-              rowKey="id"
-              pagination={false}
-            />
-          </PanelContent>
         </Panel>
-        */}
       </PanelsWrapper>
     </div>
   );
