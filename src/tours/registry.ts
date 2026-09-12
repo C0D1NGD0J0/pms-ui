@@ -2,6 +2,12 @@ import { TourConfig, TourId } from "./types";
 
 export const TOUR_REGISTRY: TourConfig[] = [
   {
+    id: TourId.PROFILE,
+    roles: ["pm", "staff", "tenant", "vendor"],
+    version: 1,
+    loader: () => import("./steps/profile"),
+  },
+  {
     id: TourId.PM_DASHBOARD,
     roles: ["pm"],
     version: 1,

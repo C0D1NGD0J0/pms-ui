@@ -8,13 +8,19 @@ import { userService } from "@services/users";
 import { Button } from "@components/FormElements";
 import { useNotification } from "@hooks/useNotification";
 import { ListItem } from "@components/ListItem/ListItem";
-import { tourStorageKey, TOUR_REGISTRY, tourStorage } from "@src/tours";
 import {
   PanelsWrapper,
   PanelContent,
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import {
+  tourStorageKey,
+  TOUR_REGISTRY,
+  getTourConfig,
+  tourStorage,
+  TourId,
+} from "@src/tours";
 
 interface ProfileSettingsTabProps {
   settings?: {
@@ -183,8 +189,11 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
 
 function ResetToursPanel() {
   const { user } = useAuth();
+  const t = useTranslations("profile.security");
+  const tt = useTranslations("tours");
   const { openNotification } = useNotification();
   const [isResetting, setIsResetting] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
   const cuid = user?.client?.cuid;
 
   const handleReset = async () => {
@@ -196,37 +205,102 @@ function ResetToursPanel() {
       if (cuid) {
         await userService.resetTours(cuid);
       }
-      openNotification(
-        "success",
-        "Tours Reset",
-        "Guided tours will appear again on your next visit."
-      );
+      openNotification("success", t("toursReset"), t("toursResetMessage"));
     } catch (error: unknown) {
       const msg =
         (error as { response?: { data?: { message?: string } } })?.response
           ?.data?.message ||
         (error as Error)?.message ||
-        "Failed to reset tours";
-      openNotification("error", "Reset Failed", msg);
+        t("toursResetFailed");
+      openNotification("error", t("toursResetFailed"), msg);
     } finally {
       setIsResetting(false);
     }
   };
 
+  const handleStartTour = async () => {
+    setIsStarting(true);
+    try {
+      // Switch to Overview tab first so tour starts from the header
+      const overviewTab = document.querySelector(
+        '[data-tab="overview"]'
+      ) as HTMLElement | null;
+      overviewTab?.click();
+
+      // Small delay for tab content to render
+      await new Promise((resolve) => setTimeout(resolve, 400));
+
+      const config = getTourConfig(TourId.PROFILE);
+      if (!config) return;
+
+      const [{ driver }, { steps }] = await Promise.all([
+        import("driver.js"),
+        config.loader(),
+      ]);
+
+      const driverInstance = driver({
+        showProgress: true,
+        animate: true,
+        allowClose: true,
+        overlayColor: "rgba(0, 0, 0, 0.5)",
+        stagePadding: 8,
+        stageRadius: 8,
+        popoverClass: "pms-tour-popover",
+        steps: steps.map((s, i) => {
+          const key = `profile.${i}`;
+          const hasKey = tt.has(`${key}.title`);
+          return {
+            element: s.element,
+            popover: {
+              title: hasKey ? tt(`${key}.title`) : s.popover.title,
+              description: hasKey
+                ? tt(`${key}.description`)
+                : s.popover.description,
+              side: s.popover.side,
+              align: s.popover.align,
+            },
+            onHighlightStarted: s.onHighlightStarted,
+          };
+        }),
+        onDestroyStarted: () => {
+          driverInstance.destroy();
+        },
+      });
+
+      driverInstance.drive();
+    } catch {
+      openNotification("error", t("guidedTours"), t("tourStartFailed"));
+    } finally {
+      setIsStarting(false);
+    }
+  };
+
   return (
     <Panel>
-      <PanelHeader header={{ title: "Guided Tours" }} />
+      <PanelHeader header={{ title: t("guidedTours") }} />
       <PanelContent>
         <div className="info-list">
-          <p>Reset guided tours to see them again when you visit each page.</p>
-          <Button
-            label="Reset All Tours"
-            className="btn btn-outline btn-sm"
-            icon={<Icon name="bx-revision" />}
-            onClick={handleReset}
-            loading={isResetting}
-            disabled={isResetting}
-          />
+          <p>{t("guidedToursDescription")}</p>
+          <div className="btn-group">
+            <Button
+              type="button"
+              label={t("startProfileTour")}
+              className="btn btn-primary btn-sm"
+              icon={<Icon name="bx-play" />}
+              onClick={handleStartTour}
+              loading={isStarting}
+              disabled={isStarting || isResetting}
+            />
+            <Button
+              type="button"
+              label={t("resetAllTours")}
+              className="btn btn-outline btn-sm"
+              icon={<Icon name="bx-revision" />}
+              onClick={handleReset}
+              loading={isResetting}
+              disabled={isResetting || isStarting}
+            />
+          </div>
         </div>
       </PanelContent>
     </Panel>

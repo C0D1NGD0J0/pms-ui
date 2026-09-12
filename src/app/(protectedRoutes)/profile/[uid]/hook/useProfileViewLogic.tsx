@@ -1,7 +1,9 @@
 "use client";
 
+import { TourId } from "@src/tours";
 import { useState, use } from "react";
 import { useAuth } from "@store/index";
+import { useTour } from "@hooks/useTour";
 import { useRouter } from "next/navigation";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
 
@@ -15,6 +17,10 @@ export function useProfileViewLogic(params: Promise<{ uid: string }>) {
   const isOwnProfile = uid === user?.uid;
   const { isLoading, data } = useGetProfileInfo(user?.client.cuid ?? "", uid);
   const { data: completionData } = useProfileCompletion();
+
+  useTour(TourId.PROFILE, {
+    waitForSelector: ".employee-header",
+  });
 
   const p = data?.personalInfo;
   const settings = data?.settings;
