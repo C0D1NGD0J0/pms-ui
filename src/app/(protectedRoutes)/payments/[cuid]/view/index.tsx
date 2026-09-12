@@ -38,6 +38,7 @@ export function PaymentsView({
   const t = useTranslations("payments");
   const { hasFeature } = useEntitlements();
   const hasReporting = hasFeature("reportingAnalytics");
+  const hasExpenses = hasFeature("expenseTracking");
   const [activeTab, setActiveTab] = useState("rent-payments");
 
   const tabs = useMemo(
@@ -68,7 +69,7 @@ export function PaymentsView({
         label: t("expenses.title"),
         icon: "bx-wallet",
         group: "Finance",
-        isVisible: hasReporting,
+        isVisible: hasExpenses,
       },
       {
         key: "payouts",
@@ -87,7 +88,7 @@ export function PaymentsView({
         isVisible: hasReporting,
       },
     ],
-    [t, permission, hasReporting]
+    [t, permission, hasReporting, hasExpenses]
   );
 
   if (isLoading && !stats) {
@@ -174,7 +175,7 @@ export function PaymentsView({
             color="danger"
             description={t("stats.requiresAttention")}
           />
-          {monthExpenses !== null && (
+          {hasExpenses && monthExpenses !== null && (
             <Card
               label={t("stats.monthExpenses")}
               value={formatCurrency(monthExpenses, currency)}

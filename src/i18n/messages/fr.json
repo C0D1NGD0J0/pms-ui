@@ -33,6 +33,7 @@
       "viewAll": "Tout voir",
       "addProperty": "Ajouter une propriété",
       "manage": "Gérer",
+      "review": "Examiner",
       "signOut": "Se déconnecter"
     },
     "accessRestricted": {
@@ -355,7 +356,17 @@
       "comingSoon": "Bientôt disponible",
       "noData": "Aucune donnée",
       "noMaintenanceYet": "Aucune demande d'entretien enregistrée.",
-      "noServiceRequestsYet": "Aucune demande de service pour le moment"
+      "noServiceRequestsYet": "Aucune demande de service pour le moment",
+      "upcomingInspections": "Inspections à venir",
+      "noUpcomingInspections": "Aucune inspection à venir programmée",
+      "expiringLeases": "Baux expirants",
+      "noExpiringLeases": "Aucun bail expirant dans les 30 prochains jours",
+      "pendingVacateRequests": "Demandes de départ en attente",
+      "noVacateRequests": "Aucune demande de départ en attente",
+      "noVacateRequestsDesc": "Les demandes de départ des locataires apparaîtront ici.",
+      "activeOffboardings": "Départs actifs",
+      "noOffboardings": "Aucun départ actif",
+      "noOffboardingsDesc": "Les départs de bail actifs apparaîtront ici."
     },
     "table": {
       "title": "Titre",
@@ -364,7 +375,14 @@
       "submitted": "Soumis",
       "from": "De",
       "subject": "Objet",
-      "date": "Date"
+      "date": "Date",
+      "type": "Type",
+      "property": "Propriété",
+      "scheduled": "Programmé",
+      "tenant": "Locataire",
+      "moveOut": "Départ",
+      "action": "Action",
+      "step": "Étape"
     }
   },
   "loading": {
@@ -477,6 +495,56 @@
       "dataRetention": "Politique de conservation des données",
       "dataProcessing": "Consentement au traitement des données",
       "dataProcessingDescription": "Je consens au traitement de mes données personnelles"
+    },
+    "security": {
+      "changePassword": "Changer le mot de passe",
+      "changePasswordDescription": "Entrez votre mot de passe actuel et choisissez-en un nouveau. Le mot de passe doit contenir 8 à 15 caractères avec au moins une majuscule et un chiffre.",
+      "currentPassword": "Mot de passe actuel",
+      "currentPasswordPlaceholder": "Entrez votre mot de passe actuel",
+      "newPassword": "Nouveau mot de passe",
+      "newPasswordPlaceholder": "Entrez le nouveau mot de passe",
+      "confirmPassword": "Confirmer le nouveau mot de passe",
+      "confirmPasswordPlaceholder": "Confirmez le nouveau mot de passe",
+      "updatePassword": "Mettre à jour le mot de passe",
+      "passwordUpdated": "Mot de passe mis à jour",
+      "passwordUpdatedMessage": "Votre mot de passe a été changé avec succès.",
+      "passwordUpdateFailed": "Échec de la mise à jour du mot de passe",
+      "passkeys": "Clés d'accès",
+      "passkeysDescription": "Connectez-vous avec votre empreinte digitale, votre visage ou le code PIN de votre appareil au lieu d'un mot de passe.",
+      "passkeyName": "Nom de la clé d'accès",
+      "passkeyNamePlaceholder": "ex. \"MacBook Touch ID\"",
+      "addPasskey": "Ajouter une clé d'accès",
+      "registering": "Enregistrement...",
+      "loadingPasskeys": "Chargement des clés d'accès...",
+      "noPasskeys": "Aucune clé d'accès enregistrée. Ajoutez-en une pour vous connecter avec votre empreinte digitale, votre visage ou le code PIN de votre appareil.",
+      "unnamedPasskey": "Clé d'accès sans nom",
+      "synced": "synchronisé",
+      "syncedAcrossDevices": "Synchronisé sur tous les appareils",
+      "unknownDate": "Inconnu",
+      "lastUsed": "Utilisé le {date}",
+      "neverUsed": "Jamais utilisé",
+      "enterPasswordToConfirm": "Entrez le mot de passe pour confirmer",
+      "confirm": "Confirmer",
+      "cancel": "Annuler",
+      "removePasskey": "Supprimer la clé d'accès",
+      "passkeyRemoved": "Clé d'accès supprimée avec succès.",
+      "passkeyRegistered": "Clé d'accès enregistrée avec succès.",
+      "passkeyNameRequired": "Veuillez entrer un nom pour cette clé d'accès.",
+      "passkeyCancelled": "L'enregistrement a été annulé.",
+      "passkeyRemoveFailed": "Échec de la suppression de la clé d'accès",
+      "passkeyRegisterFailed": "Échec de l'enregistrement de la clé d'accès",
+      "browserNoPasskey": "Votre navigateur ne prend pas en charge les clés d'accès.",
+      "dangerZone": "Zone de danger",
+      "dangerZoneDescription": "Actions irréversibles sur le compte",
+      "requestAccountDeletion": "Demander la suppression du compte",
+      "guidedTours": "Visites guidées",
+      "guidedToursDescription": "Faites une visite rapide de votre page de profil, ou réinitialisez toutes les visites pour les revoir lors de votre prochaine visite de chaque page.",
+      "startProfileTour": "Démarrer la visite du profil",
+      "resetAllTours": "Réinitialiser toutes les visites",
+      "toursReset": "Visites réinitialisées",
+      "toursResetMessage": "Les visites guidées apparaîtront à nouveau lors de votre prochaine visite.",
+      "toursResetFailed": "Échec de la réinitialisation des visites",
+      "tourStartFailed": "Échec du démarrage de la visite"
     },
     "view": {
       "accountSettings": "Paramètres du compte",
@@ -964,6 +1032,28 @@
     }
   },
   "tours": {
+    "profile": {
+      "0": {
+        "title": "Votre profil",
+        "description": "Voici l'en-tête de votre profil — il affiche votre nom, rôle et les détails clés de votre compte."
+      },
+      "1": {
+        "title": "Onglets du profil",
+        "description": "Basculez entre Aperçu et Paramètres pour voir vos informations personnelles, préférences de notification et configuration du compte."
+      },
+      "2": {
+        "title": "Paramètres du compte",
+        "description": "Consultez votre thème, langue, fuseau horaire, type de connexion et statut de consentement de confidentialité ici."
+      },
+      "3": {
+        "title": "Préférences de notification",
+        "description": "Vérifiez quels canaux de notification sont activés — courriel, in-app, SMS et alertes par catégorie."
+      },
+      "4": {
+        "title": "Visites guidées",
+        "description": "Vous avez déjà vu une visite ? Réinitialisez-les ici pour les revoir lors de votre prochaine visite de chaque page."
+      }
+    },
     "pm-dashboard": {
       "0": {
         "title": "Votre centre de commande",

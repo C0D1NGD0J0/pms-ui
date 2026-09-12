@@ -33,6 +33,7 @@
       "viewAll": "View All",
       "addProperty": "Add Property",
       "manage": "Manage",
+      "review": "Review",
       "signOut": "Sign Out"
     },
     "accessRestricted": {
@@ -361,7 +362,17 @@
       "comingSoon": "Coming soon",
       "noData": "No data",
       "noMaintenanceYet": "No maintenance requests recorded yet.",
-      "noServiceRequestsYet": "No service requests yet"
+      "noServiceRequestsYet": "No service requests yet",
+      "upcomingInspections": "Upcoming Inspections",
+      "noUpcomingInspections": "No upcoming inspections scheduled",
+      "expiringLeases": "Expiring Leases",
+      "noExpiringLeases": "No leases expiring in the next 30 days",
+      "pendingVacateRequests": "Pending Vacate Requests",
+      "noVacateRequests": "No pending vacate requests",
+      "noVacateRequestsDesc": "Tenant vacate requests will appear here.",
+      "activeOffboardings": "Active Offboardings",
+      "noOffboardings": "No active offboardings",
+      "noOffboardingsDesc": "Active lease offboardings will appear here."
     },
     "table": {
       "title": "Title",
@@ -370,7 +381,14 @@
       "submitted": "Submitted",
       "from": "From",
       "subject": "Subject",
-      "date": "Date"
+      "date": "Date",
+      "type": "Type",
+      "property": "Property",
+      "scheduled": "Scheduled",
+      "tenant": "Tenant",
+      "moveOut": "Move-Out",
+      "action": "Action",
+      "step": "Step"
     }
   },
   "loading": {
@@ -491,6 +509,56 @@
       "dataRetention": "Data Retention Policy",
       "dataProcessing": "Data Processing Consent",
       "dataProcessingDescription": "I consent to the processing of my personal data"
+    },
+    "security": {
+      "changePassword": "Change Password",
+      "changePasswordDescription": "Enter your current password and choose a new one. Password must be 8–15 characters with at least one uppercase letter and one number.",
+      "currentPassword": "Current Password",
+      "currentPasswordPlaceholder": "Enter your current password",
+      "newPassword": "New Password",
+      "newPasswordPlaceholder": "Enter new password",
+      "confirmPassword": "Confirm New Password",
+      "confirmPasswordPlaceholder": "Confirm new password",
+      "updatePassword": "Update Password",
+      "passwordUpdated": "Password Updated",
+      "passwordUpdatedMessage": "Your password has been changed successfully.",
+      "passwordUpdateFailed": "Failed to Update Password",
+      "passkeys": "Passkeys",
+      "passkeysDescription": "Sign in with your fingerprint, face, or device PIN instead of a password.",
+      "passkeyName": "Passkey Name",
+      "passkeyNamePlaceholder": "e.g. \"MacBook Touch ID\"",
+      "addPasskey": "Add Passkey",
+      "registering": "Registering...",
+      "loadingPasskeys": "Loading passkeys...",
+      "noPasskeys": "No passkeys registered yet. Add one to sign in with your fingerprint, face, or device PIN.",
+      "unnamedPasskey": "Unnamed Passkey",
+      "synced": "synced",
+      "syncedAcrossDevices": "Synced across devices",
+      "unknownDate": "Unknown",
+      "lastUsed": "Used {date}",
+      "neverUsed": "Never used",
+      "enterPasswordToConfirm": "Enter password to confirm",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "removePasskey": "Remove passkey",
+      "passkeyRemoved": "Passkey removed successfully.",
+      "passkeyRegistered": "Passkey registered successfully.",
+      "passkeyNameRequired": "Please enter a name for this passkey.",
+      "passkeyCancelled": "Registration was cancelled.",
+      "passkeyRemoveFailed": "Failed to remove passkey",
+      "passkeyRegisterFailed": "Failed to register passkey",
+      "browserNoPasskey": "Your browser does not support passkeys.",
+      "dangerZone": "Danger Zone",
+      "dangerZoneDescription": "Irreversible account actions",
+      "requestAccountDeletion": "Request Account Deletion",
+      "guidedTours": "Guided Tours",
+      "guidedToursDescription": "Take a quick tour of your profile page, or reset all tours to see them again when you visit each page.",
+      "startProfileTour": "Start Profile Tour",
+      "resetAllTours": "Reset All Tours",
+      "toursReset": "Tours Reset",
+      "toursResetMessage": "Guided tours will appear again on your next visit.",
+      "toursResetFailed": "Failed to reset tours",
+      "tourStartFailed": "Failed to start tour"
     },
     "view": {
       "accountSettings": "Account Settings",
@@ -1316,6 +1384,28 @@
     "liveShort": "Live"
   },
   "tours": {
+    "profile": {
+      "0": {
+        "title": "Your Profile",
+        "description": "This is your profile header — it shows your name, role, and key account details at a glance."
+      },
+      "1": {
+        "title": "Profile Tabs",
+        "description": "Switch between Overview and Settings to view your personal info, notification preferences, and account configuration."
+      },
+      "2": {
+        "title": "Account Settings",
+        "description": "View your theme, language, timezone, login type, and privacy consent status here."
+      },
+      "3": {
+        "title": "Notification Preferences",
+        "description": "Check which notification channels are enabled — email, in-app, SMS, and category-specific alerts."
+      },
+      "4": {
+        "title": "Guided Tours",
+        "description": "Already seen a tour? Reset them here to replay on your next visit to each page."
+      }
+    },
     "pm-dashboard": {
       "0": {
         "title": "Your Command Center",
