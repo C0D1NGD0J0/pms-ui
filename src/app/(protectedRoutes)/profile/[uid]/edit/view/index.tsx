@@ -123,12 +123,7 @@ export function ProfileEditView({
         subtitle: "Update security settings and password",
         icon: <Icon name="bx-shield" />,
         hasError: hasTabErrors("security"),
-        content: (
-          <SecurityTab
-            profileForm={profileForm}
-            handleNestedChange={handleNestedChange}
-          />
-        ),
+        content: <SecurityTab />,
       },
     ];
 

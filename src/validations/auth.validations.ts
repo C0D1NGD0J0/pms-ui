@@ -39,7 +39,11 @@ export const SignupSchema = z
     email: z.string().email({ message: "Invalid email address" }),
     password: z
       .string()
-      .min(8, { message: "Password must be at least 8 characters long" }),
+      .min(8, { message: "Password must be at least 8 characters" })
+      .max(15, { message: "Password must be less than 15 characters" })
+      .regex(/^(?=.*[A-Z])(?=.*\d)/, {
+        message: "Must contain at least one uppercase letter and one number",
+      }),
     cpassword: z.string(),
     location: z.string().min(3, { message: "Location is required" }),
     accountType: z.object({
@@ -221,7 +225,11 @@ export const ResetPasswordSchema = z
   .object({
     password: z
       .string()
-      .min(8, { message: "Password must be at least 8 characters long" }),
+      .min(8, { message: "Password must be at least 8 characters" })
+      .max(15, { message: "Password must be less than 15 characters" })
+      .regex(/^(?=.*[A-Z])(?=.*\d)/, {
+        message: "Must contain at least one uppercase letter and one number",
+      }),
     cpassword: z.string(),
     token: z
       .string()
@@ -263,3 +271,24 @@ export const LoginSchema = z
       });
     }
   });
+
+export const ChangePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, { message: "Current password is required" }),
+    newPassword: z
+      .string()
+      .min(8, { message: "Password must be at least 8 characters" })
+      .max(15, { message: "Password must be less than 15 characters" })
+      .regex(/^(?=.*[A-Z])(?=.*\d)/, {
+        message: "Must contain at least one uppercase letter and one number",
+      }),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"],
+  });
+
+export type ChangePasswordFormValues = z.infer<typeof ChangePasswordSchema>;
