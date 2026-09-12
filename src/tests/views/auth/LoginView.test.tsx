@@ -18,6 +18,9 @@ const mockProps = {
   handleModalConfirm: jest.fn(),
   handleBack: jest.fn(),
   handleResendOTP: jest.fn(),
+  isPasskeyPromptActive: false,
+  handlePasskeyFallback: jest.fn(),
+  handleDiscoverablePasskeyLogin: jest.fn(),
 };
 
 function LoginViewWrapper(props: Partial<typeof mockProps> = {}) {
