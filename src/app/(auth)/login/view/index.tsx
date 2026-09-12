@@ -20,15 +20,18 @@ import {
 interface LoginViewProps {
   form: UseFormReturnType<ILoginForm>;
   loginStep: "email" | "credentials";
-  loginType: "password" | "otp";
+  loginType: "password" | "otp" | "passkey";
   maskedPhone: string;
   isSubmitting: boolean;
   isModalOpen: boolean;
+  isPasskeyPromptActive: boolean;
   userAccounts: Array<{ cuid: string; clientDisplayName: string }>;
   selectedClient: string;
   handleSubmit: (values: ILoginForm) => void;
   handleSelect: (cuid: string) => void;
   handleModalConfirm: () => void;
+  handlePasskeyFallback: () => void;
+  handleDiscoverablePasskeyLogin: () => void;
   toggleModal: (isOpen: boolean) => void;
   handleBack: () => void;
   handleResendOTP: () => void;
@@ -51,11 +54,14 @@ export function LoginView({
   selectedClient,
   handleSelect,
   handleModalConfirm,
+  handlePasskeyFallback,
+  handleDiscoverablePasskeyLogin,
   toggleModal,
   handleSubmit,
   handleBack,
   handleResendOTP,
   isSubmitting,
+  isPasskeyPromptActive,
 }: LoginViewProps) {
   const t = useTranslations("auth");
   return (
@@ -212,6 +218,31 @@ export function LoginView({
               </>
             )}
 
+            {loginStep === "credentials" && loginType === "passkey" && (
+              <div className="passkey-prompt">
+                {isPasskeyPromptActive ? (
+                  <div className="passkey-prompt__active">
+                    <Icon name="bx-fingerprint" />
+                    <p>Verifying your identity...</p>
+                    <p className="passkey-prompt__hint">
+                      Follow the prompt from your browser or device.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="passkey-prompt__fallback">
+                    <p>Passkey authentication was cancelled or failed.</p>
+                    <button
+                      type="button"
+                      className="btn-text"
+                      onClick={handlePasskeyFallback}
+                    >
+                      Use password instead
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="btn-group">
               {loginStep === "credentials" && (
                 <Button
@@ -247,7 +278,12 @@ export function LoginView({
             </div>
           </Form>
 
-          {loginStep === "email" && <SocialLoginButtons />}
+          {loginStep === "email" && (
+            <SocialLoginButtons
+              onPasskeyLogin={handleDiscoverablePasskeyLogin}
+              isLoading={isPasskeyPromptActive}
+            />
+          )}
         </AuthFormPanel>
       </ModernAuthLayout>
 
