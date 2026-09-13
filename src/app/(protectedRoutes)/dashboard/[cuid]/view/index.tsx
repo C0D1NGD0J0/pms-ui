@@ -187,10 +187,8 @@ export function DashboardView({
         dataIndex: "priority",
         key: "priority",
         render: (_val, row) => {
-          const priority = row.priority.toLowerCase();
-          const label =
-            MR_PRIORITY_LABEL[priority as keyof typeof MR_PRIORITY_LABEL] ??
-            row.priority;
+          const priority = row.priority.toLowerCase() as keyof typeof MR_PRIORITY_LABEL;
+          const label = MR_PRIORITY_LABEL[priority] ?? row.priority;
           return <PriorityBadge priority={priority}>{label}</PriorityBadge>;
         },
       },
