@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <style>
+    .envelope { animation: float 3s ease-in-out infinite; }
+    .checkmark { animation: draw 1s ease-out 0.5s both; }
+    .sparkle { animation: twinkle 2s ease-in-out infinite; }
+    .sparkle:nth-child(2) { animation-delay: 0.4s; }
+    .sparkle:nth-child(3) { animation-delay: 0.8s; }
+    .ring { animation: pulse-ring 2s ease-out infinite; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes draw {
+      0% { stroke-dashoffset: 60; opacity: 0; }
+      50% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @keyframes pulse-ring {
+      0% { r: 55; opacity: 0.4; }
+      100% { r: 75; opacity: 0; }
+    }
+  </style>
+
+  <!-- Background circle -->
+  <circle cx="200" cy="130" r="90" fill="#124e66" opacity="0.06"/>
+
+  <!-- Pulse ring -->
+  <circle class="ring" cx="200" cy="130" r="55" stroke="#124e66" stroke-width="1.5" fill="none" opacity="0.3"/>
+
+  <!-- Envelope body -->
+  <g class="envelope">
+    <rect x="140" y="105" width="120" height="80" rx="8" fill="#fff" stroke="#124e66" stroke-width="2.5"/>
+    <!-- Envelope flap -->
+    <path d="M140 113l60 40 60-40" stroke="#124e66" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Letter peeking out -->
+    <rect x="155" y="95" width="90" height="20" rx="4" fill="#e8f4f8" stroke="#124e66" stroke-width="1.5"/>
+    <line x1="165" y1="103" x2="225" y2="103" stroke="#124e66" stroke-width="1.5" opacity="0.3" stroke-linecap="round"/>
+    <line x1="165" y1="109" x2="210" y2="109" stroke="#124e66" stroke-width="1.5" opacity="0.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Checkmark circle -->
+  <circle cx="245" cy="100" r="18" fill="#00be1c" opacity="0.15"/>
+  <circle cx="245" cy="100" r="14" fill="#00be1c"/>
+  <path class="checkmark" d="M237 100l5 5 10-10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="0"/>
+
+  <!-- Sparkles -->
+  <g class="sparkle">
+    <circle cx="155" cy="90" r="3" fill="#d4a017"/>
+  </g>
+  <g class="sparkle">
+    <circle cx="260" cy="80" r="2.5" fill="#124e66"/>
+  </g>
+  <g class="sparkle">
+    <circle cx="170" cy="190" r="2" fill="#d4a017"/>
+  </g>
+
+  <!-- Text area hints -->
+  <text x="200" y="230" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="600" fill="#124e66">Check your inbox</text>
+  <text x="200" y="250" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#7d8da1">We sent a verification link to your email</text>
+</svg>

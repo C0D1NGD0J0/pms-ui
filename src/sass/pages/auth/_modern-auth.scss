@@ -1023,23 +1023,28 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: $space-xl 0;
-  gap: $space-md;
+  padding: $space-xl $space-lg;
+  gap: $space-lg;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
 
   &__icon-wrapper {
-    width: 6rem;
-    height: 6rem;
+    width: 8rem;
+    height: 8rem;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: themeColor("success", 0.1);
+    background: themeColor("secondary", 0.12);
+    animation: auth-success-scale 0.5s ease-out;
   }
 
   &__icon {
-    font-size: 3.2rem;
-    color: themeColor("success");
+    font-size: 4rem;
+    color: themeColor("secondary");
   }
 
   &__title {
@@ -1049,11 +1054,17 @@
     margin: 0;
   }
 
+  &__subtitle {
+    font-size: $fs-md;
+    color: themeColor("dark-grey");
+    margin: 0;
+  }
+
   &__message {
     font-size: $fs-base;
     color: themeColor("grey");
-    line-height: 1.6;
-    max-width: 32rem;
+    line-height: 1.7;
+    max-width: 36rem;
     margin: 0;
   }
 

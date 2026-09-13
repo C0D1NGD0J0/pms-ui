@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { validatePhoneNumber } from "@utils/helpers";
+import { toDateInputString } from "@utils/dateFormatter";
 
 export const AccountActivationSchema = z.object({
   token: z
@@ -23,13 +24,11 @@ export const AccountActivationSchema = z.object({
     .string({ message: "Last name is required" })
     .min(1, { message: "Last name is required" })
     .max(50, { message: "Last name must be 50 characters or fewer" }),
-  consentDate: z.string({ message: "Today's date is required" }).refine(
-    (val) => {
-      const today = new Date().toISOString().split("T")[0];
-      return val === today;
-    },
-    { message: "Date must match today's date (YYYY-MM-DD)" }
-  ),
+  consentDate: z
+    .string({ message: "Today's date is required" })
+    .refine((val) => val === toDateInputString(), {
+      message: "Date must match today's date (YYYY-MM-DD)",
+    }),
 });
 
 export const SignupSchema = z

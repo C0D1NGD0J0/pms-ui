@@ -46,6 +46,7 @@ export default function Register() {
     plansData,
     isLoadingPlans,
     isPlansError,
+    registrationSuccess,
     preselectedInterval,
   } = useRegisterLogic(config);
 
@@ -67,6 +68,7 @@ export default function Register() {
       plansData={plansData}
       isLoadingPlans={isLoadingPlans}
       isPlansError={isPlansError}
+      registrationSuccess={registrationSuccess}
       preselectedInterval={preselectedInterval}
     />
   );

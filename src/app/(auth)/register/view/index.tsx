@@ -44,6 +44,7 @@ interface RegisterViewProps {
   plansData: any;
   isLoadingPlans: boolean;
   isPlansError: boolean;
+  registrationSuccess: boolean;
   preselectedInterval?: BillingInterval;
 }
 
@@ -63,11 +64,61 @@ export function RegisterView({
   plansData,
   isLoadingPlans,
   isPlansError,
+  registrationSuccess,
   preselectedInterval,
 }: RegisterViewProps) {
   const t = useTranslations("auth");
   const { openNotification } = useNotification();
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+
+  if (registrationSuccess) {
+    return (
+      <ModernAuthLayout
+        brandContent={
+          <AuthBrandPanel>
+            <img
+              src="/assets/imgs/logo-compact-dark.svg"
+              alt="PropertyDesk"
+              className="auth-brand-panel__logo"
+            />
+            <h1 className="auth-brand-panel__title">
+              {t("register.successTitle")}
+            </h1>
+            <p className="auth-brand-panel__subtitle">
+              {t("register.successSubtitle")}
+            </p>
+            <object
+              type="image/svg+xml"
+              data="/assets/auth/register-success.svg"
+              className="auth-brand-panel__illustration"
+            >
+              Registration success illustration
+            </object>
+          </AuthBrandPanel>
+        }
+      >
+        <AuthFormPanel>
+          <div className="auth-success-panel">
+            <div className="auth-success-panel__icon-wrapper">
+              <Icon name="bx-check" className="auth-success-panel__icon" />
+            </div>
+            <h2 className="auth-success-panel__title">
+              {t("register.accountCreated")}
+            </h2>
+            <p className="auth-success-panel__subtitle">
+              {t("register.checkEmailMessage")}
+            </p>
+            <p className="auth-success-panel__message">
+              {t("register.activationInstructions")}
+            </p>
+            <Link href="/login" className="btn btn-primary btn-block">
+              <Icon name="bx-log-in" /> {t("register.goToLogin")}
+            </Link>
+          </div>
+        </AuthFormPanel>
+      </ModernAuthLayout>
+    );
+  }
 
   if (currentStep === 0) {
     return (

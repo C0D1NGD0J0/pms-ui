@@ -102,6 +102,52 @@ export function AccountActivationView({
     return <Loading description="Broken url..." />;
   }
 
+  if (isSuccess) {
+    return (
+      <ModernAuthLayout
+        brandContent={
+          <AuthBrandPanel>
+            <img
+              src="/assets/imgs/logo-compact-dark.svg"
+              alt="PropertyDesk"
+              className="auth-brand-panel__logo"
+            />
+            <h1 className="auth-brand-panel__title">{t("successTitle")}</h1>
+            <p className="auth-brand-panel__subtitle">{t("successMessage")}</p>
+            <object
+              type="image/svg+xml"
+              data="/assets/auth/activate.svg"
+              className="auth-brand-panel__illustration"
+            >
+              Activation illustration
+            </object>
+          </AuthBrandPanel>
+        }
+      >
+        <AuthFormPanel>
+          <div className="auth-success-panel">
+            <div className="auth-success-panel__icon-wrapper">
+              <Icon
+                name="bx-check-circle"
+                className="auth-success-panel__icon"
+              />
+            </div>
+            <h2 className="auth-success-panel__title">{t("successTitle")}</h2>
+            <p className="auth-success-panel__subtitle">
+              {t("successMessage")}
+            </p>
+            <p className="auth-success-panel__message">
+              {t("successRedirect")}
+            </p>
+            <Link href="/login" className="btn btn-primary btn-block">
+              <Icon name="bx-log-in" /> {t("signIn")}
+            </Link>
+          </div>
+        </AuthFormPanel>
+      </ModernAuthLayout>
+    );
+  }
+
   return (
     <ModernAuthLayout
       brandContent={
@@ -123,37 +169,16 @@ export function AccountActivationView({
         title={t("consentTitle")}
         subtitle={t("consentDescription")}
       >
-        {isSuccess ? (
-          <div className="auth-success-panel">
-            <div className="auth-success-panel__icon-wrapper">
-              <Icon
-                name="bx-check-circle"
-                className="auth-success-panel__icon"
-              />
-            </div>
-            <h2 className="auth-success-panel__title">{t("successTitle")}</h2>
-            <p className="auth-success-panel__message">{t("successMessage")}</p>
-            <p className="auth-success-panel__redirect">
-              Redirecting to login...
-            </p>
-            <Link href="/login" className="btn btn-primary btn-full">
-              <Icon name="bx-log-in" /> {t("signIn")}
-            </Link>
-          </div>
-        ) : (
-          <>
-            <ConsentForm
-              form={form}
-              isPending={isPending}
-              onSubmit={handleSubmit}
-            />
+        <ConsentForm
+          form={form}
+          isPending={isPending}
+          onSubmit={handleSubmit}
+        />
 
-            {showResendActivation && (
-              <div style={{ marginTop: "1rem" }}>
-                {renderResendActivationPopover()}
-              </div>
-            )}
-          </>
+        {showResendActivation && (
+          <div style={{ marginTop: "1rem" }}>
+            {renderResendActivationPopover()}
+          </div>
         )}
       </AuthFormPanel>
     </ModernAuthLayout>

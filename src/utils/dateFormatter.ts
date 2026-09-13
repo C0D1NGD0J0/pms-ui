@@ -15,10 +15,10 @@ interface DateFormatterOptions {
   locale?: string;
 }
 
-/** Returns YYYY-MM-DD string suitable for HTML date inputs */
+/** Returns YYYY-MM-DD string suitable for HTML date inputs (local timezone) */
 export const toDateInputString = (date?: Date | string | null): string => {
   const d = date ? new Date(date) : new Date();
-  return d.toISOString().split("T")[0];
+  return format(d, "yyyy-MM-dd");
 };
 
 export const formatDate = (
