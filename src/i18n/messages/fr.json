@@ -148,6 +148,12 @@
       "subtitle": "Créez votre compte pour commencer",
       "haveAccount": "Vous avez déjà un compte ?",
       "signIn": "Se connecter",
+      "successTitle": "Vous y êtes presque !",
+      "successSubtitle": "Plus qu'une étape pour commencer",
+      "accountCreated": "Inscription réussie",
+      "checkEmailMessage": "Nous avons envoyé un lien de vérification à votre adresse e-mail.",
+      "activationInstructions": "Vérifiez votre boîte de réception et cliquez sur le lien d'activation pour vérifier votre compte. Si vous ne le voyez pas, vérifiez votre dossier spam.",
+      "goToLogin": "Aller à la connexion",
       "accountType": {
         "title": "Commençons",
         "subtitle": "Dites-nous en un peu plus sur vous pour personnaliser votre expérience",
@@ -222,6 +228,7 @@
       "activatingBtn": "Activation...",
       "successTitle": "Compte activé !",
       "successMessage": "Votre compte est maintenant actif. Vous pouvez vous connecter pour commencer.",
+      "successRedirect": "Vous serez redirigé vers la page de connexion sous peu.",
       "signIn": "Se connecter à votre compte"
     },
     "invite": {

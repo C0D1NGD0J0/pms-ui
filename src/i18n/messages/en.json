@@ -148,6 +148,12 @@
       "subtitle": "Create your account to get started",
       "haveAccount": "Already have an account?",
       "signIn": "Sign in",
+      "successTitle": "You're Almost There!",
+      "successSubtitle": "Just one more step to get started",
+      "accountCreated": "Registration Successful",
+      "checkEmailMessage": "We've sent a verification link to your email address.",
+      "activationInstructions": "Check your inbox and click the activation link to verify your account. If you don't see it, check your spam folder.",
+      "goToLogin": "Go to Login",
       "accountType": {
         "title": "Let's Get Started",
         "subtitle": "Tell us a bit about yourself to personalize your experience",
@@ -223,6 +229,7 @@
       "activatingBtn": "Activating...",
       "successTitle": "Account Activated!",
       "successMessage": "Your account is now active. You can sign in to get started.",
+      "successRedirect": "You will be redirected to the login page shortly.",
       "signIn": "Sign in to your account"
     },
     "invite": {
