@@ -19,6 +19,7 @@ import { useGetSubscriptionPlans } from "./queries/useGetSubscriptionPlans";
 export interface RegisterConfig {
   preselectedPlan?: SubscriptionPlan | null;
   preselectedInterval?: BillingInterval;
+  currency?: string;
 }
 
 export function useRegisterLogic(config?: RegisterConfig) {
@@ -33,14 +34,14 @@ export function useRegisterLogic(config?: RegisterConfig) {
     data: plansData,
     isLoading: isLoadingPlans,
     isError: isPlansError,
-  } = useGetSubscriptionPlans();
+  } = useGetSubscriptionPlans(config?.currency);
   const hasAppliedPreselection = useRef(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [accountType, setAccountType] = useState<
     "business" | "individual" | null
   >(null);
   const [selectedPlan, setSelectedPlan] = useState<
-    "essential" | "growth" | "portfolio" | null
+    "essential" | "growth" | "portfolio" | "enterprise" | null
   >(null);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
 
@@ -56,14 +57,21 @@ export function useRegisterLogic(config?: RegisterConfig) {
       accountType: {
         planId: "",
         lookUpKey: undefined,
-        planName: "" as "essential" | "growth" | "portfolio",
+        planName: "" as "essential" | "growth" | "portfolio" | "enterprise",
         isEnterpriseAccount: false,
         category: "individual" as const,
         billingInterval: "monthly" as const,
       },
       phoneNumber: "",
       displayName: "",
-      companyProfile: undefined,
+      companyProfile: {
+        tradingName: "",
+        legalEntityName: "",
+        website: "",
+        companyEmail: "",
+        companyPhone: "",
+        companyAddress: "",
+      },
       termsAccepted: false as unknown as true,
       dataProcessingConsent: false as unknown as true,
     },

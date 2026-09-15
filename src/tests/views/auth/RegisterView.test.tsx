@@ -30,6 +30,7 @@ const mockProps = {
   plansData: [],
   isLoadingPlans: false,
   isPlansError: false,
+  registrationSuccess: false,
 };
 
 const defaultFormValues: ISignupForm = {

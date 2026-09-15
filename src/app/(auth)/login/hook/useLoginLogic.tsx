@@ -50,6 +50,7 @@ export function useLoginLogic() {
     "password" | "otp"
   >("password");
   const [isPasskeyPromptActive, setIsPasskeyPromptActive] = useState(false);
+  const [storedPasskeyOptions, setStoredPasskeyOptions] = useState<any>(null);
 
   // Account selection modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -148,38 +149,9 @@ export function useLoginLogic() {
         setFallbackLoginType(
           (response.fallbackLoginType as "password" | "otp") || "password"
         );
+        setStoredPasskeyOptions(response.passkeyOptions);
         if (response.maskedPhone) setMaskedPhone(response.maskedPhone);
         setLoginStep("credentials");
-
-        // Auto-trigger passkey browser prompt
-        setIsPasskeyPromptActive(true);
-        try {
-          const { startAuthentication } =
-            await import("@simplewebauthn/browser");
-          const authResult = await startAuthentication({
-            optionsJSON: response.passkeyOptions,
-          } as unknown as Parameters<typeof startAuthentication>[0]);
-
-          // Submit the passkey response to login endpoint
-          const loginResult = await mutateAsync({
-            email: form.values.email,
-            passkeyResponse: authResult as unknown as Record<string, unknown>,
-            rememberMe: form.values.rememberMe,
-          } as unknown as Partial<ILoginForm>);
-
-          if (loginResult.step === "authenticated") {
-            handleAuthSuccess(loginResult);
-          }
-        } catch {
-          // User cancelled or passkey failed — fall back
-          setLoginType((response.fallbackLoginType as LoginType) || "password");
-          if (response.fallbackLoginType === "otp") {
-            // OTP was not sent yet — re-trigger resolveLoginType without passkey
-            // User can manually enter password or request OTP
-          }
-        } finally {
-          setIsPasskeyPromptActive(false);
-        }
         return;
       }
 
@@ -197,9 +169,35 @@ export function useLoginLogic() {
     }
   };
 
+  // Trigger passkey browser prompt (user-initiated, not auto)
+  const triggerPasskeyLogin = async () => {
+    if (!storedPasskeyOptions) return;
+    setIsPasskeyPromptActive(true);
+    try {
+      const { startAuthentication } = await import("@simplewebauthn/browser");
+      const authResult = await startAuthentication({
+        optionsJSON: storedPasskeyOptions,
+      } as unknown as Parameters<typeof startAuthentication>[0]);
+
+      const loginResult = await mutateAsync({
+        email: form.values.email,
+        passkeyResponse: authResult as unknown as Record<string, unknown>,
+        rememberMe: form.values.rememberMe,
+      } as unknown as Partial<ILoginForm>);
+
+      if (loginResult.step === "authenticated") {
+        handleAuthSuccess(loginResult);
+      }
+    } catch {
+      // User cancelled or passkey failed — stay on choice screen
+      setIsPasskeyPromptActive(false);
+    }
+  };
+
   // Switch from passkey to fallback auth method
   const handlePasskeyFallback = () => {
     setLoginType(fallbackLoginType);
+    setStoredPasskeyOptions(null);
     setIsPasskeyPromptActive(false);
   };
 
@@ -334,6 +332,7 @@ export function useLoginLogic() {
     handleModalConfirm,
     toggleModal: setIsModalOpen,
     isPasskeyPromptActive,
+    triggerPasskeyLogin,
     handlePasskeyFallback,
     handleDiscoverablePasskeyLogin,
     handleSubmit,

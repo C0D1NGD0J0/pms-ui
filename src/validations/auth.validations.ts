@@ -50,7 +50,7 @@ export const SignupSchema = z
       isEnterpriseAccount: z.boolean(),
       lookUpKey: z.string().optional(),
       category: z.enum(["individual", "business"]),
-      planName: z.enum(["essential", "growth", "portfolio"]),
+      planName: z.enum(["essential", "growth", "portfolio", "enterprise"]),
       billingInterval: z.enum(["monthly", "annual"]),
     }),
     displayName: z

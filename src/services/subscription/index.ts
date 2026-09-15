@@ -1,6 +1,5 @@
 import axios from "@configs/axios";
-import { buildNestedQuery } from "@utils/helpers";
-import { ISubscriptionPlan, NestedQueryParams } from "@src/interfaces";
+import { ISubscriptionPlan } from "@src/interfaces";
 import { ISMSLogsResponse, IQuotaStatus } from "@interfaces/sms.interface";
 
 class SubscriptionService {
@@ -9,12 +8,11 @@ class SubscriptionService {
 
   constructor() {}
 
-  async getSubscriptionPlans(params?: NestedQueryParams) {
+  async getSubscriptionPlans(currency?: string) {
     try {
-      const queryString = buildNestedQuery(params || {});
       let url = `${this.baseUrl}/plans`;
-      if (queryString) {
-        url += `?${queryString}`;
+      if (currency) {
+        url += `?currency=${encodeURIComponent(currency)}`;
       }
 
       const result = await axios.get<{ data: ISubscriptionPlan[] }>(

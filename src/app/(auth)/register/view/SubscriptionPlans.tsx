@@ -25,6 +25,7 @@ const PLAN_ICONS: Record<string, string> = {
   essential: "bx-user",
   growth: "bx-trending-up",
   portfolio: "bx-buildings",
+  enterprise: "bx-crown",
 };
 
 export default function SubscriptionPlans({
@@ -54,13 +55,14 @@ export default function SubscriptionPlans({
   }
 
   const filterPlan = (plan: IServerSubscriptionPlan) => {
-    if (
-      accountType === "business" &&
-      (plan.planName === "essential" || plan.priceInCents === 0)
-    )
-      return false;
-    if (accountType === "individual" && plan.planName === "portfolio")
-      return false;
+    if (accountType === "individual") {
+      // Individual: Essential + Growth only
+      return plan.planName === "essential" || plan.planName === "growth";
+    }
+    if (accountType === "business") {
+      // Business: Portfolio + Enterprise only
+      return plan.planName === "portfolio" || plan.planName === "enterprise";
+    }
     return true;
   };
 
@@ -70,15 +72,9 @@ export default function SubscriptionPlans({
 
   const renderPlanCard = (plan: IServerSubscriptionPlan) => {
     const icon = PLAN_ICONS[plan.planName] || "bx-briefcase";
-    let priceValue: string;
-
-    if (isAnnual) {
-      const price = plan.pricing.annual.displayPrice;
-      priceValue = price.replace(/[^0-9.]/g, "");
-    } else {
-      const price = plan.pricing.monthly.displayPrice;
-      priceValue = price.replace(/[^0-9.]/g, "");
-    }
+    const displayPrice = isAnnual
+      ? plan.pricing.annual.displayPrice
+      : plan.pricing.monthly.displayPrice;
 
     return (
       <div
@@ -96,8 +92,7 @@ export default function SubscriptionPlans({
         <p className="pricing-card__description">{plan.description}</p>
         <div className="pricing-card__price">
           <span className="pricing-card__amount">
-            <span className="currency">$</span>
-            <span className="price-value">{priceValue}</span>
+            <span className="price-value">{displayPrice}</span>
           </span>
           <span className="pricing-card__period">
             / {isAnnual ? "year" : "month"}
@@ -180,28 +175,29 @@ export default function SubscriptionPlans({
           {accountType === "individual" ? (
             <>
               <h2 className="enterprise-cta__title">
-                <Icon name="bx-buildings" /> Managing a Growing Portfolio?
+                <Icon name="bx-buildings" /> Need More Than Growth?
               </h2>
               <p className="enterprise-cta__description">
-                Our Portfolio plan offers advanced reporting &amp; analytics,
-                expense tracking, customizable lease agreements, and priority
-                support. Available for business accounts.
+                Managing multiple properties or a growing team? Switch to a
+                business account to access Portfolio and Enterprise plans with
+                unlimited properties, advanced analytics, and priority support.
               </p>
             </>
           ) : (
             <>
               <h2 className="enterprise-cta__title">
-                <Icon name="bx-help-circle" /> Need Help Choosing?
+                <Icon name="bx-help-circle" /> Not Sure Which Plan Fits?
               </h2>
               <p className="enterprise-cta__description">
-                Not sure which plan is right for your business? Our team can
-                walk you through the features and help you find the best fit.
+                Both plans include full property management tools. Enterprise
+                adds unlimited properties, white-label branding, custom lease
+                templates, and a dedicated account manager.
               </p>
               <a
                 href="mailto:support@propertydesk.com"
                 className="enterprise-cta__link"
               >
-                <Icon name="bx-envelope" /> Contact our team
+                <Icon name="bx-envelope" /> Talk to our sales team
               </a>
             </>
           )}

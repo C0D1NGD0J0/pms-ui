@@ -2,13 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { SUBSCRIPTION_QUERY_KEYS } from "@utils/constants";
 import { subscriptionService } from "@src/services/subscription";
 
-export const useGetSubscriptionPlans = () => {
+export const useGetSubscriptionPlans = (currency?: string) => {
   const query = useQuery({
-    queryKey: SUBSCRIPTION_QUERY_KEYS.getSubscriptionPlans(),
-    queryFn: async () => {
-      const resp = await subscriptionService.getSubscriptionPlans();
-      return resp;
-    },
+    queryKey: [...SUBSCRIPTION_QUERY_KEYS.getSubscriptionPlans(), currency],
+    queryFn: () => subscriptionService.getSubscriptionPlans(currency),
   });
 
   return {

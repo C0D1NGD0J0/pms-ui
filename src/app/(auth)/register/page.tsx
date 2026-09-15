@@ -2,6 +2,10 @@
 import React from "react";
 import { useSearchParams } from "next/navigation";
 import {
+  validateSubscriptionCurrency,
+  detectSubscriptionCurrency,
+} from "@utils/currencyMapper";
+import {
   VALID_BILLING_INTERVALS,
   type SubscriptionPlan,
   type BillingInterval,
@@ -15,8 +19,11 @@ export default function Register() {
   const searchParams = useSearchParams();
   const rawPlan = searchParams.get("plan");
   const rawInterval = searchParams.get("interval");
+  const rawCurrency = searchParams.get("currency");
 
   const config: RegisterConfig = {
+    currency:
+      validateSubscriptionCurrency(rawCurrency) || detectSubscriptionCurrency(),
     preselectedPlan: (VALID_PLAN_NAMES as readonly string[]).includes(
       rawPlan || ""
     )
