@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
+import TenantLogo from "@components/TenantLogo";
 import { UseFormReturnType } from "@mantine/form";
 import { ConsentForm } from "@components/ConsentForm";
 import { AuthIconInput, Button } from "@components/FormElements/";
@@ -107,9 +108,11 @@ export function AccountActivationView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <img
-              src="/assets/imgs/logo-compact-dark.svg"
-              alt="PropertyDesk"
+            <TenantLogo
+              variant="compact"
+              on="dark"
+              width={64}
+              height={64}
               className="auth-brand-panel__logo"
             />
             <h1 className="auth-brand-panel__title">{t("successTitle")}</h1>
@@ -135,9 +138,6 @@ export function AccountActivationView({
             <h2 className="auth-success-panel__title">{t("successTitle")}</h2>
             <p className="auth-success-panel__subtitle">
               {t("successMessage")}
-            </p>
-            <p className="auth-success-panel__message">
-              {t("successRedirect")}
             </p>
             <Link href="/login" className="btn btn-primary btn-block">
               <Icon name="bx-log-in" /> {t("signIn")}

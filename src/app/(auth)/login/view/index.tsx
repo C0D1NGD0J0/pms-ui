@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import TenantLogo from "@components/TenantLogo";
 import { UseFormReturnType } from "@mantine/form";
 import { ILoginForm } from "@interfaces/auth.interface";
 import { SelectClientAccountModal } from "@components/SelectClientAccountModal";
@@ -30,6 +31,7 @@ interface LoginViewProps {
   handleSubmit: (values: ILoginForm) => void;
   handleSelect: (cuid: string) => void;
   handleModalConfirm: () => void;
+  triggerPasskeyLogin: () => void;
   handlePasskeyFallback: () => void;
   handleDiscoverablePasskeyLogin: () => void;
   toggleModal: (isOpen: boolean) => void;
@@ -54,6 +56,7 @@ export function LoginView({
   selectedClient,
   handleSelect,
   handleModalConfirm,
+  triggerPasskeyLogin,
   handlePasskeyFallback,
   handleDiscoverablePasskeyLogin,
   toggleModal,
@@ -69,11 +72,12 @@ export function LoginView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <img
-              src="/assets/imgs/logo-icon.svg"
-              alt="PropertyDesk"
+            <TenantLogo
+              variant="compact"
+              on="dark"
+              width={64}
+              height={64}
               className="auth-brand-panel__logo"
-              style={{ width: "6.4rem", height: "6.4rem" }}
             />
             <h1 className="auth-brand-panel__title">{t("brand.name")}</h1>
             <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
@@ -229,11 +233,20 @@ export function LoginView({
                     </p>
                   </div>
                 ) : (
-                  <div className="passkey-prompt__fallback">
-                    <p>Passkey authentication was cancelled or failed.</p>
+                  <div className="passkey-prompt__choice">
+                    <p className="passkey-prompt__title">
+                      How do you want to sign in?
+                    </p>
                     <button
                       type="button"
-                      className="btn-text"
+                      className="btn btn-primary passkey-prompt__btn"
+                      onClick={triggerPasskeyLogin}
+                    >
+                      <Icon name="bx-fingerprint" /> Sign in with passkey
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-text passkey-prompt__fallback-link"
                       onClick={handlePasskeyFallback}
                     >
                       Use password instead

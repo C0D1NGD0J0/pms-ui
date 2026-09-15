@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { ChangeEvent, useState } from "react";
+import TenantLogo from "@components/TenantLogo";
 import { ISignupForm } from "@interfaces/index";
 import { UseFormReturnType } from "@mantine/form";
 import { Button, Form } from "@components/FormElements";
@@ -76,9 +77,11 @@ export function RegisterView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <img
-              src="/assets/imgs/logo-compact-dark.svg"
-              alt="PropertyDesk"
+            <TenantLogo
+              variant="compact"
+              on="dark"
+              width={64}
+              height={64}
               className="auth-brand-panel__logo"
             />
             <h1 className="auth-brand-panel__title">
@@ -125,9 +128,11 @@ export function RegisterView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <img
-              src="/assets/imgs/logo-compact-dark.svg"
-              alt="PropertyDesk"
+            <TenantLogo
+              variant="compact"
+              on="dark"
+              width={64}
+              height={64}
               className="auth-brand-panel__logo"
             />
             <h1 className="auth-brand-panel__title">{t("register.title")}</h1>
@@ -269,9 +274,11 @@ export function RegisterView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <img
-              src="/assets/imgs/logo-compact-dark.svg"
-              alt="PropertyDesk"
+            <TenantLogo
+              variant="compact"
+              on="dark"
+              width={64}
+              height={64}
               className="auth-brand-panel__logo"
             />
             <h1 className="auth-brand-panel__title">{t("register.title")}</h1>
