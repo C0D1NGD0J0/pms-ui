@@ -31,8 +31,10 @@ jest.mock("@theme/theme.config", () => ({
 // Mock auth store
 jest.mock("@store/auth.store", () => ({
   useAuth: () => ({
-    currentUser: {
-      cuid: "TEST_CUID",
+    user: {
+      client: {
+        cuid: "TEST_CUID",
+      },
       fullname: "Test User",
       email: "test@example.com",
     },

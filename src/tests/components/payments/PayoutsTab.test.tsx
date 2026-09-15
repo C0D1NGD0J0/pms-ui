@@ -7,6 +7,17 @@ jest.mock("@app/(protectedRoutes)/payments/[cuid]/hooks/usePayouts", () => ({
   usePayoutHistory: jest.fn(),
 }));
 
+jest.mock("@store/auth.store", () => ({
+  useAuth: () => ({
+    user: {
+      paymentProcessor: {
+        isSetup: true,
+        chargesEnabled: true,
+      },
+    },
+  }),
+}));
+
 import { PayoutsTab } from "@app/(protectedRoutes)/payments/[cuid]/components/PayoutsTab";
 import {
   usePayoutBalance,

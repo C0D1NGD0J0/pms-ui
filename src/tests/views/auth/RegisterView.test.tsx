@@ -14,6 +14,118 @@ jest.mock("@hooks/useGeolocation", () => ({
   }),
 }));
 
+const mockPlansData = [
+  {
+    planName: "essential",
+    name: "Basic",
+    description: "For individual landlords",
+    trialDays: 14,
+    ctaText: "Get Started",
+    isFeatured: false,
+    displayOrder: 1,
+    priceInCents: 0,
+    transactionFeePercent: 0,
+    isCustomPricing: false,
+    seatPricing: {
+      includedSeats: 1,
+      additionalSeatPriceCents: 0,
+      maxAdditionalSeats: 0,
+    },
+    limits: { maxProperties: 3, maxUnits: 10, maxVendors: 5 },
+    entitlements: {},
+    featureList: ["Up to 3 properties"],
+    pricing: {
+      monthly: {
+        priceId: null,
+        priceInCents: 0,
+        displayPrice: "Free",
+        lookUpKey: null,
+      },
+      annual: {
+        priceId: null,
+        priceInCents: 0,
+        displayPrice: "Free",
+        savingsPercent: 0,
+        savingsDisplay: "$0",
+        lookUpKey: null,
+      },
+    },
+  },
+  {
+    planName: "starter",
+    name: "Starter",
+    description: "For growing portfolios",
+    trialDays: 14,
+    ctaText: "Start Free Trial",
+    isFeatured: false,
+    displayOrder: 2,
+    priceInCents: 2900,
+    transactionFeePercent: 2,
+    isCustomPricing: false,
+    seatPricing: {
+      includedSeats: 2,
+      additionalSeatPriceCents: 500,
+      maxAdditionalSeats: 3,
+    },
+    limits: { maxProperties: 10, maxUnits: 50, maxVendors: 10 },
+    entitlements: {},
+    featureList: ["Up to 10 properties"],
+    pricing: {
+      monthly: {
+        priceId: "price_starter_m",
+        priceInCents: 2900,
+        displayPrice: "$29",
+        lookUpKey: "starter_monthly",
+      },
+      annual: {
+        priceId: "price_starter_a",
+        priceInCents: 27840,
+        displayPrice: "$278",
+        savingsPercent: 20,
+        savingsDisplay: "$70",
+        lookUpKey: "starter_annual",
+      },
+    },
+  },
+  {
+    planName: "growth",
+    name: "Professional",
+    description: "For professional managers",
+    trialDays: 14,
+    ctaText: "Start Free Trial",
+    isFeatured: true,
+    featuredBadge: "Most Popular",
+    displayOrder: 3,
+    priceInCents: 7900,
+    transactionFeePercent: 1.5,
+    isCustomPricing: false,
+    seatPricing: {
+      includedSeats: 5,
+      additionalSeatPriceCents: 800,
+      maxAdditionalSeats: 10,
+    },
+    limits: { maxProperties: 50, maxUnits: 200, maxVendors: 25 },
+    entitlements: {},
+    featureList: ["Up to 50 properties"],
+    pricing: {
+      monthly: {
+        priceId: "price_growth_m",
+        priceInCents: 7900,
+        displayPrice: "$79",
+        lookUpKey: "growth_monthly",
+      },
+      annual: {
+        priceId: "price_growth_a",
+        priceInCents: 75840,
+        displayPrice: "$758",
+        savingsPercent: 20,
+        savingsDisplay: "$190",
+        lookUpKey: "growth_annual",
+      },
+    },
+  },
+];
+
 const mockProps = {
   isPending: false,
   currentStep: 0,
@@ -27,7 +139,7 @@ const mockProps = {
   handleSubmit: jest.fn(),
   selectedPlan: null as string | null,
   handleSelectPlan: jest.fn(),
-  plansData: [],
+  plansData: mockPlansData,
   isLoadingPlans: false,
   isPlansError: false,
   registrationSuccess: false,
@@ -110,8 +222,8 @@ describe("RegisterView Component", () => {
 
     expect(handleSelectPlanMock).toHaveBeenCalledTimes(1);
     expect(handleSelectPlanMock.mock.calls[0][0]).toBe("starter");
-    expect(handleSelectPlanMock.mock.calls[0][1]).toBe(null); // pricingId
-    expect(handleSelectPlanMock.mock.calls[0][2]).toBe(null); // lookUpKey
+    expect(handleSelectPlanMock.mock.calls[0][1]).toBe("price_starter_m"); // pricingId
+    expect(handleSelectPlanMock.mock.calls[0][2]).toBe("starter_monthly"); // lookUpKey
   });
 
   it("should render user info step (Step 2)", () => {

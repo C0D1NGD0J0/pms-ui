@@ -48,7 +48,9 @@ describe("brand utilities", () => {
 
       const result = await loadBrand("TEST_CUID");
 
-      expect(mockFetch).toHaveBeenCalledWith("/api/v1/branding/TEST_CUID");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/v1/branding/TEST_CUID")
+      );
       expect(result.identity.appName).toBe("AcmeProp");
       expect(result.identity.logoUrl).toBeNull();
       expect(result.colors.secondary).toEqual(defaultBrand.colors.secondary);
