@@ -80,6 +80,21 @@ class AuthService {
     }
   };
 
+  submitFeedback = async (
+    cuid: string,
+    data: { category: string; message: string; rating?: number }
+  ) => {
+    try {
+      const res = await axios.post(`${this.baseUrl}/${cuid}/feedback`, data, {
+        ...this.axiosConfig,
+        formId: "feedback",
+      });
+      return res;
+    } catch {
+      // Fire-and-forget — don't block logout on failure
+    }
+  };
+
   accountActivation = async (
     cuid: string,
     data: {
