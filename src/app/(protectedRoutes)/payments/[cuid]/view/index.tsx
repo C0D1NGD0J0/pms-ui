@@ -48,6 +48,7 @@ export function PaymentsView({
         label: t("pageTitle"),
         icon: "bx-money",
         group: "Collection",
+        groupVariant: "warning" as const,
         isVisible: true,
       },
       {
@@ -55,6 +56,7 @@ export function PaymentsView({
         label: t("requestPayment"),
         icon: "bx-send",
         group: "Collection",
+        groupVariant: "warning" as const,
         isVisible: permission.isManagerOrAbove,
       },
       {
@@ -62,6 +64,7 @@ export function PaymentsView({
         label: t("recordPayment"),
         icon: "bx-edit",
         group: "Collection",
+        groupVariant: "warning" as const,
         isVisible: permission.isManagerOrAbove,
       },
       {
@@ -69,6 +72,7 @@ export function PaymentsView({
         label: t("expenses.title"),
         icon: "bx-wallet",
         group: "Finance",
+        groupVariant: "success" as const,
         isVisible: hasExpenses,
       },
       {
@@ -76,6 +80,7 @@ export function PaymentsView({
         label: t("payouts.title"),
         icon: "bx-transfer",
         group: "Finance",
+        groupVariant: "success" as const,
         isVisible:
           permission.isSuperAdmin ||
           permission.inDepartment(["accounting", "finance"]),
@@ -85,6 +90,7 @@ export function PaymentsView({
         label: t("financialReports.title"),
         icon: "bx-line-chart",
         group: "Analytics",
+        groupVariant: "warning" as const,
         isVisible: hasReporting,
       },
     ],
