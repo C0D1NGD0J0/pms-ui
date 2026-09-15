@@ -56,6 +56,7 @@ export function ProfileEditView({
   smsConsented,
   onSMSConsentChange,
 }: ProfileEditViewProps) {
+  const [phoneBannerDismissed, setPhoneBannerDismissed] = React.useState(false);
   const accordionItems: AccordionItem[] = React.useMemo(() => {
     const items = [
       {
@@ -173,6 +174,7 @@ export function ProfileEditView({
 
       {phoneVerification &&
         !phoneVerification.verified &&
+        !phoneBannerDismissed &&
         profileForm.values.personalInfo?.phoneNumber && (
           <Banner
             type="info"
@@ -180,6 +182,7 @@ export function ProfileEditView({
             title="Verify your phone number"
             description="Verify your phone to receive SMS notifications for maintenance updates, lease reminders, and more."
             dismissible
+            onDismiss={() => setPhoneBannerDismissed(true)}
             actions={
               onVerifyPhone
                 ? [
