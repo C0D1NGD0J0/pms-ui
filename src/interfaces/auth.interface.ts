@@ -23,11 +23,12 @@ export interface IClientEntitlements {
   aiTriage: boolean;
   aiInvoiceScanning: boolean;
   prioritySupport?: boolean;
+  whiteLabelling?: boolean;
 }
 
 export interface IUserSubscription {
   plan: {
-    name: "essential" | "growth" | "portfolio";
+    name: "essential" | "growth" | "portfolio" | "enterprise";
     status: "active" | "inactive" | "pending_payment" | "past_due" | "expired";
     billingInterval: "monthly" | "annual";
   };
