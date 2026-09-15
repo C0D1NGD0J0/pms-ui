@@ -30,13 +30,13 @@ export const LogoutFeedbackModal: React.FC<LogoutFeedbackModalProps> = ({
   isOpen,
   onLogout,
 }) => {
-  const { currentUser } = useAuth();
+  const { user } = useAuth();
   const [category, setCategory] = useState("general");
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const cuid = currentUser?.cuid;
+  const cuid = user?.client?.cuid;
   const hasMessage = message.trim().length > 0;
 
   const handleSubmitAndLogout = async () => {

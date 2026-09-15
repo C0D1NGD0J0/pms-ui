@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAuth } from "@src/store";
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { useDraggable } from "@hooks/useDraggable";
 import {
   useProfileCompletion,
   ICompletionSection,
@@ -122,6 +123,14 @@ export const ProfileCompletionCard: React.FC = () => {
   const { user } = useAuth();
   const { data, isLoading } = useProfileCompletion();
   const [open, setOpen] = useState(false);
+  const { position, didDrag, onPointerDown } = useDraggable({
+    storageKey: "setupWidgetPosition",
+    defaultPosition: {
+      x: 16,
+      y: typeof window !== "undefined" ? window.innerHeight * 0.2 : 160,
+    },
+    axis: "vertical",
+  });
   const cuid = user?.client?.cuid ?? "";
 
   if (isLoading || !data || data.percent >= 100) return null;
@@ -139,12 +148,18 @@ export const ProfileCompletionCard: React.FC = () => {
   );
 
   return (
-    <div className="setup-widget">
-      {/* Floating action button */}
+    <div
+      className="setup-widget"
+      style={{ right: position.x, bottom: position.y }}
+    >
+      {/* Floating action button — draggable */}
       <button
         type="button"
         className={`setup-widget__fab ${open ? "setup-widget__fab--active" : ""}`}
-        onClick={() => setOpen((v) => !v)}
+        onPointerDown={onPointerDown}
+        onClick={() => {
+          if (!didDrag.current) setOpen((v) => !v);
+        }}
         aria-label="Setup checklist"
       >
         {open ? (
