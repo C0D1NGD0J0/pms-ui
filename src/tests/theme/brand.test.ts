@@ -31,24 +31,25 @@ describe("brand utilities", () => {
       expect(result).toEqual(defaultBrand);
     });
 
-    it("fetches tenant brand and merges with defaults", async () => {
-      const tenantOverride = {
-        identity: { appName: "AcmeProp" },
+    it("fetches tenant brand from API", async () => {
+      const mergedBrand = {
+        ...defaultBrand,
+        identity: { ...defaultBrand.identity, appName: "AcmeProp" },
         colors: {
+          ...defaultBrand.colors,
           primary: { h: 200, s: "50%", l: "30%" },
         },
       };
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => tenantOverride,
+        json: async () => mergedBrand,
       });
 
       const result = await loadBrand("TEST_CUID");
 
-      expect(mockFetch).toHaveBeenCalledWith("/brands/TEST_CUID.json");
+      expect(mockFetch).toHaveBeenCalledWith("/api/v1/branding/TEST_CUID");
       expect(result.identity.appName).toBe("AcmeProp");
-      // Verify defaults are preserved for non-overridden fields
       expect(result.identity.logoUrl).toBeNull();
       expect(result.colors.secondary).toEqual(defaultBrand.colors.secondary);
       expect(result.radius).toEqual(defaultBrand.radius);
@@ -70,21 +71,23 @@ describe("brand utilities", () => {
       expect(result).toEqual(defaultBrand);
     });
 
-    it("handles tenant JSON without identity section", async () => {
-      const tenantColorsOnly = {
+    it("handles API response with only color overrides", async () => {
+      const mergedBrand = {
+        ...defaultBrand,
         colors: {
+          ...defaultBrand.colors,
           primary: { h: 10, s: "80%", l: "50%" },
         },
       };
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => tenantColorsOnly,
+        json: async () => mergedBrand,
       });
 
       const result = await loadBrand("COLORS_ONLY");
 
-      // Identity should fall back to defaults
+      // Identity should be defaults (API returns merged config)
       expect(result.identity.appName).toBe("PropertyDesk");
       // Colors should be overridden
       expect(result.colors.primary).toEqual({

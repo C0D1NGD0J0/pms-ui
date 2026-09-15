@@ -10,16 +10,22 @@ export const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
   onPasskeyLogin,
   isLoading = false,
 }) => {
-  const [supportsWebAuthn, setSupportsWebAuthn] = useState(false);
+  const [webAuthnStatus, setWebAuthnStatus] = useState<
+    "checking" | "supported" | "unsupported"
+  >("checking");
 
   useEffect(() => {
-    setSupportsWebAuthn(
+    setWebAuthnStatus(
       typeof window !== "undefined" &&
         typeof window.PublicKeyCredential !== "undefined"
+        ? "supported"
+        : "unsupported"
     );
   }, []);
 
-  if (!supportsWebAuthn) return null;
+  if (webAuthnStatus === "unsupported") return null;
+
+  const isChecking = webAuthnStatus === "checking";
 
   return (
     <div className="social-login">
@@ -32,10 +38,16 @@ export const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({
           className="btn btn-secondary"
           title="Sign in using your fingerprint, face, or device PIN"
           onClick={onPasskeyLogin}
-          disabled={isLoading || !onPasskeyLogin}
+          disabled={isChecking || isLoading || !onPasskeyLogin}
         >
           <Icon name="bx-fingerprint" color="#fff" />
-          <span>{isLoading ? "Verifying..." : "Sign in with Passkey"}</span>
+          <span>
+            {isChecking
+              ? "Loading..."
+              : isLoading
+                ? "Verifying..."
+                : "Sign in with Passkey"}
+          </span>
         </button>
       </div>
     </div>

@@ -10,11 +10,13 @@ export async function GET(
 
   if (cuid !== "default") {
     try {
-      const brandUrl = `${process.env.NEXT_PUBLIC_APP_URL || ""}/brands/${cuid}.json`;
-      const res = await fetch(brandUrl, { next: { revalidate: 3600 } });
+      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || "";
+      const res = await fetch(`${apiBase}/api/v1/branding/${cuid}`, {
+        next: { revalidate: 3600 },
+      });
       if (res.ok) {
-        const tenant = await res.json();
-        identity = { ...identity, ...(tenant.identity ?? {}) };
+        const brand = await res.json();
+        identity = { ...identity, ...(brand.identity ?? {}) };
       }
     } catch {
       // fallback to default

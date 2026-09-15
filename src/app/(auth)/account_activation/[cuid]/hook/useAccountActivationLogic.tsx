@@ -113,7 +113,6 @@ export function useAccountActivationLogic({
         response.msg || "Your account has been successfully activated."
       );
       setIsSuccess(true);
-      setTimeout(() => router.push("/login"), 3000);
     } catch (error: any) {
       const msg = (
         error?.response?.data?.message ||

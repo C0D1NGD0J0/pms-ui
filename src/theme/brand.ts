@@ -26,7 +26,7 @@ export interface ColorToken {
  *
  * A tenant JSON file only needs to supply the keys they want to override;
  * missing sections and keys fall back to brand.default.json values.
- * Tenant files live in public/brands/{cuid}.json (Next.js static serving).
+ * Tenant brand configs are served by the API at GET /api/v1/branding/{cuid}.
  *
  * Data flow:
  *   _variables.scss ($colors/$radius/$typography maps)
@@ -127,14 +127,10 @@ export interface BrandConfig {
 // ─── Load tenant brand ────────────────────────────────────────────────────────
 
 /**
- * Load a tenant's brand config.
+ * Load a tenant's brand config from the API.
  *
- * Resolution order:
- *   1. /brands/{cuid}.json  — static file served by Next.js from public/brands/
- *   2. brand.default.json   — bundled fallback (matches the SCSS map defaults)
- *
- * Tenant files only need to include the sections/keys they want to override —
- * missing sections are filled from the default at the section level.
+ * The API serves pre-merged brand configs at GET /api/v1/branding/{cuid}.
+ * Falls back to brand.default.json on network error.
  */
 const brandCache = new Map<string, BrandConfig>();
 
@@ -145,16 +141,10 @@ export async function loadBrand(cuid?: string): Promise<BrandConfig> {
   if (brandCache.has(cuid)) return brandCache.get(cuid)!;
 
   try {
-    const res = await fetch(`/brands/${cuid}.json`);
+    const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || "";
+    const res = await fetch(`${apiBase}/api/v1/branding/${cuid}`);
     if (res.ok) {
-      const tenant = (await res.json()) as Partial<BrandConfig>;
-      const config: BrandConfig = {
-        identity: { ...base.identity, ...(tenant.identity ?? {}) },
-        colors: { ...base.colors, ...(tenant.colors ?? {}) },
-        radius: { ...base.radius, ...(tenant.radius ?? {}) },
-        typography: { ...base.typography, ...(tenant.typography ?? {}) },
-        motion: { ...base.motion, ...(tenant.motion ?? {}) },
-      };
+      const config = (await res.json()) as BrandConfig;
       brandCache.set(cuid, config);
       return config;
     }
