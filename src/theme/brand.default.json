@@ -1,4 +1,12 @@
 {
+  "identity": {
+    "appName": "PropertyDesk",
+    "logoUrl": null,
+    "logoIconUrl": null,
+    "faviconUrl": null,
+    "appleTouchIconUrl": null,
+    "primaryHex": null
+  },
   "colors": {
     "primary": { "h": 194, "s": "66%", "l": "24%" },
     "secondary": { "h": 39, "s": "73%", "l": "49%" },

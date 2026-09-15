@@ -53,7 +53,28 @@ export interface MotionToken {
   modalDuration: string;
 }
 
+/**
+ * BrandIdentity — per-tenant identity branding (logo, name, favicon).
+ * Stored in the `identity` section of a brand JSON file.
+ * Enterprise customers override these via their `brands/{cuid}.json`.
+ */
+export interface BrandIdentity {
+  /** Tenant-facing app name, e.g. "AcmeProp" */
+  appName: string;
+  /** Full-width logo URL — used in the navbar */
+  logoUrl: string | null;
+  /** Square icon URL — used in the loading screen and PWA icons */
+  logoIconUrl: string | null;
+  /** Favicon URL (.ico or .png) */
+  faviconUrl: string | null;
+  /** Apple touch icon URL (180x180 PNG) */
+  appleTouchIconUrl: string | null;
+  /** Primary color as #RRGGBB hex — used as PWA theme_color */
+  primaryHex: string | null;
+}
+
 export interface BrandConfig {
+  identity: BrandIdentity;
   colors: {
     primary: ColorToken;
     secondary: ColorToken;
@@ -127,7 +148,8 @@ export async function loadBrand(cuid?: string): Promise<BrandConfig> {
     const res = await fetch(`/brands/${cuid}.json`);
     if (res.ok) {
       const tenant = (await res.json()) as Partial<BrandConfig>;
-      const config = {
+      const config: BrandConfig = {
+        identity: { ...base.identity, ...(tenant.identity ?? {}) },
         colors: { ...base.colors, ...(tenant.colors ?? {}) },
         radius: { ...base.radius, ...(tenant.radius ?? {}) },
         typography: { ...base.typography, ...(tenant.typography ?? {}) },
@@ -193,6 +215,59 @@ export function applyBrandToCss(config: BrandConfig): void {
   root.style.setProperty("--motion-btn-duration", m.btnDuration);
   root.style.setProperty("--motion-btn-lift", m.btnLift);
   root.style.setProperty("--motion-modal-duration", m.modalDuration);
+}
+
+// ─── Apply to <head> ─────────────────────────────────────────────────────────
+
+/**
+ * Dynamically update <head> elements (favicon, apple-touch-icon, manifest, title)
+ * based on the tenant's brand identity. Called post-auth alongside applyBrandToCss.
+ */
+export function applyBrandToHead(config: BrandConfig, cuid?: string): void {
+  if (typeof document === "undefined") return;
+  const { identity } = config;
+
+  // Favicon
+  if (identity.faviconUrl) {
+    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    link.href = identity.faviconUrl;
+  }
+
+  // Apple touch icon
+  if (identity.appleTouchIconUrl) {
+    let appleLink = document.querySelector<HTMLLinkElement>(
+      'link[rel="apple-touch-icon"]'
+    );
+    if (!appleLink) {
+      appleLink = document.createElement("link");
+      appleLink.rel = "apple-touch-icon";
+      document.head.appendChild(appleLink);
+    }
+    appleLink.href = identity.appleTouchIconUrl;
+  }
+
+  // PWA manifest
+  if (cuid) {
+    let manifest = document.querySelector<HTMLLinkElement>(
+      'link[rel="manifest"]'
+    );
+    if (!manifest) {
+      manifest = document.createElement("link");
+      manifest.rel = "manifest";
+      document.head.appendChild(manifest);
+    }
+    manifest.href = `/api/manifest/${cuid}`;
+  }
+
+  // Page title
+  if (identity.appName && identity.appName !== "PropertyDesk") {
+    document.title = `${identity.appName} — Property Management`;
+  }
 }
 
 // ─── Ant Design tokens ────────────────────────────────────────────────────────
