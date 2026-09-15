@@ -1,9 +1,10 @@
 import { render } from "@tests/utils/test-utils";
 import { fireEvent, screen } from "@testing-library/react";
 import PlanSelection from "@app/(auth)/register/view/SubscriptionPlans";
-import { IServerSubscriptionPlan } from "@interfaces/subscription.interface";
 
-const mockPlans: IServerSubscriptionPlan[] = [
+// Partial mock — only fields the component actually renders
+
+const mockPlans: any[] = [
   {
     planName: "essential",
     name: "Essential",
@@ -36,7 +37,6 @@ const mockPlans: IServerSubscriptionPlan[] = [
       includedSeats: 2,
       additionalSeatPriceCents: 0,
       maxAdditionalSeats: 0,
-      lookUpKey: "",
     },
   },
   {
@@ -72,7 +72,6 @@ const mockPlans: IServerSubscriptionPlan[] = [
       includedSeats: 5,
       additionalSeatPriceCents: 999,
       maxAdditionalSeats: 10,
-      lookUpKey: "growth_seat",
     },
   },
 ];
