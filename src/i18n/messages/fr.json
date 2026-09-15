@@ -774,7 +774,10 @@
       "payoutHistory": "Historique des versements",
       "noPayouts": "Aucun versement",
       "noPayoutsDesc": "Les versements sont envoyés automatiquement chaque semaine.",
-      "loadMore": "Charger plus"
+      "loadMore": "Charger plus",
+      "gatewayNotSetup": "Passerelle de paiement non connectée",
+      "gatewayNotSetupDesc": "Connectez votre compte de paiement dans les paramètres du compte pour commencer à recevoir des virements et consulter votre solde.",
+      "setupPayments": "Configurer les paiements"
     },
     "reports": "Rapports",
     "search": "Rechercher un locataire...",

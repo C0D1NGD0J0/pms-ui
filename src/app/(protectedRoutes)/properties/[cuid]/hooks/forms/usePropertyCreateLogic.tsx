@@ -12,7 +12,7 @@ import {
 export function usePropertyCreateLogic() {
   const router = useRouter();
   const { client } = useAuth();
-  const { canCreate, showUpgradeModal } = useEntitlements();
+  const { canCreate, showUpgradeModal, status } = useEntitlements();
   const [isCSVModalOpen, setIsCSVModalOpen] = useState(false);
 
   const {
@@ -36,14 +36,21 @@ export function usePropertyCreateLogic() {
 
   React.useEffect(() => {
     if (cannotCreateProperty) {
-      showUpgradeModal(
-        "You've reached your property limit. Upgrade your plan to add more properties."
-      );
+      if (status === "pending_payment") {
+        showUpgradeModal(
+          "Complete your payment to start adding properties.",
+          "payment"
+        );
+      } else {
+        showUpgradeModal(
+          "You've reached your property limit. Upgrade your plan to add more properties."
+        );
+      }
       if (client?.cuid) {
         router.replace(`/properties/${client.cuid}`);
       }
     }
-  }, [cannotCreateProperty, showUpgradeModal, router, client?.cuid]);
+  }, [cannotCreateProperty, showUpgradeModal, status, router, client?.cuid]);
 
   const handleOpenCSVModal = React.useCallback(() => {
     setIsCSVModalOpen(true);

@@ -54,13 +54,13 @@ export const UpgradeRequired: React.FC<UpgradeRequiredProps> = ({
               <Icon name="bx-check" /> Unlimited properties and units
             </li>
             <li>
-              <Icon name="bx-check" /> Priority support
+              <Icon name="bx-check" /> AI-powered portfolio reports
             </li>
             <li>
-              <Icon name="bx-check" /> API access
+              <Icon name="bx-check" /> AI invoice &amp; inspection analysis
             </li>
             <li>
-              <Icon name="bx-check" /> Custom integrations
+              <Icon name="bx-check" /> Expense tracking &amp; P&amp;L
             </li>
           </ul>
         </div>

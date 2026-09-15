@@ -42,7 +42,7 @@ export const Link: React.FC<LinkProps> = ({
   trackingData,
   ...htmlProps
 }) => {
-  const { hasFeature, canCreate, showUpgradeModal } = useEntitlements();
+  const { hasFeature, canCreate, showUpgradeModal, status } = useEntitlements();
 
   const isExternal =
     href.startsWith("http://") ||
@@ -69,6 +69,11 @@ export const Link: React.FC<LinkProps> = ({
       e.preventDefault();
       if (onBlocked) {
         onBlocked();
+      } else if (status === "pending_payment") {
+        showUpgradeModal(
+          "Complete your payment to start adding resources.",
+          "payment"
+        );
       } else {
         showUpgradeModal(`You've reached your ${requiresCapacity} limit`);
       }

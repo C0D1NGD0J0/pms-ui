@@ -977,7 +977,10 @@
       "payoutHistory": "Payout History",
       "noPayouts": "No payouts yet",
       "noPayoutsDesc": "Payouts are sent automatically each week. Once your first payout is processed, it will appear here.",
-      "loadMore": "Load More"
+      "loadMore": "Load More",
+      "gatewayNotSetup": "Payment Gateway Not Connected",
+      "gatewayNotSetupDesc": "Connect your payment account in Account Settings to start receiving payouts and viewing your balance.",
+      "setupPayments": "Set Up Payments"
     },
     "reports": "Reports",
     "search": "Search tenant...",
