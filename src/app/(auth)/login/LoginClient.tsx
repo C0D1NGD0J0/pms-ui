@@ -24,6 +24,7 @@ export default function LoginClient() {
       handleModalConfirm={logic.handleModalConfirm}
       handlePasskeyFallback={logic.handlePasskeyFallback}
       handleDiscoverablePasskeyLogin={logic.handleDiscoverablePasskeyLogin}
+      triggerPasskeyLogin={logic.triggerPasskeyLogin}
       toggleModal={logic.toggleModal}
       handleBack={logic.handleBack}
       handleResendOTP={logic.handleResendOTP}

@@ -19,6 +19,7 @@ const mockProps = {
   handleBack: jest.fn(),
   handleResendOTP: jest.fn(),
   isPasskeyPromptActive: false,
+  triggerPasskeyLogin: jest.fn(),
   handlePasskeyFallback: jest.fn(),
   handleDiscoverablePasskeyLogin: jest.fn(),
 };
