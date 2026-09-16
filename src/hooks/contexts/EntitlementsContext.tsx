@@ -248,14 +248,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
       getUsageInfo,
       showUpgradeModal,
     };
-  }, [
-    user,
-    usageData,
-    isLoading,
-    error,
-    entitlementsResp,
-    entitlementsLoading,
-  ]);
+  }, [user, usageData, isLoading, entitlementsResp, entitlementsLoading]);
 
   const handleCloseModal = () => {
     setShowModal(false);

@@ -1,5 +1,5 @@
 import { render } from "@tests/utils/test-utils";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, waitFor, screen } from "@testing-library/react";
 import { LogoutFeedbackModal } from "@components/LogoutFeedbackModal";
 
 // Mock Next.js Image
@@ -113,7 +113,6 @@ describe("LogoutFeedbackModal", () => {
   });
 
   it("submits feedback and calls onLogout", async () => {
-    jest.useFakeTimers();
     render(<LogoutFeedbackModal isOpen={true} onLogout={mockOnLogout} />);
 
     const textarea = screen.getByPlaceholderText("What's on your mind?");
@@ -128,9 +127,9 @@ describe("LogoutFeedbackModal", () => {
       message: "Love the dashboard!",
     });
 
-    jest.advanceTimersByTime(300);
-    expect(mockOnLogout).toHaveBeenCalledTimes(1);
-    jest.useRealTimers();
+    await waitFor(() => {
+      expect(mockOnLogout).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("renders all category options", () => {

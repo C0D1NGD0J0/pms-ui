@@ -50,7 +50,10 @@ export function useLoginLogic() {
     "password" | "otp"
   >("password");
   const [isPasskeyPromptActive, setIsPasskeyPromptActive] = useState(false);
-  const [storedPasskeyOptions, setStoredPasskeyOptions] = useState<any>(null);
+  const [storedPasskeyOptions, setStoredPasskeyOptions] = useState<Record<
+    string,
+    unknown
+  > | null>(null);
 
   // Account selection modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -62,7 +65,9 @@ export function useLoginLogic() {
   const returnUrl = getSafeReturnUrl(searchParams.get("returnUrl"));
 
   const { mutateAsync, isPending } = useMutation({
-    mutationFn: (data: Partial<ILoginForm>) => authService.login(data as any),
+    mutationFn: (
+      data: Partial<ILoginForm> & { passkeyResponse?: Record<string, unknown> }
+    ) => authService.login(data as Parameters<typeof authService.login>[0]),
     onError: (error) => {
       handleMutationError(error, "Login process failed");
     },
@@ -149,7 +154,7 @@ export function useLoginLogic() {
         setFallbackLoginType(
           (response.fallbackLoginType as "password" | "otp") || "password"
         );
-        setStoredPasskeyOptions(response.passkeyOptions);
+        setStoredPasskeyOptions(response.passkeyOptions ?? null);
         if (response.maskedPhone) setMaskedPhone(response.maskedPhone);
         setLoginStep("credentials");
         return;

@@ -125,10 +125,7 @@ export const ProfileCompletionCard: React.FC = () => {
   const [open, setOpen] = useState(false);
   const { position, didDrag, onPointerDown } = useDraggable({
     storageKey: "setupWidgetPosition",
-    defaultPosition: {
-      x: 16,
-      y: typeof window !== "undefined" ? window.innerHeight * 0.2 : 160,
-    },
+    defaultPosition: { x: 16, y: 160 },
     axis: "vertical",
   });
   const cuid = user?.client?.cuid ?? "";

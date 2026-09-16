@@ -255,7 +255,7 @@ export function applyBrandToHead(config: BrandConfig, cuid?: string): void {
   }
 
   // Page title
-  if (identity.appName && identity.appName !== "PropertyDesk") {
+  if (identity.appName && identity.appName !== defaultBrand.identity.appName) {
     document.title = `${identity.appName} — Property Management`;
   }
 }

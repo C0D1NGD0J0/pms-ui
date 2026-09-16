@@ -54,13 +54,13 @@ export function useDraggable({
   const startMouse = useRef({ x: 0, y: 0 });
   const startPos = useRef<Position>(defaultPosition);
 
-  // Restore saved position before first paint
+  // Restore saved position before first paint — only re-run when storageKey changes
   useLayoutEffect(() => {
     const saved = storage.get<Position>(storageKey, "local");
     if (saved) {
       setPosition(clamp(saved, elementSize, axis));
     }
-  }, [storageKey, elementSize, axis]);
+  }, [storageKey]);
 
   const onPointerMove = useCallback(
     (e: PointerEvent) => {
@@ -143,6 +143,15 @@ export function useDraggable({
     },
     [position, onPointerMove, onPointerUp]
   );
+
+  // Clean up listeners if component unmounts mid-drag
+  useEffect(() => {
+    return () => {
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerup", onPointerUp);
+      document.body.classList.remove("is-dragging");
+    };
+  }, [onPointerMove, onPointerUp]);
 
   // Re-clamp on window resize
   useEffect(() => {

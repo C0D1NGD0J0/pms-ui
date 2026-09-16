@@ -43,13 +43,15 @@ export const LogoutFeedbackModal: React.FC<LogoutFeedbackModalProps> = ({
     if (!hasMessage || !cuid) return;
     setIsSubmitting(true);
 
-    authService.submitFeedback(cuid, {
-      category,
-      message: message.trim(),
-      ...(rating > 0 && { rating }),
-    });
-
-    setTimeout(onLogout, 300);
+    try {
+      await authService.submitFeedback(cuid, {
+        category,
+        message: message.trim(),
+        ...(rating > 0 && { rating }),
+      });
+    } finally {
+      onLogout();
+    }
   };
 
   const handleSkip = () => {
