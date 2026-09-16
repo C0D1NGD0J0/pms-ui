@@ -962,6 +962,7 @@ export const SUBSCRIPTION_PLANS = {
   ESSENTIAL: "essential",
   GROWTH: "growth",
   PORTFOLIO: "portfolio",
+  ENTERPRISE: "enterprise",
 } as const;
 
 export type SubscriptionPlan =

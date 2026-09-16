@@ -54,6 +54,7 @@ export function AccountTabs({
         label: "Profile",
         icon: "bx-user",
         group: "Account",
+        groupVariant: "danger" as const,
         isVisible: true,
       },
       {
@@ -61,6 +62,7 @@ export function AccountTabs({
         label: "Company",
         icon: "bx-building",
         group: "Account",
+        groupVariant: "danger" as const,
         isVisible: clientInfo.accountType.isEnterpriseAccount,
       },
       {
@@ -68,6 +70,7 @@ export function AccountTabs({
         label: "Preferences",
         icon: "bx-cog",
         group: "Account",
+        groupVariant: "danger" as const,
         isVisible: true,
       },
       {
@@ -75,6 +78,7 @@ export function AccountTabs({
         label: "Admin Users",
         icon: "bx-group",
         group: "Account",
+        groupVariant: "danger" as const,
         isVisible: isAdmin,
       },
       {
@@ -82,6 +86,7 @@ export function AccountTabs({
         label: "Tenant Features",
         icon: "bx-slider-alt",
         group: "Account",
+        groupVariant: "danger" as const,
         isVisible: isAdmin,
       },
       {
@@ -89,6 +94,7 @@ export function AccountTabs({
         label: "Subscription",
         icon: "bx-package",
         group: "Billing",
+        groupVariant: "success" as const,
         isVisible: isSuperAdmin,
         hasAlert: hasSubscriptionAlert,
         alertVariant: "danger" as const,
@@ -98,6 +104,7 @@ export function AccountTabs({
         label: "Payment",
         icon: "bx-credit-card",
         group: "Billing",
+        groupVariant: "success" as const,
         isVisible: isSuperAdmin,
       },
       {
@@ -105,6 +112,7 @@ export function AccountTabs({
         label: "SMS Usage",
         icon: "bx-message-square-dots",
         group: "Tools",
+        groupVariant: "warning" as const,
         isVisible: isSuperAdmin && hasFeature("smsService"),
       },
     ],

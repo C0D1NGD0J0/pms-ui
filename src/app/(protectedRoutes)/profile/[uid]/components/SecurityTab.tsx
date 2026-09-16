@@ -1,240 +1,182 @@
+"use client";
+
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { useForm } from "@mantine/form";
 import { useAuth } from "@store/auth.store";
-import { UseFormReturnType } from "@mantine/form";
+import { useTranslations } from "next-intl";
+import { authService } from "@services/auth";
+import { useErrorHandler } from "@hooks/index";
+import { useMutation } from "@tanstack/react-query";
+import { zodResolver } from "mantine-form-zod-resolver";
+import { useNotification } from "@hooks/useNotification";
 import { FormSection } from "@components/FormLayout/formSection";
-import { ProfileFormValues } from "@validations/profile.validations";
 import {
   FormField,
   FormInput,
   FormLabel,
   Button,
 } from "@components/FormElements";
+import {
+  type ChangePasswordFormValues,
+  ChangePasswordSchema,
+} from "@validations/auth.validations";
 
+import { PasskeyManager } from "./PasskeyManager";
 import { AccountDeletionModal } from "./AccountDeletionModal";
 
-interface SecurityTabProps {
-  profileForm: UseFormReturnType<ProfileFormValues>;
-  handleNestedChange: (section: string, field: string, value: any) => void;
-}
-
-export const SecurityTab: React.FC<SecurityTabProps> = ({
-  profileForm,
-  handleNestedChange,
-}) => {
+export const SecurityTab: React.FC = () => {
+  const t = useTranslations("profile");
   const { user } = useAuth();
   const cuid = user?.client?.cuid || "";
   const uid = user?.uid || "";
+  const { openNotification } = useNotification();
+  const { handleMutationError } = useErrorHandler();
   const [isDeletionModalOpen, setIsDeletionModalOpen] = useState(false);
 
-  const [securityForm, setSecurityForm] = React.useState({
-    currentPassword: "",
-    newEmail: profileForm.values.personalInfo.email || "",
-    newPassword: "",
-    confirmPassword: "",
+  const form = useForm<ChangePasswordFormValues>({
+    initialValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+    validate: zodResolver(ChangePasswordSchema),
+    validateInputOnBlur: true,
   });
 
-  const [showPasswords, setShowPasswords] = React.useState({
-    current: false,
-    new: false,
-    confirm: false,
+  const { mutate: changePassword, isPending } = useMutation({
+    mutationFn: (values: ChangePasswordFormValues) =>
+      authService.changePassword({
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+      }),
+    onSuccess: () => {
+      openNotification(
+        "success",
+        t("security.passwordUpdated"),
+        t("security.passwordUpdatedMessage")
+      );
+      form.reset();
+    },
+    onError: (error) => {
+      handleMutationError(error, t("security.passwordUpdateFailed"));
+    },
   });
 
-  const handleSecurityChange = (field: string, value: string) => {
-    setSecurityForm((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-
-    // Also update the main form data for email
-    if (field === "newEmail") {
-      handleNestedChange("personalInfo", "email", value);
-    }
-  };
-
-  const togglePasswordVisibility = (field: "current" | "new" | "confirm") => {
-    setShowPasswords((prev) => ({
-      ...prev,
-      [field]: !prev[field],
-    }));
-  };
-
-  const handleUpdateSecurity = () => {
-    // TODO: Implement security update API call
-    if (!securityForm.currentPassword) {
-      alert("Current password is required to make security changes");
-      return;
-    }
-
-    // Check if user is updating password
-    if (securityForm.newPassword || securityForm.confirmPassword) {
-      if (securityForm.newPassword !== securityForm.confirmPassword) {
-        alert("New passwords don't match");
-        return;
-      }
-      if (securityForm.newPassword.length < 8) {
-        alert("New password must be at least 8 characters");
-        return;
-      }
-    }
-
-    // Check if any changes were made
-    const emailChanged =
-      securityForm.newEmail !== profileForm.values.personalInfo.email;
-    const passwordChanged = securityForm.newPassword.length > 0;
-
-    if (!emailChanged && !passwordChanged) {
-      alert("No changes to save");
-      return;
-    }
-  };
-
-  const hasChanges = () => {
-    const emailChanged =
-      securityForm.newEmail !== profileForm.values.personalInfo.email;
-    const passwordChanged = securityForm.newPassword.length > 0;
-    return emailChanged || passwordChanged;
-  };
-
-  const isFormValid = () => {
-    const hasCurrentPassword = securityForm.currentPassword.length > 0;
-    const passwordsMatch =
-      securityForm.newPassword === securityForm.confirmPassword;
-    const passwordLengthValid =
-      securityForm.newPassword.length === 0 ||
-      securityForm.newPassword.length >= 8;
-
-    return (
-      hasCurrentPassword &&
-      hasChanges() &&
-      passwordsMatch &&
-      passwordLengthValid
-    );
+  const handleSubmit = () => {
+    const validation = form.validate();
+    if (validation.hasErrors) return;
+    changePassword(form.values);
   };
 
   return (
     <div className="resource-form">
       <FormSection
-        title="Account Security"
-        description="Update your email address or password. Current password required for all changes."
+        title={t("security.changePassword")}
+        description={t("security.changePasswordDescription")}
       >
         <div className="form-fields">
-          <FormField>
-            <FormLabel htmlFor="userEmail" label="Email Address" />
-            <FormInput
-              id="userEmail"
-              name="userEmail"
-              type="email"
-              value={securityForm.newEmail}
-              onChange={(e) => handleSecurityChange("newEmail", e.target.value)}
-              placeholder="Enter email address"
+          <FormField
+            error={{
+              msg: (form.errors.currentPassword as string) ?? "",
+              touched: form.isTouched("currentPassword"),
+            }}
+          >
+            <FormLabel
+              htmlFor="currentPassword"
+              label={t("security.currentPassword")}
+              required
             />
-          </FormField>
-
-          <FormField>
-            <FormLabel htmlFor="currentPassword" label="Current Password *" />
-            <div className="password-input-wrapper">
-              <FormInput
-                id="currentPassword"
-                name="currentPassword"
-                type={showPasswords.current ? "text" : "password"}
-                value={securityForm.currentPassword}
-                onChange={(e) =>
-                  handleSecurityChange("currentPassword", e.target.value)
-                }
-                placeholder="Required to save any changes"
-              />
-              <button
-                type="button"
-                className="password-toggle-btn"
-                onClick={() => togglePasswordVisibility("current")}
-              >
-                <i
-                  className={`bx ${
-                    showPasswords.current ? "bx-hide" : "bx-show"
-                  }`}
-                ></i>
-              </button>
-            </div>
+            <FormInput
+              id="currentPassword"
+              name="currentPassword"
+              type="password"
+              value={form.values.currentPassword}
+              onChange={(e) =>
+                form.setFieldValue("currentPassword", e.target.value)
+              }
+              placeholder={t("security.currentPasswordPlaceholder")}
+            />
           </FormField>
         </div>
 
-        <div className="form-fields">
-          <FormField>
-            <FormLabel htmlFor="newPassword" label="New Password (Optional)" />
-            <div className="password-input-wrapper">
-              <FormInput
-                id="newPassword"
-                name="newPassword"
-                type={showPasswords.new ? "text" : "password"}
-                value={securityForm.newPassword}
-                onChange={(e) =>
-                  handleSecurityChange("newPassword", e.target.value)
-                }
-                placeholder="Leave blank to keep current password"
-              />
-              <button
-                type="button"
-                className="password-toggle-btn"
-                onClick={() => togglePasswordVisibility("new")}
-              >
-                <i
-                  className={`bx ${showPasswords.new ? "bx-hide" : "bx-show"}`}
-                ></i>
-              </button>
-            </div>
+        <div className="form-row-2">
+          <FormField
+            error={{
+              msg: (form.errors.newPassword as string) ?? "",
+              touched: form.isTouched("newPassword"),
+            }}
+          >
+            <FormLabel
+              htmlFor="newPassword"
+              label={t("security.newPassword")}
+              required
+            />
+            <FormInput
+              id="newPassword"
+              name="newPassword"
+              type="password"
+              value={form.values.newPassword}
+              onChange={(e) =>
+                form.setFieldValue("newPassword", e.target.value)
+              }
+              placeholder={t("security.newPasswordPlaceholder")}
+            />
           </FormField>
 
-          <FormField>
-            <FormLabel htmlFor="confirmPassword" label="Confirm New Password" />
-            <div className="password-input-wrapper">
-              <FormInput
-                id="confirmPassword"
-                name="confirmPassword"
-                type={showPasswords.confirm ? "text" : "password"}
-                value={securityForm.confirmPassword}
-                onChange={(e) =>
-                  handleSecurityChange("confirmPassword", e.target.value)
-                }
-                placeholder="Confirm new password"
-                disabled={!securityForm.newPassword}
-              />
-              <button
-                type="button"
-                className="password-toggle-btn"
-                onClick={() => togglePasswordVisibility("confirm")}
-                disabled={!securityForm.newPassword}
-              >
-                <i
-                  className={`bx ${
-                    showPasswords.confirm ? "bx-hide" : "bx-show"
-                  }`}
-                ></i>
-              </button>
-            </div>
+          <FormField
+            error={{
+              msg: (form.errors.confirmPassword as string) ?? "",
+              touched: form.isTouched("confirmPassword"),
+            }}
+          >
+            <FormLabel
+              htmlFor="confirmPassword"
+              label={t("security.confirmPassword")}
+              required
+            />
+            <FormInput
+              id="confirmPassword"
+              name="confirmPassword"
+              type="password"
+              value={form.values.confirmPassword}
+              onChange={(e) =>
+                form.setFieldValue("confirmPassword", e.target.value)
+              }
+              placeholder={t("security.confirmPasswordPlaceholder")}
+              disabled={!form.values.newPassword}
+            />
           </FormField>
         </div>
 
         <div className="form-actions">
           <Button
             type="button"
-            label="Update Security Settings"
+            label={t("security.updatePassword")}
             className="btn btn-primary"
             icon={<Icon name="bx-shield-check" />}
-            onClick={handleUpdateSecurity}
-            disabled={!isFormValid()}
+            onClick={handleSubmit}
+            disabled={!form.isValid() || isPending}
+            loading={isPending}
           />
         </div>
       </FormSection>
 
       <FormSection
-        title="Danger Zone"
-        description="Irreversible account actions"
+        title={t("security.passkeys")}
+        description={t("security.passkeysDescription")}
+      >
+        <PasskeyManager cuid={cuid} />
+      </FormSection>
+
+      <FormSection
+        title={t("security.dangerZone")}
+        description={t("security.dangerZoneDescription")}
       >
         <div className="form-actions">
           <Button
             type="button"
-            label="Request Account Deletion"
+            label={t("security.requestAccountDeletion")}
             className="btn btn-danger"
             icon={<Icon name="bx-trash" />}
             onClick={() => setIsDeletionModalOpen(true)}

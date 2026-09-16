@@ -163,11 +163,6 @@ export default function UserInfo({
               </>
             }
           />
-          {formContext.errors.termsAccepted && (
-            <p className="form-field-error">
-              {formContext.errors.termsAccepted}
-            </p>
-          )}
         </div>
         <div>
           <Checkbox
@@ -187,11 +182,6 @@ export default function UserInfo({
               </>
             }
           />
-          {formContext.errors.dataProcessingConsent && (
-            <p className="form-field-error">
-              {formContext.errors.dataProcessingConsent}
-            </p>
-          )}
         </div>
       </div>
     </>

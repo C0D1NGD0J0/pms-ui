@@ -16,17 +16,17 @@
   &__panel {
     margin-top: $space-md;
     padding: $space-xl;
-    background: themeColor('card-bg');
-    border: 1px solid themeColor('grey', 0.2);
+    background: themeColor("card-bg");
+    border: 1px solid themeColor("grey", 0.2);
     border-radius: $border-radius-lg;
-    box-shadow: 0 4px 16px themeColor('black', 0.1);
+    box-shadow: 0 4px 16px themeColor("black", 0.1);
     text-align: left;
   }
 
   &__prompt {
     margin-bottom: $space-md;
     font-size: $fs-sm;
-    color: themeColor('dark-grey');
+    color: themeColor("dark-grey");
   }
 
   &__actions {
@@ -51,7 +51,7 @@
   display: flex;
   flex: 0 0 50%;
   @include auth-brand-gradient;
-  color: themeColor('white');
+  color: themeColor("white");
   padding: $space-xl $space-xl;
   overflow: hidden;
   flex-direction: column;
@@ -89,9 +89,9 @@
   }
 
   &__icon {
-    font-size: $fs-xlg;
+    font-size: 3.6rem;
     margin-bottom: 2rem;
-    color: themeColor('secondary');
+    color: themeColor("secondary");
   }
 
   &__logo {
@@ -131,7 +131,7 @@
     i {
       font-size: $fs-xlg;
       margin-right: 1.5rem;
-      color: themeColor('secondary');
+      color: themeColor("secondary");
       flex-shrink: 0;
     }
   }
@@ -150,7 +150,7 @@
       display: block;
       font-size: $fs-xlg;
       font-weight: 700;
-      color: themeColor('secondary');
+      color: themeColor("secondary");
       margin-bottom: 0.5rem;
     }
 
@@ -167,6 +167,37 @@
     opacity: 0.9;
     margin-bottom: 3rem;
   }
+
+  &__illustration {
+    width: 80%;
+    max-width: 30rem;
+    height: 26rem;
+    margin-top: $space-xl;
+    opacity: 0.9;
+  }
+
+  &__highlights {
+    list-style: none;
+    padding: 0;
+    margin: $space-lg 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: $space-sm $space-lg;
+
+    li {
+      font-size: $fs-base;
+      opacity: 0.8;
+      display: flex;
+      align-items: center;
+      gap: $space-xs;
+
+      i {
+        color: themeColor("secondary");
+        font-size: $fs-lg;
+      }
+    }
+  }
 }
 
 // Form Panel (Right Side)
@@ -176,7 +207,7 @@
   align-items: center;
   justify-content: center;
   padding: $space-xl $space-xl;
-  background: themeColor('white');
+  background: themeColor("white");
   overflow-y: auto;
 
   &__container {
@@ -196,13 +227,13 @@
   &__title {
     font-size: $fs-xlg;
     font-weight: 700;
-    color: themeColor('primary');
+    color: themeColor("primary");
     margin-bottom: 1rem;
   }
 
   &__subtitle {
     font-size: $fs-md;
-    color: themeColor('grey');
+    color: themeColor("grey");
   }
 
   &__form {
@@ -212,10 +243,10 @@
   &__footer {
     text-align: center;
     font-size: $fs-base;
-    color: themeColor('grey');
+    color: themeColor("grey");
 
     a {
-      color: themeColor('primary');
+      color: themeColor("primary");
       text-decoration: none;
       font-weight: 600;
 
@@ -242,22 +273,22 @@
   &__mobile-name {
     font-size: $fs-lg;
     font-weight: 700;
-    color: themeColor('primary');
+    color: themeColor("primary");
     letter-spacing: -0.03em;
 
     span {
-      color: themeColor('secondary');
+      color: themeColor("secondary");
     }
   }
 
   &__otp-prompt {
     font-size: $fs-sm;
-    color: themeColor('dark-grey');
+    color: themeColor("dark-grey");
     margin-bottom: $space-md;
   }
 
   &__error-message {
-    color: themeColor('danger');
+    color: themeColor("danger");
     margin-bottom: 1.5rem;
     font-size: $fs-base;
   }
@@ -275,21 +306,21 @@
 
   &__icon {
     display: block;
-    font-size: $fs-xlg;
-    color: themeColor('danger');
+    font-size: 3.6rem;
+    color: themeColor("danger");
     line-height: 1;
   }
 
   &__title {
     font-size: $fs-xlg;
     font-weight: 700;
-    color: themeColor('primary');
+    color: themeColor("primary");
     margin: 0;
   }
 
   &__message {
     font-size: $fs-md;
-    color: themeColor('grey');
+    color: themeColor("grey");
     line-height: 1.7;
     width: 100%;
     max-width: 36rem;
@@ -321,6 +352,7 @@
 // Auth Consent Checkboxes
 .auth-consent-group {
   margin-top: $space-md;
+  margin-bottom: $space-lg;
   display: flex;
   flex-direction: column;
   gap: $space-md;
@@ -347,15 +379,15 @@
 
   &__label {
     display: block;
-    margin-bottom: 0.6rem;
-    font-size: $fs-sm;
     font-weight: 600;
-    color: themeColor('black');
+    font-size: $fs-sm;
+    margin-bottom: 0.6rem;
+    color: themeColor("black");
   }
 
   &__wrapper {
-    position: relative;
     display: flex;
+    position: relative;
     align-items: center;
   }
 
@@ -365,7 +397,7 @@
     right: 0;
     background: transparent;
     border: none;
-    color: themeColor('primary');
+    color: themeColor("primary");
     cursor: pointer;
     font-size: $fs-base;
     font-weight: 500;
@@ -376,7 +408,7 @@
     @include transition(color);
 
     &:hover:not(:disabled) {
-      color: themeColor('primary', 0.8);
+      color: themeColor("primary", 0.8);
     }
 
     &:disabled {
@@ -390,35 +422,36 @@
   }
 
   &__icon {
-    position: absolute;
     left: 1.2rem;
     font-size: $fs-lg;
-    color: themeColor('grey');
+    position: absolute;
     pointer-events: none;
+    color: themeColor("grey");
     @include transition(color);
   }
 
   &__field {
     width: 100%;
-    padding: $space-md $space-md $space-md $space-xl;
     font-size: $fs-base;
-    border: 0.15rem solid themeColor('grey', 0.3);
-    @include border-radius(0.6rem);
-    background: themeColor('off-white');
     @include transition(all);
+    @include border-radius(0.6rem);
+    background: themeColor("off-white");
+    border: 0.15rem solid themeColor("grey", 0.3);
+    padding: $space-md $space-md $space-md 3.6rem;
 
     &:focus {
       outline: none;
-      border-color: themeColor('primary');
-      background: themeColor('white');
+      border-color: themeColor("primary");
+      background: themeColor("white");
 
       & ~ .auth-icon-input__icon {
-        color: themeColor('primary');
+        color: themeColor("primary");
       }
     }
 
     &::placeholder {
-      color: themeColor('grey', 0.6);
+      // padding-left:;
+      color: themeColor("grey", 0.6);
     }
 
     &--with-right-icon {
@@ -430,12 +463,12 @@
     position: absolute;
     right: 1.2rem;
     font-size: $fs-lg;
-    color: themeColor('grey');
+    color: themeColor("grey");
     cursor: pointer;
     @include transition(color);
 
     &:hover {
-      color: themeColor('primary');
+      color: themeColor("primary");
     }
   }
 
@@ -443,7 +476,7 @@
     display: block;
     margin-top: 0.5rem;
     font-size: $fs-sm;
-    color: themeColor('danger');
+    color: themeColor("danger");
   }
 }
 
@@ -461,25 +494,25 @@
   &__bar {
     flex: 1;
     height: 0.4rem;
-    background: themeColor('grey', 0.2);
+    background: themeColor("grey", 0.2);
     @include border-radius(0.2rem);
     @include transition(background-color);
 
     &--active {
       &-weak {
-        background-color: themeColor('danger');
+        background-color: themeColor("danger");
       }
 
       &-fair {
-        background-color: themeColor('warning');
+        background-color: themeColor("warning");
       }
 
       &-good {
-        background-color: themeColor('success');
+        background-color: themeColor("success");
       }
 
       &-strong {
-        background-color: themeColor('success');
+        background-color: themeColor("success");
       }
     }
   }
@@ -489,19 +522,19 @@
     font-weight: 600;
 
     &--weak {
-      color: themeColor('danger');
+      color: themeColor("danger");
     }
 
     &--fair {
-      color: themeColor('warning');
+      color: themeColor("warning");
     }
 
     &--good {
-      color: themeColor('success');
+      color: themeColor("success");
     }
 
     &--strong {
-      color: themeColor('success');
+      color: themeColor("success");
     }
   }
 }
@@ -510,13 +543,13 @@
 .password-requirements {
   margin-top: 1.5rem;
   padding: $space-lg;
-  background: themeColor('off-white');
+  background: themeColor("off-white");
   @include border-radius(0.8rem);
 
   &__title {
     font-size: $fs-base;
     font-weight: 600;
-    color: themeColor('primary');
+    color: themeColor("primary");
     margin-bottom: 1rem;
   }
 
@@ -530,7 +563,7 @@
     display: flex;
     align-items: center;
     font-size: $fs-sm;
-    color: themeColor('grey');
+    color: themeColor("grey");
     margin-bottom: 0.8rem;
 
     i {
@@ -539,11 +572,11 @@
     }
 
     &--valid {
-      color: themeColor('success');
+      color: themeColor("success");
     }
 
     &--invalid {
-      color: themeColor('grey', 0.5);
+      color: themeColor("grey", 0.5);
     }
   }
 }
@@ -557,14 +590,14 @@
     align-items: center;
     text-align: center;
     margin: 2rem 0;
-    color: themeColor('grey');
+    color: themeColor("grey");
     font-size: $fs-base;
 
     &::before,
     &::after {
       content: "";
       flex: 1;
-      border-bottom: 0.1rem solid themeColor('grey', 0.3);
+      border-bottom: 0.1rem solid themeColor("grey", 0.3);
     }
 
     &::before {
@@ -611,15 +644,15 @@
     padding: $space-md;
     font-size: $fs-base;
     font-weight: 600;
-    border: 0.2rem solid themeColor('grey', 0.3);
+    border: 0.2rem solid themeColor("grey", 0.3);
     @include border-radius(0.8rem);
-    background: themeColor('white');
+    background: themeColor("white");
     cursor: pointer;
     @include transition(all);
 
     &:hover {
-      border-color: themeColor('primary');
-      background: themeColor('off-white');
+      border-color: themeColor("primary");
+      background: themeColor("off-white");
     }
 
     i {
@@ -645,23 +678,119 @@
   }
 }
 
+// Passkey Button
+.passkey-btn {
+  @include flex(row, center, center, $space-sm);
+  width: 100%;
+  padding: 1.2rem $space-lg;
+  font-size: $fs-base;
+  font-weight: $fw-bold;
+  color: themeColor("primary");
+  background: linear-gradient(
+    135deg,
+    themeColor("primary", 0.06),
+    themeColor("primary", 0.12)
+  );
+  border: 0.15rem solid themeColor("primary", 0.25);
+  @include border-radius(0.8rem);
+  cursor: pointer;
+  @include transition(all);
+
+  i {
+    font-size: $fs-lg;
+    color: themeColor("primary", 0.8);
+    @include transition(all);
+  }
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(
+      135deg,
+      themeColor("primary", 0.1),
+      themeColor("primary", 0.18)
+    );
+    border-color: themeColor("primary", 0.5);
+    box-shadow: 0 0.2rem 0.8rem themeColor("primary", 0.15);
+
+    i {
+      color: themeColor("primary");
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// Passkey Login Prompt
+.passkey-prompt {
+  text-align: center;
+  padding: $space-lg $space-md;
+
+  &__active {
+    i {
+      font-size: 4rem;
+      color: themeColor("primary");
+      animation: pulse-icon 1.5s ease-in-out infinite;
+    }
+
+    p {
+      margin-top: $space-md;
+      font-size: $fs-base;
+      font-weight: 600;
+      color: themeColor("dark");
+    }
+  }
+
+  &__hint {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    font-weight: 400 !important;
+    margin-top: $space-sm;
+  }
+
+  &__fallback {
+    p {
+      font-size: $fs-sm;
+      color: themeColor("grey");
+      margin-bottom: $space-md;
+    }
+  }
+}
+
+@keyframes pulse-icon {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.05);
+  }
+}
+
 // Auth Button
 .auth-button {
   width: 100%;
   padding: $space-md;
   font-size: $fs-md;
   font-weight: 600;
-  color: themeColor('white');
+  color: themeColor("white");
   border: none;
   @include border-radius(0.8rem);
   @include auth-button-gradient;
   cursor: pointer;
   @include transition(transform, 0.2s);
-  @include box-shadow(0 0.5rem 1.5rem themeColor('primary', 0));
+  @include box-shadow(0 0.5rem 1.5rem themeColor("primary", 0));
 
   &:hover:not(:disabled) {
     transform: translateY(-0.2rem);
-    @include box-shadow(0 0.5rem 1.5rem themeColor('primary', 0.3));
+    @include box-shadow(0 0.5rem 1.5rem themeColor("primary", 0.3));
   }
 
   &:active:not(:disabled) {
@@ -686,8 +815,8 @@
       height: 2rem;
       margin-top: -1rem;
       margin-left: -1rem;
-      border: 0.2rem solid themeColor('white', 0.3);
-      border-top-color: themeColor('white');
+      border: 0.2rem solid themeColor("white", 0.3);
+      border-top-color: themeColor("white");
       @include border-radius(50%);
       animation: auth-button-spin 0.6s linear infinite;
     }
@@ -707,7 +836,7 @@
 
   &__icon {
     font-size: $fs-xlg;
-    color: themeColor('success');
+    color: themeColor("success");
     margin-bottom: 2rem;
     animation: auth-success-scale 0.5s ease-out;
   }
@@ -715,13 +844,13 @@
   &__title {
     font-size: $fs-xlg;
     font-weight: 700;
-    color: themeColor('primary');
+    color: themeColor("primary");
     margin-bottom: 1rem;
   }
 
   &__message {
     font-size: $fs-md;
-    color: themeColor('grey');
+    color: themeColor("grey");
     margin-bottom: 2rem;
     line-height: 1.5;
   }
@@ -753,7 +882,7 @@
     gap: 1rem;
     margin-bottom: 3rem;
     font-size: $fs-base;
-    color: themeColor('grey');
+    color: themeColor("grey");
   }
 
   &__hero {
@@ -769,37 +898,37 @@
     width: 3.2rem;
     height: 0.4rem;
     border-radius: 0.2rem;
-    background: themeColor('light-grey');
+    background: themeColor("light-grey");
 
     &--active {
-      background: themeColor('primary');
+      background: themeColor("primary");
     }
 
     &--done {
-      background: themeColor('success');
+      background: themeColor("success");
     }
   }
 
   &__title {
     font-size: $fs-xlg;
     font-weight: 700;
-    color: themeColor('primary');
+    color: themeColor("primary");
     margin-bottom: 0.8rem;
   }
 
   &__subtitle {
     font-size: $fs-md;
-    color: themeColor('grey');
+    color: themeColor("grey");
   }
 
   &__signin {
     text-align: center;
     font-size: $fs-sm;
-    color: themeColor('grey');
+    color: themeColor("grey");
     margin-top: $space-lg;
 
     a {
-      color: themeColor('primary');
+      color: themeColor("primary");
       font-weight: $fw-bold;
       text-decoration: none;
 
@@ -817,7 +946,7 @@
 
 .account-type-toggle-card {
   flex: 1;
-  border: 2px solid themeColor('light-grey');
+  border: 2px solid themeColor("light-grey");
   border-radius: $border-radius-lg;
   padding: $space-xl $space-lg;
   cursor: pointer;
@@ -825,21 +954,21 @@
   position: relative;
 
   &:hover {
-    border-color: themeColor('primary', 0.5);
+    border-color: themeColor("primary", 0.5);
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px themeColor('primary', 0.08);
+    box-shadow: 0 6px 20px themeColor("primary", 0.08);
   }
 
   &--selected {
-    border-color: themeColor('primary');
-    background: themeColor('alice-blue');
-    box-shadow: 0 4px 16px themeColor('primary', 0.1);
+    border-color: themeColor("primary");
+    background: themeColor("alice-blue");
+    box-shadow: 0 4px 16px themeColor("primary", 0.1);
   }
 
   &__radio {
     width: 2rem;
     height: 2rem;
-    border: 2px solid themeColor('light-grey');
+    border: 2px solid themeColor("light-grey");
     border-radius: 50%;
     position: absolute;
     top: $space-lg;
@@ -848,9 +977,9 @@
   }
 
   &--selected &__radio {
-    border-color: themeColor('primary');
-    background: themeColor('primary');
-    box-shadow: inset 0 0 0 4px themeColor('white');
+    border-color: themeColor("primary");
+    background: themeColor("primary");
+    box-shadow: inset 0 0 0 4px themeColor("white");
   }
 
   &__icon {
@@ -864,105 +993,159 @@
 
   // Individual icon — blue tint
   &:first-child &__icon {
-    background: themeColor('primary', 0.1);
-    color: themeColor('primary');
+    background: themeColor("primary", 0.1);
+    color: themeColor("primary");
   }
 
   // Business icon — gold tint
   &:last-child &__icon {
-    background: themeColor('secondary', 0.15);
-    color: themeColor('secondary');
+    background: themeColor("secondary", 0.15);
+    color: themeColor("secondary");
   }
 
   &__name {
     font-size: $fs-md;
     font-weight: $fw-bold;
-    color: themeColor('primary');
+    color: themeColor("primary");
     margin-bottom: $space-xs;
   }
 
   &__desc {
     font-size: $fs-sm;
-    color: themeColor('grey');
+    color: themeColor("grey");
     line-height: 1.6;
   }
 }
 
 // Consent Form (Invitation Flow — InvitationConsentStep)
-.consent-form {
-  &__notice {
-    background: themeColor('primary', 0.05);
-    border: 1px solid themeColor('primary', 0.2);
-    border-left: 4px solid themeColor('primary');
-    @include border-radius($border-radius-lg);
-    padding: $space-lg $space-xl;
-    margin-bottom: $space-xl;
-  }
+// ── Activation success panel ──────────────────────────────────────────────────
+.auth-success-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: $space-xl $space-lg;
+  gap: $space-lg;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
 
-  &__notice-title {
+  &__icon-wrapper {
+    width: 8rem;
+    height: 8rem;
+    border-radius: 50%;
     display: flex;
     align-items: center;
-    gap: $space-sm;
-    font-size: $fs-md;
-    font-weight: $fw-bold;
-    color: themeColor('primary');
-    margin-bottom: $space-md;
+    justify-content: center;
+    background: themeColor("secondary", 0.12);
+    animation: auth-success-scale 0.5s ease-out;
+  }
 
-    i {
-      font-size: $fs-lg;
-      flex-shrink: 0;
-    }
+  &__icon {
+    font-size: 4rem;
+    color: themeColor("secondary");
+  }
+
+  &__title {
+    font-size: $fs-xlg;
+    font-weight: 700;
+    color: themeColor("primary");
+    margin: 0;
+  }
+
+  &__subtitle {
+    font-size: $fs-md;
+    color: themeColor("dark-grey");
+    margin: 0;
+  }
+
+  &__message {
+    font-size: $fs-base;
+    color: themeColor("grey");
+    line-height: 1.7;
+    max-width: 36rem;
+    margin: 0;
+  }
+
+  &__redirect {
+    font-size: $fs-sm;
+    color: themeColor("grey", 0.6);
+    margin: 0;
+  }
+
+  .btn {
+    margin-top: $space-md;
+    max-width: 30rem;
+    width: 100%;
+  }
+}
+
+.consent-form {
+  &__notice {
+    background: themeColor("primary", 0.04);
+    border: 1px solid themeColor("primary", 0.12);
+    @include border-radius($border-radius-lg);
+    padding: $space-md $space-lg;
+    margin-bottom: $space-lg;
   }
 
   &__notice-body {
-    font-size: $fs-base;
-    color: themeColor('dark-grey');
-    line-height: 1.7;
-    margin-bottom: $space-md;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
+    font-size: $fs-sm;
+    color: themeColor("dark-grey");
+    line-height: 1.6;
+    margin-bottom: $space-sm;
   }
 
   &__list {
     list-style: none;
     padding: 0;
-    margin: $space-md 0;
+    margin: 0;
     display: flex;
     flex-direction: column;
-    gap: $space-sm;
+    gap: $space-xs;
 
     li {
       display: flex;
-      gap: $space-sm;
+      gap: $space-xs;
       align-items: flex-start;
-      font-size: $fs-base;
-      color: themeColor('dark-grey');
-      line-height: 1.6;
-      padding: $space-sm $space-md;
-      background: themeColor('white');
-      @include border-radius($border-radius-md);
-      border: 1px solid themeColor('primary', 0.1);
+      font-size: $fs-sm;
+      color: themeColor("grey");
+      line-height: 1.5;
 
-      &::before {
-        content: "✓";
-        color: themeColor('primary');
-        font-weight: $fw-bold;
+      i {
+        color: themeColor("success");
+        font-size: $fs-sm;
+        margin-top: 0.2rem;
         flex-shrink: 0;
-        margin-top: 0.1rem;
       }
     }
   }
 
+  &__instruction {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+    margin-bottom: $space-md;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-md;
+
+    @include breakpoint($bp-sm, max) {
+      grid-template-columns: 1fr;
+    }
+  }
+
   &__link {
-    color: themeColor('primary');
+    color: themeColor("primary");
     font-weight: $fw-bold;
     text-decoration: underline;
     text-underline-offset: 2px;
 
     &:hover {
-      color: themeColor('secondary');
+      color: themeColor("secondary");
     }
   }
 

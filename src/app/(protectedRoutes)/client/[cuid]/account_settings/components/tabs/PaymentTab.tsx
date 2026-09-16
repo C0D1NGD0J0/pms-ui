@@ -137,34 +137,17 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
             <div className="section">
               <h5 className="section__title">PAYMENT SETUP</h5>
               <ExpandableCard collapsedHeight={180}>
-                <div className="settings-card">
-                  <div
-                    className="settings-card__body"
-                    style={{ textAlign: "center" }}
-                  >
-                    <div
-                      className="settings-card__icon settings-card__icon--primary"
-                      style={{
-                        width: "80px",
-                        height: "80px",
-                        margin: "0 auto 1.5rem",
-                        borderRadius: "50%",
-                      }}
-                    >
+                <div className="settings-card settings-card--setup">
+                  <div className="settings-card__body settings-card__body--centered">
+                    <div className="settings-card__icon settings-card__icon--circle settings-card__icon--success">
                       <Icon name="bx-credit-card" size="2.5rem" />
                     </div>
 
-                    <h3
-                      className="settings-card__title"
-                      style={{ marginBottom: "0.75rem", textAlign: "center" }}
-                    >
+                    <h3 className="settings-card__title settings-card__title--centered">
                       Enable Online Payments
                     </h3>
 
-                    <p
-                      className="settings-card__subtitle"
-                      style={{ marginBottom: "1.5rem", lineHeight: "1.6" }}
-                    >
+                    <p className="settings-card__subtitle settings-card__subtitle--spaced">
                       Connect your payment account to start collecting rent
                       automatically
                     </p>

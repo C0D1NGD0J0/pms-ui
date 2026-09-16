@@ -11,9 +11,11 @@ import { useCurrentUser } from "@hooks/useCurrentUser";
 import { formatCurrency } from "@utils/currencyMapper";
 import { guestPassService } from "@services/guestPass";
 import type { Lease } from "@interfaces/lease.interface";
+import { inspectionService } from "@services/inspection";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { maintenanceService, rawToListItem } from "@services/maintenance";
 import { MAINTENANCE_QUERY_KEYS, LEASE_QUERY_KEYS } from "@utils/constants";
+import type { IInspectionListItem } from "@interfaces/inspection.interface";
 import type { MaintenanceListItem } from "@interfaces/maintenanceRequest.interface";
 import type {
   PendingVacateRequest,
@@ -176,29 +178,33 @@ export function useDashboardLogic(cuid: string) {
               ? ("warning" as const)
               : ("revenue" as const),
     },
-    {
-      id: "month-expenses",
-      label: t("cards.monthExpenses"),
-      value: stats
-        ? (stats.expenses?.totalCount ?? 0) > 0
-          ? formatCurrency(
-              stats.expenses?.monthExpenses ?? 0,
-              stats.primaryCurrency || "USD"
-            )
-          : "—"
-        : "—",
-      icon: <Icon name="bx-wallet" />,
-      subText: stats
-        ? (stats.expenses?.totalCount ?? 0) > 0
-          ? `${stats.expenses!.totalCount} total records`
-          : t("sub.noExpensesLogged")
-        : undefined,
-      href: `/payments/${cuid}`,
-      color:
-        (stats?.expenses?.totalCount ?? 0) === 0
-          ? ("default" as const)
-          : ("warning" as const),
-    },
+    ...(hasFeature("expenseTracking")
+      ? [
+          {
+            id: "month-expenses",
+            label: t("cards.monthExpenses"),
+            value: stats
+              ? (stats.expenses?.totalCount ?? 0) > 0
+                ? formatCurrency(
+                    stats.expenses?.monthExpenses ?? 0,
+                    stats.primaryCurrency || "USD"
+                  )
+                : "—"
+              : "—",
+            icon: <Icon name="bx-wallet" />,
+            subText: stats
+              ? (stats.expenses?.totalCount ?? 0) > 0
+                ? `${stats.expenses!.totalCount} total records`
+                : t("sub.noExpensesLogged")
+              : undefined,
+            href: `/payments/${cuid}`,
+            color:
+              (stats?.expenses?.totalCount ?? 0) === 0
+                ? ("default" as const)
+                : ("warning" as const),
+          },
+        ]
+      : []),
   ];
 
   // ── Row 2: lease health ───────────────────────────────────────────────────
@@ -289,6 +295,26 @@ export function useDashboardLogic(cuid: string) {
 
   const gpStats = gpStatsData?.data ?? null;
 
+  // ── Upcoming inspections (scheduled + in-progress) ────────────────────────
+
+  const {
+    data: upcomingInspectionsData,
+    isLoading: upcomingInspectionsLoading,
+  } = useQuery({
+    queryKey: ["inspections", cuid, "upcoming"],
+    queryFn: () =>
+      inspectionService.listInspections(cuid, {
+        status: "scheduled" as never,
+        limit: 5,
+      }),
+    enabled: !!cuid && !isStaff,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const upcomingInspections: IInspectionListItem[] =
+    (upcomingInspectionsData as { data?: { items?: IInspectionListItem[] } })
+      ?.data?.items ?? [];
+
   // ── Expiring leases (next 30 days) ────────────────────────────────────────
 
   const { data: expiringLeasesData, isLoading: expiringLeasesLoading } =
@@ -355,6 +381,8 @@ export function useDashboardLogic(cuid: string) {
     gpStats,
     expiringLeases,
     expiringLeasesLoading,
+    upcomingInspections,
+    upcomingInspectionsLoading,
     pendingVacateRequests,
     pendingVacateLoading,
     activeOffboardings,

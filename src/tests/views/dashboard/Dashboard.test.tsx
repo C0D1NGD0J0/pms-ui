@@ -114,6 +114,8 @@ function makeBaseProps(
     gpStats: null,
     expiringLeases: [],
     expiringLeasesLoading: false,
+    upcomingInspections: [],
+    upcomingInspectionsLoading: false,
     pendingVacateRequests: [],
     pendingVacateLoading: false,
     activeOffboardings: [],
@@ -209,7 +211,22 @@ describe("Dashboard Page", () => {
 
     it("shows empty state when no recent MRs", () => {
       renderDashboard({ recentMRs: [], recentMRsLoading: false });
-      expect(screen.getByText("No data")).toBeInTheDocument();
+      expect(screen.getByText(/No service requests yet/i)).toBeInTheDocument();
+    });
+
+    it("renders Upcoming Inspections panel", () => {
+      renderDashboard();
+      expect(screen.getByText("Upcoming Inspections")).toBeInTheDocument();
+    });
+
+    it("shows empty state when no upcoming inspections", () => {
+      renderDashboard({
+        upcomingInspections: [],
+        upcomingInspectionsLoading: false,
+      });
+      expect(
+        screen.getByText(/No upcoming inspections scheduled/i)
+      ).toBeInTheDocument();
     });
   });
 

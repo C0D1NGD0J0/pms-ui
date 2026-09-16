@@ -245,6 +245,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             handleNestedChange("policies.tos", "accepted", newState)
           }
           name="policies.tos.accepted"
+          disabled={profileForm.values.policies.tos.accepted}
         />
         <ToggleListItem
           title={tp("marketing")}
@@ -305,6 +306,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             )
           }
           name="settings.gdprSettings.dataProcessingConsent"
+          disabled={
+            profileForm.values.settings.gdprSettings.dataProcessingConsent
+          }
         />
       </FormSection>
     </div>

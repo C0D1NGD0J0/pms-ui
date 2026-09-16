@@ -1,5 +1,7 @@
+"use client";
+
 import React from "react";
-import Image from "next/image";
+import TenantLogo from "@components/TenantLogo";
 
 interface LoadingProps {
   description?: string;
@@ -35,9 +37,8 @@ export const Loading: React.FC<LoadingProps> = ({
         <div className={"loading_content"}>
           {showLogo && (
             <div className={"logo_container"}>
-              <Image
-                src="/assets/imgs/logo.png"
-                alt="Logo"
+              <TenantLogo
+                variant="compact"
                 width={80}
                 height={80}
                 className={"logo"}

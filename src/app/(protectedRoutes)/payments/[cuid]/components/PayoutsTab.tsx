@@ -1,9 +1,12 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Icon } from "@components/Icon";
+import { useAuth } from "@store/auth.store";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
+import { EmptyState } from "@components/EmptyState";
 import { formatCurrency, formatDate } from "@utils/index";
 import { PAYOUT_STATUS_LABEL as STATUS_LABEL } from "@utils/statusMaps";
 import {
@@ -21,8 +24,31 @@ interface PayoutsTabProps {
 
 export const PayoutsTab: React.FC<PayoutsTabProps> = ({ cuid }) => {
   const t = useTranslations("payments");
+  const { user } = useAuth();
+  const pp = user?.paymentProcessor;
+  const isConnected = pp?.isSetup && pp?.chargesEnabled;
   const balance = usePayoutBalance(cuid);
   const history = usePayoutHistory(cuid);
+
+  if (!isConnected) {
+    return (
+      <div className="payouts-tab">
+        <EmptyState
+          icon={{ name: "bx-transfer-alt", variant: "boxicon" }}
+          title={t("payouts.gatewayNotSetup")}
+          description={t("payouts.gatewayNotSetupDesc")}
+          action={
+            <Link
+              href={`/client/${cuid}/account_settings?activeTab=payment`}
+              className="btn btn-primary"
+            >
+              <Icon name="bx-cog" /> {t("payouts.setupPayments")}
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="payouts-tab">

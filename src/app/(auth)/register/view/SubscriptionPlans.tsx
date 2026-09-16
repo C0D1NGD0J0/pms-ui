@@ -22,9 +22,10 @@ interface PlanSelectionProps {
 }
 
 const PLAN_ICONS: Record<string, string> = {
-  basic: "bx-user",
-  starter: "bx-briefcase",
-  professional: "bx-buildings",
+  essential: "bx-user",
+  growth: "bx-trending-up",
+  portfolio: "bx-buildings",
+  enterprise: "bx-crown",
 };
 
 export default function SubscriptionPlans({
@@ -43,166 +44,37 @@ export default function SubscriptionPlans({
     );
   }
 
-  if (isPlansError) {
+  if (isPlansError || !plansData?.length) {
     return (
       <EmptyState
         type="error"
-        title="Error Loading Plans"
-        description="We couldn't load the subscription plans. Please try again later."
+        title="Unable to Load Plans"
+        description="We couldn't load the subscription plans. Please refresh the page or try again later."
       />
     );
   }
 
   const filterPlan = (plan: IServerSubscriptionPlan) => {
-    if (
-      accountType === "business" &&
-      (plan.planName === "essential" || plan.priceInCents === 0)
-    )
-      return false;
-    if (accountType === "individual" && plan.planName === "portfolio")
-      return false;
+    if (accountType === "individual") {
+      // Individual: Essential + Growth only
+      return plan.planName === "essential" || plan.planName === "growth";
+    }
+    if (accountType === "business") {
+      // Business: Portfolio + Enterprise only
+      return plan.planName === "portfolio" || plan.planName === "enterprise";
+    }
     return true;
   };
 
-  const sortedPlans = (
-    plansData && plansData.length > 0
-      ? [...plansData].sort((a, b) => a.displayOrder - b.displayOrder)
-      : [
-          {
-            planName: "basic",
-            name: "Basic",
-            description: "Perfect for individual landlords",
-            displayOrder: 1,
-            isFeatured: false,
-            ctaText: "Get Started Free",
-            trialDays: 0,
-            priceInCents: 0,
-            transactionFeePercent: 0,
-            isCustomPricing: false,
-            seatPricing: {
-              includedSeats: 1,
-              additionalSeatPriceCents: 0,
-              maxAdditionalSeats: 0,
-            },
-            limits: {
-              maxProperties: 1,
-              maxUnits: 1,
-              maxVendors: 5,
-            },
-            entitlements: {},
-            featureList: [],
-            pricing: {
-              monthly: {
-                priceId: null,
-                priceInCents: 0,
-                displayPrice: "$0",
-                lookUpKey: null,
-              },
-              annual: {
-                priceId: null,
-                priceInCents: 0,
-                displayPrice: "$0",
-                savingsPercent: 0,
-                savingsDisplay: "Save 0%",
-                lookUpKey: null,
-              },
-            },
-          } as IServerSubscriptionPlan,
-          {
-            planName: "starter",
-            name: "Starter",
-            description: "For growing property managers",
-            displayOrder: 2,
-            isFeatured: true,
-            featuredBadge: "Most Popular",
-            ctaText: "Start Free Trial",
-            featureList: [],
-            trialDays: 14,
-            priceInCents: 4900,
-            transactionFeePercent: 0,
-            isCustomPricing: false,
-            seatPricing: {
-              includedSeats: 3,
-              additionalSeatPriceCents: 1000,
-              maxAdditionalSeats: 10,
-            },
-            limits: {
-              maxProperties: 25,
-              maxUnits: 100,
-              maxVendors: 50,
-            },
-            entitlements: {},
-            pricing: {
-              monthly: {
-                priceId: null,
-                priceInCents: 4900,
-                displayPrice: "$49",
-                lookUpKey: null,
-              },
-              annual: {
-                priceId: null,
-                priceInCents: 47040,
-                displayPrice: "$39",
-                savingsPercent: 20,
-                savingsDisplay: "Save 20%",
-                lookUpKey: null,
-              },
-            },
-          } as IServerSubscriptionPlan,
-          {
-            planName: "professional",
-            name: "Professional",
-            description: "For established businesses",
-            displayOrder: 3,
-            isFeatured: false,
-            ctaText: "Start Free Trial",
-            featureList: [],
-            trialDays: 14,
-            priceInCents: 7900,
-            transactionFeePercent: 0,
-            isCustomPricing: false,
-            seatPricing: {
-              includedSeats: 10,
-              additionalSeatPriceCents: 800,
-              maxAdditionalSeats: 50,
-            },
-            limits: {
-              maxProperties: 999999,
-              maxUnits: 999999,
-              maxVendors: 999999,
-            },
-            entitlements: {},
-            pricing: {
-              monthly: {
-                priceId: null,
-                priceInCents: 7900,
-                displayPrice: "$79",
-                lookUpKey: null,
-              },
-              annual: {
-                priceId: null,
-                priceInCents: 75840,
-                displayPrice: "$63.20",
-                savingsPercent: 20,
-                savingsDisplay: "Save 20%",
-                lookUpKey: null,
-              },
-            },
-          } as IServerSubscriptionPlan,
-        ]
-  ).filter(filterPlan);
+  const sortedPlans = [...plansData]
+    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .filter(filterPlan);
 
   const renderPlanCard = (plan: IServerSubscriptionPlan) => {
     const icon = PLAN_ICONS[plan.planName] || "bx-briefcase";
-    let priceValue: string;
-
-    if (isAnnual) {
-      const price = plan.pricing.annual.displayPrice;
-      priceValue = price.replace(/[^0-9.]/g, "");
-    } else {
-      const price = plan.pricing.monthly.displayPrice;
-      priceValue = price.replace(/[^0-9.]/g, "");
-    }
+    const displayPrice = isAnnual
+      ? plan.pricing.annual.displayPrice
+      : plan.pricing.monthly.displayPrice;
 
     return (
       <div
@@ -220,8 +92,7 @@ export default function SubscriptionPlans({
         <p className="pricing-card__description">{plan.description}</p>
         <div className="pricing-card__price">
           <span className="pricing-card__amount">
-            <span className="currency">$</span>
-            <span className="price-value">{priceValue}</span>
+            <span className="price-value">{displayPrice}</span>
           </span>
           <span className="pricing-card__period">
             / {isAnnual ? "year" : "month"}
@@ -238,10 +109,6 @@ export default function SubscriptionPlans({
               <Icon name="bx-x" /> {feature}
             </li>
           ))}
-          <li>
-            <Icon name="bx-check" /> {plan.transactionFeePercent}% transaction
-            fee
-          </li>
         </ul>
         <button
           onClick={() => {
@@ -305,30 +172,35 @@ export default function SubscriptionPlans({
 
       <div className="enterprise-cta">
         <div className="enterprise-cta__content">
-          <h2 className="enterprise-cta__title">
-            Need an Enterprise Solution?
-          </h2>
-          <p className="enterprise-cta__description">
-            For large organizations with complex requirements, we offer
-            customized solutions with dedicated support.
-          </p>
-          <div className="enterprise-cta__features">
-            <span className="enterprise-cta__feature">
-              <Icon name="bx-check-shield" /> Custom integrations
-            </span>
-            <span className="enterprise-cta__feature">
-              <Icon name="bx-check-shield" /> Dedicated account manager
-            </span>
-            <span className="enterprise-cta__feature">
-              <Icon name="bx-check-shield" /> SLA guarantees
-            </span>
-            <span className="enterprise-cta__feature">
-              <Icon name="bx-check-shield" /> On-premise deployment
-            </span>
-            <span className="enterprise-cta__feature">
-              <Icon name="bx-check-shield" /> Custom training
-            </span>
-          </div>
+          {accountType === "individual" ? (
+            <>
+              <h2 className="enterprise-cta__title">
+                <Icon name="bx-buildings" /> Need More Than Growth?
+              </h2>
+              <p className="enterprise-cta__description">
+                Managing multiple properties or a growing team? Switch to a
+                business account to access Portfolio and Enterprise plans with
+                unlimited properties, advanced analytics, and priority support.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 className="enterprise-cta__title">
+                <Icon name="bx-help-circle" /> Not Sure Which Plan Fits?
+              </h2>
+              <p className="enterprise-cta__description">
+                Both plans include full property management tools. Enterprise
+                adds unlimited properties, white-label branding, custom lease
+                templates, and a dedicated account manager.
+              </p>
+              <a
+                href="mailto:support@propertydesk.com"
+                className="enterprise-cta__link"
+              >
+                <Icon name="bx-envelope" /> Talk to our sales team
+              </a>
+            </>
+          )}
         </div>
       </div>
     </div>

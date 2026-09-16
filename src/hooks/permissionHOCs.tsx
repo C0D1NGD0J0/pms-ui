@@ -314,7 +314,11 @@ export function OnboardingGuard({ children }: { children: React.ReactNode }) {
     }
   }, [isFetchingUser, needsOnboarding, onOnboardingRoute, router, user]);
 
-  if (isFetchingUser) return <Skeleton type="form" paragraph={{ rows: 6 }} />;
+  // Only show skeleton on cold load (no cached user data) — after login
+  // the cache is pre-seeded so this should resolve instantly
+  if (isFetchingUser && !user) {
+    return <Skeleton type="form" paragraph={{ rows: 6 }} />;
+  }
   if (needsOnboarding && !onOnboardingRoute) return null;
 
   return <>{children}</>;

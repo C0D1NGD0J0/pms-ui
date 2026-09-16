@@ -62,7 +62,8 @@ describe("AccountActivationView Component", () => {
   it("should show success message when activation is successful", () => {
     render(<AccountActivationViewWrapper isSuccess={true} />);
 
-    expect(screen.getByText(/Your account is now active/i)).toBeInTheDocument();
+    const matches = screen.getAllByText(/Your account is now active/i);
+    expect(matches.length).toBeGreaterThanOrEqual(1);
     expect(
       screen.getByRole("link", { name: "Sign in to your account" })
     ).toBeInTheDocument();
@@ -86,7 +87,11 @@ describe("AccountActivationView Component", () => {
   it("should render consent notice text", () => {
     render(<AccountActivationViewWrapper />);
 
-    expect(screen.getByText(/Terms of Use/i)).toBeInTheDocument();
-    expect(screen.getByText(/Data Collection/i)).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/Terms of Service/i).length
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText(/Privacy Policy/i).length
+    ).toBeGreaterThanOrEqual(1);
   });
 });

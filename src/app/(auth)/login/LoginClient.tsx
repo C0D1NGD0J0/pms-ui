@@ -18,9 +18,13 @@ export default function LoginClient() {
       isModalOpen={logic.isModalOpen}
       userAccounts={logic.userAccounts}
       selectedClient={logic.selectedClient}
+      isPasskeyPromptActive={logic.isPasskeyPromptActive}
       handleSubmit={logic.handleSubmit}
       handleSelect={logic.handleSelect}
       handleModalConfirm={logic.handleModalConfirm}
+      handlePasskeyFallback={logic.handlePasskeyFallback}
+      handleDiscoverablePasskeyLogin={logic.handleDiscoverablePasskeyLogin}
+      triggerPasskeyLogin={logic.triggerPasskeyLogin}
       toggleModal={logic.toggleModal}
       handleBack={logic.handleBack}
       handleResendOTP={logic.handleResendOTP}

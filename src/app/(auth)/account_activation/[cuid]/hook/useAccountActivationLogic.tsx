@@ -6,7 +6,6 @@ import { useEffect, useState, use } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
-import { toDateInputString } from "@utils/dateFormatter";
 import { useSearchParams, useRouter } from "next/navigation";
 import { IAccountActivationForm } from "@interfaces/auth.interface";
 import { AccountActivationSchema } from "@validations/auth.validations";
@@ -27,8 +26,6 @@ export function useAccountActivationLogic({
   const [email, setEmail] = useState("");
   const token = searchParams.get("t");
   const { cuid } = use(params);
-
-  const today = toDateInputString();
 
   const { mutateAsync, isPending } = useMutation({
     mutationFn: (
@@ -52,7 +49,7 @@ export function useAccountActivationLogic({
       cuid: "",
       firstName: "",
       lastName: "",
-      consentDate: today,
+      consentDate: "",
     },
     validateInputOnChange: true,
     validate: zodResolver(AccountActivationSchema) as any,
@@ -116,10 +113,20 @@ export function useAccountActivationLogic({
         response.msg || "Your account has been successfully activated."
       );
       setIsSuccess(true);
-      router.push("/login");
     } catch (error: any) {
-      void error;
-      setShowResendActivation(true);
+      const msg = (
+        error?.response?.data?.message ||
+        error?.message ||
+        ""
+      ).toLowerCase();
+      if (
+        msg.includes("expired") ||
+        msg.includes("invalid token") ||
+        msg.includes("token") ||
+        msg.includes("activation link")
+      ) {
+        setShowResendActivation(true);
+      }
     }
   };
 
@@ -128,7 +135,6 @@ export function useAccountActivationLogic({
     isPending,
     handleSubmit,
     token,
-    today,
     email,
     setEmail,
     emailError,

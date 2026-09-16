@@ -154,7 +154,7 @@
         padding: 4px;
         display: flex;
         cursor: pointer;
-        color: #78716c;
+        color: themeColor("grey");
         background: none;
         font-size: $fs-lg;
         align-items: center;
@@ -167,6 +167,32 @@
         }
       }
     }
+  }
+}
+
+[data-theme="dark"] {
+  .banner-info {
+    background: hslaGen($primary-color, 0.12);
+    border-color: hslaGen($primary-color, 0.4);
+
+    .banner-content__icon {
+      background: hslaGen($primary-color);
+    }
+  }
+
+  .banner-warning {
+    background: themeColor("warning", 0.1);
+    border-color: themeColor("warning", 0.4);
+  }
+
+  .banner-error {
+    background: themeColor("danger", 0.1);
+    border-color: themeColor("danger", 0.4);
+  }
+
+  .banner-success {
+    background: themeColor("success", 0.1);
+    border-color: themeColor("success", 0.4);
   }
 }
 

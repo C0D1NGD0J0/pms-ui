@@ -65,7 +65,7 @@ interface EntitlementsContextValue {
   canCreate: (resource: "property" | "unit" | "user") => boolean;
   isLimitReached: (resource: "property" | "unit" | "user") => boolean;
   getUsageInfo: (resource: "property" | "unit" | "user") => UsageInfo;
-  showUpgradeModal: (reason: string) => void;
+  showUpgradeModal: (reason: string, type?: "upgrade" | "payment") => void;
 }
 
 // ============================================================================
@@ -98,6 +98,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
   const permissions = useUnifiedPermissions();
   const [showModal, setShowModal] = useState(false);
   const [modalReason, setModalReason] = useState("");
+  const [modalType, setModalType] = useState<"upgrade" | "payment">("upgrade");
   const {
     data: usageData,
     isLoading,
@@ -149,9 +150,12 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
 
       if (
         status === SUBSCRIPTION_STATUS.INACTIVE ||
-        status === SUBSCRIPTION_STATUS.EXPIRED ||
-        status === SUBSCRIPTION_STATUS.PENDING_PAYMENT
+        status === SUBSCRIPTION_STATUS.EXPIRED
       ) {
+        return false;
+      }
+
+      if (status === SUBSCRIPTION_STATUS.PENDING_PAYMENT) {
         return false;
       }
       // past_due: grace period active — allow creation, banner shown globally
@@ -218,8 +222,12 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     };
 
     // Helper: Show upgrade modal
-    const showUpgradeModal = (reason: string) => {
+    const showUpgradeModal = (
+      reason: string,
+      type: "upgrade" | "payment" = "upgrade"
+    ) => {
       setModalReason(reason);
+      setModalType(type);
       setShowModal(true);
     };
 
@@ -240,14 +248,7 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
       getUsageInfo,
       showUpgradeModal,
     };
-  }, [
-    user,
-    usageData,
-    isLoading,
-    error,
-    entitlementsResp,
-    entitlementsLoading,
-  ]);
+  }, [user, usageData, isLoading, entitlementsResp, entitlementsLoading]);
 
   const handleCloseModal = () => {
     setShowModal(false);
@@ -267,6 +268,11 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
     router.push("/contact-sales");
   };
 
+  const handleCompletePayment = () => {
+    handleCloseModal();
+    router.push("/subscription/onboarding");
+  };
+
   const isSuperAdminOrAdmin = permissions.isSuperAdmin || permissions.isAdmin;
 
   return (
@@ -277,19 +283,47 @@ export function EntitlementsProvider({ children }: EntitlementsProviderProps) {
         isOpen={showModal}
         onClose={handleCloseModal}
         destroyOnHidden={true}
-        title={isSuperAdminOrAdmin ? "Upgrade Required" : "Limit Reached"}
+        title={
+          modalType === "payment"
+            ? "Payment Required"
+            : isSuperAdminOrAdmin
+              ? "Upgrade Required"
+              : "Limit Reached"
+        }
       >
         <div className="entitlements-modal__body">
-          <Icon
-            name="bx-lock-alt"
-            size="4rem"
-            color="var(--secondary-color)"
-            className="entitlements-modal__icon"
-          />
+          <div
+            className={`entitlements-modal__icon${modalType === "payment" ? " entitlements-modal__icon--payment" : ""}`}
+          >
+            <Icon
+              name={modalType === "payment" ? "bx-credit-card" : "bx-lock-alt"}
+            />
+          </div>
 
           <h3 className="entitlements-modal__title">{modalReason}</h3>
 
-          {isSuperAdminOrAdmin ? (
+          {modalType === "payment" ? (
+            <>
+              <p className="entitlements-modal__desc">
+                Complete your payment to activate your subscription and start
+                using all features included in your plan.
+              </p>
+
+              <div className="entitlements-modal__actions">
+                <Button
+                  label="Complete Payment"
+                  onClick={handleCompletePayment}
+                  className="btn-primary"
+                  icon={<Icon name="bx-credit-card" />}
+                />
+                <Button
+                  label="Close"
+                  onClick={handleCloseModal}
+                  className="btn-outline"
+                />
+              </div>
+            </>
+          ) : isSuperAdminOrAdmin ? (
             <>
               <p className="entitlements-modal__desc">
                 Upgrade your plan to unlock this feature and get access to more

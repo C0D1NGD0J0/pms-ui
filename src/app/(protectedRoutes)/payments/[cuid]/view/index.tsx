@@ -38,6 +38,7 @@ export function PaymentsView({
   const t = useTranslations("payments");
   const { hasFeature } = useEntitlements();
   const hasReporting = hasFeature("reportingAnalytics");
+  const hasExpenses = hasFeature("expenseTracking");
   const [activeTab, setActiveTab] = useState("rent-payments");
 
   const tabs = useMemo(
@@ -47,6 +48,7 @@ export function PaymentsView({
         label: t("pageTitle"),
         icon: "bx-money",
         group: "Collection",
+        groupVariant: "warning" as const,
         isVisible: true,
       },
       {
@@ -54,6 +56,7 @@ export function PaymentsView({
         label: t("requestPayment"),
         icon: "bx-send",
         group: "Collection",
+        groupVariant: "warning" as const,
         isVisible: permission.isManagerOrAbove,
       },
       {
@@ -61,6 +64,7 @@ export function PaymentsView({
         label: t("recordPayment"),
         icon: "bx-edit",
         group: "Collection",
+        groupVariant: "warning" as const,
         isVisible: permission.isManagerOrAbove,
       },
       {
@@ -68,13 +72,15 @@ export function PaymentsView({
         label: t("expenses.title"),
         icon: "bx-wallet",
         group: "Finance",
-        isVisible: hasReporting,
+        groupVariant: "success" as const,
+        isVisible: hasExpenses,
       },
       {
         key: "payouts",
         label: t("payouts.title"),
         icon: "bx-transfer",
         group: "Finance",
+        groupVariant: "success" as const,
         isVisible:
           permission.isSuperAdmin ||
           permission.inDepartment(["accounting", "finance"]),
@@ -84,10 +90,11 @@ export function PaymentsView({
         label: t("financialReports.title"),
         icon: "bx-line-chart",
         group: "Analytics",
+        groupVariant: "warning" as const,
         isVisible: hasReporting,
       },
     ],
-    [t, permission, hasReporting]
+    [t, permission, hasReporting, hasExpenses]
   );
 
   if (isLoading && !stats) {
@@ -174,7 +181,7 @@ export function PaymentsView({
             color="danger"
             description={t("stats.requiresAttention")}
           />
-          {monthExpenses !== null && (
+          {hasExpenses && monthExpenses !== null && (
             <Card
               label={t("stats.monthExpenses")}
               value={formatCurrency(monthExpenses, currency)}

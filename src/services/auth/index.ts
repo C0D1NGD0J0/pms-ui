@@ -26,12 +26,19 @@ class AuthService {
     email: string;
     password?: string;
     otp?: string;
+    passkeyResponse?: Record<string, unknown>;
     rememberMe?: boolean;
   }) => {
     try {
       const res = await axios.post<{
-        step: "password_required" | "otp_sent" | "authenticated";
-        loginType?: "password" | "otp";
+        step:
+          | "password_required"
+          | "otp_sent"
+          | "passkey_available"
+          | "authenticated";
+        loginType?: "password" | "otp" | "passkey";
+        fallbackLoginType?: "password" | "otp";
+        passkeyOptions?: Record<string, unknown>;
         maskedPhone?: string;
         accounts?: Array<{ cuid: string; clientDisplayName: string }>;
         activeAccount?: { cuid: string; clientDisplayName: string };
@@ -70,6 +77,21 @@ class AuthService {
       return res;
     } catch (error) {
       throw error;
+    }
+  };
+
+  submitFeedback = async (
+    cuid: string,
+    data: { category: string; message: string; rating?: number }
+  ) => {
+    try {
+      const res = await axios.post(`${this.baseUrl}/${cuid}/feedback`, data, {
+        ...this.axiosConfig,
+        formId: "feedback",
+      });
+      return res;
+    } catch {
+      // Fire-and-forget — don't block logout on failure
     }
   };
 
@@ -135,6 +157,17 @@ class AuthService {
     } catch (error) {
       throw error;
     }
+  };
+
+  changePassword = async (data: {
+    currentPassword: string;
+    newPassword: string;
+  }) => {
+    const res = await axios.patch(`${this.baseUrl}/change_password`, data, {
+      ...this.axiosConfig,
+      formId: "change-password",
+    });
+    return res;
   };
 
   refreshToken = async () => {
@@ -256,6 +289,96 @@ class AuthService {
     } catch (error) {
       throw error;
     }
+  };
+  // ── Passkey (WebAuthn) Methods ──────────────────────────────────
+
+  getDiscoverablePasskeyOptions = async () => {
+    const res = await axios.get<{
+      success: boolean;
+      data: {
+        options: Record<string, unknown>;
+        sessionId: string;
+      };
+    }>(`${this.baseUrl}/passkeys/auth_options`);
+    return res.data;
+  };
+
+  verifyDiscoverablePasskey = async (data: {
+    sessionId: string;
+    passkeyResponse: Record<string, unknown>;
+    rememberMe: boolean;
+  }) => {
+    const res = await axios.post<{
+      step: "authenticated";
+      accounts?: Array<{ cuid: string; clientDisplayName: string }>;
+      activeAccount?: { cuid: string; clientDisplayName: string };
+      msg: string;
+    }>(`${this.baseUrl}/passkeys/auth_verify`, data, {
+      ...this.axiosConfig,
+      formId: "passkey-login",
+    });
+    return res;
+  };
+
+  getPasskeyRegOptions = async (cuid: string) => {
+    const res = await axios.get<{
+      success: boolean;
+      data: Record<string, unknown>;
+    }>(`${this.baseUrl}/${cuid}/passkeys/registration_options`);
+    return res.data;
+  };
+
+  verifyPasskeyReg = async (
+    cuid: string,
+    data: {
+      friendlyName: string;
+      registrationResponse: Record<string, unknown>;
+    }
+  ) => {
+    const res = await axios.post<{
+      success: boolean;
+      data: {
+        credentialId: string;
+        friendlyName: string;
+        deviceType: string;
+        backedUp: boolean;
+        createdAt: string;
+      };
+    }>(`${this.baseUrl}/${cuid}/passkeys/registration_verify`, data, {
+      ...this.axiosConfig,
+      formId: "passkey-register",
+    });
+    return res.data;
+  };
+
+  listPasskeys = async (cuid: string) => {
+    const res = await axios.get<{
+      success: boolean;
+      data: Array<{
+        credentialId: string;
+        friendlyName: string;
+        deviceType: string;
+        backedUp: boolean;
+        createdAt: string;
+        lastUsedAt: string | null;
+      }>;
+    }>(`${this.baseUrl}/${cuid}/passkeys`);
+    return res.data;
+  };
+
+  deletePasskey = async (
+    cuid: string,
+    data: { credentialId: string; password: string }
+  ) => {
+    const res = await axios.delete<{ success: boolean; data: null }>(
+      `${this.baseUrl}/${cuid}/passkeys`,
+      {
+        data,
+        ...this.axiosConfig,
+        formId: "passkey-delete",
+      }
+    );
+    return res.data;
   };
 }
 

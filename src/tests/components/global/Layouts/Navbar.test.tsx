@@ -20,6 +20,41 @@ jest.mock("next/link", () => {
   return MockLink;
 });
 
+// Mock Next.js Image (used by TenantLogo)
+jest.mock("next/image", () => ({
+  __esModule: true,
+  default: ({ src, alt, width, height, className }: any) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      className={className}
+    />
+  ),
+}));
+
+// Mock theme context for TenantLogo
+jest.mock("@theme/theme.config", () => ({
+  useTheme: () => ({
+    brand: {
+      identity: {
+        appName: "PropertyDesk",
+        logoUrl: null,
+        logoIconUrl: null,
+        faviconUrl: null,
+        appleTouchIconUrl: null,
+        primaryHex: null,
+      },
+    },
+    theme: "light",
+    toggleTheme: jest.fn(),
+    setTheme: jest.fn(),
+    applyBrand: jest.fn(),
+  }),
+}));
+
 const mockLogout = jest.fn();
 const mockUseUnifiedPermissions = useUnifiedPermissions as jest.MockedFunction<
   typeof useUnifiedPermissions
