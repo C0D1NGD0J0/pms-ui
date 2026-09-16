@@ -210,6 +210,13 @@ export const useMenuItems = () => {
           locked: !hasFeature("inspectionService"),
           visible: () => !isPortalUser && permissions.canAccess("inspections"),
         },
+        {
+          path: `/reports/${currentUser?.client.cuid}`,
+          icon: "bx bx-bar-chart-alt-2",
+          label: "reports",
+          locked: !hasFeature("reportingAnalytics"),
+          visible: () => !isPortalUser && permissions.canAccess("reports"),
+        },
       ],
     },
     {

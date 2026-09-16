@@ -1,6 +1,7 @@
 import { useForm } from "@mantine/form";
 import { leaseService } from "@services/lease";
 import { paymentService } from "@services/payment";
+import { getApiErrorMessage } from "@utils/helpers";
 import { formatCurrency } from "@utils/currencyMapper";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { calculateDaysLate } from "@utils/leaseHelpers";
@@ -425,9 +426,7 @@ export const useCreatePaymentTab = (
       openNotification(
         "error",
         "Payment Request Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to create payment request."
+        getApiErrorMessage(error, "Failed to create payment request.")
       );
     },
   });

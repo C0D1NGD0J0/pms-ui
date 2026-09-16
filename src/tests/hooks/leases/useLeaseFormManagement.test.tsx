@@ -90,6 +90,7 @@ jest.mock("@src/hooks/contexts", () => ({
     hasFeature: jest.fn((feature: string) => feature === "leaseTemplates"),
     canCreate: jest.fn(() => true),
     isLimitReached: jest.fn(() => false),
+    reportGenerationUsage: null,
     showUpgradeModal: jest.fn(),
     entitlements: {},
     limits: { properties: 10, units: 100, seats: 10 },

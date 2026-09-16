@@ -1,5 +1,6 @@
 import { paymentService } from "@services/payment";
 import { useMutation } from "@tanstack/react-query";
+import { getApiErrorMessage } from "@utils/helpers";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 
@@ -11,44 +12,44 @@ export function usePaymentSetup(cuid: string) {
     mutationFn: (data: { email: string; country: string }) =>
       paymentService.createConnectAccount(cuid, data),
     onError: (error: any) => {
-      const msg =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to setup payment processing";
-      openNotification("error", "Setup Failed", msg);
+      openNotification(
+        "error",
+        "Setup Failed",
+        getApiErrorMessage(error, "Failed to setup payment processing")
+      );
     },
   });
 
   const onboardingLinkMutation = useMutation({
     mutationFn: () => paymentService.getOnboardingLink(cuid),
     onError: (error: any) => {
-      const msg =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to get onboarding link";
-      openNotification("error", "Verification Failed", msg);
+      openNotification(
+        "error",
+        "Verification Failed",
+        getApiErrorMessage(error, "Failed to get onboarding link")
+      );
     },
   });
 
   const accountUpdateLinkMutation = useMutation({
     mutationFn: () => paymentService.getAccountUpdateLink(cuid),
     onError: (error: any) => {
-      const msg =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to get account update link";
-      openNotification("error", "Update Failed", msg);
+      openNotification(
+        "error",
+        "Update Failed",
+        getApiErrorMessage(error, "Failed to get account update link")
+      );
     },
   });
 
   const dashboardLinkMutation = useMutation({
     mutationFn: () => paymentService.getDashboardLink(cuid),
     onError: (error: any) => {
-      const msg =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to get dashboard link";
-      openNotification("error", "Dashboard Error", msg);
+      openNotification(
+        "error",
+        "Dashboard Error",
+        getApiErrorMessage(error, "Failed to get dashboard link")
+      );
     },
   });
 

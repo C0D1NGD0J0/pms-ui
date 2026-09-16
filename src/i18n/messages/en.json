@@ -33,7 +33,16 @@
       "viewAll": "View All",
       "addProperty": "Add Property",
       "manage": "Manage",
+      "review": "Review",
       "signOut": "Sign Out"
+    },
+    "accessRestricted": {
+      "upgradeTitle": "Upgrade Required",
+      "upgradeDesc": "This feature is not available on your current plan. Upgrade to unlock reporting, analytics, and more.",
+      "upgradeDescStaff": "This feature is not available on your organization's current plan. Contact your administrator to upgrade.",
+      "viewPlans": "View Plans",
+      "permissionTitle": "Access Restricted",
+      "permissionDesc": "You don't have permission to access this page. Contact your administrator if you need access."
     },
     "status": {
       "active": "Active",
@@ -139,6 +148,12 @@
       "subtitle": "Create your account to get started",
       "haveAccount": "Already have an account?",
       "signIn": "Sign in",
+      "successTitle": "You're Almost There!",
+      "successSubtitle": "Just one more step to get started",
+      "accountCreated": "Registration Successful",
+      "checkEmailMessage": "We've sent a verification link to your email address.",
+      "activationInstructions": "Check your inbox and click the activation link to verify your account. If you don't see it, check your spam folder.",
+      "goToLogin": "Go to Login",
       "accountType": {
         "title": "Let's Get Started",
         "subtitle": "Tell us a bit about yourself to personalize your experience",
@@ -214,6 +229,7 @@
       "activatingBtn": "Activating...",
       "successTitle": "Account Activated!",
       "successMessage": "Your account is now active. You can sign in to get started.",
+      "successRedirect": "You will be redirected to the login page shortly.",
       "signIn": "Sign in to your account"
     },
     "invite": {
@@ -353,7 +369,17 @@
       "comingSoon": "Coming soon",
       "noData": "No data",
       "noMaintenanceYet": "No maintenance requests recorded yet.",
-      "noServiceRequestsYet": "No service requests yet"
+      "noServiceRequestsYet": "No service requests yet",
+      "upcomingInspections": "Upcoming Inspections",
+      "noUpcomingInspections": "No upcoming inspections scheduled",
+      "expiringLeases": "Expiring Leases",
+      "noExpiringLeases": "No leases expiring in the next 30 days",
+      "pendingVacateRequests": "Pending Vacate Requests",
+      "noVacateRequests": "No pending vacate requests",
+      "noVacateRequestsDesc": "Tenant vacate requests will appear here.",
+      "activeOffboardings": "Active Offboardings",
+      "noOffboardings": "No active offboardings",
+      "noOffboardingsDesc": "Active lease offboardings will appear here."
     },
     "table": {
       "title": "Title",
@@ -362,7 +388,14 @@
       "submitted": "Submitted",
       "from": "From",
       "subject": "Subject",
-      "date": "Date"
+      "date": "Date",
+      "type": "Type",
+      "property": "Property",
+      "scheduled": "Scheduled",
+      "tenant": "Tenant",
+      "moveOut": "Move-Out",
+      "action": "Action",
+      "step": "Step"
     }
   },
   "loading": {
@@ -483,6 +516,56 @@
       "dataRetention": "Data Retention Policy",
       "dataProcessing": "Data Processing Consent",
       "dataProcessingDescription": "I consent to the processing of my personal data"
+    },
+    "security": {
+      "changePassword": "Change Password",
+      "changePasswordDescription": "Enter your current password and choose a new one. Password must be 8–15 characters with at least one uppercase letter and one number.",
+      "currentPassword": "Current Password",
+      "currentPasswordPlaceholder": "Enter your current password",
+      "newPassword": "New Password",
+      "newPasswordPlaceholder": "Enter new password",
+      "confirmPassword": "Confirm New Password",
+      "confirmPasswordPlaceholder": "Confirm new password",
+      "updatePassword": "Update Password",
+      "passwordUpdated": "Password Updated",
+      "passwordUpdatedMessage": "Your password has been changed successfully.",
+      "passwordUpdateFailed": "Failed to Update Password",
+      "passkeys": "Passkeys",
+      "passkeysDescription": "Sign in with your fingerprint, face, or device PIN instead of a password.",
+      "passkeyName": "Passkey Name",
+      "passkeyNamePlaceholder": "e.g. \"MacBook Touch ID\"",
+      "addPasskey": "Add Passkey",
+      "registering": "Registering...",
+      "loadingPasskeys": "Loading passkeys...",
+      "noPasskeys": "No passkeys registered yet. Add one to sign in with your fingerprint, face, or device PIN.",
+      "unnamedPasskey": "Unnamed Passkey",
+      "synced": "synced",
+      "syncedAcrossDevices": "Synced across devices",
+      "unknownDate": "Unknown",
+      "lastUsed": "Used {date}",
+      "neverUsed": "Never used",
+      "enterPasswordToConfirm": "Enter password to confirm",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "removePasskey": "Remove passkey",
+      "passkeyRemoved": "Passkey removed successfully.",
+      "passkeyRegistered": "Passkey registered successfully.",
+      "passkeyNameRequired": "Please enter a name for this passkey.",
+      "passkeyCancelled": "Registration was cancelled.",
+      "passkeyRemoveFailed": "Failed to remove passkey",
+      "passkeyRegisterFailed": "Failed to register passkey",
+      "browserNoPasskey": "Your browser does not support passkeys.",
+      "dangerZone": "Danger Zone",
+      "dangerZoneDescription": "Irreversible account actions",
+      "requestAccountDeletion": "Request Account Deletion",
+      "guidedTours": "Guided Tours",
+      "guidedToursDescription": "Take a quick tour of your profile page, or reset all tours to see them again when you visit each page.",
+      "startProfileTour": "Start Profile Tour",
+      "resetAllTours": "Reset All Tours",
+      "toursReset": "Tours Reset",
+      "toursResetMessage": "Guided tours will appear again on your next visit.",
+      "toursResetFailed": "Failed to reset tours",
+      "tourStartFailed": "Failed to start tour"
     },
     "view": {
       "accountSettings": "Account Settings",
@@ -888,13 +971,16 @@
       "availableBalance": "Available Balance",
       "pendingBalance": "Pending Balance",
       "fundsProcessing": "Funds being processed, not yet available",
-      "settlementNote": "Funds typically settle in 2\u20137 business days",
+      "settlementNote": "Funds typically settle in 2–7 business days",
       "payoutSchedule": "Payout Schedule",
       "scheduleNote": "Payouts are processed automatically on a weekly basis. Settled funds are transferred to your bank account every Monday.",
       "payoutHistory": "Payout History",
       "noPayouts": "No payouts yet",
       "noPayoutsDesc": "Payouts are sent automatically each week. Once your first payout is processed, it will appear here.",
-      "loadMore": "Load More"
+      "loadMore": "Load More",
+      "gatewayNotSetup": "Payment Gateway Not Connected",
+      "gatewayNotSetupDesc": "Connect your payment account in Account Settings to start receiving payouts and viewing your balance.",
+      "setupPayments": "Set Up Payments"
     },
     "reports": "Reports",
     "search": "Search tenant...",
@@ -1308,6 +1394,28 @@
     "liveShort": "Live"
   },
   "tours": {
+    "profile": {
+      "0": {
+        "title": "Your Profile",
+        "description": "This is your profile header — it shows your name, role, and key account details at a glance."
+      },
+      "1": {
+        "title": "Profile Tabs",
+        "description": "Switch between Overview and Settings to view your personal info, notification preferences, and account configuration."
+      },
+      "2": {
+        "title": "Account Settings",
+        "description": "View your theme, language, timezone, login type, and privacy consent status here."
+      },
+      "3": {
+        "title": "Notification Preferences",
+        "description": "Check which notification channels are enabled — email, in-app, SMS, and category-specific alerts."
+      },
+      "4": {
+        "title": "Guided Tours",
+        "description": "Already seen a tour? Reset them here to replay on your next visit to each page."
+      }
+    },
     "pm-dashboard": {
       "0": {
         "title": "Your Command Center",
@@ -1833,6 +1941,171 @@
         "title": "Guest Pass List",
         "description": "Browse all passes grouped by property, view expected visitors for today, or validate a code manually."
       }
+    }
+  },
+  "reports": {
+    "pageTitle": "Reports",
+    "financialReports": "Financial Reports",
+    "generateReport": "Generate Report",
+    "comingSoon": "This feature will be available soon.",
+    "accessRestricted": "Access Restricted",
+    "accessRestrictedDesc": "You don't have permission to view reports. This feature requires the Portfolio plan.",
+    "periods": {
+      "last_30_days": "Last 30 Days",
+      "last_90_days": "Last 90 Days",
+      "custom": "Custom Range"
+    },
+    "sections": {
+      "executive_summary": "Executive Summary",
+      "financial_overview": "Financial Overview",
+      "payment_analysis": "Payment Analysis",
+      "lease_occupancy": "Lease & Occupancy",
+      "maintenance": "Maintenance",
+      "expenses": "Expenses",
+      "tenants": "Tenants",
+      "vendors": "Vendors",
+      "inspections": "Inspections"
+    },
+    "schedule": {
+      "title": "Schedule",
+      "activeTitle": "Active Schedule",
+      "createTitle": "Create Schedule",
+      "editTitle": "Edit Schedule",
+      "frequencyLabel": "Frequency",
+      "sectionsLabel": "Sections",
+      "nextRunLabel": "Next Run",
+      "recipientsLabel": "Recipients",
+      "activeToggle": "Active",
+      "edit": "Edit",
+      "deactivate": "Deactivate",
+      "deactivateConfirm": "This will stop all scheduled report generation.",
+      "deactivateCancel": "Cancel",
+      "deactivateConfirmBtn": "Yes, Deactivate",
+      "cancel": "Cancel",
+      "save": "Save Schedule",
+      "update": "Update Schedule",
+      "loading": "Loading schedule...",
+      "manageSchedule": "Manage Schedule",
+      "automated": "Automated Reports",
+      "automatedDesc": "Set up recurring report generation on a monthly or quarterly basis.",
+      "frequency": "Frequency Options",
+      "frequencyDesc": "Choose between monthly or quarterly delivery schedules.",
+      "delivery": "Auto Delivery",
+      "deliveryDesc": "Reports are generated and emailed automatically on schedule."
+    },
+    "sidebarSubtitle": "Analytics & Generation",
+    "groups": {
+      "analytics": "Analytics",
+      "generate": "Generate"
+    },
+    "generate": {
+      "formTitle": "Generate New Report",
+      "period": "Report Period",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "property": "Property",
+      "selectProperty": "Select a property",
+      "sections": "Report Sections",
+      "emailRecipients": "Email Recipients",
+      "emailRecipientsPlaceholder": "email@example.com, email2@example.com",
+      "submit": "Generate Report",
+      "quotaExhaustedBtn": "Limit Reached",
+      "cooldownBtn": "Please Wait",
+      "quotaExhausted": "You have used all {max} reports for this month. Your quota resets next month.",
+      "cooldownActive": "Please wait a few minutes before generating another report.",
+      "cooldownWithTimer": "Please wait {time} before generating another report.",
+      "quotaRemaining": "{remaining} of {max} reports remaining this month",
+      "progressTitle": "Generation Progress",
+      "status": "Status",
+      "downloadLabel": "Report Ready",
+      "download": "Download",
+      "errorLabel": "Error",
+      "errorFallback": "Report generation failed. Please try again.",
+      "dismiss": "Dismiss",
+      "recentReports": "Recent Reports",
+      "previewTitle": "Report Preview",
+      "deleteConfirmTitle": "Delete Report",
+      "deleteConfirm": "Are you sure you want to delete this report? The file will be permanently removed and cannot be recovered.",
+      "cancelDelete": "Cancel",
+      "confirmDelete": "Delete Report",
+      "noReports": "No Reports Generated",
+      "noReportsDesc": "Your generated reports will appear here.",
+      "pdfReport": "PDF Reports",
+      "pdfReportDesc": "Generate comprehensive PDF reports covering financials, leases, maintenance, and more.",
+      "emailDelivery": "Email Delivery",
+      "emailDeliveryDesc": "Send completed reports directly to up to 10 email recipients.",
+      "customSections": "Custom Sections",
+      "customSectionsDesc": "Choose from 9 report sections to include only the data you need."
+    },
+    "financialReportsData": {
+      "title": "Financial Reports",
+      "loading": "Loading financial reports...",
+      "noData": "No Financial Data Available",
+      "noDataDesc": "There are no payment records to generate reports from.",
+      "totalIncomeYTD": "Total Income (YTD)",
+      "totalExpensesYTD": "Total Expenses (YTD)",
+      "netIncomeYTD": "Net Income (YTD)",
+      "profitMargin": "Profit Margin",
+      "incomeVsExpenses": "Income vs Expenses (Last 6 Months)",
+      "incomeByType": "Income by Type",
+      "expenseBreakdown": "Expense Breakdown",
+      "incomeByProperty": "Income by Property",
+      "noIncomeData": "No Income Data",
+      "noExpenseData": "No Expense Data",
+      "totalCollected": "Application Fees Collected",
+      "stripeFees": "Stripe Gateway Fees",
+      "netPlatformRevenue": "Net Platform Revenue",
+      "pmNetPayout": "PM Net Payouts",
+      "platformFeeBreakdown": "Platform Fee Breakdown (YTD)",
+      "paidTransactions": "Paid Transactions"
+    },
+    "table": {
+      "date": "Date",
+      "period": "Period",
+      "status": "Status",
+      "sections": "Sections",
+      "sectionsSuffix": "sections",
+      "actions": "Actions"
+    },
+    "cards": {
+      "totalReports": "Reports Generated",
+      "totalReportsDesc": "Total reports generated to date",
+      "monthlyQuota": "Monthly Usage",
+      "monthlyQuotaDesc": "Reports generated this month",
+      "lastGenerated": "Last Generated",
+      "lastGeneratedDesc": "Most recent report run date",
+      "schedule": "Schedule",
+      "scheduleDesc": "Active report schedule frequency",
+      "nextRun": "Next Run",
+      "nextRunDesc": "Estimated next scheduled generation",
+      "never": "Never",
+      "notScheduled": "Not Scheduled"
+    },
+    "notifications": {
+      "reportQueued": "Report Queued",
+      "reportQueuedDesc": "Your report is being generated. You will be notified when it's ready.",
+      "reportReady": "Report Ready",
+      "reportReadyDesc": "Your report has been generated. Download it from the table below.",
+      "generationFailed": "Report Generation Failed",
+      "generationFailedDesc": "Report generation failed. Please try again.",
+      "generateFailed": "Failed to Generate Report",
+      "generateFailedDesc": "Report generation failed. Please try again.",
+      "deleteSuccess": "Report Deleted",
+      "deleteSuccessDesc": "The report has been permanently removed.",
+      "deleteFailed": "Delete Failed",
+      "deleteFailedDesc": "Could not delete the report. Please try again.",
+      "downloadFailed": "Download Failed",
+      "downloadFailedDesc": "Could not retrieve the report file. The link may have expired.",
+      "previewFailed": "Preview Failed",
+      "previewFailedDesc": "Could not load the report preview. The link may have expired.",
+      "scheduleSaved": "Schedule Saved",
+      "scheduleSavedDesc": "Report schedule has been updated.",
+      "scheduleFailedSave": "Failed to Save Schedule",
+      "scheduleFailedSaveDesc": "Could not save the report schedule.",
+      "scheduleDeactivated": "Schedule Deactivated",
+      "scheduleDeactivatedDesc": "The report schedule has been removed.",
+      "scheduleFailedDeactivate": "Failed to Deactivate Schedule",
+      "scheduleFailedDeactivateDesc": "Could not deactivate the schedule."
     }
   }
 }

@@ -5,6 +5,7 @@ import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { ChartContainer } from "@components/Charts";
 import { PageHeader } from "@components/PageElements";
+import { formatCurrency } from "@utils/currencyMapper";
 import { DeactivateUserModal } from "@components/UserManagement";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -112,7 +113,7 @@ export function TenantsView({
           />
           <Card
             label="Avg. Monthly Rent"
-            value={`$${(tenantStats?.averageRent ?? 0).toLocaleString()}`}
+            value={formatCurrency(tenantStats?.averageRent ?? 0)}
             icon={<Icon name="bx-dollar-circle" />}
             color="revenue"
           />

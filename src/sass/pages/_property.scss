@@ -827,7 +827,7 @@
 
 .property-amenity-tag {
   @include flex(row, flex-start, center, 0.5rem);
-  padding: 0.5rem 1.2rem;
+  padding: $space-sm $space-md;
   background: themeColor('alice-blue');
   border: 1px solid themeColor('primary', 0.15);
   @include border-radius($border-radius-xl);
@@ -836,7 +836,7 @@
   color: themeColor('primary');
 
   i {
-    font-size: 1.4rem;
+    font-size: $fs-base;
     color: themeColor('primary', 0.7);
   }
 }

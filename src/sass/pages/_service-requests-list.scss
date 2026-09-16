@@ -78,14 +78,14 @@
       .sr-search-icon {
         position: absolute;
         left: 0.9rem;
-        font-size: 1.5rem;
+        font-size: $fs-base;
         color: themeColor("grey");
         pointer-events: none;
       }
 
       .sr-search-input {
         width: 100%;
-        padding: 0.5rem 1rem 0.5rem 2.8rem;
+        padding: $space-sm $space-md $space-sm $space-xl;
         font-size: $fs-sm;
         border-radius: 999px;
         border: 1px solid themeColor("grey", 0.4);

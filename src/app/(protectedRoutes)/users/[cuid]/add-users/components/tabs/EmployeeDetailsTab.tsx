@@ -2,6 +2,7 @@
 import React from "react";
 import { Select } from "@components/FormElements";
 import { FormSection } from "@components/FormLayout";
+import { toDateInputString } from "@utils/dateFormatter";
 import { FormInput, FormLabel, FormField } from "@components/FormElements";
 import {
   EMPLOYEE_FORM_ROLE_OPTIONS,
@@ -64,7 +65,7 @@ export const EmployeeDetailsTab = ({
 
     const date =
       startDate instanceof Date ? startDate : new Date(String(startDate));
-    return isNaN(date.getTime()) ? "" : date.toISOString().split("T")[0];
+    return isNaN(date.getTime()) ? "" : toDateInputString(date);
   };
 
   const setEmployeeField = (

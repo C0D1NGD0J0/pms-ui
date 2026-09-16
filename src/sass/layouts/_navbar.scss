@@ -5,7 +5,7 @@
   left: 0;
   width: 100%;
   height: 6rem;
-  padding: 2rem;
+  padding: $space-xl;
   display: flex;
   grid-area: navbar; /* Matches the grid-template-areas name */
   position: relative;
@@ -49,7 +49,7 @@
 
       a {
         display: flex;
-        font-size: 1.2rem;
+        font-size: $fs-sm;
         position: relative;
         align-items: center;
         letter-spacing: 0.1rem;
@@ -104,7 +104,7 @@
   }
 
   &-logo {
-    font-size: 2rem;
+    font-size: $fs-lg;
     font-weight: bold;
     text-decoration: none;
     text-transform: uppercase;
@@ -127,7 +127,7 @@
       width: 40%;
       height: 3rem;
       border: transparent;
-      padding: 0.8rem 1.2rem;
+      padding: $space-sm $space-md;
       transition: $transition;
       background: themeColor("white", 1);
       border-bottom: 1px solid themeColor("light-grey", 1);
@@ -149,7 +149,7 @@
     @include breakpoint($bp-sm, max) {
       display: flex;
       cursor: pointer;
-      font-size: 2.4rem;
+      font-size: $fs-xlg;
       align-items: center;
       color: themeColor("white", 1);
     }
@@ -159,7 +159,7 @@
     z-index: 50;
     top: 4.4rem;
     display: none;
-    padding: 0.4rem 0;
+    padding: $base-padding 0;
     right: -0.5rem;
     list-style: none;
     min-width: 16rem;
@@ -219,8 +219,8 @@
       a {
         gap: 0.8rem;
         display: flex;
-        padding: 0.6rem 1rem;
-        font-size: 1.3rem;
+        padding: $space-sm $space-md;
+        font-size: $fs-sm;
         font-weight: $fw-normal;
         text-decoration: none;
         border-radius: $border-radius-md;
@@ -232,7 +232,7 @@
         letter-spacing: 0;
 
         i {
-          font-size: 1.4rem;
+          font-size: $fs-base;
           color: themeColor("grey", 1);
           transition: all $transition-fast;
         }
@@ -251,7 +251,7 @@
     li:last-child {
       border-top: 1px solid themeColor("light-grey", 0.4);
       margin-top: 0.4rem;
-      padding-top: 0.2rem;
+      padding-top: $space-xs;
     }
 
     @include breakpoint("560px", max) {
@@ -267,12 +267,12 @@
         margin: 0.4rem;
 
         a {
-          padding: 0.8rem 1rem;
+          padding: $space-sm $space-md;
           font-size: $fs-sm;
         }
 
         .btn-danger {
-          padding: 0.8rem 1rem;
+          padding: $space-sm $space-md;
           font-size: $fs-sm;
         }
       }
@@ -282,7 +282,7 @@
 
 // ── Role badge — navbar links (always visible) & inside dropdown header ──────
 .navbar-role-badge {
-  padding: 0.25rem 0.8rem;
+  padding: $space-xs $space-sm;
   border-radius: $border-radius-lg;
   font-size: $fs-xsm;
   font-weight: $fw-bold;
@@ -354,7 +354,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  padding: 1rem 1.4rem 0.8rem;
+  padding: $space-md $space-md $space-sm;
   border-bottom: 1px solid themeColor("light-grey", 0.4);
   margin-bottom: 0.4rem;
   pointer-events: none;
@@ -441,7 +441,7 @@
   scrollbar-width: none; // Firefox
   &::-webkit-scrollbar { display: none; } // Chrome/Safari
   grid-area: sidebar;
-  padding: 1rem 1.4rem;
+  padding: $space-md $space-md;
   flex-direction: column;
   background: transparent;
   transition:
@@ -465,7 +465,7 @@
 
     i {
       color: themeColor("black");
-      font-size: 2rem;
+      font-size: $fs-lg;
     }
 
     &:hover {
@@ -478,7 +478,7 @@
     width: 100%;
     display: flex;
     align-items: center;
-    padding: 1.5rem 1rem 2rem 1rem;
+    padding: $space-lg $space-md $space-xl $space-md;
     justify-content: space-between;
     background: themeColor("white");
 
@@ -625,7 +625,7 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: themeColor("white", 0.35);
-    padding: 0 0.5rem;
+    padding: 0 $space-sm;
     margin-top: 1.2rem;
     margin-bottom: 0.2rem;
     white-space: nowrap;
@@ -642,7 +642,7 @@
     justify-content: center;
     min-width: 1.6rem;
     height: 1.6rem;
-    padding: 0 0.4rem;
+    padding: 0 $base-padding;
     border-radius: 999px;
     font-size: $fs-xsm;
     font-weight: $fw-bold;
@@ -680,7 +680,7 @@
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding-top: 1.2rem;
+    padding-top: $space-md;
     border-top: 1px solid themeColor("white", 0.1);
   }
 
@@ -796,7 +796,7 @@
     }
 
     .dropdown-icon {
-      font-size: 2.4rem;
+      font-size: $fs-xlg;
       transition: transform $transition-slow;
       margin-left: 0.5rem; // Add space between text and icon
     }
@@ -804,7 +804,7 @@
     &-menu {
       display: block;
       width: 100%;
-      padding-left: 2rem;
+      padding-left: $space-xl;
       margin-top: 0;
       overflow: hidden;
       max-height: 0;
@@ -827,7 +827,7 @@
     &-item {
       display: flex;
       align-items: center;
-      padding: 0.8rem 0;
+      padding: $space-sm 0;
 
       span {
         min-width: 3rem;

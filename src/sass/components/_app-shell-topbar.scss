@@ -55,7 +55,7 @@
     transition: background $transition-normal;
 
     i {
-      font-size: 2.2rem;
+      font-size: $fs-lg;
     }
 
     &:hover {

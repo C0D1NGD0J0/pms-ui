@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { useForm } from "@mantine/form";
+import { centsToDollars } from "@utils/currencyMapper";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { InspectionType, IInspection } from "@interfaces/inspection.interface";
 import {
@@ -67,7 +68,7 @@ export function useInspectionReviewForm(
 
   const refundError =
     hasRefund && (reviewForm.values.refundAmount ?? 0) > depositMaxCents
-      ? `Amount cannot exceed original deposit (${(depositMaxCents / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })})`
+      ? `Amount cannot exceed original deposit (${centsToDollars(depositMaxCents)})`
       : "";
 
   const handleReviewSubmit = useCallback(
@@ -119,7 +120,7 @@ export function useInspectionReviewForm(
 
   const approveRefundError =
     hasRefund && (approveForm.values.refundAmount ?? 0) > depositMaxCents
-      ? `Amount cannot exceed original deposit (${(depositMaxCents / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })})`
+      ? `Amount cannot exceed original deposit (${centsToDollars(depositMaxCents)})`
       : "";
 
   const handleApproveSubmit = useCallback(

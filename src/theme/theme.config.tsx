@@ -11,7 +11,7 @@ import React, {
 
 import type { BrandConfig } from "./brand";
 import defaultBrand from "./brand.default.json";
-import { applyBrandToCss, loadBrand } from "./brand";
+import { applyBrandToHead, applyBrandToCss, loadBrand } from "./brand";
 
 export const ThemeContext = createContext<ThemeContextType>({
   theme: "light",
@@ -96,6 +96,7 @@ export function useTenantBrand() {
     async (cuid: string) => {
       const config = await loadBrand(cuid);
       applyBrand(config);
+      applyBrandToHead(config, cuid);
     },
     [applyBrand]
   );

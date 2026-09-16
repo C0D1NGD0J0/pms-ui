@@ -1,5 +1,6 @@
 import { clientService } from "@services/client";
 import { useMutation } from "@tanstack/react-query";
+import { getApiErrorMessage } from "@utils/helpers";
 import { useNotification } from "@hooks/useNotification";
 
 export function useIdentityVerification(cuid: string) {
@@ -11,11 +12,11 @@ export function useIdentityVerification(cuid: string) {
       window.location.href = data.url;
     },
     onError: (error: any) => {
-      const msg =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to start verification";
-      openNotification("error", "Verification Error", msg);
+      openNotification(
+        "error",
+        "Verification Error",
+        getApiErrorMessage(error, "Failed to start verification")
+      );
     },
   });
 

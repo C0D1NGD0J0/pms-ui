@@ -164,22 +164,22 @@
 
   &-content {
     min-width: 0;
-    padding: 2rem;
+    padding: $space-xl;
     max-width: 100%;
     overflow-x: clip;
     grid-area: dashboard-content;
 
     @include breakpoint("992px", max) {
-      padding: 1rem 1.5rem;
+      padding: $space-md $space-lg;
     }
 
     @include breakpoint($bp-sm, max) {
       width: 100%;
-      padding: 1rem;
+      padding: $space-md;
     }
 
     @include breakpoint("576px", max) {
-      padding: 0.8rem;
+      padding: $space-sm;
     }
   }
 }

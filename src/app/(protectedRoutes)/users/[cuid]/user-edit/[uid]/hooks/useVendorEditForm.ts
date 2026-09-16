@@ -4,7 +4,6 @@ import { useForm } from "@mantine/form";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { userService } from "@services/users";
-import { extractChanges } from "@utils/helpers";
 import { USER_QUERY_KEYS } from "@utils/constants";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
@@ -13,6 +12,11 @@ import {
   useUpdateVendor,
   useGetVendor,
 } from "@users/vendors/hooks/vendorHooks";
+import {
+  getApiErrorMessage,
+  extractChanges,
+  validateForm,
+} from "@utils/helpers";
 import {
   defaultVendorEditValues,
   VendorEditFormValues,
@@ -85,7 +89,7 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
       openNotification(
         "error",
         "Update Failed",
-        error?.response?.data?.message || "Failed to update profile"
+        getApiErrorMessage(error, "Failed to update profile")
       );
     },
   });
@@ -182,15 +186,15 @@ export function useVendorEditForm({ cuid, uid }: UseVendorEditFormProps) {
     updateVendorMutation.isPending || updateProfileMutation.isPending;
 
   const handleSubmit = async () => {
-    const validation = form.validate();
-    if (validation.hasErrors) {
-      openNotification(
-        "error",
+    if (
+      !validateForm(
+        form,
+        openNotification,
         "Validation Error",
         "Please fix the form errors before saving."
-      );
+      )
+    )
       return;
-    }
 
     const values = form.values;
     const baseline = originalValues ?? defaultVendorEditValues;

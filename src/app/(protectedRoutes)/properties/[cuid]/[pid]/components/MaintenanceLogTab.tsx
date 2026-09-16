@@ -3,7 +3,9 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
+import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
+import { centsToDollars } from "@utils/currencyMapper";
 import { MaintenanceRecord, MaintenanceTable } from "@components/Property";
 
 import { usePropertyData } from "../../hooks";
@@ -22,7 +24,7 @@ export function MaintenanceLogTab({ cuid, pid }: MaintenanceLogTabProps) {
   const records: MaintenanceRecord[] = (maintenanceHistory ?? []).map((r) => ({
     id: ((r.mruid ?? r._id ?? r.id) as string) || "",
     date: r.createdAt
-      ? new Date(r.createdAt as string).toLocaleDateString()
+      ? formatDate(r.createdAt as string, { displayFormat: "shortMonth" })
       : "—",
     issue: (r.title as string) ?? "Untitled",
     priority: (r.priority as string) ?? "medium",
@@ -37,7 +39,7 @@ export function MaintenanceLogTab({ cuid, pid }: MaintenanceLogTabProps) {
           : workOrder?.estimatedCostInCents
       ) as number | undefined;
       if (!amountCents) return "—";
-      return `${(amountCents / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+      return centsToDollars(amountCents);
     })(),
     contractor: (() => {
       const vendor = (r.vendorId ?? r.assignedVendor) as

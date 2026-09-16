@@ -91,7 +91,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1.4rem 1.6rem 1.2rem;
+    padding: $space-md $space-lg $space-md;
     border-bottom: 1px solid themeColor('light-grey', 0.45);
 
     .notif-header-left {
@@ -122,7 +122,7 @@
     justify-content: center;
     min-width: 2rem;
     height: 1.8rem;
-    padding: 0 0.5rem;
+    padding: 0 $space-sm;
     border-radius: 1rem;
     font-size: 1rem;
     font-weight: $fw-bold;
@@ -154,17 +154,17 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.8rem 1.6rem;
+    padding: $space-sm $space-lg;
     font-size: $fs-xsm;
     color: themeColor('warning', 0.9);
     background: themeColor('warning', 0.1);
     border-bottom: 1px solid themeColor('warning', 0.2);
 
-    i { font-size: 1.4rem; }
+    i { font-size: $fs-base; }
 
     button {
       margin-left: auto;
-      padding: 0.2rem 0.8rem;
+      padding: $space-xs $space-sm;
       border-radius: $border-radius-sm;
       border: 1px solid themeColor('warning', 0.4);
       background: transparent;
@@ -199,7 +199,7 @@
     display: flex;
     align-items: flex-start;
     gap: 1.2rem;
-    padding: 1.2rem 1.6rem;
+    padding: $space-md $space-lg;
     border-bottom: 1px solid themeColor('light-grey', 0.35);
     cursor: default;
     transition: background $transition-fast;
@@ -241,7 +241,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.6rem;
+    font-size: $fs-md;
     background: themeColor('primary', 0.18);
     color: themeColor('primary', 1);
 
@@ -311,7 +311,7 @@
 
       &:hover { color: themeColor('primary', 1); }
 
-      i { font-size: 1.2rem; }
+      i { font-size: $fs-sm; }
     }
   }
 
@@ -328,7 +328,7 @@
   // Announcement badge
   .notif-badge {
     flex-shrink: 0;
-    padding: 0.1rem 0.5rem;
+    padding: $space-xs $space-sm;
     border-radius: $border-radius-sm;
     font-size: 0.9rem;
     font-weight: $fw-bold;
@@ -349,10 +349,10 @@
     align-items: center;
     justify-content: center;
     gap: 0.8rem;
-    padding: 3.2rem 1.6rem;
+    padding: $space-xl $space-lg;
     color: themeColor('grey', 0.45);
 
-    i { font-size: 2.8rem; }
+    i { font-size: $fs-xlg; }
 
     p {
       margin: 0;
@@ -365,7 +365,7 @@
   &__footer {
     display: flex;
     gap: 0.8rem;
-    padding: 1.2rem 1.6rem;
+    padding: $space-md $space-lg;
     border-top: 1px solid themeColor('light-grey', 0.45);
     background: themeColor('off-white', 1);
   }

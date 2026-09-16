@@ -72,9 +72,13 @@ class InspectionService {
         });
       });
 
-      return axios.patch(`${this.baseUrl}/${cuid}/${iuid}`, formData);
+      return axios.patch(`${this.baseUrl}/${cuid}/${iuid}`, formData, {
+        formId: `update-inspection-${iuid}`,
+      });
     }
-    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}`, data);
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}`, data, {
+      formId: `update-inspection-${iuid}`,
+    });
   }
 
   async uploadMedia(
@@ -94,14 +98,22 @@ class InspectionService {
         formData.append(`rooms[${roomIndex}][media][${fileIdx}][file]`, file);
       });
     });
-    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}`, formData);
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}`, formData, {
+      formId: `upload-inspection-media-${iuid}`,
+    });
   }
 
   async submitInspection(
     cuid: string,
     iuid: string
   ): Promise<InspectionResponse> {
-    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/submit`, {});
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${iuid}/submit`,
+      {},
+      {
+        formId: `submit-inspection-${iuid}`,
+      }
+    );
   }
 
   async reviewInspection(
@@ -113,7 +125,9 @@ class InspectionService {
       refundAmount?: number;
     }
   ): Promise<InspectionResponse> {
-    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/review`, data);
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/review`, data, {
+      formId: `review-inspection-${iuid}`,
+    });
   }
 
   async approveInspection(
@@ -121,9 +135,11 @@ class InspectionService {
     iuid: string,
     refundAmount?: number
   ): Promise<InspectionResponse> {
-    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/approve`, {
-      ...(refundAmount !== undefined && { refundAmount }),
-    });
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${iuid}/approve`,
+      { ...(refundAmount !== undefined && { refundAmount }) },
+      { formId: `approve-inspection-${iuid}` }
+    );
   }
 
   async rejectInspection(
@@ -131,14 +147,22 @@ class InspectionService {
     iuid: string,
     data: { reason: { text: string; html?: string } }
   ): Promise<InspectionResponse> {
-    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/reject`, data);
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/reject`, data, {
+      formId: `reject-inspection-${iuid}`,
+    });
   }
 
   async acknowledgeInspection(
     cuid: string,
     iuid: string
   ): Promise<InspectionResponse> {
-    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/acknowledge`, {});
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${iuid}/acknowledge`,
+      {},
+      {
+        formId: `acknowledge-inspection-${iuid}`,
+      }
+    );
   }
 
   async disputeInspection(
@@ -146,18 +170,28 @@ class InspectionService {
     iuid: string,
     data: IDisputeInspection
   ): Promise<InspectionResponse> {
-    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/dispute`, data);
+    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/dispute`, data, {
+      formId: `dispute-inspection-${iuid}`,
+    });
   }
 
   async cancelInspection(
     cuid: string,
     iuid: string
   ): Promise<InspectionResponse> {
-    return axios.patch(`${this.baseUrl}/${cuid}/${iuid}/cancel`, {});
+    return axios.patch(
+      `${this.baseUrl}/${cuid}/${iuid}/cancel`,
+      {},
+      {
+        formId: `cancel-inspection-${iuid}`,
+      }
+    );
   }
 
   async deleteInspection(cuid: string, iuid: string): Promise<AxiosResponse> {
-    return axios.delete(`${this.baseUrl}/${cuid}/${iuid}`);
+    return axios.delete(`${this.baseUrl}/${cuid}/${iuid}`, {
+      formId: `delete-inspection-${iuid}`,
+    });
   }
 
   async addNote(
@@ -165,7 +199,9 @@ class InspectionService {
     iuid: string,
     data: { note: string; html?: string }
   ): Promise<InspectionResponse> {
-    return axios.post(`${this.baseUrl}/${cuid}/${iuid}/notes`, data);
+    return axios.post(`${this.baseUrl}/${cuid}/${iuid}/notes`, data, {
+      formId: `add-inspection-note-${iuid}`,
+    });
   }
 
   async generateReport(
@@ -179,16 +215,28 @@ class InspectionService {
       message?: string;
     }>
   > {
-    return axios.post(`${this.baseUrl}/${cuid}/${iuid}/report`, {
-      includePhotos,
-    });
+    return axios.post(
+      `${this.baseUrl}/${cuid}/${iuid}/report`,
+      {
+        includePhotos,
+      },
+      {
+        formId: `generate-inspection-report-${iuid}`,
+      }
+    );
   }
 
   async triggerAIAnalysis(
     cuid: string,
     iuid: string
   ): Promise<InspectionResponse> {
-    return axios.post(`${this.baseUrl}/${cuid}/${iuid}/ai-analysis`, {});
+    return axios.post(
+      `${this.baseUrl}/${cuid}/${iuid}/ai-analysis`,
+      {},
+      {
+        formId: `trigger-ai-analysis-${iuid}`,
+      }
+    );
   }
 }
 

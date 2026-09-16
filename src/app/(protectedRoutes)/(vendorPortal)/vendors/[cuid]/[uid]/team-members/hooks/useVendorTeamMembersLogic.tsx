@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
 import { useAuth } from "@store/auth.store";
+import { getApiErrorMessage } from "@utils/helpers";
 import { useNotification } from "@hooks/useNotification";
 import {
   useToggleTeamMemberStatus,
@@ -83,9 +84,7 @@ export function useVendorTeamMembersLogic(cuid: string, uid: string) {
           openNotification(
             "error",
             "Update Failed",
-            error?.response?.data?.message ||
-              error?.message ||
-              "Failed to update team member."
+            getApiErrorMessage(error, "Failed to update team member.")
           );
         },
       }

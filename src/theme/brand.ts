@@ -26,7 +26,7 @@ export interface ColorToken {
  *
  * A tenant JSON file only needs to supply the keys they want to override;
  * missing sections and keys fall back to brand.default.json values.
- * Tenant files live in public/brands/{cuid}.json (Next.js static serving).
+ * Tenant brand configs are served by the API at GET /api/v1/branding/{cuid}.
  *
  * Data flow:
  *   _variables.scss ($colors/$radius/$typography maps)
@@ -53,7 +53,28 @@ export interface MotionToken {
   modalDuration: string;
 }
 
+/**
+ * BrandIdentity — per-tenant identity branding (logo, name, favicon).
+ * Stored in the `identity` section of a brand JSON file.
+ * Enterprise customers override these via their `brands/{cuid}.json`.
+ */
+export interface BrandIdentity {
+  /** Tenant-facing app name, e.g. "AcmeProp" */
+  appName: string;
+  /** Full-width logo URL — used in the navbar */
+  logoUrl: string | null;
+  /** Square icon URL — used in the loading screen and PWA icons */
+  logoIconUrl: string | null;
+  /** Favicon URL (.ico or .png) */
+  faviconUrl: string | null;
+  /** Apple touch icon URL (180x180 PNG) */
+  appleTouchIconUrl: string | null;
+  /** Primary color as #RRGGBB hex — used as PWA theme_color */
+  primaryHex: string | null;
+}
+
 export interface BrandConfig {
+  identity: BrandIdentity;
   colors: {
     primary: ColorToken;
     secondary: ColorToken;
@@ -106,14 +127,10 @@ export interface BrandConfig {
 // ─── Load tenant brand ────────────────────────────────────────────────────────
 
 /**
- * Load a tenant's brand config.
+ * Load a tenant's brand config from the API.
  *
- * Resolution order:
- *   1. /brands/{cuid}.json  — static file served by Next.js from public/brands/
- *   2. brand.default.json   — bundled fallback (matches the SCSS map defaults)
- *
- * Tenant files only need to include the sections/keys they want to override —
- * missing sections are filled from the default at the section level.
+ * The API serves pre-merged brand configs at GET /api/v1/branding/{cuid}.
+ * Falls back to brand.default.json on network error.
  */
 const brandCache = new Map<string, BrandConfig>();
 
@@ -124,15 +141,10 @@ export async function loadBrand(cuid?: string): Promise<BrandConfig> {
   if (brandCache.has(cuid)) return brandCache.get(cuid)!;
 
   try {
-    const res = await fetch(`/brands/${cuid}.json`);
+    const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || "";
+    const res = await fetch(`${apiBase}/api/v1/branding/${cuid}`);
     if (res.ok) {
-      const tenant = (await res.json()) as Partial<BrandConfig>;
-      const config = {
-        colors: { ...base.colors, ...(tenant.colors ?? {}) },
-        radius: { ...base.radius, ...(tenant.radius ?? {}) },
-        typography: { ...base.typography, ...(tenant.typography ?? {}) },
-        motion: { ...base.motion, ...(tenant.motion ?? {}) },
-      };
+      const config = (await res.json()) as BrandConfig;
       brandCache.set(cuid, config);
       return config;
     }
@@ -193,6 +205,59 @@ export function applyBrandToCss(config: BrandConfig): void {
   root.style.setProperty("--motion-btn-duration", m.btnDuration);
   root.style.setProperty("--motion-btn-lift", m.btnLift);
   root.style.setProperty("--motion-modal-duration", m.modalDuration);
+}
+
+// ─── Apply to <head> ─────────────────────────────────────────────────────────
+
+/**
+ * Dynamically update <head> elements (favicon, apple-touch-icon, manifest, title)
+ * based on the tenant's brand identity. Called post-auth alongside applyBrandToCss.
+ */
+export function applyBrandToHead(config: BrandConfig, cuid?: string): void {
+  if (typeof document === "undefined") return;
+  const { identity } = config;
+
+  // Favicon
+  if (identity.faviconUrl) {
+    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    link.href = identity.faviconUrl;
+  }
+
+  // Apple touch icon
+  if (identity.appleTouchIconUrl) {
+    let appleLink = document.querySelector<HTMLLinkElement>(
+      'link[rel="apple-touch-icon"]'
+    );
+    if (!appleLink) {
+      appleLink = document.createElement("link");
+      appleLink.rel = "apple-touch-icon";
+      document.head.appendChild(appleLink);
+    }
+    appleLink.href = identity.appleTouchIconUrl;
+  }
+
+  // PWA manifest
+  if (cuid) {
+    let manifest = document.querySelector<HTMLLinkElement>(
+      'link[rel="manifest"]'
+    );
+    if (!manifest) {
+      manifest = document.createElement("link");
+      manifest.rel = "manifest";
+      document.head.appendChild(manifest);
+    }
+    manifest.href = `/api/manifest/${cuid}`;
+  }
+
+  // Page title
+  if (identity.appName && identity.appName !== defaultBrand.identity.appName) {
+    document.title = `${identity.appName} — Property Management`;
+  }
 }
 
 // ─── Ant Design tokens ────────────────────────────────────────────────────────

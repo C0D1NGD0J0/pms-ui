@@ -8,6 +8,7 @@ import { PageHeader } from "@components/PageElements";
 import { formatCurrency, formatDate } from "@utils/index";
 import { PaymentRecord } from "@interfaces/payment.interface";
 import { buildPaymentTimeline } from "@utils/timelineBuilders";
+import { AccessRestricted } from "@components/AccessRestricted";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { SRPayVendorModal } from "@components/ServiceRequest/SRPayVendorModal";
 import {
@@ -143,11 +144,7 @@ export function PaymentDetailView({
   if (!permission.canViewPayments()) {
     return (
       <div className="page-container">
-        <div className="access-denied">
-          <Icon name="bx-lock-alt" />
-          <h3>{t("accessRestricted")}</h3>
-          <p>{t("accessRestrictedDesc")}</p>
-        </div>
+        <AccessRestricted reason="permission" />
       </div>
     );
   }

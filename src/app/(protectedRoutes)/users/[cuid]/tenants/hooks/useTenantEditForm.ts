@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { userService } from "@services/users";
-import { extractChanges } from "@utils/helpers";
 import { UseFormReturnType } from "@mantine/form";
 import { USER_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
 import { TenantFormValues } from "@validations/tenant.validations";
+import { getApiErrorMessage, extractChanges } from "@utils/helpers";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 import { useGetClientTenant } from "./tenantHooks";
@@ -119,11 +119,7 @@ export function useTenantEditForm({
       });
     },
     onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update tenant"
-      );
+      message.error(getApiErrorMessage(error, "Failed to update tenant"));
     },
   });
 

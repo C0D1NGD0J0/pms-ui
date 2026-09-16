@@ -32,6 +32,16 @@ export default function SetPasswordModal({
   onSubmit,
   formContext,
 }: SetPasswordModalProps) {
+  const password = formContext.values.password;
+  const cpassword = formContext.values.cpassword;
+  const isPasswordValid =
+    password.length >= 8 &&
+    password.length <= 15 &&
+    /[A-Z]/.test(password) &&
+    /[0-9]/.test(password) &&
+    cpassword.length > 0 &&
+    password === cpassword;
+
   const handleSubmit = () => {
     const result = formContext.validate();
     if (!result.hasErrors) {
@@ -80,7 +90,7 @@ export default function SetPasswordModal({
         <Button
           label={isPending ? "Creating account..." : "Create Account"}
           onClick={handleSubmit}
-          disabled={isPending}
+          disabled={!isPasswordValid || isPending}
           className="btn-primary btn-full"
           iconPosition="right"
           icon={<Icon name="bxs-user-account" />}

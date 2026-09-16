@@ -3,7 +3,7 @@
 // ─── Payout Card - Dark Teal Design ─────────────────────────────────────────
 
 .payout-card-dark {
-  padding: 2.5rem;
+  padding: $space-xl;
   border-radius: $border-radius-md;
   background: linear-gradient(
     135deg,
@@ -21,14 +21,14 @@
   }
 
   &__title {
-    font-size: 1.4rem;
+    font-size: $fs-base;
     font-weight: 600;
     color: themeColor('white', 0.9);
     margin: 0;
   }
 
   &__badge {
-    padding: 0.5rem 1.2rem;
+    padding: $space-sm $space-md;
     border-radius: $base-border-radius;
     background: themeColor('white', 0.2);
     font-size: $fs-sm;
@@ -37,7 +37,7 @@
   }
 
   &__amount {
-    font-size: 3.6rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     color: themeColor('white');
     margin-bottom: 2rem;
@@ -46,7 +46,7 @@
 
   &__breakdown {
     margin-bottom: 2.5rem;
-    padding: 1.5rem 0;
+    padding: $space-lg 0;
     border-top: 1px solid themeColor('white', 0.1);
     border-bottom: 1px solid themeColor('white', 0.1);
   }
@@ -56,7 +56,7 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1.2rem;
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor('white', 0.85);
 
     &:last-child {
@@ -73,8 +73,8 @@
     width: 100%;
     background: themeColor('secondary') !important;
     border: none !important;
-    padding: 1.4rem 2rem !important;
-    font-size: 1.4rem !important;
+    padding: $space-md $space-xl !important;
+    font-size: $fs-base !important;
     font-weight: 600 !important;
     margin-bottom: 1.5rem;
     transition: all $transition-normal;
@@ -98,7 +98,7 @@
     color: themeColor('white', 0.75);
 
     i {
-      font-size: 1.4rem;
+      font-size: $fs-base;
     }
   }
 }
@@ -142,7 +142,7 @@
   }
 
   &__balance-amount {
-    font-size: 2.8rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     color: themeColor('dark-grey');
     line-height: 1.1;

@@ -3,6 +3,7 @@
 import { TourId } from "@src/tours";
 import { useForm } from "@mantine/form";
 import { useTour } from "@hooks/useTour";
+import { getApiErrorMessage } from "@utils/helpers";
 import { propertyService } from "@services/property";
 import { guestPassService } from "@services/guestPass";
 import { zodResolver } from "mantine-form-zod-resolver";
@@ -164,7 +165,8 @@ export function useVisitorRequestsLogic({
   const { data: propertiesData } = useQuery({
     queryKey: ["guest-pass-properties", cuid],
     queryFn: () => propertyService.getClientProperties(cuid),
-    enabled: !!cuid && (isAdminOrManager || !isSecurityStaff),
+    enabled:
+      !!cuid && isCreateModalOpen && (isAdminOrManager || !isSecurityStaff),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -215,9 +217,7 @@ export function useVisitorRequestsLogic({
       openNotification(
         "error",
         "Error",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to create guest pass"
+        getApiErrorMessage(error, "Failed to create guest pass")
       );
     },
   });
@@ -242,9 +242,7 @@ export function useVisitorRequestsLogic({
       openNotification(
         "error",
         "Error",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to revoke pass"
+        getApiErrorMessage(error, "Failed to revoke pass")
       );
     },
   });
@@ -259,7 +257,7 @@ export function useVisitorRequestsLogic({
       openNotification(
         "error",
         "Error",
-        error?.response?.data?.message || error?.message || "Validation failed"
+        getApiErrorMessage(error, "Validation failed")
       );
     },
   });
@@ -279,9 +277,7 @@ export function useVisitorRequestsLogic({
       openNotification(
         "error",
         "Error",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to acknowledge"
+        getApiErrorMessage(error, "Failed to acknowledge")
       );
     },
   });
@@ -310,9 +306,7 @@ export function useVisitorRequestsLogic({
       openNotification(
         "error",
         "Error",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to acknowledge"
+        getApiErrorMessage(error, "Failed to acknowledge")
       );
     },
   });

@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   gap: 2rem;
-  padding: 2rem;
+  padding: $space-xl;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: themeColor('white');
   border-radius: $base-border-radius;
@@ -32,7 +32,7 @@
   &__name {
     margin: 0;
     color: themeColor('white');
-    font-size: 2.5rem;
+    font-size: $fs-xlg;
     font-weight: 600;
   }
 
@@ -58,11 +58,11 @@
 
 // Info list styling for profile sections
 .info-list {
-  padding: 0 1.5rem;
+  padding: 0 $space-lg;
 
   .list-item {
     border-bottom: 1px solid themeColor('grey', 0.1);
-    padding: 1rem 0;
+    padding: $space-md 0;
     
     &:last-child {
       border-bottom: none;
@@ -85,7 +85,7 @@
   }
 
   &__badge {
-    padding: 0.15rem 0.6rem;
+    padding: $space-xs $space-sm;
     border-radius: 1rem;
     background: themeColor('warning', 0.15);
     color: themeColor('warning');
@@ -96,7 +96,7 @@
 
 // Profile completion missing-fields CTA
 .profile-completion-cta {
-  padding: 1rem 1.5rem 0.5rem;
+  padding: $space-md $space-lg $space-sm;
   display: flex;
   justify-content: flex-end;
 }
@@ -111,7 +111,7 @@
   display: flex;
   align-items: flex-start;
   gap: 2rem;
-  padding: 1rem 0;
+  padding: $space-md 0;
 
   &__preview {
     width: 12rem;
@@ -159,7 +159,7 @@
     cursor: pointer;
     color: themeColor('grey');
     font-size: $fs-sm;
-    padding: 0.25rem;
+    padding: $space-xs;
     border-radius: $base-border-radius;
     transition: $transition;
 
@@ -175,7 +175,103 @@
   }
 
   input {
-    padding-right: 3rem; // Make room for toggle button
+    padding-right: $space-xl; // Make room for toggle button
+  }
+}
+
+// ============================================================
+// Passkey Manager (SecurityTab)
+// ============================================================
+
+.passkey-manager {
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+    margin-bottom: $space-lg;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    border: 1px solid themeColor('grey', 0.2);
+    border-radius: $base-border-radius;
+    background: themeColor('white');
+    transition: $transition;
+
+    &:hover {
+      border-color: themeColor('grey', 0.35);
+    }
+  }
+
+  &__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    font-weight: 600;
+    font-size: $fs-base;
+
+    i {
+      font-size: $fs-lg;
+      color: themeColor('primary');
+    }
+
+    .badge--synced {
+      font-size: $fs-xsm;
+      font-weight: 600;
+      color: themeColor('success');
+      background: themeColor('success', 0.1);
+      padding: 0.1rem $space-sm;
+      border-radius: 999px;
+    }
+  }
+
+  &__meta {
+    font-size: $fs-xsm;
+    color: themeColor('grey');
+    margin-top: $space-xs;
+  }
+
+  &__delete-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    max-width: 24rem;
+
+    input {
+      font-size: $fs-sm;
+    }
+  }
+
+  &__delete-actions {
+    display: flex;
+    gap: $space-sm;
+  }
+
+  &__add {
+    display: flex;
+    align-items: flex-end;
+    gap: $space-md;
+    padding-top: $space-md;
+    border-top: 1px solid themeColor('grey', 0.15);
+
+    .form-field {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
   }
 }
 
@@ -218,5 +314,74 @@
 
   &__actions {
     padding: 0 $space-md $space-md;
+  }
+}
+
+// ── Passkey Manager ──────────────────────────────────────────────────────────
+
+.passkey-manager {
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    margin-bottom: $space-lg;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    padding: $space-sm $space-md;
+    border: 1px solid themeColor("grey", 0.15);
+    border-radius: $border-radius-md;
+  }
+
+  &__info {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+
+    i {
+      font-size: $fs-lg;
+      color: themeColor("primary");
+    }
+  }
+
+  &__meta {
+    font-size: $fs-xsm;
+    color: themeColor("grey");
+    white-space: nowrap;
+  }
+
+  &__delete-confirm {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  &__delete-actions {
+    display: flex;
+    gap: $space-xs;
+  }
+
+  &__add {
+    display: flex;
+    align-items: flex-end;
+    gap: $space-md;
+
+    .form-field {
+      flex: 1;
+    }
   }
 }

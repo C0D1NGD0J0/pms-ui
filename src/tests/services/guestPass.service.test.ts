@@ -215,8 +215,10 @@ describe("GuestPass Service", () => {
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
         "/api/v1/guest-passes/client-abc/vp-001",
-        undefined,
-        { data: { reason: "No longer needed" } }
+        {
+          data: { reason: "No longer needed" },
+          formId: "revoke-guest-pass-vp-001",
+        }
       );
       expect(result).toEqual(mockResponse);
     });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import React, { useMemo } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { formatDate } from "@utils/dateFormatter";
 import { Button, Modal } from "@components/FormElements";
 
 interface RenewalMetadata {
@@ -46,11 +47,7 @@ export function RenewalConfirmationModal({
     if (daysUntilOpen <= 0) return null;
     const date = new Date();
     date.setDate(date.getDate() + daysUntilOpen);
-    return date.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+    return formatDate(date, { displayFormat: "full" });
   }, [renewalMetadata]);
 
   if (!renewalMetadata) {
@@ -102,19 +99,25 @@ export function RenewalConfirmationModal({
               <div className="info-row">
                 <div className="info-label">New Start Date</div>
                 <div className="info-value">
-                  {new Date(renewalDates.startDate).toLocaleDateString()}
+                  {formatDate(renewalDates.startDate, {
+                    displayFormat: "shortMonth",
+                  })}
                 </div>
               </div>
               <div className="info-row">
                 <div className="info-label">New End Date</div>
                 <div className="info-value">
-                  {new Date(renewalDates.endDate).toLocaleDateString()}
+                  {formatDate(renewalDates.endDate, {
+                    displayFormat: "shortMonth",
+                  })}
                 </div>
               </div>
               <div className="info-row">
                 <div className="info-label">Move-in Date</div>
                 <div className="info-value">
-                  {new Date(renewalDates.moveInDate).toLocaleDateString()}
+                  {formatDate(renewalDates.moveInDate, {
+                    displayFormat: "shortMonth",
+                  })}
                 </div>
               </div>
             </div>

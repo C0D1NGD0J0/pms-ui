@@ -1,6 +1,7 @@
 "use client";
 import { Panel } from "@components/Panel";
 import { Button } from "@components/FormElements";
+import { formatDate } from "@utils/dateFormatter";
 import React, { ChangeEvent, useState } from "react";
 import { TableColumn, Table } from "@components/Table";
 import { IInvitationTableData } from "@interfaces/invitation.interface";
@@ -108,12 +109,12 @@ export const InvitationTableView: React.FC<InvitationTableViewProps> = ({
     {
       title: "Date Sent",
       dataIndex: "createdAt",
-      render: (date) => new Date(date).toLocaleDateString(),
+      render: (date) => formatDate(date, { displayFormat: "shortMonth" }),
     },
     {
       title: "Expires",
       dataIndex: "expiresAt",
-      render: (date) => new Date(date).toLocaleDateString(),
+      render: (date) => formatDate(date, { displayFormat: "shortMonth" }),
     },
     {
       title: "Actions",

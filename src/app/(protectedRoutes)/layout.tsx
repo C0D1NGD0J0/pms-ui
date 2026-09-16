@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useShellMode } from "@hooks/useShellMode";
 import { GlobalBanners } from "@components/GlobalBanners";
 import { EntitlementsProvider } from "@hooks/contexts/index";
+import { ProfileCompletionCard } from "@components/ProfileCompletion";
 import { StaffAccessGuard } from "@components/guards/StaffAccessGuard";
 import { PortalUserRedirect, OnboardingGuard } from "@hooks/permissionHOCs";
 import { SuspendedAccountGuard } from "@components/guards/SuspendedAccountGuard";
@@ -43,6 +44,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                 </div>
                 <BottomTabNav />
               </div>
+              <ProfileCompletionCard />
             </SuspendedAccountGuard>
           </OnboardingGuard>
         </PortalUserRedirect>
@@ -67,6 +69,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                 </main>
                 <Footer />
               </div>
+              <ProfileCompletionCard />
             </StaffAccessGuard>
           </SuspendedAccountGuard>
         </OnboardingGuard>

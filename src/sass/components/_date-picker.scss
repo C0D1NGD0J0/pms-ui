@@ -15,7 +15,7 @@
     gap: $space-xs;
 
     // Match form-input floating-label padding
-    padding: 1rem 1.2rem;
+    padding: $space-md $space-md;
     border: 0.15rem solid themeColor("grey", 0.3);
     border-radius: 0.6rem;
     background-color: themeColor("card-bg");
@@ -150,7 +150,7 @@
     line-height: 1;
 
     i {
-      font-size: 1.4rem;
+      font-size: $fs-base;
       color: themeColor("grey", 0.7);
     }
 
@@ -294,7 +294,7 @@
 // Match form-input height inside resource forms
 .resource-form {
   .date-picker__trigger {
-    padding: 0.8rem;
+    padding: $space-sm;
     height: 3.5rem;
   }
 }

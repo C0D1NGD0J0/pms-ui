@@ -97,7 +97,7 @@
   align-items: center;
   background-color: themeColor("off-white");
   border-radius: 0.8rem;
-  padding: 2rem;
+  padding: $space-xl;
   margin-bottom: 2rem;
 
   .toggle-label {
@@ -143,7 +143,7 @@
     margin-bottom: $space-md;
 
     i {
-      font-size: 3.2rem;
+      font-size: $fs-xlg;
     }
 
     h4 {
@@ -159,7 +159,7 @@
     gap: 0.4rem;
     font-size: $fs-sm;
     font-weight: $fw-bold;
-    padding: 0.3rem 1rem;
+    padding: $space-xs $space-md;
     border-radius: $border-radius-xl;
     margin-bottom: $space-md;
 
@@ -266,11 +266,11 @@
   }
 
   &--unverified {
-    border-color: themeColor("grey", 0.3);
-    background: themeColor("off-white");
+    border-color: themeColor("primary", 0.25);
+    background: themeColor("primary", 0.04);
 
     .verification-card__header i {
-      color: themeColor("grey");
+      color: themeColor("primary");
     }
     .verification-card__header h4 {
       color: themeColor("primary");
@@ -351,6 +351,29 @@
     }
   }
 
+  &__header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  &__toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: $space-xs;
+    color: themeColor("grey");
+    border-radius: $border-radius-sm;
+    transition: color $transition-fast, background $transition-fast;
+
+    i { font-size: $fs-lg; }
+
+    &:hover {
+      color: themeColor("primary");
+      background: themeColor("primary", 0.08);
+    }
+  }
+
   .nav-group {
     margin-bottom: $space-lg;
 
@@ -362,6 +385,21 @@
       text-transform: uppercase;
       color: themeColor("primary");
       letter-spacing: $base-letter-spacing;
+    }
+
+    @each $variant, $color in (
+      "primary": "primary",
+      "success": "success",
+      "danger": "danger",
+      "warning": "secondary",
+    ) {
+      &--#{$variant} .nav-group__title {
+        color: themeColor($color);
+      }
+
+      &--#{$variant} .nav-item i {
+        color: themeColor($color);
+      }
     }
   }
 
@@ -384,7 +422,7 @@
       width: $space-xl;
       text-align: center;
       font-size: $fs-md;
-      color: themeColor("primary", 0.6);
+      color: themeColor("grey");
     }
 
     &:hover {
@@ -478,6 +516,28 @@
     .dot {
       width: $space-xs;
       height: $space-xs;
+    }
+  }
+
+  // ── Collapsed state ──────────────────────────────────────────────
+  &--collapsed {
+    flex: 0 0 5.6rem;
+    transition: flex-basis 0.2s ease;
+
+    .settings-sidebar__header {
+      padding: 0 $space-sm $space-lg;
+
+      h2, p { display: none; }
+    }
+
+    .nav-group__title { display: none; }
+
+    .nav-item {
+      justify-content: center;
+      padding: $space-md $space-sm;
+
+      .nav-item__label { display: none; }
+      .dot { display: none; }
     }
   }
 }
@@ -671,7 +731,7 @@
     flex-shrink: 0;
 
     .amount {
-      font-size: 2.8rem;
+      font-size: $fs-xlg;
       font-weight: $fw-extra-bold;
       line-height: 1;
     }
@@ -819,6 +879,17 @@
       color: themeColor("white");
     }
 
+    &--circle {
+      width: 8rem;
+      height: 8rem;
+      border-radius: 50%;
+      margin: 0 auto $space-lg;
+
+      i {
+        font-size: 2.5rem;
+      }
+    }
+
     &--primary {
       background: themeColor("primary");
     }
@@ -831,6 +902,25 @@
     &--danger {
       background: themeColor("danger");
     }
+  }
+
+  &__body--centered {
+    text-align: center;
+  }
+
+  &__title--centered {
+    text-align: center;
+    margin-bottom: $space-sm;
+  }
+
+  &__subtitle--spaced {
+    margin-bottom: $space-lg;
+    line-height: 1.6;
+  }
+
+  &--setup {
+    border-color: themeColor("success", 0.3);
+    background: themeColor("success", 0.03);
   }
 
   &__title {
@@ -1220,21 +1310,47 @@
 
 .entitlements-modal {
   &__body {
-    padding: $space-lg;
+    padding: $space-xl $space-lg;
     text-align: center;
   }
 
   &__icon {
-    margin-bottom: $space-md;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 7rem;
+    height: 7rem;
+    margin: 0 auto $space-lg;
+    border-radius: 50%;
+    background: themeColor("secondary", 0.12);
+    color: themeColor("secondary");
+    animation: auth-success-scale 0.4s ease-out;
+
+    i {
+      font-size: 3.2rem;
+    }
+
+    &--payment {
+      background: themeColor("primary", 0.1);
+      color: themeColor("primary");
+    }
   }
 
   &__title {
-    margin-bottom: $space-md;
+    font-size: $fs-lg;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    margin-bottom: $space-sm;
   }
 
   &__desc {
+    font-size: $fs-base;
+    color: themeColor("grey");
+    line-height: 1.7;
     margin-bottom: $space-xl;
-    line-height: 1.6;
+    max-width: 36rem;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   &__actions {
@@ -1242,16 +1358,19 @@
     gap: $space-md;
     justify-content: center;
     flex-wrap: wrap;
+    margin-bottom: $space-md;
   }
 
   &__footnote {
-    margin-top: $space-lg;
+    margin-top: $space-md;
     font-size: $fs-sm;
+    color: themeColor("grey");
 
     &--muted {
-      color: themeColor("muted");
+      color: themeColor("grey", 0.7);
     }
   }
+
 }
 
 // ============================================================

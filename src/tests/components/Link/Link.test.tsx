@@ -26,6 +26,7 @@ describe("Link Component", () => {
     mockUseEntitlements.mockReturnValue({
       hasFeature: jest.fn().mockReturnValue(true),
       canCreate: jest.fn().mockReturnValue(true),
+      reportGenerationUsage: null,
       showUpgradeModal: jest.fn(),
     } as any);
   });
@@ -72,6 +73,7 @@ describe("Link Component", () => {
       mockUseEntitlements.mockReturnValue({
         hasFeature: jest.fn().mockReturnValue(true),
         canCreate: jest.fn(),
+        reportGenerationUsage: null,
         showUpgradeModal: jest.fn(),
       } as any);
 
@@ -92,6 +94,7 @@ describe("Link Component", () => {
       mockUseEntitlements.mockReturnValue({
         hasFeature: jest.fn().mockReturnValue(false),
         canCreate: jest.fn(),
+        reportGenerationUsage: null,
         showUpgradeModal: mockShowUpgradeModal,
       } as any);
 
@@ -114,6 +117,7 @@ describe("Link Component", () => {
       mockUseEntitlements.mockReturnValue({
         hasFeature: jest.fn().mockReturnValue(false),
         canCreate: jest.fn(),
+        reportGenerationUsage: null,
         showUpgradeModal: jest.fn(),
       } as any);
 
@@ -139,6 +143,7 @@ describe("Link Component", () => {
       mockUseEntitlements.mockReturnValue({
         hasFeature: jest.fn(),
         canCreate: jest.fn().mockReturnValue(true),
+        reportGenerationUsage: null,
         showUpgradeModal: jest.fn(),
       } as any);
 
@@ -159,6 +164,7 @@ describe("Link Component", () => {
       mockUseEntitlements.mockReturnValue({
         hasFeature: jest.fn(),
         canCreate: jest.fn().mockReturnValue(false),
+        reportGenerationUsage: null,
         showUpgradeModal: mockShowUpgradeModal,
       } as any);
 
@@ -183,6 +189,7 @@ describe("Link Component", () => {
       mockUseEntitlements.mockReturnValue({
         hasFeature: jest.fn(),
         canCreate: mockCanCreate,
+        reportGenerationUsage: null,
         showUpgradeModal: mockShowUpgradeModal,
       } as any);
 
@@ -282,6 +289,7 @@ describe("Link Component", () => {
       mockUseEntitlements.mockReturnValue({
         hasFeature: jest.fn(),
         canCreate: jest.fn().mockReturnValue(false),
+        reportGenerationUsage: null,
         showUpgradeModal: jest.fn(),
       } as any);
 

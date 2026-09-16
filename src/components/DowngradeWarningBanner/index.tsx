@@ -23,6 +23,8 @@ export function DowngradeWarningBanner({
   isDowngrading,
   dismiss = false,
 }: DowngradeWarningBannerProps) {
+  const planDisplayName =
+    currentPlanName.charAt(0).toUpperCase() + currentPlanName.slice(1);
   const isPastDue = new Date(pendingDowngradeAt) <= new Date();
 
   const [isDismissed, setIsDismissed] = useState(() => {
@@ -51,13 +53,13 @@ export function DowngradeWarningBanner({
   const description = isPastDue ? (
     <>
       Your payment is overdue. Your account will be downgraded from{" "}
-      <strong>{currentPlanName}</strong> to <strong>Essential</strong> plan.
+      <strong>{planDisplayName}</strong> to <strong>Essential</strong> plan.
       Please complete payment or confirm the downgrade.
     </>
   ) : (
     <>
       Payment required by <strong>{downgradeDate}</strong>. Without payment,
-      your account will be downgraded from <strong>{currentPlanName}</strong> to{" "}
+      your account will be downgraded from <strong>{planDisplayName}</strong> to{" "}
       <strong>Essential</strong> plan.
     </>
   );

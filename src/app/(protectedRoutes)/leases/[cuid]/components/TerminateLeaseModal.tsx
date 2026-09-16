@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import { formatDate } from "@utils/dateFormatter";
 import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
 import {
   FormField,
@@ -142,8 +143,9 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
               hasError={!!errors.terminationDate && touched.terminationDate}
             />
             <small className="field-hint">
-              Must be between {new Date(leaseStartDate).toLocaleDateString()}{" "}
-              and {new Date(leaseEndDate).toLocaleDateString()}
+              Must be between{" "}
+              {formatDate(leaseStartDate, { displayFormat: "shortMonth" })} and{" "}
+              {formatDate(leaseEndDate, { displayFormat: "shortMonth" })}
             </small>
           </FormField>
         </div>

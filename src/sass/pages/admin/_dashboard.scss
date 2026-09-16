@@ -114,7 +114,7 @@
   justify-content: center;
   min-width: 2rem;
   height: 2rem;
-  padding: 0 0.6rem;
+  padding: 0 $space-sm;
   margin-left: $space-sm;
   font-size: $fs-xsm;
   font-weight: $fw-bold;
@@ -133,7 +133,7 @@
   @include breakpoint($bp-xs, max) {
     min-width: 1.6rem;
     height: 1.6rem;
-    padding: 0 0.4rem;
+    padding: 0 $base-padding;
     font-size: $fs-xsm;
   }
 }
@@ -327,7 +327,7 @@
     justify-content: center;
     min-width: 2rem;
     height: 2rem;
-    padding: 0 0.6rem;
+    padding: 0 $space-sm;
     margin-left: $space-sm;
     font-size: $fs-xsm;
     font-weight: $fw-bold;

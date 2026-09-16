@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getApiErrorMessage } from "@utils/helpers";
 import { useNotification } from "@hooks/useNotification";
 import { useUserMutations } from "@hooks/useUserMutations";
 import { vendorService, userService } from "@src/services";
@@ -290,11 +291,7 @@ export const useUpdateTeamMember = (cuid: string, vuid: string) => {
       });
     },
     onError: (error: any) => {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update team member"
-      );
+      message.error(getApiErrorMessage(error, "Failed to update team member"));
     },
   });
 };
@@ -316,9 +313,7 @@ export const useToggleTeamMemberStatus = (cuid: string, vuid: string) => {
     },
     onError: (error: any) => {
       message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to update team member status"
+        getApiErrorMessage(error, "Failed to update team member status")
       );
     },
   });

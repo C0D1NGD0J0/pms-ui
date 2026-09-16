@@ -1,5 +1,6 @@
 "use client";
 import { Button } from "@components/FormElements";
+import { formatDate } from "@utils/dateFormatter";
 import { TableColumn, Table } from "@components/Table";
 import { FilterOption } from "@interfaces/common.interface";
 import { IPaginationQuery } from "@interfaces/utils.interface";
@@ -58,7 +59,7 @@ export const EmployeeTableView: React.FC<EmployeeTableViewProps> = ({
 
   const formatStartDate = (startDate?: Date | string) => {
     if (!startDate) return "N/A";
-    return new Date(startDate).toLocaleDateString();
+    return formatDate(startDate, { displayFormat: "shortMonth" });
   };
 
   const getStatusBadgeClass = (isActive: boolean, isConnected: boolean) => {

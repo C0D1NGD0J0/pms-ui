@@ -2,9 +2,11 @@ import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { ChangeEvent, useState } from "react";
+import TenantLogo from "@components/TenantLogo";
 import { ISignupForm } from "@interfaces/index";
 import { UseFormReturnType } from "@mantine/form";
 import { Button, Form } from "@components/FormElements";
+import { useNotification } from "@hooks/useNotification";
 import { type SubscriptionPlan, type BillingInterval } from "@utils/constants";
 import {
   ModernAuthLayout,
@@ -43,6 +45,7 @@ interface RegisterViewProps {
   plansData: any;
   isLoadingPlans: boolean;
   isPlansError: boolean;
+  registrationSuccess: boolean;
   preselectedInterval?: BillingInterval;
 }
 
@@ -62,43 +65,99 @@ export function RegisterView({
   plansData,
   isLoadingPlans,
   isPlansError,
+  registrationSuccess,
   preselectedInterval,
 }: RegisterViewProps) {
   const t = useTranslations("auth");
+  const { openNotification } = useNotification();
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+
+  if (registrationSuccess) {
+    return (
+      <ModernAuthLayout
+        brandContent={
+          <AuthBrandPanel>
+            <TenantLogo
+              variant="compact"
+              on="dark"
+              width={64}
+              height={64}
+              className="auth-brand-panel__logo"
+            />
+            <h1 className="auth-brand-panel__title">
+              {t("register.successTitle")}
+            </h1>
+            <p className="auth-brand-panel__subtitle">
+              {t("register.successSubtitle")}
+            </p>
+            <object
+              type="image/svg+xml"
+              data="/assets/auth/register-success.svg"
+              className="auth-brand-panel__illustration"
+            >
+              Registration success illustration
+            </object>
+          </AuthBrandPanel>
+        }
+      >
+        <AuthFormPanel>
+          <div className="auth-success-panel">
+            <div className="auth-success-panel__icon-wrapper">
+              <Icon name="bx-check" className="auth-success-panel__icon" />
+            </div>
+            <h2 className="auth-success-panel__title">
+              {t("register.accountCreated")}
+            </h2>
+            <p className="auth-success-panel__subtitle">
+              {t("register.checkEmailMessage")}
+            </p>
+            <p className="auth-success-panel__message">
+              {t("register.activationInstructions")}
+            </p>
+            <Link href="/login" className="btn btn-primary btn-block">
+              <Icon name="bx-log-in" /> {t("register.goToLogin")}
+            </Link>
+          </div>
+        </AuthFormPanel>
+      </ModernAuthLayout>
+    );
+  }
 
   if (currentStep === 0) {
     return (
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <img
-              src="/assets/imgs/logo-compact-dark.svg"
-              alt="PropertyDesk"
+            <TenantLogo
+              variant="compact"
+              on="dark"
+              width={64}
+              height={64}
               className="auth-brand-panel__logo"
             />
             <h1 className="auth-brand-panel__title">{t("register.title")}</h1>
             <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
-            <div className="auth-brand-panel__stats">
-              <div className="auth-brand-panel__stat">
-                <span className="auth-brand-panel__stat-value">10K+</span>
-                <span className="auth-brand-panel__stat-label">
-                  Active Users
-                </span>
-              </div>
-              <div className="auth-brand-panel__stat">
-                <span className="auth-brand-panel__stat-value">50K+</span>
-                <span className="auth-brand-panel__stat-label">
-                  Properties Managed
-                </span>
-              </div>
-              <div className="auth-brand-panel__stat">
-                <span className="auth-brand-panel__stat-value">$2B+</span>
-                <span className="auth-brand-panel__stat-label">
-                  Rent Collected
-                </span>
-              </div>
-            </div>
+            <ul className="auth-brand-panel__highlights">
+              <li>
+                <Icon name="bx-check-circle" /> Rent Collection
+              </li>
+              <li>
+                <Icon name="bx-check-circle" /> Lease Management
+              </li>
+              <li>
+                <Icon name="bx-check-circle" /> Maintenance Tracking
+              </li>
+              <li>
+                <Icon name="bx-check-circle" /> Tenant Portal
+              </li>
+            </ul>
+            <object
+              type="image/svg+xml"
+              data="/assets/auth/register-type.svg"
+              className="auth-brand-panel__illustration"
+            >
+              Account type illustration
+            </object>
           </AuthBrandPanel>
         }
       >
@@ -138,10 +197,23 @@ export function RegisterView({
     const nonPasswordErrors = Object.keys(form.errors).filter(
       (k) => k !== "password" && k !== "cpassword"
     );
-    if (nonPasswordErrors.length === 0) {
-      setPasswordModalOpen(true);
+    if (nonPasswordErrors.length > 0) {
+      openNotification(
+        "error",
+        "Please Complete the Form",
+        "Fill in all required fields and accept the terms to continue."
+      );
+      return;
     }
+    setPasswordModalOpen(true);
   };
+
+  const isFormReady =
+    !!form.values.firstName &&
+    !!form.values.lastName &&
+    !!form.values.email &&
+    !!form.values.termsAccepted &&
+    !!form.values.dataProcessingConsent;
 
   const isBusinessAccount = form.values.accountType.isEnterpriseAccount;
 
@@ -171,6 +243,7 @@ export function RegisterView({
             onClick={handleOpenPasswordModal}
             iconPosition="right"
             loading={isPending}
+            disabled={!isFormReady || isPending}
             loadingText="Creating account..."
             className="btn-primary btn-full"
             icon={<Icon name="bxs-user-account" />}
@@ -183,6 +256,7 @@ export function RegisterView({
         <div className="btn-group">
           <Button
             onClick={handleOpenPasswordModal}
+            disabled={!isFormReady || isPending}
             iconPosition="right"
             loading={isPending}
             loadingText="Creating account..."
@@ -200,33 +274,33 @@ export function RegisterView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <img
-              src="/assets/imgs/logo-compact-dark.svg"
-              alt="PropertyDesk"
+            <TenantLogo
+              variant="compact"
+              on="dark"
+              width={64}
+              height={64}
               className="auth-brand-panel__logo"
             />
             <h1 className="auth-brand-panel__title">{t("register.title")}</h1>
             <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
-            <div className="auth-brand-panel__stats">
-              <div className="auth-brand-panel__stat">
-                <span className="auth-brand-panel__stat-value">10K+</span>
-                <span className="auth-brand-panel__stat-label">
-                  Active Users
-                </span>
-              </div>
-              <div className="auth-brand-panel__stat">
-                <span className="auth-brand-panel__stat-value">50K+</span>
-                <span className="auth-brand-panel__stat-label">
-                  Properties Managed
-                </span>
-              </div>
-              <div className="auth-brand-panel__stat">
-                <span className="auth-brand-panel__stat-value">$2B+</span>
-                <span className="auth-brand-panel__stat-label">
-                  Rent Collected
-                </span>
-              </div>
-            </div>
+            <ul className="auth-brand-panel__highlights">
+              <li>
+                <Icon name="bx-check-circle" /> Free to Start
+              </li>
+              <li>
+                <Icon name="bx-check-circle" /> No Credit Card Required
+              </li>
+              <li>
+                <Icon name="bx-check-circle" /> Setup in Minutes
+              </li>
+            </ul>
+            <object
+              type="image/svg+xml"
+              data="/assets/auth/register-form.svg"
+              className="auth-brand-panel__illustration"
+            >
+              Registration illustration
+            </object>
           </AuthBrandPanel>
         }
       >

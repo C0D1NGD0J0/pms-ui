@@ -27,7 +27,7 @@
   border-radius: 50%;
   width: fit-content;
   height: fit-content;
-  padding: 0.3rem;
+  padding: $space-xs;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -46,7 +46,7 @@
   }
 
   i {
-    font-size: 1.5rem;
+    font-size: $fs-base;
     color: themeColor('white');
     transition: $transition;
     line-height: 1;

@@ -1,11 +1,9 @@
 import { useForm } from "@mantine/form";
-import { useRouter } from "next/navigation";
 import { authService } from "@services/auth";
 import { ISignupForm } from "@interfaces/index";
 import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useErrorHandler } from "@hooks/useErrorHandler";
-import { useNotification } from "@hooks/useNotification";
 import { SignupSchema } from "@validations/auth.validations";
 import { IServerSubscriptionPlan } from "@interfaces/subscription.interface";
 import { ChangeEvent, useCallback, useEffect, useState, useRef } from "react";
@@ -21,6 +19,7 @@ import { useGetSubscriptionPlans } from "./queries/useGetSubscriptionPlans";
 export interface RegisterConfig {
   preselectedPlan?: SubscriptionPlan | null;
   preselectedInterval?: BillingInterval;
+  currency?: string;
 }
 
 export function useRegisterLogic(config?: RegisterConfig) {
@@ -31,21 +30,20 @@ export function useRegisterLogic(config?: RegisterConfig) {
       handleMutationError(error, "Registration failed");
     },
   });
-  const { openNotification } = useNotification();
   const {
     data: plansData,
     isLoading: isLoadingPlans,
     isError: isPlansError,
-  } = useGetSubscriptionPlans();
-  const router = useRouter();
+  } = useGetSubscriptionPlans(config?.currency);
   const hasAppliedPreselection = useRef(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [accountType, setAccountType] = useState<
     "business" | "individual" | null
   >(null);
   const [selectedPlan, setSelectedPlan] = useState<
-    "essential" | "growth" | "portfolio" | null
+    "essential" | "growth" | "portfolio" | "enterprise" | null
   >(null);
+  const [registrationSuccess, setRegistrationSuccess] = useState(false);
 
   const form = useForm<ISignupForm, (values: ISignupForm) => ISignupForm>({
     validateInputOnChange: true,
@@ -59,14 +57,21 @@ export function useRegisterLogic(config?: RegisterConfig) {
       accountType: {
         planId: "",
         lookUpKey: undefined,
-        planName: "" as "essential" | "growth" | "portfolio",
+        planName: "" as "essential" | "growth" | "portfolio" | "enterprise",
         isEnterpriseAccount: false,
         category: "individual" as const,
         billingInterval: "monthly" as const,
       },
       phoneNumber: "",
       displayName: "",
-      companyProfile: undefined,
+      companyProfile: {
+        tradingName: "",
+        legalEntityName: "",
+        website: "",
+        companyEmail: "",
+        companyPhone: "",
+        companyAddress: "",
+      },
       termsAccepted: false as unknown as true,
       dataProcessingConsent: false as unknown as true,
     },
@@ -201,14 +206,9 @@ export function useRegisterLogic(config?: RegisterConfig) {
       if (!values.accountType.isEnterpriseAccount) {
         formData.companyProfile = undefined;
       }
-      const response = await mutateAsync(formData);
-      openNotification(
-        "success",
-        "Registration successful",
-        response.msg || "Registration successful"
-      );
+      await mutateAsync(formData);
       form.reset();
-      router.replace("/login");
+      setRegistrationSuccess(true);
     } catch {
       // error handling is now centralized via global error handler
     }
@@ -231,6 +231,7 @@ export function useRegisterLogic(config?: RegisterConfig) {
     plansData,
     isLoadingPlans,
     isPlansError,
+    registrationSuccess,
     preselectedInterval: config?.preselectedInterval,
   };
 }

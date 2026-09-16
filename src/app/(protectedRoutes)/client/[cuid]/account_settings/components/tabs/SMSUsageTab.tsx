@@ -12,6 +12,7 @@ import { CardGrid } from "@components/Cards/card/CardGrid";
 import type { IClient } from "@interfaces/client.interface";
 import { StatusBadge } from "@components/Badge/StatusBadge";
 import { FormSection } from "@components/FormLayout/formSection";
+import { formatDate as sharedFormatDate } from "@utils/dateFormatter";
 import type {
   ISMSLogsResponse,
   IQuotaStatus,
@@ -89,11 +90,7 @@ function getProgressBarColor(percent: number): string {
 }
 
 function formatResetDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  return sharedFormatDate(dateStr, { displayFormat: "full" });
 }
 
 const LOG_COLUMNS: TableColumn<ISMSLog>[] = [

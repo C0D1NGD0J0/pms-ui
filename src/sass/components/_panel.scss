@@ -5,7 +5,7 @@
   gap: 1.5rem;
   width: 100%;
   display: flex;
-  padding: 2rem 0;
+  padding: $space-xl 0;
   flex-wrap: wrap;
 
   &:first-child {
@@ -31,7 +31,7 @@
   &-header {
     display: flex;
     align-items: center;
-    padding: 1.5rem 1.5rem;
+    padding: $space-lg $space-lg;
     justify-content: space-between;
     background: themeColor("card-bg");
     border-bottom: 1px solid themeColor("grey", 0.2);
@@ -59,7 +59,7 @@
           min-width: 100px;
 
           .select-trigger {
-            padding: 0.45rem 1rem;
+            padding: $base-padding $space-md;
             font-size: $fs-sm;
             border-radius: 999px;
             border: 1px solid themeColor("grey", 0.3);
@@ -74,7 +74,7 @@
         }
 
         .select-wrapper .modern-select {
-          padding: 0.3rem 0.8rem;
+          padding: $space-xs $space-sm;
           min-width: 120px;
           font-size: $fs-sm;
           border-radius: 999px;
@@ -122,7 +122,7 @@
         .search-input {
           width: 200px;
           opacity: 1;
-          padding: 0.45rem 1rem 0.45rem 2.4rem;
+          padding: $base-padding $space-md $base-padding $space-xl;
           font-size: $fs-sm;
           border-radius: 999px;
           border: 1px solid themeColor("grey", 0.3);
@@ -150,7 +150,7 @@
         .search-btn {
           position: absolute;
           left: 0.7rem;
-          font-size: 1.4rem;
+          font-size: $fs-base;
           background: transparent;
           color: themeColor("grey");
           cursor: pointer;
@@ -178,7 +178,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding: 0.25rem 0.75rem;
+      padding: $space-xs $space-sm;
       border-radius: 999px;
       font-size: $fs-xsm;
       font-weight: $fw-bold;
@@ -212,7 +212,7 @@
 
   @include breakpoint($bp-sm, max) {
     &-header {
-      padding: 1rem;
+      padding: $space-md;
       flex-wrap: wrap;
       gap: 0.5rem;
 
@@ -263,6 +263,10 @@
 
     .panel-content {
       padding: 0;
+
+      &:has(.resource-form) {
+        padding: $space-xl;
+      }
     }
 
     .panel-header__menu {
@@ -308,7 +312,7 @@
           @include transition(all, 0.3s, ease);
           color: themeColor("dark-grey");
           // preserve left clearance for the absolutely-positioned icon
-          padding: 0.45rem 1rem 0.45rem 2.4rem;
+          padding: $base-padding $space-md $base-padding $space-xl;
           font-size: $fs-sm;
 
           &:focus {

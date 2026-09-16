@@ -15,6 +15,7 @@ const config: Config = {
     "<rootDir>/node_modules/",
     "<rootDir>/e2e/",
     "<rootDir>/e2e-demo/",
+    "<rootDir>/demo-video/",
   ],
   transformIgnorePatterns: [],
   moduleNameMapper: {

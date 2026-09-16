@@ -76,12 +76,11 @@ function AuthTemplateContent({ children }: { children: React.ReactNode }) {
     // User just returned from Stripe and webhook hasn't arrived yet — don't loop them
     // back to onboarding while the subscription status is still being updated.
     const paymentProcessing =
-      typeof window !== "undefined" &&
-      sessionStorage.getItem("pms_payment_processing") === "true";
+      storage.get<boolean>("payment_processing") === true;
 
     // Clear the flag once the subscription is active again
     if (paymentProcessing && user?.subscription?.plan?.status === "active") {
-      sessionStorage.removeItem("pms_payment_processing");
+      storage.remove("payment_processing");
       return;
     }
 

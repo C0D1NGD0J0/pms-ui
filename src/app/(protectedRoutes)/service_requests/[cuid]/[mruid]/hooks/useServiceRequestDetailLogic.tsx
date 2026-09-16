@@ -47,6 +47,8 @@ export function useServiceRequestDetailLogic({
   const router = useRouter();
   const permissions = useUnifiedPermissions();
 
+  const [showAssignModal, setShowAssignModal] = useState(false);
+
   const {
     request,
     isLoading,
@@ -72,9 +74,7 @@ export function useServiceRequestDetailLogic({
     isAcceptingAI,
     isDismissingAI,
     vendors,
-  } = useMaintenanceRequest(cuid, mruid);
-
-  const [showAssignModal, setShowAssignModal] = useState(false);
+  } = useMaintenanceRequest(cuid, mruid, { assignModalOpen: showAssignModal });
   const [showAcceptModal, setShowAcceptModal] = useState(false);
   const [showDeclineModal, setShowDeclineModal] = useState(false);
   const [showCompleteModal, setShowCompleteModal] = useState(false);

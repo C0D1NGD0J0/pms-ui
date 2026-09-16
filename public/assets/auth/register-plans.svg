@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 240" fill="none">
+  <style>
+    @keyframes riseUp1 { 0% { transform: translateY(10px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+    @keyframes riseUp2 { 0% { transform: translateY(10px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+    @keyframes riseUp3 { 0% { transform: translateY(10px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+    @keyframes starPulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.7; } }
+    .step1 { animation: riseUp1 0.8s ease-out forwards; }
+    .step2 { animation: riseUp2 0.8s ease-out 0.3s forwards; opacity: 0; }
+    .step3 { animation: riseUp3 0.8s ease-out 0.6s forwards; opacity: 0; }
+    .badge { animation: starPulse 3s ease-in-out infinite; }
+  </style>
+
+  <!-- Step 1 - Essential -->
+  <g class="step1">
+    <rect x="30" y="170" width="60" height="40" rx="4" stroke="white" stroke-width="1.5" stroke-opacity="0.6"/>
+    <text x="60" y="193" text-anchor="middle" fill="white" fill-opacity="0.4" font-size="8" font-family="sans-serif">Free</text>
+  </g>
+
+  <!-- Step 2 - Growth -->
+  <g class="step2">
+    <rect x="110" y="130" width="60" height="80" rx="4" stroke="white" stroke-width="2" stroke-opacity="0.7"/>
+    <text x="140" y="175" text-anchor="middle" fill="white" fill-opacity="0.5" font-size="8" font-family="sans-serif">Growth</text>
+    <circle class="badge" cx="140" cy="142" r="6" stroke="white" stroke-width="1" stroke-opacity="0.5"/>
+    <text x="140" y="145" text-anchor="middle" fill="white" fill-opacity="0.5" font-size="8" font-family="sans-serif">&#9733;</text>
+  </g>
+
+  <!-- Step 3 - Portfolio -->
+  <g class="step3">
+    <rect x="190" y="90" width="60" height="120" rx="4" stroke="white" stroke-width="1.5" stroke-opacity="0.6"/>
+    <text x="220" y="155" text-anchor="middle" fill="white" fill-opacity="0.4" font-size="7" font-family="sans-serif">Portfolio</text>
+  </g>
+
+  <!-- Ascending arrow -->
+  <path d="M55 160 Q80 145 105 130 Q135 115 165 100 Q185 90 205 80" stroke="white" stroke-width="1.2" stroke-opacity="0.3" stroke-dasharray="4 4" fill="none"/>
+  <polygon points="205,74 212,82 202,82" fill="white" fill-opacity="0.3"/>
+
+  <line x1="20" y1="212" x2="260" y2="212" stroke="white" stroke-width="1" stroke-opacity="0.2"/>
+
+  <!-- Checkmarks -->
+  <path d="M42 50 L48 56 L58 44" stroke="white" stroke-width="1.5" stroke-opacity="0.3" stroke-linecap="round" fill="none"/>
+  <line x1="65" y1="50" x2="100" y2="50" stroke="white" stroke-width="1" stroke-opacity="0.2"/>
+  <path d="M42 65 L48 71 L58 59" stroke="white" stroke-width="1.5" stroke-opacity="0.3" stroke-linecap="round" fill="none"/>
+  <line x1="65" y1="65" x2="110" y2="65" stroke="white" stroke-width="1" stroke-opacity="0.2"/>
+  <path d="M42 80 L48 86 L58 74" stroke="white" stroke-width="1.5" stroke-opacity="0.3" stroke-linecap="round" fill="none"/>
+  <line x1="65" y1="80" x2="95" y2="80" stroke="white" stroke-width="1" stroke-opacity="0.2"/>
+</svg>

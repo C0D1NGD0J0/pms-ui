@@ -2,13 +2,14 @@
 
 import React, { useState } from "react";
 import { Icon } from "@components/Icon";
-import { obfuscate } from "@utils/helpers";
 import { Loading } from "@components/Loading";
 import { clientService } from "@services/client";
+import { formatDate } from "@utils/dateFormatter";
 import { useCurrentUser } from "@hooks/useCurrentUser";
 import { useNotification } from "@hooks/useNotification";
 import { ButtonSpinner } from "@components/ButtonSpinner";
 import { ExpandableCard } from "@components/ExpandableCard";
+import { getApiErrorMessage, obfuscate } from "@utils/helpers";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -60,11 +61,11 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
       queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
     },
     onError: (error: any) => {
-      const msg =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to update payout mode";
-      openNotification("error", "Update Failed", msg);
+      openNotification(
+        "error",
+        "Update Failed",
+        getApiErrorMessage(error, "Failed to update payout mode")
+      );
       setPayoutMode(currentPayoutMode);
     },
   });
@@ -87,11 +88,14 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
       });
     },
     onError: (error: any) => {
-      const msg =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to update deposit refund approval setting";
-      openNotification("error", "Update Failed", msg);
+      openNotification(
+        "error",
+        "Update Failed",
+        getApiErrorMessage(
+          error,
+          "Failed to update deposit refund approval setting"
+        )
+      );
     },
   });
 
@@ -133,34 +137,17 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
             <div className="section">
               <h5 className="section__title">PAYMENT SETUP</h5>
               <ExpandableCard collapsedHeight={180}>
-                <div className="settings-card">
-                  <div
-                    className="settings-card__body"
-                    style={{ textAlign: "center" }}
-                  >
-                    <div
-                      className="settings-card__icon settings-card__icon--primary"
-                      style={{
-                        width: "80px",
-                        height: "80px",
-                        margin: "0 auto 1.5rem",
-                        borderRadius: "50%",
-                      }}
-                    >
+                <div className="settings-card settings-card--setup">
+                  <div className="settings-card__body settings-card__body--centered">
+                    <div className="settings-card__icon settings-card__icon--circle settings-card__icon--success">
                       <Icon name="bx-credit-card" size="2.5rem" />
                     </div>
 
-                    <h3
-                      className="settings-card__title"
-                      style={{ marginBottom: "0.75rem", textAlign: "center" }}
-                    >
+                    <h3 className="settings-card__title settings-card__title--centered">
                       Enable Online Payments
                     </h3>
 
-                    <p
-                      className="settings-card__subtitle"
-                      style={{ marginBottom: "1.5rem", lineHeight: "1.6" }}
-                    >
+                    <p className="settings-card__subtitle settings-card__subtitle--spaced">
                       Connect your payment account to start collecting rent
                       automatically
                     </p>
@@ -492,11 +479,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                     <div className="kv-row">
                       <span className="label">Verified On</span>
                       <span className="value">
-                        {new Date(onboardedAt).toLocaleDateString(undefined, {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
+                        {formatDate(onboardedAt, { displayFormat: "full" })}
                       </span>
                     </div>
                   )}

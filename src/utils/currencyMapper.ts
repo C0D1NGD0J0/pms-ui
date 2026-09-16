@@ -129,6 +129,57 @@ export const dollarsToCents = (dollars: string | number): number => {
 };
 
 /**
+ * Currencies supported for subscription billing (Stripe recurring).
+ * NGN is not supported — Nigeria falls back to USD.
+ */
+export const SUPPORTED_SUBSCRIPTION_CURRENCIES = ["usd", "cad", "eur"];
+
+/**
+ * Validates a currency string against supported subscription currencies.
+ * Returns the currency if valid, otherwise undefined.
+ */
+export function validateSubscriptionCurrency(
+  currency: string | null | undefined
+): string | undefined {
+  if (!currency) return undefined;
+  const lower = currency.toLowerCase();
+  return SUPPORTED_SUBSCRIPTION_CURRENCIES.includes(lower) ? lower : undefined;
+}
+
+const TZ_TO_CURRENCY: Record<string, string> = {
+  "america/toronto": "cad",
+  "america/vancouver": "cad",
+  "america/winnipeg": "cad",
+  "america/halifax": "cad",
+  "america/edmonton": "cad",
+  "america/regina": "cad",
+  "europe/london": "eur",
+  "europe/paris": "eur",
+  "europe/berlin": "eur",
+  "europe/amsterdam": "eur",
+  "europe/rome": "eur",
+  "europe/madrid": "eur",
+  "europe/dublin": "eur",
+  "europe/brussels": "eur",
+  "europe/lisbon": "eur",
+  "europe/vienna": "eur",
+  "africa/lagos": "usd",
+};
+
+/**
+ * Detects subscription currency from browser timezone.
+ * Returns "cad" for Canadian timezones, "gbp" for London, "usd" for everything else.
+ */
+export function detectSubscriptionCurrency(): string {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone.toLowerCase();
+    return TZ_TO_CURRENCY[tz] ?? "usd";
+  } catch {
+    return "usd";
+  }
+}
+
+/**
  * Converts lease fee amounts from form-internal cents back to dollar values
  * for the API payload. The form stores monetary values as cents (integers) for
  * display precision, but the backend expects dollar amounts and converts to cents

@@ -4,7 +4,7 @@
 .register-plan-wrapper {
   min-height: 100vh;
   @include auth-brand-gradient;
-  padding: 3rem 2rem;
+  padding: $space-xl $space-xl;
 }
 
 .plan-selection {
@@ -15,7 +15,7 @@
     text-align: right;
     margin-bottom: 2rem;
     color: themeColor('white', 0.9);
-    font-size: 1.4rem;
+    font-size: $fs-base;
 
     span {
       margin-right: 0.8rem;
@@ -29,14 +29,14 @@
   }
 
   &__title {
-    font-size: 3.2rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     font-family: "Lato", sans-serif;
     margin-bottom: 1.2rem;
   }
 
   &__subtitle {
-    font-size: 1.5rem;
+    font-size: $fs-base;
     font-weight: 300;
     opacity: 0.9;
     max-width: 60rem;

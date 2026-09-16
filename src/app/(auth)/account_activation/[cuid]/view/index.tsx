@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
+import TenantLogo from "@components/TenantLogo";
 import { UseFormReturnType } from "@mantine/form";
 import { ConsentForm } from "@components/ConsentForm";
 import { AuthIconInput, Button } from "@components/FormElements/";
@@ -18,7 +19,6 @@ interface AccountActivationViewProps {
   isPending: boolean;
   handleSubmit: (values: IAccountActivationForm) => void;
   token: string | null;
-  today: string;
   email: string;
   setEmail: (email: string) => void;
   emailError: string;
@@ -35,7 +35,6 @@ export function AccountActivationView({
   isPending,
   handleSubmit,
   token,
-  today,
   email,
   setEmail,
   emailError,
@@ -104,6 +103,51 @@ export function AccountActivationView({
     return <Loading description="Broken url..." />;
   }
 
+  if (isSuccess) {
+    return (
+      <ModernAuthLayout
+        brandContent={
+          <AuthBrandPanel>
+            <TenantLogo
+              variant="compact"
+              on="dark"
+              width={64}
+              height={64}
+              className="auth-brand-panel__logo"
+            />
+            <h1 className="auth-brand-panel__title">{t("successTitle")}</h1>
+            <p className="auth-brand-panel__subtitle">{t("successMessage")}</p>
+            <object
+              type="image/svg+xml"
+              data="/assets/auth/activate.svg"
+              className="auth-brand-panel__illustration"
+            >
+              Activation illustration
+            </object>
+          </AuthBrandPanel>
+        }
+      >
+        <AuthFormPanel>
+          <div className="auth-success-panel">
+            <div className="auth-success-panel__icon-wrapper">
+              <Icon
+                name="bx-check-circle"
+                className="auth-success-panel__icon"
+              />
+            </div>
+            <h2 className="auth-success-panel__title">{t("successTitle")}</h2>
+            <p className="auth-success-panel__subtitle">
+              {t("successMessage")}
+            </p>
+            <Link href="/login" className="btn btn-primary btn-block">
+              <Icon name="bx-log-in" /> {t("signIn")}
+            </Link>
+          </div>
+        </AuthFormPanel>
+      </ModernAuthLayout>
+    );
+  }
+
   return (
     <ModernAuthLayout
       brandContent={
@@ -111,6 +155,13 @@ export function AccountActivationView({
           <Icon name="bx-shield-check" className="auth-brand-panel__icon" />
           <h1 className="auth-brand-panel__title">{t("title")}</h1>
           <p className="auth-brand-panel__subtitle">{t("subtitle")}</p>
+          <object
+            type="image/svg+xml"
+            data="/assets/auth/activate.svg"
+            className="auth-brand-panel__illustration"
+          >
+            Activation illustration
+          </object>
         </AuthBrandPanel>
       }
     >
@@ -118,32 +169,16 @@ export function AccountActivationView({
         title={t("consentTitle")}
         subtitle={t("consentDescription")}
       >
-        {isSuccess ? (
-          <div className="auth-success-panel">
-            <Icon name="bx-check-circle" className="success-icon" />
-            <h2>{t("successTitle")}</h2>
-            <p>{t("successMessage")}</p>
-            <div className="btn-group">
-              <Link href="/login" className="btn btn-primary">
-                {t("signIn")}
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <>
-            <ConsentForm
-              form={form}
-              isPending={isPending}
-              today={today}
-              onSubmit={handleSubmit}
-            />
+        <ConsentForm
+          form={form}
+          isPending={isPending}
+          onSubmit={handleSubmit}
+        />
 
-            {showResendActivation && (
-              <div style={{ marginTop: "1rem" }}>
-                {renderResendActivationPopover()}
-              </div>
-            )}
-          </>
+        {showResendActivation && (
+          <div style={{ marginTop: "1rem" }}>
+            {renderResendActivationPopover()}
+          </div>
         )}
       </AuthFormPanel>
     </ModernAuthLayout>

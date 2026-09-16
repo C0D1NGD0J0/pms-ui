@@ -14,7 +14,7 @@ import {
   useSSENotifications,
 } from "@store/sseNotification.store";
 
-const PAYMENT_PROCESSING_KEY = "pms_payment_processing";
+const PAYMENT_PROCESSING_KEY = "payment_processing";
 
 interface OnboardingViewProps {
   user: any;
@@ -32,18 +32,11 @@ interface OnboardingViewProps {
   onPlanChange: (planName: string) => void;
 }
 
-const PREMIUM_FEATURES = [
-  "Unlimited properties",
-  "Advanced reporting",
-  "Priority support",
-];
-
 const SUMMARY_ROWS = [{ label: "Tax", value: "Calculated at checkout" }];
 
 export function OnboardingView({
   user,
   selectedPlan,
-  plansData,
   isLoadingPlans,
   isPlansError,
   countdown,
@@ -53,7 +46,6 @@ export function OnboardingView({
   onBillingToggle,
   handleCheckout,
   isCheckingOut,
-  onPlanChange,
 }: OnboardingViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -77,9 +69,7 @@ export function OnboardingView({
   // doesn't immediately redirect us back to onboarding while the webhook processes.
   useEffect(() => {
     if (!returningFromPayment) return;
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem(PAYMENT_PROCESSING_KEY, "true");
-    }
+    storage.set(PAYMENT_PROCESSING_KEY, true);
     queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     queryClient.invalidateQueries({ queryKey: ["clientInfo"] });
   }, [returningFromPayment, queryClient]);
@@ -92,9 +82,7 @@ export function OnboardingView({
   const subscriptionIsActive = user?.subscription?.plan?.status === "active";
   useEffect(() => {
     if (subscriptionIsActive) {
-      if (typeof window !== "undefined") {
-        sessionStorage.removeItem(PAYMENT_PROCESSING_KEY);
-      }
+      storage.remove(PAYMENT_PROCESSING_KEY);
       const timer = setTimeout(() => {
         router.push(dashboardHref);
       }, 500);
@@ -155,9 +143,7 @@ export function OnboardingView({
         style={{ marginTop: "1rem" }}
         onClick={() => {
           storage.set("onboarding_dismissed", true);
-          if (typeof window !== "undefined") {
-            sessionStorage.removeItem(PAYMENT_PROCESSING_KEY);
-          }
+          storage.remove(PAYMENT_PROCESSING_KEY);
           window.location.href = dashboardHref;
         }}
       >
@@ -264,8 +250,8 @@ export function OnboardingView({
   const displayPlanName =
     selectedPlan?.name || planName.charAt(0).toUpperCase() + planName.slice(1);
   const displayPrice = isAnnual
-    ? selectedPlan?.pricing.annual.displayPrice || "$79"
-    : selectedPlan?.pricing.monthly.displayPrice || "$79";
+    ? selectedPlan?.pricing.annual.displayPrice || "—"
+    : selectedPlan?.pricing.monthly.displayPrice || "—";
   const billingPeriod = isAnnual ? "year" : "month";
   const billingCycle = isAnnual ? "Annual" : "Monthly";
 
@@ -310,24 +296,13 @@ export function OnboardingView({
                 <Icon name="bx-rocket" />
               </div>
               <h3 className="onboarding-visual-card__title">
-                Unlock Your Full Potential
+                Complete Your Setup
               </h3>
               <p className="onboarding-visual-card__description">
-                Complete your payment to access all premium features and start
-                managing your properties like a pro.
+                Finalize your payment to activate your{" "}
+                {selectedPlan?.name || "selected"} plan and start managing your
+                properties.
               </p>
-
-              <div className="onboarding-features-preview">
-                {PREMIUM_FEATURES.map((feature) => (
-                  <div
-                    key={feature}
-                    className="onboarding-features-preview__item"
-                  >
-                    <Icon name="bx-check-circle" />
-                    <span>{feature}</span>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
 
@@ -349,41 +324,6 @@ export function OnboardingView({
                   Annual
                 </span>
                 <span className="billing-toggle__badge">Save 20%</span>
-              </div>
-
-              <div className="onboarding-plan-selector">
-                {plansData && plansData.length > 0 ? (
-                  plansData.map((plan) => (
-                    <button
-                      key={plan.planName}
-                      className={`onboarding-plan-selector__option ${
-                        selectedPlan?.planName === plan.planName
-                          ? "onboarding-plan-selector__option--active"
-                          : ""
-                      }`}
-                      onClick={() => onPlanChange(plan.planName)}
-                    >
-                      <span className="onboarding-plan-selector__name">
-                        {plan.name}
-                      </span>
-                      <span className="onboarding-plan-selector__price">
-                        {isAnnual
-                          ? plan.pricing.annual.displayPrice
-                          : plan.pricing.monthly.displayPrice}
-                      </span>
-                    </button>
-                  ))
-                ) : (
-                  <div
-                    style={{
-                      padding: "1rem",
-                      textAlign: "center",
-                      color: "#999",
-                    }}
-                  >
-                    Loading plans...
-                  </div>
-                )}
               </div>
 
               <div className="onboarding-payment-box__header">

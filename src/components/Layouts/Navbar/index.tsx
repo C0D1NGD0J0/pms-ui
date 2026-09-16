@@ -8,12 +8,14 @@ import { useRouter } from "next/navigation";
 import { useLogout } from "@hooks/useLogout";
 import { authService } from "@services/auth";
 import { EventTypes } from "@services/events";
+import TenantLogo from "@components/TenantLogo";
 import { useAuthActions } from "@store/auth.store";
 import { useShellMode } from "@hooks/useShellMode";
 import { useQueryClient } from "@tanstack/react-query";
 import { CURRENT_USER_QUERY_KEY } from "@utils/constants";
 import { useProfileCompletion } from "@hooks/useProfileCompletion";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { LogoutFeedbackModal } from "@components/LogoutFeedbackModal";
 import React, { useCallback, useEffect, useState, useRef } from "react";
 import { useInvalidateEntitlements } from "@hooks/useEntitlementsQuery";
 import { SelectClientAccountModal } from "@components/SelectClientAccountModal";
@@ -49,6 +51,7 @@ export const Navbar: React.FC = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_, setIsSwitchingAccount] = useState(false);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const handleAccountSwitch = useCallback(async () => {
     if (!selectedAccount || selectedAccount === user?.client?.cuid) return;
@@ -230,10 +233,11 @@ export const Navbar: React.FC = () => {
     <nav className="navbar">
       <div className="navbar-logo">
         <Link href="/">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/imgs/logo-compact-dark.svg"
-            alt="PropertyDesk"
+          <TenantLogo
+            variant="full"
+            on="dark"
+            width={140}
+            height={36}
             className="navbar-logo__img"
           />
         </Link>
@@ -416,7 +420,10 @@ export const Navbar: React.FC = () => {
                 <Link
                   href="/#"
                   className="user-avatar__logout"
-                  onClick={logout}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowLogoutModal(true);
+                  }}
                 >
                   <Icon name="bx-log-out" />
                   Logout
@@ -446,6 +453,14 @@ export const Navbar: React.FC = () => {
           onConfirm={handleAccountSwitch}
         />
       )}
+
+      <LogoutFeedbackModal
+        isOpen={showLogoutModal}
+        onLogout={() => {
+          setShowLogoutModal(false);
+          logout();
+        }}
+      />
     </nav>
   );
 };

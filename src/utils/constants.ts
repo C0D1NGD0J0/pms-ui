@@ -720,6 +720,20 @@ export const MAINTENANCE_QUERY_KEYS = {
   ],
 };
 
+export const REPORT_QUERY_KEYS = {
+  listReports: (cuid: string, page?: number) => [
+    "/reports",
+    cuid,
+    ...(page !== undefined ? [page] : []),
+  ],
+  reportStatus: (cuid: string, reportId: string) => [
+    "/report-status",
+    cuid,
+    reportId,
+  ],
+  schedule: (cuid: string) => ["/report-schedule", cuid],
+};
+
 export const COMMON_SORT_OPTIONS: FilterOption[] = [
   { label: "All", labelKey: "options.all", value: "" },
   { label: "Name", labelKey: "options.sort.name", value: "fullName" },
@@ -948,6 +962,7 @@ export const SUBSCRIPTION_PLANS = {
   ESSENTIAL: "essential",
   GROWTH: "growth",
   PORTFOLIO: "portfolio",
+  ENTERPRISE: "enterprise",
 } as const;
 
 export type SubscriptionPlan =

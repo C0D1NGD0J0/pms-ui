@@ -1,4 +1,5 @@
 import { paymentService } from "@services/payment";
+import { getApiErrorMessage } from "@utils/helpers";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
 import { PaymentRecord } from "@interfaces/payment.interface";
@@ -52,11 +53,11 @@ export const usePayment = (cuid: string, pytuid: string) => {
         "The payment has been cancelled successfully."
       );
     } catch (error: any) {
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to cancel payment. Please try again.";
-      openNotification("error", "Cancellation Failed", message);
+      openNotification(
+        "error",
+        "Cancellation Failed",
+        getApiErrorMessage(error, "Failed to cancel payment. Please try again.")
+      );
       throw error;
     }
   };
@@ -94,11 +95,11 @@ export const usePayment = (cuid: string, pytuid: string) => {
       queryClient.invalidateQueries({
         queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
       });
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to process refund. Please try again.";
-      openNotification("error", "Refund Failed", message);
+      openNotification(
+        "error",
+        "Refund Failed",
+        getApiErrorMessage(error, "Failed to process refund. Please try again.")
+      );
     },
   });
 
@@ -120,11 +121,11 @@ export const usePayment = (cuid: string, pytuid: string) => {
       );
     },
     onError: (error: any) => {
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to pay vendor. Please try again.";
-      openNotification("error", "Vendor Payout Failed", message);
+      openNotification(
+        "error",
+        "Vendor Payout Failed",
+        getApiErrorMessage(error, "Failed to pay vendor. Please try again.")
+      );
     },
   });
 
@@ -153,11 +154,14 @@ export const usePayment = (cuid: string, pytuid: string) => {
       queryClient.invalidateQueries({
         queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
       });
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to release deposit. Please try again.";
-      openNotification("error", "Release Failed", message);
+      openNotification(
+        "error",
+        "Release Failed",
+        getApiErrorMessage(
+          error,
+          "Failed to release deposit. Please try again."
+        )
+      );
     },
   });
 
@@ -180,11 +184,14 @@ export const usePayment = (cuid: string, pytuid: string) => {
       );
     },
     onError: (error: any) => {
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to confirm payment. Please try again.";
-      openNotification("error", "Review Failed", message);
+      openNotification(
+        "error",
+        "Review Failed",
+        getApiErrorMessage(
+          error,
+          "Failed to confirm payment. Please try again."
+        )
+      );
     },
   });
 

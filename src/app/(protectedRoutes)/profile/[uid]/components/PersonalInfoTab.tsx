@@ -209,6 +209,7 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
               onChange={handleDateChange}
               placeholder={t("dobPlaceholder")}
               hasError={!!profileForm.errors["personalInfo.dob"]}
+              maxDate={new Date().toISOString().split("T")[0]}
             />
           </FormField>
           <FormField

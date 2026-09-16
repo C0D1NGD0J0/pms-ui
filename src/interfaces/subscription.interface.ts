@@ -60,7 +60,7 @@ export interface ISubscription {
   suid: string;
 }
 
-export type PlanName = "essential" | "growth" | "portfolio";
+export type PlanName = "essential" | "growth" | "portfolio" | "enterprise";
 
 // Actual API response structure (what server currently sends)
 export interface IServerSubscriptionPlan {

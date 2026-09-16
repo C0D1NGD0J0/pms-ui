@@ -6,7 +6,7 @@
     "test": "jest",
     "dev": "next dev",
     "prepare": "husky",
-    "lint": "next lint",
+    "lint": "eslint",
     "prebuild": "bash scripts/stamp-sw.sh",
     "build": "next build",
     "start": "next start",
@@ -22,17 +22,19 @@
     "format": "prettier --write \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,json,js,jsx,html,yml,md}\" \"!**/dist/**\"",
     "fix": "npm run lint:fix && npm run format",
-    "demo:record": "npx playwright test --config e2e-demo/playwright.demo.config.ts",
-    "demo:record:admin": "npx playwright test --config e2e-demo/playwright.demo.config.ts --project setup-admin --project admin-scenes",
-    "demo:record:vendor": "npx playwright test --config e2e-demo/playwright.demo.config.ts --project setup-admin --project vendor-scenes",
-    "demo:record:tenant": "npx playwright test --config e2e-demo/playwright.demo.config.ts --project setup-tenant --project tenant-scenes",
-    "demo:collect": "bash e2e-demo/collect-videos.sh"
+    "demo:capture": "npx playwright test --config demo-video/capture.config.ts",
+    "demo:studio": "cd demo-video && npx remotion studio src/index.ts",
+    "demo:render": "cd demo-video && npx remotion render src/index.ts MarketingVideo out/marketing-video.mp4 --codec h264 --crf 18",
+    "demo:render:preview": "cd demo-video && npx remotion render src/index.ts MarketingVideo out/preview.mp4 --codec h264 --scale 0.5",
+    "demo:voiceover": "cd demo-video && npx dotenv -e ../.env -- npx tsx scripts/voiceover.ts",
+    "demo:clips": "cd demo-video && bash scripts/extract-clips.sh"
   },
   "dependencies": {
     "@ant-design/icons": "6.1.0",
     "@ant-design/nextjs-registry": "1.0.2",
     "@mantine/form": "7.17.2",
     "@sentry/nextjs": "10.58.0",
+    "@simplewebauthn/browser": "14.0.0",
     "@tanstack/react-query": "5.69.0",
     "@tanstack/react-query-devtools": "5.69.0",
     "@types/dompurify": "3.0.5",
@@ -45,13 +47,15 @@
     "driver.js": "1.8.0",
     "lodash": "4.18.1",
     "mantine-form-zod-resolver": "1.1.0",
-    "next": "15.5.22",
+    "next": "15.5.25",
     "next-intl": "4.13.0",
+    "postcss": "8.5.28",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-google-autocomplete": "2.7.5",
     "react-simple-wysiwyg": "3.4.1",
     "recharts": "2.15.2",
+    "sharp": "0.35.4",
     "simple-zustand-devtools": "1.1.0",
     "uuid": "14.0.0",
     "zod": "3.24.2",
@@ -89,7 +93,7 @@
     ]
   },
   "overrides": {
-    "postcss": "8.5.21",
-    "sharp": "0.35.3"
+    "postcss": "8.5.28",
+    "sharp": "0.35.4"
   }
 }

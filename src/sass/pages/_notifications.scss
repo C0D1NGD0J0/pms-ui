@@ -11,7 +11,7 @@
 .notifications-load-more {
   display: flex;
   justify-content: center;
-  padding: 1.6rem 0 2.4rem;
+  padding: $space-lg 0 $space-xl;
 }
 
 .day-separator {
@@ -20,7 +20,7 @@
   margin: 1.5rem 0 1rem;
 
   &-text {
-    font-size: 1.4rem;
+    font-size: $fs-base;
     font-weight: 600;
     color: themeColor('primary');
     margin-right: 1rem;
@@ -35,7 +35,7 @@
 
 .notification-item {
   display: flex;
-  padding: 1.5rem;
+  padding: $space-lg;
   position: relative;
   border-radius: 0.5rem;
   background-color: themeColor('white');
@@ -69,7 +69,7 @@
   flex-shrink: 0;
 
   i {
-    font-size: 2rem;
+    font-size: $fs-lg;
   }
 
   &.maintenance {
@@ -133,7 +133,7 @@
   color: themeColor('white');
   background-color: themeColor('primary');
   border-radius: 999px;
-  padding: 0.1rem 0.7rem;
+  padding: $space-xs $space-sm;
   line-height: 1.6;
   flex-shrink: 0;
 }
@@ -145,7 +145,7 @@
 }
 
 .notification-message {
-  font-size: 1.4rem;
+  font-size: $fs-base;
   line-height: 1.5;
   color: themeColor('dark-grey');
   margin-bottom: 1rem;
@@ -158,7 +158,7 @@
 }
 
 .action-button {
-  padding: 0.5rem 1rem;
+  padding: $space-sm $space-md;
   border-radius: 0.3rem;
   font-size: $fs-sm;
   font-weight: 500;
@@ -169,7 +169,7 @@
   transition: background-color $transition-normal;
 
   i {
-    font-size: 1.4rem;
+    font-size: $fs-base;
   }
 
   &.primary {
@@ -199,9 +199,9 @@
 }
 
 .filter-chip {
-  padding: 0.6rem 1.2rem;
+  padding: $space-sm $space-md;
   border-radius: 2rem;
-  font-size: 1.3rem;
+  font-size: $fs-sm;
   font-weight: 500;
   cursor: pointer;
   background-color: themeColor('white');
@@ -235,7 +235,7 @@
   background-color: themeColor('primary');
   color: themeColor('white');
   border-radius: 1rem;
-  padding: 0.2rem 0.8rem;
+  padding: $space-xs $space-sm;
   font-size: $fs-sm;
   font-weight: 500;
   margin-left: 0.5rem;
@@ -244,10 +244,10 @@
 // Empty state
 .empty-state {
   text-align: center;
-  padding: 4rem 2rem;
+  padding: $space-xl $space-xl;
 
   &-icon {
-    font-size: 5rem;
+    font-size: $fs-xlg;
     color: themeColor('grey', 0.3);
     margin-bottom: 2rem;
   }

@@ -2,13 +2,14 @@ import { useForm } from "@mantine/form";
 import { useAuth } from "@store/auth.store";
 import { leaseService } from "@services/lease";
 import { paymentService } from "@services/payment";
+import { getApiErrorMessage } from "@utils/helpers";
 import { propertyService } from "@services/property";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { zodResolver } from "mantine-form-zod-resolver";
-import { getCurrencyInfo } from "@utils/currencyMapper";
 import { useNotification } from "@hooks/useNotification";
 import { propertyUnitService } from "@services/propertyUnit";
 import React, { ChangeEvent, useCallback, useState } from "react";
+import { getCurrencyInfo, centsToDollars } from "@utils/currencyMapper";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 /** Minimum confidence score (0–1) for auto-filling scanned receipt data. */
@@ -174,9 +175,7 @@ export const useRecordPaymentForm = (
       openNotification(
         "error",
         "Payment Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to record payment. Please try again."
+        getApiErrorMessage(error, "Failed to record payment. Please try again.")
       );
     },
   });
@@ -201,7 +200,7 @@ export const useRecordPaymentForm = (
       openNotification(
         "success",
         "Receipt Scanned",
-        `Extracted ${extracted.vendorName ? `from ${extracted.vendorName} — ` : ""}$${(extracted.amountInCents / 100).toFixed(2)} (${Math.round(extracted.confidence * 100)}% confidence)`
+        `Extracted ${extracted.vendorName ? `from ${extracted.vendorName} — ` : ""}$${centsToDollars(extracted.amountInCents)} (${Math.round(extracted.confidence * 100)}% confidence)`
       );
     },
     onError: () => {

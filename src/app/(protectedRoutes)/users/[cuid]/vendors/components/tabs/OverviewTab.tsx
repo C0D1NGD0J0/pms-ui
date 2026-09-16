@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Button } from "@components/FormElements";
+import { formatCurrency } from "@utils/currencyMapper";
 import { ListItem } from "@components/ListItem/ListItem";
 import {
   VendorDetailResponse,
@@ -111,7 +112,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       icon: "bx-dollar",
       label: "Coverage",
       value: vendorInfo?.insuranceInfo?.coverageAmount
-        ? `$${Number(vendorInfo.insuranceInfo.coverageAmount).toLocaleString()}`
+        ? formatCurrency(vendorInfo.insuranceInfo.coverageAmount)
         : "N/A",
     },
   ];

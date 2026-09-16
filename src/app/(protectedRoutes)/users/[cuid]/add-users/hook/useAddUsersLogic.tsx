@@ -5,6 +5,7 @@ import { useTour } from "@hooks/useTour";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useEntitlements } from "@hooks/contexts";
+import { getApiErrorMessage } from "@utils/helpers";
 import { invitationService } from "@services/invite";
 import { useNotification } from "@hooks/useNotification";
 import { CsvUploadConfig } from "@components/CsvUploadModal";
@@ -348,9 +349,7 @@ export function useAddUsersLogic() {
     },
     onError: (error: any) => {
       setLoadingItemId(null);
-      message.error(
-        error?.response?.data?.message || "Failed to resend invitation"
-      );
+      message.error(getApiErrorMessage(error, "Failed to resend invitation"));
     },
   });
 
@@ -376,9 +375,7 @@ export function useAddUsersLogic() {
     },
     onError: (error: any) => {
       setLoadingItemId(null);
-      message.error(
-        error?.response?.data?.message || "Failed to revoke invitation"
-      );
+      message.error(getApiErrorMessage(error, "Failed to revoke invitation"));
     },
   });
 

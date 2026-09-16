@@ -70,5 +70,5 @@
     ".next/types/**/*.ts",
     "src/app/(auth)/register/BusinessInfo"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "demo-video"]
 }

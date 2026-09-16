@@ -17,6 +17,26 @@ jest.mock("next/image", () => ({
   ),
 }));
 
+// Mock the theme context for TenantLogo
+jest.mock("@theme/theme.config", () => ({
+  useTheme: () => ({
+    brand: {
+      identity: {
+        appName: "PropertyDesk",
+        logoUrl: null,
+        logoIconUrl: null,
+        faviconUrl: null,
+        appleTouchIconUrl: null,
+        primaryHex: null,
+      },
+    },
+    theme: "light",
+    toggleTheme: jest.fn(),
+    setTheme: jest.fn(),
+    applyBrand: jest.fn(),
+  }),
+}));
+
 describe("Loading Component", () => {
   it("renders with default props", () => {
     render(<Loading />);
@@ -70,15 +90,14 @@ describe("Loading Component", () => {
   it("does not show logo by default", () => {
     render(<Loading />);
 
-    expect(screen.queryByAltText("Logo")).not.toBeInTheDocument();
+    expect(screen.queryByAltText("PropertyDesk")).not.toBeInTheDocument();
   });
 
   it("shows logo when showLogo is true", () => {
     render(<Loading showLogo />);
 
-    const logo = screen.getByAltText("Logo");
+    const logo = screen.getByAltText("PropertyDesk");
     expect(logo).toBeInTheDocument();
-    expect(logo).toHaveAttribute("src", "/assets/imgs/logo.png");
     expect(logo).toHaveAttribute("width", "80");
     expect(logo).toHaveAttribute("height", "80");
   });
@@ -183,7 +202,7 @@ describe("Loading Component", () => {
     );
 
     // Check logo
-    expect(screen.getByAltText("Logo")).toBeInTheDocument();
+    expect(screen.getByAltText("PropertyDesk")).toBeInTheDocument();
 
     // Check custom button (not cancel button)
     expect(screen.getByTestId("combined-btn")).toBeInTheDocument();
@@ -203,7 +222,7 @@ describe("Loading Component", () => {
   it("renders logo with correct CSS class", () => {
     render(<Loading showLogo />);
 
-    const logo = screen.getByAltText("Logo");
+    const logo = screen.getByAltText("PropertyDesk");
     expect(logo).toHaveClass("logo");
     expect(logo.closest(".logo_container")).toBeInTheDocument();
   });

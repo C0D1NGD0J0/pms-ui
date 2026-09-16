@@ -1,4 +1,6 @@
 export enum TourId {
+  PROFILE = "profile",
+
   // List pages
   PM_DASHBOARD = "pm-dashboard",
   STAFF_DASHBOARD = "staff-dashboard",

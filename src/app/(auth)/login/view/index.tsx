@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
+import TenantLogo from "@components/TenantLogo";
 import { UseFormReturnType } from "@mantine/form";
 import { ILoginForm } from "@interfaces/auth.interface";
 import { SelectClientAccountModal } from "@components/SelectClientAccountModal";
@@ -20,15 +21,19 @@ import {
 interface LoginViewProps {
   form: UseFormReturnType<ILoginForm>;
   loginStep: "email" | "credentials";
-  loginType: "password" | "otp";
+  loginType: "password" | "otp" | "passkey";
   maskedPhone: string;
   isSubmitting: boolean;
   isModalOpen: boolean;
+  isPasskeyPromptActive: boolean;
   userAccounts: Array<{ cuid: string; clientDisplayName: string }>;
   selectedClient: string;
   handleSubmit: (values: ILoginForm) => void;
   handleSelect: (cuid: string) => void;
   handleModalConfirm: () => void;
+  triggerPasskeyLogin: () => void;
+  handlePasskeyFallback: () => void;
+  handleDiscoverablePasskeyLogin: () => void;
   toggleModal: (isOpen: boolean) => void;
   handleBack: () => void;
   handleResendOTP: () => void;
@@ -51,11 +56,15 @@ export function LoginView({
   selectedClient,
   handleSelect,
   handleModalConfirm,
+  triggerPasskeyLogin,
+  handlePasskeyFallback,
+  handleDiscoverablePasskeyLogin,
   toggleModal,
   handleSubmit,
   handleBack,
   handleResendOTP,
   isSubmitting,
+  isPasskeyPromptActive,
 }: LoginViewProps) {
   const t = useTranslations("auth");
   return (
@@ -63,25 +72,30 @@ export function LoginView({
       <ModernAuthLayout
         brandContent={
           <AuthBrandPanel>
-            <img
-              src="/assets/imgs/logo-icon.svg"
-              alt="PropertyDesk"
+            <TenantLogo
+              variant="compact"
+              on="dark"
+              width={64}
+              height={64}
               className="auth-brand-panel__logo"
-              style={{ width: "6.4rem", height: "6.4rem" }}
             />
             <h1 className="auth-brand-panel__title">{t("brand.name")}</h1>
             <p className="auth-brand-panel__subtitle">{t("brand.tagline")}</p>
-            <p className="auth-brand-panel__description">
-              {t("brand.description")}
-            </p>
-            <ul className="auth-brand-panel__features">
+            <ul className="auth-brand-panel__highlights">
               {BRAND_FEATURE_KEYS.map(({ icon, key }) => (
-                <li key={icon} className="auth-brand-panel__feature">
+                <li key={icon}>
                   <Icon name={icon} />
-                  <span>{t(`brand.features.${key}`)}</span>
+                  {t(`brand.features.${key}`)}
                 </li>
               ))}
             </ul>
+            <object
+              type="image/svg+xml"
+              data="/assets/auth/login.svg"
+              className="auth-brand-panel__illustration"
+            >
+              Login illustration
+            </object>
           </AuthBrandPanel>
         }
       >
@@ -208,6 +222,40 @@ export function LoginView({
               </>
             )}
 
+            {loginStep === "credentials" && loginType === "passkey" && (
+              <div className="passkey-prompt">
+                {isPasskeyPromptActive ? (
+                  <div className="passkey-prompt__active">
+                    <Icon name="bx-fingerprint" />
+                    <p>Verifying your identity...</p>
+                    <p className="passkey-prompt__hint">
+                      Follow the prompt from your browser or device.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="passkey-prompt__choice">
+                    <p className="passkey-prompt__title">
+                      How do you want to sign in?
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-primary passkey-prompt__btn"
+                      onClick={triggerPasskeyLogin}
+                    >
+                      <Icon name="bx-fingerprint" /> Sign in with passkey
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-text passkey-prompt__fallback-link"
+                      onClick={handlePasskeyFallback}
+                    >
+                      Use password instead
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="btn-group">
               {loginStep === "credentials" && (
                 <Button
@@ -243,7 +291,12 @@ export function LoginView({
             </div>
           </Form>
 
-          {loginStep === "email" && <SocialLoginButtons />}
+          {loginStep === "email" && (
+            <SocialLoginButtons
+              onPasskeyLogin={handleDiscoverablePasskeyLogin}
+              isLoading={isPasskeyPromptActive}
+            />
+          )}
         </AuthFormPanel>
       </ModernAuthLayout>
 

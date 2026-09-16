@@ -151,19 +151,11 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
       : financialSummary.nextPaymentDate;
 
   const nextPaymentDisplay = effectiveNextPaymentDate
-    ? new Date(effectiveNextPaymentDate).toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
+    ? formatDate(effectiveNextPaymentDate, { displayFormat: "full" })
     : "N/A";
 
   const lastPaymentDisplay = financialSummary.lastPaymentDate
-    ? new Date(financialSummary.lastPaymentDate).toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
+    ? formatDate(financialSummary.lastPaymentDate, { displayFormat: "full" })
     : "No payments yet";
 
   const rentDetails = [
@@ -229,11 +221,7 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
     (!isProRated || firstPaymentStatus === "paid");
 
   const firstPaymentDateDisplay = moveInDate
-    ? moveInDate.toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
+    ? formatDate(moveInDate, { displayFormat: "full" })
     : "Move-in date";
 
   const hasManagementFee = (financialSummary.managementFeeRaw ?? 0) > 0;
@@ -379,12 +367,8 @@ export const FinancialTab: React.FC<FinancialTabProps> = ({
                 ? [
                     {
                       label: "Due Date",
-                      value: new Date(
-                        currentMonthResult.payment.dueDate
-                      ).toLocaleDateString("en-US", {
-                        month: "long",
-                        day: "numeric",
-                        year: "numeric",
+                      value: formatDate(currentMonthResult.payment.dueDate, {
+                        displayFormat: "full",
                       }),
                     },
                     ...(currentMonthResult.payment.paidAt

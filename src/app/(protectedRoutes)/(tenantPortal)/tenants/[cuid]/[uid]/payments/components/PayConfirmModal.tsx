@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Icon } from "@components/Icon";
+import { humanize } from "@utils/helpers";
 import { Modal } from "@components/FormElements";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
@@ -25,10 +26,6 @@ interface PayConfirmModalProps {
   isRedirecting?: boolean;
   pmName?: string;
   preferCard?: boolean;
-}
-
-function formatType(type: string) {
-  return type.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function formatMethodShort(pm: PaymentMethodData): string {
@@ -86,7 +83,7 @@ export function PayConfirmModal({
             <span className="pcm__section-label">Payment Summary</span>
             <div className="pcm__identity">
               <span className="pcm__type-badge">
-                {formatType(payment.paymentType)}
+                {humanize(payment.paymentType)}
               </span>
               <span className="pcm__due-label">Due {dueDate}</span>
             </div>

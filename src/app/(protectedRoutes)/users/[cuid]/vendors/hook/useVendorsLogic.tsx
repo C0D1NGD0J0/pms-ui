@@ -3,6 +3,7 @@ import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { getApiErrorMessage } from "@utils/helpers";
 import { invitationService } from "@services/invite";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNotification } from "@hooks/useNotification";
@@ -161,8 +162,10 @@ export function useVendorsLogic(cuid: string) {
       });
     } catch (error: any) {
       message.error(
-        error?.response?.data?.message ||
+        getApiErrorMessage(
+          error,
           "Failed to send vendor invitation. Please try again."
+        )
       );
     } finally {
       setIsSubmittingInvite(false);

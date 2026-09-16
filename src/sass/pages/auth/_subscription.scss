@@ -10,7 +10,7 @@
   margin-bottom: 3.5rem;
 
   &__label {
-    font-size: 1.4rem;
+    font-size: $fs-base;
     color: themeColor('white');
     opacity: 0.7;
     transition: opacity $transition-slow;
@@ -54,7 +54,7 @@
   &__badge {
     background: themeColor('secondary');
     color: themeColor('white');
-    padding: 0.4rem 0.8rem;
+    padding: $base-padding $space-sm;
     border-radius: 1.5rem;
     font-size: 1.1rem;
     font-weight: 600;
@@ -67,15 +67,18 @@
   grid-template-columns: repeat(auto-fit, minmax(0, 36rem));
   justify-content: center;
   gap: 3rem;
-  padding: 0 4rem 6rem;
-  align-items: start;
+  padding: 0 $space-xl $space-xl;
+  align-items: stretch;
+  margin-bottom: $space-xl;
 }
 
 // Pricing Card
 .pricing-card {
+  display: flex;
+  flex-direction: column;
   background: themeColor('white');
   border-radius: 1.2rem;
-  padding: 3rem 2.5rem;
+  padding: $space-xl $space-xl;
   text-align: center;
   position: relative;
   transition: all $transition-slow;
@@ -142,7 +145,7 @@
     transform: translateX(-50%);
     background: themeColor('secondary');
     color: themeColor('white');
-    padding: 0.6rem 1.5rem;
+    padding: $space-sm $space-lg;
     border-radius: 1.5rem;
     font-size: 1.1rem;
     font-weight: 700;
@@ -156,7 +159,7 @@
     right: 1rem;
     background: themeColor('success');
     color: themeColor('white');
-    padding: 0.5rem 1.2rem;
+    padding: $space-sm $space-md;
     border-radius: 1.5rem;
     font-size: 1rem;
     font-weight: 600;
@@ -176,13 +179,13 @@
     justify-content: center;
 
     i {
-      font-size: 3.2rem;
+      font-size: $fs-xlg;
       color: themeColor('primary');
     }
   }
 
   &__name {
-    font-size: 2rem;
+    font-size: $fs-lg;
     font-weight: 700;
     font-family: "Lato", sans-serif;
     margin-bottom: 0.5rem;
@@ -190,7 +193,7 @@
   }
 
   &__description {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor('grey');
     margin-bottom: 1.8rem;
   }
@@ -200,19 +203,19 @@
   }
 
   &__amount {
-    font-size: 4rem;
+    font-size: $fs-xlg;
     font-weight: 700;
     font-family: "Lato", sans-serif;
     color: themeColor('primary');
 
     .currency {
-      font-size: 2rem;
+      font-size: $fs-lg;
       vertical-align: super;
     }
   }
 
   &__period {
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor('grey');
   }
 
@@ -226,13 +229,14 @@
 
   &__features {
     list-style: none;
-    margin-bottom: 2.5rem;
+    margin-bottom: $space-xl;
     text-align: left;
     padding: 0;
+    flex: 1;
 
     li {
-      padding: 0.8rem 0;
-      font-size: 1.3rem;
+      padding: $space-sm 0;
+      font-size: $fs-sm;
       display: flex;
       align-items: center;
       gap: 0.8rem;
@@ -262,8 +266,9 @@
   &__cta {
     display: block;
     width: 100%;
-    padding: 1.2rem 1.5rem;
-    font-size: 1.4rem;
+    margin-top: auto;
+    padding: $space-md $space-lg;
+    font-size: $fs-base;
     font-weight: 600;
     text-decoration: none;
     border-radius: 0.6rem;
@@ -305,7 +310,7 @@
 // Enterprise CTA
 .enterprise-cta {
   text-align: center;
-  padding: 3.5rem 2rem;
+  padding: $space-xl $space-xl;
   background: themeColor('dark-grey', 0.2);
 
   &__content {
@@ -322,9 +327,24 @@
   }
 
   &__description {
-    font-size: 1.4rem;
+    font-size: $fs-base;
     color: themeColor('white', 0.8);
     margin-bottom: 1.8rem;
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-xs;
+    color: themeColor('secondary');
+    font-weight: $fw-bold;
+    font-size: $fs-base;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      color: themeColor('white');
+    }
   }
 
   &__features {
@@ -339,7 +359,7 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    font-size: 1.3rem;
+    font-size: $fs-sm;
     color: themeColor('white');
 
     i {
@@ -354,11 +374,11 @@
   // 75 × 16px = 1200px
   .pricing-cards {
     gap: 2rem;
-    padding: 0 2rem 4rem;
+    padding: 0 $space-xl $space-xl;
   }
 
   .pricing-card {
-    padding: 2.5rem 2rem;
+    padding: $space-xl $space-xl;
 
     &.featured {
       transform: scale(1);

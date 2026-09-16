@@ -3,9 +3,11 @@ import { Icon } from "@components/Icon";
 import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
+import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { StatusBadge } from "@components/Badge/StatusBadge";
+import { type PropertyGroup, groupByProperty } from "@utils/groupByProperty";
 import {
   IInspectionListItem,
   InspectionStatus,
@@ -30,14 +32,6 @@ import {
   Button,
   Modal,
 } from "@components/FormElements";
-
-interface PropertyGroup {
-  key: string;
-  propertyName: string;
-  inspections: IInspectionListItem[];
-  counts: Partial<Record<InspectionStatus, number>>;
-  total: number;
-}
 
 interface InspectionListViewProps {
   cuid: string;
@@ -139,32 +133,23 @@ export function InspectionListView({
   setSchedulePropertyUnitId,
   isSubscriptionActive,
 }: InspectionListViewProps) {
-  const grouped = useMemo<PropertyGroup[]>(() => {
-    const map = new Map<string, PropertyGroup>();
-    for (const item of inspections) {
-      const key = item.propertyName || "Unknown Property";
-      if (!map.has(key)) {
-        map.set(key, {
-          key,
-          propertyName: key,
-          inspections: [],
-          counts: {},
-          total: 0,
-        });
-      }
-      const group = map.get(key)!;
-      group.inspections.push(item);
-      group.counts[item.status] = (group.counts[item.status] ?? 0) + 1;
-      group.total++;
-    }
-    return Array.from(map.values());
-  }, [inspections]);
+  const grouped = useMemo(
+    () =>
+      groupByProperty(
+        inspections,
+        (item) => item.propertyName || "",
+        (item) => item.status
+      ),
+    [inspections]
+  );
 
-  const groupColumns = useMemo<TableColumn<PropertyGroup>[]>(
+  const groupColumns = useMemo<
+    TableColumn<PropertyGroup<IInspectionListItem>>[]
+  >(
     () => [
       {
         title: "Property",
-        dataIndex: "propertyName",
+        dataIndex: "propertyLabel",
         render: (value: string) => (
           <span className="sr-property-group-name">{value}</span>
         ),
@@ -325,7 +310,7 @@ export function InspectionListView({
         <div className="flex-row">
           <PanelsWrapper>
             <Panel variant="alt-2">
-              <Table<PropertyGroup>
+              <Table<PropertyGroup<IInspectionListItem>>
                 columns={groupColumns}
                 dataSource={grouped}
                 loading={isLoading}
@@ -357,7 +342,7 @@ export function InspectionListView({
                   expandedRowRender: (group) => (
                     <Table<IInspectionListItem>
                       columns={subColumns}
-                      dataSource={group.inspections}
+                      dataSource={group.items}
                       rowKey="iuid"
                       tableVariant="alt-2"
                       pagination={false}
@@ -370,7 +355,7 @@ export function InspectionListView({
                     />
                   ),
                   defaultExpandAllRows: grouped.length === 1,
-                  rowExpandable: (group) => group.inspections.length > 0,
+                  rowExpandable: (group) => group.items.length > 0,
                 }}
               />
             </Panel>
@@ -507,7 +492,7 @@ export function InspectionListView({
                   title="Refund security deposit on approval"
                   description={
                     selectedLeaseInfo?.depositAmount
-                      ? `Deposit amount: $${selectedLeaseInfo.depositAmount.toLocaleString()}`
+                      ? `Deposit amount: ${formatCurrency(selectedLeaseInfo.depositAmount)}`
                       : "Select a lease to see deposit amount"
                   }
                   icon="bx-wallet"
