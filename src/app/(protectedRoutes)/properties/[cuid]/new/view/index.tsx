@@ -86,79 +86,64 @@ export function CreatePropertyView({
     }
   };
 
-  const tabs = React.useMemo(
-    () => [
-      {
-        key: "basic",
-        tabLabel: t("basicInfo"),
-        content: (
-          <BasicInfoTab
-            permission={permission}
-            saveAddress={saveAddress}
-            propertyForm={propertyForm}
-            handleOnChange={handleOnChange}
-            propertyManagers={propertyManagers}
-            propertyTypeOptions={propertyTypeOptions}
-            propertyStatusOptions={propertyStatusOptions}
-          />
-        ),
-      },
-      {
-        key: "property",
-        tabLabel: t("propertyDetails"),
-        content: (
-          <PropertyInfoTab
-            permission={permission}
-            propertyForm={propertyForm}
-            formConfig={formConfig}
-            handleOnChange={handleOnChange}
-            propertyTypeOptions={propertyTypeOptions}
-            propertyStatusOptions={propertyStatusOptions}
-          />
-        ),
-      },
-      {
-        key: "amenities",
-        tabLabel: t("amenities"),
-        content: <AmenitiesTab propertyForm={propertyForm} />,
-      },
-      {
-        key: "documents",
-        tabLabel: t("documents"),
-        content: (
-          <DocumentsTab
-            permission={permission}
-            propertyForm={propertyForm}
-            documentTypeOptions={
-              documentTypeOptions as {
-                value:
-                  | "deed"
-                  | "tax"
-                  | "insurance"
-                  | "inspection"
-                  | "other"
-                  | "lease";
-                label: string;
-              }[]
-            }
-          />
-        ),
-      },
-    ],
-    [
-      saveAddress,
-      propertyForm,
-      handleOnChange,
-      propertyManagers,
-      propertyTypeOptions,
-      propertyStatusOptions,
-      formConfig,
-      permission,
-      documentTypeOptions,
-      propertyForm.values.propertyType,
-      propertyForm.values.maxAllowedUnits,
-    ]
-  );
+  const tabs = [
+    {
+      key: "basic",
+      tabLabel: t("basicInfo"),
+      content: (
+        <BasicInfoTab
+          permission={permission}
+          saveAddress={saveAddress}
+          propertyForm={propertyForm}
+          handleOnChange={handleOnChange}
+          propertyManagers={propertyManagers}
+          propertyTypeOptions={propertyTypeOptions}
+          propertyStatusOptions={propertyStatusOptions}
+        />
+      ),
+    },
+    {
+      key: "property",
+      tabLabel: t("propertyDetails"),
+      content: (
+        <PropertyInfoTab
+          permission={permission}
+          propertyForm={propertyForm}
+          formConfig={formConfig}
+          handleOnChange={handleOnChange}
+          propertyTypeOptions={propertyTypeOptions}
+          propertyStatusOptions={propertyStatusOptions}
+        />
+      ),
+    },
+    {
+      key: "amenities",
+      tabLabel: t("amenities"),
+      content: <AmenitiesTab propertyForm={propertyForm} />,
+    },
+    {
+      key: "documents",
+      tabLabel: t("documents"),
+      content: (
+        <DocumentsTab
+          permission={permission}
+          propertyForm={propertyForm}
+          documentTypeOptions={
+            documentTypeOptions as {
+              value:
+                | "deed"
+                | "tax"
+                | "insurance"
+                | "inspection"
+                | "other"
+                | "lease";
+              label: string;
+            }[]
+          }
+        />
+      ),
+    },
+  ];
 
   if (formConfigLoading) {
     return <Loading size="regular" description={t("newProperty")} />;
