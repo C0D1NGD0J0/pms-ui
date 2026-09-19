@@ -130,6 +130,20 @@
   color: themeColor("danger");
 }
 
+// Account status indicator pills
+.account-status-indicators {
+  display: flex;
+  gap: $space-md;
+  margin-block: 1rem;
+  flex-wrap: wrap;
+
+  .status-badge {
+    gap: $space-sm;
+    font-size: $fs-base;
+    padding: $space-sm $space-md;
+  }
+}
+
 // Identity Verification Card
 .verification-card {
   border: 1px solid themeColor("light-grey");
@@ -194,7 +208,7 @@
   }
 
   &__body {
-    color: themeColor("grey");
+    color: themeColor("dark-grey");
     font-size: $fs-base;
     margin-bottom: $space-md;
 
@@ -206,7 +220,7 @@
   &__document {
     margin-top: $space-sm;
     font-size: $fs-sm;
-    color: themeColor("grey");
+    color: themeColor("dark-grey");
   }
 
   &__actions {
@@ -364,9 +378,13 @@
     padding: $space-xs;
     color: themeColor("grey");
     border-radius: $border-radius-sm;
-    transition: color $transition-fast, background $transition-fast;
+    transition:
+      color $transition-fast,
+      background $transition-fast;
 
-    i { font-size: $fs-lg; }
+    i {
+      font-size: $fs-lg;
+    }
 
     &:hover {
       color: themeColor("primary");
@@ -387,12 +405,15 @@
       letter-spacing: $base-letter-spacing;
     }
 
-    @each $variant, $color in (
-      "primary": "primary",
-      "success": "success",
-      "danger": "danger",
-      "warning": "secondary",
-    ) {
+    @each $variant,
+      $color
+        in (
+          "primary": "primary",
+          "success": "success",
+          "danger": "danger",
+          "warning": "secondary"
+        )
+    {
       &--#{$variant} .nav-group__title {
         color: themeColor($color);
       }
@@ -527,21 +548,29 @@
     .settings-sidebar__header {
       padding: 0 $space-sm $space-lg;
 
-      h2, p { display: none; }
+      h2,
+      p {
+        display: none;
+      }
     }
 
-    .nav-group__title { display: none; }
+    .nav-group__title {
+      display: none;
+    }
 
     .nav-item {
       justify-content: center;
       padding: $space-md $space-sm;
 
-      .nav-item__label { display: none; }
-      .dot { display: none; }
+      .nav-item__label {
+        display: none;
+      }
+      .dot {
+        display: none;
+      }
     }
   }
 }
-
 
 .settings-main {
   flex: 1;
@@ -1370,7 +1399,6 @@
       color: themeColor("grey", 0.7);
     }
   }
-
 }
 
 // ============================================================

@@ -68,6 +68,22 @@
         font-size: $fs-base;
         font-weight: $fw-bold;
         margin-bottom: $space-sm;
+
+        .banner-warning & {
+          color: themeColor("dark-grey");
+        }
+
+        .banner-error & {
+          color: themeColor("dark-grey");
+        }
+
+        .banner-success & {
+          color: themeColor("dark-grey");
+        }
+
+        .banner-info & {
+          color: themeColor("dark-grey");
+        }
       }
 
       .description {
@@ -77,7 +93,22 @@
         font-size: $fs-base;
         font-weight: $fw-bold;
         align-items: center;
-        color: themeColor("muted");
+
+        .banner-warning & {
+          color: themeColor("dark-grey");
+        }
+
+        .banner-error & {
+          color: themeColor("dark-grey");
+        }
+
+        .banner-success & {
+          color: themeColor("dark-grey");
+        }
+
+        .banner-info & {
+          color: themeColor("dark-grey");
+        }
       }
 
       strong {
