@@ -4,6 +4,7 @@ import { Loading } from "@components/Loading";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -165,7 +166,13 @@ export function VendorTeamMembersView({
               withHeader
               headerTitle={`Team Members (${totalCount})`}
               showRowNumbers
-              emptyText="No team members linked to your account"
+              emptyText={
+                <EmptyState
+                  icon={{ name: "bx-group", variant: "boxicon" }}
+                  title="No team members"
+                  description="Team members linked to your vendor account will appear here."
+                />
+              }
               searchOpts={{
                 value: searchValue,
                 isVisible: true,

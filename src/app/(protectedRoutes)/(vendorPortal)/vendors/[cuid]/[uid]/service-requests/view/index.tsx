@@ -4,6 +4,7 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -227,9 +228,19 @@ export function VendorServiceRequestsView({
                 showRowNumbers
                 customFilters={filters}
                 emptyText={
-                  hasActiveFilters
-                    ? "No requests match the selected filters"
-                    : "You have no assigned service requests"
+                  hasActiveFilters ? (
+                    <EmptyState
+                      icon={{ name: "bx-filter-alt", variant: "boxicon" }}
+                      title="No matching requests"
+                      description="Try adjusting your filters to find what you're looking for."
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={{ name: "bx-wrench", variant: "boxicon" }}
+                      title="No assigned requests"
+                      description="Service requests assigned to you will appear here."
+                    />
+                  )
                 }
                 pagination={{
                   pageSize: 10,

@@ -8,6 +8,7 @@ import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency } from "@utils/currencyMapper";
@@ -161,7 +162,13 @@ export function VendorPaymentsView({
             withHeader
             headerTitle="Payment History"
             showRowNumbers
-            emptyText="No payment records found"
+            emptyText={
+              <EmptyState
+                icon={{ name: "bx-wallet", variant: "boxicon" }}
+                title="No payments yet"
+                description="Payment records will appear here once payments are processed."
+              />
+            }
             pagination={{ pageSize: 10, showSizeChanger: false }}
           />
         </Panel>

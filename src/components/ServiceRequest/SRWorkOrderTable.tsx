@@ -2,6 +2,7 @@ import Icon from "@components/Icon";
 import React, { useMemo } from "react";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
+import { EmptyState } from "@components/EmptyState";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
 import { PanelsWrapper, Panel } from "@components/Panel";
@@ -97,7 +98,13 @@ export function SRWorkOrderTable({ request, onView }: SRWorkOrderTableProps) {
           showRowNumbers={false}
           pagination={false}
           tableVariant="alt-2"
-          emptyText="No work orders submitted"
+          emptyText={
+            <EmptyState
+              icon={{ name: "bx-task", variant: "boxicon" }}
+              title="No work orders submitted"
+              description="Work order estimates from vendors will appear here."
+            />
+          }
         />
       </Panel>
     </PanelsWrapper>

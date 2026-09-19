@@ -7,6 +7,7 @@ import { Loading } from "@components/Loading";
 import { Card } from "@components/Cards/card";
 import { useSMSLogs } from "@hooks/useSMSLogs";
 import { useSMSQuota } from "@hooks/useSMSQuota";
+import { EmptyState } from "@components/EmptyState";
 import { TableColumn, Table } from "@components/Table";
 import { CardGrid } from "@components/Cards/card/CardGrid";
 import type { IClient } from "@interfaces/client.interface";
@@ -261,7 +262,13 @@ export const SMSUsageTab: React.FC<SMSUsageTabProps> = ({ clientInfo }) => {
           columns={LOG_COLUMNS}
           dataSource={logItems}
           loading={logsLoading}
-          emptyText="No SMS activity yet"
+          emptyText={
+            <EmptyState
+              icon={{ name: "bx-message-dots", variant: "boxicon" }}
+              title="No SMS activity yet"
+              description="SMS usage records will appear here once messages are sent."
+            />
+          }
           pagination={{
             current: currentPage,
             pageSize,
