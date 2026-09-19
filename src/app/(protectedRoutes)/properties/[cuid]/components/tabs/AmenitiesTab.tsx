@@ -162,13 +162,6 @@ function filterByType(
 
 interface Props {
   propertyForm: UseFormReturnType<PropertyFormValues>;
-  handleOnChange: (
-    event:
-      | React.ChangeEvent<
-          HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-        >
-      | string
-  ) => void;
 }
 
 export function AmenitiesTab({ propertyForm: form }: Props) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { leaseService } from "@services/lease";
 import React, { useState, useMemo } from "react";
@@ -51,6 +52,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   currentProperties = 0,
   currentSeats = 0,
 }) => {
+  const router = useRouter();
   const { isSuperAdmin } = useUnifiedPermissions();
   const currency = detectSubscriptionCurrency();
   const { data: plansData, isLoading: isLoadingPlans } =
@@ -315,9 +317,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
               label="Subscribe Now"
               className="btn-primary"
               icon={<Icon name="bx-rocket" />}
-              onClick={() =>
-                (window.location.href = "/subscription/onboarding")
-              }
+              onClick={() => router.push("/subscription/onboarding")}
             />
           </div>
         </FormSection>

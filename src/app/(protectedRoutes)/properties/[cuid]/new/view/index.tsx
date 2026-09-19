@@ -120,12 +120,7 @@ export function CreatePropertyView({
       {
         key: "amenities",
         tabLabel: t("amenities"),
-        content: (
-          <AmenitiesTab
-            propertyForm={propertyForm}
-            handleOnChange={handleOnChange}
-          />
-        ),
+        content: <AmenitiesTab propertyForm={propertyForm} />,
       },
       {
         key: "documents",
@@ -196,29 +191,25 @@ export function CreatePropertyView({
           setShowConfirmModal(false);
           setPendingValues(null);
         }}
-        title="Create Property"
+        title={t("confirmCreate.title")}
       >
         <div className="confirm-create-modal">
-          <p>
-            Your property will be created with the details provided. You can add
-            the following after creation:
-          </p>
+          <p>{t("confirmCreate.description")}</p>
           <ul>
             <li>
-              <Icon name="bx-dollar-circle" /> Financial details (purchase
-              price, market value, taxes)
+              <Icon name="bx-dollar-circle" /> {t("confirmCreate.financials")}
             </li>
             <li>
-              <Icon name="bx-user" /> Ownership information
+              <Icon name="bx-user" /> {t("confirmCreate.ownership")}
             </li>
             <li>
-              <Icon name="bx-file" /> Management authorization
+              <Icon name="bx-file" /> {t("confirmCreate.authorization")}
             </li>
           </ul>
           <div className="form-actions">
             <Button
               className="btn btn-default"
-              label="Go Back"
+              label={t("confirmCreate.goBack")}
               onClick={() => {
                 setShowConfirmModal(false);
                 setPendingValues(null);
@@ -226,9 +217,10 @@ export function CreatePropertyView({
             />
             <Button
               className="btn btn-primary"
-              label={isSubmitting ? "Creating..." : "Create Property"}
+              label={t("confirmCreate.confirm")}
               onClick={handleConfirmCreate}
               disabled={isSubmitting}
+              loading={isSubmitting}
               icon={<Icon name="bx-check" />}
             />
           </div>

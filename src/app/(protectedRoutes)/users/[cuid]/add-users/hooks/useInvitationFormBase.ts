@@ -1,7 +1,7 @@
 import { useForm } from "@mantine/form";
 import { IUserRole } from "@interfaces/invitation.interface";
+import { shouldUseDefaultData } from "@test-data/properties";
 import { useCallback, useEffect, useState, useMemo, useRef } from "react";
-import { shouldUseDefaultData, getRandomDefault } from "@test-data/properties";
 import {
   sanitizeInvitationFormData,
   InvitationFormValues,
@@ -239,44 +239,6 @@ export function useInvitationFormBase({
     }
   }, [hasAttemptedSubmit, invitationForm.values]);
 
-  const populateWithDefaultData = useCallback(
-    (role: IUserRole) => {
-      if (!shouldUseDefaultData()) return;
-
-      try {
-        const getDataPath = (role: IUserRole) => {
-          if (role === "vendor") {
-            return "invitation.vendors";
-          } else if (role === "tenant") {
-            return "invitation.tenants";
-          } else {
-            return "invitation.employees";
-          }
-        };
-
-        const defaultData = getRandomDefault(getDataPath(role));
-        if (defaultData) {
-          const transformedData = { ...defaultData };
-
-          if (transformedData.employeeInfo?.startDate instanceof Date) {
-            transformedData.employeeInfo.startDate =
-              transformedData.employeeInfo.startDate
-                .toISOString()
-                .split("T")[0];
-          }
-
-          // invitationForm.setValues(transformedData);
-          // if (transformedData.metadata?.inviteMessage) {
-          //   setMessageCount(transformedData.metadata.inviteMessage.length);
-          // }
-        }
-      } catch (error) {
-        console.warn("Failed to populate default data:", error);
-      }
-    },
-    [invitationForm]
-  );
-
   const handleRoleSelect = useCallback(
     (role: IUserRole) => {
       if (role === "super-admin") {
@@ -322,13 +284,8 @@ export function useInvitationFormBase({
           invitationForm.setFieldValue("employeeInfo.permissions", []);
         }
       }
-
-      // populate with default data for all roles
-      setTimeout(() => {
-        populateWithDefaultData(role);
-      }, 100);
     },
-    [invitationForm, populateWithDefaultData]
+    [invitationForm]
   );
 
   const handleDepartmentSelect = useCallback(
@@ -431,7 +388,6 @@ export function useInvitationFormBase({
     resetForm,
     validateAll,
     setActiveTab: handleTabChange,
-    populateWithDefaultData,
     isDevMode: shouldUseDefaultData(),
   };
 }
