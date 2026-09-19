@@ -1,20 +1,19 @@
 "use client";
 
+import React from "react";
 import { Icon } from "@components/Icon";
-import React, { ChangeEvent } from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { IClient } from "@interfaces/client.interface";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { UpdateClientDetailsFormData } from "@src/validations/client.validations";
-import { useIdentityVerification } from "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks";
 import {
-  FormLabel,
-  FormInput,
   FormField,
-  Checkbox,
+  FormInput,
+  FormLabel,
   Button,
 } from "@components/FormElements";
+import { useIdentityVerification } from "@app/(protectedRoutes)/client/[cuid]/account_settings/hooks";
 
 interface ProfileTabProps {
   inEditMode: boolean;
@@ -67,11 +66,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       };
     if (sessionStatus === "requires_input")
       return {
-        modifier: "warning",
+        modifier: "error",
         icon: "bx-error-circle",
         title: "Verification Unsuccessful",
         statusLabel: "Failed",
-        statusMod: "warning",
+        statusMod: "danger",
         description: "Your identity could not be verified. Please try again.",
         showVerifyBtn: true,
         verifyBtnLabel: "Retry Verification",
@@ -164,46 +163,45 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </FormField>
         </div>
 
-        <div className="form-fields checkbox-fields">
-          <FormField>
-            <Checkbox
-              disabled
-              onChange={() => {}}
-              id="isEnterpriseAccount"
-              label="Enterprise Account"
-              name="isEnterpriseAccount"
-              checked={clientInfo.accountType.category === "business"}
-            />
-          </FormField>
-          <FormField>
-            <Checkbox
-              disabled
-              id="isVerified"
-              name="isVerified"
-              label="Account Verified"
-              onChange={() => {}}
-              checked={(clientInfo as IClient).isVerified || false}
-            />
-          </FormField>
-          <FormField>
-            <Checkbox
-              id="dataProcessingConsent"
-              name="dataProcessingConsent"
-              checked={form.values.dataProcessingConsent || false}
-              onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                form.setFieldValue("dataProcessingConsent", e.target.checked)
+        <div className="form-fields account-status-indicators">
+          {clientInfo.accountType.category === "business" && (
+            <span className="status-badge status-badge-active">
+              <Icon name="bx-buildings" /> Enterprise Account
+            </span>
+          )}
+          <span
+            className={`status-badge ${(clientInfo as IClient).isVerified ? "status-badge-active" : "status-badge-inactive"}`}
+          >
+            <Icon
+              name={
+                (clientInfo as IClient).isVerified
+                  ? "bx-check-shield"
+                  : "bx-shield-x"
               }
-              label="Data Processing Consent"
-              disabled={inEditMode || form.values.dataProcessingConsent}
             />
-          </FormField>
+            {(clientInfo as IClient).isVerified
+              ? "Account Verified"
+              : "Not Verified"}
+          </span>
+          <span
+            className={`status-badge ${form.values.dataProcessingConsent ? "status-badge-active" : "status-badge-error"}`}
+          >
+            <Icon
+              name={
+                form.values.dataProcessingConsent
+                  ? "bx-check-circle"
+                  : "bx-x-circle"
+              }
+            />
+            Data Processing Consent
+          </span>
         </div>
       </FormSection>
 
       {isSuperAdmin && (
         <FormSection
           title="Identity Verification"
-          description="Stripe-powered identity verification for KYC compliance"
+          description="Identity verification for KYC compliance"
         >
           <div
             className={`verification-card verification-card--${cardConfig.modifier}`}
