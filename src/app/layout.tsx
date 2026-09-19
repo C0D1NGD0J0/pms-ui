@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata } from "next";
 import { ThemeProvider } from "@theme/index";
 import { AppBootstrap } from "@bootstrap/index";
@@ -46,7 +47,13 @@ export default async function RootLayout({
           href="https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css"
           rel="stylesheet"
         />
-        <script
+        <Script
+          src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET}&libraries=places`}
+          strategy="beforeInteractive"
+        />
+        <Script
+          id="pwa-splash-script"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               (function(){

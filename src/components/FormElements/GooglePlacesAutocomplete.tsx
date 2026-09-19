@@ -1,8 +1,8 @@
 "use client";
 
+import React, { useCallback } from "react";
 import type { ChangeEvent, FocusEvent } from "react";
 import { usePlacesWidget } from "react-google-autocomplete";
-import React, { useCallback, forwardRef, useEffect, useRef } from "react";
 
 import { FormInput } from "./FormInput";
 
@@ -52,103 +52,72 @@ export function getComponentValue(
   return component ? component.long_name : "";
 }
 
-export const GooglePlacesAutocomplete = forwardRef<
-  HTMLInputElement,
-  GooglePlacesAutocompleteProps
->(
-  (
-    {
-      id,
-      name,
-      value,
-      onChange,
-      onBlur,
-      onPlaceSelected,
-      placeholder = " ",
-      className = "",
-      required = false,
-      disabled = false,
-      readOnly = false,
-      hasError = false,
-      autoComplete,
-      ariaLabel,
-      ariaDescribedBy,
-      ...rest
+export function GooglePlacesAutocomplete({
+  id,
+  name,
+  value,
+  onChange,
+  onBlur,
+  onPlaceSelected,
+  placeholder = " ",
+  className = "",
+  required = false,
+  disabled = false,
+  readOnly = false,
+  hasError = false,
+  autoComplete,
+  ariaLabel,
+  ariaDescribedBy,
+  ...rest
+}: GooglePlacesAutocompleteProps) {
+  const handlePlaceSelected = useCallback(
+    (place: PlaceResult) => {
+      if (!place || !place.address_components) return;
+      onChange({
+        target: {
+          name,
+          value: place.formatted_address,
+        },
+      } as ChangeEvent<HTMLInputElement>);
+      onPlaceSelected(place);
     },
-    forwardedRef
-  ) => {
-    const localRef = useRef<HTMLInputElement>(null);
-    const handlePlaceSelected = useCallback(
-      (place: PlaceResult) => {
-        if (!place || !place.address_components) return;
-        onChange({
-          target: {
-            name,
-            value: place.formatted_address,
-          },
-        } as ChangeEvent<HTMLInputElement>);
-        onPlaceSelected(place);
-      },
-      [onChange, name, onPlaceSelected]
-    );
+    [onChange, name, onPlaceSelected]
+  );
 
-    const { ref: googleRef } = usePlacesWidget<HTMLInputElement>({
-      apiKey: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET || "",
-      onPlaceSelected: handlePlaceSelected,
-      options: {
-        types: ["address"],
-        fields: [
-          "address_components",
-          "formatted_address",
-          "geometry.location",
-          "place_id",
-        ],
-      },
-      libraries: ["places"],
-    });
+  const { ref: googleRef } = usePlacesWidget<HTMLInputElement>({
+    onPlaceSelected: handlePlaceSelected,
+    options: {
+      types: ["address"],
+      fields: [
+        "address_components",
+        "formatted_address",
+        "geometry.location",
+        "place_id",
+      ],
+    },
+  });
 
-    useEffect(() => {
-      if (forwardedRef) {
-        if (typeof forwardedRef === "function") {
-          forwardedRef(localRef.current);
-        } else {
-          forwardedRef.current = localRef.current;
-        }
-      }
-
-      // sync google's ref with our local ref
-      if (localRef.current && googleRef) {
-        // googleRef from usePlacesWidget is always going to be a RefObject, not a function
-        if (googleRef.current !== localRef.current) {
-          googleRef.current = localRef.current;
-        }
-      }
-    }, [forwardedRef, googleRef]);
-
-    return (
-      <div className="google-places-autocomplete-wrapper">
-        <FormInput
-          ref={localRef}
-          id={id}
-          name={name}
-          type="text"
-          value={value}
-          onBlur={onBlur}
-          onChange={readOnly ? () => "" : onChange}
-          placeholder={placeholder}
-          className={className}
-          required={required}
-          disabled={disabled}
-          readOnly={readOnly}
-          hasError={hasError}
-          autoComplete={autoComplete}
-          ariaLabel={ariaLabel}
-          ariaDescribedBy={ariaDescribedBy}
-          {...rest}
-        />
-      </div>
-    );
-  }
-);
-
-GooglePlacesAutocomplete.displayName = "GooglePlacesAutocomplete";
+  return (
+    <div className="google-places-autocomplete-wrapper">
+      <FormInput
+        ref={googleRef}
+        id={id}
+        name={name}
+        type="text"
+        value={value}
+        onBlur={onBlur}
+        onChange={readOnly ? () => "" : onChange}
+        placeholder={placeholder}
+        className={className}
+        required={required}
+        disabled={disabled}
+        readOnly={readOnly}
+        hasError={hasError}
+        autoComplete={autoComplete}
+        ariaLabel={ariaLabel}
+        ariaDescribedBy={ariaDescribedBy}
+        {...rest}
+      />
+    </div>
+  );
+}
