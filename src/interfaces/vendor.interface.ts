@@ -11,6 +11,7 @@ export interface VendorStats {
   businessTypeDistribution: StatsDistribution[];
   servicesDistribution: StatsDistribution[];
   totalVendors: number;
+  activeVendors: number;
   // Legacy compatibility fields
   departmentDistribution: StatsDistribution[];
   roleDistribution: StatsDistribution[];

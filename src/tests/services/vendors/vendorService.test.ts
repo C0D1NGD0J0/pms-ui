@@ -194,14 +194,14 @@ describe("VendorService", () => {
   describe("getVendorStats", () => {
     it("should fetch vendor stats without status filter", async () => {
       const mockStats = {
-        total: 50,
-        active: 40,
-        inactive: 10,
-        byBusinessType: {
-          plumbing: 15,
-          electrical: 20,
-          landscaping: 15,
-        },
+        totalVendors: 50,
+        activeVendors: 40,
+        businessTypeDistribution: [
+          { name: "Plumbing", value: 15, percentage: 30 },
+          { name: "Electrical", value: 20, percentage: 40 },
+          { name: "Landscaping", value: 15, percentage: 30 },
+        ],
+        servicesDistribution: [],
       };
 
       const mockResponse = {
@@ -228,7 +228,12 @@ describe("VendorService", () => {
       const mockResponse = {
         data: {
           success: true,
-          data: { total: 40 },
+          data: {
+            totalVendors: 40,
+            activeVendors: 40,
+            businessTypeDistribution: [],
+            servicesDistribution: [],
+          },
         },
       };
 

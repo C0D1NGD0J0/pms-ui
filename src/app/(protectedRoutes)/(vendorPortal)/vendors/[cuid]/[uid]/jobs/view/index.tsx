@@ -4,6 +4,7 @@ import { StatusBadge } from "@components/Badge";
 import React, { useState, useMemo } from "react";
 import { Select } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
+import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
 import { TableColumn, Table } from "@components/Table";
 import { MR_STATUS_BADGE_MAP } from "@utils/statusMaps";
@@ -149,11 +150,19 @@ export function VendorJobsView({ cuid, uid }: VendorJobsViewProps) {
               showRowNumbers
               customFilters={filters}
               emptyText={
-                statusFilter
-                  ? "No jobs match the selected status"
-                  : isPrimaryVendor
-                    ? "No jobs assigned"
-                    : "No jobs assigned to you yet"
+                statusFilter ? (
+                  <EmptyState
+                    icon={{ name: "bx-filter-alt", variant: "boxicon" }}
+                    title="No matching jobs"
+                    description="Try adjusting your filters to find what you're looking for."
+                  />
+                ) : (
+                  <EmptyState
+                    icon={{ name: "bx-briefcase", variant: "boxicon" }}
+                    title="No jobs yet"
+                    description="Jobs assigned to you will appear here."
+                  />
+                )
               }
             />
           </Panel>

@@ -56,9 +56,15 @@ export function useDraggable({
 
   // Restore saved position before first paint — only re-run when storageKey changes
   useLayoutEffect(() => {
-    const saved = storage.get<Position>(storageKey, "local");
-    if (saved) {
-      setPosition(clamp(saved, elementSize, axis));
+    const saved = storage.get<unknown>(storageKey, "local");
+    if (saved && typeof saved === "object" && "x" in saved && "y" in saved) {
+      const pos = saved as Position;
+      if (!isNaN(pos.x) && !isNaN(pos.y)) {
+        setPosition(clamp(pos, elementSize, axis));
+      }
+    } else {
+      // Clear stale data from old format
+      storage.set(storageKey, null, "local");
     }
   }, [storageKey]);
 
