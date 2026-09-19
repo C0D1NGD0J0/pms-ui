@@ -2,138 +2,149 @@
 
 .add-users-page {
   .summary-value {
-    background: themeColor('off-white', 0.5);
-    padding: $space-sm;
-    border-radius: $border-radius-sm;
-    border: 1px solid themeColor('grey', 0.2);
+    background: themeColor("off-white", 0.5);
+    padding: $space-sm $space-md;
+    border-radius: $border-radius-md;
+    border: 1px solid themeColor("grey", 0.15);
     font-size: $fs-sm;
-    color: themeColor('primary');
-    min-height: 20px;
-    line-height: 1.4;
+    color: themeColor("dark-grey");
+    min-height: 2.4rem;
+    line-height: 1.5;
   }
 
   .form-actions {
-    gap: 1rem;
+    gap: $space-md;
     display: flex;
-    padding: $space-md 0;
+    padding: $space-xl 0 $space-md;
     align-items: center;
     justify-content: flex-end;
-    border-top: 1px solid themeColor('grey', 0.2);
-    margin-top: 1.5rem;
+    border-top: 1px solid themeColor("grey", 0.12);
+    margin-top: $space-xl;
+
+    .btn {
+      min-width: 12rem;
+    }
   }
 
   .services-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 0.75rem;
-    margin-top: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: $space-md;
+    margin-top: $space-sm;
   }
 
   .service-item {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: $space-sm $space-sm;
-    background: themeColor('off-white', 0.3);
-    border-radius: $border-radius-sm;
-    border: 1px solid themeColor('grey', 0.2);
+    gap: $space-sm;
+    padding: $space-md;
+    background: themeColor("card-bg");
+    border-radius: $border-radius-md;
+    border: 1.5px solid themeColor("grey", 0.15);
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+      border-color: themeColor("primary", 0.4);
+      background: themeColor("primary", 0.02);
+    }
 
     input[type="checkbox"] {
       margin: 0;
+      accent-color: themeColor("primary");
     }
 
     label {
       margin: 0;
-      font-size: $fs-sm;
-      color: themeColor('primary');
+      font-size: $fs-base;
+      color: themeColor("dark-grey");
       cursor: pointer;
+    }
+
+    &:has(input:checked) {
+      border-color: themeColor("primary");
+      background: themeColor("primary", 0.06);
+
+      label {
+        color: themeColor("primary");
+        font-weight: $fw-bold;
+      }
     }
   }
 
   .form-field-hint {
     display: block;
     font-size: $fs-xsm;
-    color: themeColor('grey');
-    margin-top: 0.3rem;
+    color: themeColor("grey");
+    margin-top: $space-xs;
+    line-height: 1.4;
   }
 
-  .insurance-group {
-    background: themeColor('off-white', 0.3);
-    border: 1px solid themeColor('grey', 0.2);
-    border-radius: $border-radius-md;
-    padding: $space-md;
-    margin-top: 0.5rem;
-
-    h4 {
-      margin: 0 0 0.75rem 0;
-      color: themeColor('primary');
-      font-size: $fs-sm;
-      font-weight: $fw-bold;
-    }
-  }
-
+  .insurance-group,
   .contact-person-group {
-    background: themeColor('off-white', 0.3);
-    border: 1px solid themeColor('grey', 0.2);
-    border-radius: $border-radius-md;
-    padding: $space-md;
-    margin-top: 0.5rem;
+    background: themeColor("off-white", 0.4);
+    border: 1px solid themeColor("grey", 0.12);
+    border-radius: $border-radius-lg;
+    padding: $space-lg;
+    margin-top: $space-md;
 
     h4 {
-      margin: 0 0 0.75rem 0;
-      color: themeColor('primary');
-      font-size: $fs-sm;
+      margin: 0 0 $space-md 0;
+      color: themeColor("primary");
+      font-size: $fs-base;
       font-weight: $fw-bold;
     }
   }
 
   .help-text {
     font-size: $fs-xsm;
-    color: themeColor('grey');
-    margin-top: 0.5rem;
+    color: themeColor("grey");
+    margin-top: $space-sm;
+    line-height: 1.4;
   }
 
   .radio-group {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
+    gap: $space-sm;
+    margin-top: $space-sm;
 
     .radio-option {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: $space-sm $space-sm;
-      background: themeColor('off-white', 0.3);
-      border-radius: $border-radius-sm;
-      border: 1px solid themeColor('grey', 0.2);
+      gap: $space-md;
+      padding: $space-md $space-lg;
+      background: themeColor("card-bg");
+      border-radius: $border-radius-md;
+      border: 1.5px solid themeColor("grey", 0.15);
       cursor: pointer;
-      transition: all $transition-normal;
+      transition: all 0.15s ease;
 
       &:hover {
-        background: themeColor('off-white', 0.5);
-        border-color: themeColor('primary', 0.3);
+        border-color: themeColor("primary", 0.3);
+        background: themeColor("primary", 0.02);
       }
 
       input[type="radio"] {
         margin: 0;
         cursor: pointer;
+        accent-color: themeColor("primary");
       }
 
       label {
         margin: 0;
-        font-size: $fs-sm;
-        color: themeColor('primary');
+        font-size: $fs-base;
+        color: themeColor("dark-grey");
         cursor: pointer;
-        font-weight: $fw-bold;
+        font-weight: $fw-normal;
       }
 
       &:has(input:checked) {
-        background: themeColor('primary', 0.1);
-        border-color: themeColor('primary', 0.5);
+        border-color: themeColor("primary");
+        background: themeColor("primary", 0.06);
 
         label {
-          color: themeColor('primary');
+          color: themeColor("primary");
           font-weight: $fw-bold;
         }
       }

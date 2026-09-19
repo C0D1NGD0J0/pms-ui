@@ -2,30 +2,27 @@
 import React from "react";
 import { FormSection } from "@components/FormLayout";
 import {
-  VENDOR_PRIMARY_SERVICE_OPTIONS,
-  LEGAL_BUSINESS_TYPE_OPTIONS,
-} from "@utils/constants";
-import {
   FormInput,
   FormLabel,
   FormField,
-  TextArea,
   Select,
 } from "@components/FormElements";
+import {
+  VENDOR_PRIMARY_SERVICE_OPTIONS,
+  LEGAL_BUSINESS_TYPE_OPTIONS,
+} from "@utils/constants";
 
 import { VendorForm } from "./types";
 
 interface VendorInvitationTabProps {
   form: VendorForm;
-  messageCount: number;
+  messageCount?: number;
   collapsableSections?: boolean;
-  onMessageCountChange: (count: number) => void;
+  onMessageCountChange?: (count: number) => void;
 }
 
 export const VendorInvitationTab = ({
   form,
-  messageCount,
-  onMessageCountChange,
   collapsableSections = false,
 }: VendorInvitationTabProps) => {
   // Type-safe helpers to access vendor info from either form structure
@@ -51,17 +48,6 @@ export const VendorInvitationTab = ({
   const getContactField = (field: string): string => {
     const contactPerson = getContactPerson();
     const value = contactPerson[field];
-    return typeof value === "string" ? value : "";
-  };
-
-  const getMetadata = () => {
-    const values = form.values;
-    return (values as { metadata?: Record<string, unknown> }).metadata || {};
-  };
-
-  const getMetadataField = (field: string): string => {
-    const metadata = getMetadata();
-    const value = metadata[field];
     return typeof value === "string" ? value : "";
   };
 
@@ -142,9 +128,9 @@ export const VendorInvitationTab = ({
       </FormSection>
 
       <FormSection
-        title="Primary Contact"
+        title="Company Contact Person"
         collapsable={collapsableSections}
-        description="Main contact person for this vendor"
+        description="The vendor company's designated point of contact — may differ from the invitee"
       >
         <div className="form-fields">
           <FormField>
@@ -205,35 +191,6 @@ export const VendorInvitationTab = ({
                 setVendorField("vendorInfo.contactPerson.phone", e.target.value)
               }
             />
-          </FormField>
-        </div>
-      </FormSection>
-
-      <FormSection
-        title="Invitation Details"
-        collapsable={collapsableSections}
-        description="Additional details for the invitation"
-      >
-        {/* TODO: expectedStartDate field needs to be added to metadata schema */}
-
-        <div className="form-fields">
-          <FormField>
-            <FormLabel htmlFor="inviteMessage" label="Personal Message" />
-            <TextArea
-              id="inviteMessage"
-              name="inviteMessage"
-              rows={5}
-              placeholder="Add a personal message to the invitation (optional)"
-              value={getMetadataField("inviteMessage")}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
-                setVendorField("metadata.inviteMessage", e.target.value);
-                onMessageCountChange(e.target.value.length);
-              }}
-              maxLength={500}
-            />
-            <small style={{ color: "#7d8da1", fontSize: "12px" }}>
-              {messageCount}/500 characters
-            </small>
           </FormField>
         </div>
       </FormSection>

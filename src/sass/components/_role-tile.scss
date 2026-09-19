@@ -4,8 +4,8 @@
   display: grid;
   // Intrinsic grid: 5 tiles at desktop, collapses to 2 then 1 automatically
   grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: $space-md;
+  margin-bottom: $space-lg;
 }
 
 // Role accent colours — map role value to an existing theme colour
@@ -21,46 +21,69 @@ $role-accents: (
 );
 
 .role-tile {
-  background: themeColor('white');
-  border: 1px solid themeColor('grey', 0.25);
-  border-top: 3px solid themeColor('grey', 0.2);
+  background: themeColor("card-bg");
+  border: 1.5px solid themeColor("grey", 0.18);
   border-radius: $border-radius-lg;
-  padding: $space-lg;
+  padding: $space-xl $space-lg;
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease,
-    background-color 0.2s ease;
+  transition: all 0.2s ease;
   position: relative;
-  min-height: 140px;
+  min-height: 14rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: $space-sm;
   overflow: hidden;
 
-  // Per-role accent: top border + icon colour
+  // Accent bar at top — subtle by default, vivid on hover/select
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: themeColor("grey", 0.15);
+    transition: background 0.2s ease;
+  }
+
+  // Per-role accent: top bar + icon colour
   @each $role, $color in $role-accents {
     &[data-role="#{$role}"] {
-      border-top-color: hslaGen($color);
+      &::before {
+        background: hslaGen($color, 0.4);
+      }
 
       .role-tile-icon {
-        color: hslaGen($color, 0.7);
+        color: hslaGen($color, 0.6);
+        background: hslaGen($color, 0.08);
       }
 
       &:hover {
-        border-color: hslaGen($color, 0.5);
-        border-top-color: hslaGen($color);
-        box-shadow: 0 4px 14px hslaGen($color, 0.12);
+        border-color: hslaGen($color, 0.4);
+        box-shadow: 0 4px 16px hslaGen($color, 0.1);
+
+        &::before {
+          background: hslaGen($color);
+        }
 
         .role-tile-icon {
           color: hslaGen($color);
+          background: hslaGen($color, 0.12);
         }
       }
 
       &.selected {
         border-color: hslaGen($color);
-        background-color: hslaGen($color, 0.04);
-        box-shadow: 0 0 0 2px hslaGen($color, 0.25);
+        background: hslaGen($color, 0.03);
+        box-shadow: 0 0 0 1px hslaGen($color, 0.2);
+
+        &::before {
+          background: hslaGen($color);
+          height: 3px;
+        }
 
         &::after {
           background: hslaGen($color);
@@ -68,14 +91,15 @@ $role-accents: (
 
         .role-tile-icon {
           color: hslaGen($color);
-          transform: scale(1.15);
+          background: hslaGen($color, 0.12);
+          transform: scale(1.08);
         }
       }
     }
   }
 
   &:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
   }
 
   &.selected {
@@ -83,38 +107,49 @@ $role-accents: (
     &::after {
       content: "\2713";
       position: absolute;
-      top: 0.6rem;
-      right: 0.7rem;
-      width: 1.8rem;
-      height: 1.8rem;
+      top: 0.8rem;
+      right: 0.8rem;
+      width: 2rem;
+      height: 2rem;
       border-radius: 50%;
-      color: themeColor('white');
-      font-size: 1.1rem;
+      color: themeColor("white");
+      font-size: $fs-sm;
       font-weight: $fw-bold;
       display: flex;
       align-items: center;
       justify-content: center;
-      line-height: 1.8rem;
     }
   }
 
+  &.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
   &-icon {
-    font-size: $fs-lg;
-    margin-bottom: 0.75rem;
-    transition: color 0.2s ease, transform 0.2s ease;
+    font-size: $fs-xlg;
+    width: 4.8rem;
+    height: 4.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
   }
 
   &-title {
-    font-size: $fs-lg;
+    font-size: $fs-base;
     font-weight: $fw-bold;
-    color: themeColor('primary');
-    margin-bottom: 0.25rem;
+    color: themeColor("dark-grey");
+    margin-top: $space-xs;
   }
 
   &-subtitle {
     font-size: $fs-sm;
-    color: themeColor('grey');
+    color: themeColor("grey");
     text-transform: none;
     font-weight: $fw-normal;
+    line-height: 1.4;
   }
 }
