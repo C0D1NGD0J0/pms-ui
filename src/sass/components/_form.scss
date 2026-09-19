@@ -86,6 +86,22 @@
   &.no-label {
     display: none;
   }
+
+  &__tooltip-icon {
+    pointer-events: auto;
+    cursor: help;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    color: themeColor("grey", 0.6);
+    font-size: $fs-sm;
+    text-transform: none;
+    margin-left: $space-xs;
+
+    &:hover {
+      color: themeColor("primary");
+    }
+  }
 }
 
 // Floating label variant — used by FloatingLabelInput component
@@ -264,7 +280,71 @@
 
 .checkbox-fields {
   display: flex;
-  column-gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: $space-md;
+
+  &.form-fields {
+    gap: $space-md;
+  }
+
+  > .form-field {
+    flex: none;
+    width: auto;
+    padding-bottom: 0;
+  }
+
+  .checkbox-wrapper {
+    gap: $space-sm;
+    cursor: pointer;
+    padding: $space-sm $space-md;
+    border-radius: 999px;
+    border: 1px solid themeColor("grey", 0.3);
+    background: themeColor("white");
+    transition: all 0.15s ease;
+
+    &:hover {
+      border-color: themeColor("primary", 0.5);
+      background: themeColor("primary", 0.03);
+    }
+
+    // Hide the raw checkbox — the wrapper is the visual toggle
+    .checkbox-input-wrapper {
+      display: none;
+    }
+
+    .checkbox-label-wrapper {
+      flex: 1;
+    }
+
+    .checkbox-label {
+      cursor: pointer;
+      white-space: nowrap;
+      color: themeColor("grey");
+      display: inline-flex;
+      align-items: center;
+      gap: $space-xs;
+
+      i {
+        font-size: $fs-md;
+        color: themeColor("grey", 0.6);
+      }
+    }
+
+    // Checked state — uses has() to detect the hidden checkbox
+    &:has(input:checked) {
+      border-color: themeColor("primary");
+      background: themeColor("primary", 0.08);
+
+      .checkbox-label {
+        color: themeColor("primary");
+        font-weight: $fw-bold;
+
+        i {
+          color: themeColor("primary");
+        }
+      }
+    }
+  }
 }
 
 .checkbox-group {
@@ -290,6 +370,25 @@
 
   @include breakpoint($bp-sm, max) {
     grid-template-columns: 1fr;
+  }
+
+  // Vertical variant — centered icon above label (Design A)
+  &--vertical {
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+
+    .section-tile {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: $space-lg $space-md;
+      min-height: 5.5rem;
+      gap: $space-sm;
+    }
+
+    .section-tile__icon {
+      font-size: $fs-xlg;
+    }
   }
 }
 
@@ -458,11 +557,16 @@
   }
 
   & .form-actions {
-    gap: 2rem;
+    gap: $space-lg;
     display: flex;
-    padding: $space-md 0;
+    padding: $space-lg 0;
     align-items: center;
     justify-content: flex-end;
+
+    .btn {
+      min-width: 14rem;
+      padding: $space-md $space-xl;
+    }
 
     @include breakpoint($bp-sm, max) {
       flex-direction: column;

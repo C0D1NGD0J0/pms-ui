@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { Icon } from "@components/Icon";
+import { Tooltip } from "@components/FormElements/Tooltip";
 
 interface FormLabelProps {
   htmlFor: string;
@@ -10,6 +12,7 @@ interface FormLabelProps {
   required?: boolean;
   style?: React.CSSProperties;
   hideLabel?: boolean; // For visually hiding but keeping accessible
+  tooltip?: string;
 }
 
 /**
@@ -23,6 +26,7 @@ export const FormLabel: React.FC<FormLabelProps> = ({
   style = {},
   required = false,
   hideLabel = false,
+  tooltip,
 }) => {
   const labelClasses = ["form-label", hideLabel ? "sr-only" : "", className]
     .filter(Boolean)
@@ -36,6 +40,13 @@ export const FormLabel: React.FC<FormLabelProps> = ({
           {" "}
           *
         </span>
+      )}
+      {tooltip && (
+        <Tooltip content={tooltip} placement="top">
+          <span className="form-label__tooltip-icon">
+            <Icon name="bx-info-circle" />
+          </span>
+        </Tooltip>
       )}
     </label>
   );
