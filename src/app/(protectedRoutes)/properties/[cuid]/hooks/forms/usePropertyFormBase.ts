@@ -3,7 +3,7 @@ import { zodResolver } from "mantine-form-zod-resolver";
 import { PropertyTypeManager } from "@utils/propertyTypeManager";
 import { usePropertyFormStaticData, useAuth } from "@store/index";
 import { propertySchema } from "@validations/property.validations";
-import { useCallback, ChangeEvent, useEffect, useState, useMemo } from "react";
+import { ChangeEvent, useCallback, useEffect, useState, useMemo } from "react";
 import {
   EditPropertyFormValues,
   defaultPropertyValues,
@@ -31,16 +31,13 @@ export function usePropertyFormBase({
       limit: 100,
     }
   );
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+
   const propertyForm = useForm<EditPropertyFormValues>({
     initialValues,
     validateInputOnBlur: true,
-    validateInputOnChange: true,
     validate: zodResolver(propertySchema),
   });
-
-  useEffect(() => {
-    propertyForm.validate();
-  }, [propertyForm.values]);
 
   const getPropertyTypeOptions = useCallback(() => {
     if (!formConfig?.propertyTypes) return [];
@@ -307,7 +304,16 @@ export function usePropertyFormBase({
     setActiveTab(tab);
   }, []);
 
+  // Re-validate on value changes after first submit attempt — keeps tab error dots accurate
+  // when selections on one tab affect required fields on other tabs
+  useEffect(() => {
+    if (hasAttemptedSubmit) {
+      propertyForm.validate();
+    }
+  }, [hasAttemptedSubmit, propertyForm.values]);
+
   const validateAll = useCallback(() => {
+    setHasAttemptedSubmit(true);
     const validator = zodResolver(propertySchema);
     const errors = validator(propertyForm.values);
     propertyForm.setErrors(errors);

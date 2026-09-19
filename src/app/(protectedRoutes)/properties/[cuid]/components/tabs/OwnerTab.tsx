@@ -39,7 +39,11 @@ export function OwnerTab({ form, handleOnChange }: Props) {
               touched: form.isTouched("owner.type"),
             }}
           >
-            <FormLabel htmlFor="ownerType" label="Ownership Type" />
+            <FormLabel
+              htmlFor="ownerType"
+              label="Ownership Type"
+              tooltip="Company-owned properties are managed directly. External owners require management authorization"
+            />
             <Select
               id="ownerType"
               name="owner.type"
@@ -109,7 +113,11 @@ export function OwnerTab({ form, handleOnChange }: Props) {
               touched: form.isTouched("owner.taxId"),
             }}
           >
-            <FormLabel htmlFor="ownerTaxId" label="Tax ID" />
+            <FormLabel
+              htmlFor="ownerTaxId"
+              label="Tax ID"
+              tooltip="Government-issued tax identification number for the property owner"
+            />
             <FormInput
               id="ownerTaxId"
               name="owner.taxId"
@@ -145,7 +153,11 @@ export function OwnerTab({ form, handleOnChange }: Props) {
           </h4>
           <div className="form-fields">
             <FormField>
-              <FormLabel htmlFor="authIsActive" label="Authorization Active" />
+              <FormLabel
+                htmlFor="authIsActive"
+                label="Authorization Active"
+                tooltip="When disabled, management authorization is suspended"
+              />
               <Checkbox
                 id="authIsActive"
                 name="authorization.isActive"
@@ -159,7 +171,11 @@ export function OwnerTab({ form, handleOnChange }: Props) {
                 touched: form.isTouched("authorization.expiresAt"),
               }}
             >
-              <FormLabel htmlFor="authExpiresAt" label="Authorization Expiry" />
+              <FormLabel
+                htmlFor="authExpiresAt"
+                label="Authorization Expiry"
+                tooltip="Date when the management authorization agreement expires"
+              />
               <DatePicker
                 id="authExpiresAt"
                 name="authorization.expiresAt"

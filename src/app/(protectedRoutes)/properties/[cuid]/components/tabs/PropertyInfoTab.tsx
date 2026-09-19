@@ -10,9 +10,7 @@ import {
   FormField,
   FormInput,
   FormLabel,
-  Checkbox,
   TextArea,
-  Tooltip,
   Select,
 } from "@components/FormElements";
 
@@ -84,6 +82,7 @@ export function PropertyInfoTab({
                   propertyType,
                   "totalArea"
                 )}
+                tooltip="Total interior area of the property in square feet"
               />
               <FormInput
                 id="totalArea"
@@ -115,6 +114,7 @@ export function PropertyInfoTab({
                   propertyType,
                   "lotSize"
                 )}
+                tooltip="Total land area including outdoor space in square feet"
               />
               <FormInput
                 id="lotSize"
@@ -282,6 +282,7 @@ export function PropertyInfoTab({
                   propertyType,
                   "maxOccupants"
                 )}
+                tooltip="Maximum number of people allowed to reside in the property"
               />
               <FormInput
                 type="number"
@@ -315,6 +316,7 @@ export function PropertyInfoTab({
             <FormLabel
               htmlFor="occupancyStatus"
               label={t("form.occupancyStatus")}
+              tooltip="Current occupancy state — updates automatically when leases are activated"
             />
             <Select
               id="occupancyStatus"
@@ -338,94 +340,25 @@ export function PropertyInfoTab({
                 propertyType,
                 "maxAllowedUnits"
               )}
+              tooltip="Maximum number of rental units that can be created under this property"
             />
-            <Tooltip
-              content={PropertyTypeManager.getHelpText(
-                propertyType,
-                "maxAllowedUnits",
-                numUnits
-              )}
-              placement="top"
-            >
-              <FormInput
-                id="maxAllowedUnits"
-                name="maxAllowedUnits"
-                type="number"
-                value={form.values.maxAllowedUnits}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  form.setFieldValue("maxAllowedUnits", parseInt(value, 10));
-                }}
-                placeholder="Enter total building units"
-                min={formConfig?.specifications?.maxAllowedUnits?.min}
-                max={250}
-                hasError={!!form.errors["maxAllowedUnits"]}
-              />
-            </Tooltip>
+            <FormInput
+              id="maxAllowedUnits"
+              name="maxAllowedUnits"
+              type="number"
+              value={form.values.maxAllowedUnits}
+              onChange={(e) => {
+                const value = e.target.value;
+                form.setFieldValue("maxAllowedUnits", parseInt(value, 10));
+              }}
+              placeholder="Enter total building units"
+              min={formConfig?.specifications?.maxAllowedUnits?.min}
+              max={250}
+              hasError={!!form.errors["maxAllowedUnits"]}
+            />
           </FormField>
         </div>
       </div>
-
-      {isFieldVisible("utilities") && (
-        <div className="form-content">
-          <div className="form-fields checkbox-fields">
-            <FormField>
-              <Checkbox
-                id="water"
-                name="utilities.water"
-                checked={form.values.utilities.water}
-                onChange={handleOnChange}
-                label="Water"
-              />
-            </FormField>
-            <FormField>
-              <Checkbox
-                id="gas"
-                name="utilities.gas"
-                checked={form.values.utilities.gas}
-                onChange={handleOnChange}
-                label="Gas"
-              />
-            </FormField>
-            <FormField>
-              <Checkbox
-                id="electricity"
-                name="utilities.electricity"
-                checked={form.values.utilities.electricity}
-                onChange={handleOnChange}
-                label="Electricity"
-              />
-            </FormField>
-            <FormField>
-              <Checkbox
-                id="internet"
-                name="utilities.internet"
-                checked={form.values.utilities.internet}
-                onChange={handleOnChange}
-                label="Internet"
-              />
-            </FormField>
-            <FormField>
-              <Checkbox
-                id="trash"
-                name="utilities.trash"
-                checked={form.values.utilities.trash}
-                onChange={handleOnChange}
-                label="Trash"
-              />
-            </FormField>
-            <FormField>
-              <Checkbox
-                id="cableTV"
-                name="utilities.cableTV"
-                checked={form.values.utilities.cableTV}
-                onChange={handleOnChange}
-                label="Cable TV"
-              />
-            </FormField>
-          </div>
-        </div>
-      )}
 
       <div className="form-content">
         <div className="form-fields">
