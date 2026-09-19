@@ -102,7 +102,12 @@ export const LeaseTermsTab = ({
             touched: leaseForm.isTouched("type"),
           }}
         >
-          <FormLabel htmlFor="leaseType" label={t("leaseType")} required />
+          <FormLabel
+            htmlFor="leaseType"
+            label={t("leaseType")}
+            tooltip="Fixed-term has set start and end dates. Month-to-month auto-renews each month"
+            required
+          />
           <Select
             id="leaseType"
             name="type"
@@ -126,6 +131,7 @@ export const LeaseTermsTab = ({
             <FormLabel
               htmlFor="templateType"
               label={t("form.selectTemplate")}
+              tooltip="Pre-configured lease template based on property type. Available templates depend on your subscription plan"
               required
             />
             {!hasTemplates && (

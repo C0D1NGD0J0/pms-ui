@@ -62,7 +62,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             />
           </FormField>
           <FormField>
-            <FormLabel htmlFor="loginType" label={t("loginType")} />
+            <FormLabel
+              htmlFor="loginType"
+              label={t("loginType")}
+              tooltip="Choose between password, one-time password (OTP), or passkey authentication"
+            />
             <Select
               id="loginType"
               name="loginType"
@@ -268,6 +272,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             <FormLabel
               htmlFor="dataRetentionPolicy"
               label={tg("dataRetention")}
+              tooltip="Controls how long your data is retained after account closure"
             />
             <Select
               id="dataRetentionPolicy"
