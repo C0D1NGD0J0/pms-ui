@@ -260,6 +260,7 @@
   }
   &.warning {
     @include pill-badge("warning");
+    color: themeColor("dark-grey");
   }
   &.danger {
     @include pill-badge("danger");

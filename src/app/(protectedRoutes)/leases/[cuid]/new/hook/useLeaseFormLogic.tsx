@@ -75,6 +75,7 @@ export function useLeaseFormLogic({ params }: UseLeaseFormLogicProps) {
       return;
     }
 
+    formManagement.setHasAttemptedSubmit(true);
     const validation = formManagement.leaseForm.validate();
     if (validation.hasErrors) {
       openNotification(

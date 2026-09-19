@@ -1,15 +1,15 @@
 "use client";
 
 import { Icon } from "@components/Icon";
+import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
 import { leaseService } from "@services/lease";
 import React, { useState, useMemo } from "react";
 import { formatDate } from "@utils/dateFormatter";
 import { KvRow } from "@components/SettingsLayout";
 import { IClient } from "@interfaces/client.interface";
-import { formatCurrency } from "@utils/currencyMapper";
-import { useNotification } from "@hooks/useNotification";
 import { useErrorHandler } from "@hooks/useErrorHandler";
+import { useNotification } from "@hooks/useNotification";
 import { FormSection } from "@components/FormLayout/formSection";
 import { useEntitlementsUsage } from "@hooks/useEntitlementsUsage";
 import { useManageSeats } from "@subscription/hooks/useManageSeats";
@@ -17,6 +17,10 @@ import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { Checkbox, Button, Select, Modal } from "@components/FormElements";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useCancelSubscription } from "@subscription/hooks/useCancelSubscription";
+import {
+  detectSubscriptionCurrency,
+  formatCurrency,
+} from "@utils/currencyMapper";
 import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
 import {
   useInitSubscriptionPayment,
@@ -48,9 +52,11 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   currentProperties = 0,
   currentSeats = 0,
 }) => {
+  const router = useRouter();
   const { isSuperAdmin } = useUnifiedPermissions();
+  const currency = detectSubscriptionCurrency();
   const { data: plansData, isLoading: isLoadingPlans } =
-    useGetSubscriptionPlans();
+    useGetSubscriptionPlans(currency);
   const { initPayment, isLoading: isInitializingPayment } =
     useInitSubscriptionPayment();
   const { cancelSubscription, isLoading: isCancelingSubscription } =
@@ -63,8 +69,6 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
   const { handleMutationError } = useErrorHandler();
 
   const subscription = clientInfo.subscription;
-  const currency =
-    subscription?.billingHistory?.[0]?.currency?.toUpperCase() || "USD";
   const currentPlanName = subscription?.planName || "growth";
   const [selectedPlan, setSelectedPlan] = useState(currentPlanName);
   const [isAnnualBilling, setIsAnnualBilling] = useState(
@@ -313,9 +317,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
               label="Subscribe Now"
               className="btn-primary"
               icon={<Icon name="bx-rocket" />}
-              onClick={() =>
-                (window.location.href = "/subscription/onboarding")
-              }
+              onClick={() => router.push("/subscription/onboarding")}
             />
           </div>
         </FormSection>

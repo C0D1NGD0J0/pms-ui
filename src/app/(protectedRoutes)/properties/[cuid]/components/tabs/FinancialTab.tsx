@@ -41,6 +41,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
             <FormLabel
               htmlFor="purchasePrice"
               label={`${t("form.purchasePrice")} ($)`}
+              tooltip="Original purchase price of the property"
             />
             <FormInput
               id="purchasePrice"
@@ -83,6 +84,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
             <FormLabel
               htmlFor="marketValue"
               label={`${t("form.marketValue")} ($)`}
+              tooltip="Current estimated market value for reporting purposes"
             />
             <FormInput
               id="marketValue"
@@ -105,6 +107,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
             <FormLabel
               htmlFor="propertyTax"
               label={`${t("form.propertyTax")} ($)`}
+              tooltip="Annual property tax amount"
             />
             <FormInput
               id="propertyTax"
@@ -193,6 +196,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
             <FormLabel
               htmlFor="managementFees"
               label={t("form.managementFees")}
+              tooltip="Monthly fee charged for property management services"
             />
             <FormInput
               id="managementFees"

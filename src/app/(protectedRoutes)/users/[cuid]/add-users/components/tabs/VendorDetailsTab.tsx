@@ -87,6 +87,7 @@ export const VendorDetailsTab: React.FC<VendorDetailsTabProps> = ({
             <FormLabel
               htmlFor="registrationNumber"
               label="Registration Number"
+              tooltip="Business registration number from your local government authority"
             />
             <FormInput
               id="registrationNumber"
@@ -103,7 +104,11 @@ export const VendorDetailsTab: React.FC<VendorDetailsTabProps> = ({
 
         <div className="form-fields">
           <FormField>
-            <FormLabel htmlFor="yearsInBusiness" label="Years in Business" />
+            <FormLabel
+              htmlFor="yearsInBusiness"
+              label="Years in Business"
+              tooltip="Used for vendor credibility assessment and screening"
+            />
             <FormInput
               id="yearsInBusiness"
               type="number"
@@ -176,7 +181,11 @@ export const VendorDetailsTab: React.FC<VendorDetailsTabProps> = ({
       >
         <div className="form-fields">
           <FormField>
-            <FormLabel htmlFor="serviceArea" label="Maximum Service Distance" />
+            <FormLabel
+              htmlFor="serviceArea"
+              label="Maximum Service Distance"
+              tooltip="Maximum distance in miles the vendor can travel from their base location"
+            />
             <div className="radio-group">
               {MAX_DISTANCE_OPTIONS.map((option) => (
                 <FormRadio
@@ -279,6 +288,7 @@ export const VendorDetailsTab: React.FC<VendorDetailsTabProps> = ({
                     <FormLabel
                       htmlFor="coverageAmount"
                       label="Coverage Amount"
+                      tooltip="Minimum insurance coverage amount required for contracted work"
                     />
                     <FormInput
                       id="coverageAmount"

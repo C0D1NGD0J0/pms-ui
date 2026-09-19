@@ -55,35 +55,39 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: $space-md $space-lg;
-    border-bottom: 1px solid themeColor('light-grey', 0.6);
+    padding: $space-lg $space-xl;
+    border-bottom: 1px solid themeColor('grey', 0.12);
 
     .modal-title {
       margin: 0;
-      font-size: $fs-sm;
-      font-weight: 600;
-      color: themeColor('dark-grey');
+      font-size: $fs-md;
+      font-weight: $fw-bold;
+      color: themeColor('primary');
     }
 
     .modal-close {
-      background: none;
+      background: themeColor('grey', 0.08);
       border: none;
       cursor: pointer;
-      font-size: $fs-base;
+      font-size: $fs-lg;
       display: flex;
       align-items: center;
       justify-content: center;
+      width: 3.2rem;
+      height: 3.2rem;
+      border-radius: 50%;
       color: themeColor('grey');
-      transition: color $transition-normal;
+      transition: all 0.15s ease;
 
       &:hover {
-        color: themeColor('dark-grey');
+        background: themeColor('danger', 0.1);
+        color: themeColor('danger');
       }
     }
   }
 
   &-content {
-    padding: $space-lg;
+    padding: $space-xl;
     flex: 1;
     overflow-y: auto;
     max-height: calc(90vh - 140px); // Account for header and footer
@@ -116,30 +120,54 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 1rem;
-    padding: $space-md $space-lg;
-    border-top: 1px solid themeColor('light-grey', 0.6);
+    gap: $space-md;
+    padding: $space-lg $space-xl;
+    border-top: 1px solid themeColor('grey', 0.12);
     flex-wrap: wrap;
     position: sticky;
     bottom: 0;
     background: themeColor('modal-bg');
     z-index: 1;
 
+    .btn {
+      min-width: 12rem;
+    }
+
     @include breakpoint($bp-sm, max) {
       justify-content: stretch;
 
       .btn {
         flex: 1;
+        min-width: auto;
         justify-content: center;
       }
     }
   }
 }
 
-// Minimal modal content styling - let form components handle their own styles
+// User invitation modal — streamlined form sections inside modal context
 .user-modal-content {
-  // Only override what's necessary for modal context
-  // Let FormSection, FormField, etc. use their natural styles
+  .form-section {
+    border: none;
+    margin-bottom: $space-lg;
+    box-shadow: none;
+
+    &_header {
+      background: none;
+      padding: 0 0 $space-sm;
+      border-bottom: 1px solid themeColor("grey", 0.1);
+      margin-bottom: $space-md;
+      border-radius: 0;
+
+      &-title {
+        font-size: $fs-base;
+      }
+    }
+
+    &_content {
+      padding: 0;
+    }
+  }
 }
 
 // Legacy support - keep employee-modal-content for any existing components

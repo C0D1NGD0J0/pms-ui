@@ -145,6 +145,7 @@ export const FinancialDetailsTab = ({
           <FormLabel
             htmlFor="rentDueDay"
             label={t("form.rentDueDay")}
+            tooltip="Day of the month rent is due (1–31). Day 31 rolls to the last day of shorter months"
             required
           />
           <FormInput
@@ -198,7 +199,11 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.acceptedPaymentMethod"),
           }}
         >
-          <FormLabel htmlFor="paymentMethod" label={t("form.paymentMethod")} />
+          <FormLabel
+            htmlFor="paymentMethod"
+            label={t("form.paymentMethod")}
+            tooltip="The accepted method of rent payment for this lease"
+          />
           <Select
             id="paymentMethod"
             name="fees.acceptedPaymentMethod"
@@ -219,7 +224,11 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.lateFeeType"),
           }}
         >
-          <FormLabel htmlFor="lateFeeType" label={t("form.lateFeeType")} />
+          <FormLabel
+            htmlFor="lateFeeType"
+            label={t("form.lateFeeType")}
+            tooltip="Fixed charges a flat amount; Percentage calculates the fee as a percentage of rent"
+          />
           <Select
             id="lateFeeType"
             name="fees.lateFeeType"
@@ -239,6 +248,7 @@ export const FinancialDetailsTab = ({
           <FormLabel
             htmlFor="lateFeeDays"
             label={t("form.lateFeeGracePeriod")}
+            tooltip="Number of days after the due date before a late fee is applied"
           />
           <FormInput
             id="lateFeeDays"
@@ -261,7 +271,11 @@ export const FinancialDetailsTab = ({
             touched: leaseForm.isTouched("fees.lateFeeAmount"),
           }}
         >
-          <FormLabel htmlFor="lateFeeAmount" label={t("form.lateFeeAmount")} />
+          <FormLabel
+            htmlFor="lateFeeAmount"
+            label={t("form.lateFeeAmount")}
+            tooltip="Flat fee charged when rent is late, after the grace period"
+          />
           <FormInput
             type="text"
             placeholder="0.00"
@@ -284,6 +298,7 @@ export const FinancialDetailsTab = ({
           <FormLabel
             htmlFor="lateFeePercentage"
             label={t("form.lateFeePercentage")}
+            tooltip="Percentage of rent charged as a late fee, after the grace period"
           />
           <FormInput
             id="lateFeePercentage"

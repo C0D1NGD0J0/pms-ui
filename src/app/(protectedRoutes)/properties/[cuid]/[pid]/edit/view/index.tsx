@@ -163,12 +163,7 @@ export function EditPropertyView({
         icon: <Icon name="bx-star" />,
         hasError: hasTabErrors("amenities"),
         isCompleted: !!propertyData,
-        content: (
-          <AmenitiesTab
-            propertyForm={propertyForm}
-            handleOnChange={handleOnChange}
-          />
-        ),
+        content: <AmenitiesTab propertyForm={propertyForm} />,
       },
       {
         id: "documents",

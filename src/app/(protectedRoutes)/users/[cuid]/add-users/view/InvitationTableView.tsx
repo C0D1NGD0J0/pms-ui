@@ -2,6 +2,7 @@
 import { Panel } from "@components/Panel";
 import { Button } from "@components/FormElements";
 import { formatDate } from "@utils/dateFormatter";
+import { EmptyState } from "@components/EmptyState";
 import React, { ChangeEvent, useState } from "react";
 import { TableColumn, Table } from "@components/Table";
 import { IInvitationTableData } from "@interfaces/invitation.interface";
@@ -233,6 +234,13 @@ export const InvitationTableView: React.FC<InvitationTableViewProps> = ({
               }}
               tableVariant="alt-2"
               rowKey="iuid"
+              emptyText={
+                <EmptyState
+                  icon={{ name: "bx-envelope", variant: "boxicon" }}
+                  title="No invitations yet"
+                  description="Invite team members, tenants, or vendors to get started. They'll appear here once invited."
+                />
+              }
             />
           </Panel>
         </div>

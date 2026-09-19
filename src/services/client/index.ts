@@ -68,7 +68,7 @@ class ClientService {
 
   async initiateIdentityVerification(cuid: string) {
     const result = await axios.post(
-      `${this.baseUrl}/${cuid}/verify_client_identity`,
+      `${this.baseUrl}/${cuid}/identity_verification/session`,
       {},
       { ...this.axiosConfig, formId: "identity-verification" }
     );

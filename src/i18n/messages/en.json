@@ -825,6 +825,15 @@
       "rentAmount": "Rent Amount",
       "managementFees": "Management Fees",
       "securityDeposit": "Security Deposit"
+    },
+    "confirmCreate": {
+      "title": "Create Property",
+      "description": "Your property will be created with the details provided. You can add the following after creation:",
+      "financials": "Financial details (purchase price, market value, taxes)",
+      "ownership": "Ownership information",
+      "authorization": "Management authorization",
+      "goBack": "Go Back",
+      "confirm": "Create Property"
     }
   },
   "leases": {

@@ -615,7 +615,13 @@ function AdminView(
                       columns={allPassesColumns}
                       dataSource={passes}
                       rowKey="vpuid"
-                      emptyText={t("empty.noActive")}
+                      emptyText={
+                        <EmptyState
+                          icon={{ name: "bx-group", variant: "boxicon" }}
+                          title={t("empty.noActive")}
+                          description="Active visitor requests will appear here."
+                        />
+                      }
                     />
                   </div>
                 )}

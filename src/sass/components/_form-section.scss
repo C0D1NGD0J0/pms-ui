@@ -1,32 +1,35 @@
 @use "../abstract" as *;
 
 .form-section {
-  margin-bottom: $space-lg;
-  @include border-radius($border-radius-md);
-  @include box-shadow();
+  margin-bottom: $space-xl;
+  border: 1px solid themeColor("grey", 0.12);
+  @include border-radius($border-radius-lg);
+  background: themeColor("card-bg");
+  overflow: hidden;
 
   &_header {
-    padding: $space-md;
-    border-bottom: 1px solid themeColor('grey', 0.1);
-    background-color: themeColor('off-white');
-    @include border-radius($border-radius-md $border-radius-md 0 0);
+    padding: $space-lg $space-xl;
+    border-bottom: 1px solid themeColor("grey", 0.1);
+    background: themeColor("off-white", 0.5);
 
     &-title {
       margin: 0;
       font-size: $fs-md;
-      font-weight: $fw-normal;
-      color: themeColor('primary');
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+      letter-spacing: 0.01em;
     }
 
     p {
-      margin: $space-sm 0 0 0;
+      margin: $space-xs 0 0 0;
       font-size: $fs-sm;
-      color: themeColor('secondary');
+      color: themeColor("grey");
+      line-height: 1.5;
     }
   }
 
   &_content {
-    padding: $space-lg;
+    padding: $space-xl;
   }
 
   &--collapsible {
@@ -36,7 +39,7 @@
       @include transition(background-color, 0.2s, ease);
 
       &:hover {
-        background-color: themeColor('grey', 0.05);
+        background-color: themeColor("grey", 0.05);
       }
     }
   }
@@ -57,7 +60,7 @@
 
   &:not(.form-section--collapsed) {
     .form-section_content {
-      max-height: auto; // Large enough to accommodate content
+      max-height: auto;
       @include transition(max-height, 0.4s, ease-in-out);
     }
   }
@@ -65,22 +68,22 @@
   &_toggle {
     position: absolute;
     top: 50%;
-    right: $space-md;
+    right: $space-lg;
     transform: translateY(-50%);
     background: none;
     border: none;
     cursor: pointer;
     padding: $space-sm;
-    color: themeColor('secondary');
+    color: themeColor("grey");
     @include transition(color, 0.2s, ease);
 
     &:hover {
-      color: themeColor('primary');
+      color: themeColor("primary");
     }
 
     &:focus {
       outline: none;
-      color: themeColor('primary');
+      color: themeColor("primary");
     }
   }
 
@@ -93,18 +96,18 @@
 // Responsive adjustments
 @include breakpoint($bp-sm, max) {
   .form-section {
-    margin-bottom: $space-md;
+    margin-bottom: $space-lg;
 
     &_header {
-      padding: $space-sm $space-md;
+      padding: $space-md $space-lg;
     }
 
     &_content {
-      padding: $space-md;
+      padding: $space-lg;
     }
 
     &_toggle {
-      right: $space-sm;
+      right: $space-md;
     }
   }
 }

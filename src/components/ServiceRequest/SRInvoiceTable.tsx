@@ -2,6 +2,7 @@ import Icon from "@components/Icon";
 import React, { useMemo } from "react";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
+import { EmptyState } from "@components/EmptyState";
 import { formatCurrency } from "@utils/currencyMapper";
 import { TableColumn, Table } from "@components/Table";
 import { INVOICE_STATUS_MAP } from "@utils/statusMaps";
@@ -131,7 +132,13 @@ export function SRInvoiceTable({ invoices, onView }: SRInvoiceTableProps) {
           showRowNumbers={false}
           pagination={false}
           tableVariant="alt-2"
-          emptyText="No invoices submitted"
+          emptyText={
+            <EmptyState
+              icon={{ name: "bx-receipt", variant: "boxicon" }}
+              title="No invoices submitted"
+              description="Vendor invoices for this request will appear here."
+            />
+          }
         />
       </Panel>
     </PanelsWrapper>

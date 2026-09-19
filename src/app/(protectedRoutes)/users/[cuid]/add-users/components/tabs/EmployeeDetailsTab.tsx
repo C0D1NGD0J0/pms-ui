@@ -144,7 +144,11 @@ export const EmployeeDetailsTab = ({
 
       <div className="form-fields">
         <FormField>
-          <FormLabel htmlFor="reportsTo" label="Reports To" />
+          <FormLabel
+            htmlFor="reportsTo"
+            label="Reports To"
+            tooltip="Direct supervisor — used for approval workflows and organizational hierarchy"
+          />
           {managers ? (
             <Select
               id="reportsTo"
@@ -202,7 +206,11 @@ export const EmployeeDetailsTab = ({
       {allowRoleChange && (
         <div className="form-fields">
           <FormField>
-            <FormLabel htmlFor="employeeRole" label="Role *" />
+            <FormLabel
+              htmlFor="employeeRole"
+              label="Role *"
+              tooltip="Determines access level and permissions within the system"
+            />
             <Select
               id="employeeRole"
               name="employeeRole"

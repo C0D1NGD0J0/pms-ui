@@ -110,8 +110,8 @@ export const InvitationFormView: React.FC<InvitationFormViewProps> = ({
       content: (
         <>
           <FormSection
-            title="Contact Information"
-            description="Enter the essential contact details for the invitation"
+            title="Invitee Details"
+            description="Details of the person who will receive this invitation"
           >
             <div className="form-fields">
               <FormField

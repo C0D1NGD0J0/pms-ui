@@ -131,6 +131,7 @@ export function TenantServiceRequestNewView({
         <FormLabel
           htmlFor="locationDescription"
           label="Location / Room (optional)"
+          tooltip="Describe where in the property the issue is located (e.g., master bathroom, kitchen)"
         />
         <FormInput
           id="locationDescription"
@@ -254,7 +255,12 @@ export function TenantServiceRequestNewView({
       )}
 
       <div className="sr-field">
-        <FormLabel htmlFor="preferredDate" label="Preferred Date" required />
+        <FormLabel
+          htmlFor="preferredDate"
+          label="Preferred Date"
+          required
+          tooltip="Your preferred date for the service visit — subject to availability"
+        />
         <DatePicker
           id="preferredDate"
           name="preferredDate"
@@ -274,6 +280,7 @@ export function TenantServiceRequestNewView({
           htmlFor="availability"
           label="Availability Windows"
           required
+          tooltip="Time windows when you are available for the technician to visit"
         />
         <div className="availability-grid">
           {MAINTENANCE_AVAILABILITY_OPTIONS.map((opt) => {

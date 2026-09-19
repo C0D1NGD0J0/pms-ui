@@ -98,6 +98,7 @@ export function BasicInfoTab({
               htmlFor="operationalStatus"
               label={t("form.status")}
               required
+              tooltip="Controls whether the property is available for new leases or undergoing maintenance/construction"
             />
             <Select
               id="operationalStatus"
@@ -118,7 +119,11 @@ export function BasicInfoTab({
             }}
             hideChildren={!permission?.isAdmin}
           >
-            <FormLabel htmlFor="managedBy" label={t("form.managedBy")} />
+            <FormLabel
+              htmlFor="managedBy"
+              label={t("form.managedBy")}
+              tooltip="The property manager responsible for this property. They will be the default lease signer"
+            />
             <Select
               id="managedBy"
               name="managedBy"
@@ -132,6 +137,7 @@ export function BasicInfoTab({
             <FormLabel
               htmlFor="assignedStaff"
               label={`Assigned Staff (${form.values.assignedStaff?.length || 0}/10)`}
+              tooltip="Staff members with access to this property. Maximum of 10 per property"
             />
             <MultiSelect
               id="assignedStaff"
@@ -154,7 +160,11 @@ export function BasicInfoTab({
               touched: form.isTouched("yearBuilt"),
             }}
           >
-            <FormLabel htmlFor="yearBuilt" label={t("form.yearBuilt")} />
+            <FormLabel
+              htmlFor="yearBuilt"
+              label={t("form.yearBuilt")}
+              tooltip="Supports future dates for properties under construction"
+            />
             <FormInput
               id="yearBuilt"
               name="yearBuilt"

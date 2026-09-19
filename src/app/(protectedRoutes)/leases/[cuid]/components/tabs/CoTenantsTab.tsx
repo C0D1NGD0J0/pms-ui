@@ -159,6 +159,7 @@ export const CoTenantsTab = ({
               <FormLabel
                 htmlFor={`coTenant-occupation-${index}`}
                 label={t("coTenants.occupation")}
+                tooltip="Helps verify co-tenant income and stability during screening"
               />
               <FormInput
                 id={`coTenant-occupation-${index}`}

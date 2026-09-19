@@ -143,10 +143,10 @@
 
   /* apply collapsed sidebar grid directly to .main class */
   &.sidebar-collapsed {
-    grid-template-columns: 7.5rem auto !important;
+    grid-template-columns: 5.6rem auto !important;
 
     &::before {
-      width: 7.5rem;
+      width: 5.6rem;
     }
 
     @include breakpoint("992px", max) {
@@ -198,6 +198,14 @@
   animation: slideUp var(--motion-page-duration) ease-out backwards;
 
   @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  // Skip the slideUp animation when the page contains a fixed overlay.
+  // A transform on a parent creates a new containing block, which breaks
+  // position:fixed on children (the overlay appears inside the content
+  // area for the duration of the animation instead of covering the viewport).
+  &:has(> .onboarding-overlay) {
     animation: none;
   }
 }

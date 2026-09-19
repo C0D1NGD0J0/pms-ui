@@ -125,34 +125,49 @@ export function VendorsView({
             label="Total Vendors"
             value={stats?.totalVendors || totalCount}
             icon={<Icon name="bx-building" />}
-            trend={{ value: "4", direction: "up", period: "this quarter" }}
           />
           <Card
             label="Business Types"
             value={businessTypeData.length}
             icon={<Icon name="bx-category" />}
-            trend={{
-              value: `${businessTypeData.length > 0 ? businessTypeData[0]?.name : "None"}`,
-              direction: "neutral",
-              period: "most common",
-            }}
+            trend={
+              businessTypeData.length > 0
+                ? {
+                    value: businessTypeData[0]?.name,
+                    direction: "neutral",
+                    period: "most common",
+                  }
+                : undefined
+            }
           />
           <Card
             label="Services Offered"
             value={servicesData.length}
             icon={<Icon name="bx-wrench" />}
-            trend={{
-              value: `${servicesData.length > 0 ? servicesData[0]?.name : "None"}`,
-              direction: "neutral",
-              period: "most popular",
-            }}
+            trend={
+              servicesData.length > 0
+                ? {
+                    value: servicesData[0]?.name,
+                    direction: "neutral",
+                    period: "most popular",
+                  }
+                : undefined
+            }
           />
           <Card
             label="Active Vendors"
-            value={stats?.totalVendors || 0}
+            value={stats?.activeVendors ?? 0}
             icon={<Icon name="bx-check-circle" />}
             color="success"
-            trend={{ value: "100%", direction: "up", period: "connected" }}
+            trend={
+              stats && stats.totalVendors > 0
+                ? {
+                    value: `${Math.round((stats.activeVendors / stats.totalVendors) * 100)}%`,
+                    direction: "neutral",
+                    period: "of total",
+                  }
+                : undefined
+            }
           />
         </CardGrid>
 

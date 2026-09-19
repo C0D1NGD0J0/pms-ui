@@ -109,6 +109,47 @@
     margin-top: $space-md;
   }
 
+  .confirm-create-modal {
+    padding: $space-md;
+
+    p {
+      font-size: $fs-base;
+      color: themeColor("dark-grey");
+      margin-bottom: $space-md;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 $space-lg;
+      display: flex;
+      flex-direction: column;
+      gap: $space-sm;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: $space-sm;
+      font-size: $fs-base;
+      color: themeColor("grey");
+      padding: $space-sm $space-md;
+      background: themeColor("off-white");
+      border-radius: $border-radius-md;
+
+      i {
+        font-size: $fs-lg;
+        color: themeColor("primary");
+      }
+    }
+
+    .form-actions {
+      justify-content: flex-end;
+      gap: $space-md;
+      margin-top: $space-lg;
+    }
+  }
+
   .document-list {
     @include flex(column, flex-start, stretch, $space-sm);
     max-height: 25rem;

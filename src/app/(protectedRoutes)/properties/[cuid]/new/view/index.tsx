@@ -1,10 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
-import { Button, Form } from "@components/FormElements";
+import { Button, Modal, Form } from "@components/FormElements";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import { EditPropertyFormValues } from "@interfaces/property.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
@@ -69,84 +69,81 @@ export function CreatePropertyView({
 }: CreatePropertyViewProps) {
   const t = useTranslations("properties");
   const tc = useTranslations("common.actions");
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [pendingValues, setPendingValues] =
+    useState<EditPropertyFormValues | null>(null);
 
-  const tabs = React.useMemo(
-    () => [
-      {
-        key: "basic",
-        tabLabel: t("basicInfo"),
-        content: (
-          <BasicInfoTab
-            saveAddress={saveAddress}
-            propertyForm={propertyForm}
-            handleOnChange={handleOnChange}
-            propertyManagers={propertyManagers}
-            propertyTypeOptions={propertyTypeOptions}
-            propertyStatusOptions={propertyStatusOptions}
-          />
-        ),
-      },
-      {
-        key: "property",
-        tabLabel: t("propertyDetails"),
-        content: (
-          <PropertyInfoTab
-            permission={permission}
-            propertyForm={propertyForm}
-            formConfig={formConfig}
-            handleOnChange={handleOnChange}
-            propertyTypeOptions={propertyTypeOptions}
-            propertyStatusOptions={propertyStatusOptions}
-          />
-        ),
-      },
-      {
-        key: "amenities",
-        tabLabel: t("amenities"),
-        content: (
-          <AmenitiesTab
-            propertyForm={propertyForm}
-            handleOnChange={handleOnChange}
-          />
-        ),
-      },
-      {
-        key: "documents",
-        tabLabel: t("documents"),
-        content: (
-          <DocumentsTab
-            permission={permission}
-            propertyForm={propertyForm}
-            documentTypeOptions={
-              documentTypeOptions as {
-                value:
-                  | "deed"
-                  | "tax"
-                  | "insurance"
-                  | "inspection"
-                  | "other"
-                  | "lease";
-                label: string;
-              }[]
-            }
-          />
-        ),
-      },
-    ],
-    [
-      saveAddress,
-      propertyForm,
-      handleOnChange,
-      propertyManagers,
-      propertyTypeOptions,
-      propertyStatusOptions,
-      formConfig,
-      permission,
-      documentTypeOptions,
-      propertyForm.values.propertyType,
-      propertyForm.values.maxAllowedUnits,
-    ]
-  );
+  const handlePreSubmit = (values: EditPropertyFormValues) => {
+    setPendingValues(values);
+    setShowConfirmModal(true);
+  };
+
+  const handleConfirmCreate = () => {
+    setShowConfirmModal(false);
+    if (pendingValues) {
+      handleSubmit(pendingValues);
+      setPendingValues(null);
+    }
+  };
+
+  const tabs = [
+    {
+      key: "basic",
+      tabLabel: t("basicInfo"),
+      content: (
+        <BasicInfoTab
+          permission={permission}
+          saveAddress={saveAddress}
+          propertyForm={propertyForm}
+          handleOnChange={handleOnChange}
+          propertyManagers={propertyManagers}
+          propertyTypeOptions={propertyTypeOptions}
+          propertyStatusOptions={propertyStatusOptions}
+        />
+      ),
+    },
+    {
+      key: "property",
+      tabLabel: t("propertyDetails"),
+      content: (
+        <PropertyInfoTab
+          permission={permission}
+          propertyForm={propertyForm}
+          formConfig={formConfig}
+          handleOnChange={handleOnChange}
+          propertyTypeOptions={propertyTypeOptions}
+          propertyStatusOptions={propertyStatusOptions}
+        />
+      ),
+    },
+    {
+      key: "amenities",
+      tabLabel: t("amenities"),
+      content: <AmenitiesTab propertyForm={propertyForm} />,
+    },
+    {
+      key: "documents",
+      tabLabel: t("documents"),
+      content: (
+        <DocumentsTab
+          permission={permission}
+          propertyForm={propertyForm}
+          documentTypeOptions={
+            documentTypeOptions as {
+              value:
+                | "deed"
+                | "tax"
+                | "insurance"
+                | "inspection"
+                | "other"
+                | "lease";
+              label: string;
+            }[]
+          }
+        />
+      ),
+    },
+  ];
 
   if (formConfigLoading) {
     return <Loading size="regular" description={t("newProperty")} />;
@@ -172,6 +169,48 @@ export function CreatePropertyView({
       />
 
       <CsvUploadModal isOpen={isCSVModalOpen} onClose={handleCloseCSVModal} />
+
+      <Modal
+        isOpen={showConfirmModal}
+        onClose={() => {
+          setShowConfirmModal(false);
+          setPendingValues(null);
+        }}
+        title={t("confirmCreate.title")}
+      >
+        <div className="confirm-create-modal">
+          <p>{t("confirmCreate.description")}</p>
+          <ul>
+            <li>
+              <Icon name="bx-dollar-circle" /> {t("confirmCreate.financials")}
+            </li>
+            <li>
+              <Icon name="bx-user" /> {t("confirmCreate.ownership")}
+            </li>
+            <li>
+              <Icon name="bx-file" /> {t("confirmCreate.authorization")}
+            </li>
+          </ul>
+          <div className="form-actions">
+            <Button
+              className="btn btn-default"
+              label={t("confirmCreate.goBack")}
+              onClick={() => {
+                setShowConfirmModal(false);
+                setPendingValues(null);
+              }}
+            />
+            <Button
+              className="btn btn-primary"
+              label={t("confirmCreate.confirm")}
+              onClick={handleConfirmCreate}
+              disabled={isSubmitting}
+              loading={isSubmitting}
+              icon={<Icon name="bx-check" />}
+            />
+          </div>
+        </div>
+      </Modal>
 
       <div className="flex-row resource-form">
         <PanelsWrapper>
@@ -200,7 +239,7 @@ export function CreatePropertyView({
             <Form
               id="propertyForm"
               disabled={isSubmitting}
-              onSubmit={propertyForm.onSubmit(handleSubmit)}
+              onSubmit={propertyForm.onSubmit(handlePreSubmit)}
             >
               {tabs.map((tab) => (
                 <PanelContent
@@ -215,14 +254,14 @@ export function CreatePropertyView({
 
               <div className="form-actions">
                 <Button
-                  className="btn btn-default btn-grow"
+                  className="btn btn-default"
                   label={tc("cancel")}
                   onClick={handleReset}
                 />
 
                 {activeTab !== "documents" ? (
                   <Button
-                    className="btn btn-primary btn-grow"
+                    className="btn btn-primary"
                     label={tc("next")}
                     onClick={handleNextTab}
                   />
@@ -230,7 +269,7 @@ export function CreatePropertyView({
                   <Button
                     type="submit"
                     label={tc("create")}
-                    className="btn btn-primary btn-grow"
+                    className="btn btn-primary"
                     disabled={!propertyForm.isValid() || isSubmitting}
                   />
                 )}

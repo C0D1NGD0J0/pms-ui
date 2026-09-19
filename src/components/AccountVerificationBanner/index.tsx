@@ -46,8 +46,8 @@ export function AccountVerificationBanner({
 
     const description = gracePeriodExpired ? (
       <>
-        Your account verification grace period has expired. You cannot create
-        new properties, leases, or invite users until your account is verified.
+        Your verification grace period has expired. Some account features are
+        now restricted until verification is complete.
       </>
     ) : (
       <>
@@ -58,8 +58,7 @@ export function AccountVerificationBanner({
               variant="warning"
               text={`${daysRemaining} day${daysRemaining !== 1 ? "s" : ""} remaining`}
             />{" "}
-            to verify your account. After that, you won&apos;t be able to create
-            new properties, leases, or invite users.
+            to verify your account. After that, some features may be restricted.
           </>
         ) : (
           <>

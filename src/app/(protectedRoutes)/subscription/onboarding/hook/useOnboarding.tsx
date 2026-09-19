@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@store/auth.store";
 import { useEntitlements } from "@hooks/contexts";
+import { detectSubscriptionCurrency } from "@utils/currencyMapper";
 import { ISubscriptionPlan } from "@interfaces/subscription.interface";
 import { useInitSubscriptionPayment } from "@subscription/hooks/useInitSubscriptionPayment";
 import { useGetSubscriptionPlans } from "@app/(auth)/register/hook/queries/useGetSubscriptionPlans";
@@ -8,11 +9,12 @@ import { useGetClientDetails } from "@app/(protectedRoutes)/client/[cuid]/accoun
 
 export function useOnboarding() {
   const { user, client } = useAuth();
+  const currency = detectSubscriptionCurrency();
   const {
     data: plansResponse,
     isLoading: isLoadingPlans,
     isError: isPlansError,
-  } = useGetSubscriptionPlans();
+  } = useGetSubscriptionPlans(currency);
   const { data: clientDetails } = useGetClientDetails(client?.cuid ?? "");
 
   const { initPayment, isLoading: isCheckingOut } = useInitSubscriptionPayment({

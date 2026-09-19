@@ -155,12 +155,12 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
             title={
               userType === "employee"
                 ? "Personal Information"
-                : "Primary Contact Information"
+                : "Invitee Details"
             }
             description={
               userType === "employee"
                 ? "Enter basic personal details"
-                : "Enter primary contact person details"
+                : "Details of the person who will receive this invitation"
             }
           >
             <div className="form-fields">
