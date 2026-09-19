@@ -110,10 +110,11 @@ export function useInvitationFormBase({
     }
   }, []);
 
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+
   const invitationForm = useForm<InvitationFormValues>({
     initialValues,
     validateInputOnBlur: true,
-    validateInputOnChange: true,
     validate: customValidation,
   });
 
@@ -233,8 +234,10 @@ export function useInvitationFormBase({
     const json = JSON.stringify(invitationForm.values);
     if (json === prevValuesJsonRef.current) return;
     prevValuesJsonRef.current = json;
-    invitationForm.validate();
-  }, [invitationForm.values]);
+    if (hasAttemptedSubmit) {
+      invitationForm.validate();
+    }
+  }, [hasAttemptedSubmit, invitationForm.values]);
 
   const populateWithDefaultData = useCallback(
     (role: IUserRole) => {
@@ -366,6 +369,7 @@ export function useInvitationFormBase({
   }, [invitationForm]);
 
   const validateAll = useCallback(() => {
+    setHasAttemptedSubmit(true);
     const errors = invitationForm.validate();
     return !errors.hasErrors;
   }, [invitationForm]);

@@ -21,7 +21,6 @@ export function useMaintenanceForm(cuid: string) {
   const form = useForm<MaintenanceCreateFormValues>({
     initialValues: defaultMaintenanceCreateValues,
     validateInputOnBlur: true,
-    validateInputOnChange: true,
     validate: zodResolver(maintenanceCreateSchema),
   });
 

@@ -69,7 +69,6 @@ export function useMaintenanceEditForm(cuid: string, mruid: string) {
   const form = useForm<MaintenanceCreateFormValues>({
     initialValues: defaultMaintenanceCreateValues,
     validateInputOnBlur: true,
-    validateInputOnChange: true,
     validate: zodResolver(maintenanceCreateSchema),
   });
 

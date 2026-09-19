@@ -67,6 +67,9 @@ export function useLeaseFormManagement({
   >(TENANT_SELECTION_TYPE.EXISTING);
 
   const [showPreview, setShowPreview] = useState(false);
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(
+    mode === FORM_MODE.EDIT
+  );
   const [originalValues, setOriginalValues] = useState<LeaseFormValues | null>(
     null
   );
@@ -74,7 +77,6 @@ export function useLeaseFormManagement({
   const leaseForm = useForm<LeaseFormValues>({
     initialValues,
     validateInputOnBlur: true,
-    validateInputOnChange: true,
     validate: zodResolver(leaseSchema),
   });
 
@@ -520,12 +522,14 @@ export function useLeaseFormManagement({
   }, [mode, leaseDataResponse, isLoadingEdit, properties]);
 
   useEffect(() => {
-    leaseForm.validate();
+    if (hasAttemptedSubmit) {
+      leaseForm.validate();
+    }
 
     if (mode === FORM_MODE.EDIT && leaseForm.isDirty()) {
       setShowPreview(false);
     }
-  }, [mode, leaseForm.values]);
+  }, [mode, hasAttemptedSubmit, leaseForm.values]);
 
   // ── Smart defaults — auto-fill downstream fields from Lease Terms ─────────
   // Same pattern as the property → rent/deposit auto-fill above.
@@ -865,6 +869,7 @@ export function useLeaseFormManagement({
   return {
     leaseForm,
     isFormValid,
+    setHasAttemptedSubmit,
     accordionItems,
     isLoadingProperties,
     isLoadingTenants,

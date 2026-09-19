@@ -103,7 +103,6 @@ export function useTenantMaintenanceEditForm(
   const form = useForm<MaintenanceCreateFormValues>({
     initialValues: defaultMaintenanceCreateValues,
     validateInputOnBlur: true,
-    validateInputOnChange: true,
     validate: zodResolver(maintenanceCreateSchema),
   });
 
