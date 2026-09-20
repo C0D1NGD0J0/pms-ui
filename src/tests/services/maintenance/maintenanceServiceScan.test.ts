@@ -48,7 +48,7 @@ describe("MaintenanceService.scanInvoice", () => {
     const result = await maintenanceService.scanInvoice(CUID, MRUID, file);
 
     expect(mockedAxios.post).toHaveBeenCalledWith(
-      `/api/v1/maintenance_requests/${CUID}/${MRUID}/scan_invoice`,
+      `/api/v1/maintenance_requests/${CUID}/${MRUID}/invoice-scan`,
       expect.any(FormData),
       expect.objectContaining({
         headers: { "Content-Type": "multipart/form-data" },

@@ -340,7 +340,7 @@ describe("MaintenanceService", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/work_order_review`,
+        `${BASE}/${CUID}/${MRUID}/work-order/review`,
         { action: "approve" },
         expect.anything()
       );
@@ -363,7 +363,7 @@ describe("MaintenanceService", () => {
         string,
         { amount: number; description: string; currency: string },
       ];
-      expect(url).toBe(`${BASE}/${CUID}/${MRUID}/create_invoice`);
+      expect(url).toBe(`${BASE}/${CUID}/${MRUID}/invoices`);
       expect(body.amount).toBe(25000); // 250 dollars → 25000 cents
       expect(body.description).toBe(
         "Replaced faucet cartridge and supply lines"
@@ -397,7 +397,7 @@ describe("MaintenanceService", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/invoice_review`,
+        `${BASE}/${CUID}/${MRUID}/invoices/review`,
         { action: "approve" },
         expect.anything()
       );
@@ -412,7 +412,7 @@ describe("MaintenanceService", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/invoice_review`,
+        `${BASE}/${CUID}/${MRUID}/invoices/review`,
         {
           action: "reject",
           rejectionReason: "Missing itemised breakdown for labour costs",

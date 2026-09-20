@@ -78,7 +78,7 @@ describe("PropertyService", () => {
       });
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/properties/client-123"),
+        expect.stringMatching(/\/api\/v1\/properties\/client-123(\?|$)/),
         {}
       );
       expect((response as any).success).toBe(true);
@@ -99,7 +99,7 @@ describe("PropertyService", () => {
 
       // Verify the service method was called with correct endpoint
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/properties/client-123"),
+        expect.stringMatching(/\/api\/v1\/properties\/client-123(\?|$)/),
         {}
       );
     });
@@ -164,11 +164,11 @@ describe("PropertyService", () => {
   });
 
   describe("deleteClientProperty", () => {
-    it("should delete properties", async () => {
-      // Service returns `result` directly.
+    it("should batch-archive properties via single PATCH", async () => {
       const mockResponse = {
         success: true,
-        message: "Properties deleted",
+        message: "2 of 2 properties archived",
+        data: { archived: ["prop-123", "prop-456"], failed: [] },
       };
 
       mockedAxios.patch.mockResolvedValue(mockResponse);
@@ -178,10 +178,11 @@ describe("PropertyService", () => {
         ["prop-123", "prop-456"]
       );
 
+      expect(mockedAxios.patch).toHaveBeenCalledTimes(1);
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123",
+        "/api/v1/properties/client-123/batch-archive",
         { pids: ["prop-123", "prop-456"] },
-        expect.objectContaining({ formId: expect.any(String) })
+        expect.objectContaining({ formId: "archive-properties" })
       );
       expect(response.success).toBe(true);
     });
@@ -506,7 +507,7 @@ describe("PropertyService", () => {
       // Verify the service method was called with correct endpoint
       // buildNestedQuery handles building the query params
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/properties/client-123"),
+        expect.stringMatching(/\/api\/v1\/properties\/client-123(\?|$)/),
         {}
       );
     });
@@ -531,7 +532,7 @@ describe("PropertyService", () => {
       // Verify the service method was called with correct endpoint
       // buildNestedQuery handles omitting undefined/null/empty values
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/properties/client-123"),
+        expect.stringMatching(/\/api\/v1\/properties\/client-123(\?|$)/),
         {}
       );
     });

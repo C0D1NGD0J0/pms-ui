@@ -221,4 +221,26 @@ describe("ClientService", () => {
       );
     });
   });
+
+  describe("initiateIdentityVerification", () => {
+    it("should initiate identity verification session", async () => {
+      const mockResponse = {
+        data: {
+          success: true,
+          data: { sessionId: "session-abc", url: "https://verify.example.com" },
+        },
+      };
+
+      mockedAxios.post.mockResolvedValue(mockResponse);
+
+      const result = await clientService.initiateIdentityVerification(mockCuid);
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `/api/v1/clients/${mockCuid}/identity_verification/session`,
+        {},
+        expect.objectContaining({ formId: "identity-verification" })
+      );
+      expect(result.data.sessionId).toBe("session-abc");
+    });
+  });
 });
