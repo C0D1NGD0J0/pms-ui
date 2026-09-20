@@ -261,13 +261,13 @@ class PropertyService {
   async deleteClientProperty(cuid: string, pids: string[]) {
     try {
       const result = await axios.patch(
-        `${this.baseUrl}/${cuid}`,
+        `${this.baseUrl}/${cuid}/batch-archive`,
         { pids },
-        { ...this.axiosConfig, formId: "delete-properties" }
+        { ...this.axiosConfig, formId: "archive-properties" }
       );
       return result;
     } catch (error) {
-      console.error("Error updating client property:", error);
+      console.error("Error archiving client property:", error);
       throw error;
     }
   }

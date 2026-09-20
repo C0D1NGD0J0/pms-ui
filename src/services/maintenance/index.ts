@@ -231,11 +231,9 @@ class MaintenanceService {
       comment?: string;
     }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/tenant_feedback`,
-      payload,
-      { formId: `submit-tenant-feedback-${mruid}` }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/feedback`, payload, {
+      formId: `submit-tenant-feedback-${mruid}`,
+    });
   }
 
   async cancelRequest(
@@ -318,7 +316,7 @@ class MaintenanceService {
     payload: ReviewWorkOrderPayload
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/work_order_review`,
+      `${this.baseUrl}/${cuid}/${mruid}/work-order/review`,
       payload,
       { formId: `review-work-order-${mruid}` }
     );
@@ -330,7 +328,7 @@ class MaintenanceService {
     payload: SubmitInvoicePayload
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.post(
-      `${this.baseUrl}/${cuid}/${mruid}/create_invoice`,
+      `${this.baseUrl}/${cuid}/${mruid}/invoices`,
       { ...payload, amount: Math.round(payload.amount * 100) },
       { formId: `submit-maintenance-invoice-${mruid}` }
     );
@@ -346,7 +344,7 @@ class MaintenanceService {
     }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/invoice_review`,
+      `${this.baseUrl}/${cuid}/${mruid}/invoices/review`,
       payload,
       { formId: `review-maintenance-invoice-${mruid}` }
     );
@@ -376,7 +374,7 @@ class MaintenanceService {
     const formData = new FormData();
     formData.append("invoice", file);
     return axios.post(
-      `${this.baseUrl}/${cuid}/${mruid}/scan_invoice`,
+      `${this.baseUrl}/${cuid}/${mruid}/invoice-scan`,
       formData,
       {
         headers: { "Content-Type": "multipart/form-data" },
@@ -390,7 +388,7 @@ class MaintenanceService {
     mruid: string
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/accept`,
+      `${this.baseUrl}/${cuid}/${mruid}/ai-suggestion/accept`,
       {},
       { formId: `accept-ai-suggestion-${mruid}` }
     );
@@ -401,7 +399,7 @@ class MaintenanceService {
     mruid: string
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/dismiss`,
+      `${this.baseUrl}/${cuid}/${mruid}/ai-suggestion/dismiss`,
       {},
       { formId: `dismiss-ai-suggestion-${mruid}` }
     );

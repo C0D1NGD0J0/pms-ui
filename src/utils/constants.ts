@@ -652,10 +652,7 @@ export const USER_QUERY_KEYS = {
     filters,
   ],
   getTenantStats: (cuid: string) => [`/users/${cuid}/stats`, cuid],
-  getUserByUid: (cuid: string, uid: string) => [
-    `/users/${cuid}/users_details/${uid}`,
-    uid,
-  ],
+  getUserByUid: (cuid: string, uid: string) => [`/users/${cuid}/${uid}`, uid],
 };
 export const VENDOR_QUERY_KEYS = {
   getClientVendors: (cuid: string, pagination: unknown) => [
@@ -663,20 +660,20 @@ export const VENDOR_QUERY_KEYS = {
     pagination,
   ],
   getVendorByUid: (cuid: string, vendorId: string) => [
-    `/vendors/${cuid}/vendors/${vendorId}`,
+    `/vendors/${cuid}/${vendorId}`,
     vendorId,
   ],
   getVendorTeamMembers: (cuid: string, vuid: string, pagination: unknown) => [
     `/vendors/${cuid}/${vuid}/team`,
     pagination,
   ],
-  getAllClientVendors: (cuid: string) => [`/vendors/${cuid}/vendors`, cuid],
+  getAllClientVendors: (cuid: string) => [`/vendors/${cuid}`, cuid],
   getVendorStats: (cuid: string, filterParams?: unknown) => [
-    `/vendors/${cuid}/vendors/stats`,
+    `/vendors/${cuid}/stats`,
     filterParams,
   ],
   getVendorReviews: (cuid: string, vuid: string) => [
-    `/vendors/${cuid}/vendor/${vuid}/reviews`,
+    `/vendors/${cuid}/${vuid}/reviews`,
   ],
 };
 export const CURRENT_USER_QUERY_KEY = ["currentUser"];

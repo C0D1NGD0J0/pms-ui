@@ -52,7 +52,7 @@ class SubscriptionService {
           checkoutUrl: string;
           sessionId: string;
         };
-      }>(`${this.baseUrl}/${cuid}/init-subscription-payment`, data, {
+      }>(`${this.baseUrl}/${cuid}/checkout`, data, {
         ...this.axiosConfig,
         formId: "subscription_checkout",
       });
@@ -97,7 +97,7 @@ class SubscriptionService {
           canceledAt: string;
           planName: string;
         };
-      }>(`${this.baseUrl}/${cuid}/cancel-subscription`, {
+      }>(`${this.baseUrl}/${cuid}`, {
         ...this.axiosConfig,
         formId: "cancel-subscription",
       });
@@ -283,7 +283,7 @@ class SubscriptionService {
           endDate: string;
         };
       }>(
-        `${this.baseUrl}/${cuid}/sync-from-stripe`,
+        `${this.baseUrl}/${cuid}/sync`,
         {},
         { ...this.axiosConfig, formId: "sync-subscription-from-stripe" }
       );

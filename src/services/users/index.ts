@@ -380,7 +380,7 @@ class UsersService {
   async assignUserRole(cuid: string, uid: string, role: string) {
     try {
       const result = await axios.post(
-        `${this.baseUrl}/${cuid}/${uid}/roles`,
+        `${this.baseUrl}/${cuid}/users/${uid}/roles`,
         { role },
         { ...this.axiosConfig, formId: `assign-user-role-${uid}` }
       );

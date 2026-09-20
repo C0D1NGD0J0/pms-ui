@@ -120,13 +120,10 @@ class InvitationService {
     }
   }
 
-  async getInvitationById(
-    cuid: string,
-    iuid: string
-  ): Promise<IInvitationTableData> {
+  async getInvitationById(iuid: string): Promise<IInvitationTableData> {
     try {
       const response = await axios.get(
-        `${this.baseUrl}/${cuid}/${iuid}`,
+        `${this.baseUrl}/${iuid}`,
         this.axiosConfig
       );
       return response.data;
