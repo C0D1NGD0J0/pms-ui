@@ -34,7 +34,7 @@ class UsersService {
   async getUserEmployeeDetails(cuid: string, uid: string) {
     try {
       const result = await axios.get(
-        `${this.baseUrl}/${cuid}/user_details/${uid}`,
+        `${this.baseUrl}/${cuid}/${uid}`,
         this.axiosConfig
       );
       return result.data;
@@ -116,7 +116,7 @@ class UsersService {
       if (params?.page) queryParams.append("page", params.page.toString());
       if (params?.limit) queryParams.append("limit", params.limit.toString());
 
-      let url = `${this.baseUrl}/${cuid}/property_managers`;
+      let url = `${this.baseUrl}/${cuid}/assignable-users`;
       if (queryParams.toString()) {
         url += `?${queryParams.toString()}`;
       }
@@ -133,7 +133,7 @@ class UsersService {
       const queryParams = new URLSearchParams();
       if (uid) queryParams.append("uid", uid);
 
-      let url = `${this.baseUrl}/${cuid}/profile_details/`;
+      let url = `${this.baseUrl}/${cuid}/profile`;
       if (queryParams.toString()) {
         url += `?${queryParams.toString()}`;
       }
@@ -163,7 +163,7 @@ class UsersService {
       const queryParams = new URLSearchParams();
       if (uid) queryParams.append("uid", uid);
 
-      let url = `${this.baseUrl}/${cuid}/update_profile/`;
+      let url = `${this.baseUrl}/${cuid}/profile`;
       if (queryParams.toString()) {
         url += `?${queryParams.toString()}`;
       }
@@ -210,7 +210,7 @@ class UsersService {
         queryParams.append("include", include.join(","));
       }
 
-      let url = `${this.baseUrl}/${cuid}/client_tenant/${uid}`;
+      let url = `${this.baseUrl}/${cuid}/tenants/${uid}/details`;
       if (queryParams.toString()) {
         url += `?${queryParams.toString()}`;
       }
@@ -227,7 +227,7 @@ class UsersService {
     try {
       const { data: requestData, headers } = prepareRequestData(data);
       const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/tenant_details/${uid}`,
+        `${this.baseUrl}/${cuid}/tenants/${uid}`,
         requestData,
         {
           ...this.axiosConfig,
@@ -245,7 +245,7 @@ class UsersService {
   async deactivateTenant(cuid: string, uid: string) {
     try {
       const result = await axios.delete(
-        `${this.baseUrl}/${cuid}/tenant_details/${uid}`,
+        `${this.baseUrl}/${cuid}/tenants/${uid}`,
         { ...this.axiosConfig, formId: `deactivate-tenant-${uid}` }
       );
       return result.data;

@@ -11,7 +11,7 @@ class ClientService {
   async getClientDetails(cuid: string) {
     try {
       const result = await axios.get(
-        `${this.baseUrl}/${cuid}/client_details`,
+        `${this.baseUrl}/${cuid}`,
         this.axiosConfig
       );
 
@@ -29,7 +29,7 @@ class ClientService {
   ) {
     try {
       const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/client_details`,
+        `${this.baseUrl}/${cuid}`,
         data,
         { ...this.axiosConfig, formId }
       );
@@ -80,7 +80,7 @@ class ClientService {
     data: { requireDepositRefundApproval: boolean }
   ) {
     const result = await axios.patch(
-      `${this.baseUrl}/${cuid}/client_details`,
+      `${this.baseUrl}/${cuid}`,
       { settings: data },
       { ...this.axiosConfig, formId: "update-payment-settings" }
     );

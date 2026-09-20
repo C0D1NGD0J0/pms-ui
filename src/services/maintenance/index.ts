@@ -183,7 +183,7 @@ class MaintenanceService {
     payload: { vuid: string; scheduledDate?: string; estimatedCost?: number }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/vendor_assignment`,
+      `${this.baseUrl}/${cuid}/${mruid}/vendor`,
       payload,
       { formId: `assign-vendor-${mruid}` }
     );
@@ -209,7 +209,7 @@ class MaintenanceService {
     payload: { completionNotes?: string; actualCost?: number }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/mark_work_done`,
+      `${this.baseUrl}/${cuid}/${mruid}/completion`,
       payload,
       { formId: `mark-work-done-${mruid}` }
     );
@@ -248,7 +248,7 @@ class MaintenanceService {
     payload: { reason?: string }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/cancel_request`,
+      `${this.baseUrl}/${cuid}/${mruid}/cancel`,
       payload,
       { formId: `cancel-maintenance-request-${mruid}` }
     );
@@ -299,14 +299,14 @@ class MaintenanceService {
         formData.append(`media[${i}][file]`, file)
       );
       return axios.patch(
-        `${this.baseUrl}/${cuid}/${mruid}/update_request`,
+        `${this.baseUrl}/${cuid}/${mruid}`,
         formData,
         { formId: `update-maintenance-request-${mruid}` }
       );
     }
 
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/update_request`,
+      `${this.baseUrl}/${cuid}/${mruid}`,
       payload,
       { formId: `update-maintenance-request-${mruid}` }
     );

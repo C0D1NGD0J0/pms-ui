@@ -35,7 +35,7 @@ class PropertyService {
       };
 
       const result = await axios.post(
-        `${this.baseUrl}/${cuid}/add_property`,
+        `${this.baseUrl}/${cuid}`,
         requestData,
         config
       );
@@ -51,7 +51,7 @@ class PropertyService {
     formData.append("csv_file", file);
     try {
       const result = await axios.post(
-        `${this.baseUrl}/${cuid}/validate_csv`,
+        `${this.baseUrl}/${cuid}/csv/validate`,
         formData,
         {
           formId: "validate-properties-csv",
@@ -70,7 +70,7 @@ class PropertyService {
     formData.append("csv_file", file);
     try {
       const result = await axios.post(
-        `${this.baseUrl}/${cuid}/import_properties_csv`,
+        `${this.baseUrl}/${cuid}/csv/import`,
         formData,
         {
           formId: "import-properties-csv",
@@ -87,7 +87,7 @@ class PropertyService {
   async getClientProperties(cuid: string, params?: NestedQueryParams) {
     try {
       const queryString = buildNestedQuery(params || {});
-      let url = `${this.baseUrl}/${cuid}/client_properties`;
+      let url = `${this.baseUrl}/${cuid}`;
       if (queryString) {
         url += `?${queryString}`;
       }
@@ -191,7 +191,7 @@ class PropertyService {
         queryParams.append("include", include.join(","));
       }
 
-      let url = `${this.baseUrl}/${cuid}/client_property/${propertyPid}`;
+      let url = `${this.baseUrl}/${cuid}/${propertyPid}`;
       if (queryParams.toString()) {
         url += `?${queryParams.toString()}`;
       }
@@ -247,7 +247,7 @@ class PropertyService {
         headers: { ...headers },
       };
       const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/client_properties/${pid}`,
+        `${this.baseUrl}/${cuid}/${pid}`,
         requestData,
         config
       );
@@ -261,7 +261,7 @@ class PropertyService {
   async deleteClientProperty(cuid: string, pids: string[]) {
     try {
       const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/delete_properties`,
+        `${this.baseUrl}/${cuid}`,
         { pids },
         { ...this.axiosConfig, formId: "delete-properties" }
       );
@@ -275,7 +275,7 @@ class PropertyService {
   async assignStaff(cuid: string, pid: string, userId: string) {
     try {
       const result = await axios.post(
-        `${this.baseUrl}/${cuid}/client_properties/${pid}/assign_staff`,
+        `${this.baseUrl}/${cuid}/${pid}/staff`,
         { userId },
         { ...this.axiosConfig, formId: `assign-staff-${pid}-${userId}` }
       );
@@ -289,7 +289,7 @@ class PropertyService {
   async unassignStaff(cuid: string, pid: string, userId: string) {
     try {
       const result = await axios.post(
-        `${this.baseUrl}/${cuid}/client_properties/${pid}/unassign_staff`,
+        `${this.baseUrl}/${cuid}/${pid}/staff/remove`,
         { userId },
         { ...this.axiosConfig, formId: `unassign-staff-${pid}-${userId}` }
       );

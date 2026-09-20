@@ -637,15 +637,13 @@ export const USER_QUERY_KEYS = {
     `page=${pagination.page}`,
   ],
   getClientTenant: (cuid: string, uid: string) => [
-    `/users/${cuid}/client_tenant/${uid}`,
+    `/users/${cuid}/tenants/${uid}/details`,
   ],
   getClientUsers: (cuid: string, pagination: PaginationQuery) => [
     `/users/${cuid}/filtered-users`,
     `page=${pagination.page}`,
   ],
-  getUserProfile: (cuid: string, uid: string) => [
-    `/users/${cuid}/profile_details/${uid}`,
-  ],
+  getUserProfile: (cuid: string, uid: string) => [`/users/${cuid}/profile`, uid],
   getUserStats: (cuid: string, filters: unknown) => [
     `/users/${cuid}/users/stats`,
     filters,
@@ -658,7 +656,7 @@ export const USER_QUERY_KEYS = {
 };
 export const VENDOR_QUERY_KEYS = {
   getClientVendors: (cuid: string, pagination: unknown) => [
-    `/vendors/${cuid}/vendors/filteredVendors`,
+    `/vendors/${cuid}`,
     pagination,
   ],
   getVendorByUid: (cuid: string, vendorId: string) => [
@@ -666,7 +664,7 @@ export const VENDOR_QUERY_KEYS = {
     vendorId,
   ],
   getVendorTeamMembers: (cuid: string, vuid: string, pagination: unknown) => [
-    `/vendors/${cuid}/team_members/${vuid}`,
+    `/vendors/${cuid}/${vuid}/team`,
     pagination,
   ],
   getAllClientVendors: (cuid: string) => [`/vendors/${cuid}/vendors`, cuid],

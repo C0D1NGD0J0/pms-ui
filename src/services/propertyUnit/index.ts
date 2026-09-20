@@ -29,7 +29,7 @@ class PropertyUnitService {
   async createUnits(cuid: string, pid: string, data: ICreateUnitsRequest) {
     try {
       const result = await axios.post(
-        `${this.baseUrl}/${cuid}/client_properties/${pid}/units/`,
+        `${this.baseUrl}/${cuid}/${pid}/units/`,
         data,
         { ...this.axiosConfig, formId: "create-units" }
       );
@@ -47,7 +47,7 @@ class PropertyUnitService {
   ) {
     try {
       const queryString = buildNestedQuery(params || {});
-      let url = `${this.baseUrl}/${cuid}/client_properties/${pid}/units`;
+      let url = `${this.baseUrl}/${cuid}/${pid}/units`;
       if (queryString) {
         url += `?${queryString}`;
       }
@@ -66,7 +66,7 @@ class PropertyUnitService {
   async getUnit(cuid: string, pid: string, unitId: string): Promise<IUnit> {
     try {
       const result = await axios.get<IServerResponse<IUnit>>(
-        `${this.baseUrl}/${cuid}/client_properties/${pid}/units/${unitId}`,
+        `${this.baseUrl}/${cuid}/${pid}/units/${unitId}`,
         this.axiosConfig
       );
       return result.data;
@@ -80,7 +80,7 @@ class PropertyUnitService {
     try {
       const { puid } = data;
       const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/client_properties/${pid}/units/${puid}`,
+        `${this.baseUrl}/${cuid}/${pid}/units/${puid}`,
         data,
         { ...this.axiosConfig, formId: `update-unit-${puid}` }
       );
@@ -94,7 +94,7 @@ class PropertyUnitService {
   async archiveUnits(cuid: string, pid: string, data: IArchiveUnitsRequest) {
     try {
       const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/client_properties/${pid}/units/archive`,
+        `${this.baseUrl}/${cuid}/${pid}/units/archive`,
         data,
         { ...this.axiosConfig, formId: "archive-units" }
       );
@@ -108,7 +108,7 @@ class PropertyUnitService {
   async deleteUnit(cuid: string, pid: string, unitId: string) {
     try {
       const result = await axios.delete(
-        `${this.baseUrl}/${cuid}/client_properties/${pid}/units/${unitId}`,
+        `${this.baseUrl}/${cuid}/${pid}/units/${unitId}`,
         { ...this.axiosConfig, formId: `delete-unit-${unitId}` }
       );
       return result;
