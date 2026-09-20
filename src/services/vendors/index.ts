@@ -30,7 +30,7 @@ class VendorService {
   async getVendorDetails(cuid: string, vuid: string) {
     try {
       const result = await axios.get(
-        `${this.baseUrl}/${cuid}/vendor_details/${vuid}`,
+        `${this.baseUrl}/${cuid}/${vuid}`,
         this.axiosConfig
       );
       return result.data;
@@ -56,7 +56,7 @@ class VendorService {
       if (params?.sortBy) queryParams.append("sortBy", params.sortBy);
       if (params?.sort) queryParams.append("sort", params.sort);
 
-      let url = `${this.baseUrl}/${cuid}/filteredVendors`;
+      let url = `${this.baseUrl}/${cuid}`;
       if (queryParams.toString()) {
         url += `?${queryParams.toString()}`;
       }
@@ -120,7 +120,7 @@ class VendorService {
       if (pagination?.sortBy) q.append("sortBy", pagination.sortBy);
       if (pagination?.sort) q.append("sort", pagination.sort);
 
-      let url = `${this.baseUrl}/${cuid}/team_members/${vuid}`;
+      let url = `${this.baseUrl}/${cuid}/${vuid}/team`;
       if (q.toString()) {
         url += `?${q.toString()}`;
       }
@@ -155,7 +155,7 @@ class VendorService {
   ) {
     try {
       const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/vendor/${vuid}/team_members/${uid}`,
+        `${this.baseUrl}/${cuid}/${vuid}/team/${uid}`,
         data,
         { ...this.axiosConfig, formId: `update-team-member-${vuid}-${uid}` }
       );
@@ -174,7 +174,7 @@ class VendorService {
   ) {
     try {
       const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/vendor/${vuid}/team_members/${uid}/status`,
+        `${this.baseUrl}/${cuid}/${vuid}/team/${uid}/status`,
         { isActive },
         {
           ...this.axiosConfig,

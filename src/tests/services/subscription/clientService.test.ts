@@ -44,7 +44,7 @@ describe("ClientService", () => {
       const result = await clientService.getClientDetails(mockCuid);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `/api/v1/clients/${mockCuid}/client_details`,
+        `/api/v1/clients/${mockCuid}`,
         {}
       );
       expect(result).toEqual(mockClientData);
@@ -107,7 +107,7 @@ describe("ClientService", () => {
       const result = await clientService.updateClient(mockCuid, updateData);
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `/api/v1/clients/${mockCuid}/client_details`,
+        `/api/v1/clients/${mockCuid}`,
         updateData,
         expect.objectContaining({ formId: expect.any(String) })
       );
@@ -157,7 +157,7 @@ describe("ClientService", () => {
       const result = await clientService.updateClient(mockCuid, updateData);
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `/api/v1/clients/${mockCuid}/client_details`,
+        `/api/v1/clients/${mockCuid}`,
         updateData,
         expect.objectContaining({ formId: expect.any(String) })
       );
@@ -219,6 +219,28 @@ describe("ClientService", () => {
         "Error updating client details:",
         timeoutError
       );
+    });
+  });
+
+  describe("initiateIdentityVerification", () => {
+    it("should initiate identity verification session", async () => {
+      const mockResponse = {
+        data: {
+          success: true,
+          data: { sessionId: "session-abc", url: "https://verify.example.com" },
+        },
+      };
+
+      mockedAxios.post.mockResolvedValue(mockResponse);
+
+      const result = await clientService.initiateIdentityVerification(mockCuid);
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `/api/v1/clients/${mockCuid}/identity_verification/session`,
+        {},
+        expect.objectContaining({ formId: "identity-verification" })
+      );
+      expect(result.data.sessionId).toBe("session-abc");
     });
   });
 });

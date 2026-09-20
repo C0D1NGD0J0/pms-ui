@@ -155,7 +155,7 @@ describe("MaintenanceService", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/vendor_assignment`,
+        `${BASE}/${CUID}/${MRUID}/vendor`,
         { vuid: "ven-001", scheduledDate: "2026-04-15", estimatedCost: 15000 },
         { formId: `assign-vendor-${MRUID}` }
       );
@@ -221,7 +221,7 @@ describe("MaintenanceService", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/mark_work_done`,
+        `${BASE}/${CUID}/${MRUID}/completion`,
         { completionNotes: "Fixed the faucet", actualCost: 32000 },
         { formId: `mark-work-done-${MRUID}` }
       );
@@ -239,7 +239,7 @@ describe("MaintenanceService", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/cancel_request`,
+        `${BASE}/${CUID}/${MRUID}/cancel`,
         { reason: "Resolved" },
         { formId: `cancel-maintenance-request-${MRUID}` }
       );
@@ -262,7 +262,7 @@ describe("MaintenanceService", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/update_request`,
+        `${BASE}/${CUID}/${MRUID}`,
         {
           title: "Updated title",
           description: { text: "Updated description text." },
@@ -283,7 +283,7 @@ describe("MaintenanceService", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/update_request`,
+        `${BASE}/${CUID}/${MRUID}`,
         { priority: "urgent" },
         expect.anything()
       );
@@ -300,7 +300,7 @@ describe("MaintenanceService", () => {
       });
 
       const [url, body] = mockedAxios.patch.mock.calls[0] as [string, object];
-      expect(url).toBe(`${BASE}/${CUID}/${MRUID}/update_request`);
+      expect(url).toBe(`${BASE}/${CUID}/${MRUID}`);
       expect(body).toMatchObject({
         availabilityInfo: {
           preferredDate: "2026-05-20",
@@ -340,7 +340,7 @@ describe("MaintenanceService", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/work_order_review`,
+        `${BASE}/${CUID}/${MRUID}/work-order/review`,
         { action: "approve" },
         expect.anything()
       );
@@ -363,7 +363,7 @@ describe("MaintenanceService", () => {
         string,
         { amount: number; description: string; currency: string },
       ];
-      expect(url).toBe(`${BASE}/${CUID}/${MRUID}/create_invoice`);
+      expect(url).toBe(`${BASE}/${CUID}/${MRUID}/invoices`);
       expect(body.amount).toBe(25000); // 250 dollars → 25000 cents
       expect(body.description).toBe(
         "Replaced faucet cartridge and supply lines"
@@ -397,7 +397,7 @@ describe("MaintenanceService", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/invoice_review`,
+        `${BASE}/${CUID}/${MRUID}/invoices/review`,
         { action: "approve" },
         expect.anything()
       );
@@ -412,7 +412,7 @@ describe("MaintenanceService", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/invoice_review`,
+        `${BASE}/${CUID}/${MRUID}/invoices/review`,
         {
           action: "reject",
           rejectionReason: "Missing itemised breakdown for labour costs",

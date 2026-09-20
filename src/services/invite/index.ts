@@ -20,11 +20,10 @@ class InvitationService {
 
   async sendInvite(cuid: string, inviteData: Partial<IInvitationFormData>) {
     return withErrorHandling(async () => {
-      const response = await axios.post(
-        `${this.baseUrl}/${cuid}/send_invite`,
-        inviteData,
-        { ...this.axiosConfig, formId: "send-invitation" }
-      );
+      const response = await axios.post(`${this.baseUrl}/${cuid}`, inviteData, {
+        ...this.axiosConfig,
+        formId: "send-invitation",
+      });
       return response.data;
     }, "sendInvite");
   }
@@ -36,7 +35,7 @@ class InvitationService {
   ) {
     return withErrorHandling(async () => {
       const response = await axios.patch(
-        `${this.baseUrl}/${cuid}/update_invite/${iuid}`,
+        `${this.baseUrl}/${cuid}/${iuid}`,
         inviteData,
         { ...this.axiosConfig, formId: `update-invitation-${iuid}` }
       );
@@ -62,7 +61,7 @@ class InvitationService {
   ): Promise<IInvitationAcceptResponse> {
     try {
       const response = await axios.post(
-        `${this.baseUrl}/${cuid}/accept_invite/${acceptData.token}`,
+        `${this.baseUrl}/${cuid}/accept/${acceptData.token}`,
         acceptData,
         { ...this.axiosConfig, formId: "accept_invitation" }
       );
@@ -80,7 +79,7 @@ class InvitationService {
   ): Promise<IInvitationAcceptResponse> {
     try {
       const response = await axios.patch(
-        `${this.baseUrl}/${cuid}/decline_invite/${data.token}`,
+        `${this.baseUrl}/${cuid}/decline/${data.token}`,
         data,
         { ...this.axiosConfig, formId: "decline_invitation" }
       );
@@ -121,13 +120,10 @@ class InvitationService {
     }
   }
 
-  async getInvitationById(
-    cuid: string,
-    iuid: string
-  ): Promise<IInvitationTableData> {
+  async getInvitationById(iuid: string): Promise<IInvitationTableData> {
     try {
       const response = await axios.get(
-        `${this.baseUrl}/${cuid}/${iuid}`,
+        `${this.baseUrl}/${iuid}`,
         this.axiosConfig
       );
       return response.data;
@@ -192,7 +188,7 @@ class InvitationService {
       formData.append("csv_file", csvFile);
 
       const response = await axios.post(
-        `${this.baseUrl}/${cuid}/validate_csv`,
+        `${this.baseUrl}/${cuid}/csv/validate`,
         formData,
         {
           ...this.axiosConfig,
@@ -212,7 +208,7 @@ class InvitationService {
       formData.append("csv_file", csvFile);
 
       const response = await axios.post(
-        `${this.baseUrl}/${cuid}/import_invitations_csv`,
+        `${this.baseUrl}/${cuid}/csv/import`,
         formData,
         {
           ...this.axiosConfig,

@@ -21,7 +21,7 @@ describe("Maintenance Service — Completion Flow", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/mark_work_done`,
+        `${BASE}/${CUID}/${MRUID}/completion`,
         { completionNotes: "All done", actualCost: 15000 },
         { formId: `mark-work-done-${MRUID}` }
       );
@@ -53,7 +53,7 @@ describe("Maintenance Service — Completion Flow", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/tenant_feedback`,
+        `${BASE}/${CUID}/${MRUID}/feedback`,
         { status: "confirmed", rating: 4, comment: "Great work!" },
         { formId: `submit-tenant-feedback-${MRUID}` }
       );
@@ -68,7 +68,7 @@ describe("Maintenance Service — Completion Flow", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/tenant_feedback`,
+        `${BASE}/${CUID}/${MRUID}/feedback`,
         { status: "disputed", comment: "Work was not done properly" },
         { formId: `submit-tenant-feedback-${MRUID}` }
       );

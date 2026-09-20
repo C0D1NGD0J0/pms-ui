@@ -47,7 +47,7 @@ describe("PropertyUnitService", () => {
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/client_properties/prop-456/units/",
+        "/api/v1/properties/client-123/prop-456/units/",
         unitData,
         expect.objectContaining({ formId: expect.any(String) })
       );
@@ -88,9 +88,7 @@ describe("PropertyUnitService", () => {
       );
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        expect.stringContaining(
-          "/api/v1/properties/client-123/client_properties/prop-456/units"
-        ),
+        expect.stringContaining("/api/v1/properties/client-123/prop-456/units"),
         {}
       );
       expect((response as any).success).toBe(true);
@@ -224,7 +222,7 @@ describe("PropertyUnitService", () => {
       );
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/client_properties/prop-456/units/unit-123",
+        "/api/v1/properties/client-123/prop-456/units/unit-123",
         {}
       );
       // Service returns result.data which is { success: true, data: { puid, ... } }
@@ -265,7 +263,7 @@ describe("PropertyUnitService", () => {
       );
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/client_properties/prop-456/units/unit-123",
+        "/api/v1/properties/client-123/prop-456/units/unit-123",
         updateData,
         expect.objectContaining({ formId: expect.any(String) })
       );
@@ -301,7 +299,7 @@ describe("PropertyUnitService", () => {
       );
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/client_properties/prop-456/units/archive",
+        "/api/v1/properties/client-123/prop-456/units/archive",
         { unitIds: ["unit-1", "unit-2", "unit-3"] },
         expect.objectContaining({ formId: expect.any(String) })
       );
@@ -336,7 +334,7 @@ describe("PropertyUnitService", () => {
       );
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/client_properties/prop-456/units/unit-123",
+        "/api/v1/properties/client-123/prop-456/units/unit-123",
         expect.objectContaining({ formId: expect.any(String) })
       );
       expect(response.success).toBe(true);

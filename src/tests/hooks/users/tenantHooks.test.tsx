@@ -160,7 +160,7 @@ describe("Tenant Hooks", () => {
         queryKey: [`/users/${mockCuid}/filtered-tenants`],
       });
       expect(invalidateQueriesSpy).toHaveBeenCalledWith({
-        queryKey: [`/users/${mockCuid}/client_tenant/${mockUid}`],
+        queryKey: [`/users/${mockCuid}/tenants/${mockUid}/details`],
       });
     });
 

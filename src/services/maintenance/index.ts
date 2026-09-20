@@ -182,11 +182,9 @@ class MaintenanceService {
     mruid: string,
     payload: { vuid: string; scheduledDate?: string; estimatedCost?: number }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/vendor_assignment`,
-      payload,
-      { formId: `assign-vendor-${mruid}` }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/vendor`, payload, {
+      formId: `assign-vendor-${mruid}`,
+    });
   }
 
   async respondToAssignment(
@@ -208,11 +206,9 @@ class MaintenanceService {
     mruid: string,
     payload: { completionNotes?: string; actualCost?: number }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/mark_work_done`,
-      payload,
-      { formId: `mark-work-done-${mruid}` }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/completion`, payload, {
+      formId: `mark-work-done-${mruid}`,
+    });
   }
 
   async finalizeCompletion(
@@ -235,11 +231,9 @@ class MaintenanceService {
       comment?: string;
     }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/tenant_feedback`,
-      payload,
-      { formId: `submit-tenant-feedback-${mruid}` }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/feedback`, payload, {
+      formId: `submit-tenant-feedback-${mruid}`,
+    });
   }
 
   async cancelRequest(
@@ -247,11 +241,9 @@ class MaintenanceService {
     mruid: string,
     payload: { reason?: string }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/cancel_request`,
-      payload,
-      { formId: `cancel-maintenance-request-${mruid}` }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/cancel`, payload, {
+      formId: `cancel-maintenance-request-${mruid}`,
+    });
   }
 
   async updateRequest(
@@ -298,18 +290,14 @@ class MaintenanceService {
       mediaFiles.forEach((file, i) =>
         formData.append(`media[${i}][file]`, file)
       );
-      return axios.patch(
-        `${this.baseUrl}/${cuid}/${mruid}/update_request`,
-        formData,
-        { formId: `update-maintenance-request-${mruid}` }
-      );
+      return axios.patch(`${this.baseUrl}/${cuid}/${mruid}`, formData, {
+        formId: `update-maintenance-request-${mruid}`,
+      });
     }
 
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/update_request`,
-      payload,
-      { formId: `update-maintenance-request-${mruid}` }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}`, payload, {
+      formId: `update-maintenance-request-${mruid}`,
+    });
   }
 
   async submitWorkOrder(
@@ -328,7 +316,7 @@ class MaintenanceService {
     payload: ReviewWorkOrderPayload
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/work_order_review`,
+      `${this.baseUrl}/${cuid}/${mruid}/work-order/review`,
       payload,
       { formId: `review-work-order-${mruid}` }
     );
@@ -340,7 +328,7 @@ class MaintenanceService {
     payload: SubmitInvoicePayload
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.post(
-      `${this.baseUrl}/${cuid}/${mruid}/create_invoice`,
+      `${this.baseUrl}/${cuid}/${mruid}/invoices`,
       { ...payload, amount: Math.round(payload.amount * 100) },
       { formId: `submit-maintenance-invoice-${mruid}` }
     );
@@ -356,7 +344,7 @@ class MaintenanceService {
     }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/invoice_review`,
+      `${this.baseUrl}/${cuid}/${mruid}/invoices/review`,
       payload,
       { formId: `review-maintenance-invoice-${mruid}` }
     );
@@ -386,7 +374,7 @@ class MaintenanceService {
     const formData = new FormData();
     formData.append("invoice", file);
     return axios.post(
-      `${this.baseUrl}/${cuid}/${mruid}/scan_invoice`,
+      `${this.baseUrl}/${cuid}/${mruid}/invoice-scan`,
       formData,
       {
         headers: { "Content-Type": "multipart/form-data" },
@@ -400,7 +388,7 @@ class MaintenanceService {
     mruid: string
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/accept`,
+      `${this.baseUrl}/${cuid}/${mruid}/ai-suggestion/accept`,
       {},
       { formId: `accept-ai-suggestion-${mruid}` }
     );
@@ -411,7 +399,7 @@ class MaintenanceService {
     mruid: string
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
     return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/ai_suggestion/dismiss`,
+      `${this.baseUrl}/${cuid}/${mruid}/ai-suggestion/dismiss`,
       {},
       { formId: `dismiss-ai-suggestion-${mruid}` }
     );

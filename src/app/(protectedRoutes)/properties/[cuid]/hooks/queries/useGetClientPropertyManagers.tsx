@@ -23,7 +23,7 @@ export const useGetClientPropertyManagers = (
   );
 
   const query = useQuery({
-    queryKey: ["/property_managers", cuid, queryParams],
+    queryKey: ["/assignable-users", cuid, queryParams],
     queryFn: async () => {
       const resp = await userService.getClientPropertyManagers(
         cuid,

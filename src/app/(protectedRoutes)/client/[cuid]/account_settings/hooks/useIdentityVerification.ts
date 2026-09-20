@@ -9,7 +9,7 @@ export function useIdentityVerification(cuid: string) {
   const verifyMutation = useMutation({
     mutationFn: () => clientService.initiateIdentityVerification(cuid),
     onSuccess: (data) => {
-      window.location.href = data.url;
+      window.location.href = data.data.url;
     },
     onError: (error: any) => {
       openNotification(

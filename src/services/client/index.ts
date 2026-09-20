@@ -11,7 +11,7 @@ class ClientService {
   async getClientDetails(cuid: string) {
     try {
       const result = await axios.get(
-        `${this.baseUrl}/${cuid}/client_details`,
+        `${this.baseUrl}/${cuid}`,
         this.axiosConfig
       );
 
@@ -28,11 +28,10 @@ class ClientService {
     formId = "update-client-details"
   ) {
     try {
-      const result = await axios.patch(
-        `${this.baseUrl}/${cuid}/client_details`,
-        data,
-        { ...this.axiosConfig, formId }
-      );
+      const result = await axios.patch(`${this.baseUrl}/${cuid}`, data, {
+        ...this.axiosConfig,
+        formId,
+      });
       return result.data.data;
     } catch (error) {
       console.error("Error updating client details:", error);
@@ -72,7 +71,10 @@ class ClientService {
       {},
       { ...this.axiosConfig, formId: "identity-verification" }
     );
-    return result.data as { url: string; sessionId: string };
+    return result.data as {
+      success: boolean;
+      data: { url: string; sessionId: string };
+    };
   }
 
   async updatePaymentSettings(
@@ -80,7 +82,7 @@ class ClientService {
     data: { requireDepositRefundApproval: boolean }
   ) {
     const result = await axios.patch(
-      `${this.baseUrl}/${cuid}/client_details`,
+      `${this.baseUrl}/${cuid}`,
       { settings: data },
       { ...this.axiosConfig, formId: "update-payment-settings" }
     );
