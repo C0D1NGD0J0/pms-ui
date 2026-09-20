@@ -117,7 +117,7 @@ export function useLeaseFormManagement({
     useAvailableTenants({ cuid });
 
   const { data: managersResult, isLoading: isLoadingManagers } = useQuery({
-    queryKey: [`/users/${cuid}/property_managers`],
+    queryKey: [`/users/${cuid}/assignable-users`],
     queryFn: () => userService.getClientPropertyManagers(cuid, { limit: 100 }),
     enabled: !!cuid,
   });

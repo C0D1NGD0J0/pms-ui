@@ -20,11 +20,10 @@ class InvitationService {
 
   async sendInvite(cuid: string, inviteData: Partial<IInvitationFormData>) {
     return withErrorHandling(async () => {
-      const response = await axios.post(
-        `${this.baseUrl}/${cuid}`,
-        inviteData,
-        { ...this.axiosConfig, formId: "send-invitation" }
-      );
+      const response = await axios.post(`${this.baseUrl}/${cuid}`, inviteData, {
+        ...this.axiosConfig,
+        formId: "send-invitation",
+      });
       return response.data;
     }, "sendInvite");
   }

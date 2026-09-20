@@ -28,11 +28,10 @@ class ClientService {
     formId = "update-client-details"
   ) {
     try {
-      const result = await axios.patch(
-        `${this.baseUrl}/${cuid}`,
-        data,
-        { ...this.axiosConfig, formId }
-      );
+      const result = await axios.patch(`${this.baseUrl}/${cuid}`, data, {
+        ...this.axiosConfig,
+        formId,
+      });
       return result.data.data;
     } catch (error) {
       console.error("Error updating client details:", error);

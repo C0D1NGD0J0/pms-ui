@@ -182,11 +182,9 @@ class MaintenanceService {
     mruid: string,
     payload: { vuid: string; scheduledDate?: string; estimatedCost?: number }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/vendor`,
-      payload,
-      { formId: `assign-vendor-${mruid}` }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/vendor`, payload, {
+      formId: `assign-vendor-${mruid}`,
+    });
   }
 
   async respondToAssignment(
@@ -208,11 +206,9 @@ class MaintenanceService {
     mruid: string,
     payload: { completionNotes?: string; actualCost?: number }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/completion`,
-      payload,
-      { formId: `mark-work-done-${mruid}` }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/completion`, payload, {
+      formId: `mark-work-done-${mruid}`,
+    });
   }
 
   async finalizeCompletion(
@@ -247,11 +243,9 @@ class MaintenanceService {
     mruid: string,
     payload: { reason?: string }
   ): Promise<{ success: boolean; data: MaintenanceRequest }> {
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}/cancel`,
-      payload,
-      { formId: `cancel-maintenance-request-${mruid}` }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}/cancel`, payload, {
+      formId: `cancel-maintenance-request-${mruid}`,
+    });
   }
 
   async updateRequest(
@@ -298,18 +292,14 @@ class MaintenanceService {
       mediaFiles.forEach((file, i) =>
         formData.append(`media[${i}][file]`, file)
       );
-      return axios.patch(
-        `${this.baseUrl}/${cuid}/${mruid}`,
-        formData,
-        { formId: `update-maintenance-request-${mruid}` }
-      );
+      return axios.patch(`${this.baseUrl}/${cuid}/${mruid}`, formData, {
+        formId: `update-maintenance-request-${mruid}`,
+      });
     }
 
-    return axios.patch(
-      `${this.baseUrl}/${cuid}/${mruid}`,
-      payload,
-      { formId: `update-maintenance-request-${mruid}` }
-    );
+    return axios.patch(`${this.baseUrl}/${cuid}/${mruid}`, payload, {
+      formId: `update-maintenance-request-${mruid}`,
+    });
   }
 
   async submitWorkOrder(

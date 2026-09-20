@@ -643,7 +643,10 @@ export const USER_QUERY_KEYS = {
     `/users/${cuid}/filtered-users`,
     `page=${pagination.page}`,
   ],
-  getUserProfile: (cuid: string, uid: string) => [`/users/${cuid}/profile`, uid],
+  getUserProfile: (cuid: string, uid: string) => [
+    `/users/${cuid}/profile`,
+    uid,
+  ],
   getUserStats: (cuid: string, filters: unknown) => [
     `/users/${cuid}/users/stats`,
     filters,
