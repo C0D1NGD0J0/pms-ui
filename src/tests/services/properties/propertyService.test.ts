@@ -39,7 +39,7 @@ describe("PropertyService", () => {
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/add_property",
+        "/api/v1/properties/client-123",
         propertyData,
         expect.objectContaining({
           headers: expect.any(Object),
@@ -78,9 +78,7 @@ describe("PropertyService", () => {
       });
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        expect.stringContaining(
-          "/api/v1/properties/client-123/client_properties"
-        ),
+        expect.stringContaining("/api/v1/properties/client-123"),
         {}
       );
       expect((response as any).success).toBe(true);
@@ -101,9 +99,7 @@ describe("PropertyService", () => {
 
       // Verify the service method was called with correct endpoint
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        expect.stringContaining(
-          "/api/v1/properties/client-123/client_properties"
-        ),
+        expect.stringContaining("/api/v1/properties/client-123"),
         {}
       );
     });
@@ -131,7 +127,7 @@ describe("PropertyService", () => {
       );
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/client_property/prop-123",
+        "/api/v1/properties/client-123/prop-123",
         {}
       );
       expect((response as any).success).toBe(true);
@@ -159,7 +155,7 @@ describe("PropertyService", () => {
       );
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/client_properties/prop-123",
+        "/api/v1/properties/client-123/prop-123",
         updateData,
         expect.any(Object)
       );
@@ -183,7 +179,7 @@ describe("PropertyService", () => {
       );
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/delete_properties",
+        "/api/v1/properties/client-123",
         { pids: ["prop-123", "prop-456"] },
         expect.objectContaining({ formId: expect.any(String) })
       );
@@ -208,7 +204,7 @@ describe("PropertyService", () => {
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/validate_csv",
+        "/api/v1/properties/client-123/csv/validate",
         expect.any(FormData),
         expect.objectContaining({
           headers: { "Content-Type": "multipart/form-data" },
@@ -237,7 +233,7 @@ describe("PropertyService", () => {
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
-        "/api/v1/properties/client-123/import_properties_csv",
+        "/api/v1/properties/client-123/csv/import",
         expect.any(FormData),
         expect.objectContaining({
           headers: { "Content-Type": "multipart/form-data" },
@@ -510,9 +506,7 @@ describe("PropertyService", () => {
       // Verify the service method was called with correct endpoint
       // buildNestedQuery handles building the query params
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        expect.stringContaining(
-          "/api/v1/properties/client-123/client_properties"
-        ),
+        expect.stringContaining("/api/v1/properties/client-123"),
         {}
       );
     });
@@ -537,9 +531,7 @@ describe("PropertyService", () => {
       // Verify the service method was called with correct endpoint
       // buildNestedQuery handles omitting undefined/null/empty values
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        expect.stringContaining(
-          "/api/v1/properties/client-123/client_properties"
-        ),
+        expect.stringContaining("/api/v1/properties/client-123"),
         {}
       );
     });

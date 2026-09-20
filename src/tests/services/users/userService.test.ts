@@ -47,7 +47,7 @@ describe("UserService", () => {
       );
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `/api/v1/users/${mockCuid}/user_details/${mockUid}`,
+        `/api/v1/users/${mockCuid}/${mockUid}`,
         {}
       );
       expect(result).toEqual(mockResponse.data);
@@ -269,7 +269,7 @@ describe("UserService", () => {
 
       await userService.getClientPropertyManagers(mockCuid, params);
 
-      const expectedUrl = `/api/v1/users/${mockCuid}/property_managers?role=manager&department=operations&search=john&page=1&limit=10`;
+      const expectedUrl = `/api/v1/users/${mockCuid}/assignable-users?role=manager&department=operations&search=john&page=1&limit=10`;
       expect(mockedAxios.get).toHaveBeenCalledWith(expectedUrl, {});
     });
   });
@@ -291,7 +291,7 @@ describe("UserService", () => {
       await userService.getProfileDetails(mockCuid, mockUid);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `/api/v1/users/${mockCuid}/profile_details/?uid=${mockUid}`,
+        `/api/v1/users/${mockCuid}/profile?uid=${mockUid}`,
         {}
       );
     });
@@ -306,7 +306,7 @@ describe("UserService", () => {
       await userService.getProfileDetails(mockCuid, undefined);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `/api/v1/users/${mockCuid}/profile_details/`,
+        `/api/v1/users/${mockCuid}/profile`,
         {}
       );
     });
@@ -339,7 +339,7 @@ describe("UserService", () => {
       );
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `/api/v1/users/${mockCuid}/update_profile/?uid=${mockUid}`,
+        `/api/v1/users/${mockCuid}/profile?uid=${mockUid}`,
         updateData,
         expect.objectContaining({
           formId: expect.any(String),
@@ -396,7 +396,7 @@ describe("UserService", () => {
       await userService.getClientTenantDetails(mockCuid, mockUid);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `/api/v1/users/${mockCuid}/client_tenant/${mockUid}`,
+        `/api/v1/users/${mockCuid}/tenants/${mockUid}/details`,
         {}
       );
     });
@@ -412,7 +412,7 @@ describe("UserService", () => {
       await userService.getClientTenantDetails(mockCuid, mockUid, includes);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `/api/v1/users/${mockCuid}/client_tenant/${mockUid}?include=profile%2CleaseInfo%2CpaymentHistory`,
+        `/api/v1/users/${mockCuid}/tenants/${mockUid}/details?include=profile%2CleaseInfo%2CpaymentHistory`,
         {}
       );
     });
@@ -441,7 +441,7 @@ describe("UserService", () => {
       );
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `/api/v1/users/${mockCuid}/tenant_details/${mockUid}`,
+        `/api/v1/users/${mockCuid}/tenants/${mockUid}`,
         updateData,
         expect.objectContaining({ formId: expect.any(String) })
       );
@@ -476,7 +476,7 @@ describe("UserService", () => {
       const result = await userService.deactivateTenant(mockCuid, mockUid);
 
       expect(mockedAxios.delete).toHaveBeenCalledWith(
-        `/api/v1/users/${mockCuid}/tenant_details/${mockUid}`,
+        `/api/v1/users/${mockCuid}/tenants/${mockUid}`,
         expect.objectContaining({ formId: expect.any(String) })
       );
       expect(result).toEqual(mockResponse.data);

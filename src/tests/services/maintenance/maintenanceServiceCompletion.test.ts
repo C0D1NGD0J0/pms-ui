@@ -21,7 +21,7 @@ describe("Maintenance Service — Completion Flow", () => {
       });
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `${BASE}/${CUID}/${MRUID}/mark_work_done`,
+        `${BASE}/${CUID}/${MRUID}/completion`,
         { completionNotes: "All done", actualCost: 15000 },
         { formId: `mark-work-done-${MRUID}` }
       );

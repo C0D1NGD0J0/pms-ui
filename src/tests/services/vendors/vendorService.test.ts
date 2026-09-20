@@ -46,7 +46,7 @@ describe("VendorService", () => {
       const result = await vendorService.getVendorDetails(mockCuid, mockVuid);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `/api/v1/vendors/${mockCuid}/vendor_details/${mockVuid}`,
+        `/api/v1/vendors/${mockCuid}/${mockVuid}`,
         {}
       );
       expect(result).toEqual(mockResponse.data);
@@ -85,7 +85,7 @@ describe("VendorService", () => {
       const result = await vendorService.getFilteredVendors(mockCuid);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `/api/v1/vendors/${mockCuid}/filteredVendors`,
+        `/api/v1/vendors/${mockCuid}`,
         {}
       );
       expect(result).toEqual(mockResponse.data);
@@ -108,7 +108,7 @@ describe("VendorService", () => {
       await vendorService.getFilteredVendors(mockCuid, params);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `/api/v1/vendors/${mockCuid}/filteredVendors?status=active`,
+        `/api/v1/vendors/${mockCuid}?status=active`,
         {}
       );
     });
@@ -134,7 +134,7 @@ describe("VendorService", () => {
 
       await vendorService.getFilteredVendors(mockCuid, params);
 
-      const expectedUrl = `/api/v1/vendors/${mockCuid}/filteredVendors?status=active&businessType=plumbing&page=2&limit=20&sortBy=companyName&sort=asc`;
+      const expectedUrl = `/api/v1/vendors/${mockCuid}?status=active&businessType=plumbing&page=2&limit=20&sortBy=companyName&sort=asc`;
       expect(mockedAxios.get).toHaveBeenCalledWith(expectedUrl, {});
     });
 
@@ -270,7 +270,7 @@ describe("VendorService", () => {
       );
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `/api/v1/vendors/${mockCuid}/team_members/${mockVuid}`
+        `/api/v1/vendors/${mockCuid}/${mockVuid}/team`
       );
       expect(result).toEqual(mockResponse.data);
     });
@@ -292,7 +292,7 @@ describe("VendorService", () => {
 
       await vendorService.getVendorTeamMembers(mockCuid, mockVuid, pagination);
 
-      const expectedUrl = `/api/v1/vendors/${mockCuid}/team_members/${mockVuid}?status=active`;
+      const expectedUrl = `/api/v1/vendors/${mockCuid}/${mockVuid}/team?status=active`;
       expect(mockedAxios.get).toHaveBeenCalledWith(expectedUrl);
     });
 

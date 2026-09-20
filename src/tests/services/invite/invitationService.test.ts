@@ -41,7 +41,7 @@ describe("InvitationService", () => {
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
-        "/api/v1/invites/client-123/send_invite",
+        "/api/v1/invites/client-123",
         inviteData,
         expect.any(Object)
       );
@@ -82,7 +82,7 @@ describe("InvitationService", () => {
       );
 
       expect(mockedAxios.post).toHaveBeenCalledWith(
-        "/api/v1/invites/client-123/accept_invite/valid-token",
+        "/api/v1/invites/client-123/accept/valid-token",
         acceptData,
         expect.any(Object)
       );
@@ -112,7 +112,7 @@ describe("InvitationService", () => {
       );
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        "/api/v1/invites/client-123/decline_invite/valid-token",
+        "/api/v1/invites/client-123/decline/valid-token",
         declineData,
         expect.any(Object)
       );

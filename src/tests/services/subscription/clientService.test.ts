@@ -44,7 +44,7 @@ describe("ClientService", () => {
       const result = await clientService.getClientDetails(mockCuid);
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
-        `/api/v1/clients/${mockCuid}/client_details`,
+        `/api/v1/clients/${mockCuid}`,
         {}
       );
       expect(result).toEqual(mockClientData);
@@ -107,7 +107,7 @@ describe("ClientService", () => {
       const result = await clientService.updateClient(mockCuid, updateData);
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `/api/v1/clients/${mockCuid}/client_details`,
+        `/api/v1/clients/${mockCuid}`,
         updateData,
         expect.objectContaining({ formId: expect.any(String) })
       );
@@ -157,7 +157,7 @@ describe("ClientService", () => {
       const result = await clientService.updateClient(mockCuid, updateData);
 
       expect(mockedAxios.patch).toHaveBeenCalledWith(
-        `/api/v1/clients/${mockCuid}/client_details`,
+        `/api/v1/clients/${mockCuid}`,
         updateData,
         expect.objectContaining({ formId: expect.any(String) })
       );
