@@ -1,7 +1,8 @@
-import React from "react";
 import { useAuth } from "@store/index";
 import { Icon } from "@components/Icon";
+import React, { useEffect } from "react";
 import { stripHTML } from "@utils/helpers";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
@@ -10,6 +11,7 @@ import { PageHeader } from "@components/PageElements";
 import { Button, Form } from "@components/FormElements";
 import { PropertyChangesModal } from "@components/Property";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { AuthorizationBanner } from "@components/AuthorizationBanner";
 import { EditPropertyFormValues } from "@interfaces/property.interface";
 import { AccordionContainer, AccordionItem } from "@components/Accordion";
 import { PendingChangesBanner } from "@src/components/PendingChangesBanner";
@@ -276,11 +278,12 @@ export function EditPropertyView({
   }
 
   if (!propertyData) {
-    return <Loading size="regular" description="Property data not found." />;
+    return <PropertyNotFound cuid={user?.client?.cuid || ""} />;
   }
 
   return (
     <div className="page edit-property">
+      <AuthorizationBanner authorizationStatus={data?.authorizationStatus} />
       {data?.property?.pendingChangesPreview && (
         <PendingChangesBanner
           entityType="property"
@@ -371,6 +374,26 @@ export function EditPropertyView({
           onCancel={closeChangesModal}
         />
       )}
+    </div>
+  );
+}
+
+function PropertyNotFound({ cuid }: { cuid: string }) {
+  const router = useRouter();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.replace(cuid ? `/properties/${cuid}` : "/");
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [cuid, router]);
+
+  return (
+    <div className="page">
+      <Loading
+        size="regular"
+        description="Property not found. Redirecting to properties list..."
+      />
     </div>
   );
 }

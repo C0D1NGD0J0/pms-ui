@@ -316,4 +316,65 @@ describe("PropertyDetailPage", () => {
       });
     });
   });
+
+  describe("Management authorization banner", () => {
+    const renderWithAuthStatus = (authorizationStatus: unknown) => {
+      mockUsePropertyData.mockReturnValue({
+        data: { ...mockPropertyData, authorizationStatus },
+        isLoading: false,
+        error: null,
+      } as any);
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+      render(<PropertyShow params={params} />, { wrapper });
+    };
+
+    it("shows no banner when authorization is valid", async () => {
+      renderWithAuthStatus({ isAuthorized: true });
+      await waitFor(() =>
+        expect(screen.getByText("Test Property")).toBeInTheDocument()
+      );
+      expect(
+        screen.queryByText("Management Authorization Required")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Management Authorization Expiring")
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows an expiring warning with days remaining", async () => {
+      renderWithAuthStatus({ isAuthorized: true, daysUntilExpiry: 12 });
+      await waitFor(() =>
+        expect(
+          screen.getByText("Management Authorization Expiring")
+        ).toBeInTheDocument()
+      );
+      expect(screen.getByText("12 days")).toBeInTheDocument();
+      expect(screen.getByText("Renew Authorization")).toBeInTheDocument();
+    });
+
+    it("shows the blocking error with the API reason when not authorized", async () => {
+      renderWithAuthStatus({
+        isAuthorized: false,
+        reason: "Management authorization is inactive.",
+      });
+      await waitFor(() =>
+        expect(
+          screen.getByText("Management Authorization Required")
+        ).toBeInTheDocument()
+      );
+      expect(
+        screen.getByText("Management authorization is inactive.")
+      ).toBeInTheDocument();
+    });
+
+    it("shows no banner when the API omits authorizationStatus", async () => {
+      renderWithAuthStatus(undefined);
+      await waitFor(() =>
+        expect(screen.getByText("Test Property")).toBeInTheDocument()
+      );
+      expect(
+        screen.queryByText(/Management Authorization/)
+      ).not.toBeInTheDocument();
+    });
+  });
 });

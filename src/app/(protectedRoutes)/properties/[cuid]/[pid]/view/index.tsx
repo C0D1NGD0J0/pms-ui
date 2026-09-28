@@ -16,6 +16,7 @@ import { ILease, IUnit } from "@interfaces/unit.interface";
 import { LEASE_STATUS_BADGE_MAP } from "@utils/statusMaps";
 import { LeaseStatusEnum } from "@interfaces/lease.interface";
 import { dollarsToCents, formatCurrency } from "@utils/index";
+import { AuthorizationBanner } from "@components/AuthorizationBanner";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {
@@ -260,6 +261,10 @@ export function PropertyDetailView({
 
   return (
     <div className="page property-show">
+      <AuthorizationBanner
+        authorizationStatus={data?.authorizationStatus}
+        editUrl={`/properties/${cuid}/${pid}/edit`}
+      />
       <PageHeader
         title={data?.property?.name}
         subtitle={`Property ID: #${data?.property?.pid} | ${

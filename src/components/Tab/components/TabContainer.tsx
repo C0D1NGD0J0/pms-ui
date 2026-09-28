@@ -10,6 +10,7 @@ import { TabListProps, TabsProps } from "../interface";
 
 const validTabs = [
   "basic",
+  "property",
   "amenities",
   "documents",
   "financial",
