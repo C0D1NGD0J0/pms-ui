@@ -489,7 +489,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   type="number"
                   name="yearsInBusiness"
                   placeholder="Enter years in business"
-                  value={form.values.yearsInBusiness?.toString() || "0"}
+                  value={form.values.yearsInBusiness || ""}
                   onChange={(e) =>
                     form.setFieldValue(
                       "yearsInBusiness",
@@ -893,9 +893,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   type="number"
                   name="coverageAmount"
                   placeholder="Enter coverage amount"
-                  value={
-                    form.values.insuranceInfo?.coverageAmount?.toString() || "0"
-                  }
+                  value={form.values.insuranceInfo?.coverageAmount || ""}
                   onChange={(e) =>
                     form.setFieldValue(
                       "insuranceInfo.coverageAmount",

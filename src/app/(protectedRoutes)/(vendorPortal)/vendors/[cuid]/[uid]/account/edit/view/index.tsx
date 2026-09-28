@@ -163,7 +163,7 @@ export function VendorAccountEditView({
                   id="yearsInBusiness"
                   name="yearsInBusiness"
                   type="number"
-                  value={String(formData.yearsInBusiness)}
+                  value={(formData.yearsInBusiness as number) || ""}
                   onChange={(e) =>
                     handleChange("yearsInBusiness", Number(e.target.value) || 0)
                   }

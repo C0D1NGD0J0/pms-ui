@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FormSection } from "@components/FormLayout";
 import { IInvitationFormData } from "@interfaces/invitation.interface";
 import {
@@ -27,6 +27,47 @@ interface AddUserModalProps {
   isSubmitting?: boolean;
 }
 
+const createInitialFormData = (
+  userType: "employee" | "vendor"
+): IInvitationFormData => {
+  const base: IInvitationFormData = {
+    personalInfo: { firstName: "", lastName: "", phoneNumber: "" },
+    inviteeEmail: "",
+    role: userType === "employee" ? ("staff" as const) : ("vendor" as const),
+    status: "pending" as const,
+    metadata: {
+      inviteMessage: "",
+      expectedStartDate: undefined,
+      attachments: undefined,
+    },
+  };
+
+  if (userType === "employee") {
+    return {
+      ...base,
+      employeeInfo: {
+        jobTitle: "",
+        department: "",
+        employeeId: "",
+        reportsTo: "",
+        startDate: undefined,
+        permissions: [],
+      },
+    };
+  }
+
+  return {
+    ...base,
+    vendorInfo: {
+      companyName: "",
+      businessType: "",
+      servicesOffered: {},
+      primaryService: "",
+      contactPerson: { name: "", jobTitle: "", email: "", phone: "" },
+    },
+  };
+};
+
 export const AddUserModal: React.FC<AddUserModalProps> = ({
   userType,
   isOpen,
@@ -35,53 +76,13 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
   isSubmitting = false,
 }) => {
   const [messageCount, setMessageCount] = useState(0);
-  const [formData, setFormData] = useState<IInvitationFormData>(() => {
-    const baseData: IInvitationFormData = {
-      personalInfo: {
-        firstName: "",
-        lastName: "",
-        phoneNumber: "",
-      },
-      inviteeEmail: "",
-      role: userType === "employee" ? ("staff" as const) : ("vendor" as const),
-      status: "pending" as const,
-      metadata: {
-        inviteMessage: "",
-        expectedStartDate: undefined,
-        attachments: undefined,
-      },
-    };
+  const [formData, setFormData] = useState<IInvitationFormData>(() =>
+    createInitialFormData(userType)
+  );
 
-    if (userType === "employee") {
-      return {
-        ...baseData,
-        employeeInfo: {
-          jobTitle: "",
-          department: "",
-          employeeId: "",
-          reportsTo: "",
-          startDate: undefined,
-          permissions: [],
-        },
-      };
-    } else {
-      return {
-        ...baseData,
-        vendorInfo: {
-          companyName: "",
-          businessType: "",
-          servicesOffered: {},
-          primaryService: "",
-          contactPerson: {
-            name: "",
-            jobTitle: "",
-            email: "",
-            phone: "",
-          },
-        },
-      };
-    }
-  });
+  useEffect(() => {
+    if (isOpen) setFormData(createInitialFormData(userType));
+  }, [isOpen, userType]);
 
   const handleFieldChange = (field: string, value: any) => {
     setFormData((prev) => {
@@ -107,36 +108,7 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
   };
 
   const handleCancel = () => {
-    const resetData =
-      userType === "employee"
-        ? {
-            personalInfo: { firstName: "", lastName: "", phoneNumber: "" },
-            inviteeEmail: "",
-            role: "staff" as const,
-            employeeInfo: {
-              jobTitle: "",
-              department: "",
-              employeeId: "",
-              reportsTo: "",
-              startDate: undefined,
-              permissions: [],
-            },
-            status: "pending" as const,
-          }
-        : {
-            personalInfo: { firstName: "", lastName: "", phoneNumber: "" },
-            inviteeEmail: "",
-            role: "vendor" as const,
-            vendorInfo: {
-              companyName: "",
-              businessType: "",
-              servicesOffered: {},
-              contactPerson: { name: "", jobTitle: "", email: "", phone: "" },
-            },
-            status: "pending" as const,
-          };
-
-    setFormData(resetData);
+    setFormData(createInitialFormData(userType));
     onClose();
   };
 

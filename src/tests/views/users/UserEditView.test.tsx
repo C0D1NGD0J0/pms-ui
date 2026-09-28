@@ -1,6 +1,6 @@
 import React from "react";
 import "@testing-library/jest-dom";
-import { render, screen } from "@tests/utils/test-utils";
+import { fireEvent, render, screen } from "@tests/utils/test-utils";
 import { UserEditView } from "@app/(protectedRoutes)/users/[cuid]/user-edit/[uid]/view";
 
 // ── External dependency mocks ─────────────────────────────────────────────
@@ -413,6 +413,38 @@ describe("UserEditView — access control", () => {
       render(<UserEditView cuid="c1" uid="u1" userType="vendor" />);
 
       expect(screen.getByText(/access restricted/i)).toBeInTheDocument();
+    });
+  });
+
+  describe("vendor edit — number inputs", () => {
+    const openSection = (label: string) => {
+      const trigger = screen
+        .getAllByText(label)
+        .map((el) => el.closest("button"))
+        .find(Boolean) as HTMLButtonElement;
+      fireEvent.click(trigger);
+    };
+
+    it("renders a zero yearsInBusiness as empty so it can be typed over", () => {
+      render(<UserEditView cuid="c1" uid="u1" userType="vendor" />);
+      openSection("Company Information");
+
+      const input = document.getElementById(
+        "yearsInBusiness"
+      ) as HTMLInputElement;
+      expect(input).toBeInTheDocument();
+      expect(input.value).toBe("");
+    });
+
+    it("renders a zero coverageAmount as empty so it can be typed over", () => {
+      render(<UserEditView cuid="c1" uid="u1" userType="vendor" />);
+      openSection("Insurance Information");
+
+      const input = document.getElementById(
+        "coverageAmount"
+      ) as HTMLInputElement;
+      expect(input).toBeInTheDocument();
+      expect(input.value).toBe("");
     });
   });
 });
