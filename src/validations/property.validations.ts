@@ -110,7 +110,16 @@ export const propertySchema = z
       .array(
         z.object({
           documentType: z
-            .enum(["deed", "tax", "insurance", "inspection", "other", "lease"])
+            .enum([
+              "deed",
+              "tax",
+              "insurance",
+              "inspection",
+              "other",
+              "lease",
+              "authorization_letter",
+              "proof_of_ownership",
+            ])
             .optional(),
           description: z.string().optional(),
           externalUrl: z.union([z.string().url(), z.literal("")]).optional(),
@@ -151,7 +160,6 @@ export const propertySchema = z
           .optional()
           .default(""),
         phone: z.string().max(20).optional().default(""),
-        taxId: z.string().max(50).optional().default(""),
         notes: z.string().max(500).optional().default(""),
       })
       .optional(),

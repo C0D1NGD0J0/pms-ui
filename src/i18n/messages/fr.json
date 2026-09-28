@@ -590,6 +590,8 @@
     "amenities": "Commodités",
     "financials": "Informations financières",
     "documents": "Documents",
+    "ownerAuthorizationTab": "Propriétaire et autorisation",
+    "ownerInfoTab": "Informations du propriétaire",
     "managers": "Gestionnaires de propriétés",
     "search": "Rechercher des propriétés...",
     "noProperties": "Aucune propriété trouvée",

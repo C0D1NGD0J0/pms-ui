@@ -783,6 +783,8 @@
     "amenities": "Amenities",
     "financials": "Financial Information",
     "documents": "Documents",
+    "ownerAuthorizationTab": "Owner & Authorization",
+    "ownerInfoTab": "Owner Info",
     "units": {
       "title": "Units",
       "addUnit": "Add Unit",
@@ -834,6 +836,35 @@
       "authorization": "Management authorization",
       "goBack": "Go Back",
       "confirm": "Create Property"
+    },
+    "ownership": {
+      "selectTitle": "How is this property owned?",
+      "selectSubtitle": "This determines what verification documents are needed.",
+      "change": "Change",
+      "types": {
+        "companyOwned": "Company Owned",
+        "companyOwnedDesc": "Your company directly owns and manages this property",
+        "companyOwnedVerification": "Deed or title document required",
+        "externalOwner": "External Owner",
+        "externalOwnerDesc": "You manage this property on behalf of an external owner",
+        "externalOwnerVerification": "Authorization letter required",
+        "selfOwned": "Self Owned",
+        "selfOwnedDesc": "You personally own this property and manage it yourself",
+        "selfOwnedVerification": "Proof of ownership required"
+      },
+      "verification": {
+        "sectionTitle": "Ownership Verification Document",
+        "required": "Required for verification",
+        "deedLabel": "Deed or Title Document",
+        "deedDesc": "Upload the property deed or title certificate to verify company ownership.",
+        "authLetterLabel": "Authorization Letter",
+        "authLetterDesc": "Upload the signed management authorization letter from the property owner.",
+        "proofLabel": "Proof of Ownership",
+        "proofDesc": "Upload the property deed or ownership certificate to verify your ownership.",
+        "skipForNow": "Skip for now",
+        "skipWarning": "This property will be created as unverified. You can upload verification documents later from the property edit page.",
+        "unverifiedWarning": "This property will be created as unverified."
+      }
     }
   },
   "leases": {

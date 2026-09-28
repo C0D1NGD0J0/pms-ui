@@ -218,7 +218,6 @@ export function usePropertyFormBase({
         "owner.name",
         "owner.email",
         "owner.phone",
-        "owner.taxId",
         "owner.notes",
         "authorization.isActive",
         "authorization.expiresAt",

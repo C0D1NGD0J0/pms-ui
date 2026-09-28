@@ -25,6 +25,14 @@ export enum PropertyOccupancyStatusEnum {
   PARTIALLY_OCCUPIED = "partially_occupied",
 }
 
+export enum VerificationStatusEnum {
+  UNVERIFIED = "unverified",
+  VERIFIED = "verified",
+  REJECTED = "rejected",
+}
+
+export type VerificationStatus = "unverified" | "verified" | "rejected";
+
 // MongoDB generated fields that should be excluded from form values
 type MongoDbGeneratedFields =
   | "_id"
@@ -115,7 +123,6 @@ export interface IPropertyOwner {
   name?: string;
   email?: string;
   phone?: string;
-  taxId?: string;
   notes?: string;
 }
 
@@ -316,22 +323,22 @@ interface IUnitStats {
 }
 
 export const defaultPropertyValues: PropertyFormValues = {
-  name: "",
+  name: "Kensington Terrace",
   cuid: "",
   pid: "",
   managedBy: undefined,
   assignedStaff: [],
-  operationalStatus: "" as PropertyStatusEnum,
-  yearBuilt: 1800,
-  propertyType: "" as PropertyTypesEnum,
+  operationalStatus: "available" as PropertyStatusEnum,
+  yearBuilt: 2018,
+  propertyType: "apartment" as PropertyTypesEnum,
   address: {
-    fullAddress: "",
-    city: "",
-    state: "",
-    postCode: "",
-    country: "",
-    street: "",
-    streetNumber: "",
+    fullAddress: "88 Kensington Avenue, Toronto, ON M5T 2K2",
+    city: "Toronto",
+    state: "ON",
+    postCode: "M5T 2K2",
+    country: "Canada",
+    street: "Kensington Avenue",
+    streetNumber: "88",
     unitNumber: "",
   },
   financialDetails: {
@@ -342,53 +349,53 @@ export const defaultPropertyValues: PropertyFormValues = {
     lastAssessmentDate: "",
   },
   fees: {
-    currency: "USD",
+    currency: "CAD",
     rentAmount: "0.00",
     managementFees: "0.00",
     securityDeposit: "0.00",
   },
   specifications: {
-    totalArea: 0,
+    totalArea: 32000,
     lotSize: 0,
     bedrooms: 0,
     bathrooms: 0,
-    floors: 1,
+    floors: 6,
     garageSpaces: 0,
-    maxOccupants: 1,
+    maxOccupants: 54,
   },
   utilities: {
-    water: false,
-    gas: false,
-    electricity: false,
-    internet: false,
-    trash: false,
+    water: true,
+    gas: true,
+    electricity: true,
+    internet: true,
+    trash: true,
     cableTV: false,
   },
   description: {
-    text: "",
+    text: "Modern mid-rise in the heart of Kensington Market. Walking distance to Dundas and Spadina.",
     html: "",
   },
-  occupancyStatus: "" as PropertyOccupancyStatusEnum,
+  occupancyStatus: "partially_occupied" as PropertyOccupancyStatusEnum,
   interiorAmenities: {
-    airConditioning: false,
-    heating: false,
+    airConditioning: true,
+    heating: true,
     washerDryer: false,
     dishwasher: false,
     fridge: false,
     furnished: false,
-    storageSpace: false,
+    storageSpace: true,
   },
   communityAmenities: {
     swimmingPool: false,
-    fitnessCenter: false,
-    elevator: false,
-    parking: false,
-    securitySystem: false,
+    fitnessCenter: true,
+    elevator: true,
+    parking: true,
+    securitySystem: true,
     petFriendly: false,
-    laundryFacility: false,
+    laundryFacility: true,
     doorman: false,
   },
-  maxAllowedUnits: 1,
+  maxAllowedUnits: 18,
   documents: [],
   images: [],
   owner: {
@@ -396,7 +403,6 @@ export const defaultPropertyValues: PropertyFormValues = {
     name: "",
     email: "",
     phone: "",
-    taxId: "",
     notes: "",
   },
   authorization: {

@@ -1,13 +1,15 @@
-import React, { useState } from "react";
 import { Icon } from "@components/Icon";
+import { Banner } from "@components/Banner";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
+import React, { useState, useMemo } from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { PageHeader } from "@components/PageElements";
 import { Button, Modal, Form } from "@components/FormElements";
 import { TabContainer, TabListItem, TabList } from "@components/Tab";
 import { EditPropertyFormValues } from "@interfaces/property.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
+import { CsvUploadConfig, CsvUploadModal } from "@components/CsvUploadModal";
 import {
   PanelsWrapper,
   PanelContent,
@@ -15,11 +17,15 @@ import {
   Panel,
 } from "@components/Panel";
 import {
+  OwnershipTypeSelector,
+  OwnershipType,
+} from "@app/(protectedRoutes)/properties/[cuid]/components/OwnershipTypeSelector";
+import {
   PropertyInfoTab,
-  CsvUploadModal,
   BasicInfoTab,
   AmenitiesTab,
   DocumentsTab,
+  OwnerTab,
 } from "@app/(protectedRoutes)/properties/[cuid]/components";
 
 interface CreatePropertyViewProps {
@@ -39,10 +45,11 @@ interface CreatePropertyViewProps {
   isSubmitting: boolean;
   handleSubmit: (values: EditPropertyFormValues) => void;
   isCSVModalOpen: boolean;
+  csvUploadConfig: CsvUploadConfig;
   handleOpenCSVModal: () => void;
   handleCloseCSVModal: () => void;
   handleReset: () => void;
-  handleNextTab: () => void;
+  handleNextTab: (tabKeys?: string[]) => void;
 }
 
 export function CreatePropertyView({
@@ -62,6 +69,7 @@ export function CreatePropertyView({
   isSubmitting,
   handleSubmit,
   isCSVModalOpen,
+  csvUploadConfig,
   handleOpenCSVModal,
   handleCloseCSVModal,
   handleReset,
@@ -69,9 +77,26 @@ export function CreatePropertyView({
 }: CreatePropertyViewProps) {
   const t = useTranslations("properties");
   const tc = useTranslations("common.actions");
+  const tv = useTranslations("properties.ownership.verification");
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [pendingValues, setPendingValues] =
     useState<EditPropertyFormValues | null>(null);
+  const [ownershipType, setOwnershipType] = useState<OwnershipType | null>(
+    null
+  );
+
+  const handleOwnershipSelect = (type: OwnershipType | null) => {
+    setOwnershipType(type);
+    if (type) {
+      propertyForm.setFieldValue("owner.type", type);
+      setActiveTab("basic");
+    }
+  };
+
+  const handleCancel = () => {
+    handleReset();
+    setOwnershipType(null);
+  };
 
   const handlePreSubmit = (values: EditPropertyFormValues) => {
     setPendingValues(values);
@@ -86,64 +111,106 @@ export function CreatePropertyView({
     }
   };
 
-  const tabs = [
-    {
-      key: "basic",
-      tabLabel: t("basicInfo"),
-      content: (
-        <BasicInfoTab
-          permission={permission}
-          saveAddress={saveAddress}
-          propertyForm={propertyForm}
-          handleOnChange={handleOnChange}
-          propertyManagers={propertyManagers}
-          propertyTypeOptions={propertyTypeOptions}
-          propertyStatusOptions={propertyStatusOptions}
-        />
-      ),
-    },
-    {
-      key: "property",
-      tabLabel: t("propertyDetails"),
-      content: (
-        <PropertyInfoTab
-          permission={permission}
-          propertyForm={propertyForm}
-          formConfig={formConfig}
-          handleOnChange={handleOnChange}
-          propertyTypeOptions={propertyTypeOptions}
-          propertyStatusOptions={propertyStatusOptions}
-        />
-      ),
-    },
-    {
-      key: "amenities",
-      tabLabel: t("amenities"),
-      content: <AmenitiesTab propertyForm={propertyForm} />,
-    },
-    {
+  const needsOwnerTab =
+    ownershipType === "external_owner" || ownershipType === "self_owned";
+
+  const REQUIRED_DOC_TYPE: Record<string, string> = {
+    company_owned: "deed",
+    external_owner: "authorization_letter",
+    self_owned: "proof_of_ownership",
+  };
+
+  const hasVerificationDoc = ownershipType
+    ? propertyForm.values.documents?.some(
+        (doc: any) => doc.documentType === REQUIRED_DOC_TYPE[ownershipType]
+      )
+    : false;
+
+  const tabs = useMemo(() => {
+    const baseTabs = [
+      {
+        key: "basic",
+        tabLabel: t("basicInfo"),
+        content: (
+          <BasicInfoTab
+            permission={permission}
+            saveAddress={saveAddress}
+            propertyForm={propertyForm}
+            handleOnChange={handleOnChange}
+            propertyManagers={propertyManagers}
+            propertyTypeOptions={propertyTypeOptions}
+            propertyStatusOptions={propertyStatusOptions}
+          />
+        ),
+      },
+      {
+        key: "property",
+        tabLabel: t("propertyDetails"),
+        content: (
+          <PropertyInfoTab
+            permission={permission}
+            propertyForm={propertyForm}
+            formConfig={formConfig}
+            handleOnChange={handleOnChange}
+            propertyTypeOptions={propertyTypeOptions}
+            propertyStatusOptions={propertyStatusOptions}
+          />
+        ),
+      },
+      {
+        key: "amenities",
+        tabLabel: t("amenities"),
+        content: <AmenitiesTab propertyForm={propertyForm} />,
+      },
+    ];
+
+    if (needsOwnerTab) {
+      baseTabs.push({
+        key: "owner",
+        tabLabel:
+          ownershipType === "external_owner"
+            ? t("ownerAuthorizationTab")
+            : t("ownerInfoTab"),
+        content: (
+          <OwnerTab
+            permission={permission}
+            form={propertyForm}
+            handleOnChange={handleOnChange}
+          />
+        ),
+      });
+    }
+
+    baseTabs.push({
       key: "documents",
       tabLabel: t("documents"),
       content: (
         <DocumentsTab
           permission={permission}
           propertyForm={propertyForm}
-          documentTypeOptions={
-            documentTypeOptions as {
-              value:
-                | "deed"
-                | "tax"
-                | "insurance"
-                | "inspection"
-                | "other"
-                | "lease";
-              label: string;
-            }[]
-          }
+          documentTypeOptions={documentTypeOptions}
+          ownershipType={ownershipType}
         />
       ),
-    },
-  ];
+    });
+
+    return baseTabs;
+  }, [
+    needsOwnerTab,
+    ownershipType,
+    permission,
+    saveAddress,
+    propertyForm,
+    handleOnChange,
+    propertyManagers,
+    propertyTypeOptions,
+    propertyStatusOptions,
+    formConfig,
+    documentTypeOptions,
+    t,
+  ]);
+
+  const lastTabKey = tabs[tabs.length - 1].key;
 
   if (formConfigLoading) {
     return <Loading size="regular" description={t("newProperty")} />;
@@ -168,7 +235,11 @@ export function CreatePropertyView({
         }
       />
 
-      <CsvUploadModal isOpen={isCSVModalOpen} onClose={handleCloseCSVModal} />
+      <CsvUploadModal
+        isOpen={isCSVModalOpen}
+        onClose={handleCloseCSVModal}
+        config={csvUploadConfig}
+      />
 
       <Modal
         isOpen={showConfirmModal}
@@ -176,105 +247,171 @@ export function CreatePropertyView({
           setShowConfirmModal(false);
           setPendingValues(null);
         }}
-        title={t("confirmCreate.title")}
+        size="small"
       >
-        <div className="confirm-create-modal">
-          <p>{t("confirmCreate.description")}</p>
-          <ul>
-            <li>
-              <Icon name="bx-dollar-circle" /> {t("confirmCreate.financials")}
-            </li>
-            <li>
-              <Icon name="bx-user" /> {t("confirmCreate.ownership")}
-            </li>
-            <li>
-              <Icon name="bx-file" /> {t("confirmCreate.authorization")}
-            </li>
-          </ul>
-          <div className="form-actions">
-            <Button
-              className="btn btn-default"
-              label={t("confirmCreate.goBack")}
-              onClick={() => {
-                setShowConfirmModal(false);
-                setPendingValues(null);
-              }}
-            />
-            <Button
-              className="btn btn-primary"
-              label={t("confirmCreate.confirm")}
-              onClick={handleConfirmCreate}
-              disabled={isSubmitting}
-              loading={isSubmitting}
-              icon={<Icon name="bx-check" />}
-            />
+        <Modal.Header
+          title={t("confirmCreate.title")}
+          onClose={() => {
+            setShowConfirmModal(false);
+            setPendingValues(null);
+          }}
+        />
+        <Modal.Content>
+          <div className="confirm-create-modal">
+            <div className="confirm-create-modal__icon">
+              <Icon name="bx-building-house" />
+            </div>
+            <p className="confirm-create-modal__description">
+              {t("confirmCreate.description")}
+            </p>
+            <ul className="confirm-create-modal__list">
+              <li className="confirm-create-modal__item">
+                <span className="item-icon">
+                  <Icon name="bx-dollar-circle" />
+                </span>
+                <span className="item-label">
+                  {t("confirmCreate.financials")}
+                </span>
+              </li>
+              {!needsOwnerTab && (
+                <>
+                  <li className="confirm-create-modal__item">
+                    <span className="item-icon">
+                      <Icon name="bx-user" />
+                    </span>
+                    <span className="item-label">
+                      {t("confirmCreate.ownership")}
+                    </span>
+                  </li>
+                  <li className="confirm-create-modal__item">
+                    <span className="item-icon">
+                      <Icon name="bx-file" />
+                    </span>
+                    <span className="item-label">
+                      {t("confirmCreate.authorization")}
+                    </span>
+                  </li>
+                </>
+              )}
+            </ul>
+            {!hasVerificationDoc && (
+              <Banner
+                type="warning"
+                icon="bx-shield-quarter"
+                title={tv("unverifiedWarning")}
+                className="mt-3"
+              />
+            )}
           </div>
-        </div>
+        </Modal.Content>
+        <Modal.Footer>
+          <Button
+            className="btn btn-default"
+            label={t("confirmCreate.goBack")}
+            onClick={() => {
+              setShowConfirmModal(false);
+              setPendingValues(null);
+            }}
+          />
+          <Button
+            className="btn btn-primary"
+            label={t("confirmCreate.confirm")}
+            onClick={handleConfirmCreate}
+            disabled={isSubmitting}
+            loading={isSubmitting}
+            icon={<Icon name="bx-check" />}
+          />
+        </Modal.Footer>
       </Modal>
 
       <div className="flex-row resource-form">
         <PanelsWrapper>
           <Panel>
-            <PanelHeader
-              headerTitleComponent={
-                <TabContainer
-                  mode="new"
-                  onChange={setActiveTab}
-                  defaultTab={activeTab}
-                >
-                  <TabList>
-                    {tabs.map((tab) => (
-                      <TabListItem
-                        id={tab.key}
-                        key={tab.key}
-                        disabled={false}
-                        label={tab.tabLabel}
-                        hasError={hasTabErrors(tab.key)}
-                      />
-                    ))}
-                  </TabList>
-                </TabContainer>
-              }
-            />
-            <Form
-              id="propertyForm"
-              disabled={isSubmitting}
-              onSubmit={propertyForm.onSubmit(handlePreSubmit)}
-            >
-              {tabs.map((tab) => (
-                <PanelContent
-                  key={tab.key}
-                  className={`tab-content ${
-                    activeTab === tab.key ? "active" : ""
-                  }`}
-                >
-                  {activeTab === tab.key && tab.content}
-                </PanelContent>
-              ))}
-
-              <div className="form-actions">
-                <Button
-                  className="btn btn-default"
-                  label={tc("cancel")}
-                  onClick={handleReset}
+            {!ownershipType ? (
+              <PanelContent>
+                <OwnershipTypeSelector
+                  selected={ownershipType}
+                  onSelect={handleOwnershipSelect}
                 />
+              </PanelContent>
+            ) : (
+              <>
+                <PanelContent>
+                  <OwnershipTypeSelector
+                    selected={ownershipType}
+                    onSelect={handleOwnershipSelect}
+                  />
+                </PanelContent>
+                <PanelHeader
+                  headerTitleComponent={
+                    <TabContainer
+                      mode="new"
+                      onChange={setActiveTab}
+                      defaultTab={activeTab}
+                      requestedTab={activeTab}
+                    >
+                      <TabList>
+                        {tabs.map((tab) => (
+                          <TabListItem
+                            id={tab.key}
+                            key={tab.key}
+                            disabled={false}
+                            label={tab.tabLabel}
+                            hasError={hasTabErrors(tab.key)}
+                          />
+                        ))}
+                      </TabList>
+                    </TabContainer>
+                  }
+                />
+                <Form
+                  id="propertyForm"
+                  disabled={isSubmitting}
+                  onSubmit={propertyForm.onSubmit(handlePreSubmit)}
+                >
+                  {tabs.map((tab) => (
+                    <PanelContent
+                      key={tab.key}
+                      className={`tab-content ${
+                        activeTab === tab.key ? "active" : "hidden"
+                      }`}
+                    >
+                      {tab.content}
+                    </PanelContent>
+                  ))}
 
-                {activeTab !== "documents" ? (
-                  <Button
-                    className="btn btn-primary"
-                    label={tc("next")}
-                    onClick={handleNextTab}
-                  />
-                ) : (
-                  <Button
-                    type="submit"
-                    label={tc("create")}
-                    className="btn btn-primary"
-                    disabled={!propertyForm.isValid() || isSubmitting}
-                  />
-                )}
-              </div>
-            </Form>
+                  <div
+                    className="form-actions"
+                    style={{ paddingRight: "1.5rem" }}
+                  >
+                    <Button
+                      type="button"
+                      className="btn btn-default"
+                      label={tc("cancel")}
+                      onClick={handleCancel}
+                    />
+
+                    {activeTab !== lastTabKey ? (
+                      <Button
+                        key="next-btn"
+                        type="button"
+                        className="btn btn-primary"
+                        label={tc("next")}
+                        onClick={() => handleNextTab(tabs.map((t) => t.key))}
+                      />
+                    ) : (
+                      <Button
+                        key="submit-btn"
+                        type="submit"
+                        label={tc("create")}
+                        className="btn btn-primary"
+                        disabled={!propertyForm.isValid() || isSubmitting}
+                      />
+                    )}
+                  </div>
+                </Form>
+              </>
+            )}
           </Panel>
         </PanelsWrapper>
       </div>
