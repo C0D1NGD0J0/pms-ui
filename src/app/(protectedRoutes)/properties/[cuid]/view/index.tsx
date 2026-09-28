@@ -7,12 +7,12 @@ import { Button } from "@components/FormElements";
 import { IUnit } from "@interfaces/unit.interface";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
-import { CsvUploadModal } from "@properties/components";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { UsageIndicator } from "@components/UsageIndicator";
 import { FilterOption } from "@interfaces/common.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { PropertyChangesModal, AllUnitsModal } from "@components/Property";
+import { CsvUploadConfig, CsvUploadModal } from "@components/CsvUploadModal";
 
 interface PropertiesViewProps {
   client: { cuid: string } | null;
@@ -27,6 +27,7 @@ interface PropertiesViewProps {
   };
   filterOptions: FilterOption[];
   isCsvModalOpen: boolean;
+  csvUploadConfig: CsvUploadConfig;
   selectedProperty: any;
   isChangesModalOpen: boolean;
   propertyColumns: any[];
@@ -53,6 +54,7 @@ export function PropertiesView({
   pagination,
   filterOptions,
   isCsvModalOpen,
+  csvUploadConfig,
   selectedProperty,
   isChangesModalOpen,
   propertyColumns,
@@ -176,7 +178,11 @@ export function PropertiesView({
           </Panel>
         </PanelsWrapper>
       </div>
-      <CsvUploadModal isOpen={isCsvModalOpen} onClose={closeCsvModal} />
+      <CsvUploadModal
+        isOpen={isCsvModalOpen}
+        onClose={closeCsvModal}
+        config={csvUploadConfig}
+      />
       <AllUnitsModal
         isOpen={!!selectedPropertyForUnits}
         onClose={closeUnitsModal}

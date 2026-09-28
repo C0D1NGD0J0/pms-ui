@@ -12,6 +12,7 @@ import { renderTruncatedText } from "@src/components/Utils";
 import { OCCUPANCY_STATUS_LABEL } from "@src/utils/statusMaps";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { useGetAllProperties, useGetPropertyUnits } from "@properties/hooks";
+import { getPropertyCsvUploadConfig } from "@properties/utils/csvUploadConfig";
 
 export function usePropertiesLogic() {
   const { client } = useAuth();
@@ -206,6 +207,8 @@ export function usePropertiesLogic() {
     },
   ];
 
+  const csvUploadConfig = getPropertyCsvUploadConfig(client?.cuid || "");
+
   return {
     client,
     permissions,
@@ -214,6 +217,7 @@ export function usePropertiesLogic() {
     pagination,
     filterOptions,
     isCsvModalOpen,
+    csvUploadConfig,
     selectedProperty,
     isChangesModalOpen,
     propertyColumns,

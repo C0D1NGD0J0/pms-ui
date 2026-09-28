@@ -2,6 +2,7 @@ import axios from "@configs/axios";
 import { buildNestedQuery } from "@utils/helpers";
 import { NestedQueryParams } from "@src/interfaces";
 import { prepareRequestData } from "@utils/formDataTransformer";
+import { CsvImportFieldsResponse } from "@interfaces/csv.interface";
 import {
   IServerResponseWithPagination,
   IServerResponse,
@@ -46,9 +47,16 @@ class PropertyService {
     }
   }
 
-  async validatePropertiesCSV(cuid: string, file: File) {
+  async validatePropertiesCSV(
+    cuid: string,
+    file: File,
+    columnMapping?: Record<string, string>
+  ) {
     const formData = new FormData();
     formData.append("csv_file", file);
+    if (columnMapping) {
+      formData.append("columnMapping", JSON.stringify(columnMapping));
+    }
     try {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/csv/validate`,
@@ -65,9 +73,16 @@ class PropertyService {
     }
   }
 
-  async addMultipleProperties(cuid: string, file: File) {
+  async addMultipleProperties(
+    cuid: string,
+    file: File,
+    columnMapping?: Record<string, string>
+  ) {
     const formData = new FormData();
     formData.append("csv_file", file);
+    if (columnMapping) {
+      formData.append("columnMapping", JSON.stringify(columnMapping));
+    }
     try {
       const result = await axios.post(
         `${this.baseUrl}/${cuid}/csv/import`,
@@ -80,6 +95,23 @@ class PropertyService {
       return result;
     } catch (error) {
       console.error("Error creating property:", error);
+      throw error;
+    }
+  }
+
+  async getCsvImportFields(
+    cuid: string,
+    platform?: string
+  ): Promise<CsvImportFieldsResponse> {
+    try {
+      const query = platform ? `?platform=${encodeURIComponent(platform)}` : "";
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/csv/import-fields${query}`,
+        { formId: "get-property-csv-import-fields" }
+      );
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching CSV import fields:", error);
       throw error;
     }
   }
@@ -332,6 +364,48 @@ class PropertyService {
     });
 
     return params.toString();
+  }
+
+  // ── Verification endpoints ──────────────────────────────────────────
+
+  async getPendingVerifications(cuid: string, params?: PaginationQuery) {
+    const result = await axios.get(
+      `${this.baseUrl}/${cuid}/pending-verifications`,
+      { ...this.axiosConfig, params }
+    );
+    return result;
+  }
+
+  async verifyProperty(cuid: string, pid: string, notes?: string) {
+    const result = await axios.patch(
+      `${this.baseUrl}/${cuid}/properties/${pid}/verify`,
+      { notes },
+      this.axiosConfig
+    );
+    return result;
+  }
+
+  async rejectVerification(cuid: string, pid: string, reason: string) {
+    const result = await axios.patch(
+      `${this.baseUrl}/${cuid}/properties/${pid}/reject-verification`,
+      { reason },
+      this.axiosConfig
+    );
+    return result;
+  }
+
+  async grantVerificationGracePeriod(
+    cuid: string,
+    pid: string,
+    expiresAt: string,
+    notes?: string
+  ) {
+    const result = await axios.patch(
+      `${this.baseUrl}/${cuid}/properties/${pid}/verification-grace-period`,
+      { expiresAt, notes },
+      this.axiosConfig
+    );
+    return result;
   }
 }
 
