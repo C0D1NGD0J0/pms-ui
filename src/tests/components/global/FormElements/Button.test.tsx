@@ -63,6 +63,18 @@ describe("Button Component", () => {
     ).toBeInTheDocument();
   });
 
+  it("honours the standard aria-label attribute", () => {
+    render(<Button label="" aria-label="Close" />);
+
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+  });
+
+  it("omits an empty aria-label for icon-only buttons without a name", () => {
+    render(<Button label="" />);
+
+    expect(screen.getByRole("button")).not.toHaveAttribute("aria-label");
+  });
+
   it("renders with form attribute", () => {
     render(<Button label="Submit" formId="test-form" />);
 

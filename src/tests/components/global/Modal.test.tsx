@@ -1,5 +1,6 @@
 import { Modal } from "@components/FormElements/Modal/Modal";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { ModalHeader } from "@components/FormElements/Modal/ModalHeader";
 
 // Mock createPortal to render in the same DOM
 jest.mock("react-dom", () => ({
@@ -64,5 +65,16 @@ describe("Modal", () => {
     );
 
     expect(container.querySelector(".custom-modal")).toBeInTheDocument();
+  });
+
+  it("gives the header close button an accessible name", () => {
+    render(
+      <Modal isOpen={true} onClose={mockOnClose}>
+        <ModalHeader title="Edit" onClose={mockOnClose} />
+      </Modal>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
 });
