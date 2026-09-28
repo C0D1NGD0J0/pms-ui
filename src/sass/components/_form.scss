@@ -529,6 +529,15 @@
 
 // RESOURCE FORM STYLING
 .resource-form {
+  // Allow select dropdowns to overflow the panel clip in form contexts
+  .panel {
+    overflow: visible;
+  }
+
+  .panel-content {
+    overflow: visible;
+  }
+
   & .form-section {
     padding: $space-lg 0;
     margin-bottom: 1.5rem;
@@ -656,9 +665,28 @@
 /* Container for the toggle, providing necessary spacing */
 .toggle-container {
   padding: 10px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: $space-sm;
+  gap: $space-md;
+
+  .toggle-label {
+    flex: 1;
+    min-width: 0;
+
+    h4 {
+      margin: 0;
+      font-size: $fs-base;
+      font-weight: $fw-bold;
+      color: themeColor("primary");
+    }
+
+    p {
+      margin: $space-xs 0 0;
+      font-size: $fs-sm;
+      color: themeColor("grey");
+      line-height: 1.5;
+    }
+  }
 
   .toggle {
     width: 5rem;

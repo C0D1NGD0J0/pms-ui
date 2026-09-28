@@ -109,47 +109,6 @@
     margin-top: $space-md;
   }
 
-  .confirm-create-modal {
-    padding: $space-md;
-
-    p {
-      font-size: $fs-base;
-      color: themeColor("dark-grey");
-      margin-bottom: $space-md;
-    }
-
-    ul {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 $space-lg;
-      display: flex;
-      flex-direction: column;
-      gap: $space-sm;
-    }
-
-    li {
-      display: flex;
-      align-items: center;
-      gap: $space-sm;
-      font-size: $fs-base;
-      color: themeColor("grey");
-      padding: $space-sm $space-md;
-      background: themeColor("off-white");
-      border-radius: $border-radius-md;
-
-      i {
-        font-size: $fs-lg;
-        color: themeColor("primary");
-      }
-    }
-
-    .form-actions {
-      justify-content: flex-end;
-      gap: $space-md;
-      margin-top: $space-lg;
-    }
-  }
-
   .document-list {
     @include flex(column, flex-start, stretch, $space-sm);
     max-height: 25rem;
@@ -1012,3 +971,138 @@
     border-color: hslaGen($dark-border);
   }
 }
+
+// Confirm-create modal — rendered via portal to document.body,
+// so it must live outside any page-scoped selector.
+.confirm-create-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-xl;
+  text-align: center;
+  padding: $space-md 0;
+
+  &__icon {
+    @include icon-badge("success", 6.4rem, circle, 0.1);
+
+    i {
+      font-size: 2.8rem;
+      color: themeColor("success");
+    }
+  }
+
+  &__description {
+    font-size: $fs-md;
+    color: themeColor("dark-grey");
+    line-height: $base-line-height;
+    margin: 0;
+    max-width: 32rem;
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: $space-md;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: $space-lg;
+    padding: $space-lg;
+    background: themeColor("off-white");
+    border: 1px solid themeColor("light-grey", 0.5);
+    border-radius: $border-radius-lg;
+    text-align: left;
+
+    .item-icon {
+      @include icon-badge("primary", 4rem, circle, 0.08);
+
+      i {
+        font-size: $fs-lg;
+        color: themeColor("primary");
+      }
+    }
+
+    .item-label {
+      font-size: $fs-base;
+      color: themeColor("dark-grey");
+      font-weight: $fw-normal;
+    }
+  }
+}
+
+// Ownership type selector — used on the create property page
+.ownership-selector {
+  text-align: center;
+  padding: $space-xl 0;
+
+  &__title {
+    font-size: $fs-lg;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+    margin: 0 0 $space-xs;
+  }
+
+  &__subtitle {
+    font-size: $fs-base;
+    color: themeColor("grey");
+    margin: 0 0 $space-xl;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: $space-md;
+  }
+
+  &__verification {
+    font-size: $fs-sm;
+    color: themeColor("success");
+    font-weight: $fw-bold;
+    margin-top: $space-xs;
+  }
+}
+
+// Collapsed summary bar after ownership type is selected
+.ownership-summary {
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+  padding: $space-md $space-lg;
+  background: themeColor("alice-blue");
+  border: 1px solid themeColor("primary", 0.12);
+  border-radius: $border-radius-lg;
+  margin-bottom: $space-lg;
+
+  i {
+    font-size: $fs-lg;
+    color: themeColor("primary");
+  }
+
+  &__label {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
+  &__change {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: themeColor("primary");
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    cursor: pointer;
+    text-decoration: underline;
+
+    &:hover {
+      color: themeColor("secondary");
+    }
+  }
+}
+

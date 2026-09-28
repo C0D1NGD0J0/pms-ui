@@ -47,7 +47,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               id="purchasePrice"
               name="financialDetails.purchasePrice"
               type="number"
-              value={form.values.financialDetails.purchasePrice}
+              value={form.values.financialDetails.purchasePrice || ""}
               onChange={handleOnChange}
               placeholder="Enter purchase price"
               min="0"
@@ -90,7 +90,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               id="marketValue"
               name="financialDetails.marketValue"
               type="number"
-              value={form.values.financialDetails.marketValue}
+              value={form.values.financialDetails.marketValue || ""}
               onChange={handleOnChange}
               placeholder="Enter current market value"
               min="0"
@@ -113,7 +113,7 @@ export function FinancialTab({ form, handleOnChange, currencyOptions }: Props) {
               id="propertyTax"
               name="financialDetails.propertyTax"
               type="number"
-              value={form.values.financialDetails.propertyTax}
+              value={form.values.financialDetails.propertyTax || ""}
               onChange={handleOnChange}
               placeholder="Enter annual property tax"
               min="0"

@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { extractChanges } from "@utils/helpers";
 import { Button } from "@components/FormElements";
+import { EmptyState } from "@components/EmptyState";
 import { useEntitlements } from "@src/hooks/contexts";
 import { Modal } from "@components/FormElements/Modal";
 import { PropertyFormValues } from "@interfaces/property.interface";
@@ -179,13 +180,11 @@ export function UnitsTab({ property }: Props) {
 
   if (!currentUnit) {
     return (
-      <div className="form-section">
-        <div className="form-header">
-          <h3>{t("units.title")}</h3>
-          <p>{t("units.noUnitsDesc")}</p>
-        </div>
-        <div className="units-tab__empty">
-          <p>{t("units.noUnits")}</p>
+      <EmptyState
+        icon={{ name: "bx-buildings", variant: "boxicon" }}
+        title={t("units.noUnits")}
+        description={t("units.noUnitsDesc")}
+        action={
           <Button
             type="button"
             label={t("units.addUnit")}
@@ -193,8 +192,8 @@ export function UnitsTab({ property }: Props) {
             className="btn btn-primary"
             onClick={handleAddUnit}
           />
-        </div>
-      </div>
+        }
+      />
     );
   }
 
@@ -208,11 +207,14 @@ export function UnitsTab({ property }: Props) {
 
   return (
     <div className="form-section">
-      <div className="units-tab__debug">
-        Mode: {isEditMode ? "Edit" : "Create"} | Unit: {currentUnit.unitNumber}{" "}
-        | ID: {currentUnit?.puid ? currentUnit.puid : "No ID"} | Units:{" "}
-        {totalUnitsCreated} ({pendingUnits} pending)
-      </div>
+      {process.env.NODE_ENV === "development" && (
+        <div className="units-tab__debug">
+          Mode: {isEditMode ? "Edit" : "Create"} | Unit:{" "}
+          {currentUnit.unitNumber} | ID:{" "}
+          {currentUnit?.puid ? currentUnit.puid : "No ID"} | Units:{" "}
+          {totalUnitsCreated} ({pendingUnits} pending)
+        </div>
+      )}
 
       <UnitNavigation
         units={allUnits}
