@@ -1,7 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Loading } from "@components/Loading";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { ComponentType, useEffect, useState } from "react";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
@@ -41,72 +42,87 @@ const DefaultUnauthorized = () => (
   </div>
 );
 
+// ── Core hook — single source of truth for access checks ────────────
+export const usePageAccess = (
+  options: {
+    route?: string;
+    bypassPermissionCheck?: boolean;
+    requiredPermission?: (permissions: IUnifiedPermissions) => boolean;
+  } = {}
+) => {
+  const pathname = usePathname();
+  const permissions = useUnifiedPermissions();
+  const { canAccessPage, isAuthenticated, currentRole } = permissions;
+  const { route, bypassPermissionCheck, requiredPermission } = options;
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasAccess, setHasAccess] = useState(false);
+
+  useEffect(() => {
+    // Microtask ensures the loading state renders before resolving,
+    // matching real-world paint behavior.
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+
+      if (bypassPermissionCheck) {
+        setHasAccess(true);
+        setIsLoading(false);
+        return;
+      }
+
+      if (!isAuthenticated()) {
+        setHasAccess(false);
+        setIsLoading(false);
+        return;
+      }
+
+      if (requiredPermission) {
+        setHasAccess(requiredPermission(permissions));
+      } else {
+        setHasAccess(canAccessPage(route || pathname));
+      }
+
+      setIsLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    pathname,
+    route,
+    canAccessPage,
+    isAuthenticated,
+    bypassPermissionCheck,
+    currentRole,
+    requiredPermission,
+    permissions,
+  ]);
+
+  return { hasAccess, isLoading, routeChecked: route || pathname };
+};
+
+// ── HOC — delegates to usePageAccess ────────────────────────────────
 export const withPageAccess = <P extends object>(
   Component: ComponentType<P>,
   options: PageAccessOptions = {}
 ) => {
   const WrappedComponent = (props: P) => {
     const router = useRouter();
-    const pathname = usePathname();
-    const permissions = useUnifiedPermissions();
-    const { canAccessPage, isAuthenticated, currentRole } = permissions;
-
-    const [isLoading, setIsLoading] = useState(true);
-    const [hasAccess, setHasAccess] = useState(false);
+    const { hasAccess, isLoading } = usePageAccess({
+      route: options.route,
+      bypassPermissionCheck: options.bypassPermissionCheck,
+      requiredPermission: options.requiredPermission,
+    });
 
     const {
-      route,
       fallback: Fallback = DefaultUnauthorized,
       redirectTo,
       loadingMessage = "Checking permissions...",
       showLoadingLogo = false,
       customLoader: CustomLoader,
-      bypassPermissionCheck = false,
-      requiredPermission,
     } = options;
-
-    useEffect(() => {
-      const checkAccess = async () => {
-        try {
-          await new Promise((resolve) => setTimeout(resolve, 100));
-
-          if (bypassPermissionCheck) {
-            setHasAccess(true);
-            setIsLoading(false);
-            return;
-          }
-
-          if (!isAuthenticated()) {
-            setHasAccess(false);
-            setIsLoading(false);
-            return;
-          }
-
-          if (requiredPermission) {
-            const accessGranted = requiredPermission(permissions);
-            setHasAccess(accessGranted);
-          } else {
-            const routeToCheck = route || pathname;
-            const accessGranted = canAccessPage(routeToCheck);
-            setHasAccess(accessGranted);
-          }
-        } catch (error) {
-          console.error("Error checking page access:", error);
-          setHasAccess(false);
-        } finally {
-          setIsLoading(false);
-        }
-      };
-
-      checkAccess();
-    }, [
-      pathname,
-      route,
-      canAccessPage,
-      isAuthenticated,
-      bypassPermissionCheck,
-      currentRole,
-    ]);
 
     useEffect(() => {
       if (!isLoading && !hasAccess && redirectTo) {
@@ -115,10 +131,7 @@ export const withPageAccess = <P extends object>(
     }, [isLoading, hasAccess, redirectTo, router]);
 
     if (isLoading) {
-      if (CustomLoader) {
-        return <CustomLoader />;
-      }
-
+      if (CustomLoader) return <CustomLoader />;
       return (
         <Loading
           description={loadingMessage}
@@ -138,7 +151,6 @@ export const withPageAccess = <P extends object>(
           />
         );
       }
-
       return <Fallback />;
     }
 
@@ -150,51 +162,4 @@ export const withPageAccess = <P extends object>(
   })`;
 
   return WrappedComponent;
-};
-
-export const usePageAccess = (
-  options: {
-    route?: string;
-    requiredPermission?: (permissions: IUnifiedPermissions) => boolean;
-  } = {}
-) => {
-  const pathname = usePathname();
-  const permissions = useUnifiedPermissions();
-  const { canAccessPage, isAuthenticated, currentRole } = permissions;
-  const { route, requiredPermission } = options;
-
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasAccess, setHasAccess] = useState(false);
-
-  useEffect(() => {
-    const checkAccess = async () => {
-      try {
-        await new Promise((resolve) => setTimeout(resolve, 100));
-
-        if (!isAuthenticated()) {
-          setHasAccess(false);
-          setIsLoading(false);
-          return;
-        }
-
-        if (requiredPermission) {
-          const accessGranted = requiredPermission(permissions);
-          setHasAccess(accessGranted);
-        } else {
-          const routeToCheck = route || pathname;
-          const accessGranted = canAccessPage(routeToCheck);
-          setHasAccess(accessGranted);
-        }
-      } catch (error) {
-        console.error("Error checking page access:", error);
-        setHasAccess(false);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    checkAccess();
-  }, [pathname, route, canAccessPage, isAuthenticated, currentRole]);
-
-  return { hasAccess, isLoading, routeChecked: route || pathname };
 };

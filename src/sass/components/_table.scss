@@ -51,7 +51,7 @@
 
   // Compact cell padding on narrow containers
   @container (max-width: 50rem) {
-    .custom-table-wrapper .custom-th {
+    .custom-table-wrapper .custom-thead .custom-th {
       padding: $space-sm $base-padding;
       font-size: 0.9rem;
     }
@@ -174,7 +174,7 @@
     border-bottom: 1px solid themeColor("grey", 0.15);
   }
 
-  .custom-th {
+  .custom-thead .custom-th {
     padding: $space-md $space-sm;
     font-size: $fs-sm;
     font-weight: $fw-bold;
@@ -202,6 +202,18 @@
 
   .custom-tbody .custom-td i {
     font-size: $fs-lg;
+  }
+
+  // Links in cells match surrounding cell text; global a:visited would grey them out
+  .custom-tbody .custom-td a,
+  .custom-tbody .custom-td a:visited {
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .custom-tbody .custom-td a:hover,
+  .custom-tbody .custom-td a:focus {
+    text-decoration: underline;
   }
 
   .custom-tbody .custom-tr:nth-child(even) {
@@ -353,7 +365,7 @@ tfoot {
   }
 
   &.danger {
-    background: themeColor("danger", 0.1) !important;
+    background: themeColor("danger", 0.12) !important;
     color: themeColor("danger") !important;
   }
 }
@@ -422,6 +434,7 @@ tfoot {
   @include text-truncate;
   display: block;
   width: 100%;
+  font-size: inherit;
 }
 
 // Dark mode overrides — row dividers and hover that reference non-remapped tokens
