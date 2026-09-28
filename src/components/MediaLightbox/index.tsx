@@ -56,6 +56,7 @@ export function MediaLightbox({
       onClick={onClose}
     >
       <button
+        type="button"
         className="media-lightbox__close"
         onClick={onClose}
         aria-label="Close"
@@ -65,6 +66,7 @@ export function MediaLightbox({
 
       {items.length > 1 && (
         <button
+          type="button"
           className="media-lightbox__nav media-lightbox__nav--prev"
           onClick={(e) => {
             e.stopPropagation();
@@ -99,6 +101,9 @@ export function MediaLightbox({
               sizes="100vw"
               style={{ objectFit: "contain" }}
               priority
+              unoptimized={
+                item.url.startsWith("blob:") || item.url.includes("X-Amz-")
+              }
             />
           </div>
         )}
@@ -114,6 +119,7 @@ export function MediaLightbox({
 
       {items.length > 1 && (
         <button
+          type="button"
           className="media-lightbox__nav media-lightbox__nav--next"
           onClick={(e) => {
             e.stopPropagation();

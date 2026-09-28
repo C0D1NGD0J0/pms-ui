@@ -26,9 +26,12 @@ export interface PropertyGalleryProps {
   images?: IPropertyDocument["images"];
   mediaItems?: MediaItem[];
   title?: string;
-  /** "sidebar" = original main+thumbnails layout (default).
-   *  "grid" = thumbnail grid with lightbox on click. */
   layout?: "sidebar" | "grid";
+}
+
+/** Presigned URLs contain query params — skip Next.js image optimizer for those. */
+function isPresignedUrl(url: string): boolean {
+  return url.includes("X-Amz-") || url.includes("x-amz-");
 }
 
 function toMediaItems(
@@ -91,6 +94,7 @@ export function ImageGallery({
                 sizes="(max-width: 768px) 100vw, 500px"
                 style={{ objectFit: "cover" }}
                 priority
+                unoptimized={isPresignedUrl(activeItem.url)}
               />
             )}
           </div>
@@ -124,6 +128,7 @@ export function ImageGallery({
                       className="img-responsive"
                       width={100}
                       height={75}
+                      unoptimized={isPresignedUrl(item.url)}
                     />
                   )}
                 </div>
@@ -172,6 +177,7 @@ export function ImageGallery({
                     fill
                     sizes="(max-width: 768px) 50vw, 25vw"
                     style={{ objectFit: "cover" }}
+                    unoptimized={isPresignedUrl(item.url)}
                   />
                 </div>
               )}

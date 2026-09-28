@@ -35,15 +35,8 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     return url ? isExternalUrl(url) : false;
   }, [url, forceExternal]);
 
-  // Determine if content is PDF based on URL/filename
-  const contentIsPdf = useMemo(() => {
-    if (type === "pdf") return true;
-    if (url) {
-      const filename = url.split("/").pop() || "";
-      return isPdfFile(filename);
-    }
-    return false;
-  }, [type, url]);
+  const contentIsPdf =
+    type === "pdf" || (!!url && isPdfFile(url.split("/").pop() || ""));
 
   // Use optimal render mode for external PDFs
   const optimalRenderMode = useMemo(() => {
@@ -76,14 +69,8 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     return resolved;
   }, [type, content, url, urlValid, currentRenderMode]);
 
-  const contentIsImage = useMemo(() => {
-    if (type === "image") return true;
-    if (url) {
-      const filename = url.split("/").pop() || "";
-      return isImageFile(filename);
-    }
-    return false;
-  }, [type, url]);
+  const contentIsImage =
+    type === "image" || (!!url && isImageFile(url.split("/").pop() || ""));
 
   // PDF fallback chain: iframe -> embed -> object -> download link
   const pdfFallbackChain: RenderMode[] = ["iframe", "embed", "object"];
@@ -181,34 +168,10 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     // If all PDF rendering methods failed, show unavailable message
     if (hasError && contentIsPdf) {
       return (
-        <div
-          className="pdf-fallback"
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            height: "100%",
-            padding: "2rem",
-            backgroundColor: "#f8f9fa",
-            border: "2px dashed #dee2e6",
-            borderRadius: "8px",
-          }}
-        >
-          <Icon
-            name="bx-file-blank"
-            style={{ fontSize: "3rem", marginBottom: "1rem", color: "#6c757d" }}
-          />
-          <h4 style={{ marginBottom: "0.5rem", color: "#495057" }}>
-            PDF Preview Unavailable
-          </h4>
-          <p
-            style={{
-              marginBottom: "1rem",
-              color: "#6c757d",
-              textAlign: "center",
-            }}
-          >
+        <div className="pdf-fallback">
+          <Icon name="bx-file-blank" className="pdf-fallback__icon" />
+          <h4 className="pdf-fallback__title">PDF Preview Unavailable</h4>
+          <p className="pdf-fallback__message">
             This PDF cannot be displayed at the moment. Please try again later.
           </p>
         </div>

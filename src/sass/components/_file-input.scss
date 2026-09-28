@@ -102,6 +102,48 @@
           }
         }
 
+        .file-thumbnail {
+          position: relative;
+          margin-bottom: 0.75rem;
+          cursor: pointer;
+
+          img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 0.375rem;
+            border: 1px solid themeColor('grey', 0.2);
+            transition: opacity 0.15s ease;
+          }
+
+          &__zoom {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: themeColor('black', 0.4);
+            border-radius: 0.375rem;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+
+            i {
+              font-size: $fs-xlg;
+              color: themeColor('white');
+            }
+          }
+
+          &:hover {
+            .file-thumbnail__zoom {
+              opacity: 1;
+            }
+
+            img {
+              opacity: 0.8;
+            }
+          }
+        }
+
         .file-info {
           text-align: center;
           flex-grow: 1;
@@ -295,6 +337,72 @@
     &:hover {
       border-color: themeColor('grey', 0.3);
       background-color: themeColor('grey', 0.05);
+    }
+  }
+}
+
+// ── Dark mode ──────────────────────────────────────────────────────────
+// The primary-tinted dropzone washes out and selected-file cards use a solid
+// white background (white is not remapped), so both need dark surfaces and
+// legible icon/text contrast on the dark theme.
+[data-theme='dark'] {
+  .file-input-container {
+    .file-upload-area {
+      border-color: hslaGen($dark-muted, 0.6);
+      background-color: hslaGen($primary-color, 0.06);
+
+      &:hover {
+        border-color: hslaGen($dark-text, 0.5);
+        background-color: hslaGen($primary-color, 0.1);
+      }
+
+      i {
+        color: hslaGen($dark-text);
+      }
+
+      p {
+        color: hslaGen($dark-text);
+
+        &.help-text {
+          color: hslaGen($dark-muted);
+        }
+      }
+    }
+
+    .selected-files {
+      .files-grid .file-item,
+      .selected-file {
+        background-color: hslaGen($dark-surface);
+        border-color: hslaGen($dark-border);
+        box-shadow: 0 2px 4px hslaGen($black-color, 0.3);
+      }
+
+      .file-icon {
+        background-color: hslaGen($dark-elevated);
+
+        i {
+          color: hslaGen($dark-muted);
+        }
+      }
+
+      .file-info .file-name {
+        color: hslaGen($dark-text);
+      }
+
+      .add-more-files {
+        border-color: hslaGen($dark-muted, 0.4);
+        background-color: hslaGen($primary-color, 0.04);
+      }
+    }
+  }
+
+  .file-input-disabled .file-upload-area {
+    border-color: hslaGen($dark-border);
+    background-color: hslaGen($dark-elevated, 0.4);
+
+    &:hover {
+      border-color: hslaGen($dark-border);
+      background-color: hslaGen($dark-elevated, 0.4);
     }
   }
 }

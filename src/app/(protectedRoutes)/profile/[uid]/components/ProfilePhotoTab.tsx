@@ -98,6 +98,7 @@ export const ProfilePhotoTab: React.FC<ProfilePhotoTabProps> = ({
               style={{ objectFit: "cover", width: "100%", height: "100%" }}
               onError={() => setImageError(true)}
               onLoad={() => setImageError(false)}
+              unoptimized={displayImageSrc.includes("X-Amz-")}
             />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>

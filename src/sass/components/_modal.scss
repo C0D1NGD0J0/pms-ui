@@ -175,6 +175,35 @@
   @extend .user-modal-content;
 }
 
+.pdf-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: $space-xl;
+  background: themeColor("off-white");
+  border: 2px dashed themeColor("light-grey");
+  border-radius: $border-radius-lg;
+
+  &__icon {
+    font-size: 3rem;
+    margin-bottom: $space-md;
+    color: themeColor("grey");
+  }
+
+  &__title {
+    margin-bottom: $space-sm;
+    color: themeColor("dark-grey");
+  }
+
+  &__message {
+    margin-bottom: $space-md;
+    color: themeColor("grey");
+    text-align: center;
+  }
+}
+
 .document-preview img {
   width: auto;
   height: auto;
