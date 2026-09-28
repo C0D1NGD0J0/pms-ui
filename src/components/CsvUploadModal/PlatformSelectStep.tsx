@@ -32,7 +32,7 @@ export function PlatformSelectStep({
           <button
             key={platform.id}
             type="button"
-            className={`csv-platform-card ${
+            className={`csv-platform-card csv-platform-card--${platform.id} ${
               selected === platform.id ? "csv-platform-card--selected" : ""
             }`}
             onClick={() => onSelect(platform.id)}

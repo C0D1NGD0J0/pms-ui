@@ -16,6 +16,7 @@ import {
   PanelHeader,
   Panel,
 } from "@components/Panel";
+import { CreateMethodSelector } from "@app/(protectedRoutes)/properties/[cuid]/components/CreateMethodSelector";
 import {
   OwnershipTypeSelector,
   OwnershipType,
@@ -84,6 +85,11 @@ export function CreatePropertyView({
   const [ownershipType, setOwnershipType] = useState<OwnershipType | null>(
     null
   );
+  const [createMethod, setCreateMethod] = useState<"manual" | null>(null);
+
+  // CSV import is the primary path; managers pick a method first. Non-managers
+  // (no CSV access) fall straight through to the single-property manual form.
+  const showMethodStep = permission.isManagerOrAbove && createMethod === null;
 
   const handleOwnershipSelect = (type: OwnershipType | null) => {
     setOwnershipType(type);
@@ -96,6 +102,7 @@ export function CreatePropertyView({
   const handleCancel = () => {
     handleReset();
     setOwnershipType(null);
+    setCreateMethod(null);
   };
 
   const handlePreSubmit = (values: EditPropertyFormValues) => {
@@ -327,7 +334,14 @@ export function CreatePropertyView({
       <div className="flex-row resource-form">
         <PanelsWrapper>
           <Panel>
-            {!ownershipType ? (
+            {showMethodStep ? (
+              <PanelContent>
+                <CreateMethodSelector
+                  onSelectCsv={handleOpenCSVModal}
+                  onSelectManual={() => setCreateMethod("manual")}
+                />
+              </PanelContent>
+            ) : !ownershipType ? (
               <PanelContent>
                 <OwnershipTypeSelector
                   selected={ownershipType}

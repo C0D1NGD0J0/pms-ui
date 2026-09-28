@@ -800,7 +800,44 @@
     "managers": "Property Managers",
     "search": "Search properties...",
     "noProperties": "No properties found",
-    "noPropertiesDesc": "Add your first property to get started.",
+    "noPropertiesDesc": "Import your properties from a spreadsheet, or add your first one manually.",
+    "addManually": "Add manually",
+    "createMethod": {
+      "title": "How would you like to add properties?",
+      "subtitle": "Import many at once from a spreadsheet, or add a single property manually.",
+      "recommended": "Recommended",
+      "csvTitle": "Import from a spreadsheet",
+      "csvDescription": "Bulk-add properties and units from a CSV export — the fastest way to get started.",
+      "manualPrompt": "Just adding one?",
+      "manualAction": "Add a single property manually"
+    },
+    "csvUpload": {
+      "title": "Upload Properties via CSV",
+      "description": "Add many properties at once from a spreadsheet. The template has just the three required columns — name, type (apartment, house, etc.) and address. Add any of the optional columns listed below if you have that data, or upload your own file and match your columns to ours in the next step.",
+      "templateName": "Download CSV Template",
+      "otherPlatform": "Spreadsheet / Other",
+      "columns": {
+        "name": "Property name (3-100 characters)",
+        "propertyType": "apartment, house, commercial, etc.",
+        "fullAddress": "Full address as one string (or use the address_* columns below)",
+        "address_street": "Street address",
+        "address_city": "City",
+        "address_state": "State/Province",
+        "address_postCode": "Postal/ZIP code",
+        "address_country": "Country",
+        "address_unitNumber": "Unit number, if applicable",
+        "status": "available, occupied, etc.",
+        "occupancyStatus": "vacant, occupied, partially_occupied",
+        "maxAllowedUnits": "Number of units this property allows",
+        "yearBuilt": "Year the property was built",
+        "managedBy": "Manager's email address",
+        "specifications_totalArea": "Total area (sq ft)",
+        "fees_rentalAmount": "Monthly rent amount",
+        "fees_managementFees": "Monthly management fee",
+        "fees_securityDeposit": "Security deposit amount",
+        "fees_currency": "USD, CAD, etc."
+      }
+    },
     "form": {
       "name": "Property Name",
       "type": "Property Type",
@@ -2146,6 +2183,32 @@
       "scheduleDeactivatedDesc": "The report schedule has been removed.",
       "scheduleFailedDeactivate": "Failed to Deactivate Schedule",
       "scheduleFailedDeactivateDesc": "Could not deactivate the schedule."
+    }
+  },
+  "users": {
+    "csvUpload": {
+      "title": "Upload User Invitations via CSV",
+      "description": "Upload a CSV file containing user invitation information. The file should include the following columns: inviteeEmail, role, firstName, lastName and optionally phoneNumber, inviteMessage, expectedStartDate, cuid. For tenants, you can also include employer and emergency contact information.",
+      "templateName": "Download CSV Template",
+      "columns": {
+        "inviteeEmail": "Valid email address",
+        "role": "manager, vendor, tenant, staff, or admin",
+        "firstName": "User's first name (2-50 characters)",
+        "lastName": "User's last name (2-50 characters)",
+        "phoneNumber": "Phone number (10-20 digits)",
+        "inviteMessage": "Custom message (max 500 chars)",
+        "expectedStartDate": "Date in YYYY-MM-DD or MM/DD/YYYY format",
+        "cuid": "Client unique identifier",
+        "employerCompanyName": "Tenant only: Company name",
+        "employerPosition": "Tenant only: Job position",
+        "employerMonthlyIncome": "Tenant only: Monthly income (numeric)",
+        "employerCompanyRef": "Tenant only: Company reference/contact name",
+        "employerRefContactEmail": "Tenant only: Reference contact email",
+        "emergencyContactName": "Tenant only: Emergency contact full name",
+        "emergencyContactPhone": "Tenant only: Emergency contact phone",
+        "emergencyContactRelationship": "Tenant only: Relationship (e.g., Spouse, Parent)",
+        "emergencyContactEmail": "Tenant only: Emergency contact email"
+      }
     }
   }
 }

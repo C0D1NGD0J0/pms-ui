@@ -595,7 +595,44 @@
     "managers": "Gestionnaires de propriétés",
     "search": "Rechercher des propriétés...",
     "noProperties": "Aucune propriété trouvée",
-    "noPropertiesDesc": "Ajoutez votre première propriété pour commencer.",
+    "noPropertiesDesc": "Importez vos propriétés depuis un fichier, ou ajoutez la première manuellement.",
+    "addManually": "Ajouter manuellement",
+    "createMethod": {
+      "title": "Comment souhaitez-vous ajouter des propriétés ?",
+      "subtitle": "Importez-en plusieurs à la fois depuis un fichier, ou ajoutez une propriété manuellement.",
+      "recommended": "Recommandé",
+      "csvTitle": "Importer depuis un fichier",
+      "csvDescription": "Ajoutez en masse des propriétés et des unités depuis un export CSV — le moyen le plus rapide de démarrer.",
+      "manualPrompt": "Vous n'en ajoutez qu'une ?",
+      "manualAction": "Ajouter une seule propriété manuellement"
+    },
+    "csvUpload": {
+      "title": "Importer des propriétés via CSV",
+      "description": "Ajoutez plusieurs propriétés à la fois depuis un fichier. Le modèle ne contient que les trois colonnes obligatoires — nom, type (appartement, maison, etc.) et adresse. Ajoutez les colonnes facultatives ci-dessous si vous disposez de ces données, ou importez votre propre fichier et associez vos colonnes aux nôtres à l'étape suivante.",
+      "templateName": "Télécharger le modèle CSV",
+      "otherPlatform": "Tableur / Autre",
+      "columns": {
+        "name": "Nom de la propriété (3 à 100 caractères)",
+        "propertyType": "appartement, maison, commercial, etc.",
+        "fullAddress": "Adresse complète en une seule chaîne (ou utilisez les colonnes address_* ci-dessous)",
+        "address_street": "Rue",
+        "address_city": "Ville",
+        "address_state": "État/Province",
+        "address_postCode": "Code postal",
+        "address_country": "Pays",
+        "address_unitNumber": "Numéro d'unité, le cas échéant",
+        "status": "available, occupied, etc.",
+        "occupancyStatus": "vacant, occupied, partially_occupied",
+        "maxAllowedUnits": "Nombre d'unités autorisées pour cette propriété",
+        "yearBuilt": "Année de construction de la propriété",
+        "managedBy": "Adresse e-mail du gestionnaire",
+        "specifications_totalArea": "Surface totale (pi²)",
+        "fees_rentalAmount": "Montant du loyer mensuel",
+        "fees_managementFees": "Frais de gestion mensuels",
+        "fees_securityDeposit": "Montant du dépôt de garantie",
+        "fees_currency": "USD, CAD, etc."
+      }
+    },
     "form": {
       "name": "Nom de la propriété",
       "type": "Type de propriété",
@@ -1750,6 +1787,32 @@
       "scheduleDeactivatedDesc": "La planification du rapport a été supprimée.",
       "scheduleFailedDeactivate": "Échec de la désactivation",
       "scheduleFailedDeactivateDesc": "Impossible de désactiver la planification."
+    }
+  },
+  "users": {
+    "csvUpload": {
+      "title": "Importer des invitations d'utilisateurs via CSV",
+      "description": "Importez un fichier CSV contenant les informations d'invitation des utilisateurs. Le fichier doit inclure les colonnes suivantes : inviteeEmail, role, firstName, lastName et, en option, phoneNumber, inviteMessage, expectedStartDate, cuid. Pour les locataires, vous pouvez également inclure les informations sur l'employeur et le contact d'urgence.",
+      "templateName": "Télécharger le modèle CSV",
+      "columns": {
+        "inviteeEmail": "Adresse e-mail valide",
+        "role": "manager, vendor, tenant, staff ou admin",
+        "firstName": "Prénom de l'utilisateur (2 à 50 caractères)",
+        "lastName": "Nom de l'utilisateur (2 à 50 caractères)",
+        "phoneNumber": "Numéro de téléphone (10 à 20 chiffres)",
+        "inviteMessage": "Message personnalisé (500 caractères max)",
+        "expectedStartDate": "Date au format AAAA-MM-JJ ou JJ/MM/AAAA",
+        "cuid": "Identifiant unique du client",
+        "employerCompanyName": "Locataire uniquement : nom de l'entreprise",
+        "employerPosition": "Locataire uniquement : poste occupé",
+        "employerMonthlyIncome": "Locataire uniquement : revenu mensuel (numérique)",
+        "employerCompanyRef": "Locataire uniquement : nom du contact/référence de l'entreprise",
+        "employerRefContactEmail": "Locataire uniquement : e-mail du contact de référence",
+        "emergencyContactName": "Locataire uniquement : nom complet du contact d'urgence",
+        "emergencyContactPhone": "Locataire uniquement : téléphone du contact d'urgence",
+        "emergencyContactRelationship": "Locataire uniquement : lien de parenté (ex. : conjoint, parent)",
+        "emergencyContactEmail": "Locataire uniquement : e-mail du contact d'urgence"
+      }
     }
   }
 }

@@ -1,100 +1,52 @@
 import { propertyService } from "@services/index";
 import { CsvUploadConfig } from "@components/CsvUploadModal";
 
+// CSV column keys are the literal spreadsheet headers the importer expects, so
+// they stay untranslated — only their human descriptions are localised.
+const PROPERTY_CSV_COLUMNS: { name: string; required: boolean }[] = [
+  { name: "name", required: true },
+  { name: "propertyType", required: true },
+  { name: "fullAddress", required: false },
+  { name: "address_street", required: false },
+  { name: "address_city", required: false },
+  { name: "address_state", required: false },
+  { name: "address_postCode", required: false },
+  { name: "address_country", required: false },
+  { name: "address_unitNumber", required: false },
+  { name: "status", required: false },
+  { name: "occupancyStatus", required: false },
+  { name: "maxAllowedUnits", required: false },
+  { name: "yearBuilt", required: false },
+  { name: "managedBy", required: false },
+  { name: "specifications_totalArea", required: false },
+  { name: "fees_rentalAmount", required: false },
+  { name: "fees_managementFees", required: false },
+  { name: "fees_securityDeposit", required: false },
+  { name: "fees_currency", required: false },
+];
+
 /**
  * templateUrl points at the backend's generated template (GET /:cuid/csv/template)
  * rather than a static file, so the template can't drift from what the importer
  * accepts — see propertyCsvProcessor.getTemplateHeaders().
+ *
+ * `t` is a translator scoped to `properties.csvUpload` (from the calling hook's
+ * useTranslations) — passed in because this is a plain function, not a component.
  */
-export function getPropertyCsvUploadConfig(cuid: string): CsvUploadConfig {
+export function getPropertyCsvUploadConfig(
+  cuid: string,
+  t: (key: string) => string
+): CsvUploadConfig {
   return {
-    title: "Upload Properties via CSV",
-    description:
-      "Upload a CSV file containing property information. Use the template below to ensure your columns match — either fullAddress or address_street + address_city is required, along with name and propertyType.",
+    title: t("title"),
+    description: t("description"),
     templateUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/v1/properties/${cuid}/csv/template`,
-    templateName: "Download CSV Template",
-    columns: [
-      {
-        name: "name",
-        description: "Property name (3-100 characters)",
-        required: true,
-      },
-      {
-        name: "propertyType",
-        description: "apartment, house, commercial, etc.",
-        required: true,
-      },
-      {
-        name: "fullAddress",
-        description:
-          "Full address as one string (or use the address_* columns below)",
-        required: false,
-      },
-      {
-        name: "address_street",
-        description: "Street address",
-        required: false,
-      },
-      { name: "address_city", description: "City", required: false },
-      { name: "address_state", description: "State/Province", required: false },
-      {
-        name: "address_postCode",
-        description: "Postal/ZIP code",
-        required: false,
-      },
-      { name: "address_country", description: "Country", required: false },
-      {
-        name: "address_unitNumber",
-        description: "Unit number, if applicable",
-        required: false,
-      },
-      {
-        name: "status",
-        description: "available, occupied, etc.",
-        required: false,
-      },
-      {
-        name: "occupancyStatus",
-        description: "vacant, occupied, partially_occupied",
-        required: false,
-      },
-      {
-        name: "maxAllowedUnits",
-        description: "Number of units this property allows",
-        required: false,
-      },
-      {
-        name: "yearBuilt",
-        description: "Year the property was built",
-        required: false,
-      },
-      {
-        name: "managedBy",
-        description: "Manager's email address",
-        required: false,
-      },
-      {
-        name: "specifications_totalArea",
-        description: "Total area (sq ft)",
-        required: false,
-      },
-      {
-        name: "fees_rentalAmount",
-        description: "Monthly rent amount",
-        required: false,
-      },
-      {
-        name: "fees_managementFees",
-        description: "Monthly management fee",
-        required: false,
-      },
-      {
-        name: "fees_securityDeposit",
-        description: "Security deposit amount",
-        required: false,
-      },
-      { name: "fees_currency", description: "USD, CAD, etc.", required: false },
-    ],
+    templateName: t("templateName"),
+    columns: PROPERTY_CSV_COLUMNS.map((column) => ({
+      name: column.name,
+      description: t(`columns.${column.name}`),
+      required: column.required,
+    })),
     serviceMethods: {
       validateCsv: (file: File, columnMapping?: Record<string, string>) =>
         propertyService.validatePropertiesCSV(cuid, file, columnMapping),
@@ -109,7 +61,7 @@ export function getPropertyCsvUploadConfig(cuid: string): CsvUploadConfig {
       { id: "buildium", label: "Buildium" },
       { id: "yardi", label: "Yardi" },
       { id: "rentec", label: "Rentec Direct" },
-      { id: "other", label: "Spreadsheet / Other" },
+      { id: "other", label: t("otherPlatform") },
     ],
   };
 }

@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { useEntitlements } from "@src/hooks/contexts";
@@ -13,6 +14,7 @@ import {
 export function usePropertyCreateLogic() {
   const router = useRouter();
   const { client } = useAuth();
+  const tCsv = useTranslations("properties.csvUpload");
   const { canCreate, showUpgradeModal, status } = useEntitlements();
   const [isCSVModalOpen, setIsCSVModalOpen] = useState(false);
 
@@ -93,7 +95,7 @@ export function usePropertyCreateLogic() {
     isSubmitting,
     handleSubmit,
     isCSVModalOpen,
-    csvUploadConfig: getPropertyCsvUploadConfig(client?.cuid || ""),
+    csvUploadConfig: getPropertyCsvUploadConfig(client?.cuid || "", tCsv),
     handleOpenCSVModal,
     handleCloseCSVModal,
     handleReset,
