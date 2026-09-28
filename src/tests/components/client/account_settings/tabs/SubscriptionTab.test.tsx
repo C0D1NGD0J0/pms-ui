@@ -181,9 +181,11 @@ describe("SubscriptionTab", () => {
       status: "active",
       billingInterval: "monthly",
       totalMonthlyPrice: 7900,
-      currentProperties: 12,
-      currentUnits: 50,
-      currentSeats: 8,
+      resourceTracker: {
+        propertyCount: 12,
+        unitCount: 50,
+        seatCount: 8,
+      },
       nextBillingDate: "2025-02-15",
       paymentMethod: {
         brand: "Visa",

@@ -179,10 +179,14 @@ class SubscriptionService {
         success: boolean;
         message: string;
         data: {
-          additionalSeatsCount: number;
-          additionalSeatsCost: number;
+          seats: {
+            additional: number;
+            additionalCost: number;
+          };
           totalMonthlyPrice: number;
-          currentSeats: number;
+          resourceTracker: {
+            seatCount: number;
+          };
           billingInterval: "monthly" | "annual";
           paymentGateway: {
             seatItemId: string;

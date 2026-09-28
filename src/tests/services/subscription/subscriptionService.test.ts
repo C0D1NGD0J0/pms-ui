@@ -224,9 +224,13 @@ describe("SubscriptionService", () => {
         data: {
           success: true,
           data: {
-            additionalSeatsCount: 5,
-            currentSeats: 15,
-            additionalSeatsCost: 5000,
+            seats: {
+              additional: 5,
+              additionalCost: 5000,
+            },
+            resourceTracker: {
+              seatCount: 15,
+            },
             totalMonthlyPrice: 9900,
             billingInterval: "monthly" as const,
             paymentGateway: {
@@ -253,9 +257,13 @@ describe("SubscriptionService", () => {
         data: {
           success: true,
           data: {
-            additionalSeatsCount: 0,
-            currentSeats: 10,
-            additionalSeatsCost: 0,
+            seats: {
+              additional: 0,
+              additionalCost: 0,
+            },
+            resourceTracker: {
+              seatCount: 10,
+            },
             totalMonthlyPrice: 4900,
             billingInterval: "monthly" as const,
             paymentGateway: {
@@ -282,9 +290,13 @@ describe("SubscriptionService", () => {
         data: {
           success: true,
           data: {
-            additionalSeatsCount: 2,
-            currentSeats: 12,
-            additionalSeatsCost: 2000,
+            seats: {
+              additional: 2,
+              additionalCost: 2000,
+            },
+            resourceTracker: {
+              seatCount: 12,
+            },
             totalMonthlyPrice: 6900,
             billingInterval: "monthly" as const,
             paymentGateway: {

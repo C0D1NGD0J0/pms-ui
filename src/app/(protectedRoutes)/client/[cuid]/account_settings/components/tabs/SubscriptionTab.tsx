@@ -141,7 +141,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
 
     const includedSeats = seatInfo.includedSeats;
     const additionalSeats = seatInfo.additionalSeats;
-    const currentSeats = subscription.currentSeats;
+    const currentSeats = subscription.resourceTracker.seatCount;
     const totalAllowed = seatInfo.totalAllowed;
     const available = totalAllowed - currentSeats;
     const pricePerSeatCents = seatInfo.additionalSeatPriceCents;
@@ -423,7 +423,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           limit: currentPlan.limits.maxProperties || 0,
         }}
         units={{
-          used: (usageData as any)?.usage?.units ?? subscription.currentUnits,
+          used:
+            (usageData as any)?.usage?.units ??
+            subscription.resourceTracker.unitCount,
           limit: currentPlan.limits.maxUnits || 0,
         }}
         seats={{

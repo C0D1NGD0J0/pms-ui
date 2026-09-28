@@ -72,9 +72,11 @@ export interface IClientSubscription {
   nextBillingDate: string;
   canceledAt: string | null;
   pendingDowngradeAt: string | null;
-  currentSeats: number;
-  currentProperties: number;
-  currentUnits: number;
+  resourceTracker: {
+    propertyCount: number;
+    unitCount: number;
+    seatCount: number;
+  };
   seatInfo?: {
     includedSeats: number;
     additionalSeats: number;
