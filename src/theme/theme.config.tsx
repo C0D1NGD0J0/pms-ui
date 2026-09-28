@@ -10,14 +10,20 @@ import React, {
 } from "react";
 
 import type { BrandConfig } from "./brand";
-import defaultBrand from "./brand.default.json";
-import { applyBrandToHead, applyBrandToCss, loadBrand } from "./brand";
+import {
+  clearBrandFromCss,
+  applyBrandToHead,
+  applyBrandToCss,
+  DEFAULT_BRAND,
+  loadBrand,
+} from "./brand";
 
 export const ThemeContext = createContext<ThemeContextType>({
   theme: "light",
   toggleTheme: () => {},
   setTheme: () => {},
-  brand: defaultBrand as BrandConfig,
+  brand: DEFAULT_BRAND,
+  brandReady: false,
   applyBrand: () => {},
 });
 
@@ -25,7 +31,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [theme, setTheme] = useState<Theme>("light");
-  const [brand, setBrand] = useState<BrandConfig>(defaultBrand as BrandConfig);
+  const [brand, setBrand] = useState<BrandConfig>(DEFAULT_BRAND);
+  const [brandReady, setBrandReady] = useState(false);
 
   useEffect(() => {
     const savedTheme = storage.get<Theme>("theme", "local");
@@ -36,9 +43,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       applyTheme("light");
     }
 
-    // Apply the default brand immediately so CSS custom properties are set
-    // before any tenant-specific brand is loaded.
-    applyBrandToCss(defaultBrand as BrandConfig);
+    // Default brand colors are emitted by SCSS on :root, so nothing to apply.
+    setBrandReady(true);
   }, []);
 
   const applyTheme = (selectedTheme: Theme) => {
@@ -58,9 +64,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     applyTheme(selectedTheme);
   }, []);
 
-  const applyBrand = useCallback((config: BrandConfig) => {
-    applyBrandToCss(config);
-    setBrand(config);
+  // null resets to the default (SCSS) brand — e.g. non-enterprise account.
+  const applyBrand = useCallback((config: BrandConfig | null) => {
+    if (config) {
+      applyBrandToCss(config);
+      setBrand(config);
+    } else {
+      clearBrandFromCss();
+      setBrand(DEFAULT_BRAND);
+    }
   }, []);
 
   return (
@@ -70,6 +82,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
         toggleTheme,
         setTheme: applySelectedTheme,
         brand,
+        brandReady,
         applyBrand,
       }}
     >
@@ -86,13 +99,12 @@ export const useTheme = () => {
   return context;
 };
 
-// Convenience hook for loading a tenant brand after auth resolves.
-// Call this from ClientBootstrap (or any post-auth component) once the
-// client cuid is available.
+// Loads/resets the white-label brand. AppBootstrap calls `load` only for
+// clients with the whiteLabelling entitlement (enterprise) and `reset` otherwise.
 export function useTenantBrand() {
   const { applyBrand } = useTheme();
 
-  return useCallback(
+  const load = useCallback(
     async (cuid: string) => {
       const config = await loadBrand(cuid);
       applyBrand(config);
@@ -100,4 +112,8 @@ export function useTenantBrand() {
     },
     [applyBrand]
   );
+
+  const reset = useCallback(() => applyBrand(null), [applyBrand]);
+
+  return { load, reset };
 }
