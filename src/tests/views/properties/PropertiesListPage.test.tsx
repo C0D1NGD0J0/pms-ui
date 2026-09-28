@@ -62,15 +62,6 @@ jest.mock("@app/(protectedRoutes)/properties/[cuid]/hooks", () => ({
     isFetchingNextPage: false,
   })),
   usePropertiesLogic: jest.fn(),
-  useCsvUpload: jest.fn(() => ({
-    csvFile: null,
-    isValidating: false,
-    isProcessing: false,
-    handleFileChange: jest.fn(),
-    validateCSV: jest.fn(),
-    processCSV: jest.fn(),
-    resetState: jest.fn(),
-  })),
 }));
 jest.mock("@src/hooks/contexts", () => ({
   useEntitlements: jest.fn(() => ({
@@ -95,7 +86,6 @@ jest.mock("@components/Property", () => ({
   AllUnitsModal: () => <div data-testid="all-units-modal" />,
 }));
 jest.mock("@properties/components", () => ({
-  CsvUploadModal: () => <div data-testid="csv-upload-modal" />,
   BasicInfoTab: () => <div data-testid="basic-info-tab" />,
   FinancialTab: () => <div data-testid="financial-tab" />,
   PropertyInfoTab: () => <div data-testid="property-info-tab" />,
@@ -103,6 +93,9 @@ jest.mock("@properties/components", () => ({
   DocumentsTab: () => <div data-testid="documents-tab" />,
   UnitsTab: () => <div data-testid="units-tab" />,
   NotesTab: () => <div data-testid="notes-tab" />,
+}));
+jest.mock("@components/CsvUploadModal", () => ({
+  CsvUploadModal: () => <div data-testid="csv-upload-modal" />,
 }));
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(() => ({
