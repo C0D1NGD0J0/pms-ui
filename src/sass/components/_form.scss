@@ -147,8 +147,8 @@
 
     &:focus {
       outline: none;
-      border-color: themeColor("primary");
-      box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+      border-color: themeColor("brand-ink");
+      box-shadow: 0 0 0 3px themeColor("brand-ink", 0.08);
     }
 
     &.touched-invalid {
@@ -175,8 +175,8 @@
   border-bottom: 1px solid themeColor("grey", 0.4);
   &:focus {
     outline: none;
-    border-bottom-color: themeColor("primary");
-    box-shadow: 0 2px 0 0 themeColor("primary", 0.3);
+    border-bottom-color: themeColor("brand-ink");
+    box-shadow: 0 2px 0 0 themeColor("brand-ink", 0.3);
   }
   &.touched-invalid {
     transition: all $transition-normal;
@@ -199,8 +199,8 @@
     background-color: transparent;
 
     &:checked {
-      background-color: themeColor("primary");
-      border-color: themeColor("primary");
+      background-color: themeColor("brand");
+      border-color: themeColor("brand-ink");
       accent-color: themeColor("secondary");
     }
 
@@ -250,7 +250,7 @@
     transition: border-color $transition-normal;
 
     &:hover {
-      border-color: themeColor("primary", 0.5);
+      border-color: themeColor("brand-ink", 0.5);
     }
 
     i {
@@ -303,8 +303,8 @@
     transition: all 0.15s ease;
 
     &:hover {
-      border-color: themeColor("primary", 0.5);
-      background: themeColor("primary", 0.03);
+      border-color: themeColor("brand-ink", 0.5);
+      background: themeColor("brand-ink", 0.03);
     }
 
     // Hide the raw checkbox — the wrapper is the visual toggle
@@ -332,8 +332,8 @@
 
     // Checked state — uses has() to detect the hidden checkbox
     &:has(input:checked) {
-      border-color: themeColor("primary");
-      background: themeColor("primary", 0.08);
+      border-color: themeColor("brand-ink");
+      background: themeColor("brand-ink", 0.08);
 
       .checkbox-label {
         color: themeColor("primary");
@@ -458,8 +458,8 @@
     .section-tile__label { font-weight: $fw-bold; }
 
     // Default selected (primary)
-    border-color: hslaGen($primary-color, 0.6);
-    background: hslaGen($primary-color, 0.12);
+    border-color: themeColor("brand", 0.6);
+    background: themeColor("brand", 0.12);
     &::after { background: hslaGen($primary-color); }
     .section-tile__icon { color: hslaGen($primary-color); }
   }
@@ -472,8 +472,8 @@
   }
 
   &--info#{&}--selected {
-    border-color: hslaGen($primary-color, 0.5);
-    background: hslaGen($primary-color, 0.12);
+    border-color: themeColor("brand", 0.5);
+    background: themeColor("brand", 0.12);
     &::after { background: hslaGen($primary-color); }
     .section-tile__icon { color: hslaGen($primary-color); }
   }
@@ -618,8 +618,8 @@
     background-color: themeColor("card-bg");
 
     &:focus {
-      border-color: themeColor("primary");
-      box-shadow: 0 0 0 0.3rem themeColor("primary", 0.1);
+      border-color: themeColor("brand-ink");
+      box-shadow: 0 0 0 0.3rem themeColor("brand-ink", 0.1);
     }
   }
 
@@ -958,7 +958,7 @@
   border-radius: 0.5rem;
   color: themeColor("primary");
   background-color: themeColor("grey", 0.4);
-  border: 1px solid themeColor("primary", 0.3);
+  border: 1px solid themeColor("brand-ink", 0.3);
 }
 
 // Two-column form row layout — intrinsic grid collapses automatically, no breakpoint needed
@@ -1002,8 +1002,8 @@
 
   &:focus {
     outline: none;
-    border-color: themeColor("primary");
-    box-shadow: 0 0 0 3px themeColor("primary", 0.12);
+    border-color: themeColor("brand-ink");
+    box-shadow: 0 0 0 3px themeColor("brand-ink", 0.12);
   }
 
   &.touched-invalid {
@@ -1033,7 +1033,7 @@
     border-radius: $border-radius-sm;
 
     &:focus {
-      background-color: themeColor("primary", 0.1);
+      background-color: themeColor("brand-ink", 0.1);
       color: themeColor("primary");
       outline: none;
     }
@@ -1067,7 +1067,7 @@
   }
 
   .form-input_checkbox:checked {
-    background-color: hslaGen($primary-color) !important;
+    background-color: themeColor("brand") !important;
   }
 
   input:focus,
@@ -1139,8 +1139,8 @@
   }
 
   &:hover {
-    border-color: themeColor("primary", 0.5);
-    background-color: themeColor("primary", 0.02);
+    border-color: themeColor("brand-ink", 0.5);
+    background-color: themeColor("brand-ink", 0.02);
 
     i {
       color: themeColor("primary", 0.8);
@@ -1242,14 +1242,14 @@
 
   &--info {
     color: themeColor("primary");
-    background: themeColor("primary", 0.06);
-    border: 0.1rem solid themeColor("primary", 0.15);
+    background: themeColor("brand-ink", 0.06);
+    border: 0.1rem solid themeColor("brand-ink", 0.15);
   }
 
   &--subtle {
     color: themeColor("primary-text");
-    background: themeColor("primary", 0.06);
-    border: 0.1rem solid themeColor("primary", 0.12);
+    background: themeColor("brand-ink", 0.06);
+    border: 0.1rem solid themeColor("brand-ink", 0.12);
   }
 }
 

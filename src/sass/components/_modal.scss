@@ -213,12 +213,12 @@
 
 // Send for signature modal styles
 .send-signature-info {
-  @include alert-box('primary', 0.05, 0, 4px);
+  @include alert-box('brand-ink', 0.05, 0, 4px);
   align-items: flex-start;
   margin-bottom: $space-xl;
 
   .info-icon {
-    @include icon-badge('primary', 4rem, circle);
+    @include icon-badge('brand-ink', 4rem, circle);
     font-size: $fs-xlg;
   }
 
@@ -252,8 +252,8 @@
     }
 
     &:hover {
-      border-color: themeColor('primary', 0.3);
-      background-color: themeColor('primary', 0.02);
+      border-color: themeColor('brand-ink', 0.3);
+      background-color: themeColor('brand-ink', 0.02);
     }
 
     > i {
@@ -289,7 +289,7 @@
   padding: $space-md;
   background-color: themeColor('alice-blue', 1);
   border-radius: $border-radius-md;
-  border: 1px solid themeColor('primary', 0.15);
+  border: 1px solid themeColor('brand-ink', 0.15);
 
   > i {
     flex-shrink: 0;
@@ -351,7 +351,7 @@
     width: 6rem;
     height: 6rem;
     border-radius: 50%;
-    background: themeColor('primary', 0.1);
+    background: themeColor('brand-ink', 0.1);
     align-self: center;
 
     i {

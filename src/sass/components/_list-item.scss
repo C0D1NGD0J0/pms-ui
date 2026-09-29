@@ -10,7 +10,7 @@
   transition: background $transition-fast;
 
   &:hover {
-    background: themeColor("primary", 0.04);
+    background: themeColor("brand-ink", 0.04);
 
     .list-item__action {
       opacity: 1;
@@ -42,7 +42,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: themeColor("primary", 0.1);
+    background: themeColor("brand-ink", 0.1);
     color: themeColor("primary");
     border-radius: $border-radius-md;
 
@@ -157,7 +157,7 @@
 // ── Dark mode ──
 [data-theme="dark"] {
   .list-item__icon {
-    background-color: hslaGen($primary-color) !important;
+    background-color: themeColor("brand") !important;
   }
 
   .list-item--info,

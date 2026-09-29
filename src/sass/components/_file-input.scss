@@ -15,20 +15,20 @@
     align-items: center;
     justify-content: center;
     padding: $space-xl $space-xl;
-    border: 2px dashed themeColor('primary', 0.35);
+    border: 2px dashed themeColor('brand-ink', 0.35);
     border-radius: $border-radius-lg;
-    background-color: themeColor('primary', 0.04);
+    background-color: themeColor('brand-ink', 0.04);
     transition: all $transition-normal;
     cursor: pointer;
 
     &:hover {
-      border-color: themeColor('primary', 0.7);
-      background-color: themeColor('primary', 0.08);
+      border-color: themeColor('brand-ink', 0.7);
+      background-color: themeColor('brand-ink', 0.08);
     }
 
     i {
       font-size: $fs-xlg;
-      color: themeColor('primary', 0.7);
+      color: themeColor('brand-ink', 0.7);
       margin-bottom: 1rem;
     }
 
@@ -170,7 +170,7 @@
           position: absolute;
           top: 0.5rem;
           right: 0.5rem;
-          background-color: themeColor('primary', 0.9);
+          background-color: themeColor('brand', 0.9);
           border: none;
           width: 24px;
           height: 24px;
@@ -198,9 +198,9 @@
         align-items: center;
         justify-content: center;
         min-height: 150px;
-        border: 2px dashed themeColor('primary', 0.3);
+        border: 2px dashed themeColor('brand-ink', 0.3);
         border-radius: 0.5rem;
-        background-color: themeColor('primary', 0.02);
+        background-color: themeColor('brand-ink', 0.02);
 
         .btn-outline {
           &:disabled {
@@ -342,18 +342,18 @@
 }
 
 // ── Dark mode ──────────────────────────────────────────────────────────
-// The primary-tinted dropzone washes out and selected-file cards use a solid
+// The brand-tinted dropzone washes out and selected-file cards use a solid
 // white background (white is not remapped), so both need dark surfaces and
 // legible icon/text contrast on the dark theme.
 [data-theme='dark'] {
   .file-input-container {
     .file-upload-area {
       border-color: hslaGen($dark-muted, 0.6);
-      background-color: hslaGen($primary-color, 0.06);
+      background-color: themeColor('brand-ink', 0.06);
 
       &:hover {
         border-color: hslaGen($dark-text, 0.5);
-        background-color: hslaGen($primary-color, 0.1);
+        background-color: themeColor('brand-ink', 0.1);
       }
 
       i {
@@ -391,7 +391,7 @@
 
       .add-more-files {
         border-color: hslaGen($dark-muted, 0.4);
-        background-color: hslaGen($primary-color, 0.04);
+        background-color: themeColor('brand-ink', 0.04);
       }
     }
   }

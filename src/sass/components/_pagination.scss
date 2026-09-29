@@ -22,7 +22,7 @@
     &:hover {
       background-color: themeColor('off-white');
       box-shadow: 0 2px 5px themeColor('black', 0.05);
-      border-left: 2px solid themeColor('primary');
+      border-left: 2px solid themeColor('brand-ink');
     }
 
     .ant-radio-wrapper {
@@ -39,7 +39,7 @@
 
     &:has(.ant-radio-wrapper-checked) {
       background-color: themeColor('off-white');
-      border-left: 2px solid themeColor('primary');
+      border-left: 2px solid themeColor('brand-ink');
       font-weight: $fw-bold;
     }
   }

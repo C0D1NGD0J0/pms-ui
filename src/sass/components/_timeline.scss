@@ -19,7 +19,7 @@
     width: 2px;
     background: linear-gradient(
       180deg,
-      themeColor('primary', 0.6) 0%,
+      themeColor('brand', 0.6) 0%,
       themeColor('grey', 0.15) 100%
     );
   }
@@ -45,7 +45,7 @@
     height: 2.2rem;
     border-radius: 50%;
     background: themeColor('card-bg');
-    border: 2px solid themeColor('primary');
+    border: 2px solid themeColor('brand-ink');
     display: flex;
     align-items: center;
     justify-content: center;
@@ -116,7 +116,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid themeColor('primary');
+    outline: 2px solid themeColor('brand-ink');
     outline-offset: 2px;
     @include border-radius($border-radius-lg);
   }

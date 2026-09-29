@@ -24,8 +24,8 @@
   transition: all $transition-normal;
 
   &--editing {
-    border: 2px solid themeColor('primary', 0.8);
-    background-color: themeColor('primary', 0.05);
+    border: 2px solid themeColor('brand-ink', 0.8);
+    background-color: themeColor('brand-ink', 0.05);
   }
 }
 

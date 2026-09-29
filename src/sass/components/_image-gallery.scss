@@ -31,7 +31,7 @@
     &:focus-visible {
       transform: scale(1.02);
       box-shadow: 0 4px 12px hslaGen($black-color, 0.15);
-      outline: 2px solid themeColor("primary");
+      outline: 2px solid themeColor("brand-ink");
     }
   }
 
@@ -130,7 +130,7 @@
     }
 
     &:hover {
-      background: hslaGen($primary-color, 0.8);
+      background: themeColor("brand", 0.8);
     }
 
     &--prev {

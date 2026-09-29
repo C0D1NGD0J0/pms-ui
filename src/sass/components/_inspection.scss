@@ -51,8 +51,8 @@
     }
 
     &--active {
-      background: hslaGen($primary-color, 0.08);
-      border-left-color: hslaGen($primary-color);
+      background: themeColor("brand", 0.08);
+      border-left-color: themeColor("brand");
     }
 
     &--readonly {
@@ -144,7 +144,7 @@
   color: hslaGen($primary-color);
   margin: 0 0 $space-md;
   padding: $space-sm 0 $space-md;
-  border-bottom: 2px solid hslaGen($primary-color, 0.1);
+  border-bottom: 2px solid themeColor("brand", 0.1);
   display: flex;
   align-items: center;
   gap: $space-sm;
@@ -178,7 +178,7 @@
       right: 0;
       bottom: 0;
       width: 4px;
-      background: themeColor('primary');
+      background: themeColor('brand');
       border-radius: 0 $border-radius-lg $border-radius-lg 0;
     }
 
@@ -188,7 +188,7 @@
       color: themeColor('primary');
       margin: 0 0 $space-md;
       padding: $space-sm 0 $space-md;
-      border-bottom: 2px solid themeColor('primary', 0.12);
+      border-bottom: 2px solid themeColor('brand-ink', 0.12);
       display: flex;
       align-items: center;
       gap: $space-sm;
@@ -207,7 +207,7 @@
 
       // Replace pseudo-element with border — borders scroll with content
       &::before { display: none; }
-      border-right: 4px solid themeColor('primary');
+      border-right: 4px solid themeColor('brand-ink');
     }
   }
 }
@@ -414,9 +414,9 @@
     min-height: unset;
 
     &:hover:not(:disabled) {
-      background: hslaGen($primary-color, 0.08);
+      background: themeColor("brand", 0.08);
       color: hslaGen($primary-color);
-      border-color: hslaGen($primary-color);
+      border-color: themeColor("brand");
     }
 
     &:disabled {
@@ -444,9 +444,9 @@
   &__condition-row {
     padding: $space-lg;
     margin-bottom: $space-xl;
-    background: hslaGen($primary-color, 0.06);
+    background: themeColor("brand", 0.06);
     border-radius: $base-border-radius;
-    border: 1px solid hslaGen($primary-color, 0.12);
+    border: 1px solid themeColor("brand", 0.12);
 
     @include breakpoint($bp-sm, max) {
       padding: $space-md;
@@ -548,7 +548,7 @@
   transition: background $transition-fast;
 
   &:hover {
-    background: hslaGen($primary-color, 0.06);
+    background: themeColor("brand", 0.06);
   }
 
   span {
@@ -604,7 +604,7 @@
     position: relative;
 
     &:focus-visible {
-      outline: 2px solid hslaGen($primary-color);
+      outline: 2px solid themeColor("brand");
       outline-offset: 2px;
     }
   }
@@ -642,7 +642,7 @@
   font-size: $fs-md;
   font-weight: 600;
   border-radius: $border-radius-lg;
-  background: hslaGen($primary-color);
+  background: themeColor("brand");
   color: hslaGen($white-color);
   border: none;
   justify-content: center;
@@ -729,9 +729,9 @@
     transition: all $transition-fast;
 
     &--active {
-      background: hslaGen($primary-color);
+      background: themeColor("brand");
       color: hslaGen($white-color);
-      border-color: hslaGen($primary-color);
+      border-color: themeColor("brand");
     }
 
     &--done {
@@ -764,7 +764,7 @@
     background: linear-gradient(
       90deg,
       hslaGen($success-color),
-      hslaGen($primary-color)
+      themeColor("brand")
     );
     border-radius: 0.2rem;
     transition: width $transition-slow;
@@ -815,7 +815,7 @@
 .inspection-detail,
 .page.inspections {
   .status-badge-in-progress {
-    background: hslaGen($primary-color);
+    background: themeColor("brand");
     color: hslaGen($white-color);
   }
 }
@@ -925,8 +925,8 @@
     width: 100%;
 
     &:hover {
-      border-color: hslaGen($primary-color, 0.4);
-      background: hslaGen($primary-color, 0.04);
+      border-color: themeColor("brand", 0.4);
+      background: themeColor("brand", 0.04);
     }
 
     &--selected {
@@ -979,7 +979,7 @@
 .inspection-ai-card {
   border-radius: var(--radius-lg);
   box-shadow: $box-shadow-alt;
-  border: 1px solid hslaGen($primary-color, 0.25);
+  border: 1px solid themeColor("brand", 0.25);
   margin-bottom: $space-md;
   overflow: hidden;
 
@@ -988,7 +988,7 @@
     align-items: center;
     gap: $space-sm;
     padding: $space-sm $space-md;
-    background: hslaGen($primary-color);
+    background: themeColor("brand");
     color: hslaGen($white-color);
   }
 

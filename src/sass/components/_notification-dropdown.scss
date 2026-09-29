@@ -242,7 +242,7 @@
     align-items: center;
     justify-content: center;
     font-size: $fs-md;
-    background: themeColor('primary', 0.18);
+    background: themeColor('brand-ink', 0.18);
     color: themeColor('primary', 1);
 
     &--warning { background: themeColor('secondary', 0.22); color: themeColor('secondary', 1); }
