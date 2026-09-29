@@ -145,7 +145,7 @@
   .services-table-header {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
-    background: themeColor('primary');
+    background: themeColor('brand');
     color: themeColor('white');
   }
 
@@ -265,7 +265,7 @@
   .projects-table-header {
     display: grid;
     grid-template-columns: 2fr 2fr 1fr 1fr 1fr;
-    background: themeColor('primary');
+    background: themeColor('brand');
     color: themeColor('white');
   }
 
@@ -593,7 +593,7 @@
       font-weight: 600;
       margin-bottom: 1.5rem;
       padding-bottom: $space-sm;
-      border-bottom: 2px solid themeColor('primary');
+      border-bottom: 2px solid themeColor('brand-ink');
     }
   }
 
@@ -677,7 +677,7 @@
 
     &:hover {
       background: themeColor('grey', 0.08);
-      border-color: themeColor('primary');
+      border-color: themeColor('brand-ink');
       transform: translateY(-1px);
       box-shadow: 0 3px 10px themeColor('black', 0.1);
     }
@@ -732,8 +732,8 @@
 
     &:hover {
       color: themeColor('primary');
-      background: themeColor('primary', 0.05);
-      border-color: themeColor('primary');
+      background: themeColor('brand-ink', 0.05);
+      border-color: themeColor('brand-ink');
     }
 
     i {
@@ -889,6 +889,6 @@
 [data-theme="dark"] {
   .vendor-services .services-table-header,
   .vendor-projects .projects-table-header {
-    background: hslaGen($primary-color);
+    background: themeColor("brand");
   }
 }
