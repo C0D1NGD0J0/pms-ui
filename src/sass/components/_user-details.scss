@@ -123,7 +123,7 @@
   &:hover {
     transform: none;
     box-shadow: none;
-    background: themeColor('primary', 0.04);
+    background: themeColor('brand-ink', 0.04);
     border-color: themeColor('grey', 0.15);
   }
 }
@@ -141,7 +141,7 @@
 
   &:hover {
     background: themeColor('grey', 0.08);
-    border-color: themeColor('primary');
+    border-color: themeColor('brand-ink');
     transform: translateY(-1px);
     box-shadow: 0 3px 10px themeColor('black', 0.1);
   }
@@ -243,7 +243,7 @@
   }
 
   &--amenity {
-    background: themeColor('primary', 0.05);
+    background: themeColor('brand-ink', 0.05);
 
     i { color: themeColor('primary'); }
   }
@@ -292,7 +292,7 @@
   font-size: $fs-sm;
   color: themeColor('grey');
   margin-top: 2rem;
-  border-left: 4px solid themeColor('primary');
+  border-left: 4px solid themeColor('brand-ink');
 
   i {
     margin-right: 0.5rem;

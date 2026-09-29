@@ -40,7 +40,7 @@
 
       &:focus {
         outline: none;
-        box-shadow: 0 0 0 2px themeColor('primary', 0.3);
+        box-shadow: 0 0 0 2px themeColor('brand-ink', 0.3);
       }
     }
   }
@@ -76,7 +76,7 @@
       }
 
       &.active {
-        background-color: themeColor('primary', 0.1);
+        background-color: themeColor('brand-ink', 0.1);
       }
     }
 
@@ -84,7 +84,7 @@
       width: 4rem;
       height: 4rem;
       border-radius: 50%;
-      background-color: themeColor('primary');
+      background-color: themeColor('brand');
       margin-right: 1rem;
       flex-shrink: 0;
     }

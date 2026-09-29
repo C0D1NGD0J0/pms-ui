@@ -107,7 +107,7 @@
 .gp-validate {
   background: themeColor("white");
   border-radius: $border-radius-lg;
-  border: 2px solid themeColor("primary");
+  border: 2px solid themeColor("brand-ink");
   padding: $space-xl;
   margin-bottom: $space-xl;
   position: relative;
@@ -123,7 +123,7 @@
     height: 3px;
     background: linear-gradient(
       90deg,
-      themeColor("primary"),
+      themeColor("brand"),
       themeColor("success")
     );
   }
@@ -164,12 +164,12 @@
     @include transition(all, 0.2s, ease);
 
     &:focus {
-      border-color: themeColor("primary");
-      box-shadow: 0 0 0 3px themeColor("primary", 0.15);
+      border-color: themeColor("brand-ink");
+      box-shadow: 0 0 0 3px themeColor("brand-ink", 0.15);
     }
 
     &--filled {
-      border-color: themeColor("primary");
+      border-color: themeColor("brand-ink");
       background: themeColor("background");
     }
 
@@ -506,8 +506,8 @@
   }
 
   &--used {
-    background: themeColor("primary", 0.08);
-    border: 1px solid themeColor("primary", 0.35);
+    background: themeColor("brand-ink", 0.08);
+    border: 1px solid themeColor("brand-ink", 0.35);
   }
 
   &--expired {

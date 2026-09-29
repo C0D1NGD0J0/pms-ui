@@ -304,11 +304,11 @@
     color: themeColor("white", 0.85);
   }
   &--manager {
-    background: themeColor("primary", 0.35);
+    background: themeColor("brand-ink", 0.35);
     color: themeColor("white");
   }
   &--admin {
-    background: themeColor("primary", 0.5);
+    background: themeColor("brand-ink", 0.5);
     color: themeColor("white");
   }
   &--super-admin {
@@ -331,11 +331,11 @@
       color: themeColor("grey");
     }
     &--manager {
-      background: themeColor("primary", 0.1);
+      background: themeColor("brand-ink", 0.1);
       color: themeColor("primary");
     }
     &--admin {
-      background: themeColor("primary", 0.15);
+      background: themeColor("brand-ink", 0.15);
       color: themeColor("primary");
     }
     &--super-admin {
@@ -985,7 +985,7 @@
   left: 0;
   width: 100vw;
   height: 100dvh;
-  background: themeColor("primary", 0.5);
+  background: themeColor("brand-ink", 0.5);
   z-index: 1000;
   backdrop-filter: blur(2px);
 

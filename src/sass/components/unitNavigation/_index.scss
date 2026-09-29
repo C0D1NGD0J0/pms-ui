@@ -26,7 +26,7 @@
   &__add-btn {
     padding: $space-sm $space-md;
     font-size: $fs-sm;
-    border: 1px solid themeColor('primary');
+    border: 1px solid themeColor('brand-ink');
     background-color: transparent;
     color: themeColor('primary');
     border-radius: $base-border-radius;
@@ -34,7 +34,7 @@
     transition: $transition;
 
     &:hover {
-      background-color: themeColor('primary');
+      background-color: themeColor('brand');
       color: themeColor('white');
     }
   }
@@ -88,12 +88,12 @@
 
     &:hover {
       background-color: themeColor('alice-blue', 0.3);
-      border-color: themeColor('primary', 0.3);
+      border-color: themeColor('brand-ink', 0.3);
     }
 
     &--active {
-      background-color: themeColor('primary', 0.1);
-      border-color: themeColor('primary');
+      background-color: themeColor('brand-ink', 0.1);
+      border-color: themeColor('brand-ink');
       border-width: 2px;
 
       .unit-navigation__item-text {
@@ -120,7 +120,7 @@
 
     &--valid {
       &.unit-navigation__item--active {
-        border-color: themeColor('primary');
+        border-color: themeColor('brand-ink');
       }
     }
 
@@ -180,7 +180,7 @@
   &__load-more-btn {
     padding: $space-sm $space-md;
     font-size: $fs-sm;
-    border: 1px solid themeColor('primary');
+    border: 1px solid themeColor('brand-ink');
     background-color: transparent;
     color: themeColor('primary');
     border-radius: $base-border-radius;
@@ -189,7 +189,7 @@
     min-width: 100px;
 
     &:hover:not(:disabled) {
-      background-color: themeColor('primary');
+      background-color: themeColor('brand');
       color: themeColor('white');
     }
 

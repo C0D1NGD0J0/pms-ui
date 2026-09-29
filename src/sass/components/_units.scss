@@ -65,7 +65,7 @@
   transition: all $transition-slow;
 
   &:hover {
-    border-color: themeColor('primary', 0.6);
+    border-color: themeColor('brand-ink', 0.6);
   }
 
   i {

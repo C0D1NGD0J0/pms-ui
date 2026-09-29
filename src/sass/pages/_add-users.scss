@@ -45,13 +45,13 @@
     transition: all 0.15s ease;
 
     &:hover {
-      border-color: themeColor("primary", 0.4);
-      background: themeColor("primary", 0.02);
+      border-color: themeColor("brand-ink", 0.4);
+      background: themeColor("brand-ink", 0.02);
     }
 
     input[type="checkbox"] {
       margin: 0;
-      accent-color: themeColor("primary");
+      accent-color: themeColor("brand-ink");
     }
 
     label {
@@ -62,8 +62,8 @@
     }
 
     &:has(input:checked) {
-      border-color: themeColor("primary");
-      background: themeColor("primary", 0.06);
+      border-color: themeColor("brand-ink");
+      background: themeColor("brand-ink", 0.06);
 
       label {
         color: themeColor("primary");
@@ -121,14 +121,14 @@
       transition: all 0.15s ease;
 
       &:hover {
-        border-color: themeColor("primary", 0.3);
-        background: themeColor("primary", 0.02);
+        border-color: themeColor("brand-ink", 0.3);
+        background: themeColor("brand-ink", 0.02);
       }
 
       input[type="radio"] {
         margin: 0;
         cursor: pointer;
-        accent-color: themeColor("primary");
+        accent-color: themeColor("brand-ink");
       }
 
       label {
@@ -140,8 +140,8 @@
       }
 
       &:has(input:checked) {
-        border-color: themeColor("primary");
-        background: themeColor("primary", 0.06);
+        border-color: themeColor("brand-ink");
+        background: themeColor("brand-ink", 0.06);
 
         label {
           color: themeColor("primary");
