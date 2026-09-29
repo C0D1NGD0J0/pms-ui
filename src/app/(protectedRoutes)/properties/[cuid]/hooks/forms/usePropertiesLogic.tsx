@@ -2,6 +2,7 @@
 import { Link } from "@components/Link";
 import { Icon } from "@components/Icon";
 import { useState, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { useAuth } from "@store/auth.store";
 import { useRouter } from "next/navigation";
 import { IUnit } from "@interfaces/unit.interface";
@@ -17,6 +18,7 @@ import { getPropertyCsvUploadConfig } from "@properties/utils/csvUploadConfig";
 export function usePropertiesLogic() {
   const { client } = useAuth();
   const router = useRouter();
+  const tCsv = useTranslations("properties.csvUpload");
   const permissions = useUnifiedPermissions();
   const { canCreate, showUpgradeModal } = useEntitlements();
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
@@ -207,7 +209,7 @@ export function usePropertiesLogic() {
     },
   ];
 
-  const csvUploadConfig = getPropertyCsvUploadConfig(client?.cuid || "");
+  const csvUploadConfig = getPropertyCsvUploadConfig(client?.cuid || "", tCsv);
 
   return {
     client,

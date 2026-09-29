@@ -112,8 +112,17 @@ const defaultProps = {
   handleNextTab: jest.fn(),
 };
 
+// Managers land on the create-method step first; step through to the manual flow.
+const chooseManual = () => {
+  const manualBtn = screen.queryByRole("button", {
+    name: "Add a single property manually",
+  });
+  if (manualBtn) fireEvent.click(manualBtn);
+};
+
 // Helper: select ownership type to reveal the form
 const selectOwnership = () => {
+  chooseManual();
   fireEvent.click(screen.getByText("Company Owned"));
 };
 
@@ -132,6 +141,8 @@ describe("CreatePropertyView — Confirm Modal", () => {
 
   it("shows ownership selector before the form", () => {
     render(<CreatePropertyView {...defaultProps} />);
+
+    chooseManual();
 
     expect(screen.getByText("How is this property owned?")).toBeInTheDocument();
     expect(document.getElementById("propertyForm")).toBeNull();
@@ -322,6 +333,7 @@ describe("CreatePropertyView — Confirm Modal", () => {
           setActiveTab={setActiveTab}
         />
       );
+      chooseManual();
       fireEvent.click(screen.getByText("Self Owned"));
 
       expect(form.setFieldValue).toHaveBeenCalledWith(

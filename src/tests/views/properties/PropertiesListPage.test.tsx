@@ -411,6 +411,39 @@ describe("PropertiesListPage", () => {
     render(<PropertiesPage />);
 
     expect(screen.getByText("Properties")).toBeInTheDocument();
+    // Empty state leads with CSV import (also present in the header) and
+    // offers manual add as the secondary alternative.
+    expect(screen.getAllByText("Upload CSV").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Add manually")).toBeInTheDocument();
+  });
+
+  it("opens the CSV modal from the empty-state import button", () => {
+    const mockOpenCsvModal = jest.fn();
+    mockUseGetAllProperties.mockReturnValue({
+      properties: [],
+      totalCount: 0,
+      pagination: { page: 1, limit: 10, order: "asc" },
+      filterOptions: [],
+      handleSortDirectionChange: jest.fn(),
+      handlePageChange: jest.fn(),
+      handleSortByChange: jest.fn(),
+      refetch: jest.fn(),
+    } as any);
+    mockUsePropertiesLogic.mockReturnValue(
+      buildMockLogic({
+        properties: [],
+        totalCount: 0,
+        filterOptions: [],
+        openCsvModal: mockOpenCsvModal,
+      })
+    );
+
+    render(<PropertiesPage />);
+
+    const importButtons = screen.getAllByText("Upload CSV");
+    fireEvent.click(importButtons[importButtons.length - 1]);
+
+    expect(mockOpenCsvModal).toHaveBeenCalled();
   });
 
   it("should use correct client ID from auth store", () => {

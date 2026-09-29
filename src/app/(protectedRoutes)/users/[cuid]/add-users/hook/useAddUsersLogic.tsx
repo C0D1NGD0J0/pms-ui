@@ -2,6 +2,7 @@
 import { TourId } from "@src/tours";
 import { useAuth } from "@store/index";
 import { useTour } from "@hooks/useTour";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useEntitlements } from "@hooks/contexts";
@@ -24,7 +25,30 @@ import {
   useGetInvitations,
 } from "../hooks";
 
+// CSV column keys are the literal spreadsheet headers the importer expects, so
+// they stay untranslated — only their human descriptions are localised.
+const USER_CSV_COLUMNS: { name: string; required: boolean }[] = [
+  { name: "inviteeEmail", required: true },
+  { name: "role", required: true },
+  { name: "firstName", required: true },
+  { name: "lastName", required: true },
+  { name: "phoneNumber", required: false },
+  { name: "inviteMessage", required: false },
+  { name: "expectedStartDate", required: false },
+  { name: "cuid", required: false },
+  { name: "employerCompanyName", required: false },
+  { name: "employerPosition", required: false },
+  { name: "employerMonthlyIncome", required: false },
+  { name: "employerCompanyRef", required: false },
+  { name: "employerRefContactEmail", required: false },
+  { name: "emergencyContactName", required: false },
+  { name: "emergencyContactPhone", required: false },
+  { name: "emergencyContactRelationship", required: false },
+  { name: "emergencyContactEmail", required: false },
+];
+
 export function useAddUsersLogic() {
+  const tCsv = useTranslations("users.csvUpload");
   const [isCSVModalOpen, setIsCSVModalOpen] = useState(false);
   const [csvPreviewData, setCsvPreviewData] = useState<
     Array<Record<string, string | number>>
@@ -148,98 +172,15 @@ export function useAddUsersLogic() {
   };
 
   const csvUploadConfig: CsvUploadConfig = {
-    title: "Upload User Invitations via CSV",
-    description:
-      "Upload a CSV file containing user invitation information. The file should include the following columns: inviteeEmail, role, firstName, lastName and optionally phoneNumber, inviteMessage, expectedStartDate, cuid. For tenants, you can also include employer and emergency contact information.",
+    title: tCsv("title"),
+    description: tCsv("description"),
     templateUrl: "/templates/user-invitation.csv",
-    templateName: "Download CSV Template",
-    columns: [
-      {
-        name: "inviteeEmail",
-        description: "Valid email address",
-        required: true,
-      },
-      {
-        name: "role",
-        description: "manager, vendor, tenant, staff, or admin",
-        required: true,
-      },
-      {
-        name: "firstName",
-        description: "User's first name (2-50 characters)",
-        required: true,
-      },
-      {
-        name: "lastName",
-        description: "User's last name (2-50 characters)",
-        required: true,
-      },
-      {
-        name: "phoneNumber",
-        description: "Phone number (10-20 digits)",
-        required: false,
-      },
-      {
-        name: "inviteMessage",
-        description: "Custom message (max 500 chars)",
-        required: false,
-      },
-      {
-        name: "expectedStartDate",
-        description: "Date in YYYY-MM-DD or MM/DD/YYYY format",
-        required: false,
-      },
-      {
-        name: "cuid",
-        description: "Client unique identifier",
-        required: false,
-      },
-      {
-        name: "employerCompanyName",
-        description: "Tenant only: Company name",
-        required: false,
-      },
-      {
-        name: "employerPosition",
-        description: "Tenant only: Job position",
-        required: false,
-      },
-      {
-        name: "employerMonthlyIncome",
-        description: "Tenant only: Monthly income (numeric)",
-        required: false,
-      },
-      {
-        name: "employerCompanyRef",
-        description: "Tenant only: Company reference/contact name",
-        required: false,
-      },
-      {
-        name: "employerRefContactEmail",
-        description: "Tenant only: Reference contact email",
-        required: false,
-      },
-      {
-        name: "emergencyContactName",
-        description: "Tenant only: Emergency contact full name",
-        required: false,
-      },
-      {
-        name: "emergencyContactPhone",
-        description: "Tenant only: Emergency contact phone",
-        required: false,
-      },
-      {
-        name: "emergencyContactRelationship",
-        description: "Tenant only: Relationship (e.g., Spouse, Parent)",
-        required: false,
-      },
-      {
-        name: "emergencyContactEmail",
-        description: "Tenant only: Emergency contact email",
-        required: false,
-      },
-    ],
+    templateName: tCsv("templateName"),
+    columns: USER_CSV_COLUMNS.map((column) => ({
+      name: column.name,
+      description: tCsv(`columns.${column.name}`),
+      required: column.required,
+    })),
     serviceMethods: {
       validateCsv: (file: File) =>
         invitationService.validateInvitationCsv(client?.cuid || "", file),

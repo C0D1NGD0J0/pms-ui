@@ -84,14 +84,23 @@ export function PropertiesView({
       description={t("noPropertiesDesc")}
       action={
         permissions.isManagerOrAbove ? (
-          <Link
-            href={`/properties/${client?.cuid}/new`}
-            className="btn btn-primary btn-sm"
-            requiresCapacity="property"
-          >
-            <Icon name="bx-plus-circle" />
-            {t("addProperty")}
-          </Link>
+          <div className="flex-row gap-sm align-items-center">
+            <Button
+              label={tc("upload") + " CSV"}
+              onClick={openCsvModal}
+              icon={<Icon name="bx-upload" />}
+              className="btn btn-primary btn-sm"
+              disabled={!permissions.isSubscriptionActive}
+            />
+            <Link
+              href={`/properties/${client?.cuid}/new`}
+              className="btn btn-default btn-sm"
+              requiresCapacity="property"
+            >
+              <Icon name="bx-plus-circle" />
+              {t("addManually")}
+            </Link>
+          </div>
         ) : undefined
       }
     />
