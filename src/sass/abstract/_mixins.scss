@@ -319,12 +319,6 @@
   .danger  { color: hslaGen(map.get($theme-colors, "danger")); }
   .muted   { color: hslaGen(map.get($theme-colors, "muted")); }
 
-  // Buttons — use brand tokens (runtime-overridable)
-  .btn-primary {
-    background-color: themeColor("btn-bg");
-    color: themeColor("btn-text");
-  }
-
   // Links
   .navbar-menu__item a,
   .sidebar__navbar-item a {
@@ -511,8 +505,8 @@ $transition-slow:   0.4s ease;
 
   &:focus {
     outline: none;
-    border-color: themeColor("primary");
-    box-shadow: 0 0 0 3px themeColor("primary", 0.1);
+    border-color: themeColor("brand-ink");
+    box-shadow: 0 0 0 3px themeColor("brand-ink", 0.1);
   }
 
   &:disabled {
@@ -565,6 +559,6 @@ $status-colors: (
 @mixin hover-highlight {
   transition: background-color $transition-fast;
   &:hover {
-    background-color: themeColor("primary", 0.04);
+    background-color: themeColor("brand-ink", 0.04);
   }
 }

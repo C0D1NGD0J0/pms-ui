@@ -78,9 +78,11 @@ $motion: (
 
 // BOX-SHADOW
 $transition: all 0.5s ease-in-out;
-$box-shadow-alt: 0px 5px 4px -5px hslaGen($black-color, 0.3);
-$box-shadow: 0 0.2rem 0.3rem hslaGen($base-border-color, 1);
-$box-shadow-alt-reverse: 0px -5px 4px -5px hslaGen($black-color, 0.3); // Bottom-to-top
+// hslaGen() lives in _mixins (loaded after this file), so build the colors with
+// Sass's built-in hsl() — calling hslaGen here emitted invalid CSS.
+$box-shadow-alt: 0px 5px 4px -5px rgba(hsl($black-color...), 0.3);
+$box-shadow: 0 0.2rem 0.3rem rgba(hsl($base-border-color...), 0.12);
+$box-shadow-alt-reverse: 0px -5px 4px -5px rgba(hsl($black-color...), 0.3); // Bottom-to-top
 
 $colors: (
   "primary": $primary-color,
@@ -102,11 +104,21 @@ $colors: (
   "navbar-bg": $blue-ink-color,
   "sidebar-bg": $blue-ink-color,
   "footer-bg": $blue-ink-color,
-  "btn-bg": $primary-color,
-  "btn-text": $white-color,
   "modal-bg": $white-color,
   "card-bg": $white-color,
+  // Brand accent tokens — the only colors a white-label tenant overrides.
+  // `primary` doubles as body-text color (remapped to near-white in dark mode),
+  // so accents (fills, icons, borders, active states) use these instead.
+  //   brand      → solid fills under white text; same lightness in both themes
+  //   brand-ink  → icons/lines/borders on a surface; lightened in dark mode
+  //   brand-deep → darker end of the brand gradient (defaults to blue-ink)
+  "brand": $primary-color,
+  "brand-ink": $primary-color,
+  "brand-deep": $blue-ink-color,
 );
+
+// Minimum lightness for brand-ink on dark surfaces — keeps any tenant hue legible.
+$dark-brand-ink-min-lightness: 58%;
 
 // RESPONSIVE BREAKPOINTS
 // Breakpoint tokens — use these in @include breakpoint() calls instead of raw px values.

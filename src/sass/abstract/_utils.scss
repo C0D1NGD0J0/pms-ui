@@ -357,7 +357,7 @@ $spacing-scale: (
 }
 
 // Subtle background tints (10% opacity)
-.bg-primary-subtle { background-color: themeColor("primary", 0.1); }
+.bg-primary-subtle { background-color: themeColor("brand-ink", 0.1); }
 .bg-success-subtle { background-color: themeColor("success", 0.1); }
 .bg-warning-subtle { background-color: themeColor("warning", 0.1); }
 .bg-danger-subtle  { background-color: themeColor("danger", 0.1); }
