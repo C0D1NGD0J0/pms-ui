@@ -95,8 +95,8 @@
 
         &:focus {
           outline: none;
-          border-color: themeColor("primary", 0.6);
-          box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+          border-color: themeColor("brand-ink", 0.6);
+          box-shadow: 0 0 0 3px themeColor("brand-ink", 0.08);
         }
 
         &::placeholder {

@@ -21,7 +21,7 @@
   padding: $space-md $space-lg;
   background: themeColor("background");
   border: 1px solid themeColor("light-grey");
-  border-left: 3px solid themeColor("primary");
+  border-left: 3px solid themeColor("brand-ink");
   border-radius: $border-radius-md;
 
   &__icon {
@@ -69,7 +69,7 @@
   align-items: center;
   gap: $space-sm;
   padding: $space-sm $space-md;
-  background: themeColor("primary", 0.07);
+  background: themeColor("brand-ink", 0.07);
   border-left: 4px solid $primary-color;
   border-radius: $border-radius-md;
   margin-bottom: $space-md;
@@ -141,7 +141,7 @@
   gap: $space-xs $space-md;
   padding: $space-sm $space-md;
   background: themeColor("off-white");
-  border-left: 3px solid themeColor("primary", 0.4);
+  border-left: 3px solid themeColor("brand-ink", 0.4);
   border-radius: $base-border-radius;
   font-size: $fs-sm;
   animation: fadeIn 0.2s ease-out;
@@ -188,8 +188,8 @@
     transform 0.1s ease;
 
   &.selected {
-    border-color: themeColor("primary");
-    background: themeColor("primary", 0.08);
+    border-color: themeColor("brand-ink");
+    background: themeColor("brand-ink", 0.08);
     color: themeColor("primary");
     font-weight: $fw-bold;
     transform: scale(0.97);
@@ -307,7 +307,7 @@
     overflow: hidden;
 
     &:focus-visible {
-      outline: 2px solid themeColor("primary");
+      outline: 2px solid themeColor("brand-ink");
       outline-offset: 2px;
     }
   }
