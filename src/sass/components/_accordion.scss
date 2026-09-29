@@ -61,7 +61,7 @@
   }
 
   &.active {
-    background: themeColor('primary', 0.1);
+    background: themeColor('brand-ink', 0.1);
     color: themeColor('primary', 1);
     font-weight: $fw-bold;
   }
@@ -133,12 +133,12 @@
 .accordion-preview-btn {
   width: 100%;
   padding: $space-md;
-  border: 2px solid themeColor('primary', 0.2);
+  border: 2px solid themeColor('brand-ink', 0.2);
   border-radius: $border-radius-lg;
   background: linear-gradient(
     135deg,
-    themeColor('primary', 0.05),
-    themeColor('primary', 0.1)
+    themeColor('brand-ink', 0.05),
+    themeColor('brand-ink', 0.1)
   );
   color: themeColor('primary', 1);
   font-weight: $fw-bold;
@@ -159,12 +159,12 @@
   &:hover {
     background: linear-gradient(
       135deg,
-      themeColor('primary', 0.1),
-      themeColor('primary', 0.2)
+      themeColor('brand-ink', 0.1),
+      themeColor('brand-ink', 0.2)
     );
-    border-color: themeColor('primary', 0.4);
+    border-color: themeColor('brand-ink', 0.4);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px themeColor('primary', 0.15);
+    box-shadow: 0 4px 12px themeColor('brand-ink', 0.15);
   }
 
   &:active {
@@ -197,8 +197,8 @@
 
   &.active {
     overflow: visible;
-    border-left-color: themeColor('primary');
-    box-shadow: 0 2px 8px themeColor('primary', 0.1);
+    border-left-color: themeColor('brand-ink');
+    box-shadow: 0 2px 8px themeColor('brand-ink', 0.1);
   }
 
   &.completed {
@@ -221,12 +221,12 @@
   border-bottom: 1px solid transparent;
 
   &:hover {
-    background: themeColor('primary', 0.03);
+    background: themeColor('brand-ink', 0.03);
   }
 
   .accordion-section.active & {
     border-bottom-color: themeColor('grey', 0.15);
-    background: themeColor('primary', 0.02);
+    background: themeColor('brand-ink', 0.02);
   }
 }
 
@@ -241,7 +241,7 @@
   width: 48px;
   height: 48px;
   border-radius: $border-radius-md;
-  background: themeColor('primary', 0.1);
+  background: themeColor('brand-ink', 0.1);
   color: themeColor('primary', 1);
   display: flex;
   align-items: center;
@@ -283,7 +283,7 @@
 
   .accordion-section.active & {
     transform: rotate(180deg);
-    background: themeColor('primary', 0.12);
+    background: themeColor('brand-ink', 0.12);
     color: themeColor('primary', 1);
   }
 
@@ -465,12 +465,12 @@
 // ── Dark mode ──
 [data-theme="dark"] {
   .accordion-toggle.active {
-    background-color: hslaGen($primary-color) !important;
+    background-color: themeColor("brand") !important;
   }
 
   .accordion-nav-item.active,
   .accordion-icon {
-    background: hslaGen($primary-color, 0.12) !important;
+    background: themeColor("brand", 0.12) !important;
   }
 
   .accordion-section,

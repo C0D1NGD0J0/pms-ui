@@ -143,7 +143,7 @@
 
   // Variant styles
   &-skill {
-    background: themeColor("primary", 0.4);
+    background: themeColor("brand-ink", 0.4);
     color: themeColor("black");
   }
 
@@ -246,14 +246,14 @@
 
   // Primary → low
   &-low {
-    background: themeColor("primary", 0.08);
+    background: themeColor("brand-ink", 0.08);
     color: themeColor("primary");
   }
 }
 
 // Generic pill badge (moved from _table.scss — not table-specific)
 .badge {
-  @include pill-badge("primary");
+  @include pill-badge("brand-ink");
 
   &.success {
     @include pill-badge("success");
@@ -301,7 +301,7 @@
   }
 
   .ant-badge-count {
-    background-color: themeColor("primary");
+    background-color: themeColor("brand");
     color: themeColor("white");
     font-weight: $fw-bold;
   }
@@ -316,7 +316,7 @@
 // ── Dark mode ──
 [data-theme="dark"] {
   .badge {
-    background: hslaGen($primary-color, 0.2);
+    background: themeColor("brand", 0.2);
     color: hslaGen($primary-color);
 
     &.success {
@@ -343,7 +343,7 @@
 
   .employee-tag {
     &-skill {
-      background: hslaGen($primary-color, 0.25);
+      background: themeColor("brand", 0.25);
       color: hslaGen($dark-text);
     }
 

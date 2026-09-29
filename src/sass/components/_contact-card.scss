@@ -27,7 +27,7 @@
   }
 
   &-avatar {
-    @include icon-badge('primary', 4rem, circle);
+    @include icon-badge('brand-ink', 4rem, circle);
     margin-right: 1.2rem;
     i { font-size: $fs-xlg; }
 

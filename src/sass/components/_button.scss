@@ -32,7 +32,7 @@ a.btn {
 
   &:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px themeColor("primary", 0.3);
+    box-shadow: 0 0 0 3px themeColor("brand-ink", 0.3);
   }
 
   &:hover {
@@ -56,12 +56,12 @@ a.btn {
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    // Use hslaGen() (compiled values) instead of themeColor() so the gradient
-    // doesn't get remapped to near-white in dark mode.
+    // Brand tokens aren't remapped in dark mode (unlike `primary`), so the
+    // gradient keeps the tenant's brand in both themes.
     background: linear-gradient(
       135deg,
-      hslaGen($primary-color) 0%,
-      hslaGen($blue-ink-color) 100%
+      themeColor("brand") 0%,
+      themeColor("brand-deep") 100%
     );
     border: none;
     color: hslaGen($white-color);
@@ -77,8 +77,8 @@ a.btn {
       border-radius: inherit;
       background: linear-gradient(
         135deg,
-        hslaGen($blue-ink-color) 0%,
-        hslaGen($primary-color) 100%
+        themeColor("brand-deep") 0%,
+        themeColor("brand") 100%
       );
       opacity: 0;
       transition: opacity $transition-normal;
@@ -86,7 +86,7 @@ a.btn {
     }
 
     &:hover {
-      box-shadow: 0 6px 16px hslaGen($primary-color, 0.35);
+      box-shadow: 0 6px 16px themeColor("brand", 0.35);
 
       &::after {
         opacity: 1;
@@ -278,8 +278,8 @@ a.btn {
     }
 
     &.reminder-active {
-      color: themeColor("primary");
-      background: themeColor("primary", 0.1);
+      color: themeColor("brand-ink");
+      background: themeColor("brand-ink", 0.1);
     }
   }
 
@@ -350,14 +350,14 @@ a.btn {
 
   // Spinner color overrides for better contrast
   &-outline .btn-spinner .spinner-ring {
-    border-top-color: themeColor("primary");
+    border-top-color: themeColor("brand-ink");
 
     &:nth-child(2) {
-      border-top-color: themeColor("primary", 0.8);
+      border-top-color: themeColor("brand-ink", 0.8);
     }
 
     &:nth-child(3) {
-      border-top-color: themeColor("primary", 0.6);
+      border-top-color: themeColor("brand-ink", 0.6);
     }
   }
 
@@ -423,10 +423,10 @@ a.btn {
 
 // ── Dark mode — all button variants ──
 [data-theme="dark"] {
-  // .btn-primary uses hslaGen() in light mode (compiled values, not remapped)
-  // so no gradient override needed here. Only re-pin the employee variant bg.
+  // .btn-primary uses brand tokens (not remapped in dark), so no gradient
+  // override is needed here. Only re-pin the employee variant bg.
   .btn-employee.primary {
-    background-color: hslaGen($primary-color) !important;
+    background-color: themeColor("brand") !important;
   }
 
   .btn-secondary {
@@ -516,7 +516,7 @@ a.btn {
     color: hslaGen($dark-text);
 
     &:hover {
-      color: hslaGen($primary-color);
+      color: themeColor("brand-ink");
     }
 
     &:link,
