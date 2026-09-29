@@ -1,15 +1,39 @@
 import type { BrandConfig } from "@theme/brand";
-import defaultBrand from "@theme/brand.default.json";
 import {
   brandToAntdTokens,
+  clearBrandFromCss,
   applyBrandToHead,
   applyBrandToCss,
+  DEFAULT_BRAND,
   loadBrand,
 } from "@theme/brand";
 
 // Mock fetch for loadBrand tests
 const mockFetch = jest.fn();
 global.fetch = mockFetch;
+
+// The backend returns its full merged config (all colors, radius, typography…)
+const backendPayload = (overrides: Record<string, unknown> = {}) => ({
+  identity: { ...DEFAULT_BRAND.identity },
+  colors: {
+    primary: { h: 194, s: "66%", l: "24%" },
+    secondary: { h: 39, s: "73%", l: "49%" },
+    white: { h: 0, s: "0%", l: "100%" },
+    "card-bg": { h: 0, s: "0%", l: "100%" },
+  },
+  radius: { base: "0.5rem" },
+  typography: { fsBase: "1.4rem" },
+  motion: { pageDuration: "0.8s" },
+  ...overrides,
+});
+
+const tenantBrand = (primary = { h: 10, s: "80%", l: "40%" }): BrandConfig => ({
+  identity: { ...DEFAULT_BRAND.identity },
+  colors: { primary },
+});
+
+const inlineVar = (name: string) =>
+  document.documentElement.style.getPropertyValue(name);
 
 describe("brand utilities", () => {
   beforeEach(() => {
@@ -18,32 +42,24 @@ describe("brand utilities", () => {
   });
 
   describe("loadBrand", () => {
-    it("returns default brand when no cuid is provided", async () => {
+    it("returns the default brand when no cuid is provided", async () => {
       const result = await loadBrand();
 
-      expect(result).toEqual(defaultBrand);
+      expect(result).toEqual(DEFAULT_BRAND);
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
-    it("returns default brand when cuid is undefined", async () => {
-      const result = await loadBrand(undefined);
-
-      expect(result).toEqual(defaultBrand);
-    });
-
-    it("fetches tenant brand from API", async () => {
-      const mergedBrand = {
-        ...defaultBrand,
-        identity: { ...defaultBrand.identity, appName: "AcmeProp" },
-        colors: {
-          ...defaultBrand.colors,
-          primary: { h: 200, s: "50%", l: "30%" },
-        },
-      };
-
+    it("fetches the tenant brand and keeps only identity + brand colors", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mergedBrand,
+        json: async () =>
+          backendPayload({
+            identity: { ...DEFAULT_BRAND.identity, appName: "AcmeProp" },
+            colors: {
+              ...backendPayload().colors,
+              primary: { h: 200, s: "50%", l: "30%" },
+            },
+          }),
       });
 
       const result = await loadBrand("TEST_CUID");
@@ -52,116 +68,127 @@ describe("brand utilities", () => {
         expect.stringContaining("/api/v1/branding/TEST_CUID")
       );
       expect(result.identity.appName).toBe("AcmeProp");
-      expect(result.identity.logoUrl).toBeNull();
-      expect(result.colors.secondary).toEqual(defaultBrand.colors.secondary);
-      expect(result.radius).toEqual(defaultBrand.radius);
+      expect(result.colors).toEqual({
+        primary: { h: 200, s: "50%", l: "30%" },
+        secondary: { h: 39, s: "73%", l: "49%" },
+      });
+      expect(result).not.toHaveProperty("radius");
+      expect(result).not.toHaveProperty("typography");
     });
 
-    it("returns default brand when fetch fails", async () => {
-      mockFetch.mockRejectedValueOnce(new Error("Network error"));
-
-      const result = await loadBrand("BAD_CUID");
-
-      expect(result).toEqual(defaultBrand);
-    });
-
-    it("returns default brand when response is not ok", async () => {
-      mockFetch.mockResolvedValueOnce({ ok: false });
-
-      const result = await loadBrand("MISSING_CUID");
-
-      expect(result).toEqual(defaultBrand);
-    });
-
-    it("handles API response with only color overrides", async () => {
-      const mergedBrand = {
-        ...defaultBrand,
-        colors: {
-          ...defaultBrand.colors,
-          primary: { h: 10, s: "80%", l: "50%" },
-        },
-      };
-
+    it("falls back to the default primary when the payload's primary is malformed", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mergedBrand,
+        json: async () => ({ colors: { primary: "#ff0000" } }),
       });
 
-      const result = await loadBrand("COLORS_ONLY");
+      const result = await loadBrand("MALFORMED_CUID");
 
-      // Identity should be defaults (API returns merged config)
-      expect(result.identity.appName).toBe("PropertyDesk");
-      // Colors should be overridden
-      expect(result.colors.primary).toEqual({
-        h: 10,
-        s: "80%",
-        l: "50%",
+      expect(result.colors.primary).toEqual(DEFAULT_BRAND.colors.primary);
+      expect(result.colors.secondary).toBeUndefined();
+    });
+
+    it("returns the default brand when fetch fails", async () => {
+      mockFetch.mockRejectedValueOnce(new Error("Network error"));
+
+      expect(await loadBrand("BAD_CUID")).toEqual(DEFAULT_BRAND);
+    });
+
+    it("returns the default brand when the response is not ok", async () => {
+      mockFetch.mockResolvedValueOnce({ ok: false });
+
+      expect(await loadBrand("MISSING_CUID")).toEqual(DEFAULT_BRAND);
+    });
+
+    it("caches a loaded brand per cuid", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => backendPayload(),
       });
+
+      await loadBrand("CACHED_CUID");
+      await loadBrand("CACHED_CUID");
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe("applyBrandToCss", () => {
-    let mockSetProperty: jest.Mock;
+  describe("applyBrandToCss / clearBrandFromCss", () => {
+    afterEach(() => {
+      document.documentElement.removeAttribute("style");
+    });
 
-    beforeEach(() => {
-      mockSetProperty = jest.fn();
-      Object.defineProperty(document, "documentElement", {
-        value: { style: { setProperty: mockSetProperty } },
-        writable: true,
+    it("writes the tenant primary to primary, brand and brand-ink tokens", () => {
+      applyBrandToCss(tenantBrand());
+
+      for (const name of ["primary", "brand", "brand-ink"]) {
+        expect(inlineVar(`--color-${name}-h`)).toBe("10");
+        expect(inlineVar(`--color-${name}-s`)).toBe("80%");
+        expect(inlineVar(`--color-${name}-l`)).toBe("40%");
+      }
+    });
+
+    it("derives a darker brand-deep for the button gradient", () => {
+      applyBrandToCss(tenantBrand());
+
+      expect(inlineVar("--color-brand-deep-h")).toBe("10");
+      expect(inlineVar("--color-brand-deep-l")).toBe("33%");
+    });
+
+    it("writes secondary only when the tenant provides one", () => {
+      applyBrandToCss(tenantBrand());
+      expect(inlineVar("--color-secondary-h")).toBe("");
+
+      applyBrandToCss({
+        ...tenantBrand(),
+        colors: {
+          primary: { h: 10, s: "80%", l: "40%" },
+          secondary: { h: 50, s: "90%", l: "55%" },
+        },
       });
+      expect(inlineVar("--color-secondary-h")).toBe("50");
     });
 
-    it("sets color CSS custom properties", () => {
-      const brand = defaultBrand as BrandConfig;
-      applyBrandToCss(brand);
+    it("never writes structural tokens, radius, typography or motion", () => {
+      applyBrandToCss(tenantBrand());
 
-      // Verify a few color properties
-      expect(mockSetProperty).toHaveBeenCalledWith("--color-primary-h", "194");
-      expect(mockSetProperty).toHaveBeenCalledWith("--color-primary-s", "66%");
-      expect(mockSetProperty).toHaveBeenCalledWith("--color-primary-l", "24%");
+      expect(inlineVar("--color-white-h")).toBe("");
+      expect(inlineVar("--color-card-bg-h")).toBe("");
+      expect(inlineVar("--radius-base")).toBe("");
+      expect(inlineVar("--fs-base")).toBe("");
+      expect(inlineVar("--motion-page-duration")).toBe("");
     });
 
-    it("sets radius CSS custom properties", () => {
-      const brand = defaultBrand as BrandConfig;
-      applyBrandToCss(brand);
+    it("clears every brand override", () => {
+      applyBrandToCss({
+        ...tenantBrand(),
+        colors: {
+          primary: { h: 10, s: "80%", l: "40%" },
+          secondary: { h: 50, s: "90%", l: "55%" },
+        },
+      });
 
-      expect(mockSetProperty).toHaveBeenCalledWith("--radius-base", "0.5rem");
-      expect(mockSetProperty).toHaveBeenCalledWith("--radius-sm", "0.2rem");
-    });
+      clearBrandFromCss();
 
-    it("sets typography CSS custom properties", () => {
-      const brand = defaultBrand as BrandConfig;
-      applyBrandToCss(brand);
-
-      expect(mockSetProperty).toHaveBeenCalledWith(
-        "--font-primary",
-        '"Roboto", sans-serif'
-      );
-      expect(mockSetProperty).toHaveBeenCalledWith("--fs-base", "1.4rem");
-      expect(mockSetProperty).toHaveBeenCalledWith("--fw-bold", "600");
-    });
-
-    it("sets motion CSS custom properties", () => {
-      const brand = defaultBrand as BrandConfig;
-      applyBrandToCss(brand);
-
-      expect(mockSetProperty).toHaveBeenCalledWith(
-        "--motion-page-duration",
-        "0.8s"
-      );
-      expect(mockSetProperty).toHaveBeenCalledWith("--motion-btn-lift", "-2px");
+      for (const name of [
+        "primary",
+        "brand",
+        "brand-ink",
+        "brand-deep",
+        "secondary",
+      ]) {
+        expect(inlineVar(`--color-${name}-h`)).toBe("");
+      }
     });
   });
 
   describe("applyBrandToHead", () => {
     beforeEach(() => {
-      // Reset head
       document.head.innerHTML = "";
     });
 
     it("does nothing when faviconUrl is null", () => {
-      const brand = defaultBrand as BrandConfig;
-      applyBrandToHead(brand);
+      applyBrandToHead(DEFAULT_BRAND);
 
       expect(
         document.querySelector('link[rel="icon"]')
@@ -169,52 +196,45 @@ describe("brand utilities", () => {
     });
 
     it("sets favicon when faviconUrl is provided", () => {
-      const brand: BrandConfig = {
-        ...(defaultBrand as BrandConfig),
+      applyBrandToHead({
+        ...DEFAULT_BRAND,
         identity: {
-          ...defaultBrand.identity,
+          ...DEFAULT_BRAND.identity,
           faviconUrl: "https://cdn.acme.com/favicon.ico",
         },
-      };
+      });
 
-      applyBrandToHead(brand);
-
-      const link = document.querySelector('link[rel="icon"]');
-      expect(link).toBeInTheDocument();
-      expect(link).toHaveAttribute("href", "https://cdn.acme.com/favicon.ico");
-    });
-
-    it("sets apple touch icon when provided", () => {
-      const brand: BrandConfig = {
-        ...(defaultBrand as BrandConfig),
-        identity: {
-          ...defaultBrand.identity,
-          appleTouchIconUrl: "https://cdn.acme.com/apple-icon.png",
-        },
-      };
-
-      applyBrandToHead(brand);
-
-      const link = document.querySelector('link[rel="apple-touch-icon"]');
-      expect(link).toBeInTheDocument();
-      expect(link).toHaveAttribute(
+      expect(document.querySelector('link[rel="icon"]')).toHaveAttribute(
         "href",
-        "https://cdn.acme.com/apple-icon.png"
+        "https://cdn.acme.com/favicon.ico"
       );
     });
 
-    it("sets manifest link when cuid is provided", () => {
-      const brand = defaultBrand as BrandConfig;
-      applyBrandToHead(brand, "ACME_CUID");
+    it("sets apple touch icon when provided", () => {
+      applyBrandToHead({
+        ...DEFAULT_BRAND,
+        identity: {
+          ...DEFAULT_BRAND.identity,
+          appleTouchIconUrl: "https://cdn.acme.com/apple-icon.png",
+        },
+      });
 
-      const link = document.querySelector('link[rel="manifest"]');
-      expect(link).toBeInTheDocument();
-      expect(link).toHaveAttribute("href", "/api/manifest/ACME_CUID");
+      expect(
+        document.querySelector('link[rel="apple-touch-icon"]')
+      ).toHaveAttribute("href", "https://cdn.acme.com/apple-icon.png");
+    });
+
+    it("sets manifest link when cuid is provided", () => {
+      applyBrandToHead(DEFAULT_BRAND, "ACME_CUID");
+
+      expect(document.querySelector('link[rel="manifest"]')).toHaveAttribute(
+        "href",
+        "/api/manifest/ACME_CUID"
+      );
     });
 
     it("does not set manifest when no cuid", () => {
-      const brand = defaultBrand as BrandConfig;
-      applyBrandToHead(brand);
+      applyBrandToHead(DEFAULT_BRAND);
 
       expect(
         document.querySelector('link[rel="manifest"]')
@@ -222,49 +242,59 @@ describe("brand utilities", () => {
     });
 
     it("updates document title for non-default app name", () => {
-      const brand: BrandConfig = {
-        ...(defaultBrand as BrandConfig),
-        identity: {
-          ...defaultBrand.identity,
-          appName: "AcmeProp",
-        },
-      };
-
-      applyBrandToHead(brand);
+      applyBrandToHead({
+        ...DEFAULT_BRAND,
+        identity: { ...DEFAULT_BRAND.identity, appName: "AcmeProp" },
+      });
 
       expect(document.title).toBe("AcmeProp — Property Management");
     });
 
     it("does not update title for default PropertyDesk name", () => {
       const originalTitle = document.title;
-      const brand = defaultBrand as BrandConfig;
-      applyBrandToHead(brand);
+      applyBrandToHead(DEFAULT_BRAND);
 
       expect(document.title).toBe(originalTitle);
     });
   });
 
   describe("brandToAntdTokens", () => {
-    it("converts brand config to Ant Design tokens", () => {
-      const brand = defaultBrand as BrandConfig;
-      const tokens = brandToAntdTokens(brand);
+    const hexRegex = /^#[0-9a-f]{6}$/;
 
-      expect(tokens.colorPrimary).toMatch(/^#[0-9a-f]{6}$/);
-      expect(tokens.borderRadius).toBeGreaterThan(0);
-      expect(tokens.fontSize).toBeGreaterThan(0);
-      expect(tokens.fontFamily).toContain("Roboto");
-    });
+    it("returns valid hex colors and the fixed base tokens", () => {
+      const tokens = brandToAntdTokens(DEFAULT_BRAND);
 
-    it("returns valid hex colors", () => {
-      const brand = defaultBrand as BrandConfig;
-      const tokens = brandToAntdTokens(brand);
-
-      const hexRegex = /^#[0-9a-f]{6}$/;
       expect(tokens.colorPrimary).toMatch(hexRegex);
       expect(tokens.colorSuccess).toMatch(hexRegex);
       expect(tokens.colorWarning).toMatch(hexRegex);
       expect(tokens.colorError).toMatch(hexRegex);
       expect(tokens.colorLink).toMatch(hexRegex);
+      expect(tokens.borderRadius).toBe(5);
+      expect(tokens.fontSize).toBe(14);
+      expect(tokens.fontFamily).toContain("Roboto");
+    });
+
+    it("uses the tenant primary as-is in light mode", () => {
+      // hsl(10, 80%, 40%)
+      expect(brandToAntdTokens(tenantBrand(), "light").colorPrimary).toBe(
+        "#b83014"
+      );
+    });
+
+    it("lightens a dark brand primary in dark mode and links follow it", () => {
+      const light = brandToAntdTokens(tenantBrand(), "light");
+      const dark = brandToAntdTokens(tenantBrand(), "dark");
+
+      expect(dark.colorPrimary).not.toBe(light.colorPrimary);
+      expect(dark.colorLink).toBe(dark.colorPrimary);
+    });
+
+    it("keeps an already-light brand primary unchanged in dark mode", () => {
+      const lightBrand = tenantBrand({ h: 50, s: "90%", l: "70%" });
+
+      expect(brandToAntdTokens(lightBrand, "dark").colorPrimary).toBe(
+        brandToAntdTokens(lightBrand, "light").colorPrimary
+      );
     });
   });
 });

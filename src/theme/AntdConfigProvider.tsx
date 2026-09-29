@@ -5,16 +5,12 @@ import { useTheme } from "./theme.config";
 import { brandToAntdTokens } from "./brand";
 
 /**
- * AntdConfigProvider — wires the live BrandConfig from ThemeContext into
- * Ant Design's ConfigProvider theme tokens.
+ * AntdConfigProvider — drives Ant Design tokens from the active brand + theme.
  *
- * Replaces the bare <ConfigProvider> in layout.tsx. Responds to:
- *   - Brand changes (tenant brand loaded after auth)
- *
- * Dark mode is handled entirely via CSS custom properties — the same
- * `themeColor()` values that SCSS reads are also fed to `brandToAntdTokens()`,
- * so antd tokens automatically follow the CSS variable remapping in
- * `[data-theme="dark"]`. No separate algorithm needed.
+ * antd needs static hex tokens (it can't read our CSS custom properties), so
+ * it doesn't follow the SCSS dark remaps by itself. Dark surfaces for antd
+ * components are hand-themed in SCSS (_table.scss, _panel.scss, _badge.scss);
+ * here we only lighten the brand primary in dark mode to match brand-ink.
  *
  * Must be a "use client" component so it can read from ThemeContext.
  */
@@ -23,14 +19,10 @@ export function AntdConfigProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const { brand } = useTheme();
+  const { brand, theme } = useTheme();
 
   return (
-    <ConfigProvider
-      theme={{
-        token: brandToAntdTokens(brand),
-      }}
-    >
+    <ConfigProvider theme={{ token: brandToAntdTokens(brand, theme) }}>
       {children}
     </ConfigProvider>
   );

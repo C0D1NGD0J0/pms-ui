@@ -5,6 +5,7 @@ import { useAuth } from "@store/auth.store";
 import { Loading } from "@components/Loading";
 import { useTenantBrand } from "@theme/theme.config";
 import { registerServiceWorker } from "@utils/registerSW";
+import { useEntitlementsQuery } from "@hooks/useEntitlementsQuery";
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 
 interface AppBootstrapProps {
@@ -13,14 +14,31 @@ interface AppBootstrapProps {
 
 export const AppBootstrap: React.FC<AppBootstrapProps> = ({ children }) => {
   const { client } = useAuth();
-  const loadTenantBrand = useTenantBrand();
+  const { load: loadTenantBrand, reset: resetTenantBrand } = useTenantBrand();
+  // Shares the React Query cache with EntitlementsProvider (same query key),
+  // which isn't mounted at this level.
+  const { data: entitlementsResp, isLoading: entitlementsLoading } =
+    useEntitlementsQuery();
   const isBusy = useIsFetching() + useIsMutating() > 0;
+  const hasWhiteLabelling =
+    entitlementsResp?.clientEntitlements?.whiteLabelling === true;
 
+  // White-label branding is enterprise-only; everyone else gets the defaults.
   useEffect(() => {
-    if (client?.cuid) {
+    if (client?.cuid && entitlementsLoading) return;
+
+    if (client?.cuid && hasWhiteLabelling) {
       loadTenantBrand(client.cuid);
+    } else {
+      resetTenantBrand();
     }
-  }, [client?.cuid, loadTenantBrand]);
+  }, [
+    client?.cuid,
+    hasWhiteLabelling,
+    entitlementsLoading,
+    loadTenantBrand,
+    resetTenantBrand,
+  ]);
 
   useEffect(() => {
     registerServiceWorker();
