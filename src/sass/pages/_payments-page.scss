@@ -129,7 +129,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: themeColor('primary', 0.2);
+      background: themeColor('brand-ink', 0.2);
       color: themeColor('primary');
       font-weight: 700;
       font-size: $fs-base;
@@ -203,8 +203,8 @@
   font-size: 1rem;
 
   &:hover {
-    background: themeColor('primary', 0.08);
-    border-color: themeColor('primary', 0.4);
+    background: themeColor('brand-ink', 0.08);
+    border-color: themeColor('brand-ink', 0.4);
     color: themeColor('primary');
   }
 }
@@ -356,8 +356,8 @@
   padding: $space-sm $space-md;
   margin-top: 0.25rem;
   border-radius: $base-border-radius;
-  background: themeColor('primary', 0.06);
-  border: 1px solid themeColor('primary', 0.15);
+  background: themeColor('brand-ink', 0.06);
+  border: 1px solid themeColor('brand-ink', 0.15);
 
   span:first-child {
     font-size: $fs-sm;

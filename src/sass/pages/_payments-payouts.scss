@@ -7,7 +7,7 @@
   border-radius: $border-radius-md;
   background: linear-gradient(
     135deg,
-    themeColor('primary') 0%,
+    themeColor('brand') 0%,
     themeColor('blue-ink') 100%
   );
   color: themeColor('white');
@@ -125,7 +125,7 @@
     background: themeColor('white');
     border: 1px solid themeColor('light-grey');
     border-radius: $base-border-radius;
-    border-left: 4px solid themeColor('primary');
+    border-left: 4px solid themeColor('brand-ink');
 
     &--pending {
       border-left-color: themeColor('secondary');
@@ -181,11 +181,11 @@
   }
 
   &__status {
-    @include pill-badge("primary", 0.1, inline-block);
+    @include pill-badge("brand-ink", 0.1, inline-block);
 
     &--paid       { @include pill-badge("success"); }
     &--pending    { @include pill-badge("secondary", 0.12); }
-    &--in_transit { @include pill-badge("primary"); }
+    &--in_transit { @include pill-badge("brand-ink"); }
     &--canceled   { @include pill-badge("grey", 0.12); }
     &--failed     { @include pill-badge("danger"); }
   }

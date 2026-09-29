@@ -279,7 +279,7 @@
       @include border-radius(50%);
       background: linear-gradient(
         135deg,
-        themeColor("primary") 0%,
+        themeColor("brand") 0%,
         #0d3a4d 100%
       );
       color: themeColor("white");
@@ -330,7 +330,7 @@
 
     &:hover {
       background: themeColor("alice-blue");
-      border-color: themeColor("primary");
+      border-color: themeColor("brand-ink");
     }
 
     &__icon {
@@ -339,7 +339,7 @@
       @include border-radius($border-radius-lg);
       background: linear-gradient(
         135deg,
-        themeColor("primary") 0%,
+        themeColor("brand") 0%,
         #0d3a4d 100%
       );
       color: themeColor("white");
@@ -382,7 +382,7 @@
     font-size: $fs-md;
 
     &:hover {
-      background: themeColor("primary");
+      background: themeColor("brand");
       color: themeColor("white");
       transform: scale(1.1);
     }
@@ -458,7 +458,7 @@
       @include custom-scrollbar(
         5px,
         themeColor("secondary", 0.2),
-        themeColor("primary", 0.3)
+        themeColor("brand-ink", 0.3)
       );
 
       .timeline {
@@ -487,7 +487,7 @@
 
     &:hover {
       background: themeColor("alice-blue");
-      border-color: themeColor("primary");
+      border-color: themeColor("brand-ink");
       transform: translateX(3px);
     }
 
@@ -503,13 +503,13 @@
     }
 
     &--primary {
-      border-color: themeColor("primary", 0.3);
+      border-color: themeColor("brand-ink", 0.3);
       span i {
         color: themeColor("primary");
       }
       &:hover {
-        background: themeColor("primary", 0.08);
-        border-color: themeColor("primary");
+        background: themeColor("brand-ink", 0.08);
+        border-color: themeColor("brand-ink");
       }
     }
 
@@ -543,6 +543,6 @@
 // ── Dark mode ──
 [data-theme="dark"] {
   .lease-show .tenant-card__avatar {
-    background: linear-gradient(135deg, hslaGen($primary-color) 0%, #0d3a4d 100%);
+    background: linear-gradient(135deg, themeColor("brand") 0%, #0d3a4d 100%);
   }
 }
