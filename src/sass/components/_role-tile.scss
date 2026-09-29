@@ -1,3 +1,5 @@
+@use "sass:list";
+@use "sass:color";
 @use "../abstract/index" as *;
 
 .role-tiles {
@@ -8,9 +10,9 @@
   margin-bottom: $space-lg;
 }
 
-// Role accent colours — map role value to an existing theme colour
+// Role accent colours — map role value to an existing theme colour.
+// "manager" is not listed: it follows the tenant brand via brand-role-accent().
 $role-accents: (
-  "manager": $primary-color,
   "staff": $blue-ink-color,
   "tenant": $success-color,
   "vendor": $warning-color,
@@ -20,7 +22,55 @@ $role-accents: (
   "security": $danger-color,
 );
 
+// Brand-accented role (manager): brand-ink is runtime/tenant-overridable and
+// already lightened in dark mode, so the same rules work in both themes.
+@mixin brand-role-accent {
+  &::before {
+    background: themeColor("brand-ink", 0.4);
+  }
+
+  .role-tile-icon {
+    color: themeColor("brand-ink", 0.6);
+    background: themeColor("brand-ink", 0.08);
+  }
+
+  &:hover {
+    border-color: themeColor("brand-ink", 0.4);
+    box-shadow: 0 4px 16px themeColor("brand-ink", 0.1);
+
+    &::before {
+      background: themeColor("brand-ink");
+    }
+
+    .role-tile-icon {
+      color: themeColor("brand-ink");
+      background: themeColor("brand-ink", 0.12);
+    }
+  }
+
+  &.selected {
+    border-color: themeColor("brand-ink");
+    background: themeColor("brand-ink", 0.03);
+    box-shadow: 0 0 0 1px themeColor("brand-ink", 0.2);
+
+    &::before,
+    &::after {
+      background: themeColor("brand-ink");
+    }
+
+    .role-tile-icon {
+      color: themeColor("brand-ink");
+      background: themeColor("brand-ink", 0.12);
+      transform: scale(1.08);
+    }
+  }
+}
+
 .role-tile {
+  &[data-role="manager"] {
+    @include brand-role-accent;
+  }
+
   background: themeColor("card-bg");
   border: 1.5px solid themeColor("grey", 0.18);
   border-radius: $border-radius-lg;
@@ -151,5 +201,77 @@ $role-accents: (
     text-transform: none;
     font-weight: $fw-normal;
     line-height: 1.4;
+  }
+}
+
+// ── Dark mode ──────────────────────────────────────────────────────────
+// Fixed role accents (blue-ink especially) disappear on the dark surface, so
+// lighten each proportionally. The brand (manager) accent is re-included so it
+// outranks the base ::before rule below — brand-ink handles its lightness.
+[data-theme="dark"] {
+  .role-tile {
+    background: hslaGen($dark-surface);
+    border-color: hslaGen($dark-border);
+
+    &::before {
+      background: hslaGen($dark-border);
+    }
+
+    &[data-role="manager"] {
+      @include brand-role-accent;
+    }
+
+    .role-tile-title {
+      color: hslaGen($dark-text);
+    }
+
+    .role-tile-subtitle {
+      color: hslaGen($dark-muted);
+    }
+
+    @each $role, $c in $role-accents {
+      $accent: hsl(list.nth($c, 1), list.nth($c, 2), list.nth($c, 3));
+      $accent-light: color.scale($accent, $lightness: 45%);
+
+      &[data-role="#{$role}"] {
+        &::before {
+          background: $accent-light;
+        }
+
+        .role-tile-icon {
+          color: $accent-light;
+          background: rgba($accent-light, 0.15);
+        }
+
+        &:hover {
+          border-color: rgba($accent-light, 0.5);
+          box-shadow: 0 4px 16px rgba($accent-light, 0.12);
+
+          &::before {
+            background: $accent-light;
+          }
+
+          .role-tile-icon {
+            color: $accent-light;
+            background: rgba($accent-light, 0.22);
+          }
+        }
+
+        &.selected {
+          border-color: $accent-light;
+          background: rgba($accent-light, 0.08);
+
+          &::before,
+          &::after {
+            background: $accent-light;
+          }
+
+          .role-tile-icon {
+            color: $accent-light;
+            background: rgba($accent-light, 0.22);
+          }
+        }
+      }
+    }
   }
 }

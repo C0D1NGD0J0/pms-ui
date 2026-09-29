@@ -21,8 +21,8 @@
     background: themeColor("card-bg");
 
     &:focus {
-      border-color: themeColor("primary", 0.5);
-      box-shadow: 0 0 0 3px themeColor("primary", 0.1);
+      border-color: themeColor("brand-ink", 0.5);
+      box-shadow: 0 0 0 3px themeColor("brand-ink", 0.1);
     }
 
     &:disabled,
@@ -84,7 +84,7 @@
       transition: background-color $transition-normal;
 
       &:hover {
-        background: themeColor("primary", 0.1);
+        background: themeColor("brand-ink", 0.1);
       }
 
       &:disabled {

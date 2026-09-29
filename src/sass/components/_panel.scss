@@ -68,7 +68,7 @@
             cursor: pointer;
 
             &:hover {
-              border-color: themeColor("primary", 0.5);
+              border-color: themeColor("brand-ink", 0.5);
             }
           }
         }
@@ -134,8 +134,8 @@
 
           &:focus {
             outline: none;
-            border-color: themeColor("primary", 0.6);
-            box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+            border-color: themeColor("brand-ink", 0.6);
+            box-shadow: 0 0 0 3px themeColor("brand-ink", 0.08);
           }
 
           &::placeholder {
@@ -182,9 +182,9 @@
       border-radius: 999px;
       font-size: $fs-xsm;
       font-weight: $fw-bold;
-      background: themeColor("primary", 0.08);
+      background: themeColor("brand-ink", 0.08);
       color: themeColor("primary");
-      border: 1px solid themeColor("primary", 0.2);
+      border: 1px solid themeColor("brand-ink", 0.2);
       cursor: default;
 
       .chip-close,
@@ -287,7 +287,7 @@
 
           &:hover {
             background-color: themeColor("off-white");
-            border-color: themeColor("primary");
+            border-color: themeColor("brand-ink");
             color: themeColor("primary");
             transform: translateY(0);
           }
@@ -317,8 +317,8 @@
 
           &:focus {
             outline: none;
-            border-color: themeColor("primary", 0.6);
-            box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+            border-color: themeColor("brand-ink", 0.6);
+            box-shadow: 0 0 0 3px themeColor("brand-ink", 0.08);
           }
 
           &::placeholder {

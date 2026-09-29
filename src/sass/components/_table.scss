@@ -91,7 +91,7 @@
   // Row selection styles
   .ant-table-row-selected,
   .ant-table-tbody .ant-table-row-selected td {
-    background-color: themeColor("primary", 0.1);
+    background-color: themeColor("brand-ink", 0.1);
   }
 
   // Checkbox column
@@ -111,7 +111,7 @@
     position: relative;
     top: 0;
     margin-right: 8px;
-    border: 1.5px solid themeColor("primary");
+    border: 1.5px solid themeColor("brand-ink");
     border-radius: $border-radius-md;
     width: 16px;
     height: 16px;
@@ -119,11 +119,11 @@
   }
 
   .ant-checkbox-checked {
-    background-color: themeColor("primary");
+    background-color: themeColor("brand");
 
     .ant-checkbox-inner {
-      border-color: themeColor("primary");
-      background-color: themeColor("primary");
+      border-color: themeColor("brand-ink");
+      background-color: themeColor("brand");
     }
   }
 
@@ -140,7 +140,7 @@
     border: 1.5px solid themeColor("grey", 0.35);
 
     &:hover {
-      border-color: themeColor("primary", 0.6);
+      border-color: themeColor("brand-ink", 0.6);
       color: themeColor("primary");
     }
   }
@@ -221,7 +221,7 @@
   }
 
   .custom-tbody .custom-tr:hover {
-    background-color: themeColor("primary", 0.04);
+    background-color: themeColor("brand-ink", 0.04);
     transition: background-color $transition-normal;
   }
 
@@ -355,7 +355,7 @@ tfoot {
   }
 
   &.primary {
-    background: themeColor("primary", 0.1) !important;
+    background: themeColor("brand-ink", 0.1) !important;
     color: themeColor("primary") !important;
   }
 
@@ -461,11 +461,11 @@ tfoot {
     }
 
     .ant-checkbox-checked {
-      background-color: hslaGen($primary-color);
+      background-color: themeColor("brand");
 
       .ant-checkbox-inner {
-        border-color: hslaGen($primary-color);
-        background-color: hslaGen($primary-color);
+        border-color: themeColor("brand");
+        background-color: themeColor("brand");
       }
     }
   }
@@ -518,8 +518,8 @@ tfoot {
       }
 
       &-active {
-        background: hslaGen($primary-color, 0.2);
-        border-color: hslaGen($primary-color);
+        background: themeColor("brand", 0.2);
+        border-color: themeColor("brand");
 
         a {
           color: hslaGen($dark-text);
@@ -643,7 +643,7 @@ tfoot {
     }
 
     &.primary {
-      background: hslaGen($primary-color, 0.2) !important;
+      background: themeColor("brand", 0.2) !important;
       color: hslaGen($primary-color) !important;
     }
 

@@ -25,12 +25,12 @@
 
     &:focus {
       outline: none;
-      border-color: themeColor("primary");
-      @include box-shadow(0 0 0 0.3rem themeColor("primary", 0.1));
+      border-color: themeColor("brand-ink");
+      @include box-shadow(0 0 0 0.3rem themeColor("brand-ink", 0.1));
     }
 
     &:hover:not(:disabled) {
-      border-color: themeColor("primary", 0.5);
+      border-color: themeColor("brand-ink", 0.5);
     }
 
     &:disabled {
@@ -69,8 +69,8 @@
   }
 
   &.open .select-trigger {
-    border-color: themeColor("primary");
-    @include box-shadow(0 0 0 0.3rem themeColor("primary", 0.1));
+    border-color: themeColor("brand-ink");
+    @include box-shadow(0 0 0 0.3rem themeColor("brand-ink", 0.1));
 
     .select-arrow {
       color: themeColor("primary");
@@ -145,17 +145,17 @@
       justify-content: space-between;
 
       &:hover:not(.disabled) {
-        background-color: themeColor("primary", 0.08);
+        background-color: themeColor("brand-ink", 0.08);
         color: themeColor("primary");
       }
 
       &.focused:not(.disabled) {
-        background-color: themeColor("primary", 0.08);
+        background-color: themeColor("brand-ink", 0.08);
         color: themeColor("primary");
       }
 
       &.selected {
-        background-color: themeColor("primary", 0.12);
+        background-color: themeColor("brand-ink", 0.12);
         color: themeColor("primary");
         font-weight: 500;
 
@@ -189,8 +189,8 @@
       padding-right: $space-xl;
 
       &:focus {
-        border-color: themeColor("primary");
-        box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+        border-color: themeColor("brand-ink");
+        box-shadow: 0 0 0 3px themeColor("brand-ink", 0.08);
       }
     }
 
@@ -211,8 +211,8 @@
 
     // Blue border when open
     &.open .select-trigger {
-      border-color: themeColor("primary");
-      box-shadow: 0 0 0 3px themeColor("primary", 0.08);
+      border-color: themeColor("brand-ink");
+      box-shadow: 0 0 0 3px themeColor("brand-ink", 0.08);
     }
   }
 
@@ -261,12 +261,12 @@
         border-radius: 0.6rem;
 
         &:hover:not(:disabled) {
-          border-color: themeColor("primary", 0.4);
+          border-color: themeColor("brand-ink", 0.4);
         }
 
         &:focus {
-          border-color: themeColor("primary");
-          @include box-shadow(0 0 0 0.3rem themeColor("primary", 0.1));
+          border-color: themeColor("brand-ink");
+          @include box-shadow(0 0 0 0.3rem themeColor("brand-ink", 0.1));
         }
 
         .select-value {
@@ -289,7 +289,7 @@
       }
 
       &.open .select-trigger {
-        border-color: themeColor("primary");
+        border-color: themeColor("brand-ink");
 
         .select-arrow {
           color: themeColor("primary");
@@ -315,7 +315,7 @@
           }
 
           &.selected {
-            background-color: themeColor("primary", 0.1);
+            background-color: themeColor("brand-ink", 0.1);
             color: themeColor("primary");
           }
         }
