@@ -441,7 +441,7 @@
 
     &:focus {
       outline: none;
-      border-color: themeColor("primary");
+      border-color: themeColor("brand-ink");
       background: themeColor("white");
 
       & ~ .auth-icon-input__icon {
@@ -616,8 +616,8 @@
 
   &__sso-btn {
     @include flex(row, center, center, $space-sm);
-    border: 1px solid themeColor("primary", 0.3);
-    background: themeColor("primary", 0.04);
+    border: 1px solid themeColor("brand-ink", 0.3);
+    background: themeColor("brand-ink", 0.04);
     color: themeColor("primary");
     cursor: not-allowed;
 
@@ -651,7 +651,7 @@
     @include transition(all);
 
     &:hover {
-      border-color: themeColor("primary");
+      border-color: themeColor("brand-ink");
       background: themeColor("off-white");
     }
 
@@ -688,10 +688,10 @@
   color: themeColor("primary");
   background: linear-gradient(
     135deg,
-    themeColor("primary", 0.06),
-    themeColor("primary", 0.12)
+    themeColor("brand-ink", 0.06),
+    themeColor("brand-ink", 0.12)
   );
-  border: 0.15rem solid themeColor("primary", 0.25);
+  border: 0.15rem solid themeColor("brand-ink", 0.25);
   @include border-radius(0.8rem);
   cursor: pointer;
   @include transition(all);
@@ -705,11 +705,11 @@
   &:hover:not(:disabled) {
     background: linear-gradient(
       135deg,
-      themeColor("primary", 0.1),
-      themeColor("primary", 0.18)
+      themeColor("brand-ink", 0.1),
+      themeColor("brand-ink", 0.18)
     );
-    border-color: themeColor("primary", 0.5);
-    box-shadow: 0 0.2rem 0.8rem themeColor("primary", 0.15);
+    border-color: themeColor("brand-ink", 0.5);
+    box-shadow: 0 0.2rem 0.8rem themeColor("brand-ink", 0.15);
 
     i {
       color: themeColor("primary");
@@ -786,11 +786,11 @@
   @include auth-button-gradient;
   cursor: pointer;
   @include transition(transform, 0.2s);
-  @include box-shadow(0 0.5rem 1.5rem themeColor("primary", 0));
+  @include box-shadow(0 0.5rem 1.5rem themeColor("brand-ink", 0));
 
   &:hover:not(:disabled) {
     transform: translateY(-0.2rem);
-    @include box-shadow(0 0.5rem 1.5rem themeColor("primary", 0.3));
+    @include box-shadow(0 0.5rem 1.5rem themeColor("brand-ink", 0.3));
   }
 
   &:active:not(:disabled) {
@@ -901,7 +901,7 @@
     background: themeColor("light-grey");
 
     &--active {
-      background: themeColor("primary");
+      background: themeColor("brand");
     }
 
     &--done {
@@ -954,15 +954,15 @@
   position: relative;
 
   &:hover {
-    border-color: themeColor("primary", 0.5);
+    border-color: themeColor("brand-ink", 0.5);
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px themeColor("primary", 0.08);
+    box-shadow: 0 6px 20px themeColor("brand-ink", 0.08);
   }
 
   &--selected {
-    border-color: themeColor("primary");
+    border-color: themeColor("brand-ink");
     background: themeColor("alice-blue");
-    box-shadow: 0 4px 16px themeColor("primary", 0.1);
+    box-shadow: 0 4px 16px themeColor("brand-ink", 0.1);
   }
 
   &__radio {
@@ -977,8 +977,8 @@
   }
 
   &--selected &__radio {
-    border-color: themeColor("primary");
-    background: themeColor("primary");
+    border-color: themeColor("brand-ink");
+    background: themeColor("brand");
     box-shadow: inset 0 0 0 4px themeColor("white");
   }
 
@@ -993,7 +993,7 @@
 
   // Individual icon — blue tint
   &:first-child &__icon {
-    background: themeColor("primary", 0.1);
+    background: themeColor("brand-ink", 0.1);
     color: themeColor("primary");
   }
 
@@ -1083,8 +1083,8 @@
 
 .consent-form {
   &__notice {
-    background: themeColor("primary", 0.04);
-    border: 1px solid themeColor("primary", 0.12);
+    background: themeColor("brand-ink", 0.04);
+    border: 1px solid themeColor("brand-ink", 0.12);
     @include border-radius($border-radius-lg);
     padding: $space-md $space-lg;
     margin-bottom: $space-lg;

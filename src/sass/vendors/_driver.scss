@@ -52,7 +52,7 @@
 
   &-next-btn,
   &-close-btn {
-    background: hslaGen($primary-color);
+    background: themeColor("brand");
     color: hslaGen($white-color);
     border: none;
     border-radius: $border-radius-md;
@@ -62,7 +62,7 @@
     cursor: pointer;
 
     &:hover {
-      background: hslaGen($primary-color, 0.9);
+      background: themeColor("brand", 0.9);
     }
   }
 

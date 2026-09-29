@@ -90,7 +90,7 @@
 
 // Left Side: Visual/Illustration
 .onboarding-content__visual {
-  background: linear-gradient(135deg, themeColor('primary', 0.05), themeColor('secondary', 0.05));
+  background: linear-gradient(135deg, themeColor('brand-ink', 0.05), themeColor('secondary', 0.05));
   padding: $space-xl $space-xl;
   display: flex;
   align-items: center;
@@ -110,11 +110,11 @@
     height: 7rem;
     margin: 0 auto 1.8rem;
     @include border-radius(50%);
-    background: linear-gradient(135deg, themeColor('primary'), themeColor('secondary'));
+    background: linear-gradient(135deg, themeColor('brand'), themeColor('secondary'));
     display: flex;
     align-items: center;
     justify-content: center;
-    @include box-shadow(0 1rem 3rem themeColor('primary', 0.3));
+    @include box-shadow(0 1rem 3rem themeColor('brand-ink', 0.3));
 
     i {
       font-size: $fs-xlg;
@@ -219,13 +219,13 @@
     @include transition(all);
 
     &:hover {
-      border-color: themeColor('primary', 0.4);
-      background: themeColor('primary', 0.03);
+      border-color: themeColor('brand-ink', 0.4);
+      background: themeColor('brand-ink', 0.03);
     }
 
     &--active {
-      background: themeColor('primary', 0.1);
-      border-color: themeColor('primary');
+      background: themeColor('brand-ink', 0.1);
+      border-color: themeColor('brand-ink');
 
       .onboarding-plan-selector__name {
         color: themeColor('primary');
@@ -256,7 +256,7 @@
 
   &__badge {
     display: inline-block;
-    background: themeColor('primary', 0.1);
+    background: themeColor('brand-ink', 0.1);
     color: themeColor('primary');
     padding: $space-sm $space-md;
     @include border-radius(2rem);
@@ -350,7 +350,7 @@
     @include transition(all);
 
     &--active {
-      background: themeColor('primary');
+      background: themeColor('brand');
       transform: scale(1.3);
     }
 
