@@ -947,6 +947,50 @@
     line-height: 1.6;
   }
 
+  &__notice-icon {
+    margin-bottom: $space-md;
+  }
+
+  // Muted helper text under/around a control
+  &__hint {
+    font-size: $fs-sm;
+    line-height: $base-line-height;
+    color: themeColor("grey");
+    margin: $space-sm 0 0;
+
+    &--warning {
+      color: themeColor("warning");
+    }
+
+    &--flush {
+      margin: 0;
+    }
+
+    &--above {
+      margin: 0 0 $space-sm;
+    }
+
+    // Flex item beside buttons — grows, wraps below them when narrow
+    &--grow {
+      flex: 1;
+      min-width: 18rem;
+      margin: 0;
+    }
+  }
+
+  // Icon + explanatory text row
+  &__info-row {
+    display: flex;
+    gap: $space-sm;
+    align-items: flex-start;
+
+    i {
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+      color: themeColor("grey");
+    }
+  }
+
   &--setup {
     border-color: themeColor("success", 0.3);
     background: themeColor("success", 0.03);
@@ -1086,6 +1130,11 @@
       i {
         color: themeColor("grey");
       }
+    }
+
+    // In progress (e.g. payouts pending verification) — not struck through
+    &.pending i {
+      color: themeColor("warning");
     }
   }
 }

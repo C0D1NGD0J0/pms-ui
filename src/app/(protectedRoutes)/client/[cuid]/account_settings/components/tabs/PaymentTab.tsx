@@ -168,23 +168,11 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                             Confirm your country
                           </label>
                           {geoError ? (
-                            <p
-                              style={{
-                                fontSize: "0.8rem",
-                                color: "var(--color-warning, #d97706)",
-                                marginBottom: "0.5rem",
-                              }}
-                            >
+                            <p className="settings-card__hint settings-card__hint--above settings-card__hint--warning">
                               {geoError} Enter your country code below.
                             </p>
                           ) : country ? (
-                            <p
-                              style={{
-                                fontSize: "0.8rem",
-                                color: "var(--text-muted)",
-                                marginBottom: "0.5rem",
-                              }}
-                            >
+                            <p className="settings-card__hint settings-card__hint--above">
                               Detected: {country}
                             </p>
                           ) : null}
@@ -209,12 +197,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                                 placeholder="e.g. CA"
                               />
                             </div>
-                            <span
-                              style={{
-                                fontSize: "0.8rem",
-                                color: "var(--text-muted)",
-                              }}
-                            >
+                            <span className="settings-card__hint settings-card__hint--flush">
                               2-letter ISO code
                             </span>
                             <Button
@@ -280,13 +263,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                           icon={<Icon name="bx-rocket" />}
                         />
 
-                        <p
-                          style={{
-                            marginTop: "1rem",
-                            fontSize: "0.85rem",
-                            color: "var(--text-muted)",
-                          }}
-                        >
+                        <p className="settings-card__hint">
                           Takes 2-3 minutes to complete
                         </p>
                       </>
@@ -345,28 +322,18 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
               <h5 className="section__title">VERIFICATION STATUS</h5>
               <ExpandableCard collapsedHeight={150}>
                 <div className="settings-card">
-                  <div
-                    className="settings-card__body"
-                    style={{ textAlign: "center" }}
-                  >
+                  <div className="settings-card__body settings-card__body--centered">
                     <Icon
                       name="bx-shield-quarter"
                       size="3rem"
-                      color="var(--warning-color)"
-                      style={{ marginBottom: "1rem" }}
+                      className="settings-card__notice-icon text-warning"
                     />
 
-                    <h4 style={{ marginBottom: "0.5rem" }}>
+                    <h4 className="settings-card__title--centered">
                       Verification Required
                     </h4>
 
-                    <p
-                      style={{
-                        marginBottom: "1.5rem",
-                        color: "var(--text-muted)",
-                        lineHeight: "1.6",
-                      }}
-                    >
+                    <p className="settings-card__subtitle settings-card__subtitle--spaced">
                       Complete account verification to activate payment
                       processing
                     </p>
@@ -380,13 +347,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                       icon={<Icon name="bx-check-shield" />}
                     />
 
-                    <p
-                      style={{
-                        marginTop: "1rem",
-                        fontSize: "0.85rem",
-                        color: "var(--text-muted)",
-                      }}
-                    >
+                    <p className="settings-card__hint">
                       Secure verification process
                     </p>
                   </div>
@@ -513,26 +474,9 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                         Active
                       </span>
                     </li>
-                    <li className={!payoutsEnabled ? "off" : undefined}>
-                      <Icon
-                        name="bx-transfer"
-                        style={
-                          !payoutsEnabled
-                            ? { color: "var(--warning-color)" }
-                            : undefined
-                        }
-                      />
-                      <span
-                        style={
-                          !payoutsEnabled
-                            ? {
-                                textDecoration: "none",
-                                color: "inherit",
-                                opacity: 1,
-                              }
-                            : undefined
-                        }
-                      >
+                    <li className={!payoutsEnabled ? "pending" : undefined}>
+                      <Icon name="bx-transfer" />
+                      <span>
                         {payoutsEnabled ? "Payouts Enabled" : "Payouts Pending"}
                       </span>
                       <span
@@ -577,15 +521,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                     loading={isUpdating}
                     icon={<Icon name="bx-edit-alt" />}
                   />
-                  <p
-                    style={{
-                      flex: 1,
-                      minWidth: "180px",
-                      margin: 0,
-                      fontSize: "var(--fs-base)",
-                      color: "var(--text-muted)",
-                    }}
-                  >
+                  <p className="settings-card__hint settings-card__hint--grow">
                     Access your payment dashboard to manage payouts, view
                     transactions, and update bank details.
                   </p>
@@ -630,13 +566,7 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
             <div className="settings-card">
               <div className="settings-card__body">
                 <div style={{ marginBottom: "1rem" }}>
-                  <p
-                    style={{
-                      color: "var(--text-muted)",
-                      fontSize: "0.9rem",
-                      margin: "0 0 1rem",
-                    }}
-                  >
+                  <p className="settings-card__hint settings-card__hint--above">
                     Choose how vendors receive payments for completed work.
                   </p>
                   <Select
@@ -674,40 +604,15 @@ export const PaymentTab: React.FC<PaymentTabProps> = ({ cuid }) => {
                       }}
                     >
                       <ButtonSpinner size="sm" />
-                      <span
-                        style={{
-                          fontSize: "0.85rem",
-                          color: "var(--text-muted)",
-                        }}
-                      >
+                      <span className="settings-card__hint settings-card__hint--flush">
                         Saving...
                       </span>
                     </div>
                   )}
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "0.75rem",
-                    alignItems: "flex-start",
-                  }}
-                >
-                  <Icon
-                    name="bx-info-circle"
-                    style={{
-                      color: "var(--text-muted)",
-                      flexShrink: 0,
-                      marginTop: "2px",
-                    }}
-                  />
-                  <p
-                    style={{
-                      color: "var(--text-muted)",
-                      fontSize: "0.85rem",
-                      margin: 0,
-                      lineHeight: 1.5,
-                    }}
-                  >
+                <div className="settings-card__info-row">
+                  <Icon name="bx-info-circle" />
+                  <p className="settings-card__hint settings-card__hint--flush">
                     {payoutMode === "express"
                       ? "Vendors will be prompted to set up their own Stripe accounts during onboarding. Payments go directly to their accounts."
                       : "All payments are collected into your account. You manage vendor payouts outside the platform."}
