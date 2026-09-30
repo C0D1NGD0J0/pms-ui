@@ -86,9 +86,7 @@ export function PhoneVerificationModal({
           </div>
           <div style={{ marginTop: "1.2rem", fontSize: "1.2rem" }}>
             {cooldown > 0 ? (
-              <span style={{ color: "var(--grey)" }}>
-                Resend code in {cooldown}s
-              </span>
+              <span className="text-grey">Resend code in {cooldown}s</span>
             ) : (
               <button
                 type="button"

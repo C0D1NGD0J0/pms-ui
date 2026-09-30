@@ -278,7 +278,7 @@ export function ExpenseDetailView({
                     ) : expense.notes?.text ? (
                       <p>{expense.notes.text}</p>
                     ) : (
-                      <p style={{ color: "var(--grey-400, #999)" }}>No notes</p>
+                      <p className="text-grey">No notes</p>
                     )}
                   </div>
 
@@ -302,9 +302,7 @@ export function ExpenseDetailView({
                         icon={<Icon name="bx-link-external" />}
                       />
                     ) : (
-                      <p style={{ color: "var(--grey-400, #999)" }}>
-                        No receipt attached
-                      </p>
+                      <p className="text-grey">No receipt attached</p>
                     )}
                   </div>
                 </div>

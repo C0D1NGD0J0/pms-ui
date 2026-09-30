@@ -157,6 +157,10 @@
   font-weight: 700;
   font-size: $fs-base;
   color: themeColor('success');
+
+  &--refunded {
+    color: themeColor('danger');
+  }
 }
 
 // ── Property-grouped table (matches SR page pattern) ──────────────────────────

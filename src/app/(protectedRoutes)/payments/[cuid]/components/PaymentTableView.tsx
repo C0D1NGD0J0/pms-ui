@@ -221,12 +221,7 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
             : amount;
           return (
             <span
-              className="payment-amount"
-              style={
-                isRefunded
-                  ? { color: "var(--color-error, #dc2626)" }
-                  : undefined
-              }
+              className={`payment-amount${isRefunded ? " payment-amount--refunded" : ""}`}
             >
               {isRefunded ? "- " : ""}
               {formatCurrency(displayAmount, currency)}
