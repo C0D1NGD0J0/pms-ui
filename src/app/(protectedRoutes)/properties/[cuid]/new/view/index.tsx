@@ -29,6 +29,13 @@ import {
   OwnerTab,
 } from "@app/(protectedRoutes)/properties/[cuid]/components";
 
+// Document that verifies each ownership type
+const REQUIRED_DOC_TYPE: Record<OwnershipType, string> = {
+  company_owned: "deed",
+  external_owner: "authorization_letter",
+  self_owned: "proof_of_ownership",
+};
+
 interface CreatePropertyViewProps {
   permission: ReturnType<typeof useUnifiedPermissions>;
   activeTab: string;
@@ -121,12 +128,6 @@ export function CreatePropertyView({
   const needsOwnerTab =
     ownershipType === "external_owner" || ownershipType === "self_owned";
 
-  const REQUIRED_DOC_TYPE: Record<string, string> = {
-    company_owned: "deed",
-    external_owner: "authorization_letter",
-    self_owned: "proof_of_ownership",
-  };
-
   const hasVerificationDoc = ownershipType
     ? propertyForm.values.documents?.some(
         (doc: any) => doc.documentType === REQUIRED_DOC_TYPE[ownershipType]
@@ -179,11 +180,7 @@ export function CreatePropertyView({
             ? t("ownerAuthorizationTab")
             : t("ownerInfoTab"),
         content: (
-          <OwnerTab
-            permission={permission}
-            form={propertyForm}
-            handleOnChange={handleOnChange}
-          />
+          <OwnerTab form={propertyForm} handleOnChange={handleOnChange} />
         ),
       });
     }
@@ -394,10 +391,7 @@ export function CreatePropertyView({
                     </PanelContent>
                   ))}
 
-                  <div
-                    className="form-actions"
-                    style={{ paddingRight: "1.5rem" }}
-                  >
+                  <div className="form-actions form-actions--inset">
                     <Button
                       type="button"
                       className="btn btn-default"

@@ -80,13 +80,7 @@ function Harness({ initialValues = buildValues(), errors }: HarnessProps) {
     form.setFieldValue(event.target.name, event.target.value);
   };
 
-  return (
-    <OwnerTab
-      permission={{} as any}
-      form={form as any}
-      handleOnChange={handleOnChange}
-    />
-  );
+  return <OwnerTab form={form as any} handleOnChange={handleOnChange} />;
 }
 
 const renderWithOwnerType = (type: OwnershipType) =>

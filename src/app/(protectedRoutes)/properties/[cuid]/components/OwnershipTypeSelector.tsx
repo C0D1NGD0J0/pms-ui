@@ -7,7 +7,7 @@ export type OwnershipType = "company_owned" | "external_owner" | "self_owned";
 
 interface OwnershipTypeSelectorProps {
   selected: OwnershipType | null;
-  onSelect: (type: OwnershipType) => void;
+  onSelect: (type: OwnershipType | null) => void;
 }
 
 const OWNERSHIP_OPTIONS: {
@@ -16,7 +16,7 @@ const OWNERSHIP_OPTIONS: {
   labelKey: string;
   descKey: string;
   verificationKey: string;
-  accent: string;
+  accent: "brand" | "warning" | "success";
 }[] = [
   {
     value: "company_owned",
@@ -24,7 +24,7 @@ const OWNERSHIP_OPTIONS: {
     labelKey: "companyOwned",
     descKey: "companyOwnedDesc",
     verificationKey: "companyOwnedVerification", // optional deed upload
-    accent: "primary",
+    accent: "brand",
   },
   {
     value: "external_owner",
@@ -61,7 +61,7 @@ export function OwnershipTypeSelector({
         <button
           type="button"
           className="ownership-summary__change"
-          onClick={() => onSelect(null as unknown as OwnershipType)}
+          onClick={() => onSelect(null)}
         >
           {t("change")}
         </button>
@@ -77,18 +77,17 @@ export function OwnershipTypeSelector({
         {OWNERSHIP_OPTIONS.map((option) => (
           <div
             key={option.value}
-            className={`role-tile`}
-            data-role={
-              option.accent === "primary"
-                ? "manager"
-                : option.accent === "warning"
-                  ? "vendor"
-                  : "tenant"
-            }
+            className="role-tile"
+            data-accent={option.accent}
             role="button"
             tabIndex={0}
             onClick={() => onSelect(option.value)}
-            onKeyDown={(e) => e.key === "Enter" && onSelect(option.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelect(option.value);
+              }
+            }}
           >
             <div className="role-tile-icon">
               <Icon name={option.icon} size="2rem" />

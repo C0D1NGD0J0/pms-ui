@@ -119,13 +119,7 @@ describe("OwnerTab", () => {
       owner: { type: ownerType, name: "", email: "", phone: "", notes: "" },
       authorization: { isActive: true, expiresAt: "", notes: "" },
     } as any);
-    return (
-      <OwnerTab
-        permission={{} as any}
-        form={form as any}
-        handleOnChange={handleOnChange}
-      />
-    );
+    return <OwnerTab form={form as any} handleOnChange={handleOnChange} />;
   }
 
   it("no longer renders a Tax ID field", () => {

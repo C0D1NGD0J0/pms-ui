@@ -3,7 +3,6 @@ import React from "react";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout";
 import { OWNER_TYPE_OPTIONS } from "@utils/constants";
-import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import {
   EditPropertyFormValues,
   PropertyFormValues,
@@ -19,7 +18,6 @@ import {
 } from "@components/FormElements";
 
 interface Props {
-  permission: ReturnType<typeof useUnifiedPermissions>;
   form: UseFormReturnType<PropertyFormValues | EditPropertyFormValues>;
   handleOnChange: (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement> | string,

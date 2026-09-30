@@ -23,13 +23,18 @@ export function CreateMethodSelector({
 
       <div
         role="button"
-        data-role="manager"
+        data-accent="brand"
         tabIndex={csvDisabled ? -1 : 0}
+        aria-disabled={csvDisabled}
         className={`role-tile create-method-selector__csv ${
           csvDisabled ? "disabled" : ""
         }`}
         onClick={csvDisabled ? undefined : onSelectCsv}
-        onKeyDown={(e) => !csvDisabled && e.key === "Enter" && onSelectCsv()}
+        onKeyDown={(e) => {
+          if (csvDisabled || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          onSelectCsv();
+        }}
       >
         <span className="create-method-selector__badge">
           {t("recommended")}

@@ -133,11 +133,7 @@ export function EditPropertyView({
         hasError: hasTabErrors("owner"),
         isCompleted: !!propertyData,
         content: (
-          <OwnerTab
-            form={propertyForm}
-            permission={permission}
-            handleOnChange={handleOnChange}
-          />
+          <OwnerTab form={propertyForm} handleOnChange={handleOnChange} />
         ),
       },
       {
