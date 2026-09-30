@@ -108,6 +108,43 @@
       "today": "Today",
       "yesterday": "Yesterday",
       "daysAgo": "{count} days ago"
+    },
+    "csvUpload": {
+      "progressLabel": "Import progress",
+      "steps": {
+        "upload": "File",
+        "platform": "Source",
+        "mapping": "Mapping",
+        "results": "Results"
+      },
+      "instructionText": "Please use our CSV template to ensure proper formatting",
+      "loadingFields": "Loading fields...",
+      "actions": {
+        "cancel": "Cancel",
+        "next": "Next",
+        "back": "Back",
+        "close": "Close",
+        "validateFirst": "Validate First",
+        "validating": "Validating...",
+        "importDirectly": "Import Directly",
+        "importing": "Importing...",
+        "backToMapping": "Back to Mapping"
+      },
+      "confirmImport": {
+        "title": "Import without validation?",
+        "message": "Skipping validation means invalid records will be reported as errors after import. Validation is recommended for large files.",
+        "confirm": "Yes, Import Now",
+        "cancel": "Cancel"
+      },
+      "messages": {
+        "validating": "Validating CSV... Check notifications for results when complete.",
+        "importing": "Importing CSV... Check notifications for results when complete.",
+        "started": "Started — check notifications for results.",
+        "loadFieldsError": "Couldn't load the field list. Please try again.",
+        "validateFailed": "Failed to start CSV validation",
+        "importFailed": "Failed to start CSV import",
+        "parseError": "We couldn't read that file. Make sure it's a valid CSV with a header row."
+      }
     }
   },
   "auth": {

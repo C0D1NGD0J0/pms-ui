@@ -108,6 +108,43 @@
       "today": "Aujourd'hui",
       "yesterday": "Hier",
       "daysAgo": "Il y a {count} jours"
+    },
+    "csvUpload": {
+      "progressLabel": "Progression de l'importation",
+      "steps": {
+        "upload": "Fichier",
+        "platform": "Source",
+        "mapping": "Correspondance",
+        "results": "Résultats"
+      },
+      "instructionText": "Veuillez utiliser notre modèle CSV pour garantir un formatage correct",
+      "loadingFields": "Chargement des champs...",
+      "actions": {
+        "cancel": "Annuler",
+        "next": "Suivant",
+        "back": "Retour",
+        "close": "Fermer",
+        "validateFirst": "Valider d'abord",
+        "validating": "Validation...",
+        "importDirectly": "Importer directement",
+        "importing": "Importation...",
+        "backToMapping": "Retour à la correspondance"
+      },
+      "confirmImport": {
+        "title": "Importer sans validation ?",
+        "message": "Sans validation, les enregistrements invalides seront signalés comme erreurs après l'importation. La validation est recommandée pour les fichiers volumineux.",
+        "confirm": "Oui, importer maintenant",
+        "cancel": "Annuler"
+      },
+      "messages": {
+        "validating": "Validation du CSV... Consultez vos notifications pour les résultats.",
+        "importing": "Importation du CSV... Consultez vos notifications pour les résultats.",
+        "started": "Démarré — consultez vos notifications pour les résultats.",
+        "loadFieldsError": "Impossible de charger la liste des champs. Veuillez réessayer.",
+        "validateFailed": "Impossible de lancer la validation du CSV",
+        "importFailed": "Impossible de lancer l'importation du CSV",
+        "parseError": "Impossible de lire ce fichier. Vérifiez qu'il s'agit d'un CSV valide avec une ligne d'en-tête."
+      }
     }
   },
   "auth": {

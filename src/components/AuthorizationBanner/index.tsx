@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import { Banner } from "@components/Banner";
 import { Badge } from "@components/Badge/Badge";
 
@@ -19,6 +20,8 @@ export function AuthorizationBanner({
   authorizationStatus,
   editUrl,
 }: AuthorizationBannerProps) {
+  const router = useRouter();
+
   if (!authorizationStatus || authorizationStatus.isAuthorized === undefined) {
     return null;
   }
@@ -50,7 +53,7 @@ export function AuthorizationBanner({
             ? [
                 {
                   label: "Renew Authorization",
-                  onClick: () => (window.location.href = editUrl),
+                  onClick: () => router.push(editUrl),
                   variant: "primary",
                 },
               ]
@@ -76,7 +79,7 @@ export function AuthorizationBanner({
             ? [
                 {
                   label: "Update Authorization",
-                  onClick: () => (window.location.href = editUrl),
+                  onClick: () => router.push(editUrl),
                   variant: "primary",
                 },
               ]

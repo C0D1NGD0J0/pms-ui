@@ -40,7 +40,7 @@ export interface CsvSourcePlatformOption {
   description?: string;
 }
 
-export interface CsvUploadConfig {
+interface CsvUploadConfigBase {
   title: string;
   description: string;
   templateUrl: string;
@@ -51,14 +51,24 @@ export interface CsvUploadConfig {
     required?: boolean;
   }>;
   serviceMethods: CsvServiceMethods;
-  /**
-   * Opts into the column-mapping wizard (source platform → mapping → results),
-   * instead of the plain two-button upload flow. Off by default so existing
-   * consumers (invitations) are unaffected.
-   */
-  enableColumnMapping?: boolean;
-  /** Required when enableColumnMapping is true — fetches the field list + platform preset. */
-  getImportFields?: (platform?: string) => Promise<CsvImportFieldsResponse>;
   /** Defaults to a generic PM-platform list when omitted. */
   sourcePlatforms?: CsvSourcePlatformOption[];
 }
+
+/**
+ * `enableColumnMapping: true` opts into the column-mapping wizard (source
+ * platform → mapping → results) and then *requires* `getImportFields`, so a
+ * misconfigured wizard is a compile error rather than a silently stuck step.
+ * Off by default so existing consumers (invitations) keep the plain flow.
+ */
+export type CsvUploadConfig = CsvUploadConfigBase &
+  (
+    | { enableColumnMapping?: false; getImportFields?: undefined }
+    | {
+        enableColumnMapping: true;
+        /** Fetches the field list + platform preset mapping. */
+        getImportFields: (
+          platform?: string
+        ) => Promise<CsvImportFieldsResponse>;
+      }
+  );

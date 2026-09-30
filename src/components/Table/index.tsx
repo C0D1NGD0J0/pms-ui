@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 import React, { ReactNode, useState } from "react";
 import { PanelHeaderProps, PanelContent, PanelHeader } from "@components/Panel";
 import {
@@ -272,11 +271,11 @@ export function Table<T extends object>({
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setSearchValue(value);
-    searchOpts && searchOpts.onChange?.(e);
+    searchOpts?.onChange?.(e);
   };
 
   const handleFilterChange = (value: string) => {
-    filterOpts && filterOpts.onFilterChange(value);
+    filterOpts?.onFilterChange(value);
   };
 
   return (
