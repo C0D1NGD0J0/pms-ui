@@ -1,3 +1,5 @@
+@use "../../../../../../sass/abstract/theme-color" as *;
+
 .container {
   display: flex;
   gap: 1.5rem;
@@ -7,8 +9,8 @@
 .sidebar {
   width: 28rem;
   flex-shrink: 0;
-  background: var(--card-bg, #fff);
-  border: 1px solid var(--border-color, #e5e7eb);
+  background: themeColor("card-bg");
+  border: 1px solid themeColor("grey", 0.2);
   border-radius: 8px;
   overflow-y: auto;
   max-height: 780px;
@@ -16,7 +18,7 @@
 
 .categoryGroup {
   &:not(:last-child) {
-    border-bottom: 1px solid var(--border-color, #e5e7eb);
+    border-bottom: 1px solid themeColor("grey", 0.2);
   }
 }
 
@@ -26,7 +28,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--text-muted, #6b7280);
+  color: themeColor("grey");
 }
 
 .templateItem {
@@ -38,16 +40,16 @@
   text-align: left;
   cursor: pointer;
   font-size: var(--fs-base);
-  color: var(--text-primary, #374151);
+  color: themeColor("dark-grey");
   transition: background-color 0.15s;
 
   &:hover {
-    background-color: var(--hover-bg, #f3f4f6);
+    background-color: themeColor("off-white");
   }
 
   &.active {
-    background-color: var(--primary-light, #eff6ff);
-    color: var(--primary, #2563eb);
+    background-color: themeColor("brand-ink", 0.1);
+    color: themeColor("brand-ink");
     font-weight: 500;
   }
 }
@@ -67,21 +69,22 @@
 .previewTitle {
   font-size: var(--fs-base);
   font-weight: 600;
-  color: var(--text-primary, #374151);
+  color: themeColor("dark-grey");
   margin: 0;
 }
 
 .previewDescription {
   font-size: var(--fs-sm);
-  color: var(--text-muted, #6b7280);
+  color: themeColor("grey");
   margin: 0;
 }
 
+// Emails always render on white, so the frame stays white in dark mode too.
 .previewFrame {
-  border: 1px solid var(--border-color, #e5e7eb);
+  border: 1px solid themeColor("grey", 0.2);
   border-radius: 8px;
   overflow: hidden;
-  background: #fff;
+  background: themeColor("white");
 }
 
 .emptyPreview {
@@ -90,7 +93,7 @@
   align-items: center;
   justify-content: center;
   height: 500px;
-  color: var(--text-muted, #6b7280);
+  color: themeColor("grey");
   text-align: center;
 }
 
