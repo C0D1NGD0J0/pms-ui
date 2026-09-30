@@ -72,8 +72,7 @@ export function ClosureConfirmModal({
         <Icon
           name="bx-error-circle"
           size="4rem"
-          color="var(--danger-color)"
-          className="closure-confirm__icon"
+          className="closure-confirm__icon text-danger"
         />
         <h3 className="closure-confirm__title">This action is permanent</h3>
         <p className="closure-confirm__desc">

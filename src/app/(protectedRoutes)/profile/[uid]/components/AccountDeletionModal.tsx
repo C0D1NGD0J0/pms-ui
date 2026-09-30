@@ -132,8 +132,7 @@ export function AccountDeletionModal({
             <Icon
               name="bx-error-circle"
               size="4rem"
-              color="var(--danger-color)"
-              className="account-deletion__icon"
+              className="account-deletion__icon text-danger"
             />
             <h3 className="account-deletion__title">
               This action is permanent and cannot be undone
@@ -228,8 +227,7 @@ export function AccountDeletionModal({
             <Icon
               name="bx-error-circle"
               size="4rem"
-              color="var(--danger-color)"
-              className="account-deletion__icon"
+              className="account-deletion__icon text-danger"
             />
             <h3 className="account-deletion__title">Confirm Deletion</h3>
             <p className="account-deletion__desc">

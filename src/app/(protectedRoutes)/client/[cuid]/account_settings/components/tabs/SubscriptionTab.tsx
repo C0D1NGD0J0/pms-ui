@@ -333,7 +333,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           description="Unable to load subscription details"
         >
           <div className="plan-card__empty">
-            <Icon name="bx-error" size="3rem" color="var(--danger-color)" />
+            <Icon name="bx-error" size="3rem" className="text-danger" />
             <h4>Plan Not Found</h4>
             <p>
               Unable to load subscription plan details. Please contact support.
@@ -669,8 +669,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           <Icon
             name="bx-error-circle"
             size="4rem"
-            color="var(--danger-color)"
-            className="cancel-modal__icon"
+            className="cancel-modal__icon text-danger"
           />
           <h3 className="cancel-modal__title">
             Are you sure you want to cancel?

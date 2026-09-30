@@ -160,3 +160,23 @@
     color: themeColor("grey");
   }
 }
+
+// Subscription payment result shown in a modal after Stripe checkout
+// (subscription onboarding + account settings). Icon color comes from the
+// .text-success / .text-warning utilities.
+.payment-result {
+  text-align: center;
+  padding: $space-xl;
+
+  &__icon {
+    margin-bottom: $space-md;
+  }
+
+  &__title {
+    margin: 0 0 $space-md;
+  }
+
+  &__message {
+    margin: 0 0 $space-xl;
+  }
+}
