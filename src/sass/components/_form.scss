@@ -572,6 +572,17 @@
     align-items: center;
     justify-content: flex-end;
 
+    // Separated from the fields above by a rule
+    &--divided {
+      margin-top: $space-xl;
+      border-top: 1px solid themeColor("grey", 0.2);
+    }
+
+    // Sits outside a padded panel body — line up with its content
+    &--inset {
+      padding-inline: $space-lg;
+    }
+
     .btn {
       min-width: 14rem;
       padding: $space-md $space-xl;

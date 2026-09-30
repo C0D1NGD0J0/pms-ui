@@ -232,17 +232,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   onRoleChange={setPendingRole}
                 />
 
-                <div
-                  className="form-actions"
-                  style={{
-                    display: "flex",
-                    gap: "1rem",
-                    justifyContent: "flex-end",
-                    marginTop: "2rem",
-                    paddingTop: "1rem",
-                    borderTop: "1px solid var(--border-color)",
-                  }}
-                >
+                <div className="form-actions form-actions--divided">
                   <Button
                     type="button"
                     className="btn btn-outline"

@@ -81,63 +81,28 @@ export const DeactivateUserModal: React.FC<DeactivateUserModalProps> = ({
         onClose={onClose}
       />
       <Modal.Content>
-        <div className="modal-body">
+        <div className="modal-body deactivate-modal">
           {hasError ? (
-            <>
-              <div
-                style={{
-                  padding: "1rem",
-                  marginBottom: "1rem",
-                  backgroundColor: "var(--color-danger-light, #fee)",
-                  borderLeft: "4px solid var(--danger-color, #f44)",
-                  borderRadius: "4px",
-                }}
-              >
-                <p style={{ margin: 0, color: "var(--danger-color, #f44)" }}>
-                  {errorMessage}
-                </p>
-              </div>
-            </>
+            <div className="deactivate-modal__alert deactivate-modal__alert--danger">
+              <p>{errorMessage}</p>
+            </div>
           ) : (
             <>
-              <p style={{ marginBottom: "1rem" }}>
+              <p className="deactivate-modal__lead">
                 Are you sure you want to remove <strong>{userName}</strong>?
               </p>
 
               {hasWarnings && (
-                <div
-                  style={{
-                    padding: "1rem",
-                    marginBottom: "1rem",
-                    backgroundColor: "var(--color-warning-light, #fff3cd)",
-                    borderLeft: "4px solid var(--warning-color, #ffc107)",
-                    borderRadius: "4px",
-                  }}
-                >
-                  <p
-                    style={{
-                      margin: "0 0 0.5rem 0",
-                      fontWeight: "bold",
-                      color: "var(--warning-color, #ffc107)",
-                    }}
-                  >
-                    ⚠️ Warning:
-                  </p>
+                <div className="deactivate-modal__alert deactivate-modal__alert--warning">
+                  <p className="deactivate-modal__alert-title">⚠️ Warning:</p>
                   {warnings.map((warning, index) => (
-                    <p key={index} style={{ margin: "0.25rem 0" }}>
-                      {warning}
-                    </p>
+                    <p key={index}>{warning}</p>
                   ))}
                 </div>
               )}
 
               <p>This action will:</p>
-              <ul
-                style={{
-                  marginTop: "0.5rem",
-                  paddingLeft: "1.5rem",
-                }}
-              >
+              <ul className="deactivate-modal__list">
                 {getActionsList(
                   userType,
                   hasWarnings ? warnings : undefined
@@ -145,14 +110,7 @@ export const DeactivateUserModal: React.FC<DeactivateUserModalProps> = ({
                   <li key={index}>{action}</li>
                 ))}
               </ul>
-              <p
-                style={{
-                  marginTop: "1rem",
-                  fontSize: "var(--fs-sm)",
-                  fontStyle: "italic",
-                  color: "var(--text-secondary)",
-                }}
-              >
+              <p className="deactivate-modal__note">
                 Note: You can reconnect this {userType} later if needed.
               </p>
             </>
