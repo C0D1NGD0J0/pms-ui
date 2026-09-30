@@ -253,4 +253,85 @@ describe("CsvUploadModal — column mapping wizard", () => {
       expect(screen.getByText("All done")).toBeInTheDocument();
     });
   });
+  const chooseFile = () => {
+    const file = new File(["garbage"], "broken.csv", { type: "text/csv" });
+    const fileInput = document.querySelector(
+      'input[type="file"]'
+    ) as HTMLInputElement;
+    fireEvent.change(fileInput, { target: { files: [file] } });
+  };
+
+  it("shows an error and keeps Next disabled when the CSV can't be parsed", async () => {
+    mockParse.mockImplementation((_file, opts) => {
+      opts.error(new Error("Unable to parse"));
+    });
+
+    render(
+      <CsvUploadModal
+        isOpen={true}
+        onClose={mockOnClose}
+        config={wizardConfig}
+      />
+    );
+    chooseFile();
+
+    await waitFor(() => {
+      expect(mockMessage.error).toHaveBeenCalledWith(
+        "We couldn't read that file. Make sure it's a valid CSV with a header row."
+      );
+    });
+    expect(screen.getByRole("button", { name: /next/i })).toBeDisabled();
+  });
+
+  it("treats a file with no header row as unreadable", async () => {
+    mockParse.mockImplementation((_file, opts) => {
+      opts.complete({ meta: { fields: [] }, data: [] });
+    });
+
+    render(
+      <CsvUploadModal
+        isOpen={true}
+        onClose={mockOnClose}
+        config={wizardConfig}
+      />
+    );
+    chooseFile();
+
+    await waitFor(() => {
+      expect(mockMessage.error).toHaveBeenCalled();
+    });
+    expect(screen.getByRole("button", { name: /next/i })).toBeDisabled();
+  });
+
+  it("lets the user go back to mapping after a failed run without re-uploading", async () => {
+    mockValidateCsv.mockRejectedValue(new Error("Server exploded"));
+
+    render(
+      <CsvUploadModal
+        isOpen={true}
+        onClose={mockOnClose}
+        config={wizardConfig}
+      />
+    );
+
+    await selectFile();
+    fireEvent.click(screen.getByRole("button", { name: /next/i }));
+    fireEvent.click(screen.getByText("Buildium"));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: /validate first/i })
+      ).not.toBeDisabled()
+    );
+    fireEvent.click(screen.getByRole("button", { name: /validate first/i }));
+
+    const backButton = await screen.findByRole("button", {
+      name: /back to mapping/i,
+    });
+    fireEvent.click(backButton);
+
+    expect(
+      screen.getByRole("button", { name: /validate first/i })
+    ).toBeInTheDocument();
+    expect(mockParse).toHaveBeenCalledTimes(1);
+  });
 });

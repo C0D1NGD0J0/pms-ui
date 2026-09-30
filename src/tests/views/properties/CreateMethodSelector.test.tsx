@@ -44,6 +44,21 @@ describe("CreateMethodSelector", () => {
     expect(props.onSelectCsv).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["Enter", "Enter"],
+    ["Space", " "],
+  ])("selects the import option with the %s key", (_label, key) => {
+    const props = buildProps();
+    render(<CreateMethodSelector {...props} />);
+
+    const tile = screen
+      .getByText("Import from a spreadsheet")
+      .closest("[role='button']")!;
+    fireEvent.keyDown(tile, { key });
+
+    expect(props.onSelectCsv).toHaveBeenCalledTimes(1);
+  });
+
   it("does not fire onSelectCsv when the import option is disabled", () => {
     const props = buildProps({ csvDisabled: true });
     render(<CreateMethodSelector {...props} />);

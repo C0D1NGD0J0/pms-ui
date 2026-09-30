@@ -1,8 +1,16 @@
-import { screen } from "@testing-library/react";
-import { render } from "@tests/utils/test-utils";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { AuthorizationBanner } from "@components/AuthorizationBanner";
 
+const mockPush = jest.fn();
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mockPush }),
+}));
+
 describe("AuthorizationBanner", () => {
+  beforeEach(() => {
+    mockPush.mockClear();
+  });
+
   describe("when no authorization status is provided", () => {
     it("renders nothing", () => {
       const { container } = render(
@@ -55,6 +63,19 @@ describe("AuthorizationBanner", () => {
 
       expect(screen.getByText("Renew Authorization")).toBeInTheDocument();
     });
+
+    it("navigates client-side to the edit page on renew", () => {
+      render(
+        <AuthorizationBanner
+          authorizationStatus={{ isAuthorized: true, daysUntilExpiry: 10 }}
+          editUrl="/properties/cuid/pid/edit"
+        />
+      );
+
+      fireEvent.click(screen.getByText("Renew Authorization"));
+
+      expect(mockPush).toHaveBeenCalledWith("/properties/cuid/pid/edit");
+    });
   });
 
   describe("when not authorized", () => {
@@ -97,6 +118,19 @@ describe("AuthorizationBanner", () => {
       );
 
       expect(screen.getByText("Update Authorization")).toBeInTheDocument();
+    });
+
+    it("navigates client-side to the edit page on update", () => {
+      render(
+        <AuthorizationBanner
+          authorizationStatus={{ isAuthorized: false }}
+          editUrl="/properties/cuid/pid/edit"
+        />
+      );
+
+      fireEvent.click(screen.getByText("Update Authorization"));
+
+      expect(mockPush).toHaveBeenCalledWith("/properties/cuid/pid/edit");
     });
   });
 

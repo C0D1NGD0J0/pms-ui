@@ -64,6 +64,26 @@ describe("OwnershipTypeSelector", () => {
       fireEvent.keyDown(card, { key: "Enter" });
       expect(mockOnSelect).toHaveBeenCalledWith("self_owned");
     });
+
+    it("supports keyboard selection with Space", () => {
+      render(<OwnershipTypeSelector selected={null} onSelect={mockOnSelect} />);
+
+      const card = screen
+        .getByText("Company Owned")
+        .closest("[role='button']")!;
+      fireEvent.keyDown(card, { key: " " });
+      expect(mockOnSelect).toHaveBeenCalledWith("company_owned");
+    });
+
+    it("tags tiles with a domain accent instead of a user role", () => {
+      render(<OwnershipTypeSelector selected={null} onSelect={mockOnSelect} />);
+
+      const card = screen
+        .getByText("Company Owned")
+        .closest("[role='button']")!;
+      expect(card).toHaveAttribute("data-accent", "brand");
+      expect(card).not.toHaveAttribute("data-role");
+    });
   });
 
   describe("selected state (collapsed summary)", () => {
