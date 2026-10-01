@@ -1,7 +1,7 @@
 import React from "react";
 import { useForm } from "@mantine/form";
 import { render } from "@tests/utils/test-utils";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, within, screen } from "@testing-library/react";
 import {
   PropertyFormValues,
   OwnershipType,
@@ -43,9 +43,15 @@ jest.mock("@components/FormElements", () => {
 
 let latestValues: PropertyFormValues;
 
-function Harness({ ownershipType }: { ownershipType?: OwnershipType | null }) {
+function Harness({
+  ownershipType,
+  initialMedia = { documents: [], images: [] },
+}: {
+  ownershipType?: OwnershipType | null;
+  initialMedia?: { documents: any[]; images: any[] };
+}) {
   const form = useForm<PropertyFormValues>({
-    initialValues: { documents: [], images: [] } as any,
+    initialValues: initialMedia as any,
   });
   latestValues = form.values;
   return (
@@ -204,6 +210,58 @@ describe("DocumentsTab", () => {
 
       expect(latestValues.documents).toHaveLength(0);
       expect(screen.queryByText(/Uploaded Files/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe("saved media when editing", () => {
+    const savedMedia = {
+      images: [
+        {
+          url: "https://cdn.example.com/a.png",
+          filename: "front.png",
+          key: "a",
+        },
+        {
+          url: "https://cdn.example.com/b.png",
+          filename: "back.png",
+          key: "b",
+        },
+      ],
+      documents: [
+        {
+          url: "https://cdn.example.com/deed.pdf",
+          filename: "deed.pdf",
+          documentType: "deed",
+        },
+      ],
+    };
+
+    it("shows saved images as thumbnails with their filenames", () => {
+      render(<Harness ownershipType={null} initialMedia={savedMedia} />);
+
+      expect(screen.getByAltText("front.png")).toHaveAttribute(
+        "src",
+        "https://cdn.example.com/a.png"
+      );
+      expect(screen.getByText("back.png")).toBeInTheDocument();
+      expect(screen.queryByText("Photo 1")).not.toBeInTheDocument();
+    });
+
+    it("shows saved documents by filename", () => {
+      render(<Harness ownershipType={null} initialMedia={savedMedia} />);
+
+      expect(screen.getByText("deed.pdf")).toBeInTheDocument();
+    });
+
+    it("removing a saved image drops it from the form's images", () => {
+      render(<Harness ownershipType={null} initialMedia={savedMedia} />);
+
+      const frontItem = screen.getByAltText("front.png").closest(".file-item")!;
+      fireEvent.click(within(frontItem as HTMLElement).getByRole("button"));
+
+      expect((latestValues.images as any[]).map((img) => img.key)).toEqual([
+        "b",
+      ]);
     });
   });
 });

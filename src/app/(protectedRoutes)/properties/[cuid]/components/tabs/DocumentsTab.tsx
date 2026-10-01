@@ -140,11 +140,18 @@ export function DocumentsTab({ propertyForm: form, ownershipType }: Props) {
   const showSkippedWarning =
     requiredDocType && !hasVerificationDoc && skippedVerification;
 
+  // Entries are either new picks ({ file }) or saved media from the API
+  // ({ url, filename, ... }) when editing an existing property.
   const uploadedDocs = (form.values.documents || []) as {
     file?: File;
+    filename?: string;
     documentType?: string;
   }[];
-  const uploadedImages = (form.values.images || []) as { file?: File }[];
+  const uploadedImages = (form.values.images || []) as {
+    file?: File;
+    url?: string;
+    filename?: string;
+  }[];
   const hasUploads = uploadedImages.length > 0 || uploadedDocs.length > 0;
 
   return (
@@ -243,12 +250,22 @@ export function DocumentsTab({ propertyForm: form, ownershipType }: Props) {
             <div className="files-grid">
               {uploadedImages.map((img, i) => (
                 <div key={`img-${i}`} className="file-item">
-                  <div className="file-icon">
-                    <Icon name="bx-image" />
-                  </div>
+                  {img.url ? (
+                    <div className="file-preview">
+                      <img
+                        src={img.url}
+                        alt={img.filename || `Photo ${i + 1}`}
+                        loading="lazy"
+                      />
+                    </div>
+                  ) : (
+                    <div className="file-icon">
+                      <Icon name="bx-image" />
+                    </div>
+                  )}
                   <div className="file-info">
                     <span className="file-name">
-                      {img.file?.name || `Photo ${i + 1}`}
+                      {img.file?.name || img.filename || `Photo ${i + 1}`}
                     </span>
                     <span className="file-size">Photo</span>
                   </div>
@@ -269,7 +286,7 @@ export function DocumentsTab({ propertyForm: form, ownershipType }: Props) {
                   </div>
                   <div className="file-info">
                     <span className="file-name">
-                      {doc.file?.name || `Document ${i + 1}`}
+                      {doc.file?.name || doc.filename || `Document ${i + 1}`}
                     </span>
                     <span className="file-size">
                       {DOC_TYPE_LABELS[doc.documentType || ""] || "Document"}

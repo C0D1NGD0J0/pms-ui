@@ -62,6 +62,17 @@ describe("InvitationConsentStep", () => {
     expect(screen.getByText(/Third-Party Services/i)).toBeInTheDocument();
   });
 
+  it("links to the terms and privacy pages", () => {
+    render(<InvitationConsentStep {...defaultProps} />);
+
+    expect(
+      screen.getByRole("link", { name: "Terms of Service" })
+    ).toHaveAttribute("href", "/terms");
+    expect(
+      screen.getByRole("link", { name: "Privacy Policy" })
+    ).toHaveAttribute("href", "/privacy");
+  });
+
   it("pre-populates firstName and lastName from invitationPersonalInfo", () => {
     render(<InvitationConsentStep {...defaultProps} />);
 
