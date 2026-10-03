@@ -129,8 +129,9 @@ export function CsvUploadModal({
 
   const handleSelectPlatform = async (platformId: string) => {
     setSelectedPlatform(platformId);
-    // Only the wizard has a platform step; the config type guarantees
-    // getImportFields whenever enableColumnMapping is true.
+    // Type narrowing, not a runtime check: this handler only runs in the
+    // wizard, but TypeScript needs the discriminant to prove getImportFields
+    // exists on the CsvUploadConfig union. Removing it is a compile error.
     if (!config.enableColumnMapping) return;
 
     setIsLoadingFields(true);

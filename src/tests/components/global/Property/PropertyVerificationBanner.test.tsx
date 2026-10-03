@@ -120,6 +120,19 @@ describe("PropertyVerificationBanner", () => {
       expect(screen.getByText(/14 days remaining/)).toBeInTheDocument();
     });
 
+    it("uses the singular form with one day left", () => {
+      const futureDate = new Date(Date.now() + 12 * 60 * 60 * 1000); // rounds up to 1 day
+
+      render(
+        <PropertyVerificationBanner
+          verificationStatus="unverified"
+          gracePeriodExpiresAt={futureDate.toISOString()}
+        />
+      );
+
+      expect(screen.getByText("1 day remaining")).toBeInTheDocument();
+    });
+
     it("shows verify now button for admin during grace period", () => {
       const futureDate = new Date();
       futureDate.setDate(futureDate.getDate() + 7);

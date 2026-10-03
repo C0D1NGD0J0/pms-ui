@@ -939,6 +939,33 @@
         "skipWarning": "This property will be created as unverified. You can upload verification documents later from the property edit page.",
         "unverifiedWarning": "This property will be created as unverified."
       }
+    },
+    "banners": {
+      "verification": {
+        "graceTitle": "Verification Grace Period Active",
+        "graceBefore": "This property has a temporary grace period.",
+        "graceDaysRemaining": "{days, plural, one {# day} other {# days}} remaining",
+        "graceAfter": "to complete ownership verification.",
+        "verifyNow": "Verify Now",
+        "rejectedTitle": "Ownership Verification Rejected",
+        "rejectedWithReason": "Reason: {reason}. Upload corrected documents and re-submit for verification.",
+        "rejectedDesc": "Ownership verification was rejected. Upload corrected documents and re-submit.",
+        "grantGracePeriod": "Grant Grace Period",
+        "pendingTitle": "Pending Ownership Verification",
+        "pendingDesc": "This property is pending ownership verification. Leases and payments cannot be created until the property is verified.",
+        "verifyProperty": "Verify Property",
+        "reject": "Reject"
+      },
+      "authorization": {
+        "expiringTitle": "Management Authorization Expiring",
+        "expiringBefore": "Authorization expires in",
+        "expiringDays": "{days, plural, one {# day} other {# days}}",
+        "expiringAfter": ". Renew to avoid disruption to lease and payment operations.",
+        "renew": "Renew Authorization",
+        "requiredTitle": "Management Authorization Required",
+        "requiredDesc": "Management authorization is inactive or expired. Lease creation and rent collection are blocked.",
+        "update": "Update Authorization"
+      }
     }
   },
   "leases": {

@@ -8,6 +8,8 @@ const MARKETING_SITE_URL = "https://propertydesk.live";
 
 const nextConfig: NextConfig = {
   async redirects() {
+    // Temporary (307) on purpose: browsers cache permanent redirects
+    // indefinitely, and these legal pages may move back into the app.
     return [
       {
         source: "/terms",
@@ -43,10 +45,8 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.cloudfront.net",
       },
-      {
-        protocol: "https",
-        hostname: "*",
-      },
+      // No catch-all host: it would let /_next/image proxy any URL (SSRF).
+      // Add specific hosts here as new image sources are introduced.
     ],
   },
 };

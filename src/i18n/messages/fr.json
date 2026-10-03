@@ -708,6 +708,33 @@
       "status": "Statut",
       "noUnits": "Aucune unité trouvée",
       "noUnitsDesc": "Ajoutez des unités à cette propriété pour commencer à les gérer."
+    },
+    "banners": {
+      "verification": {
+        "graceTitle": "Période de grâce de vérification active",
+        "graceBefore": "Cette propriété bénéficie d'une période de grâce temporaire.",
+        "graceDaysRemaining": "{days, plural, one {# jour restant} other {# jours restants}}",
+        "graceAfter": "pour finaliser la vérification de propriété.",
+        "verifyNow": "Vérifier maintenant",
+        "rejectedTitle": "Vérification de propriété refusée",
+        "rejectedWithReason": "Motif : {reason}. Téléversez des documents corrigés et soumettez-les à nouveau pour vérification.",
+        "rejectedDesc": "La vérification de propriété a été refusée. Téléversez des documents corrigés et soumettez-les à nouveau.",
+        "grantGracePeriod": "Accorder une période de grâce",
+        "pendingTitle": "Vérification de propriété en attente",
+        "pendingDesc": "Cette propriété est en attente de vérification de propriété. Aucun bail ni paiement ne peut être créé avant sa vérification.",
+        "verifyProperty": "Vérifier la propriété",
+        "reject": "Refuser"
+      },
+      "authorization": {
+        "expiringTitle": "Autorisation de gestion bientôt expirée",
+        "expiringBefore": "L'autorisation expire dans",
+        "expiringDays": "{days, plural, one {# jour} other {# jours}}",
+        "expiringAfter": ". Renouvelez-la pour éviter toute interruption des baux et des paiements.",
+        "renew": "Renouveler l'autorisation",
+        "requiredTitle": "Autorisation de gestion requise",
+        "requiredDesc": "L'autorisation de gestion est inactive ou expirée. La création de baux et la perception des loyers sont bloquées.",
+        "update": "Mettre à jour l'autorisation"
+      }
     }
   },
   "leases": {

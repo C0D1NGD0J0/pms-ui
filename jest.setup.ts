@@ -21,12 +21,37 @@ jest.mock("next-intl", () => {
     return typeof current === "string" ? current : path;
   }
 
+  // Minimal ICU plural support, e.g. "{days, plural, one {# day} other {# days}}"
+  // (exact "=N" matches, then "one" for 1, else "other"; "#" is the number).
+  function formatPlurals(value: string, params: Record<string, unknown>) {
+    return value.replace(
+      /\{(\w+), plural,((?:[^{}]|\{[^{}]*\})*)\}/g,
+      (match, name: string, body: string) => {
+        if (!(name in params)) return match;
+        const count = Number(params[name]);
+        const options: Record<string, string> = {};
+        for (const [, selector, text] of body.matchAll(
+          /\s*(=\d+|zero|one|two|few|many|other)\s*\{([^{}]*)\}/g
+        )) {
+          options[selector] = text;
+        }
+        const chosen =
+          options[`=${count}`] ??
+          (count === 1 ? options.one : undefined) ??
+          options.other ??
+          match;
+        return chosen.replace(/#/g, String(count));
+      }
+    );
+  }
+
   return {
     useTranslations: (namespace?: string) => {
       const t = (key: string, params?: Record<string, unknown>) => {
         const fullKey = namespace ? `${namespace}.${key}` : key;
         let value = resolve(messages, fullKey);
         if (params) {
+          value = formatPlurals(value, params);
           Object.entries(params).forEach(([k, v]) => {
             value = value.replace(`{${k}}`, String(v));
           });

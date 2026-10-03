@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Banner } from "@components/Banner";
 import { Badge } from "@components/Badge/Badge";
@@ -21,6 +22,7 @@ export function AuthorizationBanner({
   editUrl,
 }: AuthorizationBannerProps) {
   const router = useRouter();
+  const t = useTranslations("properties.banners.authorization");
 
   if (!authorizationStatus || authorizationStatus.isAuthorized === undefined) {
     return null;
@@ -37,22 +39,22 @@ export function AuthorizationBanner({
       <Banner
         type="warning"
         icon="bx-time"
-        title="Management Authorization Expiring"
+        title={t("expiringTitle")}
         description={
           <>
-            Authorization expires in{" "}
+            {t("expiringBefore")}{" "}
             <Badge
               variant="warning"
-              text={`${daysUntilExpiry} day${daysUntilExpiry !== 1 ? "s" : ""}`}
+              text={t("expiringDays", { days: daysUntilExpiry })}
             />
-            . Renew to avoid disruption to lease and payment operations.
+            {t("expiringAfter")}
           </>
         }
         actions={
           editUrl
             ? [
                 {
-                  label: "Renew Authorization",
+                  label: t("renew"),
                   onClick: () => router.push(editUrl),
                   variant: "primary",
                 },
@@ -69,16 +71,13 @@ export function AuthorizationBanner({
       <Banner
         type="error"
         icon="bx-shield-x"
-        title="Management Authorization Required"
-        description={
-          reason ||
-          "Management authorization is inactive or expired. Lease creation and rent collection are blocked."
-        }
+        title={t("requiredTitle")}
+        description={reason || t("requiredDesc")}
         actions={
           editUrl
             ? [
                 {
-                  label: "Update Authorization",
+                  label: t("update"),
                   onClick: () => router.push(editUrl),
                   variant: "primary",
                 },

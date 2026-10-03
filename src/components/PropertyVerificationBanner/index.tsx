@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
 import { Badge } from "@components/Badge/Badge";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
@@ -24,6 +25,7 @@ export function PropertyVerificationBanner({
   onReject,
   onGrantGracePeriod,
 }: PropertyVerificationBannerProps) {
+  const t = useTranslations("properties.banners.verification");
   const { isManagerOrAbove } = useUnifiedPermissions();
 
   if (!verificationStatus || verificationStatus === "verified") return null;
@@ -43,20 +45,20 @@ export function PropertyVerificationBanner({
       <Banner
         type="info"
         icon="bx-time"
-        title="Verification Grace Period Active"
+        title={t("graceTitle")}
         description={
           <>
-            This property has a temporary grace period.{" "}
+            {t("graceBefore")}{" "}
             <Badge
               variant="primary"
-              text={`${daysRemaining} day${daysRemaining !== 1 ? "s" : ""} remaining`}
+              text={t("graceDaysRemaining", { days: daysRemaining })}
             />{" "}
-            to complete ownership verification.
+            {t("graceAfter")}
           </>
         }
         actions={
           isManagerOrAbove && onVerify
-            ? [{ label: "Verify Now", onClick: onVerify, variant: "primary" }]
+            ? [{ label: t("verifyNow"), onClick: onVerify, variant: "primary" }]
             : undefined
         }
       />
@@ -69,17 +71,17 @@ export function PropertyVerificationBanner({
       <Banner
         type="error"
         icon="bx-x-circle"
-        title="Ownership Verification Rejected"
+        title={t("rejectedTitle")}
         description={
           rejectionReason
-            ? `Reason: ${rejectionReason}. Upload corrected documents and re-submit for verification.`
-            : "Ownership verification was rejected. Upload corrected documents and re-submit."
+            ? t("rejectedWithReason", { reason: rejectionReason })
+            : t("rejectedDesc")
         }
         actions={
           isManagerOrAbove && onGrantGracePeriod
             ? [
                 {
-                  label: "Grant Grace Period",
+                  label: t("grantGracePeriod"),
                   onClick: onGrantGracePeriod,
                   variant: "secondary",
                 },
@@ -95,17 +97,17 @@ export function PropertyVerificationBanner({
     isManagerOrAbove && onVerify && onReject && onGrantGracePeriod
       ? [
           {
-            label: "Verify Property",
+            label: t("verifyProperty"),
             onClick: onVerify,
             variant: "primary" as const,
           },
           {
-            label: "Reject",
+            label: t("reject"),
             onClick: onReject,
             variant: "outline" as const,
           },
           {
-            label: "Grant Grace Period",
+            label: t("grantGracePeriod"),
             onClick: onGrantGracePeriod,
             variant: "secondary" as const,
           },
@@ -116,8 +118,8 @@ export function PropertyVerificationBanner({
     <Banner
       type="warning"
       icon="bx-shield-quarter"
-      title="Pending Ownership Verification"
-      description="This property is pending ownership verification. Leases and payments cannot be created until the property is verified."
+      title={t("pendingTitle")}
+      description={t("pendingDesc")}
       actions={adminActions}
     />
   );
