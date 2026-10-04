@@ -376,3 +376,123 @@ form[inert] .custom-select-wrapper {
     color: themeColor("grey", 0.6);
   }
 }
+
+// ── MultiSelect (antd Select, mode="multiple") ──────────────────────────────
+// Mirrors .custom-select-wrapper .select-trigger using theme tokens so it
+// matches the other form selects in light and dark mode. The component uses
+// antd's borderless variant, whose rules are weaker than these selectors.
+.multi-select.ant-select {
+  width: 100%;
+  margin-top: 0.4rem;
+
+  .ant-select-selector {
+    min-height: 4.4rem;
+    padding: $space-xs $space-md;
+    background-color: themeColor("card-bg");
+    color: themeColor("dark-grey");
+    font-size: $fs-base;
+    font-family: inherit;
+    border: 0.15rem solid themeColor("grey", 0.3);
+    border-radius: 0.6rem;
+    @include transition(all, 0.2s, ease-in-out);
+  }
+
+  &:hover:not(.ant-select-disabled) .ant-select-selector {
+    border-color: themeColor("brand-ink", 0.5);
+  }
+
+  &.ant-select-focused .ant-select-selector {
+    border-color: themeColor("brand-ink");
+    @include box-shadow(0 0 0 0.3rem themeColor("brand-ink", 0.1));
+  }
+
+  &.ant-select-disabled .ant-select-selector {
+    opacity: 0.6;
+    background-color: themeColor("off-white");
+    cursor: not-allowed;
+  }
+
+  .ant-select-selection-placeholder {
+    color: themeColor("grey", 0.6);
+    font-size: $fs-base;
+  }
+
+  .ant-select-selection-search-input {
+    color: themeColor("dark-grey");
+  }
+
+  // Selected values as brand-tinted chips (extra class outranks antd's
+  // .ant-select-borderless.ant-select-multiple chip rule)
+  &.ant-select-multiple .ant-select-selection-item {
+    background: themeColor("brand-ink", 0.12);
+    border: 1px solid themeColor("brand-ink", 0.25);
+    border-radius: $border-radius-md;
+    color: themeColor("primary");
+    font-size: $fs-sm;
+  }
+
+  .ant-select-selection-item-remove,
+  .ant-select-arrow,
+  .ant-select-clear {
+    color: themeColor("grey");
+    background: transparent;
+
+    &:hover {
+      color: themeColor("primary");
+    }
+  }
+}
+
+// Inside forms, match the compact .resource-form select/input sizing
+// (3.5rem tall, $fs-sm) — min-height so selected chips can wrap.
+.resource-form .multi-select.ant-select {
+  .ant-select-selector {
+    min-height: 3.5rem;
+    padding: 0 $space-sm;
+    border-radius: 0.5rem;
+    font-size: $fs-sm;
+  }
+
+  .ant-select-selection-placeholder {
+    font-size: $fs-sm;
+  }
+}
+
+// Dropdown renders in a portal (body), so it's styled at the top level.
+.multi-select__dropdown.ant-select-dropdown {
+  background: themeColor("card-bg");
+  border: 0.1rem solid themeColor("grey", 0.2);
+  border-radius: 0.6rem;
+  @include box-shadow(0 0.4rem 1.2rem themeColor("dark-grey", 0.15));
+  padding: $base-padding 0;
+
+  .ant-select-item {
+    color: themeColor("dark-grey");
+    font-size: $fs-base;
+    padding: $space-sm $space-md;
+  }
+
+  .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+    background-color: themeColor("brand-ink", 0.08);
+    color: themeColor("primary");
+  }
+
+  .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+    background-color: themeColor("brand-ink", 0.12);
+    color: themeColor("primary");
+    font-weight: 500;
+
+    .ant-select-item-option-state {
+      color: themeColor("brand-ink");
+    }
+  }
+
+  .ant-select-item-option-disabled {
+    color: themeColor("grey", 0.5);
+  }
+
+  .ant-select-item-empty,
+  .ant-empty-description {
+    color: themeColor("grey");
+  }
+}

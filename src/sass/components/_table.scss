@@ -204,15 +204,17 @@
     font-size: $fs-lg;
   }
 
-  // Links in cells match surrounding cell text; global a:visited would grey them out
-  .custom-tbody .custom-td a,
-  .custom-tbody .custom-td a:visited {
+  // Text links in cells match surrounding cell text; global a:visited would grey
+  // them out. Links styled as buttons (e.g. an empty-state "New Lease" action)
+  // keep their own button colour and size.
+  .custom-tbody .custom-td a:not(.btn),
+  .custom-tbody .custom-td a:not(.btn):visited {
     color: inherit;
     font-size: inherit;
   }
 
-  .custom-tbody .custom-td a:hover,
-  .custom-tbody .custom-td a:focus {
+  .custom-tbody .custom-td a:not(.btn):hover,
+  .custom-tbody .custom-td a:not(.btn):focus {
     text-decoration: underline;
   }
 

@@ -77,9 +77,16 @@
 // CUSTOM SCROLLBAR
 @mixin custom-scrollbar(
   $width: 6px,
-  $track-color: $white-color,
-  $thumb-color: $secondary-text-color
+  $track-color: themeColor("off-white"),
+  $thumb-color: themeColor("grey", 0.6)
 ) {
+  // Firefox — standard properties. Guarded because Chromium also supports them
+  // and, when set, ignores the ::-webkit-scrollbar styling below.
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: $thumb-color $track-color;
+  }
+
   &::-webkit-scrollbar {
     width: $width;
   }
@@ -94,7 +101,7 @@
     @include border-radius($border-radius-sm);
 
     &:hover {
-      background: $grey-color;
+      background: themeColor("grey");
     }
   }
 }

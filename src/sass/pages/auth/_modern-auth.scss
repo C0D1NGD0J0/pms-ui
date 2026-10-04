@@ -207,7 +207,7 @@
   align-items: center;
   justify-content: center;
   padding: $space-xl $space-xl;
-  background: themeColor("white");
+  background: themeColor("card-bg");
   overflow-y: auto;
 
   &__container {
@@ -442,7 +442,7 @@
     &:focus {
       outline: none;
       border-color: themeColor("brand-ink");
-      background: themeColor("white");
+      background: themeColor("card-bg");
 
       & ~ .auth-icon-input__icon {
         color: themeColor("primary");
@@ -646,7 +646,7 @@
     font-weight: 600;
     border: 0.2rem solid themeColor("grey", 0.3);
     @include border-radius(0.8rem);
-    background: themeColor("white");
+    background: themeColor("card-bg");
     cursor: pointer;
     @include transition(all);
 

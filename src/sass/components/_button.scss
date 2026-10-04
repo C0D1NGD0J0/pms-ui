@@ -525,6 +525,16 @@ a.btn {
     }
   }
 
+  // Icon-only text buttons otherwise show the browser's light buttonface fill
+  // (.btn never resets background) — links using .btn-text are unaffected.
+  button.btn-text {
+    background-color: hslaGen($dark-elevated);
+
+    &:hover:not(:disabled) {
+      background-color: hslaGen($dark-border);
+    }
+  }
+
   .btn-danger {
     background-color: hslaGen($danger-color);
     color: hslaGen($white-color);
