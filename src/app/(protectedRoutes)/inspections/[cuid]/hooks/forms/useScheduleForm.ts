@@ -17,6 +17,11 @@ import {
   ScheduleInspectionValues,
 } from "@validations/inspection.validations";
 
+// Move-out inspections stay schedulable this long after a lease expires or is terminated
+// (mirrors LEASE_CONSTANTS.MOVE_OUT_WINDOW_AFTER_END_DAYS in the API).
+const MOVE_OUT_WINDOW_AFTER_END_DAYS = 30;
+const ENDED_LEASE_STATUSES = ["expired", "terminated"] as const;
+
 const defaultValues: ScheduleInspectionValues = {
   type: "",
   leaseId: "",
@@ -44,6 +49,30 @@ export function useScheduleForm(isOpen = false) {
     queryFn: () =>
       leaseService.getFilteredLeases(cuid, {
         filter: { status: "active" },
+        pagination: { page: 1, limit: 100 },
+      }),
+    enabled: !!cuid && isOpen,
+  });
+
+  // Ended leases can still get a move-out inspection. The lease list filter takes one
+  // status at a time, so fetch each ended status separately.
+  const { data: expiredLeaseData } = useQuery({
+    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, { status: "expired" }),
+    queryFn: () =>
+      leaseService.getFilteredLeases(cuid, {
+        filter: { status: "expired" },
+        pagination: { page: 1, limit: 100 },
+      }),
+    enabled: !!cuid && isOpen,
+  });
+
+  const { data: terminatedLeaseData } = useQuery({
+    queryKey: LEASE_QUERY_KEYS.getFilteredLeases(cuid, {
+      status: "terminated",
+    }),
+    queryFn: () =>
+      leaseService.getFilteredLeases(cuid, {
+        filter: { status: "terminated" },
         pagination: { page: 1, limit: 100 },
       }),
     enabled: !!cuid && isOpen,
@@ -104,10 +133,25 @@ export function useScheduleForm(isOpen = false) {
   }));
 
   const leaseOptions = useMemo(() => {
-    const items = (leaseData as any)?.items ?? [];
-    return items.map((lease: any) => ({
+    const activeItems = (leaseData as any)?.items ?? [];
+    // Only ended leases still inside the move-out window are offered
+    const endedItems = [
+      ...((expiredLeaseData as any)?.items ?? []),
+      ...((terminatedLeaseData as any)?.items ?? []),
+    ].filter((lease: any) => {
+      const endedOn = lease.terminationDate || lease.endDate;
+      return (
+        !!endedOn &&
+        differenceInDays(new Date(), parseISO(endedOn)) <=
+          MOVE_OUT_WINDOW_AFTER_END_DAYS
+      );
+    });
+
+    return [...activeItems, ...endedItems].map((lease: any) => ({
       value: lease.luid || lease._id,
-      label: `${lease.tenant?.fullName || "Unknown"} — ${lease.propertyAddress || lease.property?.name || "Unknown"}${lease.unitNumber ? `, Unit ${lease.unitNumber}` : ""}`,
+      label: `${lease.tenant?.fullName || "Unknown"} — ${lease.propertyAddress || lease.property?.name || "Unknown"}${lease.unitNumber ? `, Unit ${lease.unitNumber}` : ""}${ENDED_LEASE_STATUSES.includes(lease.status) ? ` (${lease.status})` : ""}`,
+      hasEnded: ENDED_LEASE_STATUSES.includes(lease.status),
+      endedOn: lease.terminationDate || lease.endDate || null,
       property: lease.propertyAddress || lease.property?.name || "",
       unit: lease.unitNumber || "",
       tenant: lease.tenant?.fullName || "",
@@ -117,7 +161,7 @@ export function useScheduleForm(isOpen = false) {
       gracePeriodDays: (lease as any).expiryGracePeriodDays ?? 3,
       managedByUid: lease.property?.managedByUid || null,
     }));
-  }, [leaseData]);
+  }, [leaseData, expiredLeaseData, terminatedLeaseData]);
 
   const inspectorOptions = useMemo(() => {
     const items = staffData?.items ?? [];
@@ -139,6 +183,11 @@ export function useScheduleForm(isOpen = false) {
   const availableTypeOptions = useMemo(() => {
     if (!selectedLeaseInfo) {
       return [{ value: InspectionType.ROUTINE, label: "Routine" }];
+    }
+
+    // An ended lease only needs its move-out inspection
+    if (selectedLeaseInfo.hasEnded) {
+      return [{ value: InspectionType.MOVE_OUT, label: "Move-Out" }];
     }
 
     const endDate = selectedLeaseInfo.endDate;
@@ -210,6 +259,16 @@ export function useScheduleForm(isOpen = false) {
     const leaseEnd = parseISO(selectedLeaseInfo.endDate);
     const type = form.values.type;
 
+    if (type === InspectionType.MOVE_OUT && selectedLeaseInfo.hasEnded) {
+      return format(
+        addDays(
+          parseISO(selectedLeaseInfo.endedOn),
+          MOVE_OUT_WINDOW_AFTER_END_DAYS
+        ),
+        "yyyy-MM-dd"
+      );
+    }
+
     if (type === InspectionType.MOVE_OUT) {
       return format(
         addDays(leaseEnd, selectedLeaseInfo.gracePeriodDays),
@@ -225,6 +284,8 @@ export function useScheduleForm(isOpen = false) {
   }, [
     selectedLeaseInfo?.endDate,
     selectedLeaseInfo?.gracePeriodDays,
+    selectedLeaseInfo?.hasEnded,
+    selectedLeaseInfo?.endedOn,
     form.values.type,
   ]);
 
