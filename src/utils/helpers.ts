@@ -393,3 +393,15 @@ export const getPaymentProcessorUrls = (cuid: string) => {
     accountUpdateReturnUrl: `${base}/client/${cuid}/account_settings?activeTab=payment`,
   };
 };
+
+/**
+ * Name to show when picking or listing a person to assign (managers, staff).
+ * Prefers the personal "First Last" name — displayName is the public-facing
+ * name used for emails and correspondence, and is often a business name.
+ */
+export const getPersonName = (person: {
+  fullName?: string | null;
+  displayName?: string | null;
+  email?: string | null;
+}): string =>
+  person.fullName?.trim() || person.displayName?.trim() || person.email || "";
