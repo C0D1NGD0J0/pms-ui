@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { userService } from "@src/services";
+import { getPersonName } from "@utils/helpers";
 import { useQuery } from "@tanstack/react-query";
 import {
   PROPERTY_MANAGER_DEPARTMENT_OPTIONS,
@@ -46,7 +47,7 @@ export const useGetClientPropertyManagers = (
   const processData = (data: any) => {
     return (
       data?.items?.map((item: any) => {
-        const name = item.displayName || item.email || item._id;
+        const name = getPersonName(item) || item._id;
         const dept = item.employeeInfo?.department || item.department;
         return {
           label: dept ? `${name} (${dept})` : name,

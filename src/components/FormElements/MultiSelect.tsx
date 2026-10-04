@@ -47,9 +47,11 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
       disabled={disabled}
       showSearch
       filterOption
-      className={className}
-      style={{ width: "100%" }}
-      size="large"
+      // borderless drops antd's own border/background/hover/focus styling so
+      // .multi-select (_select.scss) fully owns the look in both themes
+      variant="borderless"
+      className={`multi-select ${className}`.trim()}
+      popupClassName="multi-select__dropdown"
       optionFilterProp="label"
       maxCount={maxValues}
     />
