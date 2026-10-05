@@ -1,32 +1,24 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { CsvSourcePlatformOption } from "@interfaces/csv.interface";
 
-const DEFAULT_PLATFORMS: CsvSourcePlatformOption[] = [
-  { id: "appfolio", label: "AppFolio" },
-  { id: "buildium", label: "Buildium" },
-  { id: "yardi", label: "Yardi" },
-  { id: "rentec", label: "Rentec Direct" },
-  { id: "other", label: "Spreadsheet / Other" },
-];
-
 interface PlatformSelectStepProps {
-  platforms?: CsvSourcePlatformOption[];
+  platforms: CsvSourcePlatformOption[];
   selected: string | null;
   onSelect: (platformId: string) => void;
 }
 
 export function PlatformSelectStep({
-  platforms = DEFAULT_PLATFORMS,
+  platforms,
   selected,
   onSelect,
 }: PlatformSelectStepProps) {
+  const t = useTranslations("common.csvUpload");
+
   return (
     <div className="csv-wizard-step csv-platform-step">
-      <p className="csv-wizard-step__intro">
-        This helps us guess your columns — you can always adjust the mapping
-        next.
-      </p>
+      <p className="csv-wizard-step__intro">{t("platformIntro")}</p>
       <div className="csv-platform-grid">
         {platforms.map((platform) => (
           <button

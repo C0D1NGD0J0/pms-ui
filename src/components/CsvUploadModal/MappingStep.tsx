@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React, { ChangeEvent, useMemo } from "react";
 import { ImportableCsvField } from "@interfaces/csv.interface";
 import { SelectOptionGroup, Select } from "@components/FormElements/Select";
@@ -11,16 +12,6 @@ interface MappingStepProps {
   unmappedRequired: ImportableCsvField[];
 }
 
-const GROUP_LABELS: Record<string, string> = {
-  basic: "Basic Info",
-  address: "Address",
-  specifications: "Specifications",
-  fees: "Fees",
-  utilities: "Utilities",
-  amenities: "Amenities",
-  owner: "Owner",
-};
-
 export function MappingStep({
   headers,
   previewValues,
@@ -29,6 +20,10 @@ export function MappingStep({
   onChange,
   unmappedRequired,
 }: MappingStepProps) {
+  const t = useTranslations("common.csvUpload");
+  const groupLabel = (group: string) =>
+    t.has(`groups.${group}`) ? t(`groups.${group}`) : group;
+
   const groupedOptions: SelectOptionGroup[] = useMemo(() => {
     const byGroup = new Map<string, ImportableCsvField[]>();
     fields.forEach((field) => {
@@ -38,7 +33,7 @@ export function MappingStep({
     });
     const fieldGroups = Array.from(byGroup.entries()).map(
       ([group, groupFields]) => ({
-        label: GROUP_LABELS[group] || group,
+        label: groupLabel(group),
         options: groupFields.map((field) => ({
           value: field.key,
           label: field.required ? `${field.label} *` : field.label,
@@ -46,31 +41,28 @@ export function MappingStep({
       })
     );
     return [
-      { label: "", options: [{ value: "", label: "Skip this column" }] },
+      { label: "", options: [{ value: "", label: t("mapping.skipColumn") }] },
       ...fieldGroups,
     ];
-  }, [fields]);
+  }, [fields, t]);
 
   return (
     <div className="csv-wizard-step csv-mapping-step">
-      <p className="csv-wizard-step__intro">
-        Match each column from your file to a field. We&rsquo;ve pre-filled our
-        best guesses — adjust anything that&rsquo;s wrong, or skip columns you
-        don&rsquo;t need.
-      </p>
+      <p className="csv-wizard-step__intro">{t("mapping.intro")}</p>
 
       {unmappedRequired.length > 0 && (
         <div className="csv-mapping-step__warning">
-          Required and not yet mapped:{" "}
-          {unmappedRequired.map((f) => f.label).join(", ")}
+          {t("mapping.requiredMissing", {
+            fields: unmappedRequired.map((f) => f.label).join(", "),
+          })}
         </div>
       )}
 
       <div className="csv-mapping-table">
         <div className="csv-mapping-table__header">
-          <span>Your Column</span>
-          <span>Sample Value</span>
-          <span>Maps To</span>
+          <span>{t("mapping.yourColumn")}</span>
+          <span>{t("mapping.sampleValue")}</span>
+          <span>{t("mapping.mapsTo")}</span>
         </div>
         {headers.map((header) => (
           <div key={header} className="csv-mapping-table__row">
@@ -87,7 +79,7 @@ export function MappingStep({
               id={`mapping-${header}`}
               name={`mapping-${header}`}
               value={columnMapping[header] || ""}
-              placeholder="Skip this column"
+              placeholder={t("mapping.skipColumn")}
               grouped
               options={[]}
               groupedOptions={groupedOptions}

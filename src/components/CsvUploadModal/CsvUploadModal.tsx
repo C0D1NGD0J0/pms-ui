@@ -1,12 +1,18 @@
 "use client";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useState } from "react";
 import { Modal } from "@components/FormElements/Modal";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNotification } from "@hooks/useNotification";
+import { PROFILE_COMPLETION_KEYS } from "@utils/constants";
 import { FileInput, Button } from "@components/FormElements";
 import { useSSENotifications } from "@store/sseNotification.store";
-import { ImportableCsvField, CsvUploadConfig } from "@interfaces/csv.interface";
+import React, { useEffect, useState, useMemo, useRef } from "react";
+import {
+  CsvSourcePlatformOption,
+  ImportableCsvField,
+  CsvUploadConfig,
+} from "@interfaces/csv.interface";
 
 import { MappingStep } from "./MappingStep";
 import { CsvJobResult, ResultsStep } from "./ResultsStep";
@@ -23,8 +29,9 @@ interface CsvUploadModalProps {
 }
 
 type WizardStep = "upload" | "platform" | "mapping" | "results";
+type JobAction = "validate" | "import";
 
-const STEP_ORDER: WizardStep[] = ["upload", "platform", "mapping", "results"];
+const ALL_STEPS: WizardStep[] = ["upload", "platform", "mapping", "results"];
 
 export function CsvUploadModal({
   isOpen,
@@ -37,9 +44,6 @@ export function CsvUploadModal({
   const { message, confirm } = useNotification();
   const t = useTranslations("common.csvUpload");
 
-  const wizardEnabled = !!config.enableColumnMapping;
-
-  // Wizard-only state — unused entirely when wizardEnabled is false.
   const [wizardStep, setWizardStep] = useState<WizardStep>("upload");
   const [csvHeaders, setCsvHeaders] = useState<string[]>([]);
   const [previewValues, setPreviewValues] = useState<Record<string, string>>(
@@ -53,8 +57,27 @@ export function CsvUploadModal({
   );
   const [activeProcessId, setActiveProcessId] = useState<string | null>(null);
   const [jobResult, setJobResult] = useState<CsvJobResult | null>(null);
+  const activeActionRef = useRef<JobAction>("validate");
+
+  const platforms: CsvSourcePlatformOption[] = useMemo(
+    () =>
+      config.sourcePlatforms ?? [
+        { id: "appfolio", label: "AppFolio" },
+        { id: "buildium", label: "Buildium" },
+        { id: "yardi", label: "Yardi" },
+        { id: "rentec", label: "Rentec Direct" },
+        { id: "other", label: t("platforms.other") },
+      ],
+    [config.sourcePlatforms, t]
+  );
+  // Nothing to choose between — go straight from the file to the mapping.
+  const skipPlatformStep = platforms.length === 1;
+  const visibleSteps = skipPlatformStep
+    ? ALL_STEPS.filter((step) => step !== "platform")
+    : ALL_STEPS;
 
   const { notifications } = useSSENotifications();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!activeProcessId) return;
@@ -73,8 +96,18 @@ export function CsvUploadModal({
         errors: meta.errors,
       });
       setActiveProcessId(null);
+      config.onJobComplete?.({
+        stage: meta.stage,
+        action: activeActionRef.current,
+      });
+      // Imports finish over SSE, not as a mutation — refresh the setup checklist too
+      if (activeActionRef.current === "import") {
+        queryClient.invalidateQueries({
+          queryKey: PROFILE_COMPLETION_KEYS.all,
+        });
+      }
     }
-  }, [notifications, activeProcessId]);
+  }, [notifications, activeProcessId, config, queryClient]);
 
   const resetWizardState = () => {
     setWizardStep("upload");
@@ -92,7 +125,7 @@ export function CsvUploadModal({
     // Clear the previous file's headers so a failed parse can't reuse them
     setCsvHeaders([]);
     setPreviewValues({});
-    if (!wizardEnabled || !file) return;
+    if (!file) return;
 
     const handleParseError = () => message.error(t("messages.parseError"));
 
@@ -123,17 +156,8 @@ export function CsvUploadModal({
     onClose();
   };
 
-  const handleGoToPlatformStep = () => {
-    setWizardStep("platform");
-  };
-
   const handleSelectPlatform = async (platformId: string) => {
     setSelectedPlatform(platformId);
-    // Type narrowing, not a runtime check: this handler only runs in the
-    // wizard, but TypeScript needs the discriminant to prove getImportFields
-    // exists on the CsvUploadConfig union. Removing it is a compile error.
-    if (!config.enableColumnMapping) return;
-
     setIsLoadingFields(true);
     try {
       const { fields, presetMapping } = await config.getImportFields(
@@ -150,6 +174,14 @@ export function CsvUploadModal({
     }
   };
 
+  const handleNextFromUpload = () => {
+    if (skipPlatformStep) {
+      handleSelectPlatform(platforms[0].id);
+    } else {
+      setWizardStep("platform");
+    }
+  };
+
   const handleMappingChange = (header: string, fieldKey: string) => {
     setColumnMapping((prev) => ({ ...prev, [header]: fieldKey }));
   };
@@ -160,10 +192,11 @@ export function CsvUploadModal({
   );
 
   const runWithMapping = async (
-    action: "validate" | "import",
+    action: JobAction,
     setLoading: (v: boolean) => void
   ) => {
     if (!csvFile) return;
+    activeActionRef.current = action;
     setLoading(true);
     setWizardStep("results");
     setJobResult({ stage: "pending" });
@@ -173,20 +206,20 @@ export function CsvUploadModal({
         action === "validate"
           ? config.serviceMethods.validateCsv
           : config.serviceMethods.importCsv;
-      const resp: any = await serviceCall(csvFile, columnMapping);
+      const resp = await serviceCall(csvFile, columnMapping);
       const processId = resp?.data?.processId;
       if (processId) {
-        setActiveProcessId(processId);
+        setActiveProcessId(String(processId));
       } else {
         setJobResult({
           stage: "completed",
           message: resp?.message || t("messages.started"),
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       const errorMessage =
-        (error as any)?.response?.data?.message ||
-        (error as Error).message ||
+        error?.response?.data?.message ||
+        error?.message ||
         t(
           action === "validate"
             ? "messages.validateFailed"
@@ -224,124 +257,14 @@ export function CsvUploadModal({
     });
   };
 
-  // ── Legacy (non-wizard) flow — unchanged behavior for configs that don't opt in ──
-
-  const handleValidate = async () => {
-    if (!csvFile) return;
-
-    setIsValidating(true);
-    try {
-      await config.serviceMethods.validateCsv(csvFile);
-
-      message.info(t("messages.validating"));
-
-      handleClose();
-    } catch (error) {
-      const errorMessage =
-        (error as any)?.response?.data?.message ||
-        (error as Error).message ||
-        t("messages.validateFailed");
-      message.error(errorMessage);
-    } finally {
-      setIsValidating(false);
-    }
-  };
-
-  const handleDirectImport = async () => {
-    if (!csvFile) return;
-
-    confirm({
-      title: t("confirmImport.title"),
-      message: t("confirmImport.message"),
-      type: "warning",
-      confirmText: t("confirmImport.confirm"),
-      cancelText: t("confirmImport.cancel"),
-      onConfirm: async () => {
-        setIsImporting(true);
-        try {
-          await config.serviceMethods.importCsv(csvFile);
-
-          message.info(t("messages.importing"));
-
-          handleClose();
-        } catch (error) {
-          const errorMessage =
-            (error as any)?.response?.data?.message ||
-            (error as Error).message ||
-            t("messages.importFailed");
-          message.error(errorMessage);
-        } finally {
-          setIsImporting(false);
-        }
-      },
-    });
-  };
-
-  if (!wizardEnabled) {
-    return (
-      <Modal isOpen={isOpen} onClose={handleClose} size="large">
-        <Modal.Header title={config.title} onClose={handleClose} />
-
-        <Modal.Content>
-          <p className="modal-description">{config.description}</p>
-
-          <div className="csv-uploader">
-            <FileInput
-              accept=".csv"
-              onChange={(file) =>
-                handleFileChange(Array.isArray(file) ? file[0] : file)
-              }
-              instructionText={t("instructionText")}
-            />
-          </div>
-
-          <div className="csv-template">
-            <p>
-              <Icon name="bx-download" />
-              <a href={config.templateUrl} download>
-                {config.templateName}
-              </a>
-            </p>
-          </div>
-        </Modal.Content>
-
-        <Modal.Footer>
-          <Button
-            label={t("actions.cancel")}
-            onClick={handleClose}
-            className="btn-default"
-          />
-          <Button
-            label={
-              isValidating
-                ? t("actions.validating")
-                : t("actions.validateFirst")
-            }
-            onClick={handleValidate}
-            disabled={!csvFile || isValidating || isImporting}
-            className="btn-outline"
-          />
-          <Button
-            label={
-              isImporting ? t("actions.importing") : t("actions.importDirectly")
-            }
-            onClick={handleDirectImport}
-            disabled={!csvFile || isValidating || isImporting}
-            className="btn-primary"
-          />
-        </Modal.Footer>
-      </Modal>
-    );
-  }
-
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="large">
       <Modal.Header title={config.title} onClose={handleClose} />
 
       <Modal.Content>
         <div className="csv-wizard-steps" aria-label={t("progressLabel")}>
-          {STEP_ORDER.map((step, idx) => {
-            const currentIdx = STEP_ORDER.indexOf(wizardStep);
+          {visibleSteps.map((step, idx) => {
+            const currentIdx = visibleSteps.indexOf(wizardStep);
             const state =
               idx < currentIdx
                 ? "done"
@@ -389,7 +312,7 @@ export function CsvUploadModal({
 
         {wizardStep === "platform" && (
           <PlatformSelectStep
-            platforms={config.sourcePlatforms}
+            platforms={platforms}
             selected={selectedPlatform}
             onSelect={handleSelectPlatform}
           />
@@ -414,6 +337,9 @@ export function CsvUploadModal({
       <Modal.Footer>
         {wizardStep === "upload" && (
           <>
+            {isLoadingFields && (
+              <span className="csv-wizard-loading">{t("loadingFields")}</span>
+            )}
             <Button
               label={t("actions.cancel")}
               onClick={handleClose}
@@ -421,8 +347,8 @@ export function CsvUploadModal({
             />
             <Button
               label={t("actions.next")}
-              onClick={handleGoToPlatformStep}
-              disabled={!csvFile || csvHeaders.length === 0}
+              onClick={handleNextFromUpload}
+              disabled={!csvFile || csvHeaders.length === 0 || isLoadingFields}
               className="btn-primary"
             />
           </>
@@ -445,7 +371,9 @@ export function CsvUploadModal({
           <>
             <Button
               label={t("actions.back")}
-              onClick={() => setWizardStep("platform")}
+              onClick={() =>
+                setWizardStep(skipPlatformStep ? "upload" : "platform")
+              }
               className="btn-default"
             />
             <Button

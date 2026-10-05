@@ -1,12 +1,7 @@
-export interface CsvValidationResult {
+/** Validate/import endpoints queue a background job and return its id. */
+export interface CsvJobStartResult {
   success: boolean;
-  data?: {
-    processId: string;
-    jobId: string;
-    validRecords: number;
-    invalidRecords: number;
-    validData?: any[];
-  };
+  data?: { processId: string };
   message: string;
 }
 
@@ -14,11 +9,11 @@ export interface CsvServiceMethods {
   validateCsv: (
     file: File,
     columnMapping?: Record<string, string>
-  ) => Promise<CsvValidationResult>;
+  ) => Promise<CsvJobStartResult>;
   importCsv: (
     file: File,
     columnMapping?: Record<string, string>
-  ) => Promise<{ success: boolean; message: string }>;
+  ) => Promise<CsvJobStartResult>;
 }
 
 export interface ImportableCsvField {
@@ -40,35 +35,29 @@ export interface CsvSourcePlatformOption {
   description?: string;
 }
 
-interface CsvUploadConfigBase {
+export interface CsvRowError {
+  rowNumber: number;
+  errors: Array<{ field: string; error: string }>;
+}
+
+export interface CsvJobOutcome {
+  stage: "completed" | "failed";
+  action: "validate" | "import";
+}
+
+export interface CsvUploadConfig {
   title: string;
   description: string;
   templateUrl: string;
   templateName: string;
-  columns: Array<{
-    name: string;
-    description: string;
-    required?: boolean;
-  }>;
   serviceMethods: CsvServiceMethods;
-  /** Defaults to a generic PM-platform list when omitted. */
+  /** Fetches the field list + platform preset mapping for the mapping step. */
+  getImportFields: (platform?: string) => Promise<CsvImportFieldsResponse>;
+  /**
+   * Defaults to a generic PM-platform list when omitted. With a single option
+   * the platform step is skipped and that option is used directly.
+   */
   sourcePlatforms?: CsvSourcePlatformOption[];
+  /** Called once the background job finishes, e.g. to refresh a list. */
+  onJobComplete?: (outcome: CsvJobOutcome) => void;
 }
-
-/**
- * `enableColumnMapping: true` opts into the column-mapping wizard (source
- * platform → mapping → results) and then *requires* `getImportFields`, so a
- * misconfigured wizard is a compile error rather than a silently stuck step.
- * Off by default so existing consumers (invitations) keep the plain flow.
- */
-export type CsvUploadConfig = CsvUploadConfigBase &
-  (
-    | { enableColumnMapping?: false; getImportFields?: undefined }
-    | {
-        enableColumnMapping: true;
-        /** Fetches the field list + platform preset mapping. */
-        getImportFields: (
-          platform?: string
-        ) => Promise<CsvImportFieldsResponse>;
-      }
-  );

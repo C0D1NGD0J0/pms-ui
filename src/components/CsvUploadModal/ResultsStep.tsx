@@ -1,7 +1,9 @@
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Banner } from "@components/Banner";
 import { RowErrorList } from "@components/RowErrorList";
+import { CsvRowError } from "@interfaces/csv.interface";
 
 export interface CsvJobResult {
   stage: "pending" | "completed" | "failed";
@@ -10,7 +12,7 @@ export interface CsvJobResult {
   validCount?: number;
   createdCount?: number;
   errorCount?: number;
-  errors?: any[];
+  errors?: CsvRowError[];
 }
 
 interface ResultsStepProps {
@@ -18,11 +20,13 @@ interface ResultsStepProps {
 }
 
 export function ResultsStep({ result }: ResultsStepProps) {
+  const t = useTranslations("common.csvUpload.results");
+
   if (result.stage === "pending") {
     return (
       <div className="csv-wizard-step csv-results-step csv-results-step--pending">
         <Icon name="bx-loader-alt" spin />
-        <p>Working on it — this can take a moment for larger files...</p>
+        <p>{t("pending")}</p>
       </div>
     );
   }
@@ -32,25 +36,25 @@ export function ResultsStep({ result }: ResultsStepProps) {
     result.stage === "failed" ? "error" : hasErrors ? "warning" : "success";
   const bannerTitle =
     result.stage === "failed"
-      ? "Something went wrong"
+      ? t("failedTitle")
       : hasErrors
-        ? "Finished with some issues"
-        : "All done";
+        ? t("issuesTitle")
+        : t("doneTitle");
 
   const stats = [
     result.totalRows !== undefined && {
-      label: "Rows in file",
+      label: t("rowsInFile"),
       value: result.totalRows,
     },
     result.validCount !== undefined && {
-      label: "Valid",
+      label: t("valid"),
       value: result.validCount,
     },
     result.createdCount !== undefined && {
-      label: "Created",
+      label: t("created"),
       value: result.createdCount,
     },
-    hasErrors && { label: "Errors", value: result.errorCount },
+    hasErrors && { label: t("errors"), value: result.errorCount },
   ].filter(Boolean) as { label: string; value: number }[];
 
   return (

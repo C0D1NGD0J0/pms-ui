@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 
 export interface RowError {
   rowNumber?: number;
@@ -13,7 +14,6 @@ interface RowErrorListProps {
   /** true renders "Row N: ..." with nested field errors; false renders a flat list. */
   isJobError?: boolean;
   className?: string;
-  maxHeight?: string;
 }
 
 export const RowErrorList: React.FC<RowErrorListProps> = ({
@@ -21,16 +21,13 @@ export const RowErrorList: React.FC<RowErrorListProps> = ({
   errorCount,
   isJobError = false,
   className = "",
-  maxHeight = "15rem",
 }) => {
+  const t = useTranslations("common.rowErrors");
   const count = errorCount ?? errors.length;
 
   return (
-    <div
-      className={`row-error-list ${className}`}
-      style={{ maxHeight, overflowY: "auto" }}
-    >
-      <h4 className="row-error-list__heading">Errors ({count}):</h4>
+    <div className={`row-error-list ${className}`}>
+      <h4 className="row-error-list__heading">{t("heading", { count })}</h4>
       <ul className="row-error-list__items">
         {errors.map((error, idx) => {
           if (typeof error === "string") {
@@ -44,7 +41,7 @@ export const RowErrorList: React.FC<RowErrorListProps> = ({
           if (isJobError && error.rowNumber !== undefined) {
             return (
               <li key={idx} className="row-error-list__item">
-                <strong>Row {error.rowNumber}:</strong>
+                <strong>{t("row", { row: error.rowNumber })}</strong>
                 {error.errors && error.errors.length > 0 ? (
                   <ul className="row-error-list__field-errors">
                     {error.errors.map((fieldError, fIdx) => (
@@ -57,7 +54,7 @@ export const RowErrorList: React.FC<RowErrorListProps> = ({
                     ))}
                   </ul>
                 ) : (
-                  <span>{error.error || error.message || "Unknown error"}</span>
+                  <span>{error.error || error.message || t("unknown")}</span>
                 )}
               </li>
             );
