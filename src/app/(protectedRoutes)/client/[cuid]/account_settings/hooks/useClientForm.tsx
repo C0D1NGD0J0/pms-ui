@@ -179,13 +179,11 @@ export const useClientForm = ({ clientData, cuid }: UseClientFormProps) => {
         "companyProfile.description",
       ],
       preferences: [
-        "settings.language",
-        "settings.timezone",
-        "settings.currency",
-        "settings.dateFormat",
-        "settings.notifications.email",
-        "settings.notifications.sms",
-        "settings.notifications.push",
+        "settings.lang",
+        "settings.timeZone",
+        "settings.notificationPreferences.email",
+        "settings.notificationPreferences.sms",
+        "settings.notificationPreferences.inApp",
       ],
     }),
     []

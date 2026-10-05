@@ -141,7 +141,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
 
     const includedSeats = seatInfo.includedSeats;
     const additionalSeats = seatInfo.additionalSeats;
-    const currentSeats = subscription.resourceTracker.seatCount;
+    // Live usage first; the client-details snapshot as a fallback
+    const currentSeats =
+      (usageData as any)?.usage?.seats ?? subscription.currentSeats ?? 0;
     const totalAllowed = seatInfo.totalAllowed;
     const available = totalAllowed - currentSeats;
     const pricePerSeatCents = seatInfo.additionalSeatPriceCents;
@@ -178,7 +180,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       currentMonthlyCost:
         ((seatInfo?.additionalSeatPriceCents || 0) * additionalSeats) / 100,
     };
-  }, [currentPlan, subscription, seatInfo]);
+  }, [currentPlan, subscription, seatInfo, usageData]);
 
   const currentPlanDetails = selectedPlanData
     ? {
@@ -424,8 +426,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
         }}
         units={{
           used:
-            (usageData as any)?.usage?.units ??
-            subscription.resourceTracker.unitCount,
+            (usageData as any)?.usage?.units ?? subscription.currentUnits ?? 0,
           limit: currentPlan.limits.maxUnits || 0,
         }}
         seats={{

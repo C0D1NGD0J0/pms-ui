@@ -70,15 +70,15 @@
   gap: $space-sm;
   padding: $space-sm $space-md;
   background: themeColor("brand-ink", 0.07);
-  border-left: 4px solid $primary-color;
+  border-left: 4px solid themeColor("brand-ink");
   border-radius: $border-radius-md;
   margin-bottom: $space-md;
-  color: $dark-grey-color;
+  color: themeColor("dark-grey");
   font-size: $fs-sm;
 
   i {
     font-size: $fs-md;
-    color: $primary-color;
+    color: themeColor("brand-ink");
     flex-shrink: 0;
   }
 }
@@ -100,6 +100,33 @@
     font-size: $fs-sm;
     color: themeColor("grey");
     margin-top: $space-xs;
+  }
+
+  // Priority hint — only urgent/high get color, so it signals severity
+  // instead of looking like a validation error.
+  .sr-priority-hint {
+    display: flex;
+    align-items: baseline;
+    gap: $space-xs;
+
+    i {
+      display: none;
+      flex-shrink: 0;
+    }
+
+    &--urgent {
+      color: themeColor("danger");
+
+      i {
+        display: inline-block;
+      }
+    }
+
+    // Amber text is unreadable on white, so high only colors the icon
+    &--high i {
+      display: inline-block;
+      color: themeColor("warning");
+    }
   }
 
   .sr-field-error {
@@ -131,34 +158,6 @@
     font-size: $fs-sm;
     color: themeColor("grey");
     margin: $space-xs 0 0;
-  }
-}
-
-// Priority hint box (2-col grid inside Request Details section)
-.sr-priority-hint {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: $space-xs $space-md;
-  padding: $space-sm $space-md;
-  background: themeColor("off-white");
-  border-left: 3px solid themeColor("brand-ink", 0.4);
-  border-radius: $base-border-radius;
-  font-size: $fs-sm;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.sr-priority-hint-item {
-  display: flex;
-  gap: $space-xs;
-  align-items: baseline;
-
-  strong {
-    min-width: 5rem;
-    color: themeColor("primary");
-  }
-
-  span {
-    color: themeColor("grey");
   }
 }
 
@@ -407,9 +406,5 @@
 @include breakpoint($bp-sm, max) {
   .availability-grid {
     grid-template-columns: repeat(2, 1fr);
-  }
-
-  .sr-priority-hint {
-    grid-template-columns: 1fr;
   }
 }

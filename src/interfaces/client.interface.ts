@@ -72,11 +72,10 @@ export interface IClientSubscription {
   nextBillingDate: string;
   canceledAt: string | null;
   pendingDowngradeAt: string | null;
-  resourceTracker: {
-    propertyCount: number;
-    unitCount: number;
-    seatCount: number;
-  };
+  // Flat counts, as sent by GET /clients/:cuid (client.service getClientDetails)
+  currentSeats: number;
+  currentProperties: number;
+  currentUnits: number;
   seatInfo?: {
     includedSeats: number;
     additionalSeats: number;

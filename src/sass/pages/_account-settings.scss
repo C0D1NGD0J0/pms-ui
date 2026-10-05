@@ -1216,24 +1216,41 @@
 }
 
 // --- Invoice Table ---
+.settings-card__body--flush {
+  padding: 0;
+  margin-bottom: 0;
+}
+
+// Sits in a half-width card next to the payment method — keep it compact.
 .settings-invoice-table {
   width: 100%;
   border-collapse: collapse;
 
+  &__scroll {
+    overflow-x: auto;
+    @include custom-scrollbar;
+  }
+
   th,
   td {
-    padding: $space-md;
+    padding: $space-sm $space-md;
     text-align: left;
-    font-size: $fs-base;
+    font-size: $fs-sm;
+    white-space: nowrap;
     border-bottom: 1px solid themeColor("light-grey", 0.5);
+
+    &.settings-invoice-table__amount,
+    &.settings-invoice-table__action {
+      text-align: right;
+    }
   }
 
   th {
-    font-size: $fs-sm;
+    font-size: $fs-xsm;
     font-weight: $fw-bold;
     color: themeColor("grey");
     text-transform: uppercase;
-    letter-spacing: $base-letter-spacing;
+    letter-spacing: 0.04em;
     background: themeColor("background");
   }
 
@@ -1244,9 +1261,32 @@
   tbody tr {
     transition: background-color $transition-fast;
 
+    &:last-child td {
+      border-bottom: none;
+    }
+
     &:hover {
       background: themeColor("background");
     }
+  }
+
+  &__number {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__amount {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__action {
+    width: 1%;
+  }
+
+  &__empty {
+    padding: $space-xl;
   }
 }
 
