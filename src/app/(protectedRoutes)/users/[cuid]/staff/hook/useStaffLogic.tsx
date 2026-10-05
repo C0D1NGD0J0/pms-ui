@@ -3,14 +3,9 @@ import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { getApiErrorMessage } from "@utils/helpers";
-import { invitationService } from "@services/invite";
-import { useQueryClient } from "@tanstack/react-query";
-import { useNotification } from "@hooks/useNotification";
 import { generateLegendColors } from "@utils/employeeUtils";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { IInvitationFormData } from "@interfaces/invitation.interface";
 
 import { useGetUserStats } from "../../../shared-hooks";
 import {
@@ -21,11 +16,7 @@ import {
 
 export function useStaffLogic(cuid: string) {
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const { message } = useNotification();
 
-  const [isAddEmployeeModalOpen, setIsAddEmployeeModalOpen] = useState(false);
-  const [isSubmittingInvite, setIsSubmittingInvite] = useState(false);
   const [showDeactivateModal, setShowDeactivateModal] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<{
     uid: string;
@@ -131,36 +122,9 @@ export function useStaffLogic(cuid: string) {
     setSelectedEmployee(null);
   };
 
+  // One invite flow for everyone — the add-users page, with the role preselected
   const handleAddNewEmployee = () => {
-    setIsAddEmployeeModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setIsAddEmployeeModalOpen(false);
-  };
-
-  const handleSubmitEmployeeInvite = async (
-    data: Partial<IInvitationFormData>
-  ) => {
-    try {
-      setIsSubmittingInvite(true);
-      await invitationService.sendInvite(cuid, data);
-      message.success("Employee invitation sent successfully!");
-      setIsAddEmployeeModalOpen(false);
-      queryClient.invalidateQueries({
-        queryKey: [`/employees/${cuid}`, cuid],
-      });
-    } catch (error: any) {
-      console.error("Failed to send employee invitation:", error);
-      message.error(
-        getApiErrorMessage(
-          error,
-          "Failed to send employee invitation. Please try again."
-        )
-      );
-    } finally {
-      setIsSubmittingInvite(false);
-    }
+    router.push(`/users/${cuid}/add-users?role=staff`);
   };
 
   useTour(TourId.STAFF_LIST, { waitForSelector: ".page-header" });
@@ -179,8 +143,6 @@ export function useStaffLogic(cuid: string) {
     staffCount,
     managerCount,
     permission,
-    isAddEmployeeModalOpen,
-    isSubmittingInvite,
     showDeactivateModal,
     selectedEmployee,
     removeEmployeeMutation,
@@ -191,8 +153,6 @@ export function useStaffLogic(cuid: string) {
     handleConfirmDeactivate,
     handleCancelDeactivate,
     handleAddNewEmployee,
-    handleCloseModal,
-    handleSubmitEmployeeInvite,
     handleSortDirectionChange,
     handlePageChange,
     handleSortByChange,

@@ -9,14 +9,13 @@ import { useEntitlements } from "@hooks/contexts";
 import { getApiErrorMessage } from "@utils/helpers";
 import { invitationService } from "@services/invite";
 import { useNotification } from "@hooks/useNotification";
-import { CsvUploadConfig } from "@components/CsvUploadModal";
-import { useSSENotifications } from "@store/sseNotification.store";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { IInvitationTableData } from "@interfaces/invitation.interface";
 import { SEAT_CONSUMING_ROLES, INVITATION_STATUS } from "@utils/constants";
 import { InvitationFormValues } from "@src/validations/invitation.validations";
 import { useGetClientPropertyManagers } from "@properties/hooks/queries/useGetClientPropertyManagers";
 
+import { getUserCsvUploadConfig } from "../utils/csvUploadConfig";
 import {
   useInvitationFormBase,
   useInvitationPreview,
@@ -25,34 +24,10 @@ import {
   useGetInvitations,
 } from "../hooks";
 
-// CSV column keys are the literal spreadsheet headers the importer expects, so
-// they stay untranslated — only their human descriptions are localised.
-const USER_CSV_COLUMNS: { name: string; required: boolean }[] = [
-  { name: "inviteeEmail", required: true },
-  { name: "role", required: true },
-  { name: "firstName", required: true },
-  { name: "lastName", required: true },
-  { name: "phoneNumber", required: false },
-  { name: "inviteMessage", required: false },
-  { name: "expectedStartDate", required: false },
-  { name: "cuid", required: false },
-  { name: "employerCompanyName", required: false },
-  { name: "employerPosition", required: false },
-  { name: "employerMonthlyIncome", required: false },
-  { name: "employerCompanyRef", required: false },
-  { name: "employerRefContactEmail", required: false },
-  { name: "emergencyContactName", required: false },
-  { name: "emergencyContactPhone", required: false },
-  { name: "emergencyContactRelationship", required: false },
-  { name: "emergencyContactEmail", required: false },
-];
-
 export function useAddUsersLogic() {
   const tCsv = useTranslations("users.csvUpload");
+  const t = useTranslations("users.invitePage");
   const [isCSVModalOpen, setIsCSVModalOpen] = useState(false);
-  const [csvPreviewData, setCsvPreviewData] = useState<
-    Array<Record<string, string | number>>
-  >([]);
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [isRoleLocked, setIsRoleLocked] = useState(false);
   const [loadingItemId, setLoadingItemId] = useState<string | null>(null);
@@ -64,7 +39,6 @@ export function useAddUsersLogic() {
   const { confirm, message } = useNotification();
   const queryClient = useQueryClient();
   const { client, user } = useAuth();
-  const { notifications } = useSSENotifications();
   const { canCreate, showUpgradeModal } = useEntitlements();
   const cuid = client?.cuid || "";
 
@@ -104,44 +78,21 @@ export function useAddUsersLogic() {
   useTour(TourId.USER_MANAGEMENT, { waitForSelector: ".page-header" });
 
   useEffect(() => {
-    const latestNotification = notifications[0];
-    if (!latestNotification) return;
-
-    const { metadata } = latestNotification;
-    if (!metadata?.isTransient) return;
-
-    if (metadata.jobType === "csv_validation") {
-      if (metadata.stage === "completed" && metadata.validData) {
-        setCsvPreviewData(metadata.validData);
-      }
-      if (metadata.stage === "failed") {
-        setCsvPreviewData([]);
-      }
-    }
-
-    if (
-      metadata.jobType === "csv_invitation" &&
-      metadata.stage === "completed"
-    ) {
-      setCsvPreviewData([]);
-      queryClient.invalidateQueries({
-        queryKey: [`/invitations/${client?.cuid}`, client?.cuid],
-      });
-    }
-  }, [notifications, queryClient, client?.cuid]);
-
-  useEffect(() => {
     const email = searchParams.get("email");
     const role = searchParams.get("role");
     const firstName = searchParams.get("firstName");
     const lastName = searchParams.get("lastName");
-    if (!email) return;
+    if (!email && !role) return;
 
     setIsFormVisible(true);
     if (role) {
       formBase.handleRoleSelect(role as any);
-      setIsRoleLocked(true);
+      // Lock only when re-inviting a specific person; a bare ?role= (e.g. the
+      // tenants page "Add new tenant" button) just preselects it.
+      setIsRoleLocked(!!email);
     }
+    if (!email) return;
+
     formBase.invitationForm.setValues((prev: any) => ({
       ...prev,
       inviteeEmail: email,
@@ -155,11 +106,9 @@ export function useAddUsersLogic() {
     formBase.setActiveTab("details");
   }, []);
 
+  // No seat gate here: tenant/vendor rows don't use seats, and the import trims
+  // employee rows beyond the plan's seats and reports them as row errors.
   const handleOpenCSVModal = () => {
-    if (!canCreate("user")) {
-      showUpgradeModal("Upgrade your plan to invite more users.");
-      return;
-    }
     setIsCSVModalOpen(true);
   };
 
@@ -171,27 +120,17 @@ export function useAddUsersLogic() {
     setIsFormVisible(!isFormVisible);
   };
 
-  const csvUploadConfig: CsvUploadConfig = {
-    title: tCsv("title"),
-    description: tCsv("description"),
-    templateUrl: "/templates/user-invitation.csv",
-    templateName: tCsv("templateName"),
-    columns: USER_CSV_COLUMNS.map((column) => ({
-      name: column.name,
-      description: tCsv(`columns.${column.name}`),
-      required: column.required,
-    })),
-    serviceMethods: {
-      validateCsv: (file: File) =>
-        invitationService.validateInvitationCsv(client?.cuid || "", file),
-      importCsv: (file: File) =>
-        invitationService.importInvitationsFromCsv(client?.cuid || "", file),
-    },
-  };
+  const csvUploadConfig = getUserCsvUploadConfig(cuid, tCsv, ({ action }) => {
+    if (action === "import") {
+      queryClient.invalidateQueries({
+        queryKey: [`/invitations/${cuid}`, cuid],
+      });
+    }
+  });
 
   const onSubmit = (values: InvitationFormValues) => {
     if (SEAT_CONSUMING_ROLES.includes(values.role) && !canCreate("user")) {
-      showUpgradeModal("Upgrade your plan to invite more team members.");
+      showUpgradeModal(t("upgradeForSeats"));
       return;
     }
 
@@ -210,7 +149,7 @@ export function useAddUsersLogic() {
 
   const onSaveDraft = (values: InvitationFormValues) => {
     if (SEAT_CONSUMING_ROLES.includes(values.role) && !canCreate("user")) {
-      showUpgradeModal("Upgrade your plan to invite more team members.");
+      showUpgradeModal(t("upgradeForSeats"));
       return;
     }
 
@@ -237,8 +176,8 @@ export function useAddUsersLogic() {
 
     if (hasChanges) {
       confirm({
-        title: "Are you sure?",
-        message: "Any unsaved changes will be lost.",
+        title: t("discard.title"),
+        message: t("discard.message"),
         onConfirm: () => {
           if (isEditMode) {
             setIsEditMode(false);
@@ -247,8 +186,8 @@ export function useAddUsersLogic() {
           setIsFormVisible(false);
           formBase.resetForm();
         },
-        confirmText: "Yes, Cancel",
-        cancelText: "Keep Editing",
+        confirmText: t("discard.confirm"),
+        cancelText: t("discard.cancel"),
         type: "warning",
       });
     } else {
@@ -282,7 +221,7 @@ export function useAddUsersLogic() {
       });
     },
     onSuccess: () => {
-      message.success("Invitation resent successfully");
+      message.success(t("resent"));
       setLoadingItemId(null);
       queryClient.invalidateQueries({
         queryKey: [`/invitations/${client?.cuid}`, client?.cuid],
@@ -290,7 +229,7 @@ export function useAddUsersLogic() {
     },
     onError: (error: any) => {
       setLoadingItemId(null);
-      message.error(getApiErrorMessage(error, "Failed to resend invitation"));
+      message.error(getApiErrorMessage(error, t("resendFailed")));
     },
   });
 
@@ -308,7 +247,7 @@ export function useAddUsersLogic() {
       return invitationService.revokeInvitation(cuid, iuid, { reason });
     },
     onSuccess: () => {
-      message.success("Invitation revoked successfully");
+      message.success(t("revoked"));
       setLoadingItemId(null);
       queryClient.invalidateQueries({
         queryKey: [`/invitations/${client?.cuid}`, client?.cuid],
@@ -316,7 +255,7 @@ export function useAddUsersLogic() {
     },
     onError: (error: any) => {
       setLoadingItemId(null);
-      message.error(getApiErrorMessage(error, "Failed to revoke invitation"));
+      message.error(getApiErrorMessage(error, t("revokeFailed")));
     },
   });
 
@@ -373,7 +312,6 @@ export function useAddUsersLogic() {
     isTemplateLoading,
     templateError,
     isCSVModalOpen,
-    csvPreviewData,
     loadingItemId,
     resendMutation,
     revokeMutation,

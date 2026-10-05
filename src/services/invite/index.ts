@@ -4,6 +4,10 @@ import { withErrorHandling } from "@utils/serviceHelper";
 import { NestedQueryParams } from "@interfaces/common.interface";
 import { AccountSetupFormValues } from "@src/validations/invitation.validations";
 import {
+  CsvImportFieldsResponse,
+  CsvJobStartResult,
+} from "@interfaces/csv.interface";
+import {
   IInvitationAcceptResponse,
   IResendInvitationData,
   IInvitationTableData,
@@ -182,55 +186,66 @@ class InvitationService {
     }
   }
 
-  async validateInvitationCsv(cuid: string, csvFile: File) {
-    return withErrorHandling(async () => {
-      const formData = new FormData();
-      formData.append("csv_file", csvFile);
-
-      const response = await axios.post(
-        `${this.baseUrl}/${cuid}/csv/validate`,
-        formData,
-        {
-          ...this.axiosConfig,
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-          formId: "validate_invitation_csv",
-        }
-      );
-      return response.data;
-    }, "validateInvitationCsv");
+  private buildCsvFormData(
+    csvFile: File,
+    columnMapping?: Record<string, string>
+  ) {
+    const formData = new FormData();
+    formData.append("csv_file", csvFile);
+    if (columnMapping) {
+      formData.append("columnMapping", JSON.stringify(columnMapping));
+    }
+    return formData;
   }
 
-  async importInvitationsFromCsv(cuid: string, csvFile: File) {
-    return withErrorHandling(async () => {
-      const formData = new FormData();
-      formData.append("csv_file", csvFile);
-
-      const response = await axios.post(
-        `${this.baseUrl}/${cuid}/csv/import`,
-        formData,
-        {
-          ...this.axiosConfig,
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-          formId: "import_invitation_csv",
-        }
-      );
-      return response.data;
-    }, "importInvitationsFromCsv");
+  // The axios wrapper already returns the response body ({ success, data: { processId }, message })
+  async validateInvitationCsv(
+    cuid: string,
+    csvFile: File,
+    columnMapping?: Record<string, string>
+  ): Promise<CsvJobStartResult> {
+    return withErrorHandling(
+      () =>
+        axios.post(
+          `${this.baseUrl}/${cuid}/csv/validate`,
+          this.buildCsvFormData(csvFile, columnMapping),
+          {
+            ...this.axiosConfig,
+            headers: { "Content-Type": "multipart/form-data" },
+            formId: "validate_invitation_csv",
+          }
+        ),
+      "validateInvitationCsv"
+    );
   }
 
-  async processValidatedCsv(cuid: string, processId: string) {
+  async importInvitationsFromCsv(
+    cuid: string,
+    csvFile: File,
+    columnMapping?: Record<string, string>
+  ): Promise<CsvJobStartResult> {
+    return withErrorHandling(
+      () =>
+        axios.post(
+          `${this.baseUrl}/${cuid}/csv/import`,
+          this.buildCsvFormData(csvFile, columnMapping),
+          {
+            ...this.axiosConfig,
+            headers: { "Content-Type": "multipart/form-data" },
+            formId: "import_invitation_csv",
+          }
+        ),
+      "importInvitationsFromCsv"
+    );
+  }
+
+  async getCsvImportFields(cuid: string): Promise<CsvImportFieldsResponse> {
     return withErrorHandling(async () => {
-      const response = await axios.post(
-        `${this.baseUrl}/${cuid}/process_csv`,
-        { processId },
-        { ...this.axiosConfig, formId: "process_validated_csv" }
+      const result = await axios.get(
+        `${this.baseUrl}/${cuid}/csv/import-fields`
       );
-      return response.data;
-    }, "processValidatedCsv");
+      return result.data;
+    }, "getCsvImportFields");
   }
 
   /**

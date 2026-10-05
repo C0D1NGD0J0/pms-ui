@@ -6,10 +6,9 @@ import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { ChartContainer } from "@components/Charts";
 import { PageHeader } from "@components/PageElements";
+import { DeactivateUserModal } from "@components/UserManagement";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { IInvitationFormData } from "@interfaces/invitation.interface";
-import { DeactivateUserModal, AddUserModal } from "@components/UserManagement";
 import {
   PanelsWrapper,
   PanelContent,
@@ -36,8 +35,6 @@ interface StaffViewProps {
   staffCount: number;
   managerCount: number;
   permission: ReturnType<typeof useUnifiedPermissions>;
-  isAddEmployeeModalOpen: boolean;
-  isSubmittingInvite: boolean;
   showDeactivateModal: boolean;
   selectedEmployee: { uid: string; name: string } | null;
   removeEmployeeMutation: { isPending: boolean };
@@ -48,8 +45,6 @@ interface StaffViewProps {
   onConfirmDeactivate: () => void;
   onCancelDeactivate: () => void;
   onAddNewEmployee: () => void;
-  onCloseModal: () => void;
-  onSubmitEmployeeInvite: (data: Partial<IInvitationFormData>) => void;
   onSortDirectionChange: () => void;
   onPageChange: (page: number) => void;
   onSortByChange: (sortBy: string) => void;
@@ -70,8 +65,6 @@ export function StaffView({
   staffCount,
   managerCount,
   permission,
-  isAddEmployeeModalOpen,
-  isSubmittingInvite,
   showDeactivateModal,
   selectedEmployee,
   removeEmployeeMutation,
@@ -82,8 +75,6 @@ export function StaffView({
   onConfirmDeactivate,
   onCancelDeactivate,
   onAddNewEmployee,
-  onCloseModal,
-  onSubmitEmployeeInvite,
   onSortDirectionChange,
   onPageChange,
   onSortByChange,
@@ -239,14 +230,6 @@ export function StaffView({
           </PanelsWrapper>
         </div>
       </div>
-
-      <AddUserModal
-        userType="employee"
-        isOpen={isAddEmployeeModalOpen}
-        onClose={onCloseModal}
-        onSubmit={onSubmitEmployeeInvite}
-        isSubmitting={isSubmittingInvite}
-      />
 
       <DeactivateUserModal
         isOpen={showDeactivateModal}
