@@ -4,6 +4,12 @@ import { renderHook, act } from "@testing-library/react";
 import { usePhoneVerification } from "@hooks/usePhoneVerification";
 
 const mockOpenNotification = jest.fn();
+const mockInvalidateQueries = jest.fn();
+jest.mock("@tanstack/react-query", () => ({
+  ...jest.requireActual("@tanstack/react-query"),
+  useQueryClient: () => ({ invalidateQueries: mockInvalidateQueries }),
+}));
+
 jest.mock("@hooks/useNotification", () => ({
   useNotification: jest.fn(() => ({
     openNotification: mockOpenNotification,
@@ -111,6 +117,10 @@ describe("usePhoneVerification", () => {
     });
 
     expect(verified).toBe(true);
+    // Unlocks the SMS switch in notification preferences
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["notification-settings", "test-cuid"],
+    });
     expect(result.current.isModalOpen).toBe(false);
     expect(onVerified).toHaveBeenCalled();
   });

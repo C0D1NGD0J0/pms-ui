@@ -9,6 +9,12 @@ import { fireEvent, waitFor, render, screen } from "@testing-library/react";
 jest.mock("@hooks/useNotification");
 jest.mock("@store/sseNotification.store");
 
+const mockInvalidateQueries = jest.fn();
+jest.mock("@tanstack/react-query", () => ({
+  ...jest.requireActual("@tanstack/react-query"),
+  useQueryClient: () => ({ invalidateQueries: mockInvalidateQueries }),
+}));
+
 const mockParse = jest.fn();
 jest.mock("papaparse", () => ({
   __esModule: true,
@@ -40,8 +46,6 @@ describe("CsvUploadModal — column mapping wizard", () => {
     description: "Upload a CSV file containing property information.",
     templateUrl: "/api/v1/properties/cuid-1/csv/template",
     templateName: "Download CSV Template",
-    columns: [],
-    enableColumnMapping: true,
     getImportFields: mockGetImportFields,
     sourcePlatforms: [
       { id: "buildium", label: "Buildium" },
@@ -333,5 +337,122 @@ describe("CsvUploadModal — column mapping wizard", () => {
       screen.getByRole("button", { name: /validate first/i })
     ).toBeInTheDocument();
     expect(mockParse).toHaveBeenCalledTimes(1);
+  });
+
+  const renderModal = (config: CsvUploadConfig = wizardConfig) =>
+    render(
+      <CsvUploadModal isOpen={true} onClose={mockOnClose} config={config} />
+    );
+
+  it("shows the description and links the template download", () => {
+    renderModal();
+
+    expect(
+      screen.getByText("Upload a CSV file containing property information.")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Download CSV Template" })
+    ).toHaveAttribute("href", "/api/v1/properties/cuid-1/csv/template");
+  });
+
+  it("falls back to the default PM platform list with a translated 'other' option", async () => {
+    renderModal({ ...wizardConfig, sourcePlatforms: undefined });
+
+    await selectFile();
+    fireEvent.click(screen.getByRole("button", { name: /next/i }));
+
+    expect(screen.getByText("AppFolio")).toBeInTheDocument();
+    expect(screen.getByText("Spreadsheet / Other")).toBeInTheDocument();
+  });
+
+  describe("with a single source (e.g. user invitations)", () => {
+    const singleSourceConfig: CsvUploadConfig = {
+      ...wizardConfig,
+      sourcePlatforms: [{ id: "other", label: "Spreadsheet" }],
+    };
+
+    it("hides the Source step", () => {
+      renderModal(singleSourceConfig);
+
+      expect(screen.queryByText("Source")).not.toBeInTheDocument();
+      expect(screen.getByText("Mapping")).toBeInTheDocument();
+    });
+
+    it("goes straight from the file to the mapping, and Back returns to the file", async () => {
+      renderModal(singleSourceConfig);
+
+      await selectFile();
+      fireEvent.click(screen.getByRole("button", { name: /next/i }));
+
+      await waitFor(() =>
+        expect(mockGetImportFields).toHaveBeenCalledWith(undefined)
+      );
+      expect(
+        await screen.findByRole("button", { name: /validate first/i })
+      ).toBeInTheDocument();
+      expect(screen.queryByText("Spreadsheet")).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: /^back$/i }));
+      expect(screen.getByText("Download CSV Template")).toBeInTheDocument();
+    });
+  });
+
+  it("reports the finished import to onJobComplete and lists row errors", async () => {
+    const onJobComplete = jest.fn();
+    mockImportCsv.mockResolvedValue({
+      success: true,
+      data: { processId: "proc-9" },
+      message: "Import started",
+    });
+    mockConfirm.mockImplementation(({ onConfirm }) => onConfirm());
+    const config = { ...wizardConfig, onJobComplete };
+
+    const { rerender } = renderModal(config);
+    await selectFile();
+    fireEvent.click(screen.getByRole("button", { name: /next/i }));
+    fireEvent.click(screen.getByText("Buildium"));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /import directly/i })
+    );
+    await waitFor(() => expect(mockImportCsv).toHaveBeenCalled());
+
+    mockUseSSENotifications.mockReturnValue({
+      notifications: [
+        {
+          id: "proc-9",
+          message: "1 invitations created",
+          metadata: {
+            stage: "completed",
+            totalRows: 2,
+            createdCount: 1,
+            errorCount: 1,
+            errors: [
+              {
+                rowNumber: 2,
+                errors: [{ field: "inviteeEmail", error: "Already invited" }],
+              },
+            ],
+          },
+        },
+      ],
+    } as any);
+    rerender(
+      <CsvUploadModal isOpen={true} onClose={mockOnClose} config={config} />
+    );
+
+    expect(
+      await screen.findByText("Finished with some issues")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Row 2:")).toBeInTheDocument();
+    expect(screen.getByText("Already invited")).toBeInTheDocument();
+    expect(onJobComplete).toHaveBeenCalledTimes(1);
+    expect(onJobComplete).toHaveBeenCalledWith({
+      stage: "completed",
+      action: "import",
+    });
+    // Imported users/properties can tick setup-checklist steps
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["profile-completion"],
+    });
   });
 });

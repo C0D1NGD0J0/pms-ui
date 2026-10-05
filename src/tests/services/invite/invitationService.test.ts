@@ -179,4 +179,67 @@ describe("InvitationService", () => {
       expect(response.success).toBe(true);
     });
   });
+
+  describe("CSV import", () => {
+    const file = new File(["inviteeEmail\n"], "users.csv", {
+      type: "text/csv",
+    });
+    // The axios wrapper resolves to the response body, not an AxiosResponse
+    const jobStarted = {
+      success: true,
+      data: { processId: "42" },
+      message: "CSV validation started",
+    };
+
+    it("returns the whole body so the wizard can read data.processId", async () => {
+      mockedAxios.post.mockResolvedValue(jobStarted);
+
+      const result = await invitationService.validateInvitationCsv(
+        "client-123",
+        file
+      );
+
+      expect(result).toEqual(jobStarted);
+      expect(result.data?.processId).toBe("42");
+    });
+
+    it("sends the file and the column mapping as form fields", async () => {
+      mockedAxios.post.mockResolvedValue(jobStarted);
+
+      await invitationService.importInvitationsFromCsv("client-123", file, {
+        "Work Email": "inviteeEmail",
+      });
+
+      const [url, formData] = mockedAxios.post.mock.calls[0] as [
+        string,
+        FormData,
+      ];
+      expect(url).toBe("/api/v1/invites/client-123/csv/import");
+      expect(formData.get("csv_file")).toBe(file);
+      expect(formData.get("columnMapping")).toBe(
+        JSON.stringify({ "Work Email": "inviteeEmail" })
+      );
+    });
+
+    it("omits the column mapping when there is none", async () => {
+      mockedAxios.post.mockResolvedValue(jobStarted);
+
+      await invitationService.validateInvitationCsv("client-123", file);
+
+      const [, formData] = mockedAxios.post.mock.calls[0] as [string, FormData];
+      expect(formData.has("columnMapping")).toBe(false);
+    });
+
+    it("fetches the importable fields", async () => {
+      const fields = { fields: [{ key: "inviteeEmail" }], presetMapping: null };
+      mockedAxios.get.mockResolvedValue({ success: true, data: fields });
+
+      const result = await invitationService.getCsvImportFields("client-123");
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(
+        "/api/v1/invites/client-123/csv/import-fields"
+      );
+      expect(result).toEqual(fields);
+    });
+  });
 });

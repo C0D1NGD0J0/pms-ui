@@ -97,6 +97,23 @@ describe("Sidebar Component", () => {
     expect(screen.getByText("Users")).toBeInTheDocument();
   });
 
+  it("highlights the Users section on a users page even when collapsed", () => {
+    (usePathname as jest.Mock).mockReturnValue("/users/client-1/tenants");
+    render(<Sidebar />);
+
+    const usersItem = screen.getByText("Users").closest("li");
+    expect(usersItem).toHaveClass("section-active");
+    expect(usersItem).not.toHaveClass("open-dd");
+  });
+
+  it("does not highlight the Users section elsewhere", () => {
+    render(<Sidebar />);
+
+    expect(screen.getByText("Users").closest("li")).not.toHaveClass(
+      "section-active"
+    );
+  });
+
   it("renders theme toggle", () => {
     render(<Sidebar />);
 

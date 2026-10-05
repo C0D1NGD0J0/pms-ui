@@ -137,14 +137,52 @@
         "cancel": "Cancel"
       },
       "messages": {
-        "validating": "Validating CSV... Check notifications for results when complete.",
-        "importing": "Importing CSV... Check notifications for results when complete.",
         "started": "Started — check notifications for results.",
         "loadFieldsError": "Couldn't load the field list. Please try again.",
         "validateFailed": "Failed to start CSV validation",
         "importFailed": "Failed to start CSV import",
         "parseError": "We couldn't read that file. Make sure it's a valid CSV with a header row."
+      },
+      "platformIntro": "This helps us guess your columns — you can always adjust the mapping next.",
+      "platforms": {
+        "other": "Spreadsheet / Other"
+      },
+      "groups": {
+        "basic": "Basic Info",
+        "address": "Address",
+        "specifications": "Specifications",
+        "fees": "Fees",
+        "utilities": "Utilities",
+        "amenities": "Amenities",
+        "owner": "Owner",
+        "person": "Person",
+        "employee": "Employee",
+        "vendor": "Vendor",
+        "tenant": "Tenant"
+      },
+      "mapping": {
+        "intro": "Match each column from your file to a field. We've pre-filled our best guesses — adjust anything that's wrong, or skip columns you don't need.",
+        "requiredMissing": "Required and not yet mapped: {fields}",
+        "skipColumn": "Skip this column",
+        "yourColumn": "Your Column",
+        "sampleValue": "Sample Value",
+        "mapsTo": "Maps To"
+      },
+      "results": {
+        "pending": "Working on it — this can take a moment for larger files...",
+        "failedTitle": "Something went wrong",
+        "issuesTitle": "Finished with some issues",
+        "doneTitle": "All done",
+        "rowsInFile": "Rows in file",
+        "valid": "Valid",
+        "created": "Created",
+        "errors": "Errors"
       }
+    },
+    "rowErrors": {
+      "heading": "Errors ({count}):",
+      "row": "Row {row}:",
+      "unknown": "Unknown error"
     }
   },
   "auth": {
@@ -515,30 +553,6 @@
       "timeZone": "Time Zone",
       "timeZonePlaceholder": "Select timezone"
     },
-    "notifications": {
-      "sectionTitle": "Notifications",
-      "sectionDescription": "Configure your notification preferences",
-      "maintenance": "Maintenance & Inspections",
-      "maintenanceDescription": "Service requests, inspections, and property maintenance updates. This cannot be disabled.",
-      "payments": "Payments & Billing",
-      "paymentsDescription": "Payment reminders, receipts, and billing updates. This cannot be disabled.",
-      "messages": "Messages",
-      "messagesDescription": "Receive notifications for new messages",
-      "comments": "Comments",
-      "commentsDescription": "Get notified about comments on your posts",
-      "announcements": "Announcements",
-      "announcementsDescription": "Receive system announcements",
-      "system": "System Notifications",
-      "systemDescription": "Account updates, security alerts, and system notices",
-      "propertyUpdates": "Property Updates",
-      "propertyUpdatesDescription": "Changes to property details and unit assignments",
-      "sms": "SMS Notifications",
-      "smsEnabled": "Receive important notifications via SMS",
-      "smsDisabled": "Verify your phone number to enable SMS notifications",
-      "push": "Push Notifications",
-      "pushDescription": "Receive alerts for rent reminders, maintenance updates, and announcements even when the app is closed",
-      "pushUnsupported": "Push notifications are not supported in this browser"
-    },
     "policies": {
       "sectionTitle": "Policies & Terms",
       "sectionDescription": "Review and manage your agreement to our policies",
@@ -611,11 +625,6 @@
       "profileCompletion": "Profile Completion",
       "completeProfile": "Complete Profile",
       "missingField": "Missing — add this to complete your profile",
-      "emailNotifications": "Email Notifications",
-      "inAppNotifications": "In-App Notifications",
-      "maintenanceAlerts": "Maintenance Alerts",
-      "paymentAlerts": "Payment Alerts",
-      "systemNotifications": "System Notifications",
       "gdprConsent": "GDPR Consent",
       "marketingEmails": "Marketing Emails",
       "enabled": "Enabled",
@@ -625,8 +634,7 @@
       "accepted": "Accepted",
       "notAccepted": "Not Accepted",
       "optedIn": "Opted In",
-      "optedOut": "Opted Out",
-      "notOptedIn": "Not Opted In"
+      "optedOut": "Opted Out"
     }
   },
   "options": {
@@ -873,28 +881,7 @@
       "title": "Upload Properties via CSV",
       "description": "Add many properties at once from a spreadsheet. The template has just the three required columns — name, type (apartment, house, etc.) and address. Add any of the optional columns listed below if you have that data, or upload your own file and match your columns to ours in the next step.",
       "templateName": "Download CSV Template",
-      "otherPlatform": "Spreadsheet / Other",
-      "columns": {
-        "name": "Property name (3-100 characters)",
-        "propertyType": "apartment, house, commercial, etc.",
-        "fullAddress": "Full address as one string (or use the address_* columns below)",
-        "address_street": "Street address",
-        "address_city": "City",
-        "address_state": "State/Province",
-        "address_postCode": "Postal/ZIP code",
-        "address_country": "Country",
-        "address_unitNumber": "Unit number, if applicable",
-        "status": "available, occupied, etc.",
-        "occupancyStatus": "vacant, occupied, partially_occupied",
-        "maxAllowedUnits": "Number of units this property allows",
-        "yearBuilt": "Year the property was built",
-        "managedBy": "Manager's email address",
-        "specifications_totalArea": "Total area (sq ft)",
-        "fees_rentalAmount": "Monthly rent amount",
-        "fees_managementFees": "Monthly management fee",
-        "fees_securityDeposit": "Security deposit amount",
-        "fees_currency": "USD, CAD, etc."
-      }
+      "otherPlatform": "Spreadsheet / Other"
     },
     "form": {
       "name": "Property Name",
@@ -1435,7 +1422,8 @@
     "securityTitle": "Visitor Dashboard",
     "securitySubtitle": "Validate visitor codes and manage expected arrivals",
     "createPass": "New Guest Pass",
-    "createPassAdmin": "Create Guest Pass",
+    "createPassAdmin": "Issue pass on behalf of…",
+    "issuePassTitle": "Issue Guest Pass",
     "validateCode": "Validate Code",
     "revokePass": "Revoke Pass",
     "confirmEntry": "Confirm Entry",
@@ -2272,28 +2260,96 @@
   },
   "users": {
     "csvUpload": {
-      "title": "Upload User Invitations via CSV",
-      "description": "Upload a CSV file containing user invitation information. The file should include the following columns: inviteeEmail, role, firstName, lastName and optionally phoneNumber, inviteMessage, expectedStartDate, cuid. For tenants, you can also include employer and emergency contact information.",
+      "title": "Invite users from a CSV file",
+      "description": "Upload a spreadsheet of people to invite. You'll match its columns to our fields next — each row needs an email, first name, last name and role (admin, manager, staff, tenant or vendor).",
       "templateName": "Download CSV Template",
-      "columns": {
-        "inviteeEmail": "Valid email address",
-        "role": "manager, vendor, tenant, staff, or admin",
-        "firstName": "User's first name (2-50 characters)",
-        "lastName": "User's last name (2-50 characters)",
-        "phoneNumber": "Phone number (10-20 digits)",
-        "inviteMessage": "Custom message (max 500 chars)",
-        "expectedStartDate": "Date in YYYY-MM-DD or MM/DD/YYYY format",
-        "cuid": "Client unique identifier",
-        "employerCompanyName": "Tenant only: Company name",
-        "employerPosition": "Tenant only: Job position",
-        "employerMonthlyIncome": "Tenant only: Monthly income (numeric)",
-        "employerCompanyRef": "Tenant only: Company reference/contact name",
-        "employerRefContactEmail": "Tenant only: Reference contact email",
-        "emergencyContactName": "Tenant only: Emergency contact full name",
-        "emergencyContactPhone": "Tenant only: Emergency contact phone",
-        "emergencyContactRelationship": "Tenant only: Relationship (e.g., Spouse, Parent)",
-        "emergencyContactEmail": "Tenant only: Emergency contact email"
+      "sourceLabel": "Spreadsheet"
+    },
+    "invitePage": {
+      "title": "Invite users",
+      "inviteUser": "Invite User",
+      "hideForm": "Hide Form",
+      "uploadList": "Upload users list",
+      "upgradeForSeats": "Upgrade your plan to invite more team members.",
+      "discard": {
+        "title": "Are you sure?",
+        "message": "Any unsaved changes will be lost.",
+        "confirm": "Yes, Cancel",
+        "cancel": "Keep Editing"
+      },
+      "resent": "Invitation resent successfully",
+      "resendFailed": "Failed to resend invitation",
+      "revoked": "Invitation revoked successfully",
+      "revokeFailed": "Failed to revoke invitation"
+    }
+  },
+  "notificationPreferences": {
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "channels": {
+      "title": "How we reach you",
+      "description": "Choose where notifications are delivered. Email or in-app must stay on.",
+      "email": "Email",
+      "emailDescription": "Send notifications to your email address",
+      "inApp": "In-app",
+      "inAppDescription": "Show notifications in the bell and as pop-ups",
+      "sms": "Text messages (SMS)",
+      "smsDescription": "Get short text alerts on your phone",
+      "smsNeedsVerifiedPhone": "Verify your phone number to turn on text messages",
+      "push": "Push notifications",
+      "pushDescription": "Get alerts on this device, even when the app is closed",
+      "pushUnsupported": "This browser doesn't support push notifications"
+    },
+    "categories": {
+      "title": "What to notify me about",
+      "description": "These apply to email, in-app, text and push.",
+      "payments": {
+        "title": "Payments",
+        "description": "Rent, receipts, payouts and invoices"
+      },
+      "maintenance": {
+        "title": "Maintenance & inspections",
+        "description": "Service requests, work orders and inspections"
+      },
+      "leases": {
+        "title": "Leases",
+        "description": "Renewals, signing and lease changes"
+      },
+      "propertyUpdates": {
+        "title": "Property updates",
+        "description": "Changes to properties you manage or are assigned to"
+      },
+      "approvals": {
+        "title": "Approvals",
+        "description": "Property and lease changes waiting for review"
+      },
+      "guestPasses": {
+        "title": "Guest passes",
+        "description": "Visitor passes created, used or revoked"
+      },
+      "announcements": {
+        "title": "Announcements",
+        "description": "Updates shared with everyone in your account"
       }
+    },
+    "required": {
+      "title": "Always sent",
+      "description": "Important notices that can't be switched off.",
+      "items": {
+        "account": "Account and security emails (sign-in, password, invitations, access changes)",
+        "tenantMoney": "Payment requests, receipts and failed payments",
+        "tenantLease": "Lease signing requests, changes, expiry and termination notices",
+        "tenantEntry": "Inspection and vendor visit notices for your unit",
+        "ownerBilling": "Subscription billing, failed payouts and payment disputes"
+      }
+    },
+    "messages": {
+      "saveFailedTitle": "Couldn't save",
+      "saveFailed": "Your notification settings couldn't be saved. Please try again.",
+      "smsOnTitle": "Text messages on",
+      "smsOn": "You'll now get text message alerts.",
+      "smsOffTitle": "Text messages off",
+      "smsOff": "You won't get text message alerts."
     }
   }
 }
