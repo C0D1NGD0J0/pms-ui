@@ -524,6 +524,8 @@
 }
 
 .row-error-list {
+  max-height: 15rem;
+  overflow-y: auto;
   border: 1px solid themeColor("warning", 0.3);
   background-color: themeColor("warning", 0.05);
   border-radius: $border-radius-md;

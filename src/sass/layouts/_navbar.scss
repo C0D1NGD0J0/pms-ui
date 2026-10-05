@@ -832,6 +832,19 @@
       transition: all $transition-slow;
     }
 
+    // Same treatment as an active top-level item, applied to the header only
+    &.section-active > .sidebar__dropdown-header {
+      > span {
+        color: themeColor("secondary", 1);
+      }
+
+      .dropdown-toggle::before {
+        transform: scaleX(1);
+        transform-origin: left;
+        background-color: themeColor("secondary", 1);
+      }
+    }
+
     &.open-dd {
       .sidebar__dropdown-menu {
         max-height: 20rem;

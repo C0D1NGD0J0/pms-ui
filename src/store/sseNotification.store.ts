@@ -171,16 +171,15 @@ const useSSENotificationStore = create<NotificationState>()(
           newPersonalSource.addEventListener("job-notification", (event) => {
             const jobUpdate = JSON.parse(event.data);
             const getJobTitle = () => {
+              const JOB_TYPE_LABELS: Record<string, string> = {
+                csv_invitation_validation: "User CSV validation",
+                csv_invitation_import: "User CSV import",
+                csv_property_validation: "Property CSV validation",
+                csv_property_import: "Property CSV import",
+              };
               const jobTypeLabel =
-                jobUpdate.jobType === "csv_validation"
-                  ? "CSV validation"
-                  : jobUpdate.jobType === "csv_invitation"
-                    ? "CSV import"
-                    : jobUpdate.jobType === "csv_property_validation"
-                      ? "Property CSV validation"
-                      : jobUpdate.jobType === "csv_property_import"
-                        ? "Property CSV import"
-                        : jobUpdate.jobType.replace(/_/g, " ");
+                JOB_TYPE_LABELS[jobUpdate.jobType] ||
+                jobUpdate.jobType.replace(/_/g, " ");
 
               if (jobUpdate.stage === "started") {
                 return `${jobTypeLabel} started`;
@@ -215,7 +214,6 @@ const useSSENotificationStore = create<NotificationState>()(
                 validCount: jobUpdate.validCount,
                 createdCount: jobUpdate.createdCount,
                 totalItems: jobUpdate.totalItems,
-                validData: jobUpdate.validData,
                 ...jobUpdate.metadata,
               },
             };

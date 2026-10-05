@@ -1,5 +1,10 @@
 @use "../abstract/index" as *;
 
+// Panel header search + filter share one height so they line up side by side.
+$panel-control-height: 3.2rem;
+// Text starts after the search icon: icon offset ($space-md) + icon (~$fs-base) + gap
+$panel-search-text-inset: 3.2rem;
+
 // ── Row wrapper — horizontal flex strip of panels ──────────────────────────
 .panels {
   gap: 1.5rem;
@@ -50,28 +55,32 @@
       display: flex;
       align-items: center;
 
+      // Any filter dropdown in a panel header (built-in filterOpts or a page's
+      // customFilters) matches the search box beside it.
+      .filter-select {
+        min-width: 100px;
+
+        .select-trigger {
+          height: $panel-control-height;
+          margin-top: 0; // base select adds a top margin that misaligns it with search
+          padding: 0 $space-md;
+          font-size: $fs-sm;
+          border-radius: 999px;
+          border: 1px solid themeColor("grey", 0.3);
+          background: themeColor("card-bg");
+          color: themeColor("dark-grey");
+          cursor: pointer;
+
+          &:hover {
+            border-color: themeColor("brand-ink", 0.5);
+          }
+        }
+      }
+
       .filter-options {
         position: relative;
         display: flex;
         gap: 0.8rem;
-
-        .filter-select {
-          min-width: 100px;
-
-          .select-trigger {
-            padding: $base-padding $space-md;
-            font-size: $fs-sm;
-            border-radius: 999px;
-            border: 1px solid themeColor("grey", 0.3);
-            background: themeColor("card-bg");
-            color: themeColor("dark-grey");
-            cursor: pointer;
-
-            &:hover {
-              border-color: themeColor("brand-ink", 0.5);
-            }
-          }
-        }
 
         .select-wrapper .modern-select {
           padding: $space-xs $space-sm;
@@ -122,7 +131,8 @@
         .search-input {
           width: 200px;
           opacity: 1;
-          padding: $base-padding $space-md $base-padding $space-xl;
+          height: $panel-control-height;
+          padding: 0 $space-md 0 $panel-search-text-inset;
           font-size: $fs-sm;
           border-radius: 999px;
           border: 1px solid themeColor("grey", 0.3);
@@ -149,7 +159,7 @@
 
         .search-btn {
           position: absolute;
-          left: 0.7rem;
+          left: $space-md;
           font-size: $fs-base;
           background: transparent;
           color: themeColor("grey");
@@ -306,13 +316,14 @@
       .search-bar {
         .search-input {
           width: 20rem;
+          height: $panel-control-height;
           border: 1px solid themeColor("grey", 0.4);
           border-radius: 999px;
-          background-color: themeColor("white");
+          background-color: themeColor("card-bg");
           @include transition(all, 0.3s, ease);
           color: themeColor("dark-grey");
           // preserve left clearance for the absolutely-positioned icon
-          padding: $base-padding $space-md $base-padding $space-xl;
+          padding: 0 $space-md 0 $panel-search-text-inset;
           font-size: $fs-sm;
 
           &:focus {
