@@ -6,10 +6,9 @@ import { EmptyState } from "@components/EmptyState";
 import { ChartContainer } from "@components/Charts";
 import { PageHeader } from "@components/PageElements";
 import { StatsDistribution } from "@interfaces/common.interface";
+import { DeactivateUserModal } from "@components/UserManagement";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { IInvitationFormData } from "@interfaces/invitation.interface";
-import { DeactivateUserModal, AddUserModal } from "@components/UserManagement";
 import {
   PanelsWrapper,
   PanelContent,
@@ -31,8 +30,6 @@ interface VendorsViewProps {
   businessTypeLegendColors: string[];
   servicesLegendColors: string[];
   permission: ReturnType<typeof useUnifiedPermissions>;
-  isAddVendorModalOpen: boolean;
-  isSubmittingInvite: boolean;
   showDeactivateModal: boolean;
   vendorWarnings: string[];
   selectedVendor: {
@@ -48,8 +45,6 @@ interface VendorsViewProps {
   onConfirmDeactivate: () => void;
   onCancelDeactivate: () => void;
   onAddNewVendor: () => void;
-  onCloseModal: () => void;
-  onSubmitVendorInvite: (data: Partial<IInvitationFormData>) => void;
   onSortDirectionChange: () => void;
   onPageChange: (page: number) => void;
   onServiceTypeFilter: (serviceType: string) => void;
@@ -68,8 +63,6 @@ export function VendorsView({
   businessTypeLegendColors,
   servicesLegendColors,
   permission,
-  isAddVendorModalOpen,
-  isSubmittingInvite,
   showDeactivateModal,
   vendorWarnings,
   selectedVendor,
@@ -81,8 +74,6 @@ export function VendorsView({
   onConfirmDeactivate,
   onCancelDeactivate,
   onAddNewVendor,
-  onCloseModal,
-  onSubmitVendorInvite,
   onSortDirectionChange,
   onPageChange,
   onServiceTypeFilter,
@@ -253,14 +244,6 @@ export function VendorsView({
           </PanelsWrapper>
         </div>
       </div>
-
-      <AddUserModal
-        userType="vendor"
-        isOpen={isAddVendorModalOpen}
-        onClose={onCloseModal}
-        onSubmit={onSubmitVendorInvite}
-        isSubmitting={isSubmittingInvite}
-      />
 
       <DeactivateUserModal
         isOpen={showDeactivateModal}

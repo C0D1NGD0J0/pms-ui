@@ -128,6 +128,10 @@ export function useTenantsLogic(cuid: string) {
     router.push(`/users/${cuid}/tenants/${tenant.uid}`);
   };
 
+  const handleAddTenant = () => {
+    router.push(`/users/${cuid}/add-users?role=tenant`);
+  };
+
   const handleDeactivateTenant = (tenant: FilteredUserTableData) => {
     if (!permission.canDeactivateTenant()) {
       return;
@@ -195,6 +199,7 @@ export function useTenantsLogic(cuid: string) {
     deactivateTenantMutation,
     handleEditTenant,
     handleViewTenantDetails,
+    handleAddTenant,
     handleDeactivateTenant,
     handleConfirmDeactivate,
     handleCancelDeactivate,

@@ -1,6 +1,7 @@
 import React from "react";
 import { Icon } from "@components/Icon";
 import { Loading } from "@src/components/Loading";
+import { Button } from "@components/FormElements";
 import { CardGrid, Card } from "@components/Cards";
 import { EmptyState } from "@components/EmptyState";
 import { ChartContainer } from "@components/Charts";
@@ -39,6 +40,7 @@ interface TenantsViewProps {
   deactivateTenantMutation: { isPending: boolean };
   onEditTenant: (tenant: FilteredUserTableData) => void;
   onViewTenantDetails: (tenant: FilteredUserTableData) => void;
+  onAddTenant: () => void;
   onDeactivateTenant: (tenant: FilteredUserTableData) => void;
   onConfirmDeactivate: () => void;
   onCancelDeactivate: () => void;
@@ -66,6 +68,7 @@ export function TenantsView({
   deactivateTenantMutation,
   onEditTenant,
   onViewTenantDetails,
+  onAddTenant,
   onDeactivateTenant,
   onConfirmDeactivate,
   onCancelDeactivate,
@@ -86,7 +89,22 @@ export function TenantsView({
   return (
     <div className="page-container">
       <div className="page add-users-page">
-        <PageHeader title="Tenant Management" />
+        <PageHeader
+          title="Tenant Management"
+          headerBtn={
+            // Inviting needs manager or above (staff have no invitation access)
+            permission.isManagerOrAbove ? (
+              <div className="flex-row">
+                <Button
+                  label="Add new tenant"
+                  className="btn btn-success"
+                  onClick={onAddTenant}
+                  icon={<Icon name="bx-plus-circle" />}
+                />
+              </div>
+            ) : undefined
+          }
+        />
 
         <CardGrid>
           <Card

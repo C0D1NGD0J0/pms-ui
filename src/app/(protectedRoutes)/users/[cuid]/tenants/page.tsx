@@ -31,6 +31,7 @@ function TenantsPage({ params }: TenantsPageProps) {
       deactivateTenantMutation={logic.deactivateTenantMutation}
       onEditTenant={logic.handleEditTenant}
       onViewTenantDetails={logic.handleViewTenantDetails}
+      onAddTenant={logic.handleAddTenant}
       onDeactivateTenant={logic.handleDeactivateTenant}
       onConfirmDeactivate={logic.handleConfirmDeactivate}
       onCancelDeactivate={logic.handleCancelDeactivate}

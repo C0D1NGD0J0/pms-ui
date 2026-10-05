@@ -26,8 +26,6 @@ function VendorsPage({ params }: VendorsPageProps) {
       businessTypeLegendColors={logic.businessTypeLegendColors}
       servicesLegendColors={logic.servicesLegendColors}
       permission={logic.permission}
-      isAddVendorModalOpen={logic.isAddVendorModalOpen}
-      isSubmittingInvite={logic.isSubmittingInvite}
       showDeactivateModal={logic.showDeactivateModal}
       vendorWarnings={logic.vendorWarnings}
       selectedVendor={logic.selectedVendor}
@@ -39,8 +37,6 @@ function VendorsPage({ params }: VendorsPageProps) {
       onConfirmDeactivate={logic.handleConfirmDeactivate}
       onCancelDeactivate={logic.handleCancelDeactivate}
       onAddNewVendor={logic.handleAddNewVendor}
-      onCloseModal={logic.handleCloseModal}
-      onSubmitVendorInvite={logic.handleSubmitVendorInvite}
       onSortDirectionChange={logic.handleSortDirectionChange as () => void}
       onPageChange={logic.handlePageChange}
       onServiceTypeFilter={logic.handleServiceTypeFilter}
