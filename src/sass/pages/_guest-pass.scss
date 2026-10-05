@@ -72,35 +72,6 @@
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// Create Modal — form sections
-// ══════════════════════════════════════════════════════════════════════════════
-
-.gp-form-section {
-  margin-bottom: $space-xl;
-  padding-bottom: $space-lg;
-  border-bottom: 1px solid themeColor("light-grey", 0.4);
-
-  &:last-of-type {
-    border-bottom: none;
-    margin-bottom: $space-md;
-  }
-
-  &__title {
-    font-size: $fs-sm;
-    font-weight: $fw-bold;
-    color: themeColor("dark-grey");
-    margin-bottom: $space-md;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  &__indent {
-    padding-left: $space-xl;
-    margin-top: $space-xs;
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
 // Code Validation Panel (Security + Admin "Validate Code" tab)
 // ══════════════════════════════════════════════════════════════════════════════
 

@@ -151,8 +151,10 @@ export const PURPOSE_OPTIONS = [
   { value: "Other", label: "Other" },
 ];
 
+// Includes 30 — the form default (and the API default)
 export const EXPIRY_OPTIONS = [
-  { value: 15, label: "15 minutes" },
-  { value: 45, label: "45 minutes" },
-  { value: 60, label: "60 minutes (1 hour)" },
+  { value: 15, label: "15 min" },
+  { value: 30, label: "30 min" },
+  { value: 45, label: "45 min" },
+  { value: 60, label: "1 hour" },
 ];
