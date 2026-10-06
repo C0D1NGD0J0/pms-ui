@@ -548,6 +548,8 @@
       "loginType": "Login Type",
       "loginPassword": "Password",
       "loginOTP": "OTP",
+      "loginPasskey": "Passkey",
+      "loginTypeHint": "How you sign in. Passkey becomes available once you register one on the Security tab.",
       "language": "Language",
       "languagePlaceholder": "Select language",
       "timeZone": "Time Zone",

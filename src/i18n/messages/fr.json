@@ -542,6 +542,8 @@
       "loginType": "Type de connexion",
       "loginPassword": "Mot de passe",
       "loginOTP": "Code à usage unique",
+      "loginPasskey": "Clé d'accès",
+      "loginTypeHint": "Votre méthode de connexion. La clé d'accès devient disponible après en avoir enregistré une dans l'onglet Sécurité.",
       "language": "Langue",
       "languagePlaceholder": "Sélectionnez la langue",
       "timeZone": "Fuseau horaire",
