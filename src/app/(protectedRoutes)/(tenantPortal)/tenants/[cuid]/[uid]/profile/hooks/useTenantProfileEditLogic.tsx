@@ -1,12 +1,12 @@
 "use client";
 
+import React, { use } from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { userService } from "@services/users";
-import React, { useCallback, use } from "react";
-import { useNotification } from "@hooks/useNotification";
 import { AccordionItem } from "@components/Accordion/interface";
 import { useTenantFormBase, useTenantEditForm } from "@users/tenants/hooks";
+import { NotificationPreferences } from "@components/NotificationPreferences";
 import {
   EmergencyContactTab,
   RentalReferencesTab,
@@ -15,7 +15,7 @@ import {
   PetsTab,
 } from "@users/tenants/[uid]/edit/tabs";
 
-import { TenantProfilePhotoTab, NotificationsTab } from "../components/tabs";
+import { TenantProfilePhotoTab } from "../components/tabs";
 
 interface TenantProfileEditLogicParams {
   params: Promise<{ cuid: string; uid: string }>;
@@ -24,9 +24,9 @@ interface TenantProfileEditLogicParams {
 export function useTenantProfileEditLogic({
   params,
 }: TenantProfileEditLogicParams) {
+  const tView = useTranslations("profile.view");
   const { cuid, uid } = use(params);
   const router = useRouter();
-  const { openNotification } = useNotification();
 
   const backUrl = `/tenants/${cuid}/${uid}/profile`;
 
@@ -44,46 +44,11 @@ export function useTenantProfileEditLogic({
     removeRentalReference,
   } = useTenantFormBase();
 
-  const { isDataLoading, isSubmitting, handleUpdate, tenantData } =
-    useTenantEditForm({
-      tenantForm,
-      cuid,
-      uid,
-    });
-
-  const isPhoneVerified =
-    tenantData?.settings?.phoneVerification?.verified || false;
-  const smsConsented =
-    tenantData?.profile?.settings?.smsConsent?.consented || false;
-
-  const handleSMSConsentChange = useCallback(
-    async (consented: boolean) => {
-      if (!cuid) return;
-      try {
-        await userService.updateSMSConsent(cuid, consented);
-        openNotification(
-          "success",
-          consented ? "SMS Enabled" : "SMS Disabled",
-          consented
-            ? "You will now receive SMS notifications."
-            : "SMS notifications have been turned off."
-        );
-      } catch (error: unknown) {
-        const err = error as {
-          response?: { data?: { message?: string } };
-          message?: string;
-        };
-        openNotification(
-          "error",
-          "Update Failed",
-          err?.response?.data?.message ||
-            err?.message ||
-            "Could not update SMS consent."
-        );
-      }
-    },
-    [cuid, openNotification]
-  );
+  const { isDataLoading, isSubmitting, handleUpdate } = useTenantEditForm({
+    tenantForm,
+    cuid,
+    uid,
+  });
 
   const pi = tenantForm.values.personalInfo;
   const ec = tenantForm.values.tenantInfo.emergencyContact;
@@ -167,17 +132,9 @@ export function useTenantProfileEditLogic({
       },
       {
         id: "notifications",
-        label: "Notification Preferences",
+        label: tView("notificationPreferences"),
         icon: <Icon name="bx-bell" />,
-        hasError: hasTabErrors("notifications"),
-        content: (
-          <NotificationsTab
-            tenantForm={tenantForm}
-            isPhoneVerified={isPhoneVerified}
-            smsConsented={smsConsented}
-            onSMSConsentChange={handleSMSConsentChange}
-          />
-        ),
+        content: <NotificationPreferences />,
       },
     ],
     [
@@ -190,9 +147,6 @@ export function useTenantProfileEditLogic({
       removeEmployerInfo,
       addRentalReference,
       removeRentalReference,
-      isPhoneVerified,
-      smsConsented,
-      handleSMSConsentChange,
     ]
   );
 
