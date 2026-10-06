@@ -34,8 +34,8 @@ export interface ProfileEditViewProps {
   phoneVerification?: IPhoneVerification;
   onVerifyPhone?: () => void;
   isVerificationSending?: boolean;
-  smsConsented?: boolean;
-  onSMSConsentChange?: (consented: boolean) => void;
+  /** Notification preferences are only editable on your own profile. */
+  isOwnProfile?: boolean;
 }
 
 export function ProfileEditView({
@@ -53,8 +53,7 @@ export function ProfileEditView({
   phoneVerification,
   onVerifyPhone,
   isVerificationSending,
-  smsConsented,
-  onSMSConsentChange,
+  isOwnProfile = false,
 }: ProfileEditViewProps) {
   const [phoneBannerDismissed, setPhoneBannerDismissed] = React.useState(false);
   const accordionItems: AccordionItem[] = React.useMemo(() => {
@@ -99,9 +98,7 @@ export function ProfileEditView({
           <SettingsTab
             profileForm={profileForm}
             handleNestedChange={handleNestedChange}
-            isPhoneVerified={phoneVerification?.verified}
-            smsConsented={smsConsented}
-            onSMSConsentChange={onSMSConsentChange}
+            isOwnProfile={isOwnProfile}
           />
         ),
       },
@@ -138,8 +135,7 @@ export function ProfileEditView({
     phoneVerification,
     onVerifyPhone,
     isVerificationSending,
-    smsConsented,
-    onSMSConsentChange,
+    isOwnProfile,
   ]);
 
   if (isDataLoading || !profileData) {

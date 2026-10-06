@@ -32,14 +32,6 @@ interface ProfileSettings {
   timeZone?: string;
   loginType?: string;
   gdprSettings?: { dataProcessingConsent?: boolean };
-  notifications?: {
-    emailNotifications?: boolean;
-    inAppNotifications?: boolean;
-    maintenance?: boolean;
-    payments?: boolean;
-    system?: boolean;
-    announcements?: boolean;
-  };
 }
 
 interface ProfilePolicies {
@@ -116,7 +108,9 @@ export function ProfileView({
       id: "settings",
       label: "Settings",
       icon: <Icon name="bx-cog" />,
-      content: <ProfileSettingsTab settings={settings} policies={policies} />,
+      content: (
+        <ProfileSettingsTab uid={uid} settings={settings} policies={policies} />
+      ),
     },
   ];
 

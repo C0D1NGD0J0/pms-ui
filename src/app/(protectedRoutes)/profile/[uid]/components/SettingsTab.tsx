@@ -1,11 +1,14 @@
 import React from "react";
 import { Theme } from "@interfaces/index";
 import { useTranslations } from "next-intl";
+import { useAuth } from "@store/auth.store";
+import { authService } from "@services/auth";
 import { useTheme } from "@theme/theme.config";
+import { useQuery } from "@tanstack/react-query";
 import { UseFormReturnType } from "@mantine/form";
 import { FormSection } from "@components/FormLayout/formSection";
-import { usePushNotifications } from "@hooks/usePushNotifications";
 import { ProfileFormValues } from "@validations/profile.validations";
+import { NotificationPreferences } from "@components/NotificationPreferences";
 import {
   ToggleListItem,
   FormField,
@@ -16,29 +19,31 @@ import {
 interface SettingsTabProps {
   profileForm: UseFormReturnType<ProfileFormValues>;
   handleNestedChange: (section: string, field: string, value: any) => void;
-  isPhoneVerified?: boolean;
-  smsConsented?: boolean;
-  onSMSConsentChange?: (consented: boolean) => void;
+  /** Users own their notification preferences and passkeys. */
+  isOwnProfile?: boolean;
 }
 
 export const SettingsTab: React.FC<SettingsTabProps> = ({
   profileForm,
   handleNestedChange,
-  isPhoneVerified,
-  smsConsented,
-  onSMSConsentChange,
+  isOwnProfile = false,
 }) => {
   const t = useTranslations("profile.settings");
-  const tn = useTranslations("profile.notifications");
   const tp = useTranslations("profile.policies");
   const tg = useTranslations("profile.gdpr");
   const { setTheme } = useTheme();
-  const {
-    isSupported: isPushSupported,
-    isSubscribed,
-    subscribe,
-    unsubscribe,
-  } = usePushNotifications();
+  const { client } = useAuth();
+  const cuid = client?.cuid || "";
+
+  // Passkeys are managed on the Security tab and listed for the signed-in user only
+  const { data: passkeys } = useQuery({
+    queryKey: ["passkeys", cuid],
+    queryFn: () => authService.listPasskeys(cuid),
+    enabled: !!cuid && isOwnProfile,
+  });
+  const hasPasskeys = (passkeys?.length ?? 0) > 0;
+  const canChoosePasskey =
+    hasPasskeys || profileForm.values.settings.loginType === "passkey";
 
   return (
     <div className="resource-form">
@@ -65,7 +70,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             <FormLabel
               htmlFor="loginType"
               label={t("loginType")}
-              tooltip="Choose between password, one-time password (OTP), or passkey authentication"
+              tooltip={t("loginTypeHint")}
             />
             <Select
               id="loginType"
@@ -77,6 +82,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               options={[
                 { value: "password", label: t("loginPassword") },
                 { value: "otp", label: t("loginOTP") },
+                {
+                  value: "passkey",
+                  label: t("loginPasskey"),
+                  disabled: !canChoosePasskey,
+                },
               ]}
             />
           </FormField>
@@ -143,98 +153,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </div>
       </FormSection>
 
-      <FormSection
-        title={tn("sectionTitle")}
-        description={tn("sectionDescription")}
-      >
-        <ToggleListItem
-          title={tn("maintenance")}
-          description={tn("maintenanceDescription")}
-          icon="bx-wrench"
-          initialState={true}
-          onChange={() => {}}
-          name="settings.notifications.maintenance"
-          disabled
-        />
-        <ToggleListItem
-          title={tn("payments")}
-          description={tn("paymentsDescription")}
-          icon="bx-credit-card"
-          initialState={true}
-          onChange={() => {}}
-          name="settings.notifications.payments"
-          disabled
-        />
-        {[
-          // v1.2: in-app messaging
-          // {
-          //   key: "messages",
-          //   title: tn("messages"),
-          //   description: tn("messagesDescription"),
-          //   icon: "bx-message-dots",
-          // },
-          {
-            key: "comments",
-            title: tn("comments"),
-            description: tn("commentsDescription"),
-            icon: "bx-comment",
-          },
-          {
-            key: "announcements",
-            title: tn("announcements"),
-            description: tn("announcementsDescription"),
-            icon: "bx-bell",
-          },
-          {
-            key: "system",
-            title: tn("system"),
-            description: tn("systemDescription"),
-            icon: "bx-cog",
-          },
-          {
-            key: "propertyUpdates",
-            title: tn("propertyUpdates"),
-            description: tn("propertyUpdatesDescription"),
-            icon: "bx-home",
-          },
-        ].map((item) => (
-          <ToggleListItem
-            key={item.key}
-            title={item.title}
-            description={item.description}
-            icon={item.icon}
-            initialState={
-              profileForm.values.settings.notifications[
-                item.key as keyof typeof profileForm.values.settings.notifications
-              ]
-            }
-            onChange={(newState) =>
-              handleNestedChange("settings.notifications", item.key, newState)
-            }
-            name={`settings.notifications.${item.key}`}
-          />
-        ))}
-        <ToggleListItem
-          title={tn("sms")}
-          description={isPhoneVerified ? tn("smsEnabled") : tn("smsDisabled")}
-          icon="bx-message-square-dots"
-          initialState={smsConsented || false}
-          onChange={(newState) => onSMSConsentChange?.(newState)}
-          name="smsConsent"
-          disabled={!isPhoneVerified}
-        />
-        <ToggleListItem
-          title={tn("push")}
-          description={
-            isPushSupported ? tn("pushDescription") : tn("pushUnsupported")
-          }
-          icon="bx-bell"
-          initialState={isSubscribed}
-          onChange={(enabled) => (enabled ? subscribe() : unsubscribe())}
-          name="pushNotifications"
-          disabled={!isPushSupported}
-        />
-      </FormSection>
+      {isOwnProfile && <NotificationPreferences />}
 
       <FormSection
         title={tp("sectionTitle")}
