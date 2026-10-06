@@ -1264,3 +1264,26 @@
   }
 }
 
+
+// "Always sent" list in notification preferences
+.notification-preferences__required {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: $space-sm;
+    font-size: $fs-sm;
+    color: themeColor("dark-grey");
+
+    i {
+      color: themeColor("grey");
+      flex-shrink: 0;
+    }
+  }
+}

@@ -28,14 +28,6 @@ const tenantTabFields: Record<string, string[]> = {
   ],
   employment: ["tenantInfo.employerInfo"],
   rentalReferences: ["tenantInfo.rentalReferences"],
-  notifications: [
-    "notifications.emailNotifications",
-    "notifications.inAppNotifications",
-    "notifications.maintenance",
-    "notifications.payments",
-    "notifications.system",
-    "notifications.announcements",
-  ],
 };
 
 export function useTenantFormBase({

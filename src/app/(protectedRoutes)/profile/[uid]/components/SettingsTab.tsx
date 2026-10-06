@@ -35,7 +35,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   const { client } = useAuth();
   const cuid = client?.cuid || "";
 
-  // Passkeys are managed on the Security tab and listed for the signed-in user only
+  // Sign-in method is the owner's choice; passkeys are listed for the signed-in user only
   const { data: passkeys } = useQuery({
     queryKey: ["passkeys", cuid],
     queryFn: () => authService.listPasskeys(cuid),
@@ -66,30 +66,32 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               ]}
             />
           </FormField>
-          <FormField>
-            <FormLabel
-              htmlFor="loginType"
-              label={t("loginType")}
-              tooltip={t("loginTypeHint")}
-            />
-            <Select
-              id="loginType"
-              name="loginType"
-              value={profileForm.values.settings.loginType}
-              onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                handleNestedChange("settings", "loginType", e.target.value)
-              }
-              options={[
-                { value: "password", label: t("loginPassword") },
-                { value: "otp", label: t("loginOTP") },
-                {
-                  value: "passkey",
-                  label: t("loginPasskey"),
-                  disabled: !canChoosePasskey,
-                },
-              ]}
-            />
-          </FormField>
+          {isOwnProfile && (
+            <FormField>
+              <FormLabel
+                htmlFor="loginType"
+                label={t("loginType")}
+                tooltip={t("loginTypeHint")}
+              />
+              <Select
+                id="loginType"
+                name="loginType"
+                value={profileForm.values.settings.loginType}
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                  handleNestedChange("settings", "loginType", e.target.value)
+                }
+                options={[
+                  { value: "password", label: t("loginPassword") },
+                  { value: "otp", label: t("loginOTP") },
+                  {
+                    value: "passkey",
+                    label: t("loginPasskey"),
+                    disabled: !canChoosePasskey,
+                  },
+                ]}
+              />
+            </FormField>
+          )}
         </div>
         <div className="form-fields">
           <FormField>

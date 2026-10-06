@@ -39,22 +39,9 @@ const personalInfoSchema = z.object({
 // Settings Schema
 const settingsSchema = z.object({
   theme: z.enum(["light", "dark"]).default("light"),
-  loginType: z.enum(["otp", "password"]).default("password"),
+  loginType: z.enum(["otp", "password", "passkey"]).default("password"),
   timeZone: z.string().default("UTC"),
   lang: z.string().default("en"),
-  notifications: z
-    .object({
-      messages: z.boolean().default(false),
-      comments: z.boolean().default(false),
-      announcements: z.boolean().default(false),
-      pushNotifications: z.boolean().default(false),
-    })
-    .default({
-      messages: false,
-      comments: false,
-      announcements: false,
-      pushNotifications: false,
-    }),
   gdprSettings: z
     .object({
       dataRetentionPolicy: z
@@ -299,12 +286,6 @@ export const defaultProfileValues: ProfileFormValues = {
   settings: {
     theme: "light",
     loginType: "password",
-    notifications: {
-      messages: false,
-      comments: false,
-      announcements: false,
-      pushNotifications: false,
-    },
     gdprSettings: {
       dataRetentionPolicy: "standard",
       dataProcessingConsent: false,
@@ -353,9 +334,6 @@ export const profileTabFields = {
     "settings.loginType",
     "settings.timeZone",
     "settings.lang",
-    "settings.notifications.messages",
-    "settings.notifications.comments",
-    "settings.notifications.announcements",
     "settings.gdprSettings.dataRetentionPolicy",
     "settings.gdprSettings.dataProcessingConsent",
     "policies.tos.accepted",

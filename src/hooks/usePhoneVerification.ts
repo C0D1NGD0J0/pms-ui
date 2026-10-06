@@ -1,5 +1,7 @@
 import { userService } from "@services/users";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNotification } from "@hooks/useNotification";
+import { NOTIFICATION_SETTINGS_KEYS } from "@utils/constants";
 import { useCallback, useEffect, useState, useRef } from "react";
 
 interface UsePhoneVerificationOptions {
@@ -19,6 +21,7 @@ export function usePhoneVerification({
   cuid,
   onVerified,
 }: UsePhoneVerificationOptions) {
+  const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -103,6 +106,10 @@ export function usePhoneVerification({
             "Your phone number has been verified successfully."
           );
           setIsModalOpen(false);
+          // A verified phone unlocks the SMS switch in notification preferences
+          queryClient.invalidateQueries({
+            queryKey: NOTIFICATION_SETTINGS_KEYS.view(cuid),
+          });
           onVerified?.();
           return true;
         }
@@ -129,7 +136,7 @@ export function usePhoneVerification({
         setIsVerifying(false);
       }
     },
-    [cuid, phone, openNotification, onVerified]
+    [cuid, phone, openNotification, onVerified, queryClient]
   );
 
   const resendOTP = useCallback(async () => {
