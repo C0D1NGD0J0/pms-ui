@@ -19,7 +19,7 @@ import {
 interface SettingsTabProps {
   profileForm: UseFormReturnType<ProfileFormValues>;
   handleNestedChange: (section: string, field: string, value: any) => void;
-  /** Users own their notification preferences and passkeys. */
+  /** Users own their sign-in method, GDPR choices and notification preferences. */
   isOwnProfile?: boolean;
 }
 
@@ -184,59 +184,61 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         />
       </FormSection>
 
-      <FormSection
-        title={tg("sectionTitle")}
-        description={tg("sectionDescription")}
-      >
-        <div className="form-fields">
-          <FormField>
-            <FormLabel
-              htmlFor="dataRetentionPolicy"
-              label={tg("dataRetention")}
-              tooltip="Controls how long your data is retained after account closure"
-            />
-            <Select
-              id="dataRetentionPolicy"
-              name="dataRetentionPolicy"
-              value={
-                profileForm.values.settings.gdprSettings.dataRetentionPolicy
-              }
-              onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                handleNestedChange(
-                  "settings.gdprSettings",
-                  "dataRetentionPolicy",
-                  e.target.value
-                )
-              }
-              options={[
-                { value: "standard", label: "Standard" },
-                { value: "extended", label: "Extended" },
-                { value: "minimal", label: "Minimal" },
-              ]}
-            />
-          </FormField>
-        </div>
+      {isOwnProfile && (
+        <FormSection
+          title={tg("sectionTitle")}
+          description={tg("sectionDescription")}
+        >
+          <div className="form-fields">
+            <FormField>
+              <FormLabel
+                htmlFor="dataRetentionPolicy"
+                label={tg("dataRetention")}
+                tooltip="Controls how long your data is retained after account closure"
+              />
+              <Select
+                id="dataRetentionPolicy"
+                name="dataRetentionPolicy"
+                value={
+                  profileForm.values.settings.gdprSettings.dataRetentionPolicy
+                }
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                  handleNestedChange(
+                    "settings.gdprSettings",
+                    "dataRetentionPolicy",
+                    e.target.value
+                  )
+                }
+                options={[
+                  { value: "standard", label: "Standard" },
+                  { value: "extended", label: "Extended" },
+                  { value: "minimal", label: "Minimal" },
+                ]}
+              />
+            </FormField>
+          </div>
 
-        <ToggleListItem
-          title={tg("dataProcessing")}
-          description={tg("dataProcessingDescription")}
-          icon="bx-shield-check"
-          initialState={
-            profileForm.values.settings.gdprSettings.dataProcessingConsent
-          }
-          onChange={(newState) =>
-            handleNestedChange(
-              "settings.gdprSettings",
-              "dataProcessingConsent",
-              newState
-            )
-          }
-          name="settings.gdprSettings.dataProcessingConsent"
-          disabled={
-            profileForm.values.settings.gdprSettings.dataProcessingConsent
-          }
-        />
-      </FormSection>
+          <ToggleListItem
+            title={tg("dataProcessing")}
+            description={tg("dataProcessingDescription")}
+            icon="bx-shield-check"
+            initialState={
+              profileForm.values.settings.gdprSettings.dataProcessingConsent
+            }
+            onChange={(newState) =>
+              handleNestedChange(
+                "settings.gdprSettings",
+                "dataProcessingConsent",
+                newState
+              )
+            }
+            name="settings.gdprSettings.dataProcessingConsent"
+            disabled={
+              profileForm.values.settings.gdprSettings.dataProcessingConsent
+            }
+          />
+        </FormSection>
+      )}
     </div>
   );
 };
