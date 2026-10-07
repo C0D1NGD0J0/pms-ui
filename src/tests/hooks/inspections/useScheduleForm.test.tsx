@@ -297,7 +297,7 @@ describe("useScheduleForm", () => {
     const terminated = result.current.leaseOptions.find(
       (o: any) => o.value === "lease-terminated"
     );
-    expect(terminated.label).toContain("(terminated)");
+    expect(terminated!.label).toContain("(terminated)");
 
     act(() => {
       result.current.form.setFieldValue("leaseId", "lease-terminated");
