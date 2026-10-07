@@ -6,7 +6,7 @@
 
 .csv-template {
   margin-top: 1rem;
-  border-top: 1px solid themeColor('light-grey', 0.6);
+  border-top: 1px solid themeColor("light-grey", 0.6);
   padding-top: $space-md;
 
   p {
@@ -15,12 +15,12 @@
     gap: 0.5rem;
 
     i {
-      color: themeColor('primary');
+      color: themeColor("primary");
       font-size: $fs-sm;
     }
 
     a {
-      color: themeColor('primary');
+      color: themeColor("primary");
       text-decoration: none;
       font-weight: 500;
 
@@ -33,12 +33,12 @@
 
 .modal-description {
   margin-bottom: 1.5rem;
-  color: themeColor('grey');
+  color: themeColor("grey");
 }
 
 .validation-results {
   .validation-summary {
-    background-color: themeColor('primary', 0.05);
+    background-color: themeColor("brand-ink", 0.05);
     border-radius: $border-radius-lg;
     padding: $space-md;
     margin-bottom: 1.5rem;
@@ -46,7 +46,7 @@
     h3 {
       font-size: 1.125rem;
       margin-bottom: 1rem;
-      color: themeColor('primary');
+      color: themeColor("primary");
     }
   }
 
@@ -62,33 +62,33 @@
 
     .stat-label {
       font-size: 0.875rem;
-      color: themeColor('grey');
+      color: themeColor("grey");
       margin-bottom: 0.25rem;
     }
 
     .stat-value {
       font-size: $fs-sm;
       font-weight: 600;
-      color: themeColor('primary');
+      color: themeColor("primary");
     }
 
     &.error .stat-value {
-      color: themeColor('danger');
+      color: themeColor("danger");
     }
   }
 }
 
 .validation-errors,
 .processing-errors {
-  background-color: themeColor('warning', 0.05);
-  border-left: 3px solid themeColor('warning');
+  background-color: themeColor("warning", 0.05);
+  border-left: 3px solid themeColor("warning");
   padding: $space-md;
   border-radius: $border-radius-md;
 
   h4 {
     font-size: 1rem;
     margin-bottom: 0.75rem;
-    color: themeColor('warning');
+    color: themeColor("warning");
   }
 
   .error-list {
@@ -98,7 +98,7 @@
 
     .error-item {
       padding: $space-sm 0;
-      border-bottom: 1px dashed themeColor('warning', 0.2);
+      border-bottom: 1px dashed themeColor("warning", 0.2);
       font-size: 0.875rem;
 
       &:last-child {
@@ -107,7 +107,7 @@
 
       .error-row {
         font-weight: 600;
-        color: themeColor('warning');
+        color: themeColor("warning");
       }
     }
   }
@@ -128,15 +128,15 @@
 
     i {
       font-size: 32px;
-      color: themeColor('white');
+      color: themeColor("white");
     }
 
     &.success {
-      background-color: themeColor('success');
+      background-color: themeColor("success");
     }
 
     &.error {
-      background-color: themeColor('danger');
+      background-color: themeColor("danger");
     }
   }
 
@@ -159,31 +159,31 @@
 
   i {
     font-size: 32px;
-    color: themeColor('primary');
+    color: themeColor("primary");
     margin-bottom: 1rem;
   }
 
   p {
-    color: themeColor('grey');
+    color: themeColor("grey");
   }
 }
 
 .action-hint {
   text-align: center;
   font-style: italic;
-  color: themeColor('grey');
+  color: themeColor("grey");
   margin-top: 1.5rem;
 }
 
 // File input related styles
 .file-input-container {
-  border: 2px dashed themeColor('light-grey');
+  border: 2px dashed themeColor("light-grey");
   border-radius: $border-radius-lg;
   padding: $space-xl;
   transition: border-color $transition-normal;
 
   &:hover {
-    border-color: themeColor('primary');
+    border-color: themeColor("brand-ink");
   }
 
   .file-upload-area {
@@ -191,7 +191,7 @@
 
     i {
       font-size: 32px;
-      color: themeColor('grey');
+      color: themeColor("grey");
       margin-bottom: 0.5rem;
     }
 
@@ -200,7 +200,7 @@
 
       &.help-text {
         font-size: 0.875rem;
-        color: themeColor('grey');
+        color: themeColor("grey");
       }
     }
   }
@@ -216,7 +216,7 @@
       gap: 0.75rem;
 
       i {
-        color: themeColor('primary');
+        color: themeColor("primary");
         font-size: $fs-base;
       }
 
@@ -225,9 +225,394 @@
       }
 
       .file-size {
-        color: themeColor('grey');
+        color: themeColor("grey");
         font-size: 0.875rem;
       }
+    }
+  }
+}
+
+// ── Column-mapping wizard ──────────────────────────────────────────────
+
+.csv-wizard-steps {
+  display: flex;
+  align-items: center;
+  margin-bottom: $space-lg;
+  padding-bottom: $space-md;
+  border-bottom: 1px solid themeColor("light-grey", 0.5);
+
+  &__item {
+    flex: 1;
+    display: flex;
+    gap: $space-sm;
+    position: relative;
+    align-items: center;
+
+    &:not(:last-child)::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      margin: 0 $space-sm;
+      background-color: themeColor("light-grey", 0.6);
+      transition: background-color $transition-normal;
+    }
+
+    &--done:not(:last-child)::after {
+      background-color: themeColor("success");
+    }
+  }
+
+  &__dot {
+    display: flex;
+    width: $space-lg;
+    height: $space-lg;
+    font-size: $fs-sm;
+    padding: $space-lg;
+    border-radius: 50%;
+    align-items: center;
+    min-width: $space-lg;
+    justify-content: center;
+    font-weight: $fw-light;
+    color: themeColor("grey");
+    transition: all $transition-normal;
+    background-color: themeColor("light-grey", 0.8);
+
+    i {
+      font-size: $fs-sm;
+    }
+  }
+
+  &__label {
+    font-weight: 500;
+    font-size: $fs-sm;
+    white-space: nowrap;
+    text-transform: lowercase;
+    color: themeColor("primary");
+  }
+
+  &__item--active &__dot {
+    background-color: themeColor("brand");
+    color: themeColor("white");
+  }
+
+  &__item--active &__label {
+    color: themeColor("primary");
+    font-weight: 600;
+  }
+
+  &__item--done &__dot {
+    background-color: themeColor("success");
+    color: themeColor("white");
+  }
+
+  &__item--done &__label {
+    color: themeColor("success");
+  }
+}
+
+.csv-wizard-step {
+  &__intro {
+    color: themeColor("grey");
+    margin-bottom: $space-md;
+    font-size: $fs-base;
+  }
+}
+
+.csv-wizard-loading {
+  font-size: 0.85rem;
+  color: themeColor("grey");
+  margin-right: auto;
+}
+
+// Platform select step
+.csv-platform-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: $space-md;
+}
+
+.csv-platform-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-lg $space-md;
+  border: 1.5px solid themeColor("light-grey", 0.6);
+  border-radius: $border-radius-lg;
+  background-color: themeColor("white");
+  cursor: pointer;
+  transition: all $transition-normal;
+  font-family: inherit;
+
+  &:hover {
+    border-color: themeColor("brand-ink", 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $space-sm;
+    height: $space-sm;
+    border-radius: 50%;
+    font-size: $fs-base;
+    color: themeColor("brand-ink");
+    background-color: themeColor("brand-ink", 0.1);
+  }
+
+  // Per-platform accent so the grid doesn't read as one flat grey block
+  &--appfolio &__icon {
+    color: themeColor("blue-ink");
+    background-color: themeColor("blue-ink", 0.1);
+  }
+
+  &--buildium &__icon {
+    color: themeColor("success");
+    background-color: themeColor("success", 0.1);
+  }
+
+  &--yardi &__icon {
+    color: themeColor("secondary");
+    background-color: themeColor("secondary", 0.15);
+  }
+
+  &--rentec &__icon {
+    color: themeColor("warning");
+    background-color: themeColor("warning", 0.15);
+  }
+
+  &--other &__icon {
+    color: themeColor("grey");
+    background-color: themeColor("grey", 0.12);
+  }
+
+  &--selected {
+    border-color: themeColor("brand-ink");
+    background-color: themeColor("brand-ink", 0.05);
+
+    .csv-platform-card__icon {
+      color: themeColor("white");
+      background-color: themeColor("brand");
+    }
+  }
+
+  &__label {
+    font-size: $fs-sm;
+    font-weight: $fw-light;
+    text-align: center;
+  }
+}
+
+// Mapping step
+.csv-mapping-step__warning {
+  background-color: themeColor("warning", 0.08);
+  border-left: 3px solid themeColor("warning");
+  border-radius: $border-radius-md;
+  padding: $space-sm $space-md;
+  font-size: 0.9rem;
+  margin-bottom: $space-md;
+}
+
+.csv-mapping-table {
+  border: 1px solid themeColor("light-grey", 0.5);
+  border-radius: $border-radius-lg;
+  max-height: 22rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  &__header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: $space-md;
+    padding: $space-sm $space-md;
+    background-color: themeColor("off-white");
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: themeColor("grey");
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    border-bottom: 1px solid themeColor("light-grey", 0.5);
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: $space-md;
+    align-items: center;
+    padding: $space-sm $space-md;
+    background-color: themeColor("white");
+    border-top: 1px solid themeColor("light-grey", 0.35);
+
+    &:first-child {
+      border-top: none;
+    }
+  }
+
+  &__source {
+    font-size: 0.95rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__sample {
+    color: themeColor("grey");
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Results step
+.csv-results-step {
+  &--pending {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $space-md;
+    padding: $space-xl 0;
+    text-align: center;
+
+    i {
+      font-size: 2rem;
+      color: themeColor("primary");
+    }
+
+    p {
+      color: themeColor("grey");
+    }
+  }
+
+  &__message {
+    margin: 0 0 $space-sm;
+  }
+
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-lg;
+    margin-top: $space-sm;
+  }
+
+  &__stat {
+    display: flex;
+    flex-direction: column;
+
+    &-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    &-label {
+      font-size: 0.75rem;
+      color: themeColor("grey");
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+  }
+
+  &__errors {
+    margin-top: $space-md;
+  }
+}
+
+.row-error-list {
+  max-height: 15rem;
+  overflow-y: auto;
+  border: 1px solid themeColor("warning", 0.3);
+  background-color: themeColor("warning", 0.05);
+  border-radius: $border-radius-md;
+  padding: $space-md;
+
+  &__heading {
+    font-size: 0.9rem;
+    margin: 0 0 $space-sm;
+    color: themeColor("warning");
+  }
+
+  &__items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  &__item {
+    padding: $space-sm 0;
+    border-top: 1px dashed themeColor("warning", 0.25);
+    font-size: 0.85rem;
+
+    &:first-child {
+      border-top: none;
+    }
+  }
+
+  &__field-errors {
+    list-style: none;
+    padding-left: $space-md;
+    margin: $space-xs 0 0;
+  }
+
+  &__field-name {
+    font-weight: 600;
+  }
+}
+
+// ── Dark mode ──────────────────────────────────────────────────────────
+// Light-grey dividers/dots wash out and `white` surfaces aren't remapped, so
+// give them dark surfaces. Brand accents need no override (brand tokens).
+[data-theme="dark"] {
+  .csv-wizard-steps {
+    border-bottom-color: hslaGen($dark-border);
+
+    &__dot {
+      color: hslaGen($dark-muted);
+      background-color: hslaGen($dark-elevated);
+    }
+
+    &__label {
+      color: hslaGen($dark-muted);
+    }
+
+    &__item:not(:last-child)::after {
+      background-color: hslaGen($dark-border);
+    }
+
+    &__item--active &__label {
+      color: hslaGen($dark-text);
+    }
+  }
+
+  .csv-platform-card {
+    background-color: hslaGen($dark-surface);
+    border-color: hslaGen($dark-border);
+  }
+
+  .csv-mapping-table {
+    border-color: hslaGen($dark-border);
+
+    &__header {
+      border-bottom-color: hslaGen($dark-border);
+    }
+
+    &__row {
+      background-color: hslaGen($dark-surface);
+      border-top-color: hslaGen($dark-border);
+    }
+  }
+
+  .csv-template {
+    border-top-color: hslaGen($dark-border);
+
+    p i,
+    p a {
+      color: hslaGen($dark-text);
     }
   }
 }

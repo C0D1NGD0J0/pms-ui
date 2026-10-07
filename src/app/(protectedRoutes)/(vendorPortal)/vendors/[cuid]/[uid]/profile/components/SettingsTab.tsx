@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { ListItem } from "@components/ListItem/ListItem";
-import { ToggleListItem } from "@components/FormElements";
+import { NotificationPreferences } from "@components/NotificationPreferences";
 import {
   PanelsWrapper,
   PanelContent,
@@ -16,53 +17,50 @@ interface SettingsTabProps {
     lang?: string;
     timezone?: string;
   };
-  gdpr?: Record<string, any>;
-  isPhoneVerified?: boolean;
-  smsConsented?: boolean;
-  onSMSConsentChange?: (consented: boolean) => void;
+  gdpr?: { dataProcessingConsent?: boolean };
 }
 
 export const SettingsTab: React.FC<SettingsTabProps> = ({
   preferences,
   gdpr,
-  isPhoneVerified,
-  smsConsented,
-  onSMSConsentChange,
 }) => {
+  const t = useTranslations("profile.view");
+  const ts = useTranslations("profile.settings");
+
   const accountItems = [
     {
       icon: "bx-palette",
-      label: "Theme",
+      label: ts("theme"),
       value: preferences.theme
         ? preferences.theme.charAt(0).toUpperCase() + preferences.theme.slice(1)
         : "N/A",
     },
     {
       icon: "bx-world",
-      label: "Language",
+      label: ts("language"),
       value: preferences.lang ?? "N/A",
     },
     {
       icon: "bx-time",
-      label: "Time Zone",
+      label: ts("timeZone"),
       value: preferences.timezone ?? "N/A",
     },
     {
       icon: "bx-shield-alt",
-      label: "GDPR Consent",
-      value: gdpr?.dataProcessingConsent ? "Granted" : "Not Granted",
+      label: t("gdprConsent"),
+      value: gdpr?.dataProcessingConsent ? t("granted") : t("notGranted"),
     },
   ];
 
   return (
     <PanelsWrapper>
       <Panel>
-        <PanelHeader header={{ title: "Account Settings" }} />
+        <PanelHeader header={{ title: t("accountSettings") }} />
         <PanelContent>
           <div className="info-list">
-            {accountItems.map((item, i) => (
+            {accountItems.map((item) => (
               <ListItem
-                key={i}
+                key={item.icon}
                 variant="info"
                 icon={item.icon}
                 title={item.label}
@@ -74,21 +72,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       </Panel>
 
       <Panel>
-        <PanelHeader header={{ title: "Notification Preferences" }} />
+        <PanelHeader header={{ title: t("notificationPreferences") }} />
         <PanelContent>
-          <ToggleListItem
-            title="SMS Notifications"
-            description={
-              isPhoneVerified
-                ? "Receive important notifications via SMS"
-                : "Verify your phone number to enable SMS notifications"
-            }
-            icon="bx-message-square-dots"
-            initialState={smsConsented || false}
-            onChange={(newState) => onSMSConsentChange?.(newState)}
-            name="smsConsent"
-            disabled={!isPhoneVerified}
-          />
+          {/* Vendors change their preferences here (there's no separate edit step) */}
+          <NotificationPreferences />
         </PanelContent>
       </Panel>
     </PanelsWrapper>

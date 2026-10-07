@@ -32,49 +32,60 @@ export function InvoicesCard({ invoices, currency }: InvoicesCardProps) {
           </p>
         </div>
       </div>
-      <div className="settings-card__body" style={{ padding: 0 }}>
+      <div className="settings-card__body settings-card__body--flush">
         {invoices.length > 0 ? (
-          <table className="settings-invoice-table">
-            <thead>
-              <tr>
-                <th>Invoice</th>
-                <th>Date</th>
-                <th>Amount</th>
-                <th>Status</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.map((inv) => (
-                <tr key={inv.invoiceId}>
-                  <td>{inv.number || inv.invoiceId}</td>
-                  <td>
-                    {formatDate(inv.paidAt, { displayFormat: "shortMonth" })}
-                  </td>
-                  <td>
-                    {formatCurrency(Math.round(inv.amountPaid * 100), currency)}
-                  </td>
-                  <td>
-                    <span className="status-badge completed">Paid</span>
-                  </td>
-                  <td>
-                    {inv.pdfUrl && (
-                      <a
-                        href={inv.pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-outline btn-sm"
-                      >
-                        <Icon name="bx-download" />
-                      </a>
-                    )}
-                  </td>
+          <div className="settings-invoice-table__scroll">
+            <table className="settings-invoice-table">
+              <thead>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Date</th>
+                  <th className="settings-invoice-table__amount">Amount</th>
+                  <th>Status</th>
+                  <th aria-label="Download" />
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {invoices.map((inv) => (
+                  <tr key={inv.invoiceId}>
+                    <td
+                      className="settings-invoice-table__number"
+                      title={inv.number || inv.invoiceId}
+                    >
+                      {inv.number || inv.invoiceId}
+                    </td>
+                    <td>
+                      {formatDate(inv.paidAt, { displayFormat: "shortMonth" })}
+                    </td>
+                    <td className="settings-invoice-table__amount">
+                      {formatCurrency(
+                        Math.round(inv.amountPaid * 100),
+                        currency
+                      )}
+                    </td>
+                    <td>
+                      <span className="status-badge completed">Paid</span>
+                    </td>
+                    <td className="settings-invoice-table__action">
+                      {inv.pdfUrl && (
+                        <a
+                          href={inv.pdfUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-outline btn-sm"
+                          aria-label={`Download invoice ${inv.number || inv.invoiceId}`}
+                        >
+                          <Icon name="bx-download" />
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
-          <div className="detail-empty-state" style={{ padding: "2rem" }}>
+          <div className="detail-empty-state settings-invoice-table__empty">
             <Icon name="bx-receipt" />
             <p>No invoices yet</p>
           </div>

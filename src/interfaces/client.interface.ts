@@ -72,6 +72,7 @@ export interface IClientSubscription {
   nextBillingDate: string;
   canceledAt: string | null;
   pendingDowngradeAt: string | null;
+  // Flat counts, as sent by GET /clients/:cuid (client.service getClientDetails)
   currentSeats: number;
   currentProperties: number;
   currentUnits: number;

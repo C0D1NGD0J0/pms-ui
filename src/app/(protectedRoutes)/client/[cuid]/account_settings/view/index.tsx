@@ -177,27 +177,24 @@ export function AccountSettingsView({
                 : "Payment Canceled"
           }
         >
-          <div style={{ textAlign: "center", padding: "2rem" }}>
+          <div className="payment-result">
             <Icon
               name={
                 paymentStatus === "success" ? "bx-check-circle" : "bx-x-circle"
               }
               size="4rem"
-              color={
-                paymentStatus === "success"
-                  ? "var(--success-color)"
-                  : "var(--warning-color)"
-              }
-              style={{ marginBottom: "1rem" }}
+              className={`payment-result__icon ${
+                paymentStatus === "success" ? "text-success" : "text-warning"
+              }`}
             />
-            <h3 style={{ marginBottom: "1rem" }}>
+            <h3 className="payment-result__title">
               {paymentStatus === "success"
                 ? "Payment Processed Successfully"
                 : paymentStatus === "failed"
                   ? "Payment Failed"
                   : "Payment Was Not Completed"}
             </h3>
-            <p style={{ marginBottom: "2rem" }}>
+            <p className="payment-result__message">
               {paymentMessage ||
                 (paymentStatus === "success"
                   ? "Your payment has been processed. Your subscription has been updated."

@@ -27,6 +27,7 @@ export const Button: React.FC<ButtonProps> = ({
   className,
   formId = "",
   ariaLabel,
+  "aria-label": ariaLabelAttribute,
   type = "button",
   renderChildren = false,
   iconPosition = "left",
@@ -42,7 +43,7 @@ export const Button: React.FC<ButtonProps> = ({
       {...(formId && formId.trim() !== "" && { form: formId })}
       disabled={isDisabled}
       onClick={onClick}
-      aria-label={ariaLabel || displayText}
+      aria-label={ariaLabel || ariaLabelAttribute || displayText || undefined}
       className={`btn ${className ? className : ""} ${
         loading ? "btn-loading" : ""
       }`}

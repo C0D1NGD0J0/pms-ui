@@ -18,38 +18,19 @@ export const DeactivateEmployeeModal: React.FC<
     <Modal isOpen={isOpen} onClose={onClose} size="small">
       <Modal.Header title="Remove Employee" onClose={onClose} />
       <Modal.Content>
-        <div className="modal-body">
-          <p style={{ marginBottom: "1rem" }}>
+        <div className="modal-body deactivate-modal">
+          <p className="deactivate-modal__lead">
             Are you sure you want to remove <strong>{employeeName}</strong>?
           </p>
-          <p
-            style={{
-              fontSize: "0.9rem",
-            }}
-          >
-            This action will:
-          </p>
-          <ul
-            style={{
-              marginTop: "0.5rem",
-              paddingLeft: "1.5rem",
-              fontSize: "0.9rem",
-            }}
-          >
+          <p>This action will:</p>
+          <ul className="deactivate-modal__list">
             <li>Disconnect them from this client</li>
             <li>Mark their account as inactive (isConnected: false)</li>
             <li>Free up 1 seat in your subscription</li>
             <li>Preserve all their data for compliance and audit purposes</li>
             <li>They will NOT be able to login to this account</li>
           </ul>
-          <p
-            style={{
-              marginTop: "1rem",
-              fontSize: "0.85rem",
-              fontStyle: "italic",
-              color: "var(--text-secondary)",
-            }}
-          >
+          <p className="deactivate-modal__note">
             Note: You can reconnect this employee later if needed.
           </p>
         </div>

@@ -9,43 +9,86 @@ jest.mock("@store/auth.store", () => ({
   }),
 }));
 
+// Ended leases relative to today, so the move-out window checks don't drift with the calendar
+const daysAgo = (days: number) => {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return date.toISOString().slice(0, 10);
+};
+const RECENTLY_TERMINATED_ON = daysAgo(5);
+
 jest.mock("@services/lease", () => ({
   leaseService: {
-    getFilteredLeases: jest.fn().mockResolvedValue({
-      items: [
-        {
-          _id: "lease-10",
-          luid: "lease-10",
-          tenantName: "John Smith",
-          propertyAddress: "123 Oak St",
-          unitNumber: "2B",
-          endDate: "2027-03-31",
-          startDate: "2026-04-01",
-          gracePeriodDays: 7,
-          fees: { securityDeposit: 2400 },
-          property: {
-            pid: "prop-1",
-            name: "Oak Property",
-            managedByUid: "staff-1",
+    getFilteredLeases: jest.fn((_cuid: string, params: any) => {
+      const status = params?.filter?.status;
+      if (status === "expired") {
+        return Promise.resolve({
+          items: [
+            {
+              luid: "lease-expired-long-ago",
+              status: "expired",
+              propertyAddress: "9 Old Rd",
+              endDate: daysAgo(60),
+              startDate: daysAgo(425),
+              fees: { securityDeposit: 1000 },
+              property: { pid: "prop-3", name: "Old Property" },
+            },
+          ],
+        });
+      }
+      if (status === "terminated") {
+        return Promise.resolve({
+          items: [
+            {
+              luid: "lease-terminated",
+              status: "terminated",
+              tenant: { fullName: "Sam Lee" },
+              propertyAddress: "7 Pine St",
+              endDate: daysAgo(-200),
+              terminationDate: RECENTLY_TERMINATED_ON,
+              startDate: daysAgo(165),
+              fees: { securityDeposit: 1500 },
+              property: { pid: "prop-4", name: "Pine Property" },
+            },
+          ],
+        });
+      }
+      return Promise.resolve({
+        items: [
+          {
+            _id: "lease-10",
+            luid: "lease-10",
+            tenantName: "John Smith",
+            propertyAddress: "123 Oak St",
+            unitNumber: "2B",
+            endDate: "2027-03-31",
+            startDate: "2026-04-01",
+            gracePeriodDays: 7,
+            fees: { securityDeposit: 2400 },
+            property: {
+              pid: "prop-1",
+              name: "Oak Property",
+              managedByUid: "staff-1",
+            },
           },
-        },
-        {
-          _id: "lease-20",
-          luid: "lease-20",
-          tenantName: "Jane Doe",
-          propertyAddress: "456 Elm St",
-          unitNumber: "1A",
-          endDate: "2026-08-20",
-          startDate: "2025-09-01",
-          gracePeriodDays: 5,
-          fees: { securityDeposit: 1800 },
-          property: {
-            pid: "prop-2",
-            name: "Elm Property",
-            managedByUid: "staff-2",
+          {
+            _id: "lease-20",
+            luid: "lease-20",
+            tenantName: "Jane Doe",
+            propertyAddress: "456 Elm St",
+            unitNumber: "1A",
+            endDate: "2026-08-20",
+            startDate: "2025-09-01",
+            gracePeriodDays: 5,
+            fees: { securityDeposit: 1800 },
+            property: {
+              pid: "prop-2",
+              name: "Elm Property",
+              managedByUid: "staff-2",
+            },
           },
-        },
-      ],
+        ],
+      });
     }),
   },
 }));
@@ -236,6 +279,79 @@ describe("useScheduleForm", () => {
 
     // endDate 2026-08-20 + 3 days (expiryGracePeriodDays) = 2026-08-23
     expect(result.current.maxDate).toBe("2026-08-23");
+  });
+
+  it("offers recently ended leases for a move-out only", async () => {
+    const { result } = renderHook(() => useScheduleForm(true), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(
+        result.current.leaseOptions.some(
+          (o: any) => o.value === "lease-terminated"
+        )
+      ).toBe(true);
+    });
+
+    const terminated = result.current.leaseOptions.find(
+      (o: any) => o.value === "lease-terminated"
+    );
+    expect(terminated!.label).toContain("(terminated)");
+
+    act(() => {
+      result.current.form.setFieldValue("leaseId", "lease-terminated");
+    });
+
+    expect(result.current.availableTypeOptions).toEqual([
+      { value: "move_out", label: "Move-Out" },
+    ]);
+  });
+
+  it("leaves out leases that ended more than 30 days ago", async () => {
+    const { result } = renderHook(() => useScheduleForm(true), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(
+        result.current.leaseOptions.some(
+          (o: any) => o.value === "lease-terminated"
+        )
+      ).toBe(true);
+    });
+
+    expect(
+      result.current.leaseOptions.some(
+        (o: any) => o.value === "lease-expired-long-ago"
+      )
+    ).toBe(false);
+  });
+
+  it("computes maxDate for an ended lease's move-out as 30 days after it ended", async () => {
+    const { result } = renderHook(() => useScheduleForm(true), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(
+        result.current.leaseOptions.some(
+          (o: any) => o.value === "lease-terminated"
+        )
+      ).toBe(true);
+    });
+
+    act(() => {
+      result.current.form.setFieldValue("leaseId", "lease-terminated");
+      result.current.form.setFieldValue("type", "move_out");
+    });
+
+    const expected = new Date(`${RECENTLY_TERMINATED_ON}T00:00:00`);
+    expected.setDate(expected.getDate() + 30);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    expect(result.current.maxDate).toBe(
+      `${expected.getFullYear()}-${pad(expected.getMonth() + 1)}-${pad(expected.getDate())}`
+    );
   });
 
   it("computes maxDate for routine as endDate", async () => {

@@ -29,8 +29,6 @@ function StaffPage({ params }: StaffPageProps) {
       staffCount={logic.staffCount}
       managerCount={logic.managerCount}
       permission={logic.permission}
-      isAddEmployeeModalOpen={logic.isAddEmployeeModalOpen}
-      isSubmittingInvite={logic.isSubmittingInvite}
       showDeactivateModal={logic.showDeactivateModal}
       selectedEmployee={logic.selectedEmployee}
       removeEmployeeMutation={logic.removeEmployeeMutation}
@@ -41,8 +39,6 @@ function StaffPage({ params }: StaffPageProps) {
       onConfirmDeactivate={logic.handleConfirmDeactivate}
       onCancelDeactivate={logic.handleCancelDeactivate}
       onAddNewEmployee={logic.handleAddNewEmployee}
-      onCloseModal={logic.handleCloseModal}
-      onSubmitEmployeeInvite={logic.handleSubmitEmployeeInvite}
       onSortDirectionChange={logic.handleSortDirectionChange}
       onPageChange={logic.handlePageChange}
       onSortByChange={logic.handleSortByChange}

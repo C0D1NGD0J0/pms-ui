@@ -144,11 +144,11 @@ export const AccountSetup: React.FC<AccountSetupProps> = ({
           label={
             <>
               I agree to the{" "}
-              <a href="#" target="_blank" rel="noopener noreferrer">
+              <a href="/terms" target="_blank" rel="noopener noreferrer">
                 Terms of Service
               </a>{" "}
               and{" "}
-              <a href="#" target="_blank" rel="noopener noreferrer">
+              <a href="/privacy" target="_blank" rel="noopener noreferrer">
                 Privacy Policy
               </a>
             </>

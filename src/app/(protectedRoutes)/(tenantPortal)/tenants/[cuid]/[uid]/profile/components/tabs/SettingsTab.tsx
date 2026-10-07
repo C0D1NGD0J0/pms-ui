@@ -1,7 +1,10 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { ListItem } from "@components/ListItem/ListItem";
+import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
+import { NotificationPreferencesSummary } from "@components/NotificationPreferences";
 import {
   PanelsWrapper,
   PanelContent,
@@ -10,95 +13,76 @@ import {
 } from "@components/Panel";
 
 interface SettingsTabProps {
-  settings: any;
-  policies: any;
+  settings: {
+    theme?: string;
+    lang?: string;
+    timeZone?: string;
+    loginType?: string;
+    gdprSettings?: { dataProcessingConsent?: boolean };
+  };
+  policies: {
+    tos?: { accepted?: boolean };
+    marketing?: { accepted?: boolean };
+  };
 }
 
 export const SettingsTab: React.FC<SettingsTabProps> = ({
   policies,
   settings,
 }) => {
+  const t = useTranslations("profile.view");
+  const ts = useTranslations("profile.settings");
+  const tp = useTranslations("profile.policies");
+  // Preferences belong to the signed-in user — only a tenant sees their own here
+  const { isTenant } = useUnifiedPermissions();
+
   const settingsItems = [
     {
       icon: "bx-palette",
-      label: "Theme",
+      label: ts("theme"),
       value: settings.theme
         ? settings.theme.charAt(0).toUpperCase() + settings.theme.slice(1)
         : "N/A",
     },
-    { icon: "bx-world", label: "Language", value: settings.lang ?? "N/A" },
-    { icon: "bx-time", label: "Time Zone", value: settings.timeZone ?? "N/A" },
-    { icon: "bx-key", label: "Login Type", value: settings.loginType ?? "N/A" },
+    { icon: "bx-world", label: ts("language"), value: settings.lang ?? "N/A" },
+    {
+      icon: "bx-time",
+      label: ts("timeZone"),
+      value: settings.timeZone ?? "N/A",
+    },
+    {
+      icon: "bx-key",
+      label: ts("loginType"),
+      value: settings.loginType ?? "N/A",
+    },
     {
       icon: "bx-shield-alt",
-      label: "GDPR Consent",
+      label: t("gdprConsent"),
       value: settings.gdprSettings?.dataProcessingConsent
-        ? "Granted"
-        : "Not Granted",
+        ? t("granted")
+        : t("notGranted"),
     },
     {
       icon: "bx-file",
-      label: "Terms of Service",
-      value: policies.tos?.accepted ? "Accepted" : "Not Accepted",
+      label: tp("tos"),
+      value: policies.tos?.accepted ? t("accepted") : t("notAccepted"),
     },
     {
       icon: "bx-envelope",
-      label: "Marketing Emails",
-      value: policies.marketing?.accepted ? "Opted In" : "Opted Out",
-    },
-  ];
-
-  const notificationItems = [
-    {
-      icon: "bx-envelope",
-      label: "Email Notifications",
-      value: settings.notifications?.emailNotifications
-        ? "Enabled"
-        : "Disabled",
-    },
-    {
-      icon: "bx-mobile",
-      label: "In-App Notifications",
-      value: settings.notifications?.inAppNotifications
-        ? "Enabled"
-        : "Disabled",
-    },
-    {
-      icon: "bx-wrench",
-      label: "Maintenance Alerts",
-      value: settings.notifications?.maintenance ? "Enabled" : "Disabled",
-    },
-    {
-      icon: "bx-credit-card",
-      label: "Payment Alerts",
-      value: settings.notifications?.payments ? "Enabled" : "Disabled",
-    },
-    {
-      icon: "bx-cog",
-      label: "System Notifications",
-      value: settings.notifications?.system ? "Enabled" : "Disabled",
-    },
-    {
-      icon: "bx-megaphone",
-      label: "Announcements",
-      value: settings.notifications?.announcements ? "Enabled" : "Disabled",
-    },
-    {
-      icon: "bx-message-square-dots",
-      label: "SMS Notifications",
-      value: settings.smsConsent?.consented ? "Enabled" : "Disabled",
+      label: t("marketingEmails"),
+      value: policies.marketing?.accepted ? t("optedIn") : t("optedOut"),
     },
   ];
 
   return (
     <PanelsWrapper>
       <Panel>
-        <PanelHeader header={{ title: "Account Settings" }} />
+        <PanelHeader header={{ title: t("accountSettings") }} />
         <PanelContent>
           <div className="info-list">
-            {settingsItems.map((item, i) => (
+            {settingsItems.map((item) => (
               <ListItem
-                key={i}
+                key={item.icon}
                 variant="info"
                 icon={item.icon}
                 title={item.label}
@@ -109,22 +93,16 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </PanelContent>
       </Panel>
 
-      <Panel>
-        <PanelHeader header={{ title: "Notification Preferences" }} />
-        <PanelContent>
-          <div className="info-list">
-            {notificationItems.map((item, i) => (
-              <ListItem
-                key={i}
-                variant="info"
-                icon={item.icon}
-                title={item.label}
-                subtitle={item.value}
-              />
-            ))}
-          </div>
-        </PanelContent>
-      </Panel>
+      {isTenant && (
+        <Panel>
+          <PanelHeader header={{ title: t("notificationPreferences") }} />
+          <PanelContent>
+            <div className="info-list">
+              <NotificationPreferencesSummary />
+            </div>
+          </PanelContent>
+        </Panel>
+      )}
     </PanelsWrapper>
   );
 };

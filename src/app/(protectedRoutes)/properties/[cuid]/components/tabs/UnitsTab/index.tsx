@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { extractChanges } from "@utils/helpers";
 import { Button } from "@components/FormElements";
+import { EmptyState } from "@components/EmptyState";
 import { useEntitlements } from "@src/hooks/contexts";
 import { Modal } from "@components/FormElements/Modal";
 import { PropertyFormValues } from "@interfaces/property.interface";
@@ -11,10 +12,12 @@ import { UnitsFormValues, UnitFormValues } from "@interfaces/unit.interface";
 import { useUnitForm } from "./hook";
 import {
   UnitFinancialInfo,
-  UnitNavigation,
+  getUnitStatus,
   UnitBasicInfo,
   UnitUtilities,
-  UnitActions,
+  isDraftUnit,
+  UnitEditor,
+  UnitsList,
 } from "./view";
 
 interface Props {
@@ -55,7 +58,6 @@ export function UnitsTab({ property }: Props) {
     allUnits,
     handleAddAnotherUnit,
     isEditMode,
-    totalUnitsCreated,
     newUnits,
     hasUnsavedChanges,
     propertyManagers,
@@ -94,15 +96,19 @@ export function UnitsTab({ property }: Props) {
     return changes !== null;
   };
 
+  const saveCurrentUnits = () => {
+    if (isEditMode) {
+      // in edit mode, handleSubmit expects UnitsFormValues
+      (handleSubmit as (values: UnitsFormValues) => void)(unitForm.values);
+    } else {
+      // in create mode, handleSubmit is wrapped with onSubmit and saves every draft
+      (handleSubmit as () => void)();
+    }
+  };
+
   const handleSaveAndSwitch = async () => {
     try {
-      if (isEditMode) {
-        // in edit mode, handleSubmit expects UnitsFormValues
-        (handleSubmit as (values: UnitsFormValues) => void)(unitForm.values);
-      } else {
-        // in create mode, handleSubmit is wrapped with onSubmit and expects no args
-        (handleSubmit as () => void)();
-      }
+      saveCurrentUnits();
     } catch (error) {
       console.error("Error saving unit:", error);
       return;
@@ -160,32 +166,13 @@ export function UnitsTab({ property }: Props) {
     handleAddAnotherUnit();
   };
 
-  if (!currentUnit && allUnits.length) {
+  if (!currentUnit && !allUnits.length) {
     return (
-      <UnitNavigation
-        units={allUnits}
-        currentUnit={null}
-        hasNextPage={hasNextPage}
-        onLoadMore={handleLoadMore}
-        validateUnit={validateUnit}
-        canAddUnit={canAddMoreUnits}
-        addNewUnit={handleAddUnit}
-        isLoadingMore={isFetchingNextPage}
-        setCurrentUnit={handleProtectedUnitSelect}
-        hasUnsavedChanges={checkUnitHasUnsavedChanges}
-      />
-    );
-  }
-
-  if (!currentUnit) {
-    return (
-      <div className="form-section">
-        <div className="form-header">
-          <h3>{t("units.title")}</h3>
-          <p>{t("units.noUnitsDesc")}</p>
-        </div>
-        <div className="units-tab__empty">
-          <p>{t("units.noUnits")}</p>
+      <EmptyState
+        icon={{ name: "bx-buildings", variant: "boxicon" }}
+        title={t("units.noUnits")}
+        description={t("units.noUnitsDesc")}
+        action={
           <Button
             type="button"
             label={t("units.addUnit")}
@@ -193,8 +180,8 @@ export function UnitsTab({ property }: Props) {
             className="btn btn-primary"
             onClick={handleAddUnit}
           />
-        </div>
-      </div>
+        }
+      />
     );
   }
 
@@ -206,26 +193,113 @@ export function UnitsTab({ property }: Props) {
     );
   }
 
-  return (
-    <div className="form-section">
-      <div className="units-tab__debug">
-        Mode: {isEditMode ? "Edit" : "Create"} | Unit: {currentUnit.unitNumber}{" "}
-        | ID: {currentUnit?.puid ? currentUnit.puid : "No ID"} | Units:{" "}
-        {totalUnitsCreated} ({pendingUnits} pending)
-      </div>
+  const numberingOptions =
+    formConfig?.prefixOptions?.map(({ value, label }) => ({ value, label })) ||
+    [];
 
-      <UnitNavigation
-        units={allUnits}
-        hasNextPage={hasNextPage}
-        currentUnit={currentUnit}
-        validateUnit={validateUnit}
-        onLoadMore={handleLoadMore}
-        canAddUnit={canAddMoreUnits}
-        addNewUnit={handleAddUnit}
-        isLoadingMore={isFetchingNextPage}
-        setCurrentUnit={handleProtectedUnitSelect}
-        hasUnsavedChanges={checkUnitHasUnsavedChanges}
-      />
+  const currentUnitIndex = currentUnit
+    ? allUnits.findIndex((unit) => unit.puid === currentUnit.puid)
+    : -1;
+  const editorTitle = currentUnit?.unitNumber
+    ? t("units.unitHeading", { number: currentUnit.unitNumber })
+    : t("units.unitFallback", { index: currentUnitIndex + 1 });
+
+  return (
+    <div className="units-workspace">
+      <div className="units-workspace__grid">
+        <UnitsList
+          units={allUnits}
+          currentUnit={currentUnit}
+          onSelect={handleProtectedUnitSelect}
+          validateUnit={validateUnit}
+          hasUnsavedChanges={checkUnitHasUnsavedChanges}
+          canAddUnit={canAddMoreUnits}
+          onAddUnit={handleAddUnit}
+          hasNextPage={hasNextPage}
+          isLoadingMore={isFetchingNextPage}
+          onLoadMore={handleLoadMore}
+          numberingScheme={unitNumberingScheme}
+          onNumberingSchemeChange={setUnitNumberingScheme}
+          numberingOptions={numberingOptions}
+          unitTypeOptions={formConfig?.unitTypes || []}
+        />
+
+        {currentUnit ? (
+          <UnitEditor
+            title={editorTitle}
+            status={getUnitStatus({
+              isValid: validateUnit(currentUnit).isValid,
+              isDraft: isDraftUnit(currentUnit),
+              hasChanges: hasUnsavedChanges,
+            })}
+            isDraft={isDraftUnit(currentUnit)}
+            canDuplicate={canAddMoreUnits}
+            onDuplicate={handleCopyUnit}
+            onDelete={() => handleDeleteRequest(currentUnit)}
+            onDiscardDraft={() =>
+              currentUnit.puid && handleRemoveUnit(currentUnit.puid)
+            }
+            onSave={saveCurrentUnits}
+            saveLabel={
+              isEditMode
+                ? t("units.saveChanges")
+                : t("units.saveNew", { count: pendingUnits })
+            }
+            // Validation errors are surfaced by handleSubmit, so Save stays clickable
+            saveDisabled={isSubmitting}
+          >
+            <section className="units-editor__section">
+              <h5 className="units-editor__section-title">
+                {t("units.sectionDetails")}
+              </h5>
+              <UnitBasicInfo
+                unit={currentUnit}
+                errors={unitForm.errors}
+                isFieldVisible={isVisible}
+                customPrefix={customPrefix}
+                isTouched={unitForm.isTouched}
+                onFieldChange={handleOnChange}
+                unitTypeOptions={formConfig?.unitTypes || []}
+                unitStatusOptions={formConfig?.unitStatus || []}
+                propertyManagers={propertyManagers}
+                isStructuralFieldLocked={isStructuralFieldLocked}
+              />
+            </section>
+
+            <section className="units-editor__section">
+              <h5 className="units-editor__section-title">
+                {t("units.sectionFees")}
+              </h5>
+              <UnitFinancialInfo
+                unit={currentUnit}
+                errors={unitForm.errors}
+                isTouched={unitForm.isTouched}
+                onFieldChange={handleOnChange}
+                currencyOptions={formConfig?.currencies || []}
+              />
+            </section>
+
+            <section className="units-editor__section">
+              <UnitUtilities
+                unit={currentUnit}
+                errors={unitForm.errors}
+                isTouched={unitForm.isTouched}
+                onFieldChange={handleOnChange}
+                amenitiesOptions={formConfig?.unitAmenities || []}
+                utilitiesOptions={formConfig?.unitUtilities || []}
+              />
+            </section>
+          </UnitEditor>
+        ) : (
+          <div className="units-workspace__prompt">
+            <EmptyState
+              type="info"
+              title={t("units.selectPromptTitle")}
+              description={t("units.selectPromptDesc")}
+            />
+          </div>
+        )}
+      </div>
 
       <Modal isOpen={showUnsavedModal} onClose={handleCancelNavigation}>
         <div className="units-modal__body">
@@ -294,87 +368,6 @@ export function UnitsTab({ property }: Props) {
           </div>
         </div>
       </Modal>
-
-      <div className="form-header">
-        <div className="form-actions">
-          <UnitActions
-            currentUnit={currentUnit}
-            onCopyUnit={handleCopyUnit}
-            canAddUnit={canAddMoreUnits}
-            onRemoveUnit={handleDeleteRequest}
-            unitNumberingScheme={unitNumberingScheme}
-            onNumberingSchemeChange={setUnitNumberingScheme}
-            prefixOptions={
-              formConfig?.prefixOptions?.map((option) => ({
-                ...option,
-                example: option.example || "",
-              })) || []
-            }
-          />
-        </div>
-      </div>
-
-      <div className="unit-editor">
-        <div className="form-content">
-          <UnitBasicInfo
-            unit={currentUnit}
-            errors={unitForm.errors}
-            isFieldVisible={isVisible}
-            customPrefix={customPrefix}
-            isTouched={unitForm.isTouched}
-            onFieldChange={handleOnChange}
-            unitTypeOptions={formConfig?.unitTypes || []}
-            unitStatusOptions={formConfig?.unitStatus || []}
-            propertyManagers={propertyManagers}
-            isStructuralFieldLocked={isStructuralFieldLocked}
-          />
-        </div>
-
-        <div className="form-content">
-          <UnitFinancialInfo
-            unit={currentUnit}
-            errors={unitForm.errors}
-            isTouched={unitForm.isTouched}
-            onFieldChange={handleOnChange}
-            currencyOptions={formConfig?.currencies || []}
-          />
-        </div>
-
-        <div className="form-content">
-          <UnitUtilities
-            unit={currentUnit}
-            errors={unitForm.errors}
-            isTouched={unitForm.isTouched}
-            onFieldChange={handleOnChange}
-            amenitiesOptions={formConfig?.unitAmenities || []}
-            utilitiesOptions={formConfig?.unitUtilities || []}
-          />
-        </div>
-      </div>
-
-      <div className="flex-row flex-grow">
-        <Button
-          label={tc("cancel")}
-          disabled={isSubmitting}
-          className="btn btn-outline btn-grow"
-          onClick={() => currentUnit.puid && handleRemoveUnit(currentUnit.puid)}
-        />
-        <Button
-          form="units-form"
-          onClick={() => {
-            if (isEditMode) {
-              (handleSubmit as (values: UnitsFormValues) => void)(
-                unitForm.values
-              );
-            } else {
-              (handleSubmit as () => void)();
-            }
-          }}
-          className="btn btn-primary btn-grow"
-          disabled={!unitForm.isValid || isSubmitting}
-          label={isEditMode ? t("units.editUnit") : tc("save")}
-        />
-      </div>
     </div>
   );
 }

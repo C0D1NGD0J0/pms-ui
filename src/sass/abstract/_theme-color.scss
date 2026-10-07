@@ -1,0 +1,15 @@
+/// themeColor — outputs hsla() referencing CSS custom properties.
+/// Use instead of hslaGen() for colors that should be tenant-overridable at runtime.
+/// The custom properties are declared in _custom-properties.scss and can be
+/// overridden per-tenant via JavaScript without a CSS rebuild.
+///
+/// Lives in its own side-effect-free partial so CSS modules can
+/// `@use` it without pulling in the global utilities _variables emits.
+@function themeColor($name, $alpha: 1) {
+  @return hsla(
+    var(--color-#{$name}-h),
+    var(--color-#{$name}-s),
+    var(--color-#{$name}-l),
+    #{$alpha}
+  );
+}

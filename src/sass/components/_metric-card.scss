@@ -31,7 +31,7 @@
     text-align: center;
 
     .metric-card__icon {
-      @include icon-badge('primary', 4.4rem, rounded);
+      @include icon-badge('brand-ink', 4.4rem, rounded);
       margin-bottom: $space-xs;
       align-self: center;
       i { font-size: $fs-xlg; }
@@ -48,7 +48,7 @@
     padding: $space-lg;
 
     .metric-card__icon {
-      @include icon-badge('primary', 4.8rem, rounded);
+      @include icon-badge('brand-ink', 4.8rem, rounded);
       i { font-size: $fs-xlg; }
     }
 

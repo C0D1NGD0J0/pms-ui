@@ -57,6 +57,7 @@ export const PasskeyManager: React.FC<PasskeyManagerProps> = ({ cuid }) => {
       authService.deletePasskey(cuid, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["passkeys", cuid] });
+      queryClient.invalidateQueries({ queryKey: [`/users/${cuid}/profile`] });
       openNotification(
         "success",
         t("security.passkeys"),
@@ -95,6 +96,7 @@ export const PasskeyManager: React.FC<PasskeyManagerProps> = ({ cuid }) => {
       });
 
       queryClient.invalidateQueries({ queryKey: ["passkeys", cuid] });
+      queryClient.invalidateQueries({ queryKey: [`/users/${cuid}/profile`] });
       openNotification(
         "success",
         t("security.passkeys"),

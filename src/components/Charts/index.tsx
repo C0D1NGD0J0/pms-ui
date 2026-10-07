@@ -111,12 +111,6 @@ const CustomTooltip = ({
   return null;
 };
 
-interface ChartProps {
-  data: ChartDataPoint[];
-  height?: number;
-  className?: string;
-}
-
 export const DonutChart = ({
   data,
   height = 250,

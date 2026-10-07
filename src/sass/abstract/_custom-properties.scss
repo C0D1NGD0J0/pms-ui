@@ -64,22 +64,22 @@
   --color-modal-bg-s: #{list.nth($dark-elevated, 2)};
   --color-modal-bg-l: #{list.nth($dark-elevated, 3)};
 
-  // Buttons keep brand primary bg; text stays white
-  --color-btn-bg-h: #{list.nth($primary-color, 1)};
-  --color-btn-bg-s: #{list.nth($primary-color, 2)};
-  --color-btn-bg-l: #{list.nth($primary-color, 3)};
-
-  --color-btn-text-h: #{list.nth($white-color, 1)};
-  --color-btn-text-s: #{list.nth($white-color, 2)};
-  --color-btn-text-l: #{list.nth($white-color, 3)};
+  // Brand tokens are NOT remapped here so a tenant's brand (written inline on
+  // <html> by applyBrandToCss) survives into dark mode. Only brand-ink's
+  // lightness is lifted — hue/saturation still inherit from <html>, so icons,
+  // borders and accent lines stay in the tenant's hue but readable on navy.
+  --color-brand-ink-l: max(
+    #{$dark-brand-ink-min-lightness},
+    var(--color-brand-l)
+  );
 
   // ── Text-colour token remaps ─────────────────────────────────────────────────
   // primary (194,66%,24% — dark teal) and black (0,0%,0%) are used pervasively
   // for text, icon colour, and subtle tints.  On dark navy they are invisible.
   // Remap to near-white so every themeColor('primary') / themeColor('black')
   // call in component SCSS becomes readable without touching each file.
-  // NOTE: elements that use primary as a solid BACKGROUND (buttons, active states,
-  // avatar gradients) are overridden back to the brand colour below.
+  // NOTE: because of this, never use primary as a BACKGROUND / border / accent —
+  // use themeColor("brand") for fills or themeColor("brand-ink") for accents.
   --color-primary-h: #{list.nth($dark-text, 1)};
   --color-primary-s: #{list.nth($dark-text, 2)};
   --color-primary-l: #{list.nth($dark-text, 3)};

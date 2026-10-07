@@ -30,6 +30,7 @@ export function AdminUsersTab({ cuid }: { cuid: string }) {
     handleSortDirectionChange,
     handlePageChange,
     handleSortByChange,
+    handleSearch,
     isLoading,
   } = useGetEmployees(cuid, { role: "admin" });
 
@@ -93,7 +94,7 @@ export function AdminUsersTab({ cuid }: { cuid: string }) {
         handlePageChange={handlePageChange}
         handleSortByChange={handleSortByChange}
         handleSortDirectionChange={handleSortDirectionChange}
-        handleSearch={() => {}}
+        handleSearch={handleSearch}
         isLoading={isLoading}
         onEdit={handleEditAdmin}
         onDeactivate={handleDeactivateAdmin}

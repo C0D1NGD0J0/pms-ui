@@ -23,8 +23,8 @@
   }
 
   &-info {
-    background: themeColor("primary", 0.06);
-    border-color: themeColor("primary", 0.3);
+    background: themeColor("brand-ink", 0.06);
+    border-color: themeColor("brand-ink", 0.3);
   }
 
   &-content {
@@ -56,7 +56,7 @@
       }
 
       .banner-info & {
-        background: themeColor("primary");
+        background: themeColor("brand");
       }
     }
 
@@ -203,11 +203,11 @@
 
 [data-theme="dark"] {
   .banner-info {
-    background: hslaGen($primary-color, 0.12);
-    border-color: hslaGen($primary-color, 0.4);
+    background: themeColor("brand", 0.12);
+    border-color: themeColor("brand", 0.4);
 
     .banner-content__icon {
-      background: hslaGen($primary-color);
+      background: themeColor("brand");
     }
   }
 

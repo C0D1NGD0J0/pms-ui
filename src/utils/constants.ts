@@ -678,7 +678,12 @@ export const VENDOR_QUERY_KEYS = {
 };
 export const CURRENT_USER_QUERY_KEY = ["currentUser"];
 
+export const NOTIFICATION_SETTINGS_KEYS = {
+  view: (cuid: string) => ["notification-settings", cuid],
+};
+
 export const PROFILE_COMPLETION_KEYS = {
+  all: ["profile-completion"] as const,
   completion: (cuid: string) => ["profile-completion", cuid],
 };
 
@@ -852,6 +857,11 @@ export const PROFILE_LOGIN_TYPE_OPTIONS = [
     labelKey: "profile.settings.loginPassword",
   },
   { value: "otp", label: "OTP", labelKey: "profile.settings.loginOTP" },
+  {
+    value: "passkey",
+    label: "Passkey",
+    labelKey: "profile.settings.loginPasskey",
+  },
 ];
 
 export const PROFILE_DATA_RETENTION_OPTIONS = [

@@ -20,11 +20,21 @@ export const ConsentForm: React.FC<ConsentFormProps> = ({
       <div className="consent-form__notice">
         <p className="consent-form__notice-body">
           By activating your account you agree to our{" "}
-          <Link href="/terms" className="consent-form__link">
+          <Link
+            href="/terms"
+            className="consent-form__link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Terms of Service
           </Link>{" "}
           and{" "}
-          <Link href="/privacy" className="consent-form__link">
+          <Link
+            href="/privacy"
+            className="consent-form__link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Privacy Policy
           </Link>
           , including:

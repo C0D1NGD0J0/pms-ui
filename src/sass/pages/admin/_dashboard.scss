@@ -91,12 +91,12 @@
 
   &--active {
     &::before {
-      background: themeColor('primary');
+      background: themeColor('brand');
     }
 
     .panel-header {
-      background: themeColor('primary', 0.04);
-      border-bottom: 1px solid themeColor('primary', 0.12);
+      background: themeColor('brand-ink', 0.04);
+      border-bottom: 1px solid themeColor('brand-ink', 0.12);
     }
 
     .panel-header__title i {
@@ -127,7 +127,7 @@
   }
 
   &--primary {
-    background: themeColor('primary');
+    background: themeColor('brand');
   }
 
   @include breakpoint($bp-xs, max) {

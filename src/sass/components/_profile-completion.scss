@@ -11,7 +11,7 @@
     height: 4.5rem;
     border-radius: 50%;
     border: none;
-    background: linear-gradient(135deg, hslaGen($blue-ink-color), hslaGen($primary-color));
+    background: linear-gradient(135deg, hslaGen($blue-ink-color), themeColor("brand"));
     color: themeColor("white");
     cursor: pointer;
     display: flex;
@@ -33,7 +33,7 @@
     }
 
     &--active {
-      background: themeColor("primary");
+      background: themeColor("brand");
     }
   }
 
@@ -115,7 +115,7 @@
     height: 100%;
     border-radius: $border-radius-sm;
     transition: width 0.4s ease;
-    background: linear-gradient(90deg, hslaGen($blue-ink-color), hslaGen($primary-color));
+    background: linear-gradient(90deg, hslaGen($blue-ink-color), themeColor("brand"));
   }
 
   &__panel-body {

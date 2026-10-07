@@ -35,7 +35,7 @@ function ProgressItem({
     <div className="kv-row closure-status__progress-item">
       <Icon
         name={isComplete ? "bx-check-circle" : "bx-loader-alt"}
-        color={isComplete ? "var(--success-color)" : "var(--warning-color)"}
+        className={isComplete ? "text-success" : "text-warning"}
         size="1.25rem"
       />
       <span className="label closure-status__progress-label">{label}</span>

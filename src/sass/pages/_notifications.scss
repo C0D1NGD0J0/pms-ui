@@ -43,7 +43,7 @@
   @include hover-lift(-2px, 0.1);
 
   &.unread {
-    border-left: 4px solid themeColor('primary');
+    border-left: 4px solid themeColor('brand-ink');
 
     &:before {
       content: "";
@@ -53,7 +53,7 @@
       width: 0.8rem;
       height: 0.8rem;
       border-radius: 50%;
-      background-color: themeColor('primary');
+      background-color: themeColor('brand');
     }
   }
 }
@@ -73,7 +73,7 @@
   }
 
   &.maintenance {
-    background-color: themeColor('primary', 0.1);
+    background-color: themeColor('brand-ink', 0.1);
 
     i {
       color: themeColor('primary');
@@ -131,7 +131,7 @@
   font-size: $fs-sm;
   font-weight: 600;
   color: themeColor('white');
-  background-color: themeColor('primary');
+  background-color: themeColor('brand');
   border-radius: 999px;
   padding: $space-xs $space-sm;
   line-height: 1.6;
@@ -173,11 +173,11 @@
   }
 
   &.primary {
-    background-color: themeColor('primary', 0.1);
+    background-color: themeColor('brand-ink', 0.1);
     color: themeColor('primary');
 
     &:hover {
-      background-color: themeColor('primary', 0.2);
+      background-color: themeColor('brand-ink', 0.2);
     }
   }
 
@@ -214,7 +214,7 @@
   }
 
   &.active {
-    background-color: themeColor('primary');
+    background-color: themeColor('brand');
     color: themeColor('white');
   }
 }
@@ -232,7 +232,7 @@
 }
 
 .notification-counter {
-  background-color: themeColor('primary');
+  background-color: themeColor('brand');
   color: themeColor('white');
   border-radius: 1rem;
   padding: $space-xs $space-sm;

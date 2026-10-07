@@ -232,17 +232,7 @@ function EmployeeEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   onRoleChange={setPendingRole}
                 />
 
-                <div
-                  className="form-actions"
-                  style={{
-                    display: "flex",
-                    gap: "1rem",
-                    justifyContent: "flex-end",
-                    marginTop: "2rem",
-                    paddingTop: "1rem",
-                    borderTop: "1px solid var(--border-color)",
-                  }}
-                >
+                <div className="form-actions form-actions--divided">
                   <Button
                     type="button"
                     className="btn btn-outline"
@@ -489,7 +479,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   type="number"
                   name="yearsInBusiness"
                   placeholder="Enter years in business"
-                  value={form.values.yearsInBusiness?.toString() || "0"}
+                  value={form.values.yearsInBusiness || ""}
                   onChange={(e) =>
                     form.setFieldValue(
                       "yearsInBusiness",
@@ -893,9 +883,7 @@ function VendorEditContent({ cuid, uid }: { cuid: string; uid: string }) {
                   type="number"
                   name="coverageAmount"
                   placeholder="Enter coverage amount"
-                  value={
-                    form.values.insuranceInfo?.coverageAmount?.toString() || "0"
-                  }
+                  value={form.values.insuranceInfo?.coverageAmount || ""}
                   onChange={(e) =>
                     form.setFieldValue(
                       "insuranceInfo.coverageAmount",

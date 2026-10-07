@@ -244,7 +244,7 @@
   }
 
   &--pending {
-    border-color: themeColor("primary", 0.3);
+    border-color: themeColor("brand-ink", 0.3);
     background: themeColor("alice-blue");
 
     .verification-card__header i {
@@ -280,8 +280,8 @@
   }
 
   &--unverified {
-    border-color: themeColor("primary", 0.25);
-    background: themeColor("primary", 0.04);
+    border-color: themeColor("brand-ink", 0.25);
+    background: themeColor("brand-ink", 0.04);
 
     .verification-card__header i {
       color: themeColor("primary");
@@ -304,8 +304,8 @@
     position: relative;
 
     &:checked {
-      background-color: themeColor("primary");
-      border-color: themeColor("primary");
+      background-color: themeColor("brand");
+      border-color: themeColor("brand-ink");
 
       &::after {
         content: "\2713";
@@ -388,7 +388,7 @@
 
     &:hover {
       color: themeColor("primary");
-      background: themeColor("primary", 0.08);
+      background: themeColor("brand-ink", 0.08);
     }
   }
 
@@ -456,8 +456,8 @@
     }
 
     &--active {
-      border-left-color: themeColor("primary");
-      background: themeColor("primary", 0.08);
+      border-left-color: themeColor("brand-ink");
+      background: themeColor("brand-ink", 0.08);
       color: themeColor("primary");
       font-weight: $fw-bold;
 
@@ -529,7 +529,7 @@
 
       &--active {
         border-left: none;
-        border-bottom-color: themeColor("primary");
+        border-bottom-color: themeColor("brand-ink");
         background: transparent;
       }
     }
@@ -698,7 +698,7 @@
 .plan-hero {
   background: linear-gradient(
     135deg,
-    hslaGen($primary-color) 0%,
+    themeColor("brand") 0%,
     hslaGen($blue-ink-color) 100%
   );
   border-radius: $border-radius-lg;
@@ -863,8 +863,8 @@
   }
 
   &:hover {
-    border-color: themeColor("primary", 0.4);
-    box-shadow: 0 0.2rem 0.6rem themeColor("primary", 0.08);
+    border-color: themeColor("brand-ink", 0.4);
+    box-shadow: 0 0.2rem 0.6rem themeColor("brand-ink", 0.08);
   }
 }
 
@@ -882,7 +882,7 @@
   }
 
   &--highlight {
-    border-color: themeColor("primary");
+    border-color: themeColor("brand-ink");
     border-width: 2px;
   }
 
@@ -920,7 +920,7 @@
     }
 
     &--primary {
-      background: themeColor("primary");
+      background: themeColor("brand");
     }
     &--success {
       background: themeColor("success");
@@ -945,6 +945,50 @@
   &__subtitle--spaced {
     margin-bottom: $space-lg;
     line-height: 1.6;
+  }
+
+  &__notice-icon {
+    margin-bottom: $space-md;
+  }
+
+  // Muted helper text under/around a control
+  &__hint {
+    font-size: $fs-sm;
+    line-height: $base-line-height;
+    color: themeColor("grey");
+    margin: $space-sm 0 0;
+
+    &--warning {
+      color: themeColor("warning");
+    }
+
+    &--flush {
+      margin: 0;
+    }
+
+    &--above {
+      margin: 0 0 $space-sm;
+    }
+
+    // Flex item beside buttons — grows, wraps below them when narrow
+    &--grow {
+      flex: 1;
+      min-width: 18rem;
+      margin: 0;
+    }
+  }
+
+  // Icon + explanatory text row
+  &__info-row {
+    display: flex;
+    gap: $space-sm;
+    align-items: flex-start;
+
+    i {
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+      color: themeColor("grey");
+    }
   }
 
   &--setup {
@@ -1087,6 +1131,11 @@
         color: themeColor("grey");
       }
     }
+
+    // In progress (e.g. payouts pending verification) — not struck through
+    &.pending i {
+      color: themeColor("warning");
+    }
   }
 }
 
@@ -1095,7 +1144,7 @@
   background: linear-gradient(
     135deg,
     hslaGen($blue-ink-color) 0%,
-    hslaGen($primary-color) 100%
+    themeColor("brand") 100%
   );
   border-radius: $border-radius-lg;
   padding: $space-xl;
@@ -1167,24 +1216,41 @@
 }
 
 // --- Invoice Table ---
+.settings-card__body--flush {
+  padding: 0;
+  margin-bottom: 0;
+}
+
+// Sits in a half-width card next to the payment method — keep it compact.
 .settings-invoice-table {
   width: 100%;
   border-collapse: collapse;
 
+  &__scroll {
+    overflow-x: auto;
+    @include custom-scrollbar;
+  }
+
   th,
   td {
-    padding: $space-md;
+    padding: $space-sm $space-md;
     text-align: left;
-    font-size: $fs-base;
+    font-size: $fs-sm;
+    white-space: nowrap;
     border-bottom: 1px solid themeColor("light-grey", 0.5);
+
+    &.settings-invoice-table__amount,
+    &.settings-invoice-table__action {
+      text-align: right;
+    }
   }
 
   th {
-    font-size: $fs-sm;
+    font-size: $fs-xsm;
     font-weight: $fw-bold;
     color: themeColor("grey");
     text-transform: uppercase;
-    letter-spacing: $base-letter-spacing;
+    letter-spacing: 0.04em;
     background: themeColor("background");
   }
 
@@ -1195,9 +1261,32 @@
   tbody tr {
     transition: background-color $transition-fast;
 
+    &:last-child td {
+      border-bottom: none;
+    }
+
     &:hover {
       background: themeColor("background");
     }
+  }
+
+  &__number {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__amount {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__action {
+    width: 1%;
+  }
+
+  &__empty {
+    padding: $space-xl;
   }
 }
 
@@ -1360,7 +1449,7 @@
     }
 
     &--payment {
-      background: themeColor("primary", 0.1);
+      background: themeColor("brand-ink", 0.1);
       color: themeColor("primary");
     }
   }
@@ -1459,13 +1548,13 @@
 // ── Dark mode ──
 [data-theme="dark"] {
   .checkbox-wrapper .form-field_checkbox:checked {
-    background-color: hslaGen($primary-color);
-    border-color: hslaGen($primary-color);
+    background-color: themeColor("brand");
+    border-color: themeColor("brand");
   }
 
   .settings-card__icon {
     &--primary {
-      background: hslaGen($primary-color);
+      background: themeColor("brand");
     }
   }
 }

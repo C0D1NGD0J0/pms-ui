@@ -7,12 +7,12 @@ import { Button } from "@components/FormElements";
 import { IUnit } from "@interfaces/unit.interface";
 import { EmptyState } from "@components/EmptyState";
 import { PageHeader } from "@components/PageElements";
-import { CsvUploadModal } from "@properties/components";
 import { PanelsWrapper, Panel } from "@components/Panel";
 import { UsageIndicator } from "@components/UsageIndicator";
 import { FilterOption } from "@interfaces/common.interface";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import { PropertyChangesModal, AllUnitsModal } from "@components/Property";
+import { CsvUploadConfig, CsvUploadModal } from "@components/CsvUploadModal";
 
 interface PropertiesViewProps {
   client: { cuid: string } | null;
@@ -27,6 +27,7 @@ interface PropertiesViewProps {
   };
   filterOptions: FilterOption[];
   isCsvModalOpen: boolean;
+  csvUploadConfig: CsvUploadConfig;
   selectedProperty: any;
   isChangesModalOpen: boolean;
   propertyColumns: any[];
@@ -53,6 +54,7 @@ export function PropertiesView({
   pagination,
   filterOptions,
   isCsvModalOpen,
+  csvUploadConfig,
   selectedProperty,
   isChangesModalOpen,
   propertyColumns,
@@ -82,14 +84,23 @@ export function PropertiesView({
       description={t("noPropertiesDesc")}
       action={
         permissions.isManagerOrAbove ? (
-          <Link
-            href={`/properties/${client?.cuid}/new`}
-            className="btn btn-primary btn-sm"
-            requiresCapacity="property"
-          >
-            <Icon name="bx-plus-circle" />
-            {t("addProperty")}
-          </Link>
+          <div className="flex-row gap-sm align-items-center">
+            <Button
+              label={tc("upload") + " CSV"}
+              onClick={openCsvModal}
+              icon={<Icon name="bx-upload" />}
+              className="btn btn-primary btn-sm"
+              disabled={!permissions.isSubscriptionActive}
+            />
+            <Link
+              href={`/properties/${client?.cuid}/new`}
+              className="btn btn-default btn-sm"
+              requiresCapacity="property"
+            >
+              <Icon name="bx-plus-circle" />
+              {t("addManually")}
+            </Link>
+          </div>
         ) : undefined
       }
     />
@@ -176,7 +187,11 @@ export function PropertiesView({
           </Panel>
         </PanelsWrapper>
       </div>
-      <CsvUploadModal isOpen={isCsvModalOpen} onClose={closeCsvModal} />
+      <CsvUploadModal
+        isOpen={isCsvModalOpen}
+        onClose={closeCsvModal}
+        config={csvUploadConfig}
+      />
       <AllUnitsModal
         isOpen={!!selectedPropertyForUnits}
         onClose={closeUnitsModal}

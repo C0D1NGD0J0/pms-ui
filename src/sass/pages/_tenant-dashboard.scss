@@ -12,13 +12,13 @@
     padding: $space-md;
     border-radius: $border-radius-md;
     background-color: themeColor("off-white");
-    border-left: 4px solid themeColor("primary");
+    border-left: 4px solid themeColor("brand-ink");
     box-shadow: 0 2px 5px themeColor("black", 0.05);
     @include hover-lift(-2px, 0.1);
   }
 
   &-icon {
-    @include icon-badge("primary", 3rem, circle);
+    @include icon-badge("brand-ink", 3rem, circle);
     margin-right: 1rem;
     i {
       font-size: $fs-lg;
@@ -83,7 +83,7 @@
     display: inline-block;
     padding: $space-xs $space-sm;
     border-radius: $border-radius-lg;
-    background-color: themeColor("primary", 0.1);
+    background-color: themeColor("brand-ink", 0.1);
     color: themeColor("primary");
     font-size: 1.1rem;
     font-weight: 500;
@@ -133,22 +133,22 @@
     font-size: $fs-sm;
     font-weight: $fw-bold;
     color: themeColor("primary");
-    background: themeColor("primary", 0.08);
-    border: 0.1rem solid themeColor("primary", 0.2);
+    background: themeColor("brand-ink", 0.08);
+    border: 0.1rem solid themeColor("brand-ink", 0.2);
     @include border-radius($border-radius-md);
     cursor: pointer;
     @include transition(all);
     white-space: nowrap;
 
     &:hover {
-      background: themeColor("primary", 0.15);
+      background: themeColor("brand-ink", 0.15);
     }
   }
 }
 
 // ── Bank Setup Reminder Banner ─────────────────────────────────────────────
 .bank-setup-banner {
-  @include alert-box("primary", 0.06, 0.2, 0, $border-radius-lg);
+  @include alert-box("brand-ink", 0.06, 0.2, 0, $border-radius-lg);
   align-items: center;
   justify-content: space-between;
 
@@ -189,7 +189,7 @@
     font-size: $fs-sm;
     font-weight: $fw-bold;
     color: themeColor("white");
-    background: themeColor("primary");
+    background: themeColor("brand");
     border: none;
     @include border-radius($border-radius-md);
     cursor: pointer;
@@ -273,9 +273,9 @@
     align-items: center;
     justify-content: space-between;
     padding: $space-lg $space-xl;
-    background-color: themeColor("primary", 0.08);
+    background-color: themeColor("brand-ink", 0.08);
     border-radius: $border-radius-md;
-    border-left: 4px solid themeColor("primary");
+    border-left: 4px solid themeColor("brand-ink");
     margin-bottom: 2rem;
 
     @include breakpoint($bp-xs, max) {
@@ -325,7 +325,7 @@
     gap: 0.2rem;
     margin-top: 0.8rem;
     padding-top: $space-sm;
-    border-top: 1px solid themeColor("primary", 0.15);
+    border-top: 1px solid themeColor("brand-ink", 0.15);
   }
 
   &__fee-row {
@@ -559,12 +559,12 @@
 
   &--overview {
     &::before {
-      background: themeColor('primary');
+      background: themeColor('brand');
     }
 
     .panel-header {
-      background: themeColor('primary', 0.04);
-      border-bottom: 1px solid themeColor('primary', 0.12);
+      background: themeColor('brand-ink', 0.04);
+      border-bottom: 1px solid themeColor('brand-ink', 0.12);
     }
 
     .panel-header__title i {
@@ -607,7 +607,7 @@
 // ── Dark mode ──
 [data-theme="dark"] {
   .bank-setup-banner__cta {
-    background: hslaGen($primary-color);
+    background: themeColor("brand");
 
     &:hover {
       background: hslaGen($blue-ink-color);

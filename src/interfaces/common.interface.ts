@@ -63,7 +63,8 @@ export interface ThemeContextType {
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
   brand: BrandConfig;
-  applyBrand: (config: BrandConfig) => void;
+  brandReady: boolean;
+  applyBrand: (config: BrandConfig | null) => void;
 }
 
 // Filter Option Interface (used for dropdowns/selects)

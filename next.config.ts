@@ -4,7 +4,25 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+const MARKETING_SITE_URL = "https://propertydesk.live";
+
 const nextConfig: NextConfig = {
+  async redirects() {
+    // Temporary (307) on purpose: browsers cache permanent redirects
+    // indefinitely, and these legal pages may move back into the app.
+    return [
+      {
+        source: "/terms",
+        destination: `${MARKETING_SITE_URL}/terms-of-service.html`,
+        permanent: false,
+      },
+      {
+        source: "/privacy",
+        destination: `${MARKETING_SITE_URL}/privacy-policy.html`,
+        permanent: false,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
@@ -27,10 +45,8 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.cloudfront.net",
       },
-      {
-        protocol: "https",
-        hostname: "*",
-      },
+      // No catch-all host: it would let /_next/image proxy any URL (SSRF).
+      // Add specific hosts here as new image sources are introduced.
     ],
   },
 };

@@ -171,12 +171,15 @@ const useSSENotificationStore = create<NotificationState>()(
           newPersonalSource.addEventListener("job-notification", (event) => {
             const jobUpdate = JSON.parse(event.data);
             const getJobTitle = () => {
+              const JOB_TYPE_LABELS: Record<string, string> = {
+                csv_invitation_validation: "User CSV validation",
+                csv_invitation_import: "User CSV import",
+                csv_property_validation: "Property CSV validation",
+                csv_property_import: "Property CSV import",
+              };
               const jobTypeLabel =
-                jobUpdate.jobType === "csv_validation"
-                  ? "CSV validation"
-                  : jobUpdate.jobType === "csv_invitation"
-                    ? "CSV import"
-                    : jobUpdate.jobType.replace(/_/g, " ");
+                JOB_TYPE_LABELS[jobUpdate.jobType] ||
+                jobUpdate.jobType.replace(/_/g, " ");
 
               if (jobUpdate.stage === "started") {
                 return `${jobTypeLabel} started`;
@@ -209,8 +212,8 @@ const useSSENotificationStore = create<NotificationState>()(
                 errorCount: jobUpdate.errorCount,
                 totalRows: jobUpdate.totalRows,
                 validCount: jobUpdate.validCount,
+                createdCount: jobUpdate.createdCount,
                 totalItems: jobUpdate.totalItems,
-                validData: jobUpdate.validData,
                 ...jobUpdate.metadata,
               },
             };
@@ -563,6 +566,9 @@ const useSSENotificationStore = create<NotificationState>()(
             },
           };
 
+          // Silent SSE events (no message) only trigger refetch, no notification
+          if (!data.message) return;
+
           const config = notificationConfig[data.eventType] || {
             title: "Subscription Update",
             priority: "medium" as const,
@@ -572,7 +578,7 @@ const useSSENotificationStore = create<NotificationState>()(
             id: `sub-${Date.now()}-${Math.random()}`,
             nuid: `sub-${Date.now()}-${Math.random()}`,
             title: config.title,
-            message: data.message || "Your subscription has been updated",
+            message: data.message,
             type: "system",
             priority: config.priority,
             isRead: false,

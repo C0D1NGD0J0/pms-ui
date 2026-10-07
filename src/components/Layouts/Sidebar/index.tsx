@@ -98,6 +98,10 @@ export const Sidebar = () => {
     return pathname === resolvedPath || pathname.startsWith(resolvedPath + "/");
   };
 
+  // Highlight the Users header on any users page — the sub-item's own active
+  // state is hidden whenever the dropdown is closed.
+  const isUsersSectionActive = pathname.startsWith("/users/");
+
   useEffect(() => {
     if (isSidebarCollapsed && isUsersDropdownOpen) {
       setIsUsersDropdownOpen(false);
@@ -189,7 +193,7 @@ export const Sidebar = () => {
             <li
               className={`sidebar__navbar-item sidebar__dropdown ${
                 isUsersDropdownOpen ? "open-dd" : ""
-              }`}
+              } ${isUsersSectionActive ? "section-active" : ""}`}
             >
               <div className="sidebar__dropdown-header">
                 <span>

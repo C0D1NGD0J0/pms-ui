@@ -141,7 +141,9 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
 
     const includedSeats = seatInfo.includedSeats;
     const additionalSeats = seatInfo.additionalSeats;
-    const currentSeats = subscription.currentSeats;
+    // Live usage first; the client-details snapshot as a fallback
+    const currentSeats =
+      (usageData as any)?.usage?.seats ?? subscription.currentSeats ?? 0;
     const totalAllowed = seatInfo.totalAllowed;
     const available = totalAllowed - currentSeats;
     const pricePerSeatCents = seatInfo.additionalSeatPriceCents;
@@ -178,7 +180,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
       currentMonthlyCost:
         ((seatInfo?.additionalSeatPriceCents || 0) * additionalSeats) / 100,
     };
-  }, [currentPlan, subscription, seatInfo]);
+  }, [currentPlan, subscription, seatInfo, usageData]);
 
   const currentPlanDetails = selectedPlanData
     ? {
@@ -333,7 +335,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           description="Unable to load subscription details"
         >
           <div className="plan-card__empty">
-            <Icon name="bx-error" size="3rem" color="var(--danger-color)" />
+            <Icon name="bx-error" size="3rem" className="text-danger" />
             <h4>Plan Not Found</h4>
             <p>
               Unable to load subscription plan details. Please contact support.
@@ -423,7 +425,8 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           limit: currentPlan.limits.maxProperties || 0,
         }}
         units={{
-          used: (usageData as any)?.usage?.units ?? subscription.currentUnits,
+          used:
+            (usageData as any)?.usage?.units ?? subscription.currentUnits ?? 0,
           limit: currentPlan.limits.maxUnits || 0,
         }}
         seats={{
@@ -667,8 +670,7 @@ export const SubscriptionTab: React.FC<SubscriptionTabProps> = ({
           <Icon
             name="bx-error-circle"
             size="4rem"
-            color="var(--danger-color)"
-            className="cancel-modal__icon"
+            className="cancel-modal__icon text-danger"
           />
           <h3 className="cancel-modal__title">
             Are you sure you want to cancel?

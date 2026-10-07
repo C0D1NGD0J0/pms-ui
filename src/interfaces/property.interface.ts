@@ -25,6 +25,14 @@ export enum PropertyOccupancyStatusEnum {
   PARTIALLY_OCCUPIED = "partially_occupied",
 }
 
+export enum VerificationStatusEnum {
+  UNVERIFIED = "unverified",
+  VERIFIED = "verified",
+  REJECTED = "rejected",
+}
+
+export type VerificationStatus = "unverified" | "verified" | "rejected";
+
 // MongoDB generated fields that should be excluded from form values
 type MongoDbGeneratedFields =
   | "_id"
@@ -115,7 +123,6 @@ export interface IPropertyOwner {
   name?: string;
   email?: string;
   phone?: string;
-  taxId?: string;
   notes?: string;
 }
 
@@ -396,7 +403,6 @@ export const defaultPropertyValues: PropertyFormValues = {
     name: "",
     email: "",
     phone: "",
-    taxId: "",
     notes: "",
   },
   authorization: {

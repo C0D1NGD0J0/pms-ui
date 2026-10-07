@@ -14,14 +14,27 @@ const STEP_LINKS: Record<
   string,
   { href: (cuid: string) => string; icon: string }
 > = {
-  subscription: { href: (cuid) => `/account/${cuid}`, icon: "bx-credit-card" },
+  subscription: {
+    href: (cuid) => `/client/${cuid}/account_settings?activeTab=subscription`,
+    icon: "bx-credit-card",
+  },
+  identityVerification: {
+    href: (cuid) => `/client/${cuid}/account_settings?activeTab=profile`,
+    icon: "bx-shield-quarter",
+  },
   property: {
     href: (cuid) => `/properties/${cuid}/new`,
     icon: "bx-building-house",
   },
   unit: { href: (cuid) => `/properties/${cuid}`, icon: "bx-door-open" },
-  paymentGateway: { href: (cuid) => `/account/${cuid}`, icon: "bx-wallet" },
-  payoutBank: { href: (cuid) => `/account/${cuid}`, icon: "bx-bank" },
+  paymentGateway: {
+    href: (cuid) => `/client/${cuid}/account_settings?activeTab=payment`,
+    icon: "bx-wallet",
+  },
+  payoutBank: {
+    href: (cuid) => `/client/${cuid}/account_settings?activeTab=payment`,
+    icon: "bx-bank",
+  },
   staff: { href: (cuid) => `/users/${cuid}`, icon: "bx-group" },
   vendor: { href: (cuid) => `/users/${cuid}/vendors`, icon: "bx-wrench" },
   tenant: { href: (cuid) => `/users/${cuid}`, icon: "bx-user" },

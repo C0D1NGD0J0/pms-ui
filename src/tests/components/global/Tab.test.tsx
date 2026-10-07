@@ -76,6 +76,81 @@ describe("Tab Components", () => {
       expect(screen.getByText("Content 2")).toBeInTheDocument();
     });
 
+    it("should follow requestedTab when the parent changes it (Next button)", () => {
+      const tabItems = [
+        { id: "basic", label: "Basic", content: <div>Basic content</div> },
+        {
+          id: "property",
+          label: "Details",
+          content: <div>Details content</div>,
+        },
+        {
+          id: "amenities",
+          label: "Amenities",
+          content: <div>Amenities content</div>,
+        },
+      ];
+      const onChange = jest.fn();
+
+      const { rerender } = render(
+        <TabContainer
+          tabItems={tabItems}
+          defaultTab="basic"
+          requestedTab="basic"
+          onChange={onChange}
+        />
+      );
+      expect(screen.getByRole("tab", { name: /basic/i })).toHaveAttribute(
+        "aria-selected",
+        "true"
+      );
+
+      rerender(
+        <TabContainer
+          tabItems={tabItems}
+          defaultTab="basic"
+          requestedTab="property"
+          onChange={onChange}
+        />
+      );
+      expect(screen.getByRole("tab", { name: /details/i })).toHaveAttribute(
+        "aria-selected",
+        "true"
+      );
+      expect(screen.getByText("Details content")).toBeInTheDocument();
+      expect(onChange).toHaveBeenLastCalledWith("property");
+
+      rerender(
+        <TabContainer
+          tabItems={tabItems}
+          defaultTab="basic"
+          requestedTab="amenities"
+          onChange={onChange}
+        />
+      );
+      expect(screen.getByRole("tab", { name: /amenities/i })).toHaveAttribute(
+        "aria-selected",
+        "true"
+      );
+    });
+
+    it("should ignore defaultTab changes after mount (requestedTab is the controlled prop)", () => {
+      const tabItems = [
+        { id: "tab1", label: "Tab 1", content: <div>Content 1</div> },
+        { id: "tab2", label: "Tab 2", content: <div>Content 2</div> },
+      ];
+
+      const { rerender } = render(
+        <TabContainer tabItems={tabItems} defaultTab="tab1" />
+      );
+      rerender(<TabContainer tabItems={tabItems} defaultTab="tab2" />);
+
+      expect(screen.getByRole("tab", { name: /tab 1/i })).toHaveAttribute(
+        "aria-selected",
+        "true"
+      );
+    });
+
     it("should switch tabs when tab is clicked", () => {
       const tabItems = [
         { id: "tab1", label: "Tab 1", content: <div>Content 1</div> },

@@ -88,7 +88,7 @@ export function PropertyInfoTab({
                 id="totalArea"
                 name="specifications.totalArea"
                 type="number"
-                value={form.values.specifications?.totalArea}
+                value={form.values.specifications?.totalArea || ""}
                 onChange={(e) => {
                   const value = e.target.value;
                   form.setFieldValue("specifications.totalArea", Number(value));
@@ -120,13 +120,10 @@ export function PropertyInfoTab({
                 id="lotSize"
                 name="specifications.lotSize"
                 type="number"
-                value={form.values.specifications.lotSize}
+                value={form.values.specifications.lotSize || ""}
                 onChange={(e) => {
                   const value = e.target.value;
-                  form.setFieldValue(
-                    "specifications.lotSize",
-                    parseInt(value, 10)
-                  );
+                  form.setFieldValue("specifications.lotSize", Number(value));
                 }}
                 placeholder="Enter lot size"
                 min={formConfig?.specifications?.lotSize?.min}
@@ -156,7 +153,7 @@ export function PropertyInfoTab({
                 id="bedrooms"
                 name="specifications.bedrooms"
                 type="number"
-                value={form.values.specifications.bedrooms}
+                value={form.values.specifications.bedrooms || ""}
                 onChange={(e) => {
                   const value = e.target.value;
                   form.setFieldValue("specifications.bedrooms", Number(value));
@@ -187,7 +184,7 @@ export function PropertyInfoTab({
                 id="bathrooms"
                 name="specifications.bathrooms"
                 type="number"
-                value={form.values.specifications.bathrooms}
+                value={form.values.specifications.bathrooms || ""}
                 onChange={(e) => {
                   const value = e.target.value;
                   form.setFieldValue("specifications.bathrooms", Number(value));
@@ -221,7 +218,7 @@ export function PropertyInfoTab({
                 id="floors"
                 name="specifications.floors"
                 type="number"
-                value={form.values.specifications.floors}
+                value={form.values.specifications.floors || ""}
                 onChange={(e) => {
                   const value = e.target.value;
                   form.setFieldValue("specifications.floors", Number(value));
@@ -250,7 +247,7 @@ export function PropertyInfoTab({
                 id="garageSpaces"
                 name="specifications.garageSpaces"
                 type="number"
-                value={form.values.specifications.garageSpaces}
+                value={form.values.specifications.garageSpaces || ""}
                 onChange={(e) => {
                   const value = e.target.value;
                   form.setFieldValue(
@@ -296,7 +293,7 @@ export function PropertyInfoTab({
                 }}
                 name="specifications.maxOccupants"
                 placeholder="Enter maximum number of occupants"
-                value={form.values.specifications?.maxOccupants}
+                value={form.values.specifications?.maxOccupants || ""}
                 min={formConfig?.specifications?.maxOccupants?.min}
                 hasError={!!form.errors["specifications.maxOccupants"]}
               />

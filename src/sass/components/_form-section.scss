@@ -5,7 +5,7 @@
   border: 1px solid themeColor("grey", 0.12);
   @include border-radius($border-radius-lg);
   background: themeColor("card-bg");
-  overflow: hidden;
+  overflow: visible;
 
   &_header {
     padding: $space-lg $space-xl;

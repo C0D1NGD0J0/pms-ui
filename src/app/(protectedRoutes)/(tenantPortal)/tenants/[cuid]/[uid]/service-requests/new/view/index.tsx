@@ -216,14 +216,12 @@ export function TenantServiceRequestNewView({
             disabled={isLimitedEdit}
           />
           {form.values.priority && (
-            <div className="sr-priority-hint">
-              {MAINTENANCE_PRIORITY_OPTIONS.map((opt) => (
-                <div key={opt.value} className="sr-priority-hint-item">
-                  <strong>{opt.labelKey ? t(opt.labelKey) : opt.value}</strong>
-                  <span>{PRIORITY_HINTS[opt.value]}</span>
-                </div>
-              ))}
-            </div>
+            <p
+              className={`sr-field-hint sr-priority-hint sr-priority-hint--${form.values.priority}`}
+            >
+              <Icon name="bx-error-circle" />
+              {PRIORITY_HINTS[form.values.priority]}
+            </p>
           )}
         </div>
       </div>

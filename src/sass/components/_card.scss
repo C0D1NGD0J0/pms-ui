@@ -74,7 +74,7 @@
     border-radius: $border-radius-lg $border-radius-lg 0 0;
   }
 
-  &--primary  { border-left: 3px solid themeColor('primary', 0.7);   &::before { background: themeColor('primary'); } }
+  &--primary  { border-left: 3px solid themeColor('brand-ink', 0.7);   &::before { background: themeColor('brand-ink'); } }
   &--success  { border-left: 3px solid themeColor('success', 0.7);   &::before { background: themeColor('success'); } }
   &--warning  { border-left: 3px solid themeColor('warning', 0.7);   &::before { background: themeColor('warning'); } }
   &--danger   { border-left: 3px solid themeColor('danger', 0.6);    &::before { background: themeColor('danger'); } }
@@ -145,11 +145,11 @@
   // ── Icon container — rounded badge ────────────────────────────────────────
 
   &__icon-container {
-    @include icon-badge('primary', 4rem, rounded, 0.12);
+    @include icon-badge('brand-ink', 4rem, rounded, 0.12);
     margin-top: 0.4rem;
     i { font-size: $fs-lg; }
 
-    &--primary  { background: themeColor('primary', 0.1);    i { color: themeColor('primary'); } }
+    &--primary  { background: themeColor('brand-ink', 0.1);    i { color: themeColor('brand-ink'); } }
     &--success  { background: themeColor('success', 0.12);   i { color: themeColor('success'); } }
     &--warning  { background: themeColor('warning', 0.18);   i { color: themeColor('warning'); } }
     &--danger   { background: themeColor('danger', 0.1);     i { color: themeColor('danger'); } }
@@ -286,7 +286,7 @@
 // ── Dark mode ──
 [data-theme="dark"] {
   .card::after {
-    background: hslaGen($primary-color) !important;
+    background: themeColor("brand") !important;
   }
 
   .card {

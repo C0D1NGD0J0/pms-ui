@@ -60,14 +60,6 @@ export function useProfileEditForm({
           loginType: profile.settings?.loginType || "password",
           timeZone: profile.settings?.timeZone || "UTC",
           lang: profile.settings?.lang || "en",
-          notifications: {
-            messages: profile.settings?.notifications?.messages || false,
-            comments: profile.settings?.notifications?.comments || false,
-            announcements:
-              profile.settings?.notifications?.announcements || false,
-            pushNotifications:
-              profile.settings?.notifications?.pushNotifications || false,
-          },
           gdprSettings: {
             dataRetentionPolicy:
               profile.settings?.gdprSettings?.dataRetentionPolicy || "standard",

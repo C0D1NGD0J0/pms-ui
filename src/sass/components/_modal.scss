@@ -175,6 +175,35 @@
   @extend .user-modal-content;
 }
 
+.pdf-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: $space-xl;
+  background: themeColor("off-white");
+  border: 2px dashed themeColor("light-grey");
+  border-radius: $border-radius-lg;
+
+  &__icon {
+    font-size: 3rem;
+    margin-bottom: $space-md;
+    color: themeColor("grey");
+  }
+
+  &__title {
+    margin-bottom: $space-sm;
+    color: themeColor("dark-grey");
+  }
+
+  &__message {
+    margin-bottom: $space-md;
+    color: themeColor("grey");
+    text-align: center;
+  }
+}
+
 .document-preview img {
   width: auto;
   height: auto;
@@ -184,12 +213,12 @@
 
 // Send for signature modal styles
 .send-signature-info {
-  @include alert-box('primary', 0.05, 0, 4px);
+  @include alert-box('brand-ink', 0.05, 0, 4px);
   align-items: flex-start;
   margin-bottom: $space-xl;
 
   .info-icon {
-    @include icon-badge('primary', 4rem, circle);
+    @include icon-badge('brand-ink', 4rem, circle);
     font-size: $fs-xlg;
   }
 
@@ -223,8 +252,8 @@
     }
 
     &:hover {
-      border-color: themeColor('primary', 0.3);
-      background-color: themeColor('primary', 0.02);
+      border-color: themeColor('brand-ink', 0.3);
+      background-color: themeColor('brand-ink', 0.02);
     }
 
     > i {
@@ -260,7 +289,7 @@
   padding: $space-md;
   background-color: themeColor('alice-blue', 1);
   border-radius: $border-radius-md;
-  border: 1px solid themeColor('primary', 0.15);
+  border: 1px solid themeColor('brand-ink', 0.15);
 
   > i {
     flex-shrink: 0;
@@ -322,7 +351,7 @@
     width: 6rem;
     height: 6rem;
     border-radius: 50%;
-    background: themeColor('primary', 0.1);
+    background: themeColor('brand-ink', 0.1);
     align-self: center;
 
     i {

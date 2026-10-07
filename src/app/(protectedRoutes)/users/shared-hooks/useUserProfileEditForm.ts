@@ -107,20 +107,6 @@ export function useUserProfileEditForm({
             (userData.profile as any).settings?.loginType || "password",
           timeZone: (userData.profile as any).settings?.timeZone || "UTC",
           lang: (userData.profile as any).settings?.lang || "en",
-          notifications: {
-            messages:
-              (userData.profile as any).settings?.notifications?.messages ??
-              false,
-            comments:
-              (userData.profile as any).settings?.notifications?.comments ??
-              false,
-            announcements:
-              (userData.profile as any).settings?.notifications
-                ?.announcements ?? false,
-            pushNotifications:
-              (userData.profile as any).settings?.notifications
-                ?.pushNotifications ?? false,
-          },
           gdprSettings: {
             dataRetentionPolicy:
               (userData.profile as any).settings?.gdprSettings

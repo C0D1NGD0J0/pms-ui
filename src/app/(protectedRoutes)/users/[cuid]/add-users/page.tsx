@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { Icon } from "@components/Icon";
+import { useTranslations } from "next-intl";
 import { Button } from "@components/FormElements";
 import { PageHeader } from "@components/PageElements";
 import { CsvUploadModal } from "@components/CsvUploadModal";
@@ -12,7 +13,6 @@ import {
 } from "@hooks/permissionHOCs";
 
 import { useAddUsersLogic } from "./hook";
-import { InvitationPreview } from "./components/InvitationPreview";
 import {
   InvitationPreviewModal,
   InvitationTableView,
@@ -21,15 +21,16 @@ import {
 
 const InviteUsers: React.FC = () => {
   const logic = useAddUsersLogic();
+  const t = useTranslations("users.invitePage");
 
   return (
     <div className="page add-users-page">
       <PageHeader
-        title="Invite users"
+        title={t("title")}
         headerBtn={
           <div className="flex-row">
             <Button
-              label={logic.isFormVisible ? "Hide Form" : "Invite User"}
+              label={logic.isFormVisible ? t("hideForm") : t("inviteUser")}
               className="btn-outline"
               icon={
                 <i
@@ -39,7 +40,7 @@ const InviteUsers: React.FC = () => {
               onClick={logic.toggleFormVisibility}
             />
             <Button
-              label="Upload users list"
+              label={t("uploadList")}
               className="btn-outline"
               icon={<Icon name="bx-upload" />}
               onClick={logic.handleOpenCSVModal}
@@ -98,30 +99,13 @@ const InviteUsers: React.FC = () => {
         onClose={logic.handleCloseCSVModal}
         config={logic.csvUploadConfig}
       />
-
-      {logic.csvPreviewData.length > 0 && (
-        <InvitationPreview
-          data={
-            logic.csvPreviewData as Array<{
-              inviteeEmail: string;
-              role: string;
-              firstName: string;
-              lastName: string;
-              phoneNumber?: string;
-              inviteMessage?: string;
-              expectedStartDate?: string;
-              cuid?: string;
-            }>
-          }
-        />
-      )}
     </div>
   );
 };
 
 export default withClientAccess(
   withPageAccess(withActiveSubscription(InviteUsers), {
-    requiredPermission: (p) => p.isStaffOrAbove,
+    requiredPermission: (p) => p.isManagerOrAbove,
   }),
   { navKey: "users.add" }
 );

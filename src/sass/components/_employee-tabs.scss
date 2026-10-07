@@ -182,7 +182,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: themeColor('primary');
+    background: themeColor('brand');
     color: themeColor('white');
     border-radius: 0.3rem;
   }
@@ -223,7 +223,7 @@
       font-weight: 600;
       margin-bottom: 1.5rem;
       padding-bottom: $space-sm;
-      border-bottom: 2px solid themeColor('primary');
+      border-bottom: 2px solid themeColor('brand-ink');
     }
   }
 
@@ -307,7 +307,7 @@
 
     &:hover {
       background: themeColor('grey', 0.08);
-      border-color: themeColor('primary');
+      border-color: themeColor('brand-ink');
       transform: translateY(-1px);
       box-shadow: 0 3px 10px themeColor('black', 0.1);
     }
@@ -407,7 +407,7 @@
   align-items: center;
   gap: 0.3rem;
   padding: $space-xs $space-sm;
-  background: themeColor('primary', 0.1);
+  background: themeColor('brand-ink', 0.1);
   border-radius: 0.3rem;
   font-size: 1rem;
   color: themeColor('primary');
@@ -429,7 +429,7 @@
   }
 
   &.low {
-    background: themeColor('primary', 0.08);
+    background: themeColor('brand-ink', 0.08);
     color: themeColor('primary');
   }
 }
@@ -505,6 +505,6 @@
 // ── Dark mode ──
 [data-theme="dark"] {
   .employee-documents .document-icon {
-    background: hslaGen($primary-color);
+    background: themeColor("brand");
   }
 }

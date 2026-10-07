@@ -65,7 +65,7 @@ export const Icon: React.FC<IconProps> = ({
   rotate,
   disabled = false,
   className = "",
-  onClick = () => {},
+  onClick,
   style = {},
   ...rest
 }) => {

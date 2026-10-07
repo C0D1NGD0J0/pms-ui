@@ -8,6 +8,10 @@ import {
   IFilteredTenantsParams,
   IUserRoleType,
 } from "@interfaces/user.interface";
+import {
+  NotificationSettingsUpdate,
+  INotificationSettingsView,
+} from "@interfaces/notificationPreferences.interface";
 
 /**
  * @deprecated Use NestedQueryParams with filter.role instead
@@ -361,6 +365,29 @@ class UsersService {
       console.error("Error confirming phone OTP:", error);
       throw error;
     }
+  }
+
+  async getNotificationSettings(
+    cuid: string
+  ): Promise<INotificationSettingsView> {
+    const result = await axios.get(
+      `${this.baseUrl}/${cuid}/notification-preferences`,
+      { ...this.axiosConfig }
+    );
+    return result.data;
+  }
+
+  /** Users can only change their own preferences (the API ignores other users'). */
+  async updateNotificationSettings(
+    cuid: string,
+    notifications: NotificationSettingsUpdate
+  ) {
+    const result = await axios.patch(
+      `${this.baseUrl}/${cuid}/profile`,
+      { settings: { notifications } },
+      { ...this.axiosConfig, formId: "update-notification-settings" }
+    );
+    return result.data;
   }
 
   async updateSMSConsent(cuid: string, consented: boolean) {

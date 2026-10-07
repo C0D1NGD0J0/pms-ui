@@ -87,6 +87,7 @@ export interface ICurrentUser {
       | "maintenance"
       | "operations"
       | "management"
+      | "security"
       | "other";
     jobTitle?: string;
   };

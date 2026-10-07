@@ -65,7 +65,7 @@ MODERN PREVIEW DRAWER COMPONENT
     width: 3px;
     background: linear-gradient(
       180deg,
-      themeColor('primary', 1) 0%,
+      themeColor('brand', 1) 0%,
       themeColor('secondary', 1) 50%,
       themeColor('success', 1) 100%
     );
@@ -96,7 +96,7 @@ MODERN PREVIEW DRAWER COMPONENT
     bottom: 0;
     background: radial-gradient(
         circle at 20% 50%,
-        themeColor('primary', 0.03) 0%,
+        themeColor('brand-ink', 0.03) 0%,
         transparent 50%
       ),
       radial-gradient(
@@ -166,16 +166,16 @@ MODERN PREVIEW DRAWER COMPONENT
   &::-webkit-scrollbar-thumb {
     background: linear-gradient(
       180deg,
-      themeColor('primary', 0.4),
-      themeColor('primary', 0.6)
+      themeColor('brand-ink', 0.4),
+      themeColor('brand', 0.6)
     );
     border-radius: $border-radius-md;
 
     &:hover {
       background: linear-gradient(
         180deg,
-        themeColor('primary', 0.6),
-        themeColor('primary', 0.8)
+        themeColor('brand', 0.6),
+        themeColor('brand', 0.8)
       );
     }
   }
@@ -212,7 +212,7 @@ SEMANTIC PREVIEW CONTENT STYLES
   transition: border-color $transition-normal;
 
   &:hover {
-    border-color: themeColor('primary', 0.2);
+    border-color: themeColor('brand-ink', 0.2);
   }
 }
 
@@ -308,7 +308,7 @@ SEMANTIC PREVIEW CONTENT STYLES
   height: 100%;
   background: linear-gradient(
     90deg,
-    themeColor('primary', 1),
+    themeColor('brand', 1),
     themeColor('secondary', 1)
   );
   border-radius: 3px;
@@ -343,7 +343,7 @@ RESPONSIVE DESIGN
 
 // Focus styles for accessibility
 .preview-drawer-close:focus {
-  outline: 2px solid themeColor('primary', 1);
+  outline: 2px solid themeColor('brand-ink', 1);
   outline-offset: 2px;
 }
 

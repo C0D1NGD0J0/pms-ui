@@ -29,27 +29,6 @@
   }
 }
 
-.unit-actions {
-  gap: 0.4rem;
-  display: flex;
-  align-items: center;
-}
-
-.unit-list {
-  margin-bottom: 20px;
-}
-
-.units-container {
-  margin-top: 20px;
-}
-
-.add-unit-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 16px 0;
-}
-
 .help-text {
   font-size: 12px;
   color: themeColor('grey');
@@ -65,7 +44,7 @@
   transition: all $transition-slow;
 
   &:hover {
-    border-color: themeColor('primary', 0.6);
+    border-color: themeColor('brand-ink', 0.6);
   }
 
   i {
@@ -186,15 +165,241 @@
 }
 
 // ─── Units Tab ────────────────────────────────────────────────────────────────
-.units-tab {
-  &__empty {
-    text-align: center;
-    padding: $space-xl * 2;
+
+// ── Units tab: list + editor workspace ─────────────────────────────────────
+// Stacks in narrow containers; side-by-side once the tab is wide enough.
+.units-workspace {
+  container-type: inline-size;
+  padding: $space-md 0;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-lg;
+    align-items: start;
   }
 
-  &__debug {
-    font-size: $fs-xsm;
-    color: themeColor('grey');
-    margin-bottom: $space-sm;
+  &__prompt {
+    @include surface("flat");
+    padding: $space-xl;
+  }
+}
+
+@container (min-width: 72rem) {
+  .units-workspace__grid {
+    grid-template-columns: 24rem minmax(0, 1fr);
+  }
+
+  .units-list {
+    position: sticky;
+    top: $space-md;
+  }
+
+  .units-list__items {
+    max-height: 60vh;
+  }
+}
+
+.units-list {
+  @include surface("flat");
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  padding: $space-md;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-sm;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin: 0;
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
+  &__count {
+    padding: 0.1rem $space-sm;
+    border-radius: 999px;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    color: themeColor("grey");
+    background: themeColor("grey", 0.12);
+  }
+
+  &__scheme {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+
+    label {
+      font-size: $fs-sm;
+      font-weight: $fw-bold;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: themeColor("grey");
+    }
+  }
+
+  &__items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    max-height: 32rem;
+    overflow-y: auto;
+    padding-right: $space-xs;
+    @include custom-scrollbar;
+  }
+
+  &__item {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+    padding: $space-sm $space-md;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    color: themeColor("dark-grey");
+    background: themeColor("card-bg");
+    border: 1px solid themeColor("grey", 0.2);
+    // Status accent on the left edge, alongside the labelled badge
+    border-left: 3px solid themeColor("grey", 0.2);
+    border-radius: $border-radius-md;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+
+    &:hover {
+      border-color: themeColor("brand-ink", 0.4);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px themeColor("brand-ink", 0.25);
+    }
+
+    &--new {
+      border-left-color: themeColor("brand-ink");
+    }
+
+    &--changed {
+      border-left-color: themeColor("warning");
+    }
+
+    &--invalid {
+      border-left-color: themeColor("danger");
+    }
+
+    &--saved {
+      border-left-color: themeColor("success");
+    }
+
+    &--active {
+      background: themeColor("brand-ink", 0.08);
+      border-color: themeColor("brand-ink");
+    }
+  }
+
+  &__item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-sm;
+  }
+
+  &__item-number {
+    font-size: $fs-base;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
+  &__item-meta {
+    font-size: $fs-sm;
+    color: themeColor("grey");
+  }
+}
+
+.units-editor {
+  @include surface("flat");
+  min-width: 0;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    padding: $space-md $space-lg;
+    border-bottom: 1px solid themeColor("grey", 0.15);
+  }
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $fs-md;
+    font-weight: $fw-bold;
+    color: themeColor("primary");
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-sm;
+  }
+
+  &__body {
+    padding: $space-sm $space-lg;
+  }
+
+  &__section {
+    padding: $space-md 0;
+
+    & + & {
+      border-top: 1px solid themeColor("grey", 0.12);
+    }
+  }
+
+  // Editor section titles + the existing utilities/amenities group headings
+  &__section-title,
+  .form-section > h5 {
+    margin: 0 0 $space-md;
+    font-size: $fs-sm;
+    font-weight: $fw-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: themeColor("grey");
+  }
+
+  // UtilityInfo's groups reuse the shared bordered .form-section box, which
+  // has no inner padding of its own — inset the heading and checkboxes.
+  .form-section {
+    padding: $space-md $space-lg;
+    margin-bottom: $space-md;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: $space-sm;
+    padding: $space-md $space-lg;
+    border-top: 1px solid themeColor("grey", 0.15);
   }
 }

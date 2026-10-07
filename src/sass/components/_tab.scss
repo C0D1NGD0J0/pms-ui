@@ -180,7 +180,7 @@
   }
 
   .settings-tab.active {
-    background: hslaGen($primary-color, 0.12) !important;
+    background: themeColor("brand", 0.12) !important;
   }
 
   .profile-tabs .settings-tab {

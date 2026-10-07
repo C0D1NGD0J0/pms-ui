@@ -181,9 +181,10 @@ describe("SubscriptionTab", () => {
       status: "active",
       billingInterval: "monthly",
       totalMonthlyPrice: 7900,
+      // Same flat shape the client-details API returns (no resourceTracker)
+      currentSeats: 8,
       currentProperties: 12,
       currentUnits: 50,
-      currentSeats: 8,
       nextBillingDate: "2025-02-15",
       paymentMethod: {
         brand: "Visa",

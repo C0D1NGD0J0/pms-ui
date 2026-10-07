@@ -278,7 +278,10 @@ export function useBaseUnitForm({
     (puid: string) => {
       const unitToRemove = findUnitByPuid(puid);
       if (!unitToRemove) return;
-      if (!unitToRemove.propertyId) {
+      // Only unsaved drafts are removed locally; saved units are just deselected
+      // (permanent deletion goes through handleDeleteUnit).
+      const isDraft = !unitToRemove.propertyId;
+      if (isDraft) {
         const newUnits = unitForm.values.units.filter(
           (unit) => unit.puid !== puid
         );
@@ -297,11 +300,9 @@ export function useBaseUnitForm({
         }
       }
 
-      openNotification(
-        "success",
-        "Unit Removed",
-        `Unit removed successfully. ${newUnits.length} new units remaining.`
-      );
+      if (isDraft) {
+        openNotification("success", "Draft Discarded", "Unsaved unit removed.");
+      }
     },
     [
       findUnitByPuid,

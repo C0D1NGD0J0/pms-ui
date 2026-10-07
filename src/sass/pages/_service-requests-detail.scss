@@ -133,7 +133,7 @@
       }
 
       &-active {
-        background: themeColor("primary", 0.5);
+        background: themeColor("brand-ink", 0.5);
         color: var(--hdr-text);
       }
       &-completed,
@@ -204,7 +204,7 @@
       color: themeColor("primary");
       margin: 0 0 $space-md;
       padding-bottom: $space-sm;
-      border-bottom: 2px solid themeColor("primary", 0.1);
+      border-bottom: 2px solid themeColor("brand-ink", 0.1);
       display: flex;
       align-items: center;
       gap: $space-sm;
@@ -221,7 +221,7 @@
       @include custom-scrollbar(
         5px,
         themeColor("secondary", 0.2),
-        themeColor("primary", 0.3)
+        themeColor("brand-ink", 0.3)
       );
     }
   }
@@ -278,7 +278,7 @@
       border-radius: 50%;
       background: linear-gradient(
         135deg,
-        themeColor("primary") 0%,
+        themeColor("brand") 0%,
         themeColor("blue-ink") 100%
       );
       color: themeColor("white");
@@ -358,7 +358,7 @@
     min-width: 2.2rem;
     height: 2rem;
     padding: 0 $space-xs;
-    background: themeColor("primary", 0.1);
+    background: themeColor("brand-ink", 0.1);
     color: themeColor("primary");
     border-radius: $border-radius-lg;
     font-size: $fs-xsm;
@@ -407,7 +407,7 @@
 
   .mr-completion-note {
     padding: $space-sm $space-md;
-    border-left: 3px solid themeColor("primary", 0.5);
+    border-left: 3px solid themeColor("brand-ink", 0.5);
     background: themeColor("alice-blue", 0.4);
     border-radius: 0 $border-radius-sm $border-radius-sm 0;
 
@@ -580,8 +580,8 @@
   margin-top: $space-sm;
   padding: $space-sm $space-md;
   border-radius: $border-radius-sm;
-  background: themeColor("primary", 0.04);
-  border: 1px solid themeColor("primary", 0.12);
+  background: themeColor("brand-ink", 0.04);
+  border: 1px solid themeColor("brand-ink", 0.12);
 
   &__header {
     display: flex;
@@ -922,9 +922,9 @@
   flex-direction: column;
   align-items: center;
   padding: $space-xl;
-  border: 2px dashed hslaGen($primary-color, 0.35);
+  border: 2px dashed themeColor("brand", 0.35);
   border-radius: var(--radius-md);
-  background: hslaGen($primary-color, 0.03);
+  background: themeColor("brand", 0.03);
   gap: $space-sm;
   text-align: center;
   margin-bottom: $space-md;
@@ -1035,7 +1035,7 @@
 .mr-ai-card {
   border-radius: var(--radius-lg);
   box-shadow: $box-shadow-alt;
-  border: 1px solid hslaGen($primary-color, 0.25);
+  border: 1px solid themeColor("brand", 0.25);
   margin-bottom: $space-md;
   overflow: hidden;
   animation: slideDown 0.3s ease-out;
@@ -1045,7 +1045,7 @@
     align-items: center;
     gap: $space-sm;
     padding: $space-sm $space-md;
-    background: hslaGen($primary-color);
+    background: themeColor("brand");
     color: hslaGen($white-color);
   }
 
@@ -1122,15 +1122,15 @@
   // Wraps the Panel component — gives it a branded left border
   &__triage-panel {
     .panel {
-      border-left: 4px solid hslaGen($primary-color);
+      border-left: 4px solid themeColor("brand");
       overflow: hidden;
     }
 
     .panel-header {
       background: linear-gradient(
         135deg,
-        hslaGen($primary-color, 0.08) 0%,
-        hslaGen($primary-color, 0.02) 100%
+        themeColor("brand", 0.08) 0%,
+        themeColor("brand", 0.02) 100%
       );
     }
   }
@@ -1157,7 +1157,7 @@
     border-radius: 999px;
     font-size: $fs-sm;
     font-weight: $fw-bold;
-    background: hslaGen($primary-color, 0.1);
+    background: themeColor("brand", 0.1);
     color: hslaGen($primary-color);
 
     &--high {
@@ -1227,7 +1227,7 @@
   letter-spacing: 0.03em;
 
   &--category {
-    background: hslaGen($primary-color, 0.12);
+    background: themeColor("brand", 0.12);
     color: hslaGen($primary-color);
   }
 
@@ -1241,7 +1241,7 @@
       color: hslaGen($danger-color);
     }
     &.mr-ai-chip--medium {
-      background: hslaGen($primary-color, 0.12);
+      background: themeColor("brand", 0.12);
       color: hslaGen($primary-color);
     }
     &.mr-ai-chip--low {
@@ -1253,7 +1253,7 @@
 
 // ── AI Scan Preview ─────────────────────────────────────────────────────────
 .mr-ai-scan-preview {
-  border: 1px solid hslaGen($primary-color, 0.2);
+  border: 1px solid themeColor("brand", 0.2);
   border-radius: $border-radius-lg;
   overflow: hidden;
   margin-bottom: $space-md;
@@ -1263,8 +1263,8 @@
     align-items: center;
     gap: $space-sm;
     padding: $space-sm $space-md;
-    background: hslaGen($primary-color, 0.06);
-    border-bottom: 1px solid hslaGen($primary-color, 0.12);
+    background: themeColor("brand", 0.06);
+    border-bottom: 1px solid themeColor("brand", 0.12);
     flex-wrap: wrap;
 
     > i {
@@ -1383,8 +1383,8 @@
       .panel-header {
         background: linear-gradient(
           135deg,
-          hslaGen($primary-color, 0.12) 0%,
-          hslaGen($primary-color, 0.04) 100%
+          themeColor("brand", 0.12) 0%,
+          themeColor("brand", 0.04) 100%
         );
       }
     }

@@ -1,6 +1,6 @@
 export { CsvUploadModal } from "./CsvUploadModal";
 export type {
-  CsvUploadConfig,
-  CsvValidationResult,
+  CsvJobStartResult,
   CsvServiceMethods,
+  CsvUploadConfig,
 } from "@interfaces/csv.interface";

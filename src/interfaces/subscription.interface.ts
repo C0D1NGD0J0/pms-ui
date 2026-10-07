@@ -40,16 +40,20 @@ export interface ISubscriptionPlan {
 
 export interface ISubscription {
   paymentGateway: string;
-  additionalSeatsCount: number;
-  status: "active" | "inactive";
+  seats: {
+    additional: number;
+    additionalCost: number;
+  };
+  status: "active" | "inactive" | "pending_payment" | "past_due";
   customPriceInCents?: number;
-  additionalSeatsCost: number;
   paymentGatewayId?: string;
   totalMonthlyPrice: number;
-  currentProperties: number;
+  resourceTracker: {
+    propertyCount: number;
+    unitCount: number;
+    seatCount: number;
+  };
   client: string;
-  currentSeats: number;
-  currentUnits: number;
   planName: PlanName;
   canceledAt?: Date;
   startDate: Date;

@@ -42,7 +42,7 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: themeColor('primary');
-    background: themeColor('primary', 0.09);
+    background: themeColor('brand-ink', 0.09);
     padding: $space-xs $space-md;
     border-radius: 2rem;
   }
@@ -101,7 +101,7 @@
   }
 
   &__method-icon-wrap {
-    @include icon-badge('primary', 3.8rem, rounded, 0.09);
+    @include icon-badge('brand-ink', 3.8rem, rounded, 0.09);
     i { font-size: $fs-lg; }
 
     &--warning {
@@ -196,7 +196,7 @@
   &__type-badge {
     display: inline-block;
     padding: $space-xs $space-sm;
-    background: themeColor('primary', 0.1);
+    background: themeColor('brand-ink', 0.1);
     color: themeColor('primary');
     border-radius: $border-radius-lg;
     font-size: $fs-sm;
@@ -217,7 +217,7 @@
     align-items: center;
     gap: 0.4rem;
     padding: $space-md $space-lg;
-    background: themeColor('primary', 0.05);
+    background: themeColor('brand-ink', 0.05);
     border-radius: $border-radius-lg;
     margin-bottom: $space-md;
     text-align: center;
@@ -239,7 +239,7 @@
 
   // Line-items breakdown (when lineItems present)
   &__breakdown {
-    border-left: 3px solid themeColor('primary', 0.25);
+    border-left: 3px solid themeColor('brand-ink', 0.25);
     padding-left: $space-md;
     margin-bottom: $space-md;
     display: flex;

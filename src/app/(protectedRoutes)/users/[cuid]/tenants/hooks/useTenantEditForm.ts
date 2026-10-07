@@ -87,17 +87,6 @@ export function useTenantEditForm({
             email: tenant.tenantInfo.emergencyContact?.email || "",
           },
         },
-        notifications: (() => {
-          const n = tenant.profile?.settings?.notifications;
-          return {
-            emailNotifications: n?.emailNotifications ?? false,
-            inAppNotifications: n?.inAppNotifications ?? false,
-            maintenance: n?.maintenance ?? false,
-            payments: n?.payments ?? false,
-            system: n?.system ?? false,
-            announcements: n?.announcements ?? false,
-          };
-        })(),
       };
 
       tenantForm.setValues(formValues);
@@ -136,13 +125,7 @@ export function useTenantEditForm({
       );
 
       if (changedValues && Object.keys(changedValues).length > 0) {
-        // Remap top-level `notifications` → `settings.notifications` for the API
-        const { notifications, ...rest } = changedValues as any;
-        const payload = notifications
-          ? { ...rest, settings: { notifications } }
-          : rest;
-
-        await updateTenantMutation.mutateAsync(payload);
+        await updateTenantMutation.mutateAsync(changedValues);
         setOriginalValues(values);
       } else {
         message.info("No changes detected to save.");

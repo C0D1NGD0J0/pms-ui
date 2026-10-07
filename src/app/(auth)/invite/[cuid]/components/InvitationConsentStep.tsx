@@ -46,11 +46,21 @@ export const InvitationConsentStep: React.FC<InvitationConsentStepProps> = ({
         <p className="consent-form__notice-body">
           By creating your account you acknowledge that you have read and agree
           to our{" "}
-          <Link href="/" className="consent-form__link">
+          <Link
+            href="/terms"
+            className="consent-form__link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Terms of Service
           </Link>{" "}
           and{" "}
-          <Link href="/" className="consent-form__link">
+          <Link
+            href="/privacy"
+            className="consent-form__link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Privacy Policy
           </Link>
           . Specifically you consent to the following:

@@ -6,12 +6,12 @@
 
 // Intro banner
 .tsr-feedback-intro {
-  @include alert-box("primary", 0.05, 0, 3px);
+  @include alert-box("brand-ink", 0.05, 0, 3px);
   align-items: flex-start;
   margin-bottom: $space-lg;
 
   &__icon {
-    @include icon-badge("primary", 3.6rem, circle);
+    @include icon-badge("brand-ink", 3.6rem, circle);
     font-size: $fs-lg;
   }
 

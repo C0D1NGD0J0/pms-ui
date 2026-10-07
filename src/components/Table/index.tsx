@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 import React, { ReactNode, useState } from "react";
 import { PanelHeaderProps, PanelContent, PanelHeader } from "@components/Panel";
 import {
@@ -43,6 +42,89 @@ export interface TableProps<T> {
   expandable?: AntTableProps<T>["expandable"];
 }
 
+const STATUS_KEYWORDS = {
+  success: [
+    "active",
+    "available",
+    "vacant",
+    "sent",
+    "success",
+    "resolved",
+    "confirmed",
+    "paid",
+    "completed",
+    "approved",
+  ],
+  warning: [
+    "pending",
+    "maintenance",
+    "warning",
+    "low",
+    "draft",
+    "in_progress",
+    "in progress",
+    "medium",
+    "scheduled",
+    "partially",
+  ],
+  danger: [
+    "error",
+    "urgent",
+    "danger",
+    "open",
+    "revoked",
+    "not renewing",
+    "overdue",
+    "high",
+    "rejected",
+    "occupied",
+  ],
+  // muted is the default: cancelled, canceled, closed, expired, etc.
+};
+
+// Ant Design table element overrides — defined once outside render
+// to avoid re-creating on every render cycle.
+const CustomThead = React.forwardRef<HTMLTableSectionElement, any>(
+  function CustomThead(props, ref) {
+    return <thead {...props} ref={ref} className="custom-thead" />;
+  }
+);
+
+const CustomTr = React.forwardRef<HTMLTableRowElement, any>(
+  function CustomTr(props, ref) {
+    return <tr {...props} ref={ref} className="custom-tr" />;
+  }
+);
+
+const CustomTh = React.forwardRef<HTMLTableCellElement, any>(
+  function CustomTh(props, ref) {
+    const isSortable = props.className?.includes(
+      "ant-table-column-has-sorters"
+    );
+    const { onClick, onKeyDown, ...safeProps } = props;
+    return (
+      <th
+        {...safeProps}
+        {...(isSortable && { onClick, onKeyDown })}
+        ref={ref}
+        className={`${props.className || ""} custom-th`}
+      />
+    );
+  }
+);
+
+const CustomTbody = React.forwardRef<HTMLTableSectionElement, any>(
+  function CustomTbody(props, ref) {
+    return <tbody {...props} ref={ref} className="custom-tbody" />;
+  }
+);
+
+const CustomTd = React.forwardRef<HTMLTableCellElement, any>(
+  function CustomTd(props, ref) {
+    return <td {...props} ref={ref} className="custom-td" />;
+  }
+);
+
 export function Table<T extends object>({
   columns,
   dataSource,
@@ -66,57 +148,15 @@ export function Table<T extends object>({
 
   const renderStatusBadge = (status: string) => {
     if (!status) return null;
-    let statusClass = "muted";
-    const statusLower = status.toLowerCase();
+    const s = status.toLowerCase();
+    let cls = "muted";
 
-    if (
-      statusLower.includes("active") ||
-      statusLower.includes("available") ||
-      statusLower.includes("vacant") ||
-      statusLower.includes("sent") ||
-      statusLower.includes("success") ||
-      statusLower.includes("resolved") ||
-      statusLower.includes("confirmed") ||
-      statusLower.includes("paid") ||
-      statusLower.includes("completed") ||
-      statusLower.includes("approved")
-    ) {
-      statusClass = "success";
-    } else if (
-      statusLower.includes("pending") ||
-      statusLower.includes("maintenance") ||
-      statusLower.includes("warning") ||
-      statusLower.includes("low") ||
-      statusLower.includes("draft") ||
-      statusLower.includes("in_progress") ||
-      statusLower.includes("in progress") ||
-      statusLower.includes("medium") ||
-      statusLower.includes("scheduled")
-    ) {
-      statusClass = "warning";
-    } else if (
-      statusLower.includes("error") ||
-      statusLower.includes("occupied") ||
-      statusLower.includes("urgent") ||
-      statusLower.includes("danger") ||
-      statusLower.includes("open") ||
-      statusLower.includes("revoked") ||
-      statusLower.includes("not renewing") ||
-      statusLower.includes("overdue") ||
-      statusLower.includes("high") ||
-      statusLower.includes("rejected")
-    ) {
-      statusClass = "danger";
-    } else if (
-      statusLower.includes("cancelled") ||
-      statusLower.includes("canceled") ||
-      statusLower.includes("closed") ||
-      statusLower.includes("expired")
-    ) {
-      statusClass = "muted";
-    }
+    if (STATUS_KEYWORDS.success.some((k) => s.includes(k))) cls = "success";
+    else if (STATUS_KEYWORDS.warning.some((k) => s.includes(k)))
+      cls = "warning";
+    else if (STATUS_KEYWORDS.danger.some((k) => s.includes(k))) cls = "danger";
 
-    return <span className={`status ${statusClass}`}>{status}</span>;
+    return <span className={`status ${cls}`}>{status}</span>;
   };
 
   let tableColumns = columns.map((column, index) => ({
@@ -177,77 +217,25 @@ export function Table<T extends object>({
             ...pagination,
           };
 
-  const CustomTable = React.forwardRef<HTMLTableElement, any>(
-    function CustomTable(props, ref) {
-      return (
-        <table
-          {...props}
-          ref={ref}
-          className={`${
-            tableVariant === "alt-2" ? "table-alt-2" : "custom-table"
-          }`}
-        />
-      );
-    }
+  // Table variant wrapper — needs to read tableVariant prop,
+  // so we use useMemo to avoid recreating on every render.
+  const VariantTable = React.useMemo(
+    () =>
+      React.forwardRef<HTMLTableElement, any>(
+        function VariantTable(props, ref) {
+          return (
+            <table
+              {...props}
+              ref={ref}
+              className={
+                tableVariant === "alt-2" ? "table-alt-2" : "custom-table"
+              }
+            />
+          );
+        }
+      ),
+    [tableVariant]
   );
-
-  const HeaderWrapper = React.forwardRef<HTMLTableSectionElement, any>(
-    function HeaderWrapper(props, ref) {
-      return <thead {...props} ref={ref} className="custom-thead" />;
-    }
-  );
-
-  const HeaderRow = React.forwardRef<HTMLTableRowElement, any>(
-    function HeaderRow(props, ref) {
-      return <tr {...props} ref={ref} className="custom-tr" />;
-    }
-  );
-
-  const HeaderCell = React.forwardRef<HTMLTableCellElement, any>(
-    function HeaderCell(props, ref) {
-      const isSortableColumn = props.className?.includes(
-        "ant-table-column-has-sorters"
-      );
-
-      // Selective prop forwarding - only forward click handlers to sortable columns
-      const { onClick, onKeyDown, ...safeProps } = props;
-
-      const headerProps = {
-        ...safeProps,
-        ...(isSortableColumn && { onClick, onKeyDown }),
-        ref,
-        className: `${props.className || ""} custom-th`,
-      };
-
-      return <th {...headerProps} />;
-    }
-  );
-
-  const BodyWrapper = React.forwardRef<HTMLTableSectionElement, any>(
-    function BodyWrapper(props, ref) {
-      return <tbody {...props} ref={ref} className="custom-tbody" />;
-    }
-  );
-
-  const BodyRow = React.forwardRef<HTMLTableRowElement, any>(
-    function BodyRow(props, ref) {
-      return <tr {...props} ref={ref} className="custom-tr" />;
-    }
-  );
-
-  const BodyCell = React.forwardRef<HTMLTableCellElement, any>(
-    function BodyCell(props, ref) {
-      return <td {...props} ref={ref} className="custom-td" />;
-    }
-  );
-
-  CustomTable.displayName = "CustomTable";
-  HeaderWrapper.displayName = "HeaderWrapper";
-  HeaderRow.displayName = "HeaderRow";
-  HeaderCell.displayName = "HeaderCell";
-  BodyWrapper.displayName = "BodyWrapper";
-  BodyRow.displayName = "BodyRow";
-  BodyCell.displayName = "BodyCell";
 
   const scrollConfig = maxHeight ? { y: maxHeight } : undefined;
 
@@ -265,16 +253,16 @@ export function Table<T extends object>({
       className="panel-content-table custom-table-wrapper"
       {...antTableProps}
       components={{
-        table: CustomTable,
+        table: VariantTable,
         header: {
-          wrapper: HeaderWrapper,
-          row: HeaderRow,
-          cell: HeaderCell,
+          wrapper: CustomThead,
+          row: CustomTr,
+          cell: CustomTh,
         },
         body: {
-          wrapper: BodyWrapper,
-          row: BodyRow,
-          cell: BodyCell,
+          wrapper: CustomTbody,
+          row: CustomTr,
+          cell: CustomTd,
         },
       }}
     />
@@ -283,11 +271,11 @@ export function Table<T extends object>({
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setSearchValue(value);
-    searchOpts && searchOpts.onChange?.(e);
+    searchOpts?.onChange?.(e);
   };
 
   const handleFilterChange = (value: string) => {
-    filterOpts && filterOpts.onFilterChange(value);
+    filterOpts?.onFilterChange(value);
   };
 
   return (

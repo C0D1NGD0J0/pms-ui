@@ -1,0 +1,182 @@
+@use "../abstract/index" as *;
+
+// Payment account verification return pages (Stripe Connect success / refresh).
+// Status variants: --success, --pending, --warning.
+.payment-status-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}
+
+.payment-status {
+  @include surface("raised");
+  max-width: 60rem;
+  padding: $space-xl * 1.5;
+  text-align: center;
+
+  &__icon {
+    @include flex-center;
+    width: 8rem;
+    height: 8rem;
+    margin: 0 auto $space-xl;
+    border-radius: 50%;
+
+    i {
+      font-size: 3.6rem;
+    }
+  }
+
+  &__title {
+    font-size: $fs-xlg;
+    font-weight: $fw-bold;
+    margin: 0 0 $space-md;
+  }
+
+  &__description {
+    font-size: $fs-md;
+    line-height: $base-line-height;
+    color: themeColor("grey");
+    margin: 0 0 $space-xl;
+  }
+
+  // Variant colors: icon circle + title
+  &--success {
+    .payment-status__icon {
+      background: themeColor("success");
+
+      i {
+        color: themeColor("white");
+      }
+    }
+
+    .payment-status__title {
+      color: themeColor("success");
+    }
+  }
+
+  &--pending {
+    .payment-status__icon {
+      background: themeColor("brand");
+
+      i {
+        color: themeColor("white");
+      }
+    }
+
+    .payment-status__title {
+      color: themeColor("brand-ink");
+    }
+  }
+
+  &--warning {
+    .payment-status__icon {
+      background: themeColor("warning");
+
+      i {
+        color: themeColor("blue-ink");
+      }
+    }
+
+    .payment-status__title {
+      color: themeColor("warning");
+    }
+  }
+
+  &__panel {
+    background: themeColor("off-white");
+    border: 1px solid themeColor("grey", 0.12);
+    border-radius: $border-radius-md;
+    padding: $space-lg;
+    margin-bottom: $space-xl;
+    text-align: left;
+    line-height: $base-line-height;
+
+    &--warning {
+      background: themeColor("warning", 0.12);
+      border-color: themeColor("warning", 0.3);
+    }
+
+    &--muted {
+      font-size: $fs-sm;
+      color: themeColor("grey");
+      text-align: center;
+    }
+  }
+
+  &__panel-title {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin: 0 0 $space-md;
+
+    i {
+      color: themeColor("brand-ink");
+    }
+  }
+
+  &__list {
+    padding-left: $space-lg;
+    line-height: 2;
+    margin: 0;
+  }
+
+  &__callout {
+    display: flex;
+    gap: $space-sm;
+    align-items: flex-start;
+
+    i {
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+      font-size: $fs-lg;
+      color: themeColor("warning");
+    }
+
+    strong {
+      display: block;
+      margin-bottom: $space-sm;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-md;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    & + .payment-status__panel {
+      margin-top: $space-xl;
+    }
+  }
+
+  &__note {
+    margin: $space-xl 0 0;
+    font-size: $fs-sm;
+    color: themeColor("grey");
+  }
+}
+
+// Subscription payment result shown in a modal after Stripe checkout
+// (subscription onboarding + account settings). Icon color comes from the
+// .text-success / .text-warning utilities.
+.payment-result {
+  text-align: center;
+  padding: $space-xl;
+
+  &__icon {
+    margin-bottom: $space-md;
+  }
+
+  &__title {
+    margin: 0 0 $space-md;
+  }
+
+  &__message {
+    margin: 0 0 $space-xl;
+  }
+}

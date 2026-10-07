@@ -8,6 +8,7 @@ import { userService } from "@services/users";
 import { Button } from "@components/FormElements";
 import { useNotification } from "@hooks/useNotification";
 import { ListItem } from "@components/ListItem/ListItem";
+import { NotificationPreferencesSummary } from "@components/NotificationPreferences";
 import {
   PanelsWrapper,
   PanelContent,
@@ -23,6 +24,8 @@ import {
 } from "@src/tours";
 
 interface ProfileSettingsTabProps {
+  /** Whose profile this is — notification preferences show on your own only. */
+  uid?: string;
   settings?: {
     theme?: string;
     lang?: string;
@@ -30,14 +33,6 @@ interface ProfileSettingsTabProps {
     loginType?: string;
     gdprSettings?: {
       dataProcessingConsent?: boolean;
-    };
-    notifications?: {
-      emailNotifications?: boolean;
-      inAppNotifications?: boolean;
-      maintenance?: boolean;
-      payments?: boolean;
-      system?: boolean;
-      announcements?: boolean;
     };
   };
   policies?: {
@@ -47,12 +42,15 @@ interface ProfileSettingsTabProps {
 }
 
 export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
+  uid,
   policies,
   settings,
 }) => {
+  const { user } = useAuth();
+  const isOwnProfile = !!uid && user?.uid === uid;
   const t = useTranslations("profile.view");
   const ts = useTranslations("profile.settings");
-  const tn = useTranslations("profile.notifications");
+  const tp = useTranslations("profile.policies");
 
   const settingsItems = [
     {
@@ -82,67 +80,13 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
     },
     {
       icon: "bx-file",
-      label: "Terms of Service",
+      label: tp("tos"),
       value: policies?.tos?.accepted ? t("accepted") : t("notAccepted"),
     },
     {
       icon: "bx-envelope",
       label: t("marketingEmails"),
       value: policies?.marketing?.accepted ? t("optedIn") : t("optedOut"),
-    },
-  ];
-
-  const notificationItems = [
-    {
-      icon: "bx-envelope",
-      label: t("emailNotifications"),
-      value: settings?.notifications?.emailNotifications
-        ? t("enabled")
-        : t("disabled"),
-    },
-    {
-      icon: "bx-mobile",
-      label: t("inAppNotifications"),
-      value: settings?.notifications?.inAppNotifications
-        ? t("enabled")
-        : t("disabled"),
-    },
-    {
-      icon: "bx-wrench",
-      label: t("maintenanceAlerts"),
-      value: settings?.notifications?.maintenance
-        ? t("enabled")
-        : t("disabled"),
-    },
-    {
-      icon: "bx-credit-card",
-      label: t("paymentAlerts"),
-      value: settings?.notifications?.payments ? t("enabled") : t("disabled"),
-    },
-    {
-      icon: "bx-cog",
-      label: t("systemNotifications"),
-      value: settings?.notifications?.system ? t("enabled") : t("disabled"),
-    },
-    {
-      icon: "bx-megaphone",
-      label: tn("announcements"),
-      value: settings?.notifications?.announcements
-        ? t("enabled")
-        : t("disabled"),
-    },
-    {
-      icon: "bx-message-square-dots",
-      label: tn("sms"),
-      value:
-        (settings as Record<string, unknown>)?.smsConsent &&
-        (
-          settings as Record<string, unknown> & {
-            smsConsent: { consented: boolean };
-          }
-        ).smsConsent?.consented
-          ? t("optedIn")
-          : t("notOptedIn"),
     },
   ];
 
@@ -165,22 +109,16 @@ export const ProfileSettingsTab: React.FC<ProfileSettingsTabProps> = ({
         </PanelContent>
       </Panel>
 
-      <Panel>
-        <PanelHeader header={{ title: t("notificationPreferences") }} />
-        <PanelContent>
-          <div className="info-list">
-            {notificationItems.map((item, i) => (
-              <ListItem
-                key={i}
-                variant="info"
-                icon={item.icon}
-                title={item.label}
-                subtitle={item.value}
-              />
-            ))}
-          </div>
-        </PanelContent>
-      </Panel>
+      {isOwnProfile && (
+        <Panel>
+          <PanelHeader header={{ title: t("notificationPreferences") }} />
+          <PanelContent>
+            <div className="info-list">
+              <NotificationPreferencesSummary />
+            </div>
+          </PanelContent>
+        </Panel>
+      )}
 
       <ResetToursPanel />
     </PanelsWrapper>

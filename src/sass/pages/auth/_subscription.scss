@@ -279,9 +279,9 @@
     border: none;
 
     &.primary {
-      background: themeColor('primary');
+      background: themeColor('brand');
       color: themeColor('white');
-      border: 0.2rem solid themeColor('primary');
+      border: 0.2rem solid themeColor('brand-ink');
 
       &:hover:not(:disabled) {
         background: themeColor('blue-ink');
@@ -292,10 +292,10 @@
     &.secondary {
       background: transparent;
       color: themeColor('primary');
-      border: 0.2rem solid themeColor('primary');
+      border: 0.2rem solid themeColor('brand-ink');
 
       &:hover:not(:disabled) {
-        background: themeColor('primary');
+        background: themeColor('brand');
         color: themeColor('white');
       }
     }

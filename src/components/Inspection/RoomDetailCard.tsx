@@ -131,6 +131,7 @@ function MediaSection({
                           fill
                           sizes="80px"
                           style={{ objectFit: "cover" }}
+                          unoptimized={m.url?.includes("X-Amz-")}
                         />
                       )}
                     </button>

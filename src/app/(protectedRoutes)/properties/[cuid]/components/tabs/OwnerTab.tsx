@@ -1,8 +1,8 @@
 "use client";
 import React from "react";
 import { UseFormReturnType } from "@mantine/form";
+import { FormSection } from "@components/FormLayout";
 import { OWNER_TYPE_OPTIONS } from "@utils/constants";
-import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
 import {
   EditPropertyFormValues,
   PropertyFormValues,
@@ -12,12 +12,12 @@ import {
   FormField,
   FormLabel,
   FormInput,
-  Checkbox,
+  TextArea,
+  Toggle,
   Select,
 } from "@components/FormElements";
 
 interface Props {
-  permission: ReturnType<typeof useUnifiedPermissions>;
   form: UseFormReturnType<PropertyFormValues | EditPropertyFormValues>;
   handleOnChange: (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement> | string,
@@ -31,7 +31,7 @@ export function OwnerTab({ form, handleOnChange }: Props) {
 
   return (
     <>
-      <div className="form-content">
+      <FormSection title="Owner Details">
         <div className="form-fields">
           <FormField
             error={{
@@ -47,7 +47,8 @@ export function OwnerTab({ form, handleOnChange }: Props) {
             <Select
               id="ownerType"
               name="owner.type"
-              onChange={handleOnChange}
+              onChange={() => {}}
+              disabled
               options={OWNER_TYPE_OPTIONS}
               value={ownerType}
             />
@@ -109,62 +110,45 @@ export function OwnerTab({ form, handleOnChange }: Props) {
         <div className="form-fields">
           <FormField
             error={{
-              msg: (form.errors["owner.taxId"] as string) || "",
-              touched: form.isTouched("owner.taxId"),
-            }}
-          >
-            <FormLabel
-              htmlFor="ownerTaxId"
-              label="Tax ID"
-              tooltip="Government-issued tax identification number for the property owner"
-            />
-            <FormInput
-              id="ownerTaxId"
-              name="owner.taxId"
-              value={form.values.owner?.taxId || ""}
-              onChange={handleOnChange}
-              placeholder="Tax identification number"
-              hasError={!!form.errors["owner.taxId"]}
-            />
-          </FormField>
-          <FormField
-            error={{
               msg: (form.errors["owner.notes"] as string) || "",
               touched: form.isTouched("owner.notes"),
             }}
           >
             <FormLabel htmlFor="ownerNotes" label="Notes" />
-            <FormInput
+            <TextArea
               id="ownerNotes"
               name="owner.notes"
               value={form.values.owner?.notes || ""}
-              onChange={handleOnChange}
+              onChange={(e) => handleOnChange(e.target.value, "owner.notes")}
               placeholder="Additional notes about ownership"
-              hasError={!!form.errors["owner.notes"]}
+              rows={3}
+              maxLength={500}
             />
           </FormField>
         </div>
-      </div>
+      </FormSection>
 
       {isExternalOwner && (
-        <div className="form-content">
-          <h4 style={{ margin: "0 0 1rem 0", color: "var(--text-secondary)" }}>
-            Management Authorization
-          </h4>
-          <div className="form-fields">
-            <FormField>
-              <FormLabel
-                htmlFor="authIsActive"
-                label="Authorization Active"
-                tooltip="When disabled, management authorization is suspended"
-              />
-              <Checkbox
-                id="authIsActive"
-                name="authorization.isActive"
-                checked={form.values.authorization?.isActive ?? true}
-                onChange={handleOnChange}
-              />
-            </FormField>
+        <FormSection title="Management Authorization">
+          <div className="toggle-container">
+            <div className="toggle-label">
+              <h4>Authorization Active</h4>
+              <p>
+                When disabled, management authorization is suspended and
+                property operations are paused.
+              </p>
+            </div>
+            <Toggle
+              id="authIsActive"
+              name="authorization.isActive"
+              initialState={form.values.authorization?.isActive ?? true}
+              onChange={(newState) =>
+                form.setFieldValue("authorization.isActive", newState)
+              }
+            />
+          </div>
+
+          <div className="form-fields" style={{ maxWidth: "50%" }}>
             <FormField
               error={{
                 msg: (form.errors["authorization.expiresAt"] as string) || "",
@@ -186,6 +170,7 @@ export function OwnerTab({ form, handleOnChange }: Props) {
               />
             </FormField>
           </div>
+
           <div className="form-fields">
             <FormField
               error={{
@@ -194,18 +179,20 @@ export function OwnerTab({ form, handleOnChange }: Props) {
               }}
             >
               <FormLabel htmlFor="authNotes" label="Authorization Notes" />
-              <FormInput
+              <TextArea
                 id="authNotes"
                 name="authorization.notes"
                 value={form.values.authorization?.notes || ""}
-                onChange={handleOnChange}
+                onChange={(e) =>
+                  handleOnChange(e.target.value, "authorization.notes")
+                }
                 placeholder="Notes about management authorization"
-                hasError={!!form.errors["authorization.notes"]}
+                rows={3}
+                maxLength={500}
               />
             </FormField>
-            <div style={{ width: "50%" }}></div>
           </div>
-        </div>
+        </FormSection>
       )}
     </>
   );

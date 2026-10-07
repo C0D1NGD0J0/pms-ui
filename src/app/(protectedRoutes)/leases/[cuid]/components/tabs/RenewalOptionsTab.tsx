@@ -17,12 +17,14 @@ interface Props {
   >;
   handleOnChange: (e: any, field?: string) => void;
   getAutoFillHint?: (field: string) => string | null;
+  canAutoSendSignature?: boolean;
 }
 
 export const RenewalOptionsTab = ({
   leaseForm,
   handleOnChange,
   getAutoFillHint,
+  canAutoSendSignature = true,
 }: Props) => {
   const autoRenew = leaseForm.values.renewalOptions?.autoRenew || false;
 
@@ -162,8 +164,9 @@ export const RenewalOptionsTab = ({
           <div className="mb-4">
             <h4 className="mb-2">Automation Settings</h4>
             <p className="muted mb-3">
-              Configure when the system should automatically generate renewals
-              and send signatures
+              {canAutoSendSignature
+                ? "Configure when the system should automatically generate renewals and send signatures"
+                : "Configure when the system should automatically generate renewals"}
             </p>
             <div className="form-fields">
               <FormField
@@ -214,54 +217,56 @@ export const RenewalOptionsTab = ({
                   </span>
                 )}
               </FormField>
-              <FormField
-                error={{
-                  msg:
-                    (leaseForm.errors[
-                      "renewalOptions.daysBeforeExpiryToAutoSendSignature"
-                    ] as string) || "",
-                  touched: leaseForm.isTouched(
-                    "renewalOptions.daysBeforeExpiryToAutoSendSignature"
-                  ),
-                }}
-              >
-                <FormLabel
-                  htmlFor="daysBeforeExpiryToAutoSendSignature"
-                  label="Days Before Expiry to Auto-Send Signature"
-                />
-                <Tooltip
-                  content="Number of days before lease expiry to automatically send the renewal for signature"
-                  placement="top"
-                >
-                  <FormInput
-                    id="daysBeforeExpiryToAutoSendSignature"
-                    name="renewalOptions.daysBeforeExpiryToAutoSendSignature"
-                    type="number"
-                    onChange={handleOnChange}
-                    placeholder="e.g., 60"
-                    value={
-                      leaseForm.values.renewalOptions?.daysBeforeExpiryToAutoSendSignature?.toString() ||
-                      ""
-                    }
-                    hasError={
-                      !!leaseForm.errors[
+              {canAutoSendSignature && (
+                <FormField
+                  error={{
+                    msg:
+                      (leaseForm.errors[
                         "renewalOptions.daysBeforeExpiryToAutoSendSignature"
-                      ]
-                    }
-                    min="1"
-                    max="365"
-                  />
-                </Tooltip>
-                {getAutoFillHint?.(
-                  "renewalOptions.daysBeforeExpiryToAutoSendSignature"
-                ) && (
-                  <span className="field-hint">
-                    {getAutoFillHint(
+                      ] as string) || "",
+                    touched: leaseForm.isTouched(
                       "renewalOptions.daysBeforeExpiryToAutoSendSignature"
-                    )}
-                  </span>
-                )}
-              </FormField>
+                    ),
+                  }}
+                >
+                  <FormLabel
+                    htmlFor="daysBeforeExpiryToAutoSendSignature"
+                    label="Days Before Expiry to Auto-Send Signature"
+                  />
+                  <Tooltip
+                    content="Number of days before lease expiry to automatically send the renewal for signature"
+                    placement="top"
+                  >
+                    <FormInput
+                      id="daysBeforeExpiryToAutoSendSignature"
+                      name="renewalOptions.daysBeforeExpiryToAutoSendSignature"
+                      type="number"
+                      onChange={handleOnChange}
+                      placeholder="e.g., 60"
+                      value={
+                        leaseForm.values.renewalOptions?.daysBeforeExpiryToAutoSendSignature?.toString() ||
+                        ""
+                      }
+                      hasError={
+                        !!leaseForm.errors[
+                          "renewalOptions.daysBeforeExpiryToAutoSendSignature"
+                        ]
+                      }
+                      min="1"
+                      max="365"
+                    />
+                  </Tooltip>
+                  {getAutoFillHint?.(
+                    "renewalOptions.daysBeforeExpiryToAutoSendSignature"
+                  ) && (
+                    <span className="field-hint">
+                      {getAutoFillHint(
+                        "renewalOptions.daysBeforeExpiryToAutoSendSignature"
+                      )}
+                    </span>
+                  )}
+                </FormField>
+              )}
             </div>
           </div>
 
@@ -304,13 +309,21 @@ export const RenewalOptionsTab = ({
                       ?.daysBeforeExpiryToGenerateRenewal || "X"}{" "}
                     days
                   </strong>{" "}
-                  before expiry and automatically send it for signature{" "}
-                  <strong>
-                    {leaseForm.values.renewalOptions
-                      ?.daysBeforeExpiryToAutoSendSignature || "X"}{" "}
-                    days
-                  </strong>{" "}
-                  before expiry.
+                  before expiry
+                  {canAutoSendSignature ? (
+                    <>
+                      {" "}
+                      and automatically send it for signature{" "}
+                      <strong>
+                        {leaseForm.values.renewalOptions
+                          ?.daysBeforeExpiryToAutoSendSignature || "X"}{" "}
+                        days
+                      </strong>{" "}
+                      before expiry.
+                    </>
+                  ) : (
+                    "."
+                  )}
                 </p>
               </div>
             </div>

@@ -1,3 +1,5 @@
+@use "sass:list";
+@use "sass:color";
 @use "../abstract/index" as *;
 
 .role-tiles {
@@ -8,9 +10,11 @@
   margin-bottom: $space-lg;
 }
 
-// Role accent colours — map role value to an existing theme colour
+// Tile accents. `data-role` colours user-role tiles; `data-accent` is the
+// domain-neutral hook for everything else (ownership type, create method…).
+// "manager" / "brand" aren't listed: they follow the tenant brand via
+// brand-accent(), which is runtime-overridable.
 $role-accents: (
-  "manager": $primary-color,
   "staff": $blue-ink-color,
   "tenant": $success-color,
   "vendor": $warning-color,
@@ -19,6 +23,148 @@ $role-accents: (
   "accounting": $success-color,
   "security": $danger-color,
 );
+
+$tile-accents: (
+  "success": $success-color,
+  "warning": $warning-color,
+  "danger": $danger-color,
+  "blue-ink": $blue-ink-color,
+);
+
+// brand-ink is tenant-overridable and already lightened in dark mode, so the
+// same rules work in both themes.
+@mixin brand-accent {
+  &::before {
+    background: themeColor("brand-ink", 0.4);
+  }
+
+  .role-tile-icon {
+    color: themeColor("brand-ink", 0.6);
+    background: themeColor("brand-ink", 0.08);
+  }
+
+  &:hover {
+    border-color: themeColor("brand-ink", 0.4);
+    box-shadow: 0 4px 16px themeColor("brand-ink", 0.1);
+
+    &::before {
+      background: themeColor("brand-ink");
+    }
+
+    .role-tile-icon {
+      color: themeColor("brand-ink");
+      background: themeColor("brand-ink", 0.12);
+    }
+  }
+
+  &.selected {
+    border-color: themeColor("brand-ink");
+    background: themeColor("brand-ink", 0.03);
+    box-shadow: 0 0 0 1px themeColor("brand-ink", 0.2);
+
+    &::before,
+    &::after {
+      background: themeColor("brand-ink");
+    }
+
+    .role-tile-icon {
+      color: themeColor("brand-ink");
+      background: themeColor("brand-ink", 0.12);
+      transform: scale(1.08);
+    }
+  }
+}
+
+// Fixed (non-brand) accent from an HSL triplet — light mode.
+@mixin fixed-accent($color) {
+  &::before {
+    background: hslaGen($color, 0.4);
+  }
+
+  .role-tile-icon {
+    color: hslaGen($color, 0.6);
+    background: hslaGen($color, 0.08);
+  }
+
+  &:hover {
+    border-color: hslaGen($color, 0.4);
+    box-shadow: 0 4px 16px hslaGen($color, 0.1);
+
+    &::before {
+      background: hslaGen($color);
+    }
+
+    .role-tile-icon {
+      color: hslaGen($color);
+      background: hslaGen($color, 0.12);
+    }
+  }
+
+  &.selected {
+    border-color: hslaGen($color);
+    background: hslaGen($color, 0.03);
+    box-shadow: 0 0 0 1px hslaGen($color, 0.2);
+
+    &::before {
+      background: hslaGen($color);
+      height: 3px;
+    }
+
+    &::after {
+      background: hslaGen($color);
+    }
+
+    .role-tile-icon {
+      color: hslaGen($color);
+      background: hslaGen($color, 0.12);
+      transform: scale(1.08);
+    }
+  }
+}
+
+// Fixed accent — dark mode: lighten proportionally so it reads on navy.
+@mixin fixed-accent-dark($c) {
+  $accent: hsl(list.nth($c, 1), list.nth($c, 2), list.nth($c, 3));
+  $accent-light: color.scale($accent, $lightness: 45%);
+
+  &::before {
+    background: $accent-light;
+  }
+
+  .role-tile-icon {
+    color: $accent-light;
+    background: rgba($accent-light, 0.15);
+  }
+
+  &:hover {
+    border-color: rgba($accent-light, 0.5);
+    box-shadow: 0 4px 16px rgba($accent-light, 0.12);
+
+    &::before {
+      background: $accent-light;
+    }
+
+    .role-tile-icon {
+      color: $accent-light;
+      background: rgba($accent-light, 0.22);
+    }
+  }
+
+  &.selected {
+    border-color: $accent-light;
+    background: rgba($accent-light, 0.08);
+
+    &::before,
+    &::after {
+      background: $accent-light;
+    }
+
+    .role-tile-icon {
+      color: $accent-light;
+      background: rgba($accent-light, 0.22);
+    }
+  }
+}
 
 .role-tile {
   background: themeColor("card-bg");
@@ -49,52 +195,20 @@ $role-accents: (
     transition: background 0.2s ease;
   }
 
-  // Per-role accent: top bar + icon colour
+  &[data-role="manager"],
+  &[data-accent="brand"] {
+    @include brand-accent;
+  }
+
   @each $role, $color in $role-accents {
     &[data-role="#{$role}"] {
-      &::before {
-        background: hslaGen($color, 0.4);
-      }
+      @include fixed-accent($color);
+    }
+  }
 
-      .role-tile-icon {
-        color: hslaGen($color, 0.6);
-        background: hslaGen($color, 0.08);
-      }
-
-      &:hover {
-        border-color: hslaGen($color, 0.4);
-        box-shadow: 0 4px 16px hslaGen($color, 0.1);
-
-        &::before {
-          background: hslaGen($color);
-        }
-
-        .role-tile-icon {
-          color: hslaGen($color);
-          background: hslaGen($color, 0.12);
-        }
-      }
-
-      &.selected {
-        border-color: hslaGen($color);
-        background: hslaGen($color, 0.03);
-        box-shadow: 0 0 0 1px hslaGen($color, 0.2);
-
-        &::before {
-          background: hslaGen($color);
-          height: 3px;
-        }
-
-        &::after {
-          background: hslaGen($color);
-        }
-
-        .role-tile-icon {
-          color: hslaGen($color);
-          background: hslaGen($color, 0.12);
-          transform: scale(1.08);
-        }
-      }
+  @each $name, $color in $tile-accents {
+    &[data-accent="#{$name}"] {
+      @include fixed-accent($color);
     }
   }
 
@@ -151,5 +265,45 @@ $role-accents: (
     text-transform: none;
     font-weight: $fw-normal;
     line-height: 1.4;
+  }
+}
+
+// ── Dark mode ──────────────────────────────────────────────────────────
+// Fixed accents (blue-ink especially) disappear on the dark surface, so they
+// are lightened. The brand accent is re-included so it outranks the base
+// ::before rule below — brand-ink handles its own lightness.
+[data-theme="dark"] {
+  .role-tile {
+    background: hslaGen($dark-surface);
+    border-color: hslaGen($dark-border);
+
+    &::before {
+      background: hslaGen($dark-border);
+    }
+
+    .role-tile-title {
+      color: hslaGen($dark-text);
+    }
+
+    .role-tile-subtitle {
+      color: hslaGen($dark-muted);
+    }
+
+    &[data-role="manager"],
+    &[data-accent="brand"] {
+      @include brand-accent;
+    }
+
+    @each $role, $color in $role-accents {
+      &[data-role="#{$role}"] {
+        @include fixed-accent-dark($color);
+      }
+    }
+
+    @each $name, $color in $tile-accents {
+      &[data-accent="#{$name}"] {
+        @include fixed-accent-dark($color);
+      }
+    }
   }
 }

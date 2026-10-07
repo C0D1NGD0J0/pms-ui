@@ -32,7 +32,7 @@ export const UpgradeRequired: React.FC<UpgradeRequiredProps> = ({
     <div className="upgrade-required">
       <div className="upgrade-required__container">
         <div className="upgrade-required__icon">
-          <Icon name="bx-lock-alt" size="6rem" color="var(--secondary-color)" />
+          <Icon name="bx-lock-alt" size="6rem" />
         </div>
 
         <h2 className="upgrade-required__title">

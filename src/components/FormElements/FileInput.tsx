@@ -1,7 +1,9 @@
 "use client";
 import { Icon } from "@components/Icon";
-import React, { useState, useRef } from "react";
 import { Button } from "@components/FormElements";
+import { MediaItem } from "@components/ImageGallery";
+import { MediaLightbox } from "@components/MediaLightbox";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 
 interface FileInputProps {
   accept: string;
@@ -15,6 +17,17 @@ interface FileInputProps {
   disabled?: boolean;
   resetAfterChange?: boolean;
 }
+
+const formatFileSize = (bytes: number) => {
+  if (bytes === 0) return "0 B";
+  const k = 1024;
+  const sizes = ["B", "KB", "MB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+};
+
+const sumSize = (files: File[]) =>
+  files.reduce((total, file) => total + file.size, 0);
 
 export function FileInput({
   accept,
@@ -30,107 +43,84 @@ export function FileInput({
 }: FileInputProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [totalSize, setTotalSize] = useState(0);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return "0 B";
-    const k = 1024;
-    const sizes = ["B", "KB", "MB"];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  const totalSize = useMemo(() => sumSize(selectedFiles), [selectedFiles]);
+  const isImage = (file: File) => file.type.startsWith("image/");
+
+  const previewUrls = useMemo(
+    () =>
+      selectedFiles.map((f) => (isImage(f) ? URL.createObjectURL(f) : null)),
+    [selectedFiles]
+  );
+
+  useEffect(() => {
+    return () => previewUrls.forEach((url) => url && URL.revokeObjectURL(url));
+  }, [previewUrls]);
+
+  const resetInput = () => {
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const calculateTotalSize = (files: File[]) => {
-    return files.reduce((total, file) => total + file.size, 0);
+  const updateFiles = (files: File[]) => {
+    if (resetAfterChange) {
+      setSelectedFiles([]);
+      resetInput();
+    } else {
+      setSelectedFiles(files);
+    }
+    onChange(
+      multiImage ? (files.length > 0 ? files : null) : (files[0] ?? null)
+    );
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
+    const incoming = Array.from(e.target.files || []);
+    const files = multiImage
+      ? incoming.slice(0, maxFiles)
+      : incoming.slice(0, 1);
 
-    if (multiImage) {
-      // Handle multiple files
-      const limitedFiles = maxFiles ? files.slice(0, maxFiles) : files;
-      const newTotalSize = calculateTotalSize(limitedFiles);
-
-      // Check total size limit if specified
-      if (totalSizeAllowed && newTotalSize > totalSizeAllowed * 1024 * 1024) {
-        if (onError) {
-          onError(`Total file size cannot exceed ${totalSizeAllowed}MB`);
-        }
-        // Reset the file input
-        if (fileInputRef.current) {
-          fileInputRef.current.value = "";
-        }
-        return;
-      }
-
-      onChange(limitedFiles.length > 0 ? limitedFiles : null);
-      if (resetAfterChange) {
-        setSelectedFiles([]);
-        setTotalSize(0);
-        if (fileInputRef.current) fileInputRef.current.value = "";
-      } else {
-        setSelectedFiles(limitedFiles);
-        setTotalSize(newTotalSize);
-      }
-    } else {
-      // Handle single file
-      const file = files[0] || null;
-      const newTotalSize = file ? file.size : 0;
-
-      // Check total size limit if specified
-      if (
-        totalSizeAllowed &&
-        file &&
-        newTotalSize > totalSizeAllowed * 1024 * 1024
-      ) {
-        if (onError) {
-          onError(`File size cannot exceed ${totalSizeAllowed}MB`);
-        }
-        // Reset the file input
-        if (fileInputRef.current) {
-          fileInputRef.current.value = "";
-        }
-        return;
-      }
-
-      onChange(file);
-      if (resetAfterChange) {
-        setSelectedFiles([]);
-        setTotalSize(0);
-        if (fileInputRef.current) fileInputRef.current.value = "";
-      } else {
-        setSelectedFiles(file ? [file] : []);
-        setTotalSize(newTotalSize);
-      }
+    if (totalSizeAllowed && sumSize(files) > totalSizeAllowed * 1024 * 1024) {
+      onError?.(`Total file size cannot exceed ${totalSizeAllowed}MB`);
+      resetInput();
+      return;
     }
+
+    updateFiles(files);
   };
 
   const handleBrowseClick = () => {
-    if (disabled) return;
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
+    if (!disabled) fileInputRef.current?.click();
   };
 
   const handleRemoveFile = (index?: number) => {
     if (multiImage && typeof index === "number") {
-      // Remove specific file from multiple selection
-      const newFiles = selectedFiles.filter((_, i) => i !== index);
-      const newTotalSize = calculateTotalSize(newFiles);
-      setSelectedFiles(newFiles);
-      setTotalSize(newTotalSize);
-      onChange(newFiles.length > 0 ? newFiles : null);
+      const remaining = selectedFiles.filter((_, i) => i !== index);
+      updateFiles(remaining);
     } else {
-      // Remove all files
       setSelectedFiles([]);
-      setTotalSize(0);
       onChange(null);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+      resetInput();
     }
   };
+
+  const lightboxItems: MediaItem[] = useMemo(
+    () =>
+      selectedFiles.reduce<MediaItem[]>((acc, file, i) => {
+        if (previewUrls[i]) {
+          acc.push({ url: previewUrls[i], type: "image", filename: file.name });
+        }
+        return acc;
+      }, []),
+    [selectedFiles, previewUrls]
+  );
+
+  const uploadIcon =
+    fileType === "image"
+      ? "bx-cloud-upload"
+      : fileType === "video"
+        ? "bx-video"
+        : "bx-file";
 
   return (
     <div
@@ -158,15 +148,7 @@ export function FileInput({
 
       {selectedFiles.length === 0 ? (
         <div className="file-upload-area">
-          <i
-            className={`bx ${
-              fileType === "image"
-                ? "bx-cloud-upload"
-                : fileType === "video"
-                  ? "bx-video"
-                  : "bx-file"
-            }`}
-          ></i>
+          <i className={`bx ${uploadIcon}`}></i>
           <p>Select {multiImage ? "files" : "a file"} to upload</p>
           {instructionText && <p className="help-text">{instructionText}</p>}
           <Button
@@ -179,13 +161,29 @@ export function FileInput({
       ) : (
         <div className="selected-files">
           {multiImage ? (
-            // Multiple files display
             <div className="files-grid">
               {selectedFiles.map((file, index) => (
                 <div key={`${file.name}-${index}`} className="file-item">
-                  <div className="file-icon">
-                    <Icon name="bx-file" />
-                  </div>
+                  {previewUrls[index] ? (
+                    <div
+                      className="file-thumbnail"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setLightboxIdx(index)}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && setLightboxIdx(index)
+                      }
+                    >
+                      <img src={previewUrls[index]} alt={file.name} />
+                      <div className="file-thumbnail__zoom">
+                        <Icon name="bx-zoom-in" />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="file-icon">
+                      <Icon name="bx-file" />
+                    </div>
+                  )}
                   <div className="file-info">
                     <span className="file-name" title={file.name}>
                       {file.name.length > 15
@@ -193,7 +191,7 @@ export function FileInput({
                         : file.name}
                     </span>
                     <span className="file-size">
-                      ({(file.size / 1024).toFixed(1)} KB)
+                      ({formatFileSize(file.size)})
                     </span>
                   </div>
                   <Button
@@ -215,15 +213,29 @@ export function FileInput({
               </div>
             </div>
           ) : (
-            // Single file display
             <div className="selected-file">
-              <div className="file-icon">
-                <Icon name="bx-file" />
-              </div>
+              {previewUrls[0] ? (
+                <div
+                  className="file-thumbnail"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setLightboxIdx(0)}
+                  onKeyDown={(e) => e.key === "Enter" && setLightboxIdx(0)}
+                >
+                  <img src={previewUrls[0]} alt={selectedFiles[0].name} />
+                  <div className="file-thumbnail__zoom">
+                    <Icon name="bx-zoom-in" />
+                  </div>
+                </div>
+              ) : (
+                <div className="file-icon">
+                  <Icon name="bx-file" />
+                </div>
+              )}
               <div className="file-info">
                 <span className="file-name">{selectedFiles[0].name}</span>
                 <span className="file-size">
-                  ({(selectedFiles[0].size / 1024).toFixed(1)} KB)
+                  ({formatFileSize(selectedFiles[0].size)})
                 </span>
               </div>
               <Button
@@ -236,6 +248,15 @@ export function FileInput({
             </div>
           )}
         </div>
+      )}
+
+      {lightboxIdx !== null && lightboxItems.length > 0 && (
+        <MediaLightbox
+          items={lightboxItems}
+          activeIndex={lightboxIdx}
+          onClose={() => setLightboxIdx(null)}
+          onChange={setLightboxIdx}
+        />
       )}
     </div>
   );

@@ -99,3 +99,51 @@
     }
   }
 }
+
+// Remove user / employee confirmation modals — top-level because modals
+// render in a portal outside the page tree.
+.deactivate-modal {
+  &__lead {
+    margin: 0 0 $space-md;
+  }
+
+  &__alert {
+    p {
+      margin: 0;
+    }
+
+    &--danger,
+    &--warning {
+      flex-direction: column;
+      margin-bottom: $space-md;
+    }
+
+    &--danger {
+      @include alert-box("danger", 0.08, 0, 4px);
+      gap: $space-xs;
+      color: themeColor("danger");
+    }
+
+    &--warning {
+      @include alert-box("warning", 0.12, 0, 4px);
+      gap: $space-xs;
+    }
+  }
+
+  &__alert-title {
+    font-weight: $fw-bold;
+    color: themeColor("warning");
+  }
+
+  &__list {
+    margin-top: $space-sm;
+    padding-left: $space-lg;
+  }
+
+  &__note {
+    margin-top: $space-md;
+    font-size: $fs-sm;
+    font-style: italic;
+    color: themeColor("grey");
+  }
+}

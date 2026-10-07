@@ -1,8 +1,13 @@
 import React from "react";
-import { UtilityEnum } from "@interfaces/lease.interface";
+import { userService } from "@services/users";
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useLeaseFormManagement } from "@app/(protectedRoutes)/leases/[cuid]/hooks/useLeaseFormManagement";
+import {
+  defaultLeaseFormValues,
+  SigningMethodEnum,
+  UtilityEnum,
+} from "@interfaces/lease.interface";
 
 // Mock dependencies
 jest.mock("@app/(protectedRoutes)/leases/[cuid]/hooks/useLeasePreview", () => ({
@@ -85,9 +90,11 @@ jest.mock(
   })
 );
 
+let mockFeatures = ["leaseTemplates", "eSignature"];
+
 jest.mock("@src/hooks/contexts", () => ({
   useEntitlements: jest.fn(() => ({
-    hasFeature: jest.fn((feature: string) => feature === "leaseTemplates"),
+    hasFeature: jest.fn((feature: string) => mockFeatures.includes(feature)),
     canCreate: jest.fn(() => true),
     isLimitReached: jest.fn(() => false),
     reportGenerationUsage: null,
@@ -151,6 +158,7 @@ const createWrapper = () => {
 describe("useLeaseFormManagement", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockFeatures = ["leaseTemplates", "eSignature"];
   });
 
   it("should initialize with default values for create mode", () => {
@@ -443,6 +451,132 @@ describe("useLeaseFormManagement", () => {
     expect(result.current.propertyOptions[0].value).toBe("prop-1");
     expect(result.current.propertyOptions[0].label).toContain("Property 1");
     expect(result.current.propertyOptions[0].label).toContain("123 Main St");
+  });
+
+  it("labels assignable managers by real name, not their public display name", async () => {
+    const spy = jest
+      .spyOn(userService, "getClientPropertyManagers")
+      .mockResolvedValue({
+        items: [
+          {
+            id: "u1",
+            fullName: "Sam Douglas",
+            displayName: "Nacho Reality Inc.",
+            email: "sam@example.com",
+          },
+          { id: "u2", fullName: "", displayName: "", email: "ops@example.com" },
+        ],
+      } as any);
+
+    const { result } = renderHook(
+      () => useLeaseFormManagement({ cuid: "client-123", mode: "create" }),
+      { wrapper: createWrapper() }
+    );
+
+    // managerOptions is passed straight into the Property & Unit tab element
+    const managerOptions = () =>
+      (
+        result.current.accordionItems.find((item) => item.id === "property")
+          ?.content as React.ReactElement<{ managerOptions: unknown[] }>
+      ).props.managerOptions as { value: string; label: string }[];
+
+    await waitFor(() => expect(managerOptions()).toHaveLength(3));
+    expect(managerOptions()[1]).toEqual({ value: "u1", label: "Sam Douglas" });
+    // Falls back to email when no name was entered
+    expect(managerOptions()[2].label).toBe("ops@example.com");
+    spy.mockRestore();
+  });
+
+  describe("plans without e-signature", () => {
+    beforeEach(() => {
+      mockFeatures = ["leaseTemplates"];
+    });
+
+    const accordionIds = (items: { id: string }[]) => items.map((i) => i.id);
+
+    it("hides the Signature Settings tab", () => {
+      const { result } = renderHook(
+        () => useLeaseFormManagement({ cuid: "client-123", mode: "create" }),
+        { wrapper: createWrapper() }
+      );
+
+      expect(accordionIds(result.current.accordionItems)).not.toContain(
+        "signature"
+      );
+      expect(result.current.accordionItems).toHaveLength(8);
+    });
+
+    it("auto-fills renewal generation but not signature auto-send", async () => {
+      const { result } = renderHook(
+        () => useLeaseFormManagement({ cuid: "client-123", mode: "create" }),
+        { wrapper: createWrapper() }
+      );
+
+      act(() => {
+        result.current.leaseForm.setFieldValue("duration", {
+          ...result.current.leaseForm.values.duration,
+          startDate: "2026-01-01",
+          endDate: "2027-01-01",
+        });
+      });
+
+      await waitFor(() =>
+        expect(
+          result.current.leaseForm.values.renewalOptions
+            ?.daysBeforeExpiryToGenerateRenewal
+        ).toBe(45)
+      );
+      expect(
+        result.current.leaseForm.values.renewalOptions
+          ?.daysBeforeExpiryToAutoSendSignature
+      ).toBe(0);
+    });
+
+    it("defaults new leases to manual signing", async () => {
+      const { result } = renderHook(
+        () => useLeaseFormManagement({ cuid: "client-123", mode: "create" }),
+        { wrapper: createWrapper() }
+      );
+
+      await waitFor(() =>
+        expect(result.current.leaseForm.values.signingMethod).toBe(
+          SigningMethodEnum.MANUAL
+        )
+      );
+    });
+
+    it("pins manual signing even when the form starts as electronic", async () => {
+      const { result } = renderHook(
+        () =>
+          useLeaseFormManagement({
+            cuid: "client-123",
+            mode: "create",
+            initialValues: {
+              ...defaultLeaseFormValues,
+              signingMethod: SigningMethodEnum.ELECTRONIC,
+            },
+          }),
+        { wrapper: createWrapper() }
+      );
+
+      await waitFor(() =>
+        expect(result.current.leaseForm.values.signingMethod).toBe(
+          SigningMethodEnum.MANUAL
+        )
+      );
+    });
+  });
+
+  it("shows the Signature Settings tab and leaves the method unset with e-signature", () => {
+    const { result } = renderHook(
+      () => useLeaseFormManagement({ cuid: "client-123", mode: "create" }),
+      { wrapper: createWrapper() }
+    );
+
+    expect(result.current.accordionItems.map((item) => item.id)).toContain(
+      "signature"
+    );
+    expect(result.current.leaseForm.values.signingMethod).toBeUndefined();
   });
 
   it("should set templateType based on property type", async () => {

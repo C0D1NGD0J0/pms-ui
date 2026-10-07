@@ -108,6 +108,81 @@
       "today": "Aujourd'hui",
       "yesterday": "Hier",
       "daysAgo": "Il y a {count} jours"
+    },
+    "csvUpload": {
+      "progressLabel": "Progression de l'importation",
+      "steps": {
+        "upload": "Fichier",
+        "platform": "Source",
+        "mapping": "Correspondance",
+        "results": "Résultats"
+      },
+      "instructionText": "Veuillez utiliser notre modèle CSV pour garantir un formatage correct",
+      "loadingFields": "Chargement des champs...",
+      "actions": {
+        "cancel": "Annuler",
+        "next": "Suivant",
+        "back": "Retour",
+        "close": "Fermer",
+        "validateFirst": "Valider d'abord",
+        "validating": "Validation...",
+        "importDirectly": "Importer directement",
+        "importing": "Importation...",
+        "backToMapping": "Retour à la correspondance"
+      },
+      "confirmImport": {
+        "title": "Importer sans validation ?",
+        "message": "Sans validation, les enregistrements invalides seront signalés comme erreurs après l'importation. La validation est recommandée pour les fichiers volumineux.",
+        "confirm": "Oui, importer maintenant",
+        "cancel": "Annuler"
+      },
+      "messages": {
+        "started": "Démarré — consultez vos notifications pour les résultats.",
+        "loadFieldsError": "Impossible de charger la liste des champs. Veuillez réessayer.",
+        "validateFailed": "Impossible de lancer la validation du CSV",
+        "importFailed": "Impossible de lancer l'importation du CSV",
+        "parseError": "Impossible de lire ce fichier. Vérifiez qu'il s'agit d'un CSV valide avec une ligne d'en-tête."
+      },
+      "platformIntro": "Cela nous aide à deviner vos colonnes — vous pourrez toujours ajuster la correspondance ensuite.",
+      "platforms": {
+        "other": "Tableur / Autre"
+      },
+      "groups": {
+        "basic": "Informations de base",
+        "address": "Adresse",
+        "specifications": "Caractéristiques",
+        "fees": "Frais",
+        "utilities": "Services publics",
+        "amenities": "Commodités",
+        "owner": "Propriétaire",
+        "person": "Personne",
+        "employee": "Employé",
+        "vendor": "Fournisseur",
+        "tenant": "Locataire"
+      },
+      "mapping": {
+        "intro": "Associez chaque colonne de votre fichier à un champ. Nous avons prérempli nos meilleures suppositions — corrigez ce qui est faux ou ignorez les colonnes inutiles.",
+        "requiredMissing": "Obligatoires et pas encore associés : {fields}",
+        "skipColumn": "Ignorer cette colonne",
+        "yourColumn": "Votre colonne",
+        "sampleValue": "Exemple de valeur",
+        "mapsTo": "Correspond à"
+      },
+      "results": {
+        "pending": "Traitement en cours — cela peut prendre un moment pour les gros fichiers...",
+        "failedTitle": "Un problème est survenu",
+        "issuesTitle": "Terminé avec quelques problèmes",
+        "doneTitle": "Terminé",
+        "rowsInFile": "Lignes dans le fichier",
+        "valid": "Valides",
+        "created": "Créés",
+        "errors": "Erreurs"
+      }
+    },
+    "rowErrors": {
+      "heading": "Erreurs ({count}) :",
+      "row": "Ligne {row} :",
+      "unknown": "Erreur inconnue"
     }
   },
   "auth": {
@@ -467,26 +542,12 @@
       "loginType": "Type de connexion",
       "loginPassword": "Mot de passe",
       "loginOTP": "Code à usage unique",
+      "loginPasskey": "Clé d'accès",
+      "loginTypeHint": "Votre méthode de connexion. La clé d'accès devient disponible après en avoir enregistré une dans l'onglet Sécurité.",
       "language": "Langue",
       "languagePlaceholder": "Sélectionnez la langue",
       "timeZone": "Fuseau horaire",
       "timeZonePlaceholder": "Sélectionnez le fuseau horaire"
-    },
-    "notifications": {
-      "sectionTitle": "Notifications",
-      "sectionDescription": "Configurez vos préférences de notification",
-      "messages": "Messages",
-      "messagesDescription": "Recevoir des notifications pour les nouveaux messages",
-      "comments": "Commentaires",
-      "commentsDescription": "Être notifié des commentaires sur vos publications",
-      "announcements": "Annonces",
-      "announcementsDescription": "Recevoir les annonces système",
-      "sms": "Notifications SMS",
-      "smsEnabled": "Recevoir les notifications importantes par SMS",
-      "smsDisabled": "Vérifiez votre numéro de téléphone pour activer les notifications SMS",
-      "push": "Notifications push",
-      "pushDescription": "Recevez des alertes pour les rappels de loyer, les mises à jour de maintenance et les annonces même lorsque l'application est fermée",
-      "pushUnsupported": "Les notifications push ne sont pas prises en charge dans ce navigateur"
     },
     "policies": {
       "sectionTitle": "Politiques et conditions",
@@ -560,11 +621,6 @@
       "profileCompletion": "Complétion du profil",
       "completeProfile": "Compléter le profil",
       "missingField": "Manquant — ajoutez ceci pour compléter votre profil",
-      "emailNotifications": "Notifications par courriel",
-      "inAppNotifications": "Notifications dans l'application",
-      "maintenanceAlerts": "Alertes d'entretien",
-      "paymentAlerts": "Alertes de paiement",
-      "systemNotifications": "Notifications système",
       "gdprConsent": "Consentement RGPD",
       "marketingEmails": "Courriels marketing",
       "enabled": "Activé",
@@ -574,8 +630,7 @@
       "accepted": "Accepté",
       "notAccepted": "Non accepté",
       "optedIn": "Abonné",
-      "optedOut": "Désabonné",
-      "notOptedIn": "Non abonné"
+      "optedOut": "Désabonné"
     }
   },
   "properties": {
@@ -590,10 +645,28 @@
     "amenities": "Commodités",
     "financials": "Informations financières",
     "documents": "Documents",
+    "ownerAuthorizationTab": "Propriétaire et autorisation",
+    "ownerInfoTab": "Informations du propriétaire",
     "managers": "Gestionnaires de propriétés",
     "search": "Rechercher des propriétés...",
     "noProperties": "Aucune propriété trouvée",
-    "noPropertiesDesc": "Ajoutez votre première propriété pour commencer.",
+    "noPropertiesDesc": "Importez vos propriétés depuis un fichier, ou ajoutez la première manuellement.",
+    "addManually": "Ajouter manuellement",
+    "createMethod": {
+      "title": "Comment souhaitez-vous ajouter des propriétés ?",
+      "subtitle": "Importez-en plusieurs à la fois depuis un fichier, ou ajoutez une propriété manuellement.",
+      "recommended": "Recommandé",
+      "csvTitle": "Importer depuis un fichier",
+      "csvDescription": "Ajoutez en masse des propriétés et des unités depuis un export CSV — le moyen le plus rapide de démarrer.",
+      "manualPrompt": "Vous n'en ajoutez qu'une ?",
+      "manualAction": "Ajouter une seule propriété manuellement"
+    },
+    "csvUpload": {
+      "title": "Importer des propriétés via CSV",
+      "description": "Ajoutez plusieurs propriétés à la fois depuis un fichier. Le modèle ne contient que les trois colonnes obligatoires — nom, type (appartement, maison, etc.) et adresse. Ajoutez les colonnes facultatives ci-dessous si vous disposez de ces données, ou importez votre propre fichier et associez vos colonnes aux nôtres à l'étape suivante.",
+      "templateName": "Télécharger le modèle CSV",
+      "otherPlatform": "Tableur / Autre"
+    },
     "form": {
       "name": "Nom de la propriété",
       "type": "Type de propriété",
@@ -631,7 +704,55 @@
       "rentAmount": "Montant du loyer",
       "status": "Statut",
       "noUnits": "Aucune unité trouvée",
-      "noUnitsDesc": "Ajoutez des unités à cette propriété pour commencer à les gérer."
+      "noUnitsDesc": "Ajoutez des unités à cette propriété pour commencer à les gérer.",
+      "listTitle": "Unités",
+      "numbering": "Numérotation",
+      "loadMore": "Charger plus",
+      "loadingMore": "Chargement...",
+      "unitFallback": "Unité {index}",
+      "unitHeading": "Unité {number}",
+      "bedsShort": "{count} ch.",
+      "bathsShort": "{count} sdb",
+      "statusNew": "Nouvelle",
+      "statusChanged": "Modifications non enregistrées",
+      "statusInvalid": "À corriger",
+      "statusSaved": "Enregistrée",
+      "duplicate": "Dupliquer",
+      "delete": "Supprimer",
+      "discardDraft": "Abandonner le brouillon",
+      "saveNew": "{count, plural, one {Enregistrer # nouvelle unité} other {Enregistrer # nouvelles unités}}",
+      "saveChanges": "Enregistrer les modifications",
+      "sectionDetails": "Détails",
+      "sectionFees": "Loyer et frais",
+      "selectPromptTitle": "Sélectionnez une unité à modifier",
+      "selectPromptDesc": "Choisissez une unité dans la liste ou ajoutez-en une nouvelle."
+    },
+    "banners": {
+      "verification": {
+        "graceTitle": "Période de grâce de vérification active",
+        "graceBefore": "Cette propriété bénéficie d'une période de grâce temporaire.",
+        "graceDaysRemaining": "{days, plural, one {# jour restant} other {# jours restants}}",
+        "graceAfter": "pour finaliser la vérification de propriété.",
+        "verifyNow": "Vérifier maintenant",
+        "rejectedTitle": "Vérification de propriété refusée",
+        "rejectedWithReason": "Motif : {reason}. Téléversez des documents corrigés et soumettez-les à nouveau pour vérification.",
+        "rejectedDesc": "La vérification de propriété a été refusée. Téléversez des documents corrigés et soumettez-les à nouveau.",
+        "grantGracePeriod": "Accorder une période de grâce",
+        "pendingTitle": "Vérification de propriété en attente",
+        "pendingDesc": "Cette propriété est en attente de vérification de propriété. Aucun bail ni paiement ne peut être créé avant sa vérification.",
+        "verifyProperty": "Vérifier la propriété",
+        "reject": "Refuser"
+      },
+      "authorization": {
+        "expiringTitle": "Autorisation de gestion bientôt expirée",
+        "expiringBefore": "L'autorisation expire dans",
+        "expiringDays": "{days, plural, one {# jour} other {# jours}}",
+        "expiringAfter": ". Renouvelez-la pour éviter toute interruption des baux et des paiements.",
+        "renew": "Renouveler l'autorisation",
+        "requiredTitle": "Autorisation de gestion requise",
+        "requiredDesc": "L'autorisation de gestion est inactive ou expirée. La création de baux et la perception des loyers sont bloquées.",
+        "update": "Mettre à jour l'autorisation"
+      }
     }
   },
   "leases": {
@@ -1040,6 +1161,135 @@
       "expirationDate": "Date d'expiration",
       "insuranceCertificate": "Certificat d'assurance"
     }
+  },
+  "guestPass": {
+    "title": "Laissez-passer visiteurs",
+    "subtitle": "Gérez les codes d'accès des visiteurs pour vos propriétés",
+    "tenantTitle": "Laissez-passer visiteurs",
+    "tenantSubtitle": "Créez et gérez les codes d'accès de vos visiteurs",
+    "securityTitle": "Tableau de bord des visiteurs",
+    "securitySubtitle": "Validez les codes des visiteurs et gérez les arrivées prévues",
+    "createPass": "Nouveau laissez-passer",
+    "createPassAdmin": "Émettre un laissez-passer pour le compte de…",
+    "issuePassTitle": "Émettre un laissez-passer",
+    "validateCode": "Valider un code",
+    "revokePass": "Révoquer le laissez-passer",
+    "confirmEntry": "Confirmer l'entrée",
+    "acknowledge": "Accuser réception",
+    "bulkAcknowledge": "Accuser réception en lot",
+    "generateCode": "Générer le code",
+    "done": "Terminé",
+    "dismiss": "Ignorer",
+    "tryAnother": "Essayer un autre code",
+    "status": {
+      "active": "Actif",
+      "pending": "En attente",
+      "used": "Utilisé",
+      "expired": "Expiré",
+      "revoked": "Révoqué"
+    },
+    "cards": {
+      "active": "Actifs",
+      "pending": "En attente",
+      "used": "Utilisés",
+      "usedThisMonth": "Utilisés (ce mois-ci)",
+      "expired": "Expirés",
+      "revoked": "Révoqués",
+      "expectedToday": "Attendus aujourd'hui",
+      "arrivingNextHour": "Arrivée dans l'heure",
+      "unacknowledged": "Non confirmés"
+    },
+    "table": {
+      "visitor": "Visiteur",
+      "property": "Propriété",
+      "hostUnit": "Hôte / Unité",
+      "code": "Code",
+      "createdBy": "Créé par",
+      "validUntil": "Valide jusqu'à",
+      "arriving": "Arrivée",
+      "status": "Statut",
+      "actions": "Actions",
+      "ack": "Reçu"
+    },
+    "form": {
+      "visitorName": "Nom du visiteur",
+      "visitorPhone": "Téléphone du visiteur",
+      "visitorEmail": "Courriel du visiteur",
+      "purpose": "Motif",
+      "hostName": "Nom de l'hôte",
+      "hostPhone": "Téléphone de l'hôte",
+      "property": "Propriété",
+      "unit": "Unité",
+      "expiryDuration": "Code valide pendant",
+      "expiryHint": "Minimum 15 min, maximum 2 heures",
+      "sendViaSms": "Envoyer par SMS",
+      "sendViaSmsDesc": "Envoyer le code d'accès directement sur le téléphone du visiteur",
+      "sendViaEmail": "Envoyer par courriel",
+      "sendViaEmailDesc": "Envoyer le code d'accès par courriel avec les informations de la propriété",
+      "notifySecurity": "Avertir le personnel de sécurité",
+      "notifySecurityDesc": "Envoyer une alerte à la sécurité en service au sujet du visiteur attendu",
+      "entryNotes": "Notes d'entrée (facultatif)",
+      "deliveryRequired": "Au moins un mode d'envoi doit être sélectionné",
+      "deliveryInfo": "Le code est envoyé immédiatement et expire à la fin de la période choisie. Votre visiteur le présente à la sécurité à l'entrée."
+    },
+    "detail": {
+      "title": "Détails du laissez-passer",
+      "visitorInfo": "Informations sur le visiteur",
+      "hostInfo": "Informations sur l'hôte",
+      "propertyInfo": "Propriété",
+      "delivery": "Envoi",
+      "audit": "Historique",
+      "sentVia": "Envoyé par",
+      "createdAt": "Créé le",
+      "acknowledged": "Confirmé",
+      "validated": "Validé",
+      "revokedAt": "Révoqué le",
+      "revokedBy": "Révoqué par",
+      "revokedReason": "Motif",
+      "notYet": "Pas encore"
+    },
+    "success": {
+      "title": "Laissez-passer créé",
+      "codeGenerated": "Code d'accès envoyé !",
+      "warning": "Vous pouvez révoquer ce code à tout moment depuis votre liste de laissez-passer."
+    },
+    "validation": {
+      "valid": "VALIDE — Visiteur autorisé à entrer",
+      "invalid": "INVALIDE",
+      "expired": "Le code a expiré",
+      "notFound": "Code introuvable ou expiré",
+      "wrongProperty": "Le code n'est pas valide pour cette propriété",
+      "alreadyUsed": "Le code a déjà été utilisé",
+      "revoked": "Le code a été révoqué",
+      "invalidHelp": "Ce code n'est plus valide. Le visiteur devra demander un nouveau code à son hôte."
+    },
+    "filters": {
+      "allStatus": "Tous les statuts",
+      "allProperties": "Toutes les propriétés",
+      "searchVisitor": "Rechercher un visiteur...",
+      "today": "Aujourd'hui",
+      "nextHour": "Prochaine heure",
+      "all": "Tous",
+      "unacknowledgedOnly": "Non confirmés seulement",
+      "clear": "Effacer"
+    },
+    "tabs": {
+      "allPasses": "Tous les laissez-passer",
+      "expectedToday": "Attendus aujourd'hui",
+      "validateCode": "Valider un code"
+    },
+    "empty": {
+      "noPasses": "Aucun laissez-passer trouvé",
+      "noExpected": "Aucun visiteur attendu",
+      "noActive": "Aucun laissez-passer actif pour cette propriété"
+    },
+    "confirm": {
+      "revokeTitle": "Révoquer le laissez-passer",
+      "revokeMessage": "Voulez-vous vraiment révoquer ce laissez-passer ? Le visiteur ne pourra plus utiliser ce code.",
+      "revokeReason": "Motif de la révocation (facultatif)"
+    },
+    "live": "Mises à jour en direct actives",
+    "liveShort": "En direct"
   },
   "tours": {
     "profile": {
@@ -1748,6 +1998,100 @@
       "scheduleDeactivatedDesc": "La planification du rapport a été supprimée.",
       "scheduleFailedDeactivate": "Échec de la désactivation",
       "scheduleFailedDeactivateDesc": "Impossible de désactiver la planification."
+    }
+  },
+  "users": {
+    "csvUpload": {
+      "title": "Inviter des utilisateurs à partir d'un fichier CSV",
+      "description": "Importez une feuille de calcul des personnes à inviter. Vous associerez ensuite ses colonnes à nos champs — chaque ligne doit comporter un courriel, un prénom, un nom et un rôle (admin, manager, staff, tenant ou vendor).",
+      "templateName": "Télécharger le modèle CSV",
+      "sourceLabel": "Tableur"
+    },
+    "invitePage": {
+      "title": "Inviter des utilisateurs",
+      "inviteUser": "Inviter un utilisateur",
+      "hideForm": "Masquer le formulaire",
+      "uploadList": "Importer une liste d'utilisateurs",
+      "upgradeForSeats": "Passez à un forfait supérieur pour inviter plus de membres d'équipe.",
+      "discard": {
+        "title": "Êtes-vous sûr ?",
+        "message": "Les modifications non enregistrées seront perdues.",
+        "confirm": "Oui, annuler",
+        "cancel": "Continuer la modification"
+      },
+      "resent": "Invitation renvoyée avec succès",
+      "resendFailed": "Impossible de renvoyer l'invitation",
+      "revoked": "Invitation révoquée avec succès",
+      "revokeFailed": "Impossible de révoquer l'invitation"
+    }
+  },
+  "notificationPreferences": {
+    "enabled": "Activé",
+    "disabled": "Désactivé",
+    "channels": {
+      "title": "Comment vous joindre",
+      "description": "Choisissez où recevoir les notifications. Le courriel ou l'application doit rester activé.",
+      "email": "Courriel",
+      "emailDescription": "Envoyer les notifications à votre adresse courriel",
+      "inApp": "Dans l'application",
+      "inAppDescription": "Afficher les notifications dans la cloche et en fenêtres contextuelles",
+      "sms": "Messages texte (SMS)",
+      "smsDescription": "Recevoir de courtes alertes par texto",
+      "smsNeedsVerifiedPhone": "Vérifiez votre numéro de téléphone pour activer les messages texte",
+      "push": "Notifications push",
+      "pushDescription": "Recevoir des alertes sur cet appareil, même lorsque l'application est fermée",
+      "pushUnsupported": "Ce navigateur ne prend pas en charge les notifications push"
+    },
+    "categories": {
+      "title": "Sujets des notifications",
+      "description": "S'applique au courriel, à l'application, aux textos et au push.",
+      "payments": {
+        "title": "Paiements",
+        "description": "Loyer, reçus, versements et factures"
+      },
+      "maintenance": {
+        "title": "Entretien et inspections",
+        "description": "Demandes de service, bons de travail et inspections"
+      },
+      "leases": {
+        "title": "Baux",
+        "description": "Renouvellements, signature et modifications de bail"
+      },
+      "propertyUpdates": {
+        "title": "Mises à jour des propriétés",
+        "description": "Changements aux propriétés que vous gérez ou qui vous sont assignées"
+      },
+      "approvals": {
+        "title": "Approbations",
+        "description": "Changements de propriétés et de baux en attente d'examen"
+      },
+      "guestPasses": {
+        "title": "Laissez-passer visiteurs",
+        "description": "Laissez-passer créés, utilisés ou révoqués"
+      },
+      "announcements": {
+        "title": "Annonces",
+        "description": "Mises à jour partagées avec tout votre compte"
+      }
+    },
+    "required": {
+      "title": "Toujours envoyé",
+      "description": "Avis importants qui ne peuvent pas être désactivés.",
+      "items": {
+        "account": "Courriels de compte et de sécurité (connexion, mot de passe, invitations, changements d'accès)",
+        "tenantMoney": "Demandes de paiement, reçus et paiements refusés",
+        "tenantLease": "Demandes de signature, modifications, échéance et résiliation du bail",
+        "tenantEntry": "Avis d'inspection et de visite d'un fournisseur dans votre logement",
+        "ownerBilling": "Facturation de l'abonnement, versements échoués et litiges de paiement"
+      }
+    },
+    "messages": {
+      "saveFailedTitle": "Enregistrement impossible",
+      "saveFailed": "Vos préférences de notification n'ont pas pu être enregistrées. Veuillez réessayer.",
+      "smsOnTitle": "Messages texte activés",
+      "smsOn": "Vous recevrez désormais des alertes par texto.",
+      "smsOffTitle": "Messages texte désactivés",
+      "smsOff": "Vous ne recevrez plus d'alertes par texto."
     }
   }
 }

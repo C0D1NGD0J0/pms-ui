@@ -345,9 +345,70 @@ describe("PropertyEditPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText("Property data not found.")
+          screen.getByText(
+            "Property not found. Redirecting to properties list..."
+          )
         ).toBeInTheDocument();
       });
+    });
+  });
+
+  describe("Management authorization banner", () => {
+    const withAuthStatus = (authorizationStatus: unknown) =>
+      mockUsePropertyData.mockReturnValue({
+        data: {
+          property: {
+            pid: "prop-123",
+            cuid: "client-123",
+            name: "Test Property",
+            pendingChanges: {},
+          },
+          authorizationStatus,
+        },
+        refetch: jest.fn(),
+      } as any);
+
+    it("shows the blocking banner when authorization is inactive or expired", async () => {
+      withAuthStatus({
+        isAuthorized: false,
+        reason: "Management authorization expired on 9/1/2026.",
+      });
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+      render(<EditProperty params={params} />, { wrapper });
+
+      await waitFor(() =>
+        expect(
+          screen.getByText("Management Authorization Required")
+        ).toBeInTheDocument()
+      );
+      expect(
+        screen.getByText("Management authorization expired on 9/1/2026.")
+      ).toBeInTheDocument();
+    });
+
+    it("shows the expiring warning within 30 days", async () => {
+      withAuthStatus({ isAuthorized: true, daysUntilExpiry: 5 });
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+      render(<EditProperty params={params} />, { wrapper });
+
+      await waitFor(() =>
+        expect(
+          screen.getByText("Management Authorization Expiring")
+        ).toBeInTheDocument()
+      );
+    });
+
+    it("shows nothing when authorized", async () => {
+      withAuthStatus({ isAuthorized: true });
+      const params = Promise.resolve({ cuid: "client-123", pid: "prop-123" });
+      render(<EditProperty params={params} />, { wrapper });
+
+      await waitFor(() =>
+        expect(screen.getByText(/Edit property/i)).toBeInTheDocument()
+      );
+      expect(
+        screen.queryByText(/Management Authorization (Required|Expiring)/)
+      ).not.toBeInTheDocument();
     });
   });
 });

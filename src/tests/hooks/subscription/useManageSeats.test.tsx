@@ -51,10 +51,14 @@ describe("useManageSeats", () => {
         success: true,
         message: "Seats added successfully",
         data: {
-          additionalSeatsCount: 5,
-          additionalSeatsCost: 3995,
+          seats: {
+            additional: 5,
+            additionalCost: 3995,
+          },
           totalMonthlyPrice: 4794,
-          currentSeats: 4,
+          resourceTracker: {
+            seatCount: 4,
+          },
           billingInterval: "monthly",
           paymentGateway: {
             seatItemId: "si_mock_seat_item",
@@ -74,7 +78,7 @@ describe("useManageSeats", () => {
 
     // Check the returned data from the real API call
     expect(result.current.data).toBeDefined();
-    expect((result.current.data as any)?.data.additionalSeatsCount).toBe(5);
+    expect((result.current.data as any)?.data.seats.additional).toBe(5);
   });
 
   it("should successfully remove seats", async () => {
@@ -83,10 +87,14 @@ describe("useManageSeats", () => {
         success: true,
         message: "Seats removed successfully",
         data: {
-          additionalSeatsCount: 1,
-          additionalSeatsCost: 799,
+          seats: {
+            additional: 1,
+            additionalCost: 799,
+          },
           totalMonthlyPrice: 1598,
-          currentSeats: 4,
+          resourceTracker: {
+            seatCount: 4,
+          },
           billingInterval: "monthly",
           paymentGateway: {
             seatItemId: "si_mock_seat_item",
@@ -104,7 +112,7 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect((result.current.data as any)?.data.additionalSeatsCount).toBe(1);
+    expect((result.current.data as any)?.data.seats.additional).toBe(1);
   });
 
   it("should invalidate relevant queries on success", async () => {
@@ -112,10 +120,14 @@ describe("useManageSeats", () => {
       success: true,
       message: "Seats added successfully",
       data: {
-        additionalSeatsCount: 3,
-        additionalSeatsCost: 2397,
+        seats: {
+          additional: 3,
+          additionalCost: 2397,
+        },
         totalMonthlyPrice: 3196,
-        currentSeats: 4,
+        resourceTracker: {
+          seatCount: 4,
+        },
         billingInterval: "monthly",
         paymentGateway: {
           seatItemId: "si_mock",
@@ -175,10 +187,14 @@ describe("useManageSeats", () => {
               success: true,
               message: "Seats managed successfully",
               data: {
-                additionalSeatsCount: 3,
-                additionalSeatsCost: 2397,
+                seats: {
+                  additional: 3,
+                  additionalCost: 2397,
+                },
                 totalMonthlyPrice: 3196,
-                currentSeats: 4,
+                resourceTracker: {
+                  seatCount: 4,
+                },
                 billingInterval: "monthly",
                 paymentGateway: {
                   seatItemId: "si_mock",
@@ -213,10 +229,14 @@ describe("useManageSeats", () => {
         success: true,
         message: "Seats unchanged",
         data: {
-          additionalSeatsCount: 2,
-          additionalSeatsCost: 1598,
+          seats: {
+            additional: 2,
+            additionalCost: 1598,
+          },
           totalMonthlyPrice: 2397,
-          currentSeats: 4,
+          resourceTracker: {
+            seatCount: 4,
+          },
           billingInterval: "monthly",
           paymentGateway: {
             seatItemId: "si_mock",
@@ -233,7 +253,7 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect((result.current.data as any)?.data.additionalSeatsCount).toBe(2);
+    expect((result.current.data as any)?.data.seats.additional).toBe(2);
   });
 
   it("should show success notification when seats are added", async () => {
@@ -241,10 +261,14 @@ describe("useManageSeats", () => {
       success: true,
       message: "Seats added successfully",
       data: {
-        additionalSeatsCount: 5,
-        additionalSeatsCost: 3995,
+        seats: {
+          additional: 5,
+          additionalCost: 3995,
+        },
         totalMonthlyPrice: 4794,
-        currentSeats: 4,
+        resourceTracker: {
+          seatCount: 4,
+        },
         billingInterval: "monthly",
         paymentGateway: {
           seatItemId: "si_mock",
@@ -270,10 +294,14 @@ describe("useManageSeats", () => {
       success: true,
       message: "Seats removed successfully",
       data: {
-        additionalSeatsCount: 0,
-        additionalSeatsCost: 0,
+        seats: {
+          additional: 0,
+          additionalCost: 0,
+        },
         totalMonthlyPrice: 799,
-        currentSeats: 4,
+        resourceTracker: {
+          seatCount: 4,
+        },
         billingInterval: "monthly",
         paymentGateway: {
           seatItemId: "si_mock",
@@ -336,10 +364,14 @@ describe("useManageSeats", () => {
       success: true,
       message: "Seat added successfully",
       data: {
-        additionalSeatsCount: 3,
-        additionalSeatsCost: 2397,
+        seats: {
+          additional: 3,
+          additionalCost: 2397,
+        },
         totalMonthlyPrice: 3196,
-        currentSeats: 4,
+        resourceTracker: {
+          seatCount: 4,
+        },
         billingInterval: "monthly",
         paymentGateway: {
           seatItemId: "si_mock",
@@ -366,10 +398,14 @@ describe("useManageSeats", () => {
         success: true,
         message: "Seats added successfully",
         data: {
-          additionalSeatsCount: 5,
-          additionalSeatsCost: 5 * 799,
+          seats: {
+            additional: 5,
+            additionalCost: 5 * 799,
+          },
           totalMonthlyPrice: 799 + 5 * 799,
-          currentSeats: 4,
+          resourceTracker: {
+            seatCount: 4,
+          },
           billingInterval: "monthly",
           paymentGateway: {
             seatItemId: "si_mock",
@@ -386,7 +422,7 @@ describe("useManageSeats", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect((result.current.data as any)?.data.additionalSeatsCost).toBe(
+    expect((result.current.data as any)?.data.seats.additionalCost).toBe(
       5 * 799
     );
     expect((result.current.data as any)?.data.totalMonthlyPrice).toBe(
@@ -419,10 +455,14 @@ describe("useManageSeats", () => {
         success: true,
         message: "Seats added successfully",
         data: {
-          additionalSeatsCount: 3,
-          additionalSeatsCost: 2397,
+          seats: {
+            additional: 3,
+            additionalCost: 2397,
+          },
           totalMonthlyPrice: 3196,
-          currentSeats: 4,
+          resourceTracker: {
+            seatCount: 4,
+          },
           billingInterval: "monthly",
           paymentGateway: {
             seatItemId: "si_test_12345",

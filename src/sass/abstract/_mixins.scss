@@ -1,4 +1,6 @@
+@forward "../abstract/theme-color";
 @use "../abstract/variables" as *;
+@use "../abstract/theme-color" as *;
 @use "sass:map";
 @use "sass:list";
 @use "sass:meta";
@@ -37,18 +39,6 @@
   @return hsla($hue, $saturation, $lightness, $alpha);
 }
 
-/// themeColor — outputs hsla() referencing CSS custom properties.
-/// Use instead of hslaGen() for colors that should be tenant-overridable at runtime.
-/// The custom properties are declared in _custom-properties.scss and can be
-/// overridden per-tenant via JavaScript without a CSS rebuild.
-@function themeColor($name, $alpha: 1) {
-  @return hsla(
-    var(--color-#{$name}-h),
-    var(--color-#{$name}-s),
-    var(--color-#{$name}-l),
-    #{$alpha}
-  );
-}
 
 // FLEXBOX
 @mixin flex($direction: row, $justify: flex-start, $align: center, $gap: 0) {
@@ -87,9 +77,16 @@
 // CUSTOM SCROLLBAR
 @mixin custom-scrollbar(
   $width: 6px,
-  $track-color: $white-color,
-  $thumb-color: $secondary-text-color
+  $track-color: themeColor("off-white"),
+  $thumb-color: themeColor("grey", 0.6)
 ) {
+  // Firefox — standard properties. Guarded because Chromium also supports them
+  // and, when set, ignores the ::-webkit-scrollbar styling below.
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: $thumb-color $track-color;
+  }
+
   &::-webkit-scrollbar {
     width: $width;
   }
@@ -104,7 +101,7 @@
     @include border-radius($border-radius-sm);
 
     &:hover {
-      background: $grey-color;
+      background: themeColor("grey");
     }
   }
 }
@@ -319,12 +316,6 @@
   .danger  { color: hslaGen(map.get($theme-colors, "danger")); }
   .muted   { color: hslaGen(map.get($theme-colors, "muted")); }
 
-  // Buttons — use brand tokens (runtime-overridable)
-  .btn-primary {
-    background-color: themeColor("btn-bg");
-    color: themeColor("btn-text");
-  }
-
   // Links
   .navbar-menu__item a,
   .sidebar__navbar-item a {
@@ -511,8 +502,8 @@ $transition-slow:   0.4s ease;
 
   &:focus {
     outline: none;
-    border-color: themeColor("primary");
-    box-shadow: 0 0 0 3px themeColor("primary", 0.1);
+    border-color: themeColor("brand-ink");
+    box-shadow: 0 0 0 3px themeColor("brand-ink", 0.1);
   }
 
   &:disabled {
@@ -565,6 +556,6 @@ $status-colors: (
 @mixin hover-highlight {
   transition: background-color $transition-fast;
   &:hover {
-    background-color: themeColor("primary", 0.04);
+    background-color: themeColor("brand-ink", 0.04);
   }
 }

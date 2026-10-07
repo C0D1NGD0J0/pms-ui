@@ -2,6 +2,7 @@ import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { Loading } from "@components/Loading";
 import { UseFormReturnType } from "@mantine/form";
+import { useEntitlements } from "@src/hooks/contexts";
 import { PageHeader } from "@components/PageElements";
 import { Button, Modal } from "@components/FormElements";
 import { LeaseFormValues } from "@interfaces/lease.interface";
@@ -76,6 +77,8 @@ export function LeaseEditView({
 }: LeaseEditViewProps) {
   const t = useTranslations("leases");
   const tc = useTranslations("common.actions");
+  const { hasFeature } = useEntitlements();
+  const canUseESignature = hasFeature("eSignature");
 
   const isReadOnlyStatus =
     leaseStatus &&
@@ -287,23 +290,27 @@ export function LeaseEditView({
               icon={<Icon name="bx-x" />}
               onClick={handleCancel}
             />
-            <Button
-              className="btn btn-danger"
-              label={
-                isSignatureRequestLoading ? "Sending..." : t("sendForSignature")
-              }
-              icon={
-                <i
-                  className={
-                    isSignatureRequestLoading
-                      ? "bx bx-loader-alt bx-spin"
-                      : "bx bx-send ghost"
-                  }
-                ></i>
-              }
-              onClick={() => setShowSignatureModal(true)}
-              disabled={isSignatureRequestLoading || !isFormValid}
-            />
+            {canUseESignature && (
+              <Button
+                className="btn btn-danger"
+                label={
+                  isSignatureRequestLoading
+                    ? "Sending..."
+                    : t("sendForSignature")
+                }
+                icon={
+                  <i
+                    className={
+                      isSignatureRequestLoading
+                        ? "bx bx-loader-alt bx-spin"
+                        : "bx bx-send ghost"
+                    }
+                  ></i>
+                }
+                onClick={() => setShowSignatureModal(true)}
+                disabled={isSignatureRequestLoading || !isFormValid}
+              />
+            )}
             <Button
               className="btn btn-primary"
               label={isSubmitting ? "Updating..." : t("editLease")}

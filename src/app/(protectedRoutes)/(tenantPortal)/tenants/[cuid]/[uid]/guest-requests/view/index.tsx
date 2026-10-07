@@ -27,7 +27,6 @@ import {
   ModalHeader,
 } from "@components/FormElements/Modal";
 import {
-  ToggleListItem,
   FormField,
   FormLabel,
   FormInput,
@@ -381,8 +380,8 @@ function CreateGuestPassModal({
       <Form onSubmit={onSubmit} id="create-guest-pass-form">
         <ModalHeader title={t("createPass")} onClose={onClose} />
 
-        <ModalContent className="resource-form">
-          <FormSection title="Visitor Information">
+        <ModalContent className="resource-form user-modal-content">
+          <FormSection title="Visitor">
             <div className="form-fields">
               <FormField
                 error={{
@@ -399,7 +398,7 @@ function CreateGuestPassModal({
                   type="text"
                   id="visitorName"
                   name="visitorName"
-                  placeholder="Enter visitor's full name"
+                  placeholder="Visitor's full name"
                   value={form.values.visitorName}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                     form.setFieldValue("visitorName", e.target.value)
@@ -411,9 +410,6 @@ function CreateGuestPassModal({
                   }
                 />
               </FormField>
-            </div>
-
-            <div className="form-fields">
               <FormField>
                 <FormLabel htmlFor="purpose" label="Purpose" />
                 <Select
@@ -431,112 +427,46 @@ function CreateGuestPassModal({
           </FormSection>
 
           <FormSection
-            title="How to send the code"
-            description="Select a delivery method for the access code"
+            title="Delivery"
+            description="How the visitor receives the access code"
           >
-            {!form.values.sendViaEmail && (
-              <>
-                <ToggleListItem
-                  title="Send via SMS"
-                  description="Text the access code to the visitor's phone"
-                  icon="bx-phone"
-                  name="sendViaSms"
-                  initialState={form.values.sendViaSms}
-                  onChange={(val) => {
-                    form.setFieldValue("sendViaSms", val);
-                    if (val) form.setFieldValue("sendViaEmail", false);
+            <div className="form-fields">
+              <FormField
+                error={{
+                  msg: form.errors.sendViaSms as string,
+                  touched: form.isTouched("sendViaSms"),
+                }}
+              >
+                <FormLabel
+                  htmlFor="deliveryMethod"
+                  label="Send code via"
+                  required
+                />
+                <Select
+                  id="deliveryMethod"
+                  name="deliveryMethod"
+                  placeholder="Select method"
+                  options={[
+                    { value: "sms", label: "Text message (SMS)" },
+                    { value: "email", label: "Email" },
+                  ]}
+                  value={
+                    form.values.sendViaSms
+                      ? "sms"
+                      : form.values.sendViaEmail
+                        ? "email"
+                        : ""
+                  }
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                    form.setFieldValue("sendViaSms", e.target.value === "sms");
+                    form.setFieldValue(
+                      "sendViaEmail",
+                      e.target.value === "email"
+                    );
                   }}
                   disabled={isSubmitting}
                 />
-
-                {form.values.sendViaSms && (
-                  <div className="form-fields single-column">
-                    <FormField
-                      error={{
-                        msg: form.errors.visitorPhone as string,
-                        touched: form.isTouched("visitorPhone"),
-                      }}
-                    >
-                      <FormLabel
-                        htmlFor="visitorPhone"
-                        label="Phone"
-                        required
-                      />
-                      <FormInput
-                        type="tel"
-                        id="visitorPhone"
-                        name="visitorPhone"
-                        placeholder="+1 (___) ___-____"
-                        value={form.values.visitorPhone || ""}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                          form.setFieldValue("visitorPhone", e.target.value)
-                        }
-                        onBlur={() => form.validateField("visitorPhone")}
-                        disabled={isSubmitting}
-                        hasError={
-                          !!form.errors.visitorPhone &&
-                          form.isTouched("visitorPhone")
-                        }
-                      />
-                    </FormField>
-                  </div>
-                )}
-              </>
-            )}
-
-            {!form.values.sendViaSms && (
-              <>
-                <ToggleListItem
-                  title="Send via Email"
-                  description="Email the access code with property details"
-                  icon="bx-envelope"
-                  name="sendViaEmail"
-                  initialState={form.values.sendViaEmail}
-                  onChange={(val) => {
-                    form.setFieldValue("sendViaEmail", val);
-                    if (val) form.setFieldValue("sendViaSms", false);
-                  }}
-                  disabled={isSubmitting}
-                />
-
-                {form.values.sendViaEmail && (
-                  <div className="form-fields single-column">
-                    <FormField
-                      error={{
-                        msg: form.errors.visitorEmail as string,
-                        touched: form.isTouched("visitorEmail"),
-                      }}
-                    >
-                      <FormLabel
-                        htmlFor="visitorEmail"
-                        label="Email"
-                        required
-                      />
-                      <FormInput
-                        type="email"
-                        id="visitorEmail"
-                        name="visitorEmail"
-                        placeholder="visitor@email.com"
-                        value={form.values.visitorEmail || ""}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                          form.setFieldValue("visitorEmail", e.target.value)
-                        }
-                        onBlur={() => form.validateField("visitorEmail")}
-                        disabled={isSubmitting}
-                        hasError={
-                          !!form.errors.visitorEmail &&
-                          form.isTouched("visitorEmail")
-                        }
-                      />
-                    </FormField>
-                  </div>
-                )}
-              </>
-            )}
-          </FormSection>
-
-          <FormSection title="Settings">
-            <div className="form-fields single-column">
+              </FormField>
               <FormField>
                 <FormLabel htmlFor="expiryMinutes" label="Code valid for" />
                 <Select
@@ -555,13 +485,79 @@ function CreateGuestPassModal({
               </FormField>
             </div>
 
+            {form.values.sendViaSms && (
+              <div className="form-fields single-column">
+                <FormField
+                  error={{
+                    msg: form.errors.visitorPhone as string,
+                    touched: form.isTouched("visitorPhone"),
+                  }}
+                >
+                  <FormLabel
+                    htmlFor="visitorPhone"
+                    label="Visitor Phone"
+                    required
+                  />
+                  <FormInput
+                    type="tel"
+                    id="visitorPhone"
+                    name="visitorPhone"
+                    placeholder="+1 (___) ___-____"
+                    value={form.values.visitorPhone || ""}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      form.setFieldValue("visitorPhone", e.target.value)
+                    }
+                    onBlur={() => form.validateField("visitorPhone")}
+                    disabled={isSubmitting}
+                    hasError={
+                      !!form.errors.visitorPhone &&
+                      form.isTouched("visitorPhone")
+                    }
+                  />
+                </FormField>
+              </div>
+            )}
+
+            {form.values.sendViaEmail && (
+              <div className="form-fields single-column">
+                <FormField
+                  error={{
+                    msg: form.errors.visitorEmail as string,
+                    touched: form.isTouched("visitorEmail"),
+                  }}
+                >
+                  <FormLabel
+                    htmlFor="visitorEmail"
+                    label="Visitor Email"
+                    required
+                  />
+                  <FormInput
+                    type="email"
+                    id="visitorEmail"
+                    name="visitorEmail"
+                    placeholder="visitor@email.com"
+                    value={form.values.visitorEmail || ""}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      form.setFieldValue("visitorEmail", e.target.value)
+                    }
+                    onBlur={() => form.validateField("visitorEmail")}
+                    disabled={isSubmitting}
+                    hasError={
+                      !!form.errors.visitorEmail &&
+                      form.isTouched("visitorEmail")
+                    }
+                  />
+                </FormField>
+              </div>
+            )}
+
             <div className="form-fields single-column">
               <FormField>
                 <FormLabel htmlFor="entryNotes" label="Note for security" />
                 <TextArea
                   id="entryNotes"
                   name="entryNotes"
-                  rows={3}
+                  rows={2}
                   value={form.values.entryNotes ?? ""}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                     form.setFieldValue("entryNotes", e.target.value)

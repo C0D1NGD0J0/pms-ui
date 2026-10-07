@@ -47,7 +47,7 @@
       position: absolute;
       border: 3px solid transparent;
       animation: spin 1.5s linear infinite;
-      border-top-color: themeColor('primary');
+      border-top-color: themeColor('brand-ink');
 
       &:nth-child(2) {
         width: 75%;
@@ -65,7 +65,7 @@
         width: 50%;
         height: 50%;
         animation-duration: 2.2s;
-        border-top-color: themeColor('primary');
+        border-top-color: themeColor('brand-ink');
       }
     }
   }

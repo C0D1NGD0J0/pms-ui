@@ -1,9 +1,11 @@
 "use client";
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@store/auth.store";
 import { useEntitlements } from "@src/hooks/contexts";
 import { useUnifiedPermissions } from "@src/hooks/useUnifiedPermissions";
+import { getPropertyCsvUploadConfig } from "@properties/utils/csvUploadConfig";
 import {
   usePropertyCreateForm,
   usePropertyFormBase,
@@ -12,6 +14,7 @@ import {
 export function usePropertyCreateLogic() {
   const router = useRouter();
   const { client } = useAuth();
+  const tCsv = useTranslations("properties.csvUpload");
   const { canCreate, showUpgradeModal, status } = useEntitlements();
   const [isCSVModalOpen, setIsCSVModalOpen] = useState(false);
 
@@ -64,13 +67,16 @@ export function usePropertyCreateLogic() {
     propertyForm.reset();
   }, [propertyForm]);
 
-  const handleNextTab = React.useCallback(() => {
-    const tabs = ["basic", "property", "amenities", "documents"];
-    const currentIndex = tabs.indexOf(activeTab);
-    if (currentIndex < tabs.length - 1) {
-      setActiveTab(tabs[currentIndex + 1]);
-    }
-  }, [activeTab, setActiveTab]);
+  const handleNextTab = React.useCallback(
+    (tabKeys?: string[]) => {
+      const tabs = tabKeys || ["basic", "property", "amenities", "documents"];
+      const currentIndex = tabs.indexOf(activeTab);
+      if (currentIndex < tabs.length - 1) {
+        setActiveTab(tabs[currentIndex + 1]);
+      }
+    },
+    [activeTab, setActiveTab]
+  );
 
   return {
     permission,
@@ -89,6 +95,7 @@ export function usePropertyCreateLogic() {
     isSubmitting,
     handleSubmit,
     isCSVModalOpen,
+    csvUploadConfig: getPropertyCsvUploadConfig(client?.cuid || "", tCsv),
     handleOpenCSVModal,
     handleCloseCSVModal,
     handleReset,

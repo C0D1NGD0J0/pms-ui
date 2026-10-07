@@ -58,7 +58,7 @@
       position: absolute;
       border: 4px solid transparent;
       animation: spin 1.7s linear infinite;
-      border-top-color: themeColor('primary');
+      border-top-color: themeColor('brand-ink');
 
       &:nth-child(2) {
         width: 75%;
@@ -108,9 +108,9 @@
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    themeColor('primary') 0%,
+    themeColor('brand') 0%,
     themeColor('secondary', 0.8) 50%,
-    themeColor('primary') 100%
+    themeColor('brand') 100%
   );
   background-size: 200% 100%;
   animation: loading-bar-shimmer 1.4s linear infinite;

@@ -5,6 +5,7 @@ import { useForm } from "@mantine/form";
 import { Icon } from "@components/Icon";
 import { userService } from "@services/users";
 import { differenceInMonths } from "date-fns";
+import { getPersonName } from "@utils/helpers";
 import { useQuery } from "@tanstack/react-query";
 import { AccordionItem } from "@components/Accordion";
 import { useEntitlements } from "@src/hooks/contexts";
@@ -18,6 +19,7 @@ import {
   defaultLeaseFormValues,
   LeaseableProperty,
   LeaseDocumentItem,
+  SigningMethodEnum,
   LeaseFormValues,
   LeaseTypeEnum,
   UtilityEnum,
@@ -59,6 +61,7 @@ export function useLeaseFormManagement({
   const permissions = useUnifiedPermissions();
   const { currentRole } = permissions;
   const { hasFeature } = useEntitlements();
+  const canUseESignature = hasFeature("eSignature");
   const [selectedProperty, setSelectedProperty] =
     useState<LeaseableProperty | null>(null);
 
@@ -161,7 +164,7 @@ export function useLeaseFormManagement({
       { value: "", label: "No specific manager" },
       ...items.map((m) => ({
         value: m.id || m._id,
-        label: m.displayName || m.email,
+        label: getPersonName(m),
       })),
     ];
   }, [managersResult]);
@@ -531,6 +534,21 @@ export function useLeaseFormManagement({
     }
   }, [mode, hasAttemptedSubmit, leaseForm.values]);
 
+  // Plans without e-signature can only sign manually — the Signature tab is
+  // hidden, so new (and duplicated) leases are pinned to manual signing.
+  // EDIT keeps the stored method: the API still allows an existing
+  // electronic lease after a downgrade.
+  const { signingMethod } = leaseForm.values;
+  useEffect(() => {
+    if (
+      mode === FORM_MODE.CREATE &&
+      !canUseESignature &&
+      signingMethod !== SigningMethodEnum.MANUAL
+    ) {
+      leaseForm.setFieldValue("signingMethod", SigningMethodEnum.MANUAL);
+    }
+  }, [mode, canUseESignature, signingMethod]);
+
   // ── Smart defaults — auto-fill downstream fields from Lease Terms ─────────
   // Same pattern as the property → rent/deposit auto-fill above.
   // Only applies in CREATE mode; EDIT mode preserves existing data.
@@ -590,9 +608,12 @@ export function useLeaseFormManagement({
         noticePeriod + 15
       );
     }
+    // Auto-send is an e-signature feature — leave it unset for other plans so
+    // the hidden field can't fail the "auto-send ≤ generate" validation.
     if (
+      canUseESignature &&
       leaseForm.values.renewalOptions?.daysBeforeExpiryToAutoSendSignature ===
-      defaults?.daysBeforeExpiryToAutoSendSignature
+        defaults?.daysBeforeExpiryToAutoSendSignature
     ) {
       leaseForm.setFieldValue(
         "renewalOptions.daysBeforeExpiryToAutoSendSignature",
@@ -603,6 +624,7 @@ export function useLeaseFormManagement({
     startDate,
     endDate,
     mode,
+    canUseESignature,
     leaseForm.values.renewalOptions?.noticePeriodDays,
     leaseForm.values.renewalOptions?.renewalTermMonths,
     leaseForm.values.renewalOptions?.daysBeforeExpiryToGenerateRenewal,
@@ -743,21 +765,25 @@ export function useLeaseFormManagement({
           />
         ),
       },
-      {
-        id: "signature",
-        label: "Signature Settings",
-        subtitle: "Configure signing method",
-        icon: <Icon name="bx-pen" />,
-        hasError: hasTabErrors("signature"),
-        isCompleted: isTabCompleted("signature"),
-        content: (
-          <SignatureTab
-            leaseForm={leaseForm}
-            handleOnChange={handleOnChange}
-            isLimitedEdit={isLimitedEdit}
-          />
-        ),
-      },
+      ...(canUseESignature
+        ? [
+            {
+              id: "signature",
+              label: "Signature Settings",
+              subtitle: "Configure signing method",
+              icon: <Icon name="bx-pen" />,
+              hasError: hasTabErrors("signature"),
+              isCompleted: isTabCompleted("signature"),
+              content: (
+                <SignatureTab
+                  leaseForm={leaseForm}
+                  handleOnChange={handleOnChange}
+                  isLimitedEdit={isLimitedEdit}
+                />
+              ),
+            },
+          ]
+        : []),
       ...(permissions.isAdmin
         ? [
             {
@@ -772,6 +798,7 @@ export function useLeaseFormManagement({
                   leaseForm={leaseForm}
                   handleOnChange={handleOnChange}
                   getAutoFillHint={getAutoFillHint}
+                  canAutoSendSignature={canUseESignature}
                 />
               ),
             },
@@ -860,6 +887,7 @@ export function useLeaseFormManagement({
       hasTabErrors,
       isTabCompleted,
       permissions.isAdmin,
+      canUseESignature,
       isLimitedEdit,
     ]
   );

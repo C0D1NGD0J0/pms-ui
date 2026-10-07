@@ -10,7 +10,53 @@ import {
 export const getApiErrorMessage = (
   error: any,
   fallback = "An unexpected error occurred"
-): string => error?.response?.data?.message || error?.message || fallback;
+): string => {
+  const data = error?.response?.data;
+  return data?.message || error?.message || fallback;
+};
+
+/**
+ * Extracts field-level validation errors from an API error response.
+ * Returns a human-readable array like ["Address is required", "Year built must be a number"].
+ */
+export const getApiValidationErrors = (error: any): string[] | null => {
+  const data = error?.response?.data;
+
+  // Format 1: Zod — { errors: [{ path, message }] }
+  const errors = data?.errors;
+  if (Array.isArray(errors) && errors.length > 0) {
+    return errors.map((e: { path?: string; message?: string }) => {
+      const field = e.path ? humanizeFieldPath(e.path) : "";
+      const msg = e.message || "Invalid value";
+      return field ? `${field}: ${msg}` : msg;
+    });
+  }
+
+  // Format 2: Service validation — { errorInfo: { field: [messages] } }
+  const errorInfo = data?.errorInfo;
+  if (errorInfo && typeof errorInfo === "object") {
+    const result: string[] = [];
+    for (const [field, messages] of Object.entries(errorInfo)) {
+      const label = humanizeFieldPath(field);
+      if (Array.isArray(messages)) {
+        messages.forEach((msg: string) => result.push(`${label}: ${msg}`));
+      }
+    }
+    return result.length > 0 ? result : null;
+  }
+
+  return null;
+};
+
+/** Converts "fullAddress" / "specifications" to "Full address" / "Specifications" */
+const humanizeFieldPath = (path: string): string => {
+  // Take the last segment for nested paths like "address.fullAddress"
+  const leaf = path.includes(".") ? path.split(".").pop()! : path;
+  return leaf
+    .replace(/([A-Z])/g, " $1")
+    .replace(/^./, (c) => c.toUpperCase())
+    .trim();
+};
 
 /** Validates a Mantine form and shows notification on error. Returns true if valid. */
 export const validateForm = (
@@ -347,3 +393,15 @@ export const getPaymentProcessorUrls = (cuid: string) => {
     accountUpdateReturnUrl: `${base}/client/${cuid}/account_settings?activeTab=payment`,
   };
 };
+
+/**
+ * Name to show when picking or listing a person to assign (managers, staff).
+ * Prefers the personal "First Last" name — displayName is the public-facing
+ * name used for emails and correspondence, and is often a business name.
+ */
+export const getPersonName = (person: {
+  fullName?: string | null;
+  displayName?: string | null;
+  email?: string | null;
+}): string =>
+  person.fullName?.trim() || person.displayName?.trim() || person.email || "";

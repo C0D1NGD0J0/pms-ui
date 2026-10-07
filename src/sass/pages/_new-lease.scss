@@ -15,7 +15,7 @@
   // Info Banner (blue - for informational messages)
   .info-banner {
     background-color: themeColor('alice-blue');
-    border-left: 4px solid themeColor('primary');
+    border-left: 4px solid themeColor('brand-ink');
 
     p {
       margin: 0;
@@ -43,7 +43,8 @@
 
   // Warning Banner (yellow - for warnings/alerts)
   .alert-warning {
-    background-color: themeColor('light-gold');
+    // Tint (not light-gold) so it sits on whichever surface the theme provides
+    background-color: themeColor('warning', 0.12);
     border: 1px solid themeColor('warning');
 
     i {
@@ -80,12 +81,12 @@
       }
 
       a {
-        color: themeColor('primary');
+        color: themeColor('brand-ink');
         text-decoration: underline;
         font-size: $fs-sm;
 
         &:hover {
-          color: themeColor('blue-ink');
+          color: themeColor('brand-ink', 0.8);
         }
       }
     }

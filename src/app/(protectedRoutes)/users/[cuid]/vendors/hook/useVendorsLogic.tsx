@@ -3,15 +3,10 @@ import { TourId } from "@src/tours";
 import { useTour } from "@hooks/useTour";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { getApiErrorMessage } from "@utils/helpers";
-import { invitationService } from "@services/invite";
-import { useQueryClient } from "@tanstack/react-query";
-import { useNotification } from "@hooks/useNotification";
 import { generateLegendColors } from "@utils/employeeUtils";
 import { StatsDistribution } from "@interfaces/common.interface";
 import { FilteredUserTableData } from "@interfaces/user.interface";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
-import { IInvitationFormData } from "@interfaces/invitation.interface";
 
 import {
   useReconnectVendor,
@@ -22,11 +17,7 @@ import {
 
 export function useVendorsLogic(cuid: string) {
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const { message } = useNotification();
 
-  const [isAddVendorModalOpen, setIsAddVendorModalOpen] = useState(false);
-  const [isSubmittingInvite, setIsSubmittingInvite] = useState(false);
   const [showDeactivateModal, setShowDeactivateModal] = useState(false);
   const [vendorWarnings, setVendorWarnings] = useState<string[]>([]);
   const [selectedVendor, setSelectedVendor] = useState<{
@@ -141,35 +132,9 @@ export function useVendorsLogic(cuid: string) {
     setVendorWarnings([]);
   };
 
+  // One invite flow for everyone — the add-users page, with the role preselected
   const handleAddNewVendor = () => {
-    setIsAddVendorModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setIsAddVendorModalOpen(false);
-  };
-
-  const handleSubmitVendorInvite = async (
-    data: Partial<IInvitationFormData>
-  ) => {
-    try {
-      setIsSubmittingInvite(true);
-      await invitationService.sendInvite(cuid, data);
-      message.success("Vendor invitation sent successfully!");
-      setIsAddVendorModalOpen(false);
-      queryClient.invalidateQueries({
-        queryKey: [`/vendors/${cuid}`, cuid],
-      });
-    } catch (error: any) {
-      message.error(
-        getApiErrorMessage(
-          error,
-          "Failed to send vendor invitation. Please try again."
-        )
-      );
-    } finally {
-      setIsSubmittingInvite(false);
-    }
+    router.push(`/users/${cuid}/add-users?role=vendor`);
   };
 
   useTour(TourId.VENDORS_LIST, { waitForSelector: ".page-header" });
@@ -186,8 +151,6 @@ export function useVendorsLogic(cuid: string) {
     businessTypeLegendColors,
     servicesLegendColors,
     permission,
-    isAddVendorModalOpen,
-    isSubmittingInvite,
     showDeactivateModal,
     vendorWarnings,
     selectedVendor,
@@ -199,8 +162,6 @@ export function useVendorsLogic(cuid: string) {
     handleConfirmDeactivate,
     handleCancelDeactivate,
     handleAddNewVendor,
-    handleCloseModal,
-    handleSubmitVendorInvite,
     handleSortDirectionChange,
     handlePageChange,
     handleServiceTypeFilter,

@@ -1,4 +1,10 @@
 {
   "cSpell.words": ["Leaseable", "Luid", "oocupany", "puid", "smsuid"],
-  "liveServer.settings.port": 5501
+  "liveServer.settings.port": 5501,
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/.next/**": true,
+    "**/.git/objects/**": true,
+    "**/dist/**": true
+  }
 }
