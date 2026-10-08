@@ -712,6 +712,10 @@ export const PAYMENT_QUERY_KEYS = {
   ],
 };
 
+export const SEARCH_QUERY_KEYS = {
+  global: (cuid: string, q: string) => ["/search", cuid, q],
+};
+
 export const MAINTENANCE_QUERY_KEYS = {
   getRequests: (cuid: string, filters?: Record<string, unknown>) =>
     filters !== undefined
