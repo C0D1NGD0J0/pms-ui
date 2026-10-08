@@ -100,6 +100,8 @@ export const RESOURCE_PERMISSIONS = {
   "payment.create": UserRole.MANAGER,
   "payment.read": UserRole.MANAGER,
   "payment.update": UserRole.MANAGER,
+  // Release deposit refunds, review staff entries, void manual payments
+  "payment.manage": UserRole.MANAGER,
   "payment.delete": UserRole.ADMIN,
   "payment.export": UserRole.ADMIN,
   "payment.payout": UserRole.SUPER_ADMIN,

@@ -248,6 +248,12 @@ export interface IUnifiedPermissions {
   canUpdatePayment: (context?: PermissionContext) => boolean;
 
   /**
+   * Check if user can manage payments — release deposit refunds, review staff
+   * entries, void manual payments (Manager+, mirrors API `payment:manage:any`)
+   */
+  canManagePayment: (context?: PermissionContext) => boolean;
+
+  /**
    * Check if user can delete payment records (Admin+)
    */
   canDeletePayment: (context?: PermissionContext) => boolean;

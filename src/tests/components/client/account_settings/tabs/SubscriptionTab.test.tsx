@@ -132,6 +132,7 @@ const createMockPermissions = (
   canViewPayments: jest.fn().mockReturnValue(true),
   canCreatePayment: jest.fn(),
   canUpdatePayment: jest.fn(),
+  canManagePayment: jest.fn(),
   canDeletePayment: jest.fn(),
   canExportPayments: jest.fn(),
   canRequestPayout: jest.fn(),

@@ -353,4 +353,20 @@ describe("permissions", () => {
       expect(canStaffAccessNav("unknown_dept", "dashboard")).toBe(false);
     });
   });
+
+  describe("payment.manage", () => {
+    it("allows managers and above (mirrors API payment:manage:any)", () => {
+      expect(canPerformAction(UserRole.MANAGER, "payment.manage")).toBe(true);
+      expect(canPerformAction(UserRole.ADMIN, "payment.manage")).toBe(true);
+      expect(canPerformAction(UserRole.SUPER_ADMIN, "payment.manage")).toBe(
+        true
+      );
+    });
+
+    it("denies staff, tenants and vendors", () => {
+      expect(canPerformAction(UserRole.STAFF, "payment.manage")).toBe(false);
+      expect(canPerformAction(UserRole.TENANT, "payment.manage")).toBe(false);
+      expect(canPerformAction(UserRole.VENDOR, "payment.manage")).toBe(false);
+    });
+  });
 });
