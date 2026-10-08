@@ -189,7 +189,7 @@ describe("CreatePropertyView (new property page)", () => {
       const props = buildProps();
       render(<CreatePropertyView {...props} />);
 
-      fireEvent.click(screen.getByText("Import from a spreadsheet"));
+      fireEvent.click(screen.getByText("Import from a CSV file"));
 
       expect(props.handleOpenCSVModal).toHaveBeenCalledTimes(1);
     });

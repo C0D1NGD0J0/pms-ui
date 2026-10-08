@@ -84,7 +84,7 @@ export function PropertiesView({
       description={t("noPropertiesDesc")}
       action={
         permissions.isManagerOrAbove ? (
-          <div className="flex-row gap-sm align-items-center">
+          <div className="flex-row gap-sm justify-center">
             <Button
               label={tc("upload") + " CSV"}
               onClick={openCsvModal}
