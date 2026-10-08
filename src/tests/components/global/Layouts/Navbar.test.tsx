@@ -13,6 +13,11 @@ jest.mock("@store/auth.store", () => ({
 // Mock useUnifiedPermissions
 jest.mock("@hooks/useUnifiedPermissions");
 
+// GlobalSearch has its own tests — keep the Navbar tests about visibility only
+jest.mock("@components/Layouts/Navbar/GlobalSearch", () => ({
+  GlobalSearch: () => <div data-testid="global-search" />,
+}));
+
 // Mock Next.js Link
 jest.mock("next/link", () => {
   const MockLink = ({ children, href }: any) => <a href={href}>{children}</a>;
@@ -73,7 +78,7 @@ describe("Navbar Component", () => {
     } as ReturnType<typeof useUnifiedPermissions>);
   });
 
-  it("renders navbar with logo and search", () => {
+  it("renders navbar with logo", () => {
     (authStore.useAuth as jest.Mock).mockReturnValue({
       isLoggedIn: false,
     });
@@ -81,8 +86,33 @@ describe("Navbar Component", () => {
     render(<Navbar />);
 
     expect(screen.getByAltText("PropertyDesk")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Search here...")).toBeInTheDocument();
-    expect(screen.getByRole("searchbox")).toBeInTheDocument();
+  });
+
+  describe("global search", () => {
+    const renderAs = (isStaffOrAbove: boolean, isLoggedIn = true) => {
+      (authStore.useAuth as jest.Mock).mockReturnValue({ isLoggedIn });
+      mockUseUnifiedPermissions.mockReturnValue({
+        currentRole: isStaffOrAbove ? 4 : 2,
+        getRoleTitle: () => "",
+        isStaffOrAbove,
+      } as ReturnType<typeof useUnifiedPermissions>);
+      render(<Navbar />);
+    };
+
+    it("shows the search for staff and above", () => {
+      renderAs(true);
+      expect(screen.getByTestId("global-search")).toBeInTheDocument();
+    });
+
+    it("hides the search for tenants and vendors", () => {
+      renderAs(false);
+      expect(screen.queryByTestId("global-search")).not.toBeInTheDocument();
+    });
+
+    it("hides the search when logged out", () => {
+      renderAs(true, false);
+      expect(screen.queryByTestId("global-search")).not.toBeInTheDocument();
+    });
   });
 
   it("renders correctly when not logged in", () => {
@@ -92,9 +122,7 @@ describe("Navbar Component", () => {
 
     render(<Navbar />);
 
-    // Navbar should render with logo and search
     expect(screen.getByAltText("PropertyDesk")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Search here...")).toBeInTheDocument();
     // Auth-required items should not be visible
     expect(
       screen.queryByRole("button", { name: /bx-bell/i })

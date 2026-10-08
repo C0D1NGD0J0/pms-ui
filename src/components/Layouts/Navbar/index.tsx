@@ -24,6 +24,7 @@ import {
   useSSENotifications,
 } from "@src/store/sseNotification.store";
 
+import { GlobalSearch } from "./GlobalSearch";
 import NotificationDropdown from "./NotificationDropdown";
 
 interface MenuItem {
@@ -41,7 +42,7 @@ export const Navbar: React.FC = () => {
   const queryClient = useQueryClient();
   const { setClient } = useAuthActions();
   const invalidateEntitlements = useInvalidateEntitlements();
-  const { currentRole, getRoleTitle, isVendor, isTenant } =
+  const { currentRole, getRoleTitle, isVendor, isTenant, isStaffOrAbove } =
     useUnifiedPermissions();
   const { isPortalUser, setShellMode } = useShellMode();
 
@@ -244,12 +245,7 @@ export const Navbar: React.FC = () => {
       </div>
 
       <div className="navbar-search">
-        <input
-          type="search"
-          name="navbar-search-input"
-          placeholder="Search here..."
-          className="navbar-search__input"
-        />
+        {isLoggedIn && isStaffOrAbove && <GlobalSearch />}
       </div>
 
       <ul className={`navbar-menu ${isMobileMenuOpen ? "mobile-active" : ""}`}>
