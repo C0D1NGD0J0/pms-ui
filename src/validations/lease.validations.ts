@@ -204,7 +204,7 @@ const renewalOptionsSchema = z
         message: "Must be between 1-365 days",
       })
       .optional(),
-    requireApproval: z.boolean().optional().default(false),
+    autoApproveRenewal: z.boolean().optional().default(false),
   })
   .refine(
     (data) => {
@@ -544,7 +544,7 @@ export const leaseTabFields = {
     "renewalOptions.renewalTermMonths",
     "renewalOptions.daysBeforeExpiryToGenerateRenewal",
     "renewalOptions.daysBeforeExpiryToAutoSendSignature",
-    "renewalOptions.requireApproval",
+    "renewalOptions.autoApproveRenewal",
   ],
   additional: [
     "utilitiesIncluded",

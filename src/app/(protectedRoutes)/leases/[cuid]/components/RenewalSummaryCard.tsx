@@ -2,9 +2,10 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
-import { formatCurrency } from "@utils/currencyMapper";
 import { LeaseDetailData } from "@interfaces/lease.interface";
+import { dollarsToCents, formatCurrency } from "@utils/currencyMapper";
 
+// The renewal form works in dollars (GET/POST lease_renewal use major units)
 interface RenewalSummaryCardProps {
   renewalLease: LeaseDetailData;
   newRent?: number;
@@ -26,6 +27,8 @@ export const RenewalSummaryCard = React.memo(
       : 0;
 
     const currency = renewalLease.fees.currency || "USD";
+    const formatDollars = (amount: number | string) =>
+      formatCurrency(dollarsToCents(amount), currency);
 
     const propertyAddress =
       typeof renewalLease.property.address === "string"
@@ -45,18 +48,18 @@ export const RenewalSummaryCard = React.memo(
             <div className="summary-row">
               <span className="summary-item">
                 <Icon name="bx-user" />
-                <strong>Tenant:</strong>{" "}
+                <strong>{t("renewal.tenant")}:</strong>{" "}
                 {renewalLease.tenant?.fullname || "N/A"}
               </span>
               <span className="summary-item">
                 <Icon name="bx-home" />
-                <strong>Property:</strong> {propertyAddress}
+                <strong>{t("renewal.property")}:</strong> {propertyAddress}
               </span>
             </div>
             <div className="summary-row">
               <span className="summary-item">
                 <Icon name="bx-calendar" />
-                <strong>Current Term:</strong>{" "}
+                <strong>{t("renewal.currentTerm")}:</strong>{" "}
                 {formatDate(renewalLease.duration.startDate as string, {
                   displayFormat: "shortMonth",
                 })}{" "}
@@ -77,8 +80,8 @@ export const RenewalSummaryCard = React.memo(
             <div className="summary-row">
               <span className="summary-item">
                 <Icon name="bx-dollar" />
-                <strong>Monthly Rent:</strong>{" "}
-                {formatCurrency(renewalLease.fees.rentAmount, currency)}
+                <strong>{t("renewal.monthlyRent")}:</strong>{" "}
+                {formatDollars(renewalLease.fees.rentAmount)}
               </span>
               {newRent && newRent !== renewalLease.fees.rentAmount && (
                 <span
@@ -90,18 +93,16 @@ export const RenewalSummaryCard = React.memo(
                 >
                   <Icon name="bx-dollar-circle" />
                   <strong>{t("renewal.newRent")}:</strong>{" "}
-                  {formatCurrency(newRent, currency)}
+                  {formatDollars(newRent)}
                   {rentChange > 0 ? (
                     <span>
                       {" "}
-                      (+{formatCurrency(rentChange, currency)} / +
-                      {rentChangePercent}%)
+                      (+{formatDollars(rentChange)} / +{rentChangePercent}%)
                     </span>
                   ) : (
                     <span>
                       {" "}
-                      ({formatCurrency(rentChange, currency)} /{" "}
-                      {rentChangePercent}%)
+                      ({formatDollars(rentChange)} / {rentChangePercent}%)
                     </span>
                   )}
                 </span>
@@ -110,12 +111,12 @@ export const RenewalSummaryCard = React.memo(
             <div className="summary-row">
               <span className="summary-item">
                 <Icon name="bx-shield" />
-                <strong>Security Deposit:</strong>{" "}
-                {formatCurrency(renewalLease.fees.securityDeposit, currency)}
+                <strong>{t("renewal.securityDeposit")}:</strong>{" "}
+                {formatDollars(renewalLease.fees.securityDeposit)}
               </span>
               <span className="summary-item">
                 <Icon name="bx-file" />
-                <strong>Lease Type:</strong>{" "}
+                <strong>{t("renewal.leaseType")}:</strong>{" "}
                 {renewalLease.type.replace("_", " ").toUpperCase()}
               </span>
             </div>

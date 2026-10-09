@@ -13,9 +13,13 @@ jest.mock("@utils/dateFormatter", () => ({
   }),
 }));
 
+// formatCurrency takes cents; the renewal card holds dollars and converts first
 jest.mock("@utils/currencyMapper", () => ({
-  formatCurrency: jest.fn((amount: number, currency: string) => {
-    return `${currency} ${amount.toFixed(2)}`;
+  dollarsToCents: jest.fn((dollars: number | string) =>
+    Math.round(Number(dollars) * 100)
+  ),
+  formatCurrency: jest.fn((amountInCents: number, currency: string) => {
+    return `${currency} ${(amountInCents / 100).toFixed(2)}`;
   }),
 }));
 
@@ -100,6 +104,18 @@ describe("RenewalSummaryCard", () => {
     );
 
     expect(screen.queryByText(/New Rent:/i)).not.toBeInTheDocument();
+  });
+
+  it("treats renewal fees as dollars (no cents conversion)", () => {
+    const lease = {
+      ...mockRenewalLease,
+      fees: { ...mockRenewalLease.fees, rentAmount: "1850.50" },
+    } as any;
+
+    render(<RenewalSummaryCard renewalLease={lease} />);
+
+    expect(screen.getByText("USD 1850.50")).toBeInTheDocument();
+    expect(screen.getByText("USD 2000.00")).toBeInTheDocument();
   });
 
   it("should handle missing tenant", () => {

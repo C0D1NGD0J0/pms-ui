@@ -1,8 +1,12 @@
-import { transformLeaseForDuplication } from "@utils/leaseHelpers";
 import {
   defaultLeaseFormValues,
   LeaseDetailData,
 } from "@interfaces/lease.interface";
+import {
+  transformLeaseForDuplication,
+  transformPetPolicyForForm,
+  transformLeaseForEdit,
+} from "@utils/leaseHelpers";
 
 describe("transformLeaseForDuplication", () => {
   const mockLeaseData: LeaseDetailData = {
@@ -33,7 +37,7 @@ describe("transformLeaseForDuplication", () => {
     utilitiesIncluded: ["water", "electricity"],
     petPolicy: {
       allowed: true,
-      depositRequired: 50000,
+      deposit: 50000,
       monthlyFee: 2500,
     },
     renewalOptions: {
@@ -93,10 +97,11 @@ describe("transformLeaseForDuplication", () => {
     expect(result.templateType).toBe("standard");
     expect(result.signingMethod).toBe("electronic");
     expect(result.utilitiesIncluded).toEqual(["water", "electricity"]);
+    // Pet fees are stored in cents and edited in dollars
     expect(result.petPolicy).toEqual({
       allowed: true,
-      depositRequired: 50000,
-      monthlyFee: 2500,
+      deposit: 500,
+      monthlyFee: 25,
     });
     expect(result.renewalOptions).toEqual({
       autoRenew: false,
@@ -179,5 +184,51 @@ describe("transformLeaseForDuplication", () => {
     expect(result.fees?.rentAmount).toBe(2500); // 250000 cents → $2,500.00
     expect(result.fees?.securityDeposit).toBe(2500); // 250000 cents → $2,500.00
     expect(result.fees?.lateFeeAmount).toBe(50); // 5000 cents → $50.00
+  });
+});
+
+describe("transformPetPolicyForForm", () => {
+  it("converts pet deposit and monthly fee from cents to dollars", () => {
+    expect(
+      transformPetPolicyForForm({
+        allowed: true,
+        maxPets: 2,
+        types: ["dog"],
+        deposit: 25000,
+        monthlyFee: 4550,
+      })
+    ).toEqual({
+      allowed: true,
+      maxPets: 2,
+      types: ["dog"],
+      deposit: 250,
+      monthlyFee: 45.5,
+    });
+  });
+
+  it("leaves missing pet fees unset", () => {
+    const result = transformPetPolicyForForm({ allowed: false });
+    expect(result.deposit).toBeUndefined();
+    expect(result.monthlyFee).toBeUndefined();
+  });
+
+  it("falls back to the default pet policy when absent", () => {
+    expect(transformPetPolicyForForm(undefined)).toEqual(
+      defaultLeaseFormValues.petPolicy
+    );
+  });
+});
+
+describe("transformLeaseForEdit pet policy", () => {
+  it("converts pet fees from cents to dollars for the edit form", () => {
+    const result = transformLeaseForEdit({
+      property: { id: "p1", unitId: "", address: { fullAddress: "1 Main" } },
+      fees: { rentAmount: 100000, securityDeposit: 0, currency: "USD" },
+      duration: {},
+      petPolicy: { allowed: true, deposit: 30000, monthlyFee: 2000 },
+    } as any);
+
+    expect(result.petPolicy?.deposit).toBe(300);
+    expect(result.petPolicy?.monthlyFee).toBe(20);
   });
 });
