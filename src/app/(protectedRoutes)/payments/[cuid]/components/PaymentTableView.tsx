@@ -7,6 +7,7 @@ import { EmptyState } from "@components/EmptyState";
 import { TableColumn, Table } from "@components/Table";
 import { formatCurrency, formatDate } from "@utils/index";
 import { renderTruncatedText } from "@src/components/Utils";
+import { isPartiallyRefunded } from "@utils/paymentHelpers";
 import { PAYMENT_STATUS_BADGE_MAP as STATUS_BADGE_MAP } from "@utils/statusMaps";
 import {
   PaymentRecordStatus,
@@ -240,11 +241,21 @@ export const PaymentTableView: React.FC<PaymentTableViewProps> = ({
         title: t("table.status"),
         dataIndex: "status",
         key: "status",
-        render: (value: string) => {
+        render: (value: string, record: PaymentListItem) => {
           const { status, label } = STATUS_BADGE_MAP[value] ?? {
             status: "inactive" as const,
             label: value,
           };
+          if (isPartiallyRefunded(record.status, record.refundAmount)) {
+            return (
+              <div className="flex-col space-y-1">
+                <StatusBadge status={status}>{label}</StatusBadge>
+                <StatusBadge status="warning">
+                  {t("badges.partiallyRefunded")}
+                </StatusBadge>
+              </div>
+            );
+          }
           return <StatusBadge status={status}>{label}</StatusBadge>;
         },
       },

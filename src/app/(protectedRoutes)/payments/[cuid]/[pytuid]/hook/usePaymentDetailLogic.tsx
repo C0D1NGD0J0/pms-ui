@@ -1,14 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useExternalLink } from "@hooks/useExternalLink";
 import { useNotification } from "@hooks/useNotification";
 import { useUnifiedPermissions } from "@hooks/useUnifiedPermissions";
 import {
+  RefundPaymentRequest,
   PaymentRecordStatus,
   PaymentRecordType,
 } from "@interfaces/payment.interface";
+import {
+  isVendorPayoutReversalRequiredError,
+  isVoidableManualPayment,
+  isPartiallyRefunded,
+  getRefundedAmount,
+} from "@utils/paymentHelpers";
 
 import { usePayment } from "../../hooks";
 
@@ -70,6 +78,7 @@ interface PaymentDetailLogicParams {
 export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
   const { cuid, pytuid } = React.use(params);
   const router = useRouter();
+  const t = useTranslations("payments");
   const permission = useUnifiedPermissions();
   const { openNotification } = useNotification();
   const { openExternal, ExternalLinkModal } = useExternalLink();
@@ -77,6 +86,10 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
   const [showRefundForm, setShowRefundForm] = useState(false);
   const [refundAmount, setRefundAmount] = useState("");
   const [refundReason, setRefundReason] = useState("");
+  const [cancelReason, setCancelReason] = useState("");
+  // Refund held back by the API because the vendor was already paid — awaiting PM confirmation
+  const [refundAwaitingVendorReversal, setRefundAwaitingVendorReversal] =
+    useState<RefundPaymentRequest | null>(null);
 
   const [showPayVendorModal, setShowPayVendorModal] = useState(false);
   const [showReleaseForm, setShowReleaseForm] = useState(false);
@@ -104,49 +117,85 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     router.push(`/payments/${cuid}`);
   };
 
+  const isVoidingManualPayment = !!payment && isVoidableManualPayment(payment);
+
   const handleCancelPayment = async () => {
+    const reason = cancelReason.trim();
+    if (isVoidingManualPayment && !reason) {
+      openNotification(
+        "error",
+        t("notifications.voidReasonRequiredTitle"),
+        t("notifications.voidReasonRequiredMessage")
+      );
+      return;
+    }
     try {
-      await cancelPayment();
+      await cancelPayment(isVoidingManualPayment ? reason : undefined);
       setShowCancelConfirm(false);
+      setCancelReason("");
       router.push(`/payments/${cuid}`);
     } catch {
       // error handled by mutation
     }
   };
 
-  const handleRefundPayment = async () => {
+  const alreadyRefundedAmount = payment ? getRefundedAmount(payment) : 0;
+  const refundableAmount = payment
+    ? Math.max(payment.baseAmount - alreadyRefundedAmount, 0)
+    : 0;
+
+  const resetRefundForm = () => {
+    setShowRefundForm(false);
+    setRefundAmount("");
+    setRefundReason("");
+    setRefundAwaitingVendorReversal(null);
+  };
+
+  const submitRefund = async (data: RefundPaymentRequest) => {
     try {
-      const data: { amount?: number; reason?: string } = {};
-
-      if (refundAmount) {
-        const amountNumber = parseFloat(refundAmount);
-        const isValidNumber = Number.isFinite(amountNumber) && amountNumber > 0;
-
-        let exceedsPayment = false;
-        if (payment && typeof payment.baseAmount === "number") {
-          exceedsPayment = amountNumber * 100 > payment.baseAmount;
-        }
-
-        if (!isValidNumber || exceedsPayment) {
-          openNotification(
-            "error",
-            "Invalid refund amount",
-            "Please enter a valid refund amount greater than 0 that does not exceed the original payment amount."
-          );
-          return;
-        }
-
-        data.amount = Math.round(amountNumber * 100);
-      }
-      if (refundReason.trim()) data.reason = refundReason.trim();
       await refundPayment(data);
-      setShowRefundForm(false);
-      setRefundAmount("");
-      setRefundReason("");
-    } catch {
-      // error handled by mutation
+      resetRefundForm();
+    } catch (error) {
+      if (isVendorPayoutReversalRequiredError(error)) {
+        setRefundAwaitingVendorReversal(data);
+      }
+      // other errors handled by mutation
     }
   };
+
+  const handleRefundPayment = async () => {
+    const data: RefundPaymentRequest = {};
+
+    if (refundAmount) {
+      const amountNumber = parseFloat(refundAmount);
+      const amountInCents = Math.round(amountNumber * 100);
+      const isValidNumber = Number.isFinite(amountNumber) && amountNumber > 0;
+
+      if (!isValidNumber || amountInCents > refundableAmount) {
+        openNotification(
+          "error",
+          t("notifications.invalidRefundAmountTitle"),
+          t("notifications.invalidRefundAmountMessage")
+        );
+        return;
+      }
+
+      data.amount = amountInCents;
+    }
+    if (refundReason.trim()) data.reason = refundReason.trim();
+    await submitRefund(data);
+  };
+
+  const handleConfirmVendorReversal = async () => {
+    if (!refundAwaitingVendorReversal) return;
+    await submitRefund({
+      ...refundAwaitingVendorReversal,
+      reverseVendorTransfer: true,
+    });
+  };
+
+  const handleCancelVendorReversal = () =>
+    setRefundAwaitingVendorReversal(null);
 
   // Receipt URL is set by Stripe webhook (online payments) or by the background
   // PDF worker after a manual entry is recorded. Just open whatever URL is available.
@@ -163,16 +212,18 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
 
   const canCancel =
     payment &&
-    permission.canUpdatePayment() &&
-    (payment.status === PaymentRecordStatus.PENDING ||
-      payment.status === PaymentRecordStatus.OVERDUE ||
-      payment.status === PaymentRecordStatus.FAILED);
+    ((permission.canUpdatePayment() &&
+      (payment.status === PaymentRecordStatus.PENDING ||
+        payment.status === PaymentRecordStatus.OVERDUE ||
+        payment.status === PaymentRecordStatus.FAILED)) ||
+      (isVoidingManualPayment && permission.canManagePayment()));
 
   const canRefund =
     payment &&
     permission.canUpdatePayment() &&
     payment.status === PaymentRecordStatus.PAID &&
-    !!payment.gatewayChargeId;
+    !!payment.gatewayChargeId &&
+    refundableAmount > 0;
 
   // Button enabled only once the receipt URL is on the record
   const canDownloadReceipt = !!(
@@ -189,12 +240,12 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
 
   const canReleaseDeposit =
     !!payment &&
-    permission.canUpdatePayment() &&
+    permission.canManagePayment() &&
     payment.status === PaymentRecordStatus.PENDING_REFUND;
 
   const canReview =
     !!payment &&
-    permission.canUpdatePayment() &&
+    permission.canManagePayment() &&
     !!payment.managerReviewRequired;
 
   const handlePayVendor = async () => {
@@ -257,6 +308,18 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     setShowRefundForm,
     setRefundAmount,
     setRefundReason,
+    cancelReason,
+    setCancelReason,
+    isVoidingManualPayment,
+    alreadyRefundedAmount,
+    refundableAmount,
+    isPartiallyRefunded: payment
+      ? isPartiallyRefunded(payment.status, alreadyRefundedAmount)
+      : false,
+    vendorReversalRequired: !!refundAwaitingVendorReversal,
+    handleConfirmVendorReversal,
+    handleCancelVendorReversal,
+    resetRefundForm,
     canPayVendor,
     isPayingVendor,
     showPayVendorModal,

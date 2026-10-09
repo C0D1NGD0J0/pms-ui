@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { IUnifiedPermissions } from "@interfaces/permission.interface";
 import { PaymentDetailView } from "@app/(protectedRoutes)/payments/[cuid]/[pytuid]/view";
 import {
@@ -91,6 +91,16 @@ const defaultProps = {
   reviewNotes: "",
   setReviewNotes: jest.fn(),
   handleReviewPayment: jest.fn(),
+  cancelReason: "",
+  setCancelReason: jest.fn(),
+  isVoidingManualPayment: false,
+  alreadyRefundedAmount: 0,
+  refundableAmount: 155000,
+  isPartiallyRefunded: false,
+  vendorReversalRequired: false,
+  handleConfirmVendorReversal: jest.fn(),
+  handleCancelVendorReversal: jest.fn(),
+  resetRefundForm: jest.fn(),
 };
 
 describe("PaymentDetailView — Amount Breakdown", () => {
@@ -155,5 +165,130 @@ describe("PaymentDetailView — Amount Breakdown", () => {
     expect(screen.getByText("Security Deposit")).toBeInTheDocument();
     expect(screen.getByText("Pet Deposit")).toBeInTheDocument();
     expect(screen.getByText("Late Fee (10 days late)")).toBeInTheDocument();
+  });
+});
+
+describe("PaymentDetailView — refunds", () => {
+  const paidPayment: PaymentRecord = {
+    ...basePayment,
+    status: PaymentRecordStatus.PAID,
+    gatewayChargeId: "ch_1",
+    refund: { amount: 50000, refundedAt: "2026-05-01T00:00:00.000Z" },
+  };
+
+  it("shows a 'Partially refunded' badge for a PAID payment with refunds", () => {
+    render(
+      <PaymentDetailView
+        {...defaultProps}
+        payment={paidPayment}
+        isPartiallyRefunded
+        alreadyRefundedAmount={50000}
+        refundableAmount={105000}
+      />
+    );
+
+    expect(screen.getByText("Partially refunded")).toBeInTheDocument();
+  });
+
+  it("reads the refund section from the refund subdocument", () => {
+    render(<PaymentDetailView {...defaultProps} payment={paidPayment} />);
+
+    // Section header + timeline entry both come from refund.refundedAt
+    expect(screen.getAllByText("Refund Processed")).toHaveLength(2);
+    expect(screen.getByText("$500.00")).toBeInTheDocument();
+  });
+
+  it("shows the already-refunded and remaining amounts in the refund form", () => {
+    render(
+      <PaymentDetailView
+        {...defaultProps}
+        payment={paidPayment}
+        showRefundForm
+        alreadyRefundedAmount={50000}
+        refundableAmount={105000}
+      />
+    );
+
+    expect(screen.getByText(/Already refunded:/)).toHaveTextContent(
+      "Already refunded: $500.00 of $1,550.00"
+    );
+    expect(
+      screen.getByPlaceholderText(/refund the remaining \$1,050\.00/)
+    ).toBeInTheDocument();
+  });
+
+  it("asks to confirm the vendor payout reversal when required", () => {
+    const handleConfirmVendorReversal = jest.fn();
+    render(
+      <PaymentDetailView
+        {...defaultProps}
+        payment={paidPayment}
+        showRefundForm
+        vendorReversalRequired
+        handleConfirmVendorReversal={handleConfirmVendorReversal}
+      />
+    );
+
+    expect(
+      screen.getByText(/vendor has already been paid/i)
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: /reverse vendor payout & refund/i })
+    );
+    expect(handleConfirmVendorReversal).toHaveBeenCalled();
+  });
+});
+
+describe("PaymentDetailView — void manual payment", () => {
+  const manualPaid: PaymentRecord = {
+    ...basePayment,
+    status: PaymentRecordStatus.PAID,
+    isManualEntry: true,
+  };
+
+  it("labels the action 'Void Payment' for manual PAID entries", () => {
+    render(
+      <PaymentDetailView
+        {...defaultProps}
+        payment={manualPaid}
+        canCancel
+        isVoidingManualPayment
+      />
+    );
+
+    expect(
+      screen.getByRole("button", { name: /void payment/i })
+    ).toBeInTheDocument();
+  });
+
+  it("requires a reason before voiding", () => {
+    const handleCancelPayment = jest.fn();
+    const { rerender } = render(
+      <PaymentDetailView
+        {...defaultProps}
+        payment={manualPaid}
+        canCancel
+        isVoidingManualPayment
+        showCancelConfirm
+        handleCancelPayment={handleCancelPayment}
+      />
+    );
+
+    const voidButton = screen.getByRole("button", { name: /void payment/i });
+    expect(voidButton).toBeDisabled();
+
+    rerender(
+      <PaymentDetailView
+        {...defaultProps}
+        payment={manualPaid}
+        canCancel
+        isVoidingManualPayment
+        showCancelConfirm
+        cancelReason="Cheque bounced"
+        handleCancelPayment={handleCancelPayment}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: /void payment/i }));
+    expect(handleCancelPayment).toHaveBeenCalled();
   });
 });
