@@ -207,11 +207,57 @@ describe("InspectionInfoSidebar", () => {
     expect(screen.getByText("Refunded")).toBeInTheDocument();
   });
 
-  it("shows 'Withheld' badge when approved but not refunded", () => {
+  it("shows 'Refund Pending' (not 'Refunded') when approved and the refund has not succeeded yet", () => {
+    const inspection = {
+      ...baseMockInspection,
+      status: InspectionStatus.APPROVED,
+      refundInfo: {
+        amount: 150000,
+        proposedRefund: 120000,
+        currency: "cad",
+        isRefunded: false,
+      },
+    };
+
+    render(
+      <InspectionInfoSidebar
+        inspection={inspection}
+        timelineItems={mockTimelineItems}
+      />
+    );
+
+    expect(screen.getByText("Refund Pending")).toBeInTheDocument();
+    expect(screen.queryByText("Refunded")).not.toBeInTheDocument();
+    expect(screen.queryByText("Withheld")).not.toBeInTheDocument();
+  });
+
+  it("treats the full deposit as owed when no proposed refund is set", () => {
     const inspection = {
       ...baseMockInspection,
       status: InspectionStatus.APPROVED,
       refundInfo: { amount: 150000, currency: "cad", isRefunded: false },
+    };
+
+    render(
+      <InspectionInfoSidebar
+        inspection={inspection}
+        timelineItems={mockTimelineItems}
+      />
+    );
+
+    expect(screen.getByText("Refund Pending")).toBeInTheDocument();
+  });
+
+  it("shows 'Withheld' badge when approved with a zero refund", () => {
+    const inspection = {
+      ...baseMockInspection,
+      status: InspectionStatus.APPROVED,
+      refundInfo: {
+        amount: 150000,
+        proposedRefund: 0,
+        currency: "cad",
+        isRefunded: false,
+      },
     };
 
     render(

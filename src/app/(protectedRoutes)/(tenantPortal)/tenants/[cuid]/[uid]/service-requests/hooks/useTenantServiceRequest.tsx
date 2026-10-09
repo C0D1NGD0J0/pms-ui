@@ -100,12 +100,7 @@ export function useTenantServiceRequest(
   // ── Auto-ensure charge when billable invoice approved but no charge yet ───────
   const ensuredRef = useRef(false);
   const { mutate: ensureCharge } = useMutation({
-    mutationFn: () =>
-      paymentService.ensureMaintenanceCharge(
-        cuid,
-        mruid,
-        request!.invoice!.amountInCents
-      ),
+    mutationFn: () => paymentService.ensureMaintenanceCharge(cuid, mruid),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: paymentQueryKey });
     },

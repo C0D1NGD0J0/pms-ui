@@ -1,5 +1,6 @@
 import Icon from "@components/Icon";
 import React, { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { StatusBadge } from "@components/Badge";
 import { formatDate } from "@utils/dateFormatter";
 import { EmptyState } from "@components/EmptyState";
@@ -28,9 +29,11 @@ const INVOICE_STATUS_LABEL: Record<MRInvoiceStatus, string> = {
   rejected: "Rejected",
 };
 
-const PAYOUT_STATUS_LABEL: Record<MRVendorPayoutStatus, string> = {
-  paid: "Paid",
-  pending: "Awaiting Payout",
+// Keys under the `payments` translation namespace
+const PAYOUT_STATUS_LABEL_KEY: Record<MRVendorPayoutStatus, string> = {
+  paid: "payoutStatus.paid",
+  processing: "payoutStatus.processing",
+  pending: "payoutStatus.pending",
 };
 
 const TENANT_PAYMENT_LABEL: Record<"paid" | "unpaid" | "refunded", string> = {
@@ -40,6 +43,7 @@ const TENANT_PAYMENT_LABEL: Record<"paid" | "unpaid" | "refunded", string> = {
 };
 
 export function SRInvoiceTable({ invoices, onView }: SRInvoiceTableProps) {
+  const tPayments = useTranslations("payments");
   const rows = useMemo<InvoiceRow[]>(
     () => invoices.map((inv, idx) => ({ ...inv, index: idx })),
     [invoices]
@@ -105,7 +109,7 @@ export function SRInvoiceTable({ invoices, onView }: SRInvoiceTableProps) {
       render: (value: MRVendorPayoutStatus | undefined, record: InvoiceRow) =>
         record.status === "approved" ? (
           <StatusBadge status={value === "paid" ? "completed" : "inactive"}>
-            {PAYOUT_STATUS_LABEL[value ?? "pending"]}
+            {tPayments(PAYOUT_STATUS_LABEL_KEY[value ?? "pending"])}
           </StatusBadge>
         ) : (
           <span className="text-muted">—</span>

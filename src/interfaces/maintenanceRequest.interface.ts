@@ -106,7 +106,7 @@ export interface MRInvoiceLineItem {
   amountInCents: number;
 }
 
-export type MRVendorPayoutStatus = "pending" | "paid";
+export type MRVendorPayoutStatus = "pending" | "processing" | "paid";
 
 export interface MRInvoice {
   submittedAt: string; // ISO date string
@@ -166,7 +166,7 @@ export interface MaintenanceRequest {
   media: MRMedia[];
   completionNotes?: MRCompletionNote[];
   aiAnalysis?: MRAIAnalysis;
-  estimatedCost?: number;
+  estimatedCost?: number; // cents — display with formatCurrency
   actualCost?: number;
   scheduledDate?: string; // ISO date string
   leaseEndDate?: string; // YYYY-MM-DD — end date of the active lease on this property/unit
@@ -204,7 +204,7 @@ export interface MaintenanceListItem {
     invuid?: string | null;
     status?: MRInvoiceStatus | "paid" | null;
     amountInCents?: number | null;
-    vendorPayoutStatus?: "pending" | "paid" | null;
+    vendorPayoutStatus?: MRVendorPayoutStatus | null;
     submittedAt?: string | null;
   } | null;
   propertyAddress: string; // populated from propertyId
@@ -298,7 +298,7 @@ export interface CreateMaintenanceRequestPayload {
 export interface AssignVendorPayload {
   vendorId: string;
   scheduledDate?: string; // ISO date string
-  estimatedCost?: number;
+  estimatedCost?: number; // dollars — the API converts to cents on assign
 }
 
 export interface CompleteMaintenancePayload {
