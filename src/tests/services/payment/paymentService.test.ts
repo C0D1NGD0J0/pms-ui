@@ -221,6 +221,34 @@ describe("PaymentService", () => {
       );
       expect(result.success).toBe(true);
     });
+
+    it("should send the void reason when provided", async () => {
+      mockedAxios.patch.mockResolvedValue({ success: true, data: {} });
+
+      await paymentService.cancelPayment(CUID, PYTUID, "Cheque bounced");
+
+      expect(mockedAxios.patch).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/${PYTUID}/cancel`,
+        { reason: "Cheque bounced" },
+        { formId: `cancel-payment-${PYTUID}` }
+      );
+    });
+  });
+
+  // ── ensureMaintenanceCharge ─────────────────────────────────────────────
+
+  describe("ensureMaintenanceCharge", () => {
+    it("should POST only the mruid (amount is derived server-side)", async () => {
+      mockedAxios.post.mockResolvedValue({ success: true, data: {} });
+
+      await paymentService.ensureMaintenanceCharge(CUID, "MR001");
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/maintenance-charge/ensure`,
+        { mruid: "MR001" },
+        { formId: "ensure-maintenance-charge-MR001" }
+      );
+    });
   });
 
   // ── refundPayment ───────────────────────────────────────────────────────
@@ -244,6 +272,21 @@ describe("PaymentService", () => {
         { formId: `refund-payment-${PYTUID}` }
       );
       expect(result.success).toBe(true);
+    });
+
+    it("should pass reverseVendorTransfer through", async () => {
+      mockedAxios.post.mockResolvedValue({ success: true, data: {} });
+
+      await paymentService.refundPayment(CUID, PYTUID, {
+        amount: 1000,
+        reverseVendorTransfer: true,
+      });
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        `${BASE}/${CUID}/${PYTUID}/refund`,
+        { amount: 1000, reverseVendorTransfer: true },
+        { formId: `refund-payment-${PYTUID}` }
+      );
     });
 
     it("should POST with empty data for full refund", async () => {

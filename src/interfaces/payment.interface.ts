@@ -96,6 +96,57 @@ export enum PaymentRecordStatus {
 }
 
 /**
+ * Machine-readable payment error codes, returned as `code` on error responses.
+ * Must match backend: app/interfaces/payments.interface.ts (PaymentErrorCode)
+ */
+export enum PaymentErrorCode {
+  VENDOR_PAYOUT_REVERSAL_REQUIRED = "VENDOR_PAYOUT_REVERSAL_REQUIRED",
+  CHARGE_SELECTION_REQUIRED = "CHARGE_SELECTION_REQUIRED",
+  CHARGE_ALREADY_SETTLED = "CHARGE_ALREADY_SETTLED",
+  DEBIT_IN_PROGRESS = "DEBIT_IN_PROGRESS",
+  AMOUNT_MISMATCH = "AMOUNT_MISMATCH",
+}
+
+/**
+ * Refund subdocument on a payment record.
+ * `amount` is CUMULATIVE refunded cents: partial refunds keep the payment PAID and further
+ * refunds are allowed up to `baseAmount - amount`; the status becomes REFUNDED only when fully refunded.
+ */
+export interface PaymentRefundInfo {
+  amount?: number;
+  refundedAt?: string;
+  refundedBy?: string;
+  reason?: string;
+  gatewayRefundId?: string;
+  vendorTransferReversalId?: string; // Maintenance refund that pulled the vendor payout back
+  failureReason?: string; // Last gateway refund failure — cleared when a refund succeeds
+  failedAt?: string;
+}
+
+export interface RefundPaymentRequest {
+  amount?: number; // cents — omit to refund the remaining amount
+  reason?: string;
+  // Maintenance charge whose vendor was already paid: confirm pulling the payout back
+  reverseVendorTransfer?: boolean;
+}
+
+export type PaymentDisputeStatus =
+  | "open"
+  | "won"
+  | "lost"
+  | "needs_response"
+  | "under_review"
+  | "closed";
+
+export interface PaymentDispute {
+  status?: PaymentDisputeStatus;
+  disputeId?: string;
+  amount?: number; // cents
+  reason?: string;
+  resolvedAt?: string;
+}
+
+/**
  * Payment Record
  */
 export interface PaymentRecord {
@@ -181,6 +232,10 @@ export interface PaymentRecord {
   refundAmount?: number; // Refund amount in cents
   refundReason?: string; // Reason for refund
   gatewayRefundId?: string; // Stripe refund ID (e.g., re_xxx)
+  refund?: PaymentRefundInfo; // Detail endpoint returns the raw refund subdocument
+  dispute?: PaymentDispute;
+  padNoticeSentAt?: string; // When the PAD (ACSS) pre-debit notice was sent
+  cancelledBy?: string;
   receipt?: {
     url?: string;
     filename?: string;
@@ -229,14 +284,17 @@ export interface CreateRentPaymentRequest {
  */
 export interface RecordManualPaymentRequest {
   paymentType: PaymentRecordType;
-  paymentMethod: PaymentMethod;
+  paymentMethod: ManualPaymentMethod;
+  status?: PaymentRecordStatus.PAID; // Manual entries can only be recorded as paid
   baseAmount: number; // Amount in cents
   processingFee?: number; // Fee in cents
-  paidAt: string; // ISO date string
+  paidAt: string; // ISO date string — cannot be in the future
   tenantId: string; // Tenant User ID
   leaseId?: string; // Optional lease ID
   propertyId?: string; // Property pid — used when no lease
   unitId?: string; // Unit puid — used when no lease
+  pytuid?: string; // Open charge to settle — omit to let the API auto-match one
+  mruid?: string; // Maintenance request the payment is for
   description?: string;
   receipt?: {
     url: string;
@@ -248,6 +306,19 @@ export interface RecordManualPaymentRequest {
     year: number; // e.g., 2025
   };
 }
+
+/** Whether a manual entry settled an existing open charge or created a new PAID record */
+export type ManualEntryOutcome = "settled" | "created";
+
+/** Payment methods a PM may record by hand — online payments only come from the gateway */
+export type ManualPaymentMethod = Exclude<PaymentMethod, PaymentMethod.ONLINE>;
+
+/** Charges a manual payment can settle */
+export const OPEN_CHARGE_STATUSES = [
+  PaymentRecordStatus.PENDING,
+  PaymentRecordStatus.OVERDUE,
+  PaymentRecordStatus.FAILED,
+] as const;
 
 /**
  * Payment List Item
@@ -280,7 +351,7 @@ export interface PaymentListItem {
   lineItems?: { description: string; amountInCents: number }[];
   maintenanceRequestUid?: string;
   managerReviewRequired?: boolean;
-  refundAmount?: number;
+  refundAmount?: number; // Cumulative refunded cents (partial refunds stay PAID)
   refundedAt?: string;
 }
 

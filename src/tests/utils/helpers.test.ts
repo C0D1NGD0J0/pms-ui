@@ -1,4 +1,8 @@
-import { getPaymentProcessorUrls, obfuscate } from "@utils/helpers";
+import {
+  getPaymentProcessorUrls,
+  getApiErrorCode,
+  obfuscate,
+} from "@utils/helpers";
 
 describe("obfuscate", () => {
   it("should show only the last N characters with bullet prefix", () => {
@@ -78,5 +82,32 @@ describe("getPaymentProcessorUrls", () => {
     expect(urls.kycReturnUrl).toContain(cuid);
     expect(urls.refreshUrl).toContain(cuid);
     expect(urls.accountUpdateReturnUrl).toContain(cuid);
+  });
+});
+
+describe("getApiErrorCode", () => {
+  it("returns the code from the API error body", () => {
+    expect(
+      getApiErrorCode({ response: { data: { code: "AMOUNT_MISMATCH" } } })
+    ).toBe("AMOUNT_MISMATCH");
+  });
+
+  it("ignores codes nested in errorInfo (those are field errors)", () => {
+    expect(
+      getApiErrorCode({
+        response: { data: { errorInfo: { code: ["DEBIT_IN_PROGRESS"] } } },
+      })
+    ).toBe(undefined);
+  });
+
+  it("returns undefined when there is no code", () => {
+    expect(getApiErrorCode({ response: { data: { message: "x" } } })).toBe(
+      undefined
+    );
+    expect(getApiErrorCode({ response: { data: { code: "" } } })).toBe(
+      undefined
+    );
+    expect(getApiErrorCode(new Error("network"))).toBe(undefined);
+    expect(getApiErrorCode(undefined)).toBe(undefined);
   });
 });

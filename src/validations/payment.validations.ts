@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { endOfToday, parseISO, isValid, isAfter } from "date-fns";
 import {
   PaymentRecordType,
   PaymentMethod,
@@ -47,6 +48,11 @@ export const defaultCreatePaymentValues: CreatePaymentFormValues = {
 
 // ── Record Manual Payment ────────────────────────────────────────────────────
 
+const isFuturePaymentDate = (value: string): boolean => {
+  const date = parseISO(value);
+  return isValid(date) && isAfter(date, endOfToday());
+};
+
 export const recordManualPaymentSchema = z.object({
   leaseOrTenant: z.string().optional(),
   propertyId: z.string().optional(),
@@ -55,9 +61,14 @@ export const recordManualPaymentSchema = z.object({
   paymentType: z.nativeEnum(PaymentRecordType, {
     required_error: "Payment type is required",
   }),
-  paymentMethod: z.nativeEnum(PaymentMethod, {
-    required_error: "Payment method is required",
-  }),
+  // Online payments only come from the payment gateway — never from a manual entry
+  paymentMethod: z
+    .nativeEnum(PaymentMethod, {
+      required_error: "Payment method is required",
+    })
+    .refine((method) => method !== PaymentMethod.ONLINE, {
+      message: "Online payments are recorded automatically",
+    }),
   baseAmount: z
     .number({ invalid_type_error: "Amount must be a number" })
     .min(0.01, "Amount must be greater than 0"),
@@ -65,7 +76,14 @@ export const recordManualPaymentSchema = z.object({
     .number({ invalid_type_error: "Fee must be a number" })
     .min(0, "Fee cannot be negative")
     .optional(),
-  paidAt: z.string().min(1, "Payment date is required"),
+  paidAt: z
+    .string()
+    .min(1, "Payment date is required")
+    .refine((value) => !isFuturePaymentDate(value), {
+      message: "Payment date cannot be in the future",
+    }),
+  // Open charge being settled; empty = let the API match one or record a new payment
+  pytuid: z.string().optional(),
   month: z.string().optional(),
   year: z.string().optional(),
   description: z.string().optional(),
@@ -85,6 +103,7 @@ export const defaultRecordManualPaymentValues: RecordManualPaymentFormValues = {
   baseAmount: 0,
   processingFee: 0,
   paidAt: "",
+  pytuid: "",
   month: "",
   year: "",
   description: "",
