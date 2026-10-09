@@ -1,10 +1,11 @@
 "use client";
 
+import { format } from "date-fns";
 import { Icon } from "@components/Icon";
 import React, { ChangeEvent } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import {
-  PaymentRecordStatus,
+  ManualPaymentMethod,
   PaymentRecordType,
   PaymentMethod,
 } from "@interfaces/payment.interface";
@@ -21,6 +22,7 @@ import {
 
 import {
   useRecordPaymentForm,
+  formatChargePeriod,
   type EntryMode,
 } from "../hooks/useRecordPaymentForm";
 
@@ -37,19 +39,14 @@ const PAYMENT_TYPE_OPTIONS = [
   { label: "Deposit Refund", value: PaymentRecordType.DEPOSIT_REFUND },
 ];
 
-const PAYMENT_METHOD_OPTIONS = [
-  { label: "Cash", value: PaymentMethod.CASH },
-  { label: "Check", value: PaymentMethod.CHECK },
-  { label: "Bank Transfer", value: PaymentMethod.BANK_TRANSFER },
-  { label: "Other", value: PaymentMethod.OTHER },
-];
-
-const PAYMENT_STATUS_OPTIONS = [
-  { label: "Paid", value: PaymentRecordStatus.PAID },
-  { label: "Pending", value: PaymentRecordStatus.PENDING },
-  { label: "Failed", value: PaymentRecordStatus.FAILED },
-  { label: "Cancelled", value: PaymentRecordStatus.CANCELLED },
-];
+// Online payments only come from the payment gateway — never from a manual entry
+const PAYMENT_METHOD_OPTIONS: { label: string; value: ManualPaymentMethod }[] =
+  [
+    { label: "Cash", value: PaymentMethod.CASH },
+    { label: "Check", value: PaymentMethod.CHECK },
+    { label: "Bank Transfer", value: PaymentMethod.BANK_TRANSFER },
+    { label: "Other", value: PaymentMethod.OTHER },
+  ];
 
 const ENTRY_MODE_OPTIONS: { label: string; value: EntryMode }[] = [
   { label: "Select Lease", value: "lease" },
@@ -62,11 +59,17 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
 }) => {
   const t = useTranslations("payments");
   const tc = useTranslations("common.actions");
+  const locale = useLocale();
   const {
     form,
-    status,
-    setStatus,
     entryMode,
+    chargeOptions,
+    selectedCharge,
+    isLoadingOpenCharges,
+    hasSelectedLease,
+    handleChargeChange,
+    handleLeaseChange,
+    handlePaymentTypeChange,
     handleEntryModeChange,
     receiptFile,
     groupedOptions,
@@ -90,6 +93,11 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
   });
 
   const values = form.values;
+  const today = format(new Date(), "yyyy-MM-dd");
+  const showChargePicker = entryMode === "lease" && hasSelectedLease;
+  const selectedChargePeriod = selectedCharge
+    ? formatChargePeriod(selectedCharge.period, locale)
+    : null;
 
   return (
     <div className="record-manual-payment-tab">
@@ -136,7 +144,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
                 id="leaseOrTenant"
                 name="leaseOrTenant"
                 value={values.leaseOrTenant ?? ""}
-                onChange={(val) => form.setFieldValue("leaseOrTenant", val)}
+                onChange={handleLeaseChange}
                 grouped
                 groupedOptions={groupedOptions}
                 placeholder={t("create.searchLeases")}
@@ -249,10 +257,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               name="paymentType"
               value={values.paymentType}
               onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                form.setFieldValue(
-                  "paymentType",
-                  e.target.value as PaymentRecordType
-                )
+                handlePaymentTypeChange(e.target.value as PaymentRecordType)
               }
               options={PAYMENT_TYPE_OPTIONS}
               disabled={isRecording}
@@ -278,7 +283,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                 form.setFieldValue(
                   "paymentMethod",
-                  e.target.value as PaymentMethod
+                  e.target.value as ManualPaymentMethod
                 )
               }
               options={PAYMENT_METHOD_OPTIONS}
@@ -287,26 +292,43 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
           </FormField>
         </div>
 
-        <div className="form-row-2">
-          <FormField error={{ msg: "", touched: false }}>
-            <FormLabel
-              htmlFor="status"
-              label={t("manual.paymentStatus")}
-              required
-            />
-            <Select
-              id="status"
-              name="status"
-              value={status}
-              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-                setStatus(e.target.value as PaymentRecordStatus)
-              }
-              options={PAYMENT_STATUS_OPTIONS}
-              disabled={isRecording}
-            />
-            <small className="field-hint">Current payment status</small>
-          </FormField>
+        {showChargePicker && (
+          <div className="form-fields">
+            <FormField
+              error={{
+                msg: (form.errors.pytuid as string) ?? "",
+                touched: !!form.errors.pytuid,
+              }}
+            >
+              <FormLabel htmlFor="pytuid" label={t("manual.chargeBeingPaid")} />
+              <Select
+                id="pytuid"
+                name="pytuid"
+                value={values.pytuid ?? ""}
+                onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                  handleChargeChange(e.target.value)
+                }
+                options={[
+                  { label: t("manual.chargeNone"), value: "" },
+                  ...chargeOptions,
+                ]}
+                disabled={isRecording || isLoadingOpenCharges}
+                placeholder={
+                  isLoadingOpenCharges
+                    ? t("manual.chargeLoading")
+                    : t("manual.chargeSelect")
+                }
+              />
+              <small className="field-hint">
+                {chargeOptions.length > 0
+                  ? t("manual.chargeHintOpen")
+                  : t("manual.chargeHintNone")}
+              </small>
+            </FormField>
+          </div>
+        )}
 
+        <div className="form-row-2">
           <FormField
             error={{
               msg: (form.errors.paidAt as string) ?? "",
@@ -324,6 +346,7 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               value={values.paidAt}
               onChange={(val) => form.setFieldValue("paidAt", val)}
               disabled={isRecording}
+              maxDate={today}
               hasError={
                 (!!form.errors.paidAt && form.isTouched("paidAt")) ||
                 !!form.errors.paidAt
@@ -361,12 +384,17 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
               step="0.01"
               min="0"
               disabled={isRecording}
+              readOnly={!!selectedCharge}
               hasError={
                 (!!form.errors.baseAmount && form.isTouched("baseAmount")) ||
                 !!form.errors.baseAmount
               }
             />
-            <small className="field-hint">Payment amount before fees</small>
+            <small className="field-hint">
+              {selectedCharge
+                ? t("manual.amountMustMatchHint")
+                : "Payment amount before fees"}
+            </small>
           </FormField>
 
           <FormField
@@ -414,20 +442,36 @@ export const RecordManualPaymentTab: React.FC<RecordManualPaymentTabProps> = ({
           </div>
         )}
 
-        {values.paymentType === PaymentRecordType.RENT && values.paidAt && (
+        {selectedCharge ? (
           <div className="form-fields">
             <div className="modal-notice">
               <Icon name="bx-info-circle" />
               <span>
-                Billing period will be set to{" "}
-                {new Date(values.paidAt).toLocaleDateString("en-US", {
-                  month: "long",
-                  year: "numeric",
-                })}{" "}
-                based on payment date
+                {selectedChargePeriod
+                  ? t("manual.settlesChargeForPeriod", {
+                      period: selectedChargePeriod,
+                    })
+                  : t("manual.settlesCharge")}
               </span>
             </div>
           </div>
+        ) : (
+          values.paymentType === PaymentRecordType.RENT &&
+          values.paidAt && (
+            <div className="form-fields">
+              <div className="modal-notice">
+                <Icon name="bx-info-circle" />
+                <span>
+                  Billing period will be set to{" "}
+                  {new Date(values.paidAt).toLocaleDateString("en-US", {
+                    month: "long",
+                    year: "numeric",
+                  })}{" "}
+                  based on payment date
+                </span>
+              </div>
+            </div>
+          )
         )}
 
         <div className="form-fields">

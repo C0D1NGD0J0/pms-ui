@@ -1,12 +1,18 @@
+import { useTranslations } from "next-intl";
 import { paymentService } from "@services/payment";
 import { getApiErrorMessage } from "@utils/helpers";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
 import { useNotification } from "@hooks/useNotification";
-import { PaymentRecord } from "@interfaces/payment.interface";
+import { isVendorPayoutReversalRequiredError } from "@utils/paymentHelpers";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  RefundPaymentRequest,
+  PaymentRecord,
+} from "@interfaces/payment.interface";
 
 export const usePayment = (cuid: string, pytuid: string) => {
   const queryClient = useQueryClient();
+  const t = useTranslations("payments");
   const { openNotification } = useNotification();
 
   const { data, isLoading, error } = useQuery({
@@ -30,12 +36,14 @@ export const usePayment = (cuid: string, pytuid: string) => {
   });
 
   const cancelMutation = useMutation({
-    mutationFn: () => paymentService.cancelPayment(cuid, pytuid),
+    mutationFn: (reason?: string) =>
+      paymentService.cancelPayment(cuid, pytuid, reason),
   });
 
-  const cancelPaymentAndInvalidate = async () => {
+  // A reason is only sent (and required by the API) when voiding a manual PAID record
+  const cancelPaymentAndInvalidate = async (reason?: string) => {
     try {
-      await cancelMutation.mutateAsync();
+      await cancelMutation.mutateAsync(reason);
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: PAYMENT_QUERY_KEYS.getPaymentByPytuid(cuid, pytuid),
@@ -49,8 +57,12 @@ export const usePayment = (cuid: string, pytuid: string) => {
       ]);
       openNotification(
         "success",
-        "Payment Cancelled",
-        "The payment has been cancelled successfully."
+        reason
+          ? t("notifications.paymentVoidedTitle")
+          : t("notifications.paymentCancelledTitle"),
+        reason
+          ? t("notifications.paymentVoidedMessage")
+          : t("notifications.paymentCancelledMessage")
       );
     } catch (error: any) {
       openNotification(
@@ -63,7 +75,7 @@ export const usePayment = (cuid: string, pytuid: string) => {
   };
 
   const refundMutation = useMutation({
-    mutationFn: (data: { amount?: number; reason?: string }) =>
+    mutationFn: (data: RefundPaymentRequest) =>
       paymentService.refundPayment(cuid, pytuid, data),
     onSuccess: async () => {
       await Promise.all([
@@ -95,6 +107,8 @@ export const usePayment = (cuid: string, pytuid: string) => {
       queryClient.invalidateQueries({
         queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
       });
+      // The detail page asks the PM to confirm reversing the vendor payout instead
+      if (isVendorPayoutReversalRequiredError(error)) return;
       openNotification(
         "error",
         "Refund Failed",

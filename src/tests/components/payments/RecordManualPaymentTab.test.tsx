@@ -82,6 +82,26 @@ describe("RecordManualPaymentTab", () => {
     expect(screen.getByText(/record manual payment/i)).toBeInTheDocument();
   });
 
+  it("should not offer a status choice — manual entries are always recorded as paid", () => {
+    renderComponent();
+
+    expect(screen.queryByText("Payment Status")).not.toBeInTheDocument();
+  });
+
+  it("should not offer the online payment method", () => {
+    renderComponent();
+
+    expect(screen.queryByText("Online Payment")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^online$/i)).not.toBeInTheDocument();
+  });
+
+  it("should not show the charge picker until a lease is selected", () => {
+    renderComponent();
+
+    expect(screen.queryByText("Charge being paid")).not.toBeInTheDocument();
+    expect(mockPaymentService.listPayments).not.toHaveBeenCalled();
+  });
+
   it("should fetch active leases on mount", async () => {
     renderComponent();
 

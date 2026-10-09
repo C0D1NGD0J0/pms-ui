@@ -1,31 +1,80 @@
 import { useForm } from "@mantine/form";
 import { useAuth } from "@store/auth.store";
 import { leaseService } from "@services/lease";
+import { formatDate } from "@utils/dateFormatter";
 import { paymentService } from "@services/payment";
-import { getApiErrorMessage } from "@utils/helpers";
 import { propertyService } from "@services/property";
 import { PAYMENT_QUERY_KEYS } from "@utils/constants";
+import { useTranslations, useLocale } from "next-intl";
 import { zodResolver } from "mantine-form-zod-resolver";
 import { useNotification } from "@hooks/useNotification";
 import { propertyUnitService } from "@services/propertyUnit";
-import React, { ChangeEvent, useCallback, useState } from "react";
-import { getCurrencyInfo, centsToDollars } from "@utils/currencyMapper";
+import { getManualPaymentError } from "@utils/paymentHelpers";
+import React, { ChangeEvent, useCallback, useState, useMemo } from "react";
 import { useInfiniteSelectOptions } from "@hooks/useInfiniteSelectOptions";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  getCurrencyInfo,
+  formatCurrency,
+  centsToDollars,
+} from "@utils/currencyMapper";
 /** Minimum confidence score (0–1) for auto-filling scanned receipt data. */
 const SCAN_CONFIDENCE_THRESHOLD = 0.3;
 
-import {
-  PaymentRecordStatus,
-  PaymentRecordType,
-} from "@interfaces/payment.interface";
 import {
   defaultRecordManualPaymentValues,
   RecordManualPaymentFormValues,
   recordManualPaymentSchema,
 } from "@validations/payment.validations";
+import {
+  OPEN_CHARGE_STATUSES,
+  PaymentRecordStatus,
+  ManualEntryOutcome,
+  PaymentRecordType,
+  PaymentListItem,
+} from "@interfaces/payment.interface";
 
 export type EntryMode = "lease" | "property";
+
+export const formatChargePeriod = (
+  period?: { month: number; year: number },
+  locale = "en-US"
+): string | null =>
+  period
+    ? new Intl.DateTimeFormat(locale, {
+        month: "long",
+        year: "numeric",
+      }).format(new Date(period.year, period.month - 1, 1))
+    : null;
+
+// Keys under the `common.status` namespace
+const STATUS_LABEL_KEY: Partial<Record<PaymentRecordStatus, string>> = {
+  [PaymentRecordStatus.PENDING]: "pending",
+  [PaymentRecordStatus.OVERDUE]: "overdue",
+  [PaymentRecordStatus.FAILED]: "failed",
+};
+
+type Translate = (key: string, values?: Record<string, string>) => string;
+
+const getChargeOptionLabel = (
+  charge: PaymentListItem,
+  currency: string,
+  { t, tStatus, locale }: { t: Translate; tStatus: Translate; locale: string }
+) => {
+  const statusKey = STATUS_LABEL_KEY[charge.status];
+  return [
+    formatChargePeriod(charge.period, locale) ||
+      (charge.dueDate
+        ? t("manual.chargeDue", {
+            date: formatDate(charge.dueDate, { displayFormat: "shortMonth" }),
+          })
+        : null),
+    formatCurrency(charge.baseAmount, charge.currency || currency),
+    statusKey ? tStatus(statusKey) : charge.status,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+};
 
 export const useRecordPaymentForm = (
   cuid: string,
@@ -33,11 +82,13 @@ export const useRecordPaymentForm = (
 ) => {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
+  const t = useTranslations("payments");
+  const tStatus = useTranslations("common.status");
+  const locale = useLocale();
   const { client } = useAuth();
   const { onSuccess: onSuccessCallback } = options ?? {};
-  const currencySymbol = getCurrencyInfo(
-    (client as any)?.settings?.currency || "USD"
-  ).symbol;
+  const clientCurrency = (client as any)?.settings?.currency || "USD";
+  const currencySymbol = getCurrencyInfo(clientCurrency).symbol;
 
   const form = useForm<RecordManualPaymentFormValues>({
     validate: zodResolver(recordManualPaymentSchema),
@@ -47,10 +98,6 @@ export const useRecordPaymentForm = (
 
   // Receipt file is outside Mantine form since it's a File object (not serializable)
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
-  // Status dropdown — not in Zod schema since it has a sensible default
-  const [status, setStatus] = useState<PaymentRecordStatus>(
-    PaymentRecordStatus.PAID
-  );
   // Entry mode: select from active leases or directly from properties
   const [entryMode, setEntryMode] = useState<EntryMode>("lease");
 
@@ -80,6 +127,83 @@ export const useRecordPaymentForm = (
     groupBy: () => "Active Leases",
     enabled: !!cuid && entryMode === "lease",
   });
+
+  // ── Open charges for the selected lease ────────────────────────────────
+  // A manual payment settles an existing PENDING/OVERDUE/FAILED charge instead of creating a
+  // duplicate; the API rejects the entry when it can't tell which charge is being paid.
+  const selectedLuid =
+    entryMode === "lease"
+      ? (form.values.leaseOrTenant || "").split(":")[1] || ""
+      : "";
+
+  const { data: openChargesData, isLoading: isLoadingOpenCharges } = useQuery({
+    queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid, {
+      luid: selectedLuid,
+      status: OPEN_CHARGE_STATUSES.join(","),
+      purpose: "manual-entry-open-charges",
+    }),
+    queryFn: async () => {
+      const res = await paymentService.listPayments(cuid, {
+        luid: selectedLuid,
+        status: OPEN_CHARGE_STATUSES.join(","),
+        limit: 50,
+      });
+      return res?.data?.items ?? [];
+    },
+    enabled: !!cuid && !!selectedLuid,
+  });
+
+  // The charge must be the same payment type as the entry
+  const openCharges = useMemo(
+    () =>
+      (openChargesData ?? []).filter(
+        (charge) => charge.paymentType === form.values.paymentType
+      ),
+    [openChargesData, form.values.paymentType]
+  );
+
+  const chargeOptions = useMemo(
+    () =>
+      openCharges.map((charge) => ({
+        value: charge.pytuid,
+        label: getChargeOptionLabel(charge, clientCurrency, {
+          t,
+          tStatus,
+          locale,
+        }),
+      })),
+    [openCharges, clientCurrency, t, tStatus, locale]
+  );
+
+  const selectedCharge = openCharges.find(
+    (charge) => charge.pytuid === form.values.pytuid
+  );
+
+  const handleChargeChange = useCallback(
+    (pytuid: string) => {
+      form.setFieldValue("pytuid", pytuid);
+      const charge = openCharges.find((c) => c.pytuid === pytuid);
+      // The amount must match the charge exactly — partial manual payments are rejected
+      if (charge) form.setFieldValue("baseAmount", charge.baseAmount / 100);
+    },
+    [form, openCharges]
+  );
+
+  const handleLeaseChange = useCallback(
+    (value: string) => {
+      form.setFieldValue("leaseOrTenant", value);
+      form.setFieldValue("pytuid", "");
+    },
+    [form]
+  );
+
+  const handlePaymentTypeChange = useCallback(
+    (paymentType: PaymentRecordType) => {
+      form.setFieldValue("paymentType", paymentType);
+      form.setFieldValue("pytuid", "");
+    },
+    [form]
+  );
 
   // ── Property mode data ──────────────────────────────────────────────────
   const selectedPropertyId = form.values.propertyId;
@@ -139,6 +263,7 @@ export const useRecordPaymentForm = (
       form.setFieldValue("propertyId", "");
       form.setFieldValue("unitId", "");
       form.setFieldValue("tenantId", "");
+      form.setFieldValue("pytuid", "");
     },
     [form]
   );
@@ -146,7 +271,9 @@ export const useRecordPaymentForm = (
   const { mutate: recordPayment, isPending: isRecording } = useMutation({
     mutationFn: (formData: FormData) =>
       paymentService.recordManualPayment(cuid, formData),
-    onSuccess: async () => {
+    onSuccess: async (res) => {
+      const outcome: ManualEntryOutcome | undefined =
+        res?.data?.manualEntryOutcome;
       await Promise.all([
         queryClient.refetchQueries({
           queryKey: PAYMENT_QUERY_KEYS.getPayments(cuid),
@@ -155,14 +282,21 @@ export const useRecordPaymentForm = (
           queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
         }),
       ]);
-      openNotification(
-        "success",
-        "Payment Recorded",
-        "Manual payment has been recorded successfully."
-      );
+      if (outcome === "settled") {
+        openNotification(
+          "success",
+          t("notifications.chargeSettledTitle"),
+          t("notifications.chargeSettledMessage")
+        );
+      } else {
+        openNotification(
+          "success",
+          t("notifications.paymentRecordedTitle"),
+          t("notifications.paymentRecordedMessage")
+        );
+      }
       form.reset();
       setReceiptFile(null);
-      setStatus(PaymentRecordStatus.PAID);
       onSuccessCallback?.();
     },
     onError: (error: any) => {
@@ -172,10 +306,15 @@ export const useRecordPaymentForm = (
       queryClient.invalidateQueries({
         queryKey: PAYMENT_QUERY_KEYS.getPaymentStats(cuid),
       });
+      const { field, messageKey, apiMessage } = getManualPaymentError(error);
+      const message = messageKey
+        ? t(messageKey)
+        : (apiMessage ?? t("manualErrors.generic"));
+      if (field) form.setFieldError(field, message);
       openNotification(
         "error",
-        "Payment Failed",
-        getApiErrorMessage(error, "Failed to record payment. Please try again.")
+        t("notifications.paymentNotRecordedTitle"),
+        message
       );
     },
   });
@@ -254,7 +393,14 @@ export const useRecordPaymentForm = (
 
       formData.append("paymentType", values.paymentType);
       formData.append("paymentMethod", values.paymentMethod);
-      formData.append("status", status);
+      // A manual entry records money already received — it can only be saved as paid
+      formData.append("status", PaymentRecordStatus.PAID);
+      if (entryMode === "lease" && selectedCharge) {
+        formData.append("pytuid", selectedCharge.pytuid);
+        if (selectedCharge.maintenanceRequestUid) {
+          formData.append("mruid", selectedCharge.maintenanceRequestUid);
+        }
+      }
       formData.append(
         "baseAmount",
         Math.round(values.baseAmount * 100).toString()
@@ -267,7 +413,16 @@ export const useRecordPaymentForm = (
       }
       formData.append("paidAt", new Date(values.paidAt).toISOString());
 
-      if (values.paymentType === PaymentRecordType.RENT && values.paidAt) {
+      // A chosen charge carries its own period; otherwise rent is billed to the payment month
+      const chargePeriod = selectedCharge?.period;
+      if (chargePeriod) {
+        formData.append("period[month]", chargePeriod.month.toString());
+        formData.append("period[year]", chargePeriod.year.toString());
+      } else if (
+        !selectedCharge &&
+        values.paymentType === PaymentRecordType.RENT &&
+        values.paidAt
+      ) {
         const paymentDate = new Date(values.paidAt);
         formData.append(
           "period[month]",
@@ -282,20 +437,24 @@ export const useRecordPaymentForm = (
 
       recordPayment(formData);
     },
-    [form, leases, status, receiptFile, recordPayment, entryMode]
+    [form, leases, selectedCharge, receiptFile, recordPayment, entryMode]
   );
 
   const handleReset = useCallback(() => {
     form.reset();
     setReceiptFile(null);
-    setStatus(PaymentRecordStatus.PAID);
   }, [form]);
 
   return {
     form,
-    status,
-    setStatus,
     entryMode,
+    chargeOptions,
+    selectedCharge,
+    isLoadingOpenCharges: !!selectedLuid && isLoadingOpenCharges,
+    hasSelectedLease: !!selectedLuid,
+    handleChargeChange,
+    handleLeaseChange,
+    handlePaymentTypeChange,
     handleEntryModeChange,
     receiptFile,
     groupedOptions,
