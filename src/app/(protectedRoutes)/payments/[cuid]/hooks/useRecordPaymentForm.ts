@@ -338,15 +338,24 @@ export const useRecordPaymentForm = (
       }
       openNotification(
         "success",
-        "Receipt Scanned",
-        `Extracted ${extracted.vendorName ? `from ${extracted.vendorName} — ` : ""}$${centsToDollars(extracted.amountInCents)} (${Math.round(extracted.confidence * 100)}% confidence)`
+        t("notifications.receiptScannedTitle"),
+        t(
+          extracted.vendorName
+            ? "notifications.receiptScannedFromVendorMessage"
+            : "notifications.receiptScannedMessage",
+          {
+            vendor: extracted.vendorName ?? "",
+            amount: centsToDollars(extracted.amountInCents),
+            confidence: Math.round(extracted.confidence * 100),
+          }
+        )
       );
     },
     onError: () => {
       openNotification(
         "warning",
-        "Scan Unavailable",
-        "Receipt could not be scanned. Please fill in the details manually."
+        t("notifications.scanUnavailableTitle"),
+        t("notifications.scanUnavailableMessage")
       );
     },
   });

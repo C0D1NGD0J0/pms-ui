@@ -965,12 +965,17 @@ export function PaymentDetailView({
                         status={
                           payment?.vendorPayout?.status === "paid"
                             ? "active"
-                            : "warning"
+                            : payment?.vendorPayout?.status === "processing"
+                              ? "in-progress"
+                              : "warning"
                         }
                       >
-                        {payment?.vendorPayout?.status === "paid"
-                          ? "Paid"
-                          : "Pending"}
+                        {t(
+                          payment?.vendorPayout?.status === "paid" ||
+                            payment?.vendorPayout?.status === "processing"
+                            ? `payoutStatus.${payment.vendorPayout.status}`
+                            : "payoutStatus.pending"
+                        )}
                       </StatusBadge>
                     </div>
                     {payment?.vendorPayout?.invoiceAmount != null && (

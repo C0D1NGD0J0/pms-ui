@@ -27,7 +27,7 @@ class InspectionService {
     cuid: string,
     query?: IListInspectionsQuery
   ): Promise<InspectionListResponse> {
-    return axios.get(`${this.baseUrl}/${cuid}`, { params: query });
+    return axios.get(`${this.baseUrl}/${cuid}`, query);
   }
 
   async getInspection(cuid: string, iuid: string): Promise<InspectionResponse> {

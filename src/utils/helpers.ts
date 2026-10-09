@@ -16,8 +16,9 @@ export const getApiErrorMessage = (
 };
 
 /** Machine-readable error `code` on an API error response body, if any */
-export const getApiErrorCode = (error: any): string | undefined => {
-  const code = error?.response?.data?.code;
+export const getApiErrorCode = (error: unknown): string | undefined => {
+  const code = (error as { response?: { data?: { code?: unknown } } })?.response
+    ?.data?.code;
   return typeof code === "string" && code ? code : undefined;
 };
 

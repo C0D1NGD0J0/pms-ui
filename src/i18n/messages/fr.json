@@ -1102,7 +1102,12 @@
       "chargeSettledMessage": "Les frais en souffrance ont été marqués comme payés avec ce paiement manuel.",
       "paymentRecordedTitle": "Paiement enregistré",
       "paymentRecordedMessage": "Le paiement manuel a été enregistré comme une nouvelle entrée payée.",
-      "paymentNotRecordedTitle": "Paiement non enregistré"
+      "paymentNotRecordedTitle": "Paiement non enregistré",
+      "receiptScannedTitle": "Reçu analysé",
+      "receiptScannedMessage": "Extrait : {amount} $ (confiance {confidence} %)",
+      "receiptScannedFromVendorMessage": "Extrait de {vendor} — {amount} $ (confiance {confidence} %)",
+      "scanUnavailableTitle": "Analyse indisponible",
+      "scanUnavailableMessage": "Le reçu n'a pas pu être analysé. Veuillez saisir les détails manuellement."
     },
     "manualErrors": {
       "chargeSelectionRequired": "Ce locataire a des frais en souffrance auxquels ce paiement pourrait correspondre. Sélectionnez les frais payés afin qu'ils soient réglés plutôt qu'enregistrés en double.",

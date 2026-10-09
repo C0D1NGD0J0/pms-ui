@@ -439,7 +439,7 @@ describe("VendorService", () => {
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         `/api/v1/vendors/${mockCuid}/vendor/${mockVuid}/payout_account/link`,
-        { params: { returnUrl, refreshUrl } }
+        { returnUrl, refreshUrl }
       );
       expect(result).toEqual(mockResponse);
     });

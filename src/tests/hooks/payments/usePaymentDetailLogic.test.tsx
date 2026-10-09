@@ -152,6 +152,29 @@ describe("usePaymentDetailLogic", () => {
     });
   });
 
+  describe("vendor payout", () => {
+    const maintenanceWithPayout = (status: string) => ({
+      ...onlinePaid,
+      maintenanceRequestUid: "MR1",
+      vendorPayout: { status } as PaymentRecord["vendorPayout"],
+    });
+
+    it("offers Pay Vendor while the payout is pending", async () => {
+      mockPayment = maintenanceWithPayout("pending");
+      const { result } = await renderLogic();
+      expect(result.current.canPayVendor).toBe(true);
+    });
+
+    it.each(["processing", "paid"])(
+      "hides Pay Vendor once the payout is %s",
+      async (status) => {
+        mockPayment = maintenanceWithPayout(status);
+        const { result } = await renderLogic();
+        expect(result.current.canPayVendor).toBe(false);
+      }
+    );
+  });
+
   describe("manage permission", () => {
     it("gates release-deposit and review on canManagePayment, not canUpdatePayment", async () => {
       mockPayment = {

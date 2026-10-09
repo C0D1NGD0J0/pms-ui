@@ -22,7 +22,7 @@ describe("InspectionService", () => {
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/inspections/client-1",
-        { params: query }
+        query
       );
       expect(result).toEqual(mockResponse);
     });
@@ -34,7 +34,7 @@ describe("InspectionService", () => {
 
       expect(mockedAxios.get).toHaveBeenCalledWith(
         "/api/v1/inspections/client-1",
-        { params: undefined }
+        undefined
       );
     });
   });

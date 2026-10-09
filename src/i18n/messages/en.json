@@ -1350,7 +1350,12 @@
       "chargeSettledMessage": "The open charge was marked as paid with this manual payment.",
       "paymentRecordedTitle": "Payment Recorded",
       "paymentRecordedMessage": "Manual payment has been recorded as a new paid entry.",
-      "paymentNotRecordedTitle": "Payment Not Recorded"
+      "paymentNotRecordedTitle": "Payment Not Recorded",
+      "receiptScannedTitle": "Receipt Scanned",
+      "receiptScannedMessage": "Extracted ${amount} ({confidence}% confidence)",
+      "receiptScannedFromVendorMessage": "Extracted from {vendor} — ${amount} ({confidence}% confidence)",
+      "scanUnavailableTitle": "Scan Unavailable",
+      "scanUnavailableMessage": "Receipt could not be scanned. Please fill in the details manually."
     },
     "manualErrors": {
       "chargeSelectionRequired": "This tenant has open charges this payment could be for. Select the charge being paid so it is settled instead of recorded twice.",

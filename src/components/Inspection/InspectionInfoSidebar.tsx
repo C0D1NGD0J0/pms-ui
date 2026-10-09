@@ -2,6 +2,7 @@ import React from "react";
 import { Icon } from "@components/Icon";
 import { useTranslations } from "next-intl";
 import { formatDate } from "@utils/dateFormatter";
+import { formatCurrency } from "@utils/currencyMapper";
 import { StatusBadge } from "@components/Badge/StatusBadge";
 import { TimelineItem, Timeline } from "@components/Timeline/Timeline";
 import {
@@ -63,6 +64,8 @@ export function InspectionInfoSidebar({
     INSPECTION_STATUS_LABELS[inspection.status] || inspection.status;
   const typeLabel = INSPECTION_TYPE_LABELS[inspection.type] || inspection.type;
   const depositRefundBadge = getDepositRefundBadge(inspection);
+  // Currency dictionary keys are upper-case; the API stores e.g. "cad"
+  const depositCurrency = inspection.refundInfo?.currency?.toUpperCase();
 
   return (
     <div className="inspection-sidebar">
@@ -103,23 +106,17 @@ export function InspectionInfoSidebar({
                 Security Deposit
               </span>
               <span className="inspection-sidebar-info__value">
-                $
-                {(inspection.refundInfo.amount / 100).toLocaleString(
-                  undefined,
-                  { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-                )}
+                {formatCurrency(inspection.refundInfo.amount, depositCurrency)}
               </span>
               {inspection.refundInfo.proposedRefund !== undefined &&
                 inspection.refundInfo.proposedRefund !==
                   inspection.refundInfo.amount && (
                   <span className="inspection-sidebar-info__detail">
-                    Proposed refund: $
-                    {(
-                      inspection.refundInfo.proposedRefund / 100
-                    ).toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
+                    Proposed refund:{" "}
+                    {formatCurrency(
+                      inspection.refundInfo.proposedRefund,
+                      depositCurrency
+                    )}
                   </span>
                 )}
               <StatusBadge status={depositRefundBadge.status}>

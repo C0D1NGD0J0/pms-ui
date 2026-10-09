@@ -236,7 +236,7 @@ export function usePaymentDetailLogic({ params }: PaymentDetailLogicParams) {
     payment.paymentType === PaymentRecordType.MAINTENANCE &&
     payment.status === PaymentRecordStatus.PAID &&
     !!payment.maintenanceRequestUid &&
-    payment.vendorPayout?.status !== "paid";
+    !["paid", "processing"].includes(payment.vendorPayout?.status ?? "");
 
   const canReleaseDeposit =
     !!payment &&

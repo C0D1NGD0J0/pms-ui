@@ -292,3 +292,27 @@ describe("PaymentDetailView — void manual payment", () => {
     expect(handleCancelPayment).toHaveBeenCalled();
   });
 });
+
+describe("PaymentDetailView — Vendor payout status", () => {
+  const renderWithPayout = (status: string) =>
+    render(
+      <PaymentDetailView
+        {...defaultProps}
+        payment={{
+          ...basePayment,
+          paymentType: PaymentRecordType.MAINTENANCE,
+          maintenanceRequestUid: "MR001",
+          vendorPayout: { status } as PaymentRecord["vendorPayout"],
+        }}
+      />
+    );
+
+  it.each([
+    ["pending", "Awaiting Payout"],
+    ["processing", "Payout Processing"],
+    ["paid", "Paid"],
+  ])("labels a %s payout as %s", (status, label) => {
+    renderWithPayout(status);
+    expect(screen.getByText(label)).toBeInTheDocument();
+  });
+});
